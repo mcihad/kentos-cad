@@ -418,6 +418,8 @@ pub mod stretch;
 pub mod symbols;
 #[path = "core/temporary_refs.rs"]
 pub mod temporary_refs;
+#[path = "core/tool_table.rs"]
+mod tool_table;
 #[path = "core/ucs_tool.rs"]
 pub mod ucs_tool;
 #[path = "arch/walk_tool.rs"]

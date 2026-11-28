@@ -265,6 +265,14 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     Arayüz komutları ürün komutu değildir: MCP, Python, eklenti ve yapay zekâ ajanı kanallarında değişen bir şey yok.
   - **Kalan.** Koddaki web döneminden adlar (`icons::from_web`, `keep_web_set`) ve “the web's …” yorumları
     (BK-87'nin kalanı). `docs/MADDE-TARIFI.md`'nin web adımları (BK-70).
+- **BK-24 (29 Kasım 2026): araçların tek tablosu.** Oturumun araçları iki yerde sayılıyordu
+  (`interaction/src/core/session.rs`): kimliklerin listesi (`TOOLS`, 248 kimlik, 314 satır) ve aracı kimliğiyle kuran
+  `make()` (248 kol, 330 satır). Betikle karşılaştırıldı: aynı küme, farklı sıra; her kol `kimlik => Box::new(…)`.
+  Şimdi tek tablo var (`core/tool_table.rs`): `kimlik => yeni araç,` satırlarından bir makro hem listeyi hem
+  `make`'i üretir; liste eski sırasını korur (karşılaştırıldı), iki kez yazılan kimlik derleyicinin uyardığı
+  ulaşılamaz bir satırdır. `session.rs` 2 180 satırdan 1 491'e indi ve boy tabanından çıktı (77 → 76). Yeni sınama
+  her satırın kurduğu aracın satırın kimliğini söylediğini denetler (248'i de tutuyor). Etkileşim crate'inin
+  sınamaları (1 028 iz ve birim sınaması) ve masaüstünün araç sözleşmesi sınamaları yeşil.
 - **BK-21'in sonucu.** Bir komutun elle yazıldığı yerler 11–15'ten altıya indi: (1) kimlik sabiti ve türleri
   (sözleşme dosyası), (2) komut tablosunda bir satır (kimlik, sürüm, kim çalıştırır, girdi, çıktı, plan),
   (3) kataloğun konusundaki dosyada tanım işlevi ve parçanın sıra listesinde adı, (4) yetenekler, (5) işleyicinin

@@ -359,7 +359,10 @@ düzenlenir.
   - Karar: şerit (`ribbon.json`) ve işlem düzeyleri (`operations.json`) ayrı dosya kalır: biri yerleşim, öbürü
     ürün işlemine eşleme; komutun kendi kaydı değiller. Kalan: koddaki web döneminden adlar (`icons::from_web`…) ve
     “the web's” yorumları BK-87'nin kalanıdır.
-- [ ] **BK-24** (B5) Araç listesi tek tablo.
+- [x] **BK-24** (B5; ADR 9400) Araç listesi tek tablo: `interaction/src/core/tool_table.rs`'te her araç bir satır
+  (`kimlik => yeni araç,`); kimlik listesi (`TOOLS`) ve aracı kimliğiyle kuran işlev ondan üretilir. İki liste ayrı
+  ayrı 248 kimlik sayıyordu (aynı küme, farklı sıra). `session.rs` 2 180 → 1 491 satır, boy tabanından çıktı. Yeni
+  sınama: her satırın kurduğu araç satırın kimliğini söyler.
 - [x] **BK-25** (G1) Aşama 8'de yapıldı: BK-82 (komut kataloğu) ve BK-83 (TypeScript yalnız Bulut için).
 
 ### Aşama 3 — Masaüstü kabuğu

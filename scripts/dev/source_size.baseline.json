@@ -30,7 +30,6 @@
   "crates/native/headless/tests/headless.rs": 3417,
   "crates/native/interaction/src/arch/arch_tools.rs": 2881,
   "crates/native/interaction/src/core/path.rs": 2944,
-  "crates/native/interaction/src/core/session.rs": 2180,
   "crates/native/mcp/tests/all/mcp.rs": 6420,
   "crates/native/postgis/tests/all.rs": 3329,
   "crates/native/processing/src/command.rs": 2500,

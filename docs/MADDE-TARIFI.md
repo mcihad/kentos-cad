@@ -207,7 +207,7 @@ sütunu yapılır.
 
 | İş | Web | Masaüstü |
 |---|---|---|
-| Araç (çizimde tıklanan) | `apps/web/src/tools/<ad>.ts`, `tools/catalog.ts` (kimlik, grup, yöntem, `steps`) | `crates/native/interaction/src/<ad>.rs`, oturumun araç listesi |
+| Araç (çizimde tıklanan) | `apps/web/src/tools/<ad>.ts`, `tools/catalog.ts` (kimlik, grup, yöntem, `steps`) | `crates/native/interaction/src/<ad>.rs`; oturumun araç tablosunda bir satır (`core/tool_table.rs`: `kimlik => yeni araç,`) |
 | Komut kaydı | `apps/web/src/app/commands.ts` ya da `app/<konu>Commands.ts`; `isEnabled` için `watch` | `apps/desktop/src/app.rs` (yönlendirme ve `enabled`), `apps/desktop/src/catalog.rs` |
 | Menü ve şerit | `apps/web/src/app/menus.ts`, `app/ribbon.ts` (CAD ve CBS şeritleri ayrı) | şerit envanterden gelir |
 | İkon | `apps/web/src/ui/icons.ts` ya da `ui/<konu>Icons.ts` | ikonlar envanterden gelir |
