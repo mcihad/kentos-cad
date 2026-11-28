@@ -22,6 +22,10 @@ use crate::app::{App, Dialog, Message};
 use crate::exchange::words::{self, Kind};
 use crate::icons::from_web;
 
+/// The window as the shell knows it (dialogs.rs).
+pub static CONNECTIONS: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("connections", "Connections", App::connections_view);
+
 pub const TITLE: &str = "Bağlantılar";
 
 /// A connection as the window edits it: its definition and its secrets as typed.
@@ -236,7 +240,7 @@ impl App {
             said: None,
             trying: false,
         });
-        self.dialog = Some(Dialog::Connections);
+        self.show(&CONNECTIONS);
     }
 
     pub(crate) fn connections_event(&mut self, event: Event) -> Task<Message> {
@@ -503,7 +507,11 @@ impl App {
 
     /// The window Bağlantılar was opened over, shown again when it closes.
     fn after_connections(&self) -> Option<Dialog> {
-        self.service_window.is_some().then_some(Dialog::ServiceAdd)
+        self.service_window
+            .is_some()
+            .then_some(Dialog::Own(crate::dialogs::Shown(
+                &crate::services::window::SERVICE_ADD,
+            )))
     }
 
     pub(crate) fn connections_view(&self) -> Element<'_, Message> {

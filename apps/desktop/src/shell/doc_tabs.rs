@@ -574,7 +574,12 @@ mod tests {
             .collect();
         app.selection.set(slots);
         app.open_block_define(kentos_interaction::Vec2::new(0., 0.));
-        assert_eq!(app.dialog, Some(crate::app::Dialog::BlockDefine));
+        assert_eq!(
+            app.dialog,
+            Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+                &crate::blocks::BLOCK_DEFINE
+            )))
+        );
         app.show_document(drawing(1));
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         assert!(app.dialog.is_none());

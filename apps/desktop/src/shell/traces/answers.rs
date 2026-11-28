@@ -54,7 +54,6 @@ impl App {
         }
         self.dialog.map(|d| match d {
             Dialog::Exchange => self.exchange_trace_title(),
-            Dialog::BlockDefine => crate::blocks::DEFINE_TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::AttributeValues) => {
                 crate::attribute_values::VALUES_TITLE.to_owned()
             }
@@ -67,8 +66,6 @@ impl App {
             Dialog::Gis(gis::GisDialogKind::SourceStatus) => {
                 crate::source_status::STATUS_TITLE.to_owned()
             }
-            Dialog::BlockReview => crate::block_editor::REVIEW_TITLE.to_owned(),
-            Dialog::BlockReplace => crate::blocks_panel::REPLACE_TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::LayerFields) => {
                 crate::layer_fields::FIELDS_TITLE.to_owned()
             }
@@ -127,7 +124,6 @@ impl App {
             Dialog::Gis(gis::GisDialogKind::Domains) => crate::forms::domains::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::FormAudit) => crate::forms::audit::TITLE.to_owned(),
             Dialog::AnnotationStyles => self.annotation_styles_title().to_owned(),
-            Dialog::Xrefs => crate::xrefs_window::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::FeaturesCode) => {
                 crate::features_window::TITLE.to_owned()
             }
@@ -150,7 +146,6 @@ impl App {
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Stockpile) => {
                 crate::stockpile_window::TITLE.to_owned()
             }
-            Dialog::XrefAttach => crate::xrefs_window::ATTACH_TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::DataCompare) => {
                 crate::data_compare::COMPARE_TITLE.to_owned()
             }
@@ -175,7 +170,6 @@ impl App {
         }
         match self.dialog {
             Some(Dialog::Exchange) => self.exchange_trace_control(control),
-            Some(Dialog::BlockDefine) => self.block_define_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::AttributeValues)) => {
                 self.attribute_values_control(control)
             }
@@ -189,26 +183,6 @@ impl App {
             Some(Dialog::Gis(gis::GisDialogKind::SourceStatus)) => {
                 self.source_status_control(control)
             }
-            Some(Dialog::BlockReview) => match control {
-                Control::Press("Kapat") => Ok(Some(Message::BlockEditor(
-                    crate::block_editor::Event::CloseReview,
-                ))),
-                other => Err(format!("Blok etkisi penceresinde {other} yok")),
-            },
-            Some(Dialog::BlockReplace) => match control {
-                Control::Check("Yalnız seçili yerleştirmeler", on) => Ok(Some(
-                    Message::BlocksPanel(crate::blocks_panel::Event::Replace(
-                        crate::blocks_panel::ReplaceEvent::Scope(on),
-                    )),
-                )),
-                Control::Press("Değiştir") => Ok(Some(Message::BlocksPanel(
-                    crate::blocks_panel::Event::Replace(crate::blocks_panel::ReplaceEvent::Apply),
-                ))),
-                Control::Press("Vazgeç") => Ok(Some(Message::BlocksPanel(
-                    crate::blocks_panel::Event::Replace(crate::blocks_panel::ReplaceEvent::Close),
-                ))),
-                other => Err(format!("Blok değiştirme penceresinde {other} yok")),
-            },
             Some(Dialog::Gis(gis::GisDialogKind::LayerFields)) => {
                 self.layer_fields_control(control)
             }
@@ -263,7 +237,6 @@ impl App {
             Some(Dialog::Gis(gis::GisDialogKind::Domains)) => self.domains_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::FormAudit)) => self.form_audit_control(control),
             Some(Dialog::AnnotationStyles) => self.annotation_styles_control(control),
-            Some(Dialog::Xrefs | Dialog::XrefAttach) => self.xrefs_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::FeaturesCode)) => {
                 self.features_code_control(control)
             }

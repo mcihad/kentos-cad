@@ -444,11 +444,7 @@ impl App {
             if module_closes
                 || matches!(
                     self.dialog,
-                    Some(
-                        Dialog::Gis(gis::GisDialogKind::AttributeValues)
-                            | Dialog::BlockDefine
-                            | Dialog::Shortcuts
-                    )
+                    Some(Dialog::Gis(gis::GisDialogKind::AttributeValues) | Dialog::Shortcuts)
                 )
             {
                 self.close_dialog();

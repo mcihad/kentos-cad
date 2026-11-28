@@ -129,7 +129,7 @@ impl App {
 
 #[cfg(test)]
 mod tests {
-    use crate::app::{App, Dialog, Message};
+    use crate::app::{App, Message};
     use crate::files_testing::{app_with_drawing, last_said};
 
     /// The bottom basemap's name and preset, and the number of top-level nodes.
@@ -206,7 +206,7 @@ mod tests {
             "“{}” bağlantısının anahtarını girin",
             connection.name
         )));
-        assert!(matches!(app.dialog, Some(Dialog::Connections)));
+        assert!(app.shows(&crate::services::connections::CONNECTIONS));
         let window = app.connections.as_ref().expect("Bağlantılar");
         let chosen = window.chosen.map(|i| window.rows[i].id.clone());
         assert_eq!(chosen.as_deref(), Some(connection.id.as_str()));

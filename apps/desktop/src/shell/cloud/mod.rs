@@ -994,8 +994,6 @@ impl App {
                 self.assistant.agents.editor = None;
                 self.dialog = Some(Dialog::Settings);
             }
-            Some(Dialog::BlockReview) => self.block_editor_review_close(),
-            Some(Dialog::BlockReplace) => self.block_replace_close(),
             Some(Dialog::SignIn) => self.cloud.sign_in = None,
             // Its question first, then the window, keeping where it was (portal/).
             Some(Dialog::Portal) => self.close_portal(),
@@ -1100,7 +1098,6 @@ impl App {
             }
             // A window over it, a question, then unsaved changes are asked about (style/svgedit/).
             Some(Dialog::SvgEditor) => self.svgedit_close_request(),
-            Some(Dialog::BlockDefine) => self.block_define_closed(),
             // Blok ekle's point is dropped; the tool waits for the next.
             Some(Dialog::Gis(gis::GisDialogKind::AttributeValues)) => {
                 self.attribute_values_closed()
@@ -1136,7 +1133,6 @@ impl App {
                 self.dialog = Some(Dialog::AnnotationStyles);
             }
             Some(Dialog::AnnotationStyles) => self.annotation_styles = None,
-            Some(Dialog::Xrefs | Dialog::XrefAttach) => self.xrefs = Default::default(),
             Some(Dialog::Gis(gis::GisDialogKind::DataCompare)) => self.gis.data_compare = None,
             // A module's window keeps what it opened apart from the dialog (Kayıtlı ölçüleri denetle, cogo.rs).
             Some(Dialog::Module(d)) => {

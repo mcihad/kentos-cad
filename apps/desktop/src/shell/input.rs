@@ -239,13 +239,12 @@ impl App {
         self.form_on_create = None;
         self.gis.attribute_values = None;
         self.block_define_closed();
-        if matches!(
-            self.dialog,
-            Some(
-                crate::app::Dialog::Gis(gis::GisDialogKind::AttributeValues)
-                    | crate::app::Dialog::BlockDefine
+        if self.block_define_shown()
+            || matches!(
+                self.dialog,
+                Some(crate::app::Dialog::Gis(gis::GisDialogKind::AttributeValues))
             )
-        ) {
+        {
             self.dialog = None;
         }
     }

@@ -169,7 +169,7 @@ impl App {
                 .filter(|e| matches!(e,Entity::Insert(i) if i.block==from))
                 .count(),
         });
-        self.dialog = Some(Dialog::BlockReplace);
+        self.show(&crate::blocks_panel::BLOCK_REPLACE);
         self.block_replace_plan()
     }
     fn block_replace_plan(&mut self) -> Task<Message> {
@@ -217,7 +217,11 @@ impl App {
         self.dialog = None;
     }
     pub(super) fn block_replace_event(&mut self, e: Event) -> Task<Message> {
-        if self.dialog != Some(Dialog::BlockReplace) {
+        if self.dialog
+            != Some(Dialog::Own(crate::dialogs::Shown(
+                &crate::blocks_panel::BLOCK_REPLACE,
+            )))
+        {
             return Task::none();
         }
         match e {

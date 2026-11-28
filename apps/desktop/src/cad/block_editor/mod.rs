@@ -29,6 +29,13 @@ use crate::document::Document;
 use kentos_interaction::Level;
 use kentos_interaction::Selection;
 
+/// The window as the shell knows it (dialogs.rs).
+pub static BLOCK_REVIEW: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("block_review", "BlockReview", App::block_editor_review_view)
+        .titled(|_| crate::block_editor::REVIEW_TITLE.to_owned())
+        .answered(App::block_review_control)
+        .closing(|app| app.block_editor_review_close());
+
 mod review;
 pub(crate) use review::TITLE as REVIEW_TITLE;
 
@@ -683,5 +690,19 @@ mod tests {
         let _ = app.update(Message::BlockEditor(Event::Test));
         assert!(app.block_editor.as_ref().unwrap().test.is_none());
         assert_eq!(app.document.as_ref().unwrap().model.to_snapshot_v2(), draft);
+    }
+}
+
+impl App {
+    /// The message a usage trace's `control` on Blok etkisi sends.
+    pub(crate) fn block_review_control(
+        &self,
+        control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        use crate::traces::Control;
+        match control {
+            Control::Press("Kapat") => Ok(Some(Message::BlockEditor(Event::CloseReview))),
+            other => Err(format!("Blok etkisi penceresinde {other} yok")),
+        }
     }
 }

@@ -196,7 +196,7 @@ impl App {
             session,
             result: None,
         });
-        self.dialog = Some(Dialog::BlockReview);
+        self.show(&crate::block_editor::BLOCK_REVIEW);
         crate::db_connections::off_thread(
             move || compute(model, input, &cancel),
             move |result| {
@@ -217,7 +217,11 @@ impl App {
         generation: u64,
         result: Result<Review, String>,
     ) {
-        if self.dialog != Some(Dialog::BlockReview) {
+        if self.dialog
+            != Some(Dialog::Own(crate::dialogs::Shown(
+                &crate::block_editor::BLOCK_REVIEW,
+            )))
+        {
             return;
         }
         let current_generation = self.document.as_ref().map(|d| d.model.generation());

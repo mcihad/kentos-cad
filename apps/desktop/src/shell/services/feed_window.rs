@@ -25,9 +25,13 @@ use kentos_ui::widget::Dialog as Frame;
 use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::exchange::words::{self, Kind};
 use crate::icons::from_web;
+
+/// The window as the shell knows it (dialogs.rs).
+pub static FEED: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("feed", "Feed", App::feed_window_view);
 
 pub const TITLE: &str = "Servisten veri al";
 
@@ -215,7 +219,7 @@ impl App {
             return;
         }
         self.feed_window = Some(Window::new());
-        self.dialog = Some(Dialog::Feed);
+        self.show(&FEED);
     }
 
     /// Yenile: a feed layer's objects taken again, by the window's take.
@@ -233,7 +237,7 @@ impl App {
         w.target = Some(layer.to_owned());
         w.connection = feed.connection.clone();
         self.feed_window = Some(w);
-        self.dialog = Some(Dialog::Feed);
+        self.show(&FEED);
         self.start_take(feed)
     }
 

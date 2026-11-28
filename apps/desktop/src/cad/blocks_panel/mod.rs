@@ -37,6 +37,13 @@ use crate::app::{App, Message, Panel};
 use crate::keys::KeyPress;
 
 /// The window as the shell knows it (dialogs.rs).
+pub static BLOCK_REPLACE: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("block_replace", "BlockReplace", App::block_replace_view)
+        .titled(|_| crate::blocks_panel::REPLACE_TITLE.to_owned())
+        .answered(App::block_replace_control)
+        .closing(|app| app.block_replace_close());
+
+/// The window as the shell knows it (dialogs.rs).
 pub static ARRAY_FIND: crate::dialogs::Plain =
     crate::dialogs::Plain::shown("array_find", "ArrayFind", App::array_find_view)
         .titled(|app| app.array_find_title().to_owned())
@@ -1509,5 +1516,24 @@ mod tests {
             "“Vana” bloğu çizimde yerleştirilmemiş: yeni taban noktası bir yerleştirmesinde gösterilir. Önce Blok ekle ile yerleştirin."
         );
         assert_ne!(app.session.tool_id(), kentos_interaction::pick::ID);
+    }
+}
+
+impl App {
+    /// The message a usage trace's `control` on Blok değiştir sends.
+    pub(crate) fn block_replace_control(
+        &self,
+        control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        use crate::traces::Control;
+        let replace = |event| Message::BlocksPanel(Event::Replace(event));
+        match control {
+            Control::Check("Yalnız seçili yerleştirmeler", on) => {
+                Ok(Some(replace(ReplaceEvent::Scope(on))))
+            }
+            Control::Press("Değiştir") => Ok(Some(replace(ReplaceEvent::Apply))),
+            Control::Press("Vazgeç") => Ok(Some(replace(ReplaceEvent::Close))),
+            other => Err(format!("Blok değiştirme penceresinde {other} yok")),
+        }
     }
 }

@@ -17,10 +17,28 @@ use kentos_ui::icon::{Icon, Tone, icon};
 use kentos_ui::widget::{Dialog as Frame, NumberInput, Segmented};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message, Picker};
+use crate::app::{App, Message, Picker};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
 use kentos_interaction::Level;
+
+/// The window as the shell knows it (dialogs.rs).
+pub static XREF_ATTACH: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("xref_attach", "XrefAttach", App::xref_attach_view)
+        .titled(|_| crate::xrefs_window::ATTACH_TITLE.to_owned())
+        .answered(App::xrefs_control)
+        .closing(|app| {
+            app.xrefs = Default::default();
+        });
+
+/// The window as the shell knows it (dialogs.rs).
+pub static XREFS: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("xrefs", "Xrefs", App::xrefs_view)
+        .titled(|_| crate::xrefs_window::TITLE.to_owned())
+        .answered(App::xrefs_control)
+        .closing(|app| {
+            app.xrefs = Default::default();
+        });
 
 /// The windows' titles, which a trace names them by.
 pub const TITLE: &str = "Dış başvurular";
@@ -253,7 +271,7 @@ impl App {
             .map(|_| 0);
         self.xrefs.bind_menu = false;
         self.xrefs_others();
-        self.dialog = Some(Dialog::Xrefs);
+        self.show(&XREFS);
     }
 
     /// Dış başvuru ekle… (`xref.attach`): the source drawing asked for, then its window.
@@ -358,7 +376,7 @@ impl App {
                 _ => return None,
             };
         self.say_warnings(&warnings);
-        if self.dialog == Some(Dialog::Xrefs) {
+        if self.shows(&XREFS) {
             self.xrefs.listed = self.xrefs_listed();
             let n = self.xrefs.listed.as_ref().map_or(0, Vec::len);
             self.xrefs.chosen = self
@@ -476,7 +494,7 @@ impl App {
             Some(p) => self.attach_now(Some(Vec2 { x: p.x, y: p.y })),
             None => {
                 // Esc: the window comes back with its choices.
-                self.dialog = Some(Dialog::XrefAttach);
+                self.show(&XREF_ATTACH);
             }
         }
         true
@@ -601,7 +619,7 @@ impl App {
                     rotation: 0.0,
                     page: pdf.then_some(1),
                 });
-                self.dialog = Some(Dialog::XrefAttach);
+                self.show(&XREF_ATTACH);
             }
             Event::Picked(Purpose::Image(slot), Some(path)) => self.image_relinked(slot, &path),
             Event::RelinkImage(slot) => return self.pick_xref_file(Purpose::Image(slot)),

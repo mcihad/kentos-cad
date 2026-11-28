@@ -24,9 +24,13 @@ use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::tree_view::{Check, check_box};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::exchange::words::{self, Kind};
 use crate::icons::from_web;
+
+/// The window as the shell knows it (dialogs.rs).
+pub static SERVICE_ADD: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("service_add", "ServiceAdd", App::service_window_view);
 
 pub const TITLE: &str = "Harita servisi";
 
@@ -281,7 +285,7 @@ impl App {
             w.layer = layer.clone();
         }
         self.service_window = Some(w);
-        self.dialog = Some(Dialog::ServiceAdd);
+        self.show(&SERVICE_ADD);
     }
 
     /// Kaynaklar's saved service or one of its layers (docs/adr/0599 §4): the window with the service, read already
@@ -311,7 +315,7 @@ impl App {
             None => Some(()),
         };
         self.service_window = Some(w);
-        self.dialog = Some(Dialog::ServiceAdd);
+        self.show(&SERVICE_ADD);
         match task {
             Some(()) => self.service_connect(),
             None => Task::none(),

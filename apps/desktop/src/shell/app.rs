@@ -215,24 +215,9 @@ pub enum Dialog {
     /// Projeyi paylaş for the open project (cloud/share.rs); over the
     /// catalog the window is the catalog's.
     Share,
-    /// Blok oluştur's window (blocks.rs, docs/adr/0144); the window is `App::blocks`.
-    BlockDefine,
-    /// Read-only impact of the current block editor draft.
-    BlockReview,
-    BlockReplace,
-    /// Bağlantılar (services/connections.rs).
-    Connections,
-    /// Harita servisi (services/window.rs).
-    ServiceAdd,
-    /// Servisten veri al (services/feed_window.rs).
-    Feed,
     /// Yazı stilleri and Ölçü stilleri (annotation_styles.rs, docs/adr/0183 §5); the window is
     /// `App::annotation_styles`.
     AnnotationStyles,
-    /// Dış başvurular (xrefs_window.rs, docs/adr/0348 §5); its state is `App::xrefs`.
-    Xrefs,
-    /// Dış başvuru ekle (xrefs_window.rs); its choices are `App::xrefs.attach`.
-    XrefAttach,
     /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).
     TerrainWork(crate::terrain_work::TerrainDialogKind),
     /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).

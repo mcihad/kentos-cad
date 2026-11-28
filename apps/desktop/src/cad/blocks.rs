@@ -15,9 +15,18 @@ use kentos_domain::Slot;
 use kentos_interaction::{Format, Level, Vec2, block_define};
 use kentos_ui::widget::Dialog as Window;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The window as the shell knows it (dialogs.rs).
+pub static BLOCK_DEFINE: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("block_define", "BlockDefine", App::block_define_view)
+        .titled(|_| crate::blocks::DEFINE_TITLE.to_owned())
+        .answered(App::block_define_control)
+        .closing(|app| app.block_define_closed())
+        // Esc in its text box closes it, as Esc beside it does (DESIGN.md §7.9).
+        .escapes();
 
 /// The window's title, which a trace names it by.
 pub const DEFINE_TITLE: &str = "Blok oluştur";
@@ -138,7 +147,7 @@ impl App {
             answer: Ok(Vec::new()),
         });
         self.blocks.focus = true;
-        self.dialog = Some(Dialog::BlockDefine);
+        self.show(&BLOCK_DEFINE);
         self.block_define_check();
     }
 
@@ -329,7 +338,7 @@ mod tests {
     use kentos_interaction::Vec2;
 
     use super::{DEFINE_TITLE, Event};
-    use crate::app::{App, Dialog, Message};
+    use crate::app::{App, Message};
     use crate::files_testing::app_with_drawing;
     use crate::traces::Control;
 
@@ -360,7 +369,7 @@ mod tests {
     #[test]
     fn the_first_free_name_is_offered_and_the_objects_stay_when_asked() {
         let (mut app, slots) = opened();
-        assert_eq!(app.dialog, Some(Dialog::BlockDefine));
+        assert!(app.shows(&super::BLOCK_DEFINE));
         assert_eq!(app.dialog_title().as_deref(), Some(DEFINE_TITLE));
         let window = app.blocks.define.as_ref().expect("open");
         assert_eq!((window.name.as_str(), window.replace), ("Blok 1", true));
@@ -414,7 +423,12 @@ mod tests {
         send(&mut app, Event::Create);
         assert_eq!(
             (app.dialog, blocks(&app)),
-            (Some(Dialog::BlockDefine), before)
+            (
+                Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+                    &super::BLOCK_DEFINE
+                ))),
+                before
+            )
         );
         assert!(app.dialog_control(Control::Press("Kaydet")).is_err());
         // Esc (the app's close) takes the window away; nothing is written.
@@ -422,5 +436,12 @@ mod tests {
         assert_eq!((app.dialog, blocks(&app)), (None, before));
         assert!(app.blocks.define.is_none());
         assert!(app.dialog_control(Control::Press("Oluştur")).is_err());
+    }
+}
+
+impl App {
+    /// Whether Blok tanımla is the window on screen.
+    pub(crate) fn block_define_shown(&self) -> bool {
+        self.shows(&BLOCK_DEFINE)
     }
 }

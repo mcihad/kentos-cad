@@ -340,7 +340,7 @@ impl App {
             notice.names.join(", ")
         ));
         // The window, when open, shows the new state.
-        if self.dialog == Some(crate::app::Dialog::Xrefs) {
+        if self.shows(&crate::xrefs_window::XREFS) {
             self.open_xrefs();
         }
         self.xref_watch.notice = Some(notice);

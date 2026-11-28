@@ -396,7 +396,12 @@ düzenlenir.
     yalnız ekrandaki yeri taşınır (betiğin `--row` kipi, `dialogs::Plain` satırı). Arayüzde 40 pencere var.
   - [x] Sekizinci öbek: altı pencere (Blok bul, Dizi bul, Parametreler, 3B görünüm, Ek, Fotoğraf görüntüleyici).
     Sınamalar ekrandaki pencereyi `app.shows(&PENCERE)` ile sorar. Arayüzde 46 pencere var.
-  - [ ] Kalan pencereler öbek öbek (her öbek bir commit): `Dialog`'da 43 kol, `Message`'da 160 kol kaldı.
+  - [x] Dokuzuncu öbek: sekiz pencere (Servis bağlantıları, Servis ekle, Veri akışı, Dış başvurular, Dış başvuru
+    ekle, Blok tanımla, Blok etkisi, Blok değiştir); izlerin iki satır içi yanıtı kendi özelliklerine taşındı, Blok
+    tanımla Esc listelerinden çıktı (`.escapes()`). Arayüzde 54 pencere var.
+  - [ ] Kalan pencereler (her öbek bir commit): `Dialog`'da 35 kol, `Message`'da 160 kol kaldı: bulutun ve
+    kabuğun kendi pencereleri (kapanışı koşullu olanlar), stil pencereleri, sayı taşıyan kollar, iç içe türler
+    (`Gis`, `TerrainWork`, `TemplateWork`) ve modül pencereleri.
     Düz biçimde olup ileti adı ya da durumu ortak olanlar (TakeFrom, Scene3d, BlockFind, ArrayFind, Exchange,
     BlockDefine, tablolar, Parametreler), sonra ötekiler (iç içe türler, birkaç kolu paylaşan durumlar) elle. Modül pencereleri de
     (`ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar).
