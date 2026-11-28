@@ -367,8 +367,13 @@ düzenlenir.
 
 ### Aşama 3 — Masaüstü kabuğu
 
-- [ ] **BK-30** (C2, C6) Pencere arayüzü: başlık, olay, görünüm, iz denetimi ve kapanış tek nesnede; çekirdek ve
+- [~] **BK-30** (C2, C6) Pencere arayüzü: başlık, olay, görünüm, iz denetimi ve kapanış tek nesnede; çekirdek ve
   modül pencereleri aynı arayüzü kullanır. `ModuleParts`'a öntanımlı gövdeler.
+  - [x] `ModuleParts`'ın 27 yönteminden 20'si öntanımlı gövde aldı (komut, panel, sekme yok; kanca bir şey yapmaz;
+    işaret, önizleme, izleme yok). Dört modül paketindeki 108 yöntemin 53'ü yalnız bunu yineliyordu ve silindi
+    (Mimari 7, CBS 16, Harita 12, Yol 18). Yeni modül yedi yöntem yazar: kimliği, profili, durumu, iletileri ve
+    pencerelerinin görünümü, başlığı ve iz denetimi.
+  - [ ] Çekirdek pencereleri için tek pencere arayüzü (C2: bir pencere yedi ortak dosyada on elle düzenleme).
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
 - [ ] **BK-32** (C3) Komut tablosu: `(kimlik, işleyici, açık mı, işaretli mi)`; `App::run`'ın zinciri ve 328 kolu
   tabloya döner.

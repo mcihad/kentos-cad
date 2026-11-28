@@ -4,14 +4,13 @@
 
 use crate::road_ext::*;
 use std::any::Any;
-use std::sync::Arc;
 
 use iced::{Element, Task};
 use kentos_launch::Module;
 use kentos_ui::theme::Tokens;
 
-use crate::app::{App, Message, Panel};
-use crate::module_parts::{ModuleEvent, ModuleMarks, ModuleParts};
+use crate::app::{App, Message};
+use crate::module_parts::{ModuleEvent, ModuleParts};
 use crate::road::{Event, RoadDialogKind as K, RoadUiState};
 use crate::traces::Control;
 
@@ -182,10 +181,6 @@ impl ModuleParts for Road {
         })
     }
 
-    fn enabled(&self, _app: &App, _id: &str) -> Option<bool> {
-        None
-    }
-
     fn dialog_view<'a>(&self, app: &'a App, kind: u16) -> Element<'a, Message> {
         match K::of(kind) {
             Some(kind) => app.road_dialog_view(kind),
@@ -261,16 +256,6 @@ impl ModuleParts for Road {
         }
     }
 
-    fn dialog_closed(&self, _app: &mut App, _kind: u16) {}
-
-    fn document_changed(&self, _app: &mut App) {}
-
-    fn unmark(&self, _app: &mut App) {}
-
-    fn marks(&self, _app: &App) -> Vec<Arc<dyn ModuleMarks>> {
-        Vec::new()
-    }
-
     fn area_layers<'a>(&self, app: &'a App) -> Vec<Element<'a, Message>> {
         // A road project's alignments, km and curve points (alignment_layer.rs, plan/road.md Y3).
         let Some(doc) = &app.document else {
@@ -290,52 +275,4 @@ impl ModuleParts for Road {
         .into_iter()
         .collect()
     }
-
-    fn panel_view<'a>(&self, _app: &'a App, _panel: Panel) -> Option<Element<'a, Message>> {
-        None
-    }
-
-    fn started(&self, _app: &mut App) {}
-
-    fn device(&self, _app: &mut App, _history: &std::path::Path) {}
-
-    fn follow(&self, _app: &mut App) -> Task<Message> {
-        Task::none()
-    }
-
-    fn escape_closes(&self, _kind: u16) -> bool {
-        false
-    }
-
-    fn dialog_confirmed(&self, _app: &mut App, _kind: u16) {}
-
-    fn checked(&self, _app: &App, _id: &str) -> Option<bool> {
-        None
-    }
-
-    fn picked(&self, _app: &mut App, _at: Option<kentos_interaction::Vec2>) -> bool {
-        false
-    }
-
-    fn preview(&self, _app: &App) -> Option<kentos_interaction::Preview> {
-        None
-    }
-
-    fn bottom_tab_view<'a>(
-        &self,
-        _app: &'a App,
-        _tab: crate::bottom::BottomTab,
-    ) -> Option<Element<'a, Message>> {
-        None
-    }
-
-    fn properties_ask(&self, _app: &mut App, _ask: crate::module_parts::PropertiesAsk<'_>) -> bool {
-        false
-    }
-
-    fn building3d(&self) -> Option<&dyn crate::module_parts::Building3dParts> {
-        None
-    }
-
-    fn drawing_shown(&self, _app: &mut App) {}
 }

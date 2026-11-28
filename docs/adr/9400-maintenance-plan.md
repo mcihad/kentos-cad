@@ -273,6 +273,15 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   ulaşılamaz bir satırdır. `session.rs` 2 180 satırdan 1 491'e indi ve boy tabanından çıktı (77 → 76). Yeni sınama
   her satırın kurduğu aracın satırın kimliğini söylediğini denetler (248'i de tutuyor). Etkileşim crate'inin
   sınamaları (1 028 iz ve birim sınaması) ve masaüstünün araç sözleşmesi sınamaları yeşil.
+- **BK-30, ilk adım (29 Kasım 2026): modül parçalarının öntanımlı gövdeleri.** Ölçüm (masaüstü kabuğu, bugün):
+  `App` 238 alan, `Message` 188 kol, `Dialog` 88 kol, `App::run` 333 metin kolu, her iletiden sonra 27 `follow_*` ve
+  29 `*_tasks`, 6 `*_wanted` alanı, `lib.rs`'te 290 `#[path]`. `ModuleParts` (kabuğun modüle sorduğu 27 şey)
+  hiçbirine öntanımlı gövde vermiyordu; dört modül paketi 108 yöntem yazıyordu ve 53'ü “yok”, “hiçbir şey yapma”
+  diyen aynı gövdeydi (betikle sayıldı: Mimari 7, CBS 16, Harita 12, Yol 18). Trait'in 20 yöntemi öntanımlı gövde
+  aldı (`command`, `enabled`, `checked`, `panel_view`, `bottom_tab_view`, `preview`, `building3d`: yok; `marks`,
+  `area_layers`: boş; `follow`: iş yok; `escape_closes`, `picked`, `properties_ask`: hayır; yedi kanca: hiçbir şey);
+  yalnız onu yineleyen 53 yöntem silindi. Yeni modül yedi yöntem yazar. Davranış aynı: dört modül paketi, hepsi bir
+  arada program (izlerin her biçimi) ve masaüstünün modül sınamaları yeşil.
 - **BK-21'in sonucu.** Bir komutun elle yazıldığı yerler 11–15'ten altıya indi: (1) kimlik sabiti ve türleri
   (sözleşme dosyası), (2) komut tablosunda bir satır (kimlik, sürüm, kim çalıştırır, girdi, çıktı, plan),
   (3) kataloğun konusundaki dosyada tanım işlevi ve parçanın sıra listesinde adı, (4) yetenekler, (5) işleyicinin

@@ -13,10 +13,9 @@ use kentos_launch::Module;
 use kentos_render_wgpu::Camera;
 use kentos_ui::theme::Tokens;
 
-use crate::app::{App, Message, Panel};
-use crate::bottom::BottomTab;
+use crate::app::{App, Message};
 use crate::cbs::{CbsDialogKind as K, CbsState, CbsUiState, Event};
-use crate::module_parts::{Building3dParts, ModuleEvent, ModuleMarks, ModuleParts, PropertiesAsk};
+use crate::module_parts::{ModuleEvent, ModuleMarks, ModuleParts};
 use crate::traces::Control;
 use crate::viewport::MarkColors;
 
@@ -56,10 +55,6 @@ impl ModuleParts for Cbs {
         }
     }
 
-    fn enabled(&self, _app: &App, _id: &str) -> Option<bool> {
-        None
-    }
-
     fn dialog_view<'a>(&self, app: &'a App, kind: u16) -> Element<'a, Message> {
         match K::of(kind) {
             Some(kind) => app.cbs_dialog_view(kind),
@@ -88,12 +83,6 @@ impl ModuleParts for Cbs {
         }
     }
 
-    fn dialog_closed(&self, _app: &mut App, _kind: u16) {}
-
-    fn document_changed(&self, _app: &mut App) {}
-
-    fn unmark(&self, _app: &mut App) {}
-
     fn marks(&self, app: &App) -> Vec<Arc<dyn ModuleMarks>> {
         // Ağ denetimi's finding over the drawing (networks/window.rs, docs/adr/0209 §12).
         match app.modules.cbs().networks.mark.clone() {
@@ -102,51 +91,9 @@ impl ModuleParts for Cbs {
         }
     }
 
-    fn area_layers<'a>(&self, _app: &'a App) -> Vec<Element<'a, Message>> {
-        Vec::new()
-    }
-
-    fn panel_view<'a>(&self, _app: &'a App, _panel: Panel) -> Option<Element<'a, Message>> {
-        None
-    }
-
-    fn started(&self, _app: &mut App) {}
-
-    fn device(&self, _app: &mut App, _history: &std::path::Path) {}
-
     fn follow(&self, app: &mut App) -> Task<Message> {
         // The network tools' questions, each network built first when it must be (networks/mod.rs).
         app.network_tasks()
-    }
-
-    fn escape_closes(&self, _kind: u16) -> bool {
-        false
-    }
-
-    fn dialog_confirmed(&self, _app: &mut App, _kind: u16) {}
-
-    fn checked(&self, _app: &App, _id: &str) -> Option<bool> {
-        None
-    }
-
-    fn picked(&self, _app: &mut App, _at: Option<kentos_interaction::Vec2>) -> bool {
-        false
-    }
-
-    fn preview(&self, _app: &App) -> Option<kentos_interaction::Preview> {
-        None
-    }
-
-    fn bottom_tab_view<'a>(&self, _app: &'a App, _tab: BottomTab) -> Option<Element<'a, Message>> {
-        None
-    }
-
-    fn properties_ask(&self, _app: &mut App, _ask: PropertiesAsk<'_>) -> bool {
-        false
-    }
-
-    fn building3d(&self) -> Option<&dyn Building3dParts> {
-        None
     }
 
     fn drawing_shown(&self, app: &mut App) {

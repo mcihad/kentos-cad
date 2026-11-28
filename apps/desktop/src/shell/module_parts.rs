@@ -147,7 +147,9 @@ pub enum PropertiesAsk<'a> {
     Schedule(&'a ScheduleAsk),
 }
 
-/// What the shell asks a module.
+/// What the shell asks a module. A module says what it is, what it shows and how its messages and windows run; the
+/// rest it writes only where it has something of its own: left out, a command, a panel or a tab is none of the
+/// module's, a hook does nothing, and it marks, previews and follows nothing.
 pub trait ModuleParts: Sync {
     /// The module these parts are of.
     fn module(&self) -> Module;
@@ -158,9 +160,13 @@ pub trait ModuleParts: Sync {
     /// A message of the module.
     fn event(&self, app: &mut App, event: ModuleEvent) -> Task<Message>;
     /// A command id of the module (ribbon, shortcut, command line); none when it is not the module's.
-    fn command(&self, app: &mut App, id: &str) -> Option<Task<Message>>;
+    fn command(&self, _app: &mut App, _id: &str) -> Option<Task<Message>> {
+        None
+    }
     /// Whether a command of the module can run now; none when it is not the module's.
-    fn enabled(&self, app: &App, id: &str) -> Option<bool>;
+    fn enabled(&self, _app: &App, _id: &str) -> Option<bool> {
+        None
+    }
     /// A window of the module.
     fn dialog_view<'a>(&self, app: &'a App, kind: u16) -> Element<'a, Message>;
     /// A window's title, as a usage trace names it.
@@ -173,46 +179,68 @@ pub trait ModuleParts: Sync {
         control: Control<'_>,
     ) -> Result<Option<Message>, String>;
     /// A window of the module closed by the shell (leaving the drawing on screen): what it keeps open goes.
-    fn dialog_closed(&self, app: &mut App, kind: u16);
+    fn dialog_closed(&self, _app: &mut App, _kind: u16) {}
     /// The drawing changed (an undo, a redo, a script's write): a window that follows it reads it again.
-    fn document_changed(&self, app: &mut App);
+    fn document_changed(&self, _app: &mut App) {}
     /// İşareti kaldır: the marks it left on the drawing go.
-    fn unmark(&self, app: &mut App);
+    fn unmark(&self, _app: &mut App) {}
     /// The marks it leaves on the drawing, in the order they are drawn.
-    fn marks(&self, app: &App) -> Vec<Arc<dyn ModuleMarks>>;
+    fn marks(&self, _app: &App) -> Vec<Arc<dyn ModuleMarks>> {
+        Vec::new()
+    }
     /// Its layers over the drawing area, over the shell's.
-    fn area_layers<'a>(&self, app: &'a App) -> Vec<Element<'a, Message>>;
+    fn area_layers<'a>(&self, _app: &'a App) -> Vec<Element<'a, Message>> {
+        Vec::new()
+    }
     /// A panel of the dock; none when it is not the module's.
-    fn panel_view<'a>(&self, app: &'a App, panel: Panel) -> Option<Element<'a, Message>>;
+    fn panel_view<'a>(&self, _app: &'a App, _panel: Panel) -> Option<Element<'a, Message>> {
+        None
+    }
     /// A window started, the modules' states in place: what the module's program starts with (its tools' first
     /// style, docs/adr/8007).
-    fn started(&self, app: &mut App);
+    fn started(&self, _app: &mut App) {}
     /// The program started on this device, not under a test: what the module keeps beside the program's history
     /// (`history`, the recent files' folder) is read.
-    fn device(&self, app: &mut App, history: &Path);
+    fn device(&self, _app: &mut App, _history: &Path) {}
     /// After every message: the module's work that follows the window (a file read off its thread).
-    fn follow(&self, app: &mut App) -> Task<Message>;
+    fn follow(&self, _app: &mut App) -> Task<Message> {
+        Task::none()
+    }
     /// Whether Esc in a text box of the module's window closes the window as Esc beside it does (DESIGN.md §7.9): an
     /// editor with its own save, which asks first.
-    fn escape_closes(&self, kind: u16) -> bool;
+    fn escape_closes(&self, _kind: u16) -> bool {
+        false
+    }
     /// Tamam on a question of the module (`Message::DialogConfirmed`), the question taken off the screen.
-    fn dialog_confirmed(&self, app: &mut App, kind: u16);
+    fn dialog_confirmed(&self, _app: &mut App, _kind: u16) {}
     /// Whether a toggle command of the module is on; none when it is not the module's.
-    fn checked(&self, app: &App, id: &str) -> Option<bool>;
+    fn checked(&self, _app: &App, _id: &str) -> Option<bool> {
+        None
+    }
     /// A point picked on the drawing (Çizimden) for a window of the module; false when it asked for none.
-    fn picked(&self, app: &mut App, at: Option<kentos_interaction::Vec2>) -> bool;
+    fn picked(&self, _app: &mut App, _at: Option<kentos_interaction::Vec2>) -> bool {
+        false
+    }
     /// What the module previews over the drawing while no tool does (a check's chosen fixes).
-    fn preview(&self, app: &App) -> Option<kentos_interaction::Preview>;
+    fn preview(&self, _app: &App) -> Option<kentos_interaction::Preview> {
+        None
+    }
     /// A tab of the bottom panel; none when it is not the module's.
-    fn bottom_tab_view<'a>(&self, app: &'a App, tab: BottomTab) -> Option<Element<'a, Message>>;
+    fn bottom_tab_view<'a>(&self, _app: &'a App, _tab: BottomTab) -> Option<Element<'a, Message>> {
+        None
+    }
     /// What Öznitelikler asks before it applies an edit (cad/properties/panel.rs): the module takes it (its window asks
     /// first, its types' actions); false leaves it to the panel.
-    fn properties_ask(&self, app: &mut App, ask: PropertiesAsk<'_>) -> bool;
+    fn properties_ask(&self, _app: &mut App, _ask: PropertiesAsk<'_>) -> bool {
+        false
+    }
     /// What it gives 3B görünüm beside the drawing's building; none when nothing.
-    fn building3d(&self) -> Option<&dyn Building3dParts>;
+    fn building3d(&self) -> Option<&dyn Building3dParts> {
+        None
+    }
     /// Another drawing comes on screen (opened, a tab brought in front): what the module kept of the drawing before
     /// goes.
-    fn drawing_shown(&self, app: &mut App);
+    fn drawing_shown(&self, _app: &mut App) {}
 }
 
 /// The parts registered so far, before [`all`] is first asked.

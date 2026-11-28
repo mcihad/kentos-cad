@@ -11,10 +11,10 @@ use std::sync::Arc;
 use iced::{Element, Task};
 use kentos_launch::Module;
 
-use crate::app::{App, Message, Panel};
+use crate::app::{App, Message};
 use crate::arch::{ArchDialogKind as K, ArchState, ArchUiState, Event, dialog};
 use crate::bottom::BottomTab;
-use crate::module_parts::{Building3dParts, ModuleEvent, ModuleMarks, ModuleParts, PropertiesAsk};
+use crate::module_parts::{Building3dParts, ModuleEvent, ModuleParts, PropertiesAsk};
 use crate::traces::Control;
 use crate::unsaved_close::Answer;
 
@@ -124,10 +124,6 @@ impl ModuleParts for Architecture {
             _ => return None,
         }
         Some(Task::none())
-    }
-
-    fn enabled(&self, _app: &App, _id: &str) -> Option<bool> {
-        None
     }
 
     fn dialog_view<'a>(&self, app: &'a App, kind: u16) -> Element<'a, Message> {
@@ -268,22 +264,6 @@ impl ModuleParts for Architecture {
         }
     }
 
-    fn document_changed(&self, _app: &mut App) {}
-
-    fn unmark(&self, _app: &mut App) {}
-
-    fn marks(&self, _app: &App) -> Vec<Arc<dyn ModuleMarks>> {
-        Vec::new()
-    }
-
-    fn area_layers<'a>(&self, _app: &'a App) -> Vec<Element<'a, Message>> {
-        Vec::new()
-    }
-
-    fn panel_view<'a>(&self, _app: &'a App, _panel: Panel) -> Option<Element<'a, Message>> {
-        None
-    }
-
     fn started(&self, app: &mut App) {
         // KentOS Mimari's wall tools start on a hatched style (arch_start.rs, docs/adr/8007).
         app.start_architecture_tools();
@@ -365,8 +345,6 @@ impl ModuleParts for Architecture {
     fn building3d(&self) -> Option<&dyn Building3dParts> {
         Some(self)
     }
-
-    fn drawing_shown(&self, _app: &mut App) {}
 }
 
 impl Building3dParts for Architecture {
