@@ -370,7 +370,7 @@ pub mod cad_zoning_parcel;
 pub mod cad_zoning_symbols;
 pub mod capabilities;
 mod command_table;
-pub use command_table::DESKTOP_COMMANDS;
+pub use command_table::{DESKTOP_COMMANDS, FILE_COMMANDS};
 pub mod catalog;
 #[path = "map/crs_factors.rs"]
 pub mod crs_factors;

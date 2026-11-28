@@ -161,6 +161,10 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   alanı 526 tanımdan kalktı) ve `DESKTOP_COMMANDS` derleme zamanında satırlardan kurulur. Uygulama katmanının
   2 089 satırlık elle tutulan listesi (`core/desktop_commands.rs`) silindi: üretilen liste eskisiyle 480 girdide,
   sırasıyla ve sürümüyle birebir aynıydı (silmeden önce sınamayla karşılaştırıldı). Katalog dosyaları bayt bayt aynı.
+  Dosya yazan komutların listesi (`FILE_COMMANDS`, 25 girdi) de `file` satırlarından üretilir; sözleşmeler
+  crate'indeki elle tutulan liste aynı yolla karşılaştırılıp silindi. Sunucunun listesi (`SERVER_COMMANDS`) yerinde
+  kalır: sunucu komutlar crate'ine değil yalnız sözleşmelere bağlıdır (ADR 0540) ve listesini kendi katalog sınaması
+  kataloğa tutar.
 
 ## Doğrulama
 

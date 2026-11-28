@@ -306,8 +306,11 @@ düzenlenir.
   - [x] Tablo komutu kimin çalıştırdığını da taşır (`desktop`, `file`, `server`; `commands/src/command_table.rs`):
     tanımların konağı ve `DESKTOP_COMMANDS` ondan üretilir. Uygulama katmanındaki 2 089 satırlık elle tutulan liste
     silindi (üretilen liste eskisiyle sırasıyla birebir aynı; sınamayla doğrulandı).
-  - [ ] `FILE_COMMANDS` (sözleşmelerde, 25) ve `SERVER_COMMANDS` (sunucuda, 22; `project.changes` iki sürümle)
-    tablodan; uygulama katmanının dağıtımındaki girdi türleri tablodan.
+  - [x] `FILE_COMMANDS` da tablodan (`file` satırları); sözleşmelerdeki elle tutulan liste silindi (birebir aynıydı).
+    `SERVER_COMMANDS` yerinde kalır: sunucu yalnız sözleşmelere bağlıdır (ADR 0540) ve listesini kendi katalog
+    sınaması kataloğa tutar.
+  - [ ] Uygulama katmanının dağıtımındaki girdi türleri tablodan (`core/dispatch.rs` ve kardeşleri türü yeniden
+    yazıyor).
   - [ ] Sınama koşucusunun (`tests/all/fixtures/inputs_*.rs`) eşlemeleri tablodan.
   - [ ] Dev `descriptors()` işlevleri komut başına küçük işlevlere bölünür (D3).
 - [ ] **BK-22** (B3) İşleyici iskeleti: `Result → CommandResult` dönüşümü ve `checks::fail` ortak; `create_command!`

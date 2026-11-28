@@ -593,6 +593,12 @@ const DESKTOP_ROWS: [(&str, u32); count(DESKTOP)] = rows(DESKTOP);
 /// marked `desktop`. Each has its handler in `kentos-native-application`, whose registry names it.
 pub const DESKTOP_COMMANDS: &[(&str, u32)] = &DESKTOP_ROWS;
 
+const FILE_ROWS: [(&str, u32); count(FILE)] = rows(FILE);
+
+/// The commands that write files, by id and version: the rows marked `file`. The headless host runs them beside the
+/// drawing's ([`DESKTOP_COMMANDS`]).
+pub const FILE_COMMANDS: &[(&str, u32)] = &FILE_ROWS;
+
 /// A command's hosts as the catalog says them: an app for `desktop` and `file`, the server for `server`.
 #[cfg(feature = "schema")]
 pub(crate) fn hosts(id: &str) -> Vec<kentos_contracts::catalog::CommandHost> {
@@ -616,10 +622,9 @@ mod tests {
             assert!(*version >= 1 && *runner <= SERVER, "{id}");
         }
         assert_eq!(
-            DESKTOP_COMMANDS.len() + count(FILE) + count(SERVER),
+            DESKTOP_COMMANDS.len() + FILE_COMMANDS.len() + count(SERVER),
             ALL.len()
         );
-        assert_eq!(count(FILE), 25);
-        let _ = FILE;
+        assert_eq!(FILE_COMMANDS.len(), 25);
     }
 }
