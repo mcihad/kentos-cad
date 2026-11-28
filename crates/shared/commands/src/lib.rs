@@ -369,6 +369,8 @@ pub mod cad_zoning_parcel;
 #[path = "map/cad_zoning_symbols.rs"]
 pub mod cad_zoning_symbols;
 pub mod capabilities;
+mod command_table;
+pub use command_table::DESKTOP_COMMANDS;
 pub mod catalog;
 #[path = "map/crs_factors.rs"]
 pub mod crs_factors;

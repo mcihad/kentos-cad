@@ -155,6 +155,12 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   betikle kaldırıldı (tanımların alanları dize ve parantez derinliğini gözeten bir ayrıştırıcıyla okundu, tabloyla
   tutarlılığı denetlendi). `catalog/v1/commands.json` ve `command-titles.json` bayt bayt aynı; katalog kaynakları
   20 200 satırdan 16 400'e indi (`gis.rs` 3 537 → 3 143, `road.rs` 2 634 → 2 246, `mod.rs` 3 540 → 2 067).
+- **BK-21, üçüncü adım (28 Kasım 2026).** Tablo her zaman derlenen kendi modülüne taşındı
+  (`commands/src/command_table.rs`) ve komutu kimin çalıştırdığını da söyler: `desktop` (uygulama katmanının kaydı,
+  açık çizimde), `file` (başsız konağın dosya yazan komutları), `server`. Tanımların konağı ondan gelir (`hosts`
+  alanı 526 tanımdan kalktı) ve `DESKTOP_COMMANDS` derleme zamanında satırlardan kurulur. Uygulama katmanının
+  2 089 satırlık elle tutulan listesi (`core/desktop_commands.rs`) silindi: üretilen liste eskisiyle 480 girdide,
+  sırasıyla ve sürümüyle birebir aynıydı (silmeden önce sınamayla karşılaştırıldı). Katalog dosyaları bayt bayt aynı.
 
 ## Doğrulama
 

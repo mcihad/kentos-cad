@@ -303,7 +303,11 @@ düzenlenir.
   - [x] Tablo sürümü ve plan türünü de taşır (`KİMLİK(sürüm): Girdi => Çıktı [, Plan];`, 526 satır); tanımlar
     kimliği, sürümü ve üç şemayı tablodan alır (`..types::of(KİMLİK)`), 526 tanımdan bu beş alan kalktı (katalog
     kaynakları 2 000 satır kısaldı). Üretilen katalog bayt bayt aynı.
-  - [ ] Konak da tabloya; `DESKTOP_COMMANDS` ve uygulama katmanının dağıtımındaki girdi türleri ondan gelir.
+  - [x] Tablo komutu kimin çalıştırdığını da taşır (`desktop`, `file`, `server`; `commands/src/command_table.rs`):
+    tanımların konağı ve `DESKTOP_COMMANDS` ondan üretilir. Uygulama katmanındaki 2 089 satırlık elle tutulan liste
+    silindi (üretilen liste eskisiyle sırasıyla birebir aynı; sınamayla doğrulandı).
+  - [ ] `FILE_COMMANDS` (sözleşmelerde, 25) ve `SERVER_COMMANDS` (sunucuda, 22; `project.changes` iki sürümle)
+    tablodan; uygulama katmanının dağıtımındaki girdi türleri tablodan.
   - [ ] Sınama koşucusunun (`tests/all/fixtures/inputs_*.rs`) eşlemeleri tablodan.
   - [ ] Dev `descriptors()` işlevleri komut başına küçük işlevlere bölünür (D3).
 - [ ] **BK-22** (B3) İşleyici iskeleti: `Result → CommandResult` dönüşümü ve `checks::fail` ortak; `create_command!`

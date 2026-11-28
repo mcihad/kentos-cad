@@ -1772,10 +1772,7 @@ pub fn said_of<T>(result: CommandResult<T>) -> Vec<String> {
     }
 }
 
-/// The product commands the desktop runs, by name and version (docs/adr/0013): their table is its own file.
-#[path = "core/desktop_commands.rs"]
-mod desktop_commands;
-pub use desktop_commands::DESKTOP_COMMANDS;
+pub use kentos_commands::DESKTOP_COMMANDS;
 
 /// Opening external CAD files into a new native drawing.
 #[path = "core/cad_open.rs"]
