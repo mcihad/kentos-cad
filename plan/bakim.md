@@ -383,8 +383,12 @@ düzenlenir.
     kalkar; pencerenin dosyası `WINDOW`'unu alır); pencerenin durumu `App`'te kalabilir (`state()` yok der).
   - [x] Üçüncü öbek: altı pencere (Çizim standardı, Çizgi tipleri, Tarama desenleri, Stil etkisi, Görünümler,
     Boy kesit önerisi). Betik depoda: `scripts/dev/dialog_move.py` (taşıma bitince silinir).
-  - [ ] Kalan pencereler öbek öbek (her öbek bir commit): `Dialog`'da 78 kol kaldı; düz biçimdeki 17 pencere
-    aynı betikle, ötekiler (iç içe türler, birkaç kolu paylaşan durumlar) elle. Modül pencereleri de
+  - [x] Dördüncü öbek: yedi pencere (Katmanları temizle, Katman listesi, Pafta seti, Bul ve değiştir, Blok
+    öznitelikleri, Katman durumları, IFC modeli); kapanışta yaptıkları da pencereye taşındı (`closed`). Arayüzde
+    18 pencere var.
+  - [ ] Kalan pencereler öbek öbek (her öbek bir commit): `Dialog`'da 71 kol, `Message`'da 171 kol kaldı.
+    Düz biçimde olup ileti adı ya da durumu ortak olanlar (TakeFrom, Scene3d, BlockFind, ArrayFind, Exchange,
+    BlockDefine, tablolar, Parametreler), sonra ötekiler (iç içe türler, birkaç kolu paylaşan durumlar) elle. Modül pencereleri de
     (`ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar).
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
 - [ ] **BK-32** (C3) Komut tablosu: `(kimlik, işleyici, açık mı, işaretli mi)`; `App::run`'ın zinciri ve 328 kolu

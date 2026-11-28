@@ -920,7 +920,7 @@ impl App {
                         .radio(
                             name.clone(),
                             *now,
-                            Message::LayerStates(crate::layer_states::Event::Apply(id.clone())),
+                            crate::layer_states::msg(crate::layer_states::Event::Apply(id.clone())),
                         )
                         .hint(parts.clone());
                 }

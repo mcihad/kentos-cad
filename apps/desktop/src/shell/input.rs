@@ -1078,7 +1078,7 @@ impl App {
                 }
                 // So in Blok öznitelikleri's table (block_attributes.rs).
                 Some(key @ (Named::ArrowUp | Named::ArrowDown))
-                    if self.dialog == Some(crate::app::Dialog::BlockAttributes) =>
+                    if self.shows(&crate::block_attributes::WINDOW) =>
                 {
                     return crate::block_attributes::arrow(key == Named::ArrowUp);
                 }

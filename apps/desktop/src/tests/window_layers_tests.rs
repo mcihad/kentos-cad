@@ -5,7 +5,7 @@
 
 use iced::Size;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::files_testing::{app_with_drawing, offscreen};
 use crate::viewport;
 
@@ -54,7 +54,7 @@ fn a_window_opened_from_the_command_line_takes_its_keyboard() {
     let _ = app.update(Message::CommandFocus(true));
     assert!(app.line_focused);
     let _ = app.update(Message::CommandRun("layer.list".into()));
-    assert!(matches!(app.dialog, Some(Dialog::LayerList)));
+    assert!(app.shows(&crate::layer_list::WINDOW));
     assert!(!app.line_focused, "the line lets go");
     // Back in the line while the window is open, the line keeps it.
     let _ = app.update(Message::CommandFocus(true));

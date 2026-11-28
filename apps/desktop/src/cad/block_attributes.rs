@@ -21,9 +21,10 @@ use kentos_ui::icon::{Icon, icon};
 use kentos_ui::style;
 use kentos_ui::widget::{Dialog as Frame, Select, Tip, select::Choice, tip};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::attribute_table::{self as table, COLUMNS, Extent, Row};
 use crate::calc::grid::{self, Owner, Table};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
 
@@ -136,8 +137,41 @@ impl Opt {
     }
 }
 
-fn msg(event: Event) -> Message {
-    Message::BlockAttributes(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct BlockAttributesWindow;
+pub static WINDOW: BlockAttributesWindow = BlockAttributesWindow;
+
+impl DialogWindow for BlockAttributesWindow {
+    fn id(&self) -> &'static str {
+        "block_attributes"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        ATTRIBUTES_TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.block_attributes_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.block_attributes_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.block_attributes_control(control)
+    }
+
+    fn closed(&self, app: &mut App) {
+        app.block_attributes = None;
+    }
 }
 
 /// The table's cells and messages (calc/grid.rs).
@@ -295,7 +329,7 @@ impl App {
             via: actions::attributes_insert(model, &self.selection, id),
             answer: Ok(()),
         });
-        self.dialog = Some(Dialog::BlockAttributes);
+        self.show(&WINDOW);
         self.block_attributes_check();
     }
 
@@ -457,7 +491,7 @@ impl App {
         if let (Some(p), Some(r)) = (local, w.rows.get(row)) {
             w.rows[row] = table::placed(r, p, w.base);
         }
-        self.dialog = Some(Dialog::BlockAttributes);
+        self.show(&WINDOW);
         self.block_attributes_check();
     }
 
@@ -721,7 +755,7 @@ mod tests {
     }
 
     fn send(app: &mut App, event: Event) {
-        let _ = app.update(Message::BlockAttributes(event));
+        let _ = app.update(crate::block_attributes::msg(event));
     }
 
     fn answer(app: &App) -> Option<Result<(), String>> {
@@ -840,7 +874,10 @@ mod tests {
         app.selection.set([Slot(5)]);
         assert!(app.available("block.attributes"));
         let _ = app.update(Message::Run("block.attributes"));
-        assert_eq!(app.dialog, Some(Dialog::BlockAttributes));
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&super::WINDOW)))
+        );
         assert_eq!(app.dialog_title().as_deref(), Some(ATTRIBUTES_TITLE));
         // Öznitelik ekle: the first row right of the drawing, a Yazı's height (2.5 mm at 1:500).
         send(&mut app, Event::AddRow);
@@ -897,7 +934,10 @@ mod tests {
         send(&mut app, Event::Pick(0));
         assert_eq!(app.dialog, None);
         assert!(app.blocks_picked(Some(kentos_interaction::Vec2::new(487031.25, 4420008.0))));
-        assert_eq!(app.dialog, Some(Dialog::BlockAttributes));
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&super::WINDOW)))
+        );
         let w = app.block_attributes.as_ref().expect("back");
         let cells = &w.rows[0].cells;
         assert_eq!(
@@ -910,7 +950,10 @@ mod tests {
         // A pick left with Esc brings the window back as it was.
         send(&mut app, Event::Pick(0));
         assert!(app.blocks_picked(None));
-        assert_eq!(app.dialog, Some(Dialog::BlockAttributes));
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&super::WINDOW)))
+        );
         // Vazgeç: nothing written.
         let _ = app.update(
             app.dialog_control(Control::Press("Vazgeç"))

@@ -22,7 +22,8 @@ use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::tree_view::{Check, check_box};
 use kentos_ui::widget::{Dialog as Frame, Elided, VirtualList};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
 
@@ -80,8 +81,41 @@ pub enum Event {
     Close,
 }
 
-fn msg(event: Event) -> Message {
-    Message::FindReplace(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct FindReplaceWindow;
+pub static WINDOW: FindReplaceWindow = FindReplaceWindow;
+
+impl DialogWindow for FindReplaceWindow {
+    fn id(&self) -> &'static str {
+        "find_replace"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        FIND_TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.find_replace_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.find_replace_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.find_replace_control(control)
+    }
+
+    fn closed(&self, app: &mut App) {
+        app.find_replace = None;
+    }
 }
 
 impl Window {
@@ -117,7 +151,7 @@ impl App {
             focus: true,
             notice: None,
         });
-        self.dialog = Some(Dialog::FindReplace);
+        self.show(&WINDOW);
     }
 
     /// The matches found again for the window's words and boxes.

@@ -312,6 +312,11 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     ileti gönderdiği için pencerenin `msg`'si ve `App::show`, `shows` dışa açıktır; ekrandaki pencere desenle değil
     `app.shows(&WINDOW)` ile sorulur (statik, desende yazılamaz). Taşıma betiği taşıma süresince depodadır
     (`scripts/dev/dialog_move.py`). Çizgi tipleri penceresinin resmi çekildi ve bakıldı.
+  - **Dördüncü öbek (aynı gün):** yedi pencere daha (Katmanları temizle, Katman listesi, Pafta seti, Bul ve
+    değiştir, Blok öznitelikleri, Katman durumları, IFC modeli). Kabuğun kapanış işlevindeki tek kolları
+    (`self.layer_purge = None` gibi) pencerenin `closed`'ına geçti; ayrı işletim sistemi penceresine de çıkabilen IFC
+    modeli `Dialog::Own`'u kendi `WINDOW`'uyla verir. Arayüzde 18 pencere var; `Dialog` 88 koldan 71'e,
+    `Message` 188 koldan 171'e indi. Blok öznitelikleri penceresinin resmi çekildi ve bakıldı.
   - **Kalan:** `Dialog`'un kalan kolları ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
     gruplaması (BK-31) bu arayüzle birlikte yeniden değerlendirilir: pencere kabuğa hiç yazılmıyorsa gruplamaya
     gerek kalmayabilir.

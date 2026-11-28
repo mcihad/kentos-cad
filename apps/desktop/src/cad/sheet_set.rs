@@ -17,7 +17,8 @@ use kentos_ui::icon::icon;
 use kentos_ui::widget::Dialog as Frame;
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
 
@@ -40,8 +41,41 @@ pub enum Event {
     Close,
 }
 
-fn msg(e: Event) -> Message {
-    Message::SheetSet(e)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct SheetSetWindow;
+pub static WINDOW: SheetSetWindow = SheetSetWindow;
+
+impl DialogWindow for SheetSetWindow {
+    fn id(&self) -> &'static str {
+        "sheet_set"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.sheet_set_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.sheet_set_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.sheet_set_control(control)
+    }
+
+    fn closed(&self, app: &mut App) {
+        app.sheet_set = None;
+    }
 }
 
 fn reason_words(r: AffectReason) -> &'static str {
@@ -89,7 +123,7 @@ impl App {
                     set: output,
                     chosen,
                 });
-                self.dialog = Some(Dialog::SheetSet);
+                self.show(&WINDOW);
             }
             kentos_commands::CommandResult::Failed { error } => self.warn(error.message),
             _ => {}

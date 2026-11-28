@@ -25,7 +25,8 @@ use kentos_ui::widget::tree_view::{Check, check_box};
 use kentos_ui::widget::{Dialog as Frame, Elided};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
 
@@ -64,8 +65,41 @@ pub enum Event {
     Cancel,
 }
 
-fn msg(event: Event) -> Message {
-    Message::LayerPurge(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct LayerPurgeWindow;
+pub static WINDOW: LayerPurgeWindow = LayerPurgeWindow;
+
+impl DialogWindow for LayerPurgeWindow {
+    fn id(&self) -> &'static str {
+        "layer_purge"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        PURGE_TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.layer_purge_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.layer_purge_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.layer_purge_control(control)
+    }
+
+    fn closed(&self, app: &mut App) {
+        app.layer_purge = None;
+    }
 }
 
 /// “2 katman, 1 grup, 3 sembol”: the counts that are not naught.
@@ -139,7 +173,7 @@ impl App {
             })
             .collect();
         self.layer_purge = Some(Window { found, checked });
-        self.dialog = Some(Dialog::LayerPurge);
+        self.show(&WINDOW);
     }
 
     /// Removes the checked ones nothing staying uses, and says what went.

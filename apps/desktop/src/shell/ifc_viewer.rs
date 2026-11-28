@@ -25,6 +25,7 @@ use kentos_model_view_ui::{Host, Out, Stage, Viewer};
 use kentos_ui::widget::Dialog as Frame;
 
 use crate::app::{App, Dialog, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::traces::Control;
 use crate::windows::{OwnWindow, Surface};
 
@@ -81,8 +82,41 @@ pub enum Event {
     },
 }
 
-fn msg(event: Event) -> Message {
-    Message::IfcViewer(event)
+pub fn msg(event: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, event))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct IfcViewerWindow;
+pub static WINDOW: IfcViewerWindow = IfcViewerWindow;
+
+impl DialogWindow for IfcViewerWindow {
+    fn id(&self) -> &'static str {
+        "ifc_viewer"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.ifc_viewer_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.ifc_viewer_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.ifc_viewer_control(control)
+    }
+
+    fn closed(&self, app: &mut App) {
+        app.ifc_viewer_gone();
+    }
 }
 
 static NEXT: AtomicU64 = AtomicU64::new(1);
@@ -627,7 +661,7 @@ impl OwnWindow for IfcView {
     }
 
     fn dialog(&self) -> Dialog {
-        Dialog::IfcViewer
+        Dialog::Own(crate::dialogs::Shown(&WINDOW))
     }
 
     fn is_open(&self, app: &App) -> bool {

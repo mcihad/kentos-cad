@@ -221,16 +221,12 @@ pub enum Dialog {
     Share,
     /// Blok oluştur's window (blocks.rs, docs/adr/0144); the window is `App::blocks`.
     BlockDefine,
-    /// Blok öznitelikleri (block_attributes.rs, docs/adr/0144 §7); the window is `App::block_attributes`.
-    BlockAttributes,
     /// Blok kartı (block_card.rs, docs/adr/0317 §4); the window is `App::block_card`.
     BlockCard,
     BlockParameterGroups,
     BlockTypeValues,
     /// Blok çizelgesi (block_schedule.rs, docs/adr/0317 §3); the window is `App::block_schedule`.
     BlockSchedule,
-    /// Bul ve değiştir (find_replace.rs, docs/adr/0145 §6); the window is `App::find_replace`.
-    FindReplace,
     /// Parametreler (parameters_window.rs, docs/adr/0338 §1); the window is `App::parameters_window`.
     Parameters,
     /// Read-only impact of the current block editor draft.
@@ -244,31 +240,21 @@ pub enum Dialog {
     ServiceAdd,
     /// Servisten veri al (services/feed_window.rs).
     Feed,
-    /// Katman durumları (layer_states.rs, docs/adr/0177 §4); the window is `App::layer_states_window`.
-    LayerStates,
     /// 3B görünüm (scene3d_window.rs, plan/road.md Y12.3d); the window is `App::scene3d_window`.
     Scene3d,
-    /// IFC modeli (ifc_viewer.rs, plan/ifc-uyum.md IFC-12); the window is `App::ifc_viewer`.
-    IfcViewer,
     /// Yazı stilleri and Ölçü stilleri (annotation_styles.rs, docs/adr/0183 §5); the window is
     /// `App::annotation_styles`.
     AnnotationStyles,
     /// Tablo stilleri (table_style_window.rs, docs/adr/1127 §4); the window is `App::table_style_window`.
     TableStyleDefs,
-    /// Pafta seti (sheet_set.rs, docs/adr/0347 §1); the window is `App::sheet_set`.
-    SheetSet,
     /// Dış başvurular (xrefs_window.rs, docs/adr/0348 §5); its state is `App::xrefs`.
     Xrefs,
     /// Seçili katmanlarda önle's layers (overlap_layers_window.rs, GIS-050); the layers are `App::overlap_layers`.
     OverlapLayers,
     /// Dış başvuru ekle (xrefs_window.rs); its choices are `App::xrefs.attach`.
     XrefAttach,
-    /// Kullanılmayanları temizle (layer_purge.rs, docs/adr/0177 §5); the window is `App::layer_purge`.
-    LayerPurge,
     /// Başka çizimden al (drawing_exchange.rs, docs/adr/0193 §2); the window is `App::take_from`.
     TakeFrom,
-    /// Katman listesi (layer_list.rs, docs/adr/0177 §6); the window is `App::layer_list`.
-    LayerList,
     /// Yazı tipleri (font_report.rs, docs/adr/0324 §5).
     FontReport,
     /// Alan ekle, Numarala and Yazı denetimi (text_tools.rs, docs/adr/0325 §4); the windows are `App::text_tools`.
@@ -477,13 +463,10 @@ pub enum Message {
     /// Bloklar panel (blocks_panel.rs).
     BlocksPanel(crate::blocks_panel::Event),
     Navigator(crate::navigator::Event),
-    /// Blok öznitelikleri's window (block_attributes.rs).
-    BlockAttributes(crate::block_attributes::Event),
     BlockCard(crate::block_card::Event),
     BlockParameterGroups(crate::block_parameter_groups::Event),
     BlockTypeValues(crate::block_type_values::Event),
     BlockSchedule(crate::block_schedule::Event),
-    FindReplace(crate::find_replace::Event),
     ReviewNotes(crate::review_window::Event),
     StandardInstall(crate::standard_install::Event),
     /// Parametreler's window (parameters_window.rs, docs/adr/0338 §1).
@@ -498,25 +481,18 @@ pub enum Message {
     InfoCard(crate::info_card::Event),
     /// Ölçü kutusu: Kopyala and × (measure_box.rs, docs/adr/9328).
     MeasureBox(crate::measure_box::Event),
-    /// Katman durumları's window and Katman durumları ▾ (layer_states.rs).
-    LayerStates(crate::layer_states::Event),
     /// Resim olarak kaydet from a window's picture (picture.rs, docs/adr/0937): where it goes is asked.
     SavePicture(kentos_ui::widget::picture::Saved),
     /// The picture written (its path and size), or why not; none when the file was not chosen.
     PictureWritten(Option<Result<(std::path::PathBuf, u32, u32), String>>),
     /// An event of 3B görünüm (scene3d_window.rs, plan/road.md Y12.3d).
     Scene3d(crate::scene3d_window::Event),
-    /// An event of IFC modeli (ifc_viewer.rs, plan/ifc-uyum.md IFC-12).
-    IfcViewer(crate::ifc_viewer::Event),
     AnnotationStyles(crate::annotation_styles::Event),
     TableStyleDefs(crate::table_style_window::Event),
-    SheetSet(crate::sheet_set::Event),
     Xrefs(crate::xrefs_window::Event),
     XrefWatch(crate::xrefs_watch::Event),
     /// The card of a write the bonds refused (bond_notice.rs, docs/adr/0790 §2).
     BondNotice(crate::bond_notice::Event),
-    LayerPurge(crate::layer_purge::Event),
-    LayerList(crate::layer_list::Event),
     FontReport(crate::font_report::Event),
     TextTools(crate::text_tools::Event),
     LeaderTools(crate::leader_tools::Event),

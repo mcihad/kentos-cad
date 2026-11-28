@@ -377,7 +377,7 @@ fn zone_screens() {
         app.apply_settings();
         let _ = app.update(Message::WindowResized(Size::new(1440.0, 900.0)));
         let path = exported_with_compartments(&mut app, &format!("resim-{name}"));
-        let _ = app.update(Message::IfcViewer(crate::ifc_viewer::Event::Open(
+        let _ = app.update(crate::ifc_viewer::msg(crate::ifc_viewer::Event::Open(
             path.clone(),
         )));
         app.ifc_viewer_read_now();
@@ -393,7 +393,7 @@ fn zone_screens() {
                 .position(|o| o.class == "IfcSpace" && o.label.contains("Kazan"))
                 .expect("the room")
         };
-        let _ = app.update(Message::IfcViewer(crate::ifc_viewer::Event::Viewer(
+        let _ = app.update(crate::ifc_viewer::msg(crate::ifc_viewer::Event::Viewer(
             V::Choose(Some(boiler)),
         )));
         let mut apart = Snapshot::new(Size::new(1400.0, 860.0)).expect("a renderer");

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Moves a window of the plain shape onto the shell's window interface (plan/bakim.md BK-30, docs/kilavuz §9.7a): its
-variants of Dialog and Message and its arms in the update, the view, the traces and the command runner go; the
+variants of Dialog and Message, its arms in the update, the view, the traces and the command runner and its one plain arm of the closing go; the
 window's file takes a `WINDOW` that says them, and the list at the crate's root (dialog_list.rs) a row. The window's
 state stays where it is. Plain shape: a unit variant of Dialog, `Message::V(module::Event)`, `fn msg` in the window's
 file, and arms that only call `self.<prefix>_view()`, `_event(event)`, `_control(control)` and a title.
@@ -51,6 +51,21 @@ def move(variant, module, prefix):
         command, open_fn = opener.group(1), opener.group(2)
         cmd = cmd[:opener.start()] + cmd[opener.end():]
         (D / 'shell/app/commands.rs').write_text(cmd)
+    # what the shell did when it closed the window: one plain arm moves with it
+    closing = D / 'shell/cloud/mod.rs'
+    ct = closing.read_text()
+    closes = re.findall(r'^(\s+Some\(Dialog::' + variant + r'\)( if [^=]+)? => ([^\n{]+),\n)', ct, re.M)
+    closed = ''
+    if len(closes) == 1 and not closes[0][1]:
+        ct = ct.replace(closes[0][0], '', 1)
+        closing.write_text(ct)
+        closed = f'''
+    fn closed(&self, app: &mut App) {{
+        {closes[0][2].replace('self.', 'app.')};
+    }}
+'''
+    elif closes:
+        print(f'{variant}: its closing has a condition or several arms; left in shell/cloud/mod.rs:', [c[0].strip() for c in closes])
     # the window's own file
     old_msg = re.search(r'fn msg\((\w+): Event\) -> Message \{\n    Message::' + variant + r'\(\1\)\n\}\n', w)
     assert old_msg, 'fn msg'
@@ -95,11 +110,10 @@ impl DialogWindow for {type_name} {{
     fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {{
         app.{control_fn}(control)
     }}
-}}
+{closed}}}
 '''
     w = w[:old_msg.start()] + block + w[old_msg.end():]
-    w = w.replace(f'Some(Dialog::{variant})', 'Some(Dialog::Own(crate::dialogs::Shown(&WINDOW)))')
-    assert f'Dialog::{variant}' not in w, 'the variant is still named in the window'
+    w = w.replace(f'Dialog::{variant}', 'Dialog::Own(crate::dialogs::Shown(&WINDOW))')
     last_use = [m for m in re.finditer(r'^use [^;]+;\n', w, re.M)][-1]
     w = w[:last_use.end()] + 'use crate::dialogs::{DialogEvent, DialogWindow};\n' + w[last_use.end():]
     wf.write_text(w)

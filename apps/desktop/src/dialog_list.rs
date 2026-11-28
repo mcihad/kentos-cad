@@ -16,4 +16,11 @@ pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::style_impact::WINDOW,
     &crate::views::WINDOW,
     &crate::propose_window::WINDOW,
+    &crate::layer_purge::WINDOW,
+    &crate::layer_list::WINDOW,
+    &crate::sheet_set::WINDOW,
+    &crate::find_replace::WINDOW,
+    &crate::block_attributes::WINDOW,
+    &crate::layer_states::WINDOW,
+    &crate::ifc_viewer::WINDOW,
 ];

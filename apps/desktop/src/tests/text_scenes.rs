@@ -105,7 +105,7 @@ fn find_window(app: &mut App) {
         FindEvent::Replace("Parsel *".into()),
         FindEvent::Wildcard(true),
     ] {
-        let _ = app.update(Message::FindReplace(event));
+        let _ = app.update(crate::find_replace::msg(event));
     }
 }
 

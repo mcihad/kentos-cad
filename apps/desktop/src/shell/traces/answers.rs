@@ -55,7 +55,6 @@ impl App {
         self.dialog.map(|d| match d {
             Dialog::Exchange => self.exchange_trace_title(),
             Dialog::BlockDefine => crate::blocks::DEFINE_TITLE.to_owned(),
-            Dialog::BlockAttributes => crate::block_attributes::ATTRIBUTES_TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::AttributeValues) => {
                 crate::attribute_values::VALUES_TITLE.to_owned()
             }
@@ -63,7 +62,6 @@ impl App {
             Dialog::BlockParameterGroups => crate::block_parameter_groups::TITLE.to_owned(),
             Dialog::BlockTypeValues => crate::block_type_values::TITLE.to_owned(),
             Dialog::BlockSchedule => crate::block_schedule::SCHEDULE_TITLE.to_owned(),
-            Dialog::FindReplace => crate::find_replace::FIND_TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::LayerMerge) => {
                 crate::layer_merge::MERGE_TITLE.to_owned()
             }
@@ -100,7 +98,6 @@ impl App {
             Dialog::PhotoViewer => crate::attachments::VIEWER_TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::Labelling) => crate::labelling::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::Scenario) => self.scenario_title(),
-            Dialog::LayerStates => crate::layer_states::STATES_TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::Forms) => crate::forms::designer::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::FormEntry) => crate::forms::entry::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::Relations) => crate::forms::relations::TITLE.to_owned(),
@@ -124,7 +121,6 @@ impl App {
                 crate::surface_analysis_window::TITLE.to_owned()
             }
             Dialog::Scene3d => crate::scene3d_window::TITLE.to_owned(),
-            Dialog::IfcViewer => crate::ifc_viewer::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::TableStyles) => {
                 crate::forms::table_styles::TITLE.to_owned()
             }
@@ -142,7 +138,6 @@ impl App {
             Dialog::Gis(gis::GisDialogKind::FormAudit) => crate::forms::audit::TITLE.to_owned(),
             Dialog::AnnotationStyles => self.annotation_styles_title().to_owned(),
             Dialog::TableStyleDefs => crate::table_style_window::TITLE.to_owned(),
-            Dialog::SheetSet => crate::sheet_set::TITLE.to_owned(),
             Dialog::Xrefs => crate::xrefs_window::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::FeaturesCode) => {
                 crate::features_window::TITLE.to_owned()
@@ -169,9 +164,7 @@ impl App {
                 crate::stockpile_window::TITLE.to_owned()
             }
             Dialog::XrefAttach => crate::xrefs_window::ATTACH_TITLE.to_owned(),
-            Dialog::LayerPurge => crate::layer_purge::PURGE_TITLE.to_owned(),
             Dialog::TakeFrom => crate::drawing_exchange::TAKE_TITLE.to_owned(),
-            Dialog::LayerList => crate::layer_list::LIST_TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::DataCompare) => {
                 crate::data_compare::COMPARE_TITLE.to_owned()
             }
@@ -202,11 +195,9 @@ impl App {
         match self.dialog {
             Some(Dialog::Exchange) => self.exchange_trace_control(control),
             Some(Dialog::BlockDefine) => self.block_define_control(control),
-            Some(Dialog::BlockAttributes) => self.block_attributes_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::AttributeValues)) => {
                 self.attribute_values_control(control)
             }
-            Some(Dialog::FindReplace) => self.find_replace_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::LayerMerge)) => self.layer_merge_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::LayerTranslate)) => {
                 self.layer_translate_control(control)
@@ -262,7 +253,6 @@ impl App {
             }
             Some(Dialog::Gis(gis::GisDialogKind::Labelling)) => self.labelling_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::Scenario)) => self.scenario_control(control),
-            Some(Dialog::LayerStates) => self.layer_states_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::Forms)) => self.forms_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::FormEntry)) => self.form_entry_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::Relations)) => self.relations_control(control),
@@ -284,7 +274,6 @@ impl App {
                 self.surface_analysis_control(control)
             }
             Some(Dialog::Scene3d) => self.scene3d_control(control),
-            Some(Dialog::IfcViewer) => self.ifc_viewer_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::TableStyles)) => {
                 self.table_styles_control(control)
             }
@@ -297,10 +286,7 @@ impl App {
             Some(Dialog::Gis(gis::GisDialogKind::Domains)) => self.domains_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::FormAudit)) => self.form_audit_control(control),
             Some(Dialog::AnnotationStyles) => self.annotation_styles_control(control),
-            Some(Dialog::LayerPurge) => self.layer_purge_control(control),
             Some(Dialog::TakeFrom) => self.take_from_control(control),
-            Some(Dialog::LayerList) => self.layer_list_control(control),
-            Some(Dialog::SheetSet) => self.sheet_set_control(control),
             Some(Dialog::Xrefs | Dialog::XrefAttach) => self.xrefs_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::FeaturesCode)) => {
                 self.features_code_control(control)

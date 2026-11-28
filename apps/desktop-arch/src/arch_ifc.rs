@@ -233,7 +233,7 @@ impl ArchIfcApp for App {
 
     /// The file written, with Görüntüle: it opens in IFC modeli (ifc_viewer.rs, plan/ifc-uyum.md IFC-12).
     fn offer_ifc_view(&mut self, path: PathBuf, title: String) {
-        let open = Message::IfcViewer(crate::ifc_viewer::Event::Open(path.clone()));
+        let open = crate::ifc_viewer::msg(crate::ifc_viewer::Event::Open(path.clone()));
         self.toast(
             kentos_ui::widget::Toast::success(title)
                 .body(path.display().to_string())

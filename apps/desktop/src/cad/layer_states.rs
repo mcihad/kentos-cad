@@ -32,7 +32,8 @@ use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::{Dialog as Frame, Elided};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
 
@@ -101,8 +102,41 @@ pub enum Event {
     Close,
 }
 
-fn msg(event: Event) -> Message {
-    Message::LayerStates(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct LayerStatesWindow;
+pub static WINDOW: LayerStatesWindow = LayerStatesWindow;
+
+impl DialogWindow for LayerStatesWindow {
+    fn id(&self) -> &'static str {
+        "layer_states"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        STATES_TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.layer_states_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.layer_states_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.layer_states_control(control)
+    }
+
+    fn closed(&self, app: &mut App) {
+        app.layer_states_window = None;
+    }
 }
 
 impl App {
@@ -383,7 +417,7 @@ impl App {
             locks: false,
             styles: true,
         });
-        self.dialog = Some(Dialog::LayerStates);
+        self.show(&WINDOW);
     }
 
     /// Chooses the state `id`: its name and parts come into the fields.
@@ -660,7 +694,6 @@ impl App {
 mod tests {
     use kentos_domain::layer_states::LayerStateParts;
 
-    use crate::app::Message;
     use crate::files_testing::{app_with_drawing, last_said};
 
     #[test]
@@ -693,7 +726,7 @@ mod tests {
         style.color = "#4F8EF7".to_owned();
         doc.set_layer_style(&parsel, style, "Katman stili");
         doc.toggle_layer_locked(&parsel);
-        let _ = app.update(Message::LayerStates(super::Event::Apply(id)));
+        let _ = app.update(crate::layer_states::msg(super::Event::Apply(id)));
         assert_eq!(
             last_said(&app),
             "“İlk hâl” katman durumu uygulandı: 1 kilit, 1 stil değişti."

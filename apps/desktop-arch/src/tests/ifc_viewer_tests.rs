@@ -20,7 +20,7 @@ use crate::ifc_viewer::Event;
 use crate::scene3d_building_tests::{arguments, building, open};
 
 fn send(app: &mut App, e: Event) {
-    let _ = app.update(Message::IfcViewer(e));
+    let _ = app.update(crate::ifc_viewer::msg(e));
 }
 
 /// The open drawing written as IFC into a folder of its own.

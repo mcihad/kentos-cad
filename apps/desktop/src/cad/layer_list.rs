@@ -23,7 +23,8 @@ use kentos_ui::widget::Dialog as Frame;
 use kentos_ui::widget::table::{self, Table};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::ribbon_panels::{DRAW_COLORS, LINE_TYPES};
 use crate::traces::Control;
@@ -155,8 +156,41 @@ pub enum Event {
     Close,
 }
 
-fn msg(event: Event) -> Message {
-    Message::LayerList(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct LayerListWindow;
+pub static WINDOW: LayerListWindow = LayerListWindow;
+
+impl DialogWindow for LayerListWindow {
+    fn id(&self) -> &'static str {
+        "layer_list"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        LIST_TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.layer_list_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.layer_list_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.layer_list_control(control)
+    }
+
+    fn closed(&self, app: &mut App) {
+        app.layer_list = None;
+    }
 }
 
 impl App {
@@ -177,7 +211,7 @@ impl App {
             return;
         }
         self.layer_list = Some(Window);
-        self.dialog = Some(Dialog::LayerList);
+        self.show(&WINDOW);
     }
 
     pub(crate) fn layer_list_event(&mut self, event: Event) -> Task<Message> {

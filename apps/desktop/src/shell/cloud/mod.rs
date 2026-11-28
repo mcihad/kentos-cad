@@ -996,7 +996,6 @@ impl App {
             }
             Some(Dialog::BlockReview) => self.block_editor_review_close(),
             Some(Dialog::Scene3d) => self.scene3d_window = None,
-            Some(Dialog::IfcViewer) => self.ifc_viewer_gone(),
             Some(Dialog::BlockReplace) => self.block_replace_close(),
             Some(Dialog::BlockFind) => self.block_find_close_options(),
             Some(Dialog::ArrayFind) => self.array_find_close_dialog(),
@@ -1105,12 +1104,10 @@ impl App {
             // A window over it, a question, then unsaved changes are asked about (style/svgedit/).
             Some(Dialog::SvgEditor) => self.svgedit_close_request(),
             Some(Dialog::BlockDefine) => self.block_define_closed(),
-            Some(Dialog::BlockAttributes) => self.block_attributes = None,
             // Blok ekle's point is dropped; the tool waits for the next.
             Some(Dialog::Gis(gis::GisDialogKind::AttributeValues)) => {
                 self.attribute_values_closed()
             }
-            Some(Dialog::FindReplace) => self.find_replace = None,
             Some(Dialog::Gis(gis::GisDialogKind::LayerMerge)) => self.gis.layer_merge = None,
             Some(Dialog::Gis(gis::GisDialogKind::TimeLayer)) => self.gis.time.layer = None,
             Some(Dialog::Gis(gis::GisDialogKind::Sensors)) => self.gis.time.sensors = None,
@@ -1135,7 +1132,6 @@ impl App {
             }
             Some(Dialog::Gis(gis::GisDialogKind::LayerFields)) => self.gis.layer_fields = None,
             Some(Dialog::Gis(gis::GisDialogKind::TopologyRules)) => self.gis.topology_rules = None,
-            Some(Dialog::LayerStates) => self.layer_states_window = None,
             // Sil's question first, then the window.
             Some(Dialog::AnnotationStyles)
                 if self.annotation_styles.as_ref().is_some_and(|w| w.asking()) =>
@@ -1146,11 +1142,8 @@ impl App {
             }
             Some(Dialog::AnnotationStyles) => self.annotation_styles = None,
             Some(Dialog::TableStyleDefs) => self.table_style_window = None,
-            Some(Dialog::SheetSet) => self.sheet_set = None,
             Some(Dialog::Xrefs | Dialog::XrefAttach) => self.xrefs = Default::default(),
-            Some(Dialog::LayerPurge) => self.layer_purge = None,
             Some(Dialog::TakeFrom) => self.take_from = None,
-            Some(Dialog::LayerList) => self.layer_list = None,
             Some(Dialog::Gis(gis::GisDialogKind::DataCompare)) => self.gis.data_compare = None,
             // A module's window keeps what it opened apart from the dialog (Kayıtlı ölçüleri denetle, cogo.rs).
             Some(Dialog::Module(d)) => {
