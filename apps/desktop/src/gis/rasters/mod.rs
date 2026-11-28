@@ -286,7 +286,10 @@ impl crate::app::App {
 
     /// Koordinat oku's points: their rasters' values read off the thread.
     pub(crate) fn raster_values_tasks(&mut self) -> Task<crate::app::Message> {
-        let points = std::mem::take(&mut self.raster_values_wanted);
+        let points = self.asked.take(|ask| match ask {
+            crate::asked::Ask::RasterValues(p) => Ok(p),
+            other => Err(other),
+        });
         Task::batch(
             points
                 .into_iter()

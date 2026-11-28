@@ -406,9 +406,6 @@ düzenlenir.
     onlara adıyla bakar), stil pencereleri (Katman stili, Stil yöneticisi, Lejant, Sembol tasarımcısı, SVG
     düzenleyici), Ölçü stilleri, sayı taşıyan iki kol, iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
     `Module`. Modül pencereleri de aynı arayüze geçince `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar.
-    Düz biçimde olup ileti adı ya da durumu ortak olanlar (TakeFrom, Scene3d, BlockFind, ArrayFind, Exchange,
-    BlockDefine, tablolar, Parametreler), sonra ötekiler (iç içe türler, birkaç kolu paylaşan durumlar) elle. Modül pencereleri de
-    (`ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar).
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
 - [~] **BK-32** (C3) Komut tablosu: `(kimlik, işleyici, açık mı, işaretli mi)`; `App::run`'ın zinciri ve 328 kolu
   tabloya döner.
@@ -419,7 +416,11 @@ düzenlenir.
   - [ ] Özelliğin komutları kendi dosyasında satır satır (kimlik, işleyici, açık mı, işaretli mi); `run`, `checked`
     ve `available`'daki 246 + 46 + 36 metin kolu ve sıraya bağlı zincir ona döner. Ölçüm: `run`'ın büyük eşleşmesinde
     114 kol tek çağrı, 66'sı parametreli tek çağrı, 48'i gövde.
-- [ ] **BK-33** (C4) İleti sonrası kancalar açık bir listede; altı `*_wanted` alanı tek kuyruk.
+- [~] **BK-33** (C4) İleti sonrası kancalar açık bir listede; altı `*_wanted` alanı tek kuyruk.
+  - [x] Tek kuyruk (`shell/asked.rs`, `App::asked`): aracın güncellemeden sonra yapılmasını istediği altı iş (metin
+    dosyası, resim dosyası, raster değerleri, nokta bulutu sorgusu, ağ sorusu, komut) `Ask`'ın altı koludur; her kanca
+    kendininkini istenen sırayla alır, çizimden çıkılınca kuyruk tek satırla boşalır. `App` altı alan kısaldı.
+  - [ ] İleti sonrası kancaların sırası açık bir listede.
 - [ ] **BK-34** (C5) Gerçek modül ağacı: `shell/mod.rs`, `cad/mod.rs`, `gis/mod.rs`; `native/application`'da beş
   klasör modülü.
 - [ ] **BK-35** (C5) Kabuktaki modül dalları profile taşınır; `module_deps.baseline.json` azalır.

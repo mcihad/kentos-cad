@@ -122,7 +122,10 @@ pub fn words(f: &Facts, format: &Format) -> String {
 impl App {
     /// XYZ sor's places: the shown clouds under each read off the thread.
     pub(crate) fn cloud_query_tasks(&mut self) -> Task<Message> {
-        let wanted = std::mem::take(&mut self.cloud_query_wanted);
+        let wanted = self.asked.take(|ask| match ask {
+            crate::asked::Ask::CloudQuery(at, reach) => Ok((at, reach)),
+            other => Err(other),
+        });
         Task::batch(
             wanted
                 .into_iter()

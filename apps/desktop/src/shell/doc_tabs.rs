@@ -610,7 +610,8 @@ mod tests {
             }
             let _ = app.start_tool("placeTextFile");
             // Do not request a second file while driving the deliberately delayed first reply.
-            app.text_file_wanted = false;
+            app.asked
+                .drop_those(|ask| matches!(ask, crate::asked::Ask::TextFile));
             let before = app.session.prompt().text();
             let snapshot = app.document.as_ref().unwrap().model.to_snapshot_v2();
             drive(&mut app, late);
@@ -623,7 +624,7 @@ mod tests {
                 app.document.as_ref().unwrap().model.to_snapshot_v2(),
                 snapshot
             );
-            app.text_file_wanted = true;
+            app.asked.push(crate::asked::Ask::TextFile);
             let valid = app.text_file_tasks();
             drive(&mut app, valid);
             assert!(

@@ -370,6 +370,9 @@ mod message_log;
 mod modes;
 #[path = "shell/module_parts.rs"]
 pub mod module_parts;
+// What a tool asked the host to do once the update is over (plan/bakim.md BK-33).
+#[path = "shell/asked.rs"]
+pub mod asked;
 // The shell's own windows as it knows them (plan/bakim.md BK-30), and the program's list of them.
 mod dialog_list;
 #[path = "shell/dialogs.rs"]

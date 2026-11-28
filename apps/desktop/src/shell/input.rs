@@ -32,6 +32,7 @@ use kentos_interaction::{
 use kentos_render_wgpu::Camera;
 
 use crate::app::{App, COMMAND_INPUT, Message};
+use crate::asked::Ask;
 use crate::catalog::{Standing, catalog};
 use crate::keys::{self, KeyPress};
 use crate::viewport;
@@ -229,13 +230,8 @@ impl App {
         self.pan_recorded = false;
         self.scale_field = None;
         self.command_input.clear();
-        self.text_file_wanted = false;
-        self.image_file_wanted = false;
-        self.raster_values_wanted.clear();
-        self.cloud_query_wanted.clear();
+        self.asked.clear();
         self.gis.data_info.wanted.clear();
-        self.network_wanted.clear();
-        self.command_wanted.clear();
         self.form_on_create = None;
         self.gis.attribute_values = None;
         self.block_define_closed();
@@ -341,18 +337,18 @@ impl App {
                 // Blok ekle's point: the block's attribute values are asked (attribute_values.rs).
                 ViewChange::AttributeValues(block) => self.open_attribute_values(block),
                 // Metin dosyası yerleştir's file: the dialog opens after the update (text_file.rs).
-                ViewChange::OpenTextFile => self.text_file_wanted = true,
-                ViewChange::OpenImageFile => self.image_file_wanted = true,
+                ViewChange::OpenTextFile => self.asked.push(Ask::TextFile),
+                ViewChange::OpenImageFile => self.asked.push(Ask::ImageFile),
                 // Koordinat oku: the rasters' values under the point, read off the thread (rasters/).
-                ViewChange::RasterValues(p) => self.raster_values_wanted.push(p),
+                ViewChange::RasterValues(p) => self.asked.push(Ask::RasterValues(p)),
                 // XYZ sor: the clouds' nearest point, read off the thread (pointclouds/query.rs).
-                ViewChange::CloudQuery { at, reach } => self.cloud_query_wanted.push((at, reach)),
+                ViewChange::CloudQuery { at, reach } => self.asked.push(Ask::CloudQuery(at, reach)),
                 // Ağ analizi: a question to a network, asked on the network thread (networks/).
-                ViewChange::Network(ask) => self.network_wanted.push(*ask),
+                ViewChange::Network(ask) => self.asked.push(Ask::Network(*ask)),
                 // A network analysis' run: İşlemler's history keeps it (processing/analyses.rs, docs/adr/9334).
                 ViewChange::Ran(run) => self.analysis_ran(*run),
                 // A command the tool asks for (Ağlar from the network tools).
-                ViewChange::Command(id) => self.command_wanted.push(id),
+                ViewChange::Command(id) => self.asked.push(Ask::Command(id)),
                 // Köşelere koordinat yaz's schedule hangs from the cursor (docs/adr/0185 §1).
                 ViewChange::PlaceTable(table, label) => self.place_table(*table, label),
                 // Bilgi's card moves to the object clicked, or closes (info_card.rs, docs/adr/0225 §5).

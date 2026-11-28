@@ -6,7 +6,10 @@ use super::*;
 impl App {
     /// The commands the tools asked for, run after the update.
     pub(crate) fn command_tasks(&mut self) -> Task<Message> {
-        let ids = std::mem::take(&mut self.command_wanted);
+        let ids = self.asked.take(|ask| match ask {
+            crate::asked::Ask::Command(id) => Ok(id),
+            other => Err(other),
+        });
         Task::batch(ids.into_iter().map(|id| self.run(id)).collect::<Vec<_>>())
     }
 

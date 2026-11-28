@@ -46,7 +46,8 @@ fn opened(app: &mut App) {
 fn inserting(app: &mut App) {
     opened(app);
     run(app, "tool.imageInsert");
-    app.image_file_wanted = false;
+    app.asked
+        .drop_those(|ask| matches!(ask, crate::asked::Ask::ImageFile));
     app.image_file_given(Some((
         "logo.png".to_owned(),
         Some("logo.png".to_owned()),

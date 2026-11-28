@@ -8,11 +8,12 @@
 use iced::Task;
 
 use crate::app::{App, Message, Picker};
+use crate::asked::Ask;
 
 impl App {
     /// The file dialog the tool asked for, once.
     pub(crate) fn text_file_tasks(&mut self) -> Task<Message> {
-        if !std::mem::take(&mut self.text_file_wanted) {
+        if !self.asked.took(|ask| matches!(ask, Ask::TextFile)) {
             return Task::none();
         }
         let task = match &self.picker {
@@ -56,7 +57,7 @@ impl App {
     /// Resim ekle's file dialog (docs/adr/0192 §5), once: a PNG or JPEG, its
     /// path kept for Bağlı.
     pub(crate) fn image_file_tasks(&mut self) -> Task<Message> {
-        if !std::mem::take(&mut self.image_file_wanted) {
+        if !self.asked.took(|ask| matches!(ask, Ask::ImageFile)) {
             return Task::none();
         }
         let task = match &self.picker {

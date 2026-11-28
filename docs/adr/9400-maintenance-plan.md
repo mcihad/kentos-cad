@@ -348,6 +348,18 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   - **Sonra:** `Dialog`'un kalan kolları ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
     gruplaması (BK-31) bu arayüzle birlikte yeniden değerlendirilir: pencere kabuğa hiç yazılmıyorsa gruplamaya
     gerek kalmayabilir.
+- **BK-33, ilk adım (29 Kasım 2026): ertelenen işlerin tek kuyruğu.** Bir araç, güncelleme bitince yapılacak işi
+  kabuktan ister (dosya penceresi açmak, iş parçacığında değer okumak, ağa soru sormak, komut çalıştırmak). Bunlar
+  `App`'in altı ayrı alanındaydı (`text_file_wanted`, `image_file_wanted`, `raster_values_wanted`,
+  `cloud_query_wanted`, `network_wanted`, `command_wanted`): her biri ayrı kurulur, çizimden çıkılırken altı satırla
+  ayrı ayrı temizlenirdi; yedinci bir iş yedi yere dokunurdu.
+  - **Karar.** Tek kuyruk: `shell/asked.rs`'te `Ask` (altı kol) ve `Asked` (`push`, `take`, `took`, `clear`);
+    `App::asked`. Her kanca kendi kolunu istenen sırayla alır (`take`), ötekiler kuyrukta kendi kancasını bekler;
+    çizimden çıkılınca kuyruk tek satırla boşalır. Kancaların sırası değişmedi, bu yüzden davranış da değişmedi:
+    aynı türden işler eskiden de kendi alanında istenen sırayla dururdu.
+  - **Sınama.** Kuyruğun kendi sınaması (her kanca kendininkini sırayla alır, alınmayan kalır); masaüstünün tamamı
+    (2 618), dört modül paketi ve hepsi bir arada program yeşil. Ağ araçlarının sorusunu CBS paketi kendi kancasında
+    alır (`kentos_desktop::asked::Ask::Network`).
 - **BK-21'in sonucu.** Bir komutun elle yazıldığı yerler 11–15'ten altıya indi: (1) kimlik sabiti ve türleri
   (sözleşme dosyası), (2) komut tablosunda bir satır (kimlik, sürüm, kim çalıştırır, girdi, çıktı, plan),
   (3) kataloğun konusundaki dosyada tanım işlevi ve parçanın sıra listesinde adı, (4) yetenekler, (5) işleyicinin

@@ -693,18 +693,9 @@ pub struct App {
     pub(crate) text_tools: crate::text_tools::TextTools,
     /// Kol ekle, Kol sil, Hizala and Kılavuz stilleri (leader_tools.rs, docs/adr/0326 §5).
     pub(crate) leader_tools: crate::leader_tools::LeaderTools,
-    /// Metin dosyası yerleştir asked for its file: the dialog opens after the update (text_file.rs).
-    pub(crate) text_file_wanted: bool,
-    /// Koordinat oku's points whose rasters' values are to be read (docs/adr/0204 §8).
-    pub(crate) raster_values_wanted: Vec<kentos_interaction::Vec2>,
-    /// XYZ sor's places and reaches whose clouds are to be read (docs/adr/0207 §7).
-    pub(crate) cloud_query_wanted: Vec<(kentos_interaction::Vec2, f64)>,
-    /// The network tools' questions, asked after the update (networks/, docs/adr/0209 §12).
-    pub network_wanted: Vec<kentos_interaction::network::NetworkAsk>,
-    /// Commands a tool asked the host to run (Ağlar from the network tools).
-    pub(crate) command_wanted: Vec<&'static str>,
-    /// Resim ekle asked for a picture file (docs/adr/0192 §5).
-    pub(crate) image_file_wanted: bool,
+    /// What a tool asked the host to do once the update is over (asked.rs): file dialogs, values read off the
+    /// thread, the network tools' questions, commands to run.
+    pub asked: crate::asked::Asked,
     pub(crate) text_field_select: bool,
     pub(crate) text_field_release: bool,
     /// Öznitelikler's closed sections, by id, while the app runs (the web's `collapsed`).
