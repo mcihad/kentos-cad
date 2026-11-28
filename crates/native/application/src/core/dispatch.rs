@@ -1,250 +1,195 @@
-//! The command registry's part of the drawing's core commands (docs/adr/8054 §9): `core_commands!` calls `$then!(module, InputType)`
-//! for one of them, else gives `$else`. The registry (core/registry.rs) chains the parts; the handlers' names are
+//! The command registry's part of the drawing's core commands (docs/adr/8054 §9): `core_commands!` lists each command
+//! with its handler's module and calls `$then!(module, InputType)` for one of them, else gives `$else`. A command's input
+//! type is the table's (`kentos_commands::inputs`), not written again here. The registry (core/registry.rs) chains the parts; the handlers' names are
 //! resolved where the registry calls it.
 
 macro_rules! core_commands {
     ($command:expr, $then:ident, $else:expr) => {
+        crate::core_dispatch::core_rows!(
+            $command, $then, $else;
+            CAD_POLYGON_CREATE => polygon;
+            CAD_LINE_CREATE => line;
+            CAD_POLYLINE_CREATE => polyline;
+            CAD_ENTITIES_DELETE => delete;
+            CAD_POINT_CREATE => point;
+            CAD_DONUT_CREATE => donut_create;
+            CAD_CIRCLE_CREATE => circle;
+            CAD_ARC_CREATE => arc;
+            CAD_ENTITIES_TRANSFORM => transform;
+            CAD_ENTITIES_EDIT => edit;
+            CAD_ENTITIES_ARRAY => array;
+            CAD_ENTITIES_CREATE => create;
+            CAD_ENTITIES_SET => set;
+            CAD_BLOCKS_DEFINE => blocks_define;
+            CAD_BLOCKS_EDIT => blocks_edit;
+            FILE_IMPORT_LANDXML => file_import_landxml;
+            CAD_ENTITIES_GRADE => entities_grade;
+            CAD_ENTITIES_RAISE => entities_raise;
+            CAD_ENTITIES_DRAPE => entities_drape;
+            CAD_PROFILES_COMPARE => profiles_compare;
+            CAD_PROFILES_CARRY => profiles_carry;
+            CAD_ENTITIES_OFFSET => offset;
+            CAD_POINTS_CONSTRUCT => points_construct;
+            CAD_CURVES_CONSTRUCT => curves_construct;
+            CAD_SNAP_FIND => snap_find;
+            CAD_ENTITIES_ISOLATE => entities_isolation;
+            CAD_ENTITIES_SELECT => entities_select;
+            CAD_ENTITIES_PICK => entities_pick;
+            CAD_ENTITIES_RELATE => entities_relate;
+            CAD_CRS_TRANSFORM => crs_transform;
+            CAD_ENTITIES_VERTEX => entities_vertex;
+            CAD_RECTANGLE_CREATE => rectangle_create;
+            CAD_POLYGON_REGULAR => polygon_regular;
+            CAD_SECTOR_CREATE => sector_create;
+            CAD_REVCLOUD_CREATE => revcloud_create;
+            CAD_ENTITIES_ADJOIN => adjoin_cmd;
+            CAD_CONSTRUCTIONS_CREATE => constructions;
+            CAD_AREAS_EDIT => areas;
+            CAD_ANNOTATIONS_WRITE => annotations_write;
+            CAD_OBJECTS_DERIVE => objects_derive;
+            CAD_SHAPES_EDIT => shape_edits;
+            CAD_NURBS_CREATE => nurbs;
+            CAD_SHEETS_SET => sheets_set;
+            CAD_NAVIGATOR_READ => navigator;
+            CAD_XREFS_EDIT => xrefs_edit;
+            CAD_XREFS_LIST => xrefs_list;
+            CAD_ASSETS_CHECK => assets_check;
+            CAD_INSERTS_CLIP => inserts_clip;
+            CAD_EXTRACT_RUN => extract_run;
+            CAD_EXTRACT_TABLE => extract_table;
+            CAD_ANNOTATIONS_SCALES => annotations_scales;
+            CAD_ENTITIES_ORDER => entities_order;
+            CAD_ENTITIES_FLATTEN => entities_flatten;
+            CAD_UCS_SET => ucs_set;
+            CAD_ENTITIES_TRIM => entities_trim;
+            CAD_ENTITIES_EXTEND => entities_extend;
+            CAD_ENTITIES_FILLET => entities_fillet;
+            CAD_ENTITIES_CHAMFER => entities_chamfer;
+            CAD_ENTITIES_STRETCH => stretch;
+            CAD_ENTITIES_BREAK => entities_break;
+            CAD_ENTITIES_JOIN => entities_join;
+            CAD_ENTITIES_REVERSE => entities_reverse;
+            CAD_ENTITIES_LENGTHEN => entities_lengthen;
+            CAD_DRAWING_INSPECT => drawing_inspect;
+            CAD_ARRAYS_FIND => arrays_find;
+            CAD_ARRAYS_ADOPT => arrays_adopt;
+            CAD_ARRAYS_EDIT => arrays_edit;
+            CAD_CONSTRAINTS_EDIT => constraints_edit;
+            CAD_CONSTRAINTS_QUERY => constraints_query;
+            CAD_PARAMETERS_EDIT => parameters_edit;
+            CAD_ENTITIES_EXPLODE => entities_explode;
+            CAD_CURVES_EDIT => curves_edit;
+            CAD_ENTITIES_MATCH => entities_match;
+            CAD_ENTITIES_CLEANUP => entities_cleanup;
+            CAD_DRAWING_AUDIT => drawing_audit;
+            CAD_DRAWING_COMPARE => drawing_compare;
+            CAD_DRAWING_TAKE => drawing_take;
+            CAD_DRAWING_REPAIR => drawing_repair;
+            CAD_ENTITIES_COPY => entities_copy;
+            CAD_ENTITIES_PASTE => entities_paste;
+            CAD_ENTITIES_DIVIDE => divide;
+            CAD_ENTITIES_BOUNDARY => entities_boundary;
+            CAD_ENTITIES_HATCH => entities_hatch;
+            CAD_DIMENSIONS_REASSOCIATE => dimensions_reassociate;
+            CAD_DIMENSIONS_CREATE => dimensions_create;
+            CAD_DIMENSIONS_INTERIOR => dimensions_interior;
+            CAD_DIMENSION_SETS_CREATE => dimension_sets_create;
+            CAD_DIMENSION_SETS_EDIT => dimension_sets_edit;
+            CAD_DIMENSION_SETS_QUERY => dimension_sets_query;
+            CAD_DIMENSIONS_EDIT => dimensions_edit;
+            CAD_DIMENSIONS_QUERY => dimensions_query;
+            CAD_FONTS_REPORT => fonts_report;
+            CAD_LEADERS_EDIT => leaders_edit;
+            CAD_HATCHES_EDIT => hatches_edit;
+            CAD_TABLES_EDIT => tables_edit;
+            CAD_TEXTS_EDIT => texts_edit;
+            CAD_TEXTS_CHECK => texts_check;
+            CAD_LABELS_PIN => labels_pin;
+            CAD_LABELS_REPORT => labels_report;
+            CAD_STANDARDS_CHECK => standards_check;
+            CAD_STANDARDS_CONFLICTS => standards_conflicts;
+            CAD_STANDARDS_INSTALL => standards_install;
+            CAD_STANDARDS_EXCEPTIONS => standards_exceptions;
+            CAD_STANDARDS_RESOLVE => standards_resolve;
+            CAD_STANDARDS_PALETTES => standards_palettes;
+            CAD_STANDARDS_APPLY => standards_apply;
+            CAD_PROFILES_APPLY => profiles_apply;
+            CAD_PROFILES_CHECK => profiles_check;
+            CAD_PROFILES_IMPORT => profiles_import;
+            CAD_PROFILES_LIST => profiles_list;
+            CAD_PROFILES_MIGRATE => profiles_migrate;
+            CAD_PROFILES_REMOVE => profiles_remove;
+            CAD_PROFILES_NAMES => profiles_names;
+            CAD_LINE_TYPES_EDIT => line_types_edit;
+            CAD_HATCH_PATTERNS_EDIT => hatch_patterns_edit;
+            CAD_LIBRARY_EDIT => library_edit;
+            CAD_STYLES_IMPACT => styles_impact;
+            CAD_BLOCKS_INSERT => blocks_insert;
+            CAD_BLOCKS_REPLACE => blocks_replace;
+            CAD_BLOCKS_QUERY => blocks_query;
+            CAD_BLOCKS_FIND => blocks_find;
+            CAD_BLOCKS_CONVERT => blocks_convert;
+            CAD_BLOCKS_PARAMETERS => block_params;
+            CAD_BLOCKS_PROXY => blocks_proxy;
+            CAD_BLOCKS_FREEZE => blocks_freeze;
+            FILE_IMPORT_BLOCK => file_import_block;
+            CAD_STYLES_EDIT => styles_edit;
+            CAD_SETTINGS_SET => settings_set;
+            CAD_UNITS_CHANGE => units_change;
+            FILE_IMPORT_DXF => file_import;
+            FILE_IMPORT_DWG => file_import_dwg;
+            FILE_IMPORT_GPKG => file_import_gpkg;
+            FILE_IMPORT_CSV => file_import_csv;
+            FILE_IMPORT_FGB => file_import_fgb;
+            FILE_IMPORT_PARQUET => file_import_parquet;
+            FILE_IMPORT_GML => file_import_gml;
+            FILE_IMPORT_SHP => file_import_shp;
+            FILE_IMPORT_GEOJSON => file_import_geojson;
+            FILE_IMPORT_KML => file_import_kml;
+            FILE_IMPORT_PDF => file_import_pdf;
+            CAD_SHEETS_CREATE => sheets_create;
+            CAD_SHEETS_FIT => sheets_fit;
+            CAD_SHEETS_LEVELS => sheets_levels;
+            CAD_SHEETS_DETAILS => sheets_details;
+            CAD_PLOTSTYLES_IMPORT => plot_styles_import;
+            CAD_SHEETS_EDIT => sheets_edit;
+            CAD_CHANGESET_APPLY => changeset;
+        )
+    };
+}
+pub(crate) use core_commands;
+
+/// The rows as a `match`: a command's id gives its arm, the input type being the command's own in the table of
+/// commands (`kentos_commands::inputs`); another id gives `$else`.
+macro_rules! core_rows {
+    ($command:expr, $then:ident, $else:expr; $($id:ident => $module:ident;)*) => {
         match $command {
-            kentos_commands::CAD_POLYGON_CREATE => $then!(polygon, PolygonCreate),
-            kentos_commands::CAD_LINE_CREATE => $then!(line, LineCreate),
-            kentos_commands::CAD_POLYLINE_CREATE => $then!(polyline, PolylineCreate),
-            kentos_commands::CAD_ENTITIES_DELETE => $then!(delete, EntitiesDelete),
-            kentos_commands::CAD_POINT_CREATE => $then!(point, PointCreate),
-            kentos_commands::CAD_DONUT_CREATE => $then!(donut_create, kentos_commands::DonutCreate),
-            kentos_commands::CAD_CIRCLE_CREATE => $then!(circle, CircleCreate),
-            kentos_commands::CAD_ARC_CREATE => $then!(arc, ArcCreate),
-            kentos_commands::CAD_ENTITIES_TRANSFORM => $then!(transform, EntitiesTransform),
-            kentos_commands::CAD_ENTITIES_EDIT => $then!(edit, EntitiesEdit),
-            kentos_commands::CAD_ENTITIES_ARRAY => $then!(array, EntitiesArray),
-            kentos_commands::CAD_ENTITIES_CREATE => $then!(create, EntitiesCreate),
-            kentos_commands::CAD_ENTITIES_SET => $then!(set, EntitiesSetProperties),
-            kentos_commands::CAD_BLOCKS_DEFINE => $then!(blocks_define, BlocksDefine),
-            kentos_commands::CAD_BLOCKS_EDIT => $then!(blocks_edit, BlocksEdit),
-            kentos_commands::FILE_IMPORT_LANDXML => {
-                crate::core_dispatch::terrain_arm!(
-                    $command,
-                    $then,
-                    file_import_landxml,
-                    kentos_commands::ImportLandxml
-                )
-            }
-            kentos_commands::CAD_ENTITIES_GRADE => {
-                $then!(entities_grade, kentos_commands::EntitiesGrade)
-            }
-            kentos_commands::CAD_ENTITIES_RAISE => {
-                $then!(entities_raise, kentos_commands::EntitiesRaise)
-            }
-            kentos_commands::CAD_ENTITIES_DRAPE => {
-                crate::core_dispatch::terrain_arm!(
-                    $command,
-                    $then,
-                    entities_drape,
-                    kentos_commands::EntitiesDrape
-                )
-            }
-            kentos_commands::CAD_PROFILES_COMPARE => {
-                $then!(profiles_compare, kentos_commands::ProfilesCompare)
-            }
-            kentos_commands::CAD_PROFILES_CARRY => {
-                $then!(profiles_carry, kentos_commands::ProfilesCarry)
-            }
-            kentos_commands::CAD_ENTITIES_OFFSET => $then!(offset, EntitiesOffset),
-            kentos_commands::CAD_POINTS_CONSTRUCT => $then!(points_construct, PointsConstruct),
-            kentos_commands::CAD_CURVES_CONSTRUCT => $then!(curves_construct, CurvesConstruct),
-            kentos_commands::CAD_SNAP_FIND => $then!(snap_find, SnapFind),
-            kentos_commands::CAD_ENTITIES_ISOLATE => {
-                $then!(entities_isolation, kentos_commands::EntitiesIsolate)
-            }
-            kentos_commands::CAD_ENTITIES_SELECT => $then!(entities_select, EntitiesSelect),
-            kentos_commands::CAD_ENTITIES_PICK => $then!(entities_pick, EntitiesPick),
-            kentos_commands::CAD_ENTITIES_RELATE => $then!(entities_relate, EntitiesRelate),
-            kentos_commands::CAD_CRS_TRANSFORM => $then!(crs_transform, CrsTransform),
-            kentos_commands::CAD_ENTITIES_VERTEX => $then!(entities_vertex, EntitiesVertex),
-            kentos_commands::CAD_RECTANGLE_CREATE => $then!(rectangle_create, RectangleCreate),
-            kentos_commands::CAD_POLYGON_REGULAR => $then!(polygon_regular, RegularPolygonCreate),
-            kentos_commands::CAD_SECTOR_CREATE => {
-                $then!(sector_create, kentos_commands::SectorCreate)
-            }
-            kentos_commands::CAD_REVCLOUD_CREATE => {
-                $then!(revcloud_create, kentos_commands::RevcloudCreate)
-            }
-            kentos_commands::CAD_ENTITIES_ADJOIN => {
-                $then!(adjoin_cmd, kentos_commands::EntitiesAdjoin)
-            }
-            kentos_commands::CAD_CONSTRUCTIONS_CREATE => {
-                $then!(constructions, kentos_commands::ConstructionsCreate)
-            }
-            kentos_commands::CAD_AREAS_EDIT => $then!(areas, kentos_commands::AreasEdit),
-            kentos_commands::CAD_ANNOTATIONS_WRITE => {
-                $then!(annotations_write, kentos_commands::AnnotationsWrite)
-            }
-            kentos_commands::CAD_OBJECTS_DERIVE => {
-                $then!(objects_derive, kentos_commands::ObjectsDerive)
-            }
-            kentos_commands::CAD_SHAPES_EDIT => $then!(shape_edits, kentos_commands::ShapesEdit),
-            kentos_commands::CAD_NURBS_CREATE => $then!(nurbs, NurbsCreate),
-            kentos_commands::CAD_SHEETS_SET => $then!(sheets_set, SheetsSet),
-            kentos_commands::CAD_NAVIGATOR_READ => $then!(navigator, NavigatorRead),
-            kentos_commands::CAD_XREFS_EDIT => $then!(xrefs_edit, XrefsEdit),
-            kentos_commands::CAD_XREFS_LIST => $then!(xrefs_list, XrefsList),
-            kentos_commands::CAD_ASSETS_CHECK => $then!(assets_check, AssetsCheck),
-            kentos_commands::CAD_INSERTS_CLIP => $then!(inserts_clip, InsertsClip),
-            kentos_commands::CAD_EXTRACT_RUN => $then!(extract_run, kentos_commands::ExtractRun),
-            kentos_commands::CAD_EXTRACT_TABLE => {
-                $then!(extract_table, kentos_commands::ExtractTable)
-            }
-            kentos_commands::CAD_ANNOTATIONS_SCALES => {
-                $then!(annotations_scales, AnnotationsScales)
-            }
-            kentos_commands::CAD_ENTITIES_ORDER => $then!(entities_order, EntitiesOrder),
-            kentos_commands::CAD_ENTITIES_FLATTEN => $then!(entities_flatten, EntitiesFlatten),
-            kentos_commands::CAD_UCS_SET => $then!(ucs_set, UcsSet),
-            kentos_commands::CAD_ENTITIES_TRIM => $then!(entities_trim, EntitiesTrim),
-            kentos_commands::CAD_ENTITIES_EXTEND => $then!(entities_extend, EntitiesTrim),
-            kentos_commands::CAD_ENTITIES_FILLET => $then!(entities_fillet, EntitiesFillet),
-            kentos_commands::CAD_ENTITIES_CHAMFER => $then!(entities_chamfer, EntitiesChamfer),
-            kentos_commands::CAD_ENTITIES_STRETCH => $then!(stretch, EntitiesStretch),
-            kentos_commands::CAD_ENTITIES_BREAK => $then!(entities_break, EntitiesBreak),
-            kentos_commands::CAD_ENTITIES_JOIN => $then!(entities_join, EntitiesJoin),
-            kentos_commands::CAD_ENTITIES_REVERSE => $then!(entities_reverse, EntitiesReverse),
-            kentos_commands::CAD_ENTITIES_LENGTHEN => $then!(entities_lengthen, EntitiesLengthen),
-            kentos_commands::CAD_DRAWING_INSPECT => {
-                $then!(drawing_inspect, kentos_commands::DrawingInspect)
-            }
-            kentos_commands::CAD_ARRAYS_FIND => $then!(arrays_find, kentos_commands::ArraysFind),
-            kentos_commands::CAD_ARRAYS_ADOPT => $then!(arrays_adopt, kentos_commands::ArraysAdopt),
-            kentos_commands::CAD_ARRAYS_EDIT => $then!(arrays_edit, ArraysEdit),
-            kentos_commands::CAD_CONSTRAINTS_EDIT => $then!(constraints_edit, ConstraintsEdit),
-            kentos_commands::CAD_CONSTRAINTS_QUERY => $then!(constraints_query, ConstraintsQuery),
-            kentos_commands::CAD_PARAMETERS_EDIT => $then!(parameters_edit, ParametersEdit),
-            kentos_commands::CAD_ENTITIES_EXPLODE => $then!(entities_explode, EntitiesExplode),
-            kentos_commands::CAD_CURVES_EDIT => $then!(curves_edit, CurvesEdit),
-            kentos_commands::CAD_ENTITIES_MATCH => $then!(entities_match, EntitiesMatch),
-            kentos_commands::CAD_ENTITIES_CLEANUP => $then!(entities_cleanup, EntitiesCleanup),
-            kentos_commands::CAD_DRAWING_AUDIT => $then!(drawing_audit, DrawingAudit),
-            kentos_commands::CAD_DRAWING_COMPARE => $then!(drawing_compare, DrawingCompare),
-            kentos_commands::CAD_DRAWING_TAKE => $then!(drawing_take, kentos_commands::DrawingTake),
-            kentos_commands::CAD_DRAWING_REPAIR => {
-                $then!(drawing_repair, kentos_commands::DrawingRepair)
-            }
-            kentos_commands::CAD_ENTITIES_COPY => $then!(entities_copy, EntitiesCopy),
-            kentos_commands::CAD_ENTITIES_PASTE => $then!(entities_paste, EntitiesPaste),
-            kentos_commands::CAD_ENTITIES_DIVIDE => $then!(divide, EntitiesDivide),
-            kentos_commands::CAD_ENTITIES_BOUNDARY => $then!(entities_boundary, EntitiesBoundary),
-            kentos_commands::CAD_ENTITIES_HATCH => $then!(entities_hatch, EntitiesHatch),
-            kentos_commands::CAD_DIMENSIONS_REASSOCIATE => {
-                $then!(dimensions_reassociate, DimensionsReassociate)
-            }
-            kentos_commands::CAD_DIMENSIONS_CREATE => $then!(dimensions_create, DimensionsCreate),
-            kentos_commands::CAD_DIMENSIONS_INTERIOR => {
-                $then!(dimensions_interior, kentos_commands::DimensionsInterior)
-            }
-            kentos_commands::CAD_DIMENSION_SETS_CREATE => {
-                $then!(dimension_sets_create, DimensionSetsCreateInput)
-            }
-            kentos_commands::CAD_DIMENSION_SETS_EDIT => {
-                $then!(dimension_sets_edit, DimensionSetsEditInput)
-            }
-            kentos_commands::CAD_DIMENSION_SETS_QUERY => {
-                $then!(dimension_sets_query, DimensionSetsQueryInput)
-            }
-            kentos_commands::CAD_DIMENSIONS_EDIT => $then!(dimensions_edit, DimensionsEdit),
-            kentos_commands::CAD_DIMENSIONS_QUERY => $then!(dimensions_query, DimensionsQuery),
-            kentos_commands::CAD_FONTS_REPORT => $then!(fonts_report, FontsReport),
-            kentos_commands::CAD_LEADERS_EDIT => $then!(leaders_edit, LeadersEdit),
-            kentos_commands::CAD_HATCHES_EDIT => $then!(hatches_edit, HatchesEdit),
-            kentos_commands::CAD_TABLES_EDIT => $then!(tables_edit, TablesEdit),
-            kentos_commands::CAD_TEXTS_EDIT => $then!(texts_edit, TextsEdit),
-            kentos_commands::CAD_TEXTS_CHECK => $then!(texts_check, TextsCheck),
-            kentos_commands::CAD_LABELS_PIN => $then!(labels_pin, LabelsPin),
-            kentos_commands::CAD_LABELS_REPORT => $then!(labels_report, LabelsReport),
-            kentos_commands::CAD_STANDARDS_CHECK => $then!(standards_check, StandardsCheck),
-            kentos_commands::CAD_STANDARDS_CONFLICTS => {
-                $then!(standards_conflicts, kentos_commands::StandardsConflicts)
-            }
-            kentos_commands::CAD_STANDARDS_INSTALL => {
-                $then!(standards_install, kentos_commands::StandardsInstall)
-            }
-            kentos_commands::CAD_STANDARDS_EXCEPTIONS => {
-                $then!(standards_exceptions, kentos_commands::StandardsExceptions)
-            }
-            kentos_commands::CAD_STANDARDS_RESOLVE => {
-                $then!(standards_resolve, kentos_commands::StandardsResolve)
-            }
-            kentos_commands::CAD_STANDARDS_PALETTES => {
-                $then!(standards_palettes, kentos_commands::StandardsPalettes)
-            }
-            kentos_commands::CAD_STANDARDS_APPLY => $then!(standards_apply, StandardsApply),
-            kentos_commands::CAD_PROFILES_APPLY => {
-                $then!(profiles_apply, kentos_commands::ProfilesApply)
-            }
-            kentos_commands::CAD_PROFILES_CHECK => {
-                $then!(profiles_check, kentos_commands::ProfilesCheck)
-            }
-            kentos_commands::CAD_PROFILES_IMPORT => {
-                $then!(profiles_import, kentos_commands::ProfilesImport)
-            }
-            kentos_commands::CAD_PROFILES_LIST => {
-                $then!(profiles_list, kentos_commands::ProfilesList)
-            }
-            kentos_commands::CAD_PROFILES_MIGRATE => {
-                $then!(profiles_migrate, kentos_commands::ProfilesMigrate)
-            }
-            kentos_commands::CAD_PROFILES_REMOVE => {
-                $then!(profiles_remove, kentos_commands::ProfilesRemove)
-            }
-            kentos_commands::CAD_PROFILES_NAMES => {
-                $then!(profiles_names, kentos_commands::ProfilesNames)
-            }
-            kentos_commands::CAD_LINE_TYPES_EDIT => $then!(line_types_edit, LineTypesEdit),
-            kentos_commands::CAD_HATCH_PATTERNS_EDIT => {
-                $then!(hatch_patterns_edit, HatchPatternsEdit)
-            }
-            kentos_commands::CAD_LIBRARY_EDIT => $then!(library_edit, LibraryEdit),
-            kentos_commands::CAD_STYLES_IMPACT => $then!(styles_impact, StylesImpact),
-            kentos_commands::CAD_BLOCKS_INSERT => $then!(blocks_insert, BlocksInsert),
-            kentos_commands::CAD_BLOCKS_REPLACE => $then!(blocks_replace, BlocksReplace),
-            kentos_commands::CAD_BLOCKS_QUERY => $then!(blocks_query, BlocksQuery),
-            kentos_commands::CAD_BLOCKS_FIND => $then!(blocks_find, kentos_commands::BlocksFind),
-            kentos_commands::CAD_BLOCKS_CONVERT => {
-                $then!(blocks_convert, kentos_commands::BlocksConvert)
-            }
-            kentos_commands::CAD_BLOCKS_PARAMETERS => $then!(block_params, BlocksParameters),
-            kentos_commands::CAD_BLOCKS_PROXY => $then!(blocks_proxy, BlocksProxy),
-            kentos_commands::CAD_BLOCKS_FREEZE => $then!(blocks_freeze, BlocksFreeze),
-            kentos_commands::FILE_IMPORT_BLOCK => $then!(file_import_block, ImportBlock),
-            kentos_commands::CAD_STYLES_EDIT => $then!(styles_edit, StylesEdit),
-            kentos_commands::CAD_SETTINGS_SET => $then!(settings_set, SettingsSet),
-            kentos_commands::CAD_UNITS_CHANGE => $then!(units_change, UnitsChange),
-            kentos_commands::FILE_IMPORT_DXF => $then!(file_import, ImportDxf),
-            kentos_commands::FILE_IMPORT_DWG => $then!(file_import_dwg, ImportDxf),
-            kentos_commands::FILE_IMPORT_GPKG => $then!(file_import_gpkg, ImportGpkg),
-            kentos_commands::FILE_IMPORT_CSV => $then!(file_import_csv, ImportCsv),
-            kentos_commands::FILE_IMPORT_FGB => $then!(file_import_fgb, ImportFgb),
-            kentos_commands::FILE_IMPORT_PARQUET => $then!(file_import_parquet, ImportParquet),
-            kentos_commands::FILE_IMPORT_GML => $then!(file_import_gml, ImportGml),
-            kentos_commands::FILE_IMPORT_SHP => $then!(file_import_shp, ImportShp),
-            kentos_commands::FILE_IMPORT_GEOJSON => $then!(file_import_geojson, ImportGeojson),
-            kentos_commands::FILE_IMPORT_KML => $then!(file_import_kml, ImportKml),
-            kentos_commands::FILE_IMPORT_PDF => $then!(file_import_pdf, ImportPdf),
-            kentos_commands::CAD_SHEETS_CREATE => $then!(sheets_create, SheetsCreate),
-            kentos_commands::CAD_SHEETS_FIT => $then!(sheets_fit, SheetsFit),
-            kentos_commands::CAD_SHEETS_LEVELS => {
-                $then!(sheets_levels, kentos_commands::SheetsLevels)
-            }
-            kentos_commands::CAD_SHEETS_DETAILS => {
-                $then!(sheets_details, kentos_commands::SheetsDetails)
-            }
-            kentos_commands::CAD_PLOTSTYLES_IMPORT => {
-                $then!(plot_styles_import, kentos_commands::PlotStylesImport)
-            }
-            kentos_commands::CAD_SHEETS_EDIT => $then!(sheets_edit, SheetsEdit),
-            kentos_commands::CAD_CHANGESET_APPLY => $then!(changeset, ChangesetApply),
+            $(kentos_commands::$id => crate::core_dispatch::core_arm!(
+                $command,
+                $then,
+                $module,
+                kentos_commands::inputs::$id
+            ),)*
             _ => $else,
         }
     };
 }
-pub(crate) use core_commands;
+pub(crate) use core_rows;
+
+/// One arm of the core's part: the handler; for the two commands that drape onto or read a terrain surface, the
+/// handler only where the build has terrains ([`terrain_arm`]).
+macro_rules! core_arm {
+    ($command:expr, $then:ident, file_import_landxml, $input:ty) => {
+        crate::core_dispatch::terrain_arm!($command, $then, file_import_landxml, $input)
+    };
+    ($command:expr, $then:ident, entities_drape, $input:ty) => {
+        crate::core_dispatch::terrain_arm!($command, $then, entities_drape, $input)
+    };
+    ($command:expr, $then:ident, $module:ident, $input:ty) => {
+        $then!($module, $input)
+    };
+}
+pub(crate) use core_arm;
 
 /// A core command that drapes onto or reads a terrain surface (TIN): with road design or mapping (feature `terrain`,
 /// docs/adr/8054 §11), else the answer that this build has none.

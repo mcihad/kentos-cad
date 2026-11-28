@@ -165,6 +165,12 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   crate'indeki elle tutulan liste aynı yolla karşılaştırılıp silindi. Sunucunun listesi (`SERVER_COMMANDS`) yerinde
   kalır: sunucu komutlar crate'ine değil yalnız sözleşmelere bağlıdır (ADR 0540) ve listesini kendi katalog sınaması
   kataloğa tutar.
+- **BK-21, dördüncü adım (28 Kasım 2026).** Uygulama katmanının dağıtımı (`core`, `arch`, `gis`, `map`, `road`
+  altındaki beş `dispatch.rs`) her komutun girdi türünü yeniden yazıyordu. Tablo artık her komutun girdi türünü
+  komutun kendi adıyla verir (`kentos_commands::inputs::CAD_LINE_CREATE`), parçalar yalnız kendilerine ait bilgiyi
+  söyler: `KİMLİK => işleyici modülü;`. 480 kolun her birinde elle yazılmış tür tablodakiyle karşılaştırıldıktan
+  sonra dönüştürüldü; beş dosya 2 367 satırdan 722'ye indi ve kayıttaki (`registry.rs`) tür içe aktarmaları kalktı.
+  Uygulama katmanı (22 682 ortak durum), başsız konak ve MCP (313) yeşil.
 
 ## Doğrulama
 

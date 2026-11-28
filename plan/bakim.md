@@ -309,8 +309,11 @@ düzenlenir.
   - [x] `FILE_COMMANDS` da tablodan (`file` satırları); sözleşmelerdeki elle tutulan liste silindi (birebir aynıydı).
     `SERVER_COMMANDS` yerinde kalır: sunucu yalnız sözleşmelere bağlıdır (ADR 0540) ve listesini kendi katalog
     sınaması kataloğa tutar.
-  - [ ] Uygulama katmanının dağıtımındaki girdi türleri tablodan (`core/dispatch.rs` ve kardeşleri türü yeniden
-    yazıyor).
+  - [x] Uygulama katmanının dağıtımı “kimlik => işleyici modülü” listelerine indi (beş parça, 480 satır): girdi
+    türü tablodan gelir (`kentos_commands::inputs::KİMLİK`); 2 367 → 722 satır, kayıttaki tür içe aktarmaları kalktı.
+  - Bulunan, bu işten bağımsız: uygulama katmanının tek modüllü derlemeleri (`--no-default-features --features
+    mod-…`, ADR 8054 §11) bugün derlenmiyor (özelliksiz 7, `mod-gis` ile 5 hata: `core/sheets_set.rs` mimarinin
+    modüllerini, `gis/data_write.rs` `data_text`'i koşulsuz anıyor); değişiklikten önce de aynıydı.
   - [ ] Sınama koşucusunun (`tests/all/fixtures/inputs_*.rs`) eşlemeleri tablodan.
   - [ ] Dev `descriptors()` işlevleri komut başına küçük işlevlere bölünür (D3).
 - [ ] **BK-22** (B3) İşleyici iskeleti: `Result → CommandResult` dönüşümü ve `checks::fail` ortak; `create_command!`

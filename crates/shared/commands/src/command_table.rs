@@ -599,6 +599,20 @@ const FILE_ROWS: [(&str, u32); count(FILE)] = rows(FILE);
 /// drawing's ([`DESKTOP_COMMANDS`]).
 pub const FILE_COMMANDS: &[(&str, u32)] = &FILE_ROWS;
 
+macro_rules! input_types {
+    ($($id:ident($version:expr) $runner:ident: $input:ty => $output:ty $(, $plan:ty)?;)*) => {
+        /// A command's input type under the command's own name: `inputs::CAD_LINE_CREATE` is `LineCreate`. Whoever
+        /// reads a call's input for a command (the application layer's registry) names the type by the command, so
+        /// the pairing is written in the table alone.
+        #[allow(non_camel_case_types)]
+        pub mod inputs {
+            $(pub type $id = $input;)*
+        }
+    };
+}
+
+command_table!(input_types);
+
 /// A command's hosts as the catalog says them: an app for `desktop` and `file`, the server for `server`.
 #[cfg(feature = "schema")]
 pub(crate) fn hosts(id: &str) -> Vec<kentos_contracts::catalog::CommandHost> {

@@ -4,874 +4,137 @@
 
 macro_rules! road_commands {
     ($command:expr, $then:ident, $else:expr) => {
+        crate::road_dispatch::road_rows!(
+            $command, $then, $else;
+            ROAD_TERRAINS_CREATE => road_terrains_create;
+            ROAD_TERRAINS_EDIT => road_terrains_edit;
+            ROAD_TERRAINS_QUERY => road_terrains_query;
+            ROAD_TERRAINS_CONTOURS => road_terrains_contours;
+            ROAD_TERRAINS_SHEET_CONTOURS => road_terrains_sheet;
+            ROAD_TERRAINS_SECTIONCHECK => road_terrains_section;
+            ROAD_TERRAINS_ZEROLINE => road_terrains_zeroline;
+            ROAD_TERRAINS_CUTFILL => road_terrains_cutfill;
+            ROAD_ALIGNMENTS_CREATE => road_alignments_create;
+            ROAD_ALIGNMENTS_EDIT => road_alignments_edit;
+            ROAD_ALIGNMENTS_QUERY => road_alignments_query;
+            ROAD_ALIGNMENTS_LABEL => road_alignments_label;
+            ROAD_PROFILES_CREATE => road_profiles_create;
+            ROAD_PROFILES_EDIT => road_profiles_edit;
+            ROAD_PROFILES_QUERY => road_profiles_query;
+            ROAD_PROFILES_DRAW => road_profiles_draw;
+            ROAD_PROFILES_SIGHT => road_profiles_sight;
+            ROAD_PROFILES_PROPOSE => road_profiles_propose;
+            ROAD_ALIGNMENTS_CHECK => road_alignments_check;
+            ROAD_PROFILES_CHECK => road_profiles_check;
+            ROAD_PROFILES_LENGTHS => road_profiles_lengths;
+            ROAD_TEMPLATES_EDIT => road_templates_edit;
+            ROAD_SECTIONS_EDIT => road_sections_edit;
+            ROAD_SECTIONS_QUERY => road_sections_query;
+            ROAD_SECTIONS_DRAW => road_sections_draw;
+            ROAD_SUPERELEVATIONS_EDIT => road_superelevations_edit;
+            ROAD_SUPERELEVATIONS_QUERY => road_superelevations_query;
+            ROAD_SUPERELEVATIONS_CHECK => road_superelevations_check;
+            ROAD_SUPERELEVATIONS_WIDEN => road_superelevations_widen;
+            ROAD_SUPERELEVATIONS_TRANSITIONS => road_superelevations_transitions;
+            ROAD_CORRIDORS_EDIT => road_corridors_edit;
+            ROAD_CORRIDORS_QUERY => road_corridors_query;
+            ROAD_CORRIDORS_WATER => road_corridors_water;
+            ROAD_CORRIDORS_DAYLIGHTS => road_corridors_daylights;
+            ROAD_CORRIDORS_PROTECTED => road_corridors_protected;
+            ROAD_CORRIDORS_PREFLIGHT => road_corridors_preflight;
+            ROAD_CORRIDORS_DRAW => road_corridors_draw;
+            ROAD_VOLUMES_EDIT => road_volumes_edit;
+            ROAD_VOLUMES_QUERY => road_volumes_query;
+            ROAD_VOLUMES_APPROVE => road_volumes_approve;
+            ROAD_VOLUMES_UNCERTAINTY => road_volumes_uncertainty;
+            ROAD_VOLUMES_PROGRESS => road_volumes_progress;
+            ROAD_VOLUMES_COMPARE => road_volumes_compare;
+            ROAD_VOLUMES_LEDGER => road_volumes_ledger;
+            ROAD_VOLUMES_STATES => road_volumes_states;
+            ROAD_PROFILES_IMPACT => road_profiles_impact;
+            ROAD_ALIGNMENTS_IMPACT => road_alignments_impact;
+            ROAD_VOLUMES_HISTORY => road_volumes_history;
+            ROAD_HAULS_EDIT => road_hauls_edit;
+            ROAD_HAULS_PLAN => road_hauls_plan;
+            ROAD_HAULS_APPROVE => road_hauls_approve;
+            ROAD_HAULS_NETWORK => road_hauls_network;
+            ROAD_HAULS_TRUCKS => road_hauls_trucks;
+            ROAD_HAULS_QUERY => road_hauls_query;
+            ROAD_GUARDRAILS_EDIT => road_guardrails_edit;
+            ROAD_GUARDRAILS_QUERY => road_guardrails_query;
+            ROAD_GUARDRAILS_DRAW => road_guardrails_draw;
+            ROAD_CULVERTS_EDIT => road_culverts_edit;
+            ROAD_CULVERTS_QUERY => road_culverts_query;
+            ROAD_CULVERTS_DRAW => road_culverts_draw;
+            ROAD_CULVERTS_HYDRAULICS => road_culverts_hydraulics;
+            ROAD_CULVERTS_CLOSURE => road_culverts_closure;
+            ROAD_WALLS_EDIT => road_walls_edit;
+            ROAD_WALLS_QUERY => road_walls_query;
+            ROAD_WALLS_DRAW => road_walls_draw;
+            ROAD_TERRAINS_FROM_CLOUD => road_terrain_cloud;
+            ROAD_DRAINAGE_QUERY => road_drainage;
+            ROAD_DRAINAGE_DRAW => road_drainage_draw;
+            ROAD_SWEPT_QUERY => road_swept;
+            ROAD_SWEPT_DRAW => road_swept_draw;
+            ROAD_TERRAINS_ANALYSIS => road_terrains_analysis;
+            ROAD_TERRAINS_COMPARE => road_terrains_compare;
+            ROAD_TERRAINS_QUALITY => road_terrains_quality;
+            ROAD_TERRAINS_REPAIR => road_terrains_repair;
+            ROAD_TERRAINS_COVERAGE => road_terrains_coverage;
+            ROAD_TERRAINS_LOW_CONFIDENCE_DRAW => road_terrains_coverage_draw;
+            ROAD_TERRAINS_DENSITY => road_terrains_density;
+            ROAD_TERRAINS_STOCKPILE => road_terrains_stockpile;
+            ROAD_TERRAINS_SPARSE_DRAW => road_terrains_sparse;
+            ROAD_PLATFORMS_EDIT => road_platforms_edit;
+            ROAD_PLATFORMS_QUERY => road_platforms_query;
+            ROAD_PLATFORMS_DRAW => road_platforms_draw;
+            ROAD_PAY_EDIT => road_pay_edit;
+            ROAD_PAY_QUERY => road_pay_query;
+            ROAD_ROUTES_FIND => road_routes_find;
+            ROAD_ROUTES_DRAW => road_routes_draw;
+            ROAD_JUNCTIONS_EDIT => road_junctions_edit;
+            ROAD_JUNCTIONS_QUERY => road_junctions_query;
+            ROAD_JUNCTIONS_DRAW => road_junctions_draw;
+            ROAD_JUNCTIONS_CLEARANCE => road_junctions_clearance;
+            ROAD_JUNCTIONS_TIE => road_junctions_tie;
+            ROAD_JUNCTIONS_OVERLAP => road_junctions_overlap;
+            ROAD_PROJECT_QUERY => road_project_query;
+            ROAD_PROJECT_GRAPH => road_project_graph;
+            ROAD_PROJECT_REBUILD => road_project_rebuild;
+            ROAD_PROJECT_PRODUCE => road_project_produce;
+            ROAD_PROJECT_EDIT => road_project_edit;
+            ROAD_STAKEOUT_QUERY => road_stakeout;
+            FILE_EXPORT_LANDXML => road_landxml;
+            FILE_EXPORT_IFC => road_ifc;
+            FILE_EXPORT_GLTF => road_scene;
+            ROAD_STAKEOUT_SEND => road_stakeout_send;
+            ROAD_SHEETS_PLAN => road_sheets;
+            ROAD_SHEETS_SECTIONS => road_sheets_sections;
+            ROAD_ALIGNMENTS_FIT => road_alignments_fit;
+            ROAD_PROFILES_FIT => road_profiles_fit;
+            ROAD_ALIGNMENTS_IMPORT => road_alignments_import;
+            CAD_ROADS_EDIT => roads_edit;
+        )
+    };
+}
+pub(crate) use road_commands;
+
+/// The rows as a `match`: a command's id gives its arm, the input type being the command's own in the table of
+/// commands (`kentos_commands::inputs`); another id gives `$else`.
+macro_rules! road_rows {
+    ($command:expr, $then:ident, $else:expr; $($id:ident => $module:ident;)*) => {
         match $command {
-            kentos_commands::ROAD_TERRAINS_CREATE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_create,
-                    kentos_commands::TerrainsCreate
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_edit,
-                    kentos_commands::TerrainsEdit
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_query,
-                    kentos_commands::TerrainsQuery
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_CONTOURS => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_contours,
-                    kentos_commands::TerrainsContours
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_SHEET_CONTOURS => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_sheet,
-                    kentos_commands::TerrainsSheetContours
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_SECTIONCHECK => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_section,
-                    kentos_commands::TerrainsSectionCheck
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_ZEROLINE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_zeroline,
-                    kentos_commands::TerrainsZeroLine
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_CUTFILL => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_cutfill,
-                    kentos_commands::TerrainsCutFill
-                )
-            }
-            kentos_commands::ROAD_ALIGNMENTS_CREATE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_alignments_create,
-                    kentos_commands::AlignmentsCreate
-                )
-            }
-            kentos_commands::ROAD_ALIGNMENTS_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_alignments_edit,
-                    kentos_commands::AlignmentsEdit
-                )
-            }
-            kentos_commands::ROAD_ALIGNMENTS_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_alignments_query,
-                    kentos_commands::AlignmentsQuery
-                )
-            }
-            kentos_commands::ROAD_ALIGNMENTS_LABEL => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_alignments_label,
-                    kentos_commands::AlignmentsLabel
-                )
-            }
-            kentos_commands::ROAD_PROFILES_CREATE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_profiles_create,
-                    kentos_commands::ProfilesCreate
-                )
-            }
-            kentos_commands::ROAD_PROFILES_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_profiles_edit,
-                    kentos_commands::ProfilesEdit
-                )
-            }
-            kentos_commands::ROAD_PROFILES_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_profiles_query,
-                    kentos_commands::ProfilesQuery
-                )
-            }
-            kentos_commands::ROAD_PROFILES_DRAW => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_profiles_draw,
-                    kentos_commands::ProfilesDraw
-                )
-            }
-            kentos_commands::ROAD_PROFILES_SIGHT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_profiles_sight,
-                    kentos_commands::ProfilesSight
-                )
-            }
-            kentos_commands::ROAD_PROFILES_PROPOSE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_profiles_propose,
-                    kentos_commands::ProfilesPropose
-                )
-            }
-            kentos_commands::ROAD_ALIGNMENTS_CHECK => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_alignments_check,
-                    kentos_commands::AlignmentsCheck
-                )
-            }
-            kentos_commands::ROAD_PROFILES_CHECK => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_profiles_check,
-                    kentos_commands::RoadProfilesCheck
-                )
-            }
-            kentos_commands::ROAD_PROFILES_LENGTHS => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_profiles_lengths,
-                    kentos_commands::RoadProfilesLengths
-                )
-            }
-            kentos_commands::ROAD_TEMPLATES_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_templates_edit,
-                    kentos_commands::TemplatesEdit
-                )
-            }
-            kentos_commands::ROAD_SECTIONS_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_sections_edit,
-                    kentos_commands::SectionsEdit
-                )
-            }
-            kentos_commands::ROAD_SECTIONS_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_sections_query,
-                    kentos_commands::SectionsQuery
-                )
-            }
-            kentos_commands::ROAD_SECTIONS_DRAW => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_sections_draw,
-                    kentos_commands::SectionsDraw
-                )
-            }
-            kentos_commands::ROAD_SUPERELEVATIONS_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_superelevations_edit,
-                    kentos_commands::SuperelevationsEdit
-                )
-            }
-            kentos_commands::ROAD_SUPERELEVATIONS_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_superelevations_query,
-                    kentos_commands::SuperelevationsQuery
-                )
-            }
-            kentos_commands::ROAD_SUPERELEVATIONS_CHECK => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_superelevations_check,
-                    kentos_commands::SuperelevationsCheck
-                )
-            }
-            kentos_commands::ROAD_SUPERELEVATIONS_WIDEN => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_superelevations_widen,
-                    kentos_commands::SuperelevationsWiden
-                )
-            }
-            kentos_commands::ROAD_SUPERELEVATIONS_TRANSITIONS => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_superelevations_transitions,
-                    kentos_commands::SuperelevationsTransitions
-                )
-            }
-            kentos_commands::ROAD_CORRIDORS_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_corridors_edit,
-                    kentos_commands::CorridorsEdit
-                )
-            }
-            kentos_commands::ROAD_CORRIDORS_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_corridors_query,
-                    kentos_commands::CorridorsQuery
-                )
-            }
-            kentos_commands::ROAD_CORRIDORS_WATER => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_corridors_water,
-                    kentos_commands::CorridorsWater
-                )
-            }
-            kentos_commands::ROAD_CORRIDORS_DAYLIGHTS => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_corridors_daylights,
-                    kentos_commands::CorridorsDaylights
-                )
-            }
-            kentos_commands::ROAD_CORRIDORS_PROTECTED => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_corridors_protected,
-                    kentos_commands::CorridorsProtected
-                )
-            }
-            kentos_commands::ROAD_CORRIDORS_PREFLIGHT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_corridors_preflight,
-                    kentos_commands::CorridorsPreflight
-                )
-            }
-            kentos_commands::ROAD_CORRIDORS_DRAW => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_corridors_draw,
-                    kentos_commands::CorridorsDraw
-                )
-            }
-            kentos_commands::ROAD_VOLUMES_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_volumes_edit,
-                    kentos_commands::VolumesEdit
-                )
-            }
-            kentos_commands::ROAD_VOLUMES_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_volumes_query,
-                    kentos_commands::VolumesQuery
-                )
-            }
-            kentos_commands::ROAD_VOLUMES_APPROVE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_volumes_approve,
-                    kentos_commands::VolumesApprove
-                )
-            }
-            kentos_commands::ROAD_VOLUMES_UNCERTAINTY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_volumes_uncertainty,
-                    kentos_commands::VolumesUncertainty
-                )
-            }
-            kentos_commands::ROAD_VOLUMES_PROGRESS => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_volumes_progress,
-                    kentos_commands::VolumesProgress
-                )
-            }
-            kentos_commands::ROAD_VOLUMES_COMPARE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_volumes_compare,
-                    kentos_commands::VolumesCompare
-                )
-            }
-            kentos_commands::ROAD_VOLUMES_LEDGER => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_volumes_ledger,
-                    kentos_commands::VolumesLedger
-                )
-            }
-            kentos_commands::ROAD_VOLUMES_STATES => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_volumes_states,
-                    kentos_commands::VolumesStates
-                )
-            }
-            kentos_commands::ROAD_PROFILES_IMPACT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_profiles_impact,
-                    kentos_commands::ProfilesImpact
-                )
-            }
-            kentos_commands::ROAD_ALIGNMENTS_IMPACT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_alignments_impact,
-                    kentos_commands::AlignmentsImpact
-                )
-            }
-            kentos_commands::ROAD_VOLUMES_HISTORY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_volumes_history,
-                    kentos_commands::VolumesHistory
-                )
-            }
-            kentos_commands::ROAD_HAULS_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_hauls_edit,
-                    kentos_commands::HaulsEdit
-                )
-            }
-            kentos_commands::ROAD_HAULS_PLAN => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_hauls_plan,
-                    kentos_commands::HaulsPlan
-                )
-            }
-            kentos_commands::ROAD_HAULS_APPROVE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_hauls_approve,
-                    kentos_commands::HaulsApprove
-                )
-            }
-            kentos_commands::ROAD_HAULS_NETWORK => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_hauls_network,
-                    kentos_commands::HaulsNetwork
-                )
-            }
-            kentos_commands::ROAD_HAULS_TRUCKS => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_hauls_trucks,
-                    kentos_commands::HaulsTrucks
-                )
-            }
-            kentos_commands::ROAD_HAULS_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_hauls_query,
-                    kentos_commands::HaulsQuery
-                )
-            }
-            kentos_commands::ROAD_GUARDRAILS_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_guardrails_edit,
-                    kentos_commands::GuardrailsEdit
-                )
-            }
-            kentos_commands::ROAD_GUARDRAILS_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_guardrails_query,
-                    kentos_commands::GuardrailsQuery
-                )
-            }
-            kentos_commands::ROAD_GUARDRAILS_DRAW => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_guardrails_draw,
-                    kentos_commands::GuardrailsDraw
-                )
-            }
-            kentos_commands::ROAD_CULVERTS_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_culverts_edit,
-                    kentos_commands::CulvertsEdit
-                )
-            }
-            kentos_commands::ROAD_CULVERTS_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_culverts_query,
-                    kentos_commands::CulvertsQuery
-                )
-            }
-            kentos_commands::ROAD_CULVERTS_DRAW => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_culverts_draw,
-                    kentos_commands::CulvertsDraw
-                )
-            }
-            kentos_commands::ROAD_CULVERTS_HYDRAULICS => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_culverts_hydraulics,
-                    kentos_commands::CulvertsHydraulics
-                )
-            }
-            kentos_commands::ROAD_CULVERTS_CLOSURE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_culverts_closure,
-                    kentos_commands::CulvertsClosure
-                )
-            }
-            kentos_commands::ROAD_WALLS_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_walls_edit,
-                    kentos_commands::RetainingWallsEdit
-                )
-            }
-            kentos_commands::ROAD_WALLS_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_walls_query,
-                    kentos_commands::RetainingWallsQuery
-                )
-            }
-            kentos_commands::ROAD_WALLS_DRAW => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_walls_draw,
-                    kentos_commands::RetainingWallsDraw
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_FROM_CLOUD => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrain_cloud,
-                    kentos_commands::TerrainsFromCloud
-                )
-            }
-            kentos_commands::ROAD_DRAINAGE_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_drainage,
-                    kentos_commands::DrainageQuery
-                )
-            }
-            kentos_commands::ROAD_DRAINAGE_DRAW => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_drainage_draw,
-                    kentos_commands::DrainageDraw
-                )
-            }
-            kentos_commands::ROAD_SWEPT_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_swept,
-                    kentos_commands::SweptQuery
-                )
-            }
-            kentos_commands::ROAD_SWEPT_DRAW => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_swept_draw,
-                    kentos_commands::SweptDraw
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_ANALYSIS => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_analysis,
-                    kentos_commands::TerrainsAnalysis
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_COMPARE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_compare,
-                    kentos_commands::TerrainsCompare
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_QUALITY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_quality,
-                    kentos_commands::TerrainsQuality
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_REPAIR => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_repair,
-                    kentos_commands::TerrainsRepair
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_COVERAGE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_coverage,
-                    kentos_commands::TerrainsCoverage
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_LOW_CONFIDENCE_DRAW => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_coverage_draw,
-                    kentos_commands::TerrainsCoverageDraw
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_DENSITY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_density,
-                    kentos_commands::TerrainsDensity
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_STOCKPILE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_stockpile,
-                    kentos_commands::TerrainsStockpile
-                )
-            }
-            kentos_commands::ROAD_TERRAINS_SPARSE_DRAW => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_terrains_sparse,
-                    kentos_commands::TerrainsSparseDraw
-                )
-            }
-            kentos_commands::ROAD_PLATFORMS_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_platforms_edit,
-                    kentos_commands::PlatformsEdit
-                )
-            }
-            kentos_commands::ROAD_PLATFORMS_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_platforms_query,
-                    kentos_commands::PlatformsQuery
-                )
-            }
-            kentos_commands::ROAD_PLATFORMS_DRAW => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_platforms_draw,
-                    kentos_commands::PlatformsDraw
-                )
-            }
-            kentos_commands::ROAD_PAY_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_pay_edit,
-                    kentos_commands::PayEdit
-                )
-            }
-            kentos_commands::ROAD_PAY_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_pay_query,
-                    kentos_commands::PayQuery
-                )
-            }
-            kentos_commands::ROAD_ROUTES_FIND => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_routes_find,
-                    kentos_commands::RoutesFind
-                )
-            }
-            kentos_commands::ROAD_ROUTES_DRAW => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_routes_draw,
-                    kentos_commands::RoutesDraw
-                )
-            }
-            kentos_commands::ROAD_JUNCTIONS_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_junctions_edit,
-                    kentos_commands::JunctionsEdit
-                )
-            }
-            kentos_commands::ROAD_JUNCTIONS_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_junctions_query,
-                    kentos_commands::JunctionsQuery
-                )
-            }
-            kentos_commands::ROAD_JUNCTIONS_DRAW => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_junctions_draw,
-                    kentos_commands::JunctionsDraw
-                )
-            }
-            kentos_commands::ROAD_JUNCTIONS_CLEARANCE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_junctions_clearance,
-                    kentos_commands::JunctionsClearance
-                )
-            }
-            kentos_commands::ROAD_JUNCTIONS_TIE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_junctions_tie,
-                    kentos_commands::JunctionsTie
-                )
-            }
-            kentos_commands::ROAD_JUNCTIONS_OVERLAP => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_junctions_overlap,
-                    kentos_commands::JunctionsOverlap
-                )
-            }
-            kentos_commands::ROAD_PROJECT_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_project_query,
-                    kentos_commands::RoadProjectQuery
-                )
-            }
-            kentos_commands::ROAD_PROJECT_GRAPH => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_project_graph,
-                    kentos_commands::RoadProjectGraphQuery
-                )
-            }
-            kentos_commands::ROAD_PROJECT_REBUILD => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_project_rebuild,
-                    kentos_commands::RoadProjectRebuild
-                )
-            }
-            kentos_commands::ROAD_PROJECT_PRODUCE => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_project_produce,
-                    kentos_commands::RoadProjectProduce
-                )
-            }
-            kentos_commands::ROAD_PROJECT_EDIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_project_edit,
-                    kentos_commands::RoadProjectEdit
-                )
-            }
-            kentos_commands::ROAD_STAKEOUT_QUERY => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_stakeout,
-                    kentos_commands::StakeoutQuery
-                )
-            }
-            kentos_commands::FILE_EXPORT_LANDXML => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_landxml,
-                    kentos_commands::ExportLandxml
-                )
-            }
-            kentos_commands::FILE_EXPORT_IFC => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_ifc,
-                    kentos_commands::ExportIfc
-                )
-            }
-            kentos_commands::FILE_EXPORT_GLTF => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_scene,
-                    kentos_commands::ExportGltf
-                )
-            }
-            kentos_commands::ROAD_STAKEOUT_SEND => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_stakeout_send,
-                    kentos_commands::StakeoutSend
-                )
-            }
-            kentos_commands::ROAD_SHEETS_PLAN => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_sheets,
-                    kentos_commands::RoadSheetsPlan
-                )
-            }
-            kentos_commands::ROAD_SHEETS_SECTIONS => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_sheets_sections,
-                    kentos_commands::RoadSheetsSections
-                )
-            }
-            kentos_commands::ROAD_ALIGNMENTS_FIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_alignments_fit,
-                    kentos_commands::AlignmentsFit
-                )
-            }
-            kentos_commands::ROAD_PROFILES_FIT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_profiles_fit,
-                    kentos_commands::ProfilesFit
-                )
-            }
-            kentos_commands::ROAD_ALIGNMENTS_IMPORT => {
-                crate::road_dispatch::road_arm!(
-                    $command,
-                    $then,
-                    road_alignments_import,
-                    kentos_commands::AlignmentsImport
-                )
-            }
-            kentos_commands::CAD_ROADS_EDIT => crate::road_dispatch::road_arm!(
+            $(kentos_commands::$id => crate::road_dispatch::road_arm!(
                 $command,
                 $then,
-                roads_edit,
-                kentos_commands::RoadsEdit
-            ),
+                $module,
+                kentos_commands::inputs::$id
+            ),)*
             _ => $else,
         }
     };
 }
-pub(crate) use road_commands;
+pub(crate) use road_rows;
 
 /// One arm: the handler with `mod-road` (docs/adr/8054 §11), else the answer that this build has no yol commands.
 /// The handler's module is never named in a build without it.
