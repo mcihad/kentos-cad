@@ -150,7 +150,6 @@ impl App {
             Dialog::TableStyleDefs => crate::table_style_window::TITLE.to_owned(),
             Dialog::SheetSet => crate::sheet_set::TITLE.to_owned(),
             Dialog::Xrefs => crate::xrefs_window::TITLE.to_owned(),
-            Dialog::Flatten => crate::flatten_window::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::FeaturesCode) => {
                 crate::features_window::TITLE.to_owned()
             }
@@ -196,6 +195,7 @@ impl App {
                 Some(parts) => parts.dialog_title(d.kind),
                 None => format!("{other:?}", other = Dialog::Module(d)),
             },
+            Dialog::Own(w) => w.0.title(self),
             Dialog::Project if self.asking_type() => crate::project::TYPE_TITLE.to_owned(),
             Dialog::LayerStyle => self.layer_style_title(),
             other => format!("{other:?}"),
@@ -318,7 +318,6 @@ impl App {
             Some(Dialog::LayerList) => self.layer_list_control(control),
             Some(Dialog::SheetSet) => self.sheet_set_control(control),
             Some(Dialog::Xrefs | Dialog::XrefAttach) => self.xrefs_control(control),
-            Some(Dialog::Flatten) => self.flatten_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::FeaturesCode)) => {
                 self.features_code_control(control)
             }
@@ -351,6 +350,7 @@ impl App {
             }
             Some(Dialog::TableInsert) => self.table_insert_control(control),
             Some(Dialog::TableEditor) => self.table_editor_control(control),
+            Some(Dialog::Own(w)) => w.0.control(self, control),
             Some(Dialog::Module(d)) => match crate::module_parts::parts(d.module) {
                 Some(parts) => parts.dialog_control(self, d.kind, control),
                 None => Err(format!(

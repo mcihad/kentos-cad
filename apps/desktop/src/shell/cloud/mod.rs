@@ -1158,6 +1158,7 @@ impl App {
                     parts.dialog_closed(self, d.kind);
                 }
             }
+            Some(Dialog::Own(w)) => w.0.closed(self),
             // Şablon düzenleyici closes; its typing is not kept (template_editor.rs).
             Some(Dialog::TemplateWork(
                 crate::template_work::TemplateDialogKind::TemplateEditor,

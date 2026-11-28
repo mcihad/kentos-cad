@@ -416,7 +416,6 @@ impl App {
             // Topoloji kuralları (topology/, docs/adr/0202 §5, §6).
             "topology.check" => return self.open_topology_check(),
             "cad.inspect" => return self.open_cad_inspection(),
-            "cad.flatten" => return self.open_flatten(),
             "map.featuresCode" => return self.open_features_code(),
             "tool.grade" => return self.open_grade(),
             "topology.cleanReport" => return self.open_clean_report(),
@@ -719,6 +718,12 @@ impl App {
             }
             "tool.cancel" => self.cancel(),
             "tool.repeat" => return self.repeat_last(),
+            // A window that is a `DialogWindow` names its own command (dialogs.rs).
+            _ if crate::dialogs::by_command(id).is_some() => {
+                if let Some(window) = crate::dialogs::by_command(id) {
+                    return window.open(self);
+                }
+            }
             // The catalog says it runs (catalog/v1/desktop.json): a command without a handler is the program's fault.
             _ => self.error(format!("{id}: masaüstü işleyicisi eksik")),
         }

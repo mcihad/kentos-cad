@@ -10,7 +10,8 @@ use kentos_native_application::{ExecutionContext, entities_flatten};
 use kentos_ui::label;
 use kentos_ui::widget::{Dialog as Frame, NumberInput, Switch};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
 
@@ -39,27 +40,72 @@ pub enum Event {
     Close,
 }
 
-fn msg(e: Event) -> Message {
-    Message::Flatten(e)
+pub(crate) fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
 }
 
-impl App {
-    fn flatten_input(&self) -> EntitiesFlatten {
-        EntitiesFlatten {
-            uids: self.flatten.uids.clone(),
-            plane: self.flatten.plane,
-            measures: self.flatten.measures,
-            expected_revision: None,
+/// The window as the shell knows it (dialogs.rs).
+pub struct Flatten;
+pub static WINDOW: Flatten = Flatten;
+
+impl DialogWindow for Flatten {
+    fn id(&self) -> &'static str {
+        "flatten"
+    }
+
+    fn state(&self) -> Box<dyn std::any::Any> {
+        Box::new(State::default())
+    }
+
+    fn command(&self) -> Option<&'static str> {
+        Some("cad.flatten")
+    }
+
+    fn open(&self, app: &mut App) -> Task<Message> {
+        app.open_flatten()
+    }
+
+    fn title(&self, _app: &App) -> String {
+        TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.flatten_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.flatten_event(event),
+            None => Task::none(),
         }
     }
 
+    fn control(&self, _app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        flatten_control(control)
+    }
+}
+
+impl State {
+    /// The command's input for the window's choices.
+    fn input(&self) -> EntitiesFlatten {
+        EntitiesFlatten {
+            uids: self.uids.clone(),
+            plane: self.plane,
+            measures: self.measures,
+            expected_revision: None,
+        }
+    }
+}
+
+impl App {
     /// The plan for the window's choices (nothing written).
     fn flatten_plan(&mut self) {
-        let input = self.flatten_input();
-        let Some(doc) = self.document.as_mut() else {
+        let (Some(state), Some(doc)) = (self.dialogs.get_mut::<State>(), self.document.as_mut())
+        else {
             return;
         };
-        self.flatten.plan = Some(
+        let input = state.input();
+        state.plan = Some(
             match entities_flatten::plan(&ExecutionContext::new(&mut doc.model), &input) {
                 CommandResult::Completed { output, .. } => Ok(output),
                 CommandResult::Failed { error }
@@ -87,33 +133,46 @@ impl App {
             self.warn("2B düzleme indir: önce kotları kaldırılacak nesneleri seçin.");
             return Task::none();
         }
-        self.flatten = State {
-            uids,
-            ..State::default()
-        };
+        if let Some(state) = self.dialogs.get_mut::<State>() {
+            *state = State {
+                uids,
+                ..State::default()
+            };
+        }
         self.flatten_plan();
-        self.dialog = Some(Dialog::Flatten);
+        self.show(&WINDOW);
         Task::none()
     }
 
+    /// The window's choices forgotten and the window off the screen.
+    fn flatten_close(&mut self) {
+        if let Some(state) = self.dialogs.get_mut::<State>() {
+            *state = State::default();
+        }
+        self.dialog = None;
+    }
+
     pub(crate) fn flatten_event(&mut self, event: Event) -> Task<Message> {
+        let Some(state) = self.dialogs.get_mut::<State>() else {
+            return Task::none();
+        };
         match event {
             Event::Level(on) => {
-                self.flatten.plane = on.then_some(self.flatten.plane.unwrap_or(0.0));
+                state.plane = on.then_some(state.plane.unwrap_or(0.0));
                 self.flatten_plan();
             }
             Event::Plane(v) => {
-                if self.flatten.plane.is_some() {
-                    self.flatten.plane = Some(v);
+                if state.plane.is_some() {
+                    state.plane = Some(v);
                     self.flatten_plan();
                 }
             }
             Event::Measures(on) => {
-                self.flatten.measures = on;
+                state.measures = on;
                 self.flatten_plan();
             }
             Event::Apply => {
-                let input = self.flatten_input();
+                let input = state.input();
                 let Some(doc) = self.document.as_mut() else {
                     return Task::none();
                 };
@@ -131,8 +190,7 @@ impl App {
                         for w in warnings {
                             self.warn(format!("{TITLE}: {}", w.message));
                         }
-                        self.flatten = State::default();
-                        self.dialog = None;
+                        self.flatten_close();
                     }
                     CommandResult::Failed { error }
                     | CommandResult::Conflict { error }
@@ -142,16 +200,15 @@ impl App {
                     _ => {}
                 }
             }
-            Event::Close => {
-                self.flatten = State::default();
-                self.dialog = None;
-            }
+            Event::Close => self.flatten_close(),
         }
         Task::none()
     }
 
     pub(crate) fn flatten_view(&self) -> Element<'_, Message> {
-        let s = &self.flatten;
+        let Some(s) = self.dialogs.get::<State>() else {
+            return Column::new().into();
+        };
         let format = self.format();
         let fmt = |z: f64| format.length(z);
         let line = match &s.plan {
@@ -210,12 +267,13 @@ impl App {
             .width(560.0)
             .modal(msg(Event::Close))
     }
+}
 
-    pub(crate) fn flatten_control(&self, control: Control<'_>) -> Result<Option<Message>, String> {
-        Ok(match control {
-            Control::Press(APPLY) => Some(msg(Event::Apply)),
-            Control::Press(CANCEL) => Some(msg(Event::Close)),
-            other => return Err(format!("“{TITLE}” penceresinde {other} yok")),
-        })
-    }
+/// The message a usage trace's `control` on the window sends.
+fn flatten_control(control: Control<'_>) -> Result<Option<Message>, String> {
+    Ok(match control {
+        Control::Press(APPLY) => Some(msg(Event::Apply)),
+        Control::Press(CANCEL) => Some(msg(Event::Close)),
+        other => return Err(format!("“{TITLE}” penceresinde {other} yok")),
+    })
 }

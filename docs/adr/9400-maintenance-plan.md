@@ -282,6 +282,29 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   `area_layers`: boş; `follow`: iş yok; `escape_closes`, `picked`, `properties_ask`: hayır; yedi kanca: hiçbir şey);
   yalnız onu yineleyen 53 yöntem silindi. Yeni modül yedi yöntem yazar. Davranış aynı: dört modül paketi, hepsi bir
   arada program (izlerin her biçimi) ve masaüstünün modül sınamaları yeşil.
+- **BK-30, ikinci adım (29 Kasım 2026): pencere arayüzü.** Çekirdeğin bir penceresi kabuğun merkezî dosyalarına elle
+  yazılıyordu. Ölçülen örnek, 221 satırlık `cad/flatten_window.rs`: `Dialog`'da bir kol, `Message`'da bir kol, `App`'te
+  bir alan ve başlangıç değeri, güncellemede, görünümde ve komut çalıştırıcısında birer kol, izlerde iki kol (başlık
+  ve denetim), yani yedi merkezî dosyada on düzenleme. Modül paketleri bunu yapmıyordu: modülün penceresi kabuğa
+  `Dialog::Module`, `Message::Module` ve `ModuleStates` ile, türü silinmiş olarak ulaşıyordu.
+  - **Karar:** çekirdek pencereleri de aynı yoldan gider. `shell/dialogs.rs`: `DialogWindow` trait'i kabuğun bir
+    pencereye sorduklarıdır (kimliği, başlangıç durumu, açan arayüz komutu ve açılışı, başlığı, görünümü, olayı, iz
+    denetimi; öntanımlı gövdeli kapanış, Esc ve onay). Durum `App::dialogs`'ta türüyle tutulur (`DialogStates`),
+    ileti `Message::Dialog(DialogEvent)`, ekrandaki pencere `Dialog::Own(Shown)`'dur. Kabuğun altı genel yeri
+    (Esc, onay, kapanış, başlık, iz denetimi, görünüm) ve komut çalıştırıcısının son kolu pencereye sorar.
+  - **Liste crate kökünde** (`dialog_list.rs`): kabuk pencereyi adıyla anamaz, çünkü kabuktan CAD katmanına yeni bağ
+    yasaktır (`module_deps.py`; ilk denemede listeyi kabuğa yazınca bekçi 77 → 78 diye düştü). Kök, katmanların
+    üstündeki birleşim yeridir.
+  - **İlk pencere:** 2B düzleme indir. On merkezî düzenlemesi kalktı; pencere kendi dosyası ve listede bir satırdır.
+    Sınama: komutla açılır (seçim yokken açılmaz), izin başlığını ve düğmelerini yanıtlar, Uygula yazar ve kapatır,
+    Vazgeç yazmaz (`tests/flatten_scenes.rs`); listenin sınaması adların, durum türlerinin ve komutların tekliğini
+    denetler. Pencerenin resmi çekildi ve bakıldı (açık tema, 1100×650: önizleme satırı, iki anahtar, düğmeler
+    yerinde). Masaüstünün tamamı (2 616), dört modül paketi ve hepsi bir arada program yeşil.
+  - **Ad:** `windows` adı ayrı işletim sistemi pencerelerinindir (`shell/windows/`, `App::windows`); bu arayüz kodun
+    kendi sözüyle `dialogs`'tur.
+  - **Kalan:** `Dialog`'un 87 kolu ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
+    gruplaması (BK-31) bu arayüzle birlikte yeniden değerlendirilir: pencere kabuğa hiç yazılmıyorsa gruplamaya
+    gerek kalmayabilir.
 - **BK-21'in sonucu.** Bir komutun elle yazıldığı yerler 11–15'ten altıya indi: (1) kimlik sabiti ve türleri
   (sözleşme dosyası), (2) komut tablosunda bir satır (kimlik, sürüm, kim çalıştırır, girdi, çıktı, plan),
   (3) kataloğun konusundaki dosyada tanım işlevi ve parçanın sıra listesinde adı, (4) yetenekler, (5) işleyicinin

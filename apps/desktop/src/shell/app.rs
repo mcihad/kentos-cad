@@ -271,8 +271,6 @@ pub enum Dialog {
     SheetSet,
     /// Dış başvurular (xrefs_window.rs, docs/adr/0348 §5); its state is `App::xrefs`.
     Xrefs,
-    /// 2B düzleme indir (flatten_window.rs, docs/adr/1061 §4); its state is `App::flatten`.
-    Flatten,
     /// Taşınma raporu (clean_report_window.rs, docs/adr/1262); its state is `App::clean_report`.
     CleanReport,
     /// Açılış raporu (open_report_window.rs, UR-014): the open drawing's `App::open_reports` entry.
@@ -325,6 +323,8 @@ pub enum Dialog {
     /// A discipline's own windows (docs/adr/8054 §6), drawn by its `state.rs`.
     /// A module's own window (docs/adr/9199 §3.4), drawn by its parts.
     Module(crate::module_parts::ModuleDialog),
+    /// A window of the shell's own that is a `DialogWindow` (dialogs.rs): the shell names none of its types.
+    Own(crate::dialogs::Shown),
     Gis(crate::gis::GisDialogKind),
 }
 
@@ -544,7 +544,6 @@ pub enum Message {
     TableStyleDefs(crate::table_style_window::Event),
     SheetSet(crate::sheet_set::Event),
     Xrefs(crate::xrefs_window::Event),
-    Flatten(crate::flatten_window::Event),
     CleanReport(crate::clean_report_window::Event),
     OpenReport(crate::open_report_window::Event),
     ExchangeCheck(crate::exchange_check_window::Event),
@@ -735,6 +734,8 @@ pub enum Message {
     /// A discipline's own messages (docs/adr/8054 §6), handled by its `state.rs`.
     /// A module's own message (docs/adr/9199 §3.4), handled by its parts.
     Module(crate::module_parts::ModuleEvent),
+    /// A message of a window of the shell's own that is a `DialogWindow` (dialogs.rs).
+    Dialog(crate::dialogs::DialogEvent),
     Gis(crate::gis::Event),
 }
 
@@ -1059,7 +1060,6 @@ pub struct App {
     pub(crate) sheet_set: Option<crate::sheet_set::Window>,
     /// Dış başvurular and Dış başvuru ekle (xrefs_window.rs, docs/adr/0348 §5).
     pub(crate) xrefs: crate::xrefs_window::State,
-    pub(crate) flatten: crate::flatten_window::State,
     pub(crate) clean_report: crate::clean_report_window::State,
     /// What opening each DWG, DXF or NCZ drawing reported, by its session (open_report_window.rs, UR-014).
     pub(crate) open_reports: std::collections::HashMap<u64, crate::open_report_window::OpenReport>,
@@ -1222,6 +1222,8 @@ pub struct App {
     pub grids: crate::grids::Grids,
     /// The modules' own state, each as its module keeps it (docs/adr/9199 §3.4; map/state.rs `MapState`).
     pub modules: crate::module_parts::ModuleStates,
+    /// The states of the shell's own windows (dialogs.rs), each as its window keeps it.
+    pub dialogs: crate::dialogs::DialogStates,
     pub gis: crate::gis::GisUiState,
 }
 

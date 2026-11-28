@@ -434,8 +434,13 @@ impl App {
             }
             // Esc in a window's text box closes the window, as Esc beside it does (DESIGN.md §7.9): F1 stayed open over
             // its search box (plan G11), and the editors with their own save ask first (docs/adr/8006).
-            let module_closes = matches!(self.dialog, Some(Dialog::Module(d))
-                if crate::module_parts::parts(d.module).is_some_and(|p| p.escape_closes(d.kind)));
+            let module_closes = match self.dialog {
+                Some(Dialog::Module(d)) => {
+                    crate::module_parts::parts(d.module).is_some_and(|p| p.escape_closes(d.kind))
+                }
+                Some(Dialog::Own(w)) => w.0.escape_closes(),
+                _ => false,
+            };
             if module_closes
                 || matches!(
                     self.dialog,
@@ -663,6 +668,7 @@ impl App {
             }
             Message::GridsLooked(looked) => self.grids_looked(looked),
             Message::Module(event) => return self.module_event(event),
+            Message::Dialog(event) => return self.dialog_event(event),
             Message::Key(press) => return self.key(press),
             Message::CursorValueInput {
                 token,
@@ -761,7 +767,6 @@ impl App {
             Message::TableStyleDefs(event) => return self.table_style_window_event(event),
             Message::SheetSet(event) => return self.sheet_set_event(event),
             Message::Xrefs(event) => return self.xrefs_event(event),
-            Message::Flatten(event) => return self.flatten_event(event),
             Message::CleanReport(event) => return self.clean_report_event(event),
             Message::OpenReport(event) => return self.open_report_event(event),
             Message::ExchangeCheck(event) => return self.exchange_check_event(event),
@@ -999,6 +1004,7 @@ impl App {
                         parts.dialog_confirmed(self, d.kind);
                     }
                 }
+                Some(Dialog::Own(w)) => w.0.confirmed(self),
                 Some(Dialog::SourceDiscard) => self.bound_discard(),
                 _ => {}
             },

@@ -111,6 +111,25 @@ spesifikasyon `docs/specs/kcad-v2.md`, karar ADR 0025; değişiklik spesifikasyo
 `fixtures/kcad/v2` (bağımsız Python yazıcısıyla), Rust kodeği ve `tools/kcad/kcad.py`
 ile birlikte yapılır.
 
+### 9.7a Pencere (program penceresinin ortasında açılan)
+
+Çekirdeğin yeni penceresi kabuğun merkezî dosyalarına yazılmaz (plan/bakim.md BK-30, ADR 9400): `Dialog`'a,
+`Message`'a, `App`'e, güncellemeye, görünüme, izlere ve komut çalıştırıcısına kol eklenmez. Pencere kendi dosyasıdır ve
+bir `DialogWindow`'dur (`shell/dialogs.rs`); örneği `cad/flatten_window.rs`.
+
+1. **Dosya:** durumu (`State`, `Default`), olayları (`Event`) ve `pub static WINDOW` ile `impl DialogWindow`: `id`,
+   `state`, açan arayüz komutu (`command`) ve açılışı (`open`), `title`, `view`, `event`, izin `control`'ü; gerekiyorsa
+   `closed`, `escape_closes`, `confirmed`.
+2. **Durum ve ileti:** durum `app.dialogs.get::<State>()` ve `get_mut` ile okunur; pencerenin iletisi
+   `Message::Dialog(DialogEvent::new(&WINDOW, olay))`'dır; pencere `app.show(&WINDOW)` ile açılır.
+3. **Kayıt:** `apps/desktop/src/dialog_list.rs`'teki listeye bir satır. Kabuk pencereyi adıyla anmaz; liste crate'in
+   kökündedir, çünkü kabuk bir katmanın (cad, gis) dosyasına bağlanamaz (`module_deps.py`).
+4. **Sınama:** pencere komutuyla açılır, izin okuduğu başlığı ve bastığı düğmeleri yanıtlar, yazar ve kapanır
+   (örnek `tests/flatten_scenes.rs`); `dialogs::tests` adların, durum türlerinin ve komutların tekliğini kendiliğinden
+   denetler. Resmi `screens` sınamasıyla çekilir ve bakılır.
+
+Modülün penceresi modülün parçalarından geçer (§9.9); eski pencereler öbek öbek bu arayüze taşınır.
+
 ### 9.8 Ayrı işletim sistemi penceresi
 
 Uygulamadaki her pencere, işletim sisteminin ayrı penceresine alınabilir. Kullanıcı onu başka bir ekrana taşır ve

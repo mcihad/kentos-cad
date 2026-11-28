@@ -373,7 +373,13 @@ düzenlenir.
     işaret, önizleme, izleme yok). Dört modül paketindeki 108 yöntemin 53'ü yalnız bunu yineliyordu ve silindi
     (Mimari 7, CBS 16, Harita 12, Yol 18). Yeni modül yedi yöntem yazar: kimliği, profili, durumu, iletileri ve
     pencerelerinin görünümü, başlığı ve iz denetimi.
-  - [ ] Çekirdek pencereleri için tek pencere arayüzü (C2: bir pencere yedi ortak dosyada on elle düzenleme).
+  - [x] Çekirdek pencereleri için pencere arayüzü (`shell/dialogs.rs`): `DialogWindow` (kimlik, durum, açan komut,
+    başlık, görünüm, olay, izin denetimi, kapanış, Esc, onay), durumlar `App::dialogs`'ta türüyle, iletiler
+    `Message::Dialog`, ekranda `Dialog::Own`. Pencere kendi dosyası ve crate kökündeki listede bir satırdır
+    (`dialog_list.rs`; kabuk katmanın dosyasını anamaz). İlk pencere: 2B düzleme indir; yedi merkezî dosyadaki on
+    düzenlemesi kalktı. Yeni pencerenin tarifi kılavuz §9.7a.
+  - [ ] Kalan 87 `Dialog` kolunun pencereleri öbek öbek bu arayüze (her öbek bir commit); modül pencereleri de
+    (`ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar).
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
 - [ ] **BK-32** (C3) Komut tablosu: `(kimlik, işleyici, açık mı, işaretli mi)`; `App::run`'ın zinciri ve 328 kolu
   tabloya döner.

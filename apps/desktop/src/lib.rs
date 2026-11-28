@@ -370,6 +370,10 @@ mod message_log;
 mod modes;
 #[path = "shell/module_parts.rs"]
 pub mod module_parts;
+// The shell's own windows as it knows them (plan/bakim.md BK-30), and the program's list of them.
+mod dialog_list;
+#[path = "shell/dialogs.rs"]
+pub mod dialogs;
 #[path = "shell/module_profile.rs"]
 pub mod module_profile;
 #[path = "shell/module_surfaces.rs"]

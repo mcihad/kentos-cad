@@ -10,7 +10,7 @@
 
 use std::path::PathBuf;
 
-use crate::app::{App, Message};
+use crate::app::App;
 use crate::flatten_window::Event;
 use crate::tools_screens::Scene;
 
@@ -61,11 +61,64 @@ fn preview(app: &mut App) {
 
 fn to_level(app: &mut App) {
     opened_with_elevations(app);
-    let _ = app.update(Message::Flatten(Event::Level(true)));
-    let _ = app.update(Message::Flatten(Event::Plane(2.5)));
-    let _ = app.update(Message::Flatten(Event::Measures(true)));
+    let _ = app.update(crate::flatten_window::msg(Event::Level(true)));
+    let _ = app.update(crate::flatten_window::msg(Event::Plane(2.5)));
+    let _ = app.update(crate::flatten_window::msg(Event::Measures(true)));
 }
 
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![("duzleme-indir", preview), ("duzleme-indir-kot", to_level)]
+}
+
+/// The window runs through the shell's window interface (dialogs.rs): its command opens it, a trace reads its title
+/// and presses its buttons, Uygula writes and closes it; with nothing chosen the command says so and opens nothing.
+#[test]
+fn the_window_runs_as_a_dialog_window() {
+    use crate::app::Dialog;
+    use crate::traces::Control;
+
+    let (mut app, _) = App::boot(None);
+    let _ = app.run("cad.flatten");
+    assert!(app.dialog.is_none(), "no drawing, no window");
+
+    opened_with_elevations(&mut app);
+    assert!(
+        matches!(app.dialog, Some(Dialog::Own(_))),
+        "{:?}",
+        app.dialog
+    );
+    assert_eq!(
+        app.dialog_title().as_deref(),
+        Some(crate::flatten_window::TITLE)
+    );
+    assert!(
+        app.dialog_control(Control::Press("Yok böyle düğme"))
+            .is_err()
+    );
+    let revision = |app: &App| {
+        app.document
+            .as_ref()
+            .map(|d| d.model.revision().to_string())
+    };
+    let before = revision(&app);
+    let press = app
+        .dialog_control(Control::Press("Uygula"))
+        .expect("the window has Uygula")
+        .expect("which sends a message");
+    let _ = app.update(press);
+    assert!(app.dialog.is_none(), "Uygula closes the window");
+    assert_ne!(revision(&app), before, "and writes the drawing");
+
+    // Opened again and left with Vazgeç: nothing more is written.
+    let _ = app.run("cad.flatten");
+    let again = revision(&app);
+    if let Some(Ok(Some(cancel))) = app
+        .dialog
+        .is_some()
+        .then(|| app.dialog_control(Control::Press("Vazgeç")))
+    {
+        let _ = app.update(cancel);
+    }
+    assert!(app.dialog.is_none());
+    assert_eq!(revision(&app), again);
 }

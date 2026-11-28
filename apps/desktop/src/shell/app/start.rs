@@ -229,7 +229,6 @@ impl App {
             table_style_window: None,
             sheet_set: None,
             xrefs: Default::default(),
-            flatten: Default::default(),
             clean_report: Default::default(),
             open_reports: Default::default(),
             exchange_check: Default::default(),
@@ -296,6 +295,7 @@ impl App {
             active_level: Default::default(),
             grids: crate::grids::Grids::default(),
             modules: crate::module_parts::ModuleStates::start(),
+            dialogs: crate::dialogs::DialogStates::start(),
             gis: crate::gis::GisUiState {
                 sources: crate::sources::SourcesPanel::default(),
                 data_edits: Default::default(),
