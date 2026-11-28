@@ -27,7 +27,8 @@ use kentos_native_application::{ExecutionContext, profile_files, profiles_compar
 use kentos_ui::widget::grow::Grows;
 use kentos_ui::widget::{Dialog as Frame, Form, Segmented};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::road_dialog::{col, num, sheet};
 use crate::style::fields;
@@ -82,8 +83,45 @@ pub enum Event {
     Close,
 }
 
-fn msg(e: Event) -> Message {
-    Message::CatalogReport(e)
+pub(crate) fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct CatalogReportWindow;
+pub static WINDOW: CatalogReportWindow = CatalogReportWindow;
+
+impl DialogWindow for CatalogReportWindow {
+    fn id(&self) -> &'static str {
+        "catalog_report"
+    }
+
+    fn command(&self) -> Option<&'static str> {
+        Some("map.catalogReport")
+    }
+
+    fn open(&self, app: &mut App) -> Task<Message> {
+        app.open_catalog_report()
+    }
+
+    fn title(&self, _app: &App) -> String {
+        TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.catalog_report_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.catalog_report_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.catalog_report_control(control)
+    }
 }
 
 fn class_word(k: CatalogClassChangeKind) -> &'static str {
@@ -206,7 +244,7 @@ impl App {
             ..Default::default()
         };
         self.catalog_report_run();
-        self.dialog = Some(Dialog::CatalogReport);
+        self.show(&WINDOW);
         Task::none()
     }
 

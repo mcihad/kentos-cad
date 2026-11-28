@@ -35,8 +35,8 @@ fn opened() -> App {
 fn the_dxf_trip_keeps_a_defined_attribute_named_with_a_space() {
     let mut app = opened();
     let _ = app.update(Message::Run("file.exchangeCheck"));
-    let _ = app.update(Message::ExchangeCheck(X::Format("dxf".into())));
-    let _ = app.update(Message::ExchangeCheck(X::Run));
+    let _ = app.update(crate::exchange_check_window::msg(X::Format("dxf".into())));
+    let _ = app.update(crate::exchange_check_window::msg(X::Run));
     let r = app.exchange_check.answer.clone().expect("an answer").expect("checked");
     let named = |l: &kentos_commands::ExchangeLoss| l.detail.as_deref().is_some_and(|d| d.contains("Kapak"));
     assert!(!r.losses.iter().any(named), "{:?}", r.losses);
@@ -64,8 +64,8 @@ fn screens() {
         let _ = app.update(Message::WindowResized(size));
         let _ = app.update(Message::Run("view.zoomExtents"));
         let _ = app.update(Message::Run("file.exchangeCheck"));
-        let _ = app.update(Message::ExchangeCheck(X::Format("dxf".into())));
-        let _ = app.update(Message::ExchangeCheck(X::Run));
+        let _ = app.update(crate::exchange_check_window::msg(X::Format("dxf".into())));
+        let _ = app.update(crate::exchange_check_window::msg(X::Run));
         let mut snapshot = Snapshot::new(size).expect("a renderer");
         let mut update = |app: &mut App, m: Message| {
             let _ = app.update(m);

@@ -4,4 +4,10 @@
 
 use crate::dialogs::DialogWindow;
 
-pub(crate) static ALL: &[&dyn DialogWindow] = &[&crate::flatten_window::WINDOW];
+pub(crate) static ALL: &[&dyn DialogWindow] = &[
+    &crate::flatten_window::WINDOW,
+    &crate::clean_report_window::WINDOW,
+    &crate::open_report_window::WINDOW,
+    &crate::exchange_check_window::WINDOW,
+    &crate::catalog_report_window::WINDOW,
+];

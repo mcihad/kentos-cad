@@ -1085,7 +1085,7 @@ fn the_park_buffer_keeps_its_arcs_through_fgb_gml_and_csv() {
     );
     // The exchange check's round trips through FlatGeobuf and GML.
     let _ = app.update(Message::Run("file.exchangeCheck"));
-    let _ = app.update(Message::ExchangeCheck(
+    let _ = app.update(crate::exchange_check_window::msg(
         crate::exchange_check_window::Event::Matrix,
     ));
     let m = app

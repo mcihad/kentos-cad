@@ -156,9 +156,6 @@ impl App {
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade) => {
                 crate::grade_window::TITLE.to_owned()
             }
-            Dialog::CleanReport => crate::clean_report_window::TITLE.to_owned(),
-            Dialog::OpenReport => crate::open_report_window::TITLE.to_owned(),
-            Dialog::ExchangeCheck => crate::exchange_check_window::TITLE.to_owned(),
             Dialog::OverlapLayers => crate::overlap_layers_window::TITLE.to_owned(),
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::ProjectGraph) => {
                 crate::project_graph_window::TITLE.to_owned()
@@ -168,7 +165,6 @@ impl App {
             }
             Dialog::Gis(gis::GisDialogKind::Impact) => crate::impact_window::TITLE.to_owned(),
             Dialog::MapCrs => crate::map_crs::TITLE.to_owned(),
-            Dialog::CatalogReport => crate::catalog_report_window::TITLE.to_owned(),
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SheetContours) => {
                 crate::sheet_contours_window::TITLE.to_owned()
             }
@@ -324,9 +320,6 @@ impl App {
             Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)) => {
                 self.grade_control(control)
             }
-            Some(Dialog::CleanReport) => self.clean_report_control(control),
-            Some(Dialog::OpenReport) => self.open_report_control(control),
-            Some(Dialog::ExchangeCheck) => self.exchange_check_control(control),
             Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::ProjectGraph)) => {
                 self.project_graph_control(control)
             }
@@ -335,7 +328,6 @@ impl App {
             }
             Some(Dialog::Gis(gis::GisDialogKind::Impact)) => self.impact_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::Reproject)) => self.reproject_control(control),
-            Some(Dialog::CatalogReport) => self.catalog_report_control(control),
             Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SheetContours)) => {
                 self.sheet_contours_control(control)
             }

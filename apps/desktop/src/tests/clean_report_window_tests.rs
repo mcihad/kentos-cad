@@ -51,13 +51,13 @@ fn report(app: &App) -> kentos_commands::TopologyCleaned {
 fn the_whole_drawing_reports_its_moves_and_writes_one_step() {
     let mut app = opened(Some(Module::Map), None);
     let _ = app.update(Message::Run("topology.cleanReport"));
-    assert_eq!(app.dialog, Some(Dialog::CleanReport));
-    let _ = app.update(Message::CleanReport(R::Tolerance(0.05)));
+    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::clean_report_window::WINDOW))));
+    let _ = app.update(crate::clean_report_window::msg(R::Tolerance(0.05)));
     let r = report(&app);
     assert_eq!((r.moved, r.changes.len(), r.objects, r.supports), (6, 6, 11, 2));
     assert!((r.max_moved - 0.04).abs() < 1e-9 && r.acceptance.is_none());
     let before = start_of_b(&app);
-    let _ = app.update(Message::CleanReport(R::Apply));
+    let _ = app.update(crate::clean_report_window::msg(R::Apply));
     assert_eq!(app.dialog, None);
     assert_eq!(start_of_b(&app), (487010.0, 4420000.0), "B's start on A's end");
     let _ = app.update(Message::Run("edit.undo"));
@@ -69,14 +69,14 @@ fn a_selection_corrects_only_itself_and_koseler_joins_the_parcels() {
     let mut app = opened(Some(Module::Map), None);
     app.selection.set([Slot(2)]);
     let _ = app.update(Message::Run("topology.cleanReport"));
-    let _ = app.update(Message::CleanReport(R::Tolerance(0.05)));
+    let _ = app.update(crate::clean_report_window::msg(R::Tolerance(0.05)));
     let r = report(&app);
     assert_eq!((r.objects, r.moved), (1, 1));
     app.selection.set([]);
-    let _ = app.update(Message::CleanReport(R::Close));
+    let _ = app.update(crate::clean_report_window::msg(R::Close));
     let _ = app.update(Message::Run("topology.cleanReport"));
-    let _ = app.update(Message::CleanReport(R::Tolerance(0.05)));
-    let _ = app.update(Message::CleanReport(R::Work(1, true)));
+    let _ = app.update(crate::clean_report_window::msg(R::Tolerance(0.05)));
+    let _ = app.update(crate::clean_report_window::msg(R::Work(1, true)));
     let r = report(&app);
     assert_eq!((r.counts.vertices, r.moved), (2, 8));
     assert!((r.area_change - 0.2997499967922863).abs() < 1e-9);
@@ -86,12 +86,12 @@ fn a_selection_corrects_only_itself_and_koseler_joins_the_parcels() {
 fn past_the_acceptance_threshold_uygula_is_refused() {
     let mut app = opened(Some(Module::Map), Some("uygula: kabul eşiği 0,03 m, aşan taşınma bütün temizliği reddeder"));
     let _ = app.update(Message::Run("topology.cleanReport"));
-    let _ = app.update(Message::CleanReport(R::Tolerance(0.05)));
+    let _ = app.update(crate::clean_report_window::msg(R::Tolerance(0.05)));
     let r = report(&app);
     assert_eq!((r.acceptance, r.beyond), (Some(0.03), 3));
     let before = start_of_b(&app);
-    let _ = app.update(Message::CleanReport(R::Apply));
-    assert_eq!(app.dialog, Some(Dialog::CleanReport), "the window stays");
+    let _ = app.update(crate::clean_report_window::msg(R::Apply));
+    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::clean_report_window::WINDOW))), "the window stays");
     assert_eq!(start_of_b(&app), before, "nothing written");
 }
 
@@ -99,7 +99,7 @@ fn past_the_acceptance_threshold_uygula_is_refused() {
 fn csv_kaydet_writes_every_move() {
     let mut app = opened(Some(Module::Map), None);
     let _ = app.update(Message::Run("topology.cleanReport"));
-    let _ = app.update(Message::CleanReport(R::Tolerance(0.05)));
+    let _ = app.update(crate::clean_report_window::msg(R::Tolerance(0.05)));
     let dir = std::env::temp_dir().join(format!("kentos-tasinma-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("a folder");
     let file = dir.join("rapor.csv");
@@ -142,8 +142,8 @@ fn screens() {
             let _ = app.update(Message::WindowResized(size));
             let _ = app.update(Message::Run("view.zoomExtents"));
             let _ = app.update(Message::Run("topology.cleanReport"));
-            let _ = app.update(Message::CleanReport(R::Tolerance(0.05)));
-            let _ = app.update(Message::CleanReport(R::Work(1, true)));
+            let _ = app.update(crate::clean_report_window::msg(R::Tolerance(0.05)));
+            let _ = app.update(crate::clean_report_window::msg(R::Work(1, true)));
             let mut snapshot = Snapshot::new(size).expect("a renderer");
             let mut update = |app: &mut App, m: Message| {
                 let _ = app.update(m);

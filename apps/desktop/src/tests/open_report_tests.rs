@@ -38,7 +38,7 @@ fn a_lossy_file_brings_its_report_and_it_comes_back() {
     let path = dxf("resimli.dxf", true);
     let before = std::fs::read(&path).expect("the source");
     let mut app = opened(path.clone());
-    assert_eq!(app.dialog, Some(Dialog::OpenReport), "up by itself: something was left out");
+    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::open_report_window::WINDOW))), "up by itself: something was left out");
     let report = app.open_report().expect("kept with the drawing");
     assert_eq!(report.file, "resimli.dxf");
     assert!(
@@ -47,11 +47,11 @@ fn a_lossy_file_brings_its_report_and_it_comes_back() {
         "{:?}",
         report.items
     );
-    let _ = app.update(Message::OpenReport(Event::Close));
+    let _ = app.update(crate::open_report_window::msg(Event::Close));
     assert_eq!(app.dialog, None);
     assert!(app.available("file.openReport"));
     let _ = app.update(Message::Run("file.openReport"));
-    assert_eq!(app.dialog, Some(Dialog::OpenReport), "Dosya › Açılış raporu brings it back");
+    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::open_report_window::WINDOW))), "Dosya › Açılış raporu brings it back");
     assert_eq!(std::fs::read(&path).expect("the source"), before, "the source file is not changed");
 }
 
@@ -89,7 +89,7 @@ fn open_report_screens() {
         snapshot.render(app.view(), &app.theme()).save(&file).expect("writes");
         println!("{}", file.display());
         // Its place on the ribbon: Dosya › Proje.
-        let _ = app.update(Message::OpenReport(Event::Close));
+        let _ = app.update(crate::open_report_window::msg(Event::Close));
         let _ = app.update(Message::RibbonTab("file"));
         snapshot.settle(&mut app, App::view, &mut update);
         let file = out.join(format!("serit-yeri-{name}.png"));
@@ -118,7 +118,7 @@ fn the_chosen_rows_reason_is_written_whole() {
     crate::files_testing::evidence(&mut snapshot, &app, "ur2-024", "ncz");
     assert!(!crate::files_testing::find_texts(&mut snapshot, &app, &whole).is_empty(), "{whole}");
     if report.items.len() > 1 {
-        let _ = app.update(Message::OpenReport(Event::Choose(1)));
+        let _ = app.update(crate::open_report_window::msg(Event::Choose(1)));
         assert_eq!(app.open_report().and_then(|r| r.chosen), Some(1));
     }
 }

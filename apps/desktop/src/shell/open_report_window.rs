@@ -3,12 +3,13 @@
 //! or changed, and comes back with Dosya › Açılış raporu; a clean file says nothing more than the command line did.
 //! The rows are the reader's own report (`ImportReport`'s notes and skipped items), never parsed from its words.
 
-use iced::Element;
 use iced::widget::Column;
+use iced::{Element, Task};
 use kentos_commands::{ImportReport, ReportItem, ReportSeverity};
 use kentos_ui::widget::Dialog as Frame;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::road_dialog::{Col, col, num, sheet_chosen};
 use crate::traces::Control;
@@ -102,8 +103,37 @@ pub enum Event {
     Copy,
 }
 
-fn msg(e: Event) -> Message {
-    Message::OpenReport(e)
+pub(crate) fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct OpenReportWindow;
+pub static WINDOW: OpenReportWindow = OpenReportWindow;
+
+impl DialogWindow for OpenReportWindow {
+    fn id(&self) -> &'static str {
+        "open_report"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.open_report_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.open_report_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.open_report_control(control)
+    }
 }
 
 impl App {
@@ -116,7 +146,7 @@ impl App {
     /// Dosya › Açılış raporu.
     pub(crate) fn show_open_report(&mut self) {
         if self.open_report().is_some() {
-            self.dialog = Some(Dialog::OpenReport);
+            self.show(&WINDOW);
         } else {
             self.output(
                 "Bu çizim bir DWG, DXF ya da NCZ dosyasından açılmadı; açılış raporu yalnız onlarda tutulur.",
@@ -134,7 +164,7 @@ impl App {
                 return words.map_or_else(iced::Task::none, iced::clipboard::write);
             }
             Event::Close => {
-                if self.dialog == Some(Dialog::OpenReport) {
+                if self.shows(&WINDOW) {
                     self.dialog = None;
                 }
             }

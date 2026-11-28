@@ -43,7 +43,7 @@ fn report(app: &App) -> Value {
 fn the_window_gives_the_shared_cases_report() {
     let mut app = opened(Some(Module::Map));
     let _ = app.update(Message::Run("map.catalogReport"));
-    assert_eq!(app.dialog, Some(Dialog::CatalogReport));
+    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::catalog_report_window::WINDOW))));
     assert_eq!(app.catalog_report.from, "harita-varliklari");
     assert_eq!(app.catalog_report.to, "belediye-harita");
     assert_eq!(report(&app), first().1);
@@ -54,7 +54,7 @@ fn the_window_gives_the_shared_cases_report() {
         assert_eq!(rows[0][1], "Bölündü");
     }
     for (show, n) in [(Show::Fields, 7), (Show::Codes, 10), (Show::Decisions, 5)] {
-        let _ = app.update(Message::CatalogReport(C::Show(show)));
+        let _ = app.update(crate::catalog_report_window::msg(C::Show(show)));
         let (_, rows) = app.catalog_report_lines();
         assert_eq!(rows.len(), n, "{show}");
     }
@@ -64,7 +64,7 @@ fn the_window_gives_the_shared_cases_report() {
 fn karar_isteyenleri_sec_selects_the_rows_objects() {
     let mut app = opened(Some(Module::Map));
     let _ = app.update(Message::Run("map.catalogReport"));
-    let _ = app.update(Message::CatalogReport(C::Select));
+    let _ = app.update(crate::catalog_report_window::msg(C::Select));
     let want: usize = first().1["classes"]
         .as_array()
         .expect("classes")
@@ -80,12 +80,12 @@ fn karar_isteyenleri_sec_selects_the_rows_objects() {
 fn the_same_catalog_needs_no_decision() {
     let mut app = opened(Some(Module::Map));
     let _ = app.update(Message::Run("map.catalogReport"));
-    let _ = app.update(Message::CatalogReport(C::To("harita-varliklari".into())));
+    let _ = app.update(crate::catalog_report_window::msg(C::To("harita-varliklari".into())));
     let r = app.catalog_report.answer.clone().expect("an answer").expect("a report");
     assert_eq!(r.decide, 0);
     assert!(r.fields.is_empty() && r.codes.is_empty());
     let len = app.selection.ids().len();
-    let _ = app.update(Message::CatalogReport(C::Select));
+    let _ = app.update(crate::catalog_report_window::msg(C::Select));
     assert_eq!(app.selection.ids().len(), len, "nothing to select");
 }
 
@@ -94,7 +94,7 @@ fn harita_and_cbs_offer_it() {
     for program in [Module::Map, Module::Gis] {
         let mut app = opened(Some(program));
         let _ = app.update(Message::Run("map.catalogReport"));
-        assert_eq!(app.dialog, Some(Dialog::CatalogReport), "{program:?}");
+        assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::catalog_report_window::WINDOW))), "{program:?}");
     }
 }
 
@@ -131,14 +131,14 @@ fn screens() {
     set(&mut app, "light", wide);
     let _ = app.update(Message::Run("map.catalogReport"));
     shoot(&mut app, wide, "1-siniflar-acik-genis.png");
-    let _ = app.update(Message::CatalogReport(C::Show(Show::Fields)));
+    let _ = app.update(crate::catalog_report_window::msg(C::Show(Show::Fields)));
     shoot(&mut app, wide, "2-alanlar-acik-genis.png");
-    let _ = app.update(Message::CatalogReport(C::Show(Show::Codes)));
+    let _ = app.update(crate::catalog_report_window::msg(C::Show(Show::Codes)));
     shoot(&mut app, wide, "3-kodlar-acik-genis.png");
     let mut app = opened(Some(Module::Map));
     set(&mut app, "dark", narrow);
     let _ = app.update(Message::Run("map.catalogReport"));
-    let _ = app.update(Message::CatalogReport(C::Show(Show::Decisions)));
+    let _ = app.update(crate::catalog_report_window::msg(C::Show(Show::Decisions)));
     shoot(&mut app, narrow, "4-kararlar-koyu-dar.png");
     // Its place in the ribbon: Ölçme › Noktalar' ▾ (beside Detay eşleştirme), in map work.
     let mut app = opened(Some(Module::Map));

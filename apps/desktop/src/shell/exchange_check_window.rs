@@ -20,7 +20,8 @@ use kentos_ui::widget::{Dialog as Frame, Form};
 pub use kentos_commands::exchange_words::{aspect_word, cell_words, loss_word};
 use kentos_commands::exchange_words::{detail_words, kind_word, small};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::road_dialog::{col, num, sheet};
 use crate::style::fields;
@@ -63,8 +64,45 @@ pub enum Event {
     Close,
 }
 
-fn msg(e: Event) -> Message {
-    Message::ExchangeCheck(e)
+pub(crate) fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct ExchangeCheckWindow;
+pub static WINDOW: ExchangeCheckWindow = ExchangeCheckWindow;
+
+impl DialogWindow for ExchangeCheckWindow {
+    fn id(&self) -> &'static str {
+        "exchange_check"
+    }
+
+    fn command(&self) -> Option<&'static str> {
+        Some("file.exchangeCheck")
+    }
+
+    fn open(&self, app: &mut App) -> Task<Message> {
+        app.open_exchange_check()
+    }
+
+    fn title(&self, _app: &App) -> String {
+        TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.exchange_check_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.exchange_check_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.exchange_check_control(control)
+    }
 }
 
 fn key(f: ExchangeFormat) -> &'static str {
@@ -85,7 +123,7 @@ impl App {
             return Task::none();
         }
         self.exchange_check = State::default();
-        self.dialog = Some(Dialog::ExchangeCheck);
+        self.show(&WINDOW);
         Task::none()
     }
 

@@ -668,7 +668,7 @@ impl App {
             let lossy = report.lossy();
             self.open_reports.insert(session, report);
             if lossy && self.dialog.is_none() {
-                self.dialog = Some(crate::app::Dialog::OpenReport);
+                self.show(&crate::open_report_window::WINDOW);
             }
         }
         // A project without a type is asked it (docs/adr/0165 §1), a CAD drawing without a work its work (docs/adr/0801);

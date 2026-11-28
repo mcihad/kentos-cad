@@ -25,7 +25,7 @@ fn kataloga_tasi_carries_as_the_command_and_undoes_in_one_step() {
     let mut app = opened(Some(Module::Map));
     let _ = app.update(Message::Run("map.catalogReport"));
     let before = layer_of(&app, 1);
-    let _ = app.update(Message::CatalogReport(C::Carry));
+    let _ = app.update(crate::catalog_report_window::msg(C::Carry));
     let said: Vec<String> = app.log.lines().map(|l| l.text.clone()).collect();
     let moved = shared()["moved"].as_u64().expect("moved");
     assert!(said.iter().any(|l| l.contains(&format!("{moved} nesne yeni kataloğun katmanlarına taşındı"))), "{said:?}");
@@ -56,7 +56,7 @@ fn screens() {
             app.apply_settings();
             let _ = app.update(Message::Run("map.catalogReport"));
             if carry {
-                let _ = app.update(Message::CatalogReport(C::Carry));
+                let _ = app.update(crate::catalog_report_window::msg(C::Carry));
             }
             app.follow.flash = None;
             let mut snapshot = Snapshot::new(Size::new(w, h)).expect("a renderer");

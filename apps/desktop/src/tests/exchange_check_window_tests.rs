@@ -27,17 +27,17 @@ fn a_geopackage_and_a_dxf_trip() {
     let mut app = opened(Some(Module::Map));
     let revision = app.document.as_ref().map(|d| d.model.revision());
     let _ = app.update(Message::Run("file.exchangeCheck"));
-    assert_eq!(app.dialog, Some(Dialog::ExchangeCheck));
+    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::exchange_check_window::WINDOW))));
     assert!(app.exchange_check.answer.is_none(), "Denetle runs it");
-    let _ = app.update(Message::ExchangeCheck(X::Run));
+    let _ = app.update(crate::exchange_check_window::msg(X::Run));
     let r = app.exchange_check.answer.clone().expect("an answer").expect("checked");
     assert_eq!((r.objects, r.matched), (8, 7));
     assert!(r.losses.iter().all(|l| l.kind != "identityLost" && l.kind != "mLost"), "{:?}", r.losses);
-    let _ = app.update(Message::ExchangeCheck(X::Format("dxf".into())));
-    let _ = app.update(Message::ExchangeCheck(X::Run));
+    let _ = app.update(crate::exchange_check_window::msg(X::Format("dxf".into())));
+    let _ = app.update(crate::exchange_check_window::msg(X::Run));
     let r = app.exchange_check.answer.clone().expect("an answer").expect("checked");
     assert!(r.losses.iter().any(|l| l.kind == "mLost"), "{:?}", r.losses);
-    let _ = app.update(Message::ExchangeCheck(X::Select));
+    let _ = app.update(crate::exchange_check_window::msg(X::Select));
     assert_eq!(app.dialog, None);
     assert!(!app.selection.ids().is_empty());
     assert_eq!(app.document.as_ref().map(|d| d.model.revision()), revision, "nothing written");
@@ -47,8 +47,8 @@ fn a_geopackage_and_a_dxf_trip() {
 fn a_tolerance_that_is_no_number_is_said() {
     let mut app = opened(Some(Module::Map));
     let _ = app.update(Message::Run("file.exchangeCheck"));
-    let _ = app.update(Message::ExchangeCheck(X::Tolerance("bir".into())));
-    let _ = app.update(Message::ExchangeCheck(X::Run));
+    let _ = app.update(crate::exchange_check_window::msg(X::Tolerance("bir".into())));
+    let _ = app.update(crate::exchange_check_window::msg(X::Run));
     assert_eq!(app.exchange_check.answer, Some(Err("Tolerans “bir” bir sayı değil.".into())));
 }
 
@@ -81,8 +81,8 @@ fn screens() {
         let _ = app.update(Message::WindowResized(size));
         let _ = app.update(Message::Run("view.zoomExtents"));
         let _ = app.update(Message::Run("file.exchangeCheck"));
-        let _ = app.update(Message::ExchangeCheck(X::Format(format.into())));
-        let _ = app.update(Message::ExchangeCheck(X::Run));
+        let _ = app.update(crate::exchange_check_window::msg(X::Format(format.into())));
+        let _ = app.update(crate::exchange_check_window::msg(X::Run));
         let mut snapshot = Snapshot::new(size).expect("a renderer");
         let mut update = |app: &mut App, m: Message| {
             let _ = app.update(m);
@@ -102,7 +102,7 @@ fn all_formats_give_the_support_matrix() {
     let mut app = opened(Some(Module::Map));
     let revision = app.document.as_ref().map(|d| d.model.revision());
     let _ = app.update(Message::Run("file.exchangeCheck"));
-    let _ = app.update(Message::ExchangeCheck(X::Matrix));
+    let _ = app.update(crate::exchange_check_window::msg(X::Matrix));
     let m = app.exchange_check.matrix.clone().expect("a matrix").expect("checked");
     assert_eq!(m.checks.len(), 6);
     let cell = |aspect: &str, f: F| m.rows.iter().find(|r| r.aspect == aspect).and_then(|r| r.cells.iter().find(|c| c.format == f)).map(|c| c.state);
@@ -115,7 +115,7 @@ fn all_formats_give_the_support_matrix() {
         "Kaybolur: yazı 1",
         "the words of a cell"
     );
-    let _ = app.update(Message::ExchangeCheck(X::Run));
+    let _ = app.update(crate::exchange_check_window::msg(X::Run));
     assert!(app.exchange_check.matrix.is_none() && app.exchange_check.answer.is_some());
     assert_eq!(app.document.as_ref().map(|d| d.model.revision()), revision, "nothing written");
 }
@@ -135,7 +135,7 @@ fn matrix_screens() {
         let _ = app.update(Message::WindowResized(size));
         let _ = app.update(Message::Run("view.zoomExtents"));
         let _ = app.update(Message::Run("file.exchangeCheck"));
-        let _ = app.update(Message::ExchangeCheck(X::Matrix));
+        let _ = app.update(crate::exchange_check_window::msg(X::Matrix));
         let mut snapshot = Snapshot::new(size).expect("a renderer");
         let mut update = |app: &mut App, m: Message| {
             let _ = app.update(m);
@@ -158,7 +158,7 @@ fn the_matrix_shows_blocks_tables_and_relations() {
     let mut app = opened_with(Some(Module::Map), BLOCK_DRAWING);
     let revision = app.document.as_ref().map(|d| d.model.revision());
     let _ = app.update(Message::Run("file.exchangeCheck"));
-    let _ = app.update(Message::ExchangeCheck(X::Matrix));
+    let _ = app.update(crate::exchange_check_window::msg(X::Matrix));
     let m = app.exchange_check.matrix.clone().expect("a matrix").expect("checked");
     let cell = |aspect: &str, f: F| {
         m.rows.iter().find(|r| r.aspect == aspect).and_then(|r| r.cells.iter().find(|c| c.format == f)).cloned().expect(aspect)
@@ -195,7 +195,7 @@ fn block_matrix_screens() {
         let _ = app.update(Message::WindowResized(size));
         let _ = app.update(Message::Run("view.zoomExtents"));
         let _ = app.update(Message::Run("file.exchangeCheck"));
-        let _ = app.update(Message::ExchangeCheck(X::Matrix));
+        let _ = app.update(crate::exchange_check_window::msg(X::Matrix));
         let mut snapshot = Snapshot::new(size).expect("a renderer");
         let mut update = |app: &mut App, m: Message| {
             let _ = app.update(m);
@@ -215,7 +215,7 @@ fn every_format_keeps_shape_length_and_area_within_the_tolerance() {
     use kentos_commands::ExchangeState as S;
     let mut app = opened(Some(Module::Map));
     let _ = app.update(Message::Run("file.exchangeCheck"));
-    let _ = app.update(Message::ExchangeCheck(X::Matrix));
+    let _ = app.update(crate::exchange_check_window::msg(X::Matrix));
     let m = app.exchange_check.matrix.clone().expect("a matrix").expect("checked");
     for aspect in ["shape", "length", "area"] {
         let row = m.rows.iter().find(|r| r.aspect == aspect).expect(aspect);
@@ -223,7 +223,7 @@ fn every_format_keeps_shape_length_and_area_within_the_tolerance() {
             assert_eq!(c.state, S::Kept, "{aspect} {:?}: {:?}", c.format, m.checks.iter().find(|k| k.format == c.format).map(|k| &k.numeric));
         }
     }
-    let _ = app.update(Message::ExchangeCheck(X::Run));
+    let _ = app.update(crate::exchange_check_window::msg(X::Run));
     let mut shot = crate::files_testing::pictured(iced::Size::new(1440., 900.));
     shot.settle(&mut app, App::view, &mut |app: &mut App, m| drop(app.update(m)));
     let r = app.exchange_check.answer.clone().expect("an answer").expect("checked");

@@ -53,8 +53,8 @@ impl DialogWindow for Flatten {
         "flatten"
     }
 
-    fn state(&self) -> Box<dyn std::any::Any> {
-        Box::new(State::default())
+    fn state(&self) -> Option<Box<dyn std::any::Any>> {
+        Some(Box::new(State::default()))
     }
 
     fn command(&self) -> Option<&'static str> {

@@ -271,16 +271,8 @@ pub enum Dialog {
     SheetSet,
     /// Dış başvurular (xrefs_window.rs, docs/adr/0348 §5); its state is `App::xrefs`.
     Xrefs,
-    /// Taşınma raporu (clean_report_window.rs, docs/adr/1262); its state is `App::clean_report`.
-    CleanReport,
-    /// Açılış raporu (open_report_window.rs, UR-014): the open drawing's `App::open_reports` entry.
-    OpenReport,
-    /// Dışa aktarma kaybı denetimi (exchange_check_window.rs, docs/adr/1660); its state is `App::exchange_check`.
-    ExchangeCheck,
     /// Seçili katmanlarda önle's layers (overlap_layers_window.rs, GIS-050); the layers are `App::overlap_layers`.
     OverlapLayers,
-    /// Katalog geçiş raporu (catalog_report_window.rs, docs/adr/4940); its state is `App::catalog_report`.
-    CatalogReport,
     /// Dış başvuru ekle (xrefs_window.rs); its choices are `App::xrefs.attach`.
     XrefAttach,
     /// Kullanılmayanları temizle (layer_purge.rs, docs/adr/0177 §5); the window is `App::layer_purge`.
@@ -544,10 +536,6 @@ pub enum Message {
     TableStyleDefs(crate::table_style_window::Event),
     SheetSet(crate::sheet_set::Event),
     Xrefs(crate::xrefs_window::Event),
-    CleanReport(crate::clean_report_window::Event),
-    OpenReport(crate::open_report_window::Event),
-    ExchangeCheck(crate::exchange_check_window::Event),
-    CatalogReport(crate::catalog_report_window::Event),
     XrefWatch(crate::xrefs_watch::Event),
     /// The card of a write the bonds refused (bond_notice.rs, docs/adr/0790 §2).
     BondNotice(crate::bond_notice::Event),

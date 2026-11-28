@@ -27,8 +27,11 @@ pub fn all() -> &'static [&'static dyn DialogWindow] {
 pub trait DialogWindow: Sync + 'static {
     /// The window's name in the code: what tells it from the others, and what an error says of it.
     fn id(&self) -> &'static str;
-    /// The window's state as the program starts it (`DialogStates`).
-    fn state(&self) -> Box<dyn Any>;
+    /// The window's state as the program starts it ([`DialogStates`]); none for a window whose state is still a
+    /// field of `App` (one moved here before its state was).
+    fn state(&self) -> Option<Box<dyn Any>> {
+        None
+    }
     /// The interface command that opens the window; none for one only another window opens.
     fn command(&self) -> Option<&'static str> {
         None
@@ -128,10 +131,8 @@ impl DialogStates {
         Self(
             all()
                 .iter()
-                .map(|w| {
-                    let state = w.state();
-                    ((*state).type_id(), state)
-                })
+                .filter_map(|w| w.state())
+                .map(|state| ((*state).type_id(), state))
                 .collect(),
         )
     }
@@ -158,6 +159,11 @@ impl App {
         self.dialog = Some(Dialog::Own(Shown(window)));
     }
 
+    /// Whether `window` is the one on screen.
+    pub(crate) fn shows(&self, window: &'static dyn DialogWindow) -> bool {
+        self.dialog == Some(Dialog::Own(Shown(window)))
+    }
+
     /// A message of a window, to its window.
     pub(crate) fn dialog_event(&mut self, event: DialogEvent) -> Task<Message> {
         event.window.event(self, event)
@@ -176,11 +182,13 @@ mod tests {
         let mut commands = std::collections::BTreeSet::new();
         for window in all() {
             assert!(ids.insert(window.id()), "{} twice", window.id());
-            assert!(
-                states.insert((*window.state()).type_id()),
-                "{}: its state's type is another window's too",
-                window.id()
-            );
+            if let Some(state) = window.state() {
+                assert!(
+                    states.insert((*state).type_id()),
+                    "{}: its state's type is another window's too",
+                    window.id()
+                );
+            }
             if let Some(command) = window.command() {
                 assert!(commands.insert(command), "{command} opens two windows");
                 assert!(
@@ -191,6 +199,6 @@ mod tests {
                 assert_eq!(by_command(command).map(|w| w.id()), Some(window.id()));
             }
         }
-        assert_eq!(DialogStates::start().0.len(), all().len());
+        assert_eq!(DialogStates::start().0.len(), states.len());
     }
 }

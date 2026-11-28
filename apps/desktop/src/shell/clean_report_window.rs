@@ -15,7 +15,8 @@ use kentos_interaction::Level;
 use kentos_native_application::{ExecutionContext, topology_clean};
 use kentos_ui::widget::{Dialog as Frame, Form, NumberInput, Switch};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::road_dialog::{col, num, sheet};
 use crate::traces::Control;
@@ -46,8 +47,45 @@ pub enum Event {
     Close,
 }
 
-fn msg(e: Event) -> Message {
-    Message::CleanReport(e)
+pub(crate) fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct CleanReportWindow;
+pub static WINDOW: CleanReportWindow = CleanReportWindow;
+
+impl DialogWindow for CleanReportWindow {
+    fn id(&self) -> &'static str {
+        "clean_report"
+    }
+
+    fn command(&self) -> Option<&'static str> {
+        Some("topology.cleanReport")
+    }
+
+    fn open(&self, app: &mut App) -> Task<Message> {
+        app.open_clean_report()
+    }
+
+    fn title(&self, _app: &App) -> String {
+        TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.clean_report_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.clean_report_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.clean_report_control(control)
+    }
 }
 
 /// A move's kind in words.
@@ -132,7 +170,7 @@ impl App {
             plan: None,
         };
         self.clean_report_plan();
-        self.dialog = Some(Dialog::CleanReport);
+        self.show(&WINDOW);
         Task::none()
     }
 

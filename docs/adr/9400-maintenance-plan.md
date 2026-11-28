@@ -302,7 +302,12 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     yerinde). Masaüstünün tamamı (2 616), dört modül paketi ve hepsi bir arada program yeşil.
   - **Ad:** `windows` adı ayrı işletim sistemi pencerelerinindir (`shell/windows/`, `App::windows`); bu arayüz kodun
     kendi sözüyle `dialogs`'tur.
-  - **Kalan:** `Dialog`'un 87 kolu ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
+  - **İkinci öbek (aynı gün):** dört rapor penceresi (Taşınma raporu, Açılış raporu, Dışa aktarma kaybı denetimi,
+    Katalog geçiş raporu) aynı arayüze taşındı. Düz biçimdeki pencere (bir `Dialog` kolu, bir `Message` kolu, `x_event`,
+    `x_view`, `x_control`, başlık sabiti) betikle taşınır; pencerenin durumu `App`'te kalabilir (`state()` öntanımlı
+    olarak “yok” der), böylece durumu başka dosyaların okuduğu pencereler de arayüze geçebilir. Dört pencerenin
+    sınamaları, izler ve masaüstünün tamamı yeşil; Dışa aktarma kaybı denetimi'nin resmi çekildi ve bakıldı.
+  - **Kalan:** `Dialog`'un kalan kolları ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
     gruplaması (BK-31) bu arayüzle birlikte yeniden değerlendirilir: pencere kabuğa hiç yazılmıyorsa gruplamaya
     gerek kalmayabilir.
 - **BK-21'in sonucu.** Bir komutun elle yazıldığı yerler 11–15'ten altıya indi: (1) kimlik sabiti ve türleri
