@@ -18,7 +18,7 @@ use kentos_data::{ColumnRule, Condition, DataError, Op, Request, RuledColumn, So
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 
 /// The undo step's name.
@@ -28,10 +28,6 @@ pub fn label(action: LayerColumnsAction) -> &'static str {
         LayerColumnsAction::Refresh => "Kaynak şemasını yenile",
         LayerColumnsAction::Rules => "Kuralları kaynağa yaz",
     }
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
 }
 
 fn unreachable(e: impl std::fmt::Display) -> Stop {
@@ -461,24 +457,12 @@ fn planned(doc: &Document, input: &LayersColumns) -> Result<LayersColumnsDone, S
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersColumns) -> CommandResult<()> {
-    match checked(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(checked(cx.doc, input))
 }
 
 /// What execute would do; the table is read, nothing is written.
 pub fn plan(cx: &ExecutionContext<'_>, input: &LayersColumns) -> CommandResult<LayersColumnsDone> {
-    match planned(cx.doc, input) {
-        Ok(done) => CommandResult::Completed {
-            output: done,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(planned(cx.doc, input))
 }
 
 /// Adds the columns (or reads the table again) and writes the layer's fields, one undo step.

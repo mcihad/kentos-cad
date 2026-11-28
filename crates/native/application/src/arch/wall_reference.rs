@@ -11,13 +11,9 @@ use kentos_domain::{Document, Slot};
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::wall_join::{JointKind, WallIn, solve};
 
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
 use crate::walls;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 /// `invalid_wall` for a fixed reference given with an offset or a justification: the reference sets the offset.
 pub(crate) fn keep_alone(c: &WallChange) -> Result<(), Stop> {

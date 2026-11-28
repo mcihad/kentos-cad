@@ -17,7 +17,7 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 
 /// The undo step's name.
@@ -35,10 +35,6 @@ struct Planned {
     copies: Vec<Copy>,
     children: usize,
     warnings: Vec<CommandWarning>,
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
 }
 
 /// The children `slot` holds through its layer's composite relations, in the relations' and the

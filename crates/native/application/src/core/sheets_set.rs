@@ -634,13 +634,7 @@ fn reading_tables<'a>(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &SheetsSet) -> CommandResult<()> {
-    match set_of(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(set_of(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &SheetsSet) -> CommandResult<SheetsSetResult> {
@@ -649,13 +643,7 @@ pub fn plan(cx: &ExecutionContext<'_>, input: &SheetsSet) -> CommandResult<Sheet
 
 /// [`plan`] on a document (the desktop's Pafta seti window).
 pub fn plan_in(doc: &Document, input: &SheetsSet) -> CommandResult<SheetsSetResult> {
-    match set_of(doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(set_of(doc, input))
 }
 
 /// Read-only: the same answer as the plan.

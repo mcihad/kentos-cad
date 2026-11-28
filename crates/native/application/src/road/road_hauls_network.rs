@@ -375,10 +375,7 @@ pub fn validate(cx: &ExecutionContext<'_>, input: &HaulsNetwork) -> CommandResul
 
 /// The read; writes nothing.
 pub fn plan(cx: &ExecutionContext<'_>, input: &HaulsNetwork) -> CommandResult<HaulNetworkRead> {
-    match answer(cx.doc, input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(answer(cx.doc, input))
 }
 
 /// The read, as execute; writes nothing.

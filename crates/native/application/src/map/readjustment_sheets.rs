@@ -33,7 +33,7 @@ use kentos_sheet::ops::{Op, SetItemProps};
 use kentos_sheet::template::{InstanceOptions, Template, VariableValue};
 use kentos_sheet::{ItemKind, MapView, create, expr, fit, template};
 
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::{
     ExecutionContext, codes, readjustment_scope, separation_number_clear, sheets_edit, sheets_fit,
 };
@@ -57,10 +57,6 @@ const PARTS: &str = "kisimlar";
 const MARGIN: u8 = 5;
 /// The template's questions each parcel answers from its own attributes.
 const OWN: [&str; 5] = ["il", "ilce", "mahalle", "ada", "parsel"];
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// A stop of the scope's, its place under `scope.`.
 fn under(stop: Stop) -> Stop {
@@ -1340,13 +1336,7 @@ fn write(cx: &mut ExecutionContext<'_>, laid: Laid) -> CommandResult<Readjustmen
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ReadjustmentSheets) -> CommandResult<()> {
-    match prepare(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(prepare(cx.doc, input))
 }
 
 /// The sheets execute would make now; writes nothing.

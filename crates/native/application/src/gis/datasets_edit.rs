@@ -12,15 +12,11 @@ use kentos_commands::{
 use kentos_domain::{Document, LayerInfo};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 
 /// The undo step's name.
 pub const LABEL: &str = "Veri kümesi bilgisi";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The description as the layer will keep it: an empty one is none.
 fn kept(input: &DatasetsEdit) -> Option<DatasetInfo> {
@@ -55,13 +51,7 @@ fn check(doc: &Document, input: &DatasetsEdit) -> Result<LayerNode, Stop> {
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &DatasetsEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// The layer as execute would leave it; writes nothing.

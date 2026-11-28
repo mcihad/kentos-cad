@@ -662,6 +662,8 @@ Bütün çalışma alanı derlenince Cargo özellikleri birleştirir ve her mod�
     yazıcı ve iki modülü özelliğin arkasına geçer, liste 74'e iner.
 - **`ifc_system`** IFC'nin derlendiği yerde derlenir (`mod-arch` ya da `mod-road`).
 - **Paketin form dosyasının adı** paketi okuyan yerde tanımlıdır (`package_review::FORM`); yazan onu oradan alır.
+  Uyarı düzeltmesinin iki satırı boy tabanındaki `agent_tools.rs`'i büyüttüğü için `with_tool_problems` kendi
+  dosyasına taşındı (`agent_tools/tool_problems.rs`).
 - **Kalıcı denetim:** `make check-modules` (`scripts/dev/module_builds.sh`) 17 derlemeyi tek tek yapar: `kentos-postgis`
   ve modülsüz `kentos-plot`; uygulama katmanı, başsız konak ve MCP modülsüz ve dört modülün her biriyle. Hata da uyarı
   da kırmızıdır. Derleme istediği için `make guard`'ın içinde değildir; çekirdek ile bir disiplinin arasındaki bağa

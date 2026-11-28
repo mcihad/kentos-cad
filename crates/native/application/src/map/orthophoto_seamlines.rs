@@ -32,7 +32,7 @@ use kentos_geometry_core::geom::region::inside_area;
 use kentos_geometry_core::ops::seamlines::{self as geo, Footprints, Pt, SeamFault};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 use crate::orthophoto_seams::{keys, opened};
 
@@ -40,10 +40,6 @@ use crate::orthophoto_seams::{keys, opened};
 pub const STEP: &str = "Mozaik elemanları";
 /// The most pixels of the first image the radiometric grid reads.
 const MOST_PIXELS: u64 = 25_000_000;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn bad(message: &str, path: &str) -> Stop {
     fail(codes::INVALID_INPUT, message.to_owned(), path)
@@ -726,13 +722,7 @@ fn run(
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &OrthophotoSeamlines) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(run(cx.doc, input))
 }
 
 /// What execute would write; writes nothing.

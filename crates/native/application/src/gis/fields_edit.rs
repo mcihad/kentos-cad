@@ -14,12 +14,8 @@ use kentos_domain::text_fields::replace_letters;
 use kentos_domain::{Document, Slot, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error, is_uid_text};
+use crate::checks::{self, Stop, fail, is_uid_text};
 pub use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The undo step's name: the edit's.
 fn label(e: &FieldEdit) -> &'static str {

@@ -23,12 +23,8 @@ use kentos_domain::Document;
 use serde_json::{Value, json};
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The layers asked for, in the order given; every layer holding objects when none is.
 fn targets<'d>(doc: &'d Document, input: &DatasetsDescribe) -> Result<Vec<&'d LayerNode>, Stop> {
@@ -409,13 +405,7 @@ fn answer(doc: &Document, input: &DatasetsDescribe) -> Result<DatasetsDescribed,
 
 /// Checks `input` against the document.
 pub fn validate(cx: &ExecutionContext<'_>, input: &DatasetsDescribe) -> CommandResult<()> {
-    match targets(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(targets(cx.doc, input))
 }
 
 /// The description; the same as execute's (nothing is written).
@@ -423,13 +413,7 @@ pub fn plan(
     cx: &ExecutionContext<'_>,
     input: &DatasetsDescribe,
 ) -> CommandResult<DatasetsDescribed> {
-    match answer(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(answer(cx.doc, input))
 }
 
 /// The description, read only.

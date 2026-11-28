@@ -16,13 +16,9 @@ use kentos_commands::{
 use kentos_domain::{Document, NewLayer, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 use crate::sections::{self, Drawn, Left};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 /// The mark: its id, its fields; refused when it is not a two-point section mark.
 pub(crate) fn mark_of(
@@ -310,13 +306,7 @@ fn check(doc: &Document, input: &BuildingSectionsEdit) -> Result<Checked, Stop> 
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &BuildingSectionsEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(

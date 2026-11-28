@@ -230,13 +230,7 @@ fn output(input: &UnitsChange, checked: &Checked, revision: String) -> UnitsChan
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &UnitsChange) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What the change would do, writing nothing.

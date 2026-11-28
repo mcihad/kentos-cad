@@ -18,7 +18,7 @@ use kentos_domain::{Document, Slot, Uuid};
 use kentos_road::surface::Surface;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::road_terrains as terrains;
 
@@ -27,10 +27,6 @@ const STEP: &str = "Yüzeyden kot ver";
 /// Two crossings of an edge closer than this along it (m) are one (a crossing through a triangle's corner is found on
 /// each of its edges); one this near a vertex is the vertex itself.
 const SAME: f64 = 1e-9;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The surface's triangles' edges, each once, as plan segments.
 fn edges_of(s: &Surface) -> Vec<([f64; 2], [f64; 2])> {
@@ -595,13 +591,7 @@ fn check(
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &EntitiesDrape) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What execute would write; writes nothing.

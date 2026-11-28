@@ -37,13 +37,7 @@ fn state(doc: &Document) -> EntitiesIsolated {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &EntitiesIsolate) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(()) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &EntitiesIsolate) -> CommandResult<EntitiesIsolated> {

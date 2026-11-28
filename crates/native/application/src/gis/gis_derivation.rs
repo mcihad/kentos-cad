@@ -85,27 +85,14 @@ fn run(
     Ok((found, warnings))
 }
 
-fn completed(r: Result<(GisDerived, Vec<CommandWarning>), Stop>) -> CommandResult<GisDerived> {
-    match r {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
-}
-
 pub fn validate(cx: &ExecutionContext<'_>, input: &GisDerivation) -> CommandResult<()> {
-    match run(cx, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(run(cx, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &GisDerivation) -> CommandResult<GisDerived> {
-    completed(run(cx, input))
+    crate::checks::completed_with(run(cx, input))
 }
 
 pub fn execute(cx: &mut ExecutionContext<'_>, input: GisDerivation) -> CommandResult<GisDerived> {
-    completed(run(cx, &input))
+    crate::checks::completed_with(run(cx, &input))
 }

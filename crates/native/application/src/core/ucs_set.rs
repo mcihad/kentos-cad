@@ -12,12 +12,8 @@ use kentos_domain::{Document, Uuid};
 use kentos_geometry_core::tools::ucs::object_frame;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// A point and a number of the input, with its path.
 type Named<T> = Vec<(&'static str, T)>;
@@ -245,13 +241,7 @@ fn answer(s: &ProjectSettings, changed: bool, revision: String) -> UcsChanged {
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &UcsSet) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What execute would do; nothing is written.

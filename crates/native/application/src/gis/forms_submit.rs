@@ -661,13 +661,7 @@ fn commit_plan(
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &FormsSubmit) -> CommandResult<()> {
-    match check(cx.doc, input).and_then(|c| commit_plan(cx.doc, input, &c).map(|_| c)) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input).and_then(|c| commit_plan(cx.doc, input, &c).map(|_| c)))
 }
 
 /// What execute would do; nothing is written.

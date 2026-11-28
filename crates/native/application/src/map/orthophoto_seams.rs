@@ -40,14 +40,10 @@ use kentos_formats::raster::source::Region;
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::geom::bulge::{BulgeArc, bulge_arc, bulge_at};
 
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
 use crate::orthophoto_check::stats;
 use crate::raster_files::{self, Bytes, Opened};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The seam question's own rules.
 pub(crate) fn asked(a: &OrthoSeamAsk) -> Result<(), Stop> {

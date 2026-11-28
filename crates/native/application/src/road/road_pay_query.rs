@@ -19,10 +19,7 @@ pub fn validate(cx: &ExecutionContext<'_>, input: &PayQuery) -> CommandResult<()
 
 /// The answer; reads only.
 pub fn plan(cx: &ExecutionContext<'_>, input: &PayQuery) -> CommandResult<PayQueried> {
-    match common::answer(cx.doc, input.item.as_deref()) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(common::answer(cx.doc, input.item.as_deref()))
 }
 
 /// The answer; reads only.

@@ -8,14 +8,10 @@ use kentos_commands::{
 };
 use kentos_domain::Document;
 
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
 use crate::map_work::item_of_layer;
 use crate::profile_files::Shelf;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The profile `name`, found as `cad.profiles.apply` finds it; its refusal at `at`.
 pub(crate) fn load(

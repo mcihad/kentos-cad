@@ -17,13 +17,9 @@ use kentos_geometry_core::crs::ground::{
 };
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
 use crate::survey_heights::{self, Unmade};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The input's own checks, before the project's system is looked at.
 fn check(input: &CrsFactors) -> Result<(), Stop> {
@@ -315,10 +311,7 @@ pub fn validate(cx: &ExecutionContext<'_>, input: &CrsFactors) -> CommandResult<
 
 /// The answer; reads only.
 pub fn plan(cx: &ExecutionContext<'_>, input: &CrsFactors) -> CommandResult<CrsFactorsRead> {
-    match read(cx.doc, input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(read(cx.doc, input))
 }
 
 /// The answer; reads only.

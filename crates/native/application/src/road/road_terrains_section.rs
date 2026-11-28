@@ -14,14 +14,10 @@ use kentos_commands::{
 use kentos_domain::{Document, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 
 type P = [f64; 2];
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// Two crossings within this along the section, of one height, are one (a line through a vertex of a contour).
 const SAME: f64 = 1e-9;
@@ -348,13 +344,7 @@ fn run(doc: &Document, input: &TerrainsSectionCheck) -> Result<Checked, Stop> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &TerrainsSectionCheck) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(run(cx.doc, input))
 }
 
 pub fn plan(

@@ -276,13 +276,6 @@ fn refuse_on(code: &str, message: impl Into<String>, path: &str, uids: &[Uuid]) 
     Stop::failed(e)
 }
 
-fn completed<T>(r: Result<(T, Vec<CommandWarning>), Stop>) -> CommandResult<T> {
-    match r {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
-}
-
 /// How many objects are hashed per round, and the fewest that are worth another thread (docs/adr/0551 §5).
 const DIGEST_ROUND: usize = 1 << 15;
 const DIGEST_SPLIT: usize = 1 << 11;
@@ -2528,27 +2521,21 @@ fn describe_run(
 }
 
 pub fn describe_validate(cx: &ExecutionContext<'_>, input: &SourcesDescribe) -> CommandResult<()> {
-    match describe_run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(describe_run(cx.doc, input))
 }
 
 pub fn describe_plan(
     cx: &ExecutionContext<'_>,
     input: &SourcesDescribe,
 ) -> CommandResult<SourcesDescribed> {
-    completed(describe_run(cx.doc, input))
+    crate::checks::completed_with(describe_run(cx.doc, input))
 }
 
 pub fn describe_execute(
     cx: &mut ExecutionContext<'_>,
     input: SourcesDescribe,
 ) -> CommandResult<SourcesDescribed> {
-    completed(describe_run(cx.doc, &input))
+    crate::checks::completed_with(describe_run(cx.doc, &input))
 }
 
 // ── cad.sources.edit ───────────────────────────────────────────────────────
@@ -3235,23 +3222,17 @@ fn change_extent(
 
 pub fn edit_validate(cx: &ExecutionContext<'_>, input: &SourcesEdit) -> CommandResult<()> {
     let mut copy = cx.doc.clone();
-    match edit_run(&mut copy, input, Steps::default()) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(edit_run(&mut copy, input, Steps::default()))
 }
 
 pub fn edit_plan(cx: &ExecutionContext<'_>, input: &SourcesEdit) -> CommandResult<SourcesEdited> {
     let mut copy = cx.doc.clone();
-    completed(
-        edit_run(&mut copy, input, Steps::default()).map(|(mut out, w)| {
+    crate::checks::completed_with(edit_run(&mut copy, input, Steps::default()).map(
+        |(mut out, w)| {
             out.revision = cx.doc.revision().to_string();
             (out, w)
-        }),
-    )
+        },
+    ))
 }
 
 pub fn edit_execute(
@@ -3275,7 +3256,7 @@ fn written_edit_execute(
 ) -> CommandResult<SourcesEdited> {
     // A bind run as a job says its steps and stops when asked (docs/adr/0757 §1).
     let job = cx.job;
-    completed(edit_run(cx.doc, &input, Steps(job)))
+    crate::checks::completed_with(edit_run(cx.doc, &input, Steps(job)))
 }
 
 // ── cad.sources.sync ───────────────────────────────────────────────────────
@@ -3856,18 +3837,12 @@ pub(crate) fn commit(
 
 pub fn sync_validate(cx: &ExecutionContext<'_>, input: &SourcesSync) -> CommandResult<()> {
     let mut copy = cx.doc.clone();
-    match sync_run(&mut copy, input, false) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(sync_run(&mut copy, input, false))
 }
 
 pub fn sync_plan(cx: &ExecutionContext<'_>, input: &SourcesSync) -> CommandResult<SourcesSynced> {
     let mut copy = cx.doc.clone();
-    completed(sync_run(&mut copy, input, false))
+    crate::checks::completed_with(sync_run(&mut copy, input, false))
 }
 
 pub fn sync_execute(
@@ -3891,7 +3866,7 @@ fn written_sync_execute(
 ) -> CommandResult<SourcesSynced> {
     // A plan through the protocol runs this on a reading copy: it writes no file then (docs/adr/0532 §4).
     let write = !(cx.dry() && input.direction == SyncDirection::Write);
-    completed(sync_run(cx.doc, &input, write))
+    crate::checks::completed_with(sync_run(cx.doc, &input, write))
 }
 
 /// `cad.sources.describe` as the registry calls it.

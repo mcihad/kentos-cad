@@ -272,13 +272,7 @@ pub(crate) fn apply_ops(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &SheetsEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What execute would do, on a reading copy; the drawing is left as it is.
@@ -321,11 +315,5 @@ pub(crate) fn write_execute(
         Ok(next) => next,
         Err(stop) => return stop.into(),
     };
-    match write(cx.doc, next) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(write(cx.doc, next))
 }

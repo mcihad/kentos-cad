@@ -55,13 +55,7 @@ fn check(input: &FontsReport) -> Result<(), Stop> {
 
 /// Checks `input`.
 pub fn validate(_cx: &ExecutionContext<'_>, input: &FontsReport) -> CommandResult<()> {
-    match check(input) {
-        Ok(()) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(input))
 }
 
 /// The report; the same answer as [`execute`].

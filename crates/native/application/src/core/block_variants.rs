@@ -340,34 +340,16 @@ pub fn proxy_execute(
         kentos_commands::CAD_BLOCKS_PROXY,
         kentos_commands::CAD_BLOCKS_PROXY_VERSION,
         input,
-        |cx, input| match proxied(cx.doc, &input) {
-            Ok(output) => CommandResult::Completed {
-                output,
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        },
+        |cx, input| checks::completed(proxied(cx.doc, &input)),
     )
 }
 
 pub fn proxy_validate(cx: &ExecutionContext<'_>, input: &BlocksProxy) -> CommandResult<()> {
-    match proxied(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(proxied(cx.doc, input))
 }
 
 pub fn proxy_plan(cx: &ExecutionContext<'_>, input: &BlocksProxy) -> CommandResult<BlocksProxied> {
-    match proxied(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(proxied(cx.doc, input))
 }
 
 /// A block, the values its inserts keep, and those inserts (slot, insert, persistent id).

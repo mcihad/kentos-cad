@@ -254,13 +254,7 @@ fn approve(
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ParcelsApprove) -> CommandResult<()> {
-    match approve(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(approve(cx.doc, input))
 }
 
 /// What execute would write; writes nothing.
@@ -332,13 +326,7 @@ pub mod withdraw {
     }
 
     pub fn validate(cx: &ExecutionContext<'_>, input: &ParcelsWithdraw) -> CommandResult<()> {
-        match run(cx.doc, input) {
-            Ok(_) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(run(cx.doc, input))
     }
 
     pub fn plan(

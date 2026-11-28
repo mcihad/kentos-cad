@@ -381,10 +381,7 @@ pub fn validate(cx: &ExecutionContext<'_>, input: &StakeoutQuery) -> CommandResu
 
 /// The table; reads only.
 pub fn plan(cx: &ExecutionContext<'_>, input: &StakeoutQuery) -> CommandResult<StakeoutQueried> {
-    match answer(cx.doc, input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(answer(cx.doc, input))
 }
 
 /// The table; reads only.

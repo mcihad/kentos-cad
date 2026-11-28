@@ -34,13 +34,7 @@ fn refuse(code: &str, message: impl Into<String>, path: &str) -> Stop {
 /// Checks `input`, reading the file.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ImportGpkg) -> CommandResult<()> {
     let mut copy = cx.doc.clone();
-    match run(&mut copy, input, false) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(run(&mut copy, input, false))
 }
 
 /// What the import would take, writing nothing.
@@ -72,10 +66,7 @@ fn written_execute(
     cx: &mut ExecutionContext<'_>,
     input: ImportGpkg,
 ) -> CommandResult<GpkgImported> {
-    match run(cx.doc, &input, true) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(run(cx.doc, &input, true))
 }
 
 fn read_file(input: &ImportGpkg, area: Option<[f64; 4]>) -> Result<Read, Stop> {

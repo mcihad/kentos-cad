@@ -30,7 +30,7 @@ use kentos_geometry_core::geom::space::perimeter;
 use kentos_geometry_core::ops::areas::areas_of_entity;
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
 use crate::geometry::shape;
 use crate::profiles::{Place, find};
@@ -66,10 +66,6 @@ const NUMBERS: [&str; 7] = [
 
 /// The statuses a plan is in force under (the profile's `plan-durum`).
 const IN_FORCE: [&str; 2] = ["onayli", "yururlukte"];
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 /// An object of a profile's class: its persistent id and its entity.
 struct Item<'a> {
@@ -420,22 +416,10 @@ pub fn plan(cx: &ExecutionContext<'_>, input: &ZoningParcel) -> CommandResult<Zo
 
 /// The answer read from `doc`.
 pub fn plan_in(doc: &Document, input: &ZoningParcel) -> CommandResult<ZoningParcelDecided> {
-    match check(doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(check(doc, input))
 }
 
 /// Checks `input`; writes nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ZoningParcel) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input))
 }

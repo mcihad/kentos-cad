@@ -415,13 +415,7 @@ pub(crate) fn graph(doc: &Document, deep: bool) -> Result<RoadProjectGraph, Stop
 
 /// Checks `input` against the document.
 pub fn validate(cx: &ExecutionContext<'_>, input: &RoadProjectGraphQuery) -> CommandResult<()> {
-    match graph(cx.doc, input.deep) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(graph(cx.doc, input.deep))
 }
 
 /// The answer; reads only.
@@ -429,13 +423,7 @@ pub fn plan(
     cx: &ExecutionContext<'_>,
     input: &RoadProjectGraphQuery,
 ) -> CommandResult<RoadProjectGraph> {
-    match graph(cx.doc, input.deep) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(graph(cx.doc, input.deep))
 }
 
 /// The answer; reads only.

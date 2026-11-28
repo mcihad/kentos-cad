@@ -12,12 +12,8 @@ use kentos_commands::{
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, error, fail};
 use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// A text lower-cased the Turkish way (`I` ı, `İ` i; a letter whose lower case is more than one keeps
 /// itself).
@@ -188,13 +184,7 @@ fn found(doc: &Document, input: &SchemaDescribe) -> Vec<SchemaItem> {
 
 /// Checks `input`.
 pub fn validate(cx: &ExecutionContext<'_>, input: &SchemaDescribe) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input))
 }
 
 /// The page; the same answer as [`execute`].

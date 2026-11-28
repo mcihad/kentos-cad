@@ -1097,13 +1097,7 @@ pub fn findings(doc: &Document) -> Vec<ArchAuditFinding> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ProgramCheck) -> CommandResult<()> {
-    match read(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(read(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &ProgramCheck) -> CommandResult<ProgramChecked> {

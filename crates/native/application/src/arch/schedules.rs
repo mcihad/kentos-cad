@@ -23,15 +23,11 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 
 pub const CREATE_STEP: &str = "Çizelge";
 pub const EDIT_STEP: &str = "Çizelgeyi düzenle";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 /// `invalid_schedule` for a spec that makes none, `level_not_found`, `building_not_found` and `layer_not_found` for its
 /// filter's unknowns.
@@ -843,13 +839,7 @@ pub mod query {
     }
 
     pub fn validate(cx: &ExecutionContext<'_>, input: &SchedulesQuery) -> CommandResult<()> {
-        match read(cx.doc, input) {
-            Ok(_) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(read(cx.doc, input))
     }
 
     pub fn plan(
@@ -860,13 +850,7 @@ pub mod query {
     }
 
     pub fn plan_in(doc: &Document, input: &SchedulesQuery) -> CommandResult<SchedulesQueried> {
-        match read(doc, input) {
-            Ok(output) => CommandResult::Completed {
-                output,
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::completed(read(doc, input))
     }
 
     /// Read-only: the same answer as the plan.

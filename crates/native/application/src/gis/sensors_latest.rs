@@ -144,26 +144,14 @@ pub(crate) fn latest_in(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &SensorsLatest) -> CommandResult<()> {
-    match latest_in(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(latest_in(cx.doc, input))
 }
 
 pub fn plan(
     cx: &ExecutionContext<'_>,
     input: &SensorsLatest,
 ) -> CommandResult<SensorsLatestAnswer> {
-    match latest_in(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(latest_in(cx.doc, input))
 }
 
 /// Read-only: the same answer as the plan.

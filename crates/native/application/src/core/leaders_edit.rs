@@ -15,12 +15,8 @@ use kentos_domain::{Document, Slot, Uuid};
 use kentos_num::{PI, cos, sin};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error, is_blank, is_uid_text};
+use crate::checks::{self, Stop, fail, is_blank, is_uid_text};
 pub use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The undo step's name: the edit's.
 fn label(e: &LeaderEdit) -> &'static str {
@@ -502,13 +498,7 @@ fn check(doc: &Document, input: &LeadersEdit) -> Result<Checked, Stop> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &LeadersEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &LeadersEdit) -> CommandResult<LeadersPlan> {

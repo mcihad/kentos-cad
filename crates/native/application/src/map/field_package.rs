@@ -330,13 +330,7 @@ fn check(doc: &Document, input: &FieldPackage) -> Result<Checked, Stop> {
 
 /// Checks `input` against the document and the file system, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &FieldPackage) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input))
 }
 
 /// What execute would write (the file's size and digest left empty); writes nothing.

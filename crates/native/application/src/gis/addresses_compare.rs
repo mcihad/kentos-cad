@@ -22,12 +22,8 @@ use kentos_geometry_core::vec2::Vec2;
 use crate::ExecutionContext;
 use crate::addresses;
 use crate::addresses_check::uids_by_place;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, error, fail};
 use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 fn count(n: usize) -> u32 {
     n.min(u32::MAX as usize) as u32
@@ -505,10 +501,7 @@ pub(crate) fn compare_in(
 
 /// The answer on a drawing read only (a window asks without a context).
 pub fn plan_in(doc: &Document, input: &AddressesCompare) -> CommandResult<AddressesCompared> {
-    match compare_in(doc, input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(compare_in(doc, input))
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &AddressesCompare) -> CommandResult<()> {

@@ -458,10 +458,7 @@ pub fn validate(cx: &ExecutionContext<'_>, q: &HaulsTrucks) -> CommandResult<()>
 
 /// The answer; reads only.
 pub fn plan(cx: &ExecutionContext<'_>, q: &HaulsTrucks) -> CommandResult<HaulTrucked> {
-    match answer(cx.doc, q) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(answer(cx.doc, q))
 }
 
 /// The answer; reads only.

@@ -33,9 +33,7 @@ use crate::sources::TableSystem;
 /// Rows asked of a data layer's source, and handed to the target, at a time.
 pub(crate) const CHUNK: usize = 2048;
 
-pub(crate) fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
+pub(crate) use crate::checks::fail;
 
 pub(crate) fn unreachable(e: impl std::fmt::Display) -> Stop {
     Stop::failed(error(
@@ -945,13 +943,7 @@ pub fn written(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersExport) -> CommandResult<()> {
-    match planned(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(planned(cx.doc, input))
 }
 
 /// What execute would write: every row made, nothing written.

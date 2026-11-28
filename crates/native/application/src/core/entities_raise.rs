@@ -8,14 +8,10 @@ use kentos_commands::{CommandResult, EntitiesRaise, EntitiesRaised, Entity};
 use kentos_domain::{Document, Slot, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 
 const STEP: &str = "Referanstan kot ver";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The vertices the command numbers (`at`): a line's two ends, a polyline's or an area's ring `ring` of the part `part`
 /// (docs/adr/4980; 0, 0: the first part's outer ring); each with its elevation. None for another kind or no such ring.
@@ -276,13 +272,7 @@ fn check(doc: &Document, input: &EntitiesRaise) -> Result<(Slot, Entity, Entitie
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &EntitiesRaise) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What the object would move by; nothing written.

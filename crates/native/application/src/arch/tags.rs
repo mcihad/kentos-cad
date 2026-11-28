@@ -23,15 +23,11 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 
 pub const STEP: &str = "Etiket";
 pub const EDIT_STEP: &str = "Etiketi düzenle";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 struct Checked {
     warnings: Vec<CommandWarning>,
@@ -891,13 +887,7 @@ pub mod edit {
     use super::*;
 
     pub fn validate(cx: &ExecutionContext<'_>, input: &TagsEdit) -> CommandResult<()> {
-        match edit_check(cx.doc, input) {
-            Ok(_) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(edit_check(cx.doc, input))
     }
 
     pub fn plan(cx: &ExecutionContext<'_>, input: &TagsEdit) -> CommandResult<TagsEdited> {
@@ -1109,13 +1099,7 @@ pub mod check_tags {
     use super::*;
 
     pub fn validate(cx: &ExecutionContext<'_>, input: &TagsCheck) -> CommandResult<()> {
-        match findings(cx.doc, input) {
-            Ok(_) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(findings(cx.doc, input))
     }
 
     pub fn plan(cx: &ExecutionContext<'_>, input: &TagsCheck) -> CommandResult<TagsChecked> {

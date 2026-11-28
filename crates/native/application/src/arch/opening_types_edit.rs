@@ -461,13 +461,7 @@ pub(crate) fn detach_fields(f: &mut kentos_commands::OpeningFields) {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &OpeningTypesEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(

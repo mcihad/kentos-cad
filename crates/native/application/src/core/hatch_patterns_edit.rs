@@ -12,12 +12,8 @@ use kentos_commands::{
 };
 use kentos_domain::Document;
 
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::{ExecutionContext, codes};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn find<'a>(defs: &'a [HatchPatternDef], name: &str) -> Option<&'a HatchPatternDef> {
     defs.iter().find(|d| same_hatch_pattern_name(&d.name, name))
@@ -97,13 +93,7 @@ fn check(doc: &Document, input: &HatchPatternsEdit) -> Result<(), Stop> {
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &HatchPatternsEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(()) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What the edit would do: the same write on a reading copy; the drawing stays.

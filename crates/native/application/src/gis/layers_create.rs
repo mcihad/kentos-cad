@@ -13,13 +13,9 @@ use kentos_data::{Field, GeometryField, NewTable};
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, error, fail};
 use crate::codes;
 use crate::sources::TableSystem;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn unreachable(e: impl std::fmt::Display) -> Stop {
     Stop::failed(error(
@@ -293,13 +289,7 @@ fn created(made: &Made, layer: String, revision: String) -> LayersCreated {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersCreate) -> CommandResult<()> {
-    match checked_free(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(checked_free(cx.doc, input))
 }
 
 /// What execute would make; nothing is written.

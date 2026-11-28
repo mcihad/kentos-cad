@@ -706,24 +706,12 @@ fn run(doc: &Document, input: &ParcelsBoundaries) -> Result<ParcelsBounded, Stop
 
 /// Checks `input` against the document.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ParcelsBoundaries) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(run(cx.doc, input))
 }
 
 /// The answer; reads only.
 pub fn plan(cx: &ExecutionContext<'_>, input: &ParcelsBoundaries) -> CommandResult<ParcelsBounded> {
-    match run(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(run(cx.doc, input))
 }
 
 /// The answer; reads only.

@@ -15,15 +15,11 @@ use kentos_commands::{
 use kentos_domain::{Document, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 
 /// The undo step's name.
 pub const STEP: &str = "Teslim kaydı";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 /// A text as given: its edges trimmed, an empty one none.
 fn said(t: &Option<String>) -> Option<String> {
@@ -174,13 +170,7 @@ fn check(doc: &Document, input: &DeliveryEdit) -> Result<(Vec<Delivery>, String,
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &DeliveryEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What it would write, nothing written.

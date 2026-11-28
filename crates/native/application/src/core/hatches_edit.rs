@@ -23,15 +23,11 @@ use kentos_geometry_core::vec2::Vec2;
 use kentos_num::TAU;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error, is_uid_text};
+use crate::checks::{self, Stop, fail, is_uid_text};
 pub use crate::codes;
 use crate::geometry::shape;
 use crate::geometry_store::store_of;
 use crate::region::{RegionCache, hatch_ties_of, point_region_checks, regions};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The undo step's name: the edit's.
 fn label(e: &HatchEdit) -> &'static str {

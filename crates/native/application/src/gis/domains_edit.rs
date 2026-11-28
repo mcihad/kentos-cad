@@ -15,15 +15,11 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 
 /// The undo step's name.
 pub const LABEL: &str = "Değer listeleri";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// What the edit writes.
 struct Planned {

@@ -15,7 +15,7 @@ use kentos_geopackage::GeoPackage;
 
 use super::relations::{self, Kept, Side};
 use super::together::load_link;
-use super::{completed, conflict, file_sha, refuse, set_link};
+use super::{conflict, file_sha, refuse, set_link};
 use crate::ExecutionContext;
 use crate::checks::Stop;
 use crate::codes;
@@ -742,18 +742,12 @@ fn rebind(doc: &mut Document, path: &str, before: &str) -> Result<String, Stop> 
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &SourcesRelate) -> CommandResult<()> {
     let mut copy = cx.doc.clone();
-    match run(&mut copy, input, false) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(run(&mut copy, input, false))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &SourcesRelate) -> CommandResult<SourcesRelated> {
     let mut copy = cx.doc.clone();
-    completed(run(&mut copy, input, false))
+    crate::checks::completed_with(run(&mut copy, input, false))
 }
 
 pub fn execute(
@@ -762,5 +756,5 @@ pub fn execute(
 ) -> CommandResult<SourcesRelated> {
     // A plan through the protocol runs this on a reading copy: it writes no file then (docs/adr/0532 §4).
     let write = !cx.dry();
-    completed(run(cx.doc, &input, write))
+    crate::checks::completed_with(run(cx.doc, &input, write))
 }

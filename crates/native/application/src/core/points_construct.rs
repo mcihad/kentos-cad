@@ -29,13 +29,7 @@ const AT_END: f64 = 1e-6;
 
 /// Checks `input` against the document.
 pub fn validate(cx: &ExecutionContext<'_>, input: &PointsConstruct) -> CommandResult<()> {
-    match construct(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(construct(cx.doc, input))
 }
 
 /// The points; the same answer as [`execute`].

@@ -214,15 +214,10 @@ fn write(cx: &mut ExecutionContext<'_>, c: Checked) -> CommandResult<TerrainsRep
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &TerrainsRepair) -> CommandResult<()> {
-    match check(cx.doc, input)
-        .and_then(|c| checks::revision(cx.doc, input.expected_revision.as_deref()).map(|_| c))
-    {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(
+        check(cx.doc, input)
+            .and_then(|c| checks::revision(cx.doc, input.expected_revision.as_deref()).map(|_| c)),
+    )
 }
 
 /// The repair's difference, written nowhere.

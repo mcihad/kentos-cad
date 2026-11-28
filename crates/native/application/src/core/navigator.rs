@@ -255,13 +255,7 @@ pub(crate) fn read(doc: &Document, input: &NavigatorRead) -> Result<NavigatorRea
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &NavigatorRead) -> CommandResult<()> {
-    match read(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(read(cx.doc, input))
 }
 
 pub fn plan(
@@ -273,13 +267,7 @@ pub fn plan(
 
 /// [`plan`] on a document (the desktop's Gezgin panel).
 pub fn plan_in(doc: &Document, input: &NavigatorRead) -> CommandResult<NavigatorReadResult> {
-    match read(doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(read(doc, input))
 }
 
 /// Read-only: the same answer as the plan.

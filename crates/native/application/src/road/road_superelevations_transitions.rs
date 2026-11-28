@@ -380,10 +380,7 @@ pub fn plan(
     cx: &ExecutionContext<'_>,
     input: &SuperelevationsTransitions,
 ) -> CommandResult<SuperelevationsTransitioned> {
-    match answer(cx.doc, input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(answer(cx.doc, input))
 }
 
 /// The answer; reads only.

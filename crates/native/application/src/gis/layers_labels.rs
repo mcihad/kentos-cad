@@ -18,17 +18,13 @@ use kentos_domain::Document;
 use kentos_expression::Unit;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 /// The stable codes of the answers (`CommandError.code`).
 pub use crate::codes;
 use crate::label_texts::compile_label_expression;
 
 /// The undo step's name.
 pub const LABEL: &str = "Etiketler";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The expressions' compiling: a text or a condition that does not compile
 /// answers (in metres: the unit changes no error).
@@ -123,13 +119,7 @@ fn check(doc: &Document, input: &LayersLabels) -> Result<(LayerNode, LayerStyle)
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersLabels) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// The layer as execute would leave it; writes nothing.

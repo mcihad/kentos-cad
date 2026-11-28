@@ -16,15 +16,11 @@ use kentos_commands::{
 };
 use kentos_domain::{Document, NewLayer, Slot, default_style};
 
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::{ExecutionContext, codes, set};
 
 /// The step's name.
 pub const TRANSLATE: &str = "Katmanları çevir";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn check_input(input: &LayersTranslate) -> Result<(), Stop> {
     if input.rules.is_empty() {
@@ -188,13 +184,7 @@ pub(crate) fn check(doc: &Document, input: &LayersTranslate) -> Result<(), Stop>
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersTranslate) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(()) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// The preview: the same write on a reading copy; the drawing stays.

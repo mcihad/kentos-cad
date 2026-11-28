@@ -505,23 +505,11 @@ fn notes(o: &StyleImpact, target: ImpactTarget) -> Vec<String> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &StylesImpact) -> CommandResult<()> {
-    match impact(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(impact(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &StylesImpact) -> CommandResult<StyleImpact> {
-    match impact(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(impact(cx.doc, input))
 }
 
 /// Read-only: the same answer as `plan`; nothing is written.

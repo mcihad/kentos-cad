@@ -960,13 +960,7 @@ pub fn validate(cx: &ExecutionContext<'_>, format: Format, opts: &Opts) -> Comma
         Err(stop) => return stop.into(),
     };
     let mut copy = cx.doc.reading_copy();
-    match write_checked(&mut copy, format, opts, read, false) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(write_checked(&mut copy, format, opts, read, false))
 }
 
 /// What execute would take in, on a reading copy; the drawing is left as it is.

@@ -192,13 +192,7 @@ fn assigned(doc: &Document, work: &Work) -> Vec<String> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ProgramEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &ProgramEdit) -> CommandResult<ProgramEdited> {

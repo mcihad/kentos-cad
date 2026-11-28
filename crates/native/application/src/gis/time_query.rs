@@ -165,23 +165,11 @@ pub(crate) fn query_in(now: &Document, input: &TimeQuery) -> Result<TimeQueried,
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &TimeQuery) -> CommandResult<()> {
-    match query_in(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(query_in(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &TimeQuery) -> CommandResult<TimeQueried> {
-    match query_in(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(query_in(cx.doc, input))
 }
 
 /// Read-only: the same answer as the plan.

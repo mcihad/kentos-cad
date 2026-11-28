@@ -14,12 +14,8 @@ use kentos_geometry_core::geom::wall_join::WallIn;
 use kentos_geometry_core::ops::column_shift::{self, ColumnIn, Target};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 /// The drawing's walls in their order, and its columns, `first` first, with their slots and levels.
 pub(crate) struct Around {

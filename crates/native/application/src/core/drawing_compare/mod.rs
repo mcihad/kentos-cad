@@ -58,13 +58,7 @@ pub fn suggest_matches(
             truncated,
         })
     };
-    match run() {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(run())
 }
 
 /// The attribute names the pairing and the layer are carried by: no user attribute has a NUL in its name.
@@ -502,23 +496,11 @@ pub(crate) fn compare_in(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &DrawingCompare) -> CommandResult<()> {
-    match compare_in(cx.doc, input, || cx.stopped()) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(compare_in(cx.doc, input, || cx.stopped()))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &DrawingCompare) -> CommandResult<DrawingCompared> {
-    match compare_in(cx.doc, input, || cx.stopped()) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(compare_in(cx.doc, input, || cx.stopped()))
 }
 
 /// Read-only: the same answer as the plan.

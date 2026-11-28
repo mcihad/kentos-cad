@@ -13,14 +13,10 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::profile_files::Shelf;
 use crate::profiles::{Place, find, path_words, profile_only};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn warning(code: &str, message: String) -> CommandWarning {
     CommandWarning {

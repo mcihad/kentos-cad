@@ -11,14 +11,10 @@ use kentos_commands::{
 use kentos_domain::{Document, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 
 const FIELD: &str = "Ad";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// A layer's named points in the drawing's order (the first of a name): name, east, north, height.
 pub(crate) fn named_points(
@@ -266,13 +262,7 @@ pub(crate) fn run(doc: &Document, input: &OrthophotoCheck) -> Result<OrthophotoC
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &OrthophotoCheck) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(run(cx.doc, input))
 }
 
 /// The answer; reads only.
@@ -280,13 +270,7 @@ pub fn plan(
     cx: &ExecutionContext<'_>,
     input: &OrthophotoCheck,
 ) -> CommandResult<OrthophotoChecked> {
-    match run(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(run(cx.doc, input))
 }
 
 /// The answer; reads only.

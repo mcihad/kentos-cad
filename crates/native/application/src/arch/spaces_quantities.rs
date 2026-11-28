@@ -495,13 +495,7 @@ pub(crate) fn stair_row(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &SpacesQuantities) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(
@@ -513,13 +507,7 @@ pub fn plan(
 
 /// [`plan`] on a document: what the Metraj window shows.
 pub fn plan_in(doc: &Document, input: &SpacesQuantities) -> CommandResult<SpacesQuantified> {
-    match check(doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(check(doc, input))
 }
 
 /// Read-only: the same answer as the plan.

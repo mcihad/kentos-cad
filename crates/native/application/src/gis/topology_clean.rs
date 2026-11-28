@@ -24,7 +24,7 @@ use kentos_geometry_core::ops::topology::{
 use kentos_geometry_core::vec2::Vec2;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::elevation::paths as elevated_paths;
 use crate::geometry::{entity_of, shape};
@@ -261,10 +261,6 @@ fn count(n: usize) -> u32 {
     n.min(u32::MAX as usize) as u32
 }
 
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
-
 /// How far a vertex moved, metres.
 fn far(a: Vec2, b: Vec2) -> f64 {
     kentos_num::hypot(a.x - b.x, a.y - b.y)
@@ -493,13 +489,7 @@ fn within_acceptance(doc: &Document, out: &TopologyCleaned) -> Result<(), Stop> 
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &TopologyClean) -> CommandResult<()> {
-    match plan_in(cx.doc, input).and_then(|p| within_acceptance(cx.doc, &p.output)) {
-        Ok(()) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(plan_in(cx.doc, input).and_then(|p| within_acceptance(cx.doc, &p.output)))
 }
 
 /// The report; nothing written. A move past the acceptance threshold is counted (`beyond`), not refused.

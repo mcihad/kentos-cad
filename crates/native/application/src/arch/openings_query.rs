@@ -123,13 +123,7 @@ fn check(doc: &Document, input: &OpeningsQuery) -> Result<OpeningsQueried, Stop>
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &OpeningsQuery) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &OpeningsQuery) -> CommandResult<OpeningsQueried> {
@@ -145,11 +139,5 @@ pub fn execute(
 
 /// The query on a document.
 pub fn query(doc: &Document, input: &OpeningsQuery) -> CommandResult<OpeningsQueried> {
-    match check(doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(check(doc, input))
 }

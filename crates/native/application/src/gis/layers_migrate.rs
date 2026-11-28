@@ -20,13 +20,9 @@ use kentos_commands::{
 use kentos_domain::{Document, ServedBy, Slot};
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, error, fail};
 use crate::codes;
 use crate::layers_migrate_texts as texts;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The export that writes the layer's objects into the table.
 fn export_of(input: &LayersMigrate) -> LayersExport {
@@ -296,13 +292,7 @@ fn warnings_of(list: &[&TextEntity]) -> Vec<CommandWarning> {
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersMigrate) -> CommandResult<()> {
     let export = export_of(input);
-    match counted(cx.doc, input, &export) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(counted(cx.doc, input, &export))
 }
 
 /// What execute would do: the rows it would write; nothing written.

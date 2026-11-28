@@ -79,13 +79,7 @@ pub fn validate(_cx: &ExecutionContext<'_>, input: &StacSearch) -> CommandResult
 }
 
 pub fn plan(_cx: &ExecutionContext<'_>, input: &StacSearch) -> CommandResult<StacSearched> {
-    match asked(input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(asked(input))
 }
 
 /// Read-only: the same answer as the plan.

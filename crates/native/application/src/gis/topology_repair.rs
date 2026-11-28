@@ -296,13 +296,7 @@ fn plan_in(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &TopologyRepair) -> CommandResult<()> {
-    match plan_in(cx.doc, input, &JobWatch(cx)) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(plan_in(cx.doc, input, &JobWatch(cx)))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &TopologyRepair) -> CommandResult<TopologyRepaired> {

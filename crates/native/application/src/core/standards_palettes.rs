@@ -137,26 +137,14 @@ fn read(cx: &ExecutionContext<'_>) -> Result<StandardsPalettesRead, Stop> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, _input: &StandardsPalettes) -> CommandResult<()> {
-    match read(cx) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(read(cx))
 }
 
 pub fn plan(
     cx: &ExecutionContext<'_>,
     _input: &StandardsPalettes,
 ) -> CommandResult<StandardsPalettesRead> {
-    match read(cx) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(read(cx))
 }
 
 pub fn execute(

@@ -13,7 +13,7 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 
 /// The undo step's name.
@@ -21,10 +21,6 @@ pub const LABEL: &str = "Değerleri biçime çevir";
 
 /// The most values a field's report shows that do not fit.
 const SAMPLES: usize = 5;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// What the migration writes and says.
 struct Planned {

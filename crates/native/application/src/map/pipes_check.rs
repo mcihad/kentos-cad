@@ -881,24 +881,12 @@ fn check(doc: &Document, g: &Graph, ask: &Ask<'_>) -> PipesChecked {
 
 /// Checks the question and the network, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &PipesCheck) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(run(cx.doc, input))
 }
 
 /// The check; the same as execute.
 pub fn plan(cx: &ExecutionContext<'_>, input: &PipesCheck) -> CommandResult<PipesChecked> {
-    match run(cx.doc, input) {
-        Ok(out) => CommandResult::Completed {
-            output: out,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(run(cx.doc, input))
 }
 
 /// The check, read only.

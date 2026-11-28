@@ -504,13 +504,6 @@ fn groups_of(doc: &Document, lays: &[Lay], objs: &[Obj]) -> Vec<Grp> {
         .collect()
 }
 
-fn completed<T>(r: Result<(T, Vec<CommandWarning>), Stop>) -> CommandResult<T> {
-    match r {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
-}
-
 fn run(
     doc: &mut Document,
     input: &SourcesReconcile,
@@ -917,13 +910,7 @@ fn sha_of(lays: &[Lay]) -> String {
 /// Whether executing would go: unresolved conflicts are refused as the execution refuses them.
 pub fn validate(cx: &ExecutionContext<'_>, input: &SourcesReconcile) -> CommandResult<()> {
     let mut copy = cx.doc.clone();
-    match run(&mut copy, input, false, true) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(run(&mut copy, input, false, true))
 }
 
 pub fn plan(
@@ -931,7 +918,7 @@ pub fn plan(
     input: &SourcesReconcile,
 ) -> CommandResult<SourcesReconciled> {
     let mut copy = cx.doc.clone();
-    completed(run(&mut copy, input, false, false))
+    crate::checks::completed_with(run(&mut copy, input, false, false))
 }
 
 pub fn execute(
@@ -955,5 +942,5 @@ fn written_execute(
 ) -> CommandResult<SourcesReconciled> {
     // A plan through the protocol runs this on a reading copy: it writes no file then (docs/adr/0532 §4).
     let write = !cx.dry();
-    completed(run(cx.doc, &input, write, true))
+    crate::checks::completed_with(run(cx.doc, &input, write, true))
 }

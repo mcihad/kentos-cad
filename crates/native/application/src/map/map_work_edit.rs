@@ -12,15 +12,11 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::map_work::{
     Revisions, file_sha, item_of_layer, map_project, stale_count, stale_objects_in,
 };
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn text_ok(s: &str) -> bool {
     let n = s.chars().count();

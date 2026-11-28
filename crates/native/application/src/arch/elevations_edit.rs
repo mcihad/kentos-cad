@@ -18,13 +18,9 @@ use kentos_commands::{
 use kentos_domain::{Document, NewLayer, Slot, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 use crate::elevations::{self, Drawn, bare};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 /// Where a derived elevation goes: the group (made when the drawing has none) and the new layer.
 #[derive(Clone, Debug)]

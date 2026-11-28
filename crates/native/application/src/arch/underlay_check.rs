@@ -31,12 +31,8 @@ use kentos_ifc::mesh::{self, Kind};
 use kentos_ifc::underlay::{self, MapFrame, Transform};
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 /// A class as the file's objects spell it.
 fn class_name(c: Class) -> &'static str {
@@ -486,20 +482,11 @@ fn check(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &UnderlayCheck) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &UnderlayCheck) -> CommandResult<UnderlayChecked> {
-    match check(cx.doc, input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(check(cx.doc, input))
 }
 
 /// Reads only: its answer is its plan's.

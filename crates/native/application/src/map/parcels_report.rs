@@ -38,7 +38,7 @@ use kentos_geometry_core::vec2::Vec2;
 use kentos_num::hypot;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 use crate::geometry::{drawing_font, shape};
 use crate::parcels_check::{RECORDED_FIELD, recorded_value, tolerance};
@@ -49,10 +49,6 @@ pub const STEP: &str = "Parsel alan çizelgesi tablosu";
 pub const TITLE: &str = "Parsel alan çizelgesi";
 /// Two places this close are one corner, m (the elevation rules' “same place”, docs/adr/0142).
 const TOUCH: f64 = 1e-6;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn count(n: usize) -> u32 {
     u32::try_from(n).unwrap_or(u32::MAX)
@@ -609,13 +605,7 @@ pub mod report {
     }
 
     pub fn validate(cx: &ExecutionContext<'_>, input: &ParcelsReport) -> CommandResult<()> {
-        match check(cx.doc, input) {
-            Ok(_) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(check(cx.doc, input))
     }
 
     /// The report; reads only.
@@ -628,13 +618,7 @@ pub mod report {
 
     /// [`plan`] over a document: the window's table.
     pub fn plan_in(doc: &Document, input: &ParcelsReport) -> CommandResult<ParcelsReported> {
-        match run(doc, input) {
-            Ok(output) => CommandResult::Completed {
-                output,
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::completed(run(doc, input))
     }
 
     /// The report; reads only.

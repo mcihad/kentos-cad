@@ -175,7 +175,9 @@ manifestte `semantic` düzeyindedir.
 - **Sözleşme:** `crates/shared/contracts/src/cad_<konu>.rs`. Girdi, çıktı, plan, ret kodları ve sıraları doc yorumunda yazılır.
 - **İşleyici:** `crates/native/application/src/<komut>.rs` (`validate`, `plan`, `execute`), `codes.rs`, `checks.rs`,
   `lib.rs`; disiplinin `dispatch.rs`'inde bir satır (`KİMLİK => modül;`, işleyicinin crate kökünden yolu). Kayıt
-  (`core/registry.rs`) ve ortak durumların koşucusu o satırı okur; girdi türü komut tablosundan gelir.
+  (`core/registry.rs`) ve ortak durumların koşucusu o satırı okur; girdi türü komut tablosundan gelir. Ortak
+  parçalar `checks`'tedir, yeniden yazılmaz: ret `checks::fail(kod, ileti, alan)`, `validate`'in yanıtı
+  `checks::passed(denetim)`, `plan`'ınki `checks::completed(denetim)` (uyarılıları `passed_with`, `completed_with`).
 - **Ortak durumlar:** `fixtures/commands/v1/<komut>.json`. Bunları sözleşmenin kurallarından yazan bağımsız betik
   `scripts/fixtures/<konu>_command_cases.py --check`'tir.
 - **Oynatıcılar** (yeni bir beklenti türü varsa ikisine de eklenir):

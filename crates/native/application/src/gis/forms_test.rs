@@ -63,24 +63,12 @@ pub fn prepared_for(
 
 /// Checks `input` against the document.
 pub fn validate(cx: &ExecutionContext<'_>, input: &FormsTest) -> CommandResult<()> {
-    match answer(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(answer(cx.doc, input))
 }
 
 /// The results; the same answer as [`execute`].
 pub fn plan(cx: &ExecutionContext<'_>, input: &FormsTest) -> CommandResult<FormsTested> {
-    match answer(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(answer(cx.doc, input))
 }
 
 /// The results. Writes nothing.

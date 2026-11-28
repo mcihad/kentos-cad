@@ -421,10 +421,7 @@ fn answer(
 
 /// The answer over `doc`.
 pub fn query(doc: &Document, input: &OptionsQuery) -> CommandResult<OptionsQueried> {
-    match answer(doc, input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(answer(doc, input))
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &OptionsQuery) -> CommandResult<()> {

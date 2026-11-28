@@ -10,12 +10,10 @@ use kentos_domain::{Document, Slot, Uuid};
 use kentos_expression::Variable;
 use kentos_forms::{Attrs, Object, Prepared};
 
-use crate::checks::{Stop, error, is_uid_text};
+use crate::checks::{Stop, is_uid_text};
 use crate::codes;
 
-pub(crate) fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
+pub(crate) use crate::checks::fail;
 
 /// The form of `id`, or `unknown_form` at `path`.
 pub(crate) fn form<'a>(

@@ -13,13 +13,9 @@ use kentos_commands::{
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::standards::{checked_report, kind_name, source_of, standard_of};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The project's accepted findings after the operation, and how many it changed.
 struct Checked {
@@ -189,13 +185,7 @@ fn edited(doc: &Document, checked: &Checked) -> StandardsExceptionsEdited {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &StandardsExceptions) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(

@@ -173,10 +173,7 @@ pub fn validate(cx: &ExecutionContext<'_>, input: &ProfilesQuery) -> CommandResu
 
 /// The answer; reads only.
 pub fn plan(cx: &ExecutionContext<'_>, input: &ProfilesQuery) -> CommandResult<ProfilesQueried> {
-    match answer(cx.doc, input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(answer(cx.doc, input))
 }
 
 /// The answer; reads only.

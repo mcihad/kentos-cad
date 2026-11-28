@@ -14,15 +14,11 @@ use kentos_commands::{
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error, is_uid_text};
+use crate::checks::{Stop, fail, is_uid_text};
 use crate::codes;
 
 /// The largest file whose bytes are read and hashed; a larger one gives its size alone.
 const MOST_READ: u64 = 256 * 1024 * 1024;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn check(doc: &Document, input: &AttachmentsInspect) -> Result<(), Stop> {
     if input.uids.is_empty() || input.uids.len() > MOST_INSPECTED {
@@ -214,13 +210,7 @@ fn facts(doc: &Document, a: &Attachment, folder: Option<&Path>) -> AttachmentFac
 
 /// Checks `input`.
 pub fn validate(cx: &ExecutionContext<'_>, input: &AttachmentsInspect) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(()) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input))
 }
 
 /// The facts; the same answer as [`execute`].

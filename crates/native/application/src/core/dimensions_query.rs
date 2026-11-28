@@ -151,13 +151,7 @@ fn answer(doc: &Document, input: &DimensionsQuery) -> CommandResult<DimensionsRe
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &DimensionsQuery) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input))
 }
 
 /// The answer, as `execute` gives it: the query writes nothing.

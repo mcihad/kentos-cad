@@ -10,13 +10,9 @@ use kentos_commands::{
 use kentos_domain::{Document, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::elevations;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 fn walk<'a>(nodes: &'a [LayerNode], out: &mut Vec<&'a LayerNode>) {
     for n in nodes {
@@ -139,13 +135,7 @@ fn check(doc: &Document, input: &ElevationsQuery) -> Result<Vec<ElevationRow>, S
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ElevationsQuery) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(

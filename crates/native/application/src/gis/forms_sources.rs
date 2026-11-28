@@ -253,24 +253,12 @@ fn answer(doc: &Document, input: &FormsSources) -> Result<FormsSourced, Stop> {
 
 /// Checks `input` against the document, asking no source.
 pub fn validate(cx: &ExecutionContext<'_>, input: &FormsSources) -> CommandResult<()> {
-    match targeted(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(targeted(cx.doc, input))
 }
 
 /// The sources' states; nothing is written.
 pub fn plan(cx: &ExecutionContext<'_>, input: &FormsSources) -> CommandResult<FormsSourced> {
-    match answer(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(answer(cx.doc, input))
 }
 
 /// As plan: a query writes nothing.

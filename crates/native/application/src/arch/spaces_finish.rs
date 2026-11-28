@@ -22,7 +22,7 @@ use kentos_geometry_core::tools::hatch::choice_named;
 use kentos_geometry_core::vec2::Vec2 as CoreVec2;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 use crate::import_apply::layer_named;
 use crate::region::{pattern_of_spec, pattern_too_dense};
@@ -34,10 +34,6 @@ pub const FACE_ATTR: &str = "Kaplama";
 pub const FLOOR_PATTERN: &str = "ANSI31";
 /// The most a pattern is scaled.
 const MOST_SCALE: f64 = 10_000.0;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 fn bad(words: &str, path: &str) -> Stop {
     fail(codes::INVALID_FINISH, words.to_owned(), path)

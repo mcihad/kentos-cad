@@ -64,13 +64,7 @@ pub fn validate(cx: &ExecutionContext<'_>, input: &EntitiesEdit) -> CommandResul
             CommandResult::Queued { job_id } => CommandResult::Queued { job_id },
         };
     }
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What execute would write now: the objects as they would be, and the

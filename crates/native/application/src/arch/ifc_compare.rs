@@ -206,20 +206,11 @@ fn compared(input: &IfcCompare) -> Result<(IfcCompared, Vec<CommandWarning>), St
 }
 
 pub fn validate(_: &ExecutionContext<'_>, input: &IfcCompare) -> CommandResult<()> {
-    match compared(input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(compared(input))
 }
 
 pub fn plan(_: &ExecutionContext<'_>, input: &IfcCompare) -> CommandResult<IfcCompared> {
-    match compared(input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(compared(input))
 }
 
 /// Reads only: its answer is its plan's.

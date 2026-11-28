@@ -19,12 +19,8 @@ use kentos_domain::{Document, Uuid};
 use serde_json::{Value, json};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The stamp of definition `id` and of every definition nested in it, depth first, each once; none when it is not
 /// in the drawing.
@@ -370,13 +366,7 @@ fn apply(doc: &Document, input: &ReviewNotesEdit) -> Result<(Vec<ReviewNote>, St
 
 /// Checks the change, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ReviewNotesEdit) -> CommandResult<()> {
-    match apply(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(apply(cx.doc, input))
 }
 
 /// What execute would answer now, writing nothing; a new note without an id is told with the id the plan made.

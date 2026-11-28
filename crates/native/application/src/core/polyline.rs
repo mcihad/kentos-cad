@@ -34,13 +34,7 @@ const MIN_POINTS: usize = 2;
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &PolylineCreate) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(warnings) => CommandResult::Completed {
-            output: (),
-            warnings,
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed_with(check(cx.doc, input))
 }
 
 /// What execute would write now, and the revision to expect for exactly

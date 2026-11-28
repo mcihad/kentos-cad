@@ -219,13 +219,7 @@ pub mod entities_copy {
     use super::*;
 
     pub fn validate(cx: &ExecutionContext<'_>, input: &EntitiesCopy) -> CommandResult<()> {
-        match copy_check(cx.doc, input) {
-            Ok(_) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(copy_check(cx.doc, input))
     }
 
     /// The copy; the same answer as [`execute`].

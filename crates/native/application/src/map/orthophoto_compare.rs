@@ -13,13 +13,9 @@ use kentos_commands::{
 use kentos_domain::{Document, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::orthophoto_check::{named_points, run as check_one, stats};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// A raster of the input, checked: its id and ground sampling distance (the square root of a pixel's area).
 pub(crate) fn raster(doc: &Document, uid: &str, path: &str) -> Result<(Uuid, f64), Stop> {
@@ -282,13 +278,7 @@ fn run(doc: &Document, input: &OrthophotoCompare) -> Result<OrthophotoCompared, 
 
 /// Checks `input` against the document.
 pub fn validate(cx: &ExecutionContext<'_>, input: &OrthophotoCompare) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(run(cx.doc, input))
 }
 
 /// The answer; reads only.
@@ -296,13 +286,7 @@ pub fn plan(
     cx: &ExecutionContext<'_>,
     input: &OrthophotoCompare,
 ) -> CommandResult<OrthophotoCompared> {
-    match run(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(run(cx.doc, input))
 }
 
 /// The answer; reads only.

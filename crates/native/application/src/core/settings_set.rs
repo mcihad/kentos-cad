@@ -21,12 +21,8 @@ use kentos_domain::Document;
 
 use crate::ExecutionContext;
 use crate::annotation_follow::follow_annotation_change;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// What names a level by its own level, in the order a refusal says them (docs/adr/0720 §3).
 const LEVELLED: [&str; 12] = [
@@ -574,13 +570,7 @@ fn check(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings, Stop> {
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &SettingsSet) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What execute would do, on a reading copy; the drawing is left as it is.

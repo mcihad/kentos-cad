@@ -14,15 +14,12 @@ use kentos_sheet::{
     print_setup::{AppliedPageSetup, SetSheetPlot},
 };
 
+use crate::checks::fail;
 use crate::{
     ExecutionContext,
     checks::{self, Stop, error},
     codes, sheets_edit,
 };
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// Where the file is: as given when absolute, else from `base`.
 fn resolved(path: &str, base: Option<&str>) -> PathBuf {

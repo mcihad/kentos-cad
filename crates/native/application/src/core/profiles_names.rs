@@ -58,13 +58,7 @@ fn run(doc: &Document, input: &ProfilesNames) -> CommandResult<ProfileNames> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ProfilesNames) -> CommandResult<()> {
-    match resolved(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(resolved(cx.doc, input))
 }
 
 /// The names; reads only.

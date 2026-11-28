@@ -17,7 +17,7 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 
 pub const STEP: &str = "Yangın ve performans";
@@ -223,10 +223,6 @@ pub fn exit_of(e: &Entity) -> Option<&kentos_commands::DeclaredExit> {
         Entity::Roof(_) => e.arch_info().and_then(|a| a.exit.as_ref()),
         _ => None,
     }
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
 }
 
 /// What is written.
@@ -797,13 +793,7 @@ fn carriers(doc: &Document, given: bool, of: impl Fn(&Entity) -> bool) -> Vec<St
 }
 
 pub fn validate(_cx: &ExecutionContext<'_>, input: &ArchPerformance) -> CommandResult<()> {
-    match check(_cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(_cx.doc, input))
 }
 
 /// What it would write, nothing written.

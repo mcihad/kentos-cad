@@ -584,13 +584,9 @@ pub mod describe {
     use super::*;
 
     pub fn validate(cx: &ExecutionContext<'_>, input: &MeshesDescribe) -> CommandResult<()> {
-        match uids_checked(&input.uids).and_then(|()| meshes(cx.doc, &input.uids).map(|_| ())) {
-            Ok(()) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(
+            uids_checked(&input.uids).and_then(|()| meshes(cx.doc, &input.uids).map(|_| ())),
+        )
     }
 
     pub fn plan(
@@ -616,13 +612,7 @@ pub mod query {
         let checked = checks::point(input.at, "Aranan yerin", "at")
             .and_then(|()| uids_checked(&input.uids))
             .and_then(|()| meshes(cx.doc, &input.uids).map(|_| ()));
-        match checked {
-            Ok(()) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(checked)
     }
 
     pub fn plan(cx: &ExecutionContext<'_>, input: &MeshesQuery) -> CommandResult<MeshesQueried> {

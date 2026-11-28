@@ -52,7 +52,7 @@ use kentos_domain::{Document, Slot, Uuid};
 
 use crate::ExecutionContext;
 use crate::box_grid::{BoxGrid, Bx};
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::profile_files::Shelf;
 use crate::profiles::{Place, find, path_words, profile_only};
@@ -77,10 +77,6 @@ enum Kind {
     Point,
     Line,
     Area,
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
 }
 
 /// A candidate read: its object, source, class (profile index), what it said, its confidence, its kind and status.
@@ -1482,13 +1478,7 @@ fn write(
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &FeaturesReconcile) -> CommandResult<()> {
-    match with_reapplied(cx.doc, input).and_then(|(input, _)| check(cx.doc, &input)) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(with_reapplied(cx.doc, input).and_then(|(input, _)| check(cx.doc, &input)))
 }
 
 /// What execute would write; writes nothing.

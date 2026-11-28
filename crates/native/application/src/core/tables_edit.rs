@@ -20,13 +20,9 @@ use kentos_geometry_core::ops::table_edit::{self as core_edit, Edit, grown, shru
 use sha2::{Digest, Sha256};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error, is_uid_text};
+use crate::checks::{self, Stop, fail, is_uid_text};
 pub use crate::codes;
 use crate::geometry::{core_table, drawing_font, with_shape};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The undo step's name: the operation's.
 fn label(op: &TablesOperation) -> &'static str {

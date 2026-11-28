@@ -12,12 +12,8 @@ use kentos_geometry_core::survey::adjust::name_key;
 use kentos_geometry_core::survey::adjust::robust::{Method, Robust};
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// A value of a text line: a number with a point before its decimals.
 fn number(s: &str, line: usize) -> Result<f64, Stop> {
@@ -263,13 +259,7 @@ fn run(input: &SurveyBaselines) -> Result<SurveyBaselinesAdjusted, Stop> {
 }
 
 pub fn validate(_cx: &ExecutionContext<'_>, input: &SurveyBaselines) -> CommandResult<()> {
-    match run(input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(run(input))
 }
 
 /// The answer; reads only.

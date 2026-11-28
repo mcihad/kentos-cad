@@ -21,9 +21,7 @@ use crate::ExecutionContext;
 use crate::checks::{Stop, error};
 use crate::codes;
 
-pub(crate) fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
+pub(crate) use crate::checks::fail;
 
 /// Refuses a drawing that is not a map project's.
 pub(crate) fn map_project(doc: &Document) -> Result<(), Stop> {
@@ -980,24 +978,12 @@ fn asked_tree(doc: &Document, input: &MapSurveyQuery) -> Result<MapSurveyTree, S
 
 /// Checks `input` against the document.
 pub fn validate(cx: &ExecutionContext<'_>, input: &MapSurveyQuery) -> CommandResult<()> {
-    match asked_tree(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(asked_tree(cx.doc, input))
 }
 
 /// The answer; reads only.
 pub fn plan(cx: &ExecutionContext<'_>, input: &MapSurveyQuery) -> CommandResult<MapSurveyTree> {
-    match asked_tree(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(asked_tree(cx.doc, input))
 }
 
 /// The answer; reads only.

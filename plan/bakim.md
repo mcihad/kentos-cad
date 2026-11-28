@@ -333,8 +333,13 @@ düzenlenir.
     satır, boy tabanında katalog dosyası kalmadı. Üretilen katalog bayt bayt aynı.
   - Karar: tanım komutun türlerinin dosyasına taşınmadı (türler iki crate'te ~250 dosyada, kataloğun sırası yine
     bir listede yazılmak zorunda); katalogda konusuna göre durur (ADR 9400).
-- [ ] **BK-22** (B3) İşleyici iskeleti: `Result → CommandResult` dönüşümü ve `checks::fail` ortak; `create_command!`
-  genellenir.
+- [x] **BK-22** (B3) İşleyici iskeleti: `Result → CommandResult` dönüşümü ve `checks::fail` ortak
+  (`core/checks.rs`: `fail`, `passed`, `passed_with`, `completed`, `completed_with`). Özdeş 117 yerel `fail` ve dört
+  ortak biçime birebir uyan 341 dönüşüm ona bağlandı (279 dosya, 2 200 satır az); üç yerel `completed` kopyası kalktı.
+  Kalan 520 dönüşüm denetimin sonucundan kendi çıktısını kurar, 21 yerel `fail` kendi kodunu ya da yolunu ekler.
+  - Karar: `create_command!` genellenmedi. `execute`'ların 269'u zaten tek çağrıdır (`call::recorded`); üç giriş
+    işlevini makroyla üretmek onları aramadan ve gezinmeden saklar. İşleyicinin sözleşmesini trait yapmak (B2'nin son
+    cümlesi) ayrı bir karardır (ADR 9400).
 - [ ] **BK-23** (B4) Masaüstü kataloğu tek dosyada; birleşmeden önceki ve sonraki kataloğun eşitliği sınamayla
   kanıtlanır. `PORTED` BK-32'nin işleyici tablosundan türer. Taban dosyası bugün `docs/inventory/web.json`'dır
   (web'in dondurulmuş envanteri; ADR 9402 §4): adı ve yeri bu maddede değişir. Ok ucu ve desen ikonlarının

@@ -25,7 +25,7 @@ use kentos_commands::{
 use kentos_domain::{Document, NewLayer, ServedBy};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error, is_blank};
+use crate::checks::{self, Stop, fail, is_blank};
 /// The stable codes of the answers (`CommandError.code`, `CommandWarning.code`).
 pub use crate::codes;
 
@@ -59,10 +59,6 @@ fn merged(
         }
     }
     out
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
 }
 
 fn check(doc: &Document, input: &LayersService) -> Result<Checked, Stop> {
@@ -223,13 +219,7 @@ fn updated(node: &LayerNode, input: &LayersService) -> ServedBy {
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersService) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What execute would write now; writes nothing.

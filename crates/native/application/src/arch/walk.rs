@@ -77,13 +77,7 @@ fn checked(doc: &Document, input: &ArchWalk) -> Result<(), Stop> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ArchWalk) -> CommandResult<()> {
-    match checked(cx.doc, input) {
-        Ok(()) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(checked(cx.doc, input))
 }
 
 pub fn execute(cx: &mut ExecutionContext<'_>, input: ArchWalk) -> CommandResult<ArchWalked> {
@@ -95,13 +89,7 @@ pub fn plan(cx: &ExecutionContext<'_>, input: &ArchWalk) -> CommandResult<ArchWa
 }
 
 pub fn plan_in(doc: &Document, input: &ArchWalk) -> CommandResult<ArchWalked> {
-    match draw(doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(draw(doc, input))
 }
 
 fn budget() -> Stop {

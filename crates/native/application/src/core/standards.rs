@@ -20,7 +20,7 @@ use kentos_commands::{
 };
 use kentos_domain::{Document, NewLayer, Uuid};
 
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::{ExecutionContext, codes, layers_translate, style_tables};
 
 /// The step's name.
@@ -737,10 +737,6 @@ pub(crate) fn style_differences(
         .collect()
 }
 
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
-
 fn count(n: usize) -> u32 {
     u32::try_from(n).unwrap_or(u32::MAX)
 }
@@ -1388,13 +1384,7 @@ pub fn validate_check(_cx: &ExecutionContext<'_>, input: &StandardsCheck) -> Com
     if let Err(stop) = standard_of(input.name.as_deref(), input.standard.as_ref()) {
         return stop.into();
     }
-    match check_resources(input.resources.as_ref()) {
-        Ok(()) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check_resources(input.resources.as_ref()))
 }
 
 /// The report; the same as [`execute_check`].
@@ -1414,19 +1404,13 @@ pub fn execute_check(
 }
 
 fn report(doc: &Document, input: &StandardsCheck) -> CommandResult<StandardsReport> {
-    match checked_report(
+    checks::completed(checked_report(
         doc,
         input.name.as_deref(),
         input.standard.as_ref(),
         input.resources.as_ref(),
         input.origin.as_ref(),
-    ) {
-        Ok(r) => CommandResult::Completed {
-            output: r,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    ))
 }
 
 /// The check's report, its findings marked accepted or lapsed by the project's accepted findings against the
@@ -2264,13 +2248,7 @@ fn translate_input(rules: Vec<TranslateRule>, parent: Option<String>) -> LayersT
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate_apply(cx: &ExecutionContext<'_>, input: &StandardsApply) -> CommandResult<()> {
-    match check_apply(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check_apply(cx.doc, input))
 }
 
 /// The preview: the same write on a reading copy; the drawing stays.

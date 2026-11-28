@@ -540,13 +540,7 @@ fn decided(doc: &Document, input: &FieldsWrite) -> Result<(Planned, Vec<CommandW
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &FieldsWrite) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(run(cx.doc, input))
 }
 
 /// What would change, problems listed, writing nothing; a whole-or-nothing write's problems are listed, not refused.

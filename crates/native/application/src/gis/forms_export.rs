@@ -65,24 +65,12 @@ pub(crate) fn package(doc: &Document, input: &FormsExport) -> Result<FormPackage
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &FormsExport) -> CommandResult<()> {
-    match package(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(package(cx.doc, input))
 }
 
 /// The package; nothing is written.
 pub fn plan(cx: &ExecutionContext<'_>, input: &FormsExport) -> CommandResult<FormPackage> {
-    match package(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(package(cx.doc, input))
 }
 
 /// As plan: a query writes nothing.

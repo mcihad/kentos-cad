@@ -20,16 +20,12 @@ use kentos_geometry_core::text::paragraph::{PITCH, rise};
 use kentos_num::{PI, cos, sin};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error, is_blank};
+use crate::checks::{self, Stop, error, fail, is_blank};
 pub use crate::codes;
 use crate::fields_edit::{broken_warnings, text_at, written};
 
 /// The largest number Numarala writes.
 const MOST: i64 = 1_000_000_000_000_000;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The undo step's name: the edit's.
 fn label(e: &TextEdit) -> &'static str {

@@ -48,13 +48,7 @@ pub const MAX_ROTATION: f64 = (89.4 * PI) / 180.0;
 
 /// Checks `input` against the document.
 pub fn validate(cx: &ExecutionContext<'_>, input: &CurvesConstruct) -> CommandResult<()> {
-    match construct(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(construct(cx.doc, input))
 }
 
 /// The curves; the same answer as [`execute`].

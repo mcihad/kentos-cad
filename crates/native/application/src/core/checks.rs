@@ -88,6 +88,54 @@ pub(crate) fn error(code: &str, message: String, path: Option<String>) -> Comman
     }
 }
 
+/// A refusal with its code, its words and the input's field it is about: what a command's own check stops with.
+pub(crate) fn fail(code: &str, message: String, path: &str) -> Stop {
+    Stop::failed(error(code, message, Some(path.to_owned())))
+}
+
+/// A check's answer as `validate` says it: nothing when it passed, the stop when it did not.
+pub(crate) fn passed<T>(checked: Result<T, Stop>) -> CommandResult<()> {
+    match checked {
+        Ok(_) => CommandResult::Completed {
+            output: (),
+            warnings: Vec::new(),
+        },
+        Err(stop) => stop.into(),
+    }
+}
+
+/// A check's warnings as `validate` says them: the check passed with them, or the stop.
+pub(crate) fn passed_with(checked: Result<Vec<CommandWarning>, Stop>) -> CommandResult<()> {
+    match checked {
+        Ok(warnings) => CommandResult::Completed {
+            output: (),
+            warnings,
+        },
+        Err(stop) => stop.into(),
+    }
+}
+
+/// What a check made as a command's answer: the output with no warning, or the stop.
+pub(crate) fn completed<T>(checked: Result<T, Stop>) -> CommandResult<T> {
+    match checked {
+        Ok(output) => CommandResult::Completed {
+            output,
+            warnings: Vec::new(),
+        },
+        Err(stop) => stop.into(),
+    }
+}
+
+/// What a check made, with its warnings, as a command's answer; or the stop.
+pub(crate) fn completed_with<T>(
+    checked: Result<(T, Vec<CommandWarning>), Stop>,
+) -> CommandResult<T> {
+    match checked {
+        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
+        Err(stop) => stop.into(),
+    }
+}
+
 /// The line weight an input gives, when it gives one: a number from 0 to
 /// 100 mm (`invalid_line_weight`, docs/adr/0139); NaN and ±∞ are not. `path`
 /// names it. The message names no value: Rust and JavaScript write some

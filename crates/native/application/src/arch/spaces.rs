@@ -4,7 +4,7 @@
 use kentos_commands::{ArchInfo, SpaceFields, SpaceMethod, SpacePart};
 use kentos_domain::Document;
 
-use crate::checks::{Stop, error};
+use crate::checks::Stop;
 use crate::codes;
 
 pub(crate) fn uncopied_sources(count: usize) -> kentos_commands::CommandWarning {
@@ -17,9 +17,7 @@ pub(crate) fn uncopied_sources(count: usize) -> kentos_commands::CommandWarning 
     }
 }
 
-pub(crate) fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
+pub(crate) use crate::checks::fail;
 
 /// The project's method for new spaces (`settings.arch.spaceMethod`, else net).
 pub fn project_method(doc: &Document) -> SpaceMethod {

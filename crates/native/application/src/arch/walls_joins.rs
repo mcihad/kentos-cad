@@ -190,13 +190,7 @@ fn answer(doc: &Document, input: &WallsJoins) -> CommandResult<WallsJoined> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &WallsJoins) -> CommandResult<()> {
-    match asked(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(asked(cx.doc, input))
 }
 
 /// The joints; the same answer as [`execute`].

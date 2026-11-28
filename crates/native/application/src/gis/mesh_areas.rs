@@ -604,13 +604,7 @@ pub mod region {
     pub fn validate(cx: &ExecutionContext<'_>, input: &MeshesRegion) -> CommandResult<()> {
         let checked = ring_coded(&input.ring, "Halka", "ring", codes::INVALID_MESH_AREA)
             .and_then(|_| chosen(cx.doc, &input.uids).map(|_| ()));
-        match checked {
-            Ok(()) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(checked)
     }
 
     pub fn plan(cx: &ExecutionContext<'_>, input: &MeshesRegion) -> CommandResult<MeshesRegioned> {
@@ -632,13 +626,7 @@ pub mod profile {
     pub fn validate(cx: &ExecutionContext<'_>, input: &MeshesProfile) -> CommandResult<()> {
         let checked = stations_of(&input.path, input.step)
             .and_then(|_| chosen(cx.doc, &input.uids).map(|_| ()));
-        match checked {
-            Ok(()) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(checked)
     }
 
     pub fn plan(cx: &ExecutionContext<'_>, input: &MeshesProfile) -> CommandResult<MeshesProfiled> {

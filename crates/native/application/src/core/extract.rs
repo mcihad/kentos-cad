@@ -21,15 +21,11 @@ use kentos_domain::{Document, Slot, Uuid};
 use kentos_formats::extract::{Decimals, Drawing, Extracted};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 
 /// The undo step's name.
 pub const STEP: &str = "Veri çıkarımı tablosu";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 fn warning(code: &str, message: String) -> CommandWarning {
     CommandWarning {
@@ -530,10 +526,7 @@ pub mod run {
 
     /// [`plan`] over a document: what the Veri çıkarımı window previews.
     pub fn plan_in(doc: &Document, input: &ExtractRun) -> CommandResult<ExtractRan> {
-        match answer(doc, input) {
-            Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-            Err(stop) => stop.into(),
-        }
+        checks::completed_with(answer(doc, input))
     }
 
     pub fn execute(cx: &mut ExecutionContext<'_>, input: ExtractRun) -> CommandResult<ExtractRan> {

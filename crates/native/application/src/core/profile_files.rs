@@ -26,7 +26,7 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::profiles::{self, Place};
 
@@ -35,10 +35,6 @@ pub const STEP: &str = "Profil göçü";
 
 /// The largest profile or mapping file read.
 const MOST_BYTES: u64 = 4 * 1024 * 1024;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 fn warn(code: &str, message: String, path: Option<String>) -> CommandWarning {
     CommandWarning {
@@ -2253,13 +2249,7 @@ pub mod migrate {
     }
 
     pub fn validate(cx: &ExecutionContext<'_>, input: &ProfilesMigrate) -> CommandResult<()> {
-        match check(cx.doc, input) {
-            Ok(_) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(check(cx.doc, input))
     }
 
     /// The preview: the same run on a reading copy; the drawing stays.
@@ -2306,9 +2296,6 @@ pub mod migrate {
             Ok(c) => c,
             Err(stop) => return stop.into(),
         };
-        match run(cx.doc, &c) {
-            Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-            Err(stop) => stop.into(),
-        }
+        checks::completed_with(run(cx.doc, &c))
     }
 }

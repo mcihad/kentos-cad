@@ -190,13 +190,7 @@ fn edited(doc: &Document, checked: &Checked) -> ArchExceptionsEdited {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ArchExceptions) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(

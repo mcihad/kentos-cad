@@ -17,7 +17,7 @@ use kentos_style_library::file::{
 use kentos_style_library::library::{ItemKind, Source, StyleLibrary};
 use serde_json::{Map, Value, json};
 
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::{ExecutionContext, codes};
 
 /// The project library's items as a summary lists them: id, kind, name and path, in the library's order.
@@ -39,10 +39,6 @@ pub fn listed(doc: &Document) -> Vec<Value> {
 /// Issues as one sentence: joined, one full stop at the end.
 fn said(issues: &[String]) -> String {
     format!("{}.", issues.join("; ").trim_end_matches('.'))
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
 }
 
 /// The project's library as the style library keeps it.
@@ -403,13 +399,7 @@ fn single_with(old: Option<&Value>, slot: &str, id: &str) -> Value {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &LibraryEdit) -> CommandResult<()> {
-    match edited(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(edited(cx.doc, input))
 }
 
 /// What the edit would do: the same write on a reading copy; the drawing stays.

@@ -14,12 +14,10 @@ use kentos_geometry_core::geom::wall_join::WallIn;
 use kentos_geometry_core::ops::wall_shift::{self, Gap};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop};
 use crate::codes;
 
-pub(crate) fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
+pub(crate) use crate::checks::fail;
 
 /// The drawing's walls as the core takes them, `first` first, with their slots.
 pub(crate) struct Walls {

@@ -208,6 +208,22 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   komutlar) yaklaşık 250 dosyadadır, sözleşmeler crate'i kataloğun yardımcılarını bilmez ve kataloğun sırası her
   durumda bir listede yazılır; tanımı oraya taşımak yazılan yer sayısını azaltmaz, 526 tanımı 250 dosyaya dağıtır.
   Tanım katalogda, konusunun dosyasında kalır.
+- **BK-22 (29 Kasım 2026): işleyicinin iskeleti.** Ölçüm (uygulama katmanı): bir denetimin `Result<_, Stop>`
+  sonucunu komut yanıtına çeviren `match … Err(stop) => stop.into()` 402 dosyada 861 kez yazılıydı; 138 dosya kendi
+  `fn fail(code, message, path) -> Stop` yardımcısını tanımlıyordu ve bunların 117'si harfi harfine aynıydı. Ortak
+  parçalar `core/checks.rs`'e yazıldı: `fail` (ret: kod, ileti, girdinin alanı), `passed` (denetim geçti, söylenecek
+  şey yok: `validate`), `passed_with` (uyarılarıyla geçti), `completed` (denetimin çıktısı, uyarısız: `plan`),
+  `completed_with` (çıktı ve uyarılar). Betik yalnız bu dört biçime birebir uyan dönüşümleri değiştirdi (203 + 5 + 50
+  + 83 = 341; kısa yazılmış alanın desendeki adla aynı olması ayrıca denetlendi) ve 117 özdeş `fail`'i sildi; üç yerel
+  `completed` kopyası da ortak olana bağlandı. 279 dosya değişti, 2 200 satır azaldı. Kalan 520 dönüşüm denetimin
+  sonucundan kendi çıktısını kurar (çoğu `Ok(x) => Completed { output: …(x) }`); 21 yerel `fail` kendi kodunu ya da
+  yolunu ekler. Davranış değişmedi: uygulama katmanı (ortak durumların tamamı), başsız konak, MCP ve 17 tek modüllü
+  derleme yeşil.
+  **Karar:** `create_command!` (mimari elemanlarının oluşturma komutları) genellenmedi. `execute`'ların 269'u zaten
+  tek çağrıdır (`call::recorded(cx, KİMLİK, SÜRÜM, girdi, yazıcı)`); `validate`, `plan` ve `execute`'u makroyla üretmek
+  bu üç işlevi aramadan ve gezinmeden saklar, kazancı işlev başına birkaç satırdır. İşleyicinin sözleşmesini trait
+  yapmak (kayıt bugün `validate`, `plan`, `execute` adlarını makroyla arar) 480 işleyiciye dokunan ayrı bir karardır;
+  bu planda yapılmadı.
 - **BK-21'in sonucu.** Bir komutun elle yazıldığı yerler 11–15'ten altıya indi: (1) kimlik sabiti ve türleri
   (sözleşme dosyası), (2) komut tablosunda bir satır (kimlik, sürüm, kim çalıştırır, girdi, çıktı, plan),
   (3) kataloğun konusundaki dosyada tanım işlevi ve parçanın sıra listesinde adı, (4) yetenekler, (5) işleyicinin

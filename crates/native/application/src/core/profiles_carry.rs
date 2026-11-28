@@ -212,13 +212,7 @@ fn left_warning(p: &Plan) -> Vec<CommandWarning> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ProfilesCarry) -> CommandResult<()> {
-    match prepare(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(prepare(cx.doc, input))
 }
 
 /// The answer without writing: no layer made yet.

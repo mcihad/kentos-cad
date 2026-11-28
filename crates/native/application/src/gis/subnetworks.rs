@@ -250,13 +250,7 @@ pub(crate) fn find_in(doc: &Document, input: &SubnetworksFind) -> Result<Found, 
 
 /// Checks `input` against the drawing, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &SubnetworksFind) -> CommandResult<()> {
-    match find_in(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(find_in(cx.doc, input))
 }
 
 /// The subnetworks and what the attribute says of them.

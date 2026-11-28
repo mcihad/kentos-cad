@@ -14,12 +14,8 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The ids a reference field holds: several joined by `;` in a many-to-many one, one otherwise.
 fn ids(value: &str, many: bool) -> Vec<String> {
@@ -335,23 +331,11 @@ fn run(doc: &Document, input: &RecordsPage) -> Result<RecordsPaged, Stop> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &RecordsPage) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(run(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &RecordsPage) -> CommandResult<RecordsPaged> {
-    match run(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(run(cx.doc, input))
 }
 
 pub fn execute(cx: &mut ExecutionContext<'_>, input: RecordsPage) -> CommandResult<RecordsPaged> {

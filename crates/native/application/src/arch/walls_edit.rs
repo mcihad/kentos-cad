@@ -21,7 +21,7 @@ use kentos_geometry_core::geom::wall_join::JOIN_TOLERANCE;
 use kentos_geometry_core::ops::wall_edit::{self, SplitRefusal, WallPath};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 use crate::walls;
 
@@ -126,10 +126,6 @@ fn carry(doc: &Document, work: &Work) -> Vec<(Slot, OpeningEntity, Carrier)> {
         }
     }
     out
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
 }
 
 /// `w` changed as `c` says, `style` the style a change names (found), `at` where the input names it.
@@ -1051,13 +1047,7 @@ fn removed_uids(doc: &Document, work: &Work) -> Vec<String> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &WallsEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &WallsEdit) -> CommandResult<WallsEdited> {

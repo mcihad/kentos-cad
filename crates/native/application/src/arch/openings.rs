@@ -15,12 +15,10 @@ use kentos_geometry_core::geom::opening;
 use kentos_geometry_core::ops::edges::edge_length;
 use kentos_geometry_core::ops::path::{nearest_s, point_at_s, tangent_at_s};
 
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop};
 use crate::codes;
 
-pub(crate) fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
+pub(crate) use crate::checks::fail;
 
 /// The wall `uid` names at `path`: its slot, itself and its base line; `invalid_uid`, `entity_not_found`,
 /// `not_a_wall`, `not_drawable` when its path makes no line.

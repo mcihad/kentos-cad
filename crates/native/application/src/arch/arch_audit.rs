@@ -2392,17 +2392,12 @@ pub(crate) fn every_finding(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ArchAudit) -> CommandResult<()> {
-    match limits(input)
-        .and_then(|_| profiles_of(input).map(|_| ()))
-        .and_then(|_| fix_level(cx.doc, input).map(|_| ()))
-        .and_then(|_| scope_of(cx.doc, input).map(|_| ()))
-    {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(
+        limits(input)
+            .and_then(|_| profiles_of(input).map(|_| ()))
+            .and_then(|_| fix_level(cx.doc, input).map(|_| ()))
+            .and_then(|_| scope_of(cx.doc, input).map(|_| ())),
+    )
 }
 
 /// The findings; the same answer as [`execute`].
@@ -2412,10 +2407,7 @@ pub fn plan(cx: &ExecutionContext<'_>, input: &ArchAudit) -> CommandResult<ArchA
 
 /// The findings without a context, for a panel.
 pub fn plan_in(doc: &Document, input: &ArchAudit) -> CommandResult<ArchAudited> {
-    match answer(doc, input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(answer(doc, input))
 }
 
 /// The findings. Writes nothing.

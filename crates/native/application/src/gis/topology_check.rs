@@ -886,20 +886,11 @@ pub fn check_on(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &TopologyCheck) -> CommandResult<()> {
-    match check_in(cx.doc, input, &JobWatch(cx)) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check_in(cx.doc, input, &JobWatch(cx)))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &TopologyCheck) -> CommandResult<TopologyChecked> {
-    match check_in(cx.doc, input, &JobWatch(cx)) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(check_in(cx.doc, input, &JobWatch(cx)))
 }
 
 /// Read-only: the same answer as the plan.

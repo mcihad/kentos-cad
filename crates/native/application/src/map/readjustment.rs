@@ -17,15 +17,11 @@ use kentos_geometry_core::numeric::{
 };
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
 
 /// The most places a policy may ask for here.
 const MOST_PLACES: u32 = 6;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn numeric(e: NumericError, path: &str) -> Stop {
     match e {
@@ -490,13 +486,7 @@ fn value_warning() -> kentos_commands::CommandWarning {
 }
 
 pub fn validate(_cx: &ExecutionContext<'_>, input: &ReadjustmentDistribute) -> CommandResult<()> {
-    match run(input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(run(input))
 }
 
 /// The draft; reads only.

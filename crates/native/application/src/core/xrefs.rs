@@ -22,14 +22,10 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::exchange_write::{Counts, put_blocks, put_nodes};
 use crate::source_places::relative_path;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 fn file_name(path: &str) -> String {
     Path::new(path)
@@ -1032,13 +1028,7 @@ pub mod edit {
     use super::*;
 
     pub fn validate(cx: &ExecutionContext<'_>, input: &XrefsEdit) -> CommandResult<()> {
-        match check(cx.doc, input) {
-            Ok(_) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(check(cx.doc, input))
     }
 
     /// What it would do, on a copy; the drawing stays.

@@ -12,12 +12,8 @@ use kentos_commands::{
 };
 use kentos_domain::Document;
 
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::{ExecutionContext, codes};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn find<'a>(types: &'a [LineTypeDef], name: &str) -> Option<&'a LineTypeDef> {
     types.iter().find(|t| same_line_type_name(&t.name, name))

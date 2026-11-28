@@ -19,15 +19,11 @@ use kentos_domain::viewmark_follow::{SheetFrames, mark_settled, target_place};
 use kentos_domain::{Document, Slot};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 
 pub const STEP: &str = "Görünüm işareti";
 pub const EDIT_STEP: &str = "Görünüm işaretini düzenle";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 fn invalid(words: String, path: &str) -> Stop {
     fail(codes::INVALID_VIEWMARK, words, path)
@@ -344,13 +340,7 @@ pub mod edit {
     use super::*;
 
     pub fn validate(cx: &ExecutionContext<'_>, input: &ViewMarksEdit) -> CommandResult<()> {
-        match edit_check(cx.doc, input) {
-            Ok(_) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(edit_check(cx.doc, input))
     }
 
     pub fn plan(

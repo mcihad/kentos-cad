@@ -21,7 +21,7 @@ use kentos_commands::{
 use kentos_domain::{Document, NewLayer, Refusal, Slot, Temporal};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error, is_blank};
+use crate::checks::{self, Stop, fail, is_blank};
 /// The stable codes of the answers (`CommandError.code`).
 pub use crate::codes;
 
@@ -31,10 +31,6 @@ pub fn label(op: ScenarioOperation) -> &'static str {
         ScenarioOperation::Create => "Senaryo oluştur",
         ScenarioOperation::Apply => "Senaryoyu uygula",
     }
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
 }
 
 /// Whether the node or a group above it is a scenario.
@@ -186,13 +182,7 @@ fn check(doc: &Document, input: &ScenariosEdit) -> Result<Checked, Stop> {
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ScenariosEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// The scenario group's layers that stand for no base layer of the tree, in order.

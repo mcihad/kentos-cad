@@ -75,13 +75,7 @@ fn run(
 /// Checks `input`, reading the file.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ImportGml) -> CommandResult<()> {
     let mut copy = cx.doc.clone();
-    match run(&mut copy, input, false) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(run(&mut copy, input, false))
 }
 
 /// What execute would take; writes nothing.
@@ -110,8 +104,5 @@ pub fn execute(cx: &mut ExecutionContext<'_>, input: ImportGml) -> CommandResult
 
 /// [`execute`]'s write; `call::recorded` runs it as one step and journals it.
 fn written_execute(cx: &mut ExecutionContext<'_>, input: ImportGml) -> CommandResult<GpkgImported> {
-    match run(cx.doc, &input, true) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(run(cx.doc, &input, true))
 }

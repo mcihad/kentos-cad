@@ -114,13 +114,7 @@ fn answer(doc: &Document, input: &FormsAudit) -> Result<FormsAudited, Stop> {
 
 /// Checks `input` against the document.
 pub fn validate(cx: &ExecutionContext<'_>, input: &FormsAudit) -> CommandResult<()> {
-    match answer(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(answer(cx.doc, input))
 }
 
 /// The answer, as execute gives it.
@@ -140,11 +134,5 @@ pub fn execute(cx: &mut ExecutionContext<'_>, input: FormsAudit) -> CommandResul
 }
 
 fn respond(doc: &Document, input: &FormsAudit) -> CommandResult<FormsAudited> {
-    match answer(doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(answer(doc, input))
 }

@@ -25,7 +25,7 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 
 pub const STEP: &str = "Malzeme";
@@ -43,10 +43,6 @@ pub fn builtin_library(name: &str) -> Option<MaterialsFile> {
         .iter()
         .find(|(n, _)| *n == name)
         .and_then(|(_, text)| serde_json::from_str(text).ok())
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
 }
 
 /// What the command writes: the table, the wall styles after it, the walls and slabs rewritten, the report.

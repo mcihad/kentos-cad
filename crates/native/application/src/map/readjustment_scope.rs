@@ -29,7 +29,7 @@ use kentos_geometry_core::ops::geoprocess::boundary_edges;
 use kentos_geometry_core::predicates::orientation;
 use kentos_geometry_core::vec2::Vec2;
 
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::geometry::shape;
 use crate::parcels_check::{RECORDED_FIELD, recorded_value, tolerance as limit_of};
 use crate::{ExecutionContext, codes};
@@ -39,10 +39,6 @@ const MOST_PLACES: u32 = 6;
 /// The narrowest piece counted when none is given (metres; the topology rules' first tolerance).
 pub const FIRST_TOLERANCE: f64 = 0.01;
 const LEAST_TOLERANCE: f64 = 1e-6;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn count(n: usize) -> u32 {
     n.min(u32::MAX as usize) as u32
@@ -476,13 +472,7 @@ pub(crate) fn run(doc: &Document, input: &ReadjustmentScope) -> Result<Readjustm
 
 /// Reads only: the same checks as the answer.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ReadjustmentScope) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(run(cx.doc, input))
 }
 
 /// The answer; reads only.
@@ -490,13 +480,7 @@ pub fn plan(
     cx: &ExecutionContext<'_>,
     input: &ReadjustmentScope,
 ) -> CommandResult<ReadjustmentScoped> {
-    match run(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(run(cx.doc, input))
 }
 
 /// The answer; reads only.

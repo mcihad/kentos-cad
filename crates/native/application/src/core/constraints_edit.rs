@@ -40,13 +40,7 @@ pub const LABEL: &str = "Kısıtlar";
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ConstraintsEdit) -> CommandResult<()> {
-    match check(cx.doc, input, &|| false) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input, &|| false))
 }
 
 /// What execute would write now: the constraints and parameters as they would be, the objects the solve moves and

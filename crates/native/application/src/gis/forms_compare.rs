@@ -61,24 +61,12 @@ fn answer(doc: &Document, input: &FormsCompare) -> Result<FormsCompared, Stop> {
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &FormsCompare) -> CommandResult<()> {
-    match answer(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(answer(cx.doc, input))
 }
 
 /// The changes; nothing is written.
 pub fn plan(cx: &ExecutionContext<'_>, input: &FormsCompare) -> CommandResult<FormsCompared> {
-    match answer(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(answer(cx.doc, input))
 }
 
 /// As plan: a query writes nothing.

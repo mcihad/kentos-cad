@@ -27,16 +27,12 @@ use kentos_geopackage::{self as gpkg, Coord, Curve, Geometry};
 use serde_json::{Value as J, json};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::gis_derive::{self, Options, Outcome};
 
 /// The undo step's name.
 pub const LABEL: &str = "GIS'ten geri al";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// A source's dimension: what kind of GIS geometry stands for it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -656,13 +652,7 @@ fn answer(name: String, takings: &[Taking], revision: String) -> GisTaken {
 
 /// Checks `input` against the document and the file, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &GisTakeback) -> CommandResult<()> {
-    match takings(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(takings(cx.doc, input))
 }
 
 /// What execute would take; writes nothing.

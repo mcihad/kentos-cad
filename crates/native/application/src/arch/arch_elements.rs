@@ -52,9 +52,7 @@ pub const ROOF_STEP: &str = "Çatı";
 /// The undo step's name of `cad.railings.create` (docs/adr/8045 §3).
 pub const RAILING_STEP: &str = "Korkuluk";
 
-pub(crate) fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
+pub(crate) use crate::checks::fail;
 
 type Attrs = Option<BTreeMap<String, String>>;
 /// The warnings and the objects as they would be stored, their `id` 0.

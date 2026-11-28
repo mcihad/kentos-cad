@@ -780,13 +780,7 @@ pub mod region {
                     })
                 })
                 .and_then(|()| chosen(cx.doc, &input.uids).map(|_| ()));
-        match checked {
-            Ok(()) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(checked)
     }
 
     pub fn plan(
@@ -813,13 +807,7 @@ pub mod profile {
         let checked = Corridor::new(&input.path, input.width)
             .map(|_| ())
             .and_then(|()| chosen(cx.doc, &input.uids).map(|_| ()));
-        match checked {
-            Ok(()) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(checked)
     }
 
     pub fn plan(

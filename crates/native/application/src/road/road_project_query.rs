@@ -7,24 +7,12 @@ use crate::ExecutionContext;
 
 /// Checks `input` against the document.
 pub fn validate(cx: &ExecutionContext<'_>, input: &RoadProjectQuery) -> CommandResult<()> {
-    match crate::road_project::tree(cx.doc, input.deep) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(crate::road_project::tree(cx.doc, input.deep))
 }
 
 /// The answer; reads only.
 pub fn plan(cx: &ExecutionContext<'_>, input: &RoadProjectQuery) -> CommandResult<RoadProjectTree> {
-    match crate::road_project::tree(cx.doc, input.deep) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(crate::road_project::tree(cx.doc, input.deep))
 }
 
 /// The answer; reads only.

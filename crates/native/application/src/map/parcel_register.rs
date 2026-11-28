@@ -23,7 +23,7 @@ use kentos_geometry_core::entity::entity_area;
 use kentos_geometry_core::geom::bulge::bulge_ring_area;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop};
 use crate::codes;
 use crate::geometry::shape;
 use crate::parcels_check::RECORDED_FIELD;
@@ -31,9 +31,7 @@ use crate::parcels_check::RECORDED_FIELD;
 /// The undo step's name.
 pub const STEP: &str = "Parsel kaydı";
 
-pub(crate) fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
+pub(crate) use crate::checks::fail;
 
 /// One ring of an area: its part, whether it is a hole, its vertices and each edge's bulge (0 when none).
 pub(crate) type AreaRing = (u32, bool, Vec<Vec2>, Vec<f64>);
@@ -966,13 +964,7 @@ fn arc_pieces(
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ParcelsRecord) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(run(cx.doc, input))
 }
 
 /// What execute would write; writes nothing.

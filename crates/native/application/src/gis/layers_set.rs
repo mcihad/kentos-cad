@@ -10,12 +10,8 @@ use kentos_commands::{CommandResult, LayerNodeType, LayerSetOperation, LayersCha
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn check(doc: &Document, input: &LayersSet) -> Result<(), Stop> {
     use LayerSetOperation as Op;
@@ -230,13 +226,7 @@ fn switched(
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersSet) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(()) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What execute would do, on a reading copy; the drawing is left as it is.

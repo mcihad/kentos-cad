@@ -18,16 +18,12 @@ use kentos_commands::{
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 
 struct Checked {
     networks: Vec<NetworkDef>,
     warnings: Vec<CommandWarning>,
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
 }
 
 fn check(doc: &Document, input: &NetworkDefine) -> Result<Checked, Stop> {

@@ -846,13 +846,7 @@ fn output(doc: &Document, work: &Work, created: Vec<String>) -> OptionsEdited {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &OptionsEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &OptionsEdit) -> CommandResult<OptionsEdited> {

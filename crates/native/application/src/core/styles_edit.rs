@@ -20,13 +20,9 @@ use kentos_commands::{
 use kentos_domain::{Document, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::style_tables;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// One table, text or dimension, as the command changes it.
 #[allow(clippy::enum_variant_names)] // `Table` is the styles of tables, beside those of texts and dimensions.
@@ -637,13 +633,7 @@ fn check(doc: &Document, input: &StylesEdit, fresh: &str) -> Result<Planned, Sto
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &StylesEdit) -> CommandResult<()> {
-    match check(cx.doc, input, &Uuid::now_v7().to_string()) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input, &Uuid::now_v7().to_string()))
 }
 
 /// What execute would do, on a reading copy; the drawing is left as it is.

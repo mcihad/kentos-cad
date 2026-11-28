@@ -158,23 +158,11 @@ fn names(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &AddressesCheck) -> CommandResult<()> {
-    match check_in(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check_in(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &AddressesCheck) -> CommandResult<AddressesChecked> {
-    match check_in(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(check_in(cx.doc, input))
 }
 
 /// Read-only: the same answer as the plan.

@@ -192,23 +192,14 @@ fn run(
 pub fn validate(cx: &ExecutionContext<'_>, input: &ImportQml) -> CommandResult<()> {
     let mut copy = cx.doc.clone();
     let mut cx = ExecutionContext::new(&mut copy);
-    match run(&mut cx, input, false) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(run(&mut cx, input, false))
 }
 
 /// What execute would make the layer's look; writes nothing.
 pub fn plan(cx: &ExecutionContext<'_>, input: &ImportQml) -> CommandResult<QmlImported> {
     let mut copy = cx.doc.clone();
     let mut cx = ExecutionContext::new(&mut copy);
-    match run(&mut cx, input, false) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(run(&mut cx, input, false))
 }
 
 /// Makes the QML's look the layer's, one undo step “Katman stili” when it differs.
@@ -225,8 +216,5 @@ pub fn execute(cx: &mut ExecutionContext<'_>, input: ImportQml) -> CommandResult
 
 /// [`execute`]'s write; `call::recorded` runs it as one step and journals it.
 fn written_execute(cx: &mut ExecutionContext<'_>, input: ImportQml) -> CommandResult<QmlImported> {
-    match run(cx, &input, true) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(run(cx, &input, true))
 }

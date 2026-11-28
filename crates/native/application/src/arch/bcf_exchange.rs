@@ -14,13 +14,9 @@ use kentos_commands::{
 use kentos_domain::{Document, Uuid};
 use kentos_ifc::bcf::{self, Camera, Comment, FileRef, Topic, Viewpoint};
 
-use crate::checks::{self, Stop};
+use crate::checks::{Stop, fail};
 use crate::codes;
 use crate::ifc_compare::{ifc_file, named};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(checks::error(code, message, Some(path.into())))
-}
 
 /// A path that must name a file of one of `extensions` (`field`'s), the file there when `there`, its folder there.
 fn path_ok(text: &str, field: &str, extensions: &[&str], there: bool) -> Result<(), Stop> {
@@ -393,13 +389,7 @@ pub mod write {
     }
 
     pub fn validate(_: &crate::ExecutionContext<'_>, input: &BcfWrite) -> CommandResult<()> {
-        match checked(input) {
-            Ok(_) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        crate::checks::passed(checked(input))
     }
 
     pub fn plan(_: &crate::ExecutionContext<'_>, input: &BcfWrite) -> CommandResult<BcfWritten> {
@@ -576,23 +566,11 @@ pub mod read {
     }
 
     pub fn validate(cx: &crate::ExecutionContext<'_>, input: &BcfRead) -> CommandResult<()> {
-        match checked(cx.doc, input) {
-            Ok(_) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        crate::checks::passed(checked(cx.doc, input))
     }
 
     pub fn plan(cx: &crate::ExecutionContext<'_>, input: &BcfRead) -> CommandResult<BcfReadOutput> {
-        match checked(cx.doc, input) {
-            Ok(output) => CommandResult::Completed {
-                output,
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        crate::checks::completed(checked(cx.doc, input))
     }
 
     /// Reads only: its answer is its plan's.

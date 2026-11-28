@@ -51,13 +51,7 @@ fn refuse(code: &str, message: impl Into<String>, path: &str) -> Stop {
 /// Checks `input`, reading the file.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ImportPdf) -> CommandResult<()> {
     let mut copy = cx.doc.reading_copy();
-    match run(&mut copy, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(run(&mut copy, input))
 }
 
 /// What the import would take: the box, the layers and what is left out; the drawing is left as it is.
@@ -79,10 +73,7 @@ pub fn execute(cx: &mut ExecutionContext<'_>, input: ImportPdf) -> CommandResult
         kentos_commands::FILE_IMPORT_PDF,
         kentos_commands::FILE_IMPORT_PDF_VERSION,
         input,
-        |cx, input| match run(cx.doc, &input) {
-            Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-            Err(stop) => stop.into(),
-        },
+        |cx, input| checks::completed_with(run(cx.doc, &input)),
     )
 }
 

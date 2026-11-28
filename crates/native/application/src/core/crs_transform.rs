@@ -26,13 +26,9 @@ use kentos_commands::{
 use kentos_geometry_core::crs::geoid::{self, Ride, Vertical};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::crs_models::{self, Missing, ModelKind};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The areas a transformed point is read against (docs/adr/3700, the rule of a layer's objects in docs/adr/2500 §3):
 /// EPSG's areas of use of the source system and of the target system (their polygons where the registry carries them,
@@ -106,13 +102,7 @@ pub fn point_note_words(note: &str) -> &'static str {
 
 /// Checks `input`.
 pub fn validate(cx: &ExecutionContext<'_>, input: &CrsTransform) -> CommandResult<()> {
-    match prepare(cx.doc.settings(), input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(prepare(cx.doc.settings(), input))
 }
 
 /// The points; the same answer as [`execute`].

@@ -516,13 +516,7 @@ fn removed_uids(doc: &Document, work: &Work) -> Vec<String> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &SpacesEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &SpacesEdit) -> CommandResult<SpacesEdited> {

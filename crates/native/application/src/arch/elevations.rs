@@ -31,7 +31,7 @@ use kentos_domain::{Document, Slot, Uuid};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
 
 /// How far a wall's face may lie from a side and still be its face, metres.
@@ -56,10 +56,6 @@ pub struct Drawn {
     pub gap: f64,
     /// The space's number and name (“101 Salon”), or “Mahal”.
     pub label: String,
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
 }
 
 /// The side's letter: A … Z, then AA, AB …

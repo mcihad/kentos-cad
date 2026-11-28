@@ -17,16 +17,12 @@ use kentos_commands::{
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 /// The stable codes of the answers (`CommandError.code`).
 pub use crate::codes;
 
 /// The undo step's name.
 pub const LABEL: &str = "Katman stili";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// Why a renderer (its JSON) cannot be a layer's, as the style core says it; none when it can.
 pub fn renderer_problem(renderer: &serde_json::Value) -> Option<String> {
@@ -85,13 +81,7 @@ pub(crate) fn style_of(doc: &Document, input: &LayersRenderer) -> Result<LayerSt
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersRenderer) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// The layer as execute would leave it; writes nothing.

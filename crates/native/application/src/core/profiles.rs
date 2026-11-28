@@ -18,15 +18,11 @@ use kentos_domain::{Document, NewLayer, default_style};
 use kentos_geometry_core::entity::entity_area;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 use crate::profile_files::Shelf;
 
 pub const STEP: &str = "Veri profili";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 /// The profile a command names, as the profile's own document says it: `profile` when given, else the built-in `name`,
 /// else the project's of that name (the drawing's copy, docs/adr/0735, else the file in `drawing`'s folder,
@@ -503,13 +499,7 @@ pub mod apply {
     use super::*;
 
     pub fn validate(cx: &ExecutionContext<'_>, input: &ProfilesApply) -> CommandResult<()> {
-        match check_apply(cx.doc, input) {
-            Ok(_) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(check_apply(cx.doc, input))
     }
 
     /// The preview: the same write on a reading copy; the drawing stays.
@@ -556,10 +546,7 @@ pub mod apply {
             Ok(p) => p,
             Err(stop) => return stop.into(),
         };
-        match write(cx.doc, &p) {
-            Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-            Err(stop) => stop.into(),
-        }
+        checks::completed_with(write(cx.doc, &p))
     }
 }
 
@@ -1031,13 +1018,7 @@ pub mod check {
     }
 
     pub fn validate(cx: &ExecutionContext<'_>, input: &ProfilesCheck) -> CommandResult<()> {
-        match resolved(cx.doc, input) {
-            Ok(_) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(resolved(cx.doc, input))
     }
 
     pub fn plan(cx: &ExecutionContext<'_>, input: &ProfilesCheck) -> CommandResult<ProfilesReport> {

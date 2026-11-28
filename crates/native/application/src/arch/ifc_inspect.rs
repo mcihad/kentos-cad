@@ -281,16 +281,10 @@ pub fn validate(_cx: &ExecutionContext<'_>, input: &IfcInspect) -> CommandResult
 
 /// The file described; writes nothing.
 pub fn plan(_cx: &ExecutionContext<'_>, input: &IfcInspect) -> CommandResult<IfcInspected> {
-    match inspect(input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(inspect(input))
 }
 
 /// The file described; writes nothing, the drawing does not change.
 pub fn execute(_cx: &mut ExecutionContext<'_>, input: IfcInspect) -> CommandResult<IfcInspected> {
-    match inspect(&input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(inspect(&input))
 }

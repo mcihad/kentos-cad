@@ -23,7 +23,7 @@ use kentos_commands::{
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::pointcloud_areas::Scan;
 use crate::pointcloud_overlap::Sums;
@@ -33,10 +33,6 @@ const FIELD: &str = "Ad";
 const MOST_WORST: usize = 20;
 
 type P = [f64; 3];
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn sub(a: P, b: P) -> P {
     [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
@@ -1122,10 +1118,7 @@ pub fn plan(
     cx: &ExecutionContext<'_>,
     input: &PointCloudsRegister,
 ) -> CommandResult<PointCloudsRegistered> {
-    match run(cx.doc, input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(run(cx.doc, input))
 }
 
 /// The answer; reads only.

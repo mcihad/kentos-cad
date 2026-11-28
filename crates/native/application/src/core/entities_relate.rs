@@ -22,13 +22,7 @@ use crate::codes;
 
 /// Checks `input`.
 pub fn validate(cx: &ExecutionContext<'_>, input: &EntitiesRelate) -> CommandResult<()> {
-    match read(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(read(cx.doc, input))
 }
 
 /// The pairs; the same answer as [`execute`].

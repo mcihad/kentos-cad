@@ -12,13 +12,9 @@ use kentos_commands::{
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, error, fail};
 use crate::codes;
 use crate::data_write::{self, WriteFailure};
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The layers the input acts on, checked against the document in the order its refusals are listed.
 fn check(doc: &Document, input: &LayersSession) -> Result<Vec<String>, Stop> {
@@ -178,13 +174,7 @@ fn done(
 
 /// Checks `input` against the document; reads no table, writes nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersSession) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input))
 }
 
 /// The layers' sessions as they are now, after the checks; reads no table, writes nothing.

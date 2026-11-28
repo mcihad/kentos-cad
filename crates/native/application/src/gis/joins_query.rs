@@ -32,12 +32,8 @@ use kentos_domain::{Document, Uuid};
 use kentos_geometry_core::ops::statistics::{figures, join_key};
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// A view's key on a layer: the persistent id, or an attribute (a typed field's name) and whether it holds
 /// several codes.
@@ -838,13 +834,7 @@ fn answer(doc: &Document, input: &JoinsQuery) -> CommandResult<JoinsAnswer> {
 
 /// Checks `input`.
 pub fn validate(cx: &ExecutionContext<'_>, input: &JoinsQuery) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input))
 }
 
 /// The page; the same answer as [`execute`].

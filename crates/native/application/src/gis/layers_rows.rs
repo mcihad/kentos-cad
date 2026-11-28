@@ -16,7 +16,7 @@ use kentos_data::{Cancel, Condition, Feature, Order, Request};
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, error, fail};
 use crate::codes;
 use crate::geopackage::{attribute_text, object_of};
 use crate::layer_filter::{CompiledFilter, compile_filter};
@@ -24,10 +24,6 @@ use crate::sources::TableSystem;
 
 /// Rows asked of the source at a time.
 const CHUNK: usize = 2048;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// What a condition says when it names fields the layer does not have (`named`, in the order written, against the
 /// layer's `fields`): which, on which layer, and the fields it has; none when it has them all (docs/adr/9132). The
@@ -569,13 +565,9 @@ fn keys_of(
 
 /// Checks `input` against the document, reading no source.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersRows) -> CommandResult<()> {
-    match found(cx.doc, input).and_then(|node| asked(node, cx.doc.settings(), input)) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(
+        found(cx.doc, input).and_then(|node| asked(node, cx.doc.settings(), input)),
+    )
 }
 
 /// The answer, as execute gives it: the command writes nothing.
@@ -588,11 +580,5 @@ pub fn execute(cx: &mut ExecutionContext<'_>, input: LayersRows) -> CommandResul
 }
 
 fn answer(cx: &ExecutionContext<'_>, input: &LayersRows) -> CommandResult<LayerRowsAnswer> {
-    match run(cx.doc, input, &|| cx.stopped()) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(run(cx.doc, input, &|| cx.stopped()))
 }

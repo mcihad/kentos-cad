@@ -767,24 +767,12 @@ fn file_name(path: &str) -> String {
 
 /// Checks the question, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &AsbuiltCheck) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(run(cx.doc, input))
 }
 
 /// The check; the same as execute.
 pub fn plan(cx: &ExecutionContext<'_>, input: &AsbuiltCheck) -> CommandResult<AsbuiltChecked> {
-    match run(cx.doc, input) {
-        Ok(out) => CommandResult::Completed {
-            output: out,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(run(cx.doc, input))
 }
 
 /// The check, read only.

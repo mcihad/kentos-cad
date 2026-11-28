@@ -14,17 +14,13 @@ use kentos_commands::{
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::pointcloud_areas::Scan;
 use crate::pointclouds::clouds;
 
 const FIELD: &str = "Ad";
 const MOST_WORST: usize = 20;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// A plane's least-squares sums about a centre (`cad.pointclouds.register`'s control planes too).
 #[derive(Clone, Copy, Default)]
@@ -371,10 +367,7 @@ pub fn plan(
     cx: &ExecutionContext<'_>,
     input: &PointCloudsOverlap,
 ) -> CommandResult<PointCloudsOverlapped> {
-    match run(cx.doc, input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(run(cx.doc, input))
 }
 
 /// The answer; reads only.

@@ -12,15 +12,11 @@ use kentos_commands::{
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 
 /// The undo step's name.
 pub const LABEL: &str = "Alt türler";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn check(doc: &Document, input: &LayersSubtypes) -> Result<LayerNode, Stop> {
     checks::revision(doc, input.expected_revision.as_deref())?;
@@ -63,13 +59,7 @@ fn check(doc: &Document, input: &LayersSubtypes) -> Result<LayerNode, Stop> {
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersSubtypes) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// The layer as execute would leave it; writes nothing.

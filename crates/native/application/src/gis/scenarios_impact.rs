@@ -29,17 +29,13 @@ use kentos_geometry_core::ops::spatial_query::{distance, geometry_of};
 use sha2::{Digest, Sha256};
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
 use crate::geometry::shape;
 use crate::zoning_check::OPEN_USES;
 
 const FIELD: &str = "Kullanim";
 const KEY: &str = "KararKimlik";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// An object's vertices as the stamp and the change take them: a line's two ends, a polyline's and an area's points
 /// (an area's holes after), a point's place.
@@ -1331,13 +1327,7 @@ pub(crate) fn run(doc: &Document, input: &ScenariosImpact) -> Result<ScenariosIm
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ScenariosImpact) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(run(cx.doc, input))
 }
 
 /// The answer; reads only.
@@ -1350,13 +1340,7 @@ pub fn plan(
     cx: &ExecutionContext<'_>,
     input: &ScenariosImpact,
 ) -> CommandResult<ScenariosImpacted> {
-    match run(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(run(cx.doc, input))
 }
 
 /// The answer; reads only.

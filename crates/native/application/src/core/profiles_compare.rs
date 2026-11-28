@@ -16,17 +16,13 @@ use kentos_commands::{
 use kentos_domain::{Document, Uuid};
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
 use crate::profile_files::Shelf;
 use crate::profiles::{Place, find, path_words};
 
 /// The command whose recorded decisions the report follows (docs/adr/4140).
 const RECONCILE: &str = "map.features.reconcile";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 /// A side's catalog: the profile itself when given, else the built-in or the project's of the name.
 fn catalog(
@@ -756,13 +752,7 @@ fn run(doc: &Document, input: &ProfilesCompare) -> CommandResult<ProfilesCompare
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ProfilesCompare) -> CommandResult<()> {
-    match catalogs(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(catalogs(cx.doc, input))
 }
 
 /// The report; reads only.

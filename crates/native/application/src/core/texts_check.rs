@@ -173,13 +173,7 @@ fn check(doc: &Document, input: &TextsCheck) -> Result<TextsChecked, Stop> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &TextsCheck) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input))
 }
 
 /// The findings; the same answer as [`execute`].
@@ -194,11 +188,5 @@ pub fn execute(cx: &mut ExecutionContext<'_>, input: TextsCheck) -> CommandResul
 
 /// The findings of `doc`.
 pub fn answer(doc: &Document, input: &TextsCheck) -> CommandResult<TextsChecked> {
-    match check(doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(check(doc, input))
 }

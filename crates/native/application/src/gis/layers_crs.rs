@@ -13,7 +13,7 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::layers_reproject::Preview;
 use crate::sources::mover_in;
@@ -21,10 +21,6 @@ use crate::sources::mover_in;
 /// The undo steps' names.
 pub const ASSIGN: &str = "Katmanın koordinat sistemini tanımla";
 pub const REPROJECT: &str = "Katmanın koordinatlarını dönüştür";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn layer_of<'a>(doc: &'a Document, id: &str) -> Result<&'a LayerNode, Stop> {
     let Some(node) = doc.layers().get(id) else {
@@ -78,13 +74,7 @@ fn assign_check(
 }
 
 pub fn crs_validate(cx: &ExecutionContext<'_>, input: &LayersCrs) -> CommandResult<()> {
-    match assign_check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(assign_check(cx.doc, input))
 }
 
 pub fn crs_plan(cx: &ExecutionContext<'_>, input: &LayersCrs) -> CommandResult<LayersCrsSet> {
@@ -229,13 +219,7 @@ fn reprojected(m: &Moved, revision: String) -> LayersReprojected {
 }
 
 pub fn reproject_validate(cx: &ExecutionContext<'_>, input: &LayersReproject) -> CommandResult<()> {
-    match reproject_check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(reproject_check(cx.doc, input))
 }
 
 pub fn reproject_plan(

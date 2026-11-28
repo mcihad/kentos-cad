@@ -21,13 +21,7 @@ fn present(doc: &Document, uid: &str) -> bool {
 
 /// The answer over `doc`.
 pub fn query(doc: &Document, input: &ModulesQuery) -> CommandResult<ModulesQueried> {
-    match answer(doc, input) {
-        Ok(out) => CommandResult::Completed {
-            output: out,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::completed(answer(doc, input))
 }
 
 fn answer(doc: &Document, input: &ModulesQuery) -> Result<ModulesQueried, Stop> {
@@ -157,13 +151,7 @@ fn answer(doc: &Document, input: &ModulesQuery) -> Result<ModulesQueried, Stop> 
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ModulesQuery) -> CommandResult<()> {
-    match answer(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(answer(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &ModulesQuery) -> CommandResult<ModulesQueried> {

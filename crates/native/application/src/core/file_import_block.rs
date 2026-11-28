@@ -404,13 +404,7 @@ fn check_read(doc: &Document, input: &ImportBlock) -> Result<Checked, Stop> {
 
 /// Checks `input` against the document, reading the file, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ImportBlock) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What execute would add and redefine, writing nothing.

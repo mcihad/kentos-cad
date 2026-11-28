@@ -502,23 +502,14 @@ fn run(
 pub fn validate(cx: &ExecutionContext<'_>, input: &ImportMaplibre) -> CommandResult<()> {
     let mut copy = cx.doc.clone();
     let mut cx = ExecutionContext::new(&mut copy);
-    match run(&mut cx, input, false) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(run(&mut cx, input, false))
 }
 
 /// What execute would make the layers' looks; writes nothing.
 pub fn plan(cx: &ExecutionContext<'_>, input: &ImportMaplibre) -> CommandResult<MaplibreImported> {
     let mut copy = cx.doc.clone();
     let mut cx = ExecutionContext::new(&mut copy);
-    match run(&mut cx, input, false) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(run(&mut cx, input, false))
 }
 
 /// Makes the style's looks the layers', one undo step “Katman stili” when any differs.
@@ -541,8 +532,5 @@ fn written_execute(
     cx: &mut ExecutionContext<'_>,
     input: ImportMaplibre,
 ) -> CommandResult<MaplibreImported> {
-    match run(cx, &input, true) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(run(cx, &input, true))
 }

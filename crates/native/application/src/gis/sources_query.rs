@@ -1399,10 +1399,7 @@ pub fn ask_source(
             None,
         )
     })();
-    match answer {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(answer)
 }
 
 /// The most records a processing input read from its source holds (docs/adr/0592 §1).
@@ -1536,13 +1533,7 @@ fn at_place(stop: Stop, at: &str) -> Stop {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &SourcesQuery) -> CommandResult<()> {
-    match asked(&with_layer_time(cx.doc, input), cx.doc.settings()) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(asked(&with_layer_time(cx.doc, input), cx.doc.settings()))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &SourcesQuery) -> CommandResult<SourcesQueried> {
@@ -1557,8 +1548,5 @@ pub fn execute(
 }
 
 fn answer(cx: &ExecutionContext<'_>, input: &SourcesQuery) -> CommandResult<SourcesQueried> {
-    match run(cx.doc, input, &|| cx.stopped()) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(run(cx.doc, input, &|| cx.stopped()))
 }

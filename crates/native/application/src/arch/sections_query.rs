@@ -196,13 +196,7 @@ pub fn stale_on_sheets(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &BuildingSectionsQuery) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 fn check(doc: &Document, input: &BuildingSectionsQuery) -> Result<Vec<BuildingSectionRow>, Stop> {

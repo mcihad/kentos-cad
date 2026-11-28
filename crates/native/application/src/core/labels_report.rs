@@ -21,7 +21,7 @@ use kentos_geometry_core::store::placing::{ObjectLabels, Pin, PlaceOptions};
 use kentos_geometry_core::vec2::Vec2;
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
 use crate::label_texts::{label_defaults_json, label_layers_json, layer_texts, object_texts};
 
@@ -31,10 +31,6 @@ const PAPER_PX_MM: f64 = 25.4 / 96.0;
 pub const MOST_PIXELS: f64 = 1.0e8;
 /// The largest paper scale a report takes.
 const MOST_SCALE: u32 = 1_000_000;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// The pixels a metre a sheet's map lays its labels out at 1:`n` (`paperScale`).
 pub fn paper_px_per_metre(n: u32) -> f64 {
@@ -473,13 +469,7 @@ fn report(
 
 /// Checks `input`.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LabelsReport) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input))
 }
 
 /// The counts; writes nothing.
@@ -503,15 +493,9 @@ pub fn execute_with(
     given: &[GivenBand],
     draft: Draft<'_>,
 ) -> CommandResult<LabelsReported> {
-    match report(cx.doc, &input, Some(given), draft) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(report(cx.doc, &input, Some(given), draft))
 }
 
 fn answer(doc: &Document, input: &LabelsReport) -> CommandResult<LabelsReported> {
-    match report(doc, input, None, Draft::default()) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed_with(report(doc, input, None, Draft::default()))
 }

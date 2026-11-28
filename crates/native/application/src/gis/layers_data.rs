@@ -13,7 +13,7 @@ use kentos_commands::{
 use kentos_domain::{Document, NewLayer, ServedBy};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error, is_blank};
+use crate::checks::{self, Stop, fail, is_blank};
 use crate::codes;
 
 /// The undo step's name.
@@ -23,10 +23,6 @@ pub fn label(op: LayerDataOperation) -> &'static str {
         LayerDataOperation::Update => "Veri katmanını değiştir",
         LayerDataOperation::Remove => "Veri katmanını kaldır",
     }
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
 }
 
 /// `update`, `remove`: the layer; none for `add`.
@@ -115,13 +111,7 @@ fn new_layer(input: &LayersData) -> NewLayer {
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersData) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What execute would write now; writes nothing.

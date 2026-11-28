@@ -24,7 +24,7 @@ use kentos_geometry_core::ops::topology_rules::{Kind, Objects, Rule, check};
 use kentos_geometry_core::vec2::Vec2;
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, fail};
 use crate::codes;
 use crate::geometry::shape;
 use crate::profiles::{Place, find, path_words};
@@ -61,10 +61,6 @@ pub const OPEN_USES: [&str; 4] = ["park", "yesil", "meydan", "yol"];
 
 const LEAST_TOLERANCE: f64 = 1e-6;
 const FIRST_TOLERANCE: f64 = 0.01;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// A value list's label of a code, or the code itself.
 fn label<'a>(p: &'a DataProfile, domain: &str, code: &'a str) -> &'a str {
@@ -1038,24 +1034,12 @@ fn run_with_regions(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ZoningCheck) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(run(cx.doc, input))
 }
 
 /// The answer; reads only.
 pub fn plan(cx: &ExecutionContext<'_>, input: &ZoningCheck) -> CommandResult<ZoningChecked> {
-    match run(cx.doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(run(cx.doc, input))
 }
 
 /// The answer; reads only.

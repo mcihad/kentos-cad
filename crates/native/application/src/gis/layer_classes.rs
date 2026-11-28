@@ -14,7 +14,7 @@ use kentos_domain::Document;
 use kentos_scene_query::style_classes::{ClassReader, classes_kind, style_classes};
 
 use crate::ExecutionContext;
-use crate::checks::{Stop, error};
+use crate::checks::{Stop, error, fail};
 use crate::codes;
 use crate::geopackage::{attribute_text, object_of};
 use crate::sources::TableSystem;
@@ -23,10 +23,6 @@ use crate::sources::TableSystem;
 const CHUNK: usize = 2048;
 /// The most values a grouped count reads: past it the rows are read instead.
 const GROUPS_MOST: usize = 100_000;
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn unreachable(e: impl std::fmt::Display) -> Stop {
     Stop::failed(error(
@@ -508,23 +504,11 @@ fn read(
 }
 
 fn answer(cx: &ExecutionContext<'_>, input: &LayersClasses) -> CommandResult<LayerClassesAnswer> {
-    match read(cx.doc, input, &|| false) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(read(cx.doc, input, &|| false))
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersClasses) -> CommandResult<()> {
-    match found(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(found(cx.doc, input))
 }
 
 pub fn plan(cx: &ExecutionContext<'_>, input: &LayersClasses) -> CommandResult<LayerClassesAnswer> {

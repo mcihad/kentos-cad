@@ -682,13 +682,7 @@ pub fn validate_format(
     input: &ImportDxf,
     format: CadFormat,
 ) -> CommandResult<()> {
-    match check(cx.doc, input, format) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input, format))
 }
 
 /// What execute would take in, on a reading copy; the drawing is left as it is.

@@ -24,7 +24,7 @@ use kentos_commands::{
 use kentos_domain::layer_purge::{self, PurgeIds};
 use kentos_domain::{Document, NewLayer, Slot, default_style};
 
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 use crate::geometry::{edit_geometry, shape};
 use crate::{ExecutionContext, create, set};
@@ -42,10 +42,6 @@ pub const LAYER_GEOMETRY: &str = "Katman türü";
 /// A new layer's name, and a group's, when none is given.
 pub const NEW_LAYER: &str = "Yeni katman";
 pub const NEW_GROUP: &str = "Yeni grup";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// An object as `cad.entities.create` writes its copy in place: its
 /// geometry, its own colour, weight, attributes, label and symbol (Katmana
@@ -387,13 +383,7 @@ fn check(doc: &Document, input: &LayersEdit) -> Result<(), Stop> {
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(()) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What execute would do now: the same write on a reading copy of the

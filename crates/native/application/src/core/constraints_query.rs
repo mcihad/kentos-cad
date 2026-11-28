@@ -24,13 +24,7 @@ use crate::constraint_solve::{
 
 /// Checks `input`, writing nothing.
 pub fn validate(_cx: &ExecutionContext<'_>, input: &ConstraintsQuery) -> CommandResult<()> {
-    match check(input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(input))
 }
 
 /// What a query asks for: the objects, the constraints by id.

@@ -13,16 +13,12 @@ use kentos_commands::{
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 use crate::expression_unit::reading_unit;
 
 /// The undo step's name.
 pub const LABEL: &str = "Koşullu biçim";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn check(doc: &Document, input: &LayersTable) -> Result<LayerNode, Stop> {
     if let Some((i, problem)) = table_styles_problem(&input.styles) {
@@ -107,13 +103,7 @@ pub fn compile_condition(
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersTable) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// The layer as execute would leave it; writes nothing.

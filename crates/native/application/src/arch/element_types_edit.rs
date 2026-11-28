@@ -15,7 +15,7 @@ use kentos_domain::{Document, Slot};
 use serde_json::{Map, Value};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 
 pub const STEP: &str = "Eleman tipi";
@@ -26,10 +26,6 @@ struct Work {
     id: Option<String>,
     updates: Vec<(Slot, Entity)>,
     report: ElementTypeReport,
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
 }
 
 fn invalid(path: &str, message: String) -> Stop {
@@ -819,13 +815,7 @@ fn warnings(report: &ElementTypeReport) -> Vec<CommandWarning> {
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ElementTypesEdit) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 pub fn plan(

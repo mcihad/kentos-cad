@@ -18,7 +18,7 @@ use kentos_domain::{Document, Uuid};
 use kentos_geometry_core::entity::entity_area;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 use crate::geometry::shape;
 use crate::profiles::{Place, find, path_words};
@@ -38,10 +38,6 @@ const NUMBERS: [&str; 7] = [
     "YanCekme",
     "ArkaCekme",
 ];
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 fn listed(p: &DataProfile, domain: &str, code: &str) -> bool {
     p.domains
@@ -496,13 +492,7 @@ fn compare(
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &ZoningDraft) -> CommandResult<()> {
-    match run(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(run(cx.doc, input))
 }
 
 /// What execute would keep; writes nothing.

@@ -949,23 +949,16 @@ pub(crate) fn placed(pose: Option<&[f64; 16]>, p: [f64; 3]) -> [f64; 3] {
 }
 
 pub(crate) fn answer<T>(r: Result<(T, Vec<CommandWarning>), Stop>) -> CommandResult<T> {
-    match r {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(r)
 }
 
 pub mod describe {
     use super::*;
 
     pub fn validate(cx: &ExecutionContext<'_>, input: &PointCloudsDescribe) -> CommandResult<()> {
-        match uids_checked(&input.uids).and_then(|()| clouds(cx.doc, &input.uids).map(|_| ())) {
-            Ok(()) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(
+            uids_checked(&input.uids).and_then(|()| clouds(cx.doc, &input.uids).map(|_| ())),
+        )
     }
 
     pub fn plan(
@@ -991,13 +984,7 @@ pub mod query {
         let checked = checks::point(input.at, "Aranan yerin", "at")
             .and_then(|()| uids_checked(&input.uids))
             .and_then(|()| clouds(cx.doc, &input.uids).map(|_| ()));
-        match checked {
-            Ok(()) => CommandResult::Completed {
-                output: (),
-                warnings: Vec::new(),
-            },
-            Err(stop) => stop.into(),
-        }
+        checks::passed(checked)
     }
 
     pub fn plan(

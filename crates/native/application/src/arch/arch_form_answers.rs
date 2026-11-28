@@ -103,13 +103,7 @@ fn check(doc: &Document, input: &ArchFormAnswers) -> Result<Vec<FormAnswer>, Sto
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ArchFormAnswers) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What it would write, nothing written.

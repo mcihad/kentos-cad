@@ -267,13 +267,7 @@ fn review(
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &AsbuiltReview) -> CommandResult<()> {
-    match review(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(review(cx.doc, input))
 }
 
 /// What execute would write; writes nothing.

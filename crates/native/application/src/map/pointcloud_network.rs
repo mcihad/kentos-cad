@@ -393,10 +393,7 @@ pub fn plan(
     cx: &ExecutionContext<'_>,
     input: &PointCloudsNetwork,
 ) -> CommandResult<PointCloudsNetworked> {
-    match run(cx.doc, input) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(run(cx.doc, input))
 }
 
 /// The answer; reads only.

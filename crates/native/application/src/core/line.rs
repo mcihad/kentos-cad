@@ -29,13 +29,7 @@ pub use crate::codes;
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LineCreate) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(warnings) => CommandResult::Completed {
-            output: (),
-            warnings,
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed_with(check(cx.doc, input))
 }
 
 /// What execute would write now, and the revision to expect for exactly

@@ -29,13 +29,7 @@ pub const FIXED_COLUMNS: [&str; 5] = ["Blok", "Katman", "X", "Y", "Dönüş"];
 
 /// Checks `input` against the document.
 pub fn validate(cx: &ExecutionContext<'_>, input: &BlocksQuery) -> CommandResult<()> {
-    match query(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(query(cx.doc, input))
 }
 
 /// The answer, as execute gives it.
@@ -55,13 +49,7 @@ pub fn execute(cx: &mut ExecutionContext<'_>, input: BlocksQuery) -> CommandResu
 }
 
 fn answer(doc: &Document, input: &BlocksQuery) -> CommandResult<BlocksQueried> {
-    match query(doc, input) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(query(doc, input))
 }
 
 /// An insert's value of `tag`.

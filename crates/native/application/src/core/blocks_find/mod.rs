@@ -430,13 +430,7 @@ pub fn validate(cx: &ExecutionContext<'_>, input: &BlocksFind) -> CommandResult<
     if cx.stopped() {
         return CommandResult::Cancelled;
     }
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input))
 }
 pub fn plan(cx: &ExecutionContext<'_>, input: &BlocksFind) -> CommandResult<BlocksFound> {
     inspect(cx.doc, input, || cx.stopped())

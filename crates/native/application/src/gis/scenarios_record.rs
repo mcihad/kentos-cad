@@ -281,13 +281,7 @@ fn check(doc: &Document, input: &ScenariosRecord) -> Result<(ScenariosImpacted, 
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &ScenariosRecord) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What the write would be: the stamps and the cells, no table yet.

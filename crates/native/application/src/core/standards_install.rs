@@ -631,13 +631,7 @@ pub fn validate_with(
     input: &StandardsInstall,
     libraries: &Libraries,
 ) -> CommandResult<()> {
-    match checked(cx.doc, input, libraries) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(checked(cx.doc, input, libraries))
 }
 
 /// Every resource and what the install would do with it; the drawing stays.

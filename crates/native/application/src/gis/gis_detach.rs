@@ -92,13 +92,7 @@ fn answer(name: String, tables: &[Detaching], linked: u32) -> GisDetached {
 
 /// Checks `input` against the file, writing nothing.
 pub fn validate(_cx: &ExecutionContext<'_>, input: &GisDetach) -> CommandResult<()> {
-    match detaching(input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(detaching(input))
 }
 
 /// What execute would break; writes nothing.

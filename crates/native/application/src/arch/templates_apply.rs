@@ -14,14 +14,10 @@ use kentos_domain::{Document, Uuid};
 use serde_json::{Value, json};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 
 pub const STEP: &str = "Mimari şablonu";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.into())))
-}
 
 fn check(doc: &Document, input: &TemplatesApply) -> Result<WorkTemplate, Stop> {
     let Some(t) = builtin_template(&input.name) else {
@@ -284,13 +280,7 @@ pub fn validate(cx: &ExecutionContext<'_>, input: &TemplatesApply) -> CommandRes
             },
         };
     }
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// The preview: the same write on a reading copy; the drawing stays.
@@ -335,10 +325,7 @@ fn write_execute(
         Ok(t) => t,
         Err(stop) => return stop.into(),
     };
-    match apply(cx.doc, &input, &t, &|_| Uuid::now_v7().to_string()) {
-        Ok((output, warnings)) => CommandResult::Completed { output, warnings },
-        Err(stop) => stop.into(),
-    }
+    checks::completed_with(apply(cx.doc, &input, &t, &|_| Uuid::now_v7().to_string()))
 }
 
 /// A safe package is one project-wide undo step; a later sheet error cancels earlier parts too.

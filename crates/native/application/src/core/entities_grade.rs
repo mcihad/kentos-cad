@@ -17,14 +17,10 @@ use kentos_geometry_core::ops::grade::{NoPeak, PeakAt, PeakKind, Target, grade, 
 use kentos_geometry_core::vec2::Vec2;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 
 const STEP: &str = "Eğimle kot ver";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// A path: its vertices, bulges and elevations.
 type Path = (Vec<Vec2>, Option<Vec<f64>>, Vec<Option<f64>>);
@@ -430,13 +426,7 @@ fn peaked(
 }
 
 pub fn validate(cx: &ExecutionContext<'_>, input: &EntitiesGrade) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// The elevations the range would take; nothing written.

@@ -16,16 +16,12 @@ use kentos_domain::Document;
 use kentos_domain::layer_states::{self, LayerStateParts};
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, fail};
 use crate::codes;
 
 /// The step applying a state's styles: “Katman durumu: <ad>”.
 pub fn apply_label(name: &str) -> String {
     format!("Katman durumu: {name}")
-}
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
 }
 
 fn check(doc: &Document, input: &LayersStates) -> Result<(), Stop> {
@@ -102,13 +98,7 @@ fn check(doc: &Document, input: &LayersStates) -> Result<(), Stop> {
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersStates) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(()) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// What execute would do, on a reading copy; the drawing is left as it is.

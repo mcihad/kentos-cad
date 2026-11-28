@@ -283,25 +283,13 @@ pub fn inspect(
     input: &ArraysAdopt,
     mut stopped: impl FnMut() -> bool,
 ) -> CommandResult<ArraysAdoptPlan> {
-    match check(doc, input, &mut stopped) {
-        Ok(output) => CommandResult::Completed {
-            output,
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::completed(check(doc, input, &mut stopped))
 }
 pub fn plan(cx: &ExecutionContext<'_>, input: &ArraysAdopt) -> CommandResult<ArraysAdoptPlan> {
     inspect(cx.doc, input, || cx.stopped())
 }
 pub fn validate(cx: &ExecutionContext<'_>, input: &ArraysAdopt) -> CommandResult<()> {
-    match check(cx.doc, input, &mut || cx.stopped()) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    crate::checks::passed(check(cx.doc, input, &mut || cx.stopped()))
 }
 pub fn execute(cx: &mut ExecutionContext<'_>, input: ArraysAdopt) -> CommandResult<ArraysAdopted> {
     crate::call::recorded(

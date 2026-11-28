@@ -14,15 +14,11 @@ use kentos_commands::{
 use kentos_domain::Document;
 
 use crate::ExecutionContext;
-use crate::checks::{self, Stop, error};
+use crate::checks::{self, Stop, error, fail};
 use crate::codes;
 
 /// The undo step's name.
 pub const LABEL: &str = "Dizinler";
-
-fn fail(code: &str, message: String, path: &str) -> Stop {
-    Stop::failed(error(code, message, Some(path.to_owned())))
-}
 
 /// Whether `x` asks more of the records than the layer's indexes did: unique where no unique one over the same fields
 /// was, or taking empty values as the same where it did not.
@@ -171,13 +167,7 @@ fn warnings(doc: &Document, input: &LayersIndexes, node: &LayerNode) -> Vec<Comm
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &LayersIndexes) -> CommandResult<()> {
-    match check(cx.doc, input) {
-        Ok(_) => CommandResult::Completed {
-            output: (),
-            warnings: Vec::new(),
-        },
-        Err(stop) => stop.into(),
-    }
+    checks::passed(check(cx.doc, input))
 }
 
 /// The layer as execute would leave it; writes nothing.
