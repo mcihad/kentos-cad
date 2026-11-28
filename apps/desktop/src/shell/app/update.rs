@@ -438,7 +438,7 @@ impl App {
                 Some(Dialog::Module(d)) => {
                     crate::module_parts::parts(d.module).is_some_and(|p| p.escape_closes(d.kind))
                 }
-                Some(Dialog::Own(w)) => w.0.escape_closes(),
+                Some(crate::app::Dialog::Own(w)) => w.0.escape_closes(),
                 _ => false,
             };
             if module_closes
@@ -976,7 +976,7 @@ impl App {
                         parts.dialog_confirmed(self, d.kind);
                     }
                 }
-                Some(Dialog::Own(w)) => w.0.confirmed(self),
+                Some(crate::app::Dialog::Own(w)) => w.0.confirmed(self),
                 Some(Dialog::SourceDiscard) => self.bound_discard(),
                 _ => {}
             },

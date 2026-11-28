@@ -2,7 +2,7 @@
 //! without writing, gives a pen to a layer by hand, applies the profile to a sheet and writes it all in one step that
 //! one undo takes back; Kapat writes nothing; a file that is no table is said in the window.
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::plot_styles_window::Event as P;
 
 /// The drawing of `cad.plotstyles.import`'s shared cases (two layers, a book of two sheets), opened.
@@ -43,12 +43,7 @@ fn book(app: &App) -> Option<kentos_sheet::SheetBook> {
 fn the_window_previews_gives_a_pen_applies_and_one_undo_takes_it_back() {
     let mut app = app();
     let _ = app.update(Message::Run("sheet.plotStyles"));
-    assert_eq!(
-        app.dialog,
-        Some(Dialog::Own(crate::dialogs::Shown(
-            &crate::plot_styles_window::WINDOW
-        )))
-    );
+    assert!(app.shows(&crate::plot_styles_window::WINDOW));
     send(&mut app, P::Picked(Some(table("siyah.ctb").into())));
     let w = app.plot_styles.as_ref().expect("open");
     let out = w.result.clone().expect("previewed").expect("plans");

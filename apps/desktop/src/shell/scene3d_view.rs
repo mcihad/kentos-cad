@@ -74,7 +74,7 @@ impl OwnWindow for View3d {
     }
 
     fn dialog(&self) -> Dialog {
-        Dialog::Scene3d
+        Dialog::Own(crate::dialogs::Shown(&crate::scene3d_window::SCENE3D))
     }
 
     fn is_open(&self, app: &App) -> bool {

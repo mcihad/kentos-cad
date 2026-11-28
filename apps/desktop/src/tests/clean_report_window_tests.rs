@@ -8,7 +8,7 @@ use kentos_domain::Slot;
 use kentos_launch::Module;
 use serde_json::Value;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::clean_report_window::Event as R;
 
 fn cases() -> Value {
@@ -51,7 +51,7 @@ fn report(app: &App) -> kentos_commands::TopologyCleaned {
 fn the_whole_drawing_reports_its_moves_and_writes_one_step() {
     let mut app = opened(Some(Module::Map), None);
     let _ = app.update(Message::Run("topology.cleanReport"));
-    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::clean_report_window::WINDOW))));
+    assert!(app.shows(&crate::clean_report_window::WINDOW));
     let _ = app.update(crate::clean_report_window::msg(R::Tolerance(0.05)));
     let r = report(&app);
     assert_eq!((r.moved, r.changes.len(), r.objects, r.supports), (6, 6, 11, 2));
@@ -91,7 +91,7 @@ fn past_the_acceptance_threshold_uygula_is_refused() {
     assert_eq!((r.acceptance, r.beyond), (Some(0.03), 3));
     let before = start_of_b(&app);
     let _ = app.update(crate::clean_report_window::msg(R::Apply));
-    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::clean_report_window::WINDOW))), "the window stays");
+    assert!(app.shows(&crate::clean_report_window::WINDOW), "the window stays");
     assert_eq!(start_of_b(&app), before, "nothing written");
 }
 

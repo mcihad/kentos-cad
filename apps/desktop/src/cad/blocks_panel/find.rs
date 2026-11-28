@@ -1,6 +1,6 @@
 //! Recognition settings in a compact dialog; results in the dock so the drawing remains interactive.
 use crate::{
-    app::{App, Dialog, Message},
+    app::{App, Message},
     exchange::words::{self, Kind},
     traces::Control,
 };
@@ -144,7 +144,7 @@ impl App {
     pub(crate) fn close_block_find(&mut self) {
         self.close_array_find();
         self.blocks_panel.find = None;
-        if self.dialog == Some(Dialog::BlockFind) {
+        if self.shows(&crate::blocks_panel::BLOCK_FIND) {
             self.dialog = None;
         }
     }
@@ -171,7 +171,7 @@ impl App {
                         attribute_variants: w.attribute_variants,
                     });
                 }
-                self.dialog = Some(Dialog::BlockFind);
+                self.show(&crate::blocks_panel::BLOCK_FIND);
             }
             return;
         }
@@ -201,7 +201,7 @@ impl App {
             refused: None,
             conversion: None,
         });
-        self.dialog = Some(Dialog::BlockFind);
+        self.show(&crate::blocks_panel::BLOCK_FIND);
     }
     pub(crate) fn block_find_close_options(&mut self) {
         if let Some(w) = self.blocks_panel.find.as_mut() {
@@ -753,7 +753,7 @@ mod tests {
         let mut app = test_app();
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         app.open_block_find();
-        assert_eq!(app.dialog, Some(Dialog::BlockFind));
+        assert!(app.shows(&crate::blocks_panel::BLOCK_FIND));
         let _ = app.block_find_event(Event::Tolerance(tolerance("0,001").unwrap()));
         complete(&mut app);
         assert_eq!(
@@ -775,7 +775,7 @@ mod tests {
         let _ = app.block_find_event(Event::Select);
         assert_eq!(app.selection.ids(), [Slot(2)]);
         let _ = app.block_find_event(Event::Settings);
-        assert_eq!(app.dialog, Some(Dialog::BlockFind));
+        assert!(app.shows(&crate::blocks_panel::BLOCK_FIND));
         let _ = app.block_find_event(Event::Mirrors);
         assert!(app.blocks_panel.find.as_ref().unwrap().mirrors);
         let _ = app.block_find_event(Event::TextVariants);

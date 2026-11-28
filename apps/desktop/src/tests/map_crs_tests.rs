@@ -318,7 +318,7 @@ fn screens() {
 fn the_ribbon_s_map_system_lists_the_systems_at_once() {
     let mut app = app();
     let _ = app.run("view.mapCrs");
-    assert_eq!(app.dialog, Some(crate::app::Dialog::Own(crate::dialogs::Shown(&crate::map_crs::MAP_CRS))));
+    assert!(app.shows(&crate::map_crs::MAP_CRS));
     let own = app.document.as_ref().expect("open").settings().srid;
     let mut shot = crate::files_testing::pictured(iced::Size::new(1440., 900.));
     shot.settle(&mut app, App::view, &mut |app: &mut App, m| drop(app.update(m)));
@@ -327,7 +327,7 @@ fn the_ribbon_s_map_system_lists_the_systems_at_once() {
     assert!(crate::files_testing::find_text(&mut shot, &app, "Harita şimdi şu sistemde çiziliyor: projenin sistemi.").is_some());
     let _ = app.update(Message::MapCrs(Choose(Some(3857))));
     assert_eq!(app.document.as_ref().expect("open").settings().map_srid, Some(3857));
-    assert_eq!(app.dialog, Some(crate::app::Dialog::Own(crate::dialogs::Shown(&crate::map_crs::MAP_CRS))), "the window stays");
+    assert!(app.shows(&crate::map_crs::MAP_CRS), "the window stays");
     shot.settle(&mut app, App::view, &mut |app: &mut App, m| drop(app.update(m)));
     let drawn = format!("Harita şimdi şu sistemde çiziliyor: {}.", crate::crs::title_of(3857));
     assert!(crate::files_testing::find_text(&mut shot, &app, &drawn).is_some(), "{drawn}");

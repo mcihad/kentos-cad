@@ -8,7 +8,7 @@
 
 use std::path::PathBuf;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::files_testing::{drive, scratch};
 use crate::open_report_window::{Event, Fate};
 
@@ -38,7 +38,7 @@ fn a_lossy_file_brings_its_report_and_it_comes_back() {
     let path = dxf("resimli.dxf", true);
     let before = std::fs::read(&path).expect("the source");
     let mut app = opened(path.clone());
-    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::open_report_window::WINDOW))), "up by itself: something was left out");
+    assert!(app.shows(&crate::open_report_window::WINDOW), "up by itself: something was left out");
     let report = app.open_report().expect("kept with the drawing");
     assert_eq!(report.file, "resimli.dxf");
     assert!(
@@ -51,7 +51,7 @@ fn a_lossy_file_brings_its_report_and_it_comes_back() {
     assert_eq!(app.dialog, None);
     assert!(app.available("file.openReport"));
     let _ = app.update(Message::Run("file.openReport"));
-    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::open_report_window::WINDOW))), "Dosya › Açılış raporu brings it back");
+    assert!(app.shows(&crate::open_report_window::WINDOW), "Dosya › Açılış raporu brings it back");
     assert_eq!(std::fs::read(&path).expect("the source"), before, "the source file is not changed");
 }
 

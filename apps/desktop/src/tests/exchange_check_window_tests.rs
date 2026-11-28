@@ -6,7 +6,7 @@
 
 use kentos_launch::Module;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::exchange_check_window::Event as X;
 
 fn opened(program: Option<Module>) -> App {
@@ -27,7 +27,7 @@ fn a_geopackage_and_a_dxf_trip() {
     let mut app = opened(Some(Module::Map));
     let revision = app.document.as_ref().map(|d| d.model.revision());
     let _ = app.update(Message::Run("file.exchangeCheck"));
-    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::exchange_check_window::WINDOW))));
+    assert!(app.shows(&crate::exchange_check_window::WINDOW));
     assert!(app.exchange_check.answer.is_none(), "Denetle runs it");
     let _ = app.update(crate::exchange_check_window::msg(X::Run));
     let r = app.exchange_check.answer.clone().expect("an answer").expect("checked");

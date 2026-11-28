@@ -332,6 +332,9 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     başlık, iz denetimi ve kapanış kolları gider, pencere bir `dialogs::Plain` satırı olur
     (`Plain::shown(kimlik, ad, görünüm).titled(…).answered(…).closing(…)`); betiğin `--row` kipi bunu yapar.
     Arayüzde 40 pencere var; `Dialog` 49 kol. Blok kartı penceresinin resmi çekildi ve bakıldı.
+  - **Sekizinci öbek (aynı gün):** altı pencere daha (Blok bul, Dizi bul, Parametreler, 3B görünüm, Ek, Fotoğraf
+    görüntüleyici). Sınamalardaki 22 `assert_eq!(app.dialog, Some(Dialog::…))` satırı `assert!(app.shows(&…))` oldu.
+    Arayüzde 46 pencere var; `Dialog` 43 kol. Parametreler penceresinin resmi çekildi ve bakıldı.
   - **Kalan:** `Dialog`'un kalan kolları ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
     gruplaması (BK-31) bu arayüzle birlikte yeniden değerlendirilir: pencere kabuğa hiç yazılmıyorsa gruplamaya
     gerek kalmayabilir.

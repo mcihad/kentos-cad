@@ -49,6 +49,15 @@ use crate::app::{App, Message};
 use crate::scene3d_building::{Building3d, Made};
 use crate::traces::Control;
 
+/// The window as the shell knows it (dialogs.rs).
+pub static SCENE3D: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("scene3d", "Scene3d", App::scene3d_view)
+        .titled(|_| crate::scene3d_window::TITLE.to_owned())
+        .answered(App::scene3d_control)
+        .closing(|app| {
+            app.scene3d_window = None;
+        });
+
 #[path = "scene3d_view.rs"]
 mod view;
 

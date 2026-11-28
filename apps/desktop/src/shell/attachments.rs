@@ -33,6 +33,22 @@ use crate::exchange::words::{self, Kind};
 use crate::icons::from_web;
 use crate::photo_view::{self, Fit, Picture, Source};
 
+/// The window as the shell knows it (dialogs.rs).
+pub static PHOTO_VIEWER: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("photo_viewer", "PhotoViewer", App::photo_viewer_view)
+        .titled(|_| crate::attachments::VIEWER_TITLE.to_owned())
+        .closing(|app| {
+            app.photo_viewer = None;
+        });
+
+/// The window as the shell knows it (dialogs.rs).
+pub static ATTACHMENT: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("attachment", "Attachment", App::attachment_form_view)
+        .titled(|app| app.attachment_title().to_owned())
+        .closing(|app| {
+            app.attachment_form = None;
+        });
+
 /// The windows' titles, which a trace names them by.
 pub const LINK_TITLE: &str = "Adres ekle";
 pub const EDIT_TITLE: &str = "Eki düzenle";
@@ -542,7 +558,7 @@ impl App {
                     url: String::new(),
                     note: text_editor::Content::new(),
                 });
-                self.dialog = Some(Dialog::Attachment);
+                self.show(&ATTACHMENT);
                 return iced::widget::operation::focus(url_id());
             }
             Event::Edit(slot, index) => {
@@ -559,7 +575,7 @@ impl App {
                     note: text_editor::Content::with_text(a.note.as_deref().unwrap_or("")),
                     mode: Mode::Edit(slot, index, a),
                 });
-                self.dialog = Some(Dialog::Attachment);
+                self.show(&ATTACHMENT);
                 return iced::widget::operation::focus(name_id());
             }
             Event::Remove(slot, index) => {
@@ -750,7 +766,7 @@ impl App {
                 index,
                 note: text_editor::Content::with_text(v.attachment.note.as_deref().unwrap_or("")),
             });
-            self.dialog = Some(Dialog::PhotoViewer);
+            self.show(&PHOTO_VIEWER);
             return;
         }
         if let Some(url) = &v.attachment.url {

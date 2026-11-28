@@ -217,21 +217,15 @@ pub enum Dialog {
     Share,
     /// Blok oluştur's window (blocks.rs, docs/adr/0144); the window is `App::blocks`.
     BlockDefine,
-    /// Parametreler (parameters_window.rs, docs/adr/0338 §1); the window is `App::parameters_window`.
-    Parameters,
     /// Read-only impact of the current block editor draft.
     BlockReview,
     BlockReplace,
-    BlockFind,
-    ArrayFind,
     /// Bağlantılar (services/connections.rs).
     Connections,
     /// Harita servisi (services/window.rs).
     ServiceAdd,
     /// Servisten veri al (services/feed_window.rs).
     Feed,
-    /// 3B görünüm (scene3d_window.rs, plan/road.md Y12.3d); the window is `App::scene3d_window`.
-    Scene3d,
     /// Yazı stilleri and Ölçü stilleri (annotation_styles.rs, docs/adr/0183 §5); the window is
     /// `App::annotation_styles`.
     AnnotationStyles,
@@ -239,10 +233,6 @@ pub enum Dialog {
     Xrefs,
     /// Dış başvuru ekle (xrefs_window.rs); its choices are `App::xrefs.attach`.
     XrefAttach,
-    /// Adres ekle and Eki düzenle (attachments.rs, docs/adr/0225 §2); the window is `App::attachment_form`.
-    Attachment,
-    /// The photo viewer (attachments.rs, docs/adr/0225 §2); the window is `App::photo_viewer`.
-    PhotoViewer,
     /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).
     TerrainWork(crate::terrain_work::TerrainDialogKind),
     /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).

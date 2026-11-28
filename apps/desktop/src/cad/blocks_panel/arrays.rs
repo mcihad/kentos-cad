@@ -1,6 +1,6 @@
 //! Read-only array search in the dock, explicit review and cancellable metadata-only adoption.
 use crate::{
-    app::{App, Dialog, Message},
+    app::{App, Message},
     exchange::words::{self, Kind},
     traces::Control,
 };
@@ -892,7 +892,7 @@ fn msg(e: Event) -> Message {
 impl App {
     pub(crate) fn close_array_find(&mut self) {
         self.blocks_panel.arrays = None;
-        if self.dialog == Some(Dialog::ArrayFind) {
+        if self.shows(&crate::blocks_panel::ARRAY_FIND) {
             self.dialog = None;
         }
     }
@@ -984,7 +984,7 @@ impl App {
             review: None,
             job: None,
         });
-        self.dialog = Some(Dialog::ArrayFind);
+        self.show(&crate::blocks_panel::ARRAY_FIND);
     }
     fn array_find_review_start(&mut self) -> Task<Message> {
         let (Some(doc), Some(w)) = (&self.document, self.blocks_panel.arrays.as_mut()) else {
@@ -1068,7 +1068,7 @@ impl App {
             Event::Settings if !w.busy => {
                 w.review = None;
                 w.previous = Some((w.hidden, w.tolerance, w.kind, w.path.clone()));
-                self.dialog = Some(Dialog::ArrayFind);
+                self.show(&crate::blocks_panel::ARRAY_FIND);
             }
             Event::PatternKind(kind) if !w.busy => {
                 w.kind = kind;
@@ -1151,7 +1151,7 @@ impl App {
             }
             Event::Review(index) if !w.busy => {
                 if w.review.as_ref().is_some_and(|r| r.index == index) {
-                    self.dialog = Some(Dialog::ArrayFind);
+                    self.show(&crate::blocks_panel::ARRAY_FIND);
                     return Task::none();
                 }
                 let Some(output) = &w.output else {
@@ -1203,7 +1203,7 @@ impl App {
                     place,
                     keep_options: false,
                 });
-                self.dialog = Some(Dialog::ArrayFind);
+                self.show(&crate::blocks_panel::ARRAY_FIND);
                 return self.array_find_review_start();
             }
             Event::Reviewed(token, answer)

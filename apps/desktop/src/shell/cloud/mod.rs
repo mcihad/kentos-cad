@@ -995,10 +995,7 @@ impl App {
                 self.dialog = Some(Dialog::Settings);
             }
             Some(Dialog::BlockReview) => self.block_editor_review_close(),
-            Some(Dialog::Scene3d) => self.scene3d_window = None,
             Some(Dialog::BlockReplace) => self.block_replace_close(),
-            Some(Dialog::BlockFind) => self.block_find_close_options(),
-            Some(Dialog::ArrayFind) => self.array_find_close_dialog(),
             Some(Dialog::SignIn) => self.cloud.sign_in = None,
             // Its question first, then the window, keeping where it was (portal/).
             Some(Dialog::Portal) => self.close_portal(),
@@ -1115,8 +1112,6 @@ impl App {
             Some(Dialog::Gis(gis::GisDialogKind::FieldsWrite)) => self.gis.features.write = None,
             Some(Dialog::Gis(gis::GisDialogKind::LayerInfo)) => self.gis.layer_info = None,
             Some(Dialog::Gis(gis::GisDialogKind::DatasetInfo)) => self.gis.dataset_info = None,
-            Some(Dialog::Attachment) => self.attachment_form = None,
-            Some(Dialog::PhotoViewer) => self.photo_viewer = None,
             Some(Dialog::Gis(gis::GisDialogKind::Labelling)) => self.gis.labelling = None,
             Some(Dialog::Gis(gis::GisDialogKind::Scenario)) => self.gis.time.scenario = None,
             // The value list's window first, then Alanlar.

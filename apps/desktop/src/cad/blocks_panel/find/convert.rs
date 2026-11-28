@@ -2,7 +2,7 @@
 //! until the worker's result is committed against the same session/revision/generation.
 use super::{Event as Parent, msg as parent_msg};
 use crate::{
-    app::{App, Dialog, Message},
+    app::{App, Message},
     exchange::words::{self, Kind},
     traces::Control,
 };
@@ -103,7 +103,7 @@ impl App {
             job: None,
             details: false,
         });
-        self.dialog = Some(Dialog::BlockFind);
+        self.show(&crate::blocks_panel::BLOCK_FIND);
         self.block_convert_event(Event::Review)
     }
     pub(crate) fn block_convert_subscription(&self) -> Subscription<Message> {

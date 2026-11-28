@@ -323,7 +323,7 @@ fn missing_source_invalid_tolerance_and_cancelled_options_leave_existing_search_
     assert_eq!(app.dialog, None);
     assert_eq!(app.selection.ids(), [Slot(2)]);
     let _ = app.array_find_event(Event::Review(0));
-    assert_eq!(app.dialog, Some(Dialog::ArrayFind));
+    assert!(app.shows(&crate::blocks_panel::ARRAY_FIND));
     assert!(
         app.blocks_panel
             .arrays
@@ -348,14 +348,21 @@ fn typed_aliases_open_the_same_cad_dialog_and_never_run_without_a_document() {
     for name in ["array.find", "DIZIBUL", "dizibul", "DİZİBUL", "FINDARRAYS"] {
         let mut app = app_with_array_source();
         let _ = app.run_typed(name);
-        assert_eq!(app.dialog, Some(Dialog::ArrayFind), "{name}: {:?}", app.log);
+        assert_eq!(
+            app.dialog,
+            Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+                &crate::blocks_panel::ARRAY_FIND
+            ))),
+            "{name}: {:?}",
+            app.log
+        );
         assert!(app.blocks_panel.arrays.as_ref().unwrap().source.is_some());
     }
     let mut architecture = app_with_array_source();
     architecture.program = Some(kentos_launch::Module::Architecture);
     assert!(architecture.available("array.find"));
     let _ = architecture.run_typed("DIZIBUL");
-    assert_eq!(architecture.dialog, Some(Dialog::ArrayFind));
+    assert!(architecture.shows(&crate::blocks_panel::ARRAY_FIND));
     let (empty, _) = App::boot(None);
     assert!(!empty.available("array.find"));
 }

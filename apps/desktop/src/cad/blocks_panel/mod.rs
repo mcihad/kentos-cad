@@ -36,6 +36,20 @@ use kentos_ui::{label, style};
 use crate::app::{App, Message, Panel};
 use crate::keys::KeyPress;
 
+/// The window as the shell knows it (dialogs.rs).
+pub static ARRAY_FIND: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("array_find", "ArrayFind", App::array_find_view)
+        .titled(|app| app.array_find_title().to_owned())
+        .answered(App::array_find_control)
+        .closing(|app| app.array_find_close_dialog());
+
+/// The window as the shell knows it (dialogs.rs).
+pub static BLOCK_FIND: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("block_find", "BlockFind", App::block_find_view)
+        .titled(|_| crate::blocks_panel::FIND_TITLE.to_owned())
+        .answered(App::block_find_control)
+        .closing(|app| app.block_find_close_options());
+
 /// A second press this soon on the same row places the block (the layer tree's).
 const DOUBLE_CLICK: Duration = Duration::from_millis(400);
 /// The search box's id.

@@ -24,9 +24,15 @@ use kentos_ui::theme::typography;
 use kentos_ui::widget::{Dialog as Frame, Elided};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The window as the shell knows it (dialogs.rs).
+pub static PARAMETERS: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("parameters", "Parameters", App::parameters_view)
+        .titled(|_| crate::parameters_window::PARAMETERS_TITLE.to_owned())
+        .answered(App::parameters_control);
 
 /// The window's title, which a trace names it by.
 pub const PARAMETERS_TITLE: &str = "Parametreler";
@@ -96,7 +102,7 @@ impl App {
                 ..Window::default()
             });
         }
-        self.dialog = Some(Dialog::Parameters);
+        self.show(&PARAMETERS);
     }
 
     /// What a write said: done, or refused with the conflict's constraints kept to mark.

@@ -6,7 +6,7 @@
 use kentos_launch::Module;
 use serde_json::Value;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::catalog_report_window::{Event as C, Show};
 
 fn cases() -> Value {
@@ -43,7 +43,7 @@ fn report(app: &App) -> Value {
 fn the_window_gives_the_shared_cases_report() {
     let mut app = opened(Some(Module::Map));
     let _ = app.update(Message::Run("map.catalogReport"));
-    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::catalog_report_window::WINDOW))));
+    assert!(app.shows(&crate::catalog_report_window::WINDOW));
     assert_eq!(app.catalog_report.from, "harita-varliklari");
     assert_eq!(app.catalog_report.to, "belediye-harita");
     assert_eq!(report(&app), first().1);
@@ -94,7 +94,7 @@ fn harita_and_cbs_offer_it() {
     for program in [Module::Map, Module::Gis] {
         let mut app = opened(Some(program));
         let _ = app.update(Message::Run("map.catalogReport"));
-        assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::catalog_report_window::WINDOW))), "{program:?}");
+        assert!(app.shows(&crate::catalog_report_window::WINDOW), "{program:?}");
     }
 }
 

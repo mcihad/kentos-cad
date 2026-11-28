@@ -45,4 +45,10 @@ pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::overlap_layers_window::OVERLAP_LAYERS,
     &crate::drawing_exchange::TAKE_FROM,
     &crate::table_style_window::TABLE_STYLES,
+    &crate::blocks_panel::BLOCK_FIND,
+    &crate::blocks_panel::ARRAY_FIND,
+    &crate::parameters_window::PARAMETERS,
+    &crate::scene3d_window::SCENE3D,
+    &crate::attachments::ATTACHMENT,
+    &crate::attachments::PHOTO_VIEWER,
 ];

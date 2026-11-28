@@ -75,12 +75,12 @@ fn an_address_is_added_edited_and_removed_one_step_each() {
     let mut app = scene();
     app.selection.set([Slot(4)]);
     let _ = app.update(Message::Run("attachment.addLink"));
-    assert_eq!(app.dialog, Some(Dialog::Attachment));
+    assert!(app.shows(&crate::attachments::ATTACHMENT));
     assert_eq!(app.attachment_title(), crate::attachments::LINK_TITLE);
     // No address yet: Kaydet writes nothing.
     let _ = app.attachment_event(Event::FormSave);
     assert!(attachments(&app, Slot(4)).is_empty());
-    assert_eq!(app.dialog, Some(Dialog::Attachment));
+    assert!(app.shows(&crate::attachments::ATTACHMENT));
     // Not http or https: still nothing.
     let _ = app.attachment_event(Event::FormUrl("ftp://imar.example.org/x".to_owned()));
     let _ = app.attachment_event(Event::FormSave);

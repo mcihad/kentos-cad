@@ -67,11 +67,8 @@ impl App {
             Dialog::Gis(gis::GisDialogKind::SourceStatus) => {
                 crate::source_status::STATUS_TITLE.to_owned()
             }
-            Dialog::Parameters => crate::parameters_window::PARAMETERS_TITLE.to_owned(),
             Dialog::BlockReview => crate::block_editor::REVIEW_TITLE.to_owned(),
             Dialog::BlockReplace => crate::blocks_panel::REPLACE_TITLE.to_owned(),
-            Dialog::BlockFind => crate::blocks_panel::FIND_TITLE.to_owned(),
-            Dialog::ArrayFind => self.array_find_title().to_owned(),
             Dialog::Gis(gis::GisDialogKind::LayerFields) => {
                 crate::layer_fields::FIELDS_TITLE.to_owned()
             }
@@ -90,8 +87,6 @@ impl App {
             }
             Dialog::Gis(gis::GisDialogKind::LayerInfo) => crate::layer_info::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::DatasetInfo) => crate::dataset_window::TITLE.to_owned(),
-            Dialog::Attachment => self.attachment_title().to_owned(),
-            Dialog::PhotoViewer => crate::attachments::VIEWER_TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::Labelling) => crate::labelling::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::Scenario) => self.scenario_title(),
             Dialog::Gis(gis::GisDialogKind::Forms) => crate::forms::designer::TITLE.to_owned(),
@@ -116,7 +111,6 @@ impl App {
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SurfaceAnalysis) => {
                 crate::surface_analysis_window::TITLE.to_owned()
             }
-            Dialog::Scene3d => crate::scene3d_window::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::TableStyles) => {
                 crate::forms::table_styles::TITLE.to_owned()
             }
@@ -195,15 +189,12 @@ impl App {
             Some(Dialog::Gis(gis::GisDialogKind::SourceStatus)) => {
                 self.source_status_control(control)
             }
-            Some(Dialog::Parameters) => self.parameters_control(control),
             Some(Dialog::BlockReview) => match control {
                 Control::Press("Kapat") => Ok(Some(Message::BlockEditor(
                     crate::block_editor::Event::CloseReview,
                 ))),
                 other => Err(format!("Blok etkisi penceresinde {other} yok")),
             },
-            Some(Dialog::BlockFind) => self.block_find_control(control),
-            Some(Dialog::ArrayFind) => self.array_find_control(control),
             Some(Dialog::BlockReplace) => match control {
                 Control::Check("Yalnız seçili yerleştirmeler", on) => Ok(Some(
                     Message::BlocksPanel(crate::blocks_panel::Event::Replace(
@@ -260,7 +251,6 @@ impl App {
             Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SurfaceAnalysis)) => {
                 self.surface_analysis_control(control)
             }
-            Some(Dialog::Scene3d) => self.scene3d_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::TableStyles)) => {
                 self.table_styles_control(control)
             }

@@ -2,7 +2,7 @@
 //! without writing, builds the whole set in one step that one undo takes back, Esc (Kapat) writes nothing; a table's
 //! parts come as details of their own; an exact ratio and a frozen layer reach the viewports.
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::sheet_details_window::{Event as D, ratios};
 
 /// The details' drawing of `cad.sheets.details`'s shared cases, opened.
@@ -45,12 +45,7 @@ fn the_window_previews_builds_the_set_in_one_step_and_one_undo_takes_it_back() {
     let mut app = app();
     select(&mut app, 1);
     let _ = app.update(Message::Run("sheet.details"));
-    assert_eq!(
-        app.dialog,
-        Some(Dialog::Own(crate::dialogs::Shown(
-            &crate::sheet_details_window::WINDOW
-        )))
-    );
+    assert!(app.shows(&crate::sheet_details_window::WINDOW));
     let one = ratios().iter().position(|r| *r == (1.0, 1.0)).expect("1:1");
     let five = ratios().iter().position(|r| *r == (1.0, 5.0)).expect("1:5");
     send(&mut app, D::Ratio(0, one));
@@ -141,12 +136,7 @@ fn the_window_previews_builds_the_set_in_one_step_and_one_undo_takes_it_back() {
 fn closing_writes_nothing_and_an_empty_selection_is_said() {
     let mut app = app();
     let _ = app.update(Message::Run("sheet.details"));
-    assert_eq!(
-        app.dialog,
-        Some(Dialog::Own(crate::dialogs::Shown(
-            &crate::sheet_details_window::WINDOW
-        )))
-    );
+    assert!(app.shows(&crate::sheet_details_window::WINDOW));
     send(&mut app, D::FromSelection);
     assert!(
         app.sheet_details

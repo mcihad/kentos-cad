@@ -730,7 +730,7 @@ mod tests {
     use kentos_domain::Slot;
 
     use super::{ATTRIBUTES_TITLE, Event};
-    use crate::app::{App, Dialog, Message};
+    use crate::app::{App, Message};
     use crate::document::Document;
     use crate::traces::Control;
 
@@ -874,10 +874,7 @@ mod tests {
         app.selection.set([Slot(5)]);
         assert!(app.available("block.attributes"));
         let _ = app.update(Message::Run("block.attributes"));
-        assert_eq!(
-            app.dialog,
-            Some(Dialog::Own(crate::dialogs::Shown(&super::WINDOW)))
-        );
+        assert!(app.shows(&super::WINDOW));
         assert_eq!(app.dialog_title().as_deref(), Some(ATTRIBUTES_TITLE));
         // Öznitelik ekle: the first row right of the drawing, a Yazı's height (2.5 mm at 1:500).
         send(&mut app, Event::AddRow);
@@ -934,10 +931,7 @@ mod tests {
         send(&mut app, Event::Pick(0));
         assert_eq!(app.dialog, None);
         assert!(app.blocks_picked(Some(kentos_interaction::Vec2::new(487031.25, 4420008.0))));
-        assert_eq!(
-            app.dialog,
-            Some(Dialog::Own(crate::dialogs::Shown(&super::WINDOW)))
-        );
+        assert!(app.shows(&super::WINDOW));
         let w = app.block_attributes.as_ref().expect("back");
         let cells = &w.rows[0].cells;
         assert_eq!(
@@ -950,10 +944,7 @@ mod tests {
         // A pick left with Esc brings the window back as it was.
         send(&mut app, Event::Pick(0));
         assert!(app.blocks_picked(None));
-        assert_eq!(
-            app.dialog,
-            Some(Dialog::Own(crate::dialogs::Shown(&super::WINDOW)))
-        );
+        assert!(app.shows(&super::WINDOW));
         // Vazgeç: nothing written.
         let _ = app.update(
             app.dialog_control(Control::Press("Vazgeç"))
