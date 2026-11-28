@@ -24,6 +24,8 @@ const PACKAGE: &str = "dijital-proje";
 const MODULE: &str = "dijital_proje.inceleme";
 const LIST: &str = "yayin.json";
 const DELIVERY_LIST: &str = "teslim-listesi.csv";
+/// The model quality form's record in a package, as the publisher writes it and the review reads it.
+pub(crate) const FORM: &str = "kalite-kontrol-formu.json";
 /// The most bytes a file of a package is read with.
 const MOST: u64 = 512 * 1024 * 1024;
 
@@ -38,7 +40,7 @@ fn kind(name: &str) -> &'static str {
         "pdf"
     } else if lower.ends_with(".ifc") {
         "ifc"
-    } else if lower == crate::publish_bim::FORM {
+    } else if lower == FORM {
         "form"
     } else if lower == LIST || lower == DELIVERY_LIST {
         "list"

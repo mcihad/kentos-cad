@@ -202,14 +202,7 @@ pub(crate) fn block_of(
 
 /// A block's objects as compared: their ids aside (a drawing written again is the same drawing).
 pub(crate) fn bare(entities: &[Entity]) -> Vec<Entity> {
-    entities
-        .iter()
-        .cloned()
-        .map(|mut e| {
-            e.base_mut().id = 0;
-            e
-        })
-        .collect()
+    entities.iter().map(crate::elevations::bare).collect()
 }
 
 enum Checked {

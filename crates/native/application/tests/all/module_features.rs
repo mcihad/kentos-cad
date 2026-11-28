@@ -7,7 +7,10 @@
 use std::collections::BTreeSet;
 
 /// The discipline-folder modules every build compiles, 72 as of ADIM 11 (13 November 2026), 75 since the data layers
-/// (22 November 2026: the registry's address definitions, GeoPackage's field types, a project kept in a data source):
+/// (22 November 2026: the registry's address definitions, GeoPackage's field types, a project kept in a data source),
+/// 77 since 28 November 2026: the data writer's clash report and its texts (`data_clash`, `data_text`), which the
+/// writer every build has (`data_write`) reads; they stood behind CBS, so no build without CBS compiled
+/// (docs/adr/9401 §12). What this list cannot see is checked by `make check-modules`, which builds each module alone:
 /// the core reaches each through a helper, a type or a check of its own (GIS's sources, fields, layers and file tables;
 /// arch's walls, spaces and openings; map's survey, work and zoning). Their commands still answer only in their
 /// module's build.
@@ -57,6 +60,8 @@ const ALWAYS: &[(&str, &[&str])] = &[
         &[
             "address_define",
             "csv_table",
+            "data_clash",
+            "data_text",
             "data_write",
             "datasets_edit",
             "event_follow",

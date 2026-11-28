@@ -14,10 +14,10 @@ use kentos_commands::{
 use kentos_domain::Document;
 use serde_json::{Value, json};
 
+// The form's record in the folder is named where a package is read.
+use crate::package_review::FORM;
 use crate::publish::issue;
 
-/// The form's record in the folder.
-pub(crate) const FORM: &str = "kalite-kontrol-formu.json";
 /// The standards package and its rule.
 const PACKAGE: &str = "dijital-proje";
 const RULE: &str = "dijital_proje.bim";

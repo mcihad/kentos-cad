@@ -291,6 +291,12 @@ düzenlenir.
   - Stil tablolarını yazan pencereler (`style_tables::save_*`) kilide kendi bakıyor ve `cad.styles.edit` ile aynı
     kodu kullanıyor; plan ölçüleri aracı da kilide bakıyor. Onlar bulgu değil.
 
+- [x] **BK-89** (BK-21'de bulundu; ADR 9401 §12) Tek modüllü derlemeler derlenmiyordu: `kentos-postgis` tek başına
+  (22 hata), uygulama katmanı, başsız konak ve MCP modülsüz ya da tek modülle (8–22 hata). Dört kaynağı düzeltildi
+  (pafta setinin Mimari görünümleri özelliğin arkasında, veri yazıcısının iki modülü her derlemede, `ifc_system`
+  IFC'nin olduğu yerde, paketin form adı okuyanın yanında). Kalıcı denetim `make check-modules`: 17 derleme, hata da
+  uyarı da kırmızı.
+
 ### Aşama 2 — Tek kaynak: kopyayı türetmeye çevir
 
 - [x] **BK-20** (B1) `history/text.rs` `TITLES` silindi; başlık kataloğun ürettiği `catalog/v1/command-titles.json`'dan
@@ -311,9 +317,7 @@ düzenlenir.
     sınaması kataloğa tutar.
   - [x] Uygulama katmanının dağıtımı “kimlik => işleyici modülü” listelerine indi (beş parça, 480 satır): girdi
     türü tablodan gelir (`kentos_commands::inputs::KİMLİK`); 2 367 → 722 satır, kayıttaki tür içe aktarmaları kalktı.
-  - Bulunan, bu işten bağımsız: uygulama katmanının tek modüllü derlemeleri (`--no-default-features --features
-    mod-…`, ADR 8054 §11) bugün derlenmiyor (özelliksiz 7, `mod-gis` ile 5 hata: `core/sheets_set.rs` mimarinin
-    modüllerini, `gis/data_write.rs` `data_text`'i koşulsuz anıyor); değişiklikten önce de aynıydı.
+  - Bulunan, bu işten bağımsız: uygulama katmanının tek modüllü derlemeleri derlenmiyordu; BK-89'da düzeltildi.
   - [x] Dağıtımın satırı işleyiciyi crate kökünden yoluyla söyler (`KİMLİK => modül::yolu;`) ve parçalar dışa
     açıktır (`kentos_native_application::by_command!`): ortak durumların koşucusu kaydın satırlarını okur. Koşucunun
     beş `run_*.rs` dosyası (1 345 satır; 480 komutun 480'inde aynı işleyici ve tür yazılıydı), koşucudaki ve kayıttaki

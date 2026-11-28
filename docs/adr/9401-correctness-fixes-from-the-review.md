@@ -618,6 +618,61 @@ katmanının IFC, BCF ve BIM sınamaları (46) geçti; hiçbir IFC örnek dosyas
 yedi crate'te var. Olmayan crate'lerde platformun kitaplığına giden çağrı serbest. Sayısal temel işinde bu denetim
 bütün hesap crate'lerine yayılır.
 
+### 12. Tek modüllü derlemeler derlenmiyordu (BK-89)
+
+**Bulgu.** Uygulama katmanı her disiplini bir Cargo özelliğinin arkasında derler (`mod-arch`, `mod-map`, `mod-gis`,
+`mod-road`; ADR 8054 §11): bir modülün programı çekirdeği ve o disiplini derler, öbür disiplinin komutu “bu derlemede
+yok” yanıtını verir. BK-21'de dağıtım yeniden yazılırken bu derlemeler denendi ve hiçbiri derlenmedi:
+
+| Derleme | Hata |
+|---|---|
+| `cargo check -p kentos-postgis` (crate tek başına) | 22 |
+| `cargo check -p kentos-native-application --no-default-features` | 22 |
+| aynısı, `--features mod-arch` | 14 |
+| aynısı, `--features mod-map` ya da `mod-road` | 20 |
+| aynısı, `--features mod-gis` | 8 |
+| `cargo check -p kentos-plot --no-default-features`, `-p kentos-headless --no-default-features` | 22 |
+| `kentos-headless` (`--features mod-road`) ve `kentos-mcp` (`--features mod-map`), `--no-default-features` | 20 |
+
+Bütün çalışma alanı derlenince Cargo özellikleri birleştirir ve her modül açılır; kusur orada görünmez.
+`make test-module MOD=…` da görmez: sınamaların bağımlılıkları (İşlemler) CBS'yi ve Mimari'yi açar, o derleme gerçekte
+üç modüllüdür. Kaynağı dört yerdi:
+
+- `core/sheets_set.rs` (her derlemenin dosyası) Mimari'nin kesit ve görünüş modüllerini koşulsuz anıyordu
+  (`sections_edit`, `sections_query`, `elevations_query`; 19 Kasım 2026'da girdi).
+- `gis/data_write.rs` (her derlemenin dosyası) yalnız CBS ile derlenen iki modülü anıyordu (`data_clash`,
+  `data_text`).
+- `ifc_system.rs` koşulsuz derleniyordu; kullandığı `kentos-ifc` yalnız Mimari ya da Yol ile gelir.
+- Başsız konakta `package_review.rs` (Mimari) dosya adını `publish_bim`'den (Mimari ve CBS birlikte) alıyordu; iki
+  yerde de CBS'siz derlemede gereksiz `mut` uyarısı vardı.
+
+**Karar.**
+
+- **Pafta setinin bağımlılık listesi:** yapının kesitleri ve görünüşleri Mimari'nin özelliğinin arkasındaki kendi
+  işlevindedir (`architecture_views`). Mimari'siz derleme onları listelemez: o derlemede kesit çıkaran ya da yenileyen
+  komut da yoktur. Doğrama listesi her derlemede kalır (belgenin kendi bilgisi). “Kimliği bir yana, nesnenin kendisi”
+  tek tanımdadır (`elevations::bare`; kesitlerin listesi ona bağlandı).
+- **Veri yazıcısının iki modülü** (`data_clash`, `data_text`) her derlemededir: yazıcıyı her derleme taşır ve ikisi de
+  CBS'ye özgü başka bir modüle bağlı değildir. Her derlemenin taşıdığı disiplin modüllerinin listesi
+  (`tests/all/module_features.rs`, `ALWAYS`) 75'ten 77'ye çıktı; liste bildirimi denetler, gerçek derlemeyi
+  `make check-modules` yapar.
+  - **Açık (sahibin kararı):** denemede yazıcının kendisi CBS'nin arkasına alınınca uygulama katmanı CBS'siz de
+    derlendi; onu her derlemede tutan tek yer başsız konağın paketlemesidir (`headless/src/package_data.rs`: veri
+    katmanlarının satırlarını pakete okur). CBS'siz bir programın veri katmanıyla ne yapacağı kararlaştırılırsa
+    yazıcı ve iki modülü özelliğin arkasına geçer, liste 74'e iner.
+- **`ifc_system`** IFC'nin derlendiği yerde derlenir (`mod-arch` ya da `mod-road`).
+- **Paketin form dosyasının adı** paketi okuyan yerde tanımlıdır (`package_review::FORM`); yazan onu oradan alır.
+- **Kalıcı denetim:** `make check-modules` (`scripts/dev/module_builds.sh`) 17 derlemeyi tek tek yapar: `kentos-postgis`
+  ve modülsüz `kentos-plot`; uygulama katmanı, başsız konak ve MCP modülsüz ve dört modülün her biriyle. Hata da uyarı
+  da kırmızıdır. Derleme istediği için `make guard`'ın içinde değildir; çekirdek ile bir disiplinin arasındaki bağa
+  dokunan iş onu koşar.
+
+**Sınama.** Düzeltmeden önce ölçülen on derlemenin onu kırmızıydı (yukarıdaki tablo); denetimin öbür yedisi uygulama
+katmanını aynı beş özellik kümesinden biriyle derler. Şimdi 17'si de hatasız ve uyarısız. Tam derlemede davranış
+değişmedi: uygulama katmanının sınamaları (ortak durumların tamamı), başsız konak ve MCP yeşil.
+
+**Modül ve kanal:** kullanıcıya dönük bir iş değişmedi; tablo satırı yok.
+
 ## Modül ve kanal tablosu
 
 | İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |

@@ -412,11 +412,12 @@ fn dependencies(
     sheets: &[SetSheet],
     book: Option<&kentos_sheet::SheetBook>,
 ) -> Vec<SheetDependency> {
-    use kentos_commands::{BuildingSectionState, ElevationState};
     use kentos_domain::{Uuid, joinery_list::JOINERY_LIST_ID};
     use sha2::{Digest, Sha256};
+    // A block's objects as compared: their ids aside.
     let fingerprint = |objects: &[Entity]| {
-        let bytes = serde_json::to_vec(&crate::sections_edit::bare(objects)).unwrap_or_default();
+        let bare: Vec<Entity> = objects.iter().map(crate::elevations::bare).collect();
+        let bytes = serde_json::to_vec(&bare).unwrap_or_default();
         Sha256::digest(bytes)
             .iter()
             .map(|b| format!("{b:02x}"))
@@ -459,6 +460,42 @@ fn dependencies(
             .collect::<Vec<_>>()
     };
 
+    // The building's sections and elevations are architecture's to draw again (docs/adr/8054 §11): a build without
+    // it lists none, as it has no command that makes or refreshes one.
+    #[cfg(not(feature = "mod-arch"))]
+    let mut out: Vec<SheetDependency> = Vec::new();
+    #[cfg(feature = "mod-arch")]
+    let mut out = architecture_views(doc, &fingerprint, &where_shown, &placements);
+    if let Some(block) = doc.block(JOINERY_LIST_ID) {
+        let current = doc.joinery_list_block();
+        let generated = fingerprint(&block.entities);
+        let model = fingerprint(&current.entities);
+        out.push(SheetDependency {
+            name: "Doğrama listesi".into(),
+            source: "Açıklık örnekleri ve proje tipleri".into(),
+            state: if *block == current {
+                Fresh::Current
+            } else {
+                Fresh::Stale
+            },
+            generated: Some(generated),
+            model: Some(model),
+            sheets: where_shown(&placements(JOINERY_LIST_ID)),
+        });
+    }
+    out
+}
+
+/// The building's sections and elevations a sheet may show, each with how it stands against the model.
+#[cfg(feature = "mod-arch")]
+fn architecture_views(
+    doc: &Document,
+    fingerprint: &dyn Fn(&[Entity]) -> String,
+    where_shown: &dyn Fn(&[String]) -> Vec<String>,
+    placements: &dyn Fn(kentos_commands::BlockId) -> Vec<String>,
+) -> Vec<SheetDependency> {
+    use kentos_commands::{BuildingSectionState, ElevationState};
+    use kentos_domain::Uuid;
     let mut out: Vec<_> = crate::sections_query::rows(doc)
         .into_iter()
         .map(|section| {
@@ -531,23 +568,6 @@ fn dependencies(
                 sheets: where_shown(&record.members.into_values().collect::<Vec<_>>()),
             });
         }
-    }
-    if let Some(block) = doc.block(JOINERY_LIST_ID) {
-        let current = doc.joinery_list_block();
-        let generated = fingerprint(&block.entities);
-        let model = fingerprint(&current.entities);
-        out.push(SheetDependency {
-            name: "Doğrama listesi".into(),
-            source: "Açıklık örnekleri ve proje tipleri".into(),
-            state: if *block == current {
-                Fresh::Current
-            } else {
-                Fresh::Stale
-            },
-            generated: Some(generated),
-            model: Some(model),
-            sheets: where_shown(&placements(JOINERY_LIST_ID)),
-        });
     }
     out
 }

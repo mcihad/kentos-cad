@@ -47,7 +47,7 @@ PORTAL_URL := http://localhost:$(PORTAL_PORT)
 		restart status logs logs-api logs-desktop \
 		db-status db-start db-stop db-setup db-migrate kentosd \
 		build-portal build-api build-rust build-desktop catalog \
-		check verify guard test-rust test-portal test-desktop test-module fixtures-changed fixtures-check fmt fmt-check arch ui-snapshots desktop-snapshot \
+		check verify guard test-rust test-portal test-desktop test-module check-modules fixtures-changed fixtures-check fmt fmt-check arch ui-snapshots desktop-snapshot \
 		clean clean-rust
 
 ##@ Yardım
@@ -197,6 +197,9 @@ test-desktop: ## Arayüz kütüphanesi, vitrin ve masaüstü testleri + clippy
 test-module: ## Uygulama katmanı testleri tek modülle: make test-module MOD=arch|map|gis|road (ADR 8054 §11)
 	$(if $(filter $(MOD),arch map gis road),,$(error MOD=arch, map, gis ya da road olmalı))
 	$(HEAVY) cargo test -p kentos-native-application --no-default-features --features mod-$(MOD)
+
+check-modules: ## Tek modüllü derlemeler: uygulama katmanı, başsız konak ve MCP modülsüz ve her modülle tek tek (ADR 8054 §11, 9401 §12)
+	$(HEAVY) scripts/dev/module_builds.sh
 
 fixtures-changed: ## Yalnız değişenin ortak komut durumları (BASE=origin/main, FILES=a,b; eşlenemeyen değişiklikte hepsi)
 	$(HEAVY) node scripts/dev/changed-fixtures.mjs

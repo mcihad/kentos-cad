@@ -34,6 +34,7 @@ cargo build -p kentos-model-view -p kentos-ifc --features kentos-ifc/view --targ
 cargo run -p kentos-ui-showcase -- snapshot model.png --senaryo galeri --sayfa model --boyut 1440x1500 --tikla 880,700   # vitrinde Model görüntüleyici sayfası, bir duvar tıklanmış (ADR 8073 §4)
 uv run --offline --no-project --python 3.11 --with ifcopenshell==0.9.0.post1 python -I scripts/fixtures/ifc_inspect_cases.py --check   # cad.ifc.inspect'in durumları bağımsız okuyucudan (ADR 8073 §6)
 make test-module MOD=gis   # uygulama katmanının testleri tek modülle: arch | map | gis | road (testler CBS'yi kendileri açar; ADR 8054 §11)
+make check-modules         # tek modüllü derlemeler: uygulama katmanı, başsız konak ve MCP modülsüz ve her modülle tek tek (hata da uyarı da kırmızı; ADR 9401 §12)
 make fixtures-changed   # yalnız değişenin ortak komut durumları: değişen durum dosyaları ve işleyicisi değişen komutlar, tek disiplinse o modülün derlemesiyle (BASE=origin/main, FILES=a,b; komutlara eşlenemeyen değişiklikte hepsi)
 make fixtures-check     # bütün üreteçlerin --check'i sabit Python ortamında: yeşil, kırmızı, koşamayan (ONLY=ad, JOBS=4; ADR 9303)
 scripts/fixtures/py scripts/fixtures/wall_cases.py --check   # tek üreteç aynı ortamda (Python 3.12.13, scripts/fixtures/uv.lock)

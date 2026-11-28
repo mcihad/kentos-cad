@@ -563,7 +563,7 @@ pub mod layers_columns;
 #[cfg(feature = "mod-gis")]
 #[path = "gis/data_take.rs"]
 pub mod data_take;
-#[cfg(feature = "mod-gis")]
+// A table's rows drawn as texts: the data writer every build has reads it (docs/adr/9114).
 #[path = "gis/data_text.rs"]
 pub mod data_text;
 #[cfg(feature = "mod-gis")]
@@ -572,10 +572,10 @@ pub mod layers_migrate;
 #[cfg(feature = "mod-gis")]
 #[path = "gis/layers_migrate_texts.rs"]
 mod layers_migrate_texts;
-// An İfadeyle seç expression's part a data source answers itself (docs/adr/9109).
-#[cfg(feature = "mod-gis")]
+// A save's clashes field by field (docs/adr/9148): the data writer every build has says them.
 #[path = "gis/data_clash.rs"]
 pub mod data_clash;
+// An İfadeyle seç expression's part a data source answers itself (docs/adr/9109).
 #[cfg(feature = "mod-gis")]
 #[path = "gis/data_condition.rs"]
 pub mod data_condition;
@@ -1278,6 +1278,9 @@ pub mod bcf_exchange;
 #[cfg(feature = "mod-arch")]
 #[path = "arch/arch_recognize.rs"]
 pub mod arch_recognize;
+// The project's system as an IFC file says it: the building's model and the road's alignments write it, so it is
+// built where one of them is (`kentos-ifc` comes with them).
+#[cfg(any(feature = "mod-arch", feature = "mod-road"))]
 pub mod ifc_system;
 // Dijital proje denetimi: EK-9'un modelin cevapladığı soruları (docs/adr/8047 §9).
 #[cfg(feature = "mod-arch")]

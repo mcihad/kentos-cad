@@ -307,6 +307,7 @@ impl Session {
         });
         self.offered = None;
         self.path = None;
+        #[cfg_attr(not(feature = "mod-gis"), allow(unused_mut))]
         let mut saved = json!({
             "address": address,
             "schema": schema,
