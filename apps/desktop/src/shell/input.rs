@@ -931,7 +931,7 @@ impl App {
         // 1. A dialog: Esc closes it; its own buttons do the rest.
         if self.dialog.is_some() {
             // Tabloyu düzenle's grid takes its keys, Esc too: the bar's words back first (tables/editor.rs).
-            if self.dialog == Some(crate::app::Dialog::TableEditor)
+            if self.shows(&crate::tables::editor::WINDOW)
                 && let Some(task) = self.table_editor_key(&press)
             {
                 return task;

@@ -1457,7 +1457,7 @@ impl App {
             .action(words::secondary(CLOSE, Some(msg(Event::Close))))
             .aside(words::secondary(
                 "Kaynakları kur…",
-                bound.then_some(Message::StandardInstall(
+                bound.then_some(crate::standard_install::msg(
                     crate::standard_install::Event::Open,
                 )),
             ))

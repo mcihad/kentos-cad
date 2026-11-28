@@ -333,13 +333,6 @@ impl App {
             Asking::TakeFrom => self.take_from_view(),
             Asking::RevisionMatches(i) => self.revision_candidates_view(i),
             Asking::RevisionTake(i) => self.revision_take_view(i),
-            Asking::ReviewNotes => self.review_notes_view(),
-            Asking::StandardInstall => self.standard_install_view(),
-            Asking::TableInsert => self.table_insert_view(),
-            Asking::TableEditor => self.table_editor_view(),
-            Asking::Extract => self.extract_view(),
-            Asking::SheetDetails => self.sheet_details_view(),
-            Asking::PlotStyles => self.plot_styles_view(),
         }
     }
 }

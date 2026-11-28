@@ -284,7 +284,6 @@ impl App {
             "table.update" => return self.update_tables(),
             "table.export" => return self.export_selected_table(),
             // Veri çıkarımı (docs/adr/1030 §8).
-            "table.extract" => return self.open_extract(),
             "sheet.details" => self.open_sheet_details(),
             "sheet.plotStyles" => self.open_plot_styles(),
             // Tablonun dosyası ve blok çizelgesi (docs/adr/0327 §4–§5).

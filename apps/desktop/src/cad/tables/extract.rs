@@ -36,7 +36,8 @@ use kentos_ui::icon::icon;
 use kentos_ui::widget::{Banner, Form, Switch};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::road_dialog::{self, RoadDialog, col, num};
 
 /// The window's title, which a trace names it by.
@@ -243,8 +244,49 @@ pub enum Event {
     Tick,
 }
 
-fn msg(e: Event) -> Message {
-    Message::Extract(e)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct ExtractWindow;
+pub static WINDOW: ExtractWindow = ExtractWindow;
+
+impl DialogWindow for ExtractWindow {
+    fn id(&self) -> &'static str {
+        "extract"
+    }
+
+    fn command(&self) -> Option<&'static str> {
+        Some("table.extract")
+    }
+
+    fn open(&self, app: &mut App) -> iced::Task<Message> {
+        app.open_extract()
+    }
+
+    fn title(&self, _app: &App) -> String {
+        TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> iced::Element<'a, Message> {
+        app.extract_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> iced::Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.extract_event(event),
+            None => iced::Task::none(),
+        }
+    }
+
+    fn control(
+        &self,
+        _app: &App,
+        _control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        Err("Extract penceresi izden yanıtlanamıyor".to_owned())
+    }
 }
 
 fn list(text: &str, by: char) -> Vec<String> {
@@ -467,7 +509,7 @@ impl App {
         }
         let x = self.extract.take().unwrap_or_default();
         self.extract = Some(x);
-        self.dialog = Some(Dialog::Extract);
+        self.show(&WINDOW);
         self.extract_preview()
     }
 

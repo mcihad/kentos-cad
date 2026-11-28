@@ -168,11 +168,6 @@ impl App {
             Dialog::Gis(gis::GisDialogKind::DataCompare) => {
                 crate::data_compare::COMPARE_TITLE.to_owned()
             }
-            Dialog::TableInsert => crate::tables::insert::INSERT_TITLE.to_owned(),
-            Dialog::TableEditor => crate::tables::editor::EDITOR_TITLE.to_owned(),
-            Dialog::Extract => crate::tables::extract::TITLE.to_owned(),
-            Dialog::SheetDetails => crate::sheet_details_window::TITLE.to_owned(),
-            Dialog::PlotStyles => crate::plot_styles_window::TITLE.to_owned(),
             // A module's window: its title is the module's (docs/adr/9199 §3.3).
             Dialog::Module(d) => match crate::module_parts::parts(d.module) {
                 Some(parts) => parts.dialog_title(d.kind),
@@ -314,8 +309,6 @@ impl App {
             Some(Dialog::Gis(gis::GisDialogKind::DataCompare)) => {
                 self.data_compare_control(control)
             }
-            Some(Dialog::TableInsert) => self.table_insert_control(control),
-            Some(Dialog::TableEditor) => self.table_editor_control(control),
             Some(Dialog::Own(w)) => w.0.control(self, control),
             Some(Dialog::Module(d)) => match crate::module_parts::parts(d.module) {
                 Some(parts) => parts.dialog_control(self, d.kind, control),

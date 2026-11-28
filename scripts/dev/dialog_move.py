@@ -21,7 +21,8 @@ def take(text, pattern, what, flags=re.M):
     return text[:m.start()] + text[m.end():], m
 
 def move(variant, module, prefix):
-    files = subprocess.run(['git', 'ls-files', f'apps/desktop/src/*/{module}.rs', f'apps/desktop/src/*/*/{module}.rs'], cwd=R, capture_output=True, text=True).stdout.split()
+    path = module.replace('::', '/')
+    files = [str(f.relative_to(R)) for f in D.rglob('*.rs') if str(f).endswith(f'/{path}.rs') and len(f.relative_to(D).parts) == len(path.split('/')) + 1]
     assert len(files) == 1, (module, files)
     wf = R / files[0]
     w = wf.read_text()

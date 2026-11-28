@@ -27,7 +27,7 @@ fn line_break(app: &mut App) {
     let slot = kentos_domain::Slot(id);
     let _ = app.open_table_editor(slot);
     let send = |app: &mut App, e: Edit| {
-        let _ = app.update(Message::TableEditor(e));
+        let _ = app.update(crate::tables::editor::msg(e));
     };
     send(app, Edit::Cell(1, 0));
     send(app, Edit::Release);
@@ -53,7 +53,7 @@ fn hidden(app: &mut App) {
     crate::files_testing::make_cad(app);
     app.extract = None;
     let _ = app.update(Message::Run("table.extract"));
-    let _ = app.update(Message::Extract(crate::tables::extract::Event::Name("Sıralar".into())));
+    let _ = app.update(crate::tables::extract::msg(crate::tables::extract::Event::Name("Sıralar".into())));
 }
 
 /// A drawing of 60 000 lines: the preview runs on its own thread, how far it is and Durdur shown.
@@ -66,7 +66,7 @@ fn large(app: &mut App) {
     open_edited(app, o, |_| {});
     app.extract = None;
     let _ = app.update(Message::Run("table.extract"));
-    let _ = app.update(Message::Extract(crate::tables::extract::Event::Kind("line", true)));
+    let _ = app.update(crate::tables::extract::msg(crate::tables::extract::Event::Kind("line", true)));
     // Let the thread get on before the picture; it is a picture of a preview still running.
     std::thread::sleep(std::time::Duration::from_millis(15));
 }

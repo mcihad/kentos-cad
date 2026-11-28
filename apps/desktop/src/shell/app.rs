@@ -159,10 +159,6 @@ pub enum Dialog {
     RevisionMatches(usize),
     /// Farkları al for one split revision (docs/adr/1000 §6).
     RevisionTake(usize),
-    /// İnceleme notları (docs/adr/1000 §6).
-    ReviewNotes,
-    /// Standart kaynaklarını kur (docs/adr/1002 §5).
-    StandardInstall,
     About,
     Shortcuts,
     /// The drawing has unsaved changes; asked before `then` throws them away.
@@ -255,16 +251,6 @@ pub enum Dialog {
     XrefAttach,
     /// Başka çizimden al (drawing_exchange.rs, docs/adr/0193 §2); the window is `App::take_from`.
     TakeFrom,
-    /// Tablo ekle (tables/insert.rs, docs/adr/0184); the window is `App::table_insert`.
-    TableInsert,
-    /// Tabloyu düzenle (tables/editor.rs, docs/adr/0184 §5); the window is `App::table_editor`.
-    TableEditor,
-    /// Veri çıkarımı (tables/extract.rs, docs/adr/1030 §8); the window is `App::extract`.
-    Extract,
-    /// Detay paftaları (docs/adr/1112).
-    SheetDetails,
-    /// Baskı stili tablosu (plot_styles_window.rs, docs/adr/1130); the window is `App::plot_styles`.
-    PlotStyles,
     /// Adres ekle and Eki düzenle (attachments.rs, docs/adr/0225 §2); the window is `App::attachment_form`.
     Attachment,
     /// The photo viewer (attachments.rs, docs/adr/0225 §2); the window is `App::photo_viewer`.
@@ -456,8 +442,6 @@ pub enum Message {
     BlockParameterGroups(crate::block_parameter_groups::Event),
     BlockTypeValues(crate::block_type_values::Event),
     BlockSchedule(crate::block_schedule::Event),
-    ReviewNotes(crate::review_window::Event),
-    StandardInstall(crate::standard_install::Event),
     /// Parametreler's window (parameters_window.rs, docs/adr/0338 §1).
     Parameters(crate::parameters_window::Event),
     /// Blok düzenleyici (block_editor.rs, docs/adr/0316 §1).
@@ -484,19 +468,10 @@ pub enum Message {
     BondNotice(crate::bond_notice::Event),
     /// Seçilenleri dosyaya kaydet, Başka çizimden al and Dosyadan blok ekle (drawing_exchange.rs).
     DrawingExchange(crate::drawing_exchange::Event),
-    /// Tablo ekle's window (tables/insert.rs).
-    TableInsert(crate::tables::insert::Event),
-    /// Tabloyu düzenle's window (tables/editor.rs).
-    TableEditor(crate::tables::editor::Event),
     /// Tabloyu güncelle's files (tables/update.rs).
     TableUpdate(crate::tables::update::Event),
     /// Selected CAD table to CSV, XLSX or ODS.
     TableExport(crate::tables::export::Event),
-    /// Veri çıkarımı (tables/extract.rs, docs/adr/1030 §8).
-    Extract(crate::tables::extract::Event),
-    SheetDetails(crate::sheet_details_window::Event),
-    /// Baskı stili tablosu (docs/adr/1130).
-    PlotStyles(crate::plot_styles_window::Event),
     /// Genel bakış and Büyüteç over the drawing (navigation_cards.rs).
     Navigation(crate::navigation_cards::Event),
     /// The map services' credits and windows (services/app.rs, docs/adr/0208).

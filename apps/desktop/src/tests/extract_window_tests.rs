@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::tables::extract::{Col, Event as X};
 
 const RUN: &str = include_str!("../../../../fixtures/commands/v1/cad.extract.run.json");
@@ -30,7 +30,7 @@ fn extract_app() -> App {
 }
 
 fn send(app: &mut App, e: X) {
-    let _ = app.update(Message::Extract(e));
+    let _ = app.update(crate::tables::extract::msg(e));
 }
 
 /// The parts list of the shared case: two drawings, nested blocks, external references, a description table.
@@ -58,7 +58,7 @@ fn the_window_previews_the_shared_recipe_without_writing_and_places_its_table() 
         .revision()
         .to_string();
     parts(&mut app);
-    assert!(matches!(app.dialog, Some(Dialog::Extract)));
+    assert!(app.shows(&crate::tables::extract::WINDOW));
     let x = app.extract.as_ref().expect("open");
     let out = x
         .result

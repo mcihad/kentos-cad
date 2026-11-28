@@ -26,7 +26,8 @@ use kentos_ui::widget::{
 };
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words;
 
 /// An action as the window says it.
@@ -140,8 +141,41 @@ pub enum Event {
     LibraryPicked(Option<std::path::PathBuf>),
 }
 
-fn msg(event: Event) -> Message {
-    Message::StandardInstall(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct StandardInstallWindow;
+pub static WINDOW: StandardInstallWindow = StandardInstallWindow;
+
+impl DialogWindow for StandardInstallWindow {
+    fn id(&self) -> &'static str {
+        "standard_install"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        "StandardInstall".to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> iced::Element<'a, Message> {
+        app.standard_install_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> iced::Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.standard_install_event(event),
+            None => iced::Task::none(),
+        }
+    }
+
+    fn control(
+        &self,
+        _app: &App,
+        _control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        Err("StandardInstall penceresi izden yanıtlanamıyor".to_owned())
+    }
 }
 
 impl App {
@@ -163,7 +197,7 @@ impl App {
         match event {
             Event::Open => {
                 self.standard_install = Some(Window::default());
-                self.dialog = Some(Dialog::StandardInstall);
+                self.show(&WINDOW);
             }
             Event::Pick(kind, name, Choice(action)) => {
                 if let Some(w) = self.standard_install.as_mut() {

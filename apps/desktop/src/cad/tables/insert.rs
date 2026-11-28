@@ -20,7 +20,8 @@ use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::{Dialog as Frame, Segmented, Tip, tip};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
 
@@ -216,8 +217,41 @@ pub enum Event {
     Close,
 }
 
-fn msg(event: Event) -> Message {
-    Message::TableInsert(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct TableInsertWindow;
+pub static WINDOW: TableInsertWindow = TableInsertWindow;
+
+impl DialogWindow for TableInsertWindow {
+    fn id(&self) -> &'static str {
+        "table_insert"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        INSERT_TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> iced::Element<'a, Message> {
+        app.table_insert_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> iced::Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.table_insert_event(event),
+            None => iced::Task::none(),
+        }
+    }
+
+    fn control(
+        &self,
+        app: &App,
+        control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        app.table_insert_control(control)
+    }
 }
 
 /// A typed number: a decimal point or comma.
@@ -273,7 +307,7 @@ impl App {
                 });
             self.table_insert.height_mm = kentos_processing::text::js_number(mm);
         }
-        self.dialog = Some(Dialog::TableInsert);
+        self.show(&WINDOW);
     }
 
     /// The schedule's objects still in the drawing, in the order kept.

@@ -323,6 +323,10 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     Numarala, Yazı denetimi; kılavuz araçları: Hizala, Kılavuz stilleri) için `dialogs::Plain` eklendi: pencere, adı,
     görünümü ve olayının gittiği yerle bir satırdır; özelliğin iletileri ilk penceresinden geçer. Arayüzde 25
     pencere var; `Dialog` 64, `Message` 167 kol. Numarala penceresinin resmi çekildi ve bakıldı.
+  - **Altıncı öbek (aynı gün):** yedi pencere daha (Pafta ayrıntıları, Çizim stilleri, İnceleme notları, Standart
+    kur, Veri çıkarımı, Tablo ekle, Tablo düzenleyici); betik iç içe modüldeki pencereyi de bulur
+    (`tables::insert`). Arayüzde 32 pencere var; `Dialog` 57, `Message` 160 kol. Tablo ekle penceresinin
+    resmi çekildi ve bakıldı.
   - **Kalan:** `Dialog`'un kalan kolları ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
     gruplaması (BK-31) bu arayüzle birlikte yeniden değerlendirilir: pencere kabuğa hiç yazılmıyorsa gruplamaya
     gerek kalmayabilir.

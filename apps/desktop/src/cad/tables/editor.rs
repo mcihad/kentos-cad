@@ -31,13 +31,14 @@ use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::{Dialog as Frame, Tip, tip};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::exchange::words;
 use crate::keys::KeyPress;
 use crate::traces::Control;
 
 /// A schedule's cells and its draft (UR-058), apart so this file keeps to its subject's size.
 mod schedule;
+use crate::dialogs::{DialogEvent, DialogWindow};
 pub use schedule::schedule_cell;
 use schedule::schedule_planned;
 
@@ -197,8 +198,41 @@ pub enum Answer {
     Stay,
 }
 
-fn msg(event: Event) -> Message {
-    Message::TableEditor(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct TableEditorWindow;
+pub static WINDOW: TableEditorWindow = TableEditorWindow;
+
+impl DialogWindow for TableEditorWindow {
+    fn id(&self) -> &'static str {
+        "table_editor"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        EDITOR_TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> iced::Element<'a, Message> {
+        app.table_editor_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> iced::Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.table_editor_event(event),
+            None => iced::Task::none(),
+        }
+    }
+
+    fn control(
+        &self,
+        app: &App,
+        control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        app.table_editor_control(control)
+    }
 }
 
 /// The merged range holding a cell, if any.
@@ -383,7 +417,7 @@ impl App {
         };
         e.fields(&self.format());
         self.table_editor = Some(e);
-        self.dialog = Some(Dialog::TableEditor);
+        self.show(&WINDOW);
         iced::widget::operation::focus(Id::new("table-grid"))
     }
 

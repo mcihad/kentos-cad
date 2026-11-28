@@ -23,7 +23,8 @@ use kentos_native_application::{ExecutionContext, plot_styles_import};
 use kentos_ui::widget::{Banner, Form, Switch};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::road_dialog::{self, RoadDialog, col, num};
 
 /// The window's title, which a trace names it by.
@@ -77,8 +78,41 @@ pub enum Event {
     Close,
 }
 
-fn msg(e: Event) -> Message {
-    Message::PlotStyles(e)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct PlotStylesWindow;
+pub static WINDOW: PlotStylesWindow = PlotStylesWindow;
+
+impl DialogWindow for PlotStylesWindow {
+    fn id(&self) -> &'static str {
+        "plot_styles"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> iced::Element<'a, Message> {
+        app.plot_styles_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> iced::Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.plot_styles_event(event),
+            None => iced::Task::none(),
+        }
+    }
+
+    fn control(
+        &self,
+        _app: &App,
+        _control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        Err("PlotStyles penceresi izden yanıtlanamıyor".to_owned())
+    }
 }
 
 /// A style key as the window says it: a CTB's pen by its number, a STB's style by its name.
@@ -227,7 +261,7 @@ impl App {
             .collect();
         self.plot_styles = Some(w);
         self.plot_styles_preview();
-        self.dialog = Some(Dialog::PlotStyles);
+        self.show(&WINDOW);
     }
 
     /// What `cad.plotstyles.import` makes of the chosen table (nothing written).

@@ -30,4 +30,11 @@ pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::text_tools::TEXT_CHECK,
     &crate::leader_tools::LEADER_ALIGN,
     &crate::leader_tools::LEADER_STYLES,
+    &crate::sheet_details_window::WINDOW,
+    &crate::plot_styles_window::WINDOW,
+    &crate::review_window::WINDOW,
+    &crate::standard_install::WINDOW,
+    &crate::tables::extract::WINDOW,
+    &crate::tables::insert::WINDOW,
+    &crate::tables::editor::WINDOW,
 ];

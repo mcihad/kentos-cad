@@ -209,8 +209,8 @@ fn drawing(app: &mut App) -> Plan {
 fn formulas(app: &mut App) {
     let plan = drawing(app);
     let _ = app.open_table_editor(Slot(plan.cost));
-    let _ = app.update(Message::TableEditor(Edit::Cell(4, 3)));
-    let _ = app.update(Message::TableEditor(Edit::Release));
+    let _ = app.update(crate::tables::editor::msg(Edit::Cell(4, 3)));
+    let _ = app.update(crate::tables::editor::msg(Edit::Release));
 }
 
 /// The linked table selected: Öznitelikler's source rows, the block schedule beside it.

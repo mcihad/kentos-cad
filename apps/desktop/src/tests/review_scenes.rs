@@ -116,11 +116,11 @@ fn install(app: &mut App) {
     let doc = Document::new(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     crate::files_testing::make_cad(app);
-    let _ = app.update(Message::StandardInstall(crate::standard_install::Event::Open));
+    let _ = app.update(crate::standard_install::msg(crate::standard_install::Event::Open));
     use crate::standard_install::{Choice, Event as I};
     use kentos_commands::{StandardInstallAction as A, StandardResourceKind as K};
-    let _ = app.update(Message::StandardInstall(I::Pick(K::LineType, "GAZ".into(), Choice(A::RenameIncoming))));
-    let _ = app.update(Message::StandardInstall(I::Pick(K::TextStyle, "A-NOT".into(), Choice(A::Replace))));
+    let _ = app.update(crate::standard_install::msg(I::Pick(K::LineType, "GAZ".into(), Choice(A::RenameIncoming))));
+    let _ = app.update(crate::standard_install::msg(I::Pick(K::TextStyle, "A-NOT".into(), Choice(A::Replace))));
 }
 
 /// docs/adr/1100 §6: the library cases' drawing (two office standards naming blocks of `kentos-ofis` and sheet
@@ -137,11 +137,11 @@ fn install_library(app: &mut App) {
     let doc = Document::from_v2(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     crate::files_testing::make_cad(app);
-    let _ = app.update(Message::StandardInstall(crate::standard_install::Event::Open));
+    let _ = app.update(crate::standard_install::msg(crate::standard_install::Event::Open));
     use crate::standard_install::{Choice, Event as I};
     use kentos_commands::{StandardInstallAction as A, StandardResourceKind as K};
-    let _ = app.update(Message::StandardInstall(I::Pick(K::Block, "KAPI".into(), Choice(A::Replace))));
-    let _ = app.update(Message::StandardInstall(I::Pick(K::SheetTemplate, "sys:cad-mimari".into(), Choice(A::Replace))));
+    let _ = app.update(crate::standard_install::msg(I::Pick(K::Block, "KAPI".into(), Choice(A::Replace))));
+    let _ = app.update(crate::standard_install::msg(I::Pick(K::SheetTemplate, "sys:cad-mimari".into(), Choice(A::Replace))));
 }
 
 /// docs/adr/1126 §6: the table style cases' drawing (two office standards' table styles, a differing CETVEL that two
@@ -157,10 +157,10 @@ fn install_tables(app: &mut App) {
     let doc = Document::new(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     crate::files_testing::make_cad(app);
-    let _ = app.update(Message::StandardInstall(crate::standard_install::Event::Open));
+    let _ = app.update(crate::standard_install::msg(crate::standard_install::Event::Open));
     use crate::standard_install::{Choice, Event as I};
     use kentos_commands::{StandardInstallAction as A, StandardResourceKind as K};
-    let _ = app.update(Message::StandardInstall(I::Pick(K::TableStyle, "CETVEL".into(), Choice(A::Replace))));
+    let _ = app.update(crate::standard_install::msg(I::Pick(K::TableStyle, "CETVEL".into(), Choice(A::Replace))));
 }
 
 pub(crate) fn install_scenes() -> Vec<Scene> {
@@ -168,18 +168,18 @@ pub(crate) fn install_scenes() -> Vec<Scene> {
         ("standart-tablo-kur", install_tables),
         ("standart-tablo-kuruldu", |app| {
             install_tables(app);
-            let _ = app.update(Message::StandardInstall(crate::standard_install::Event::Install));
+            let _ = app.update(crate::standard_install::msg(crate::standard_install::Event::Install));
             let _ = app.update(Message::DialogClosed);
         }),
         ("standart-kaynak-kur", install),
         ("standart-kaynak-kuruldu", |app| {
             install(app);
-            let _ = app.update(Message::StandardInstall(crate::standard_install::Event::Install));
+            let _ = app.update(crate::standard_install::msg(crate::standard_install::Event::Install));
         }),
         ("standart-kitaplik-kur", install_library),
         ("standart-kitaplik-kuruldu", |app| {
             install_library(app);
-            let _ = app.update(Message::StandardInstall(crate::standard_install::Event::Install));
+            let _ = app.update(crate::standard_install::msg(crate::standard_install::Event::Install));
             let _ = app.update(Message::DialogClosed);
         }),
     ]

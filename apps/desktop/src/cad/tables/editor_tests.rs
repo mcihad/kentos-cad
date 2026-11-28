@@ -23,7 +23,7 @@ pub(crate) fn table_app() -> (App, kentos_domain::Slot) {
 }
 
 fn send(app: &mut App, e: Edit) {
-    let _ = app.update(Message::TableEditor(e));
+    let _ = app.update(crate::tables::editor::msg(e));
 }
 
 fn cells(app: &App, slot: kentos_domain::Slot) -> Vec<Vec<String>> {

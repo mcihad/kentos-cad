@@ -178,15 +178,15 @@ fn detail_window(app: &mut App) {
         if app.sheet_details.is_none() {
             let _ = app.run("sheet.details");
         } else {
-            let _ = app.update(Message::SheetDetails(D::FromSelection));
+            let _ = app.update(crate::sheet_details_window::msg(D::FromSelection));
         }
         let k = app.sheet_details.as_ref().map_or(0, |s| s.details.len().saturating_sub(1));
-        let _ = app.update(Message::SheetDetails(D::Ratio(k, ratio)));
+        let _ = app.update(crate::sheet_details_window::msg(D::Ratio(k, ratio)));
     };
     add(app, 1, at(1.0, 1.0));
-    let _ = app.update(Message::SheetDetails(D::Name(0, "Bulon".into())));
+    let _ = app.update(crate::sheet_details_window::msg(D::Name(0, "Bulon".into())));
     add(app, 3, at(1.0, 5.0));
-    let _ = app.update(Message::SheetDetails(D::Name(1, "Levha".into())));
+    let _ = app.update(crate::sheet_details_window::msg(D::Name(1, "Levha".into())));
     let olcu = app
         .document
         .as_ref()
@@ -206,10 +206,10 @@ fn detail_window(app: &mut App) {
             ids.iter().position(|l| l == "olcu").unwrap_or(0)
         })
         .unwrap_or(0);
-    let _ = app.update(Message::SheetDetails(D::Freeze(olcu)));
+    let _ = app.update(crate::sheet_details_window::msg(D::Freeze(olcu)));
     add(app, 2, at(1.0, 100.0));
-    let _ = app.update(Message::SheetDetails(D::Name(2, "Genel".into())));
+    let _ = app.update(crate::sheet_details_window::msg(D::Name(2, "Genel".into())));
     crate::elevation_scenes::select(app, &[kentos_domain::Slot(4)]);
-    let _ = app.update(Message::SheetDetails(D::FromTable));
-    let _ = app.update(Message::SheetDetails(D::Choose(1)));
+    let _ = app.update(crate::sheet_details_window::msg(D::FromTable));
+    let _ = app.update(crate::sheet_details_window::msg(D::Choose(1)));
 }

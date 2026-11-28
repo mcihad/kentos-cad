@@ -22,7 +22,8 @@ use kentos_ui::widget::{
 };
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words;
 
 /// Which notes the table shows.
@@ -102,8 +103,41 @@ pub enum Event {
     Select,
 }
 
-fn msg(event: Event) -> Message {
-    Message::ReviewNotes(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct ReviewNotesWindow;
+pub static WINDOW: ReviewNotesWindow = ReviewNotesWindow;
+
+impl DialogWindow for ReviewNotesWindow {
+    fn id(&self) -> &'static str {
+        "review_notes"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        "ReviewNotes".to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> iced::Element<'a, Message> {
+        app.review_notes_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> iced::Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.review_notes_event(event),
+            None => iced::Task::none(),
+        }
+    }
+
+    fn control(
+        &self,
+        _app: &App,
+        _control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        Err("ReviewNotes penceresi izden yanıtlanamıyor".to_owned())
+    }
 }
 
 /// Now as UTC ISO 8601 (`2026-11-05T18:30:00Z`), from the system clock: the host gives the note its time.
@@ -207,7 +241,7 @@ impl App {
             chosen: first,
             ..Window::default()
         });
-        self.dialog = Some(Dialog::ReviewNotes);
+        self.show(&WINDOW);
     }
 
     pub(crate) fn review_listed(&self) -> kentos_commands::ReviewNotesListed {

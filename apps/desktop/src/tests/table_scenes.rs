@@ -18,7 +18,7 @@ use kentos_domain::Slot;
 use kentos_geometry_core::ops::table::ScheduleKind;
 use kentos_interaction::table;
 
-use crate::app::{App, Message};
+use crate::app::App;
 use crate::files_testing::make_cad;
 use crate::tables::editor::Event as Edit;
 use crate::tables::insert::{Event as Insert, Lines, Source};
@@ -193,22 +193,22 @@ fn insert(app: &mut App, source: Source) {
     drawn(app);
     app.selection.set([1, 2, 3, 4, 5, 6, 7].map(Slot));
     run(app, "table.insert");
-    let _ = app.update(Message::TableInsert(Insert::Source(source)));
+    let _ = app.update(crate::tables::insert::msg(Insert::Source(source)));
 }
 
 fn insert_areas(app: &mut App) {
     insert(app, Source::Areas);
-    let _ = app.update(Message::TableInsert(Insert::Frame(true)));
+    let _ = app.update(crate::tables::insert::msg(Insert::Frame(true)));
 }
 
 fn insert_coordinates(app: &mut App) {
     insert(app, Source::Coordinates);
-    let _ = app.update(Message::TableInsert(Insert::Lines(Lines::Rows)));
+    let _ = app.update(crate::tables::insert::msg(Insert::Lines(Lines::Rows)));
 }
 
 fn insert_attributes(app: &mut App) {
     insert(app, Source::Attributes);
-    let _ = app.update(Message::TableInsert(Insert::Lines(Lines::All)));
+    let _ = app.update(crate::tables::insert::msg(Insert::Lines(Lines::All)));
 }
 
 fn insert_blank(app: &mut App) {
@@ -218,7 +218,7 @@ fn insert_blank(app: &mut App) {
 /// Yerleştir: the area schedule hangs from the pointer above the parcels.
 fn placing(app: &mut App) {
     insert_areas(app);
-    let _ = app.update(Message::TableInsert(Insert::Place));
+    let _ = app.update(crate::tables::insert::msg(Insert::Place));
     hover(app, [50.0, 35.0]);
 }
 
@@ -227,11 +227,11 @@ fn editing(app: &mut App) {
     drawn(app);
     let slot = table_slot(app);
     let _ = app.open_table_editor(slot);
-    let _ = app.update(Message::TableEditor(Edit::Cell(1, 1)));
-    let _ = app.update(Message::TableEditor(Edit::Release));
+    let _ = app.update(crate::tables::editor::msg(Edit::Cell(1, 1)));
+    let _ = app.update(crate::tables::editor::msg(Edit::Release));
     app.modifiers = iced::keyboard::Modifiers::SHIFT;
-    let _ = app.update(Message::TableEditor(Edit::Cell(2, 2)));
-    let _ = app.update(Message::TableEditor(Edit::Release));
+    let _ = app.update(crate::tables::editor::msg(Edit::Cell(2, 2)));
+    let _ = app.update(crate::tables::editor::msg(Edit::Release));
     app.modifiers = iced::keyboard::Modifiers::default();
 }
 
@@ -272,12 +272,12 @@ fn a_table_from_a_file_is_linked_at_once() {
     let mut app = crate::app::App::boot(None).0;
     drawn(&mut app);
     run(&mut app, "table.insert");
-    let _ = app.update(Message::TableInsert(Insert::Source(Source::File)));
+    let _ = app.update(crate::tables::insert::msg(Insert::Source(Source::File)));
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/table/v1/files/noktali-virgul.csv");
     let bytes = std::fs::read(&path).expect("the file");
-    let _ = app.update(Message::TableInsert(Insert::FileRead(Some(("noktali-virgul.csv".into(), Some(path.clone()), bytes)))));
+    let _ = app.update(crate::tables::insert::msg(Insert::FileRead(Some(("noktali-virgul.csv".into(), Some(path.clone()), bytes)))));
     let before: Vec<Slot> = app.document.as_ref().unwrap().model.entities().map(|e| Slot(e.base().id)).collect();
-    let _ = app.update(Message::TableInsert(Insert::Place));
+    let _ = app.update(crate::tables::insert::msg(Insert::Place));
     crate::tools_scenes::click(&mut app, [80.0, 60.0]);
     let doc = &app.document.as_ref().unwrap().model;
     let table = doc

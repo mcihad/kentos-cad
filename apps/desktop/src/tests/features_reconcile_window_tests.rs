@@ -295,7 +295,7 @@ fn eşleştir_records_the_decisions_as_review_notes() {
     // İnceleme notları lists them, the chosen one with its record.
     let first = notes[0].clone();
     let _ = app.update(Message::Run("review.notes"));
-    let _ = app.update(Message::ReviewNotes(crate::review_window::Event::Pick(first.id.clone())));
+    let _ = app.update(crate::review_window::msg(crate::review_window::Event::Pick(first.id.clone())));
     let listed = app.review_listed();
     assert!(listed.notes.iter().filter(|n| n.note.decision.is_some()).all(|n| !n.stale));
     assert_eq!(
@@ -365,7 +365,7 @@ fn review_note_screens() {
         let first = app.document.as_ref().and_then(|d| d.model.settings().review_notes.first().map(|n| n.id.clone()));
         let _ = app.update(Message::Run("review.notes"));
         if let Some(id) = first {
-            let _ = app.update(Message::ReviewNotes(crate::review_window::Event::Pick(id)));
+            let _ = app.update(crate::review_window::msg(crate::review_window::Event::Pick(id)));
         }
         snapshot.settle(&mut app, App::view, &mut update);
         let file = out.join(format!("2-inceleme-notlari-{name}.png"));

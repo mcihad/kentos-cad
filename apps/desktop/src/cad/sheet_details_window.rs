@@ -27,7 +27,8 @@ use kentos_ui::theme::Tokens;
 use kentos_ui::widget::{Banner, Form, Switch};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::road_dialog::{self, RoadDialog, col, num};
 
 /// The window's title, which a trace names it by.
@@ -191,8 +192,41 @@ pub enum Event {
     Close,
 }
 
-fn msg(e: Event) -> Message {
-    Message::SheetDetails(e)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct SheetDetailsWindow;
+pub static WINDOW: SheetDetailsWindow = SheetDetailsWindow;
+
+impl DialogWindow for SheetDetailsWindow {
+    fn id(&self) -> &'static str {
+        "sheet_details"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> iced::Element<'a, Message> {
+        app.sheet_details_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> iced::Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.sheet_details_event(event),
+            None => iced::Task::none(),
+        }
+    }
+
+    fn control(
+        &self,
+        _app: &App,
+        _control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        Err("SheetDetails penceresi izden yanıtlanamıyor".to_owned())
+    }
 }
 
 /// The paper preview: each sheet the plan makes side by side, each detail's frame on it with its name.
@@ -288,7 +322,7 @@ impl App {
             self.sheet_details_add_selection();
         }
         self.sheet_details_preview();
-        self.dialog = Some(Dialog::SheetDetails);
+        self.show(&WINDOW);
     }
 
     /// The layer states of the drawing, by name, and its layers (not groups) by id and path.

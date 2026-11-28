@@ -27,7 +27,7 @@ pub(crate) fn table(name: &str) -> String {
 }
 
 fn send(app: &mut App, e: P) {
-    let _ = app.update(Message::PlotStyles(e));
+    let _ = app.update(crate::plot_styles_window::msg(e));
 }
 
 fn book(app: &App) -> Option<kentos_sheet::SheetBook> {
@@ -43,7 +43,12 @@ fn book(app: &App) -> Option<kentos_sheet::SheetBook> {
 fn the_window_previews_gives_a_pen_applies_and_one_undo_takes_it_back() {
     let mut app = app();
     let _ = app.update(Message::Run("sheet.plotStyles"));
-    assert_eq!(app.dialog, Some(Dialog::PlotStyles));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::plot_styles_window::WINDOW
+        )))
+    );
     send(&mut app, P::Picked(Some(table("siyah.ctb").into())));
     let w = app.plot_styles.as_ref().expect("open");
     let out = w.result.clone().expect("previewed").expect("plans");
