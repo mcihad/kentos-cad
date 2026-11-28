@@ -9,8 +9,13 @@ use kentos_ui::label;
 use kentos_ui::widget::Dialog as Frame;
 use kentos_ui::widget::tree_view::{Check, check_box};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::exchange::words::{self, Kind};
+
+/// The window as the shell knows it (dialogs.rs).
+pub static OVERLAP_LAYERS: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("overlap_layers", "OverlapLayers", App::overlap_layers_view)
+        .titled(|_| crate::overlap_layers_window::TITLE.to_owned());
 
 /// The window's title.
 pub const TITLE: &str = "Seçili katmanlarda önle";
@@ -27,7 +32,7 @@ impl App {
             })
         };
         if self.document.is_some() && !held(self) {
-            self.dialog = Some(Dialog::OverlapLayers);
+            self.show(&OVERLAP_LAYERS);
         }
     }
 

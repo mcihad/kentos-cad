@@ -1141,9 +1141,7 @@ impl App {
                 self.dialog = Some(Dialog::AnnotationStyles);
             }
             Some(Dialog::AnnotationStyles) => self.annotation_styles = None,
-            Some(Dialog::TableStyleDefs) => self.table_style_window = None,
             Some(Dialog::Xrefs | Dialog::XrefAttach) => self.xrefs = Default::default(),
-            Some(Dialog::TakeFrom) => self.take_from = None,
             Some(Dialog::Gis(gis::GisDialogKind::DataCompare)) => self.gis.data_compare = None,
             // A module's window keeps what it opened apart from the dialog (Kayıtlı ölçüleri denetle, cogo.rs).
             Some(Dialog::Module(d)) => {

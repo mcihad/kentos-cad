@@ -37,4 +37,12 @@ pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::tables::extract::WINDOW,
     &crate::tables::insert::WINDOW,
     &crate::tables::editor::WINDOW,
+    &crate::block_card::CARD,
+    &crate::block_parameter_groups::GROUPS,
+    &crate::block_type_values::TYPE_VALUES,
+    &crate::block_schedule::SCHEDULE,
+    &crate::map_crs::MAP_CRS,
+    &crate::overlap_layers_window::OVERLAP_LAYERS,
+    &crate::drawing_exchange::TAKE_FROM,
+    &crate::table_style_window::TABLE_STYLES,
 ];

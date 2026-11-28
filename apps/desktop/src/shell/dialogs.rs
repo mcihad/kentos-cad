@@ -59,18 +59,24 @@ pub trait DialogWindow: Sync + 'static {
     fn confirmed(&self, _app: &mut App) {}
 }
 
-/// A window said by its parts: its name, its view and where its messages go. For a feature whose several windows
-/// share one state and one kind of event (Alan ekle, Numarala and Yazı denetimi are one feature's), each window is a
-/// row of these and the feature's messages go through the first.
+/// A window said by its parts, a row of them: its name and its view, and what it has beyond them (where its messages
+/// go, its title, how a trace answers it, what it does when the shell closes it). For a window whose messages are
+/// its feature's own (`Message::Blocks`…) and for a feature whose several windows share one state and one kind of
+/// event, whose messages go through its first window.
 pub struct Plain {
     id: &'static str,
-    /// What a usage trace calls the window, and what it is refused in the name of: the traces do not answer it.
+    /// What a usage trace calls the window when it has no title of its own, and what it is refused in the name of.
     name: &'static str,
     view: for<'a> fn(&'a App) -> Element<'a, Message>,
-    event: fn(&mut App, DialogEvent) -> Task<Message>,
+    event: Option<fn(&mut App, DialogEvent) -> Task<Message>>,
+    title: Option<fn(&App) -> String>,
+    control: Option<fn(&App, Control<'_>) -> Result<Option<Message>, String>>,
+    closed: Option<fn(&mut App)>,
+    escape_closes: bool,
 }
 
 impl Plain {
+    /// A window whose messages come here as `Message::Dialog`.
     pub const fn new(
         id: &'static str,
         name: &'static str,
@@ -78,11 +84,54 @@ impl Plain {
         event: fn(&mut App, DialogEvent) -> Task<Message>,
     ) -> Self {
         Self {
+            event: Some(event),
+            ..Self::shown(id, name, view)
+        }
+    }
+
+    /// A window whose messages are its feature's own: the shell only shows it.
+    pub const fn shown(
+        id: &'static str,
+        name: &'static str,
+        view: for<'a> fn(&'a App) -> Element<'a, Message>,
+    ) -> Self {
+        Self {
             id,
             name,
             view,
-            event,
+            event: None,
+            title: None,
+            control: None,
+            closed: None,
+            escape_closes: false,
         }
+    }
+
+    /// With a title of its own, as a usage trace names it.
+    pub const fn titled(mut self, title: fn(&App) -> String) -> Self {
+        self.title = Some(title);
+        self
+    }
+
+    /// With what a usage trace's `control` on the window sends.
+    pub const fn answered(
+        mut self,
+        control: fn(&App, Control<'_>) -> Result<Option<Message>, String>,
+    ) -> Self {
+        self.control = Some(control);
+        self
+    }
+
+    /// With what goes when the shell closes the window.
+    pub const fn closing(mut self, closed: fn(&mut App)) -> Self {
+        self.closed = Some(closed);
+        self
+    }
+
+    /// Esc in a text box of the window closes it.
+    pub const fn escapes(mut self) -> Self {
+        self.escape_closes = true;
+        self
     }
 }
 
@@ -91,8 +140,11 @@ impl DialogWindow for Plain {
         self.id
     }
 
-    fn title(&self, _app: &App) -> String {
-        self.name.to_owned()
+    fn title(&self, app: &App) -> String {
+        match self.title {
+            Some(title) => title(app),
+            None => self.name.to_owned(),
+        }
     }
 
     fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
@@ -100,11 +152,27 @@ impl DialogWindow for Plain {
     }
 
     fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
-        (self.event)(app, event)
+        match self.event {
+            Some(to) => to(app, event),
+            None => Task::none(),
+        }
     }
 
-    fn control(&self, _app: &App, _control: Control<'_>) -> Result<Option<Message>, String> {
-        Err(format!("{} penceresi izden yanıtlanamıyor", self.name))
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        match self.control {
+            Some(answer) => answer(app, control),
+            None => Err(format!("{} penceresi izden yanıtlanamıyor", self.name)),
+        }
+    }
+
+    fn closed(&self, app: &mut App) {
+        if let Some(closed) = self.closed {
+            closed(app);
+        }
+    }
+
+    fn escape_closes(&self) -> bool {
+        self.escape_closes
     }
 }
 

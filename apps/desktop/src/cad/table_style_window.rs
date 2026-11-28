@@ -21,8 +21,19 @@ use kentos_interaction::Level;
 use kentos_ui::widget::Form;
 use kentos_ui::widget::segmented::Segmented;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::road_dialog::{self, RoadDialog, col, num};
+
+/// The window as the shell knows it (dialogs.rs).
+pub static TABLE_STYLES: crate::dialogs::Plain = crate::dialogs::Plain::shown(
+    "table_style_defs",
+    "TableStyleDefs",
+    App::table_style_window_view,
+)
+.titled(|_| crate::table_style_window::TITLE.to_owned())
+.closing(|app| {
+    app.table_style_window = None;
+});
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Tablo stilleri";
@@ -232,7 +243,7 @@ impl App {
                 typed: HashMap::new(),
                 usage: usage(&doc.model),
             });
-            self.dialog = Some(Dialog::TableStyleDefs);
+            self.show(&TABLE_STYLES);
             return Task::none();
         }
         if matches!(event, Event::Close) {

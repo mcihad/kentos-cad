@@ -18,8 +18,13 @@ use kentos_ui::widget::segmented::Segmented;
 use kentos_ui::widget::table::{self, Table};
 use kentos_ui::widget::{Dialog as Frame, Menu};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::exchange::words::{self, Kind};
+
+/// The window as the shell knows it (dialogs.rs).
+pub static SCHEDULE: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("block_schedule", "BlockSchedule", App::block_schedule_view)
+        .titled(|_| crate::block_schedule::SCHEDULE_TITLE.to_owned());
 
 /// The window's title, which a trace names it by.
 pub const SCHEDULE_TITLE: &str = "Blok çizelgesi";
@@ -105,7 +110,7 @@ impl App {
             counts: Err(String::new()),
             found: Err(String::new()),
         });
-        self.dialog = Some(Dialog::BlockSchedule);
+        self.show(&SCHEDULE);
         self.block_schedule_run();
     }
 

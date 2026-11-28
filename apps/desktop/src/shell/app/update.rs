@@ -662,7 +662,7 @@ impl App {
             Message::PointCalc(kind) => return self.start_point_calc(kind),
             Message::MapCrs(choose) => self.choose_map(choose),
             Message::MapCrsClose => {
-                if self.dialog == Some(crate::app::Dialog::MapCrs) {
+                if self.shows(&crate::map_crs::MAP_CRS) {
                     self.dialog = None;
                 }
             }
@@ -1009,7 +1009,7 @@ impl App {
             Message::OverlapLayer(id) => self.toggle_overlap_layer(id),
             Message::OverlapLayersMode => self.choose_overlap(kentos_interaction::Overlap::Layers),
             Message::OverlapLayersDone => {
-                if self.dialog == Some(crate::app::Dialog::OverlapLayers) {
+                if self.shows(&crate::overlap_layers_window::OVERLAP_LAYERS) {
                     self.dialog = None;
                 }
             }

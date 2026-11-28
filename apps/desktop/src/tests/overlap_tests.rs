@@ -193,7 +193,7 @@ fn the_ribbon_s_layered_mode_asks_its_layers() {
     assert!(app.overlap_layers.is_empty());
     let _ = app.run("draft.overlap.layers");
     assert_eq!(app.draft.overlap, Overlap::Layers);
-    assert_eq!(app.dialog, Some(crate::app::Dialog::OverlapLayers), "the layers asked");
+    assert_eq!(app.dialog, Some(crate::app::Dialog::Own(crate::dialogs::Shown(&crate::overlap_layers_window::OVERLAP_LAYERS))), "the layers asked");
     let ids: Vec<String> = app
         .document
         .as_ref()

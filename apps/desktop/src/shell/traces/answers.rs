@@ -58,10 +58,6 @@ impl App {
             Dialog::Gis(gis::GisDialogKind::AttributeValues) => {
                 crate::attribute_values::VALUES_TITLE.to_owned()
             }
-            Dialog::BlockCard => crate::block_card::CARD_TITLE.to_owned(),
-            Dialog::BlockParameterGroups => crate::block_parameter_groups::TITLE.to_owned(),
-            Dialog::BlockTypeValues => crate::block_type_values::TITLE.to_owned(),
-            Dialog::BlockSchedule => crate::block_schedule::SCHEDULE_TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::LayerMerge) => {
                 crate::layer_merge::MERGE_TITLE.to_owned()
             }
@@ -137,7 +133,6 @@ impl App {
             Dialog::Gis(gis::GisDialogKind::Domains) => crate::forms::domains::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::FormAudit) => crate::forms::audit::TITLE.to_owned(),
             Dialog::AnnotationStyles => self.annotation_styles_title().to_owned(),
-            Dialog::TableStyleDefs => crate::table_style_window::TITLE.to_owned(),
             Dialog::Xrefs => crate::xrefs_window::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::FeaturesCode) => {
                 crate::features_window::TITLE.to_owned()
@@ -145,7 +140,6 @@ impl App {
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade) => {
                 crate::grade_window::TITLE.to_owned()
             }
-            Dialog::OverlapLayers => crate::overlap_layers_window::TITLE.to_owned(),
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::ProjectGraph) => {
                 crate::project_graph_window::TITLE.to_owned()
             }
@@ -153,7 +147,6 @@ impl App {
                 crate::features_reconcile_window::TITLE.to_owned()
             }
             Dialog::Gis(gis::GisDialogKind::Impact) => crate::impact_window::TITLE.to_owned(),
-            Dialog::MapCrs => crate::map_crs::TITLE.to_owned(),
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SheetContours) => {
                 crate::sheet_contours_window::TITLE.to_owned()
             }
@@ -164,7 +157,6 @@ impl App {
                 crate::stockpile_window::TITLE.to_owned()
             }
             Dialog::XrefAttach => crate::xrefs_window::ATTACH_TITLE.to_owned(),
-            Dialog::TakeFrom => crate::drawing_exchange::TAKE_TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::DataCompare) => {
                 crate::data_compare::COMPARE_TITLE.to_owned()
             }
@@ -281,7 +273,6 @@ impl App {
             Some(Dialog::Gis(gis::GisDialogKind::Domains)) => self.domains_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::FormAudit)) => self.form_audit_control(control),
             Some(Dialog::AnnotationStyles) => self.annotation_styles_control(control),
-            Some(Dialog::TakeFrom) => self.take_from_control(control),
             Some(Dialog::Xrefs | Dialog::XrefAttach) => self.xrefs_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::FeaturesCode)) => {
                 self.features_code_control(control)

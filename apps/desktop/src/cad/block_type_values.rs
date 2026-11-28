@@ -1,5 +1,5 @@
 //! Shared drawing-type values and explicit scope migration, using cad.blocks.edit (ADR 0863).
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::exchange::words::{self, Kind};
 use crate::properties::rows::params::{bounds, shown, typed};
 use iced::widget::{Column, container, row, text};
@@ -11,6 +11,14 @@ use kentos_interaction::{Format, Level};
 use kentos_native_application::{ExecutionContext, blocks_edit};
 use kentos_ui::widget::{Dialog as Frame, Select, select::Choice};
 use std::collections::BTreeMap;
+
+/// The window as the shell knows it (dialogs.rs).
+pub static TYPE_VALUES: crate::dialogs::Plain = crate::dialogs::Plain::shown(
+    "block_type_values",
+    "BlockTypeValues",
+    App::block_type_values_view,
+)
+.titled(|_| crate::block_type_values::TITLE.to_owned());
 
 pub const TITLE: &str = "Tip değerleri";
 #[derive(Debug, Clone)]
@@ -164,7 +172,7 @@ impl App {
                 .count(),
             refused: None,
         });
-        self.dialog = Some(Dialog::BlockTypeValues);
+        self.show(&TYPE_VALUES);
     }
     pub(crate) fn block_type_values_event(&mut self, event: Event) -> Task<Message> {
         let Some(w) = self.block_type_values.as_mut() else {

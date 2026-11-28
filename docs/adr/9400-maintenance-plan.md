@@ -327,6 +327,11 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     kur, Veri çıkarımı, Tablo ekle, Tablo düzenleyici); betik iç içe modüldeki pencereyi de bulur
     (`tables::insert`). Arayüzde 32 pencere var; `Dialog` 57, `Message` 160 kol. Tablo ekle penceresinin
     resmi çekildi ve bakıldı.
+  - **Yedinci öbek (aynı gün):** sekiz pencere daha. İletileri özelliğin kendi iletisi olan pencerelerde
+    (`Message::Blocks` gibi; aynı ileti panelden de gelir) yalnız ekrandaki yer taşınır: `Dialog` kolu ile görünüm,
+    başlık, iz denetimi ve kapanış kolları gider, pencere bir `dialogs::Plain` satırı olur
+    (`Plain::shown(kimlik, ad, görünüm).titled(…).answered(…).closing(…)`); betiğin `--row` kipi bunu yapar.
+    Arayüzde 40 pencere var; `Dialog` 49 kol. Blok kartı penceresinin resmi çekildi ve bakıldı.
   - **Kalan:** `Dialog`'un kalan kolları ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
     gruplaması (BK-31) bu arayüzle birlikte yeniden değerlendirilir: pencere kabuğa hiç yazılmıyorsa gruplamaya
     gerek kalmayabilir.

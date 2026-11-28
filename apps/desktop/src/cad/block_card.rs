@@ -15,8 +15,13 @@ use kentos_native_application::{ExecutionContext, blocks_edit};
 use kentos_ui::icon::{Icon, icon};
 use kentos_ui::widget::Dialog as Frame;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::exchange::words::{self, Kind};
+
+/// The window as the shell knows it (dialogs.rs).
+pub static CARD: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("block_card", "BlockCard", App::block_card_view)
+        .titled(|_| crate::block_card::CARD_TITLE.to_owned());
 
 /// The window's title, which a trace names it by.
 pub const CARD_TITLE: &str = "Blok kartı";
@@ -216,7 +221,7 @@ impl App {
             about,
             refused: None,
         });
-        self.dialog = Some(Dialog::BlockCard);
+        self.show(&CARD);
     }
 
     pub(crate) fn block_card_event(&mut self, event: Event) -> Task<Message> {

@@ -9,6 +9,10 @@ A tool for the move alone: it goes when the last window has moved. After it: car
 `Dialog` import, a `Task` not imported), the window's tests and its picture.
 
     python3 scripts/dev/dialog_move.py Variant module prefix [Variant module prefix …]
+    python3 scripts/dev/dialog_move.py --row Variant STATIC id file module [… five each]
+
+`--row` is for a window whose messages are its feature's own (`Message::Blocks`…): only its place on screen moves,
+as a `dialogs::Plain` row written into `file` (under apps/desktop/src), which is the module `module`.
 """
 import re, sys, subprocess
 from pathlib import Path
@@ -144,7 +148,68 @@ impl DialogWindow for {type_name} {{
     lst.write_text(lt[:a] + 'pub(crate) static ALL: &[&dyn DialogWindow] = &[\n' + ''.join(f'    {r},\n' for r in rows) + lt[b:])
     print(f'{variant}: command {command}; title {title}; still named by hand in: {left}')
 
+def row(variant, static, ident, file, module):
+    """A window whose messages are its feature's own: only its place on screen moves. Its variant of Dialog and its
+    arms in the view, the traces and the closing go; `file` (the module `module`) takes a `dialogs::Plain` row."""
+    app = (D / 'shell/app.rs').read_text()
+    app, _ = take(app, r'(?:^    ///[^\n]*\n)*^    ' + variant + r',\n', f'Dialog::{variant}')
+    view = (D / 'shell/view.rs').read_text()
+    view, m = take(view, r'^\s+Asking::' + variant + r' => self\.(\w+)\(\),\n', 'the view arm')
+    parts = [f'crate::dialogs::Plain::shown("{ident}", "{variant}", App::{m.group(1)})']
+    ans = (D / 'shell/traces/answers.rs').read_text()
+    if re.search(r'^\s+Dialog::' + variant + r' => ', ans, re.M):
+        ans, m = take(ans, r'^\s+Dialog::' + variant + r' => ([^\n]+),\n', 'the title arm')
+        title = m.group(1)
+        parts.append(f'.titled(|{"app" if "self." in title else "_"}| {title.replace("self.", "app.")})')
+    if re.search(r'^\s+Some\(Dialog::' + variant + r'\) => ', ans, re.M):
+        ans, m = take(ans, r'^\s+Some\(Dialog::' + variant + r'\) => self\.(\w+)\(control\),\n', 'the control arm')
+        parts.append(f'.answered(App::{m.group(1)})')
+    closing = D / 'shell/cloud/mod.rs'
+    ct = closing.read_text()
+    closes = re.findall(r'^(\s+Some\(Dialog::' + variant + r'\)( if [^=]+)? => ([^\n{]+),\n)', ct, re.M)
+    if len(closes) == 1 and not closes[0][1]:
+        ct = ct.replace(closes[0][0], '', 1)
+        body = closes[0][2].replace('self.', 'app.')
+        parts.append('.closing(|app| ' + (('{ ' + body + '; }') if ' = ' in body else body) + ')')
+    elif closes or re.search(r'Dialog::' + variant + r'\b', ct):
+        print(f'{variant}: its closing is not one plain arm; left in shell/cloud/mod.rs')
+    wf = D / file
+    w = wf.read_text()
+    last_use = [m for m in re.finditer(r'^use [^;]+;\n', w, re.M)][-1]
+    decl = f'\n/// The window as the shell knows it (dialogs.rs).\npub static {static}: crate::dialogs::Plain = ' + '\n    '.join(parts) + ';\n'
+    w = w[:last_use.end()] + decl + w[last_use.end():]
+    wf.write_text(w)
+    (D / 'shell/app.rs').write_text(app)
+    (D / 'shell/view.rs').write_text(view)
+    (D / 'shell/traces/answers.rs').write_text(ans)
+    closing.write_text(ct)
+    left = []
+    for base in ('apps/desktop/src', 'apps/desktop-arch/src', 'apps/desktop-cbs/src', 'apps/desktop-map/src', 'apps/desktop-road/src', 'apps/kentos-cad'):
+        for f in (R / base).rglob('*.rs'):
+            x = f.read_text()
+            if not re.search(r'(Dialog|Asking)::' + variant + r'\b', x):
+                continue
+            here = f == wf
+            name = static if here else f'crate::{module}::{static}'
+            x2 = re.sub(r'self\.dialog = Some\((?:crate::app::)?Dialog::' + variant + r'\);', f'self.show(&{name});', x)
+            x2 = re.sub(r'(\w+)\.dialog == Some\((?:crate::app::)?Dialog::' + variant + r'\)', r'\1.shows(&' + name + ')', x2)
+            x2 = re.sub(r'matches!\(\s*(\w+)\.dialog,\s*Some\((?:crate::app::)?Dialog::' + variant + r'\)\s*\)', r'\1.shows(&' + name + ')', x2)
+            x2 = re.sub(r'((?:crate::app::)?)Dialog::' + variant + r'\b', r'\1Dialog::Own(crate::dialogs::Shown(&' + name + '))', x2)
+            if x2 != x:
+                f.write_text(x2)
+            if re.search(r'(Dialog|Asking)::' + variant + r'\b', x2):
+                left.append(str(f.relative_to(R)))
+    lst = D / 'dialog_list.rs'
+    lt = lst.read_text()
+    lst.write_text(lt.replace('];', f'    &crate::{module}::{static},\n];'))
+    print(f'{variant}: ' + ' '.join(parts)[:150] + f'; still named by hand in: {left}')
+
+
 if __name__ == '__main__':
     args = sys.argv[1:]
-    for i in range(0, len(args), 3):
-        move(*args[i:i + 3])
+    if args and args[0] == '--row':
+        for i in range(1, len(args), 5):
+            row(*args[i:i + 5])
+    else:
+        for i in range(0, len(args), 3):
+            move(*args[i:i + 3])

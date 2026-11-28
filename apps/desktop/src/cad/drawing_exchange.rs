@@ -24,9 +24,18 @@ use kentos_ui::widget::{Dialog as Frame, Elided};
 use kentos_ui::{label, style};
 use serde_json::Value;
 
-use crate::app::{App, Dialog, Message, Picker};
+use crate::app::{App, Message, Picker};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The window as the shell knows it (dialogs.rs).
+pub static TAKE_FROM: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("take_from", "TakeFrom", App::take_from_view)
+        .titled(|_| crate::drawing_exchange::TAKE_TITLE.to_owned())
+        .answered(App::take_from_control)
+        .closing(|app| {
+            app.take_from = None;
+        });
 
 /// The window's title, which a trace names it by.
 pub const TAKE_TITLE: &str = "Başka çizimden al";
@@ -497,7 +506,7 @@ impl App {
             rows,
             same: SameName::Skip,
         });
-        self.dialog = Some(Dialog::TakeFrom);
+        self.show(&TAKE_FROM);
     }
 
     /// Whether the program works with a section's kind (docs/adr/0802): blocks and the annotation styles
@@ -1006,7 +1015,7 @@ mod tests {
     fn the_window_lists_what_the_other_drawing_offers_the_settings_unchecked() {
         let mut app = app(crate::traces::folder().join("altyapi-projesi.kcad"));
         run(&mut app, "file.takeFrom");
-        assert_eq!(app.dialog, Some(Dialog::TakeFrom));
+        assert!(app.shows(&super::TAKE_FROM));
         let w = app.take_from.as_ref().expect("the window");
         // In the rule's order (the window shows them by section).
         let rows: Vec<(&str, bool)> = w.rows.iter().map(|r| (r.words.as_str(), r.same)).collect();

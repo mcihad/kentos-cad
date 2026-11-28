@@ -391,7 +391,10 @@ düzenlenir.
     yanıtlamadığı pencere eski adını ve ret sözünü korur. Arayüzde 25 pencere var.
   - [x] Altıncı öbek: yedi pencere (Pafta ayrıntıları, Çizim stilleri, İnceleme notları, Standart kur, Veri
     çıkarımı, Tablo ekle, Tablo düzenleyici). Arayüzde 32 pencere var.
-  - [ ] Kalan pencereler öbek öbek (her öbek bir commit): `Dialog`'da 57 kol, `Message`'da 160 kol kaldı.
+  - [x] Yedinci öbek: sekiz pencere (Blok kartı, Parametre grupları, Tip değerleri, Blok çizelgesi, Harita
+    sistemi, Çakışan katmanlar, Başka çizimden al, Tablo stilleri): iletileri özelliğin kendi iletisi olan pencerenin
+    yalnız ekrandaki yeri taşınır (betiğin `--row` kipi, `dialogs::Plain` satırı). Arayüzde 40 pencere var.
+  - [ ] Kalan pencereler öbek öbek (her öbek bir commit): `Dialog`'da 49 kol, `Message`'da 160 kol kaldı.
     Düz biçimde olup ileti adı ya da durumu ortak olanlar (TakeFrom, Scene3d, BlockFind, ArrayFind, Exchange,
     BlockDefine, tablolar, Parametreler), sonra ötekiler (iç içe türler, birkaç kolu paylaşan durumlar) elle. Modül pencereleri de
     (`ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar).

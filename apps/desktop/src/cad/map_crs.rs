@@ -16,6 +16,11 @@ use kentos_ui::widget::{Menu, MenuButton, Tip, tip};
 use crate::app::{App, Message};
 use crate::crs;
 
+/// The window as the shell knows it (dialogs.rs).
+pub static MAP_CRS: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("map_crs", "MapCrs", App::map_crs_view)
+        .titled(|_| crate::map_crs::TITLE.to_owned());
+
 /// The window's title (GIS-054).
 pub const TITLE: &str = "Harita sistemi";
 
@@ -69,7 +74,7 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         }
-        self.dialog = Some(crate::app::Dialog::MapCrs);
+        self.show(&MAP_CRS);
     }
 
     /// Harita sistemi's window: the objects' system and the map's, each named; the project's own, the web map's and

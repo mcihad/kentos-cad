@@ -7,8 +7,16 @@ use kentos_interaction::Level;
 use kentos_native_application::{ExecutionContext, blocks_edit};
 use kentos_ui::widget::Dialog as Frame;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::exchange::words::{self, Kind};
+
+/// The window as the shell knows it (dialogs.rs).
+pub static GROUPS: crate::dialogs::Plain = crate::dialogs::Plain::shown(
+    "block_parameter_groups",
+    "BlockParameterGroups",
+    App::block_parameter_groups_view,
+)
+.titled(|_| crate::block_parameter_groups::TITLE.to_owned());
 
 pub const TITLE: &str = "Parametre grupları";
 
@@ -121,7 +129,7 @@ impl App {
             original: dynamic.clone(),
             refused: None,
         });
-        self.dialog = Some(Dialog::BlockParameterGroups);
+        self.show(&GROUPS);
     }
 
     pub(crate) fn block_parameter_groups_event(&mut self, event: Event) -> Task<Message> {
