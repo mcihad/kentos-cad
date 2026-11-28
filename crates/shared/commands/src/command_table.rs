@@ -543,6 +543,8 @@ macro_rules! command_table {
         }
     };
 }
+// The catalog's descriptors and the readers of its tests walk the rows too (`catalog::types`).
+#[cfg(feature = "schema")]
 pub(crate) use command_table;
 
 const DESKTOP: u8 = 0;

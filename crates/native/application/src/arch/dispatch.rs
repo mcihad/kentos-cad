@@ -1,16 +1,18 @@
-//! The command registry's part of architecture's commands (docs/adr/8054 §9): `arch_commands!` calls `crate::arch_dispatch::arch_arm!($command, $then, module, InputType)`
-//! for one of them, else gives `$else`. The registry (core/registry.rs) chains the parts; the handlers' names are
-//! resolved where the registry calls it.
+//! The command registry's part of architecture's commands (docs/adr/8054 §9): each command with its handler's module.
+//! How a part is read is in core/dispatch.rs.
 
+/// Architecture's commands.
+#[doc(hidden)]
+#[macro_export]
 macro_rules! arch_commands {
     ($command:expr, $then:ident, $else:expr) => {
-        crate::arch_dispatch::arch_rows!(
-            $command, $then, $else;
+        $crate::command_rows!(
+            arch_arm, $command, $then, $else;
             CAD_ARCH_IFC => arch_ifc;
             CAD_IFC_INSPECT => ifc_inspect;
             CAD_IFC_COMPARE => ifc_compare;
-            CAD_BCF_WRITE => bcf_write;
-            CAD_BCF_READ => bcf_read;
+            CAD_BCF_WRITE => bcf_exchange::write;
+            CAD_BCF_READ => bcf_exchange::read;
             CAD_WALLS_CREATE => walls_create;
             CAD_WALLS_RECTANGLE => walls_rectangle;
             CAD_WALLS_PARTITION => walls_partition;
@@ -75,7 +77,7 @@ macro_rules! arch_commands {
             CAD_SPACES_QUANTITIES => spaces_quantities;
             CAD_VIEWS_EDIT => views_edit;
             CAD_REVIEW_NOTES_EDIT => review_notes;
-            CAD_REVIEW_NOTES_LIST => review_notes_list;
+            CAD_REVIEW_NOTES_LIST => review_notes::list_cmd;
             // The building elements (moved from the core's part, docs/adr/8056 §1: they are architecture's).
             CAD_COLUMNS_DISTANCES => columns_distances;
             CAD_GRIDS_CREATE => grids_create;
@@ -88,37 +90,22 @@ macro_rules! arch_commands {
         )
     };
 }
-pub(crate) use arch_commands;
 
-/// The rows as a `match`: a command's id gives its arm, the input type being the command's own in the table of
-/// commands (`kentos_commands::inputs`); another id gives `$else`.
-macro_rules! arch_rows {
-    ($command:expr, $then:ident, $else:expr; $($id:ident => $module:ident;)*) => {
-        match $command {
-            $(kentos_commands::$id => crate::arch_dispatch::arch_arm!(
-                $command,
-                $then,
-                $module,
-                kentos_commands::inputs::$id
-            ),)*
-            _ => $else,
-        }
-    };
-}
-pub(crate) use arch_rows;
-
-/// One arm: the handler with `mod-arch` (docs/adr/8054 §11), else the answer that this build has no mimari commands.
-/// The handler's module is never named in a build without it.
+/// One arm: the handler with `mod-arch` (docs/adr/8054 §11), else the answer that this build leaves architecture's commands
+/// out. The handler's module is never named in a build without it.
 #[cfg(feature = "mod-arch")]
+#[doc(hidden)]
+#[macro_export]
 macro_rules! arch_arm {
-    ($command:expr, $then:ident, $module:ident, $input:ty) => {
-        $then!($module, $input)
+    ($then:ident, $handler:tt, $input:ty) => {
+        $crate::built_arm!($then, $handler, $input)
     };
 }
 #[cfg(not(feature = "mod-arch"))]
+#[doc(hidden)]
+#[macro_export]
 macro_rules! arch_arm {
-    ($command:expr, $then:ident, $module:ident, $input:ty) => {
-        Err(crate::registry::not_built($command, "mimari"))
+    ($then:ident, $handler:tt, $input:ty) => {
+        $then!(@left_out "mimari")
     };
 }
-pub(crate) use arch_arm;

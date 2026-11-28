@@ -1,8 +1,7 @@
 //! The shared product command cases (fixtures/commands/v1, docs/adr/0022,
-//! 0027, 0029, 0032, 0037, 0047, 0057, 0066) run against the desktop's handlers over the native document. The web
-//! runs the same files against its own handlers
-//! (apps/web/src/product/fixtures.test.ts); the format is in
-//! fixtures/commands/README.md.
+//! 0027, 0029, 0032, 0037, 0047, 0057, 0066) run against the desktop's handlers over the native document; the
+//! format is in fixtures/commands/README.md. Which handler runs a command, and with which input type, is the
+//! registry's to say (`kentos_native_application::by_command!`): the runner walks the same rows.
 //!
 //! JSON carries no NaN or ±∞: a step's `nonFinite` puts them into the typed
 //! input after it is read, at the paths the errors name.
@@ -12,39 +11,25 @@ mod inputs_core;
 mod inputs_gis;
 mod inputs_map;
 mod inputs_road;
-mod run_core;
-use run_core::core_cases;
-mod run_arch;
-use run_arch::arch_cases;
-mod run_map;
-use run_map::map_cases;
-mod run_gis;
-use run_gis::gis_cases;
-mod run_road;
-use run_road::road_cases;
 
-use kentos_native_application::entities_select::isolation;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
 use kentos_commands::ChangesetApply;
 use kentos_commands::{
-    AddressesDefine, AnnotationsScales, BlockId, BlocksDefine, BlocksEdit, CAD_BLOCKS_DEFINE,
-    CAD_BLOCKS_EDIT, CAD_ENTITIES_SET, DimensionsReassociate, EntitiesChamfer, EntitiesCreate,
-    EntitiesFillet, EntitiesOffset, EntitiesOrder, EntitiesSetProperties, EntitiesTrim,
-    FieldsUsage, HatchPatternsEdit, LabelsPin, LayersCompose, LayersContingents, LayersEdit,
-    LayersFilter, LayersFind, LayersIndexes, LayersInfo, LayersLabels, LayersRenderer, LayersRules,
-    LayersService, LayersSet, LayersStates, LayersSubtypes, LayersTable, LayersTime,
-    LayersTranslate, LibraryEdit, LineTypesEdit, NetworkDefine, NurbsCreate, OffsetBy,
-    ScenariosEdit, SettingsSet, SheetsCreate, SheetsEdit, SheetsFit, StandardsApply,
-    StandardsCheck, StylesEdit, StylesImpact, UcsSet, UcsTo, ViewsEdit, ViewsOp,
+    AddressesDefine, AnnotationsScales, BlockId, BlocksDefine, BlocksEdit, DimensionsReassociate,
+    EntitiesChamfer, EntitiesCreate, EntitiesFillet, EntitiesOffset, EntitiesOrder,
+    EntitiesSetProperties, EntitiesTrim, FieldsUsage, HatchPatternsEdit, LabelsPin, LayersCompose,
+    LayersContingents, LayersEdit, LayersFilter, LayersFind, LayersIndexes, LayersInfo,
+    LayersLabels, LayersRenderer, LayersRules, LayersService, LayersSet, LayersStates,
+    LayersSubtypes, LayersTable, LayersTime, LayersTranslate, LibraryEdit, LineTypesEdit,
+    NetworkDefine, OffsetBy, ScenariosEdit, SettingsSet, SheetsCreate, SheetsEdit, SheetsFit,
+    StandardsApply, StandardsCheck, StylesEdit, StylesImpact, UcsSet, UcsTo, ViewsEdit, ViewsOp,
 };
 use kentos_commands::{
-    ArcCreate, ArrayLayout, CAD_ARC_CREATE, CAD_CIRCLE_CREATE, CAD_ENTITIES_ARRAY,
-    CAD_ENTITIES_DELETE, CAD_ENTITIES_EDIT, CAD_ENTITIES_TRANSFORM, CAD_LINE_CREATE,
-    CAD_POINT_CREATE, CAD_POLYGON_CREATE, CAD_POLYLINE_CREATE, CircleCreate, DocumentSnapshotV1,
-    EntitiesArray, EntitiesDelete, EntitiesEdit, EntitiesTransform, EntityEdit, EntityGeometry,
-    LineCreate, PointCreate, PolygonCreate, PolylineCreate, Transform,
+    ArcCreate, ArrayLayout, CircleCreate, DocumentSnapshotV1, EntitiesArray, EntitiesDelete,
+    EntitiesEdit, EntitiesTransform, EntityEdit, EntityGeometry, LineCreate, PointCreate,
+    PolygonCreate, PolylineCreate, Transform,
 };
 use kentos_commands::{
     AttachmentsInspect, DomainsEdit, DomainsExport, FieldsMigrate, FormsAudit, FormsCompare,
@@ -59,195 +44,9 @@ use kentos_commands::{
     MeasuredPoint, UnitsChange,
 };
 use kentos_domain::{Document, Slot, Uuid};
-#[cfg(feature = "mod-arch")]
-use kentos_native_application::arch_exceptions;
-#[cfg(feature = "mod-arch")]
-use kentos_native_application::arch_recognize;
-#[cfg(feature = "mod-arch")]
-use kentos_native_application::arch_walk;
-use kentos_native_application::arrays_adopt;
-use kentos_native_application::arrays_find;
-use kentos_native_application::blocks_convert;
-use kentos_native_application::blocks_find;
-use kentos_native_application::datasets_edit;
-use kentos_native_application::dimensions_interior;
-use kentos_native_application::donut_create;
-use kentos_native_application::drawing_compare;
-use kentos_native_application::drawing_inspect;
-use kentos_native_application::fields_write;
-use kentos_native_application::gpkg_tiles::{read as gpkg_tiles_read, write as gpkg_tiles_write};
 #[cfg(feature = "mod-gis")]
-use kentos_native_application::layers_crs::{
-    assign as layers_crs_assign, reproject as layers_reproject,
-};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::mesh_areas::{profile as meshes_profile, region as meshes_region};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::meshes::{describe as meshes_describe, query as meshes_query};
-use kentos_native_application::pointcloud_areas::{
-    profile as pointclouds_profile, region as pointclouds_region,
-};
-use kentos_native_application::pointclouds::{
-    describe as pointclouds_describe, query as pointclouds_query,
-};
-use kentos_native_application::profile_files::{
-    import as profiles_import, list as profiles_list, migrate as profiles_migrate,
-    remove as profiles_remove,
-};
-use kentos_native_application::profiles::{apply as profiles_apply, check as profiles_check};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::records_page;
-use kentos_native_application::relations_edit;
-use kentos_native_application::sources::{
-    describe as sources_describe, edit as sources_edit, reconcile as sources_reconcile,
-    relate as sources_relate, sync as sources_sync,
-};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::sources_query;
-#[cfg(feature = "mod-arch")]
-use kentos_native_application::spaces_discover;
-#[cfg(feature = "mod-arch")]
-use kentos_native_application::spaces_number;
-#[cfg(feature = "mod-arch")]
-use kentos_native_application::spaces_separators;
-use kentos_native_application::standards::{
-    apply as standards_apply, check as standards_check, conflicts as standards_conflicts,
-    resolve as standards_resolve,
-};
-use kentos_native_application::standards_palettes;
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::time_query;
-use kentos_native_application::{
-    DESKTOP_COMMANDS, ExecutionContext, address_define, adjoin_cmd, annotations_scales,
-    annotations_write, arc, areas, array, blocks_define, blocks_edit, circle, constructions,
-    crs_transform, curves_construct, delete, dimensions_edit, dimensions_query,
-    dimensions_reassociate, edit, entities_chamfer, entities_extend, entities_fillet,
-    entities_flatten, entities_grade, entities_order, entities_pick, entities_raise,
-    entities_relate, entities_select, entities_trim, entities_vertex, fields_edit, fields_usage,
-    fonts_report, hatches_edit, labels_pin, labels_report, layers_indexes, layers_labels,
-    layers_renderer, layers_translate, leaders_edit, line, map_survey, map_survey_network,
-    map_work, map_work_restore, nurbs, objects_derive, offset, plot_styles_import, point,
-    points_construct, polygon, polygon_regular, polyline, profiles_carry, profiles_compare,
-    profiles_names, rectangle_create, revcloud_create, sector_create, set, settings_set,
-    shape_edits, sheets_create, sheets_details, sheets_edit, sheets_fit, sheets_levels, snap_find,
-    styles_edit, tables_edit, texts_check, texts_edit, transform, ucs_set, units_change,
-    zoning_check, zoning_draft, zoning_symbolize,
-};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::{
-    addresses_check, addresses_compare, addresses_normalize, images_clip, layer_classes,
-    layer_export, layers_columns, layers_compose, layers_contingents, layers_create, layers_data,
-    layers_edit, layers_filter, layers_find, layers_info, layers_migrate, layers_rows,
-    layers_rules, layers_service, layers_session, layers_set, layers_states, layers_subtypes,
-    layers_table, layers_time, linearref_define, network_define, scenarios_edit, scenarios_impact,
-    scenarios_record, time_version, topology_clean,
-};
-#[cfg(feature = "mod-arch")]
-use kentos_native_application::{
-    arch_audit, arch_form_answers, arch_ifc, arch_performance, casework_edit, casework_query,
-    casework_run, columns_distances, delivery_edit, element_types_edit, elevations_edit,
-    elevations_query, legends, levels_assign, materials_edit, modules_edit, modules_query, north,
-    opening_types_edit, openings_create, openings_distances, openings_edit, openings_query,
-    options_edit, options_query, revisions, sections_edit, sections_query, slabs_create,
-    slabs_edit, spaces_create, spaces_edit, spaces_quantities, underlay_check, underlay_edit,
-    views_edit, walls_create, walls_distances, walls_edit, walls_from_lines, walls_joins,
-    walls_partition, walls_rectangle, zoning_parcel,
-};
-#[cfg(feature = "mod-arch")]
-use kentos_native_application::{
-    arch_edit, beams_create, columns_create, grids_create, masses_create, railings_create,
-    ramps_create, roofs_create, stairs_create,
-};
-use kentos_native_application::{
-    arrays_edit, changeset, constraints_edit, constraints_query, create, curves_edit,
-    dimensions_create, divide, drawing_audit, entities_boundary, entities_break, entities_cleanup,
-    entities_copy, entities_explode, entities_hatch, entities_join, entities_lengthen,
-    entities_match, entities_paste, entities_reverse, file_import, file_import_csv,
-    file_import_dwg, file_import_fgb, file_import_geojson, file_import_gml, file_import_gpkg,
-    file_import_kml, file_import_parquet, file_import_pdf, file_import_shp, parameters_edit, qml,
-    sld, stretch,
-};
-#[cfg(feature = "mod-map")]
-use kentos_native_application::{
-    asbuilt_check, crs_factors, field_package, map_features, map_features_reconcile,
-    map_survey_edit, map_work_edit, orthophoto_check, orthophoto_compare, orthophoto_seamlines,
-    parcel_register, parcels, parcels_boundaries, parcels_check, pipes_check, pipes_profile,
-    pointcloud_network, pointcloud_overlap, pointcloud_place, pointcloud_register, readjustment,
-    readjustment_scope, readjustment_sheets, survey_adjust, survey_baselines, survey_points,
-};
-use kentos_native_application::{
-    assets_check, inserts_clip, navigator, rasters_georef, sheets_set, xrefs_edit, xrefs_list,
-};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::{
-    attachments_inspect, domains_edit, domains_export, fields_migrate, forms_audit, forms_compare,
-    forms_edit, forms_export, forms_fill, forms_import, forms_recompute, forms_sources,
-    forms_submit, forms_test, forms_transition, forms_validate, records, records_duplicate,
-    schema_describe,
-};
-use kentos_native_application::{
-    block_params, blocks_freeze, blocks_insert, blocks_proxy, blocks_query, blocks_replace,
-    file_import_block, hatch_patterns_edit, library_edit, line_types_edit, styles_impact,
-};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::{datasets_describe, joins_edit, joins_query};
-use kentos_native_application::{dimension_sets_create, dimension_sets_edit, dimension_sets_query};
-use kentos_native_application::{drawing_take, review_notes};
-#[cfg(feature = "terrain")]
-use kentos_native_application::{entities_drape, file_import_landxml};
-use kentos_native_application::{extract_run, extract_table};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::{gis_derivation, gis_detach, gis_takeback, maplibre};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::{images_edit, rasters_mosaic, rasters_reproject};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::{processing_batch, processing_run, processing_tools};
-#[cfg(feature = "mod-arch")]
-use kentos_native_application::{program_check, program_edit};
-#[cfg(feature = "mod-road")]
-use kentos_native_application::{
-    road_alignments_check, road_alignments_create, road_alignments_edit, road_alignments_fit,
-    road_alignments_impact, road_alignments_import, road_alignments_label, road_alignments_query,
-    road_corridors_daylights, road_corridors_draw, road_corridors_edit, road_corridors_preflight,
-    road_corridors_protected, road_corridors_query, road_corridors_water, road_culverts_closure,
-    road_culverts_draw, road_culverts_edit, road_culverts_hydraulics, road_culverts_query,
-    road_drainage, road_drainage_draw, road_guardrails_draw, road_guardrails_edit,
-    road_guardrails_query, road_hauls_approve, road_hauls_edit, road_hauls_network,
-    road_hauls_plan, road_hauls_query, road_hauls_trucks, road_ifc, road_junctions_clearance,
-    road_junctions_draw, road_junctions_edit, road_junctions_overlap, road_junctions_query,
-    road_junctions_tie, road_landxml, road_pay_edit, road_pay_query, road_platforms_draw,
-    road_platforms_edit, road_platforms_query, road_profiles_check, road_profiles_create,
-    road_profiles_draw, road_profiles_edit, road_profiles_fit, road_profiles_impact,
-    road_profiles_lengths, road_profiles_propose, road_profiles_query, road_profiles_sight,
-    road_project_edit, road_project_graph, road_project_produce, road_project_query,
-    road_project_rebuild, road_routes_draw, road_routes_find, road_scene, road_sections_draw,
-    road_sections_edit, road_sections_query, road_sheets, road_sheets_sections, road_stakeout,
-    road_stakeout_send, road_superelevations_check, road_superelevations_edit,
-    road_superelevations_query, road_superelevations_transitions, road_superelevations_widen,
-    road_swept, road_swept_draw, road_templates_edit, road_terrain_cloud, road_terrains_analysis,
-    road_terrains_compare, road_terrains_contours, road_terrains_coverage,
-    road_terrains_coverage_draw, road_terrains_create, road_terrains_cutfill,
-    road_terrains_density, road_terrains_edit, road_terrains_quality, road_terrains_query,
-    road_terrains_repair, road_terrains_section, road_terrains_sheet, road_terrains_sparse,
-    road_terrains_stockpile, road_terrains_zeroline, road_volumes_approve, road_volumes_compare,
-    road_volumes_edit, road_volumes_history, road_volumes_ledger, road_volumes_progress,
-    road_volumes_query, road_volumes_states, road_volumes_uncertainty, road_walls_draw,
-    road_walls_edit, road_walls_query, roads_edit,
-};
-use kentos_native_application::{schedules_create, schedules_edit, schedules_query};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::{sensors_ingest, sensors_latest};
-#[cfg(feature = "mod-arch")]
-use kentos_native_application::{
-    spaces_finish, templates_apply, viewmarks_create, viewmarks_edit, viewmarks_references,
-};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::{stac_host, stac_prepare, stac_search};
-use kentos_native_application::{subnetworks, subnetworks_update};
-#[cfg(feature = "mod-arch")]
-use kentos_native_application::{tags_check, tags_create, tags_edit};
-#[cfg(feature = "mod-gis")]
-use kentos_native_application::{topology_check, topology_exceptions, topology_repair};
+use kentos_native_application::stac_host;
+use kentos_native_application::{DESKTOP_COMMANDS, ExecutionContext};
 use serde_json::{Value, json};
 
 type Outcome<T> = Result<T, String>;
@@ -1119,8 +918,13 @@ fn run_op(
     step: &Value,
     at: &str,
 ) -> Outcome<Value> {
-    // The step's input, read as the command's type, with its non-finite numbers put in.
+    // The step's input, read as the command's type, with its non-finite numbers put in. A command of a discipline
+    // this build leaves out (docs/adr/8054 §11) has no handler here: the step stops the case and the case is left
+    // out, not failed.
     macro_rules! run {
+        (@left_out $module:literal) => {
+            return Err(format!("{at}: {command} {LEFT_OUT}"))
+        };
         ($module:ident, $input:ty) => {{
             run_typed::<$input, _, _, _>(
                 op,
@@ -1134,95 +938,11 @@ fn run_op(
             )?
         }};
     }
-    // A command of a discipline this build leaves out (docs/adr/8054 §11): its handler is not named, the step stops
-    // the case and the case is left out, not failed.
-    #[allow(unused_macros)]
-    macro_rules! left_out {
-        ($module:ident, $input:ty) => {
-            return Err(format!("{at}: {command} {LEFT_OUT}"))
-        };
-    }
-    #[cfg(feature = "mod-arch")]
-    macro_rules! arch {
-        ($module:ident, $input:ty) => {
-            run!($module, $input)
-        };
-    }
-    #[cfg(not(feature = "mod-arch"))]
-    macro_rules! arch {
-        ($module:ident, $input:ty) => {
-            left_out!($module, $input)
-        };
-    }
-    #[cfg(feature = "mod-map")]
-    macro_rules! map {
-        ($module:ident, $input:ty) => {
-            run!($module, $input)
-        };
-    }
-    #[cfg(not(feature = "mod-map"))]
-    macro_rules! map {
-        ($module:ident, $input:ty) => {
-            left_out!($module, $input)
-        };
-    }
-    #[cfg(feature = "mod-gis")]
-    macro_rules! gis {
-        ($module:ident, $input:ty) => {
-            run!($module, $input)
-        };
-    }
-    #[cfg(not(feature = "mod-gis"))]
-    macro_rules! gis {
-        ($module:ident, $input:ty) => {
-            left_out!($module, $input)
-        };
-    }
-    #[cfg(feature = "mod-road")]
-    macro_rules! road {
-        ($module:ident, $input:ty) => {
-            run!($module, $input)
-        };
-    }
-    #[cfg(not(feature = "mod-road"))]
-    macro_rules! road {
-        ($module:ident, $input:ty) => {
-            left_out!($module, $input)
-        };
-    }
-    // A terrain surface's (road design's or mapping's) core commands: LandXML in, drape.
-    #[cfg(feature = "terrain")]
-    macro_rules! terrain {
-        ($module:ident, $input:ty) => {
-            run!($module, $input)
-        };
-    }
-    #[cfg(not(feature = "terrain"))]
-    macro_rules! terrain {
-        ($module:ident, $input:ty) => {
-            left_out!($module, $input)
-        };
-    }
-    core_cases!(
+    // The registry's own rows (`by_command!`): the runner names no command, handler or input type of its own.
+    kentos_native_application::by_command!(
         command,
         run,
-        arch_cases!(
-            command,
-            arch,
-            map_cases!(
-                command,
-                map,
-                gis_cases!(
-                    command,
-                    gis,
-                    road_cases!(
-                        command,
-                        road,
-                        return Err(format!("{at}: {command} için koşucu yok"))
-                    )
-                )
-            )
-        )
+        return Err(format!("{at}: {command} için koşucu yok"))
     )
     .map_err(|e| format!("{at}: sonuç yazılamadı: {e}"))
 }
@@ -2435,8 +2155,7 @@ fn every_command_case_matches_the_desktop_handlers() {
 }
 
 /// The desktop's own cases (fixtures/commands/v1/desktop, docs/adr/0207 §10):
-/// point clouds, which only the desktop adds yet. The web's runner reads the
-/// folder above only.
+/// point clouds, which only the desktop adds yet.
 #[test]
 fn the_desktops_own_cases_match_its_handlers() {
     let dir =

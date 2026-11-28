@@ -1,11 +1,13 @@
-//! The command registry's part of road design commands (docs/adr/8054 §9): `road_commands!` calls `crate::road_dispatch::road_arm!($command, $then, module, InputType)`
-//! for one of them, else gives `$else`. The registry (core/registry.rs) chains the parts; the handlers' names are
-//! resolved where the registry calls it.
+//! The command registry's part of road design commands (docs/adr/8054 §9): each command with its handler's module.
+//! How a part is read is in core/dispatch.rs.
 
+/// The road design commands.
+#[doc(hidden)]
+#[macro_export]
 macro_rules! road_commands {
     ($command:expr, $then:ident, $else:expr) => {
-        crate::road_dispatch::road_rows!(
-            $command, $then, $else;
+        $crate::command_rows!(
+            road_arm, $command, $then, $else;
             ROAD_TERRAINS_CREATE => road_terrains_create;
             ROAD_TERRAINS_EDIT => road_terrains_edit;
             ROAD_TERRAINS_QUERY => road_terrains_query;
@@ -117,37 +119,22 @@ macro_rules! road_commands {
         )
     };
 }
-pub(crate) use road_commands;
 
-/// The rows as a `match`: a command's id gives its arm, the input type being the command's own in the table of
-/// commands (`kentos_commands::inputs`); another id gives `$else`.
-macro_rules! road_rows {
-    ($command:expr, $then:ident, $else:expr; $($id:ident => $module:ident;)*) => {
-        match $command {
-            $(kentos_commands::$id => crate::road_dispatch::road_arm!(
-                $command,
-                $then,
-                $module,
-                kentos_commands::inputs::$id
-            ),)*
-            _ => $else,
-        }
-    };
-}
-pub(crate) use road_rows;
-
-/// One arm: the handler with `mod-road` (docs/adr/8054 §11), else the answer that this build has no yol commands.
-/// The handler's module is never named in a build without it.
+/// One arm: the handler with `mod-road` (docs/adr/8054 §11), else the answer that this build leaves road design's commands
+/// out. The handler's module is never named in a build without it.
 #[cfg(feature = "mod-road")]
+#[doc(hidden)]
+#[macro_export]
 macro_rules! road_arm {
-    ($command:expr, $then:ident, $module:ident, $input:ty) => {
-        $then!($module, $input)
+    ($then:ident, $handler:tt, $input:ty) => {
+        $crate::built_arm!($then, $handler, $input)
     };
 }
 #[cfg(not(feature = "mod-road"))]
+#[doc(hidden)]
+#[macro_export]
 macro_rules! road_arm {
-    ($command:expr, $then:ident, $module:ident, $input:ty) => {
-        Err(crate::registry::not_built($command, "yol"))
+    ($then:ident, $handler:tt, $input:ty) => {
+        $then!(@left_out "yol")
     };
 }
-pub(crate) use road_arm;

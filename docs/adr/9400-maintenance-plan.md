@@ -171,6 +171,17 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   söyler: `KİMLİK => işleyici modülü;`. 480 kolun her birinde elle yazılmış tür tablodakiyle karşılaştırıldıktan
   sonra dönüştürüldü; beş dosya 2 367 satırdan 722'ye indi ve kayıttaki (`registry.rs`) tür içe aktarmaları kalktı.
   Uygulama katmanı (22 682 ortak durum), başsız konak ve MCP (313) yeşil.
+- **BK-21, beşinci adım (28 Kasım 2026).** Ortak durumların koşucusu (`application/tests/all/fixtures`) dağıtımın
+  ikinci bir kopyasını tutuyordu: beş `run_*.rs` dosyasında 480 kol, her biri kaydınkiyle aynı işleyici ve aynı tür
+  (betikle karşılaştırıldı: 480'de 480; tek fark bir takma addı). İşleyicilerin adları da iki yerde içe aktarma
+  listesiyle kuruluyordu (kayıtta 290, koşucuda 279 satır; 38'i iç modüle takma ad). Şimdi satır işleyiciyi crate
+  kökünden yoluyla söyler (`CAD_PARCELS_RECORDS => parcel_register::list_cmd;`), parçalar dışa açıktır
+  (`#[macro_export]`, `kentos_native_application::by_command!(komut, makro, değilse)`) ve kolu kendisi kurar
+  (`use $crate::yol as handler`); bu derlemede olmayan disiplinin komutu için makro `@left_out "modül"` ile çağrılır,
+  işleyicinin modülü anılmaz. Kayıt ve koşucu aynı satırları okur: beş `run_*.rs` (1 345 satır) ve iki içe aktarma
+  listesi silindi, `registry.rs` 485 → 195, koşucunun `mod.rs`'i 2 451 → 2 172 satır. Yeni komut dağıtıma tek satır
+  yazar. Tek modüllü derlemelerin hata kümesi (önceden var olan 7 ve 5 hata) değişmedi; uygulama katmanı (ortak
+  durumların tamamı), başsız konak ve MCP yeşil.
 
 ## Doğrulama
 

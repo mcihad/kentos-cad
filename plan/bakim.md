@@ -314,7 +314,12 @@ düzenlenir.
   - Bulunan, bu işten bağımsız: uygulama katmanının tek modüllü derlemeleri (`--no-default-features --features
     mod-…`, ADR 8054 §11) bugün derlenmiyor (özelliksiz 7, `mod-gis` ile 5 hata: `core/sheets_set.rs` mimarinin
     modüllerini, `gis/data_write.rs` `data_text`'i koşulsuz anıyor); değişiklikten önce de aynıydı.
-  - [ ] Sınama koşucusunun (`tests/all/fixtures/inputs_*.rs`) eşlemeleri tablodan.
+  - [x] Dağıtımın satırı işleyiciyi crate kökünden yoluyla söyler (`KİMLİK => modül::yolu;`) ve parçalar dışa
+    açıktır (`kentos_native_application::by_command!`): ortak durumların koşucusu kaydın satırlarını okur. Koşucunun
+    beş `run_*.rs` dosyası (1 345 satır; 480 komutun 480'inde aynı işleyici ve tür yazılıydı), koşucudaki ve kayıttaki
+    işleyici içe aktarma listeleri (279 ve 290 satır) silindi; `registry.rs` 485 → 195 satır.
+  - [ ] Koşucunun `nonFinite` için tür başına elle yazılan `impl Input`'ları (`tests/all/fixtures/inputs_*.rs`,
+    4 841 satır): sayısı olmayan türün boş gövdesi yazılmasın ya da yol girdinin serde biçiminden çözülsün.
   - [ ] Dev `descriptors()` işlevleri komut başına küçük işlevlere bölünür (D3).
 - [ ] **BK-22** (B3) İşleyici iskeleti: `Result → CommandResult` dönüşümü ve `checks::fail` ortak; `create_command!`
   genellenir.

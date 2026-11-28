@@ -28,7 +28,8 @@ eksikse araç bitmiş sayılmaz:
 - **Katalog:** tanım, girdi, çıktı ve plan şemaları, örnekler, `capabilities` (hedef türler, ret ve uyarı kodları; anlamları
   `codes.rs`'te); komutun satırı `commands/src/command_table.rs`'teki tabloda (`KİMLİK(sürüm) desktop: Girdi => Çıktı, Plan;`:
   `DESKTOP_COMMANDS` ve kataloğun tanımı ondan üretilir), disiplinin `dispatch.rs`'inde bir satır
-  (`KİMLİK => işleyici_modülü;`); başsız sunucu kayıttan çalıştırır.
+  (`KİMLİK => işleyicinin_modülü;`, crate kökünden yoluyla): kayıt da ortak durumların koşucusu da o satırı okur,
+  işleyici başka yerde içe aktarılmaz; başsız sunucu kayıttan çalıştırır.
 - **Ortak durumlar:** `fixtures/commands/v1/<komut>.json`, en az 20 durum, KentOS kodu olmadan yazılmış bağımsız başvurudan
   (`scripts/fixtures/<konu>_cases.py --check`); yetenek testi (`capabilities.rs`: her kod bir durumda ya da gerekçesiyle, tür
   denemeleri) geçer.

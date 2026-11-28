@@ -1,11 +1,13 @@
-//! The command registry's part of GIS commands (docs/adr/8054 §9): `gis_commands!` calls `crate::gis_dispatch::gis_arm!($command, $then, module, InputType)`
-//! for one of them, else gives `$else`. The registry (core/registry.rs) chains the parts; the handlers' names are
-//! resolved where the registry calls it.
+//! The command registry's part of GIS commands (docs/adr/8054 §9): each command with its handler's module. How a
+//! part is read is in core/dispatch.rs.
 
+/// The GIS commands.
+#[doc(hidden)]
+#[macro_export]
 macro_rules! gis_commands {
     ($command:expr, $then:ident, $else:expr) => {
-        crate::gis_dispatch::gis_rows!(
-            $command, $then, $else;
+        $crate::command_rows!(
+            gis_arm, $command, $then, $else;
             CAD_LAYERS_SERVICE => layers_service;
             CAD_NETWORK_DEFINE => network_define;
             CAD_LINEARREF_DEFINE => linearref_define;
@@ -14,11 +16,11 @@ macro_rules! gis_commands {
             CAD_SCENARIOS_RECORD => scenarios_record;
             CAD_SUBNETWORKS_FIND => subnetworks;
             CAD_SUBNETWORKS_UPDATE => subnetworks_update;
-            CAD_SOURCES_DESCRIBE => sources_describe;
-            CAD_SOURCES_EDIT => sources_edit;
-            CAD_SOURCES_SYNC => sources_sync;
-            CAD_SOURCES_RECONCILE => sources_reconcile;
-            CAD_SOURCES_RELATE => sources_relate;
+            CAD_SOURCES_DESCRIBE => sources::describe;
+            CAD_SOURCES_EDIT => sources::edit;
+            CAD_SOURCES_SYNC => sources::sync;
+            CAD_SOURCES_RECONCILE => sources::reconcile;
+            CAD_SOURCES_RELATE => sources::relate;
             CAD_RECORDS_PAGE => records_page;
             CAD_SOURCES_QUERY => sources_query;
             CAD_FIELDS_WRITE => fields_write;
@@ -30,14 +32,14 @@ macro_rules! gis_commands {
             CAD_IMAGES_EDIT => images_edit;
             CAD_RASTERS_MOSAIC => rasters_mosaic;
             CAD_RASTERS_REPROJECT => rasters_reproject;
-            CAD_RASTERS_GPKGREAD => gpkg_tiles_read;
-            CAD_RASTERS_GPKGWRITE => gpkg_tiles_write;
+            CAD_RASTERS_GPKGREAD => gpkg_tiles::read;
+            CAD_RASTERS_GPKGWRITE => gpkg_tiles::write;
             CAD_STAC_SEARCH => stac_search;
             CAD_STAC_PREPARE => stac_prepare;
-            CAD_MESHES_DESCRIBE => meshes_describe;
-            CAD_MESHES_QUERY => meshes_query;
-            CAD_MESHES_REGION => meshes_region;
-            CAD_MESHES_PROFILE => meshes_profile;
+            CAD_MESHES_DESCRIBE => meshes::describe;
+            CAD_MESHES_QUERY => meshes::query;
+            CAD_MESHES_REGION => mesh_areas::region;
+            CAD_MESHES_PROFILE => mesh_areas::profile;
             CAD_TIME_QUERY => time_query;
             CAD_SENSORS_INGEST => sensors_ingest;
             CAD_SENSORS_LATEST => sensors_latest;
@@ -85,8 +87,8 @@ macro_rules! gis_commands {
             CAD_LAYERS_CREATE => layers_create;
             CAD_LAYERS_COLUMNS => layers_columns;
             CAD_LAYERS_MIGRATE => layers_migrate;
-            CAD_LAYERS_CRS => layers_crs_assign;
-            CAD_LAYERS_REPROJECT => layers_reproject;
+            CAD_LAYERS_CRS => layers_crs::assign;
+            CAD_LAYERS_REPROJECT => layers_crs::reproject;
             CAD_LAYERS_COMPOSE => layers_compose;
             CAD_LAYERS_INFO => layers_info;
             CAD_LAYERS_TABLE => layers_table;
@@ -111,37 +113,22 @@ macro_rules! gis_commands {
         )
     };
 }
-pub(crate) use gis_commands;
 
-/// The rows as a `match`: a command's id gives its arm, the input type being the command's own in the table of
-/// commands (`kentos_commands::inputs`); another id gives `$else`.
-macro_rules! gis_rows {
-    ($command:expr, $then:ident, $else:expr; $($id:ident => $module:ident;)*) => {
-        match $command {
-            $(kentos_commands::$id => crate::gis_dispatch::gis_arm!(
-                $command,
-                $then,
-                $module,
-                kentos_commands::inputs::$id
-            ),)*
-            _ => $else,
-        }
-    };
-}
-pub(crate) use gis_rows;
-
-/// One arm: the handler with `mod-gis` (docs/adr/8054 §11), else the answer that this build has no CBS commands.
-/// The handler's module is never named in a build without it.
+/// One arm: the handler with `mod-gis` (docs/adr/8054 §11), else the answer that this build leaves GIS's commands
+/// out. The handler's module is never named in a build without it.
 #[cfg(feature = "mod-gis")]
+#[doc(hidden)]
+#[macro_export]
 macro_rules! gis_arm {
-    ($command:expr, $then:ident, $module:ident, $input:ty) => {
-        $then!($module, $input)
+    ($then:ident, $handler:tt, $input:ty) => {
+        $crate::built_arm!($then, $handler, $input)
     };
 }
 #[cfg(not(feature = "mod-gis"))]
+#[doc(hidden)]
+#[macro_export]
 macro_rules! gis_arm {
-    ($command:expr, $then:ident, $module:ident, $input:ty) => {
-        Err(crate::registry::not_built($command, "CBS"))
+    ($then:ident, $handler:tt, $input:ty) => {
+        $then!(@left_out "CBS")
     };
 }
-pub(crate) use gis_arm;

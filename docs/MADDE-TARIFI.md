@@ -171,14 +171,14 @@ kullanıcının verdiğidir, sonucu komut hesaplar; araç önizlemeyi komutun pl
 manifestte `semantic` düzeyindedir.
 
 - **Sözleşme:** `crates/shared/contracts/src/cad_<konu>.rs`. Girdi, çıktı, plan, ret kodları ve sıraları doc yorumunda yazılır.
-- **İşleyiciler:**
-  - web `apps/web/src/product/<komut>.ts`, `product/registry.ts`, `product/checks.ts` (Web; dururken atlanır);
-  - masaüstü `crates/native/application/src/<komut>.rs`, `codes.rs`, `checks.rs`, `lib.rs`.
+- **İşleyici:** `crates/native/application/src/<komut>.rs` (`validate`, `plan`, `execute`), `codes.rs`, `checks.rs`,
+  `lib.rs`; disiplinin `dispatch.rs`'inde bir satır (`KİMLİK => modül;`, işleyicinin crate kökünden yolu). Kayıt
+  (`core/registry.rs`) ve ortak durumların koşucusu o satırı okur; girdi türü komut tablosundan gelir.
 - **Ortak durumlar:** `fixtures/commands/v1/<komut>.json`. Bunları sözleşmenin kurallarından yazan bağımsız betik
   `scripts/fixtures/<konu>_command_cases.py --check`'tir.
-- **Oynatıcılar** (yeni bir beklenti türü varsa üçüne de eklenir):
-  - web `apps/web/src/product/fixtures.test.ts` (Web; dururken atlanır),
-  - masaüstü `crates/native/application/tests/all/fixtures.rs`,
+- **Oynatıcılar** (yeni bir beklenti türü varsa ikisine de eklenir):
+  - masaüstü `crates/native/application/tests/all/fixtures/mod.rs`; komutun girdi türü için
+    `fixtures/inputs_<disiplin>.rs`'te `impl Input` (`nonFinite`'ın adlandırdığı sayılar),
   - Python `python/tests/test_command_cases.py`.
 - **Başsız sunucu:** `crates/native/headless/src/dispatch.rs`.
 - **Python SDK:** `python3 scripts/python/sdk.py` (katalog değişince; `--check` farkı arar), sonra `pnpm py:test`.
