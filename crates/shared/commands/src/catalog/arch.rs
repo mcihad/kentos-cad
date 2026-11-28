@@ -9,8 +9,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         // Duvar, Çizgiden duvar and the wall's own fields (docs/adr/0339 §5), held together by
         // fixtures/commands/v1/cad.walls.{create,convert,edit}.json. The web is paused (docs/adr/0228).
         CommandDescriptor {
-            id: crate::CAD_WALLS_CREATE.into(),
-            version: crate::CAD_WALLS_CREATE_VERSION,
             title: "Duvar oluştur".into(),
             summary: "Açık çizimde verilen katmana duvarlar ekler; tek geri alma adımı “Duvar”. \
                       Her duvar çizildiği yolla verilir: köşeler, kenar başına büküm (yay), kapalı ya da açık. \
@@ -28,9 +26,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::WallsCreate>(),
-            output: schema::<crate::WallsCreated>(),
-            plan: Some(schema::<crate::WallsPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -65,10 +60,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_WALLS_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_WALLS_RECTANGLE.into(),
-            version: crate::CAD_WALLS_RECTANGLE_VERSION,
             title: "Dikdörtgen duvar".into(),
             summary: "Verilen dikdörtgen boyunca tek kapalı duvar oluşturur; mevcut Duvar ve Dikdörtgen araçlarını değiştirmez. \
                       frame iki karşı köşe, köşe ve boyutlar, alan ve bir kenar ya da yönlü kenarla verilir; metre ve radyan kullanır. \
@@ -86,9 +80,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::WallsRectangle>(),
-            output: schema::<crate::WallsCreated>(),
-            plan: Some(schema::<crate::WallsPlan>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "İç net 4 × 3 m, 200 mm duvar".into(),
@@ -100,22 +91,19 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                 }),
                 output: None,
             }],
+            ..types::of(crate::CAD_WALLS_RECTANGLE)
         },
         CommandDescriptor {
-            id: crate::CAD_WALLS_PARTITION.into(),
-            version: crate::CAD_WALLS_PARTITION_VERSION,
             title: "Ölçülü bölme duvar".into(),
             summary: "Düz ya da yaylı bir kaynak duvar kenarından açık net yüzler arası veya eksen mesafesiyle bölme üretir: düz kenarda paralel düz, yaylı kenarda aynı merkezli yay. source kalıcı duvar kimliği ve sıfır tabanlı kenarıdır; side kaynak yolunun sol/sağıdır (saat yönü tersine yayda sol merkeze doğrudur). extent source kaynak uçlarını (yayda merkezden izdüşümleriyle), between seçilen iki düz ya da yaylı duvar kenarının merkez çizgilerini (kaynağın ortasına en yakın buluşma), length bölmenin kendi ekseni boyunca anchor ve boy/yönü kullanır. Tüm uzunluklar metredir. wall normal WallsCreate katman/stil/görünüş/öznitelik/revision kurallarını taşır; tam bir NewWall, boş pts ile verilir, yol, büküm ve eksen hizası komutla hesaplanır. Kaynak ve sınırlar okunur, değiştirilmez veya silinmez; kilitli referanslar okunabilir. Yayın merkezine ulaşan bölme, ulaşılmayan ve aynı merkezli sınır reddedilir. Yazmayan plan gövde, kaynak yüz (yayda sourceFaceBulge) ve net/eksen mesafelerini gösterir. Tek sıradan duvar, tek geri alma ve journal adımıdır.".into(),
             aliases: vec![], effect: CommandEffect::Document,
             hosts: vec![CommandHost::Desktop], headless: true,
             requires: vec![CommandRequirement::Document], permissions: vec![],
             undo: CommandUndo::Step, cost: CommandCost::Instant,
-            input: schema::<crate::WallsPartition>(), output: schema::<crate::WallsCreated>(),
-            plan: Some(schema::<crate::WallPartitionPlan>()), capabilities: None, examples: vec![],
+            capabilities: None, examples: vec![],
+            ..types::of(crate::CAD_WALLS_PARTITION)
         },
         CommandDescriptor {
-            id: crate::CAD_WALLS_FROM_LINES.into(),
-            version: crate::CAD_WALLS_FROM_LINES_VERSION,
             title: "Çizgiden duvar".into(),
             summary: "Çizimin çizgilerinden duvar yapar; tek geri alma adımı “Çizgiden duvar”. \
                       mode each (Tek tek): her çizgi, açık ya da kapalı çoklu çizgi (yayları da), kapalı alanın dış halkası, yay ve daire boyunca verilen genişlik, hiza ve stille bir duvar. \
@@ -132,9 +120,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::WallsFromLines>(),
-            output: schema::<crate::WallsFromLinesDone>(),
-            plan: Some(schema::<crate::WallsFromLinesPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -156,12 +141,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_WALLS_FROM_LINES)
         },
         // Planı tanı (plan/architecture-advanced.md M48, docs/adr/8048), held together by
         // fixtures/commands/v1/cad.arch.recognize.json.
         CommandDescriptor {
-            id: crate::CAD_ARCH_RECOGNIZE.into(),
-            version: crate::CAD_ARCH_RECOGNIZE_VERSION,
             title: "Planı tanı".into(),
             summary: "Patlatılmış bir planı (ofisin DWG/DXF'i: duvar, kapı ve pencere düz çizgi ve yay olarak gelmiş) KentOS duvarlarına, kapılarına, pencerelerine ve boşluklarına çevirir; tek geri alma adımı “Planı tanı”. \
                       Her katmanın rolü roles ile verilir (wall, door, window, column, ignore); verilmeyen katmanın rolü adından çıkar (duvar, perde, bölme, wall → duvar; kapı, door → kapı; pencere, window, glaz → pencere; kolon, column → kolon; tarama, ölçü, yazı, aks, mobilya ve diğerleri yok sayılır); hiçbir katman duvar değilse adı geçmeyen her katman duvar sayılır. \
@@ -178,9 +162,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Interactive,
-            input: schema::<crate::ArchRecognize>(),
-            output: schema::<crate::ArchRecognized>(),
-            plan: Some(schema::<crate::ArchRecognizePlan>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Ofisin DXF'inden gelen zemin kat planı, mevcut duvarlar olarak".into(),
@@ -191,10 +172,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                 }),
                 output: None,
             }],
+            ..types::of(crate::CAD_ARCH_RECOGNIZE)
         },
         CommandDescriptor {
-            id: crate::CAD_WALLS_EDIT.into(),
-            version: crate::CAD_WALLS_EDIT_VERSION,
             title: "Duvarı düzenle".into(),
             summary: "Kalıcı kimlikleriyle verilen duvarların kendi alanlarını değiştirir; tek geri alma adımı “Duvarı düzenle”, hepsi ya da hiçbiri. \
                       operation.kind set: genişlik, hiza, öteleme, stil (kimliği ya da adı; null stilsiz tek gövde), uçlar, şematik dolgu, yükseklik, kat (projenin katlarından), tadilat durumu, yapım durumu ve disiplin; verilmeyenler kalır, null olanlar kalkar. \
@@ -213,9 +193,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::WallsEdit>(),
-            output: schema::<crate::WallsEdited>(),
-            plan: Some(schema::<crate::WallsEdited>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -267,10 +244,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_WALLS_EDIT)
         },
         CommandDescriptor {
-            id: crate::CAD_WALLS_JOINS.into(),
-            version: crate::CAD_WALLS_JOINS_VERSION,
             title: "Duvar birleşimleri".into(),
             summary: "Verilen duvarların (uids boşsa çizimin bütün duvarlarının) çevrelerindeki duvarlarla birleşimlerini söyler: köşe (corner: gönye ya da alın), düz devam (inline), T (tee: duvarın ucu öbürünün içinde) ve kesişme (cross); her birleşimin yeri ve duvarları (uçlarıyla). \
                       Buluşup birleşmeyen duvarlar issues'tadır: aynı doğrultuda üst üste (wall_join_overlap), ikiden çok uç bir doğruda değil (wall_join_crowded), köşe çok dar (wall_join_acute), çizgiler kesilemedi (wall_join_unresolved); her birinin ne olduğu, nasıl onarılacağı ve fix: olduğu gibi cad.walls.edit'e verilecek bir girdi (bir ucun birleşimi). \
@@ -284,20 +260,16 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::WallsJoins>(),
-            output: schema::<crate::WallsJoined>(),
-            plan: Some(schema::<crate::WallsJoined>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Çizimin bütün duvarlarında birleşmeyenler".into(),
                 input: json!({}),
                 output: None,
             }],
+            ..types::of(crate::CAD_WALLS_JOINS)
         },
         // Duvarın geçici ölçüleri (docs/adr/0710), held together by fixtures/commands/v1/cad.walls.distances.json.
         CommandDescriptor {
-            id: crate::CAD_WALLS_DISTANCES.into(),
-            version: crate::CAD_WALLS_DISTANCES_VERSION,
             title: "Duvarın mesafeleri".into(),
             summary: "Kalıcı kimlikleri verilen duvarların düz kenarı edge'de (verilmezse 0) iki yanındaki net mesafeleri okur: yolun soluna (left) ve sağına (right) kenarın yüzünden, aynı kattaki (duvarın kendi öbür kenarları da) ona paralel ve boyunca örtüşen en yakın düz duvar kenarının bakan yüzüne dik uzaklık; uid, edge ve face o duvarı ve yüzünü, from ve to örtüşmenin ortasında iki yüzdeki noktaları verir (metre). Paralel duvarı olmayan yan yoktur. Yay kenar ya da olmayan kenar invalid_wall. Belgeye yazmaz; kenarı kaydırmak için cad.walls.edit'in distance ya da shift işlemi."
                 .into(),
@@ -309,20 +281,16 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::WallsDistancesInput>(),
-            output: schema::<crate::WallsDistances>(),
-            plan: Some(schema::<crate::WallsDistances>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Doğu duvarının iç ve dış yanındaki mesafeler".into(),
                 input: json!({ "uids": ["0192f5a1-6000-7000-8000-000000000202"] }),
                 output: None,
             }],
+            ..types::of(crate::CAD_WALLS_DISTANCES)
         },
         // Kolonun geçici ölçüleri (docs/adr/0712), held together by fixtures/commands/v1/cad.columns.distances.json.
         CommandDescriptor {
-            id: crate::CAD_COLUMNS_DISTANCES.into(),
-            version: crate::CAD_COLUMNS_DISTANCES_VERSION,
             title: "Kolonun mesafeleri".into(),
             summary: "Kalıcı kimlikleri verilen kolonların dört yanındaki net mesafeleri okur: her yandan (side: 0 merkezin altı, 1 sağı, 2 üstü, 3 solu, kolonun dönüşüyle; yuvarlak kolonda çevreleyen karenin yanları) dışarıya, aynı kattaki ona paralel ve boyunca örtüşen en yakın yüze dik uzaklık: bir duvarın bakan yüzü (target wall, edge yolun kenarı, face yüzü) ya da başka bir kolonun yanı (target column, edge onun yanı). from ve to örtüşmenin ortasında iki yüzdeki noktalardır (metre); paralel yüzü olmayan yan yoktur. Akslara bağlı kolon tied ile söylenir: yeri aksların kesişimidir. Belgeye yazmaz; kolonu kaydırmak için cad.arch.edit'in distance işlemi."
                 .into(),
@@ -334,56 +302,49 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::ColumnsDistancesInput>(),
-            output: schema::<crate::ColumnsDistances>(),
-            plan: Some(schema::<crate::ColumnsDistances>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Odadaki kolonun dört yanındaki duvarlara mesafeler".into(),
                 input: json!({ "uids": ["0192f5a1-6000-7000-8000-000000000204"] }),
                 output: None,
             }],
+            ..types::of(crate::CAD_COLUMNS_DISTANCES)
         },
         // Kapı, Pencere, Boşluk and Açıklığı düzenle (docs/adr/0341 §4), held together by
         // fixtures/commands/v1/cad.openings.{create,edit}.json. The web is paused (docs/adr/0228).
         // Mahal, Mahali düzenle and Metraj (docs/adr/0342 §4), held together by
         // fixtures/commands/v1/cad.spaces.{create,edit,quantities}.json. The web is paused (docs/adr/0228).
         CommandDescriptor {
-            id: crate::CAD_SPACES_NUMBER.into(), version: crate::CAD_SPACES_NUMBER_VERSION,
             title: "Mahalleri numarala".into(),
             summary: "Açık 1–10000 farklı mahal UUID'sini first tam ilk numarasından başlayarak ardışık numaralar. first en çok 256 karakterdir, ASCII rakamla biter, baş/son boşluk ve kontrol karakteri içermez; Z-009→Z-010. Son rakam dizisi sayıya/f64'e çevrilmez. order=input (varsayılan) UUID listesi/tıklama sırasını korur. order=direction için from ve to SI metre noktalarıdır; mevcut etiket ankrajının yön izdüşümü, eşitlikte sol normal izdüşümü, sonra UUID sıralanır. Bu bir satır/sütun ya da en yakın komşu rotası değildir. Yalnız number değişir; UUID, ad, kullanım, geometri, kaynaklar ve etiket konumları korunur, etiket/çizelge mevcut follower ile tek undo adımında yenilenir. Seçim dışındaki mahalda aynı tam numara varsa (gizli/başka kat dahil) space_number_conflict bütün yazmayı reddeder; otomatik atlama yoktur. Seçimdeki eski yinelenenler düzeltilebilir; açıklık numaraları ayrı alandır. Kilitli mahal, tekrar UUID ve geçersiz yön atomik rettir. Plan SpacesEdited.spaces/kept alanlarını numaralandırma sırasıyla verir, yazmaz; aynı girdinin tekrarı boş undo üretmez. expectedRevision eski önizlemeden yazmayı engeller.".into(),
             aliases: vec![], effect: CommandEffect::Document, hosts: vec![CommandHost::Desktop], headless: true,
             requires: vec![CommandRequirement::Document], permissions: vec![], undo: CommandUndo::Step, cost: CommandCost::Instant,
-            input: schema::<crate::SpacesNumber>(), output: schema::<crate::SpacesEdited>(), plan: Some(schema::<crate::SpacesEdited>()), capabilities: None,
+            capabilities: None,
             examples: vec![CommandExample { title: "Tıklama sırasıyla zemin kat numaraları".into(),
                 input: json!({"uids":["01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f"],"first":"Z-001"}), output: None }],
+            ..types::of(crate::CAD_SPACES_NUMBER)
         },
         CommandDescriptor {
-            id:crate::CAD_SPACES_SEPARATORS.into(),version:crate::CAD_SPACES_SEPARATORS_VERSION,
             title:"Mahal ayırıcı".into(),
             summary:"Sıfır kalınlıklı açık mahal sınırları. operation.create: layerId ve paths (pts metre, bulges kenar başına tan(açı/4), closed, arch açık kat ve tadilat durumu); 1–10000 yol, toplam en çok 100000 köşe, yol başına 2–10000 köşe. Duvar malzemesi/metrajı oluşturmaz; net/eksen/brüt ayırıcıyı ötelemez. operation.set uygun tek parçalı, düzlemsel, genişliksiz çoklu çizgilere açık spaceSeparator rolü ve tam arch bilgisi verir; clear yalnız rolü kaldırır, geometriyi ve görünüşü korur. Set/clear operation.uids kalıcı nesne kimlikleridir; düz çizgi dahil diğer türler reddedilir. Sıradan çizgi, katman adı, renk veya kesikli görünüş kendiliğinden sınır değildir. Kaynak değişiminde mahal/etiket/çizelge aynı undo adımında güncellenir; açık kaynak UUID listesi ayırıcıyı yalnız listede ise kullanır. Plan yazmaz, execute tek adım, expectedRevision eski önizlemenin yazılmasını engeller. KCAD 106 rolü korur; eski dosyalar değiştirilmez.".into(),
             aliases:vec![],effect:CommandEffect::Document,hosts:vec![CommandHost::Desktop],headless:true,
             requires:vec![CommandRequirement::Document],permissions:vec![],undo:CommandUndo::Step,cost:CommandCost::Instant,
-            input:schema::<crate::SpacesSeparators>(),output:schema::<crate::SpaceSeparatorsChanged>(),
-            plan:Some(schema::<crate::SpaceSeparatorsPlan>()),capabilities:None,
+            capabilities:None,
             examples:vec![CommandExample {title:"Duvarsız bölme".into(),input:json!({"operation":{"kind":"create","layerId":"cizim","paths":[{"pts":[{"x":5.,"y":0.},{"x":5.,"y":8.}]}]}}),output:None}],
+            ..types::of(crate::CAD_SPACES_SEPARATORS)
         },
         CommandDescriptor {
-            id: crate::CAD_SPACES_DISCOVER.into(),
-            version: crate::CAD_SPACES_DISCOVER_VERSION,
             title: "Toplu mahal bul".into(),
             summary: "Bir katın ya da bütün çizimin duvar ağındaki kapalı boşlukları bulur; duvar gövdeleri mahal değildir. level açık kat kimliğidir; verilmezse eski Mahal aracındaki Tüm katlar kuralı kullanılır. bounds iki karşı köşedir: odanın doğrulanmış iç temsil noktası bölgedeyse oda önerilir; duvarlar kesilmez. method net/centerline/gross; verilmezse projenin yöntemi. Plan her önerinin geometrisini, existing (aynı odayı kullanan mevcut mahal UUID'leri) ve conflicts (elle çizilmiş/kopuk mahalle kısmi çakışma) listelerini gösterir. Mevcut mahalın kimliği, adı, numarası ve sınırı değiştirilmez. Execute yalnız yeni mahalleri tek Mahal undo adımında yazar; bir çakışma varsa hiçbir mahal yazmaz. Yeniden çalıştırmak aynı odaları üretmez; yeni oda yoksa boş sonuç döner, undo adımı eklenmez. Açıklıklar mevcut duvar kuralında kapalı sayılır; fiziksel duvar kopukluğu kapanmaz. columns: ignore (varsayılan/eski çağrı; kolonlar düşülmez), net (yalnız Net yönteminde) veya all (her yöntemde) kalıcı kolon tercihi; aynı katın gerçek dikdörtgen/analitik daire izleri birleşik düşülür. Tam kaplanan aday atlanır, okunamayan kolon kaynağı bütün yazmayı reddeder. Bölge temsil noktası duvar yüzüne aittir; kolon düşümü bu oda kimliğini değiştirmez. Sanal sınır yalnız açık spaceSeparator rolündeki çoklu çizgilerden gelir; sıfır kalınlıklıdır ve kaynak katı/kapsamı/UUID listesine uyar. Kaynak duvar ve oda başına 10000 kota vardır. layerId hedef katmandır; attrs yeni mahallerin tipli öznitelikleridir. expectedRevision eski önizlemeden yazmayı engeller. Geometri SI metre olarak kalır.".into(),
             aliases: vec![], effect: CommandEffect::Document,
             hosts: vec![CommandHost::Desktop], headless: true,
             requires: vec![CommandRequirement::Document], permissions: vec![],
             undo: CommandUndo::Step, cost: CommandCost::Instant,
-            input: schema::<crate::SpacesDiscover>(),output: schema::<crate::SpacesCreated>(),
-            plan: Some(schema::<crate::SpacesDiscovered>()),capabilities: None,
+            capabilities: None,
             examples: vec![CommandExample{title:"Zemin kattaki yeni mahaller".into(),input:json!({"layerId":"mahal","level":"zemin"}),output:None}],
+            ..types::of(crate::CAD_SPACES_DISCOVER)
         },
         CommandDescriptor {
-            id: crate::CAD_SPACES_CREATE.into(),
-            version: crate::CAD_SPACES_CREATE_VERSION,
             title: "Mahal oluştur".into(),
             summary: "Mahaller (odalar) ekler; tek geri alma adımı “Mahal”. \
                       Her mahal ya duvarlardan bulunur (seed: duvarlarla çevrili bir iç nokta; sınırı duvarların yüzlerinden, kapı boşlukları kapalı sayılarak, delikleriyle bulunur ve duvar değişince belge yeniden bulur) ya da sınırı çizilir (parts: dış halka ve delikler, birden çok parça olabilir). \
@@ -401,9 +362,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::SpacesCreate>(),
-            output: schema::<crate::SpacesCreated>(),
-            plan: Some(schema::<crate::SpacesPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -426,10 +384,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_SPACES_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_SPACES_EDIT.into(),
-            version: crate::CAD_SPACES_EDIT_VERSION,
             title: "Mahali düzenle".into(),
             summary: "Kalıcı kimlikleri verilen mahalleri değiştirir; tek geri alma adımı “Mahali düzenle”, hepsi ya da hiçbiri. \
                       operation: set (numara, ad, kullanım, yöntem, columns kolon tercihi, kat, tadilat durumu, yükseklik, kaplamalar; null alanı kaldırır; duvarlardan bulunan mahalin yöntemi değişince sınırı yeniden bulunur), unit bina programının bölümü, null bölümden çıkarır, programda olmayan unit_not_found), merge (mahaller birleşir: keep verilen mahalin, yoksa ilkinin kimliği sürer, numarası ve bölümü onun, number başka numara verir, null kaldırır; öbürleri silinir, numaraları, kaplamaları ve etiketleri onlarla gider, cevabın decisions'ı yazmadan önce söyler; bölümleri farklı mahaller space_units_merged uyarısı; birleşen sınır çizilmiş olur; değmeyen mahaller spaces_not_touching; keep birleşenlerden değilse invalid_input), split (line: iki ya da daha çok nokta; mahal çizgiyle bölünür, keep noktasını içeren parça, yoksa en büyük kimliğini korur; yeni parçalar büyüklük sırasıyla numbers numaralarını alır, verilmezse numarasız kalır (aynı numara iki kez yazılmaz), bölümü alır, finishes false değilse kaplamaları; decisions her parçanın kimliğini, numarasını, alanını, kaplamalarını ve içinde duran donatıları söyler; bölmeyen çizgi split_missed, parça sayısıyla uymayan numbers ya da hiçbir parçada olmayan keep invalid_input), rebound (sınır duvarlardan yeniden bulunur: seed verilirse ondan, yoksa kendi tohumundan, o da yoksa etiket noktasından; çizilmiş mahal duvarlardan bulunan olur). \
@@ -444,9 +401,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::SpacesEdit>(),
-            output: schema::<crate::SpacesEdited>(),
-            plan: Some(schema::<crate::SpacesEdited>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -466,10 +420,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_SPACES_EDIT)
         },
         CommandDescriptor {
-            id: crate::CAD_SLABS_CREATE.into(),
-            version: crate::CAD_SLABS_CREATE_VERSION,
             title: "Döşeme oluştur".into(),
             summary: "Döşeme, balkon ya da teras ekler; tek geri alma adımı “Döşeme”. \
                       Her döşemenin sınırı ya çizilir (parts: dış halka ve delikler, birden çok parça olabilir: L kontur, avlu, ıslak hacim deliği) ya da duvarlardan bulunur (seed: bir iç nokta; boundary outline duvarların dış yüzlerine kadar yapının konturu, room noktayı çevreleyen odanın iç yüzleri). Kat verilmişse yalnız o katın duvarları, verilmemişse bütün duvarlar kullanılır; bulunan sınır duvarlara bağlı kalmaz. \
@@ -486,9 +439,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::SlabsCreate>(),
-            output: schema::<crate::SlabsCreated>(),
-            plan: Some(schema::<crate::SlabsPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -511,10 +461,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_SLABS_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_SLABS_EDIT.into(),
-            version: crate::CAD_SLABS_EDIT_VERSION,
             title: "Döşemeyi düzenle".into(),
             summary: "Kalıcı kimlikleri verilen döşemeleri değiştirir; tek geri alma adımı “Döşemeyi düzenle”, hepsi ya da hiçbiri. \
                       operation: set (tür, kalınlık, kot farkı, kat, tadilat durumu, malzeme, kenar, eğim, metraj dışı; null alanı kaldırır, edge null kenarı kaldırır, slope null döşemeyi yatay yapar), offset (distance: bütün kenarlar ötelenir, artı dışa), subtract (parts ya da seed/boundary ile bulunan alan döşemeden çıkarılır: delik, girinti; döşemeye değmeyen ya da hepsini götüren alan slab_cut_missed), add (aynı alan döşemeye eklenir). \
@@ -528,9 +477,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::SlabsEdit>(),
-            output: schema::<crate::SlabsEdited>(),
-            plan: Some(schema::<crate::SlabsEdited>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -550,10 +496,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_SLABS_EDIT)
         },
         CommandDescriptor {
-            id: crate::CAD_SPACES_QUANTITIES.into(),
-            version: crate::CAD_SPACES_QUANTITIES_VERSION,
             title: "Metraj".into(),
             summary: "Çizimin mahallerini, duvarlarını ve açıklıklarını kaynak geometriden ölçer; çizimi değiştirmez. building ile bina programının bir binası: saydığı katlar (birden çok binanın kapladığı kat yalnız seçildiği binada), binaların metrajı birlikte projeninki; programda olmayan bina building_not_found. \
                       Mahal: numara, ad, kullanım, kat, yöntem, alan (halkaların alanı, delikler düşülür), çevre, yükseklik (kendi, yoksa katın), hacim; duvarlardan bulunanda üç yöntemin alanı ayrı (byMethod). Etkin columns tercihi her yöntem hesabına uygulanır. Her kopuk sınırda, kolon düşümü kapalı ve kaynak listesi olmayan eski mahaller dahil, boundaryBreak nedenini ve rule son geçerli sınır olduğunu söyler; alan/çevre/hacim ve toplamlar son geçerli geometriyi içerir. Geçerli satırlarda boundaryBreak yoktur. \
@@ -572,21 +517,17 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::SpacesQuantities>(),
-            output: schema::<crate::SpacesQuantified>(),
-            plan: Some(schema::<crate::SpacesQuantified>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Zemin katın metrajı".into(),
                 input: json!({ "levels": ["zemin"] }),
                 output: None,
             }],
+            ..types::of(crate::CAD_SPACES_QUANTITIES)
         },
         // Aks, Kolon, Merdiven, Rampa and Mimari nesneyi düzenle (docs/adr/0343 §4), held together by
         // fixtures/commands/v1/cad.{grids,columns,stairs,ramps}.create.json and cad.arch.edit.json. The web is paused.
         CommandDescriptor {
-            id: crate::CAD_GRIDS_CREATE.into(),
-            version: crate::CAD_GRIDS_CREATE_VERSION,
             title: "Aks".into(),
             summary: "Akslar ekler; tek geri alma adımı “Aks”. grids: her biri iki nokta (pts; bulges ile yaylı), etiket (label), balonlar (bubbles: both, start, end, none) ve balon çapı (bubbleSize, kâğıtta mm; yoksa 8). \
                       series: paralel akslar: ilki from → to, her sonraki spacings'teki aralık kadar side (left, right) yana; ilk etiket start. \
@@ -601,9 +542,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::GridsCreate>(),
-            output: schema::<crate::GridsCreated>(),
-            plan: Some(schema::<crate::GridsPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -617,10 +555,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_GRIDS_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_COLUMNS_CREATE.into(),
-            version: crate::CAD_COLUMNS_CREATE_VERSION,
             title: "Kolon".into(),
             summary: "Kolonlar ekler; tek geri alma adımı “Kolon”. columns: her biri merkez (at) ya da iki aks (grids: kalıcı kimlikler; kolon kesişimlerinde durur, at verilirse ona en yakın kesişimde), biçim (shape: rect, round, lShape), en (width), boy (depth; yoksa en), L kolonun kolları (legs: en boyunca kolun boy yönündeki ve boy boyunca kolun en yönündeki kalınlığı; yalnız L'de, gerekli, o yanından ince), hiza (anchor: center, left, right, bottom, top, bottomLeft, bottomRight, topLeft, topRight; at ve aks kesişimi kutunun bu noktasıdır, §2), dönüş (rotation, radyan, hiza noktası çevresinde), tür (type), etiket (tag), dolu (fill). \
                       crossings: verilen aksların her çiftinin, ikisinin de içinde kalan kesişimlerinde birer kolon; aynı ölçülerle. Etiketsiz kolonlar tagStart'tan artarak etiketlenir (S1, S2 …). \
@@ -634,9 +571,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::ColumnsCreate>(),
-            output: schema::<crate::ColumnsCreated>(),
-            plan: Some(schema::<crate::ColumnsPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -650,10 +584,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_COLUMNS_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_STAIRS_CREATE.into(),
-            version: crate::CAD_STAIRS_CREATE_VERSION,
             title: "Merdiven".into(),
             summary: "Merdivenler ekler; tek geri alma adımı “Merdiven”. Her biri yürüme çizgisi (pts: 2 nokta düz, 3 L, 4 U; yolun yönü çıkış yönüdür), genişlik, rıht sayısı (risers), rıht yüksekliği (riserHeight), basamak derinliği (tread), dönüşteki sahanlığın boyu (landing; yoksa genişlik), kesme çizgisinin rıhtı (cut), basamak numaraları (numbering). \
                       Basamak çizgileri başlangıçtan tread aralıkla, sahanlıkları atlayarak çizilir. Balansmanlı merdiven (winders): L ve U merdivende dönüşlerde sahanlık yerine dönüşün iki yanında winders basamak dengelenir; yürüme çizgisinde her basamak tread, iç kenarda köşeye doğru doğrusal daralır, basamak çizgisi iç kenardan yürüme çizgisinden geçip dış kenara uzanır; landing ile birlikte, düz ya da döner merdivende, sıfır, dönüşün iç kenar kaybından (genişlik × tan(dönüş/2)) kısa, kola sığmayan ya da iki dönüşte çakışan balansman invalid_stair ile reddedilir. Uymayanlar uyarıdır, ret değildir: yol rıhtlara yetmiyorsa stair_short, uzunsa stair_long; 2 × rıht + basamak 0,60–0,65 m dışındaysa stair_step_rule (yalnız bilgi); katın yüksekliği biliniyorsa rıht sayısı × rıht onu tutmuyorsa stair_rise_level. \
@@ -667,9 +600,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::StairsCreate>(),
-            output: schema::<crate::StairsCreated>(),
-            plan: Some(schema::<crate::StairsPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -678,10 +608,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_STAIRS_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_RAMPS_CREATE.into(),
-            version: crate::CAD_RAMPS_CREATE_VERSION,
             title: "Rampa".into(),
             summary: "Rampalar ekler; tek geri alma adımı “Rampa”. Her biri orta çizgi (pts: 2–4 nokta), genişlik, toplam yükseklik (rise), eğim (slope, yüzde; yoksa yükseklik ve eğimli uzunluktan), başlangıç kotu (base; yoksa 0) ya da katına göre farkı (baseOffset: başlangıç katın kotu artı fark, kat kotu değişince izler; katı ister, base ile birlikte verilmez), dönüşteki sahanlığın boyu (landing; yoksa genişlik), fit (son kol eğime göre biter), maxRun (en uzun eğimli kol: aşan kola düz köşe ve ara sahanlık), korkuluk (railings). \
                       Uçlarında kot yazısı (+0.00 gibi), eğimli kollarında ok. Verilen eğim yükseklik bölü eğimli uzunluktan 0,1 puandan çok farklıysa ramp_slope_mismatch, sahanlıklar bütün uzunluğu alıyorsa ramp_no_run uyarısı; ret değildir. Katman açıkça verilir; kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır."
@@ -694,9 +623,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::RampsCreate>(),
-            output: schema::<crate::RampsCreated>(),
-            plan: Some(schema::<crate::RampsPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -705,10 +631,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_RAMPS_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_BEAMS_CREATE.into(),
-            version: crate::CAD_BEAMS_CREATE_VERSION,
             title: "Kiriş".into(),
             summary: "Kirişler ekler; tek geri alma adımı “Kiriş”. Her biri eksen (pts: en az 2, en çok 1000 nokta, düz parçalar), gövde genişliği (width, en çok 3 m), yükseklik (height: döşeme dahil toplam, TBDY 2018 7.4.1.1 b; en çok 5 m), hiza (justify: left eksen sol yüzü, gövde sağda; center varsayılan; right), kot farkı (offset: tepesinin asıldığı yerden farkı — katının üstündeki döşemenin taşıyıcı üstü, yoksa katın tepesi; en çok ±10 m), tür (role: yoksa kiriş; lintel lento, bondBeam hatıl), kattan yükseklik (baseOffset: alt yüzünün katın döşemesinden yüksekliği, lentonun açıklığın başında; kot farkıyla birlikte olmaz), numara (tag, K101 gibi), malzeme (material; yoksa Betonarme), kat ve tadilat durumu (arch).                       Planda kesit düzleminin üstünde kaldığı için kesikli ve ince çizilir (ISO 128-23 02.1); 1:100'de numarası, 1:50 ve ayrıntılı çizimde numarası ve ölçüsü (K101 25/50) yanına yazılır. Altındaki duvar kirişin altında biter; lento ve hatıl duvarın içindedir, duvar onların üstünden sürer. Katman açıkça verilir; kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır."
                 .into(),
@@ -720,9 +645,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::BeamsCreate>(),
-            output: schema::<crate::BeamsCreated>(),
-            plan: Some(schema::<crate::BeamsPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -731,10 +653,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_BEAMS_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_ROOFS_CREATE.into(),
-            version: crate::CAD_ROOFS_CREATE_VERSION,
             title: "Çatı".into(),
             summary: "Çatılar ekler; tek geri alma adımı “Çatı”. Her biri saçak çizgisi (pts: en az 3, en çok 1000 nokta, kapalı, iki yönde de, kendini kesmeyen; içe dönen köşeli — L, T biçimli — saçakta yüzler düz iskeletle bulunur, iç köşeden dere iner; aynı doğrudaki iki kenarın eğimi aynı olur, invalid_roof), her kenarın eğimi (slopes: pts[i]'den sonrakine kenarın yüzde eğimi, sıfırdan büyük, en çok %500; null kalkan: hepsi eğimli kırma, karşılıklı ikisi beşik, biri tek eğimli, hiçbiri düz çatı), kot farkı (offset: saçağın katının tepesinden — üstündeki katın döşemesinden — farkı; en çok ±10 m), kalınlık (thickness: düşey ölçülen çatı katmanları; yoksa 0,25 m), saçak (overhang: saçağın duvarların dış yüzünden uzaklığı, 0–5 m; PAİY 42 1,00 m), kaplama (material; yoksa Kiremit), kat ve tadilat durumu (arch). Planda saçak ve kalkanlar nesnenin kalemiyle, mahya, kırma ve dereler ince, her yüzde aşağı bakan eğim oku ve yüzdesi (%33), mahyanın kotu (+7.49) çizilir (Mimarlar Odası Mimarlık Hizmetleri Şartnamesi 14.3.3 u, 14.5.3 w). Katman açıkça verilir; kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır."
                 .into(),
@@ -746,9 +667,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::RoofsCreate>(),
-            output: schema::<crate::RoofsCreated>(),
-            plan: Some(schema::<crate::RoofsPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -762,10 +680,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ROOFS_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_RAILINGS_CREATE.into(),
-            version: crate::CAD_RAILINGS_CREATE_VERSION,
             title: "Korkuluk".into(),
             summary: "Bağımsız korkuluklar ekler; tek geri alma adımı “Korkuluk”. Her biri küpeştesinin orta çizgisi (pts: açıkken en az 2, kapalıyken 3, en çok 1000 nokta; art arda aynı nokta yok; closed: son noktadan ilkine döner — galeri boşluğunun çevresi, ilk nokta sonda yinelenmez), yükseklik (height: döşemesinden küpeştenin üstüne; yoksa 1,10 m, PAİY 38/1 “döşeme kotundan itibaren en az 1.10 metre”; en çok 3 m), küpeşte eni (width: yoksa 0,05 m; en çok 0,5 m), dolgu (infill: balusters dikey çubuk — yoksa —, glass cam, solid dolu panel), çubuk aralığı (gap: çubuklar arasındaki net boşluk, yoksa 0,10 m, PAİY 38/4 “en fazla 0.10 metre çapında geçişe izin verilir”; en çok 1 m; yalnız dikey çubukta okunur), kot farkı (offset: döşemesinin katının döşemesinden farkı, yoksa 0; en çok ±10 m), kat ve tadilat durumu (arch). Planda küpeşte, eni kadar aralıklı iki ince çizgi (açık korkuluğun uçları kapalı); 1/200 sadeleştirilmiş görünüşte yalnız orta çizgi. Katman açıkça verilir; kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır."
                 .into(),
@@ -777,9 +694,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::RailingsCreate>(),
-            output: schema::<crate::RailingsCreated>(),
-            plan: Some(schema::<crate::RailingsPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -793,10 +707,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_RAILINGS_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_MASSES_CREATE.into(),
-            version: crate::CAD_MASSES_CREATE_VERSION,
             title: "Kütle".into(),
             summary: "Kütle çalışması için kütleler ekler; tek geri alma adımı “Kütle”. Her biri oturumu (parts: bir ya da daha çok parça, her biri dış halka ve delikleri — avlu; halka en az üç köşe), yüksekliği (height: sıfırdan büyük, en çok 300 m), katının döşemesine göre tabanı (offset: yoksa 0; en çok ±100 m), adı (name: Blok A, Podyum; en çok 80 karakter), kat ve tadilat durumu (arch). Kütle bir yapı elemanı değildir: IFC'ye yazılmaz (EK-5'in sınıflarında karşılığı yok), binanın denetimleri ve metrajı onu görmez; 3B görünüm, kesit, görünüş ve güneş gölgesi onu gösterir. Planda oturumu ve adıyla çizilir. Halkası, yüksekliği, tabanı ya da adı hatalı kütle invalid_mass ile reddedilir. Katman açıkça verilir; kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır."
                 .into(),
@@ -808,19 +721,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::MassesCreate>(),
-            output: schema::<crate::MassesCreated>(),
-            plan: Some(schema::<crate::MassesPlan>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Zemin katta 20 × 12 m, 15 m yüksek blok".into(),
                 input: json!({ "layerId": "kutle", "masses": [{ "parts": [{ "outer": { "pts": [{ "x": 0.0, "y": 0.0 }, { "x": 20.0, "y": 0.0 }, { "x": 20.0, "y": 12.0 }, { "x": 0.0, "y": 12.0 }] } }], "height": 15.0, "name": "Blok A", "arch": { "level": "zemin" } }] }),
                 output: None,
             }],
+            ..types::of(crate::CAD_MASSES_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_ARCH_EDIT.into(),
-            version: crate::CAD_ARCH_EDIT_VERSION,
             title: "Mimari nesneyi düzenle".into(),
             summary: "Kalıcı kimlikleri verilen aks, kolon, kiriş, merdiven, rampa, çatı ve korkulukları değiştirir; tek geri alma adımı “Mimari nesneyi düzenle”, hepsi ya da hiçbiri. \
                       operation: set (türün alanları: aksın label, bubbles, bubbleSize, ends (null bütün aks); kolonun shape (L olmayan biçim kolları kaldırır), width, depth, legs, anchor (yeri kalır, gövdesi onun çevresinde kayar), rotation, type, tag, fill, material (null Betonarme); merdivenin width, risers, riserHeight, tread, landing, cut, winders (dönüşün iki yanında dengelenen basamak; sahanlığı kaldırır; null sahanlığa döner), numbering; rampanın width, rise, slope, base (kat bağını kaldırır), baseOffset (katına bağlar; null bağı kaldırır, kot yerinde kalır; base ile birlikte verilmez), landing; kirişin width, height, justify, offset, role (beam, lintel, bondBeam: kiriş, lento, hatıl), baseOffset (alt yüzünün katın döşemesinden yüksekliği; null döşemeden asılır; kot farkıyla birlikte olmaz), tag, material (hatalı kiriş invalid_beam); korkuluğun width (küpeşte eni), height, infill (balusters, glass, solid: dikey çubuk, cam, dolu), gap (çubuk aralığı; null PAİY 38/4'ün 0,10 m'si), offset (hatalı korkuluk invalid_railing); kütlenin label (adı), height, offset (katının döşemesine göre tabanı; hatalı kütle invalid_mass); hepsinin level, phase; null alanı kaldırır; nesnenin türünde olmayan alan field_not_for_kind), renumber (akslar ya da kolonlar, tek tür, verildiği sırayla start'tan; aks etiketi değişince bağlı kolonların konum yazısı da), attach (kolonları iki aksın kesişimine bağlar, merkezlerine en yakın kesişime), detach (bağı koparır, kolon yerinde kalır), distance (tek kolon, yanı side — 0 merkezin altı, 1 sağı, 2 üstü, 3 solu, dönüşüyle — baktığı paralel yüzden distance metre olacak kadar o yana dik kayar, karşıdaki yüz sabit; cad.columns.distances aynı mesafeyi okur. Akslara bağlı kolon column_on_grids, kolon olmayan not_a_column, o yanda paralel yüz yoksa ya da eksi mesafe invalid_column, sıfır kaydırma nothing_to_set). \
@@ -834,9 +743,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::ArchEdit>(),
-            output: schema::<crate::ArchEdited>(),
-            plan: Some(schema::<crate::ArchEdited>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -850,10 +756,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ARCH_EDIT)
         },
         CommandDescriptor {
-            id: crate::CAD_TAGS_CREATE.into(),
-            version: crate::CAD_TAGS_CREATE_VERSION,
             title: "Etiket".into(),
             summary: "Nesnelere etiket koyar; tek geri alma adımı “Etiket”. Her etiket nesnesinin kalıcı kimliğiyle (of) verilir: açıklık, mahal, kolon, aks, duvar, merdiven, rampa ya da blok; başka nesne not_taggable. \
                       content şablondur: {number}, {type}, {form}, {width}, {height}, {sill}, {head}, {name}, {usage}, {area}, {perimeter}, {level}, {phase}, {tag}, {place}, {label}, {style}, {risers}, {slope}, {floorElevation}, {ceilingElevation}, {netArea} ve {attr:Ad}, satırlar \\n ile, en çok 6 satır; verilmezse türün şablonu (açıklıkta {number}, mahalde {number}, {name} ve {area} üç satır, kolonda {tag}, aksta {label}, duvarda {style}, merdivende {risers}, rampada {slope}, blokta {attr:NO}). \
@@ -870,9 +775,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::TagsCreate>(),
-            output: schema::<crate::TagsCreated>(),
-            plan: Some(schema::<crate::TagsPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -886,10 +788,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_TAGS_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_TAGS_EDIT.into(),
-            version: crate::CAD_TAGS_EDIT_VERSION,
             title: "Etiketi düzenle".into(),
             summary: "Kalıcı kimlikleri verilen etiketlerin şablonunu (content; null türün şablonu), çerçevesini (shape), yazı yüksekliğini (size, kâğıtta mm; null 2,5) ya da kolunu (leader) değiştirir; yazıları nesnelerinden yeniden yazılır. Tek geri alma adımı “Etiketi düzenle”, hepsi ya da hiçbiri; kilitli katmandaki etiket bütün değişikliği reddeder. Plan yazmadan etiketleri olacakları gibi gösterir."
                 .into(),
@@ -901,19 +802,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::TagsEdit>(),
-            output: schema::<crate::TagsEdited>(),
-            plan: Some(schema::<crate::TagsEdited>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Etiketi dikdörtgen çerçeveye al, numara ve tür yaz".into(),
                 input: json!({ "uids": ["01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e71"], "change": { "shape": "rectangle", "content": "{number}\n{type}" } }),
                 output: None,
             }],
+            ..types::of(crate::CAD_TAGS_EDIT)
         },
         CommandDescriptor {
-            id: crate::CAD_TAGS_CHECK.into(),
-            version: crate::CAD_TAGS_CHECK_VERSION,
             title: "Etiketleri denetle".into(),
             summary: "Açıklıkları, mahalleri ve etiketleri denetler; çizimi değiştirmez. Bulgular: tag_duplicate_number (aynı numara birden çok açıklıkta ya da mahalde), tag_missing_type (türü olmayan açıklık), tag_host_broken (duvarı olmayan, duvarının dışındaki ya da çakışan açıklık), tag_target_gone (nesnesi olmayan etiket), tag_untagged (etiketsiz açıklık ya da mahal). \
                       missingSpaceNumbers=true ayrıca etiketi olsa da numarası olmayan her mahalı tag_missing_space_number ile yinelenen numaralardan sonra raporlar; adı ve katı mesajda, UUID ve noktası bulgudadır. Yok/null/false eski bulguları ve sırasını korur. Boş numara alanın yokluğudur; boş/yalnız boşluk metin mevcut mahal sözleşmesinde reddedilir. Tam numara metinleri karşılaştırılır; Z-001 ve Z-1 farklı, açıklık/mahal ayrı gruplardır. Gizli/kilitli ve diğer katlar dahil; yalnız layers açıkça verilirse o katmanlarla sınırlar. Diğer bulgular yukarıdaki kod sırasıyla, her grup çizimdeki sırayladır. Salt okunurdur; otomatik numaralama, düzeltme veya undo üretmez."
@@ -926,19 +823,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::TagsCheck>(),
-            output: schema::<crate::TagsChecked>(),
-            plan: Some(schema::<crate::TagsChecked>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Bütün çizimi denetle".into(),
                 input: json!({}),
                 output: None,
             }],
+            ..types::of(crate::CAD_TAGS_CHECK)
         },
         CommandDescriptor {
-            id: crate::CAD_VIEWMARKS_CREATE.into(),
-            version: crate::CAD_VIEWMARKS_CREATE_VERSION,
             title: "Görünüm işareti".into(),
             summary: "Kesit, görünüş ve detay işaretleri ekler; tek geri alma adımı “Görünüm işareti”. Her işaret biçimiyle (form: section, elevation, detail) ve noktalarıyla verilir: kesitin kesme çizgisi 2–32 nokta (flip bakış yönünü çevirir), görünüş tek nokta ve bakış yönü (angle, derece, doğudan saat yönünün tersine; yoksa 90), detay merkezi ve sınırının yarıçapı (radius), balonun yeri (at; yoksa sağ üstte iki yarıçap uzakta). \
                       mark balonun üst yarısındaki numaradır (en çok 16 harf); target işaretin baktığı yerdir: adlı görünüm ({view}) ya da paftadaki görünüm penceresi ({sheet, item}); projede olmayan hedef target_not_found. Balonun alt yarısına hedefin numarası yazılır (paftanın adı ya da görünümün adı; hedef yoksa “—”), mark boşsa üst yarıya pencerenin paftadaki sırası; yazılar belgenindir: pafta ya da görünüm yeniden adlandırılınca aynı anda yeniden yazılır, hedef silinince işaret son yazısıyla targetGone kalır. \
@@ -952,9 +845,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::ViewMarksCreate>(),
-            output: schema::<crate::ViewMarksCreated>(),
-            plan: Some(schema::<crate::ViewMarksPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -968,10 +858,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_VIEWMARKS_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_VIEWMARKS_EDIT.into(),
-            version: crate::CAD_VIEWMARKS_EDIT_VERSION,
             title: "Görünüm işaretini düzenle".into(),
             summary: "Kalıcı kimlikleri verilen görünüm işaretlerini değiştirir; tek geri alma adımı “Görünüm işaretini düzenle”, hepsi ya da hiçbiri. operation: set (mark, size: kâğıtta mm, null 2,5; flip; angle yalnız görünüşte; radius yalnız detayda), retarget (target: adlı görünüm ya da paftadaki pencere; projede yoksa target_not_found), detach (hedefi bırakır, alt yarıya “—” yazılır). \
                       Yazıları hedeflerinden yeniden yazılır. Kilitli katmandaki işaret bütün değişikliği reddeder. Plan yazmadan işaretleri olacakları gibi gösterir."
@@ -984,9 +873,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::ViewMarksEdit>(),
-            output: schema::<crate::ViewMarksEdited>(),
-            plan: Some(schema::<crate::ViewMarksEdited>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1000,10 +886,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_VIEWMARKS_EDIT)
         },
         CommandDescriptor {
-            id: crate::CAD_VIEWMARKS_REFERENCES.into(),
-            version: crate::CAD_VIEWMARKS_REFERENCES_VERSION,
             title: "Başvurular".into(),
             summary: "Çizimin görünüm işaretlerini ve bakabilecekleri hedefleri listeler; çizimi değiştirmez. Her işaret: kimliği, biçimi, numarası, hedefi, yazısı, kopukluğu, ilk noktası (çizimdeki sırayla). Her hedef: adlı görünümler projenin sırasıyla, sonra pafta kitabının görünüm pencereleri kitabın sırasıyla; adı (paftada “Pafta › Pencere”), alt yarıya yazılacak numarası, pencerenin paftadaki sırası ve ona bakan işaretler."
                 .into(),
@@ -1015,19 +900,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::ViewMarksReferences>(),
-            output: schema::<crate::ViewMarksReferenced>(),
-            plan: Some(schema::<crate::ViewMarksReferenced>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "İşaretler ve hedefler".into(),
                 input: json!({}),
                 output: None,
             }],
+            ..types::of(crate::CAD_VIEWMARKS_REFERENCES)
         },
         CommandDescriptor {
-            id: crate::CAD_SPACES_FINISH.into(),
-            version: crate::CAD_SPACES_FINISH_VERSION,
             title: "Döşeme ve tavan".into(),
             summary: "Mahallere döşeme deseni ya da tavan ızgarası yazar: her mahalin her parçasına mahale bağlı bir tarama, Kaplama özniteliğiyle (Döşeme, Tavan); mahal duvarlarıyla değişince tarama da izler. Tek geri alma adımı “Döşeme ve tavan”. \
                       surface: floor ise pattern kitaplığın ya da projenin desen adıdır (yoksa mahalin döşeme kaplamasının adıyla aynı adlı desen, o da yoksa ANSI31; bilinmeyen ad unknown_pattern), scale desenin ölçeği; desen mahalin sol alt köşesinden başlar. surface: ceiling ise grid ızgaradır: dx ve dy aralıklar (m), angle derece, origin center (mahalin ortası, karşılıklı duvarlarda eşit kesik) ya da corner. Döşemeye ızgara, tavana desen invalid_finish. \
@@ -1041,9 +922,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::SpacesFinish>(),
-            output: schema::<crate::SpacesFinished>(),
-            plan: Some(schema::<crate::SpacesFinished>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1057,6 +935,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_SPACES_FINISH)
         },
     ]
 }

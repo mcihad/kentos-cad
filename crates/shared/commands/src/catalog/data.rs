@@ -7,8 +7,6 @@ use serde_json::json;
 pub(super) fn descriptors() -> Vec<CommandDescriptor> {
     vec![
         CommandDescriptor {
-            id: crate::CAD_TEMPLATES_APPLY.into(),
-            version: crate::CAD_TEMPLATES_APPLY_VERSION,
             title: "Mimari şablonu".into(),
             summary: "Mimari çalışma paketinin eksik katman, yazı/ölçü stili, blok, duvar stili, kat ve paftalarını ekler. \
                       settingsMode=keep birim ve çizim ölçeğini korur (GUI varsayılanı); settingsMode=template gösterilen paket ayarını (m / 1:100, yeni Mimari projesiyle aynı; unit verilirse o gösterim birimi) uygular. Koordinat sistemli projede birim metre kalır; template kipi bu projede başka birimi unit_needs_local ile reddeder. Model koordinatlarını yeniden ölçeklemez. \
@@ -24,9 +22,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::TemplatesApply>(),
-            output: schema::<crate::TemplatesApplied>(),
-            plan: Some(schema::<crate::TemplatesApplied>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -40,11 +35,10 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_TEMPLATES_APPLY)
         },
         // Veri profilleri (docs/adr/0541), held together by fixtures/commands/v1/cad.profiles.{apply,check}.json.
         CommandDescriptor {
-            id: crate::CAD_PROFILES_APPLY.into(),
-            version: crate::CAD_PROFILES_APPLY_VERSION,
             title: "Veri profilini uygula".into(),
             summary: "Bir veri profilinin (yerleşik tucbs-temel ya da profile ile verilen) çizimde olmayan parçalarını ekler; var olanı korur. \
                       Profil veridir: sınıfları katman yollarıyla (grupları ve katmanı adlarıyla, Türkçe büyük küçük harf ayrımsız bulunur), geometrileri, alanları, kimlik alanları ve kayıtlı alanlarıyla; projenin değer listeleri, sınıflar arası ilişkiler ve adres verisi. \
@@ -61,19 +55,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::ProfilesApply>(),
-            output: schema::<crate::ProfilesApplied>(),
-            plan: Some(schema::<crate::ProfilesApplied>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "TUCBS temel belediye profilini uygula".into(),
                 input: json!({ "name": "tucbs-temel" }),
                 output: None,
             }],
+            ..types::of(crate::CAD_PROFILES_APPLY)
         },
         CommandDescriptor {
-            id: crate::CAD_PROFILES_CHECK.into(),
-            version: crate::CAD_PROFILES_CHECK_VERSION,
             title: "Veri profilini denetle".into(),
             summary: "Çizimin verisinin bir veri profilinden nerede ayrıldığını söyler; hiçbir şeyi değiştirmez, plan aynı cevabı verir. \
                       Bulgular sırasıyla: projede olmayan değer listeleri; sınıf sınıf eksik katman, eksik alan, türü farklı alan, başka geometrideki nesneler, boş zorunlu alanlar, alanın kuralına uymayan değerler (değer başına), birden çok nesnedeki kimlikler, \
@@ -89,21 +79,17 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::ProfilesCheck>(),
-            output: schema::<crate::ProfilesReport>(),
-            plan: Some(schema::<crate::ProfilesReport>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Çizimi TUCBS temel belediye profiliyle denetle".into(),
                 input: json!({ "name": "tucbs-temel" }),
                 output: None,
             }],
+            ..types::of(crate::CAD_PROFILES_CHECK)
         },
         // A profile of an institution's own, its releases and mappings (docs/adr/0558), kept in the folder or inside the
         // drawing (docs/adr/0735), held together by fixtures/commands/v1/cad.profiles.{import,list,migrate,remove}.json.
         CommandDescriptor {
-            id: crate::CAD_PROFILES_IMPORT.into(),
-            version: crate::CAD_PROFILES_IMPORT_VERSION,
             title: "Veri profili içe aktar".into(),
             summary: "Kurumun kendi veri profilini ya da eşlemesini projeye alır: bir JSON dosyası (source: mutlak yol ya da çizimin klasöründen), profilin kendisi (profile) ya da eşlemenin kendisi (mapping), yalnız biri. \
                       Dosya biçimiyle tanınır: kentos.data-profile bir veri profili, kentos.profile-mapping bir eşlemedir; başka biçim unknown_profile_format, 1'den başka biçim sürümü unsupported_profile_version, okunmayan JSON ya da tutmayan profil invalid_profile, tutmayan eşleme invalid_profile_mapping ile reddedilir (eşleme profiliyle denetlenir: sınıflar, alanlar, kodlar profilde olmalı, kurumdaki adlar Türkçe katlanmış olarak çakışmamalı; names, yani ad biçimi lowerCamelCase ya da upperSnakeCase, eşlemenin yazmadığı alan adlarını yazar, onunla sınıfsız eşleme de geçerlidir, biçimin yazamadığı ad eşlemeyi geçersiz kılar). \
@@ -120,9 +106,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::ProfilesImport>(),
-            output: schema::<crate::ProfileImported>(),
-            plan: Some(schema::<crate::ProfileImported>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -142,10 +125,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_PROFILES_IMPORT)
         },
         CommandDescriptor {
-            id: crate::CAD_PROFILES_LIST.into(),
-            version: crate::CAD_PROFILES_LIST_VERSION,
             title: "Veri profillerini listele".into(),
             summary: "KentOS'un yerleşik veri profillerini, çizimin kendi dosyasının taşıdıklarını (profileFiles) ve çizimin “profiller” klasöründeki profil ve eşleme dosyalarını listeler; hiçbir şeyi değiştirmez. \
                       Önce yerleşik profiller kendi sırasıyla, sonra çizimin içindekiler, sonra klasörün dosyaları, her biri adıyla (aynı adda önce profil). Her satır: türü (profil ya da eşleme), kaynağı (builtin, drawing ya da project: klasör), komutlara verilen adı, başlığı, profilin sürümü (release) ve sınıf ve göç sayısı; eşlemede hangi profil için olduğu ve anan sınıf sayısı; klasör dosyasında yolu. \
@@ -159,19 +141,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::ProfilesList>(),
-            output: schema::<crate::ProfilesListed>(),
-            plan: Some(schema::<crate::ProfilesListed>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Yerleşik ve projenin profillerini listele".into(),
                 input: json!({ "drawing": "/projeler/belediye/imar.kcad" }),
                 output: None,
             }],
+            ..types::of(crate::CAD_PROFILES_LIST)
         },
         CommandDescriptor {
-            id: crate::CAD_PROFILES_MIGRATE.into(),
-            version: crate::CAD_PROFILES_MIGRATE_VERSION,
             title: "Veri profili göçü".into(),
             summary: "Projenin verisini bir profilin from sürümünden to sürümüne (verilmezse profilin kendi sürümüne) profilin kendi göç adımlarıyla taşır. Profil profile ile ya da adıyla (yerleşik ya da projenin dosyası) verilir. \
                       Göç bir sürümden sonrakine gider ve profilin migrations listesinde yazılıdır; from'dan to'ya kesintisiz bir yol yoksa migration_gap, to from'dan büyük değilse ya da profilin sürümünü aşıyorsa invalid_migration. Adımlar sırasıyla, her biri çizimin o anki hâline göre: \
@@ -187,20 +165,16 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Interactive,
-            input: schema::<crate::ProfilesMigrate>(),
-            output: schema::<crate::ProfilesMigrated>(),
-            plan: Some(schema::<crate::ProfilesMigrated>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Kurumun profilini 1. sürümden 2. sürüme taşı".into(),
                 input: json!({ "name": "kurum-profili", "from": 1, "to": 2 }),
                 output: None,
             }],
+            ..types::of(crate::CAD_PROFILES_MIGRATE)
         },
         // Katalog geçiş raporu (plan/map-cad.md MAP-04, docs/adr/4940).
         CommandDescriptor {
-            id: crate::CAD_PROFILES_COMPARE.into(),
-            version: crate::CAD_PROFILES_COMPARE_VERSION,
             title: "Katalog geçiş raporu".into(),
             summary: "Çizimin verisinin bir nesne kataloğundan (veri profili) ötekine geçişinin raporu; hiçbir şey yazmaz. Eski katalog from (yerleşik ya da projenin profilinin adı) ya da fromProfile (profilin kendisi), yeni katalog to ya da toProfile ile verilir. \
                       Her eski sınıf yeni katalogda önce kalıcı kimliğiyle (aynı id: same ya da katmanı, geometrisi, kodları ya da alanları değişmişse changed), yoksa saha kodlarıyla izlenir: kodlarının hepsi tek bir sınıfa gidiyorsa renamed, o sınıf başka bir eski sınıfın da kodlarını alıyor ya da bir eski sınıfın kimliğini taşıyorsa merged, kodları iki ve daha çok sınıfa gidiyorsa split, ne kimliği ne kodu varsa retired; hiçbir eski sınıfın gitmediği yeni sınıf added. Addan ya da konumdan tahmin yapılmaz. \
@@ -215,20 +189,16 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::ProfilesCompare>(),
-            output: schema::<crate::ProfilesCompared>(),
-            plan: Some(schema::<crate::ProfilesCompared>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Harita varlıkları kataloğundan kurumun kataloğuna geçiş".into(),
                 input: json!({ "from": "harita-varliklari", "to": "belediye-harita", "drawing": "/projeler/harita/alim.kcad" }),
                 output: None,
             }],
+            ..types::of(crate::CAD_PROFILES_COMPARE)
         },
         // Kataloğa taşı (plan/map-cad.md MAP-04, docs/adr/5340).
         CommandDescriptor {
-            id: crate::CAD_PROFILES_CARRY.into(),
-            version: crate::CAD_PROFILES_CARRY_VERSION,
             title: "Kataloğa taşı".into(),
             summary: "Çizimin verisini bir nesne kataloğundan (veri profili) ötekine, Katalog geçiş raporunun (cad.profiles.compare) sınıf izlemesiyle taşır; tek geri alma adımı, ya hep ya hiç. Eski katalog from ya da fromProfile, yeni katalog to ya da toProfile ile verilir; drawing projenin klasörü içindir. \
                       Aynı kalan, değişen, yeniden adlandırılan ya da birleşen sınıfın nesneleri yeni sınıfın katmanına gider; bölünen sınıfın her nesnesi kendi saha kodunu (field alanının, yoksa Kod'un baştaki büyük harfleri) taşıyan yeni sınıfa gider; kalkan sınıfın ve kodu yeni sınıflarda olmayan nesneler yerinde kalır (uyarı catalog_objects_left). Nesne alan yeni sınıfın katmanı yoksa alanlarıyla açılır, varsa eksik alanları eklenir (cad.profiles.apply'ın yazıcısı). Değerler nesneyle taşınır; hiçbir değer silinmez ya da yeniden kodlanmaz. \
@@ -242,19 +212,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::ProfilesCarry>(),
-            output: schema::<crate::ProfilesCarried>(),
-            plan: Some(schema::<crate::ProfilesCarried>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Harita varlıklarından kurumun kataloğuna taşı".into(),
                 input: json!({ "from": "harita-varliklari", "to": "belediye-harita", "drawing": "/projeler/harita/alim.kcad" }),
                 output: None,
             }],
+            ..types::of(crate::CAD_PROFILES_CARRY)
         },
         CommandDescriptor {
-            id: crate::CAD_PROFILES_REMOVE.into(),
-            version: crate::CAD_PROFILES_REMOVE_VERSION,
             title: "Veri profilini çizimden kaldır".into(),
             summary: "Çizimin kendi dosyasının taşıdığı (profileFiles, Veri profili içe aktar'ın store: drawing'i) bir veri profilini ya da eşlemeyi çizimden çıkarır: kind (profile ya da mapping) ve name ile. \
                       “profiller” klasöründeki dosyaya dokunmaz: klasörde aynı ad ve türde dosya varsa komutlar bundan sonra onu okur, cevabın folderPath'i onu söyler (drawing çizimin dosyası, klasör onun yanındadır). \
@@ -269,19 +235,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::ProfilesRemove>(),
-            output: schema::<crate::ProfileRemoved>(),
-            plan: Some(schema::<crate::ProfileRemoved>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Çizimin taşıdığı kurum profilini çizimden kaldır".into(),
                 input: json!({ "kind": "profile", "name": "kurum-profili" }),
                 output: None,
             }],
+            ..types::of(crate::CAD_PROFILES_REMOVE)
         },
         CommandDescriptor {
-            id: crate::CAD_PROFILES_NAMES.into(),
-            version: crate::CAD_PROFILES_NAMES_VERSION,
             title: "Kurumdaki alan adları".into(),
             summary: "Bir veri profilinin her alanının kurumdaki adını, adın nereden geldiğini ve sorununu söyler; hiçbir şey yazmaz. \
                       Ad önce eşlemenin kendi yazdığıdır (fields, source mapping), yoksa eşlemenin ad biçimidir (names, source form), yoksa profilin adıdır (source profile). \
@@ -297,9 +259,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::ProfilesNames>(),
-            output: schema::<crate::ProfileNames>(),
-            plan: Some(schema::<crate::ProfileNames>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -313,10 +272,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_PROFILES_NAMES)
         },
         CommandDescriptor {
-            id: crate::CAD_SHEETS_SET.into(),
-            version: crate::CAD_SHEETS_SET_VERSION,
             title: "Pafta seti".into(),
             summary: "Projenin pafta kitabını pafta seti olarak listeler; çizimi ve kitabı değiştirmez. details=true tam kitap, sistem şablonları, standardRatios ve güncel namedViews listesini verir; pictures=true gömülü resim baytlarını ekler. Canlı adlı görünümün çerçeve ölçeği ve köşeleri güncel kaynaktan hesaplanır; book içindeki capture değişmez. Paftalar kitabın sırasıyla, adlarının numarasıyla serilere ayrılır (A-101 → A-1 Planlar; A-2 Görünüşler, A-3 Kesitler, A-5 Detaylar; numarasız Diğer, en sonda). Her harita çerçevesi: kimliği, adı, ölçeği, gösterdiği zemin (dört köşesi doğu ve kuzey, metre; kutusu) ve ona bakan görünüm işaretleri; atlas gibi sabit görünümü olmayan çerçevenin zemini yoktur. \
                       uids verilince etkilenen çerçeveler: nesnelerden birinin kutusu çerçevenin zemin kutusuyla kesişen (shows), nesnelerden bir görünüm işaretinin hedefi olan (marked) ve zemini bilinmeyen (unknown) çerçeveler, kitabın sırasıyla; paftaları yeniden basılacaklardır. Kutu kesişimidir: fazladan pafta listelenebilir, eksik listelenmez."
@@ -329,9 +287,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::SheetsSet>(),
-            output: schema::<crate::SheetsSetResult>(),
-            plan: Some(schema::<crate::SheetsSetResult>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -345,10 +300,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_SHEETS_SET)
         },
         CommandDescriptor {
-            id: crate::CAD_NAVIGATOR_READ.into(),
-            version: crate::CAD_NAVIGATOR_READ_VERSION,
             title: "Proje gezgini".into(),
             summary: "Projenin katlarını, adlı görünümlerini, paftalarını ve çizelgelerini aralarındaki bağlarla listeler; çizimi ve kitabı değiştirmez. Her kat: kimliği, adı, kotu, üzerindeki nesnelerin sayısı (açıklık duvarının, etiket nesnesinin katında), tarifi o katı çizen görünümler ve o katı çizen pafta haritaları. Her görünüm: tarifinin katı, sürümü ve ölçeği, ona bağlı haritalar. Her pafta: serisi ve haritaları (bağlı görünüm, kayıp görünüm, kat, ölçek; cad.sheets.set'inkiler). Her çizelge: tablonun kimliği, neyi listelediği, başlığı ve listelediği nesne sayısı. unleveled katsız nesnelerin sayısıdır. \
                       uid verilince nesnenin nerede göründüğü: katı, onu çizen görünümler (alanının kutusu nesnenin kutusuyla kesişen, tarifi katını, tadilat durumunu ve türünü dışarıda bırakmayan), onu çizen haritalar (cad.sheets.set'in shows'u), onu listeleyen çizelgeler ve onu adlandıran etiketler. Kutu kesişimidir: fazladan listelenebilir, eksik listelenmez."
@@ -361,9 +315,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::NavigatorRead>(),
-            output: schema::<crate::NavigatorReadResult>(),
-            plan: Some(schema::<crate::NavigatorReadResult>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -377,10 +328,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_NAVIGATOR_READ)
         },
         CommandDescriptor {
-            id: crate::CAD_XREFS_EDIT.into(),
-            version: crate::CAD_XREFS_EDIT_VERSION,
             title: "Dış başvuru".into(),
             summary: "Başka bir çizim dosyasını dış başvuru olarak bağlar ve yönetir; her işlem tek geri alma adımı. operation.kind: attach (path mutlak .kcad ya da .pdf yolu; page PDF'in sayfası, 1'den, yoksa 1; mode attach ya da overlay; name yoksa dosyanın adı; at, scale, rotation derece; layerId yerleştirmenin katmanı): kaynağın nesneleri (resim, raster ve tablo dışında) bir blok tanımı olur, katmanları “Dış başvuru: ad” grubunun altına gelir, bir yerleştirme konur; reload kaynağı yeniden okur (yerleştirmeler aynı, kaynağın nesnelerine bağlı ölçüler ve kılavuz uçları aynı nesneleri izler, silineninki kopar); unload içeriği boşaltır; repath yeni yoldaki dosyayı bağlar ve yükler; detach tanımı, getirdiklerini, bütün yerleştirmelerini ve katman grubunu siler; bind (mode bind: katmanlar grupta kalır; insert: aynı yoldaki katmanlarla birleşir) sıradan bloğa çevirir; paths projenin arama yollarını yazar (ayar; kaynak yolunda ve göreli yolunda yoksa bu klasörlerde aranır); underlay PDF altlığının görünüşünü yazar (fade %0–80 soldurma, monochrome tek renk, plot false yazdırılmaz); resetLayers bu çizimde dış başvurunun katmanlarına yapılan değişiklikleri (renk, çizgi tipi, kalınlık tek geri alma adımı; görünürlük, kilit, dondurma ve yazdırma katman bayrağı) kaynağınkine döndürür, katman durumları (paftaların kendi görünüşü) kalır. \
                       diff: true ile reload ve repath (planı önizlemedir) değişeni söyler: parçalar yerel kimlikleriyle same, changed, added, removed; getirdiği tanımlardan gelen ve giden; parçalara bağlı ölçü, kılavuz, tarama, yazı alanı ve tablo hücreleri followers'ta (follows, breaks, unties); kopan bağ ties_break uyarısıyla söylenir. Kaynağın kalıcı kimliğini tanımadığı nesne içeriğiyle bulunur; kaynakta silinen parçanın yeri ve yerel kimliği başka nesneye geçmez. \
@@ -395,9 +345,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::XrefsEdit>(),
-            output: schema::<crate::XrefsEdited>(),
-            plan: Some(schema::<crate::XrefsEdited>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -426,10 +373,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_XREFS_EDIT)
         },
         CommandDescriptor {
-            id: crate::CAD_XREFS_LIST.into(),
-            version: crate::CAD_XREFS_LIST_VERSION,
             title: "Dış başvurular".into(),
             summary: "Çizimin dış başvurularını blok sırasıyla listeler; çizimi değiştirmez. Her biri: adı, blok kimliği, türü, bulunduğu yol (yolunda yoksa drawing'in klasöründen göreli yolu), durumu (loaded, unloaded, missing: dosya yok, changed: dosyanın özeti yüklenenden başka, Yeniden yükle alır), onu getiren, yerleştirme ve nesne sayısı, katman grubu, nasıl bulunduğu (path, relative, searchPath, none) ve bulunamadıysa denenen yollar; affected: true her birinin yerleştirmelerini gösteren paftaları ve adlı görünümleri de verir. review: true kaynak ağını inceler: kullanılan revizyon (digest, değiştiyse dosyanınki current), ağdaki derinlik (depth), çizimin gösterdiği (content: source kaynağın kendisi, cached kaynak yok ya da başka revizyon, son yüklenen kopya; none boşaltılmış), getirdikleri (brings), katmanlarını adlandıran katman durumları (layerStates), pafta pencerelerinin katmanları için kendi ezmeleri (viewportOverrides: pafta, harita öğesinin kimliği ve adı, katmanın ağaçtaki yolu, dondurma, yazdırma, renk, çizgi tipi, desen, kalınlık µm; hiçbir dış başvuru işlemi, Katmanları kaynağa döndür de, onlara dokunmaz) ve bulunamayan ya da değişen için izinli yerlerdeki (kayıtlı yolun, göreli yolun ve çizimin klasörü, arama yolları; alt klasörlere inilmez, en çok 512 dosya, dosya başına 512 MB) adaylar: içerik özeti aynı olan (match content: taşınmış ya da yeniden adlandırılmış) önce, aynı adlı başka içerik (match name) sonra. Aday kendiliğinden bağlanmaz; Yolu değiştir (repath) ile bağlanır. Kayıtlı mutlak yolu olmayan kaynağın yedekleri (göreli yol, arama yolları, sonunda çizimin klasöründe dosyanın adı) yalnız son yüklenen baytlarsa kaynaktır."
                 .into(),
@@ -441,9 +387,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::XrefsList>(),
-            output: schema::<crate::XrefsListed>(),
-            plan: Some(schema::<crate::XrefsListed>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -462,10 +405,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_XREFS_LIST)
         },
         CommandDescriptor {
-            id: crate::CAD_RASTERS_GEOREF.into(),
-            version: crate::CAD_RASTERS_GEOREF_VERSION,
             title: "Raster oturt".into(),
             summary: "Rasteri kontrol noktalarıyla çizime oturtur ve nasıl oturtulduğunu rasterin kaydına yazar (tek geri alma adımı “Raster oturt”). points: kaynağın pikseli (sütun, satır; piksel köşeleri, sol üst köşe 0, 0) ve hedefi (srid'in sisteminde; verilmezse projenin; başka sistem önce projeninkine çevrilir); check: dönüşüme girmeyen denetim noktası, hatası doğruluğu ölçer; off: kullanılmayan. method: helmert ve affine rasterin dönüşümünü değiştirir; projective, poly2, poly3 ve thinPlate rasteri kuzeye bakan ızgaraya yeniden örnekler (pixel verilmezse dönüşümün kontrol noktalarındaki ortalama ölçeği; resampling bilinear ya da nearest): bağlı kaynağın çıktısı output'a ya da kaynağın yanına “<ad>-oturtulmus.tif” olarak yazılır, gömülü kaynağınki kitaplığa gömülür; kaynak dosya değişmez. Yeniden örneklenmiş rasterin noktaları kaydındaki kaynağın pikselleridir; yeniden oturtma kaynaktan yapılır. made: ev sahibinin planın ızgarasıyla kendi yazdığı çıktı (dosya ya da kitaplıktaki raster); ızgarası planınki değilse ret. Kayıt: yöntem, noktalar, hedeflerin sistemi, kaynak ve SHA-256 özeti, m0, denetim noktalarının karesel ortalama ve en büyük hatası, çıktı ızgarası ve örnekleme. Denetim noktası yoksa no_check_points uyarısı. Plan yazmadan artıkları, hataları ve rasterin yeni hâlini verir."
                 .into(),
@@ -477,9 +419,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Interactive,
-            input: schema::<crate::RastersGeoref>(),
-            output: schema::<crate::RastersGeoreffed>(),
-            plan: Some(schema::<crate::RastersGeoreffed>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -517,10 +456,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_RASTERS_GEOREF)
         },
         CommandDescriptor {
-            id: crate::CAD_RASTERS_MOSAIC.into(),
-            version: crate::CAD_RASTERS_MOSAIC_VERSION,
             title: "Sanal mozaik".into(),
             summary: "Birçok GeoTIFF dosyasını tek raster gibi gösterilen ve çözümlenen sanal mozaik yapar: path'e VRT dosyası yazılır (piksel kopyalanmaz; CBS yazılımları da açar). \
                       sources kuzeyi yukarıda, GeoTIFF etiketleriyle yerinde, aynı koordinat sisteminde, bant sayısında ve veri türünde dosyalardır (mutlak ya da drawing'in klasöründen göreli). \
@@ -538,9 +476,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Interactive,
-            input: schema::<crate::RastersMosaic>(),
-            output: schema::<crate::RastersMosaicked>(),
-            plan: Some(schema::<crate::RastersMosaicked>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -565,11 +500,10 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_RASTERS_MOSAIC)
         },
         // Rasteri projenin sistemine çevir (docs/adr/0644 §3), held together by fixtures/commands/v1/cad.rasters.reproject.json.
         CommandDescriptor {
-            id: crate::CAD_RASTERS_REPROJECT.into(),
-            version: crate::CAD_RASTERS_REPROJECT_VERSION,
             title: "Rasteri projenin sistemine çevir".into(),
             summary: "Başka koordinat sistemindeki bir raster dosyasını (file; GeoTIFF ya da dünya dosyalı PNG ve JPEG, mutlak ya da drawing'in klasöründen göreli) projenin sistemine çevirir: pikselleri projenin sisteminde kuzeyi yukarıda bir ızgaraya yeniden örneklenir, output'a GeoTIFF yazılır (yoksa dosyanın yanına <ad>-epsg<kod>.tif) ve raster o dosyaya bağlı olarak katmana eklenir (layer; yoksa dosyanın adıyla yeni katman en üstte), tek geri alma adımı “Rasteri projenin sistemine çevir”. \
                       Dosya sistem bildirmiyorsa srid verilir (crs_unknown); bildirdiğinden başka srid uyarıyla onun yerine sayılır (crs_overridden). Dönüşüm projenin datum seçimleriyle, Koordinat dönüştür'ün yoluyla yapılır; yolu ve doğruluğu cevabın way'indedir. \
@@ -584,9 +518,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Interactive,
-            input: schema::<crate::RastersReproject>(),
-            output: schema::<crate::RastersReprojected>(),
-            plan: Some(schema::<crate::RastersReprojected>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -610,12 +541,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_RASTERS_REPROJECT)
         },
         // GeoPackage tile pyramids as rasters (docs/adr/0556), held together by
         // fixtures/commands/v1/cad.rasters.gpkgread.json and cad.rasters.gpkgwrite.json.
         CommandDescriptor {
-            id: crate::CAD_RASTERS_GPKGREAD.into(),
-            version: crate::CAD_RASTERS_GPKGREAD_VERSION,
             title: "GeoPackage karolarını oku".into(),
             summary: "Bir GeoPackage'ın karo (raster) tablosunu okur: tables dosyadaki her karo tablosunu (karo matrisi kümesinin kutusu, veri kutusu, EPSG kodu, her zoom düzeyinin matrisi, karo boyu, pikseli, karo sayısı ve karolarının biçimi) söyler. \
                       output verilirse seçilen zoom düzeyi (zoom; yoksa en yükseği) ve alan (area, tablonun sisteminde [en küçük x, en küçük y, en büyük x, en büyük y]; yoksa tablonun veri kutusu, o da yoksa karo matrisi kümesinin kutusu, düzeyin ızgarasına kesilir) tek raster olarak output'a kuzeyi yukarıda, tablonun sisteminde, dört bantlı (kırmızı, yeşil, mavi, alfa) 8 bitlik GeoTIFF yazılır; dosyada karosu olmayan yer saydamdır (alfa 0, tiles_missing). \
@@ -630,9 +560,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Interactive,
-            input: schema::<crate::RastersGpkgRead>(),
-            output: schema::<crate::RastersGpkgReadDone>(),
-            plan: Some(schema::<crate::RastersGpkgReadDone>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -652,10 +579,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_RASTERS_GPKGREAD)
         },
         CommandDescriptor {
-            id: crate::CAD_RASTERS_GPKGWRITE.into(),
-            version: crate::CAD_RASTERS_GPKGWRITE_VERSION,
             title: "Rasteri GeoPackage karosu olarak yaz".into(),
             summary: "Çizimdeki bir rasteri (uid; 8 bitlik, kuzeyi yukarıda, paletsiz, dosyası ya da kitaplık kaynağı okunabilen) path'e GeoPackage karo tablosu (table; yoksa tiles) olarak yazar: 256 × 256 PNG karolar, en ince zoom düzeyi rasterin kendi pikseli, her kaba düzey yarı piksel çözünürlüklü (2 × 2 ortalaması; ızgaranın dışı saydam); karo ızgarasının başlangıcı rasterin sol üst köşesidir ve karo matrisi kümesinin kutusu en kaba düzeyin tek karosunu kaplar, veri kutusu rasterin kendi kutusudur. \
                       Karolar rasterin bantlarındandır: 1 bant gri, 2 bant gri ve alfa, 3 ve 4 bant RGBA (alfa rasterde yoksa içeride 255, ızgara dışında 0). Rasterin sistemi (EPSG kodu ve WKT'si; sistemsizse tanımsız kartezyen) dosyaya yazılır. nodata değeri karoda taşınamaz (nodata_lost). Raster 25 milyon pikseli aşarsa gpkg_tiles_too_large. \
@@ -669,9 +595,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Interactive,
-            input: schema::<crate::RastersGpkgWrite>(),
-            output: schema::<crate::RastersGpkgWritten>(),
-            plan: Some(schema::<crate::RastersGpkgWritten>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Ortofotoyu karo tablosu olarak yeni bir GeoPackage'a yaz".into(),
@@ -682,12 +605,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                 }),
                 output: None,
             }],
+            ..types::of(crate::CAD_RASTERS_GPKGWRITE)
         },
         // A temporal layer's state as valid and as known (docs/adr/0537), held together by
         // fixtures/commands/v1/cad.time.query.json. The web is paused.
         CommandDescriptor {
-            id: crate::CAD_TIME_QUERY.into(),
-            version: crate::CAD_TIME_QUERY_VERSION,
             title: "Zamanda sorgu".into(),
             summary: "Zamansal bir katmanın (layer) hangi nesnelerinin bir geçerlilik zamanında ve bilinen bir günde gösterildiğini söyler; çizimi değiştirmez. \
                       Geçerlilik zamanı bir an (at) ya da [from, to) aralığıdır, katmanın zaman ayarının kuralıyla (aralıklı, anlık, birikimli); zamansız nesne her zaman gösterilir. \
@@ -704,9 +626,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::TimeQuery>(),
-            output: schema::<crate::TimeQueried>(),
-            plan: Some(schema::<crate::TimeQueried>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -730,12 +649,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_TIME_QUERY)
         },
         // Sensor observations (docs/adr/0646 §3–§5), held together by
         // fixtures/commands/v1/cad.sensors.{ingest,latest}.json. The web is paused.
         CommandDescriptor {
-            id: crate::CAD_SENSORS_INGEST.into(),
-            version: crate::CAD_SENSORS_INGEST_VERSION,
             title: "Sensör gözlemlerini al".into(),
             summary: "Bir sensör katmanına (layer: zaman ayarı kimlik alanını, key, adlandıran zamansal katman) gözlemleri tek geri alma adımında (“Sensör gözlemleri”) geometrisiz kayıt olarak yazar. \
                       Kaynak tam olarak biri: observations (asset, at, value, quality satırları), file (SensorThings Observations cevabının mutlak yolu) ya da url (SensorThings Observations adresi; @iot.nextLink en çok pages sayfa izlenir, kalan sayfa more ile söylenir); file ve url'nin gözlemleri tek varlığındır (asset). \
@@ -752,9 +670,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Interactive,
-            input: schema::<crate::SensorsIngest>(),
-            output: schema::<crate::SensorsIngested>(),
-            plan: Some(schema::<crate::SensorsIngestPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -783,10 +698,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_SENSORS_INGEST)
         },
         CommandDescriptor {
-            id: crate::CAD_SENSORS_LATEST.into(),
-            version: crate::CAD_SENSORS_LATEST_VERSION,
             title: "Sensörlerin son gözlemi".into(),
             summary: "Bir sensör katmanının (layer) her varlığının bir andaki (at; yoksa şimdi) son gözlemini, değerini (valueField), kalitesini (qualityField) ve yaşını verir; çizimi değiştirmez. \
                       Son gözlem, anı sorulan andan geç olmayan en geç gözlemdir; eşitlikte alımı geç olan, sonra çizimde sonra gelen. Bilinen gün (knownAt) yalnız o gün bilinen sürümleri alır; verilmezse yerine başkası geçmemiş sürümler. \
@@ -800,9 +714,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::SensorsLatest>(),
-            output: schema::<crate::SensorsLatestAnswer>(),
-            plan: Some(schema::<crate::SensorsLatestAnswer>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Öğlen her sensörün son değeri, bir saatten eskisi eskimiş".into(),
@@ -815,12 +726,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                 }),
                 output: None,
             }],
+            ..types::of(crate::CAD_SENSORS_LATEST)
         },
         // A point cloud's source metadata and its points by a lasting id (docs/adr/0536), held together by
         // fixtures/commands/v1/cad.pointclouds.{describe,query}.json. The web is paused.
         CommandDescriptor {
-            id: crate::CAD_POINTCLOUDS_DESCRIBE.into(),
-            version: crate::CAD_POINTCLOUDS_DESCRIBE_VERSION,
             title: "Nokta bulutunun bilgisi".into(),
             summary: "Çizimin nokta bulutlarının (uids; yoksa hepsi, çizimin sırasıyla) her kaynağının başlığını okur ve söyler; çizimi değiştirmez. \
                       Kaynak: türü (las, laz, copc, text) ve sürümü, nokta biçimi ve kaydın boyu, nokta sayısı, kutusu, ölçek ve öteleme; yatay sistem (EPSG ve dosyanın yazdığı ad) ve düşey sistem (WKT'nin VERT_CS ya da VERTCRS adı, GeoTIFF anahtarı 4096'nın EPSG:n'si; yazmayan dosyada yok: kotların dayanağı bilinmez); başlığın oluşturulma günü (YYYY-MM-DD), noktaların GPS zamanı (standard ya da week), sistem ve yazılım, kaynak kimliği, GUID; her noktanın boyutları LAS'ın sırasıyla ve ek baytların adları ve türleri, dönüşe göre nokta sayıları, COPC'nin düğümleri. \
@@ -835,9 +745,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Interactive,
-            input: schema::<crate::PointCloudsDescribe>(),
-            output: schema::<crate::PointCloudsDescribed>(),
-            plan: Some(schema::<crate::PointCloudsDescribed>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -851,10 +758,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_POINTCLOUDS_DESCRIBE)
         },
         CommandDescriptor {
-            id: crate::CAD_POINTCLOUDS_QUERY.into(),
-            version: crate::CAD_POINTCLOUDS_QUERY_VERSION,
             title: "XYZ sor".into(),
             summary: "Bir yerin (at) planda radius içindeki en yakın noktasını kaynağın tam çözünürlüğünde okur (çizimin ayrıntı düzeyi değil); çizimi değiştirmez. \
                       Bulutlar uids ile verilir, verilmezse görünen bulutlar bakılır. COPC'de yalnız arama karesine değen düğümler okunur, LAS ve LAZ bütün okunur. \
@@ -869,22 +775,18 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Interactive,
-            input: schema::<crate::PointCloudsQuery>(),
-            output: schema::<crate::PointCloudsQueried>(),
-            plan: Some(schema::<crate::PointCloudsQueried>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Bir yerin 0,5 m içindeki en yakın noktası".into(),
                 input: json!({ "at": { "x": 500150.0, "y": 4400120.0 }, "radius": 0.5 }),
                 output: None,
             }],
+            ..types::of(crate::CAD_POINTCLOUDS_QUERY)
         },
         // A point cloud's statistics in an area and profile along a line at the source's resolution, a mesh's metadata and
         // the face and values at a place and time (docs/adr/0552), held together by
         // fixtures/commands/v1/cad.pointclouds.{region,profile}.json and cad.meshes.{describe,query}.json.
         CommandDescriptor {
-            id: crate::CAD_POINTCLOUDS_REGION.into(),
-            version: crate::CAD_POINTCLOUDS_REGION_VERSION,
             title: "Nokta bulutu alan istatistiği".into(),
             summary: "Bir alanın (ring: planda en az üç köşeli halka, kapalı sayılır; holes: delikler) içindeki nokta bulutu noktalarının istatistiğini kaynağın tam çözünürlüğünde okur (çizimin ayrıntı düzeyi değil); çizimi değiştirmez. \
                       Sınırdaki nokta alanın içindedir, bir deliğin kesin içindeki dışındadır. Bulutlar uids ile verilir, verilmezse görünen bulutlar bakılır. COPC'de yalnız alanın kutusuna değen düğümler, LAS ve LAZ'da kutusu alanın kutusuna değen dosya bütün okunur. \
@@ -898,9 +800,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Interactive,
-            input: schema::<crate::PointCloudsRegion>(),
-            output: schema::<crate::PointCloudsRegioned>(),
-            plan: Some(schema::<crate::PointCloudsRegioned>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Bir parselin içindeki noktaların istatistiği".into(),
@@ -912,10 +811,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                 }),
                 output: None,
             }],
+            ..types::of(crate::CAD_POINTCLOUDS_REGION)
         },
         CommandDescriptor {
-            id: crate::CAD_POINTCLOUDS_PROFILE.into(),
-            version: crate::CAD_POINTCLOUDS_PROFILE_VERSION,
             title: "Nokta bulutu profili".into(),
             summary: "Bir yolun (path: planda en az iki köşe) çevresindeki koridorda (width: yolun iki yanında toplam genişlik; uçlar yuvarlak) nokta bulutu noktalarını istasyonlara (step: yol boyunca adım) ayırır, kaynağın tam çözünürlüğünde okur (çizimin ayrıntı düzeyi değil); çizimi değiştirmez. \
                       Noktanın istasyonu, yolun en yakın doğru parçasındaki ayağının yol boyunca uzaklığıdır (eşit uzaklıkta önceki parça); ofseti yolun solunda artıdır. İstasyon yolun başından sayılır, [from, to) aralıklıdır, son istasyon yolun ucunu da içerir. \
@@ -929,9 +827,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Interactive,
-            input: schema::<crate::PointCloudsProfile>(),
-            output: schema::<crate::PointCloudsProfiled>(),
-            plan: Some(schema::<crate::PointCloudsProfiled>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Bir yolun 4 m genişliğindeki koridorunda 10 m'lik istasyonlar".into(),
@@ -942,10 +837,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                 }),
                 output: None,
             }],
+            ..types::of(crate::CAD_POINTCLOUDS_PROFILE)
         },
         CommandDescriptor {
-            id: crate::CAD_MESHES_DESCRIBE.into(),
-            version: crate::CAD_MESHES_DESCRIBE_VERSION,
             title: "Meshin bilgisi".into(),
             summary: "Çizimin mesh rasterlerinin (uids; yoksa hepsi, çizimin sırasıyla) dosyasının başlığını ve ağını okur ve söyler; çizimi değiştirmez. \
                       Mesh: düğüm, yüz, kenar ve üçgen sayısı, kutusu, yüzlerinin toplam alanı, kenarlarının ortalama uzunluğu, koordinat sistemi (EPSG, coğrafi mi) ve veri setleri: değişkeni (vektörün x bileşeni; y bileşeni), adı ve birimi, düğümde mi yüzde mi, boyutları (zaman boyutu ayrıca: adım sayısı, ilk ve son an ve nasıl yazıldıkları); rasterin gösterdiği veri seti ve adımları. \
@@ -959,19 +853,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Interactive,
-            input: schema::<crate::MeshesDescribe>(),
-            output: schema::<crate::MeshesDescribed>(),
-            plan: Some(schema::<crate::MeshesDescribed>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Bütün meshlerin bilgisi".into(),
                 input: json!({}),
                 output: None,
             }],
+            ..types::of(crate::CAD_MESHES_DESCRIBE)
         },
         CommandDescriptor {
-            id: crate::CAD_MESHES_QUERY.into(),
-            version: crate::CAD_MESHES_QUERY_VERSION,
             title: "Mesh sor".into(),
             summary: "Bir yerin (at) hangi mesh yüzünde olduğunu ve veri setlerinin o yerdeki değerlerini söyler; çizimi değiştirmez. \
                       Yüz kesin bulunur (kapalı alanı yeri tutan üçgenlerin en küçük sıralısı); kalıcı kimliği meshin kalıcı kimliği (mesh), dosyadaki ağın adı (topology) ve yüzün dosyadaki sırasıdır (face); düğümleri ve alanı da söylenir. Değer: düğümdeki veri setinde üçgende doğrusal ara değer, yüzdeki veri setinde yüzün değeri, vektörde büyüklüğü; değer yoksa ya da yüz kapalıysa (maske 0) değer yok. \
@@ -985,19 +875,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Interactive,
-            input: schema::<crate::MeshesQuery>(),
-            output: schema::<crate::MeshesQueried>(),
-            plan: Some(schema::<crate::MeshesQueried>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Bir yerin yüzü ve değerleri".into(),
                 input: json!({ "at": { "x": 500012.0, "y": 4420010.0 } }),
                 output: None,
             }],
+            ..types::of(crate::CAD_MESHES_QUERY)
         },
         CommandDescriptor {
-            id: crate::CAD_MESHES_REGION.into(),
-            version: crate::CAD_MESHES_REGION_VERSION,
             title: "Mesh alan istatistiği".into(),
             summary: "Bir alanın (ring, holes) içindeki mesh yüzlerini ve veri setlerinin o yüzlerdeki istatistiğini söyler; çizimi değiştirmez. \
                       Yüz alandadır: merkezi (alanının ağırlık merkezi; içbükey yüzün merkezi yüzün dışına düşerse ilk üçgeninin ağırlık merkezi) halkanın kapalı alanında ve hiçbir deliğin kesin içinde değilse. Bir yüzün değeri o merkezde Mesh sor'un verdiği değerdir (düğümdeki veri setinde üçgende doğrusal ara değer, yüzdeki veri setinde yüzün değeri, vektörde büyüklüğü). \
@@ -1011,9 +897,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Interactive,
-            input: schema::<crate::MeshesRegion>(),
-            output: schema::<crate::MeshesRegioned>(),
-            plan: Some(schema::<crate::MeshesRegioned>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Bir alandaki yüzlerin istatistiği".into(),
@@ -1023,10 +906,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                 ] }),
                 output: None,
             }],
+            ..types::of(crate::CAD_MESHES_REGION)
         },
         CommandDescriptor {
-            id: crate::CAD_MESHES_PROFILE.into(),
-            version: crate::CAD_MESHES_PROFILE_VERSION,
             title: "Mesh profili".into(),
             summary: "Bir yol boyunca (path) mesh veri setlerinin değerlerini istasyon istasyon söyler; çizimi değiştirmez. \
                       İstasyonlar yolun başından step aralıkla (0, step, 2·step …) ve yolun sonudur; her istasyonun yeri, yattığı yüz (meshin dışında yok) ve her veri setinin oradaki değeri Mesh sor'un verdiği gibidir (değer yoksa null). time ve variables Mesh sor'unki gibidir. Meshler uids sırasıyla (yoksa görünenler); okunamayan dosya uyarıyla atlanır (mesh_source_unreadable). Bir çağrıda en çok 100 000 istasyon (too_many_stations) ve 2 milyon değer (too_many_mesh_values)."
@@ -1039,19 +921,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Interactive,
-            input: schema::<crate::MeshesProfile>(),
-            output: schema::<crate::MeshesProfiled>(),
-            plan: Some(schema::<crate::MeshesProfiled>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Bir yol boyunca değerler".into(),
                 input: json!({ "path": [ { "x": 500000.0, "y": 4420005.0 }, { "x": 500020.0, "y": 4420005.0 } ], "step": 5.0 }),
                 output: None,
             }],
+            ..types::of(crate::CAD_MESHES_PROFILE)
         },
         CommandDescriptor {
-            id: crate::CAD_STAC_SEARCH.into(),
-            version: crate::CAD_STAC_SEARCH_VERSION,
             title: "STAC'ta ara".into(),
             summary: "Bir STAC API'sinde (endpoint: kökü, örneğin https://earth-search.aws.element84.com/v1) alanı ve zamanı kaplayan görüntü öğelerini arar; çizimi değiştirmez. bbox [batı, güney, doğu, kuzey] derece (WGS 84), datetime RFC 3339 an ya da aralık (başlangıç/bitiş, açık uç ..; 2024-07-01 gibi bir gün kendi günüdür), collections koleksiyonlar, ids öğe kimlikleri, maxCloudCover en çok bulut yüzdesi (eo:cloud_cover; sunucudan istenir ve gelende yeniden denetlenir, bulut oranı olmayan öğe kalır), limit sayfa boyu (1–100, varsayılan 10). \
                       Cevap: gönderilen istek (request: POST /search, gövde anahtarları alfabetik), öğeler (kataloğun adresi, koleksiyon, kimlik, çekim zamanı, kutu, bulut oranı, platform, gsd, EPSG, lisans ve varlıkları: anahtar, imzasız adres, roller, bantlar, rasterın veri türü, nodata, ölçek ve öteleme, proj:shape ve proj:transform), sunucunun gönderdiği sayı (returned), süzülenler (dropped), toplam (matched) ve sonraki sayfa (next: sunucunun next bağlantısı; verilirse o sayfa alınır, adresi uç noktanın sunucusunda olmalı). \
@@ -1065,9 +943,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Interactive,
-            input: schema::<crate::StacSearch>(),
-            output: schema::<crate::StacSearched>(),
-            plan: Some(schema::<crate::StacSearched>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1093,10 +968,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_STAC_SEARCH)
         },
         CommandDescriptor {
-            id: crate::CAD_STAC_PREPARE.into(),
-            version: crate::CAD_STAC_PREPARE_VERSION,
             title: "STAC verisini hazırla".into(),
             summary: "Aramanın döndürdüğü bir öğenin (item) seçilen varlıklarını (assets: red, nir, swir16 …; her biri tek bantlı COG) çizime adresleriyle bağlı raster olarak ekler: tek yeni grup (group; yoksa “STAC: öğenin kimliği”) ve her varlık için anahtarının adını taşıyan bir katman; tek geri alma adımı “STAC verisini hazırla”. Raster ızgarasını katalogdan alır (proj:shape, proj:transform, proj:epsg; varlıkta ya da öğede) ve dosya açılmaz; sistemi projeninkinden başkaysa crs_mismatch (dönüşüm yok). nodata ve veri türü kataloğundur. \
                       qa kalite bandıdır (asset + isteğe bağlı mask: values ya da bits; verilmezse platformun kuralı: Sentinel-2 scl sınıfları 0, 1, 3, 8, 9, 10; Landsat qa_pixel bitleri 0–4): ayrıca eklenir ve veri bantlarından değildir; maske bu komutta uygulanmaz, kaydedilir. search aramanın kaydıdır (endpoint, bbox, datetime, collections, maxCloudCover). \
@@ -1111,9 +985,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Interactive,
-            input: schema::<crate::StacPrepare>(),
-            output: schema::<crate::StacPrepared>(),
-            plan: Some(schema::<crate::StacPrepared>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Bir Sentinel-2 öğesinin kırmızı ve yakın kızılötesi bantlarını, SCL kalite bandıyla ekle".into(),
@@ -1125,10 +996,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                 }),
                 output: None,
             }],
+            ..types::of(crate::CAD_STAC_PREPARE)
         },
         CommandDescriptor {
-            id: crate::CAD_IMAGES_EDIT.into(),
-            version: crate::CAD_IMAGES_EDIT_VERSION,
             title: "Resmin kaynağı".into(),
             summary: "Resimlerin kaynağını değiştirir; her işlem tek geri alma adımı, bütün ya da hiç; çerçeve, dönüş, kırpma ve saydamlık değişmez. operation.kind: embed (Göm: uids'in, verilmezse çizimin bütün bağlı resimlerinin dosyası okunur, PNG ya da JPEG ve en çok 32 MB; baytları projenin kitaplığına içeriğinden kimlikli resim olarak girer, resim gömülü olur); relink (Yeniden bağla: uids'in resimleri file dosyasını gösterir, mutlak ya da drawing'in klasöründen göreli; gömülü resim bağlı olur). Bağlı resmin dosyası kayıtlı yolda, drawing'in klasöründen göreli ve projenin arama yollarında aranır. Plan yazmadan ne olacağını söyler."
                 .into(),
@@ -1140,9 +1010,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::ImagesEdit>(),
-            output: schema::<crate::ImagesEdited>(),
-            plan: Some(schema::<crate::ImagesEdited>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1156,10 +1023,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_IMAGES_EDIT)
         },
         CommandDescriptor {
-            id: crate::CAD_INSERTS_CLIP.into(),
-            version: crate::CAD_INSERTS_CLIP_VERSION,
             title: "Kırp".into(),
             summary: "Blok ve dış başvuru yerleştirmelerini kırpar; tek geri alma adımı “Kırp”. operation.kind: set (boundary çizimde: rectangle a, b köşeleriyle ya da polygon points; inverted dışını gösterir; frame hide, show: yalnız ekranda çerçeve, plot: çerçeve içerikle çizilir ve yazdırılır), remove (sınır kalkar), frame (çerçevenin görünüşü), invert (içi ve dışı yer değiştirir). Sınır yerleştirmenin tanımında saklanır: yerleştirme taşınınca, döndürülünce, ölçeklenince onunla gider. Dolu alanlar alan olarak, çizgiler ve kapalı eğrilerin sınırları yol olarak kesilir; yazı, nokta ve tarama kutusunun ortasına göre ya bütün ya hiç. Kilitli katmandakiler atlanır ve sayılır. Retler: no_entities, invalid_uid, entity_not_found, not_an_insert, layer_locked, invalid_clipping (en az 3, en çok 10 000 köşe, alanı olan, kendini kesmeyen), not_clipped, invalid_revision, revision_conflict; uyarılar layer_locked, clip_empty. Plan yazmadan ne olacağını söyler."
                 .into(),
@@ -1171,9 +1037,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::InsertsClip>(),
-            output: schema::<crate::InsertsClipped>(),
-            plan: Some(schema::<crate::InsertsClipped>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1192,10 +1055,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_INSERTS_CLIP)
         },
         CommandDescriptor {
-            id: crate::CAD_ASSETS_CHECK.into(),
-            version: crate::CAD_ASSETS_CHECK_VERSION,
             title: "Bağlı dosyalar".into(),
             summary: "Çizimin bağlı olduğu bütün dosyaları tek listede verir; çizimi değiştirmez: dış başvurular (arama yollarıyla), bağlı resimler, rasterler, nokta bulutları, bağlı tablolar, ekler ve bağlı katmanların kaynakları. Her biri: türü, kimin (uid, block, source), adı, kayıtlı yolu, bulunduğu yer ve nasıl (path, relative, searchPath, none; adres ve veritabanına bakılmaz), durumu (ok, changed: kayıtlı SHA-256'dan başka, missing, unloaded, remote, database), denenen yollar. drawing açık çizimin dosyası; kinds yalnız bu türler; digests: false özet hesaplamaz."
                 .into(),
@@ -1207,9 +1069,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::AssetsCheck>(),
-            output: schema::<crate::AssetsChecked>(),
-            plan: Some(schema::<crate::AssetsChecked>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1223,10 +1082,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ASSETS_CHECK)
         },
         CommandDescriptor {
-            id: crate::CAD_SCHEDULES_CREATE.into(),
-            version: crate::CAD_SCHEDULES_CREATE_VERSION,
             title: "Çizelge".into(),
             summary: "Çizimin açıklıklarından, mahallerinden, kolonlarından ya da duvarlarından (of: openings, spaces, columns, walls) bir çizelge tablosu yerleştirir; sol üst köşesi at. Tek geri alma adımı “Çizelge”. \
                       columns sütunlardır (field: number, type, form, width, height, sill, head, wall, level, phase, count, area, perimeter, volume, name, usage, tag, place, length, thickness, attr; title başlık, attr öznitelik adı); verilmezse türün sütunları. filter kat, tadilat durumu, biçim (yalnız açıklıkta) ve katmanla süzer; sort sütunlara göre sıralar (yoksa çizimin sırası); group aynı satırları birleştirir (adet, alan, çevre, hacim ve uzunluk toplanır); total toplam satırı ekler. \
@@ -1240,9 +1098,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::SchedulesCreate>(),
-            output: schema::<crate::SchedulesCreated>(),
-            plan: Some(schema::<crate::SchedulesPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1256,10 +1111,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_SCHEDULES_CREATE)
         },
         CommandDescriptor {
-            id: crate::CAD_EXTRACT_RUN.into(),
-            version: crate::CAD_EXTRACT_RUN_VERSION,
             title: "Veri çıkarımı".into(),
             summary: "Bir veri çıkarımı tarifini (recipe) ya da bir çıkarım tablosunun (table) tarifini çalıştırır; hiçbir şey yazmaz. Tarif açık çizimi (current, varsayılan evet) ve salt okunur başka çizimleri (drawings: .kcad ya da KentOS JSON yolları, base klasöründen) okur; türler (kinds: insert, line, polyline, polygon, circle, arc, ellipse, spline, hatch, dimension, text, point, leader; yoksa insert), blok adları ve katman adlarıyla süzer. \
                       Sayım kapsamı (scope) açıktır: nested iç içe blokların içine bakar (her iç yerleştirme ve parça kendi yoluyla sayılır), arrays items her dizi öğesini, whole diziyi bir Dizi olarak sayar; hidden görünürlük durumunun gizlediği parçaları ve gizli/dondurulmuş katmanlardakileri de sayar; xrefs dış referansın içine bakar, tarifin ayrıca okuduğu çizime giden referansa asla bakmaz (bir kez sayılır). Her oluşumun yolu (çizim#kimlik/yerel kimlik, dış referansta /x:kaynak kimliği) bir kez sayılır ve members'ta izlenir. \
@@ -1273,9 +1127,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Interactive,
-            input: schema::<crate::ExtractRun>(),
-            output: schema::<crate::ExtractRan>(),
-            plan: Some(schema::<crate::ExtractRan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1289,10 +1140,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_EXTRACT_RUN)
         },
         CommandDescriptor {
-            id: crate::CAD_EXTRACT_TABLE.into(),
-            version: crate::CAD_EXTRACT_TABLE_VERSION,
             title: "Veri çıkarımı tablosu".into(),
             summary: "cad.extract.run'ın tarifini sol üst köşesi at olan bir tablo olarak yazar; tek geri alma adımı “Veri çıkarımı tablosu”. Tablo tarifini, okunan kaynakların özetlerini, her veri satırının anahtarını ve son çıkarılan hücreleri saklar. \
                       Tabloyu güncelle (cad.tables.edit refresh) tarifi yeniden çalıştırır: kaynağı değişmeyen elle düzeltilmiş hücre ve kullanıcının eklediği sütunlar, biçimler, formüller, alanlar ve satır yükseklikleri satır anahtarıyla taşınır; toplamın tüm veri satırlarını kapsayan formül aralığı büyür ya da küçülür. Kaynağı da değişen elle düzeltme, kullanıcı verisi olan ve kaynaktan kalkan satır ya da elle eklenen satır tabloyu olduğu gibi bırakır (refresh_kept); overrides replace kaynağı yazar ve sayar. \
@@ -1305,19 +1155,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Interactive,
-            input: schema::<crate::ExtractTable>(),
-            output: schema::<crate::ExtractTabled>(),
-            plan: Some(schema::<crate::ExtractTablePlan>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Blok adetleri tablosu".into(),
                 input: json!({ "recipe": { "name": "Bloklar", "columns": [{ "label": "Blok", "value": { "of": "block" } }, { "label": "Adet", "value": { "of": "count" } }], "group": true, "total": true }, "at": { "x": 20.0, "y": 0.0 } }),
                 output: None,
             }],
+            ..types::of(crate::CAD_EXTRACT_TABLE)
         },
         CommandDescriptor {
-            id: crate::CAD_SCHEDULES_EDIT.into(),
-            version: crate::CAD_SCHEDULES_EDIT_VERSION,
             title: "Çizelgeyi düzenle".into(),
             summary: "Bir çizelgeyi değiştirir; tek geri alma adımı “Çizelgeyi düzenle”. operation: cell (row tablonun satırı, 0 başlıktır; column sütun; value hücrenin yazısı) satırın nesnelerinin kendi alanına yazılır: numara, tür, genişlik, denizlik, lento, ad, kullanım, etiket, kalınlık ve öznitelik düzenlenir, uzunluk projenin biriminde okunur, boş yazı isteğe bağlı alanı kaldırır; \
                       adet, alan, çevre, hacim, yükseklik, uzunluk, duvar, kat, tadilat durumu, konum ve biçim hesaplanır (cell_computed); birden çok nesneli gruplu satırın numarası yazılmaz (schedule_group_number). set sütunları, süzgeci (null kaldırır), sıralamayı, grubu ve toplamı değiştirir. \
@@ -1331,9 +1177,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::SchedulesEdit>(),
-            output: schema::<crate::SchedulesEdited>(),
-            plan: Some(schema::<crate::SchedulesEdited>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1347,11 +1190,10 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_SCHEDULES_EDIT)
         },
         // A schedule's columns and rows read back (docs/adr/0733 §6).
         CommandDescriptor {
-            id: crate::CAD_SCHEDULES_QUERY.into(),
-            version: crate::CAD_SCHEDULES_QUERY_VERSION,
             title: "Çizelgeyi oku".into(),
             summary: "Bir çizelgenin (uid) sütunlarını ve satırlarını okur, yazmaz. columns: başlık (birimiyle), alan, editable (hücresi satırın nesnelerine yazılır: numara, tür, genişlik, denizlik, lento, ad, kullanım, etiket, kalınlık, kaplamalar, öznitelik) ya da hesaplanır, summed (gruplu satır, ara toplam ve toplam toplar). \
                       rows: tablodaki sırası (cad.schedules.edit'in row'u), rolü (heading başlık, data nesnelerin satırı, header grup başlığı, footer ara toplam, total genel toplam), hücreleri ve veri satırının nesneleri (kalıcı kimlikler, çizimin sırasıyla): düzenlenen bir hücre bu nesnelere yazılır. Başlık ve ara toplam satırının nesnesi yoktur."
@@ -1364,15 +1206,13 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::SchedulesQuery>(),
-            output: schema::<crate::SchedulesQueried>(),
-            plan: Some(schema::<crate::SchedulesQueried>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Hangi hücre hangi kapılara yazılır".into(),
                 input: json!({ "uid": "01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e70" }),
                 output: None,
             }],
+            ..types::of(crate::CAD_SCHEDULES_QUERY)
         },
     ]
 }

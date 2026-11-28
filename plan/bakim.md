@@ -300,8 +300,10 @@ düzenlenir.
   - [x] Türlerin tek tablosu (`commands/src/catalog/types.rs`: 525 komut, `KİMLİK: Girdi [=> Çıktı];`): girdi ve
     çıktı okuyucuları ondan üretilir; elle yazılan iki eşleme (`example_inputs.rs` 1 568 satır, `mod.rs`'te 1 240
     satırlık `match`) silindi; `catalog/mod.rs` 3 540 → 2 303 satır. Üretilen katalog aynı.
-  - [ ] Tablo sürümü, plan türünü ve konağı da taşır; `DESKTOP_COMMANDS` ve uygulama katmanının dağıtımındaki girdi
-    türleri ondan gelir.
+  - [x] Tablo sürümü ve plan türünü de taşır (`KİMLİK(sürüm): Girdi => Çıktı [, Plan];`, 526 satır); tanımlar
+    kimliği, sürümü ve üç şemayı tablodan alır (`..types::of(KİMLİK)`), 526 tanımdan bu beş alan kalktı (katalog
+    kaynakları 2 000 satır kısaldı). Üretilen katalog bayt bayt aynı.
+  - [ ] Konak da tabloya; `DESKTOP_COMMANDS` ve uygulama katmanının dağıtımındaki girdi türleri ondan gelir.
   - [ ] Sınama koşucusunun (`tests/all/fixtures/inputs_*.rs`) eşlemeleri tablodan.
   - [ ] Dev `descriptors()` işlevleri komut başına küçük işlevlere bölünür (D3).
 - [ ] **BK-22** (B3) İşleyici iskeleti: `Result → CommandResult` dönüşümü ve `checks::fail` ortak; `create_command!`

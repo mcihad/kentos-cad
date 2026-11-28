@@ -2,17 +2,6 @@
 //! was cut into, so the compiler builds no single function of 19 000 lines (docs/adr/8054 §4).
 
 use super::*;
-use crate::{
-    ArcCreate, ArcCreated, CAD_ARC_CREATE, CAD_ARC_CREATE_VERSION, CAD_CIRCLE_CREATE,
-    CAD_CIRCLE_CREATE_VERSION, CAD_ENTITIES_ARRAY, CAD_ENTITIES_ARRAY_VERSION, CAD_ENTITIES_DELETE,
-    CAD_ENTITIES_DELETE_VERSION, CAD_ENTITIES_EDIT, CAD_ENTITIES_EDIT_VERSION,
-    CAD_ENTITIES_TRANSFORM, CAD_ENTITIES_TRANSFORM_VERSION, CAD_LINE_CREATE,
-    CAD_LINE_CREATE_VERSION, CAD_POINT_CREATE, CAD_POINT_CREATE_VERSION, CAD_POLYGON_CREATE,
-    CAD_POLYGON_CREATE_VERSION, CAD_POLYLINE_CREATE, CAD_POLYLINE_CREATE_VERSION, CircleCreate,
-    CircleCreated, EntitiesArray, EntitiesArrayed, EntitiesDelete, EntitiesDeleted, EntitiesEdit,
-    EntitiesEdited, EntitiesTransform, EntitiesTransformed, LineCreate, LineCreated, PointCreate,
-    PointCreated, PolygonCreate, PolygonCreated, PolylineCreate, PolylineCreated,
-};
 use serde_json::json;
 
 pub(super) fn descriptors() -> Vec<CommandDescriptor> {
@@ -20,8 +9,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         // The first document command (docs/adr/0022): the web's and the desktop's own
         // handlers, held together by fixtures/commands/v1/cad.polygon.create.json.
         CommandDescriptor {
-            id: CAD_POLYGON_CREATE.into(),
-            version: CAD_POLYGON_CREATE_VERSION,
             title: "Kapalı alan oluştur".into(),
             summary: "Açık çizimde verilen katmana köşeleri, isteğe bağlı yay değerleri ve delikleriyle bir kapalı alan ekler; tek geri alma adımıdır. \
                       Katman girdide açıkça verilir: kilitli katmana yazılmaz, gizli katmana uyarıyla yazılır. \
@@ -36,9 +23,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<PolygonCreate>(),
-            output: schema::<PolygonCreated>(),
-            plan: Some(schema::<crate::PolygonPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -84,12 +68,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_POLYGON_CREATE)
         },
         // The line and polyline tools' commands (docs/adr/0027), held together by
         // fixtures/commands/v1/cad.line.create.json and cad.polyline.create.json.
         CommandDescriptor {
-            id: CAD_LINE_CREATE.into(),
-            version: CAD_LINE_CREATE_VERSION,
             title: "Çizgi oluştur".into(),
             summary: "Açık çizimde verilen katmana iki uç noktası arasında düz bir çizgi ekler; tek geri alma adımıdır. \
                       Çizgi aracı zincirin her parçası için bu komutu bir kez çalıştırır: her parça ayrı nesne ve ayrı adımdır. \
@@ -105,9 +88,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<LineCreate>(),
-            output: schema::<LineCreated>(),
-            plan: Some(schema::<crate::LinePlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -136,10 +116,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_LINE_CREATE)
         },
         CommandDescriptor {
-            id: CAD_POLYLINE_CREATE.into(),
-            version: CAD_POLYLINE_CREATE_VERSION,
             title: "Çoklu çizgi oluştur".into(),
             summary: "Açık çizimde verilen katmana noktaları ve isteğe bağlı yay değerleriyle (kenar başına bir tane) bir çoklu çizgi ekler; tek geri alma adımıdır. \
                       closed: true son noktayı ilkine bağlar (kapalı çizgi; alan değildir). widths kenar başına başlangıç ve bitiş genişliğidir, \
@@ -156,9 +135,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<PolylineCreate>(),
-            output: schema::<PolylineCreated>(),
-            plan: Some(schema::<crate::PolylinePlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -208,12 +184,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_POLYLINE_CREATE)
         },
         // The erase tool's command (docs/adr/0029): the selection made explicit, held
         // together by fixtures/commands/v1/cad.entities.delete.json.
         CommandDescriptor {
-            id: CAD_ENTITIES_DELETE.into(),
-            version: CAD_ENTITIES_DELETE_VERSION,
             title: "Nesneleri sil".into(),
             summary: "Açık çizimden kalıcı kimlikleriyle verilen nesneleri siler; tek geri alma adımıdır, geri alma onları aynı kimlikleriyle yerlerine getirir. \
                       Silinecekler girdide açıkça verilir, seçim okunmaz: Sil aracı ve Delete tuşu seçimi ya da tıklanan nesneyi buraya yazar. \
@@ -229,9 +204,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<EntitiesDelete>(),
-            output: schema::<EntitiesDeleted>(),
-            plan: Some(schema::<crate::EntitiesDeletePlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -260,12 +232,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ENTITIES_DELETE)
         },
         // The point, circle and arc tools' commands (docs/adr/0032), held together by
         // fixtures/commands/v1/cad.{point,circle,arc}.create.json.
         CommandDescriptor {
-            id: CAD_POINT_CREATE.into(),
-            version: CAD_POINT_CREATE_VERSION,
             title: "Nokta oluştur".into(),
             summary: "Açık çizimde verilen katmana bir nokta nesnesi ekler; isteğe bağlı kotu ve yanında görünen yazısıyla. Tek geri alma adımıdır. \
                       Nokta aracı her nokta için bu komutu bir kez çalıştırır. \
@@ -282,9 +253,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<PointCreate>(),
-            output: schema::<PointCreated>(),
-            plan: Some(schema::<crate::PointPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -312,10 +280,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_POINT_CREATE)
         },
         CommandDescriptor {
-            id: CAD_CIRCLE_CREATE.into(),
-            version: CAD_CIRCLE_CREATE_VERSION,
             title: "Daire oluştur".into(),
             summary: "Açık çizimde verilen katmana merkezi ve yarıçapıyla bir daire ekler; tek geri alma adımıdır. \
                       Daire aracı yöntemlerinin (merkez ve yarıçap ya da çap, iki nokta, üç nokta, iki nesneye teğet ve yarıçap, üç nesneye teğet) dairesini ortak geometri çekirdeğiyle bulur ve bu komutla yazar. \
@@ -331,9 +298,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<CircleCreate>(),
-            output: schema::<CircleCreated>(),
-            plan: Some(schema::<crate::CirclePlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -361,10 +325,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_CIRCLE_CREATE)
         },
         CommandDescriptor {
-            id: CAD_ARC_CREATE.into(),
-            version: CAD_ARC_CREATE_VERSION,
             title: "Yay oluştur".into(),
             summary: "Açık çizimde verilen katmana merkezi, yarıçapı ve saat yönünün tersine başlangıç ile bitiş açısıyla (radyan) bir yay ekler; tek geri alma adımıdır. \
                       Yay aracı yöntemlerinin (üç nokta; başlangıç, merkez ve bitiş, açı ya da kiriş; başlangıç, bitiş ve merkez, açı, yön ya da yarıçap; önce merkez; son nesneye teğet devam) yayını ortak geometri çekirdeğiyle bulur ve bu komutla yazar. \
@@ -381,9 +344,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<ArcCreate>(),
-            output: schema::<ArcCreated>(),
-            plan: Some(schema::<crate::ArcPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -414,12 +374,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ARC_CREATE)
         },
         // The move, copy, rotate, scale, mirror and align tools' command (docs/adr/0037,
         // 0047), held together by fixtures/commands/v1/cad.entities.transform.json.
         CommandDescriptor {
-            id: CAD_ENTITIES_TRANSFORM.into(),
-            version: CAD_ENTITIES_TRANSFORM_VERSION,
             title: "Nesneleri dönüştür".into(),
             summary: "Kalıcı kimlikleriyle verilen nesneleri taşır, bir merkez etrafında döndürür, bir merkeze göre ölçekler, iki noktalı bir eksene göre aynalar ya da kaynak noktalarını hedef noktalarına hizalar; yerinde ya da kopya olarak, tek geri alma adımında. \
                       Hizalamada birinci kaynak noktası birinci hedefe gider; ikinci çift verilirse nesneler kaynak doğrultusu hedef doğrultusuna oturacak kadar döner, scale ile boyları da eşitlenir. \
@@ -439,9 +398,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<EntitiesTransform>(),
-            output: schema::<EntitiesTransformed>(),
-            plan: Some(schema::<crate::EntitiesTransformPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -497,12 +453,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     })),
                 },
             ],
+            ..types::of(crate::CAD_ENTITIES_TRANSFORM)
         },
         // The edge, corner and object modify tools' command (docs/adr/0047), held together
         // by fixtures/commands/v1/cad.entities.edit.json.
         CommandDescriptor {
-            id: CAD_ENTITIES_EDIT.into(),
-            version: CAD_ENTITIES_EDIT_VERSION,
             title: "Nesneleri düzenle".into(),
             summary: "Kalıcı kimlikleriyle verilen nesnelere yeni geometri verir, onları parçalarla değiştirir, onlardan yeni nesneler yapar ya da onları siler; hepsi tek geri alma adımında, işlemin adıyla. \
                       Ötele, Buda, Uzat, Köşe yuvarla, Pah, Kır, Birleştir, Patlat, Uzat-kısalt, Köşe ekle/sil ve Esnet araçları geometriyi ortak geometri çekirdeğiyle bulur, önizlemede gösterdiklerini bu komutla yazar; \
@@ -525,9 +480,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<EntitiesEdit>(),
-            output: schema::<EntitiesEdited>(),
-            plan: Some(schema::<crate::EntitiesEditPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -580,12 +532,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ENTITIES_EDIT)
         },
         // The array tools' command (docs/adr/0047), held together by
         // fixtures/commands/v1/cad.entities.array.json.
         CommandDescriptor {
-            id: CAD_ENTITIES_ARRAY.into(),
-            version: CAD_ENTITIES_ARRAY_VERSION,
             title: "Nesneleri diziye kopyala".into(),
             summary: "Kalıcı kimlikleriyle verilen nesnelerin kopyalarını satır ve sütunlara ya da bir merkezin çevresine dizer; bütün kopyalar tek geri alma adımındadır. \
                       Dizi: satır × sütun yer (2 ile 10 000 arası), sütunlar dx, satırlar dy aralıkla; birden çok yeri olan yönün aralığı sıfır olamaz. \
@@ -606,9 +557,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<EntitiesArray>(),
-            output: schema::<EntitiesArrayed>(),
-            plan: Some(schema::<crate::EntitiesArrayPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -645,44 +593,43 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ENTITIES_ARRAY)
         },
         CommandDescriptor {
-            id: crate::CAD_DRAWING_INSPECT.into(), version: crate::CAD_DRAWING_INSPECT_VERSION,
             title: "CAD çizim denetimi".into(),
             summary: "Kaynak geometriyi değiştirmeden CAD sınırlarını ve tarama bağlarını denetler. checks yok/boşsa boundaries, hatches ve annotations; uids yoksa görünür çizim, boşsa boş kapsam. includeHidden gizli/donmuş katmanları açıkça ekler. Doğru/dairesel yay topolojisinde açık uç, maxGap mesafesindeki açık uç çifti, yinelenen kenar, kendi kendini kesme, kesişim ve teğet teması dünya noktalarıyla raporlanır. Bağımsız nesnelerin kesişimi hata sayılmaz; açık uç kapalı yüz dışındaki uzantı da olabilir. Elips/NURBS/spline kesin topoloji kapsamı dışındaysa unsupported içinde açıkça belirtilir; temizmiş gibi sunulmaz. Taramanın ilişkili/ilişkisiz/kayıp kaynak durumunu, kaynak UUID'lerini, alanını ve desen orijinini verir. annotations ölçülerin gerçek measured değeri, shown yazısı, override ve bağ durumunu dimensions içinde verir; kopuk/kısmi/serbest ölçüleri, sabit yazı override'larını ve kılavuzların bütün kollarındaki kopuk/serbest uçları işaretler. Anotasyon bulgusunun uids listesinde önce anotasyon, sonra kaynakları gelir; eksik kaynak kimliği de korunur. maxGap metre, varsayılan 0.01, 0..1000; bu bir teşhis eşiğidir, uçları onarmaz ve tarama toleransını değiştirmez. En çok 50000 nesne, 20000 kenar, iki milyon iş ve limit kadar bulgu (1..1000, varsayılan 200); sınırlarda truncated ve inspection_truncated. Uzun iş durdurulabilir. Sınır onarımı ve tarama yeniden bağlama ayrı plan/komut gerektirir. Hiçbir nesne, UUID, seçim, birim veya Undo kaydı değiştirilmez.".into(),
             aliases:vec![], effect:CommandEffect::Query, hosts:vec![CommandHost::Desktop], headless:true,
             requires:vec![CommandRequirement::Document], permissions:vec![], undo:CommandUndo::None,
-            cost:CommandCost::Interactive, input:schema::<crate::DrawingInspect>(),output:schema::<crate::DrawingInspected>(),
-            plan:Some(schema::<crate::DrawingInspected>()),capabilities:None,
+            cost:CommandCost::Interactive,
+            capabilities:None,
             examples:vec![CommandExample {title:"Kaynakları değiştirmeden 1 cm altı açıklıkları incele".into(),input:json!({"maxGap":0.01}),output:None}],
+            ..types::of(crate::CAD_DRAWING_INSPECT)
         },
         CommandDescriptor {
-            id: crate::CAD_ARRAYS_FIND.into(), version: crate::CAD_ARRAYS_FIND_VERSION,
             title: "Blok dizi örüntülerini bul".into(),
             summary: "Kaynak statik blok yerleştirmesini içeren örüntüleri yazısız bulur. kind verilmezse line, grid seçilirse dünya X/Y dikdörtgen düzeni aranır. Aynı statik blok tanımı, katman, görünüş, ayna ve ölçekteki verisiz yerleştirmeler aranır. polar açık tam çember yorumudur; en az dört dolu yer, gözlenen açısal komşuluk ve sabit veya merkezle dönen yönler doğrulanır. path için mevcut 2B kılavuz UUID zorunludur; kaynak kılavuz başlangıcındadır. Kayıtlı yönde gözlenen sabit yay uzunluğu aralıkları ve sabit veya teğeti izleyen yönler aranır. Son dolu yerin ötesi, ters yön ve başlangıç kayması varsayılmaz. lattice açık seçimi, bağımsız gözlenmiş iki yönde dönük/eğik düzeni arar; öğe yönleri değişmez. Lattice en çok 32768 çift ve 96 farklı eksen vektörü inceler, sınırlar kısmi bildirilir. Doğrusal için en az üç dolu yer ve gözlenen bir komşu çift; grid için en az iki satır, iki sütun, dört dolu yer, iki eksende gözlenen komşu çift ve dolu bir sınır köşesi gerekir. Her ikinci yer doluysa gizli ara yer varsayılmaz. Aday adoption girdisi cad.arrays.adopt ile yeniden incelenip açıkça uygulanabilir; arama hiçbir nesne, seçim veya dizi kaydı değiştirmez. Eksik yerler boş kalır; eşleşmeyen öğe kendiliğinden kept olmaz. eligible ve UUID→ret nedeni excluded listeleri kapsamı açıklar. Birbiriyle çakışan adaylar overlaps ile belirtilir. uids yoksa belge, boşsa yalnız kaynak aranır; en çok 2048 nesne. Tolerans metre, varsayılan 0.000001, en çok 0.001; limit 1..100. İki milyon karşılaştırma veya aday sınırı kısmi arama truncated üretir. Grid aralık keşfi 500000 çift ya da bir eksende 128 aralık adayına ulaşırsa da kısmi bildirilir. Uzun arama native Job ile durdurulabilir. expectedRevision eskiyse yazısız ret.".into(),
             aliases:vec![], effect:CommandEffect::Query, hosts:vec![CommandHost::Desktop], headless:true,
             requires:vec![CommandRequirement::Document], permissions:vec![], undo:CommandUndo::None,
-            cost:CommandCost::Interactive, input:schema::<crate::ArraysFind>(),output:schema::<crate::ArraysFound>(),
-            plan:Some(schema::<crate::ArraysFound>()),capabilities:None,
+            cost:CommandCost::Interactive,
+            capabilities:None,
             examples:vec![CommandExample {title:"Seçili bloğun doğrusal tekrarlarını incele".into(),
                 input:json!({"source":"01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f"}),output:None}],
+            ..types::of(crate::CAD_ARRAYS_FIND)
         },
         CommandDescriptor {
-            id: crate::CAD_ARRAYS_ADOPT.into(), version: crate::CAD_ARRAYS_ADOPT_VERSION,
             title: "Mevcut blokları diziye bağla".into(),
             summary: "İncelenen mevcut blok yerleştirmelerini verilen grid, bağımsız yönlü lattice, doğru, kutupsal veya yol düzenine bağlar. Örüntü tahmin etmez: source sıfır numaralı normal öğe, items her yer için bir kayıt olmalı. Boş kayıt eksik öğe; kept açıkça korunan elle değiştirilmiş öğedir. En az iki normal öğe gereklidir. Yalnız ilişkili dizi kaydı eklenir; geometri, UUID, çizim sırası, blok tanımı ve mevcut bağlar değişmez. Normal öğelerin bloğu, aynası, ölçeği ve yönü düzene uymalıdır; konum toleransı metre (varsayılan 0.000001), açı toleransı 1e-10 rad, ölçek toleransı 1e-12 bağıl. Sapma kendiliğinden düzeltilmez. İlk kapsam ortak görünüşlü, verisiz, tekdüze ölçekli statik blok yerleştirmeleri; dinamik/dış referanslı/öznitelik tanımlı blok, mimari kayıt, kırpma, farklı katman/görünüş veya başka dizinin öğesi açıkça reddedilir. Mevcut cad.arrays.edit sayı/aralık/korunan/silinmiş/reset semantiği kullanılır. İnceleme yazısız, uygulama tek geri alma adımıdır. expectedRevision eskiyse hiçbir şey yazılmaz.".into(),
             aliases: vec![], effect: CommandEffect::Document, hosts: vec![CommandHost::Desktop], headless: true,
             requires: vec![CommandRequirement::Document], permissions: vec![], undo: CommandUndo::Step,
-            cost: CommandCost::Interactive, input: schema::<crate::ArraysAdopt>(), output: schema::<crate::ArraysAdopted>(),
-            plan: Some(schema::<crate::ArraysAdoptPlan>()), capabilities: None,
+            cost: CommandCost::Interactive,
+            capabilities: None,
             examples: vec![CommandExample { title: "İki mevcut blok ve bir eksik yeri bağla".into(),
                 input: json!({"source":"01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f", "layout":{"kind":"line","count":3,"dx":2.0,"dy":0.0,"fit":false},
                 "items":[{"uid":"01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f"},{},{"uid":"01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e60"}]}), output: None }],
+            ..types::of(crate::CAD_ARRAYS_ADOPT)
         },
         // Diziyi düzenle (docs/adr/0301), held together by fixtures/commands/v1/cad.arrays.edit.json.
         CommandDescriptor {
-            id: crate::CAD_ARRAYS_EDIT.into(),
-            version: crate::CAD_ARRAYS_EDIT_VERSION,
             title: "Diziyi düzenle".into(),
             summary: "Kimliğiyle verilen ilişkili diziyi (cad.entities.array'in associative'i) düzenler; tek geri alma adımı “Diziyi düzenle”. \
                       Öğeler yerleşimin sırasıyla 0'dan numaralanır (ızgarada satır satır: satır r, sütun c r × sütun + c). \
@@ -699,9 +646,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::ArraysEdit>(),
-            output: schema::<crate::EntitiesEdited>(),
-            plan: Some(schema::<crate::EntitiesEditPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -715,11 +659,10 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ARRAYS_EDIT)
         },
         // Kısıtlar (docs/adr/0335), held together by fixtures/commands/v1/cad.constraints.edit.json.
         CommandDescriptor {
-            id: crate::CAD_CONSTRAINTS_EDIT.into(),
-            version: crate::CAD_CONSTRAINTS_EDIT_VERSION,
             title: "Kısıtlar".into(),
             summary: "Çizimin geometrik ve ölçü kısıtlarını ekler, kaldırır, sürücü ya da başvuru yapar, öbür çözümüne çevirir ya da çizimi yeniden çözer; kısıtlar ve çözümün oynattığı nesneler tek geri alma adımı “Kısıtlar”. \
                       edit add: kısıtlar sırasıyla eklenir; kural ve parçaları (nesnenin kalıcı kimliği ve parçası: nokta yeri, düz kenar ya da daire). Yön (teğetin yanı, kenara uzaklığın yanı, açının 180°'den küçük olanı, yatay ve düşey uzaklığın küçükten büyüğe) sense: given demedikçe çizimden okunur. Ölçü kısıtının parameter'ı boşsa bir sonraki boş ad (d1, ang1, rad1, dia1); value bir ifadedir (çizim biriminde, açı projenin açı biriminde; 3.5, 120cm, d1 / 2), yoksa çizimin ölçtüğü; reference yalnız ölçer. Ötekileri tekrarlayan kısıt eklenmez (constraint_redundant). \
@@ -734,9 +677,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::ConstraintsEdit>(),
-            output: schema::<crate::ConstraintsEdited>(),
-            plan: Some(schema::<crate::ConstraintsEditPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -757,11 +697,10 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_CONSTRAINTS_EDIT)
         },
         // Parametreler (docs/adr/0336 §1), held together by fixtures/commands/v1/cad.parameters.edit.json.
         CommandDescriptor {
-            id: crate::CAD_PARAMETERS_EDIT.into(),
-            version: crate::CAD_PARAMETERS_EDIT_VERSION,
             title: "Parametreler".into(),
             summary: "Çizimin parametrelerini adlarıyla değiştirir ve çizimi yeni değerlerle çözer; parametreler ve çözümün oynattığı nesneler tek geri alma adımı “Parametreler”. \
                       edits sırasıyla: add kullanıcı parametresi (ad, tür length, angle ya da number, ifade, isteğe bağlı min, max, açıklama); set ifade, sınırlar (clear kaldırır) ve açıklama, verilmeyenler kalır; rename yeni ad, onu okuyan ifadeler ve ölçü kısıtı izler; remove başka parametrenin okumadığı kullanıcı parametresi. \
@@ -775,20 +714,16 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::ParametersEdit>(),
-            output: schema::<crate::ParametersEdited>(),
-            plan: Some(schema::<crate::ParametersEditPlan>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Genişliği 9 m yap".into(),
                 input: json!({ "edits": [{ "kind": "set", "name": "genislik", "expression": "9" }] }),
                 output: None,
             }],
+            ..types::of(crate::CAD_PARAMETERS_EDIT)
         },
         // Kısıtları oku (docs/adr/0335 §1), held together by fixtures/commands/v1/cad.constraints.query.json.
         CommandDescriptor {
-            id: crate::CAD_CONSTRAINTS_QUERY.into(),
-            version: crate::CAD_CONSTRAINTS_QUERY_VERSION,
             title: "Kısıtları oku".into(),
             summary: "Çizimin kısıtlarını (uids verilirse yalnız o nesneleri ananları, ids verilirse yalnız o kısıtları, architectural ile yalnız duvar çizgisi, aks ve pervaz bağlarını: Bağı göster) Türkçe adları, ölçü kısıtının bugünkü değeri (measured: metre ya da radyan), tuttuğu değer (kept) ve tutup tutmadığıyla (holds), parametreleri ve çizimin çözücüdeki teşhisini (durum, serbestlik, fazla, çelişen, tekil, kopuk kısıtlar, serbest nesneler) verir; hiçbir şey yazmaz. Eski ifadelerin boyut uyuşmazlıkları parameter_units_legacy uyarısında parametre yolu ile bildirilir; saklanan ifade ve sayısal anlamı korunur."
                 .into(),
@@ -800,20 +735,16 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::ConstraintsQuery>(),
-            output: schema::<crate::ConstraintsListed>(),
-            plan: Some(schema::<crate::ConstraintsListed>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Çizimin bütün kısıtları".into(),
                 input: json!({}),
                 output: None,
             }],
+            ..types::of(crate::CAD_CONSTRAINTS_QUERY)
         },
         // Patlat by its meaning (docs/adr/0302), held together by fixtures/commands/v1/cad.entities.explode.json.
         CommandDescriptor {
-            id: crate::CAD_ENTITIES_EXPLODE.into(),
-            version: crate::CAD_ENTITIES_EXPLODE_VERSION,
             title: "Nesneleri patlat".into(),
             summary: "Kalıcı kimlikleriyle verilen nesneleri bir düzey parçalar; tek geri alma adımı “Patlat”. \
                       Çoklu çizgi ve alan kenarlarına (çizgi ve yay; delikler ve parçalar da), daire, yay, elips, eliptik yay, eğri ve NURBS eğrisi köşeleri üstünde olan bir çoklu çizgiye (daire ve tam elips kapalı), ölçü çizgilerine, oklarına ve yazısına, desenli tarama çizgilerine, kılavuz çizgisine, okuna ve notuna, tablo çizgilerine ve yazılarına, bloğun yerleştirmesi tanımın nesnelerine açılır. \
@@ -830,9 +761,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::EntitiesExplode>(),
-            output: schema::<crate::EntitiesEdited>(),
-            plan: Some(schema::<crate::EntitiesEditPlan>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Bir parsel alanını kenar çizgilerine ayır".into(),
@@ -843,11 +771,10 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                 input: json!({ "uids": ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4002"], "density": { "kind": "count", "segments": 24 } }),
                 output: Some(json!({ "changed": [], "created": ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4105"], "removed": ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4002"], "revision": "68" })),
             }],
+            ..types::of(crate::CAD_ENTITIES_EXPLODE)
         },
         // Eğriyi düzenle (docs/adr/0303), held together by fixtures/commands/v1/cad.curves.edit.json.
         CommandDescriptor {
-            id: crate::CAD_CURVES_EDIT.into(),
-            version: crate::CAD_CURVES_EDIT_VERSION,
             title: "Eğriyi düzenle".into(),
             summary: "Kalıcı kimliğiyle verilen çoklu çizgiyi ya da NURBS eğrisini değişecek olanla düzenler; tek geri alma adımı “Eğriyi düzenle”, nesne katmanını, görünüşünü ve verisini korur. \
                       Çoklu çizgide close (Kapat), open (Aç: kapanış kenarının bükümü ve genişliği gider), decurve (Düzleştir: yaylar düz olur) ve toSpline (Eğriye çevir: köşelerden geçen ya da köşeleri denetim noktası olan NURBS eğrisi, derece yoksa 3). \
@@ -863,9 +790,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::CurvesEdit>(),
-            output: schema::<crate::EntitiesEdited>(),
-            plan: Some(schema::<crate::EntitiesEditPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -879,11 +803,10 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_CURVES_EDIT)
         },
         // Özellik kopyala (docs/adr/0304), held together by fixtures/commands/v1/cad.entities.match.json.
         CommandDescriptor {
-            id: crate::CAD_ENTITIES_MATCH.into(),
-            version: crate::CAD_ENTITIES_MATCH_VERSION,
             title: "Özellik kopyala".into(),
             summary: "Kalıcı kimliğiyle verilen kaynak nesnenin seçilen özelliklerini öbür nesnelere verir; tek geri alma adımı “Özellik kopyala”. \
                       Özellikler (properties; verilmezse hepsi): layer, color, lineType, lineTypeScale, lineWeight (yalnız çizgiyle çizilenler arasında), transparency, symbol; text (yazının yüzü, yüksekliği ve genişlik çarpanı, yazılara), dimension (ölçünün görünüşü, değer yüksekliği ve zemini, ölçülere), hatch (taramanın deseni, taramalara; bölgeleri kalır), leader (kılavuzun oku, ok boyu, not yüksekliği ve zemini, kılavuzlara). \
@@ -898,9 +821,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::EntitiesMatch>(),
-            output: schema::<crate::EntitiesEdited>(),
-            plan: Some(schema::<crate::EntitiesEditPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -914,11 +834,10 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ENTITIES_MATCH)
         },
         // Çizimi temizle (docs/adr/0305), held together by fixtures/commands/v1/cad.entities.cleanup.json.
         CommandDescriptor {
-            id: crate::CAD_ENTITIES_CLEANUP.into(),
-            version: crate::CAD_ENTITIES_CLEANUP_VERSION,
             title: "Çizimi temizle".into(),
             summary: "Toleransla boş ve yinelenen nesneleri siler, aynı doğrudaki çizgileri birleştirir, yolların gereksiz köşelerini atar; tek geri alma adımı “Çizimi temizle”. \
                       Kapsam uids ya da verilmezse görünen ve kilitsiz katmanlardaki bütün nesneler. tolerance (metre, 0 ile 10; verilmezse 0,000001) içinde: boş nesne (çizgi, yol ve yay tolerans kadar kısa, daire tolerans kadar küçük, sözsüz yazı) gider; aynı türden, noktaları tolerans içinde, öbür alanları, ignore dışındaki kendi özellikleri ve verisi (öznitelik, etiket, ekler) eşit nesne yinelenendir ve gider, ilki kalır. \
@@ -933,9 +852,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::EntitiesCleanup>(),
-            output: schema::<crate::EntitiesCleaned>(),
-            plan: Some(schema::<crate::EntitiesCleanupPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -949,12 +865,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ENTITIES_CLEANUP)
         },
         // Panoya kopyala and Taban noktasıyla kopyala (docs/adr/0309), held together by
         // fixtures/commands/v1/cad.entities.copy.json.
         CommandDescriptor {
-            id: crate::CAD_ENTITIES_COPY.into(),
-            version: crate::CAD_ENTITIES_COPY_VERSION,
             title: "Panoya kopyala".into(),
             summary: "Kalıcı kimlikleriyle verilen nesnelerin kopyasını kullandıklarıyla birlikte verir; çizim değişmez. \
                       Kopya (Clip) nesneleri çizimdeki sıralarıyla, kaynaktaki kimliklerini, bulundukları katmanları gruplarıyla ve görünüşleriyle, yerleştirdikleri blokları (iç içe olanlar da), adını andıkları yazı ve ölçü stillerini, çizdikleri kitaplık öğelerini, kaynağın birimini ve taban noktasını taşır. \
@@ -968,21 +883,17 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::EntitiesCopy>(),
-            output: schema::<crate::Clip>(),
-            plan: Some(schema::<crate::Clip>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "İki nesneyi bir köşe noktasından kopyala".into(),
                 input: json!({ "uids": ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001", "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4002"], "base": { "x": 100.0, "y": 200.0 } }),
                 output: None,
             }],
+            ..types::of(crate::CAD_ENTITIES_COPY)
         },
         // Yapıştır, Özgün koordinatlara yapıştır and Blok olarak yapıştır (docs/adr/0309), held together by
         // fixtures/commands/v1/cad.entities.paste.json.
         CommandDescriptor {
-            id: crate::CAD_ENTITIES_PASTE.into(),
-            version: crate::CAD_ENTITIES_PASTE_VERSION,
             title: "Yapıştır".into(),
             summary: "cad.entities.copy'nin verdiği kopyayı bu çizime yapıştırır; tek geri alma adımı “Yapıştır”. \
                       Kopyanın taban noktası at'a gelir; at verilmezse nesneler kopyalandıkları yerde kalır. \
@@ -999,9 +910,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::EntitiesPaste>(),
-            output: schema::<crate::EntitiesPasted>(),
-            plan: Some(schema::<crate::EntitiesPastePlan>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Bir çizgiyi başka bir noktaya yapıştır".into(),
@@ -1017,11 +925,10 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                 }),
                 output: None,
             }],
+            ..types::of(crate::CAD_ENTITIES_PASTE)
         },
         // Denetle (docs/adr/0306), held together by fixtures/commands/v1/cad.drawing.audit.json.
         CommandDescriptor {
-            id: crate::CAD_DRAWING_AUDIT.into(),
-            version: crate::CAD_DRAWING_AUDIT_VERSION,
             title: "Denetle".into(),
             summary: "Çizimin bozuk ilişkilerini ve kayıp tanımlarını bulur, istenirse onarır; kullanılmayan adlı kaynakları raporlar, istenirse stilleri temizler. \
                       Bulunanlar: nesnesi olmayan bağlı yazı (brokenLink), sınır nesnesi olmayan ilişkili tarama (brokenHatch), boş bıraktığı yazısı çizimde olmayan tarama (missingCutout) ve kendi bağlı etiketini boş bırakan tarama (hatchTextCycle; döngü), nesnesi olmayan canlı ölçü bağı (brokenDimension), projede olmayan yazı ya da ölçü stili (missingTextStyle, missingDimensionStyle). \
@@ -1037,9 +944,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::DrawingAudit>(),
-            output: schema::<crate::DrawingAudited>(),
-            plan: Some(schema::<crate::DrawingAudited>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1053,11 +957,10 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_DRAWING_AUDIT)
         },
         // İki revizyonu karşılaştır (docs/adr/0576), held together by fixtures/commands/v1/cad.drawing.compare.json.
         CommandDescriptor {
-            id: crate::CAD_DRAWING_COMPARE.into(),
-            version: crate::CAD_DRAWING_COMPARE_VERSION,
             title: "Revizyonları karşılaştır".into(),
             summary: "Çizimin şimdiki hâliyle aynı çizimin başka bir hâli arasında ne değiştiğini söyler; çizimi değiştirmez. \
                       Öbür hâl (against) açık çizimin geri alma geçmişinde steps adım gerisi (history) ya da bir çizim dosyasıdır (file: mutlak yol, .kcad v2 ya da v1 JSON). \
@@ -1076,9 +979,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Interactive,
-            input: schema::<crate::DrawingCompare>(),
-            output: schema::<crate::DrawingCompared>(),
-            plan: Some(schema::<crate::DrawingCompared>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1092,12 +992,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_DRAWING_COMPARE)
         },
         // Farkları al and İnceleme notları (docs/adr/1000), held together by fixtures/commands/v1/cad.drawing.take.json,
         // cad.review.notes.edit.json and cad.review.notes.list.json.
         CommandDescriptor {
-            id: crate::CAD_DRAWING_REPAIR.into(),
-            version: crate::CAD_DRAWING_REPAIR_VERSION,
             title: "Çizimi onar".into(),
             summary: "İncelenmiş sağlık bulgularını (cad.drawing.inspect, checks: health) bu sırayla düzeltir: T birleşiminde çizginin ucunu kendi doğrultusunda hedefin en yakın doğru kenarının içine getirir, en çok maxGap (metre, varsayılan 0,01) kadar (fixes); eksenden en çok maxAngle (derece, varsayılan 0,5) sapan çizgiyi pivot ucu çevresinde en yakın eksene, boyunu koruyarak döndürür (angles); aynı içerikli blok tanımlarını tutulan tanımda birleştirir: çizimdeki ve öbür tanımların içindeki yerleştirmeleri ona bağlar, birleşenleri siler (blocks). Tek geri alma adımı “Onar”; kaymalar, sapmalar, bağlanan yerleştirmeler ve uygulanan tarif (sıra, eşikler, değişen nesne ve silinen tanım sayısı) raporlanır. \
                       Bir kısıtın ya da ilişkili ölçünün okuduğu çizgi taşınmaz (repair_refused_measured): ölçülmüş geometri genel bir onarımla düzeltilmez. Kilitli katman bütün işlemi reddeder. İçeriği farklı tanımlar birleşmez (repair_blocks_differ); dış başvuru ve ilişkili dizinin bloğu birleşmez (repair_unsupported). \
@@ -1111,19 +1010,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::DrawingRepair>(),
-            output: schema::<crate::DrawingRepaired>(),
-            plan: Some(schema::<crate::DrawingRepaired>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Kısa kalan çizgi ucunu kenara getir".into(),
                 input: json!({ "fixes": [{ "uid": "0192f5b0-0000-7000-8000-000000000101", "end": "end", "target": "0192f5b0-0000-7000-8000-000000000102" }], "maxGap": 0.01 }),
                 output: None,
             }],
+            ..types::of(crate::CAD_DRAWING_REPAIR)
         },
         CommandDescriptor {
-            id: crate::CAD_DRAWING_TAKE.into(),
-            version: crate::CAD_DRAWING_TAKE_VERSION,
             title: "Seçilen farkları al".into(),
             summary: "Çizimin başka bir hâlinden (against: cad.drawing.compare'ınki gibi geri alma geçmişinde steps adım geri ya da mutlak yollu çizim dosyası) seçilen nesneleri kalıcı kimlikleriyle açık çizime alır; tek geri alma adımı, adı “Farkları al”. \
                       Yalnız öbür hâlde olan nesne aynı kimlikle geri eklenir (added), yalnız açık çizimde olan silinir (removed), ikisinde olup farklı olan öbür hâliyle değiştirilir, yuvası ve kimliği korunur (replaced), aynı olan dokunulmadan kalır (unchanged). Aynılık verinin eşitliğidir, tolerans yoktur. \
@@ -1139,9 +1034,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Interactive,
-            input: schema::<crate::DrawingTake>(),
-            output: schema::<crate::DrawingTaken>(),
-            plan: Some(schema::<crate::DrawingTaken>()),
             capabilities: None,
             examples: vec![CommandExample {
                 title: "Bir revizyon dosyasından iki nesneyi geri al".into(),
@@ -1149,10 +1041,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     "uids": ["0192f5b0-0000-7000-8000-000000000101", "0192f5b0-0000-7000-8000-000000000102"] }),
                 output: None,
             }],
+            ..types::of(crate::CAD_DRAWING_TAKE)
         },
         CommandDescriptor {
-            id: crate::CAD_REVIEW_NOTES_EDIT.into(),
-            version: crate::CAD_REVIEW_NOTES_EDIT_VERSION,
             title: "İnceleme notunu düzenle".into(),
             summary: "Çizimin inceleme notlarında tek değişiklik yapar; tek geri alma adımı, adı “İnceleme notu”. Not tasarım nesnesi değildir: çizilmez, basılmaz, ölçülmez; PDF ya da AI kaynaklı not da yalnız nottur. \
                       change.kind: add (metin; isteğe bağlı nesne bağları anchors, nokta at, pafta sheet, adlı görünüş view, kaynak revizyon, origin user/pdf/ai, author, createdAt), update (metin, durum open/answered/resolved ya da revizyon), reply (yanıt; durum yalnız verilirse değişir), rebind (bağları çizimin şimdiki hâliyle yeniden damgalar: değişiklik görüldü), remove. \
@@ -1167,9 +1058,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::ReviewNotesEdit>(),
-            output: schema::<crate::ReviewNotesEdited>(),
-            plan: Some(schema::<crate::ReviewNotesEdited>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1185,10 +1073,9 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_REVIEW_NOTES_EDIT)
         },
         CommandDescriptor {
-            id: crate::CAD_REVIEW_NOTES_LIST.into(),
-            version: crate::CAD_REVIEW_NOTES_LIST_VERSION,
             title: "İnceleme notlarını listele".into(),
             summary: "Çizimin inceleme notlarını numara sırasıyla verir; çizimi değiştirmez. Her not için bağlarının durumu (current, changed: nesne değişti, blockChanged: blok tanımı değişti, removed: nesne yok), pafta ya da görünüş yoksa sheetMissing/viewMissing ve eskime (stale) hesaplanır. \
                       status ve staleOnly süzgeçtir; open, answered, resolved ve stale sayaçları süzgeçten önce bütün notlarındır."
@@ -1201,19 +1088,15 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::None,
             cost: CommandCost::Instant,
-            input: schema::<crate::ReviewNotesList>(),
-            output: schema::<crate::ReviewNotesListed>(),
-            plan: Some(schema::<crate::ReviewNotesListed>()),
             capabilities: None,
             examples: vec![CommandExample { title: "Eskimiş açık notları göster".into(),
                 input: json!({ "status": ["open"], "staleOnly": true }), output: None }],
+            ..types::of(crate::CAD_REVIEW_NOTES_LIST)
         },
         // Ötele's semantic command (docs/adr/0246), held together by
         // fixtures/commands/v1/cad.entities.offset.json. The web is paused
         // (docs/adr/0228): the desktop's host alone runs it for now.
         CommandDescriptor {
-            id: crate::CAD_ENTITIES_OFFSET.into(),
-            version: crate::CAD_ENTITIES_OFFSET_VERSION,
             title: "Nesneleri ötele".into(),
             summary: "Kalıcı kimlikleriyle verilen nesnelerin paralel kopyalarını yapar; kopyalar ve kaynakların silinmesi tek geri alma adımındadır, adı “Ötele”. \
                       Girdi sonucun geometrisi değil, istenen öteleme: distance ile mesafe (metre, sıfırdan büyük) ve side noktası (çizgide ve yolda noktaya en yakın kenarın o yanı, daire, yay ve elipste nokta dışarıdaysa büyür, içerideyse küçülür) ya da through ile kopyanın geçeceği nokta (Noktadan geç: mesafe noktanın nesneye uzaklığıdır). \
@@ -1232,9 +1115,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::EntitiesOffset>(),
-            output: schema::<crate::EntitiesOffsetMade>(),
-            plan: Some(schema::<crate::EntitiesOffsetPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1271,12 +1151,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ENTITIES_OFFSET)
         },
         // Öne getir and Arkaya gönder (docs/adr/0260 §5), held together by
         // 2B düzleme indir (docs/adr/1061 §4): fixtures/commands/v1/cad.entities.flatten.json.
         CommandDescriptor {
-            id: crate::CAD_ENTITIES_FLATTEN.into(),
-            version: crate::CAD_ENTITIES_FLATTEN_VERSION,
             title: "2B düzleme indir".into(),
             summary: "Kalıcı kimlikleriyle verilen noktaların, çizgilerin, çoklu çizgilerin ve alanların (parçaları ve delikleri dahil) köşe kotlarını (Z) kaldırır ya da plane verilince hepsini o kota getirir; measures: true ölçüleri (M) de kaldırır. Kotu olmayan köşe kotsuz kalır. Tek geri alma adımı “2B düzleme indir”. \
                       Plan önizlemedir: değişecek nesneler, kotu giden köşe sayısı ve kotların en küçüğü ile en büyüğü (zMin, zMax), kaldırılacak ölçü sayısı; hiçbir şey yazılmaz. \
@@ -1291,9 +1170,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::EntitiesFlatten>(),
-            output: schema::<crate::EntitiesFlattened>(),
-            plan: Some(schema::<crate::EntitiesFlattened>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1307,11 +1183,10 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ENTITIES_FLATTEN)
         },
         // fixtures/commands/v1/cad.entities.order.json. The web is paused (docs/adr/0228).
         CommandDescriptor {
-            id: crate::CAD_ENTITIES_ORDER.into(),
-            version: crate::CAD_ENTITIES_ORDER_VERSION,
             title: "Çizim sırasını değiştir".into(),
             summary: "Kalıcı kimlikleriyle verilen nesneleri katmanlarının çizim sırasında öne (front, Öne getir) ya da arkaya (back, Arkaya gönder) alır; tek geri alma adımıdır. \
                       Nesnenin sırası order alanıdır (yoksa 0); eşitlerde belgenin sırası geçer. Her katmanda öbür nesnelerin en büyük (öne) ya da en küçük (arkaya) sırası bulunur, nesneler onun ötesindeki sıraları kendi aralarındaki sırayla alır. \
@@ -1327,9 +1202,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::EntitiesOrder>(),
-            output: schema::<crate::EntitiesOrdered>(),
-            plan: Some(schema::<crate::EntitiesOrderPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1354,12 +1226,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ENTITIES_ORDER)
         },
         // Ölçekli açıklamalar (docs/adr/0323 §4), held together by
         // fixtures/commands/v1/cad.annotations.scales.json. The web is paused (docs/adr/0228).
         CommandDescriptor {
-            id: crate::CAD_ANNOTATIONS_SCALES.into(),
-            version: crate::CAD_ANNOTATIONS_SCALES_VERSION,
             title: "Açıklamanın ölçekleri".into(),
             summary: "Kalıcı kimlikleriyle verilen yazı, ölçü ve kılavuzları ölçekli yapar ve ölçeklerini düzenler; tek geri alma adımıdır. \
                       Ölçekli nesne katıldığı her ölçekte kâğıtta aynı yükseklikte çizilir: kendi geometrisi annotative.at ölçeğindeki (yapıldığında projenin çizim ölçeği) temsilidir, diğer ölçeklerde ölçek/at kadar büyür, \
@@ -1378,9 +1249,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::AnnotationsScales>(),
-            output: schema::<crate::AnnotationsScaled>(),
-            plan: Some(schema::<crate::AnnotationsScalesPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1407,12 +1275,11 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_ANNOTATIONS_SCALES)
         },
         // Denetim noktalı and Geçiş noktalı eğri's command (docs/adr/0259 §3), held together by
         // fixtures/commands/v1/cad.nurbs.create.json. The web is paused (docs/adr/0228).
         CommandDescriptor {
-            id: crate::CAD_NURBS_CREATE.into(),
-            version: crate::CAD_NURBS_CREATE_VERSION,
             title: "NURBS eğrisi oluştur".into(),
             summary: "Açık çizimde verilen katmana bir NURBS eğrisi ekler; tek geri alma adımıdır. \
                       by.kind control (Denetim noktalı): derece, denetim noktaları, isteğe bağlı ağırlıklar ve düğümler; düğüm verilmezse uçlara sıkıştırılmış eşit aralıklı düğümler kurulur, eğri ilk ve son denetim noktasından geçer. \
@@ -1430,9 +1297,6 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
             permissions: vec![],
             undo: CommandUndo::Step,
             cost: CommandCost::Instant,
-            input: schema::<crate::NurbsCreate>(),
-            output: schema::<crate::NurbsCreated>(),
-            plan: Some(schema::<crate::NurbsPlan>()),
             capabilities: None,
             examples: vec![
                 CommandExample {
@@ -1476,6 +1340,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
                     output: None,
                 },
             ],
+            ..types::of(crate::CAD_NURBS_CREATE)
         },
     ]
 }

@@ -150,6 +150,11 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   ondan üretilir. Tablo eski iki eşlemeden betikle çıkarıldı (525 kimlik, artık parça yok); bütün örnekler aynı
   türlerle okunuyor ve üretilen katalog değişmedi. Sonraki adımlar tabloya sürümü, plan türünü ve konağı ekler ve
   öbür kopyaları (masaüstü listesi, dağıtım, sınama koşucusu) ondan türetir.
+- **BK-21, ikinci adım (28 Kasım 2026).** Tablo sürümü ve plan türünü de taşıyor (526 satır). Her tanım kimliğini,
+  sürümünü ve girdi, çıktı, plan şemalarını tablodan alır (`..types::of(crate::KİMLİK)`); bu beş alan 526 tanımdan
+  betikle kaldırıldı (tanımların alanları dize ve parantez derinliğini gözeten bir ayrıştırıcıyla okundu, tabloyla
+  tutarlılığı denetlendi). `catalog/v1/commands.json` ve `command-titles.json` bayt bayt aynı; katalog kaynakları
+  20 200 satırdan 16 400'e indi (`gis.rs` 3 537 → 3 143, `road.rs` 2 634 → 2 246, `mod.rs` 3 540 → 2 067).
 
 ## Doğrulama
 
