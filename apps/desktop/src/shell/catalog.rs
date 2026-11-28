@@ -1,6 +1,7 @@
-//! Desktop command names, aliases, icons and shortcuts from the frozen web inventory plus additions.
-//! Placement belongs to the desktop's `catalog/v1/ribbon.json` (ADR 0622): project-specific tabs and the selected
-//! object's contextual tab. `PORTED` records working desktop handlers; a pending command keeps its reason.
+//! The desktop's interface catalog: command names, aliases, icons and shortcuts, the menus and the project types,
+//! from `catalog/v1/desktop.json` (docs/adr/9400). Placement belongs to the desktop's `catalog/v1/ribbon.json`
+//! (ADR 0622): project-specific tabs and the selected object's contextual tab. A command says in the file whether it
+//! runs; a pending one keeps its reason.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
@@ -10,121 +11,20 @@ use serde::Deserialize;
 
 use crate::icons;
 
-/// The web inventory, embedded when the desktop is built.
-const INVENTORY: &str = include_str!("../../../../docs/inventory/web.json");
-
-/// The commands added while the web is paused (docs/adr/0228 §4): their
-/// titles, icons and ribbon places, beside the frozen inventory's.
-const ADDITIONS: &str = include_str!("../../../../catalog/v1/additions.json");
+/// The catalog, embedded when the desktop is built: the commands, the tools' methods, the project types, the menus,
+/// the split buttons by key and the icons.
+const CATALOG_FILE: &str = include_str!("../../../../catalog/v1/desktop.json");
 
 /// The desktop's ribbon (docs/adr/0622 §3–§4): each project type's tabs and
 /// the tabs a selection's kinds open. Its split buttons by key take the
-/// inventory's (a tool's methods, a family's tools); the web's frozen ribbon
-/// and the additions' places are not read for the desktop any more.
+/// catalog's (a tool's methods, a family's tools).
 const RIBBON: &str = include_str!("../../../../catalog/v1/ribbon.json");
 
 /// The product commands each desktop command and tool goes through (`via`, docs/adr/0244; hand-kept beside their
 /// levels): what an agent on a module program's link may run (docs/adr/8056 §1).
 const OPERATIONS: &str = include_str!("../../../../catalog/v1/operations.json");
 
-/// Where the desktop does otherwise than the web, its own description: the
-/// web's would say otherwise (docs/adr/0053: the desktop reads a zipped
-/// Shapefile; docs/adr/0058: no search box in the ribbon yet, Esc cancels first).
-/// The desktop's own titles of commands the frozen web inventory names otherwise: the tab row's search looks
-/// through the menus (Menülerde ara), not through a list of commands. The sheet designer centres the chosen items on
-/// the page, the margins or the selection at once (Hizala ▾, docs/adr/9305); the web chose there what the other
-/// alignments go by.
-const DESKTOP_TITLES: &[(&str, &str)] = &[
-    // It fits the selection, nearer or farther (the CBS review of 27 November, 8th item; docs/adr/9343).
-    ("view.zoomSelection", "Seçime sığdır"),
-    ("view.commandSearch", "Menülerde ara"),
-    // It adds one; a point's elevation is read with Kot oku (docs/adr/9335).
-    ("tool.spot", "Kot noktası ekle"),
-    // They show and hide a panel group, not one of its tabs (CBS review, docs/adr/9337).
-    ("view.rightPanel", "Sağ panel"),
-    ("view.bottomPanel", "Alt panel"),
-];
-
-/// The desktop's own short names (the ribbon's labels) of commands the frozen web inventory names otherwise
-/// (docs/adr/9337).
-const DESKTOP_SHORTS: &[(&str, &str)] = &[
-    ("view.rightPanel", "Sağ panel"),
-    ("view.bottomPanel", "Alt panel"),
-    ("sheet.alignTo.page", "Sayfanın ortasına hizala"),
-    (
-        "sheet.alignTo.margins",
-        "Kenar boşluklarının ortasına hizala",
-    ),
-    ("sheet.alignTo.selection", "Seçimin ortasına hizala"),
-];
-
-/// The desktop's own icons of commands of the frozen web inventory: Nokta draws a solid dot, as a layer without a
-/// point symbol now draws its points (docs/adr/1540).
-const DESKTOP_ICONS: &[(&str, &str)] = &[("tool.point", "pointDot")];
-
-const DESKTOP_DESCRIPTIONS: &[(&str, &str)] = &[
-    // Which tab a file opens in, said before it is pressed (the CBS review of 27 November, 3rd item; docs/adr/9342).
-    (
-        "file.openTab",
-        "Bir KentOS projesini yeni bir sekmede açar; açık çizim kendi sekmesinde geri alması, seçimi ve görünümüyle kalır. Sekmeler arasında Sonraki çizim ya da çizimin üstündeki sekmeler geçer.",
-    ),
-    (
-        "file.openReport",
-        "Açık çizimin son açılışının raporu: hangi dosyadan, ne zaman açıldığı, çizime alınmayan, değiştirilerek alınan ve yalnız bilgi olan öğeler. DWG, DXF ya da NCZ'den açılan çizimde vardır; kaynak dosya değişmez.",
-    ),
-    (
-        "file.saveSelection",
-        "Seçili nesneleri, kullandıkları katmanlar, bloklar ve projenin ayarlarıyla yeni bir projeye yazar; açık çizim değişmez. CBS projesinde önce kopyanın türü sorulur: GeoPackage'ıyla CBS projesi ya da Çizim kopyası. Seçim yokken kapalıdır.",
-    ),
-    (
-        "view.rightPanel",
-        "Sağdaki panel grubunu (Katmanlar, Öznitelikler, İşlemler ve öbür sekmeleri) birlikte gösterir ya da gizler. Bir sekmeyi açmak için onun komutunu kullanın.",
-    ),
-    (
-        "view.bottomPanel",
-        "Alttaki panel grubunu (Komut geçmişi, Uyarılar, Python ve öbür sekmeleri) birlikte gösterir ya da gizler; sağ paneldeki Öznitelikler etkilenmez.",
-    ),
-    (
-        "tool.spot",
-        "Tıklanan yere, yazılan kot değeriyle bir kot noktası ekler (Kot noktaları katmanına, kotu yazısıyla). Bir noktanın ya da köşenin kotunu yalnız okumak için Kot oku kullanılır.",
-    ),
-    (
-        "file.open",
-        "KCAD, DWG, DXF, NCZ çizimini ya da GeoPackage'ı doğrudan açar; önce yeni proje oluşturmak gerekmez. Dış CAD dosyası ayrı bir CAD çizimidir; Kaydet yeni bir .kcad dosyası ister, kaynak dosyaya dokunmaz. GeoPackage'ın içindeki proje açılır; projesi yoksa tabloları bellekte bir CBS projesi olarak açılır ve dosyaya bir şey yazılmaz, ilk Kaydet projeyi dosyanın içinde saklamayı önerir. Mevcut projeye eklemek için İçe aktar kullanın. Bu sekmede açar: açık çizim kapanır, kaydedilmemiş değişikliği varsa önce sorulur; açık çizimi yerinde tutmak için Yeni sekmede aç.",
-    ),
-    (
-        "file.import.shp",
-        "Shapefile katmanını içe aktarır: .shp, .shx, .dbf, .prj ve .cpg dosyaları birlikte ya da katmanın .zip arşivi seçilir (arşivdeki her .shp bir katmandır, biri seçilir). Noktalar, çizgiler ve delikli alanlar, köşe kotlarıyla (Z); .dbf alanları metin öznitelik olur. .prj'deki sistem gösterilir; projeninkinden başkaysa alınmaz.",
-    ),
-    (
-        "view.commandSearch",
-        "Bir komutu adıyla ya da takma adıyla bulup çalıştırır: komut satırı bütün komutların listesini açar, yazdıkça süzer.",
-    ),
-    (
-        "view.fullscreen",
-        "Uygulamayı ekranın tamamına yayar; aynı düğme ya da, iptal edilecek komut ve seçim yokken, Esc çıkar.",
-    ),
-    (
-        "sheet.alignTo.page",
-        "Paftada seçili öğeleri yatayda sayfanın ortasına getirir.",
-    ),
-    (
-        "sheet.alignTo.margins",
-        "Paftada seçili öğeleri yatayda kenar boşluklarının içinde kalan alanın ortasına getirir.",
-    ),
-    (
-        "sheet.alignTo.selection",
-        "Paftada seçili öğeleri yatayda seçimin ortasına getirir; en az iki öğe seçilir.",
-    ),
-    // The frozen inventory has no words for it (docs/adr/9306).
-    (
-        "map.parcelReport",
-        "Seçili parselleri, seçimde alan yoksa parsel katmanını listeler: köşeler saat yönünde, noktaların adlarıyla ya da yeni numarayla, Y, X ve kenarlarıyla; alan köşe koordinatlarından, tapu alanı ayrı. Tabloyu çizime yerleştirir ya da CSV kaydeder.",
-    ),
-];
-
-/// The desktop's own command: the web has no Python console (python/,
-/// docs/adr/0132). Kept out of [`PORTED`], which names web commands only.
+/// The Python console's command (python/, docs/adr/0132).
 pub const PYTHON_CONSOLE: &str = "python.console";
 
 /// İşlem araç kutusu: a processing tool or model no ribbon holds is offered where it is (docs/adr/0802).
@@ -134,33 +34,12 @@ pub const PROCESSING_RUN: &str = "processing.run.";
 /// A model's command: `processing.model.<model>` (the user's models too).
 pub const PROCESSING_MODEL: &str = "processing.model.";
 
-/// The desktop's own commands, beside the web's.
-fn desktop_commands() -> Vec<Command> {
-    let description = "Alt paneli Python sekmesinde açar: çizimde kentos.cad ile kod ve betik çalıştırılır, ajan bağlantısı açılır; açıksa kapatır.";
-    vec![Command {
-        id: PYTHON_CONSOLE,
-        title: "Python konsolu",
-        short: "Python",
-        description,
-        line_note: description,
-        aliases: &["PYTHON", "KONSOL"],
-        shortcuts: &[],
-        shortcuts_in_input: &[],
-        icon: icons::from_web(Some("terminal")),
-        standing: Standing::Ported,
-        pending_note: None,
-        category: "Araçlar",
-    }]
-}
-
 /// Where a command stands, from the desktop's point of view.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Standing {
-    /// The desktop runs it.
-    Ported,
-    /// The web runs it; the desktop does not yet.
-    OnTheWeb,
-    /// Not built anywhere yet (pending on the web too).
+    /// It runs.
+    Runs,
+    /// Not built yet.
     Pending,
 }
 
@@ -177,17 +56,15 @@ pub struct Command {
     pub line_note: &'static str,
     /// Command line spellings: the first is the shown name.
     pub aliases: &'static [&'static str],
-    /// Key chords as the web writes them (`Ctrl+S`, `Shift+H`, `F2`).
+    /// Key chords as the catalog writes them (`Ctrl+S`, `Shift+H`, `F2`).
     pub shortcuts: &'static [&'static str],
-    /// Those of them that work while a text field has the keyboard too: the
-    /// web binds them with `allowInInput` (app/keybindings.ts; the
-    /// inventory's `shortcutsInInput`).
+    /// Those of them that work while a text field has the keyboard too (the catalog's `shortcutsInInput`).
     pub shortcuts_in_input: &'static [&'static str],
     pub icon: Icon,
     pub standing: Standing,
-    /// Why the web itself does not run it yet (e.g. “Yakında”).
+    /// Why a pending command does not run yet (e.g. “Yakında”).
     pub pending_note: Option<&'static str>,
-    /// The web's category (“Dosya”, “Çizim”): Komut ara says it of a command
+    /// The catalog's category (“Dosya”, “Çizim”): Komut ara says it of a command
     /// the ribbon does not have.
     pub category: &'static str,
 }
@@ -201,8 +78,7 @@ impl Command {
     /// Tooltip body: what it does, and where it stands on the desktop.
     pub fn note(&self) -> String {
         let standing = match self.standing {
-            Standing::Ported => String::new(),
-            Standing::OnTheWeb => "Web'de var; masaüstüne henüz taşınmadı.".to_owned(),
+            Standing::Runs => String::new(),
             Standing::Pending => self
                 .pending_note
                 .map_or("Geliştirme aşamasında.".to_owned(), |note| {
@@ -688,7 +564,7 @@ impl Catalog {
 pub fn catalog() -> &'static Catalog {
     static CATALOG: OnceLock<Catalog> = OnceLock::new();
     CATALOG.get_or_init(|| {
-        Catalog::load(INVENTORY, ADDITIONS, RIBBON).unwrap_or_else(|error| {
+        Catalog::load(CATALOG_FILE, RIBBON).unwrap_or_else(|error| {
             // The embedded file is checked by a test; a broken build still opens.
             eprintln!("{error}");
             Catalog::default()
@@ -696,17 +572,13 @@ pub fn catalog() -> &'static Catalog {
     })
 }
 
-// ── The inventory's shape (only the parts read here) ─────────────────────
+// ── The catalog file's shape beyond its commands, methods and icons (those are `kentos_commands::UiCatalog`) ──
 
 #[derive(Deserialize)]
-struct RawInventory {
-    commands: Vec<RawCommand>,
+struct RawCatalog {
     layout: RawLayout,
     #[serde(default)]
     workspaces: Vec<RawMode>,
-    /// The web's icon set, name → SVG markup (docs/adr/0054).
-    #[serde(default)]
-    icons: HashMap<String, String>,
 }
 
 #[derive(Deserialize)]
@@ -722,49 +594,20 @@ struct RawMode {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct RawCommand {
-    id: String,
-    title: String,
-    short: Option<String>,
-    icon: Option<String>,
-    description: Option<String>,
-    #[serde(default)]
-    aliases: Vec<String>,
-    #[serde(default)]
-    shortcuts: Vec<String>,
-    #[serde(default)]
-    shortcuts_in_input: Vec<String>,
-    status: String,
-    pending_note: Option<String>,
-    category: Option<String>,
-}
-
-#[derive(Deserialize)]
-#[serde(rename_all = "camelCase")]
 struct RawLayout {
-    ribbon: Vec<RawTab>,
-    /// The other ready modes' ribbons, by mode id.
-    #[serde(default)]
-    ribbon_by_mode: std::collections::BTreeMap<String, Vec<RawTab>>,
     quick_access: Vec<String>,
-    /// The menu bar's menus (the web's `MAIN_MENU`): the ribbon's ? opens Yardım.
+    /// The menu bar's menus: the ribbon's ? opens Yardım.
     #[serde(default)]
     menus: Vec<RawMenu>,
+    /// The split buttons by key: the ribbon names them (`{"split": "circle"}`, docs/adr/0622 §3).
+    #[serde(default)]
+    splits: HashMap<String, RawItem>,
 }
 
 #[derive(Deserialize)]
 struct RawMenu {
     id: String,
     blocks: Vec<RawBlock>,
-}
-
-#[derive(Deserialize)]
-struct RawTab {
-    #[allow(dead_code)]
-    id: String,
-    #[allow(dead_code)]
-    label: String,
-    panels: Vec<RawPanel>,
 }
 
 /// The desktop's ribbon file (`catalog/v1/ribbon.json`, docs/adr/0622 §3).
@@ -982,10 +825,6 @@ enum RawEntry {
 #[cfg(test)]
 #[path = "catalog/tests.rs"]
 mod tests;
-
-#[path = "catalog/ported.rs"]
-mod ported;
-pub use ported::*;
 
 #[path = "catalog/reading.rs"]
 mod reading;

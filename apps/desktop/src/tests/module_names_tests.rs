@@ -52,7 +52,7 @@ fn the_mimari_names_read_and_each_starts_a_command_kentos_mimari_runs() {
             .unwrap_or_else(|| panic!("{}: no command {}", n.name, n.command));
         assert_eq!(
             command.standing,
-            Standing::Ported,
+            Standing::Runs,
             "{}: {} does not run on the desktop",
             n.name,
             n.command

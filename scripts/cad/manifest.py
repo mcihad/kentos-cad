@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """The CAD operation manifest (docs/adr/0244; plan/cad.md §4 CAD-AUD-01..06, 11, 12).
 
-Every interface item the app publishes (the frozen web inventory's commands and tools, each tool's methods, and
-catalog/v1/additions.json's commands) gets one row: what it does as a product operation and through which surfaces
-it can be done. The level of an item comes from catalog/v1/operations.json (hand-kept: an explicit entry, else the
-first matching rule); everything else is read from the sources:
+Every interface item the app publishes (the interface catalog's commands and tools, catalog/v1/desktop.json, and each
+tool's methods) gets one row: what it does as a product operation and through which surfaces it can be done. The
+level of an item comes from catalog/v1/operations.json (hand-kept: an explicit entry, else the first matching rule);
+everything else is read from the sources:
 
 - the scope (cad, gis, shared; none: on no ribbon) from the desktop's ribbon, catalog/v1/ribbon.json (each type's
-  tabs and the contextual tabs of its modes; a split button by key is the inventory's split of that key, docs/adr/0622);
-- the desktop column from the inventory's (apps/desktop/ported.json) and apps/desktop/equivalents.json;
-- the product command a tool writes through from the inventory (`productCommand`), an operation of
+  tabs and the contextual tabs of its modes; a split button by key is the catalog's split of that key, docs/adr/0622);
+- the desktop column from the catalog: whether the command runs (a tool's is its command's, `tool.<id>`);
+- the product command a tool writes through from the catalog (`productCommand`), an operation of
   `cad.entities.create` / `.edit` from the mapping, checked against the contract's enums;
 - Python and MCP from the product command catalog (every command with a desktop host is a `kentos.cad` call and an
   MCP tool) or from the mapping's own `python` / `mcp` entries (kentos.address, Document.undo …).
 
 Writes docs/cad/manifest.json (the rows) and docs/cad/manifest.md (counts and the gaps of the CAD side). `--check`
 says whether both are what this script writes, and fails on an item without a level, a mapping entry naming no
-item, an unknown product command or operation, or a tool whose mapped command disagrees with the inventory.
+item, an unknown product command or operation, or a tool whose mapped command disagrees with the catalog.
 
     python3 scripts/cad/manifest.py [--check]
 """
@@ -33,12 +33,10 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-INVENTORY = ROOT / "docs/inventory/web.json"
-ADDITIONS = ROOT / "catalog/v1/additions.json"
+INTERFACE = ROOT / "catalog/v1/desktop.json"
 RIBBON = ROOT / "catalog/v1/ribbon.json"
 OPERATIONS = ROOT / "catalog/v1/operations.json"
 CATALOG = ROOT / "catalog/v1/commands.json"
-EQUIVALENTS = ROOT / "apps/desktop/equivalents.json"
 EDIT_RS = ROOT / "crates/shared/contracts/src/core/cad_edit.rs"
 CREATE_RS = ROOT / "crates/shared/commands/src/core/cad_create.rs"
 LAYER_TREE_RS = ROOT / "crates/shared/commands/src/core/cad_layer_tree.rs"
@@ -64,22 +62,9 @@ def enum_names(path: Path, enum: str) -> set[str]:
     return {camel(n) for n in names}
 
 
-def inventory_splits(layout: object) -> dict[str, set[str]]:
-    """The inventory's split buttons by key: the commands of their entries (a tool and its methods are one command)."""
-    found: dict[str, set[str]] = {}
-
-    def walk(x: object) -> None:
-        if isinstance(x, dict):
-            if isinstance(x.get("split"), list) and isinstance(x.get("key"), str):
-                found.setdefault(x["key"], set()).update(e["command"] for e in x["split"] if "command" in e)
-            for v in x.values():
-                walk(v)
-        elif isinstance(x, list):
-            for i in x:
-                walk(i)
-
-    walk(layout)
-    return found
+def catalog_splits(splits: dict) -> dict[str, set[str]]:
+    """The catalog's split buttons by key: the commands of their entries (a tool and its methods are one command)."""
+    return {key: {e["command"] for e in item["split"] if "command" in e} for key, item in splits.items()}
 
 
 def ribbon_commands(tabs: object, splits: dict[str, set[str]] | None = None) -> set[str]:
@@ -139,12 +124,11 @@ def split_keys(ribbon: object) -> set[str]:
 
 
 def build() -> tuple[dict, str, list[str]]:
-    inv = json.loads(INVENTORY.read_text(encoding="utf-8"))
-    add = json.loads(ADDITIONS.read_text(encoding="utf-8"))
+    ui = json.loads(INTERFACE.read_text(encoding="utf-8"))
     ops = json.loads(OPERATIONS.read_text(encoding="utf-8"))
     cat = json.loads(CATALOG.read_text(encoding="utf-8"))
-    # What the desktop has beyond the inventory's column (docs/inventory/README.md).
-    equivalents = json.loads(EQUIVALENTS.read_text(encoding="utf-8")).get("commands", {})
+    # Whether an interface command runs, by its id.
+    status = {c["id"]: c["status"] for c in ui["commands"]}
     problems: list[str] = []
 
     catalog = {c["id"]: c for c in cat["commands"]}
@@ -158,9 +142,9 @@ def build() -> tuple[dict, str, list[str]]:
         "cad.layers.states": enum_names(LAYER_TREE_RS, "LayerStatesOperation"),
     }
 
-    # The desktop's ribbon (docs/adr/0622 §3–§4): the frozen web inventory gives only its split buttons' entries.
+    # The desktop's ribbon (docs/adr/0622 §3–§4): the catalog gives its split buttons' entries.
     ribbon = json.loads(RIBBON.read_text(encoding="utf-8"))
-    splits = inventory_splits(inv["layout"])
+    splits = catalog_splits(ui["layout"]["splits"])
     cad = ribbon_commands(ribbon["tabs"]["cad"], splits)
     gis = ribbon_commands(ribbon["tabs"]["gis"], splits)
     for tab in ribbon["contextual"]:
@@ -172,7 +156,7 @@ def build() -> tuple[dict, str, list[str]]:
             gis |= ids
     unresolved = sorted(k for k in split_keys(ribbon) if k not in splits)
     for key in unresolved:
-        problems.append(f"şerit: “{key}” bölünmüş düğmesi envanterde yok")
+        problems.append(f"şerit: “{key}” bölünmüş düğmesi katalogda yok")
 
     def scope(command: str) -> str:
         a, b = command in cad, command in gis
@@ -206,14 +190,13 @@ def build() -> tuple[dict, str, list[str]]:
                 problems.append(f"{where}: “{operation}” işlemi {', '.join(via) or '—'} komutunda yok")
 
     rows: list[dict] = []
-    tools = {t["id"]: t for t in inv["tools"]}
+    tools = {t["id"]: t for t in ui["tools"]}
     for key in ops["tools"]:
         if key not in tools:
-            problems.append(f"operations.json tools: “{key}” aracı envanterde yok")
+            problems.append(f"operations.json tools: “{key}” aracı katalogda yok")
     for key in ops["commands"]:
-        known = {c["id"] for c in inv["commands"]} | {c["id"] for c in add["commands"]}
-        if key not in known:
-            problems.append(f"operations.json commands: “{key}” komutu envanterde ve eklerde yok")
+        if key not in status:
+            problems.append(f"operations.json commands: “{key}” komutu katalogda yok")
 
     # Tools and their methods.
     for tid, t in sorted(tools.items()):
@@ -225,30 +208,26 @@ def build() -> tuple[dict, str, list[str]]:
         if entry["level"] not in LEVELS:
             problems.append(f"araç “{tid}”: “{entry['level']}” düzeyi yok")
         via = entry.get("via") or ([t["productCommand"]] if t.get("productCommand") else [])
-        # The inventory is frozen (docs/adr/0228): a tool moved to another command says which it was.
+        # A tool moved to another command says which it was.
         if (
             entry.get("via")
             and t.get("productCommand")
             and t["productCommand"] not in entry["via"]
             and entry.get("was") != t["productCommand"]
         ):
-            problems.append(f"araç “{tid}”: eşleme {entry['via']} diyor, envanter {t['productCommand']}")
+            problems.append(f"araç “{tid}”: eşleme {entry['via']} diyor, katalog {t['productCommand']}")
         operation = entry.get("operation")
         check_via(f"araç “{tid}”", via, operation)
         python, mcp = surfaces(entry, via)
-        base = {
-            "scope": scope(command),
-            "desktop": t["platforms"].get("desktop", "none"),
-            "tests": len(t.get("tests", [])),
-        }
+        base = {"scope": scope(command), "desktop": status.get(command, "pending")}
         rows.append({
             "id": command, "kind": "tool", "title": t["label"], "level": entry["level"], "via": via,
             "operation": operation, "python": python, "mcp": mcp, "note": entry.get("note"), **base,
         })
         methods = entry.get("methods", {})
-        # The inventory's methods, then the additions' (docs/adr/0287).
+        # The tool's own methods, then the catalog's (docs/adr/0287).
         listed = list(t.get("methods") or []) + [
-            m["label"] for m in add.get("methods", []) if m["command"] == command
+            m["label"] for m in ui.get("methods", []) if m["command"] == command
         ]
         for m in listed:
             if m not in methods:
@@ -262,11 +241,10 @@ def build() -> tuple[dict, str, list[str]]:
             })
         for m in methods:
             if m not in listed:
-                problems.append(f"araç “{tid}”: “{m}” yöntemi envanterde yok")
+                problems.append(f"araç “{tid}”: “{m}” yöntemi katalogda yok")
 
     # Commands (the tools' commands are their tools' rows).
-    commands = [(c, "inventory") for c in inv["commands"]] + [(c, "additions") for c in add["commands"]]
-    for c, source in sorted(commands, key=lambda x: x[0]["id"]):
+    for c in sorted(ui["commands"], key=lambda x: x["id"]):
         cid = c["id"]
         if cid.startswith("tool.") and cid[5:] in tools:
             continue
@@ -284,9 +262,7 @@ def build() -> tuple[dict, str, list[str]]:
             "id": cid, "kind": "command", "title": c["title"], "level": entry["level"], "via": via,
             "operation": operation, "python": python, "mcp": mcp, "note": entry.get("note"),
             "scope": scope(cid),
-            "desktop": "implemented" if source == "additions"
-            else equivalents.get(cid, {}).get("desktop") or c["platforms"].get("desktop", "none"),
-            "tests": len(c.get("tests", [])),
+            "desktop": c["status"],
         })
 
     rows.sort(key=lambda r: r["id"])
@@ -294,12 +270,10 @@ def build() -> tuple[dict, str, list[str]]:
         "format": "kentos.cad-manifest",
         "version": 1,
         "sources": {
-            "inventory": str(INVENTORY.relative_to(ROOT)),
-            "additions": str(ADDITIONS.relative_to(ROOT)),
+            "interface": str(INTERFACE.relative_to(ROOT)),
             "ribbon": str(RIBBON.relative_to(ROOT)),
             "operations": str(OPERATIONS.relative_to(ROOT)),
             "catalog": str(CATALOG.relative_to(ROOT)),
-            "equivalents": str(EQUIVALENTS.relative_to(ROOT)),
         },
         "levels": ops["levels"],
         "rows": rows,
@@ -367,10 +341,10 @@ def markdown(rows: list[dict], levels: dict) -> str:
             via = ", ".join(r["via"]) + (f" `{r['operation']}`" if r["operation"] else "")
             w(f"| `{r['id']}` | {r['title']} | {r['scope']} | {via or '—'} | {r['note'] or ''} |")
         w("")
-    pending = [r for r in rows if r["desktop"] not in ("implemented", "n/a") and r["scope"] != "gis"]
-    w(f"## Masaüstünde olmayan CAD tarafı öğeleri — {len(pending)}")
+    pending = [r for r in rows if r["desktop"] != "implemented" and r["scope"] != "gis"]
+    w(f"## Henüz çalışmayan CAD tarafı öğeleri — {len(pending)}")
     w("")
-    w("Envanterin masaüstü sütunu web'in donduğu gündeki hâlidir (ADR 0228); ekler masaüstündedir.")
+    w("Kataloğun (`catalog/v1/desktop.json`) bekleyen dediği komutlar ve araçlar.")
     w("")
     for r in pending:
         w(f"- `{r['id']}` {r['title']} ({r['desktop']})")

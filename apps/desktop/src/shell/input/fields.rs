@@ -607,7 +607,7 @@ impl App {
         // A module's program runs only its own commands' shortcuts (docs/adr/0802); the user's keys over the
         // catalog's (keymap.rs, docs/adr/9308).
         let command = crate::keymap::active().command_for(chord, |id| self.offers(id))?;
-        if !keys::is_chorded(chord) && command.standing != Standing::Ported {
+        if !keys::is_chorded(chord) && command.standing != Standing::Runs {
             return None;
         }
         let takes = self.session.is_running() || self.session.grip_active();

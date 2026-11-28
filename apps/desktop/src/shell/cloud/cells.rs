@@ -266,7 +266,7 @@ impl App {
             |id| {
                 !(crate::catalog::catalog()
                     .get(id)
-                    .is_some_and(|c| c.standing == crate::catalog::Standing::Ported)
+                    .is_some_and(|c| c.standing == crate::catalog::Standing::Runs)
                     && self.available(id))
             },
             |p: ProjectPermission| open.is_some_and(|s| s.info.access.permissions.contains(&p)),

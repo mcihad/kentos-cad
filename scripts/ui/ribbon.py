@@ -3,9 +3,9 @@
 tabs a selection opens by its objects' kinds, written to catalog/v1/ribbon.json.
 
 The ribbon is kept here as a short Python table and written as JSON for the
-desktop to embed (apps/desktop/src/catalog.rs). A split button by key
-({"split": "circle"}) takes the inventory's split with that key, its methods
-too. Commands are the catalog's ids; İşlemler's tools appear only in the
+desktop to embed (apps/desktop/src/shell/catalog.rs). A split button by key
+({"split": "circle"}) takes the interface catalog's split with that key
+(catalog/v1/desktop.json, layout.splits), its methods too. Commands are the catalog's ids; İşlemler's tools appear only in the
 contextual tabs, the toolbox has every one.
 
     python3 scripts/ui/ribbon.py          # writes catalog/v1/ribbon.json

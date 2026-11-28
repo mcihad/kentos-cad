@@ -1,92 +1,61 @@
-//! The interface catalog's additions (docs/adr/0228 §4, docs/adr/0229 §15):
-//! `catalog/v1/additions.json`, the commands added while the web is paused
-//! with their titles, icons, descriptions and aliases, their icons' markup
-//! and their places in each project type's ribbon. The desktop embeds it
-//! beside the web's frozen inventory (`docs/inventory/web.json`); the web and
-//! a mobile shell will read the same file. Its shape is a subset of the
-//! inventory's; the rules here are the ones the desktop's test checks it by.
+//! The interface catalog (`catalog/v1/desktop.json`; docs/adr/0228 §4, docs/adr/9400): every interface command with
+//! its title, icon, description, aliases and keys and whether it runs yet; the tools' methods; the icons' markup. One
+//! file holds what the frozen inventory of the removed web application, the additions made beside it and the
+//! desktop's own corrections held apart. A client embeds it (the desktop does; a mobile shell will read the same
+//! file); the rules here are the ones the desktop's test checks it by.
+//!
+//! The file has more than these types read: the menus, the split buttons, the project types, the tools and the
+//! İşlemler tools are the desktop's layout and the CAD manifest's to read. The ribbon's placement is its own file
+//! (`catalog/v1/ribbon.json`).
 
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-pub const CATALOG_ADDITIONS_FORMAT: &str = "kentos.catalog-additions";
-pub const CATALOG_ADDITIONS_VERSION: u32 = 1;
+pub const UI_CATALOG_FORMAT: &str = "kentos.desktop-catalog";
+pub const UI_CATALOG_VERSION: u32 = 1;
 
-/// The project types a ribbon place names.
-pub const CATALOG_MODES: [&str; 2] = ["cad", "gis"];
-
-/// The sizes a ribbon item may be drawn at (the inventory's).
-pub const CATALOG_SIZES: [&str; 3] = ["large", "lead", "small"];
-
-/// The file.
+/// The catalog's commands, methods and icons.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct CatalogAdditions {
+pub struct UiCatalog {
     pub format: String,
     pub version: u32,
-    pub commands: Vec<AddedCommand>,
-    /// Icon name → its SVG elements on the web set's 20 × 20 grid, without the `<svg>` element: the
-    /// inventory's `icons`' form (the stroke, 1.4 units, rounded, is the drawer's).
-    #[serde(default)]
+    /// In the catalog's order: a command line's list and Komut ara show them so.
+    pub commands: Vec<UiCommand>,
+    /// The tools' methods (docs/adr/0287): a tool's split button offers them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub methods: Vec<UiMethod>,
+    /// Icon name → the elements of its 20 × 20 grid, without the `<svg>` element.
     pub icons: BTreeMap<String, String>,
-    /// New tabs of a type's ribbon (docs/adr/0339 §6: CAD's Mimari), each after a tab it has; their panels come in
-    /// `ribbon` as any other tab's.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub tabs: Vec<AddedTab>,
-    #[serde(default)]
-    pub ribbon: Vec<RibbonAddition>,
-    /// A tool's methods added to its ribbon button (docs/adr/0287): its split's
-    /// entries, or a split made of its button; each starts the tool and gives it
-    /// its option as if typed. One without an option names the tool's default
-    /// method, the first entry of a split made of a button.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub methods: Vec<AddedMethod>,
 }
 
-/// A method of a tool (the inventory's split entry, `SplitEntry`): the tool's
-/// command, the entry's name, the option it gives the tool.
+/// One interface command.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct AddedMethod {
-    /// The tool's command (`tool.arc`).
-    pub command: String,
-    /// Its name in the menu (`Başlangıç, merkez, açı`).
-    pub label: String,
-    /// What it gives the tool once it runs, as if typed; none: the tool's default method.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub option: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    /// Typed names that start the tool with this method.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub aliases: Vec<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub icon: Option<String>,
-}
-
-/// A command of the interface, as the inventory lists one.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AddedCommand {
+pub struct UiCommand {
     pub id: String,
     pub title: String,
-    /// A ribbon button's name when the title is long.
+    /// The name tight places use (a ribbon button); the title when there is none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub short: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub icon: Option<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub description: String,
-    /// Command line spellings: the first is the shown name.
+    /// The command line's spellings; the first is the shown name.
     #[serde(default)]
     pub aliases: Vec<String>,
-    /// Key chords as the web writes them (`Ctrl+S`).
+    /// Key chords (`Ctrl+S`, `Shift+H`, `F2`).
     #[serde(default)]
     pub shortcuts: Vec<String>,
-    /// The category Komut ara says (“Harita”, “Analiz”).
+    /// Those of them that work while a text field has the keyboard too.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub shortcuts_in_input: Vec<String>,
+    /// What Komut ara says of a command no ribbon holds (“Dosya”, “Çizim”).
     pub category: String,
-    pub status: AddedStatus,
-    /// Why a pending command does not run yet.
+    pub status: UiStatus,
+    /// Why a pending command does not run yet (“Yakında”); a running one has none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pending_note: Option<String>,
 }
@@ -94,251 +63,84 @@ pub struct AddedCommand {
 /// Whether a command runs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub enum AddedStatus {
+pub enum UiStatus {
     Implemented,
     Pending,
 }
 
-/// A new tab of a ribbon: its id, its name and the tab it goes after (none: last).
+/// A way a tool is started: its split button's entry.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct AddedTab {
-    /// The project types whose ribbons take it (`cad`, `gis`).
-    pub modes: Vec<String>,
-    pub id: String,
+pub struct UiMethod {
+    /// The tool's command (`tool.arc`).
+    pub command: String,
     pub label: String,
+    /// The option the tool starts with; none for the tool's own way.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub after: Option<String>,
-}
-
-/// A place in a ribbon: a new panel of a tab (after a panel, else last), or
-/// commands added to the end of a panel the tab has (`into`).
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RibbonAddition {
-    /// The project types whose ribbons take it (`cad`, `gis`).
-    pub modes: Vec<String>,
-    /// The tab's id (`map`, `insert`).
-    pub tab: String,
-    /// The new panel's name; none when the items go `into` a panel.
+    pub option: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub label: Option<String>,
-    /// The new panel's icon (the button it folds into on a narrow window).
+    pub description: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub aliases: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub icon: Option<String>,
-    /// The panel the new one goes after; none: last.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub after: Option<String>,
-    /// The panel the items (or only the overflow's commands) are added to, by its name.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub into: Option<String>,
-    pub items: Vec<AddedItem>,
-    /// Seldom used commands, under the ▾ beside the panel's title (the inventory's `overflow`).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub overflow: Vec<String>,
 }
 
-/// A ribbon button: a command and its size.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AddedItem {
-    pub command: String,
-    pub size: String,
-}
-
-/// What the rules ask of the catalog the file adds to (the web's inventory).
-pub struct KnownCatalog<'a> {
-    /// Whether the inventory has a command of this id.
-    pub command: &'a dyn Fn(&str) -> bool,
-    /// Whether the inventory's icon set has an icon of this name.
-    pub icon: &'a dyn Fn(&str) -> bool,
-    /// The names of a type's tab's panels, in order; none when the type's ribbon has no such tab.
-    pub panels: &'a dyn Fn(&str, &str) -> Option<Vec<String>>,
-}
-
-impl CatalogAdditions {
-    /// Whether a tab of `mode`'s ribbon is one of the file's own.
-    fn added_tab(&self, mode: &str, tab: &str) -> bool {
-        self.tabs
-            .iter()
-            .any(|t| t.id == tab && t.modes.iter().any(|m| m == mode))
-    }
-}
-
-impl CatalogAdditions {
-    /// What is wrong with the file against the catalog it adds to; none when it holds.
-    pub fn problem(&self, known: &KnownCatalog<'_>) -> Option<String> {
-        if self.format != CATALOG_ADDITIONS_FORMAT || self.version != CATALOG_ADDITIONS_VERSION {
+impl UiCatalog {
+    /// What is wrong with the file; none when it holds.
+    pub fn problem(&self) -> Option<String> {
+        if self.format != UI_CATALOG_FORMAT || self.version != UI_CATALOG_VERSION {
             return Some(format!(
-                "biçimi “{}” {}; {CATALOG_ADDITIONS_FORMAT} {CATALOG_ADDITIONS_VERSION} olmalı",
+                "biçimi “{}” {}; {UI_CATALOG_FORMAT} {UI_CATALOG_VERSION} olmalı",
                 self.format, self.version
             ));
         }
-        let icon = |name: &str| self.icons.contains_key(name) || (known.icon)(name);
+        let icon = |name: &str| self.icons.contains_key(name);
+        let mut seen = std::collections::BTreeSet::new();
         for (i, c) in self.commands.iter().enumerate() {
             if c.id.trim().is_empty() || c.id.trim() != c.id {
                 return Some(format!("{}. komutun kimliği boş ya da kırpılmamış", i + 1));
             }
-            if self.commands[..i].iter().any(|o| o.id == c.id) {
+            if !seen.insert(c.id.as_str()) {
                 return Some(format!("“{}” komutu iki kez var", c.id));
             }
-            if (known.command)(&c.id) {
-                return Some(format!(
-                    "“{}” komutu web'in envanterinde zaten var; ek dosya yalnız yeni komutları yazar",
-                    c.id
-                ));
+            if c.title.trim().is_empty() {
+                return Some(format!("“{}” komutunun başlığı boş", c.id));
             }
-            if c.title.trim().is_empty() || c.description.trim().is_empty() {
-                return Some(format!("“{}” komutunun başlığı ya da açıklaması boş", c.id));
+            if c.category.trim().is_empty() {
+                return Some(format!("“{}” komutunun kategorisi boş", c.id));
             }
             if let Some(i) = c.icon.as_deref().filter(|i| !icon(i)) {
                 return Some(format!("“{}” komutunun ikonu “{i}” yok", c.id));
             }
-            if c.status == AddedStatus::Implemented && c.pending_note.is_some() {
+            if c.status == UiStatus::Implemented && c.pending_note.is_some() {
                 return Some(format!(
                     "“{}” komutu çalışıyor; bekleme notu yazılmaz",
                     c.id
                 ));
             }
-        }
-        for (name, markup) in &self.icons {
-            if (known.icon)(name) {
+            if let Some(key) = c
+                .shortcuts_in_input
+                .iter()
+                .find(|k| !c.shortcuts.contains(k))
+            {
                 return Some(format!(
-                    "“{name}” ikonu web'in envanterinde zaten var; ek dosya yalnız yeni ikonları yazar"
+                    "“{}” komutunun “{key}” tuşu metin alanında da geçerli deniyor, ama tuşları arasında yok",
+                    c.id
                 ));
             }
+        }
+        for (name, markup) in &self.icons {
             let m = markup.trim();
             if m.is_empty() || !m.starts_with('<') || m.contains("<svg") {
                 return Some(format!(
-                    "“{name}” ikonu envanterin biçiminde değil: 20 × 20'lik ızgaranın öğeleri yazılır, <svg> öğesi yazılmaz"
+                    "“{name}” ikonu kataloğun biçiminde değil: 20 × 20'lik ızgaranın öğeleri yazılır, <svg> öğesi yazılmaz"
                 ));
-            }
-        }
-        let command = |id: &str| (known.command)(id) || self.commands.iter().any(|c| c.id == id);
-        for (i, t) in self.tabs.iter().enumerate() {
-            let at = format!("{}. sekme", i + 1);
-            if t.id.trim().is_empty() || t.label.trim().is_empty() {
-                return Some(format!("{at}: kimliği ya da adı boş"));
-            }
-            if t.modes.is_empty() {
-                return Some(format!("{at}: proje türü yok"));
-            }
-            for mode in &t.modes {
-                if !CATALOG_MODES.contains(&mode.as_str()) {
-                    return Some(format!("{at}: “{mode}” türü yok; cad ya da gis olmalı"));
-                }
-                if (known.panels)(mode, &t.id).is_some()
-                    || self.tabs[..i]
-                        .iter()
-                        .any(|o| o.id == t.id && o.modes.contains(mode))
-                {
-                    return Some(format!(
-                        "{at}: {mode} şeridinde “{}” sekmesi zaten var",
-                        t.id
-                    ));
-                }
-                if let Some(after) = t
-                    .after
-                    .as_deref()
-                    .filter(|a| (known.panels)(mode, a).is_none() && !self.added_tab(mode, a))
-                {
-                    return Some(format!("{at}: {mode} şeridinde “{after}” sekmesi yok"));
-                }
-            }
-        }
-        let mut added: Vec<(String, String, String)> = Vec::new();
-        for (i, r) in self.ribbon.iter().enumerate() {
-            let at = format!("şeridin {}. eki", i + 1);
-            if r.modes.is_empty() {
-                return Some(format!("{at}: proje türü yok"));
-            }
-            // Into a panel its ▾ alone may take a seldom used command; a new panel needs a button.
-            if r.items.is_empty() && (r.into.is_none() || r.overflow.is_empty()) {
-                return Some(format!("{at}: düğme yok"));
-            }
-            for item in &r.items {
-                if !command(&item.command) {
-                    return Some(format!("{at}: “{}” komutu yok", item.command));
-                }
-                if !CATALOG_SIZES.contains(&item.size.as_str()) {
-                    return Some(format!(
-                        "{at}: “{}” boyu “{}”; large, lead ya da small olmalı",
-                        item.command, item.size
-                    ));
-                }
-            }
-            for (k, id) in r.overflow.iter().enumerate() {
-                if !command(id) {
-                    return Some(format!("{at}: ▾ listesinde “{id}” komutu yok"));
-                }
-                if r.items.iter().any(|i| i.command == *id) || r.overflow[..k].contains(id) {
-                    return Some(format!("{at}: “{id}” komutu iki kez var"));
-                }
-            }
-            for mode in &r.modes {
-                if !CATALOG_MODES.contains(&mode.as_str()) {
-                    return Some(format!("{at}: “{mode}” türü yok; cad ya da gis olmalı"));
-                }
-                let own = self.added_tab(mode, &r.tab).then(Vec::new);
-                let Some(mut panels) = (known.panels)(mode, &r.tab).or(own) else {
-                    return Some(format!("{at}: {mode} şeridinde “{}” sekmesi yok", r.tab));
-                };
-                panels.extend(
-                    added
-                        .iter()
-                        .filter(|(m, t, _)| m == mode && *t == r.tab)
-                        .map(|(_, _, p)| p.clone()),
-                );
-                match (&r.label, &r.into) {
-                    (Some(label), None) => {
-                        if label.trim().is_empty() {
-                            return Some(format!("{at}: yeni panelin adı boş"));
-                        }
-                        if panels.contains(label) {
-                            return Some(format!(
-                                "{at}: {mode} şeridinin “{}” sekmesinde “{label}” paneli zaten var",
-                                r.tab
-                            ));
-                        }
-                        if let Some(after) = r
-                            .after
-                            .as_deref()
-                            .filter(|a| !panels.iter().any(|p| p == a))
-                        {
-                            return Some(format!(
-                                "{at}: {mode} şeridinin “{}” sekmesinde “{after}” paneli yok",
-                                r.tab
-                            ));
-                        }
-                        if let Some(i) = r.icon.as_deref().filter(|i| !icon(i)) {
-                            return Some(format!("{at}: panelin ikonu “{i}” yok"));
-                        }
-                        added.push((mode.clone(), r.tab.clone(), label.clone()));
-                    }
-                    (None, Some(into)) => {
-                        if !panels.contains(into) {
-                            return Some(format!(
-                                "{at}: {mode} şeridinin “{}” sekmesinde “{into}” paneli yok",
-                                r.tab
-                            ));
-                        }
-                        if r.after.is_some() || r.icon.is_some() {
-                            return Some(format!(
-                                "{at}: var olan panele eklemede yer ya da ikon yazılmaz"
-                            ));
-                        }
-                    }
-                    _ => {
-                        return Some(format!(
-                            "{at}: ya yeni panelin adı (label) ya da eklenecek panel (into) yazılır"
-                        ));
-                    }
-                }
             }
         }
         for (i, m) in self.methods.iter().enumerate() {
             let at = format!("{}. yöntem", i + 1);
-            if !m.command.starts_with("tool.") || !command(&m.command) {
+            if !m.command.starts_with("tool.") || !seen.contains(m.command.as_str()) {
                 return Some(format!("{at}: “{}” bir araç komutu değil", m.command));
             }
             if m.label.trim().is_empty() {
@@ -371,43 +173,39 @@ impl CatalogAdditions {
 mod tests {
     use super::*;
 
-    fn file() -> CatalogAdditions {
-        CatalogAdditions {
-            format: CATALOG_ADDITIONS_FORMAT.into(),
-            version: 1,
-            commands: vec![AddedCommand {
-                id: "address.search".into(),
-                title: "Adres ara".into(),
-                short: None,
-                icon: Some("addressSearch".into()),
-                description: "Adres arar.".into(),
-                aliases: vec!["ADRES".into()],
-                shortcuts: Vec::new(),
-                category: "Harita".into(),
-                status: AddedStatus::Implemented,
-                pending_note: None,
-            }],
-            icons: [(
-                "addressSearch".to_owned(),
-                "<circle cx=\"8.5\" cy=\"8.5\" r=\"5\"/>".to_owned(),
-            )]
-            .into_iter()
-            .collect(),
-            tabs: Vec::new(),
-            ribbon: vec![RibbonAddition {
-                modes: vec!["gis".into()],
-                tab: "map".into(),
-                label: Some("Adres".into()),
-                icon: Some("addressSearch".into()),
-                after: Some("Altlık".into()),
-                into: None,
-                items: vec![AddedItem {
-                    command: "address.search".into(),
-                    size: "large".into(),
-                }],
-                overflow: vec!["file.open".into()],
-            }],
-            methods: vec![AddedMethod {
+    fn file() -> UiCatalog {
+        UiCatalog {
+            format: UI_CATALOG_FORMAT.into(),
+            version: UI_CATALOG_VERSION,
+            commands: vec![
+                UiCommand {
+                    id: "address.search".into(),
+                    title: "Adres ara".into(),
+                    short: None,
+                    icon: Some("addressSearch".into()),
+                    description: "Adres arar.".into(),
+                    aliases: vec!["ADRES".into()],
+                    shortcuts: vec!["Ctrl+Shift+A".into()],
+                    shortcuts_in_input: Vec::new(),
+                    category: "Harita".into(),
+                    status: UiStatus::Implemented,
+                    pending_note: None,
+                },
+                UiCommand {
+                    id: "tool.arc".into(),
+                    title: "Yay".into(),
+                    short: None,
+                    icon: None,
+                    description: String::new(),
+                    aliases: vec!["YAY".into()],
+                    shortcuts: Vec::new(),
+                    shortcuts_in_input: Vec::new(),
+                    category: "Çizim".into(),
+                    status: UiStatus::Pending,
+                    pending_note: Some("Yakında".into()),
+                },
+            ],
+            methods: vec![UiMethod {
                 command: "tool.arc".into(),
                 label: "Başlangıç, merkez, açı".into(),
                 option: Some("BMA".into()),
@@ -415,124 +213,90 @@ mod tests {
                 aliases: Vec::new(),
                 icon: Some("addressSearch".into()),
             }],
+            icons: [(
+                "addressSearch".to_owned(),
+                "<circle cx=\"8.5\" cy=\"8.5\" r=\"5\"/>".to_owned(),
+            )]
+            .into_iter()
+            .collect(),
+        }
+    }
+
+    #[test]
+    fn a_file_that_holds_has_no_problem_and_reads_back() {
+        let f = file();
+        assert_eq!(f.problem(), None);
+        let text = serde_json::to_string(&f).expect("JSON");
+        assert_eq!(serde_json::from_str::<UiCatalog>(&text).expect("reads"), f);
+        // What the types do not read (the layout, the tools) is left alone.
+        let more = text.replacen('{', "{\"layout\":{\"menus\":[]},", 1);
+        assert_eq!(serde_json::from_str::<UiCatalog>(&more).expect("reads"), f);
+    }
+
+    #[test]
+    fn a_command_is_named_once_with_a_title_a_category_and_an_icon_of_the_file() {
+        let mut f = file();
+        f.format = "kentos.catalog-additions".into();
+        assert!(f.problem().is_some_and(|p| p.contains("biçimi")));
+        let mut f = file();
+        f.commands[1].id = "address.search".into();
+        assert!(f.problem().is_some_and(|p| p.contains("iki kez")));
+        let mut f = file();
+        f.commands[0].id = " address.search".into();
+        assert!(f.problem().is_some_and(|p| p.contains("kırpılmamış")));
+        let mut f = file();
+        f.commands[0].title = " ".into();
+        assert!(f.problem().is_some_and(|p| p.contains("başlığı")));
+        let mut f = file();
+        f.commands[0].category = String::new();
+        assert!(f.problem().is_some_and(|p| p.contains("kategorisi")));
+        let mut f = file();
+        f.commands[0].icon = Some("yok".into());
+        assert!(f.problem().is_some_and(|p| p.contains("ikonu “yok”")));
+    }
+
+    #[test]
+    fn a_running_command_has_no_pending_note_and_its_input_keys_are_its_keys() {
+        let mut f = file();
+        f.commands[0].pending_note = Some("Yakında".into());
+        assert!(f.problem().is_some_and(|p| p.contains("bekleme notu")));
+        let mut f = file();
+        f.commands[0].shortcuts_in_input = vec!["F2".into()];
+        assert!(f.problem().is_some_and(|p| p.contains("metin alanında")));
+        let mut f = file();
+        f.commands[0].shortcuts_in_input = vec!["Ctrl+Shift+A".into()];
+        assert_eq!(f.problem(), None);
+    }
+
+    #[test]
+    fn an_icon_is_the_grid_s_elements() {
+        for markup in ["", "çizgi", "<svg><path d=\"M0 0\"/></svg>"] {
+            let mut f = file();
+            f.icons.insert("addressSearch".into(), markup.into());
+            assert!(
+                f.problem().is_some_and(|p| p.contains("biçiminde değil")),
+                "{markup}"
+            );
         }
     }
 
     #[test]
     fn methods_name_a_tool_once_each() {
-        let ok = check(&file());
-        assert_eq!(ok, None);
+        assert_eq!(file().problem(), None);
         let mut f = file();
         f.methods[0].command = "address.search".into();
-        assert!(check(&f).is_some_and(|p| p.contains("araç komutu değil")));
+        assert!(f.problem().is_some_and(|p| p.contains("araç komutu değil")));
+        let mut f = file();
+        f.methods[0].command = "tool.yok".into();
+        assert!(f.problem().is_some_and(|p| p.contains("araç komutu değil")));
         let mut f = file();
         f.methods.push(f.methods[0].clone());
-        assert!(check(&f).is_some_and(|p| p.contains("iki kez")));
+        assert!(f.problem().is_some_and(|p| p.contains("iki kez")));
+        let mut f = file();
+        f.methods[0].option = Some(" BMA".into());
+        assert!(f.problem().is_some_and(|p| p.contains("seçeneği")));
         let mut f = file();
         f.methods[0].icon = Some("yok".into());
-        assert!(check(&f).is_some_and(|p| p.contains("ikonu")));
-    }
-
-    fn check(f: &CatalogAdditions) -> Option<String> {
-        let command = |id: &str| id == "file.open" || id == "tool.arc";
-        let icon = |name: &str| name == "basemap";
-        let panels = |mode: &str, tab: &str| {
-            (mode == "gis" && tab == "map").then(|| vec!["Altlık".to_owned(), "Parsel".to_owned()])
-        };
-        f.problem(&KnownCatalog {
-            command: &command,
-            icon: &icon,
-            panels: &panels,
-        })
-    }
-
-    /// A tab of its own (docs/adr/0339 §6): after a tab the ribbon has, its panels then as any tab's.
-    #[test]
-    fn a_tab_of_its_own_takes_panels() {
-        let mut f = file();
-        f.tabs.push(AddedTab {
-            modes: vec!["gis".into()],
-            id: "arch".into(),
-            label: "Mimari".into(),
-            after: Some("map".into()),
-        });
-        f.ribbon[0].tab = "arch".into();
-        f.ribbon[0].after = None;
-        assert_eq!(check(&f), None);
-        let mut g = f.clone();
-        g.tabs[0].id = "map".into();
-        assert!(check(&g).unwrap().contains("sekmesi zaten var"));
-        let mut g = f.clone();
-        g.tabs[0].after = Some("raster".into());
-        assert!(check(&g).unwrap().contains("“raster” sekmesi yok"));
-        let mut g = f;
-        g.tabs[0].modes = vec!["cad".into()];
-        assert!(
-            check(&g).unwrap().contains("sekmesi yok"),
-            "a cad tab is no gis ribbon's"
-        );
-    }
-
-    #[test]
-    fn a_file_that_adds_a_command_and_its_panel_holds() {
-        assert_eq!(check(&file()), None);
-    }
-
-    #[test]
-    fn the_rules_say_what_is_wrong() {
-        let mut f = file();
-        f.commands[0].id = "file.open".into();
-        assert!(check(&f).unwrap().contains("zaten var"));
-        let mut f = file();
-        f.commands[0].icon = Some("yok".into());
-        assert!(check(&f).unwrap().contains("ikonu"));
-        let mut f = file();
-        f.ribbon[0].after = Some("Ölçme".into());
-        assert!(check(&f).unwrap().contains("paneli yok"));
-        let mut f = file();
-        f.ribbon[0].tab = "raster".into();
-        assert!(check(&f).unwrap().contains("sekmesi yok"));
-        let mut f = file();
-        f.ribbon[0].label = Some("Parsel".into());
-        assert!(check(&f).unwrap().contains("zaten var"));
-        let mut f = file();
-        f.ribbon[0].items[0].size = "huge".into();
-        assert!(check(&f).unwrap().contains("boyu"));
-        let mut f = file();
-        f.icons.insert(
-            "x".into(),
-            "<svg viewBox=\"0 0 20 20\"><path d=\"M1 1h2\"/></svg>".into(),
-        );
-        assert!(check(&f).unwrap().contains("envanterin biçiminde"));
-        let mut f = file();
-        f.icons
-            .insert("basemap".into(), "<path d=\"M1 1h2\"/>".into());
-        assert!(check(&f).unwrap().contains("ikonu web'in envanterinde"));
-        // The ▾ list: known commands, each once in the place.
-        let mut f = file();
-        f.ribbon[0].overflow = vec!["file.close".into()];
-        assert!(check(&f).unwrap().contains("▾ listesinde"));
-        let mut f = file();
-        f.ribbon[0].overflow = vec!["address.search".into()];
-        assert!(check(&f).unwrap().contains("iki kez"));
-        let mut f = file();
-        f.ribbon[0].overflow = vec!["file.open".into(), "file.open".into()];
-        assert!(check(&f).unwrap().contains("iki kez"));
-        let mut f = file();
-        f.ribbon[0].label = None;
-        f.ribbon[0].icon = None;
-        f.ribbon[0].after = None;
-        f.ribbon[0].into = Some("Parsel".into());
-        assert_eq!(check(&f), None);
-        // Into a panel, its ▾ alone; a new panel without a button is refused.
-        f.ribbon[0].overflow = vec!["file.open".into()];
-        f.ribbon[0].items.clear();
-        assert_eq!(check(&f), None);
-        f.ribbon[0].overflow.clear();
-        assert!(check(&f).unwrap().contains("düğme yok"));
-        let mut f = file();
-        f.ribbon[0].items.clear();
-        f.ribbon[0].overflow = vec!["file.open".into()];
-        assert!(check(&f).unwrap().contains("düğme yok"));
+        assert!(f.problem().is_some_and(|p| p.contains("ikonu")));
     }
 }

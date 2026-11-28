@@ -89,7 +89,7 @@ pub(crate) fn folded_id(panel: &str) -> widget::Id {
 fn usable(app: &App, id: &'static str) -> bool {
     catalog()
         .get(id)
-        .is_some_and(|c| c.standing == Standing::Ported)
+        .is_some_and(|c| c.standing == Standing::Runs)
         && app.available(id)
 }
 
@@ -315,7 +315,7 @@ impl App {
                 if entries.iter().any(|e| {
                     catalog
                         .get(e.id)
-                        .is_some_and(|c| c.standing == Standing::Ported)
+                        .is_some_and(|c| c.standing == Standing::Runs)
                 }) {
                     out.push((
                         TipKey::SplitArrow(key),
@@ -332,7 +332,7 @@ impl App {
                 if ids.iter().any(|id| {
                     catalog
                         .get(id)
-                        .is_some_and(|c| c.standing == Standing::Ported)
+                        .is_some_and(|c| c.standing == Standing::Runs)
                 }) {
                     out.push((
                         TipKey::Menu(label),
@@ -515,8 +515,6 @@ mod tests {
         app.key_tip(&key).map(|t| t.tip)
     }
 
-    /// The tabs each work mode shows are the web's, in its order (ribbon.json `tabs`); the additions' own tabs
-    /// (catalog/v1/additions.json, docs/adr/0339 §6) the desktop's alone while the web waits (docs/adr/0228).
     #[test]
     /// Each type's tabs and the selection's are the shared fixture's (docs/adr/0622 §3: the desktop's
     /// ribbon leads; the web takes it when it comes back, TODOS.md §0.2).

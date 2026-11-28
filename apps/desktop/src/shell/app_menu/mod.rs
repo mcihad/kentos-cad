@@ -452,7 +452,7 @@ impl App {
     fn menu_runs(&self, id: &str) -> bool {
         catalog()
             .get(id)
-            .is_some_and(|c| c.standing == Standing::Ported)
+            .is_some_and(|c| c.standing == Standing::Runs)
             && self.available(id)
             && (self.document.is_some() || !NEEDS_DRAWING.contains(&id))
     }
@@ -462,11 +462,10 @@ impl App {
         let command = catalog().get(id)?;
         match command.standing {
             Standing::Pending => Some("Geliştirme aşamasında"),
-            Standing::OnTheWeb => Some("Web'de var; masaüstüne henüz taşınmadı"),
-            Standing::Ported if self.document.is_none() && NEEDS_DRAWING.contains(&id) => {
+            Standing::Runs if self.document.is_none() && NEEDS_DRAWING.contains(&id) => {
                 Some("Açık çizim yok")
             }
-            Standing::Ported => None,
+            Standing::Runs => None,
         }
     }
 

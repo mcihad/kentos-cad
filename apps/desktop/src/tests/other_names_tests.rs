@@ -1,7 +1,7 @@
 //! No other program's name and no ADR cite reaches the person (CLAUDE.md, “Başka uygulamaya atıf yok”).
 //!
 //! Three places show text to the person or to a script author and are scanned here:
-//! - the catalog's texts (`docs/inventory/web.json`, `catalog/v1/additions.json`): titles, descriptions, aliases;
+//! - the catalog's texts (`catalog/v1/desktop.json`): titles, descriptions, aliases;
 //! - the string literals of every program's and every crate's sources (comments are not scanned: the rule cleans
 //!   them as files are touched). A command's refusal, a reader's report and a service's error are written in the
 //!   crates below the desktop and reach the person as the windows' own texts do. Names are checked in all of it.
@@ -61,7 +61,7 @@ const ALLOWED: [(&str, &str, &str); 22] = [
     ("python/kentos/services.py", "ArcGIS", "the service kind and its query words"),
     ("python/kentos/cad/layers.py", "ArcGIS REST", "the service kind a layer is added from"),
     ("python/kentos/cad/types.py", "ArcGIS", "the service kind and its query words, generated from the contracts"),
-    ("web.json", "ArcGIS", "the service kind, its token kind and its identify records"),
+    ("catalog/v1/desktop.json", "ArcGIS", "the service kind, its token kind and its identify records"),
     ("geometry-core/src/text/shx.rs", "AutoCAD-86", "the first bytes of an SHX shape file, and the message that lists the signatures read"),
     ("formats/src/dxf/mod.rs", "AutoCAD Binary DXF", "the first bytes of a binary DXF file"),
     ("formats/src/dxf/preflight.rs", "AutoCAD Binary DXF", "the first bytes of a binary DXF file"),
@@ -301,7 +301,7 @@ fn the_literal_reader_skips_comments_and_reads_raw_strings() {
 fn catalog_texts_name_no_other_program_and_cite_no_adr() {
     let root = root();
     let mut found = Vec::new();
-    for file in ["docs/inventory/web.json", "catalog/v1/additions.json"] {
+    for file in ["catalog/v1/desktop.json"] {
         let text = std::fs::read_to_string(root.join(file)).expect("a readable catalog");
         let json: serde_json::Value = serde_json::from_str(&text).expect("a JSON catalog");
         // Notes, reasons and acceptance lines are the inventory's own bookkeeping, not what the person reads.

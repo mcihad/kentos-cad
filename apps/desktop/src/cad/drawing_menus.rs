@@ -318,7 +318,7 @@ impl App {
         let Some(command) = catalog().get(id).filter(|_| self.offers(id)) else {
             return menu;
         };
-        let runs = command.standing == Standing::Ported && self.available(id);
+        let runs = command.standing == Standing::Runs && self.available(id);
         let on_press = runs.then_some(Message::Run(id));
         // Hakkında names the program it is in (docs/adr/0802): “KentOS Harita hakkında”.
         let title = if id == "help.about" {

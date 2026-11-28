@@ -340,11 +340,25 @@ düzenlenir.
   - Karar: `create_command!` genellenmedi. `execute`'ların 269'u zaten tek çağrıdır (`call::recorded`); üç giriş
     işlevini makroyla üretmek onları aramadan ve gezinmeden saklar. İşleyicinin sözleşmesini trait yapmak (B2'nin son
     cümlesi) ayrı bir karardır (ADR 9400).
-- [ ] **BK-23** (B4) Masaüstü kataloğu tek dosyada; birleşmeden önceki ve sonraki kataloğun eşitliği sınamayla
-  kanıtlanır. `PORTED` BK-32'nin işleyici tablosundan türer. Taban dosyası bugün `docs/inventory/web.json`'dır
-  (web'in dondurulmuş envanteri; ADR 9402 §4): adı ve yeri bu maddede değişir. Ok ucu ve desen ikonlarının
-  üreteçleri web'in dosyalarına yazdığı için silindi (son hâlleri `8e89a663d`'de); ikonlar tek katalogda tutulur,
-  kuraldan yeniden üretmek gerekirse üreteç kataloğa yazacak biçimde geri getirilir.
+- [x] **BK-23** (B4; ADR 9400) Masaüstünün arayüz kataloğu tek dosyada: `catalog/v1/desktop.json`
+  (`kentos.desktop-catalog` sürüm 1). Donmuş envanterin komutları (603'ten 601'i), koddaki `python.console` ve
+  eklerin komutları (437) kataloğun sırasıyla; koddaki dört yama tablosu, eksen sözlerinin ve bir yöntem adının
+  düzeltmesi veriye işlendi; ikonlar (1 385), yöntemler, proje türleri, menüler, hızlı erişim, bölünmüş düğmeler ve
+  CAD manifesti ile İşlemler üretecinin okuduğu araç kayıtları aynı dosyada.
+  - Komutun durumu veridedir (`status`); `PORTED` (916 satır), `apps/desktop/ported.json` ve `equivalents.json`,
+    `docs/inventory/web.{json,md}`, `annotations.json` ve `catalog/v1/additions.json` silindi. `Standing::OnTheWeb`
+    ve “Web'de var; masaüstüne henüz taşınmadı” diyen dört arayüz metni kalktı: tarayıcının iki çizim motoru
+    katalogdan çıktı, `sheet.grid` bekleyen oldu.
+  - Kanıt: kataloğun bellekteki dökümü (42 526 satır: komutlar, her proje türünün ve işin sekmeleri, modüllerin
+    komut kümeleri, menüler, yöntemler, ikonlar) önce ve sonra karşılaştırıldı; fark yalnız o üç komutun altı
+    satırı. CAD manifestinde iki satır gitti, `python.console` geldi, `tool.stakeout` çalışıyor oldu, dört başlık
+    masaüstünün adını aldı. İşlemler üretecinin beklenen değerleri aynı.
+  - Yeni kural sınamaları: çalışan her komutun işleyicisi var (1 030 komut; önce yalnız `PORTED`'ın 677'si); çalışan
+    her komutun bir yeri var ya da adıyla çalışanların 20'lik listesinde (eski şeridin yerleştirdiklerini koruyan
+    sınamanın yerine).
+  - Karar: şerit (`ribbon.json`) ve işlem düzeyleri (`operations.json`) ayrı dosya kalır: biri yerleşim, öbürü
+    ürün işlemine eşleme; komutun kendi kaydı değiller. Kalan: koddaki web döneminden adlar (`icons::from_web`…) ve
+    “the web's” yorumları BK-87'nin kalanıdır.
 - [ ] **BK-24** (B5) Araç listesi tek tablo.
 - [x] **BK-25** (G1) Aşama 8'de yapıldı: BK-82 (komut kataloğu) ve BK-83 (TypeScript yalnız Bulut için).
 

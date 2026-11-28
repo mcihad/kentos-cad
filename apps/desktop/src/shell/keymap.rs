@@ -51,7 +51,7 @@ pub fn not_bindable(command: &Command) -> Option<&'static str> {
         Some("Pafta tasarımcısının tuşları pafta öndeyken geçerlidir ve bu sürümde değiştirilemez.")
     } else if FIXED.contains(&command.id) {
         Some("Esc, Enter ve Boşluk komutun kendisinindir; değiştirilemez.")
-    } else if command.standing != Standing::Ported {
+    } else if command.standing != Standing::Runs {
         Some("Bu komut masaüstünde henüz çalışmıyor.")
     } else {
         None

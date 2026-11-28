@@ -33,7 +33,7 @@ scripts/               ortak build/fixture araçları
 tools/                 bağımsız araçlar (KCAD v2 Python okuyucusu)
 docs/adr/              karar ve geçiş kanıtları
 docs/perf/             tarihli ölçümler ve ortam sınırlamaları
-docs/inventory/        web özellik envanteri (üretilir) ve elle notları
+docs/inventory/        eklenti API kapsamı ve eski eşitlik denetimi (arayüz kataloğu catalog/v1/desktop.json'dadır)
 docs/baseline/         tarihli başlangıç kayıtları: test, e2e, fixture, vitrin
 docs/deps/             bağımlılık kaydı
 ```

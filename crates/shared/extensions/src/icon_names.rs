@@ -1,10 +1,10 @@
-//! The built-in icons an extension may name (docs/adr/8057 §21): the web app's icon set, which the desktop draws as
-//! the web does, written as a manifest writes every name, lowercase with dashes (`zoom-extents`). The set names its
+//! The built-in icons an extension may name (docs/adr/8057 §21): the interface catalog's icon set, written as a
+//! manifest writes every name, lowercase with dashes (`zoom-extents`). The set names its
 //! icons in camelCase (`zoomExtents`); the two forms map one to one, measured over all 1346 names (none lost, no two
 //! the same). Only 213 of them were lowercase already: before this list, the manifest refused the other 1133.
 //!
-//! The list is generated from `docs/inventory/web.json` and `catalog/v1/additions.json` (their `icons`, the set the
-//! desktop keeps) by this module's tests, which fail when it differs (`KENTOS_WRITE_SDK=1` writes it). A name not in
+//! The list is generated from `catalog/v1/desktop.json` (its `icons`, the set the desktop keeps) by this module's
+//! tests, which fail when it differs (`KENTOS_WRITE_SDK=1` writes it). A name not in
 //! it is a warning, not a refusal: a package made for a later KentOS may name an icon this one does not have, and its
 //! button is drawn with the plain glyph.
 
@@ -88,7 +88,7 @@ mod tests {
     fn the_list_is_the_icon_set_s() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
         let mut set: Vec<String> = Vec::new();
-        for file in ["docs/inventory/web.json", "catalog/v1/additions.json"] {
+        for file in ["catalog/v1/desktop.json"] {
             let text = std::fs::read_to_string(root.join(file)).expect(file);
             let json: serde_json::Value = serde_json::from_str(&text).expect(file);
             set.extend(

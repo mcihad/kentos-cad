@@ -1,133 +1,56 @@
-//! The catalog read from the embedded inventory, layout and additions: commands placed, methods added,
-//! split buttons resolved, entries flattened.
+//! The catalog read from its embedded file and the ribbon: commands placed, methods added, split buttons resolved,
+//! entries flattened.
 
 use super::*;
 
 impl Catalog {
-    /// Reads the embedded inventory and its additions. The strings live as
-    /// long as the program (the catalog is built once), which the command
-    /// line's borrowed suggestions need.
-    pub(super) fn load(text: &str, additions: &str, ribbon: &str) -> Result<Self, String> {
-        let mut raw: RawInventory =
-            serde_json::from_str(text).map_err(|e| format!("web envanteri okunamadı: {e}"))?;
-        let added: kentos_commands::CatalogAdditions = serde_json::from_str(additions)
-            .map_err(|e| format!("katalog ekleri okunamadı: {e}"))?;
-        // Before the commands and panels take their icons; the additions' icons are new names.
+    /// Reads the embedded catalog and the ribbon. The strings live as long as the program (the catalog is built
+    /// once), which the command line's borrowed suggestions need.
+    pub(super) fn load(text: &str, ribbon: &str) -> Result<Self, String> {
+        let file: kentos_commands::UiCatalog =
+            serde_json::from_str(text).map_err(|e| format!("katalog okunamadı: {e}"))?;
+        if let Some(problem) = file.problem() {
+            return Err(format!("katalog tutarsız: {problem}"));
+        }
+        let raw: RawCatalog =
+            serde_json::from_str(text).map_err(|e| format!("katalog okunamadı: {e}"))?;
+        // Before the commands and panels take their icons.
         icons::keep_web_set(
-            std::mem::take(&mut raw.icons)
+            file.icons
                 .into_iter()
-                .chain(added.icons.clone())
                 .map(|(name, markup)| (leak(name), leak(markup)))
                 .collect(),
         );
 
-        let commands: Vec<Command> = raw
-            .commands
-            .into_iter()
-            .map(|c| {
-                let id = leak(c.id);
-                let title = DESKTOP_TITLES
-                    .iter()
-                    .find(|(desktop, _)| *desktop == id)
-                    .map_or_else(|| leak(c.title), |(_, t)| *t);
-                let standing = if PORTED.contains(&id) {
-                    Standing::Ported
-                } else if c.status == "pending" {
-                    Standing::Pending
-                } else {
-                    Standing::OnTheWeb
-                };
-                let description = DESKTOP_DESCRIPTIONS
-                    .iter()
-                    .find(|(desktop, _)| *desktop == id)
-                    .map_or_else(
-                        || leak(axis_free(c.description.unwrap_or_default())),
-                        |(_, d)| *d,
-                    );
-                let pending_note = c.pending_note.map(leak);
-                // The sheet mode's keys are its own (docs/adr/0164): the web binds them only
-                // while a sheet is in front, and the desktop's sheet mode takes them itself
-                // (sheets.rs). In the drawing's key table they took Esc, F2, H, V and Home.
-                let sheet_keys = id.starts_with("sheet.");
-                Command {
-                    id,
-                    title,
-                    short: DESKTOP_SHORTS
-                        .iter()
-                        .find(|(desktop, _)| *desktop == id)
-                        .map_or_else(|| c.short.map_or(title, leak), |(_, s)| *s),
-                    description,
-                    line_note: line_note(standing, pending_note, description),
-                    aliases: leak_list(c.aliases),
-                    shortcuts: if sheet_keys {
-                        &[]
-                    } else {
-                        leak_list(c.shortcuts)
-                    },
-                    shortcuts_in_input: if sheet_keys {
-                        &[]
-                    } else {
-                        leak_list(c.shortcuts_in_input)
-                    },
-                    icon: icons::from_web(
-                        DESKTOP_ICONS
-                            .iter()
-                            .find(|(desktop, _)| *desktop == id)
-                            .map(|(_, i)| *i)
-                            .or(c.icon.as_deref()),
-                    ),
-                    standing,
-                    pending_note,
-                    category: leak(c.category.unwrap_or_default()),
-                }
-            })
-            .chain(desktop_commands())
-            .chain(added.commands.iter().map(added_command))
-            .collect();
+        let commands: Vec<Command> = file.commands.into_iter().map(command).collect();
         let by_id = commands
             .iter()
             .enumerate()
             .map(|(i, c)| (c.id, i))
             .collect();
 
-        // The tools' methods the additions give (docs/adr/0287), as split entries.
-        let methods: Vec<Entry> = added
+        // The tools' methods (docs/adr/0287), as split entries.
+        let methods: Vec<Entry> = file
             .methods
-            .iter()
+            .into_iter()
             .map(|m| {
                 let title = commands
                     .iter()
                     .find(|c| c.id == m.command)
                     .map_or("", |c| c.title);
                 Entry {
-                    id: leak(m.command.clone()),
+                    id: leak(m.command),
                     title,
-                    label: leak(m.label.clone()),
-                    option: m.option.clone().map(leak),
-                    description: m.description.clone().map(leak),
-                    aliases: leak_list(m.aliases.clone()),
-                    icon: m.icon.clone().map(leak),
+                    label: leak(m.label),
+                    option: m.option.map(leak),
+                    description: m.description.map(leak),
+                    aliases: leak_list(m.aliases),
+                    icon: m.icon.map(leak),
                 }
             })
             .collect();
-        // The inventory's split buttons by key: the desktop's ribbon names them (docs/adr/0622 §3).
-        let mut splits: HashMap<String, RawItem> = HashMap::new();
-        for raw_tab in raw
-            .layout
-            .ribbon
-            .iter()
-            .chain(raw.layout.ribbon_by_mode.values().flatten())
-        {
-            for raw_item in raw_tab.panels.iter().flat_map(|p| p.items.iter()) {
-                if let RawItem::Split { key, .. } = raw_item
-                    && !key.is_empty()
-                {
-                    splits
-                        .entry(key.clone())
-                        .or_insert_with(|| raw_item.clone());
-                }
-            }
-        }
+        // The catalog's split buttons by key: the desktop's ribbon names them (docs/adr/0622 §3).
+        let splits = raw.layout.splits;
         let ribbon: RawRibbon =
             serde_json::from_str(ribbon).map_err(|e| format!("şerit okunamadı: {e}"))?;
         if ribbon.format != "kentos.ribbon" || ribbon.version != 1 {
@@ -246,7 +169,7 @@ impl Catalog {
             }
         }
 
-        // The web's order (the contract's): the inventory lists them by id.
+        // The contract's order: the catalog lists them by id.
         let mut modes: Vec<Mode> = raw
             .workspaces
             .into_iter()
@@ -405,28 +328,28 @@ pub(super) fn place_methods(tabs: &mut [Tab], methods: &[Entry]) {
     }
 }
 
-/// A command of the additions (docs/adr/0228 §4): it runs on the desktop unless it waits.
-pub(super) fn added_command(c: &kentos_commands::AddedCommand) -> Command {
+/// A command of the catalog: it runs unless it waits.
+fn command(c: kentos_commands::UiCommand) -> Command {
     let standing = match c.status {
-        kentos_commands::AddedStatus::Implemented => Standing::Ported,
-        kentos_commands::AddedStatus::Pending => Standing::Pending,
+        kentos_commands::UiStatus::Implemented => Standing::Runs,
+        kentos_commands::UiStatus::Pending => Standing::Pending,
     };
-    let title = leak(c.title.clone());
-    let description = leak(c.description.clone());
-    let pending_note = c.pending_note.clone().map(leak);
+    let title = leak(c.title);
+    let description = leak(c.description);
+    let pending_note = c.pending_note.map(leak);
     Command {
-        id: leak(c.id.clone()),
+        id: leak(c.id),
         title,
-        short: c.short.clone().map_or(title, leak),
+        short: c.short.map_or(title, leak),
         description,
         line_note: line_note(standing, pending_note, description),
-        aliases: leak_list(c.aliases.clone()),
-        shortcuts: leak_list(c.shortcuts.clone()),
-        shortcuts_in_input: &[],
+        aliases: leak_list(c.aliases),
+        shortcuts: leak_list(c.shortcuts),
+        shortcuts_in_input: leak_list(c.shortcuts_in_input),
         icon: icons::from_web(c.icon.as_deref()),
         standing,
         pending_note,
-        category: leak(c.category.clone()),
+        category: leak(c.category),
     }
 }
 
@@ -444,7 +367,7 @@ pub(super) fn in_mode(modes: &[String], mode: &str) -> bool {
 
 /// A panel as a CAD work of a project type (`cad`, `gis`) shows it (docs/adr/0802): its name in the work, its buttons,
 /// a split's entries, menu blocks and ▾ commands that name the work (or none) and the type (or none); a menu with no
-/// block left goes, and a split with no entry. A split named by its key is the inventory's (`splits`) from here on.
+/// block left goes, and a split with no entry. A split named by its key is the catalog's (`splits`) from here on.
 pub(super) fn cut(
     panel: &RawPanel,
     work: Option<&str>,
@@ -488,7 +411,7 @@ pub(super) fn cut(
     panel
 }
 
-/// A split button named by its key made the inventory's, with this size and its entries' works (docs/adr/0622 §3,
+/// A split button named by its key made the catalog's, with this size and its entries' works (docs/adr/0622 §3,
 /// 0802); any other item as it is.
 pub(super) fn resolve(raw: RawItem, splits: &HashMap<String, RawItem>) -> RawItem {
     match raw {
@@ -519,7 +442,7 @@ pub(super) fn resolve(raw: RawItem, splits: &HashMap<String, RawItem>) -> RawIte
                 works,
                 modes,
             },
-            // A key the inventory lacks: a test keeps every key known; a broken build still opens.
+            // A key the catalog lacks: a test keeps every key known; a broken build still opens.
             _ => RawItem::Builtin {
                 builtin: String::new(),
             },
@@ -550,13 +473,13 @@ pub(super) fn item(raw: RawItem) -> Item {
             entries: split
                 .into_iter()
                 .map(|s| {
-                    let label = leak(renamed_method(&s.command, s.option.as_deref(), s.label));
+                    let label = leak(s.label);
                     Entry {
                         id: leak(s.command),
                         title: s.title.map_or(label, leak),
                         label,
                         option: s.option.map(leak),
-                        description: s.description.map(axis_free).map(leak),
+                        description: s.description.map(leak),
                         aliases: leak_list(s.aliases),
                         icon: s.icon.map(leak),
                     }
@@ -619,8 +542,7 @@ pub(super) fn line_note(
     description: &'static str,
 ) -> &'static str {
     let standing = match standing {
-        Standing::Ported => return description,
-        Standing::OnTheWeb => "Web'de var; masaüstüne henüz taşınmadı.".to_owned(),
+        Standing::Runs => return description,
         Standing::Pending => format!("{}.", pending_note.unwrap_or("Geliştirme aşamasında")),
     };
     leak(if description.is_empty() {
@@ -628,13 +550,6 @@ pub(super) fn line_note(
     } else {
         format!("{standing} {description}")
     })
-}
-
-/// The inventory's words for a linear dimension's two directions name them by a CBS project's axes (ΔY yatay, ΔX
-/// düşey); a CAD project calls the same directions ΔX and ΔY (UR-009), so the menu says them without an axis.
-fn axis_free(text: String) -> String {
-    text.replace("ΔY yatay ya da ΔX düşey", "Yatay ya da düşey")
-        .replace("(ΔY yatay / ΔX düşey)", "(yatay ya da düşey)")
 }
 
 pub(super) fn leak(text: String) -> &'static str {
@@ -648,13 +563,4 @@ pub(super) fn leak_list(list: Vec<String>) -> &'static [&'static str] {
             .collect::<Vec<_>>()
             .into_boxed_slice(),
     )
-}
-
-/// A method the desktop names otherwise than the frozen web inventory: Kot ver's S takes the elevation away (none,
-/// not 0), which “Sıfırla” read as setting it to zero.
-fn renamed_method(command: &str, option: Option<&str>, label: String) -> String {
-    match (command, option) {
-        ("tool.setElevation", Some("S")) => "Kotu kaldır".to_owned(),
-        _ => label,
-    }
 }

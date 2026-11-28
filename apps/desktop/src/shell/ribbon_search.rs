@@ -225,7 +225,7 @@ impl App {
                     }
                 };
                 let home = self.home_of(command.id);
-                let runs = command.standing == Standing::Ported && self.available(command.id);
+                let runs = command.standing == Standing::Runs && self.available(command.id);
                 let detail = if let Some(why) = self.why_disabled(command.id).filter(|_| !runs) {
                     why
                 } else {
@@ -234,13 +234,10 @@ impl App {
                             .pending_note
                             .unwrap_or("Geliştirme aşamasında")
                             .to_owned(),
-                        (Standing::OnTheWeb, _) => {
-                            "Web'de var; masaüstüne henüz taşınmadı".to_owned()
-                        }
-                        (Standing::Ported, Some((_, tab, panel))) => {
+                        (Standing::Runs, Some((_, tab, panel))) => {
                             format!("{tab} › {}", panel.label)
                         }
-                        (Standing::Ported, None) => command.category.to_owned(),
+                        (Standing::Runs, None) => command.category.to_owned(),
                     }
                 };
                 Found {
@@ -285,7 +282,7 @@ impl App {
             }
             None => return Task::none(),
         };
-        if command.standing != Standing::Ported || !self.available(command.id) {
+        if command.standing != Standing::Runs || !self.available(command.id) {
             return Task::none();
         }
         self.ribbon_search.clear();

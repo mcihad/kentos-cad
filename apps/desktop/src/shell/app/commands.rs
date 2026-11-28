@@ -25,14 +25,7 @@ impl App {
             return Task::none();
         }
         match command.standing {
-            Standing::Ported => {}
-            Standing::OnTheWeb => {
-                self.output(format!(
-                    "“{}” web'de var; masaüstüne henüz taşınmadı.",
-                    command.title
-                ));
-                return Task::none();
-            }
+            Standing::Runs => {}
             Standing::Pending => {
                 let why = command.pending_note.unwrap_or("Geliştirme aşamasında");
                 self.output(format!("“{}”: {why}.", command.title));
@@ -726,9 +719,8 @@ impl App {
             }
             "tool.cancel" => self.cancel(),
             "tool.repeat" => return self.repeat_last(),
-            _ => self.error(format!(
-                "{id}: masaüstü işleyicisi eksik (catalog::PORTED ile karşılaştırın)"
-            )),
+            // The catalog says it runs (catalog/v1/desktop.json): a command without a handler is the program's fault.
+            _ => self.error(format!("{id}: masaüstü işleyicisi eksik")),
         }
         Task::none()
     }

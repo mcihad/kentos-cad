@@ -146,6 +146,10 @@
     }
   ],
   "commands": {
+    "python.console": {
+      "level": "host",
+      "note": "Alt paneli Python sekmesinde açar."
+    },
     "pointcloud.overlap": {
       "level": "query",
       "via": [

@@ -196,9 +196,10 @@ manifestte `semantic` düzeyindedir.
 İki platform aynı davranışı ve aynı adları taşır. Davranış ortak fixture'larla eşit tutulur. Web dururken (ADR 0228) yalnız masaüstü
 sütunu yapılır.
 
-- **Yeni komutun arayüz kaydı:** web dururken yeni komutların adı, kısa adı, ikonu, açıklaması, takma adları, kısayolları ve şeritteki
-  yeri platformdan bağımsız `catalog/v1/additions.json`'a yazılır. Masaüstü bunu web'in donmuş envanteriyle birlikte okur; dosyanın
-  kurallarını masaüstünün testi denetler. İlk tüketicisi `GIS-40`'tır.
+- **Yeni komutun arayüz kaydı:** komutun adı, kısa adı, ikonu, açıklaması, takma adları, kısayolları, kategorisi ve durumu
+  (`implemented` ya da notuyla `pending`) arayüz kataloğuna yazılır (`catalog/v1/desktop.json`, `commands`; yeni ikon aynı
+  dosyanın `icons`'ına, aracın yöntemi `methods`'una). Şeritteki yeri `catalog/v1/ribbon.json`'dadır. Dosyanın kurallarını
+  `kentos_contracts::ui_catalog` ve masaüstünün testi denetler: çalışan her komutun işleyicisi ve bir yeri olmalıdır.
 - **İşlem düzeyi:** her yeni komut, araç ya da yöntem `catalog/v1/operations.json`'da düzeyini (semantic, geometry, processing, none,
   query, session, host) aynı commit'te alır; bir iş düzey değiştirirse (örneğin bir araç anlamsal ürün komutuna geçerse) eşlemesi
   de değişir. Çizimi değiştiren yeni araç `semantic` düzeyinde gelir (CLAUDE.md §9.2). `scripts/cad/manifest.py` manifesti yeniden
@@ -221,10 +222,7 @@ sütunu yapılır.
   - Sabit renk ve yazı boyutu eklenmez; jetonlar ve palet kullanılır.
   - Her pencere 1100×650'de taşmamalı, düğme kesilmemeli.
   - Açık ve koyu temada, büyük yazıyla da denetlenir.
-- **Masaüstünün kaydı:** masaüstünün taşıdığı komutlar ve pencereler kayda geçer.
-  - `KENTOS_WRITE_PORTED=1 cargo test -p kentos-desktop ported` `apps/desktop/ported.json`'u yeniden yazar.
-  - Web penceresinin masaüstü karşılığı `apps/desktop/equivalents.json`'a yazılır (`screens` bölümü, `{ "desktop": "implemented",
-    "where": "…" }`).
+- **Masaüstünün kaydı:** komutun çalıştığını arayüz kataloğu söyler (`catalog/v1/desktop.json`, `status`); ayrı bir liste yoktur.
 
 ## 8. Ortak etkileşim izleri
 
@@ -279,11 +277,8 @@ sütunu yapılır.
 
 ## 12. Envanter ve belgeler
 
-- **Envanter:** `pnpm inventory` `docs/inventory/web.json` ve `web.md`'yi yeniden yazar.
-  - Farkı oku: yeni komutlar ve pencereler “masaüstünde” görünmeli.
-  - Görünmüyorsa `equivalents.json` ya da `ported.json` eksiktir.
-  - Web dururken envanter `1aad00d0`'daki hâliyle donar ve `pnpm inventory` koşmaz. Yeni komutlar `catalog/v1/additions.json`'dadır;
-    `ported.json` masaüstünün testiyle güncellenmeye devam eder.
+- **Arayüz kataloğu:** `catalog/v1/desktop.json` elle düzenlenir (ADR 9400); web'in envanteri ve onu üreten betik kaldırıldı.
+  Değişiklikten sonra `python3 scripts/cad/manifest.py` CAD manifestini yeniden yazar.
 - **Web'e ertelenenler** (web dururken her maddede): TODOS.md §0.2'ye maddenin satırı yazılır: WASM bağlayıcısı ve TS sarmalayıcısı,
   arayüz, oynatılacak izler, resimler, envanter ve bilinen bozulmalar.
 - **ADR'nin Uygulama'sı:** dosyalar ve modüller, katman katman (sözleşme, çekirdek, masaüstü, web, sunucu, otomasyon). Seçilen
@@ -384,13 +379,11 @@ Birden çok ajan aynı makinede çalışırken:
   - Elle birleştirilir:
     - `CLAUDE.md` (§0'ın uzun satırı, §2 ve §10.1),
     - `TODOS.md`,
-    - `apps/desktop/equivalents.json`,
     - `app/ribbon.ts`, `app/menus.ts`, `ui/icons.ts`,
     - `tools/kcad/kcad.py`, `scripts/fixtures/kcad_v2_reference.py`.
   - Birleştirildikten sonra yeniden üretilir, elle birleştirilmez:
-    - `docs/inventory/web.{json,md}` (`pnpm inventory`),
+    - `docs/cad/manifest.{json,md}` (`python3 scripts/cad/manifest.py`),
     - `catalog/v1/commands.json` ve `command-titles.json` (`KENTOS_WRITE_CATALOG=1 cargo test -p kentos-commands catalog`),
-    - `apps/desktop/ported.json` (`KENTOS_WRITE_PORTED=1 … ported`),
     - `fixtures/kcad/v2/expected.json` ve örnek dosyalar (`kcad_v2_reference.py`),
     - Python SDK'nın üretilen dosyaları (`scripts/python/sdk.py`),
     - `Cargo.lock`.
@@ -421,13 +414,12 @@ Birden çok ajan aynı makinede çalışırken:
 - [ ] (Web; dururken §0.2'ye) WASM bağlayıcısı ve TS sarmalayıcıları
 - [ ] Ürün komutu (gerekiyorsa): masaüstü işleyicisi, ortak durumlar, masaüstü ve Python oynatıcıları, SDK, MCP (web'inki §0.2'ye)
 - [ ] Masaüstü arayüzü: araçlar, pencereler, şerit, menü, ikonlar, Öznitelikler, alt panel, İşlemler; yeni komutların kaydı
-      `catalog/v1/additions.json`'da
+      `catalog/v1/desktop.json`'da, yerleri `ribbon.json`'da
 - [ ] Sunum olmayan iş `crates/native`'te ya da `crates/shared`'te (mobil ve web için modüler düzen)
 - [ ] Ortak etkileşim izleri, masaüstü oynatıcısında
 - [ ] Bulut, Python, MCP (gerekiyorsa)
 - [ ] Release süreleri, ADR'de bütçeyle
 - [ ] Resimler: masaüstü, 1440×900 ve 1100×650, açık ve koyu tema; incelendi, sahibe gönderildi
-- [ ] `ported.json`; TODOS.md §0.2'ye maddenin web satırı (envanter web dururken donmuş)
 - [ ] ADR'nin Uygulama'sı ve Doğrulama'sı, TODOS.md `[x]`, CLAUDE.md §0, §2, §10.1
 - [ ] Yalnız kendi dosyalarına rustfmt; düşen `use` ve `mod` satırı yok
 - [ ] Tam takım geçti (çıkış kodları okundu)

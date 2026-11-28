@@ -247,12 +247,12 @@ pub const TARGET: Icon = Icon::Svg(
 mod tests {
     use super::*;
 
-    /// The constants are the web's pictures: the same SVG text as the feature inventory's (docs/adr/0054).
+    /// The constants are the catalog's pictures: the same SVG text as the interface catalog's (docs/adr/0054).
     #[test]
-    fn the_icons_are_the_webs() {
+    fn the_icons_are_the_catalogs() {
         let inventory: serde_json::Value =
-            serde_json::from_str(include_str!("../../../docs/inventory/web.json"))
-                .expect("the inventory reads");
+            serde_json::from_str(include_str!("../../../catalog/v1/desktop.json"))
+                .expect("the catalog reads");
         let icons = &inventory["icons"];
         let pairs: [(Icon, &str); 79] = [
             (LAYOUT, "sheetLayout"),

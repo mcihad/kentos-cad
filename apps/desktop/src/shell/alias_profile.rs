@@ -346,7 +346,7 @@ mod tests {
             .names
             .iter()
             .chain(&profile.skipped)
-            .filter(|n| catalog().get(n.command).map(|c| c.standing) != Some(Standing::Ported))
+            .filter(|n| catalog().get(n.command).map(|c| c.standing) != Some(Standing::Runs))
             .map(|n| n.name)
             .collect();
         assert!(

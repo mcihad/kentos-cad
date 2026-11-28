@@ -224,6 +224,47 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   bu üç işlevi aramadan ve gezinmeden saklar, kazancı işlev başına birkaç satırdır. İşleyicinin sözleşmesini trait
   yapmak (kayıt bugün `validate`, `plan`, `execute` adlarını makroyla arar) 480 işleyiciye dokunan ayrı bir karardır;
   bu planda yapılmadı.
+- **BK-23 (29 Kasım 2026): tek arayüz kataloğu.** Masaüstü kataloğunu dört veriden ve koddan kuruyordu: web'in
+  donmuş envanteri (`docs/inventory/web.json`, 1,9 MB; 603 komut, 875 ikon, web'in şeridi ve kimsenin okumadığı
+  özet, ayar, depo, `.kcad` alanı ve ekran bölümleri), ekler (`catalog/v1/additions.json`; 437 komut, 510 ikon, 49
+  yöntem ve masaüstünün artık okumadığı şerit yerleri), koddaki dört yama tablosu (başlık 5, kısa ad 5, ikon 1,
+  açıklama 14), koddaki tek komut (`python.console`), iki metin düzeltmesi (`axis_free`, `renamed_method`) ve hangi
+  komutun çalıştığını söyleyen `PORTED` listesi (677 kimlik, 916 satır; sınaması `apps/desktop/ported.json`'u
+  yazıyordu, `equivalents.json` web'in envanter betiğine masaüstünün karşılıklarını söylüyordu).
+  - **Tek dosya:** `catalog/v1/desktop.json` (`kentos.desktop-catalog` sürüm 1, 1,35 MB). `commands` kataloğun
+    sırasıyla 1 039 komut (yamalar veriye işlendi; `status`: `implemented` 1 030, `pending` 9), `methods`,
+    `workspaces`, `layout` (`menus`, `quickAccess`, anahtarıyla 14 bölünmüş düğme: `splits`), `tools` (131; yalnız
+    okunan alanlar), `processing` (137), `models`, `icons` (1 385). Sözleşmesi `kentos_contracts::ui_catalog`
+    (`UiCatalog`, `UiCommand`, `UiMethod`; kuralları `problem()`); eklerin türleri ve şerit yeri kuralları kalktı.
+  - **Durum veride.** Komutun çalışıp çalışmadığını `status` söyler; `PORTED` ve iki yan dosya silindi.
+    `Standing` iki değerlidir (`Runs`, `Pending`). Web'in çalıştırıp masaüstünün çalıştırmadığı üç komut vardı ve
+    arayüz onlara “Web'de var; masaüstüne henüz taşınmadı” diyordu (dört yerde): tarayıcının iki çizim motoru
+    (`view.renderer.webgl2`, `.webgpu`) katalogdan çıkarıldı, `sheet.grid` bekleyen oldu (“Geliştirme aşamasında”).
+    Çalışan komutların web'den kalan bekleme notları (“pafta açık değil”, “Yalnız masaüstünde; web için
+    hazırlanıyor”) hiç gösterilmiyordu; veriye alınmadı.
+  - **Kanıt.** Birleştirmeden önce ve sonra kataloğun bellekteki tamamı metne döküldü (42 526 satır: 1 041 komut
+    bütün alanlarıyla, her proje türünün ve her CAD işinin sekmeleri, modüllerin komut kümeleri, şeritteki komutlar,
+    hızlı erişim, proje türleri, menüler, yöntemler, 1 385 ikon). Normalleştirme: komutların sıra numaraları
+    (iki komut eksildiği için kayar), `Ported → Runs` adı ve çalışan komutların hiç söylenmeyen bekleme notu. Kalan
+    fark altı satırdır: iki çizim motoru (komut ve menü satırları) ve `sheet.grid`'in notu.
+  - **Yan çıktılar.** CAD manifesti (`docs/cad/manifest.json`, 1 110 → 1 109 satır): iki çizim motoru gitti,
+    `python.console` geldi (düzeyi `host`; önce manifestte yoktu), `tool.stakeout` “çalışıyor” oldu (aracın durumu
+    artık komutununkidir), dört başlık masaüstünün adını aldı; web'in donmuş `tests` sütunu kalktı. İşlemler
+    üretecinin (`processing_command_cases.py`) beklenen değerleri aynı, yalnız dosyanın notu değişti.
+  - **Kural sınamaları.** (1) Çalışan her komutun işleyicisi var: sınama önce `PORTED`'ın 677 kimliğini koşuyordu,
+    şimdi kataloğun 1 030 çalışan komutunu (hepsi geçti). (2) Çalışan her komutun bir yeri var: şerit, bağlam
+    sekmesi, bölünmüş düğme, menü, ▾ listesi, durum çubuğu, Yardım, hızlı erişim; pafta tasarımcısının, çizim
+    yardımcılarının ve İşlemler'in komutları kendi yerlerinde; geri kalan 20 komut adıyla çalışanların listesinde
+    (`BY_NAME`). Bu, web'in eski şeridinin ve eklerin yerleştirdiği 696 kimliği koruyan sınamanın yerini aldı: o
+    sınamanın okuduğu eski yerleşim verisi kalktı, yenisi kataloğun kendisinden hesaplar ve yeni komutları da kapsar.
+  - **Karar: şerit ve işlem düzeyleri ayrı dosya kalır** (`ribbon.json`, `operations.json`). Planın “dört kaynak tek
+    dosyada” cümlesi komutun kendi kaydı için uygulandı; yerleşim ve ürün işlemine eşleme ayrı konulardır, ayrı
+    betikleri ve denetimleri vardır (`scripts/ui/ribbon.py`, `scripts/cad/manifest.py`) ve tek dosyada 1,6 MB'lık
+    elle düzenlenen bir JSON her işte çakışırdı.
+  - **Modül ve kanal.** Çıkarılan iki komut hiçbir modülde çalışmıyordu; `sheet.grid` her modülde bekleyendir.
+    Arayüz komutları ürün komutu değildir: MCP, Python, eklenti ve yapay zekâ ajanı kanallarında değişen bir şey yok.
+  - **Kalan.** Koddaki web döneminden adlar (`icons::from_web`, `keep_web_set`) ve “the web's …” yorumları
+    (BK-87'nin kalanı). `docs/MADDE-TARIFI.md`'nin web adımları (BK-70).
 - **BK-21'in sonucu.** Bir komutun elle yazıldığı yerler 11–15'ten altıya indi: (1) kimlik sabiti ve türleri
   (sözleşme dosyası), (2) komut tablosunda bir satır (kimlik, sürüm, kim çalıştırır, girdi, çıktı, plan),
   (3) kataloğun konusundaki dosyada tanım işlevi ve parçanın sıra listesinde adı, (4) yetenekler, (5) işleyicinin

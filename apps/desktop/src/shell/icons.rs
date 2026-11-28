@@ -1,6 +1,5 @@
-//! The web app's icons (`ui/icons.ts`): the inventory carries their SVG
-//! (docs/adr/0054) and KentOS UI draws them as the web does, so a command
-//! looks the same on both. A name the inventory does not have takes the
+//! The interface catalog's icons (`catalog/v1/desktop.json`): the catalog carries their SVG
+//! (docs/adr/0054) and KentOS UI draws them. A name the catalog does not have takes the
 //! closest KentOS UI icon by meaning, and an unknown name the plain button
 //! glyph.
 
@@ -9,15 +8,15 @@ use std::sync::OnceLock;
 
 use kentos_ui::icon::Icon;
 
-/// The web's icon set, name → SVG markup (the catalog keeps it from the inventory).
+/// The catalog's icon set, name → SVG markup (the catalog keeps it when it loads).
 static WEB: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
 
-/// Keeps the web's icon set; the first set kept stays.
+/// Keeps the catalog's icon set; the first set kept stays.
 pub fn keep_web_set(icons: HashMap<&'static str, &'static str>) {
     let _ = WEB.set(icons);
 }
 
-/// The web's SVG of an icon, when the inventory has it.
+/// The catalog's SVG of an icon, when it has one of that name.
 pub fn web_markup(name: &str) -> Option<&'static str> {
     WEB.get()?.get(name).copied()
 }
@@ -108,13 +107,13 @@ mod tests {
 
     use crate::catalog::catalog;
 
-    /// Every icon of the web's set is drawn whole (no element the reader
-    /// skips), and every command, tool and panel icon the inventory names
-    /// comes from that set: the desktop shows the web's icons.
+    /// Every icon of the catalog's set is drawn whole (no element the reader
+    /// skips), and every command, tool, method and split icon the catalog names
+    /// comes from that set.
     #[test]
-    fn the_webs_icons_are_drawn_whole_and_every_named_one_is_there() {
+    fn the_catalogs_icons_are_drawn_whole_and_every_named_one_is_there() {
         let _ = catalog();
-        let set = super::WEB.get().expect("the inventory's icon set");
+        let set = super::WEB.get().expect("the catalog's icon set");
         assert!(set.len() > 150, "{} icons", set.len());
         for (name, markup) in set {
             let written = ["<path", "<rect", "<circle", "<ellipse"]
@@ -124,10 +123,10 @@ mod tests {
             assert_eq!(svg_elements(markup), written, "{name}: {markup}");
         }
         let inventory: serde_json::Value =
-            serde_json::from_str(include_str!("../../../../docs/inventory/web.json"))
+            serde_json::from_str(include_str!("../../../../catalog/v1/desktop.json"))
                 .expect("reads");
         let mut named = Vec::new();
-        for list in ["commands", "tools"] {
+        for list in ["commands", "tools", "methods"] {
             for item in inventory[list].as_array().into_iter().flatten() {
                 named.extend(item["icon"].as_str());
             }

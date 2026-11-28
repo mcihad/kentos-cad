@@ -180,9 +180,9 @@ dispose/cancel yolu olsun. Kullanıcının mevcut değişikliklerini koruyun.
 İlgili testler, sözleşme/undo/yetki, UI gerekiyorsa gerçek klavye/fare ve
 tema/yazı ölçeği kontrolü yapılır. Çalıştırılmayan kontrol ve nedenini bildirin.
 Üretim iddiası veya tamamlandı işareti için TODOS.md kabul kapılarını kullanın.
-Masaüstü kataloğunun tabanı dondurulmuş envanterdir (`docs/inventory/web.json`; tek kataloğa geçene kadar,
-plan/bakim.md BK-23); komut, araç, ayar, pencere, depo ya da `.kcad` alanı değiştiyse yeni komutların kaydı
-`catalog/v1/additions.json`'dadır.
+Arayüz kataloğu tek dosyadır (`catalog/v1/desktop.json`, ADR 9400): komutun adı, ikonu, açıklaması, takma adları,
+tuşları ve çalışıp çalışmadığı oradadır; şeritteki yeri `catalog/v1/ribbon.json`'da, işlem düzeyi
+`catalog/v1/operations.json`'dadır. Komut eklendiyse ya da değiştiyse üçü de aynı işte güncellenir.
 Çizimi ya da projeyi değiştiren yeni araç ve komut, §9.2'deki komut, Python ve MCP bütünlüğü olmadan tamamlandı sayılmaz.
 
 ## 11. Teknik borç

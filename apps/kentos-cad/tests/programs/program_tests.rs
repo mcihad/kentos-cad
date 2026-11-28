@@ -1,4 +1,4 @@
-//! What spans the programs (docs/adr/9199 §4.2): every command the catalog lists as ported has a handler, and every
+//! What spans the programs (docs/adr/9199 §4.2): every command the catalog says runs has a handler, and every
 //! usage trace passes in every variant, with every module's parts registered as `kentos-cad` registers them.
 
 use std::panic::{self, AssertUnwindSafe};
@@ -11,15 +11,24 @@ use crate::app::App;
 use crate::traces::{PENDING, Trace, VARIANTS, Variant, play_trace};
 
 #[test]
-fn every_ported_command_has_a_handler() {
-    for id in crate::catalog::PORTED {
+fn every_running_command_has_a_handler() {
+    use crate::catalog::{Standing, catalog};
+    let mut without = Vec::new();
+    for command in catalog()
+        .commands()
+        .iter()
+        .filter(|c| c.standing == Standing::Runs)
+    {
         let (mut app, _) = App::boot(None);
-        let _ = app.run(id);
-        assert!(
-            !app.log.said(Level::Error, "işleyicisi eksik"),
-            "{id} is listed as ported but has no handler"
-        );
+        let _ = app.run(command.id);
+        if app.log.said(Level::Error, "işleyicisi eksik") {
+            without.push(command.id);
+        }
     }
+    assert!(
+        without.is_empty(),
+        "the catalog says these run, but they have no handler: {without:?}"
+    );
 }
 
 /// A panic's message, as the payload carries it.

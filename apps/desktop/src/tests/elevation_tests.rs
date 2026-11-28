@@ -71,7 +71,7 @@ fn the_ribbons_command_starts_kot_ver_and_the_log_names_it() {
     let mut app = app();
     assert_eq!(
         catalog().get("tool.setElevation").map(|c| c.standing),
-        Some(Standing::Ported)
+        Some(Standing::Runs)
     );
     assert!(app.available("tool.setElevation"));
     run(&mut app, "tool.setElevation");

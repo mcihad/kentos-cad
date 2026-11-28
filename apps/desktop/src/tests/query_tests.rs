@@ -186,7 +186,7 @@ fn the_selecting_tools_of_the_sec_list_run_and_leave_by_escape() {
     ] {
         assert_eq!(
             catalog().get(id).map(|c| c.standing),
-            Some(Standing::Ported),
+            Some(Standing::Runs),
             "{id}"
         );
         run(&mut app, id);

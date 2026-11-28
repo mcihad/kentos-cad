@@ -22,16 +22,16 @@ Satırlar arayüzün komutları, araçları ve araçların yöntemleridir; tamam
 | processing | 0 | 132 | 25 | 2 | 159 |
 | none | 0 | 14 | 5 | 2 | 21 |
 | query | 12 | 32 | 2 | 9 | 55 |
-| session | 24 | 73 | 60 | 11 | 168 |
-| host | 5 | 24 | 14 | 1 | 44 |
-| **toplam** | 339 | 536 | 156 | 79 | 1110 |
+| session | 24 | 73 | 58 | 11 | 166 |
+| host | 5 | 25 | 14 | 1 | 45 |
+| **toplam** | 339 | 537 | 154 | 79 | 1109 |
 
 Kapsam: `cad` yalnız CAD şeridinde, `gis` yalnız CBS şeridinde, `shared` ikisinde, `none` hiçbir şeritte (kısayol, menü,
 komut satırı).
 
 ## CAD tarafı: Python ve AI'ın arayüz gibi yapamadıkları
 
-CBS'ye özgü olmayan 1031 satırdan 40'i: geometry 7, none 19, processing 3, query 11.
+CBS'ye özgü olmayan 1030 satırdan 40'i: geometry 7, none 19, processing 3, query 11.
 
 ### Sonucu çağıran hesaplar (geometry) — 7
 
@@ -93,9 +93,9 @@ CBS'ye özgü olmayan 1031 satırdan 40'i: geometry 7, none 19, processing 3, qu
 | `tool.stakeout` | Aplikasyon | none | — |  |
 | `tool.stationOffset` | Dik ayak ölç | shared | — |  |
 
-## Masaüstünde olmayan CAD tarafı öğeleri — 10
+## Henüz çalışmayan CAD tarafı öğeleri — 9
 
-Envanterin masaüstü sütunu web'in donduğu gündeki hâlidir (ADR 0228); ekler masaüstündedir.
+Kataloğun (`catalog/v1/desktop.json`) bekleyen dediği komutlar ve araçlar.
 
 - `analysis.volume` Hacim hesabı… (pending)
 - `file.export.pdf` PDF pafta… (pending)
@@ -103,7 +103,6 @@ Envanterin masaüstü sütunu web'in donduğu gündeki hâlidir (ADR 0228); ekle
 - `map.profile` Boy kesit al… (pending)
 - `map.sheet` Pafta bölümlemesi… (pending)
 - `sheet.grid` Karelaj (pending)
-- `tool.stakeout` Aplikasyon (pending)
 - `tool.subdivide` İfraz (pending)
 - `workspace.disaster` Afet Analizi (pending)
 - `workspace.plan3d` 3D Plan (pending)

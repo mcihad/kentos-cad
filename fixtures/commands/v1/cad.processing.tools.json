@@ -4,7 +4,7 @@
  "command": "cad.processing.tools",
  "commandVersion": 1,
  "title": "İşlem araçları",
- "note": "Üretici: scripts/fixtures/processing_command_cases.py (docs/adr/0508). Araçların kimlikleri, adları, takma adları ve parametreleri web'in donmuş envanterinden (docs/inventory/web.json).",
+ "note": "Üretici: scripts/fixtures/processing_command_cases.py (docs/adr/0508). Araçların kimlikleri, adları, takma adları ve parametreleri arayüz kataloğundan (catalog/v1/desktop.json).",
  "setup": {
   "format": "kentos.document",
   "version": 1,

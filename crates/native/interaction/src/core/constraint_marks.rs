@@ -27,7 +27,7 @@ pub struct Glyph {
     pub id: ConstraintId,
     /// The constraint's place in the set.
     pub index: usize,
-    /// The kind's icon (`catalog/v1/additions.json`).
+    /// The kind's icon (`catalog/v1/desktop.json`).
     pub icon: &'static str,
     /// The kind's name (“Paralel”).
     pub title: &'static str,

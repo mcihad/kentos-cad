@@ -9,17 +9,24 @@ use kentos_sheet_ui::questions::QuestionsMessage;
 
 use super::COMMANDS;
 use crate::app::{App, Message};
-use crate::catalog::{PORTED, Standing, catalog};
+use crate::catalog::{Standing, catalog};
 use crate::files_testing::{app_with_drawing, last_said};
 
-/// The sheet commands commands.rs ran before (no sheet in front needed).
-const BEFORE: [&str; 4] = [
+/// The sheet commands the shell's own command runner takes (app/commands.rs), not the designer's list: the model and
+/// the book's windows, a new sheet, fitting a map to the drawing or the selection, the storeys' sheets, a sheet's
+/// details and the plot styles.
+const BEFORE: [&str; 9] = [
     "sheet.model",
     "sheet.drawingSet",
     "sheet.new",
     "sheet.fromTemplate",
+    "sheet.details",
+    "sheet.fitDrawing",
+    "sheet.fitSelection",
+    "sheet.levels",
+    "sheet.plotStyles",
 ];
-/// The web's sheet commands the designer cannot do yet: Karelaj puts a coordinate grid on the chosen map, and the
+/// The sheet commands the designer cannot do yet: Karelaj puts a coordinate grid on the chosen map, and the
 /// designer's Karelaj button has nothing behind it.
 const WAITING: [&str; 1] = ["sheet.grid"];
 
@@ -42,27 +49,32 @@ fn choose_all(app: &mut App) -> usize {
 }
 
 /// Every sheet command of the catalog runs on the desktop but those the designer cannot do yet (Karelaj); the ones
-/// wired here are in PORTED in their order, after the four that ran before.
+/// wired here are the catalog's running sheet commands but those the shell's runner takes.
 #[test]
 fn every_sheet_command_runs_here_but_karelaj() {
     let waiting: Vec<&str> = catalog()
         .commands()
         .iter()
-        .filter(|c| c.id.starts_with("sheet.") && c.standing != Standing::Ported)
+        .filter(|c| c.id.starts_with("sheet.") && c.standing != Standing::Runs)
         .map(|c| c.id)
         .collect();
     assert_eq!(waiting, WAITING);
-    let wired: Vec<&str> = PORTED
+    let mut wired: Vec<&str> = catalog()
+        .commands()
         .iter()
-        .copied()
+        .filter(|c| c.standing == Standing::Runs)
+        .map(|c| c.id)
         .filter(|id| id.starts_with("sheet.") && !BEFORE.contains(id))
         .collect();
-    assert_eq!(wired, COMMANDS);
+    wired.sort_unstable();
+    let mut here = COMMANDS.to_vec();
+    here.sort_unstable();
+    assert_eq!(wired, here);
     for id in COMMANDS {
         let command = catalog()
             .get(id)
             .unwrap_or_else(|| panic!("{id} is a command"));
-        assert_eq!(command.standing, Standing::Ported, "{id}");
+        assert_eq!(command.standing, Standing::Runs, "{id}");
         // The sheet mode takes its keys itself: none of them is the drawing's.
         assert!(
             command.shortcuts.is_empty(),

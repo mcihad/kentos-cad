@@ -395,7 +395,7 @@ fn with_family(
     let mut members: Vec<&Command> = ids.iter().filter_map(|id| catalog().get(id)).collect();
     // One tool's methods name the tool once.
     members.dedup_by_key(|c| c.id);
-    if members.iter().any(|c| c.standing == Standing::Ported) {
+    if members.iter().any(|c| c.standing == Standing::Runs) {
         return button.menu(menu);
     }
     let names: Vec<&str> = members.iter().map(|c| c.title).collect();
@@ -542,8 +542,7 @@ pub(crate) fn checklist_of(
             let Some(command) = catalog().get(id) else {
                 continue;
             };
-            let run =
-                (command.standing == Standing::Ported).then_some(Message::RunKept(command.id));
+            let run = (command.standing == Standing::Runs).then_some(Message::RunKept(command.id));
             menu = match tick {
                 Some(on) => menu.check(command.short, on, run),
                 None => menu.item(command.short, run),
@@ -590,7 +589,7 @@ pub(crate) fn launch(launcher: &Launcher) -> Option<Message> {
 
 /// The message of a command the desktop runs; none (a dimmed button) otherwise.
 fn enabled(command: &Command) -> Option<Message> {
-    (command.standing == Standing::Ported).then_some(Message::Run(command.id))
+    (command.standing == Standing::Runs).then_some(Message::Run(command.id))
 }
 
 fn tip(command: &Command) -> Tip {
@@ -678,7 +677,7 @@ fn line_command(command: &Command) -> LineCommand<'static> {
         .aliases(others)
         .description(command.line_note)
         .icon(command.icon)
-        .dimmed(command.standing != Standing::Ported)
+        .dimmed(command.standing != Standing::Runs)
 }
 
 /// An object kind as the interface names it.

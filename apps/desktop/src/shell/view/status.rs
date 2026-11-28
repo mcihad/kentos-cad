@@ -418,7 +418,7 @@ impl App {
         compact: bool,
     ) -> Element<'_, Message> {
         let command = catalog().get(id);
-        let runs = command.is_some_and(|c| c.standing == Standing::Ported);
+        let runs = command.is_some_and(|c| c.standing == Standing::Runs);
         // Orto shows what rules the pointer now, Shift turning it over (docs/adr/0268 §2).
         let on = if id == "draft.ortho" {
             self.ortho_shown()
@@ -691,7 +691,7 @@ impl App {
                 .check(
                     name,
                     on,
-                    (command.standing == Standing::Ported).then_some(Message::RunKept(id)),
+                    (command.standing == Standing::Runs).then_some(Message::RunKept(id)),
                 )
                 .icon(command.icon)
                 .stay();

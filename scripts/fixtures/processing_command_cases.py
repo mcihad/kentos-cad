@@ -8,9 +8,10 @@ persistent ids, the run's messages as notes, the undo step as the step, the obje
 The cases the command adds are its own rules: refusals in order, the features input by ids, the input's `selection`
 and `view`, a plan that writes nothing, undo.
 
-The expectations of `cad.processing.tools` come from the frozen inventory (docs/inventory/web.json, written from the
-web app's TypeScript definitions of the same tools at 1aad00d0): each tool's id, name, aliases and parameters (name,
-label, kind, whether optional), in order. Two things the inventory does not hold come from a frozen table beside the
+The expectations of `cad.processing.tools` come from the interface catalog's İşlemler tools (catalog/v1/desktop.json,
+`processing`; written from the removed web application's TypeScript definitions of the same tools at 1aad00d0, a
+source apart from the Rust tools): each tool's id, name, aliases and parameters (name, label, kind, whether
+optional), in order. Two things the catalog does not hold come from a frozen table beside the
 shared cases (fixtures/processing/v1/tool-words.json, docs/adr/9402): a features parameter's default scope where it is
 not the selection, and an output's label.
 
@@ -34,9 +35,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 PROCESSING = ROOT / "fixtures/processing/v1"
 OUT = ROOT / "fixtures/commands/v1"
-INVENTORY = ROOT / "docs/inventory/web.json"
+INVENTORY = ROOT / "catalog/v1/desktop.json"
 
-# What the tools' definitions said beyond the inventory, frozen (docs/adr/9402).
+# What the tools' definitions said beyond the catalog, frozen (docs/adr/9402).
 TOOL_WORDS = json.loads((PROCESSING / "tool-words.json").read_text(encoding="utf-8"))
 INVENTORY_TOOLS = {t["id"]: t for t in json.loads(INVENTORY.read_text(encoding="utf-8"))["processing"]}
 
@@ -1354,7 +1355,7 @@ def main() -> int:
         "command": "cad.processing.tools",
         "commandVersion": 1,
         "title": "İşlem araçları",
-        "note": "Üretici: scripts/fixtures/processing_command_cases.py (docs/adr/0508). Araçların kimlikleri, adları, takma adları ve parametreleri web'in donmuş envanterinden (docs/inventory/web.json).",
+        "note": "Üretici: scripts/fixtures/processing_command_cases.py (docs/adr/0508). Araçların kimlikleri, adları, takma adları ve parametreleri arayüz kataloğundan (catalog/v1/desktop.json).",
         "setup": document("parcels.kcad"),
         "cases": tools_cases(),
     }

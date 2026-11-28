@@ -108,7 +108,7 @@ impl std::fmt::Debug for PanelState {
     }
 }
 
-/// The icons of the archive (catalog/v1/additions.json).
+/// The icons of the archive (catalog/v1/desktop.json).
 pub(crate) fn glyph(name: &str) -> Icon {
     crate::icons::from_web(Some(name))
 }

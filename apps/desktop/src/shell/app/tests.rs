@@ -1,24 +1,21 @@
 use super::*;
 
 #[test]
-fn a_command_not_ported_says_so_and_changes_nothing() {
-    // One the web runs and the desktop not yet, whichever is left as they are ported.
-    let Some(id) = catalog()
-        .commands()
-        .iter()
-        .find(|c| c.standing == Standing::OnTheWeb)
-        .map(|c| c.id)
-    else {
-        return;
-    };
+fn a_command_that_waits_says_so_and_changes_nothing() {
+    // One the catalog marks pending, with no reason of its own.
+    let id = "sheet.grid";
+    assert_eq!(
+        catalog().get(id).map(|c| c.standing),
+        Some(Standing::Pending)
+    );
     let (mut app, _) = App::boot(None);
     let before = app.log.len();
     let _ = app.run(id);
     assert_eq!(app.log.len(), before + 1);
     assert!(
-        app.log.last().is_some_and(
-            |l| l.level == Level::Info && l.text.contains("masaüstüne henüz taşınmadı")
-        )
+        app.log
+            .last()
+            .is_some_and(|l| l.level == Level::Info && l.text.contains("Geliştirme aşamasında"))
     );
 }
 

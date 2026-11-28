@@ -156,7 +156,7 @@ pub(crate) fn split_list(
                 return menu;
             };
             let is_off = matches!(off.get(k), Some(Some(_)));
-            let run = (command.standing == crate::catalog::Standing::Ported && !is_off).then_some(
+            let run = (command.standing == crate::catalog::Standing::Runs && !is_off).then_some(
                 Message::SplitChosen {
                     key,
                     id: entry.id,

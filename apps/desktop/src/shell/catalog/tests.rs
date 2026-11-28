@@ -56,14 +56,13 @@ fn no_typed_name_names_two_things() {
 }
 
 use super::*;
-use std::path::PathBuf;
 
 #[test]
-fn the_embedded_inventory_reads_and_every_ribbon_command_is_known() {
-    let catalog = Catalog::load(INVENTORY, ADDITIONS, RIBBON).expect("the web inventory parses");
+fn the_embedded_catalog_reads_and_every_ribbon_command_is_known() {
+    let catalog = Catalog::load(CATALOG_FILE, RIBBON).expect("the catalog loads");
     assert!(
         catalog.commands().len() > 100,
-        "the web has more commands than this"
+        "the catalog has more commands than this"
     );
     assert!(catalog.tabs().count() >= 5);
     for tab in catalog.tabs() {
@@ -92,7 +91,7 @@ fn the_embedded_inventory_reads_and_every_ribbon_command_is_known() {
 /// the circle tool, then 2N), a family's tools their titles (docs/adr/0032).
 #[test]
 fn split_entries_keep_their_methods() {
-    let catalog = Catalog::load(INVENTORY, ADDITIONS, RIBBON).expect("the web inventory parses");
+    let catalog = Catalog::load(CATALOG_FILE, RIBBON).expect("the catalog loads");
     // Whichever project type's ribbon shows them (CBS has no Dikdörtgen).
     let splits: Vec<&Vec<Entry>> = catalog
         .every_tab()
@@ -186,12 +185,12 @@ fn split_entries_keep_their_methods() {
     );
 }
 
-/// Every method the additions give (docs/adr/0287) names an option its tool takes before its first
+/// Every method the catalog gives a tool (docs/adr/0287) names an option its tool takes before its first
 /// point: the tool, started as the ribbon starts it, answers it; a method in a ▾ list only (Yardımcı
 /// çizgi's) is still known.
 #[test]
 fn every_added_method_is_an_option_its_tool_takes() {
-    let catalog = Catalog::load(INVENTORY, ADDITIONS, RIBBON).expect("the catalog loads");
+    let catalog = Catalog::load(CATALOG_FILE, RIBBON).expect("the catalog loads");
     assert!(catalog.added_methods().len() >= 20);
     for m in catalog.added_methods() {
         let Some(option) = m.option else { continue };
@@ -210,76 +209,23 @@ fn every_added_method_is_an_option_its_tool_takes() {
     }
 }
 
-/// The catalog's additions (catalog/v1/additions.json, docs/adr/0228 §4,
-/// docs/adr/0229 §15) hold against the web's inventory by the contract's
-/// rules; every element of their icons is drawn here; their commands and
-/// places are in the catalog of each project type.
+/// The catalog's file (catalog/v1/desktop.json, docs/adr/9400) holds by the contract's rules; every command takes
+/// its icon, and runs or waits as the file says. (That every element of every icon is drawn is icons.rs's test.)
 #[test]
-fn the_additions_hold_against_the_inventory() {
-    use std::collections::HashSet;
-    let raw: serde_json::Value = serde_json::from_str(INVENTORY).expect("the inventory parses");
-    let added: kentos_commands::CatalogAdditions =
-        serde_json::from_str(ADDITIONS).expect("the additions parse");
-    let commands: HashSet<&str> = raw["commands"]
-        .as_array()
-        .expect("commands")
-        .iter()
-        .filter_map(|c| c["id"].as_str())
-        .collect();
-    let icon_names: HashSet<&str> = raw["icons"]
-        .as_object()
-        .expect("icons")
-        .keys()
-        .map(String::as_str)
-        .collect();
-    let panels = |mode: &str, tab: &str| -> Option<Vec<String>> {
-        raw["layout"]["ribbonByMode"][mode]
-            .as_array()?
-            .iter()
-            .find(|t| t["id"] == tab)
-            .map(|t| {
-                t["panels"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter_map(|p| p["label"].as_str().map(str::to_owned))
-                    .collect()
-            })
-    };
-    let command = |id: &str| commands.contains(id);
-    let icon = |name: &str| icon_names.contains(name);
-    assert_eq!(
-        added.problem(&kentos_commands::KnownCatalog {
-            command: &command,
-            icon: &icon,
-            panels: &panels,
-        }),
-        None
-    );
-    for (name, markup) in &added.icons {
-        assert!(
-            !markup.contains("<g"),
-            "{name}: the icon reader here has no groups"
-        );
-        let tags: usize = ["<path", "<circle", "<rect", "<ellipse"]
-            .iter()
-            .map(|t| markup.matches(t).count())
-            .sum();
-        assert_eq!(
-            kentos_ui::icon::svg_elements(markup),
-            tags,
-            "{name}: every element is drawn"
-        );
-    }
-    let catalog = Catalog::load(INVENTORY, ADDITIONS, RIBBON).expect("the catalog loads");
-    for c in &added.commands {
+fn the_catalog_file_holds() {
+    let file: kentos_commands::UiCatalog =
+        serde_json::from_str(CATALOG_FILE).expect("the catalog parses");
+    assert_eq!(file.problem(), None);
+    let catalog = Catalog::load(CATALOG_FILE, RIBBON).expect("the catalog loads");
+    assert_eq!(catalog.commands().len(), file.commands.len());
+    for c in &file.commands {
         let got = catalog
             .get(&c.id)
             .unwrap_or_else(|| panic!("{} is in the catalog", c.id));
         assert!(matches!(got.icon, Icon::Svg(_)), "{} takes its icon", c.id);
         assert_eq!(
-            got.standing == Standing::Ported,
-            c.status == kentos_commands::AddedStatus::Implemented
+            got.standing == Standing::Runs,
+            c.status == kentos_commands::UiStatus::Implemented
         );
     }
     // Adres (docs/adr/0622 §3): Adres ara in CBS's Harita › Sorgu and CAD's Ekle › Adres, the
@@ -303,52 +249,41 @@ fn the_additions_hold_against_the_inventory() {
     assert!(catalog.tabs().any(|t| t.id == "map"));
 }
 
-/// The desktop's ribbon (docs/adr/0622 §3) loses nothing the web's ribbon and the additions placed
-/// that the desktop runs: each such command is on a tab, a contextual tab, a split, a menu or a ▾
-/// list. İşlemler's tools stay in the toolbox (and their contextual tabs); the type switches are
-/// gone with the switching (§1); what does not run here is left out.
+/// The running commands that have no place of their own: they run by their name, their key or a place the program
+/// builds itself (the account's menu, a tool's own bar). A new command is placed in the ribbon, or is added here on
+/// purpose; one that gets a place leaves the list.
+const BY_NAME: [&str; 20] = [
+    "analysis.slope",
+    "arch.colorPlan.off",
+    "arch.moduleAddMembers",
+    "arch.moduleExcept",
+    "arch.moduleRemoveMembers",
+    "arch.moduleRestore",
+    "cloud.signIn",
+    "cloud.signOut",
+    "layer.duplicate",
+    "map.contours",
+    "template.apply",
+    "template.draw",
+    "template.fromSelection",
+    "template.new",
+    "tool.cancel",
+    "tool.confirm",
+    "tool.repeat",
+    "tool.scheduleFinishes",
+    "view.endObjectIsolation",
+    "view.isolateObjects",
+];
+
+/// Every command that runs has a place (docs/adr/0622 §3): a tab of some project type's ribbon, a contextual tab,
+/// a split, a menu or a ▾ list, a panel's launcher; the status bar's lamps; Yardım's menu; the quick access bar.
+/// The sheet designer's commands are on its own ribbon, the drafting locks and snaps in the status bar's menus,
+/// İşlemler's tools in the toolbox, the project types in the start window. The rest is [`BY_NAME`], and nothing
+/// else: a command taken off the ribbon by mistake shows here.
 #[test]
-fn the_ribbon_keeps_every_command_the_old_one_placed() {
+fn every_running_command_has_a_place() {
     use std::collections::BTreeSet;
-    let raw: serde_json::Value = serde_json::from_str(INVENTORY).expect("the inventory parses");
-    let added: serde_json::Value = serde_json::from_str(ADDITIONS).expect("the additions parse");
-    let mut old: BTreeSet<String> = BTreeSet::new();
-    fn walk(items: &serde_json::Value, out: &mut BTreeSet<String>) {
-        for item in items.as_array().into_iter().flatten() {
-            if let Some(id) = item.as_str() {
-                out.insert(id.to_owned());
-            } else if let Some(id) = item["command"].as_str() {
-                out.insert(id.to_owned());
-            } else if let Some(entries) = item["split"].as_array() {
-                for e in entries {
-                    out.extend(e["command"].as_str().map(str::to_owned));
-                }
-            } else if let Some(blocks) = item["blocks"].as_array() {
-                for b in blocks {
-                    walk(&b["items"], out);
-                }
-            } else if item["items"].is_array() {
-                walk(&item["items"], out);
-            }
-        }
-    }
-    for tabs in raw["layout"]["ribbonByMode"]
-        .as_object()
-        .expect("the modes")
-        .values()
-    {
-        for tab in tabs.as_array().into_iter().flatten() {
-            for panel in tab["panels"].as_array().into_iter().flatten() {
-                walk(&panel["items"], &mut old);
-                walk(&panel["overflow"], &mut old);
-            }
-        }
-    }
-    for place in added["ribbon"].as_array().into_iter().flatten() {
-        walk(&place["items"], &mut old);
-        walk(&place["overflow"], &mut old);
-    }
-    let catalog = Catalog::load(INVENTORY, ADDITIONS, RIBBON).expect("the catalog loads");
+    let catalog = Catalog::load(CATALOG_FILE, RIBBON).expect("the catalog loads");
     let mut now: BTreeSet<&str> = BTreeSet::new();
     for tab in catalog.mode_tabs.iter().flat_map(|(_, tabs)| tabs.iter()) {
         for panel in &tab.panels {
@@ -375,23 +310,31 @@ fn the_ribbon_keeps_every_command_the_old_one_placed() {
     // The drafting aids are the status bar's lamps; Yardım's commands its ? menu and Komut ara.
     now.extend(crate::view::STATUS_AIDS.iter().map(|(id, _)| *id));
     now.extend(catalog.menu("help").iter().flatten().copied());
+    now.extend(catalog.quick().iter().copied());
     now.insert("view.commandSearch");
+    // The ribbon's own corner: folding it, and the theme.
+    now.extend(["view.ribbonCollapse", "view.theme.toggle"]);
     // The scene tool's id opens the Aplikasyon the ribbon places as calc.stakeout (UR2-053).
     if now.contains("calc.stakeout") {
         now.insert("tool.stakeout");
     }
-    let lost: Vec<&String> = old
+    let elsewhere = |id: &str| {
+        ["sheet.", "draft.", "processing.run.", "workspace."]
+            .iter()
+            .any(|family| id.starts_with(family))
+    };
+    let unplaced: Vec<&str> = catalog
+        .commands()
         .iter()
-        .filter(|id| !now.contains(id.as_str()))
-        .filter(|id| !id.starts_with("processing.run.") && !id.starts_with("workspace."))
-        .filter(|id| {
-            catalog
-                .get(id)
-                .is_some_and(|c| c.standing == Standing::Ported)
-        })
+        .filter(|c| c.standing == Standing::Runs && !now.contains(c.id) && !elsewhere(c.id))
+        .map(|c| c.id)
         .collect();
-    assert!(lost.is_empty(), "the ribbon lost {lost:?}");
-    // And every İşlemler tool the old ribbon placed is a tool the toolbox lists.
+    assert_eq!(unplaced, {
+        let mut listed = BY_NAME.to_vec();
+        listed.sort_by_key(|id| catalog.by_id.get(id).copied());
+        listed
+    });
+    // And every İşlemler tool whose command runs is a tool the toolbox lists.
     let app = crate::files_testing::app_with_drawing();
     let tools: BTreeSet<String> = app
         .gis
@@ -401,37 +344,22 @@ fn the_ribbon_keeps_every_command_the_old_one_placed() {
         .iter()
         .map(|t| t.id.to_string())
         .collect();
-    let gone: Vec<&String> = old
+    let gone: Vec<&str> = catalog
+        .commands()
         .iter()
-        .filter_map(|id| id.strip_prefix("processing.run.").map(|t| (id, t)))
-        .filter(|(id, t)| {
-            !tools.contains(*t)
-                && catalog
-                    .get(id)
-                    .is_some_and(|c| c.standing == Standing::Ported)
-        })
+        .filter(|c| c.standing == Standing::Runs)
+        .filter_map(|c| c.id.strip_prefix("processing.run.").map(|t| (c.id, t)))
+        .filter(|(_, t)| !tools.contains(*t))
         .map(|(id, _)| id)
         .collect();
     assert!(gone.is_empty(), "not in the toolbox: {gone:?}");
 }
 
-#[test]
-fn every_ported_command_is_a_web_command() {
-    let catalog = Catalog::load(INVENTORY, ADDITIONS, RIBBON).expect("the web inventory parses");
-    for id in PORTED {
-        assert!(
-            catalog.get(id).is_some(),
-            "{id} is not in the web inventory"
-        );
-    }
-}
-
-/// The chords that pass a text field are the web's `allowInInput`
-/// bindings, read from the inventory: Ctrl+S and the F-keys, not Ctrl+Z
+/// The chords that pass a text field are the catalog's `shortcutsInInput`: Ctrl+S and the F-keys, not Ctrl+Z
 /// (the text field's own), each also a shortcut of its command.
 #[test]
-fn chords_that_work_in_text_fields_come_from_the_web() {
-    let catalog = Catalog::load(INVENTORY, ADDITIONS, RIBBON).expect("the web inventory parses");
+fn chords_that_work_in_text_fields_come_from_the_catalog() {
+    let catalog = Catalog::load(CATALOG_FILE, RIBBON).expect("the catalog loads");
     let in_input: Vec<&str> = catalog
         .commands()
         .iter()
@@ -446,29 +374,4 @@ fn chords_that_work_in_text_fields_come_from_the_web() {
             assert!(c.shortcuts.contains(chord), "{}: {chord}", c.id);
         }
     }
-}
-
-/// `apps/desktop/ported.json` tells the inventory which commands the
-/// desktop runs; `KENTOS_WRITE_PORTED=1` rewrites it.
-#[test]
-fn ported_file_is_current() {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("ported.json");
-    let text = format!(
-        "{}\n",
-        serde_json::to_string_pretty(&serde_json::json!({
-            "format": "kentos.desktop-ported",
-            "version": 1,
-            "commands": PORTED,
-        }))
-        .expect("serializes")
-    );
-    if std::env::var("KENTOS_WRITE_PORTED").as_deref() == Ok("1") {
-        std::fs::write(&path, &text).expect("writes ported.json");
-        return;
-    }
-    assert_eq!(
-        std::fs::read_to_string(&path).unwrap_or_default(),
-        text,
-        "apps/desktop/ported.json is out of date: KENTOS_WRITE_PORTED=1 cargo test -p kentos-desktop ported"
-    );
 }
