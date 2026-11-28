@@ -21,8 +21,6 @@
   "crates/native/application/src/map/map_survey_edit.rs": 2423,
   "crates/native/application/tests/all/arch_ifc.rs": 2975,
   "crates/native/application/tests/all/capabilities.rs": 2217,
-  "crates/native/application/tests/all/fixtures/inputs_core.rs": 2106,
-  "crates/native/application/tests/all/fixtures/mod.rs": 2165,
   "crates/native/cloud/src/sync/tests.rs": 2291,
   "crates/native/domain/src/casework.rs": 2028,
   "crates/native/extension-host/src/registry.rs": 2070,

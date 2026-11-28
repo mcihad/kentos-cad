@@ -177,8 +177,8 @@ manifestte `semantic` düzeyindedir.
 - **Ortak durumlar:** `fixtures/commands/v1/<komut>.json`. Bunları sözleşmenin kurallarından yazan bağımsız betik
   `scripts/fixtures/<konu>_command_cases.py --check`'tir.
 - **Oynatıcılar** (yeni bir beklenti türü varsa ikisine de eklenir):
-  - masaüstü `crates/native/application/tests/all/fixtures/mod.rs`; komutun girdi türü için
-    `fixtures/inputs_<disiplin>.rs`'te `impl Input` (`nonFinite`'ın adlandırdığı sayılar),
+  - masaüstü `crates/native/application/tests/all/fixtures/mod.rs` (komut başına yazılacak bir şey yoktur: işleyiciyi
+    ve girdi türünü kayıttan alır, `nonFinite`'ın yerlerini girdinin JSON yolundan çözer),
   - Python `python/tests/test_command_cases.py`.
 - **Başsız sunucu:** `crates/native/headless/src/dispatch.rs`.
 - **Python SDK:** `python3 scripts/python/sdk.py` (katalog değişince; `--check` farkı arar), sonra `pnpm py:test`.

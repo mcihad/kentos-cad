@@ -317,9 +317,11 @@ düzenlenir.
   - [x] Dağıtımın satırı işleyiciyi crate kökünden yoluyla söyler (`KİMLİK => modül::yolu;`) ve parçalar dışa
     açıktır (`kentos_native_application::by_command!`): ortak durumların koşucusu kaydın satırlarını okur. Koşucunun
     beş `run_*.rs` dosyası (1 345 satır; 480 komutun 480'inde aynı işleyici ve tür yazılıydı), koşucudaki ve kayıttaki
-    işleyici içe aktarma listeleri (279 ve 290 satır) silindi; `registry.rs` 485 → 195 satır.
-  - [ ] Koşucunun `nonFinite` için tür başına elle yazılan `impl Input`'ları (`tests/all/fixtures/inputs_*.rs`,
-    4 841 satır): sayısı olmayan türün boş gövdesi yazılmasın ya da yol girdinin serde biçiminden çözülsün.
+    işleyici içe aktarma listeleri (187 ve 253 satır) silindi; `registry.rs` 485 → 195 satır.
+  - [x] Koşucunun `nonFinite` için tür başına elle yazılan 478 `impl Input`'u (`tests/all/fixtures/inputs_*.rs`,
+    4 841 satır; 181'i boş gövde, sayı eşleyen 297'sinden yalnız 120 komutunkini bir durum kullanıyordu) silindi:
+    yol girdinin kendi JSON biçiminden çözülür (`fixtures/non_finite.rs`, yolu izleyen tek okuyucu). Koşucu klasörü
+    8 637 → 2 226 satır; yeni komut koşucuya hiçbir şey yazmaz.
   - [ ] Dev `descriptors()` işlevleri komut başına küçük işlevlere bölünür (D3).
 - [ ] **BK-22** (B3) İşleyici iskeleti: `Result → CommandResult` dönüşümü ve `checks::fail` ortak; `create_command!`
   genellenir.

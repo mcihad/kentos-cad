@@ -174,7 +174,7 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
 - **BK-21, beşinci adım (28 Kasım 2026).** Ortak durumların koşucusu (`application/tests/all/fixtures`) dağıtımın
   ikinci bir kopyasını tutuyordu: beş `run_*.rs` dosyasında 480 kol, her biri kaydınkiyle aynı işleyici ve aynı tür
   (betikle karşılaştırıldı: 480'de 480; tek fark bir takma addı). İşleyicilerin adları da iki yerde içe aktarma
-  listesiyle kuruluyordu (kayıtta 290, koşucuda 279 satır; 38'i iç modüle takma ad). Şimdi satır işleyiciyi crate
+  listesiyle kuruluyordu (kayıtta 253, koşucuda 190 satır; 38'i iç modüle takma ad). Şimdi satır işleyiciyi crate
   kökünden yoluyla söyler (`CAD_PARCELS_RECORDS => parcel_register::list_cmd;`), parçalar dışa açıktır
   (`#[macro_export]`, `kentos_native_application::by_command!(komut, makro, değilse)`) ve kolu kendisi kurar
   (`use $crate::yol as handler`); bu derlemede olmayan disiplinin komutu için makro `@left_out "modül"` ile çağrılır,
@@ -182,6 +182,18 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   listesi silindi, `registry.rs` 485 → 195, koşucunun `mod.rs`'i 2 451 → 2 172 satır. Yeni komut dağıtıma tek satır
   yazar. Tek modüllü derlemelerin hata kümesi (önceden var olan 7 ve 5 hata) değişmedi; uygulama katmanı (ortak
   durumların tamamı), başsız konak ve MCP yeşil.
+- **BK-21, altıncı adım (28 Kasım 2026).** JSON NaN ve ±∞ taşımadığı için koşucu, durumun `nonFinite` tablosundaki
+  yerlere sayıyı girdi türüne okunduktan sonra koyuyordu; yerin hangi alan olduğunu her girdi türü için elle yazılmış
+  bir `impl Input` söylüyordu (478 tür, 4 841 satır; 181'i boş gövdeydi, sayı eşleyen 297'sinden yalnız 120 komutunkini
+  bir durum kullanıyordu). Ölçüm: durumlardaki 452 yerin 451'i adımın girdisinde düz bir JSON yoludur
+  (`pts[1].y`, `layout.center.x`), kalan biri öntanımlı bir alandır (JSON'da yok). Yeni okuyucu
+  (`fixtures/non_finite.rs`) girdiyi komutun türüne serde ile okur ve yolu izler; tür, adı verilen yerdeki değeri
+  istediğinde ona sonlu olmayan sayı verilir, JSON'un bıraktığı alan varmış gibi okunur, türün hiç istemediği yer
+  hatadır. Doğrulama: (1) okuyucunun kendi sınamaları (etiketli, etiketsiz ve dışarıdan etiketli seçenekler, düz
+  yayılan alan, sayı anahtarlı eşleme, öntanımlı alan); (2) bir kerelik koşuda 22 682 durumun 33 306 adımının girdisi
+  iki okuyucuyla (serde_json ve yeni okuyucu, yersiz) okunup karşılaştırıldı, fark yok; (3) 430 sonlu-olmayan adımın
+  hepsi beklenen sonucu verdi. Yer adlandıran adımda iki okuyucunun karşılaştırması kalıcıdır. Koşucu klasörü bugün
+  8 637 satırdan 2 226'ya indi (`mod.rs` 2 451 → 1 687, boy tabanından çıktı); yeni komut koşucuya hiçbir şey yazmaz.
 
 ## Doğrulama
 
