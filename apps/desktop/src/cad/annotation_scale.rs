@@ -18,7 +18,8 @@ use kentos_ui::theme::typography;
 use kentos_ui::widget::Dialog as Frame;
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words;
 use crate::screen_scale::typed_scale;
 
@@ -40,8 +41,41 @@ pub enum Event {
     CopyValue(String, String),
 }
 
-fn event(e: Event) -> Message {
-    Message::PlotScale(e)
+pub fn event(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct PlotScaleWindow;
+pub static WINDOW: PlotScaleWindow = PlotScaleWindow;
+
+impl DialogWindow for PlotScaleWindow {
+    fn id(&self) -> &'static str {
+        "plot_scale"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        "PlotScale".to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> iced::Element<'a, Message> {
+        app.plot_scale_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> iced::Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.plot_scale_event(event),
+            None => iced::Task::none(),
+        }
+    }
+
+    fn control(
+        &self,
+        _app: &App,
+        _control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        Err("PlotScale penceresi izden yanıtlanamıyor".to_owned())
+    }
 }
 
 /// A typed plot scale: a whole number from 1 to `MAX_PLOT_SCALE` (1:N, N,
@@ -193,7 +227,7 @@ impl App {
                 self.plot_scale_field = Some(kentos_processing::text::js_number(
                     doc.settings().plot_scale,
                 ));
-                self.dialog = Some(Dialog::PlotScale);
+                self.show(&WINDOW);
                 return Task::batch([
                     operation::focus(Id::new(FIELD)),
                     operation::select_all(Id::new(FIELD)),

@@ -255,17 +255,6 @@ pub enum Dialog {
     XrefAttach,
     /// Başka çizimden al (drawing_exchange.rs, docs/adr/0193 §2); the window is `App::take_from`.
     TakeFrom,
-    /// Yazı tipleri (font_report.rs, docs/adr/0324 §5).
-    FontReport,
-    /// Alan ekle, Numarala and Yazı denetimi (text_tools.rs, docs/adr/0325 §4); the windows are `App::text_tools`.
-    FieldInsert,
-    TextNumber,
-    TextCheck,
-    /// Hizala and Kılavuz stilleri (leader_tools.rs, docs/adr/0326 §5); the windows are `App::leader_tools`.
-    LeaderAlign,
-    LeaderStyles,
-    /// Ölçek yaz… (annotation_scale.rs, docs/adr/0205 §4); the field is `App::plot_scale_field`.
-    PlotScale,
     /// Tablo ekle (tables/insert.rs, docs/adr/0184); the window is `App::table_insert`.
     TableInsert,
     /// Tabloyu düzenle (tables/editor.rs, docs/adr/0184 §5); the window is `App::table_editor`.
@@ -493,11 +482,6 @@ pub enum Message {
     XrefWatch(crate::xrefs_watch::Event),
     /// The card of a write the bonds refused (bond_notice.rs, docs/adr/0790 §2).
     BondNotice(crate::bond_notice::Event),
-    FontReport(crate::font_report::Event),
-    TextTools(crate::text_tools::Event),
-    LeaderTools(crate::leader_tools::Event),
-    /// Ölçek yaz…'s window (annotation_scale.rs, docs/adr/0205 §4).
-    PlotScale(crate::annotation_scale::Event),
     /// Seçilenleri dosyaya kaydet, Başka çizimden al and Dosyadan blok ekle (drawing_exchange.rs).
     DrawingExchange(crate::drawing_exchange::Event),
     /// Tablo ekle's window (tables/insert.rs).

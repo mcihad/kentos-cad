@@ -142,16 +142,16 @@ fn insert(app: &mut App) {
     app.selection
         .set([Slot(plan.labels[1]), Slot(plan.rooms[1])]);
     run(app, "text.fieldInsert");
-    let _ = app.update(crate::app::Message::TextTools(
+    let _ = app.update(crate::text_tools::msg(
         crate::text_tools::Event::Value(1),
     ));
-    let _ = app.update(crate::app::Message::TextTools(
+    let _ = app.update(crate::text_tools::msg(
         crate::text_tools::Event::Decimals("1".into()),
     ));
-    let _ = app.update(crate::app::Message::TextTools(
+    let _ = app.update(crate::text_tools::msg(
         crate::text_tools::Event::Prefix(", çevre ".into()),
     ));
-    let _ = app.update(crate::app::Message::TextTools(
+    let _ = app.update(crate::text_tools::msg(
         crate::text_tools::Event::Suffix(" m".into()),
     ));
 }
@@ -161,10 +161,10 @@ fn number(app: &mut App) {
     app.tab = "annotate";
     app.selection.set(plan.doors.map(Slot));
     run(app, "text.number");
-    let _ = app.update(crate::app::Message::TextTools(
+    let _ = app.update(crate::text_tools::msg(
         crate::text_tools::Event::Digits("2".into()),
     ));
-    let _ = app.update(crate::app::Message::TextTools(
+    let _ = app.update(crate::text_tools::msg(
         crate::text_tools::Event::NumberPrefix("K-".into()),
     ));
 }

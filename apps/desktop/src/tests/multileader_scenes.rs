@@ -162,7 +162,7 @@ fn align(app: &mut App) {
     app.tab = "annotate";
     app.selection.set(plan.notes.map(Slot));
     run(app, "leader.align");
-    let _ = app.update(crate::app::Message::LeaderTools(
+    let _ = app.update(crate::leader_tools::msg(
         crate::leader_tools::Event::Spacing("3".into()),
     ));
 }

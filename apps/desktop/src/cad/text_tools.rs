@@ -22,7 +22,8 @@ use kentos_ui::widget::table::{self, Table};
 use kentos_ui::widget::{Dialog as Frame, Segmented};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, Plain};
 use crate::exchange::words::{self, Kind};
 
 /// The windows' titles, which a trace names them by.
@@ -155,9 +156,37 @@ pub enum Event {
     Close,
 }
 
-fn msg(event: Event) -> Message {
-    Message::TextTools(event)
+/// A message of the feature: it goes through the feature's first window (dialogs.rs).
+pub fn msg(event: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&FIELD_INSERT, event))
 }
+
+fn feature_event(app: &mut App, event: DialogEvent) -> Task<Message> {
+    match event.take::<Event>() {
+        Some(event) => app.text_tools_event(event),
+        None => Task::none(),
+    }
+}
+
+/// The feature's windows as the shell knows them (dialogs.rs).
+pub static FIELD_INSERT: Plain = Plain::new(
+    "field_insert",
+    "FieldInsert",
+    App::field_insert_view,
+    feature_event,
+);
+pub static TEXT_NUMBER: Plain = Plain::new(
+    "text_number",
+    "TextNumber",
+    App::text_number_view,
+    feature_event,
+);
+pub static TEXT_CHECK: Plain = Plain::new(
+    "text_check",
+    "TextCheck",
+    App::text_check_view,
+    feature_event,
+);
 
 /// What a command answered, as the app says it: its warnings, or its refusal; whether it was done.
 fn answered<T>(app: &mut App, result: &CommandResult<T>) -> bool {
@@ -320,7 +349,7 @@ impl App {
             suffix: String::new(),
             picking: None,
         });
-        self.dialog = Some(Dialog::FieldInsert);
+        self.show(&FIELD_INSERT);
     }
 
     /// Alanları yenile: the selected texts' fields, or every text's, written again.
@@ -412,7 +441,7 @@ impl App {
             suffix: String::new(),
             place: Place(NumberPlace::Replace),
         });
-        self.dialog = Some(Dialog::TextNumber);
+        self.show(&TEXT_NUMBER);
     }
 
     fn number_input(&self) -> Result<TextsEdit, String> {
@@ -451,7 +480,7 @@ impl App {
         match texts_check::answer(&doc.model, &TextsCheck { uids }) {
             CommandResult::Completed { output, .. } => {
                 self.text_tools.check = Some(output);
-                self.dialog = Some(Dialog::TextCheck);
+                self.show(&TEXT_CHECK);
             }
             CommandResult::Failed { error } => self.warn(error.message),
             _ => {}
@@ -470,7 +499,7 @@ impl App {
             w.object = Some(picked);
         }
         self.selection.set(before);
-        self.dialog = Some(Dialog::FieldInsert);
+        self.show(&FIELD_INSERT);
         true
     }
 

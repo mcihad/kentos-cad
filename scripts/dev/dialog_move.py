@@ -39,10 +39,14 @@ def move(variant, module, prefix):
     view_fn = m.group(1)
     (D / 'shell/view.rs').write_text(view)
     ans = (D / 'shell/traces/answers.rs').read_text()
-    ans, m = take(ans, r'^\s+Dialog::' + variant + r' => ([^\n]+),\n', 'the title arm')
-    title = m.group(1).replace(f'crate::{module}::', '').replace('self.', 'app.')
-    ans, m = take(ans, r'^\s+Some\(Dialog::' + variant + r'\) => self\.(\w+)\(control\),\n', 'the control arm')
-    control_fn = m.group(1)
+    # A window the traces did not answer was named by its variant and refused in these words: it stays so.
+    title, control = f'"{variant}".to_owned()', f'Err("{variant} penceresi izden yanıtlanamıyor".to_owned())'
+    if re.search(r'^\s+Dialog::' + variant + r' => ', ans, re.M):
+        ans, m = take(ans, r'^\s+Dialog::' + variant + r' => ([^\n]+),\n', 'the title arm')
+        title = m.group(1).replace(f'crate::{module}::', '').replace('self.', 'app.')
+    if re.search(r'^\s+Some\(Dialog::' + variant + r'\) => ', ans, re.M):
+        ans, m = take(ans, r'^\s+Some\(Dialog::' + variant + r'\) => self\.(\w+)\(control\),\n', 'the control arm')
+        control = f'app.{m.group(1)}(control)'
     (D / 'shell/traces/answers.rs').write_text(ans)
     cmd = (D / 'shell/app/commands.rs').read_text()
     opener = re.search(r'^\s+"([A-Za-z0-9_.]+)" => return self\.(open_' + prefix + r')\(\),\n', cmd, re.M)
@@ -67,19 +71,20 @@ def move(variant, module, prefix):
     elif closes:
         print(f'{variant}: its closing has a condition or several arms; left in shell/cloud/mod.rs:', [c[0].strip() for c in closes])
     # the window's own file
-    old_msg = re.search(r'fn msg\((\w+): Event\) -> Message \{\n    Message::' + variant + r'\(\1\)\n\}\n', w)
-    assert old_msg, 'fn msg'
+    old_msg = re.search(r'(?:pub(?:\(crate\))? )?fn (\w+)\((\w+): Event\) -> Message \{\n    Message::' + variant + r'\(\2\)\n\}\n', w)
+    assert old_msg, 'the function that makes the window\'s message'
+    msg_fn = old_msg.group(1)
     type_name = ''.join(part.capitalize() for part in prefix.split('_')) + 'Window'
     opens = (f'''
     fn command(&self) -> Option<&'static str> {{
         Some("{command}")
     }}
 
-    fn open(&self, app: &mut App) -> Task<Message> {{
+    fn open(&self, app: &mut App) -> iced::Task<Message> {{
         app.{open_fn}()
     }}
 ''' if command else '')
-    block = f'''pub fn msg(e: Event) -> Message {{
+    block = f'''pub fn {msg_fn}(e: Event) -> Message {{
     Message::Dialog(DialogEvent::new(&WINDOW, e))
 }}
 
@@ -96,19 +101,19 @@ impl DialogWindow for {type_name} {{
         {title}
     }}
 
-    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {{
+    fn view<'a>(&self, app: &'a App) -> iced::Element<'a, Message> {{
         app.{view_fn}()
     }}
 
-    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {{
+    fn event(&self, app: &mut App, event: DialogEvent) -> iced::Task<Message> {{
         match event.take::<Event>() {{
             Some(event) => app.{event_fn}(event),
-            None => Task::none(),
+            None => iced::Task::none(),
         }}
     }}
 
-    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {{
-        app.{control_fn}(control)
+    fn control(&self, {'app' if 'app.' in control else '_app'}: &App, {'control' if '(control)' in control else '_control'}: crate::traces::Control<'_>) -> Result<Option<Message>, String> {{
+        {control}
     }}
 {closed}}}
 '''
@@ -123,7 +128,7 @@ impl DialogWindow for {type_name} {{
     for f in others:
         p = R / f
         t = p.read_text()
-        t2 = re.sub(r'\b(?:crate::app::)?Message::' + variant + r'\(', f'crate::{module}::msg(', t)
+        t2 = re.sub(r'\b(?:crate::app::)?Message::' + variant + r'\(', f'crate::{module}::{msg_fn}(', t)
         t2 = re.sub(r'Some\((?:crate::app::)?Dialog::' + variant + r'\)', f'Some(Dialog::Own(crate::dialogs::Shown(&crate::{module}::WINDOW)))', t2)
         if re.search(r'(Dialog|Message|Asking)::' + variant + r'\b', t2):
             left.append(f)

@@ -572,7 +572,7 @@ pub(super) fn text_field_rows(
                 wide: false,
                 chosen: true,
                 enabled: false,
-                message: Message::TextTools(crate::text_tools::Event::Close),
+                message: crate::text_tools::msg(crate::text_tools::Event::Close),
             }];
             if let Some((s, _)) = object {
                 items.push(action(
@@ -583,7 +583,7 @@ pub(super) fn text_field_rows(
             if !locked {
                 items.push(action(
                     "Alanı kaldır",
-                    Message::TextTools(crate::text_tools::Event::Remove(slot, i as u32)),
+                    crate::text_tools::msg(crate::text_tools::Event::Remove(slot, i as u32)),
                 ));
             }
             let editor = (!items.is_empty()).then(|| Editor::Select {
@@ -632,7 +632,7 @@ pub(super) fn multileader_rows(
             wide: false,
             chosen: common.as_ref() == Some(&id),
             enabled: !locked,
-            message: Message::LeaderTools(L::Style(slots.to_vec(), id)),
+            message: crate::leader_tools::msg(L::Style(slots.to_vec(), id)),
         };
         let mut items = vec![pick("Yok".to_owned(), None)];
         items.extend(
@@ -672,7 +672,7 @@ pub(super) fn multileader_rows(
             wide: false,
             chosen: false,
             enabled: !locked,
-            message: Message::LeaderTools(L::Unbind(slot, k as u32)),
+            message: crate::leader_tools::msg(L::Unbind(slot, k as u32)),
         }];
         let label = if k == 0 {
             "Ucu".to_owned()

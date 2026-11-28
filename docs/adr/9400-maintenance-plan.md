@@ -317,6 +317,12 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     (`self.layer_purge = None` gibi) pencerenin `closed`'ına geçti; ayrı işletim sistemi penceresine de çıkabilen IFC
     modeli `Dialog::Own`'u kendi `WINDOW`'uyla verir. Arayüzde 18 pencere var; `Dialog` 88 koldan 71'e,
     `Message` 188 koldan 171'e indi. Blok öznitelikleri penceresinin resmi çekildi ve bakıldı.
+  - **Beşinci öbek (aynı gün):** yedi pencere daha. İzlerin yanıtlamadığı pencereler (başlık ve denetim kolu
+    olmayanlar) eski davranışlarını korur: iz onlara `Dialog` kolunun adıyla seslenir (“FontReport”) ve “… penceresi
+    izden yanıtlanamıyor” yanıtını alır. Bir durumu ve bir olay türünü paylaşan pencereler (yazı araçları: Alan ekle,
+    Numarala, Yazı denetimi; kılavuz araçları: Hizala, Kılavuz stilleri) için `dialogs::Plain` eklendi: pencere, adı,
+    görünümü ve olayının gittiği yerle bir satırdır; özelliğin iletileri ilk penceresinden geçer. Arayüzde 25
+    pencere var; `Dialog` 64, `Message` 167 kol. Numarala penceresinin resmi çekildi ve bakıldı.
   - **Kalan:** `Dialog`'un kalan kolları ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
     gruplaması (BK-31) bu arayüzle birlikte yeniden değerlendirilir: pencere kabuğa hiç yazılmıyorsa gruplamaya
     gerek kalmayabilir.

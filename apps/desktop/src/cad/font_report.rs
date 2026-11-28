@@ -10,7 +10,8 @@ use kentos_ui::widget::Dialog as Frame;
 use kentos_ui::widget::table::{self, Table};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 
 /// The window's title, which a trace names it by.
@@ -55,8 +56,41 @@ pub enum Event {
     Close,
 }
 
-fn msg(event: Event) -> Message {
-    Message::FontReport(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct FontReportWindow;
+pub static WINDOW: FontReportWindow = FontReportWindow;
+
+impl DialogWindow for FontReportWindow {
+    fn id(&self) -> &'static str {
+        "font_report"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        "FontReport".to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> iced::Element<'a, Message> {
+        app.font_report_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> iced::Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.font_report_event(event),
+            None => iced::Task::none(),
+        }
+    }
+
+    fn control(
+        &self,
+        _app: &App,
+        _control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        Err("FontReport penceresi izden yanıtlanamıyor".to_owned())
+    }
 }
 
 impl App {
@@ -66,7 +100,7 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         }
-        self.dialog = Some(Dialog::FontReport);
+        self.show(&WINDOW);
     }
 
     pub(crate) fn font_report_event(&mut self, event: Event) -> Task<Message> {

@@ -23,4 +23,11 @@ pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::block_attributes::WINDOW,
     &crate::layer_states::WINDOW,
     &crate::ifc_viewer::WINDOW,
+    &crate::font_report::WINDOW,
+    &crate::annotation_scale::WINDOW,
+    &crate::text_tools::FIELD_INSERT,
+    &crate::text_tools::TEXT_NUMBER,
+    &crate::text_tools::TEXT_CHECK,
+    &crate::leader_tools::LEADER_ALIGN,
+    &crate::leader_tools::LEADER_STYLES,
 ];

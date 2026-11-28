@@ -132,7 +132,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
             drawing(app);
             fit(app, [-3.0, -68.0, 72.0, -48.0]);
             crate::tools_scenes::run(app, "leader.styles");
-            let _ = app.update(crate::app::Message::LeaderTools(crate::leader_tools::Event::Choose(0)));
+            let _ = app.update(crate::leader_tools::msg(crate::leader_tools::Event::Choose(0)));
         }),
         ("shx-olcu-penceresi", |app| {
             drawing(app);

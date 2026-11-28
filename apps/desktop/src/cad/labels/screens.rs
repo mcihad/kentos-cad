@@ -357,10 +357,12 @@ fn annotation_screens() {
                 picture(&mut app, Some(&format!("aciklama-proje-olcek{suffix}")));
             }
             let _ = app.update(Message::Project(Box::new(crate::project::Event::Close)));
-            let _ = app.update(Message::PlotScale(crate::annotation_scale::Event::Open));
-            let _ = app.update(Message::PlotScale(crate::annotation_scale::Event::Edit(
-                "2500".into(),
-            )));
+            let _ = app.update(crate::annotation_scale::event(
+                crate::annotation_scale::Event::Open,
+            ));
+            let _ = app.update(crate::annotation_scale::event(
+                crate::annotation_scale::Event::Edit("2500".into()),
+            ));
             if wanted("aciklama-olcek-yaz") {
                 picture(&mut app, Some(&format!("aciklama-olcek-yaz{suffix}")));
             }

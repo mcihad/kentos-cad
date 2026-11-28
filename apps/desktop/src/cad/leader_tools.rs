@@ -22,7 +22,8 @@ use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::{Dialog as Frame, Segmented};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, Plain};
 use crate::exchange::words::{self, Kind};
 
 /// The windows' titles, which a trace names them by.
@@ -115,9 +116,31 @@ pub enum Event {
     Close,
 }
 
-fn msg(event: Event) -> Message {
-    Message::LeaderTools(event)
+/// A message of the feature: it goes through the feature's first window (dialogs.rs).
+pub fn msg(event: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&LEADER_ALIGN, event))
 }
+
+fn feature_event(app: &mut App, event: DialogEvent) -> Task<Message> {
+    match event.take::<Event>() {
+        Some(event) => app.leader_tools_event(event),
+        None => Task::none(),
+    }
+}
+
+/// The feature's windows as the shell knows them (dialogs.rs).
+pub static LEADER_ALIGN: Plain = Plain::new(
+    "leader_align",
+    "LeaderAlign",
+    App::leader_align_view,
+    feature_event,
+);
+pub static LEADER_STYLES: Plain = Plain::new(
+    "leader_styles",
+    "LeaderStyles",
+    App::leader_styles_view,
+    feature_event,
+);
 
 /// What a command answered, as the app says it; whether it was done.
 fn answered<T>(app: &mut App, result: &CommandResult<T>) -> bool {
@@ -248,7 +271,7 @@ impl App {
                     angle: "0".into(),
                     spacing: String::new(),
                 });
-                self.dialog = Some(Dialog::LeaderAlign);
+                self.show(&LEADER_ALIGN);
             }
             "leader.collect" => {
                 let uids = self.uids_of(&self.selected_of("leader"));
@@ -285,7 +308,7 @@ impl App {
                     w.choose(0);
                 }
                 self.leader_tools.styles = Some(w);
-                self.dialog = Some(Dialog::LeaderStyles);
+                self.show(&LEADER_STYLES);
             }
             _ => return false,
         }

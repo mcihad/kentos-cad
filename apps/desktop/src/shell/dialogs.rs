@@ -59,6 +59,55 @@ pub trait DialogWindow: Sync + 'static {
     fn confirmed(&self, _app: &mut App) {}
 }
 
+/// A window said by its parts: its name, its view and where its messages go. For a feature whose several windows
+/// share one state and one kind of event (Alan ekle, Numarala and Yazı denetimi are one feature's), each window is a
+/// row of these and the feature's messages go through the first.
+pub struct Plain {
+    id: &'static str,
+    /// What a usage trace calls the window, and what it is refused in the name of: the traces do not answer it.
+    name: &'static str,
+    view: for<'a> fn(&'a App) -> Element<'a, Message>,
+    event: fn(&mut App, DialogEvent) -> Task<Message>,
+}
+
+impl Plain {
+    pub const fn new(
+        id: &'static str,
+        name: &'static str,
+        view: for<'a> fn(&'a App) -> Element<'a, Message>,
+        event: fn(&mut App, DialogEvent) -> Task<Message>,
+    ) -> Self {
+        Self {
+            id,
+            name,
+            view,
+            event,
+        }
+    }
+}
+
+impl DialogWindow for Plain {
+    fn id(&self) -> &'static str {
+        self.id
+    }
+
+    fn title(&self, _app: &App) -> String {
+        self.name.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        (self.view)(app)
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        (self.event)(app, event)
+    }
+
+    fn control(&self, _app: &App, _control: Control<'_>) -> Result<Option<Message>, String> {
+        Err(format!("{} penceresi izden yanıtlanamıyor", self.name))
+    }
+}
+
 /// A window on screen (`Dialog::Own`): which window it is.
 #[derive(Clone, Copy)]
 pub struct Shown(pub &'static dyn DialogWindow);

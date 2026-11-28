@@ -386,7 +386,10 @@ düzenlenir.
   - [x] Dördüncü öbek: yedi pencere (Katmanları temizle, Katman listesi, Pafta seti, Bul ve değiştir, Blok
     öznitelikleri, Katman durumları, IFC modeli); kapanışta yaptıkları da pencereye taşındı (`closed`). Arayüzde
     18 pencere var.
-  - [ ] Kalan pencereler öbek öbek (her öbek bir commit): `Dialog`'da 71 kol, `Message`'da 171 kol kaldı.
+  - [x] Beşinci öbek: yedi pencere (Yazı tipi raporu, Çıktı ölçeği; yazı araçlarının üç ve kılavuz araçlarının iki
+    penceresi). Bir durumu ve bir olay türünü paylaşan pencereler `dialogs::Plain` satırlarıdır; izlerin
+    yanıtlamadığı pencere eski adını ve ret sözünü korur. Arayüzde 25 pencere var.
+  - [ ] Kalan pencereler öbek öbek (her öbek bir commit): `Dialog`'da 64 kol, `Message`'da 167 kol kaldı.
     Düz biçimde olup ileti adı ya da durumu ortak olanlar (TakeFrom, Scene3d, BlockFind, ArrayFind, Exchange,
     BlockDefine, tablolar, Parametreler), sonra ötekiler (iç içe türler, birkaç kolu paylaşan durumlar) elle. Modül pencereleri de
     (`ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar).
