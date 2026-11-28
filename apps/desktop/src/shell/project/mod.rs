@@ -115,7 +115,7 @@ impl App {
                 }
                 None => self.output("Açık çizim yok. Önce bir çizim açın (Ctrl+O)."),
             },
-            _ => {}
+            _ => self.no_handler(id),
         }
         Task::none()
     }

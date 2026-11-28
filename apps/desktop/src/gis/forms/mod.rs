@@ -106,7 +106,7 @@ impl App {
             "data.layerIndexes" => return self.open_layer_indexes(),
             "data.domains" => return self.open_domains(),
             "data.duplicate" => return self.duplicate_selected(),
-            _ => {}
+            _ => self.no_handler(id),
         }
         Task::none()
     }

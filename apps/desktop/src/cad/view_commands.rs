@@ -37,7 +37,7 @@ impl App {
             // Komut ara in the tab row takes the keyboard (ribbon_search.rs).
             "view.commandSearch" => return self.search_focus(),
             "server.check" => return self.check_server(),
-            _ => {}
+            _ => self.no_handler(id),
         }
         Task::none()
     }

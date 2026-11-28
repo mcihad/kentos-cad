@@ -846,7 +846,10 @@ impl App {
                 self.show_conflicts();
                 Task::none()
             }
-            _ => Task::none(),
+            _ => {
+                self.no_handler(id);
+                Task::none()
+            }
         }
     }
 

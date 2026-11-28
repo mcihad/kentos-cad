@@ -36,7 +36,7 @@ impl App {
             "edit.paste" => return self.paste(false),
             "edit.pasteBlock" => return self.paste(true),
             "edit.pasteOriginal" => self.paste_in_place(),
-            _ => {}
+            _ => self.no_handler(id),
         }
         Task::none()
     }

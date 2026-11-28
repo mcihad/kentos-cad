@@ -378,7 +378,10 @@ impl App {
             }
             "file.takeFrom" => self.pick_drawing(Purpose::Take),
             "block.insertFile" => self.pick_drawing(Purpose::Block),
-            _ => Task::none(),
+            _ => {
+                self.no_handler(id);
+                Task::none()
+            }
         }
     }
 

@@ -361,7 +361,10 @@ impl App {
                 }
                 iced::Task::none()
             }
-            _ => iced::Task::none(),
+            _ => {
+                self.no_handler(id);
+                iced::Task::none()
+            }
         }
     }
 

@@ -720,10 +720,16 @@ impl App {
                     return window.open(self);
                 }
             }
-            // The catalog says it runs (catalog/v1/desktop.json): a command without a handler is the program's fault.
-            _ => self.error(format!("{id}: masaüstü işleyicisi eksik")),
+            _ => self.no_handler(id),
         }
         Task::none()
+    }
+
+    /// A command the catalog says runs (catalog/v1/desktop.json) reached a dispatcher that has no arm for it: the
+    /// program's fault, said aloud. A feature's dispatcher ends with this, so a command listed without its arm does
+    /// not pass as done (the programs' test runs every command and looks for these words).
+    pub(crate) fn no_handler(&mut self, id: &str) {
+        self.error(format!("{id}: masaüstü işleyicisi eksik"));
     }
 
     /// Undoes or redoes the drawing's last step, saying which (the web's

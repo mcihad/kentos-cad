@@ -19,10 +19,17 @@ fn every_running_command_has_a_handler() {
         .iter()
         .filter(|c| c.standing == Standing::Runs)
     {
-        let (mut app, _) = App::boot(None);
-        let _ = app.run(command.id);
-        if app.log.said(Level::Error, "işleyicisi eksik") {
-            without.push(command.id);
+        // With no drawing and with one: a dispatcher that first asks for a drawing reaches its arms only with one.
+        for with_drawing in [false, true] {
+            let mut app = if with_drawing {
+                crate::files_testing::app_with_drawing()
+            } else {
+                App::boot(None).0
+            };
+            let _ = app.run(command.id);
+            if app.log.said(Level::Error, "işleyicisi eksik") && !without.contains(&command.id) {
+                without.push(command.id);
+            }
         }
     }
     assert!(

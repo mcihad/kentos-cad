@@ -675,6 +675,24 @@ değişmedi: uygulama katmanının sınamaları (ortak durumların tamamı), ba�
 
 **Modül ve kanal:** kullanıcıya dönük bir iş değişmedi; tablo satırı yok.
 
+### 13. Kolu unutulan komut sessiz geçmez (BK-32)
+
+**Bulgu (C3).** Kabuğun komut çalıştırıcısı (`App::run`) bir komutu on altı özelliğin kendi dağıtıcısına verir
+(`views_command`, `calc_command`, `exchange_command`…). On birinin eşleşmesi `_ => {}` ya da `_ => Task::none()` ile
+bitiyordu: özelliğin komut listesine yazılıp kolu unutulan komut hiçbir şey yapmadan, hata da vermeden geçiyordu.
+“Çalışan her komutun işleyicisi var” sınaması bunu göremezdi: yalnız ana eşleşmenin son kolu “işleyicisi eksik”
+diyordu. Ayrıca sınama komutları çizimsiz bir programda koşuyordu; önce çizim soran dağıtıcılar (`calc_command`:
+“Hesap için önce bir çizim açın”) kollarına hiç ulaşmıyordu.
+
+**Karar.** “İşleyicisi eksik” tek yerden söylenir (`App::no_handler`) ve on bir dağıtıcı onunla biter. Programların
+sınaması her çalışan komutu iki kez koşar: çizimsiz ve örnek çizimle.
+
+**Sınama.** `a_dispatcher_says_a_command_it_has_no_arm_for`: on bir dağıtıcının her biri, kolu olmayan bir kimlikle
+çağrılınca hatayı söyler (düzeltmeden önce hiçbiri söylemiyordu), kolu olan komutta söylemez. Çalışan 1 030 komutun
+hepsi iki durumda da işleyicisine ulaşıyor: bugün unutulmuş kol yok.
+
+**Modül ve kanal:** kullanıcıya dönük bir iş değişmedi (hata yalnız programın kusurunda görünür); tablo satırı yok.
+
 ## Modül ve kanal tablosu
 
 | İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |

@@ -291,7 +291,7 @@ impl App {
             "calc.network" => self.calc_show(Window::Network),
             "calc.levelNetwork" => self.calc_show(Window::Level),
             "raster.georef" => self.calc_show(Window::RasterFit),
-            _ => {}
+            _ => self.no_handler(id),
         }
         Task::none()
     }

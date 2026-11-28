@@ -118,7 +118,7 @@ impl App {
             "view.previous" => self.view_back(),
             "view.next" => self.view_forward(),
             "view.extentCheck" => self.extent_check(),
-            _ => {}
+            _ => self.no_handler(id),
         }
         Task::none()
     }

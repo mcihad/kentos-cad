@@ -410,8 +410,15 @@ düzenlenir.
     BlockDefine, tablolar, Parametreler), sonra ötekiler (iç içe türler, birkaç kolu paylaşan durumlar) elle. Modül pencereleri de
     (`ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar).
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
-- [ ] **BK-32** (C3) Komut tablosu: `(kimlik, işleyici, açık mı, işaretli mi)`; `App::run`'ın zinciri ve 328 kolu
+- [~] **BK-32** (C3) Komut tablosu: `(kimlik, işleyici, açık mı, işaretli mi)`; `App::run`'ın zinciri ve 328 kolu
   tabloya döner.
+  - [x] Sessiz düşen kol kalmadı (ADR 9401 §13): on bir özelliğin dağıtıcısı kolu olmayan komutu `_ => {}` ile
+    geçiriyordu; şimdi “işleyicisi eksik” der (`App::no_handler`). Programların sınaması çalışan 1 030 komutu çizimsiz
+    ve çizimli koşar (önce yalnız çizimsiz: çizim soran dağıtıcının kolları hiç denenmiyordu); hepsi geçti.
+  - [x] Pencere açan komut penceresinde bildirilir (`DialogWindow::command`, BK-30); `App::run`'ın son kolu ona sorar.
+  - [ ] Özelliğin komutları kendi dosyasında satır satır (kimlik, işleyici, açık mı, işaretli mi); `run`, `checked`
+    ve `available`'daki 246 + 46 + 36 metin kolu ve sıraya bağlı zincir ona döner. Ölçüm: `run`'ın büyük eşleşmesinde
+    114 kol tek çağrı, 66'sı parametreli tek çağrı, 48'i gövde.
 - [ ] **BK-33** (C4) İleti sonrası kancalar açık bir listede; altı `*_wanted` alanı tek kuyruk.
 - [ ] **BK-34** (C5) Gerçek modül ağacı: `shell/mod.rs`, `cad/mod.rs`, `gis/mod.rs`; `native/application`'da beş
   klasör modülü.

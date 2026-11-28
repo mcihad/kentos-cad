@@ -394,3 +394,32 @@ fn a_running_command_owns_what_is_typed() {
             .is_some_and(|l| l.level == Level::Warn && l.text.contains("“KA” anlaşılamadı"))
     );
 }
+
+/// A feature's dispatcher that is handed a command it has no arm for says so (plan/bakim.md BK-32): it used to end
+/// with `_ => {}`, and a command listed for the feature without its arm passed as done.
+#[test]
+fn a_dispatcher_says_a_command_it_has_no_arm_for() {
+    // With a drawing: a dispatcher that first asks for one reaches its arms only then.
+    let missing = |run: &dyn Fn(&mut App)| {
+        let mut app = crate::files_testing::app_with_drawing();
+        run(&mut app);
+        app.log.said(Level::Error, "işleyicisi eksik")
+    };
+    assert!(missing(&|app| drop(app.views_command("views.yok"))));
+    assert!(missing(&|app| drop(app.clipboard_command("edit.yok"))));
+    assert!(missing(&|app| drop(app.view_command("view.yok"))));
+    assert!(missing(&|app| drop(app.navigation_command("view.yok"))));
+    assert!(missing(&|app| drop(app.calc_command("calc.yok"))));
+    assert!(missing(&|app| drop(app.forms_command("forms.yok"))));
+    assert!(missing(&|app| drop(app.project_command("project.yok"))));
+    assert!(missing(&|app| drop(
+        app.drawing_exchange_command("file.yok")
+    )));
+    assert!(missing(&|app| drop(app.cloud_command("cloud.yok"))));
+    assert!(missing(&|app| drop(app.doc_tabs_command("file.yok"))));
+    assert!(missing(&|app| drop(app.exchange_command("file.yok"))));
+    // A command with its arm says no such thing.
+    for id in crate::views::COMMANDS {
+        assert!(!missing(&|app| drop(app.views_command(id))), "{id}");
+    }
+}

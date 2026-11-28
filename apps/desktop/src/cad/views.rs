@@ -172,7 +172,7 @@ impl App {
                 self.twist_view(angle);
             }
             "view.northUp" => self.twist_view(0.0),
-            _ => {}
+            _ => self.no_handler(id),
         }
         Task::none()
     }
