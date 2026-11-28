@@ -339,7 +339,13 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     Dış başvuru ekle, Blok tanımla, Blok etkisi, Blok değiştir). İzlerin dosyasındaki iki satır içi yanıt
     (`match control { … }`) kendi özelliklerinin dosyasına taşındı; Blok tanımla, kabuğun iki “Esc kapatır” listesinden
     çıktı ve bunu kendi satırında söylüyor (`.escapes()`). Arayüzde 54 pencere var; `Dialog` 88 koldan 35'e indi.
-  - **Kalan:** `Dialog`'un kalan kolları ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
+  - **Durum ve kalan (29 Kasım 2026).** Özellik pencerelerinin 54'ü arayüzdedir; `Dialog` 88 koldan 35'e, `Message`
+    188 koldan 160'a indi. Kalan 35 kolun çoğu kabuğun kendi pencereleridir (bulut, ayarlar, eklentiler, başlangıç,
+    proje, kurtarma, sorular): kapanışları koşulludur (üstteki soru önce kapanır, süren iş durdurulur) ve kabuğun
+    birçok yeri onlara adıyla bakar; kabuğun kendi penceresini adıyla anması katman kuralını çiğnemez. Stil
+    pencereleri, Ölçü stilleri, sayı taşıyan iki kol, iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
+    modül pencereleri sıradadır.
+  - **Sonra:** `Dialog`'un kalan kolları ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
     gruplaması (BK-31) bu arayüzle birlikte yeniden değerlendirilir: pencere kabuğa hiç yazılmıyorsa gruplamaya
     gerek kalmayabilir.
 - **BK-21'in sonucu.** Bir komutun elle yazıldığı yerler 11–15'ten altıya indi: (1) kimlik sabiti ve türleri

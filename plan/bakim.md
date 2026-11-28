@@ -399,9 +399,13 @@ düzenlenir.
   - [x] Dokuzuncu öbek: sekiz pencere (Servis bağlantıları, Servis ekle, Veri akışı, Dış başvurular, Dış başvuru
     ekle, Blok tanımla, Blok etkisi, Blok değiştir); izlerin iki satır içi yanıtı kendi özelliklerine taşındı, Blok
     tanımla Esc listelerinden çıktı (`.escapes()`). Arayüzde 54 pencere var.
-  - [ ] Kalan pencereler (her öbek bir commit): `Dialog`'da 35 kol, `Message`'da 160 kol kaldı: bulutun ve
-    kabuğun kendi pencereleri (kapanışı koşullu olanlar), stil pencereleri, sayı taşıyan kollar, iç içe türler
-    (`Gis`, `TerrainWork`, `TemplateWork`) ve modül pencereleri.
+  - Durum (29 Kasım 2026): özellik pencerelerinin 54'ü arayüzde; `Dialog` 88 → 35, `Message` 188 → 160 kol. Yeni
+    pencere merkezî dosyalara yazılmıyor (C2'nin şikâyeti kapandı).
+  - [ ] Kalan 35 kol: kabuğun kendi pencereleri (bulut 11, ayarlar, eklentiler, başlangıç, proje, kurtarma,
+    kaydedilmemiş değişiklik sorusu, katman silme ve kaynak soruları; kapanışları koşulludur ve kabuğun birçok yeri
+    onlara adıyla bakar), stil pencereleri (Katman stili, Stil yöneticisi, Lejant, Sembol tasarımcısı, SVG
+    düzenleyici), Ölçü stilleri, sayı taşıyan iki kol, iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
+    `Module`. Modül pencereleri de aynı arayüze geçince `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar.
     Düz biçimde olup ileti adı ya da durumu ortak olanlar (TakeFrom, Scene3d, BlockFind, ArrayFind, Exchange,
     BlockDefine, tablolar, Parametreler), sonra ötekiler (iç içe türler, birkaç kolu paylaşan durumlar) elle. Modül pencereleri de
     (`ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar).
