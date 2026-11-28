@@ -111,8 +111,10 @@ Kullanıcının sorunu, profesyonel araçların karşılığı, KentOS'ta bugün
   `grep -rn --include='*.rs' "connections: Vec::new()," crates apps`.
 - **TypeScript türleri:** yalnız bulut portalı için üretilir (ADR 9402). Portalın kullanacağı tür `derive(TS)` alır; portalın adını andığı tür ayrıca `ts(export)` alır (`apps/portal/src/api/types.ts`). `cargo test -p kentos-contracts` çıktıyı `apps/portal/src/api/generated/`'a yazar. Bu
   klasör elle düzenlenmez.
-- **Komut kataloğu:** `KENTOS_WRITE_CATALOG=1 cargo test -p kentos-commands catalog`. Yeni komut için `catalog.rs`'e bir
-  `CommandDescriptor` ve örnekler ekle; komutun kimliğini, sürümünü, kimin çalıştırdığını ve türlerini
+- **Komut kataloğu:** `KENTOS_WRITE_CATALOG=1 cargo test -p kentos-commands catalog`. Yeni komut için kataloğun konusuna
+  uyan dosyasına (`commands/src/catalog/…`) komutun adını taşıyan bir işlev yaz
+  (`fn cad_x_y() -> CommandDescriptor`: başlık, özet, örnekler) ve adını o parçanın `descriptors` listesine,
+  katalogdaki yerine ekle; komutun kimliğini, sürümünü, kimin çalıştırdığını ve türlerini
   `commands/src/command_table.rs`'teki tabloya bir satır olarak yaz (`KİMLİK(sürüm) desktop: Girdi => Çıktı, Plan;`)
   ve tanımı `..types::of(crate::KİMLİK)` ile bitir: tanım kimliği, sürümü, konağı ve şemaları oradan alır, örnekler
   o türlerle okunur, `DESKTOP_COMMANDS` o satırlardan üretilir. Aynı komut başlıkların

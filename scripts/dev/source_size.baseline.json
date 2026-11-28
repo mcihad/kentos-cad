@@ -42,8 +42,6 @@
   "crates/render/wgpu/src/styled/gpu.rs": 2983,
   "crates/server/application/src/changes.rs": 2343,
   "crates/server/application/tests/all/portal.rs": 2114,
-  "crates/shared/commands/src/catalog/gis.rs": 3046,
-  "crates/shared/commands/src/catalog/road.rs": 2149,
   "crates/shared/contracts/src/arch/arch.rs": 3446,
   "crates/shared/contracts/src/core/entity.rs": 2163,
   "crates/shared/contracts/src/gis/fields.rs": 2206,

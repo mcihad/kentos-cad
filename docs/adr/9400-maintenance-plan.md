@@ -194,6 +194,27 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   iki okuyucuyla (serde_json ve yeni okuyucu, yersiz) okunup karşılaştırıldı, fark yok; (3) 430 sonlu-olmayan adımın
   hepsi beklenen sonucu verdi. Yer adlandıran adımda iki okuyucunun karşılaştırması kalıcıdır. Koşucu klasörü bugün
   8 637 satırdan 2 226'ya indi (`mod.rs` 2 451 → 1 687, boy tabanından çıktı); yeni komut koşucuya hiçbir şey yazmaz.
+- **BK-21, yedinci adım (28 Kasım 2026): dev katalog işlevleri (D3).** Kataloğun 526 tanımı 12 işlevin içindeki
+  `vec![…]` listelerinde duruyordu (`gis.rs`'in `descriptors`'ı 3 040, `road.rs`'inki 2 140, `mod.rs`'teki protokol
+  işlevi 1 600 satır). Her tanım şimdi komutun adını taşıyan kendi işlevindedir
+  (`fn cad_layers_create() -> CommandDescriptor`); parçanın `descriptors` işlevi yalnız kataloğun sırasını söyler
+  (`vec![layers::cad_layers_create(), …]`). Sıra tanımdan ayrıldığı için işlevler konularına göre dosyalanabildi:
+  `gis/` (`layers`, `forms`, `sources`, `styles`, `sheets`), `road/` (`terrains`, `design`, `earthwork`,
+  `structures`, `junctions`, `project`), `protocol.rs` (değişiklik kümesi ve araç komutları) ve `files.rs` (dosya
+  komutları); `catalog()`'un kendi eklediği üç duvar ölçüsü tanımı ölçülerin parçasına gitti. Katalogda 540 işlev
+  var, en uzunu 105 satır (bir sıra listesi), en uzun tanım 81 satır; 25 dosyanın en büyüğü 1 750 satır ve boy
+  tabanında katalog dosyası kalmadı (79 → 77). Kanıt: üretilen `catalog/v1/commands.json` ve SDK bayt bayt aynı.
+  **Karar:** planın “tanım komutun türleriyle aynı dosyada” cümlesi uygulanmadı. Türler iki crate'te (sözleşmeler ve
+  komutlar) yaklaşık 250 dosyadadır, sözleşmeler crate'i kataloğun yardımcılarını bilmez ve kataloğun sırası her
+  durumda bir listede yazılır; tanımı oraya taşımak yazılan yer sayısını azaltmaz, 526 tanımı 250 dosyaya dağıtır.
+  Tanım katalogda, konusunun dosyasında kalır.
+- **BK-21'in sonucu.** Bir komutun elle yazıldığı yerler 11–15'ten altıya indi: (1) kimlik sabiti ve türleri
+  (sözleşme dosyası), (2) komut tablosunda bir satır (kimlik, sürüm, kim çalıştırır, girdi, çıktı, plan),
+  (3) kataloğun konusundaki dosyada tanım işlevi ve parçanın sıra listesinde adı, (4) yetenekler, (5) işleyicinin
+  dosyası, (6) disiplinin dağıtımında bir satır. Kimlik ile girdi türünün eşlemesi dört yerine bir kez yazılır.
+  Kalkanlar: `example_inputs.rs` (1 568 satır), çıktı eşlemesi (1 240), `DESKTOP_COMMANDS` (2 089), `FILE_COMMANDS`
+  listesi, dağıtımdaki türler (1 645), kaydın ve koşucunun içe aktarma listeleri (443), koşucunun dağıtımı (1 345)
+  ve `impl Input`'ları (4 841), tanımlardaki beş alan ve konak (yaklaşık 2 500 satır).
 
 ## Doğrulama
 

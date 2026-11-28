@@ -25,8 +25,9 @@ eksikse araç bitmiş sayılmaz:
   (ADR 0250, 0253, 0254, 0255). Hazır geometri alan `cad.entities.create` ve `.edit` işlemleri yalnız komutun iç yazma yoludur.
 - **Araç komutu kullanır:** önizleme komutun planından ya da onun hesabından (`plan_in`, `measured_in` gibi), yazma komutun
   `execute`'undan; hesap araçta ikinci kez yazılmaz. Aracın görünümü, seçimi ve seçenekleri girdinin açık alanlarıdır (CMD-07).
-- **Katalog:** tanım, girdi, çıktı ve plan şemaları, örnekler, `capabilities` (hedef türler, ret ve uyarı kodları; anlamları
-  `codes.rs`'te); komutun satırı `commands/src/command_table.rs`'teki tabloda (`KİMLİK(sürüm) desktop: Girdi => Çıktı, Plan;`:
+- **Katalog:** tanım (kataloğun konusundaki dosyada komutun adını taşıyan işlev, `commands/src/catalog/…`; adı
+  parçanın `descriptors` listesinde), örnekler, `capabilities` (hedef türler, ret ve uyarı kodları; anlamları
+  `codes.rs`'te); girdi, çıktı ve plan şemaları türlerden üretilir. Komutun satırı `commands/src/command_table.rs`'teki tabloda (`KİMLİK(sürüm) desktop: Girdi => Çıktı, Plan;`:
   `DESKTOP_COMMANDS` ve kataloğun tanımı ondan üretilir), disiplinin `dispatch.rs`'inde bir satır
   (`KİMLİK => işleyicinin_modülü;`, crate kökünden yoluyla): kayıt da ortak durumların koşucusu da o satırı okur,
   işleyici başka yerde içe aktarılmaz; başsız sunucu kayıttan çalıştırır.

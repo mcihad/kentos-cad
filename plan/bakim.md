@@ -295,7 +295,7 @@ düzenlenir.
 
 - [x] **BK-20** (B1) `history/text.rs` `TITLES` silindi; başlık kataloğun ürettiği `catalog/v1/command-titles.json`'dan
   okunur (ADR 9400 “Yapılanlar”).
-- [~] **BK-21** (B2, D3) Komut tek yerde bildirilir; `example_inputs`, çıktı eşlemesi, dağıtım, `DESKTOP_COMMANDS`,
+- [x] **BK-21** (B2, D3) Komut tek yerde bildirilir; `example_inputs`, çıktı eşlemesi, dağıtım, `DESKTOP_COMMANDS`,
   sınama koşucusu ve `use` listeleri ondan üretilir. Katalog tanımı komutun tipleriyle aynı dosyada, kendi işlevinde.
   - [x] Türlerin tek tablosu (`commands/src/catalog/types.rs`: 525 komut, `KİMLİK: Girdi [=> Çıktı];`): girdi ve
     çıktı okuyucuları ondan üretilir; elle yazılan iki eşleme (`example_inputs.rs` 1 568 satır, `mod.rs`'te 1 240
@@ -322,7 +322,13 @@ düzenlenir.
     4 841 satır; 181'i boş gövde, sayı eşleyen 297'sinden yalnız 120 komutunkini bir durum kullanıyordu) silindi:
     yol girdinin kendi JSON biçiminden çözülür (`fixtures/non_finite.rs`, yolu izleyen tek okuyucu). Koşucu klasörü
     8 637 → 2 226 satır; yeni komut koşucuya hiçbir şey yazmaz.
-  - [ ] Dev `descriptors()` işlevleri komut başına küçük işlevlere bölünür (D3).
+  - [x] Dev `descriptors()` işlevleri komut başına küçük işlevlere bölündü (D3): 526 tanımın her biri komutun adını
+    taşıyan kendi işlevinde (`fn cad_layers_create() -> CommandDescriptor`), parçanın `descriptors` listesi kataloğun
+    sırasını söyler. `gis.rs` (3 046 satır) ve `road.rs` (2 149) konularına göre alt dosyalara, `mod.rs`'teki
+    protokol işlevi `protocol.rs` ve `files.rs`'e ayrıldı; katalogda en uzun işlev 105 satır, en büyük dosya 1 750
+    satır, boy tabanında katalog dosyası kalmadı. Üretilen katalog bayt bayt aynı.
+  - Karar: tanım komutun türlerinin dosyasına taşınmadı (türler iki crate'te ~250 dosyada, kataloğun sırası yine
+    bir listede yazılmak zorunda); katalogda konusuna göre durur (ADR 9400).
 - [ ] **BK-22** (B3) İşleyici iskeleti: `Result → CommandResult` dönüşümü ve `checks::fail` ortak; `create_command!`
   genellenir.
 - [ ] **BK-23** (B4) Masaüstü kataloğu tek dosyada; birleşmeden önceki ve sonraki kataloğun eşitliği sınamayla
