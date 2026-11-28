@@ -47,7 +47,7 @@ pub enum Event {
     Close,
 }
 
-pub(crate) fn msg(e: Event) -> Message {
+pub fn msg(e: Event) -> Message {
     Message::Dialog(DialogEvent::new(&WINDOW, e))
 }
 

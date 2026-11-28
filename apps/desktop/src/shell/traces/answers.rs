@@ -67,17 +67,13 @@ impl App {
             Dialog::Gis(gis::GisDialogKind::LayerMerge) => {
                 crate::layer_merge::MERGE_TITLE.to_owned()
             }
-            Dialog::DrawingStandard => crate::drawing_standard::STANDARD_TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::DataProfile) => {
                 crate::data_profile::PROFILE_TITLE.to_owned()
             }
             Dialog::Gis(gis::GisDialogKind::SourceStatus) => {
                 crate::source_status::STATUS_TITLE.to_owned()
             }
-            Dialog::LineTypes => crate::line_types_window::LINE_TYPES_TITLE.to_owned(),
             Dialog::Parameters => crate::parameters_window::PARAMETERS_TITLE.to_owned(),
-            Dialog::HatchPatterns => crate::hatch_patterns_window::HATCH_PATTERNS_TITLE.to_owned(),
-            Dialog::StyleImpact => crate::style_impact::IMPACT_TITLE.to_owned(),
             Dialog::BlockReview => crate::block_editor::REVIEW_TITLE.to_owned(),
             Dialog::BlockReplace => crate::blocks_panel::REPLACE_TITLE.to_owned(),
             Dialog::BlockFind => crate::blocks_panel::FIND_TITLE.to_owned(),
@@ -105,7 +101,6 @@ impl App {
             Dialog::Gis(gis::GisDialogKind::Labelling) => crate::labelling::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::Scenario) => self.scenario_title(),
             Dialog::LayerStates => crate::layer_states::STATES_TITLE.to_owned(),
-            Dialog::Views => crate::views::VIEWS_TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::Forms) => crate::forms::designer::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::FormEntry) => crate::forms::entry::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::Relations) => crate::forms::relations::TITLE.to_owned(),
@@ -128,7 +123,6 @@ impl App {
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SurfaceAnalysis) => {
                 crate::surface_analysis_window::TITLE.to_owned()
             }
-            Dialog::Propose => crate::propose_window::TITLE.to_owned(),
             Dialog::Scene3d => crate::scene3d_window::TITLE.to_owned(),
             Dialog::IfcViewer => crate::ifc_viewer::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::TableStyles) => {
@@ -217,17 +211,13 @@ impl App {
             Some(Dialog::Gis(gis::GisDialogKind::LayerTranslate)) => {
                 self.layer_translate_control(control)
             }
-            Some(Dialog::DrawingStandard) => self.drawing_standard_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::DataProfile)) => {
                 self.data_profile_control(control)
             }
             Some(Dialog::Gis(gis::GisDialogKind::SourceStatus)) => {
                 self.source_status_control(control)
             }
-            Some(Dialog::LineTypes) => self.line_types_control(control),
             Some(Dialog::Parameters) => self.parameters_control(control),
-            Some(Dialog::HatchPatterns) => self.hatch_patterns_control(control),
-            Some(Dialog::StyleImpact) => self.style_impact_control(control),
             Some(Dialog::BlockReview) => match control {
                 Control::Press("Kapat") => Ok(Some(Message::BlockEditor(
                     crate::block_editor::Event::CloseReview,
@@ -273,7 +263,6 @@ impl App {
             Some(Dialog::Gis(gis::GisDialogKind::Labelling)) => self.labelling_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::Scenario)) => self.scenario_control(control),
             Some(Dialog::LayerStates) => self.layer_states_control(control),
-            Some(Dialog::Views) => self.views_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::Forms)) => self.forms_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::FormEntry)) => self.form_entry_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::Relations)) => self.relations_control(control),
@@ -294,7 +283,6 @@ impl App {
             Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SurfaceAnalysis)) => {
                 self.surface_analysis_control(control)
             }
-            Some(Dialog::Propose) => self.propose_control(control),
             Some(Dialog::Scene3d) => self.scene3d_control(control),
             Some(Dialog::IfcViewer) => self.ifc_viewer_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::TableStyles)) => {

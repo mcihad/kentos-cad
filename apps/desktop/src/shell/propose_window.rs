@@ -30,7 +30,8 @@ use kentos_ui::theme::Tokens;
 use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::{Banner, Form};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words;
 use crate::road_dialog::{self, RoadDialog, num};
 use crate::traces::Control;
@@ -96,8 +97,37 @@ pub enum Event {
     Close,
 }
 
-fn msg(event: Event) -> Message {
-    Message::Propose(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct ProposeWindow;
+pub static WINDOW: ProposeWindow = ProposeWindow;
+
+impl DialogWindow for ProposeWindow {
+    fn id(&self) -> &'static str {
+        "propose"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.propose_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.propose_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.propose_control(control)
+    }
 }
 
 /// The profile through `pvis` sampled every two metres (and at its pieces' ends); the PVIs' polygon where its curves
@@ -178,7 +208,7 @@ impl App {
             profile: Some(first),
             ..Window::default()
         }));
-        self.dialog = Some(Dialog::Propose);
+        self.show(&WINDOW);
         let _ = self.propose_event(Event::Preview);
     }
 

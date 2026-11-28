@@ -93,7 +93,7 @@ fn window(app: &mut App) {
     house(app);
     views(app);
     let _ = app.update(Message::Run("view.namedViews"));
-    let _ = app.update(Message::Views(crate::views::Event::Choose(
+    let _ = app.update(crate::views::msg(crate::views::Event::Choose(
         "Zemin mobilya".into(),
     )));
 }
@@ -133,7 +133,7 @@ mod tests {
     }
 
     fn views_event(app: &mut App, e: Event) {
-        let _ = app.update(Message::Views(e));
+        let _ = app.update(crate::views::msg(e));
     }
 
     /// docs/adr/0774 §2: Hazır ▾ fills the draft, Tarifi uygula writes it (its version one more each time), a category
@@ -267,7 +267,7 @@ fn a_map_projects_view_offers_no_building_options() {
         json!({"edit": {"kind": "save", "name": "Bütün parklar", "center": {"x": E, "y": N}, "width": 100.0, "height": 80.0}}),
     );
     let _ = app.update(Message::Run("view.namedViews"));
-    let _ = app.update(Message::Views(crate::views::Event::Choose("Bütün parklar".into())));
+    let _ = app.update(crate::views::msg(crate::views::Event::Choose("Bütün parklar".into())));
     let mut shot = crate::files_testing::pictured(iced::Size::new(1440., 900.));
     shot.settle(&mut app, App::view, &mut |app: &mut App, m| drop(app.update(m)));
     for gone in ["Alt kat soluk", "Yansıtılmış tavan planı", "Tadilat görünümü", "Duvar ayrıntısı"] {

@@ -381,7 +381,9 @@ düzenlenir.
   - [x] İkinci öbek: dört rapor penceresi (Taşınma raporu, Açılış raporu, Dışa aktarma kaybı denetimi, Katalog geçiş
     raporu). Taşıma betikle yapılır (`Dialog` ve `Message` kolları, güncelleme, görünüm, iz ve komut kolları
     kalkar; pencerenin dosyası `WINDOW`'unu alır); pencerenin durumu `App`'te kalabilir (`state()` yok der).
-  - [ ] Kalan pencereler öbek öbek (her öbek bir commit): `Dialog`'da 84 kol kaldı; düz biçimdeki 23 pencere
+  - [x] Üçüncü öbek: altı pencere (Çizim standardı, Çizgi tipleri, Tarama desenleri, Stil etkisi, Görünümler,
+    Boy kesit önerisi). Betik depoda: `scripts/dev/dialog_move.py` (taşıma bitince silinir).
+  - [ ] Kalan pencereler öbek öbek (her öbek bir commit): `Dialog`'da 78 kol kaldı; düz biçimdeki 17 pencere
     aynı betikle, ötekiler (iç içe türler, birkaç kolu paylaşan durumlar) elle. Modül pencereleri de
     (`ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar).
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.

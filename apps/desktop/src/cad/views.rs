@@ -27,7 +27,8 @@ use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::{Dialog as Frame, Elided};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
 
@@ -115,8 +116,37 @@ pub enum Event {
     TemplateSave,
 }
 
-fn msg(event: Event) -> Message {
-    Message::Views(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct ViewsWindow;
+pub static WINDOW: ViewsWindow = ViewsWindow;
+
+impl DialogWindow for ViewsWindow {
+    fn id(&self) -> &'static str {
+        "views"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        VIEWS_TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.views_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.views_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.views_control(control)
+    }
 }
 
 /// A view's size and twist in words: “60 × 40 m, 30°”.
@@ -253,7 +283,7 @@ impl App {
             recipe: Default::default(),
             template_name: String::new(),
         });
-        self.dialog = Some(Dialog::Views);
+        self.show(&WINDOW);
     }
 
     pub(crate) fn views_event(&mut self, event: Event) -> Task<Message> {
@@ -513,8 +543,8 @@ mod tests {
         // The view as it is, turned 30°, under “Giriş”.
         app.twist_view(std::f64::consts::FRAC_PI_6);
         let kept = app.viewport.viewpoint();
-        let _ = app.update(Message::Views(Event::Name("Giriş".into())));
-        let _ = app.update(Message::Views(Event::Save));
+        let _ = app.update(crate::views::msg(Event::Name("Giriş".into())));
+        let _ = app.update(crate::views::msg(Event::Save));
         assert!(
             last_said(&app).starts_with("“Giriş” görünümü kaydedildi"),
             "{}",
@@ -527,7 +557,7 @@ mod tests {
         run(&mut app, "view.northUp");
         run(&mut app, "view.zoomIn");
         let before = app.viewport.viewpoint();
-        let _ = app.update(Message::Views(Event::Show("Giriş".into())));
+        let _ = app.update(crate::views::msg(Event::Show("Giriş".into())));
         let shown = app.viewport.viewpoint();
         assert!(
             (shown.center.x - kept.center.x).abs() < 1e-6
@@ -538,11 +568,11 @@ mod tests {
         run(&mut app, "view.previous");
         assert_eq!(app.viewport.viewpoint(), before);
         // Renamed, then removed.
-        let _ = app.update(Message::Views(Event::Choose("Giriş".into())));
-        let _ = app.update(Message::Views(Event::Name("Ana giriş".into())));
-        let _ = app.update(Message::Views(Event::Rename));
+        let _ = app.update(crate::views::msg(Event::Choose("Giriş".into())));
+        let _ = app.update(crate::views::msg(Event::Name("Ana giriş".into())));
+        let _ = app.update(crate::views::msg(Event::Rename));
         assert_eq!(app.named_views()[0].name, "Ana giriş");
-        let _ = app.update(Message::Views(Event::Remove));
+        let _ = app.update(crate::views::msg(Event::Remove));
         assert!(app.named_views().is_empty());
         assert_eq!(last_said(&app), "“Ana giriş” görünümü silindi.");
     }
@@ -553,9 +583,9 @@ mod tests {
     fn a_rows_first_click_does_not_move_it() {
         let mut app = open();
         run(&mut app, "view.namedViews");
-        let _ = app.update(Message::Views(Event::Name("Giriş".into())));
-        let _ = app.update(Message::Views(Event::Save));
-        let _ = app.update(Message::Views(Event::Choose(String::new())));
+        let _ = app.update(crate::views::msg(Event::Name("Giriş".into())));
+        let _ = app.update(crate::views::msg(Event::Save));
+        let _ = app.update(crate::views::msg(Event::Choose(String::new())));
         if let Some(w) = app.views_window.as_mut() {
             w.chosen = None;
         }
@@ -565,7 +595,7 @@ mod tests {
         };
         snapshot.settle(&mut app, App::view, &mut update);
         let before = crate::files_testing::find_texts(&mut snapshot, &app, "Giriş");
-        let _ = app.update(Message::Views(Event::Choose("Giriş".into())));
+        let _ = app.update(crate::views::msg(Event::Choose("Giriş".into())));
         snapshot.settle(&mut app, App::view, &mut update);
         let after = crate::files_testing::find_texts(&mut snapshot, &app, "Giriş");
         assert!(!before.is_empty());

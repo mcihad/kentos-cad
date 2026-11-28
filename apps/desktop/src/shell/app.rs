@@ -231,16 +231,8 @@ pub enum Dialog {
     BlockSchedule,
     /// Bul ve değiştir (find_replace.rs, docs/adr/0145 §6); the window is `App::find_replace`.
     FindReplace,
-    /// Çizim standardı (drawing_standard.rs, docs/adr/0312 §7); the window is `App::drawing_standard`.
-    DrawingStandard,
-    /// Çizgi tipleri (line_types_window.rs, docs/adr/0313 §7); the window is `App::line_types_window`.
-    LineTypes,
     /// Parametreler (parameters_window.rs, docs/adr/0338 §1); the window is `App::parameters_window`.
     Parameters,
-    /// Tarama desenleri (hatch_patterns_window.rs, docs/adr/0331 §1); the window is `App::hatch_patterns_window`.
-    HatchPatterns,
-    /// Değişikliğin etkisi (style_impact.rs, docs/adr/0314 §4); the window is `App::style_impact`.
-    StyleImpact,
     /// Read-only impact of the current block editor draft.
     BlockReview,
     BlockReplace,
@@ -254,10 +246,6 @@ pub enum Dialog {
     Feed,
     /// Katman durumları (layer_states.rs, docs/adr/0177 §4); the window is `App::layer_states_window`.
     LayerStates,
-    /// Görünümler (views.rs, docs/adr/0285 §1); the window is `App::views_window`.
-    Views,
-    /// Kırmızı kot önerisi (propose_window.rs, plan/road.md Y25); the window is `App::propose_window`.
-    Propose,
     /// 3B görünüm (scene3d_window.rs, plan/road.md Y12.3d); the window is `App::scene3d_window`.
     Scene3d,
     /// IFC modeli (ifc_viewer.rs, plan/ifc-uyum.md IFC-12); the window is `App::ifc_viewer`.
@@ -496,18 +484,10 @@ pub enum Message {
     BlockTypeValues(crate::block_type_values::Event),
     BlockSchedule(crate::block_schedule::Event),
     FindReplace(crate::find_replace::Event),
-    /// Çizim standardı's window (drawing_standard.rs, docs/adr/0312 §7).
-    DrawingStandard(crate::drawing_standard::Event),
     ReviewNotes(crate::review_window::Event),
     StandardInstall(crate::standard_install::Event),
-    /// Çizgi tipleri's window (line_types_window.rs, docs/adr/0313 §7).
-    LineTypes(crate::line_types_window::Event),
     /// Parametreler's window (parameters_window.rs, docs/adr/0338 §1).
     Parameters(crate::parameters_window::Event),
-    /// Tarama desenleri's window (hatch_patterns_window.rs, docs/adr/0331 §1).
-    HatchPatterns(crate::hatch_patterns_window::Event),
-    /// Değişikliğin etkisi (style_impact.rs, docs/adr/0314 §4).
-    StyleImpact(crate::style_impact::Event),
     /// Blok düzenleyici (block_editor.rs, docs/adr/0316 §1).
     BlockEditor(crate::block_editor::Event),
     /// The open drawings' tabs (doc_tabs.rs, docs/adr/0351 §3).
@@ -520,10 +500,6 @@ pub enum Message {
     MeasureBox(crate::measure_box::Event),
     /// Katman durumları's window and Katman durumları ▾ (layer_states.rs).
     LayerStates(crate::layer_states::Event),
-    /// Görünümler's window (views.rs, docs/adr/0285 §1).
-    Views(crate::views::Event),
-    /// An event of Kırmızı kot önerisi (propose_window.rs, plan/road.md Y25).
-    Propose(crate::propose_window::Event),
     /// Resim olarak kaydet from a window's picture (picture.rs, docs/adr/0937): where it goes is asked.
     SavePicture(kentos_ui::widget::picture::Saved),
     /// The picture written (its path and size), or why not; none when the file was not chosen.

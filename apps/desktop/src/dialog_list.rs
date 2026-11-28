@@ -10,4 +10,10 @@ pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::open_report_window::WINDOW,
     &crate::exchange_check_window::WINDOW,
     &crate::catalog_report_window::WINDOW,
+    &crate::drawing_standard::WINDOW,
+    &crate::line_types_window::WINDOW,
+    &crate::hatch_patterns_window::WINDOW,
+    &crate::style_impact::WINDOW,
+    &crate::views::WINDOW,
+    &crate::propose_window::WINDOW,
 ];

@@ -498,7 +498,7 @@ impl App {
         let Some(w) = &self.views_window else {
             return iced::widget::text("").into();
         };
-        let m = |e: Event| Message::Views(e);
+        let m = |e: Event| crate::views::msg(e);
         let r = &w.recipe;
         let settings = self.document.as_ref().map(|d| d.model.settings());
         let levels: Vec<(String, String)> = settings

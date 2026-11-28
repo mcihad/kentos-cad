@@ -155,12 +155,12 @@ pub fn by_command(id: &str) -> Option<&'static dyn DialogWindow> {
 
 impl App {
     /// Puts a window on screen.
-    pub(crate) fn show(&mut self, window: &'static dyn DialogWindow) {
+    pub fn show(&mut self, window: &'static dyn DialogWindow) {
         self.dialog = Some(Dialog::Own(Shown(window)));
     }
 
     /// Whether `window` is the one on screen.
-    pub(crate) fn shows(&self, window: &'static dyn DialogWindow) -> bool {
+    pub fn shows(&self, window: &'static dyn DialogWindow) -> bool {
         self.dialog == Some(Dialog::Own(Shown(window)))
     }
 

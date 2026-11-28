@@ -99,7 +99,7 @@ fn findings(app: &mut App) {
     drawn(app);
     run(app, "standards.check");
     // The first finding pressed: its whole message under the table, its layer chosen in Katmanlar.
-    let _ = app.update(Message::DrawingStandard(
+    let _ = app.update(crate::drawing_standard::msg(
         crate::drawing_standard::Event::Pick(0),
     ));
 }
@@ -110,17 +110,17 @@ fn accepted(app: &mut App) {
     use crate::drawing_standard::Event as E;
     drawn(app);
     run(app, "standards.check");
-    let _ = app.update(Message::DrawingStandard(E::Pick(0)));
-    let _ = app.update(Message::DrawingStandard(E::Reason("Müşteri duvarların kırmızı basılmasını istedi.".into())));
-    let _ = app.update(Message::DrawingStandard(E::Accept));
-    let _ = app.update(Message::DrawingStandard(E::Pick(0)));
+    let _ = app.update(crate::drawing_standard::msg(E::Pick(0)));
+    let _ = app.update(crate::drawing_standard::msg(E::Reason("Müşteri duvarların kırmızı basılmasını istedi.".into())));
+    let _ = app.update(crate::drawing_standard::msg(E::Accept));
+    let _ = app.update(crate::drawing_standard::msg(E::Pick(0)));
 }
 
 fn reasoning(app: &mut App) {
     use crate::drawing_standard::Event as E;
     accepted(app);
-    let _ = app.update(Message::DrawingStandard(E::Pick(1)));
-    let _ = app.update(Message::DrawingStandard(E::Reason("Kurumun eski paftalarıyla aynı kalsın.".into())));
+    let _ = app.update(crate::drawing_standard::msg(E::Pick(1)));
+    let _ = app.update(crate::drawing_standard::msg(E::Reason("Kurumun eski paftalarıyla aynı kalsın.".into())));
 }
 
 /// After Uygula: the standard's layers in Katmanlar, what is left (the furniture's name, the dotted axis, the
@@ -128,7 +128,7 @@ fn reasoning(app: &mut App) {
 fn applied(app: &mut App) {
     drawn(app);
     run(app, "standards.apply");
-    let _ = app.update(Message::DrawingStandard(
+    let _ = app.update(crate::drawing_standard::msg(
         crate::drawing_standard::Event::Apply,
     ));
 }

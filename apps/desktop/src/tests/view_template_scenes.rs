@@ -42,7 +42,7 @@ fn followed(app: &mut App) {
 fn window(app: &mut App) {
     followed(app);
     let _ = app.update(Message::Run("view.namedViews"));
-    let _ = app.update(Message::Views(crate::views::Event::Choose("Zemin uygulama".into())));
+    let _ = app.update(crate::views::msg(crate::views::Event::Choose("Zemin uygulama".into())));
 }
 
 /// The window with a view of its own: Siyah beyaz and the pens.
@@ -55,8 +55,8 @@ fn pens(app: &mut App) {
                "mono": true, "pens": [{"of": "walls", "weight": 0.7}, {"of": "blocks", "weight": 0.13}]}}}),
     );
     let _ = app.update(Message::Run("view.namedViews"));
-    let _ = app.update(Message::Views(crate::views::Event::Choose("Zemin mobilya".into())));
-    let _ = app.update(Message::Views(crate::views::Event::TemplateName("Sunum 1:100".into())));
+    let _ = app.update(crate::views::msg(crate::views::Event::Choose("Zemin mobilya".into())));
+    let _ = app.update(crate::views::msg(crate::views::Event::TemplateName("Sunum 1:100".into())));
 }
 
 /// The sheet in front drawn by the template in black and white.
@@ -132,10 +132,10 @@ mod tests {
         let r = app.recipe_draft("Zemin uygulama");
         assert!(r.template.is_some(), "it follows Uygulama 1:50");
         // Leave the template: its fields stay.
-        let _ = app.update(Message::Views(Event::RecipeTemplate(None)));
-        let _ = app.update(Message::Views(Event::RecipeMono(true)));
-        let _ = app.update(Message::Views(Event::RecipePen(PenCategory::Walls, Some(5))));
-        let _ = app.update(Message::Views(Event::RecipeApply));
+        let _ = app.update(crate::views::msg(Event::RecipeTemplate(None)));
+        let _ = app.update(crate::views::msg(Event::RecipeMono(true)));
+        let _ = app.update(crate::views::msg(Event::RecipePen(PenCategory::Walls, Some(5))));
+        let _ = app.update(crate::views::msg(Event::RecipeApply));
         let r = app.recipe_draft("Zemin uygulama");
         assert_eq!(r.template, None);
         assert_eq!(r.scale, Some(50));
@@ -143,14 +143,14 @@ mod tests {
         assert_eq!(r.pen(PenCategory::Walls).and_then(|p| p.weight), Some(0.7));
         assert_eq!(r.pen(PenCategory::Hatches).and_then(|p| p.color.clone()).as_deref(), Some("#a0a0a0"));
         // Keep it as a template.
-        let _ = app.update(Message::Views(Event::TemplateName("Sunum".into())));
-        let _ = app.update(Message::Views(Event::TemplateSave));
+        let _ = app.update(crate::views::msg(Event::TemplateName("Sunum".into())));
+        let _ = app.update(crate::views::msg(Event::TemplateSave));
         let t = app.view_templates().iter().find(|t| t.name == "Sunum").cloned().expect("saved");
         assert!(t.recipe.mono && t.recipe.level.is_none() && !t.recipe.crop);
         // Follow it again.
         let i = app.view_templates().iter().position(|x| x.name == "Sunum").expect("listed");
-        let _ = app.update(Message::Views(Event::RecipeTemplate(Some(i))));
-        let _ = app.update(Message::Views(Event::RecipeApply));
+        let _ = app.update(crate::views::msg(Event::RecipeTemplate(Some(i))));
+        let _ = app.update(crate::views::msg(Event::RecipeApply));
         let r = app.recipe_draft("Zemin uygulama");
         assert_eq!(r.template.as_deref(), Some(t.id.as_str()));
         assert_eq!(r.level.as_ref().map(|l| l.id.as_str()), Some("zemin"), "the level stays the view's");

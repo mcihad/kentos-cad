@@ -64,7 +64,7 @@ fn named_views(app: &mut App) {
     app.viewport.camera.zoom_at(2.5, 300.0, 300.0);
     app.save_view("112/3 yakın");
     run(app, "view.namedViews");
-    let _ = app.update(Message::Views(crate::views::Event::Choose(
+    let _ = app.update(crate::views::msg(crate::views::Event::Choose(
         "Cadde boyunca".into(),
     )));
 }

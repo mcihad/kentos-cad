@@ -307,6 +307,11 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     `x_view`, `x_control`, başlık sabiti) betikle taşınır; pencerenin durumu `App`'te kalabilir (`state()` öntanımlı
     olarak “yok” der), böylece durumu başka dosyaların okuduğu pencereler de arayüze geçebilir. Dört pencerenin
     sınamaları, izler ve masaüstünün tamamı yeşil; Dışa aktarma kaybı denetimi'nin resmi çekildi ve bakıldı.
+  - **Üçüncü öbek (aynı gün):** altı pencere daha (Çizim standardı, Çizgi tipleri, Tarama desenleri, Stil etkisi,
+    Görünümler, Boy kesit önerisi); `Dialog` 88 koldan 78'e indi. Modül paketlerinin sınamaları bu pencerelere
+    ileti gönderdiği için pencerenin `msg`'si ve `App::show`, `shows` dışa açıktır; ekrandaki pencere desenle değil
+    `app.shows(&WINDOW)` ile sorulur (statik, desende yazılamaz). Taşıma betiği taşıma süresince depodadır
+    (`scripts/dev/dialog_move.py`). Çizgi tipleri penceresinin resmi çekildi ve bakıldı.
   - **Kalan:** `Dialog`'un kalan kolları ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
     gruplaması (BK-31) bu arayüzle birlikte yeniden değerlendirilir: pencere kabuğa hiç yazılmıyorsa gruplamaya
     gerek kalmayabilir.

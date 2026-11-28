@@ -87,12 +87,12 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("shx-yazi-pencere", |app| {
             drawing(app);
             let _ = app.update(Message::Run("lineTypes.manage"));
-            let _ = app.update(Message::LineTypes(Event::Choose("SU_BIG".into())));
+            let _ = app.update(crate::line_types_window::msg(Event::Choose("SU_BIG".into())));
         }),
         ("shx-yazi-kayip", |app| {
             drawing(app);
             let _ = app.update(Message::Run("lineTypes.manage"));
-            let _ = app.update(Message::LineTypes(Event::Choose("SU_KAYIP".into())));
+            let _ = app.update(crate::line_types_window::msg(Event::Choose("SU_KAYIP".into())));
         }),
     ]
 }

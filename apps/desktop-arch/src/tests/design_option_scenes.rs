@@ -140,7 +140,7 @@ fn recipe(app: &mut App) {
         json!({"edit": {"kind": "recipe", "name": "Mutfak B", "recipe": {"level": {"id": "zemin"}, "options": [{"set": "mutfak", "option": "b"}]}}}),
     );
     let _ = app.update(Message::Run("view.namedViews"));
-    let _ = app.update(Message::Views(crate::views::Event::Choose(
+    let _ = app.update(crate::views::msg(crate::views::Event::Choose(
         "Mutfak B".into(),
     )));
 }
@@ -213,7 +213,7 @@ fn combos_recipe(app: &mut App) {
         json!({"edit": {"kind": "recipe", "name": "Teklif 2", "recipe": {"level": {"id": "zemin"}, "combo": "teklif-2"}}}),
     );
     let _ = app.update(Message::Run("view.namedViews"));
-    let _ = app.update(Message::Views(crate::views::Event::Choose(
+    let _ = app.update(crate::views::msg(crate::views::Event::Choose(
         "Teklif 2".into(),
     )));
 }
@@ -346,9 +346,11 @@ mod tests {
             json!({"edit": {"kind": "save", "name": "Teklif", "center": {"x": 3.0, "y": 2.0}, "width": 8.0, "height": 6.0}}),
         );
         let _ = app.update(Message::Run("view.namedViews"));
-        let _ = app.update(Message::Views(crate::views::Event::Choose("Teklif".into())));
-        let _ = app.update(Message::Views(crate::views::Event::RecipeCombo(Some(1))));
-        let _ = app.update(Message::Views(crate::views::Event::RecipeApply));
+        let _ = app.update(crate::views::msg(crate::views::Event::Choose(
+            "Teklif".into(),
+        )));
+        let _ = app.update(crate::views::msg(crate::views::Event::RecipeCombo(Some(1))));
+        let _ = app.update(crate::views::msg(crate::views::Event::RecipeApply));
         assert_eq!(
             app.recipe_draft("Teklif").combo.as_deref(),
             Some("teklif-2")
@@ -411,14 +413,14 @@ mod tests {
             json!({"edit": {"kind": "save", "name": "Mutfak B", "center": {"x": 3.0, "y": 2.0}, "width": 8.0, "height": 6.0}}),
         );
         let _ = app.update(Message::Run("view.namedViews"));
-        let _ = app.update(Message::Views(crate::views::Event::Choose(
+        let _ = app.update(crate::views::msg(crate::views::Event::Choose(
             "Mutfak B".into(),
         )));
-        let _ = app.update(Message::Views(crate::views::Event::RecipeOption(
+        let _ = app.update(crate::views::msg(crate::views::Event::RecipeOption(
             0,
             Some(1),
         )));
-        let _ = app.update(Message::Views(crate::views::Event::RecipeApply));
+        let _ = app.update(crate::views::msg(crate::views::Event::RecipeApply));
         let r = app.recipe_draft("Mutfak B");
         assert_eq!(
             r.options,

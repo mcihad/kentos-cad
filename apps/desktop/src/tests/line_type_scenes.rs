@@ -12,7 +12,7 @@
 
 use serde_json::{Value, json};
 
-use crate::app::{App, Message};
+use crate::app::App;
 use crate::files_testing::make_cad;
 use crate::line_types_window::Event;
 use crate::tools_scenes::{E, N, Objects, click, hover, layer, open_edited, run};
@@ -112,11 +112,11 @@ fn drawn(app: &mut App, loaded: bool, own: bool) {
 fn window(app: &mut App) {
     drawn(app, false, false);
     run(app, "lineTypes.manage");
-    let _ = app.update(Message::LineTypes(Event::Loaded(Some((
+    let _ = app.update(crate::line_types_window::msg(Event::Loaded(Some((
         "ornek.lin".into(),
         LIN.into(),
     )))));
-    let _ = app.update(Message::LineTypes(Event::Choose("GAZ".into())));
+    let _ = app.update(crate::line_types_window::msg(Event::Choose("GAZ".into())));
 }
 
 /// The plan drawn with the file's types.

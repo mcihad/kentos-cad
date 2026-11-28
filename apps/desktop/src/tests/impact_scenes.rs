@@ -46,7 +46,7 @@ fn opened(app: &mut App) {
 
 fn layer(app: &mut App) {
     opened(app);
-    let _ = app.update(Message::StyleImpact(crate::style_impact::Event::Open(
+    let _ = app.update(crate::style_impact::msg(crate::style_impact::Event::Open(
         kentos_commands::ImpactTarget::Layer,
         "duvar".into(),
     )));
@@ -55,10 +55,10 @@ fn layer(app: &mut App) {
 fn line_type(app: &mut App) {
     opened(app);
     run(app, "lineTypes.manage");
-    let _ = app.update(Message::LineTypes(crate::line_types_window::Event::Choose(
+    let _ = app.update(crate::line_types_window::msg(crate::line_types_window::Event::Choose(
         "EKSEN".into(),
     )));
-    let _ = app.update(Message::StyleImpact(crate::style_impact::Event::Open(
+    let _ = app.update(crate::style_impact::msg(crate::style_impact::Event::Open(
         kentos_commands::ImpactTarget::LineType,
         "EKSEN".into(),
     )));

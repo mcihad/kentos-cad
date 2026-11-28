@@ -65,7 +65,7 @@ fn rooms(app: &mut App) {
 /// The office's patterns taken in through Tarama desenleri.
 fn take_in(app: &mut App) {
     run(app, "hatchPatterns.manage");
-    let _ = app.update(Message::HatchPatterns(Event::Loaded(Some((
+    let _ = app.update(crate::hatch_patterns_window::msg(Event::Loaded(Some((
         "ofis.pat".to_owned(),
         OFFICE_PAT.to_owned(),
     )))));
@@ -75,7 +75,7 @@ fn take_in(app: &mut App) {
 fn window(app: &mut App) {
     rooms(app);
     take_in(app);
-    let _ = app.update(Message::HatchPatterns(Event::Choose("CIM".into())));
+    let _ = app.update(crate::hatch_patterns_window::msg(Event::Choose("CIM".into())));
 }
 
 /// ANSI31 at Ölçek 6 from each room's own bottom left corner: their lines break at the shared wall.
@@ -118,7 +118,7 @@ fn origin(app: &mut App) {
 fn annotative(app: &mut App) {
     rooms(app);
     take_in(app);
-    let _ = app.update(Message::HatchPatterns(Event::Close));
+    let _ = app.update(crate::hatch_patterns_window::msg(Event::Close));
     app.memory.hatch_user = Some(0);
     app.memory.hatch_scale = 4.0;
     app.memory.hatch_annotative = true;
@@ -141,7 +141,7 @@ fn annotative(app: &mut App) {
 fn with_patterns(app: &mut App) {
     rooms(app);
     take_in(app);
-    let _ = app.update(Message::HatchPatterns(Event::Close));
+    let _ = app.update(crate::hatch_patterns_window::msg(Event::Close));
     app.memory.hatch_user = Some(1);
     app.command_expanded = true;
     run(app, "tool.hatch");

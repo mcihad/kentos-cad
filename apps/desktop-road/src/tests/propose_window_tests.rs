@@ -1,7 +1,7 @@
 //! Kırmızı kot önerisi (propose_window.rs, plan/road.md Y25): the window reads `road.profiles.propose` as the shared
 //! cases do and writes the proposal as a new profile.
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::propose_window::Event as W;
 use crate::road;
 use crate::road::RoadState;
@@ -30,14 +30,14 @@ fn propose_app() -> App {
 }
 
 fn send(app: &mut App, e: W) {
-    let _ = app.update(Message::Propose(e));
+    let _ = app.update(crate::propose_window::msg(e));
 }
 
 #[test]
 fn the_window_proposes_and_writes_a_profile() {
     let mut app = propose_app();
     let _ = app.update(Message::Run("profile.propose"));
-    assert!(matches!(app.dialog, Some(Dialog::Propose)));
+    assert!(app.shows(&crate::propose_window::WINDOW));
     send(&mut app, W::Profile("b-4".into()));
     send(&mut app, W::Ends(true));
     send(&mut app, W::Preview);
@@ -201,7 +201,7 @@ fn screens_crossings() {
             .expect("writes the picture");
         println!("{}", file.display());
         // The same profile in Boykesit: its line as it is, the culvert short.
-        let _ = app.update(Message::Propose(W::Close));
+        let _ = app.update(crate::propose_window::msg(W::Close));
         let _ = app.update(Message::Run("profile.editor"));
         let rows = app
             .modules

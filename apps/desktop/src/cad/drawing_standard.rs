@@ -20,7 +20,8 @@ use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::{Dialog as Frame, Elided, VirtualList};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
 
@@ -159,8 +160,37 @@ fn invalid_identity(document: &ProjectStandardDocument) -> Option<(String, Strin
     Some((value.get("id")?.as_str()?.to_owned(), document.text.clone()))
 }
 
-fn msg(event: Event) -> Message {
-    Message::DrawingStandard(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct DrawingStandardWindow;
+pub static WINDOW: DrawingStandardWindow = DrawingStandardWindow;
+
+impl DialogWindow for DrawingStandardWindow {
+    fn id(&self) -> &'static str {
+        "drawing_standard"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        STANDARD_TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.drawing_standard_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.drawing_standard_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.drawing_standard_control(control)
+    }
 }
 
 /// A finding's kind in a few words.
@@ -315,7 +345,7 @@ impl App {
             chosen: None,
             reason: String::new(),
         });
-        self.dialog = Some(Dialog::DrawingStandard);
+        self.show(&WINDOW);
         self.refresh_standard();
     }
 

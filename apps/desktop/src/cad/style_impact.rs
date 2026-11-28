@@ -11,7 +11,8 @@ use kentos_native_application::{ExecutionContext, styles_impact};
 use kentos_ui::widget::Dialog as Frame;
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
+use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
 use kentos_interaction::Level;
@@ -34,8 +35,37 @@ pub enum Event {
     Close,
 }
 
-fn msg(event: Event) -> Message {
-    Message::StyleImpact(event)
+pub fn msg(e: Event) -> Message {
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct StyleImpactWindow;
+pub static WINDOW: StyleImpactWindow = StyleImpactWindow;
+
+impl DialogWindow for StyleImpactWindow {
+    fn id(&self) -> &'static str {
+        "style_impact"
+    }
+
+    fn title(&self, _app: &App) -> String {
+        IMPACT_TITLE.to_owned()
+    }
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {
+        app.style_impact_view()
+    }
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {
+        match event.take::<Event>() {
+            Some(event) => app.style_impact_event(event),
+            None => Task::none(),
+        }
+    }
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {
+        app.style_impact_control(control)
+    }
 }
 
 impl App {
@@ -53,7 +83,7 @@ impl App {
                             target,
                             impact: output,
                         });
-                        self.dialog = Some(Dialog::StyleImpact);
+                        self.show(&WINDOW);
                     }
                     CommandResult::Failed { error }
                     | CommandResult::Conflict { error }

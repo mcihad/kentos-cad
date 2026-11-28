@@ -45,7 +45,7 @@ fn window(app: &mut App) {
     let task = app.update(Message::Sheet(kentos_sheet_ui::Message::Tab(0)));
     crate::files_testing::drive(app, task);
     let _ = app.update(Message::Run("view.namedViews"));
-    let _ = app.update(Message::Views(crate::views::Event::Choose("Banyo detay".into())));
+    let _ = app.update(crate::views::msg(crate::views::Event::Choose("Banyo detay".into())));
 }
 
 fn sheet(app: &mut App) {
@@ -132,9 +132,9 @@ mod tests {
         let r = app.recipe_draft("Banyo detay");
         assert_eq!(r.detail, Some(WallDetail::Detailed));
         assert!(r.crop);
-        let _ = app.update(Message::Views(Event::RecipeDetail(1)));
-        let _ = app.update(Message::Views(Event::RecipeCrop(false)));
-        let _ = app.update(Message::Views(Event::RecipeApply));
+        let _ = app.update(crate::views::msg(Event::RecipeDetail(1)));
+        let _ = app.update(crate::views::msg(Event::RecipeCrop(false)));
+        let _ = app.update(crate::views::msg(Event::RecipeApply));
         let v = app.named_views().iter().find(|v| v.name == "Banyo detay").cloned().expect("kept");
         let r = v.recipe.expect("a recipe");
         assert_eq!(r.detail, Some(WallDetail::Schematic));

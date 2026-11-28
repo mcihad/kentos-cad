@@ -142,7 +142,7 @@ impl App {
                 .separator()
                 .item(
                     "Değişikliğin etkisi…",
-                    Message::StyleImpact(crate::style_impact::Event::Open(
+                    crate::style_impact::msg(crate::style_impact::Event::Open(
                         kentos_commands::ImpactTarget::Layer,
                         id,
                     )),

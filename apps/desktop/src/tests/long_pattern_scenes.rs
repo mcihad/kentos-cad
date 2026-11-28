@@ -109,7 +109,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("uzun-desen-pencere", |app| {
             opened(app);
             let _ = app.update(Message::Run("lineTypes.manage"));
-            let _ = app.update(Message::LineTypes(Event::Choose("UZUN16".into())));
+            let _ = app.update(crate::line_types_window::msg(Event::Choose("UZUN16".into())));
         }),
     ]
 }

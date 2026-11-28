@@ -63,7 +63,7 @@ fn window(app: &mut App) {
     let task = app.update(Message::Sheet(kentos_sheet_ui::Message::Tab(0)));
     crate::files_testing::drive(app, task);
     let _ = app.update(Message::Run("view.namedViews"));
-    let _ = app.update(Message::Views(crate::views::Event::Choose("Banyo detay".into())));
+    let _ = app.update(crate::views::msg(crate::views::Event::Choose("Banyo detay".into())));
 }
 
 fn frame(app: &mut App) {
@@ -187,7 +187,7 @@ mod tests {
     fn typed_size_and_the_window_s_button() {
         let mut app = crate::files_testing::app_with_drawing();
         window(&mut app);
-        let _ = app.update(Message::Views(crate::views::Event::Crop));
+        let _ = app.update(crate::views::msg(crate::views::Event::Crop));
         assert_eq!(app.session.tool_id(), "viewCrop");
         let before = area(&app);
         let _ = app.submit_line("6x4");

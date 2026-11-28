@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Moves a window of the plain shape onto the shell's window interface (plan/bakim.md BK-30, docs/kilavuz §9.7a): its
+variants of Dialog and Message and its arms in the update, the view, the traces and the command runner go; the
+window's file takes a `WINDOW` that says them, and the list at the crate's root (dialog_list.rs) a row. The window's
+state stays where it is. Plain shape: a unit variant of Dialog, `Message::V(module::Event)`, `fn msg` in the window's
+file, and arms that only call `self.<prefix>_view()`, `_event(event)`, `_control(control)` and a title.
+
+A tool for the move alone: it goes when the last window has moved. After it: cargo fmt, cargo check (an unused
+`Dialog` import, a `Task` not imported), the window's tests and its picture.
+
+    python3 scripts/dev/dialog_move.py Variant module prefix [Variant module prefix …]
+"""
+import re, sys, subprocess
+from pathlib import Path
+R = Path(__file__).resolve().parents[2]
+D = R / 'apps/desktop/src'
+
+def take(text, pattern, what, flags=re.M):
+    m = re.search(pattern, text, flags)
+    assert m, what
+    return text[:m.start()] + text[m.end():], m
+
+def move(variant, module, prefix):
+    files = subprocess.run(['git', 'ls-files', f'apps/desktop/src/*/{module}.rs', f'apps/desktop/src/*/*/{module}.rs'], cwd=R, capture_output=True, text=True).stdout.split()
+    assert len(files) == 1, (module, files)
+    wf = R / files[0]
+    w = wf.read_text()
+    # the shell's arms
+    app = (D / 'shell/app.rs').read_text()
+    app, _ = take(app, r'(?:^    ///[^\n]*\n)*^    ' + variant + r',\n', f'Dialog::{variant}')
+    app, _ = take(app, r'(?:^    ///[^\n]*\n)*^    ' + variant + r'\(crate::' + module + r'::Event\),\n', f'Message::{variant}')
+    (D / 'shell/app.rs').write_text(app)
+    upd = (D / 'shell/app/update.rs').read_text()
+    upd, m = take(upd, r'^\s+Message::' + variant + r'\((\w+)\) => return self\.(\w+)\(\1\),\n', 'the update arm')
+    event_fn = m.group(2)
+    (D / 'shell/app/update.rs').write_text(upd)
+    view = (D / 'shell/view.rs').read_text()
+    view, m = take(view, r'^\s+Asking::' + variant + r' => self\.(\w+)\(\),\n', 'the view arm')
+    view_fn = m.group(1)
+    (D / 'shell/view.rs').write_text(view)
+    ans = (D / 'shell/traces/answers.rs').read_text()
+    ans, m = take(ans, r'^\s+Dialog::' + variant + r' => ([^\n]+),\n', 'the title arm')
+    title = m.group(1).replace(f'crate::{module}::', '').replace('self.', 'app.')
+    ans, m = take(ans, r'^\s+Some\(Dialog::' + variant + r'\) => self\.(\w+)\(control\),\n', 'the control arm')
+    control_fn = m.group(1)
+    (D / 'shell/traces/answers.rs').write_text(ans)
+    cmd = (D / 'shell/app/commands.rs').read_text()
+    opener = re.search(r'^\s+"([A-Za-z0-9_.]+)" => return self\.(open_' + prefix + r')\(\),\n', cmd, re.M)
+    command = None
+    if opener:
+        command, open_fn = opener.group(1), opener.group(2)
+        cmd = cmd[:opener.start()] + cmd[opener.end():]
+        (D / 'shell/app/commands.rs').write_text(cmd)
+    # the window's own file
+    old_msg = re.search(r'fn msg\((\w+): Event\) -> Message \{\n    Message::' + variant + r'\(\1\)\n\}\n', w)
+    assert old_msg, 'fn msg'
+    type_name = ''.join(part.capitalize() for part in prefix.split('_')) + 'Window'
+    opens = (f'''
+    fn command(&self) -> Option<&'static str> {{
+        Some("{command}")
+    }}
+
+    fn open(&self, app: &mut App) -> Task<Message> {{
+        app.{open_fn}()
+    }}
+''' if command else '')
+    block = f'''pub fn msg(e: Event) -> Message {{
+    Message::Dialog(DialogEvent::new(&WINDOW, e))
+}}
+
+/// The window as the shell knows it (dialogs.rs).
+pub struct {type_name};
+pub static WINDOW: {type_name} = {type_name};
+
+impl DialogWindow for {type_name} {{
+    fn id(&self) -> &'static str {{
+        "{prefix}"
+    }}
+{opens}
+    fn title(&self, {'app' if 'app.' in title else '_app'}: &App) -> String {{
+        {title}
+    }}
+
+    fn view<'a>(&self, app: &'a App) -> Element<'a, Message> {{
+        app.{view_fn}()
+    }}
+
+    fn event(&self, app: &mut App, event: DialogEvent) -> Task<Message> {{
+        match event.take::<Event>() {{
+            Some(event) => app.{event_fn}(event),
+            None => Task::none(),
+        }}
+    }}
+
+    fn control(&self, app: &App, control: Control<'_>) -> Result<Option<Message>, String> {{
+        app.{control_fn}(control)
+    }}
+}}
+'''
+    w = w[:old_msg.start()] + block + w[old_msg.end():]
+    w = w.replace(f'Some(Dialog::{variant})', 'Some(Dialog::Own(crate::dialogs::Shown(&WINDOW)))')
+    assert f'Dialog::{variant}' not in w, 'the variant is still named in the window'
+    last_use = [m for m in re.finditer(r'^use [^;]+;\n', w, re.M)][-1]
+    w = w[:last_use.end()] + 'use crate::dialogs::{DialogEvent, DialogWindow};\n' + w[last_use.end():]
+    wf.write_text(w)
+    # every other mention
+    others = [str(f.relative_to(R)) for base in ('apps/desktop/src', 'apps/desktop-arch/src', 'apps/desktop-cbs/src', 'apps/desktop-map/src', 'apps/desktop-road/src', 'apps/kentos-cad') for f in (R / base).rglob('*.rs') if re.search(r'(Dialog|Message|Asking)::' + variant + r'\b', f.read_text())]
+    left = []
+    for f in others:
+        p = R / f
+        t = p.read_text()
+        t2 = re.sub(r'\b(?:crate::app::)?Message::' + variant + r'\(', f'crate::{module}::msg(', t)
+        t2 = re.sub(r'Some\((?:crate::app::)?Dialog::' + variant + r'\)', f'Some(Dialog::Own(crate::dialogs::Shown(&crate::{module}::WINDOW)))', t2)
+        if re.search(r'(Dialog|Message|Asking)::' + variant + r'\b', t2):
+            left.append(f)
+        if t2 != t:
+            p.write_text(t2)
+    lst = D / 'dialog_list.rs'
+    lt = lst.read_text()
+    a = lt.index('pub(crate) static ALL: &[&dyn DialogWindow] = &[')
+    b = lt.index('];', a)
+    rows = [r.strip().rstrip(',') for r in lt[a + len('pub(crate) static ALL: &[&dyn DialogWindow] = &['):b].split(',') if r.strip()]
+    rows.append(f'&crate::{module}::WINDOW')
+    lst.write_text(lt[:a] + 'pub(crate) static ALL: &[&dyn DialogWindow] = &[\n' + ''.join(f'    {r},\n' for r in rows) + lt[b:])
+    print(f'{variant}: command {command}; title {title}; still named by hand in: {left}')
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    for i in range(0, len(args), 3):
+        move(*args[i:i + 3])
