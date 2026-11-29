@@ -348,6 +348,27 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   - **Sonra:** `Dialog`'un kalan kolları ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
     gruplaması (BK-31) bu arayüzle birlikte yeniden değerlendirilir: pencere kabuğa hiç yazılmıyorsa gruplamaya
     gerek kalmayabilir.
+- **BK-30'un sonu (29 Kasım 2026).** Kabuğun kendi pencereleri ve kalan özellik pencereleri de arayüze geçti:
+  stil pencereleri, Yazı ve Ölçü stilleri, Hakkında, Kısayollar, katman silme ve Kaynaktan oku soruları, iki
+  revizyon penceresi, bulutun on bir penceresi (katalog dahil), Kurtarma, Başlangıç, Uygulama ayarları, Eklentiler,
+  aktarım ve Proje. `Dialog` 88 → 7 kol, arayüzde 82 pencere.
+  - **Kapanışlar.** `close_dialog`'daki koşullu kollar pencerenin `closing`'ine (ya da kataloğun `catalog_closed`'ına)
+    aynı sırayla taşındı: üstündeki pencere ya da soru önce gider, pencere kalır (`app.show(&PENCERE)`). Onaylı
+    sorular için `Plain::confirming` eklendi.
+  - **Sayı taşıyan kollar.** Eşleme adayları ve Farkları al hangi görünümün revizyonu için açık olduğunu
+    `Dialog`'un kolunda taşıyordu; bu bölünmüş görünümün durumuna geçti (`Split::asked`).
+  - **Statik desen olamaz.** Altındaki pencereye dönen pencereler ve seçimden dönülen aktarım penceresi pencereyi
+    eşitlikle sorar (`d == Dialog::Own(Shown(&X))`); `match` deseni yazılamaz.
+  - **İç içe türler.** CBS'nin 55, arazi işinin 10, şablon işinin 2 penceresi kendi katmanlarında gruplu kalır; kabuğun
+    onlar için tuttuğu türü başına kollar (izlerin başlığı ve yanıtı, kapanış, Tamam) katmanların kendi işlevlerine
+    taşındı (`gis/gis_windows.rs`, `terrain_work.rs`, `template_work.rs`). Kabuk → CBS bağı 40 → 38, kabuk → CAD
+    77 → 75 dosya.
+  - **Kalan.** `Unsaved(Then)`: Tamam'ı ve Kaydet'i bir görev döndürür, arayüzün `confirmed`'ı döndürmez. `Portal`:
+    masaüstünün portal dosyaları penceresi; sahip portalı yeniden yazarken dokunulmadı.
+  - **Ders.** Taşıma betiği `Dialog as Asking` gibi takma adları görmez; kabuğun bir penceresini anan modül paketi
+    (Mimari) ya da hepsi bir arada programın sınaması onu adıyla sorar (`w.0.id() == "shortcuts"`), çünkü kabuk modülü
+    paketlere açık değildir. Yeni bir kabuk dosyası CAD'in bir işlevini anarsa bağ tabanı aşılır: Hakkında'nın
+    görünümü bu yüzden `view.rs`'te kaldı. Dokunulan iki arayüz metnindeki web atfı kaldırıldı.
 - **BK-32, ikinci adım (29 Kasım 2026): komut satırları ve aileler.** Kabuğun komut çalıştırıcısı (`App::run`, 717
   satır) ön denetimlerden sonra sırası anlam taşıyan 25 adımlık bir zinciri, ardından 246 metin kollu bir eşleşmeyi
   yürütüyordu. Zincirin on adımı “kimlik bu özelliğin listesinde mi” sorusuydu, altısı kimliğe bakarak yanıtlayan

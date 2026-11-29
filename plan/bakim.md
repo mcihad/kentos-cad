@@ -367,7 +367,7 @@ düzenlenir.
 
 ### Aşama 3 — Masaüstü kabuğu
 
-- [~] **BK-30** (C2, C6) Pencere arayüzü: başlık, olay, görünüm, iz denetimi ve kapanış tek nesnede; çekirdek ve
+- [x] **BK-30** (C2, C6) Pencere arayüzü: başlık, olay, görünüm, iz denetimi ve kapanış tek nesnede; çekirdek ve
   modül pencereleri aynı arayüzü kullanır. `ModuleParts`'a öntanımlı gövdeler.
   - [x] `ModuleParts`'ın 27 yönteminden 20'si öntanımlı gövde aldı (komut, panel, sekme yok; kanca bir şey yapmaz;
     işaret, önizleme, izleme yok). Dört modül paketindeki 108 yöntemin 53'ü yalnız bunu yineliyordu ve silindi
@@ -433,10 +433,11 @@ düzenlenir.
     pencere var.
   - Durum (29 Kasım 2026): özellik pencerelerinin 82'si arayüzde; `Dialog` 88 → 7, `Message` 188 → 160 kol. Yeni
     pencere merkezî dosyalara yazılmıyor (C2'nin şikâyeti kapandı).
-  - [ ] Kalan 7 kol (biri arayüzün kendisi, `Own`): masaüstünün portal dosyaları penceresi,
-    kaydedilmemiş değişiklik sorusu (`Unsaved(Then)`, ne yapılacağını taşır); iç içe türler artık kabukta türü
-    başına kol tutmuyor (görünüm, başlık, iz yanıtı, kapanış kendi katmanlarında), iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
-    `Module`. Modül pencereleri de aynı arayüze geçince `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar.
+  - Kalan 7 kol, gerekçesiyle: `Own` (arayüzün kendisi); `Gis`, `TerrainWork`, `TemplateWork`, `Module` (iç içe
+    türler; kabukta türü başına kol tutmazlar, görünüm, başlık, iz yanıtı ve kapanış kendi katmanlarındadır);
+    `Unsaved(Then)` (Tamam'ı ve Kaydet'i bir görev döndürür, arayüzün `confirmed`'ı döndürmez; ne yapılacağını taşır);
+    `Portal` (masaüstünün portal dosyaları penceresi; sahip portalı yeniden yazarken dokunulmadı, 29 Kasım 2026).
+    Modül pencereleri de arayüze geçerse `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar (ayrı iş).
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
   - **Ertelendi; karar sahibin (29 Kasım 2026, ADR 9400).** BK-30, 32 ve 33'ten sonra ölçüm: `App` 230 alan (59'u CAD
     katmanının türü, 33'ü pencere durumu), `Message` 160 kol (40'ı CAD), `Dialog` 35 kol (2'si CAD). Yeni pencere,
