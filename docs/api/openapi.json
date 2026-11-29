@@ -431,7 +431,7 @@
       },
       "AltUnits": {
         "additionalProperties": false,
-        "description": "An alternate unit written after the value in brackets (AutoCAD's DIMALT): `2.500 [2500]`.",
+        "description": "An alternate unit written after the value in brackets: `2.500 [2500]`.",
         "properties": {
           "decimals": {
             "description": "Its decimals; absent: the project's length decimals.",
@@ -1004,7 +1004,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -1377,6 +1377,17 @@
               "$ref": "#/components/schemas/ArchAuditException"
             },
             "type": "array"
+          },
+          "colorPlan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ColorPlan"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mahal renk planı (docs/adr/8176; `.kcad` Mimari data 44): the plan's rooms filled by a scheme's colours. Absent:\nnone."
           },
           "cutHeight": {
             "description": "The plan's cut height above each level's floor, metres (docs/adr/8012, KCAD 217): what crosses it is cut, a\nwindow over it is seen from above, dashed; absent: [`crate::PLAN_CUT_HEIGHT`] (1.10). A new Mimari project\nwrites 1.20 (İTÜ, Teknik Çizim İlkeleri: 1.20–1.50).",
@@ -1967,7 +1978,7 @@
             "type": "object"
           },
           {
-            "description": "Kopyala's Dizi (docs/adr/0291; AutoCAD COPY's Array): `count` places along the displacement (`dx`,\n`dy`), 2 to 10 000, the originals at the first: the copy `k` moves `k·(dx, dy)`; with `fit` the last one\nmoves the whole displacement and the others share it, the copy `k` moving `k·(dx, dy) / (count − 1)`.",
+            "description": "Kopyala's Dizi (docs/adr/0291): `count` places along the displacement (`dx`,\n`dy`), 2 to 10 000, the originals at the first: the copy `k` moves `k·(dx, dy)`; with `fit` the last one\nmoves the whole displacement and the others share it, the copy `k` moving `k·(dx, dy) / (count − 1)`.",
             "properties": {
               "count": {
                 "format": "uint32",
@@ -2514,6 +2525,17 @@
               "null"
             ]
           },
+          "covering": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Covering"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A profile (docs/adr/8173): a band covering a wall — a facade moulding (silme), a coping (harpuşta) — written as\nan `IfcCovering` of its type; absent: the frame's beam. It stands at its base (`baseOffset`) and is no\nstructure: walls, columns and slabs do not stop at it, the frame's joins pass it by."
+          },
           "height": {
             "description": "Its height (kiriş yüksekliği), metres: its top to its underside, the slab within it (TBDY 2018 7.4.1.1 b).",
             "format": "double",
@@ -2678,7 +2700,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -2693,12 +2715,26 @@
       },
       "BeamRole": {
         "description": "What a beam is (docs/adr/8041 §3): a beam of the frame (kiriş), a lintel over an opening (lento, TBDY 2018 11.5.3) or\na bond beam in a wall (hatıl, TBDY 2018 7.12, 11.3.7).",
-        "enum": [
-          "beam",
-          "lintel",
-          "bondBeam"
-        ],
-        "type": "string"
+        "oneOf": [
+          {
+            "enum": [
+              "beam",
+              "lintel",
+              "bondBeam"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "padFooting",
+            "description": "A pad footing (tekil temel, `IfcFooting` PAD_FOOTING; docs/adr/8172).",
+            "type": "string"
+          },
+          {
+            "const": "stripFooting",
+            "description": "A strip footing (sürekli temel, `IfcFooting` STRIP_FOOTING; docs/adr/8172).",
+            "type": "string"
+          }
+        ]
       },
       "BlendMode": {
         "description": "How a layer's picture meets what is under it (docs/adr/0226 §4: the W3C's\nseparable blending modes, and addition).",
@@ -3798,7 +3834,7 @@
       },
       "CadParameter": {
         "additionalProperties": false,
-        "description": "A named parameter: a dimensional constraint's own, or the user's (AutoCAD's user parameter).",
+        "description": "A named parameter: a dimensional constraint's own, or the user's.",
         "properties": {
           "description": {
             "type": "string"
@@ -4772,7 +4808,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -4942,6 +4978,34 @@
           "bounds"
         ],
         "type": "object"
+      },
+      "ColorPlan": {
+        "additionalProperties": false,
+        "description": "A colour plan: its scheme.",
+        "properties": {
+          "scheme": {
+            "$ref": "#/components/schemas/ColorScheme"
+          }
+        },
+        "required": [
+          "scheme"
+        ],
+        "type": "object"
+      },
+      "ColorScheme": {
+        "description": "What a colour plan colours the rooms by.",
+        "oneOf": [
+          {
+            "const": "usage",
+            "description": "Kullanım: the room's use as written, else the group its name reads as (oturma, yatma, ıslak hacim …).",
+            "type": "string"
+          },
+          {
+            "const": "unit",
+            "description": "Bağımsız bölüm: the program's unit the room belongs to (a flat, a common area, an outdoor area).",
+            "type": "string"
+          }
+        ]
       },
       "ColumnAnchor": {
         "description": "Which of a column's nine points its `at` is (docs/adr/0725 §2), the reference axis of the column's core: on its\nbox before its turn, left and right across its width, bottom and top along its depth.",
@@ -5215,7 +5279,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -5436,7 +5500,7 @@
             "$ref": "#/components/schemas/ConstraintId"
           },
           "reference": {
-            "description": "A dimensional constraint that only measures (AutoCAD's reference constraint): it never moves anything and its\nparameter, read-only, takes the measured value.",
+            "description": "A dimensional constraint that only measures: it never moves anything and its\nparameter, read-only, takes the measured value.",
             "type": "boolean"
           },
           "rule": {
@@ -5455,7 +5519,7 @@
         "type": "string"
       },
       "ConstraintRule": {
-        "description": "What a constraint holds. The geometric kinds come first in the order AutoCAD's toolbar has them; the\ndimensional ones name the parameter that gives (or, for a reference constraint, takes) their value.",
+        "description": "What a constraint holds. The geometric kinds come first in the toolbar's order; the\ndimensional ones name the parameter that gives (or, for a reference constraint, takes) their value.",
         "oneOf": [
           {
             "additionalProperties": false,
@@ -5976,7 +6040,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -7562,7 +7626,7 @@
       },
       "DimensionBreak": {
         "additionalProperties": false,
-        "description": "A gap in one of a dimension's lines where another object crosses it (AutoCAD's DIMBREAK), at the fraction `t` of\nthe line; its width the options' `breakSize`.",
+        "description": "A gap in one of a dimension's lines where another object crosses it, at the fraction `t` of\nthe line; its width the options' `breakSize`.",
         "properties": {
           "line": {
             "$ref": "#/components/schemas/BreakLine"
@@ -8007,7 +8071,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           },
           "za": {
             "description": "Slope: the two points' elevations, metres (docs/adr/0147).",
@@ -8039,7 +8103,7 @@
         "type": "object"
       },
       "DimensionFit": {
-        "description": "Where the value goes when it does not fit between the extension lines (AutoCAD's DIMATFIT and DIMTIX): absent,\nalways between them.",
+        "description": "Where the value goes when it does not fit between the extension lines: absent,\nalways between them.",
         "oneOf": [
           {
             "const": "auto",
@@ -8288,7 +8352,7 @@
             ]
           },
           "breakSize": {
-            "description": "A break's width, times the value's height, over 0; absent: 1 (AutoCAD's DIMBREAK size).",
+            "description": "A break's width, times the value's height, over 0; absent: 1.",
             "format": "double",
             "type": [
               "number",
@@ -8315,10 +8379,10 @@
                 "type": "null"
               }
             ],
-            "description": "Feet and inches in an inch or foot unit (AutoCAD's DIMLUNIT, docs/adr/0262 §2); absent: the project's, unless\nthe dimension names its own unit."
+            "description": "Feet and inches in an inch or foot unit; absent: the project's, unless\nthe dimension names its own unit."
           },
           "round": {
-            "description": "Lengths and coordinates rounded to this increment, metres, over 0 (AutoCAD's DIMRND).",
+            "description": "Lengths and coordinates rounded to this increment, metres, over 0.",
             "format": "double",
             "type": [
               "number",
@@ -8965,7 +9029,7 @@
             ]
           },
           "textStyle": {
-            "description": "The project text style its value is written in, by its name (AutoCAD's DIMTXSTY, docs/adr/1023): when that\nstyle's font is an embedded SHX file, the font draws the value; otherwise `font` stays the value's typeface\n(a DXF's reader sets both). Schema 186.",
+            "description": "The project text style its value is written in, by its name: when that\nstyle's font is an embedded SHX file, the font draws the value; otherwise `font` stays the value's typeface\n(a DXF's reader sets both). Schema 186.",
             "type": [
               "string",
               "null"
@@ -9001,7 +9065,7 @@
       },
       "DimensionTolerance": {
         "additionalProperties": false,
-        "description": "A tolerance (AutoCAD's DIMTOL and DIMLIM), metres; lengths and coordinates only.",
+        "description": "A tolerance, metres; lengths and coordinates only.",
         "properties": {
           "decimals": {
             "description": "Its decimals; absent: the value's.",
@@ -9039,7 +9103,7 @@
         "type": "object"
       },
       "DimensionZeros": {
-        "description": "Which zeros the number leaves out (AutoCAD's DIMZIN).",
+        "description": "Which zeros the number leaves out.",
         "oneOf": [
           {
             "enum": [
@@ -10259,17 +10323,29 @@
         "type": "object"
       },
       "DrawingFont": {
-        "description": "The typeface of the text that is part of the drawing (text objects,\ndimension values, labels; `app/appearance.ts` DRAWING_FONTS), bundled with\nthe app. A project setting: everyone who opens the project sees the same\nletters. Files written before it have none (Barlow).",
-        "enum": [
-          "barlow",
-          "arimo",
-          "overpass",
-          "quicksand",
-          "architects-daughter",
-          "courier-prime",
-          "plex-mono"
+        "anyOf": [
+          {
+            "enum": [
+              "barlow",
+              "arimo",
+              "overpass",
+              "quicksand",
+              "architects-daughter",
+              "courier-prime",
+              "plex-mono",
+              "arial",
+              "times-new-roman"
+            ],
+            "type": "string"
+          },
+          {
+            "description": "Yazı tipi klasöründeki bir ailenin adı (Roboto).",
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          }
         ],
-        "type": "string"
+        "description": "KentOS'un yüzlerinden biri ya da yazı tipi klasöründeki bir ailenin adı."
       },
       "DrawingUnit": {
         "description": "The unit a local project's lengths are typed and read in (docs/adr/0165 §2).\nGeometry stays in metres: the unit is where the user meets the numbers\n(typed and shown lengths, coordinates and areas, DXF's `$INSUNITS`). A\nproject with a coordinate system has the system's unit.",
@@ -10574,7 +10650,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -10955,6 +11031,20 @@
             "properties": {
               "kind": {
                 "const": "slab",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "$ref": "#/components/schemas/MassEntity",
+            "description": "A mass (docs/adr/8178): a massing study's prism, its footprint, bottom and height; never a building element.",
+            "properties": {
+              "kind": {
+                "const": "mass",
                 "type": "string"
               }
             },
@@ -14514,7 +14604,7 @@
       },
       "GeorefPoint": {
         "additionalProperties": false,
-        "description": "A control or check point: a pixel of the source (column, row; pixel corners, 0, 0 the upper left corner of the\nupper left pixel, as GDAL's GCPs) and where it is (`target`, in the record's `srid`).",
+        "description": "A control or check point: a pixel of the source (column, row; pixel corners, 0, 0 the upper left corner of the\nupper left pixel, as ground control points are given) and where it is (`target`, in the record's `srid`).",
         "properties": {
           "check": {
             "description": "A check point: kept out of the fit; its error says how good the fit is where no control point is.",
@@ -14956,7 +15046,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -15404,7 +15494,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -15524,7 +15614,7 @@
                 "type": "null"
               }
             ],
-            "description": "Where its lines are anchored in the world (docs/adr/0331 §2; AutoCAD's HPORIGIN): every family goes through\nit as the definition says instead of through the world's origin. Absent: the world's origin.",
+            "description": "Where its lines are anchored in the world (docs/adr/0331 §2): every family goes through\nit as the definition says instead of through the world's origin. Absent: the world's origin.",
             "x-unit": "length"
           },
           "scale": {
@@ -16403,7 +16493,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -16659,7 +16749,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           },
           "yScale": {
             "description": "The factor along the definition's y axis when it is not `scale` (docs/adr/0315 §3), positive and finite;\nabsent: `scale`. A negative factor of a DXF is a mirror and a turn here.",
@@ -17470,7 +17560,7 @@
         "type": "object"
       },
       "LabelOverlap": {
-        "description": "Whether a label may cover another (QGIS's three).",
+        "description": "Whether a label may cover another.",
         "oneOf": [
           {
             "const": "never",
@@ -19144,7 +19234,7 @@
         "type": "object"
       },
       "LeaderArrow": {
-        "description": "A leader's arrowhead other than the filled triangle (Dolu üçgen,\nAutoCAD's Closed filled), which is no value but the field's absence: a\nleader has one spelling (docs/adr/0146 §1). The first three are the\nfirst leaders'; the others AutoCAD's arrowheads (docs/adr/0205 §7, `.kcad`\nschema 30).",
+        "description": "A leader's arrowhead other than the filled triangle (Dolu üçgen,\nClosed filled), which is no value but the field's absence: a\nleader has one spelling (docs/adr/0146 §1). The first three are the\nfirst leaders'; the others the DXF arrowheads (docs/adr/0205 §7, `.kcad`\nschema 30).",
         "oneOf": [
           {
             "const": "open",
@@ -19434,7 +19524,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -19738,7 +19828,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           },
           "za": {
             "description": "The start's elevation, m; absent = none (docs/adr/0142).",
@@ -20211,6 +20301,174 @@
             "type": "array"
           }
         },
+        "type": "object"
+      },
+      "MassEntity": {
+        "description": "A mass: its base and its own fields.",
+        "properties": {
+          "arch": {
+            "$ref": "#/components/schemas/ArchInfo"
+          },
+          "attachments": {
+            "description": "The photos and documents it carries, in their order (docs/adr/0225\n§1); none on a block's objects.",
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            },
+            "type": "array"
+          },
+          "attrs": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
+            "type": "object"
+          },
+          "byLayer": {
+            "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
+            "items": {
+              "$ref": "#/components/schemas/LookPart"
+            },
+            "type": "array"
+          },
+          "color": {
+            "description": "Colour override; absent = the layer's colour (\"katmana göre\").",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "description": "Its height, metres: above 0, at most 300.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "length"
+          },
+          "id": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "id"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "labelPins": {
+            "description": "Its labels moved, turned, pinned or hidden by hand (docs/adr/0212\n§3.7), one a class at most.",
+            "items": {
+              "$ref": "#/components/schemas/LabelPin"
+            },
+            "type": "array"
+          },
+          "layerId": {
+            "type": "string"
+          },
+          "linePattern": {
+            "description": "Its own project line type by its name (docs/adr/0313 §1), its nearest built-in in `line_type`; absent:\n`line_type`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lineType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LineType"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own line type; absent: its source's (the layer's, or the insert's in a block)."
+          },
+          "lineTypeScale": {
+            "description": "Its pattern's own factor, above 0, at most 1000; absent: 1. Always the object's own.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "1"
+          },
+          "lineWeight": {
+            "description": "Its own line weight, paper millimetres as the layer's\n(`LayerStyle.line_weight`), 0 the thinnest line; absent = the layer's\n(\"katmana göre\"). What a DXF's group 370 and an NCZ's pen give an\nobject (docs/adr/0139).",
+            "format": "double",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "paper-mm"
+          },
+          "name": {
+            "description": "Its name (\"Blok A\", \"Podyum\"); absent: none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "offset": {
+            "description": "Its bottom above its level's elevation, metres (negative: below it); at most 100 either way. Absent: 0.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "elevation"
+          },
+          "order": {
+            "description": "Its place in its layer's drawing order: lower first, equals in the\ndocument's order; absent: 0; a 32-bit integer. Only a drawing's object has it.",
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "x-unit": "count"
+          },
+          "parts": {
+            "description": "Its footprint: one part or more, each an outer ring and its holes (a courtyard).",
+            "items": {
+              "$ref": "#/components/schemas/SpacePart"
+            },
+            "type": "array"
+          },
+          "symbol": {
+            "description": "Library symbol overriding the layer's style.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transparency": {
+            "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
+            "format": "double",
+            "maximum": 0.9,
+            "minimum": 0.0,
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "1"
+          },
+          "wipeout": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Wipeout"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+          }
+        },
+        "required": [
+          "id",
+          "layerId",
+          "attrs",
+          "parts",
+          "height"
+        ],
         "type": "object"
       },
       "MaterialCategory": {
@@ -21733,7 +21991,7 @@
             "type": "array"
           },
           "closed": {
-            "description": "Its ends meet (AutoCAD's flag 1); the source's word, kept as written.",
+            "description": "Its ends meet; the source's word, kept as written.",
             "type": "boolean"
           },
           "color": {
@@ -21771,7 +22029,7 @@
             "x-unit": "length"
           },
           "fitTolerance": {
-            "description": "How far the curve may pass from its fit points, ≥ 0 (AutoCAD's 44).",
+            "description": "How far the curve may pass from its fit points, ≥ 0.",
             "format": "double",
             "type": [
               "number",
@@ -21858,7 +22116,7 @@
             "x-unit": "count"
           },
           "periodic": {
-            "description": "Periodic (AutoCAD's flag 2): kept as written.",
+            "description": "Periodic: kept as written.",
             "type": "boolean"
           },
           "symbol": {
@@ -21920,7 +22178,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -22556,7 +22814,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -23541,7 +23799,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           },
           "zs": {
             "description": "Each vertex's elevation, m, as many as `pts`; `null` for a vertex\nwithout one (not 0); absent when no vertex has one (docs/adr/0142).",
@@ -24939,7 +25197,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -25161,7 +25419,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           },
           "z": {
             "format": "double",
@@ -25185,7 +25443,7 @@
         "oneOf": [
           {
             "const": "around",
-            "description": "Around it, QGIS's cartographic order (top right first).",
+            "description": "Around it, the cartographic order (top right first).",
             "type": "string"
           },
           {
@@ -27967,7 +28225,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -28205,7 +28463,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -28260,7 +28518,7 @@
         "description": "A raster (docs/adr/0204 §2).",
         "properties": {
           "affine": {
-            "description": "`[x₀, a, b, y₀, c, d]`: column i and row j (pixel corners, 0, 0 the\nupper left) lie at x = x₀ + a·i + b·j, y = y₀ + c·i + d·j (GDAL's\ngeotransform order). Invertible.",
+            "description": "`[x₀, a, b, y₀, c, d]`: column i and row j (pixel corners, 0, 0 the\nupper left) lie at x = x₀ + a·i + b·j, y = y₀ + c·i + d·j (the affine\ngeotransform's usual order). Invertible.",
             "items": {
               "format": "double",
               "type": "number"
@@ -28489,7 +28747,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -28974,7 +29232,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -30252,7 +30510,7 @@
       },
       "RoadSheetSetDef": {
         "additionalProperties": false,
-        "description": "A plan–profile sheet set (docs/adr/0908 §10; Civil 3D's view frame group): sheets along an alignment, each showing\nits stretch in plan at the set's scale (1:`scale`) and, with a profile, the profile view drawn for it; the sources'\nrevisions it was made from, so the sheets say when the alignment or the profile changed since.",
+        "description": "A plan–profile sheet set (docs/adr/0908 §10): sheets along an alignment, each showing\nits stretch in plan at the set's scale (1:`scale`) and, with a profile, the profile view drawn for it; the sources'\nrevisions it was made from, so the sheets say when the alignment or the profile changed since.",
         "properties": {
           "alignment": {
             "type": "string"
@@ -30623,7 +30881,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -32362,6 +32620,23 @@
           }
         ]
       },
+      "SiteGround": {
+        "additionalProperties": false,
+        "description": "A site's ground (docs/adr/8174 §3.1): the terrain surface of the points with a height on its layers (a survey's),\nmade when it is read; its heights absolute, as the site's `datum` is. The site's own: an architecture project keeps\nno road settings, where a road's and a map's surfaces are.",
+        "properties": {
+          "layers": {
+            "description": "The layers' ids, each once.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "layers"
+        ],
+        "type": "object"
+      },
       "SitePlan": {
         "additionalProperties": false,
         "description": "Vaziyet planı (docs/adr/8032; Planlı Alanlar İmar Yönetmeliği 23, 57/2-a): the parcel drawn as a closed line or a\npolygon (its persistent id), each edge's kind and setback in the boundary's order (edge i from corner i to i + 1;\npast the list a side garden), ±0.00's absolute elevation (the röper's) and the setback line the document keeps on\nthe parcel and the storeys.",
@@ -32387,6 +32662,28 @@
               "string",
               "null"
             ]
+          },
+          "gradedGround": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteGround"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tesviye edilmiş zemin (docs/adr/8174; PAİY 4, 15–18): what the parcel is graded to. Absent: none."
+          },
+          "naturalGround": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteGround"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tabii zemin (docs/adr/8174; PAİY 4: \"arazinin hafredilmemiş veya doldurulmamış hali\", 57/2-a). Absent: none."
           },
           "parcel": {
             "type": [
@@ -32811,7 +33108,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -32930,6 +33227,11 @@
           {
             "const": "terrace",
             "description": "Teras.",
+            "type": "string"
+          },
+          {
+            "const": "raft",
+            "description": "Radye (docs/adr/8172 §6): a raft, the building's foundation slab; IFC's `IfcSlab` BASESLAB.",
             "type": "string"
           }
         ]
@@ -33581,7 +33883,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -33846,7 +34148,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -34127,7 +34429,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -35044,7 +35346,7 @@
         "type": "object"
       },
       "SurfaceEdit": {
-        "description": "An edit of a terrain surface (docs/adr/1560), as Civil 3D's surface definition keeps them: Nokta ekle (a point at\na place no record has), Kot değiştir (every point record at the place takes the height), Kenar ekle (a TIN edge\nbetween the corners at two places; Kenar çevir is the other diagonal of two triangles) and Üçgen sil (the kept\ntriangle at the place goes).",
+        "description": "An edit of a terrain surface (docs/adr/1560), as a surface definition keeps them: Nokta ekle (a point at\na place no record has), Kot değiştir (every point record at the place takes the height), Kenar ekle (a TIN edge\nbetween the corners at two places; Kenar çevir is the other diagonal of two triangles) and Üçgen sil (the kept\ntriangle at the place goes).",
         "oneOf": [
           {
             "additionalProperties": false,
@@ -35172,7 +35474,7 @@
           },
           {
             "additionalProperties": false,
-            "description": "Yüzey yapıştır (docs/adr/3920; `.kcad` schema 214): another surface of the project, by its id, pasted in as Civil\n3D's Paste Surface and OpenRoads' Merge do: where its kept triangles lie, this surface's records made so far go\nand its corners and edges come in; the rest is triangulated anew round it.",
+            "description": "Yüzey yapıştır (docs/adr/3920; `.kcad` schema 214): another surface of the project, by its id, pasted in: where its kept triangles lie, this surface's records made so far go\nand its corners and edges come in; the rest is triangulated anew round it.",
             "properties": {
               "op": {
                 "const": "paste",
@@ -36512,7 +36814,7 @@
       },
       "TableCellStyleDef": {
         "additionalProperties": false,
-        "description": "One of a table style's cell styles (AutoCAD's Title, Header or Data), every field optional.",
+        "description": "One of a table style's cell styles, every field optional.",
         "properties": {
           "align": {
             "anyOf": [
@@ -36574,7 +36876,7 @@
             "x-unit": "paper-mm"
           },
           "textStyle": {
-            "description": "The text style its words are written in, by its name (AutoCAD's group 7).",
+            "description": "The text style its words are written in, by its name.",
             "type": [
               "string",
               "null"
@@ -36930,7 +37232,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -37590,7 +37892,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -38166,7 +38468,7 @@
                 "type": "null"
               }
             ],
-            "description": "The object whose label this text writes (Etiketleri yazıya çevir's\n“Nesneye bağlı”, docs/adr/0175 §4): its persistent id. The text\nfollows the object as its label at `label_scale`; absent: a text of\nits own. Given with `label_scale` or not at all."
+            "description": "The object whose label this text writes, its persistent id: with `label_scale` it follows the object as its\nlabel at that scale (Etiketleri yazıya çevir's “Nesneye bağlı”, docs/adr/0175 §4); without, a point's name\nwritten where it was put, moved as the point moves (docs/adr/9314). Absent: a text of its own.\nA scale is never given without it."
           },
           "labelPins": {
             "description": "Its labels moved, turned, pinned or hidden by hand (docs/adr/0212\n§3.7), one a class at most.",
@@ -38176,7 +38478,7 @@
             "type": "array"
           },
           "labelScale": {
-            "description": "The scale's denominator (1:N) the linked label is written at; finite, over 0.",
+            "description": "The scale's denominator (1:N) the linked label is written at; finite, over 0; absent: a point's name.",
             "format": "double",
             "type": [
               "number",
@@ -38248,7 +38550,7 @@
             "x-unit": "paper-mm"
           },
           "mask": {
-            "description": "The text's box is filled with the drawing area's colour before the\ntext is drawn (Netcad's “fon”): what lies under it does not show.",
+            "description": "The text's box is filled with the drawing area's colour before the\ntext is drawn: what lies under it does not show.",
             "type": "boolean"
           },
           "oblique": {
@@ -38335,7 +38637,7 @@
             "x-unit": "1"
           },
           "widthFactor": {
-            "description": "The letters' width times this, the height kept (Netcad's “sıkışma”,\nDXF's group 41); absent: 1. Finite, over 0, at most `MAX_WIDTH_FACTOR`.",
+            "description": "The letters' width times this, the height kept (DXF's group 41); absent: 1. Finite, over 0, at most `MAX_WIDTH_FACTOR`.",
             "format": "double",
             "maximum": 100.0,
             "minimum": 0.0,
@@ -38354,7 +38656,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -38523,7 +38825,7 @@
       },
       "TextShift": {
         "additionalProperties": false,
-        "description": "The value moved from its place (AutoCAD's text moved, DIMTMOVE 2): metres along the value's own direction and\nacross it (left positive).",
+        "description": "The value moved from its place: metres along the value's own direction and\nacross it (left positive).",
         "properties": {
           "across": {
             "format": "double",
@@ -38958,7 +39260,7 @@
         "type": "object"
       },
       "TopologyProfile": {
-        "description": "A quality profile (docs/adr/1260 §2): three lengths kept apart. The check's tolerance (`TopologySettings::tolerance`)\nis the CAD nearness within which two places are one; `precision` is the step the coordinates are stored at (ArcGIS's\nXY resolution: the tolerance is at least twice it); `acceptance` is the institution's threshold: no repair moves a\nvertex of the source geometry farther than it. With a profile every exception and every error mark names its reason.",
+        "description": "A quality profile (docs/adr/1260 §2): three lengths kept apart. The check's tolerance (`TopologySettings::tolerance`)\nis the CAD nearness within which two places are one; `precision` is the step the coordinates are stored at (the\nXY resolution: the tolerance is at least twice it); `acceptance` is the institution's threshold: no repair moves a\nvertex of the source geometry farther than it. With a profile every exception and every error mark names its reason.",
         "properties": {
           "acceptance": {
             "description": "Metres, finite, at least the precision.",
@@ -39764,7 +40066,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           },
           "words": {
             "$ref": "#/components/schemas/ViewMarkLabel",
@@ -40169,7 +40471,7 @@
       },
       "VolumeDef": {
         "additionalProperties": false,
-        "description": "An earthwork volume (docs/adr/0906, Netpro's kübaj hesabı): a corridor's, by a method, with the factors by stations.",
+        "description": "An earthwork volume (docs/adr/0906, Kübaj): a corridor's, by a method, with the factors by stations.",
         "properties": {
           "approved": {
             "anyOf": [
@@ -40246,7 +40548,7 @@
                 "type": "null"
               }
             ],
-            "description": "Which two lines it measures between (docs/adr/0975 §2, Netpro's names); absent: the road's top against the\nground, stripped when it strips (as before the rule)."
+            "description": "Which two lines it measures between (docs/adr/0975 §2); absent: the road's top against the\nground, stripped when it strips (as before the rule)."
           },
           "strip": {
             "description": "The topsoil stripped by stations (a section method's).",
@@ -40777,7 +41079,7 @@
                 "type": "null"
               }
             ],
-            "description": "An area's mask (AutoCAD's WIPEOUT, docs/adr/0264 §3, 0310): it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
+            "description": "An area's mask: it fills with the drawing's background and covers\nwhat is drawn before it; only an area has it."
           }
         },
         "required": [
@@ -40997,7 +41299,7 @@
         "description": "An area's mask (docs/adr/0310 §1).",
         "properties": {
           "frame": {
-            "description": "Whether its boundary is drawn (AutoCAD's WIPEOUTFRAME, per mask).",
+            "description": "Whether its boundary is drawn.",
             "type": "boolean"
           }
         },
