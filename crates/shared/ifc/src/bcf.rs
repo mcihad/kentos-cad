@@ -169,7 +169,7 @@ pub fn camera_for(b: [f64; 6]) -> Camera {
 
 /// Text as XML writes it between tags and in attributes.
 fn escaped(s: &str) -> String {
-    kentos_xml::escape(s)
+    kentos_codec::xml::escape(s)
 }
 
 /// A number as XML writes it: the shortest decimal that reads back to it.

@@ -429,9 +429,9 @@ pub fn open_mosaic(
     Ok((super::source::Reader::mosaic(&v, files, budget)?, paths))
 }
 
-/// XML's text (kentos-xml's one rule).
+/// XML's text (kentos-codec's one rule).
 fn escaped(text: &str) -> String {
-    kentos_xml::escape(text)
+    kentos_codec::xml::escape(text)
 }
 
 /// A number as the VRT holds it: the shortest text that reads back the same.

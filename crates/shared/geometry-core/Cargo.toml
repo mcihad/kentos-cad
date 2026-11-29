@@ -14,8 +14,8 @@ publish.workspace = true
 # boundary through the crate's own small JSON module (api/json.rs,
 # docs/adr/0008); serde is only for the tests.
 [dependencies]
-# Text in XML: one escaping for every writer (plan/bakim.md BK-52).
-kentos-xml = { path = "../xml" }
+# Bytes and text as files write them: XML escaping, base64 (plan/bakim.md BK-52).
+kentos-codec = { path = "../codec" }
 # The numeric base (docs/adr/9403): the correctly rounded functions the core computes with.
 kentos-num = { path = "../num" }
 rust_decimal = { workspace = true }

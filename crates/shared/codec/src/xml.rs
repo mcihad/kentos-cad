@@ -5,7 +5,6 @@
 //!
 //! Formats with a rule of their own keep it: GML counts what it leaves out and keeps a carriage return as `&#13;`,
 //! the workbooks write their own codes for control characters, PDF/A's metadata keeps a space for one.
-#![forbid(unsafe_code)]
 
 /// Whether XML 1.0 has the character (§2.2, `Char`): tab, line feed, carriage return, U+0020 to U+D7FF, U+E000 to
 /// U+FFFD and U+10000 up.

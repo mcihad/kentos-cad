@@ -15,6 +15,8 @@ publish.workspace = true
 # engine's batches (`kentos-style-core`), so both platforms draw them as they
 # draw a layer.
 [dependencies]
+# Bytes and text as files write them: XML escaping, base64 (plan/bakim.md BK-52).
+kentos-codec = { path = "../codec" }
 # The numeric base (docs/adr/9403): correctly rounded functions, the same on every platform.
 kentos-num = { path = "../num" }
 kentos-contracts = { path = "../contracts", default-features = false }

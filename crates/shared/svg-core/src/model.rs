@@ -212,7 +212,7 @@ impl NumOrNan for f64 {
 }
 
 fn esc(v: &str) -> String {
-    kentos_xml::escape(v)
+    kentos_codec::xml::escape(v)
 }
 
 /// A paint as an SVG attribute value (the symbol's colours as KentOS parameters).

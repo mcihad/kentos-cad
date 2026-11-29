@@ -744,13 +744,13 @@ okuyucuyla okur. Davranış değişikliği yalnız yarıya düşen HSL kanallar�
 karakter yoktur: okuyucu bütün dosyayı reddeder. Bir katman ya da nesne adındaki görünmez bir karakter IDS, BCF,
 LandXML, SLD, VRT ya da SVG dosyasını okunmaz yapıyordu.
 
-**Düzeltme.** `kentos-xml` (bağımlılıksız yeni crate, yazıcıların altında): `escape`/`escape_into`; `& < > " '` varlık
+**Düzeltme.** `kentos-codec` (bağımlılıksız yeni crate, yazıcıların altında): `escape`/`escape_into`; `& < > " '` varlık
 olur, XML 1.0'ın `Char`'ında olmayan karakter (sekme, satır sonu ve satır başı dışındaki denetim karakterleri, U+FFFE,
 U+FFFF) atılır. On dört kopya ona bağlandı. Kendi kuralı olan beş yazıcı kalır: GML atılanı sayar ve satır başını
 `&#13;` yazar; ODS ve XLSX denetim karakterine kendi kodlarını yazar; PDF/A üst verisi yerine boşluk koyar; çalışma
 kitabının bayt kaçışı kendi akışındadır.
 
-**Sınama.** `kentos-xml`'in kendi sınamaları; IDS yazıcısında `a_control_character_is_left_out_of_the_xml` eski
+**Sınama.** `kentos-codec`'in kendi sınamaları; IDS yazıcısında `a_control_character_is_left_out_of_the_xml` eski
 gövdeyle düştü (`"Kat\u{1}1 …"`). Saklı çıktılardan yalnız dört pafta şablonunun SVG'si değişti: `&#39;` yerine
 `&apos;` (aynı karakter); fark satır satır okundu.
 

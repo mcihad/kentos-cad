@@ -105,7 +105,7 @@ pub fn page_captured(
     let provenance = captured.metadata()?;
     let source_json = serde_json::to_string(&provenance)
         .map_err(|e| PlotError::new("preview_unwritable", e.to_string()))?;
-    let escaped = kentos_xml::escape(&source_json);
+    let escaped = kentos_codec::xml::escape(&source_json);
     if let Some(at) = svg.find("<rect") {
         svg.insert_str(
             at,

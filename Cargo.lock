@@ -2842,6 +2842,7 @@ dependencies = [
  "jsonwebtoken",
  "kentos-application",
  "kentos-cloud",
+ "kentos-codec",
  "kentos-contracts",
  "kentos-domain",
  "kentos-extensions",
@@ -2872,6 +2873,7 @@ dependencies = [
 name = "kentos-application"
 version = "0.1.0"
 dependencies = [
+ "kentos-codec",
  "kentos-commands",
  "kentos-contracts",
  "kentos-expression",
@@ -2887,7 +2889,6 @@ dependencies = [
  "kentos-postgres",
  "kentos-project",
  "kentos-sheet",
- "kentos-xml",
  "kentos-zip",
  "serde",
  "serde_json",
@@ -2955,6 +2956,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "kentos-codec"
+version = "0.1.0"
+
+[[package]]
 name = "kentos-commands"
 version = "0.1.0"
 dependencies = [
@@ -2969,6 +2974,7 @@ dependencies = [
 name = "kentos-contracts"
 version = "0.1.0"
 dependencies = [
+ "kentos-codec",
  "kentos-num",
  "libm",
  "schemars",
@@ -3009,6 +3015,7 @@ dependencies = [
  "iced_runtime",
  "kentos-agent",
  "kentos-cloud",
+ "kentos-codec",
  "kentos-commands",
  "kentos-data",
  "kentos-data-gpkg",
@@ -3231,6 +3238,7 @@ dependencies = [
 name = "kentos-expression"
 version = "0.1.0"
 dependencies = [
+ "kentos-codec",
  "kentos-geometry-core",
  "kentos-num",
  "regex-lite",
@@ -3286,10 +3294,10 @@ name = "kentos-formats"
 version = "0.1.0"
 dependencies = [
  "image-webp",
+ "kentos-codec",
  "kentos-contracts",
  "kentos-geometry-core",
  "kentos-num",
- "kentos-xml",
  "kentos-zip",
  "libm",
  "miniz_oxide 0.9.1",
@@ -3315,8 +3323,8 @@ name = "kentos-geometry-core"
 version = "0.1.0"
 dependencies = [
  "geographiclib-rs",
+ "kentos-codec",
  "kentos-num",
- "kentos-xml",
  "libm",
  "rust_decimal",
  "rustybuzz",
@@ -3372,13 +3380,13 @@ version = "0.1.0"
 dependencies = [
  "ifc-lite-core",
  "ifc-lite-geometry",
+ "kentos-codec",
  "kentos-contracts",
  "kentos-digital-project",
  "kentos-geometry-core",
  "kentos-model-view",
  "kentos-num",
  "kentos-road",
- "kentos-xml",
  "kentos-zip",
  "libm",
  "roxmltree 0.21.2",
@@ -3741,6 +3749,7 @@ dependencies = [
 name = "kentos-plot"
 version = "0.1.0"
 dependencies = [
+ "kentos-codec",
  "kentos-commands",
  "kentos-contracts",
  "kentos-domain",
@@ -3751,7 +3760,6 @@ dependencies = [
  "kentos-project",
  "kentos-scene-query",
  "kentos-sheet",
- "kentos-xml",
  "miniz_oxide 0.9.1",
  "png 0.18.1",
  "resvg",
@@ -3964,6 +3972,7 @@ dependencies = [
 name = "kentos-services"
 version = "0.1.0"
 dependencies = [
+ "kentos-codec",
  "kentos-contracts",
  "kentos-formats",
  "kentos-geometry-core",
@@ -3980,12 +3989,12 @@ dependencies = [
 name = "kentos-sheet"
 version = "0.1.0"
 dependencies = [
+ "kentos-codec",
  "kentos-contracts",
  "kentos-expression",
  "kentos-formats",
  "kentos-geometry-core",
  "kentos-num",
- "kentos-xml",
  "libm",
  "miniz_oxide 0.9.1",
  "pdf-writer",
@@ -4048,10 +4057,10 @@ dependencies = [
 name = "kentos-svg-core"
 version = "0.1.0"
 dependencies = [
+ "kentos-codec",
  "kentos-geometry-core",
  "kentos-num",
  "kentos-style-core",
- "kentos-xml",
  "serde_json",
 ]
 
@@ -4076,10 +4085,6 @@ dependencies = [
  "kentos-model-view-ui",
  "kentos-ui",
 ]
-
-[[package]]
-name = "kentos-xml"
-version = "0.1.0"
 
 [[package]]
 name = "kentos-zip"

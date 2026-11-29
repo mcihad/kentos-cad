@@ -54,7 +54,7 @@ fn n(v: f32) -> String {
 }
 
 fn escape(t: &str) -> String {
-    kentos_xml::escape(t)
+    kentos_codec::xml::escape(t)
 }
 
 fn opacity(a: f32) -> String {

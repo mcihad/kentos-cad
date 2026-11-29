@@ -145,7 +145,7 @@ pub struct WLandXml {
 }
 
 fn escape(t: &str) -> String {
-    kentos_xml::escape(t)
+    kentos_codec::xml::escape(t)
 }
 
 /// A number as the shortest text that reads back to it.

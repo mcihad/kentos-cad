@@ -1,0 +1,12 @@
+[package]
+name = "kentos-codec"
+description = "Bytes and text as files write them: XML escaping, base64"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Its own crate, under the writers (plan/bakim.md BK-52): the formats, IFC, the SVG core, the sheets, the geometry
+# core's charts, the plot preview and the server's preview write XML; the contracts, the expressions, the formats, the
+# services, the API and the desktop write base64. None of them was the place for the rule.
+[dependencies]

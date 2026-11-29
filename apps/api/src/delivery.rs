@@ -423,26 +423,7 @@ fn encoded_words(text: &str) -> String {
 }
 
 fn base64(bytes: &[u8]) -> String {
-    const ABC: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for c in bytes.chunks(3) {
-        let n = (u32::from(c[0]) << 16)
-            | (u32::from(*c.get(1).unwrap_or(&0)) << 8)
-            | u32::from(*c.get(2).unwrap_or(&0));
-        out.push(ABC[(n >> 18) as usize & 63] as char);
-        out.push(ABC[(n >> 12) as usize & 63] as char);
-        out.push(if c.len() > 1 {
-            ABC[(n >> 6) as usize & 63] as char
-        } else {
-            '='
-        });
-        out.push(if c.len() > 2 {
-            ABC[n as usize & 63] as char
-        } else {
-            '='
-        });
-    }
-    out
+    kentos_codec::base64::encode(bytes)
 }
 
 /// HMAC-SHA256 (RFC 2104) of `message` with `key`.

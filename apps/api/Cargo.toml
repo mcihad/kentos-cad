@@ -11,6 +11,8 @@ name = "kentosd"
 path = "src/main.rs"
 
 [dependencies]
+# Bytes and text as files write them: XML escaping, base64 (plan/bakim.md BK-52).
+kentos-codec = { path = "../../crates/shared/codec" }
 kentos-contracts = { path = "../../crates/shared/contracts", default-features = false }
 kentos-application = { path = "../../crates/server/application" }
 kentos-postgres = { path = "../../crates/server/postgres" }

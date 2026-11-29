@@ -14,9 +14,9 @@ pub(crate) const WGS84: System = System::Geographic {
 /// Decimals of a longitude or latitude (1e-10° is about 0.01 mm).
 pub(crate) const DEGREE_DECIMALS: usize = 10;
 
-/// Text in an XML element or attribute (kentos-xml's one rule).
+/// Text in an XML element or attribute (kentos-codec's one rule).
 pub(crate) fn escape(t: &str, out: &mut String) {
-    kentos_xml::escape_into(t, out);
+    kentos_codec::xml::escape_into(t, out);
 }
 
 /// One more of `u` among the objects left out.

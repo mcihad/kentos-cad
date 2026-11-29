@@ -346,7 +346,7 @@ fn subtypes(class: &str) -> Vec<String> {
 
 /// Text as XML writes it in an element or an attribute.
 fn esc(s: &str) -> String {
-    kentos_xml::escape(s)
+    kentos_codec::xml::escape(s)
 }
 
 #[cfg(test)]

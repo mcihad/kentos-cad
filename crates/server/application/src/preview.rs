@@ -492,7 +492,7 @@ impl Walk<'_> {
 }
 
 fn escape(text: &str) -> String {
-    kentos_xml::escape(text)
+    kentos_codec::xml::escape(text)
 }
 
 /// The document as one SVG, `width` pixels wide at most (its height follows the drawing's extent).

@@ -66,26 +66,7 @@ fn jpeg_size(bytes: &[u8]) -> Option<(u32, u32)> {
 
 /// Base64 of bytes (the standard alphabet, padded), for `data:` addresses.
 pub fn base64(bytes: &[u8]) -> String {
-    const ABC: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
-    for chunk in bytes.chunks(3) {
-        let n = (u32::from(chunk[0]) << 16)
-            | (u32::from(*chunk.get(1).unwrap_or(&0)) << 8)
-            | u32::from(*chunk.get(2).unwrap_or(&0));
-        out.push(char::from(ABC[(n >> 18) as usize & 63]));
-        out.push(char::from(ABC[(n >> 12) as usize & 63]));
-        out.push(if chunk.len() > 1 {
-            char::from(ABC[(n >> 6) as usize & 63])
-        } else {
-            '='
-        });
-        out.push(if chunk.len() > 2 {
-            char::from(ABC[n as usize & 63])
-        } else {
-            '='
-        });
-    }
-    out
+    kentos_codec::base64::encode(bytes)
 }
 
 /// A file name of a name: Turkish letters folded, the rest to dashes (`fileSlug`).

@@ -115,7 +115,7 @@ fn text_content(t: &TextPrim) -> String {
 }
 
 fn esc(s: &str) -> String {
-    kentos_xml::escape(s)
+    kentos_codec::xml::escape(s)
 }
 
 /// `#rrggbb` and, for `#rrggbbaa`, the opacity as its own attribute.

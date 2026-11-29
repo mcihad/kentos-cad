@@ -23,6 +23,8 @@ doctest = false
 # The programs are their own package (apps/kentos-cad, docs/adr/9199 §3.1): the core with the modules' packages.
 
 [dependencies]
+# Bytes and text as files write them: XML escaping, base64 (plan/bakim.md BK-52).
+kentos-codec = { path = "../../crates/shared/codec" }
 # The numeric base (docs/adr/9403): correctly rounded functions, the same on every platform.
 kentos-num = { path = "../../crates/shared/num" }
 kentos-postgis = { path = "../../crates/native/postgis" }
