@@ -518,7 +518,16 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     tarayıcıyla denetlendi); bulguların sırası aynıdır. `findings` 679 satırdır. Uygulama katmanının (983) ve Mimari
     paketinin (211) sınamaları yeşil. Dosya bütünüyle Mimari'nin özelliğinin arkasındadır ve özellik koşulu
     değişmedi; tek modüllü derlemeler bu adımda yeniden koşulmadı.
-  - **Kalan 7 işlev** planda adlarıyla yazılıdır.
+  - **`.kcad`'ın şema seçimi (aynı gün).** `kcad/src/encode/schema.rs::schema_of` 2 174 satırdı: en yeni alandan
+    eskisine giden bir koşullar zinciri (her şema bir `if … { return … }`). İçinde tanımlı 22 yardımcı işlev (katman
+    ağacını gezen `snaps`, `services`, `temporal`…) hiçbir şey yakalamadığı için modül düzeyine çıkarıldı. Zincir, yerel
+    kapanışların hiçbirinin kesimden sonra kullanılmadığı noktalardan (bir tarayıcıyla bulundu) dört parçaya bölündü:
+    257'den, 193'ten, 150'den ve 66'dan aşağı (507, 349, 677, 500 satır); ilk üçü `Option` döndürür, `schema_of`
+    onları sırayla dener (`or_else`), sonuncusu 2'ye dek iner. Sıra aynı olduğu için her çizim aynı şemayı alır. Eski
+    yarı `schema/older.rs`'tedir; dosya 2 304 satırdan 1 171'e indi ve boy tabanından çıktı. `kentos-kcad`'ın
+    sınamaları (299; şema sınırlarının ve bayt bayt aynı kalan çizimlerin sınamaları dahil) ve masaüstünün dosya
+    sınamaları (297) yeşil. Bu iş BK-60'ın (şema zincirini dondurmak) yerine geçmez.
+  - **Kalan 6 işlev** planda adlarıyla yazılıdır.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık
