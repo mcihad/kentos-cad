@@ -13,6 +13,7 @@
 )]
 
 pub mod api;
+pub mod css;
 pub mod style;
 
 /// The expression language (`kentos_expression`), under its old path.

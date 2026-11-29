@@ -3603,6 +3603,7 @@ dependencies = [
  "kentos-contracts",
  "kentos-formats",
  "kentos-num",
+ "kentos-services",
  "kentos-svg-core",
  "serde_json",
 ]

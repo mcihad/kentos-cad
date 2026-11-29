@@ -22,72 +22,10 @@ pub(crate) fn css_in(text: &str) -> Option<(String, f64)> {
         return kentos_svg_core::values::read_color(&t)
             .map(|c| (c.hex.to_ascii_lowercase(), c.alpha));
     }
-    let (func, args) = t.split_once('(')?;
-    let args = args.strip_suffix(')')?;
-    let nums: Vec<&str> = args
-        .split(|c: char| c == ',' || c == '/' || c.is_whitespace())
-        .filter(|s| !s.is_empty())
-        .collect();
-    let part = |s: &str, full: f64| -> Option<f64> {
-        match s.strip_suffix('%') {
-            Some(p) => p.parse::<f64>().ok().map(|p| p / 100.0 * full),
-            None => s.trim_end_matches("deg").parse::<f64>().ok(),
-        }
-    };
-    let alpha = |i: usize| -> Option<f64> {
-        match nums.get(i) {
-            Some(s) => part(s, 1.0).map(|a| a.clamp(0.0, 1.0)),
-            None => Some(1.0),
-        }
-    };
-    match func {
-        "rgb" | "rgba" if nums.len() >= 3 => {
-            let c = |i: usize| part(nums[i], 255.0).map(|x| x.round().clamp(0.0, 255.0) as u8);
-            Some((
-                format!("#{:02x}{:02x}{:02x}", c(0)?, c(1)?, c(2)?),
-                alpha(3)?,
-            ))
-        }
-        "hsl" | "hsla" if nums.len() >= 3 => {
-            let h = part(nums[0], 360.0)?.rem_euclid(360.0) / 360.0;
-            let s = part(nums[1], 1.0)?.clamp(0.0, 1.0);
-            let l = part(nums[2], 1.0)?.clamp(0.0, 1.0);
-            let q = if l < 0.5 {
-                l * (1.0 + s)
-            } else {
-                l + s - l * s
-            };
-            let p = 2.0 * l - q;
-            let channel = |mut t: f64| {
-                if t < 0.0 {
-                    t += 1.0;
-                }
-                if t > 1.0 {
-                    t -= 1.0;
-                }
-                let v = if t < 1.0 / 6.0 {
-                    p + (q - p) * 6.0 * t
-                } else if t < 0.5 {
-                    q
-                } else if t < 2.0 / 3.0 {
-                    p + (q - p) * (2.0 / 3.0 - t) * 6.0
-                } else {
-                    p
-                };
-                (v * 255.0).round().clamp(0.0, 255.0) as u8
-            };
-            Some((
-                format!(
-                    "#{:02x}{:02x}{:02x}",
-                    channel(h + 1.0 / 3.0),
-                    channel(h),
-                    channel(h - 1.0 / 3.0)
-                ),
-                alpha(3)?,
-            ))
-        }
-        _ => None,
-    }
+    // `rgb()`, `rgba()`, `hsl()`, `hsla()`: the style reader's, one for both (plan/bakim.md BK-52); hsl() in exact
+    // fractions there.
+    let c = kentos_services::style::color::parse(&t)?;
+    Some((kentos_services::style::color::hex(c), c[3]))
 }
 
 /// A value as a colour's text: a text that reads as a colour, or a constant expression that gives one
@@ -297,5 +235,28 @@ mod tests {
             "{:?}",
             r.lost
         );
+    }
+}
+
+#[cfg(test)]
+mod reference_tests {
+    use super::css_in;
+
+    /// hsl() as the independent reference gives it (exact fractions, fixtures/style/v1/css-colour.json).
+    #[test]
+    fn hsl_is_the_exact_reference() {
+        let data: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../fixtures/style/v1/css-colour.json"
+        ))
+        .expect("the reference reads");
+        for case in data["cases"].as_array().expect("cases") {
+            let text = case["text"].as_str().expect("text");
+            let (hex, alpha) = css_in(text).expect("a colour");
+            assert_eq!(hex, case["hex"].as_str().expect("hex"), "{text}");
+            assert!(
+                (alpha - case["alpha"].as_f64().unwrap_or(1.0)).abs() < 1e-12,
+                "{text}"
+            );
+        }
     }
 }

@@ -717,6 +717,26 @@ tablosuna girmezler.
 **Modül ve kanal:** komutun davranışı değişmedi, yalnız kodlarının kaydı; MCP, Python, eklenti ve ajan kodu katalogdan
 okur ve artık anlamını bulur. Tablo satırı yok.
 
+### 15. CSS renginin hsl()'i son basamağa göre yuvarlanıyordu (BK-52)
+
+**Bulgu.** Stil okuyucusu (`kentos-services`) ve MapLibre okuyucusu `hsl()`'i ayrı formüllerle, kayan noktayla
+hesaplıyordu. Tam yarıya düşen bir kanal (örneğin `hsl(0, 50%, 20%)`'nin yeşili 25,5) kayan noktanın son basamağına
+göre 25 ya da 26 oluyordu. Bir ızgarada 238 500 girdinin 2 194'ünde iki okuyucu farklıydı ve kimi zaman biri, kimi zaman
+öbürü yanlıştı. CSS'in 148 renk adı da iki tabloda ayrı ayrı yazılıydı (SVG çekirdeği, stil okuyucusu).
+
+**Düzeltme.** `hsl()` metindeki ondalıklardan kesin kesirle hesaplanır (`hsl_exact`, CSS Color 4 §7.1); her kanal
+255 ile çarpılıp yarım yukarı yuvarlanır. Altı ondalıktan uzun ya da üslü yazım eski kayan nokta yolundan gider.
+MapLibre okuyucusu `rgb()` ve `hsl()` için stil okuyucusunu kullanır (iki okuyucunun `rgb()`'si ızgaranın hepsinde
+zaten aynıydı). Ad tablosu tektir: `kentos_style_core::css::named`. SVG çekirdeğinin işlev okuyucusu, JavaScript'ten
+taşınan gevşek sayı okumasıyla simgelerin saklı çıktılarına dayanak olduğu için ayrı kalır.
+
+**Başvuru.** `fixtures/style/v1/css-colour.json`: 5 462 durum, Python'un `Fraction`'ıyla, KentOS kodu olmadan
+(`scripts/fixtures/css_colour_cases.py`, `--check`). Eski hesap 33 durumda yanlıştı (örneğin `hsl(-360, 80%, 50%)`
+`#e61919` veriyordu, doğrusu `#e61a1a`). İki okuyucunun sınaması da başvuruyu koşar.
+
+**Modül ve kanal:** renk okuyucuları CBS'nin stil ve harita servisi yollarındadır; MCP, Python ve ajan stili aynı
+okuyucuyla okur. Davranış değişikliği yalnız yarıya düşen HSL kanallarında, bir birim.
+
 ## Modül ve kanal tablosu
 
 | İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |

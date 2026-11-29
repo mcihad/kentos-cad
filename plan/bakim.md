@@ -588,10 +588,18 @@ düzenlenir.
 
 - [ ] **BK-50** (F1) Sayı yazımı ve okuması tek yerden.
 - [ ] **BK-51** (F2) `Vec2` işlemleri ve adlı tolerans türü çekirdekte.
-- [ ] **BK-52** (F3) XML kaçışı, renk, base64, CRC, bayt okuyucu birer tane; PostGIS'in eski sürücüsü yenisinin
+- [~] **BK-52** (F3) XML kaçışı, renk, base64, CRC, bayt okuyucu birer tane; PostGIS'in eski sürücüsü yenisinin
   arkasına. Renk: CSS rengini üç kod okuyor (`svg-core/src/values/color.rs`, `services/src/style/color.rs`,
   `maplibre/src/colour.rs`); ad tablosu iki yerde (ilk ikisi). MapLibre okuyucusu adları BK-15'te SVG çekirdeğinden
   almaya başladı.
+  - [x] Renk (29 Kasım 2026, ADR 9401 §15): CSS'in 148 renk adı tek tabloda (`kentos_style_core::css`); SVG çekirdeği ve
+    stil okuyucusu onu kullanır. MapLibre okuyucusunun `rgb()`/`hsl()` kopyası kalktı, stil okuyucusunu kullanır.
+    HSL kesin kesirle hesaplanır: iki kopya tam yarıya düşen kanalı son basamağa göre farklı yuvarlıyordu (238 500
+    girdinin 2 194'ünde biri, ikisi de kimi zaman yanlış). Bağımsız başvuru `fixtures/style/v1/css-colour.json`
+    (5 462 durum, Python `Fraction`; üreteci `scripts/fixtures/css_colour_cases.py`); eski hesap 33'ünde yanlıştı.
+    SVG çekirdeğinin işlev okuyucusu (JavaScript'ten taşınan gevşek sayı okuması, simge çıktılarının dayanağı) ayrı
+    kalır.
+  - [ ] XML kaçışı (17 kopya, davranışları farklı), base64, CRC, bayt okuyucu; PostGIS'in eski sürücüsü.
 - [ ] **BK-53** (F4) Grafik paleti ve yazı boyu tema jetonu; komut sonucu tek yardımcı; kullanılmayan yedi kit
   bileşeni için sahibin kararı. MCP sınamalarının ortak `call` yardımcısı (133 kopya).
 - [~] **BK-54** (F5) Sınır hatalarına tür, önce dosya biçimleri; eksik üç kod tabloya.
