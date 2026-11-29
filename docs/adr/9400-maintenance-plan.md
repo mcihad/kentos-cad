@@ -562,7 +562,7 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     (`KENTOS_TEST_DB=required`, atlanmadan) yeşil: 93 + 167.
   - **BK-40'ın sonucu.** 800 satırı geçen üretim işlevi kalmadı (56 497 işlevden; plan 25 saymıştı, Aşama 2 ve 3
     dokuzunu kaldırmıştı). Bölmeler kolları ve aşamaları metinleriyle taşıdı; joker kolsuz eşleşmeler joker kolsuz kaldı.
-    Boy tabanından 8 dosya çıktı. Maddenin ikinci yarısı (tabandaki dosyaların bölünmesi) sürüyor.
+    Boy tabanından 8 dosya çıktı. Maddenin ikinci yarısı (tabandaki dosyaların bölünmesi) da aynı gün bitti: taban boştur.
   - **Tabandaki dosyalar (aynı gün).** Yöntem: dosyanın kendi bölüm başlıkları (`// ── …`) ya da konuları alt dosya
     olur; alt dosya `use super::*;` ile başlar, üst dosya onu `pub use …::*` ile yeniden dışa aktarır, böylece hiçbir
     yol değişmez; alt dosyaya geçen özel öğeler ve yapı alanları `pub(super)` olur. İlki
@@ -585,6 +585,14 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     Tek bir büyük `impl` bloğu taşıyan dosyalarda yöntemler konularına göre alt dosyalarda aynı türün ayrı `impl`
     bloklarına gider (`pub(super)`); üst dosyaya göreli yollar bir düzey derinleşir. Böyle bölünenler: arayüz kitinin
     yuva alanı (model, yerleşim, `Widget` uygulaması), DXF yazıcısı, raster işi. Taban 41 dosyadır.
+    Kalan 41 dosya da aynı üç yolla bölündü (bölüm ya da işlev öbeği, `impl` konusu, sınama konusu); dosya içi
+    `mod x { … }` blokları kendi dosyalarına alındı, modül ağacı değişmedi. İki ders: bir alt modüle verilen ad üst
+    dosyanın kullandığı bir dış modülün adıysa çakışır (`context_menu`'nün `overlay`'i iced'in modülüdür,
+    `menu_overlay` oldu); `use super::*` ile gelen ad hem işlev hem makroysa (`iced::widget::column`) alt dosya onu
+    açıkça adlandırır. Boy bekçisi ve platform matematiği bekçisi yalnız Git'in bildiği dosyaları sayar: yeni alt
+    dosyalar eklenmeden koşulursa sayılar yanlış düşer. **Taban boştur** (71 → 0, 29 Kasım 2026); 2 000 satırı geçen
+    Rust dosyası yok. Sunucunun veritabanı sınamaları geçici PostGIS'te yeşil (167); PostGIS sürücüsünün uçtan uca
+    sınaması bu makinede koşulamadı (betiğin `psycopg2`'si ve GDAL'ı yok), taşınan sınamaları derleniyor.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık

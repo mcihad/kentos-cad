@@ -515,8 +515,8 @@ düzenlenir.
   - [x] `server/application/changes.rs::commit_in` 980 → 788 satır: projenin yamasının denetimleri (`check_patch`) ve
     yazma adımı (`write_changes`) kendi `async` işlevlerinde (`changes/commit_steps.rs`); dosya 2 343 satırdan
     2 154'e indi. 800 satırı geçen üretim işlevi kalmadı (56 497 işlev).
-  - [~] Tabandaki dosyalar (BK-40'ın ikinci yarısı): boy tabanında 71 dosya vardı (2 000'in üstünde toplam 50 744
-    satır); bu aşamada 8'i tabandan çıktı.
+  - [x] Tabandaki dosyalar (BK-40'ın ikinci yarısı): boy tabanında 71 dosya vardı (2 000'in üstünde toplam 50 744
+    satır); ilk aşamada 8'i, sonra kalanların hepsi tabandan çıktı. Taban boştur (29 Kasım 2026).
     - [x] `gis/sources/mod.rs` 3 876 → 2 127: üç komutun (`describe`, `edit`, `sync`) bölümleri kendi dosyalarında
       (`describing.rs`, `editing.rs`, `syncing.rs`), eski yollarından yeniden dışa aktarılır.
     - [x] Dosya içi sınama modülü yanındaki `<ad>_tests.rs`'e alındı (`#[cfg(test)] #[path] mod tests;`), sekiz dosya
@@ -532,7 +532,19 @@ düzenlenir.
     - [x] Üretim dosyaları: `ui/widget/docking.rs` (model, yerleşim, bileşen; 4 333 → 1 852), `formats/dxf/emit.rs`
       (yazıcının 52 yöntemi konularına göre dört `impl` dosyasında; 4 241 → 1 776), `raster/ops.rs` (işin kurulumu ve
       koşusu; 3 593 → 1 970).
-    - Durum (29 Kasım 2026): taban 71 dosyadan 41'e indi (aşağıdaki 44 sayımından sonra üç dosya daha). Kalanlar çoğunlukla bölüm başlığı olmayan üretim dosyaları
+    - [x] Kalan 41 dosya aynı yollarla: dosya içi modüller (`gpkg_tiles.rs`'in `read`, `write`, `tests`'i) kendi
+      dosyalarında; işlev öbekleri (`changes.rs`'in satır denetimleri, `kcad/decode.rs`'in proje ayarları, mimari
+      kesitin öğeleri, çatı-merdivenleri ve görünüşleri, GeoPackage yazımı, merdiven ve rampa geometrisi, komut
+      satırının konsolu, yazı yerleşimi, işlem sonuçlarının yazılması, ajanın atölye araçları, GeoPackage tablo
+      işleri, sözleşmelerin imar, form gövdesi, alan değeri ve blok bölümleri, Yol pencerelerinin grafikleri); büyük
+      `impl` blokları konularına göre (vitrin, işleyici GPU'su, yol aracı, uzamsal dizin, DXF nesne yazıcısı, eklenti
+      bildirimi, özellik denetçisi, çizici, form oturumu, eklenti kaydı, pafta galerisi); sınama dosyaları konularına
+      göre (PostGIS, portal, yetenekler).
+    - Sonuç (29 Kasım 2026): **taban 71 dosyadan 0'a indi**; 2 000 satırı geçen Rust dosyası yok. Her adımda dokunulan
+      crate'lerin sınamaları, çalışma alanı (`--all-targets`), `make guard` ve tek modüllü 17 derleme yeşil. Koşulamayan:
+      `crates/native/postgis/tests/all.rs`'in `#[ignore]`'lu uçtan uca sınaması yalnız
+      `scripts/fixtures/postgis_cases.py` ile koşar; bu Mac'in Python'unda `psycopg2` ve GDAL bağları yok. Taşınan
+      sınamalar derleniyor, koşulmadı.
       (en büyükleri `ui/widget/docking.rs`, `formats/dxf/emit.rs`, `raster/ops.rs`, `ui-showcase/app.rs`,
       `contracts/arch/arch.rs`) ve veritabanı isteyen iki sınama dosyası (`postgis/tests/all.rs`, sunucunun
       `portal.rs`).
