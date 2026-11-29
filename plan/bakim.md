@@ -515,7 +515,10 @@ düzenlenir.
   - [x] `server/application/changes.rs::commit_in` 980 → 788 satır: projenin yamasının denetimleri (`check_patch`) ve
     yazma adımı (`write_changes`) kendi `async` işlevlerinde (`changes/commit_steps.rs`); dosya 2 343 satırdan
     2 154'e indi. 800 satırı geçen üretim işlevi kalmadı (56 497 işlev).
-  - [ ] Tabandaki dosyalar (BK-40'ın ikinci yarısı): boy tabanında bugün 70 dosya var; bu aşamada 8'i tabandan çıktı.
+  - [~] Tabandaki dosyalar (BK-40'ın ikinci yarısı): boy tabanında 71 dosya vardı (2 000'in üstünde toplam 50 744
+    satır); bu aşamada 8'i tabandan çıktı.
+    - [x] `gis/sources/mod.rs` 3 876 → 2 127: üç komutun (`describe`, `edit`, `sync`) bölümleri kendi dosyalarında
+      (`describing.rs`, `editing.rs`, `syncing.rs`), eski yollarından yeniden dışa aktarılır.
 
 ### Aşama 5 — Ortak alt düzey yardımcılar
 

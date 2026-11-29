@@ -563,6 +563,10 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   - **BK-40'ın sonucu.** 800 satırı geçen üretim işlevi kalmadı (56 497 işlevden; plan 25 saymıştı, Aşama 2 ve 3
     dokuzunu kaldırmıştı). Bölmeler kolları ve aşamaları metinleriyle taşıdı; joker kolsuz eşleşmeler joker kolsuz kaldı.
     Boy tabanından 8 dosya çıktı. Maddenin ikinci yarısı (tabandaki dosyaların bölünmesi) sürüyor.
+  - **Tabandaki dosyalar (aynı gün).** Yöntem: dosyanın kendi bölüm başlıkları (`// ── …`) ya da konuları alt dosya
+    olur; alt dosya `use super::*;` ile başlar, üst dosya onu `pub use …::*` ile yeniden dışa aktarır, böylece hiçbir
+    yol değişmez; alt dosyaya geçen özel öğeler ve yapı alanları `pub(super)` olur. İlki
+    `native/application/src/gis/sources/mod.rs` (3 876 → 2 127): veri kaynaklarının üç komutu kendi dosyalarında.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık
