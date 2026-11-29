@@ -256,6 +256,40 @@ fn tables_are_added_to_a_file_that_is_there_and_no_table_of_it_is_touched() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A name the file gives a table that is no feature or attribute table is not written over, not even with
+/// replaceTables: its own code, `table_not_replaceable`, and the file byte for byte as it was (docs/adr/0549 §1).
+#[test]
+fn a_table_of_another_kind_is_not_replaced() {
+    // The run's table's name, from a first file.
+    let (first_dir, first) = sample_copy("ad");
+    let mut doc = drawing();
+    let got = run(&mut doc, buffer_to(&first, "addTables"));
+    let table = got["output"]["sinkReport"]["tables"][0]["table"]
+        .as_str()
+        .expect("a table")
+        .to_owned();
+    let _ = std::fs::remove_dir_all(&first_dir);
+    // A file that holds a plain table of that name, in no GeoPackage contents.
+    let (dir, path) = sample_copy("baska-tur");
+    {
+        let gp = kentos_geopackage::GeoPackage::open(&path, true).expect("opens");
+        gp.connection()
+            .execute(&format!("CREATE TABLE \"{table}\" (x INTEGER)"), ())
+            .expect("made");
+    }
+    let bytes = std::fs::read(&path).expect("reads");
+    for mode in ["addTables", "replaceTables"] {
+        let refused = run(&mut doc, buffer_to(&path, mode));
+        assert_eq!(
+            refused["error"]["code"], "table_not_replaceable",
+            "{mode}: {refused}"
+        );
+        assert_eq!(std::fs::read(&path).expect("reads"), bytes, "{mode}");
+    }
+    no_stray(&dir);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[test]
 fn a_file_that_cannot_take_tables_is_refused_and_left_alone() {
     let (dir, path) = sample_copy("refuse");

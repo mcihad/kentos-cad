@@ -713,9 +713,11 @@ düzenlenir.
     düzeldi: karoyu okuyamayan ama iletisinde “karosu” geçmeyen hata (“karolar okunamadı”, çözücünün kendi iletisi)
     `file_unwritable` (“GeoTIFF yazılamadı”) diye söyleniyordu, şimdi `tile_unreadable`; bunu kıran karo kurulamadı,
     sınaması yok. Ortak durumlar (`cad.walls.edit*`, `cad.rasters.gpkgread`) değişmeden geçer.
-  - [ ] İşlem aracının çıktısı GeoPackage'da aynı adlı karo ya da eklenti tablosuna rastlayınca da `table_exists`
-    döner; masaüstü değiştirilebilir olanı iletideki `replaceTables` sözcüğünden ayırır (`gis/processing/sink.rs`).
-    Ayrı kod (`table_not_replaceable`) ve onu kuran GeoPackage'lı bir durum ister.
+  - [x] İşlem aracının çıktısı GeoPackage'da nesne ya da öznitelik tablosu olmayan aynı adlı tabloya rastlayınca
+    kendi kodunu verir: `table_not_replaceable` (iki kipte de; işlem aracı ve toplu iş). Masaüstü değiştirilebilir
+    olanı artık iletideki `replaceTables` sözcüğünden değil koddan ayırır. Sınama `processing_sink.rs`
+    (`a_table_of_another_kind_is_not_replaced`, önce `table_exists` döndüğü için kırmızıydı); ortak durumda kurulmaz,
+    gerekçesi `capabilities/unreached.rs`'te. Katalog ve Python SDK'sı yeniden üretildi.
   - [ ] Sınır hatalarına tür (önce dosya biçimleri): `kentos-formats`'ın 105 dışa açık işlevi hatayı metinle verir;
     çağıranlar onları tek koda (`import_unreadable`) çevirir. Tür, ancak yeni kodlarla (bozuk, desteklenmeyen,
     çok büyük) anlam kazanır.

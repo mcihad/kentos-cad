@@ -508,7 +508,7 @@ fn refusal_words(e: &kentos_commands::CommandError, input: &ProcessingRun) -> St
         codes::FILE_NOT_FOUND => format!(
             "{name} yok. Tablo eklenecek GeoPackage'ı seçin ya da Tablolar'da Yeni'yi seçin."
         ),
-        codes::TABLE_EXISTS if e.message.contains("replaceTables") => {
+        codes::TABLE_EXISTS => {
             let table = table.unwrap_or_default();
             if kentos_commands::is_database(path) {
                 format!(

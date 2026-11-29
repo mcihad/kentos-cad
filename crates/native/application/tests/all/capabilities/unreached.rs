@@ -905,6 +905,16 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
         "katmanın zorunlu alanı: her oluşturan komutun ortak denetimi (checks::object_attrs), cad.polygon.create'in durumlarında (ADR 0199 §2)",
     ),
     (
+        "cad.processing.run",
+        "table_not_replaceable",
+        "aynı adlı karo ya da eklenti tablosu taşıyan GeoPackage ortak durumda kurulmaz: processing_sink.rs'teki a_table_of_another_kind_is_not_replaced sınar (ADR 0549 §1)",
+    ),
+    (
+        "cad.processing.batch",
+        "table_not_replaceable",
+        "toplu işin sonucu cad.processing.run'ın yazıcısıyla yazılır (batch_sink.rs → write_sink): processing_sink.rs'te sınanır (ADR 0549 §1, 0593 §1)",
+    ),
+    (
         "cad.processing.batch",
         "crs_mismatch",
         "toplu işin sonucu cad.processing.run'ın yazıcısıyla yazılır (batch_sink.rs → write_sink): sistemi başka dosya orada sınanır (ADR 0549 §1, 0593 §1)",

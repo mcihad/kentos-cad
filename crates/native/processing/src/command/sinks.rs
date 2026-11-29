@@ -618,7 +618,11 @@ pub(super) fn write_tables(
     .map_err(|stop| match stop {
         WriteStop::Cancelled => Stop::Cancelled,
         WriteStop::Taken { table, replaceable } => Stop::Refused(refused(
-            codes::TABLE_EXISTS,
+            if replaceable {
+                codes::TABLE_EXISTS
+            } else {
+                codes::TABLE_NOT_REPLACEABLE
+            },
             if replaceable {
                 format!(
                     "“{table}” tablosu {path_text} dosyasında var (tablonun adı katmanın ya da aracın tablo çıktısının adıdır); üzerine yazmak için sink.mode: replaceTables verin ya da başka bir dosyaya yazın. Dosyaya dokunulmadı."

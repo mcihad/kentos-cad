@@ -1302,6 +1302,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             "import_unreadable",
             "crs_mismatch",
             "table_exists",
+            "table_not_replaceable",
             "invalid_input",
             // docs/adr/0592: inputs read from their source, results to a database.
             "layer_not_found",
@@ -1345,6 +1346,7 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "source_unreachable",
                 "nothing_to_export",
                 "table_exists",
+                "table_not_replaceable",
                 "file_unwritable",
                 "crs_mismatch",
             ],

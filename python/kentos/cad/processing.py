@@ -276,7 +276,8 @@ class _ProcessingRun(LocalCommand[ProcessingRun, ProcessingRan, ProcessingRan]):
     zaman). sink.mode: new (varsayılan: yeni dosya), addTables (var olan GeoPackage'a
     tablo ekler; aynı adlı tablo table_exists ile reddedilir, dosyanın başka tablosuna
     dokunulmaz) ya da replaceTables (aynı adlı nesne ya da öznitelik tablosunu yenisiyle
-    değiştirir; başka tabloya dokunulmaz); mode new dışında dosya var olmalı
+    değiştirir; başka tabloya dokunulmaz; ad nesne ya da öznitelik tablosu olmayan bir
+    tablonunsa iki kipte de table_not_replaceable); mode new dışında dosya var olmalı
     (file_not_found), GeoPackage olarak okunmalı (import_unreadable), çizimin koordinat
     sistemini taşımalı (crs_mismatch), overwrite verilmez (invalid_input). Tablolar tek
     SQLite işleminde, beş bin satırlık parçalarla yazılır; hata ya da durdurma (iş
@@ -359,7 +360,8 @@ class _ProcessingRun(LocalCommand[ProcessingRun, ProcessingRan, ProcessingRan]):
         sink.mode: new (varsayılan: yeni dosya), addTables (var olan GeoPackage'a tablo
         ekler; aynı adlı tablo table_exists ile reddedilir, dosyanın başka tablosuna
         dokunulmaz) ya da replaceTables (aynı adlı nesne ya da öznitelik tablosunu yenisiyle
-        değiştirir; başka tabloya dokunulmaz); mode new dışında dosya var olmalı
+        değiştirir; başka tabloya dokunulmaz; ad nesne ya da öznitelik tablosu olmayan bir
+        tablonunsa iki kipte de table_not_replaceable); mode new dışında dosya var olmalı
         (file_not_found), GeoPackage olarak okunmalı (import_unreadable), çizimin koordinat
         sistemini taşımalı (crs_mismatch), overwrite verilmez (invalid_input). Tablolar tek
         SQLite işleminde, beş bin satırlık parçalarla yazılır; hata ya da durdurma (iş
