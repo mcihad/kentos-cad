@@ -527,7 +527,22 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     yarı `schema/older.rs`'tedir; dosya 2 304 satırdan 1 171'e indi ve boy tabanından çıktı. `kentos-kcad`'ın
     sınamaları (299; şema sınırlarının ve bayt bayt aynı kalan çizimlerin sınamaları dahil) ve masaüstünün dosya
     sınamaları (297) yeşil. Bu iş BK-60'ın (şema zincirini dondurmak) yerine geçmez.
-  - **Kalan 6 işlev** planda adlarıyla yazılıdır.
+  - **`.kcad`'ın kod çözücüleri ve yazıcıları (aynı gün).** Dört işlev nesnenin türüne ya da alanın anahtarına göre
+    tek bir eşleşmeydi. Hepsi satır sayısına göre dengelenmiş ardışık parçalara bölündü, sırası korunarak:
+    - `columns/pack.rs::geometry` (1 242) ve `encode/objects.rs::object` (1 345) joker kolsuz `match entity`'dir: ilk
+      parça sonraki parçaların türlerini adıyla sonrakine gönderir, sonrakiler öncekilerin türlerini adıyla boş kola
+      bağlar; hiçbir eşleşmede joker kol yoktur, yeni bir tür bütün parçalara yazılmadan derlenmez. Yazıcının kolları
+      erken `Ok` ile dönmüyordu (denetlendi), bu yüzden sonraki parçanın sonucu `?` ile alınır ve eşleşmeden sonraki
+      ortak alanlar eskisi gibi yazılır.
+    - `columns/unpack.rs::geometry` (1 601) sayısal tür kodlarıyla, `decode/objects/object.rs::object` (1 459) alan
+      anahtarlarıyla eşleşir; ikisinin de son kolu bilinmeyeni reddeder. Her parçanın son kolu bir sonrakine gönderir,
+      özgün ret son parçadadır; denenme sırası aynıdır.
+    Sonuç: 696 + 589, 642 + 491 + 308, 592 + 557 + 477, 732 + 369 + 366 satır; sonraki parçalar alt dosyalarda
+    (`columns/unpack/parts.rs`, `decode/objects/object/keys.rs`, `encode/objects/kinds.rs`); `unpack.rs` ve
+    `objects.rs` boy tabanından çıktı. Taşınan göreli yollar (`super::…`) bir düzey derinleştirildi.
+  - **Sınama.** `kentos-kcad` (299), başsız konak (194) ve masaüstünün dosya sınamaları (431) yeşil; bağımsız Python
+    okuyucusunun denetimi (`kcad_v2_reference.py --check`: 1 896 dosya, beklenenle aynı) temiz.
+  - **Kalan 2 işlev:** IFC yazıcısının `building`'i (2 051) ve sunucunun `commit_in`'i (980).
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık

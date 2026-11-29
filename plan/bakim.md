@@ -504,8 +504,11 @@ düzenlenir.
   - [x] `kcad/encode/schema.rs::schema_of` 2 174 → 9 satır: içindeki 22 yardımcı işlev modül düzeyine çıktı; zincir
     sırasını koruyarak dört parçada (507, 349, 677, 500 satır), eski yarısı `schema/older.rs`'te. Dosya 2 304 satırdan
     1 171'e indi, boy tabanından çıktı.
-  - [ ] Kalan 6: `kcad` (`columns/unpack::geometry` 1 601, `decode/objects::object` 1 459,
-    `encode/objects::object` 1 345, `columns/pack::geometry` 1 242), `ifc/arch.rs::building` 2 051,
+  - [x] `kcad`'ın dört kod çözücüsü/yazıcısı türlerine göre parçalandı, sıraları korunarak: `columns/pack::geometry`
+    1 242 → 696 + 589, `columns/unpack::geometry` 1 601 → 592 + 557 + 477, `decode/objects/object` 1 459 → 732 +
+    369 + 366, `encode/objects::object` 1 345 → 642 + 491 + 308; sonraki parçalar alt dosyalarda. İki dosya boy
+    tabanından çıktı.
+  - [ ] Kalan 2: `ifc/arch.rs::building` 2 051,
     `server/application/changes.rs::commit_in` 980.
 
 ### Aşama 5 — Ortak alt düzey yardımcılar

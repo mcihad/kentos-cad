@@ -870,6 +870,36 @@ impl Packer {
                     self.text(&serde_json::Value::Object(more).to_string());
                 }
             }
+            // The rest are packed by geometry_more (plan/bakim.md BK-40: one function each half of the kinds).
+            Entity::Insert(_)
+            | Entity::Image(_)
+            | Entity::Raster(_)
+            | Entity::Record(_)
+            | Entity::Wall(_)
+            | Entity::Grid(_)
+            | Entity::Column(_)
+            | Entity::Stair(_)
+            | Entity::Ramp(_)
+            | Entity::Tag(_)
+            | Entity::ViewMark(_)
+            | Entity::Slab(_)
+            | Entity::Beam(_)
+            | Entity::Roof(_)
+            | Entity::Mass(_)
+            | Entity::Railing(_)
+            | Entity::Space(_)
+            | Entity::Opening(_)
+            | Entity::PointCloud(_)
+            | Entity::Leader(_)
+            | Entity::Table(_) => flags = self.geometry_more(entity),
+        }
+        flags
+    }
+
+    /// The second half of the kinds' geometry; geometry sends them here.
+    fn geometry_more(&mut self, entity: &Entity) -> u32 {
+        let mut flags = 0;
+        match entity {
             Entity::Insert(InsertEntity {
                 base: _,
                 block,
@@ -1438,6 +1468,21 @@ impl Packer {
                     self.text(&j);
                 }
             }
+            // Packed by geometry.
+            Entity::Point(_)
+            | Entity::Line(_)
+            | Entity::Polyline(_)
+            | Entity::Polygon(_)
+            | Entity::Circle(_)
+            | Entity::Arc(_)
+            | Entity::Ellipse(_)
+            | Entity::Spline(_)
+            | Entity::Nurbs(_)
+            | Entity::Xline(_)
+            | Entity::Ray(_)
+            | Entity::Text(_)
+            | Entity::Dimension(_)
+            | Entity::Hatch(_) => {}
         }
         flags
     }
