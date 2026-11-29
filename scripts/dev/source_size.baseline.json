@@ -51,7 +51,6 @@
   "crates/shared/geometry-core/src/entity.rs": 2734,
   "crates/shared/geometry-core/src/geom/arch.rs": 2697,
   "crates/shared/kcad/src/decode.rs": 2018,
-  "crates/shared/maplibre/src/lib.rs": 4107,
   "crates/shared/qml/src/lib.rs": 3342,
   "crates/shared/raster/src/ops.rs": 3593,
   "crates/shared/sheet/src/ops.rs": 2260,
