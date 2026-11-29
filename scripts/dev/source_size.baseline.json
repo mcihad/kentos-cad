@@ -37,7 +37,6 @@
   "crates/shared/geometry-core/src/entity.rs": 2734,
   "crates/shared/geometry-core/src/geom/arch.rs": 2697,
   "crates/shared/kcad/src/decode.rs": 2018,
-  "crates/shared/raster/src/ops.rs": 3593,
   "crates/sheet-ui/src/gallery.rs": 2344,
   "crates/ui/src/widget/command_line.rs": 2756,
   "crates/ui/src/widget/context_menu.rs": 2594,
