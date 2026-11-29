@@ -39,6 +39,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_legends_colors(),
         cad_arch_escapes(),
         cad_arch_shadows(),
+        cad_site_set(),
         cad_casework_run(),
         cad_casework_edit(),
         cad_casework_query(),
@@ -1200,6 +1201,40 @@ fn cad_arch_shadows() -> CommandDescriptor {
             })),
         }],
         ..types::of(crate::CAD_ARCH_SHADOWS)
+    }
+}
+
+fn cad_site_set() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Parsel".into(),
+        summary: "Çizimdeki bir kapalı çizgiyi ya da alanı (parcel, kalıcı kimlik) vaziyet planının parseli yapar, kenarlarına türlerini verir ve onunla çizileni tek geri alma adımında yazar (“Parsel”); vaziyet planının öbür bilgileri (±0,00 kotu, zeminler) korunur. edges sınırın sırasıyla her kenarın türü (side, front, back, public, party) ve kendi mesafesidir (setback, m); listenin ötesi yan bahçedir. Bahçe mesafesi (PAİY 23): kenarın kendi mesafesi, yoksa türününki: yolda ve kamusal alanda 5 m, yanda ve arkada 3 m + kat adedinin dördü aşan her katı için 0,50 m (kamusal alana komşu kenarda artmaz), bitişikte 0. Kat adedi (23/1-d): ±0,00 ve üstündeki katların yükseklikleri toplamı / 3, 2,50 m'yi aşan artık bir kat. Oturum zemin katın TAKS'a sayılan mahallerinin birleşimidir; kenarın mesafesi oturumun ona en yakın noktasıdır. Yapı yaklaşma sınırı parselden her kenara kendi mesafesinden yakın noktalar çıkarılınca kalan, kesikli kırmızı (#d32f2f) kapalı çoklu çizgi (etiketi “Yapı yaklaşma sınırı”), layerId'ye; vaziyet planının tuttuğu çizgi duruyorsa korunur. Ağaç (23/6): parselin oturum dışındaki her tam 30 m²'si için bir. marks (yok: true) ile eski vaziyet işaretleri (Vaziyet özniteliği) kaldırılır; oturumun her kenara en yakın noktasından hizalı ölçü, oturumun üst ortasında ±0,00 kot işareti ve ±0,00 kotu varsa altında “±0.00 = +1285.40”, her çıkma izdüşümünün kesikli çerçevesi çizilir. İmar durumu olmayan projede parselin çizili alanı parsel alanı olur. Ayarlar adımda yazılır ama geri alma adımı değildir (proje ayarı hiç değildir). Ret sırası: invalid_uid, entity_not_found, not_a_parcel (kapalı çizgi ya da alan değil), not_finite (mesafe), invalid_input (sıfırdan küçük mesafe, 1000'den çok kenar), invalid_revision, revision_conflict, katman (layer_not_found, not_a_layer, layer_locked), eski işaretin kilitli katmandaki nesnesi (layer_locked), no_envelope (mesafeler yer bırakmıyor); gizli katmana layer_hidden uyarısı. Plan parselin alanını, kat adedini, oturum alanını, ağaç sayısını, kenarların gereken ve binadaki mesafesini (short: dar), sınırın alanını ve kaldırılacak eski işaretleri verir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
+            .into(),
+        aliases: vec![],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "Güney kenarı yol, öbürleri yan bahçe".into(),
+            input: json!({ "parcel": "0192f5a1-8032-7000-8000-000000000001", "edges": [{ "kind": "front" }],
+                           "layerId": "vaziyet" }),
+            output: Some(json!({
+                "area": 600.0, "floors": 1, "footprint": 80.0, "trees": 17,
+                "edges": [
+                    { "kind": "front", "required": 5.0, "distance": 5.0 },
+                    { "kind": "side", "required": 3.0, "distance": 15.0 },
+                    { "kind": "side", "required": 3.0, "distance": 7.0 },
+                    { "kind": "side", "required": 3.0, "distance": 5.0 }
+                ],
+                "envelope": "0192f5a1-7040-7000-8000-000000000041",
+                "created": ["0192f5a1-7040-7000-8000-000000000041"],
+                "revision": "6"
+            })),
+        }],
+        ..types::of(crate::CAD_SITE_SET)
     }
 }
 

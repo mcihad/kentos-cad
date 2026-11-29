@@ -292,6 +292,8 @@ pub mod cad_sheet_set;
 pub mod cad_sheet_tools;
 #[path = "core/cad_sheets.rs"]
 pub mod cad_sheets;
+#[path = "arch/cad_site.rs"]
+pub mod cad_site;
 #[path = "arch/cad_slabs.rs"]
 pub mod cad_slabs;
 #[path = "core/cad_snap.rs"]
@@ -473,6 +475,7 @@ pub use cad_ifc_compare::*;
 pub use cad_ifc_inspect::*;
 pub use cad_levels::*;
 pub use cad_sensors::*;
+pub use cad_site::*;
 pub use cad_symbols::*;
 pub use cad_underlay::*;
 pub use cad_zoning_parcel::*;

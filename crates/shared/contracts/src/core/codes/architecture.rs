@@ -86,6 +86,8 @@ codes! {
     LOCATION_MISSING = "location_missing", NeedsInput, false, "Projenin koordinat sistemi binayı yerleştirmiyor: binanın enlemini ve boylamını verin.";
     /// No hour's sun over the horizon, or no shadow cast (docs/adr/8177 §3).
     NO_SHADOW = "no_shadow", Failed, false, "Güneş ufkun altında ya da binanın gölgesi yok: başka bir saat ya da gün seçin.";
+    /// Garden distances that leave the parcel no room for the building (docs/adr/8032).
+    NO_ENVELOPE = "no_envelope", Failed, false, "Bahçe mesafeleri parselde yapılacak yer bırakmıyor: yaklaşma sınırı çizilemez. Mesafeleri ya da kenarların türlerini değiştirin.";
     NO_SPACES = "no_spaces", Failed, false, "Katta mahal yok: renk planının lejandı mahallerden yapılır. Başka bir kat seçin ya da önce mahal çizin.";
     /// An object that is no wall where a wall is asked.
     NOT_A_WALL = "not_a_wall", Failed, false, "Nesne duvar değil.";

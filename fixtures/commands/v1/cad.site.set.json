@@ -1,0 +1,6242 @@
+{
+  "format": "kentos.command-cases",
+  "version": 1,
+  "command": "cad.site.set",
+  "commandVersion": 1,
+  "title": "Parsel",
+  "note": "Written by scripts/fixtures/site_set_cases.py from docs/adr/8032; do not edit by hand.",
+  "setup": {
+    "format": "kentos.document",
+    "version": 2,
+    "name": "Parsel",
+    "settings": {
+      "srid": 0,
+      "lengthDecimals": 3,
+      "areaDecimals": 2,
+      "areaUnit": "m2",
+      "angleUnit": "deg",
+      "plotScale": 100,
+      "workspace": "cad",
+      "cadWork": "architecture",
+      "arch": {
+        "levels": [
+          {
+            "id": "zemin",
+            "name": "Zemin kat",
+            "elevation": 0.0,
+            "height": 3.0
+          }
+        ]
+      }
+    },
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "layers": [
+      {
+        "id": "parsel",
+        "name": "Parsel",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "mimari",
+        "name": "Mimari",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "vaziyet",
+        "name": "Vaziyet",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "kilitli",
+        "name": "Kilitli",
+        "type": "layer",
+        "visible": true,
+        "locked": true,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "gizli",
+        "name": "Gizli",
+        "type": "layer",
+        "visible": false,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "grup",
+        "name": "Grup",
+        "type": "group",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": [
+          {
+            "id": "alt",
+            "name": "Alt",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "activeLayer": "vaziyet",
+    "entities": [
+      {
+        "id": 1,
+        "kind": "polygon",
+        "layerId": "parsel",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 30.0,
+            "y": 0.0
+          },
+          {
+            "x": 30.0,
+            "y": 20.0
+          },
+          {
+            "x": 0.0,
+            "y": 20.0
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "space",
+        "layerId": "mimari",
+        "attrs": {},
+        "name": "Salon",
+        "arch": {
+          "level": "zemin"
+        },
+        "parts": [
+          {
+            "outer": {
+              "pts": [
+                {
+                  "x": 5.0,
+                  "y": 5.0
+                },
+                {
+                  "x": 15.0,
+                  "y": 5.0
+                },
+                {
+                  "x": 15.0,
+                  "y": 13.0
+                },
+                {
+                  "x": 5.0,
+                  "y": 13.0
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "uids": [
+      "0192f5a1-8032-7000-8000-000000000001",
+      "0192f5a1-8032-7000-8000-000000000002"
+    ],
+    "styles": {
+      "items": [],
+      "categories": []
+    }
+  },
+  "cases": [
+    {
+      "name": "Güney kenarı yol: sınır, dört bahçe mesafesi ve ±0,00; adım “Parsel”",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "area": 600.0,
+              "floors": 1,
+              "footprint": 80.0,
+              "trees": 17,
+              "edges": [
+                {
+                  "kind": "front",
+                  "required": 5.0,
+                  "distance": 5.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 15.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 7.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 5.0
+                }
+              ],
+              "envelope": "$uidOf:3",
+              "created": [
+                "$uidOf:3",
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6",
+                "$uidOf:7",
+                "$uidOf:8"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Parsel",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Ölçüler kapalı: yalnız sınır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet",
+            "marks": false
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "area": 600.0,
+              "floors": 1,
+              "footprint": 80.0,
+              "trees": 17,
+              "edges": [
+                {
+                  "kind": "front",
+                  "required": 5.0,
+                  "distance": 5.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 15.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 7.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 5.0
+                }
+              ],
+              "envelope": "$uidOf:3",
+              "created": [
+                "$uidOf:3"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Parsel",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Kamusal alana komşu kuzey kenarı 5 m",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              },
+              {},
+              {
+                "kind": "public"
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "area": 600.0,
+              "floors": 1,
+              "footprint": 80.0,
+              "trees": 17,
+              "edges": [
+                {
+                  "kind": "front",
+                  "required": 5.0,
+                  "distance": 5.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 15.0
+                },
+                {
+                  "kind": "public",
+                  "required": 5.0,
+                  "distance": 7.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 5.0
+                }
+              ],
+              "envelope": "$uidOf:3",
+              "created": [
+                "$uidOf:3",
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6",
+                "$uidOf:7",
+                "$uidOf:8"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Parsel",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Planın kendi mesafesi: güney 6 m, bina 5 m'de: dar",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front",
+                "setback": 6.0
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "area": 600.0,
+              "floors": 1,
+              "footprint": 80.0,
+              "trees": 17,
+              "edges": [
+                {
+                  "kind": "front",
+                  "required": 6.0,
+                  "distance": 5.0,
+                  "short": true
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 15.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 7.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 5.0
+                }
+              ],
+              "envelope": "$uidOf:3",
+              "created": [
+                "$uidOf:3",
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6",
+                "$uidOf:7",
+                "$uidOf:8"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Parsel",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Beş katlı binada yan ve arka bahçe 3,50 m",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "area": 600.0,
+              "floors": 5,
+              "footprint": 80.0,
+              "trees": 17,
+              "edges": [
+                {
+                  "kind": "front",
+                  "required": 5.0,
+                  "distance": 5.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.5,
+                  "distance": 15.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.5,
+                  "distance": 7.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.5,
+                  "distance": 5.0
+                }
+              ],
+              "envelope": "$uidOf:3",
+              "created": [
+                "$uidOf:3",
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6",
+                "$uidOf:7",
+                "$uidOf:8"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Parsel",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "k1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              },
+              {
+                "id": "k2",
+                "name": "2. kat",
+                "elevation": 6.0,
+                "height": 3.0
+              },
+              {
+                "id": "k3",
+                "name": "3. kat",
+                "elevation": 9.0,
+                "height": 3.0
+              },
+              {
+                "id": "k4",
+                "name": "4. kat",
+                "elevation": 12.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Duran sınır korunur",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "area": 600.0,
+              "floors": 1,
+              "footprint": 80.0,
+              "trees": 17,
+              "edges": [
+                {
+                  "kind": "front",
+                  "required": 5.0,
+                  "distance": 5.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 15.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 7.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 5.0
+                }
+              ],
+              "envelope": "0192f5a1-8032-7000-8000-000000000003",
+              "created": [
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6",
+                "$uidOf:7",
+                "$uidOf:8"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Parsel",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ]
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Sınırı duran",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ],
+            "site": {
+              "parcel": "0192f5a1-8032-7000-8000-000000000001",
+              "envelope": "0192f5a1-8032-7000-8000-000000000003"
+            }
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "kind": "polyline",
+            "layerId": "vaziyet",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 3.0,
+                "y": 5.0
+              },
+              {
+                "x": 27.0,
+                "y": 5.0
+              },
+              {
+                "x": 27.0,
+                "y": 17.0
+              },
+              {
+                "x": 3.0,
+                "y": 17.0
+              }
+            ],
+            "closed": true
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002",
+          "0192f5a1-8032-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Eski vaziyet işaretleri önce kaldırılır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "area": 600.0,
+              "floors": 1,
+              "footprint": 80.0,
+              "trees": 17,
+              "edges": [
+                {
+                  "kind": "front",
+                  "required": 5.0,
+                  "distance": 5.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 15.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 7.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 5.0
+                }
+              ],
+              "envelope": "$uidOf:4",
+              "created": [
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6",
+                "$uidOf:7",
+                "$uidOf:8",
+                "$uidOf:9"
+              ],
+              "removed": [
+                "0192f5a1-8032-7000-8000-000000000003"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Parsel",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ]
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Eski işaretli",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "kind": "polyline",
+            "layerId": "vaziyet",
+            "attrs": {
+              "Vaziyet": "Çıkma izdüşümü"
+            },
+            "pts": [
+              {
+                "x": 40.0,
+                "y": 0.0
+              },
+              {
+                "x": 45.0,
+                "y": 0.0
+              },
+              {
+                "x": 45.0,
+                "y": 5.0
+              },
+              {
+                "x": 40.0,
+                "y": 5.0
+              }
+            ],
+            "closed": true
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002",
+          "0192f5a1-8032-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Gizli katmana uyarıyla",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "gizli"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "area": 600.0,
+              "floors": 1,
+              "footprint": 80.0,
+              "trees": 17,
+              "edges": [
+                {
+                  "kind": "front",
+                  "required": 5.0,
+                  "distance": 5.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 15.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 7.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 5.0
+                }
+              ],
+              "envelope": "$uidOf:3",
+              "created": [
+                "$uidOf:3",
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6",
+                "$uidOf:7",
+                "$uidOf:8"
+              ],
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "layer_hidden",
+                "message": "“Gizli” katmanı gizli; çizilen nesne görünmeyecek.",
+                "path": "layerId"
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Parsel",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Grubun içindeki katmana",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "alt"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "area": 600.0,
+              "floors": 1,
+              "footprint": 80.0,
+              "trees": 17,
+              "edges": [
+                {
+                  "kind": "front",
+                  "required": 5.0,
+                  "distance": 5.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 15.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 7.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 5.0
+                }
+              ],
+              "envelope": "$uidOf:3",
+              "created": [
+                "$uidOf:3",
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6",
+                "$uidOf:7",
+                "$uidOf:8"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Parsel",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Plan: parselin okunuşu, sınırın alanı, kaldırılacak eski işaretler; hiçbir şey yazılmaz",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Eski işaretli",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "kind": "polyline",
+            "layerId": "vaziyet",
+            "attrs": {
+              "Vaziyet": "Çıkma izdüşümü"
+            },
+            "pts": [
+              {
+                "x": 40.0,
+                "y": 0.0
+              },
+              {
+                "x": 45.0,
+                "y": 0.0
+              },
+              {
+                "x": 45.0,
+                "y": 5.0
+              },
+              {
+                "x": 40.0,
+                "y": 5.0
+              }
+            ],
+            "closed": true
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002",
+          "0192f5a1-8032-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "area": 600.0,
+              "floors": 1,
+              "footprint": 80.0,
+              "trees": 17,
+              "edges": [
+                {
+                  "kind": "front",
+                  "required": 5.0,
+                  "distance": 5.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 15.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 7.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 5.0
+                }
+              ],
+              "envelopeArea": 288.0,
+              "removed": [
+                "0192f5a1-8032-7000-8000-000000000003"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plan: türü verilmeyen kenar yan bahçedir",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [],
+            "layerId": "vaziyet"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "area": 600.0,
+              "floors": 1,
+              "footprint": 80.0,
+              "trees": 17,
+              "edges": [
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 5.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 15.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 7.0
+                },
+                {
+                  "kind": "side",
+                  "required": 3.0,
+                  "distance": 5.0
+                }
+              ],
+              "envelopeArea": 336.0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kimlik geçersiz",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "parsel",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_uid",
+              "message": "“parsel” geçerli bir nesne kimliği değil.",
+              "path": "parcel"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Olmayan nesne",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000063",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "entity_not_found",
+              "message": "“0192f5a1-8032-7000-8000-000000000063” kimlikli nesne çizimde yok.",
+              "path": "parcel"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Açık çizgi parsel olmaz",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Açık çizgi",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polyline",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_a_parcel",
+              "message": "Parsel kapalı bir çizgi ya da alan değil; parsel olacak kapalı çizgiyi ya da alanı verin.",
+              "path": "parcel"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mesafe sonlu değil",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front",
+                "setback": 5.0
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "nonFinite": {
+            "edges[0].setback": "NaN"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Bahçe mesafesi sonlu bir sayı değil (NaN ya da sonsuz). Mesafeyi metre olarak sonlu bir sayıyla verin.",
+              "path": "edges[0].setback"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mesafe sıfırdan küçük",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front",
+                "setback": -1.0
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "Bahçe mesafesi sıfırdan küçük olamaz; -1 verildi.",
+              "path": "edges[0].setback"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mesafeler yer bırakmıyor",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front",
+                "setback": 18.0
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "no_envelope",
+              "message": "Bahçe mesafeleri parselde yapılacak yer bırakmıyor: yaklaşma sınırı çizilemez. Mesafeleri ya da kenarların türlerini değiştirin."
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eski işaret kilitli katmanda",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Eski işaret kilitli",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "kind": "polyline",
+            "layerId": "kilitli",
+            "attrs": {
+              "Vaziyet": "Çıkma izdüşümü"
+            },
+            "pts": [
+              {
+                "x": 40.0,
+                "y": 0.0
+              },
+              {
+                "x": 45.0,
+                "y": 0.0
+              },
+              {
+                "x": 45.0,
+                "y": 5.0
+              },
+              {
+                "x": 40.0,
+                "y": 5.0
+              }
+            ],
+            "closed": true
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002",
+          "0192f5a1-8032-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "Eski vaziyet ölçüleri kilitli “Kilitli” katmanında; yerine yenisi çizilemez. Kilidi Katmanlar panelinden açın."
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Beklenen sürüm sayı değil",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet",
+            "expectedRevision": "on iki"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_revision",
+              "message": "Beklenen sürüm “on iki” geçerli bir sürüm değil; sürüm “12” gibi bir tamsayı yazısıdır. Sürümü belgeden ya da komutun planından alın.",
+              "path": "expectedRevision"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Olmayan katman",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "yok"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_not_found",
+              "message": "“yok” kimlikli katman çizimde yok. Var olan bir katmanın kimliğini verin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grup katman değil",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "grup"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_a_layer",
+              "message": "“Grup” bir katman grubu; nesne yalnız katmana eklenir. Grubun içinden bir katman seçin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kilitli katman",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "kilitli"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "“Kilitli” katmanı kilitli. Kilidi Katmanlar panelinden açın ya da başka bir katmanı etkinleştirin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Beklenen sürüm geçmişte kaldıysa conflict, hiçbir şey yazılmaz",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Parsel",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "parsel",
+            "name": "Parsel",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "vaziyet",
+            "name": "Vaziyet",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "vaziyet",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "polygon",
+            "layerId": "parsel",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 20.0
+              },
+              {
+                "x": 0.0,
+                "y": 20.0
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 5.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 5.0
+                    },
+                    {
+                      "x": 15.0,
+                      "y": 13.0
+                    },
+                    {
+                      "x": 5.0,
+                      "y": 13.0
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8032-7000-8000-000000000001",
+          "0192f5a1-8032-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "captureRevision",
+          "as": "old"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet"
+          },
+          "result": "$any"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "parcel": "0192f5a1-8032-7000-8000-000000000001",
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet",
+            "expectedRevision": "$old"
+          },
+          "result": {
+            "status": "conflict",
+            "error": {
+              "code": "revision_conflict",
+              "message": "Çizim bu komut hazırlandıktan sonra değişti; hiçbir şey yazılmadı. Komutu çizimin şimdiki hâline göre yeniden hazırlayın.",
+              "path": "expectedRevision",
+              "revision": "$current"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

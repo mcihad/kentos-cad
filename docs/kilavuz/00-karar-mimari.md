@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Mimari modülünün kararları: yapı öğeleri, mahaller, ileri mimari (ADV), BIM ve IFC, 3B görünüm ve kesit (MB). Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Parsel kendi komutuyla: `cad.site.set` (29 Kasım 2026, BK-19;
+  [ADR 9401 §10.8](../adr/9401-correctness-fixes-from-the-review.md), [ADR 8032](../adr/8032-site-plan-parcel-setbacks-and-datum.md)).**
+  - Girdi parsel, kenar türleri, Ölçüler, katman; yaklaşma sınırı, vaziyet işaretleri, çıkma izdüşümleri ve vaziyet
+    planı tek adım. Çıktı parselin okunuşu (alan, kat, oturum, ağaç, kenar mesafeleri). Yeni kod `no_envelope`.
+
 - **Gölge kendi komutuyla: `cad.arch.shadows` (29 Kasım 2026, BK-19;
   [ADR 9401 §10.7](../adr/9401-correctness-fixes-from-the-review.md), [ADR 8177](../adr/8177-sun-and-shadow.md) §3.3).**
   - Girdi gün, ay, saatler, saat dilimi (+3), gerekirse enlem ve boylam, katman. Çıktı saatlerin güneşi ve gölge

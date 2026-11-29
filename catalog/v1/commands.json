@@ -30886,6 +30886,265 @@
       ]
     },
     {
+      "id": "cad.site.set",
+      "version": 1,
+      "title": "Parsel",
+      "summary": "Çizimdeki bir kapalı çizgiyi ya da alanı (parcel, kalıcı kimlik) vaziyet planının parseli yapar, kenarlarına türlerini verir ve onunla çizileni tek geri alma adımında yazar (“Parsel”); vaziyet planının öbür bilgileri (±0,00 kotu, zeminler) korunur. edges sınırın sırasıyla her kenarın türü (side, front, back, public, party) ve kendi mesafesidir (setback, m); listenin ötesi yan bahçedir. Bahçe mesafesi (PAİY 23): kenarın kendi mesafesi, yoksa türününki: yolda ve kamusal alanda 5 m, yanda ve arkada 3 m + kat adedinin dördü aşan her katı için 0,50 m (kamusal alana komşu kenarda artmaz), bitişikte 0. Kat adedi (23/1-d): ±0,00 ve üstündeki katların yükseklikleri toplamı / 3, 2,50 m'yi aşan artık bir kat. Oturum zemin katın TAKS'a sayılan mahallerinin birleşimidir; kenarın mesafesi oturumun ona en yakın noktasıdır. Yapı yaklaşma sınırı parselden her kenara kendi mesafesinden yakın noktalar çıkarılınca kalan, kesikli kırmızı (#d32f2f) kapalı çoklu çizgi (etiketi “Yapı yaklaşma sınırı”), layerId'ye; vaziyet planının tuttuğu çizgi duruyorsa korunur. Ağaç (23/6): parselin oturum dışındaki her tam 30 m²'si için bir. marks (yok: true) ile eski vaziyet işaretleri (Vaziyet özniteliği) kaldırılır; oturumun her kenara en yakın noktasından hizalı ölçü, oturumun üst ortasında ±0,00 kot işareti ve ±0,00 kotu varsa altında “±0.00 = +1285.40”, her çıkma izdüşümünün kesikli çerçevesi çizilir. İmar durumu olmayan projede parselin çizili alanı parsel alanı olur. Ayarlar adımda yazılır ama geri alma adımı değildir (proje ayarı hiç değildir). Ret sırası: invalid_uid, entity_not_found, not_a_parcel (kapalı çizgi ya da alan değil), not_finite (mesafe), invalid_input (sıfırdan küçük mesafe, 1000'den çok kenar), invalid_revision, revision_conflict, katman (layer_not_found, not_a_layer, layer_locked), eski işaretin kilitli katmandaki nesnesi (layer_locked), no_envelope (mesafeler yer bırakmıyor); gizli katmana layer_hidden uyarısı. Plan parselin alanını, kat adedini, oturum alanını, ağaç sayısını, kenarların gereken ve binadaki mesafesini (short: dar), sınırın alanını ve kaldırılacak eski işaretleri verir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "aliases": [],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.site.set` v1 (“Parsel”, docs/adr/8032): `parcel` (a closed line's or an area's persistent id) made the\nsite plan's parcel and `edges` its edges' kinds and own setbacks in the boundary's order (past the list a side\ngarden), the rest of the site plan (±0.00's elevation, the grounds) kept. One undo step “Parsel”; the project's\nsettings are no undo step (a project setting never is), the drawn objects are.\n\n- **Setbacks (PAİY 23):** an edge's own, else its kind's: 5 m on a road or a public area, 3 m at the side and the\n  back with 0.50 m for each storey past four (none against a public area), none against a party wall. The storeys\n  (23/1-d): the heights of the storeys at and over ±0.00 summed and divided by three, a remainder over 2.50 m one\n  more.\n- **The footprint:** the ground storey's rooms counted in the coverage, together; an edge's distance is its nearest\n  point (0 where it crosses).\n- **The setback line:** the parcel less the points nearer to an edge than its setback, a dashed red (#d32f2f)\n  closed line labelled “Yapı yaklaşma sınırı” on `layerId`; one the site plan keeps where it still stands is kept.\n- **Trees (23/6):** one for each whole 30 m² of the parcel outside the footprint.\n- **Marks** (with `marks`, the default): the old marks (attribute “Vaziyet”) taken away; an aligned dimension from\n  the footprint's nearest point to each edge it stands apart from; ±0.00 as an elevation mark in the footprint's\n  upper middle, and with ±0.00's elevation “±0.00 = +1285.40” under it; each projection's outline, dashed.\n- A project without a zoning takes the parcel's drawn area as its own.\n\nRefusals, in this order: `invalid_uid` (`parcel`), `entity_not_found`, `not_a_parcel` (not a closed line or an\narea), `not_finite` (a setback), `invalid_input` (a setback below 0, more edges than 1000), `invalid_revision`,\n`revision_conflict` (status `conflict`), the layer's as every create command's, `layer_locked` for an old mark on a\nlocked layer, `no_envelope` (the setbacks leave the parcel no room). Warnings: `layer_hidden`.",
+        "properties": {
+          "edges": {
+            "description": "Its edges' kinds and own setbacks, in the boundary's order; past the list a side garden.",
+            "items": {
+              "$ref": "#/$defs/SiteEdge"
+            },
+            "type": "array"
+          },
+          "expectedRevision": {
+            "description": "The document revision the input was prepared against, as decimal text.",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "layerId": {
+            "description": "The layer the setback line and the marks go on, a layer's id.",
+            "type": "string"
+          },
+          "marks": {
+            "description": "Whether the site plan's marks and the projections are drawn too; absent: they are.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "parcel": {
+            "description": "The parcel: a closed line's or an area's persistent id.",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parcel",
+          "layerId"
+        ],
+        "title": "SiteSet",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.site.set` v1.",
+        "properties": {
+          "area": {
+            "format": "double",
+            "type": "number",
+            "x-unit": "area"
+          },
+          "created": {
+            "description": "The objects drawn (the setback line when new, the marks), by their persistent ids.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/$defs/SiteEdgeMeasure"
+            },
+            "type": "array"
+          },
+          "envelope": {
+            "description": "The setback line, its persistent id.",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "floors": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "footprint": {
+            "format": "double",
+            "type": "number",
+            "x-unit": "area"
+          },
+          "removed": {
+            "description": "The old marks taken away.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "trees": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          }
+        },
+        "required": [
+          "area",
+          "floors",
+          "footprint",
+          "trees",
+          "edges",
+          "envelope",
+          "revision"
+        ],
+        "title": "SiteSetDone",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "What `cad.site.set` v1 reads of the parcel: the plan's and the output's.",
+        "properties": {
+          "area": {
+            "description": "The parcel's drawn area, m².",
+            "format": "double",
+            "type": "number",
+            "x-unit": "area"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/$defs/SiteEdgeMeasure"
+            },
+            "type": "array"
+          },
+          "envelopeArea": {
+            "description": "The setback line's area, m².",
+            "format": "double",
+            "type": "number",
+            "x-unit": "area"
+          },
+          "floors": {
+            "description": "The storeys 23/1-d counts.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "footprint": {
+            "description": "The footprint's area, m².",
+            "format": "double",
+            "type": "number",
+            "x-unit": "area"
+          },
+          "removed": {
+            "description": "The old marks execute would take away, by their persistent ids.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "trees": {
+            "description": "The trees 23/6 asks.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          }
+        },
+        "required": [
+          "area",
+          "floors",
+          "footprint",
+          "trees",
+          "edges",
+          "envelopeArea",
+          "revision"
+        ],
+        "title": "SiteSetPlan",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "invalid_uid",
+          "entity_not_found",
+          "not_a_parcel",
+          "not_finite",
+          "invalid_input",
+          "no_envelope",
+          "invalid_revision",
+          "revision_conflict",
+          "layer_not_found",
+          "not_a_layer",
+          "layer_locked"
+        ],
+        "warnings": [
+          "layer_hidden"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Güney kenarı yol, öbürleri yan bahçe",
+          "input": {
+            "edges": [
+              {
+                "kind": "front"
+              }
+            ],
+            "layerId": "vaziyet",
+            "parcel": "0192f5a1-8032-7000-8000-000000000001"
+          },
+          "output": {
+            "area": 600.0,
+            "created": [
+              "0192f5a1-7040-7000-8000-000000000041"
+            ],
+            "edges": [
+              {
+                "distance": 5.0,
+                "kind": "front",
+                "required": 5.0
+              },
+              {
+                "distance": 15.0,
+                "kind": "side",
+                "required": 3.0
+              },
+              {
+                "distance": 7.0,
+                "kind": "side",
+                "required": 3.0
+              },
+              {
+                "distance": 5.0,
+                "kind": "side",
+                "required": 3.0
+              }
+            ],
+            "envelope": "0192f5a1-7040-7000-8000-000000000041",
+            "floors": 1,
+            "footprint": 80.0,
+            "revision": "6",
+            "trees": 17
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.casework.run",
       "version": 1,
       "title": "Mutfak dizisi",
@@ -121640,6 +121899,12 @@
       "kind": "failed",
       "retryable": false,
       "meaning": "Güneş ufkun altında ya da binanın gölgesi yok: başka bir saat ya da gün seçin."
+    },
+    {
+      "code": "no_envelope",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Bahçe mesafeleri parselde yapılacak yer bırakmıyor: yaklaşma sınırı çizilemez. Mesafeleri ya da kenarların türlerini değiştirin."
     },
     {
       "code": "no_spaces",
@@ -215851,6 +216116,38 @@
           "type": "string"
         }
       ]
+    },
+    "SiteEdgeMeasure": {
+      "description": "One parcel edge as the site plan reads it.",
+      "properties": {
+        "distance": {
+          "description": "The nearest the footprint comes, m; absent: no footprint.",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "length"
+        },
+        "kind": {
+          "$ref": "#/$defs/SiteEdgeKind",
+          "default": "side"
+        },
+        "required": {
+          "description": "The garden distance it asks, m.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "length"
+        },
+        "short": {
+          "description": "The footprint comes nearer than its distance.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "required"
+      ],
+      "type": "object"
     },
     "SiteGround": {
       "additionalProperties": false,

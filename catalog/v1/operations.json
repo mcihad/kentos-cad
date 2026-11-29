@@ -2546,11 +2546,11 @@
     "tool.siteParcel": {
       "level": "semantic",
       "via": [
-        "cad.settings.set",
-        "cad.entities.create"
+        "cad.site.set"
       ],
-      "note": "Vaziyet planı: parsel (kapalı çizginin ya da alanın kimliği), kenar türleri ve kendi mesafeleri ayarlara (arch.site), yapı yaklaşma sınırı kesikli kapalı çizgi olarak çizime; sınırı belge her adımda yeniden yazar (ADR 8032)."
+      "note": "Parsel, kenar türleri, Ölçüler ve etkin katman komuta verilir; komut yaklaşma sınırını, vaziyet işaretlerini, çıkma izdüşümlerini ve vaziyet planını tek adımda yazar (ADR 8032)."
     },
+
     "tool.siteGround": {
       "level": "semantic",
       "via": [

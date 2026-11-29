@@ -55,6 +55,7 @@ macro_rules! arch_commands {
             CAD_LEGENDS_COLORS => color_legend;
             CAD_ARCH_ESCAPES => fire_marks;
             CAD_ARCH_SHADOWS => shadows;
+            CAD_SITE_SET => site_set;
             CAD_SPACES_CREATE => spaces_create;
             CAD_SLABS_CREATE => slabs_create;
             CAD_SLABS_EDIT => slabs_edit;

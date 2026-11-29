@@ -626,7 +626,7 @@ ve ajan aynı işlemi katalogdan alır; eklenti `run` ve `document.write` izniyl
   Rust koşucusu ve Python'un tipli katmanı (KCAD v2 kurulumuyla) geçer. Bir beklenti bilerek bozulunca koşucu düşer.
 - **Sınama:** MCP'de ajan lejandı çizer, ikincisinde eskisi `removed`'dadır, olmayan kat `level_not_found`; etkileşim
   sınamaları (araç tek adımda, MM-XXXX-LEJANT'a); masaüstü sahneleri `renk-lejant-arac`, `renk-lejant`.
-- **Kalan (BK-19):** parselin vaziyet ölçüleri ile imar takımının kendi komutu (Kaçış yolları §10.6, Gölge §10.7).
+- **Kalan (BK-19):** imar takımının kendi komutu (Kaçış yolları §10.6, Gölge §10.7, Parsel §10.8).
 
 #### 10.6 Kaçış yolları kendi komutuyla: `cad.arch.escapes`
 
@@ -658,6 +658,22 @@ ve ajan aynı işlemi katalogdan alır; eklenti `run` ve `document.write` izniyl
   eksik) ve binanın zemini (tavansız odanın içi de bina).
 - **Sınama:** MCP'de ajan duvarı komutla kurar, yeri verilmeyince `location_missing`, verilince iki saatin güneşi
   ve alanı gelir, ikincisinde eski gölge `removed`'dadır; etkileşim sınamaları; `golge-arac`, `golge` sahneleri.
+
+#### 10.8 Parsel kendi komutuyla: `cad.site.set`
+
+- **Önce:** araç yaklaşma sınırını, vaziyet işaretlerini (ölçü, kot işareti, yazı) ve çıkma izdüşümlerini ayrı ayrı
+  komutlarla, vaziyet planını ise ayarlara doğrudan (`set_settings`) yazıyordu; kanallar bu bileşik işi yapamıyordu.
+- **Şimdi:** `cad.site.set` v1: girdi `parcel`, `edges`, `marks` (yok: true), `layerId`, `expectedRevision`. Çıktı
+  parselin alanı, kat adedi, oturum alanı, ağaç sayısı, kenarların gereken ve binadaki mesafesi (dar olanı `short`),
+  sınırın kimliği, çizilenler ve kaldırılan eski işaretler. Eski işaret kilitli katmandaysa `layer_locked`; mesafeler
+  parselde yer bırakmıyorsa yeni `no_envelope`; kapalı olmayan çizgi var olan `not_a_parcel`.
+- **Ortak durumlar:** `fixtures/commands/v1/cad.site.set.json`, 23 durum; üreteci `site_set_cases.py` dikdörtgen
+  parsel ve dikdörtgen oturumda bahçe mesafelerini (PAİY 23), kat adedini (23/1-d), ağaç sayısını (23/6) ve sınırın
+  alanını ADR 8032'nin kurallarıyla KentOS kodu olmadan hesaplar. Rust koşucusu ve Python'un tipli katmanı geçer;
+  bozulan ağaç sayısını koşucu on bir durumda yakalar.
+- **Sınama:** MCP'de ajan alanı parsel yapar (600 m², bir kat, 5 m'lik ön bahçe tutar), açık çizgi `not_a_parcel`;
+  masaüstünün vaziyet sınaması (aracın Enter'ı komutla) değişmeden geçer. Yeni resim çekilmedi: araç görünüşte aynı.
+- **Kalan (BK-19):** imar takımının kendi komutu.
 
 ### 11. Yazılan dosya platformun matematik kitaplığına bağlı olmaz (IFC ve BCF)
 
@@ -885,7 +901,7 @@ ediyordu. API'nin 148 sınaması yeşil.
 | Renk planı lejandı (BK-19, §10.5) | var | yok: mahal ve program Mimari'nin | yok: aynı | yok: aynı | var: `cad.legends.colors` | var: `kentos.cad.legends.colors` | var: `run`, `document.write` izniyle | var: aynı komut (var olanı kaldırır: `destructiveHint`) |
 | Kaçış yolları (BK-19, §10.6) | var | yok: yangın kuralları Mimari'nin | yok: aynı | yok: aynı | var: `cad.arch.escapes` | var: `kentos.cad.arch.escapes` | var: `run`, `document.write` izniyle | var: aynı komut (eski işaretleri kaldırır: `destructiveHint`) |
 | Gölge (BK-19, §10.7) | var | yok: bina modeli Mimari'nin | yok: aynı | yok: aynı | var: `cad.arch.shadows` | var: `kentos.cad.arch.shadows` | var: `run`, `document.write` izniyle | var: aynı komut (eski gölgeleri kaldırır: `destructiveHint`) |
-| Parsel'in ölçüleri (BK-19, §10.1) | var | yok: Mimari'nin aracı | yok | yok | yok: aracın komutu yok (BK-19'un kalanı) | yok: aynı | yok: aynı | yok: aynı |
+| Parsel ve vaziyet işaretleri (BK-19, §10.8) | var | yok: vaziyet planı Mimari'nin | yok: aynı | yok: aynı | var: `cad.site.set` | var: `kentos.cad.site.set` | var: `run`, `document.write` izniyle | var: aynı komut (eski işaretleri kaldırır: `destructiveHint`) |
 | Dış başvuruyu kaldır (BK-19, §10.2) | var | var | var | yok: profilinde yok (CAD dış başvurusu) | var: `cad.xrefs.edit` | var: `kentos.cad.xrefs.edit` | var: `run`, `document.write` izniyle | var: aynı komut |
 | Yol çizimlerini yeniden üret (BK-19, §10.3) | yok: Yol'un işi | yok | var | yok | var: `road.project.rebuild` | var: `kentos.cad.road.project.rebuild` | var: `run`, `document.write` izniyle | var: aynı komut |
 | IFC yazımı ve BCF sorunları (§11) | var | yok: Mimari'nin işi | yok | yok | var: `file.export.ifc`, `cad.bcf.write` | var: aynı komutlar | yok: dosya işleri eklentiye kapalı | var: aynı komut |

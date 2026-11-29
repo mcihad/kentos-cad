@@ -246,6 +246,7 @@ fn colour_legend(app: &mut App) {
     hover(app, [11.0, 3.8]);
 }
 
+#[cfg(test)]
 /// Kaçış yolları on the tall dwelling building's ground storey (docs/adr/8035 §2): each walk drawn by `cad.arch.escapes`,
 /// red over its limit, green within.
 fn escape_routes(app: &mut App) {
@@ -255,6 +256,7 @@ fn escape_routes(app: &mut App) {
     run(app, "view.zoomExtents");
 }
 
+#[cfg(test)]
 /// Gölge on the tall dwelling building (docs/adr/8177 §3): Sivas's latitude and longitude typed, 21 Aralık at noon;
 /// the preview is `cad.arch.shadows`'s plan.
 fn shadow_tool(app: &mut App) {
@@ -271,6 +273,7 @@ fn shadow_tool(app: &mut App) {
     hover(app, [6.0, -6.0]);
 }
 
+#[cfg(test)]
 /// The shadow written by the command: its hatch, its outline and its time.
 fn shadow_drawn(app: &mut App) {
     shadow_tool(app);
@@ -279,10 +282,16 @@ fn shadow_drawn(app: &mut App) {
 }
 
 pub(crate) fn scenes() -> Vec<Scene> {
-    vec![
+    // The scenes on the core's own test drawings (the fire rules' tall dwelling building): the core's tests alone.
+    #[cfg(test)]
+    let core: Vec<Scene> = vec![
         ("kacis-yollari", escape_routes),
         ("golge-arac", shadow_tool),
         ("golge", shadow_drawn),
+    ];
+    #[cfg(not(test))]
+    let core: Vec<Scene> = Vec::new();
+    let mut scenes: Vec<Scene> = vec![
         ("renk-lejant-arac", colour_legend_tool),
         ("renk-lejant", colour_legend),
         ("saft-arac", shaft_tool),
@@ -295,5 +304,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("mahal-oznitelikler", props),
         ("mahal-bol", split),
         ("mahal-kayip", lost),
-    ]
+    ];
+    scenes.extend(core);
+    scenes
 }

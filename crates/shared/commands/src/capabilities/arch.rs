@@ -1033,6 +1033,23 @@ pub(super) const ENTRIES: &[Entry] = &[
         targets: none,
     },
     Entry {
+        id: "cad.site.set",
+        refusals: &[
+            &[
+                "invalid_uid",
+                "entity_not_found",
+                "not_a_parcel",
+                "not_finite",
+                "invalid_input",
+                "no_envelope",
+            ],
+            REVISION,
+            LAYER,
+        ],
+        warnings: &["layer_hidden"],
+        targets: none,
+    },
+    Entry {
         id: "cad.casework.run",
         refusals: &[
             &["not_finite", "invalid_casework", "invalid_line_weight"],

@@ -13,9 +13,10 @@
 //! ±0.00's elevation, “±0.00 = +1285.40” under it, and each projection's outline (çıkma izdüşümü, PAİY 57/3,
 //! docs/adr/8155): the part of a room of a storey over the ground storey outside the footprint, a dashed closed line.
 //! Each carries the attribute `Vaziyet`; run again, the tool takes the old marks away before it draws the new ones.
+//! Enter writes through `cad.site.set`.
 
-use kentos_commands::{EntityGeometry, LineType, SiteEdge, SiteEdgeKind, SitePlan};
-use kentos_native_application::{ExecutionContext, create};
+use kentos_commands::{SiteEdge, SiteEdgeKind, SitePlan, SiteSet};
+use kentos_native_application::{ExecutionContext, site_set};
 
 use crate::Vec2;
 use crate::format::Format;
@@ -26,9 +27,9 @@ use crate::tool::{Context, Flow, Label, Pointer, Preview, Stroke, Tag, Tone, Too
 pub const ID: &str = "siteParcel";
 pub const LABEL: &str = "Parsel";
 /// The setback line's colour: the plan's own red for an approach line.
-pub const ENVELOPE_COLOR: &str = "#d32f2f";
+pub const ENVELOPE_COLOR: &str = site_set::ENVELOPE_COLOR;
 /// The attribute the site plan's marks carry (docs/adr/8032 §2): what the tool takes away before drawing them again.
-pub const MARK_ATTR: &str = "Vaziyet";
+pub const MARK_ATTR: &str = site_set::MARK_ATTR;
 
 /// The next kind a click gives an edge.
 fn next(kind: SiteEdgeKind) -> SiteEdgeKind {
@@ -90,204 +91,6 @@ impl Default for ParcelTool {
 impl ParcelTool {
     pub fn new() -> Self {
         Self::default()
-    }
-
-    /// The site plan's marks (docs/adr/8032 §2): the old ones taken away, a distance dimension for each edge the
-    /// footprint stands apart from, ±0.00 in the footprint's middle and its elevation under it; how many drawn.
-    /// Each projection's outline (çıkma izdüşümü, PAİY 57/3, docs/adr/8155) against `site`: a dashed closed line for each
-    /// part of it, carrying `Vaziyet` (the marks' removal takes them away too). How many; none when a write fails.
-    fn draw_projections(site: &SitePlan, cx: &mut Context<'_>) -> Option<usize> {
-        let layer = cx.doc.layers().active().to_owned();
-        let objects: Vec<kentos_commands::NewObject> = cx
-            .doc
-            .projections_for(site)
-            .iter()
-            .flat_map(|p| {
-                p.shape
-                    .iter()
-                    .map(|a| a.outer.pts.clone())
-                    .collect::<Vec<_>>()
-            })
-            .filter(|pts| pts.len() >= 3)
-            .map(|pts| kentos_commands::NewObject {
-                geometry: EntityGeometry::Polyline {
-                    pts: pts
-                        .iter()
-                        .map(|p| kentos_commands::Vec2 { x: p.x, y: p.y })
-                        .collect(),
-                    bulges: None,
-                    zs: None,
-                    ms: None,
-                    parts: None,
-                    closed: true,
-                    widths: None,
-                },
-                color: None,
-                line_weight: None,
-                line_type: Some(LineType::Dashed),
-                line_pattern: None,
-                attrs: Some(
-                    std::iter::once((MARK_ATTR.to_owned(), "Çıkma izdüşümü".to_owned())).collect(),
-                ),
-                label: Some("Çıkma izdüşümü".to_owned()),
-                label_of: None,
-                label_scale: None,
-                symbol: None,
-                order: None,
-                transparency: None,
-            })
-            .collect();
-        if objects.is_empty() {
-            return Some(0);
-        }
-        let n = objects.len();
-        let input = kentos_commands::EntitiesCreate {
-            layer_id: layer,
-            objects,
-            operation: None,
-            expected_revision: None,
-        };
-        let result = create::execute(&mut ExecutionContext::new(cx.doc), input);
-        crate::points::written(result, cx).map(|_| n)
-    }
-
-    fn draw_marks(report: &kentos_domain::site::SiteReport, cx: &mut Context<'_>) -> Option<usize> {
-        if let Err(why) =
-            kentos_native_application::marks::take_away(cx.doc, MARK_ATTR, "Eski vaziyet ölçüleri")
-        {
-            cx.say(Level::Warn, why);
-            return None;
-        }
-        let layer = cx.doc.layers().active().to_owned();
-        let look = |what: &str| kentos_commands::NewLook {
-            color: None,
-            line_weight: None,
-            attrs: Some(std::iter::once((MARK_ATTR.to_owned(), what.to_owned())).collect()),
-            label: None,
-            symbol: None,
-        };
-        let mut drawn = 0;
-        for e in &report.edges {
-            let Some((p, q)) = e.near.filter(|_| e.drawn.is_some_and(|d| d > 1e-6)) else {
-                continue;
-            };
-            let input = kentos_commands::DimensionsCreate {
-                measure: kentos_commands::DimensionMeasure::Aligned {
-                    a: kentos_commands::MeasuredPoint::At {
-                        at: kentos_commands::Vec2 { x: p.x, y: p.y },
-                    },
-                    b: kentos_commands::MeasuredPoint::At {
-                        at: kentos_commands::Vec2 { x: q.x, y: q.y },
-                    },
-                },
-                at: kentos_commands::Vec2 {
-                    x: (p.x + q.x) / 2.0,
-                    y: (p.y + q.y) / 2.0,
-                },
-                offset: None,
-                layer_id: layer.clone(),
-                dimension_style: None,
-                height: None,
-                mask: Some(true),
-                look: look("Bahçe mesafesi"),
-                expected_revision: None,
-            };
-            let result = kentos_native_application::dimension_create::dimensions_create::execute(
-                &mut ExecutionContext::new(cx.doc),
-                input,
-            );
-            crate::points::written(result, cx)?;
-            drawn += 1;
-        }
-        // ±0.00 in the footprint's middle, its elevation under it.
-        let (_, shape) = cx.doc.footprint();
-        let mut b = [
-            f64::INFINITY,
-            f64::INFINITY,
-            f64::NEG_INFINITY,
-            f64::NEG_INFINITY,
-        ];
-        for p in shape.iter().flat_map(|a| a.outer.pts.iter()) {
-            b = [b[0].min(p.x), b[1].min(p.y), b[2].max(p.x), b[3].max(p.y)];
-        }
-        if b[0].is_finite() {
-            // In the footprint's upper part: its middle is where a room's own tag stands.
-            let mid = kentos_commands::Vec2 {
-                x: (b[0] + b[2]) / 2.0,
-                y: b[1] + 0.8 * (b[3] - b[1]),
-            };
-            let input = kentos_commands::DimensionsCreate {
-                measure: kentos_commands::DimensionMeasure::Elevation {
-                    a: kentos_commands::MeasuredPoint::At { at: mid },
-                    z: Some(0.0),
-                    level: None,
-                },
-                at: mid,
-                offset: None,
-                layer_id: layer.clone(),
-                dimension_style: None,
-                height: None,
-                mask: Some(true),
-                look: look("±0,00"),
-                expected_revision: None,
-            };
-            let result = kentos_native_application::dimension_create::dimensions_create::execute(
-                &mut ExecutionContext::new(cx.doc),
-                input,
-            );
-            crate::points::written(result, cx)?;
-            drawn += 1;
-            if let Some(z) = report.datum {
-                let height = cx.annotation_height(kentos_commands::AnnotationKind::Text);
-                let input = kentos_commands::EntitiesCreate {
-                    layer_id: layer,
-                    objects: vec![kentos_commands::NewObject {
-                        geometry: EntityGeometry::Text {
-                            layout: None,
-                            annotative: None,
-                            p: kentos_commands::Vec2 {
-                                x: mid.x,
-                                y: mid.y - 3.0 * height,
-                            },
-                            text: format!(
-                                "±0.00 = {}{}",
-                                if z >= 0.0 { "+" } else { "" },
-                                kentos_geometry_core::display::fixed(z, 2)
-                            ),
-                            height,
-                            rotation: 0.0,
-                            align: Some(kentos_commands::TextAlign::MiddleCenter),
-                            width_factor: None,
-                            mask: true,
-                            box_width: None,
-                            line_spacing: None,
-                            runs: Vec::new(),
-                            face: crate::styles::text_face(cx),
-                            path: None,
-                        },
-                        color: None,
-                        line_weight: None,
-                        line_type: None,
-                        line_pattern: None,
-                        attrs: Some(
-                            std::iter::once((MARK_ATTR.to_owned(), "±0,00".to_owned())).collect(),
-                        ),
-                        label: None,
-                        label_of: None,
-                        label_scale: None,
-                        symbol: None,
-                        order: None,
-                        transparency: None,
-                    }],
-                    operation: None,
-                    expected_revision: None,
-                };
-                let result = create::execute(&mut ExecutionContext::new(cx.doc), input);
-                crate::points::written(result, cx)?;
-                drawn += 1;
-            }
-        }
-        Some(drawn)
     }
 
     /// The closed line or polygon under `at`: its persistent id and corners.
@@ -383,117 +186,43 @@ impl ParcelTool {
         out
     }
 
-    /// The site plan written to the settings and the setback line drawn (or kept and moved); the words said.
+    /// The site plan written through `cad.site.set`: the setback line drawn (or kept), the marks with Ölçüler; the
+    /// words said.
     fn write(&mut self, cx: &mut Context<'_>) -> bool {
-        let Some(mut site) = self.plan(cx) else {
+        let Some(site) = self.plan(cx) else {
             cx.say(Level::Info, "Önce parselin kenarına tıklayın.");
             return false;
         };
-        let Some(report) = cx.doc.site_report_for(&site) else {
-            cx.say(Level::Warn, "Parsel kapalı bir çizgi ya da alan değil.");
+        let input = SiteSet {
+            parcel: site.parcel.clone().unwrap_or_default(),
+            edges: site.edges.clone(),
+            marks: (!self.marks).then_some(false),
+            layer_id: cx.doc.layers().active().to_owned(),
+            expected_revision: None,
+        };
+        let result = site_set::execute(&mut ExecutionContext::new(cx.doc), input);
+        let Some(done) = crate::points::written(result, cx) else {
             return false;
         };
-        let group = cx.doc.begin_group(LABEL);
-        if !self.write_in(&mut site, &report, cx) {
-            cx.doc.cancel_group(group);
-            return false;
-        }
-        cx.doc.end_group(group);
-        true
-    }
-
-    /// `write`'s body inside its group: the setback line, the marks, the settings and the words.
-    fn write_in(
-        &mut self,
-        site: &mut SitePlan,
-        report: &kentos_domain::site::SiteReport,
-        cx: &mut Context<'_>,
-    ) -> bool {
-        // The setback line: the one the site plan keeps where it still stands, else a new dashed closed line.
-        let standing = site
-            .envelope
-            .clone()
-            .as_deref()
-            .and_then(|u| kentos_domain::Uuid::parse_str(u).ok())
-            .and_then(|u| cx.doc.slot_of(u))
-            .is_some();
-        if !standing {
-            let Some(pts) = cx.doc.site_envelope_ring(site) else {
-                cx.say(Level::Warn, "Bahçe mesafeleri parselde yapılacak yer bırakmıyor: yaklaşma sınırı çizilmedi.");
-                return false;
-            };
-            let input = kentos_commands::EntitiesCreate {
-                layer_id: cx.doc.layers().active().to_owned(),
-                objects: vec![kentos_commands::NewObject {
-                    geometry: EntityGeometry::Polyline {
-                        pts,
-                        bulges: None,
-                        zs: None,
-                        ms: None,
-                        parts: None,
-                        closed: true,
-                        widths: None,
-                    },
-                    color: Some(ENVELOPE_COLOR.to_owned()),
-                    line_weight: None,
-                    line_type: Some(LineType::Dashed),
-                    line_pattern: None,
-                    attrs: None,
-                    label: Some("Yapı yaklaşma sınırı".to_owned()),
-                    label_of: None,
-                    label_scale: None,
-                    symbol: None,
-                    order: None,
-                    transparency: None,
-                }],
-                operation: None,
-                expected_revision: None,
-            };
-            let result = create::execute(&mut ExecutionContext::new(cx.doc), input);
-            match crate::points::written(result, cx) {
-                Some(out) => site.envelope = out.created.first().cloned(),
-                None => return false,
-            }
-        }
-        let marks = if self.marks {
-            Self::draw_marks(report, cx)
-        } else {
-            Some(0)
-        };
-        if marks.is_none() {
-            return false;
-        }
-        // The projections' outlines with the marks (PAİY 57/3, docs/adr/8155): the old ones went with them.
-        let projections = if self.marks {
-            Self::draw_projections(site, cx)
-        } else {
-            Some(0)
-        };
-        let Some(projections) = projections else {
-            return false;
-        };
-        let mut settings = cx.doc.settings().clone();
-        let arch = settings.arch.get_or_insert_with(Default::default);
-        // A project without a zoning takes the parcel's drawn area as its own (docs/adr/8030).
-        if arch.zoning.is_none() {
-            arch.zoning = Some(kentos_commands::Zoning {
-                parcel_area: report.area,
-                ..Default::default()
-            });
-        }
-        arch.site = Some(site.clone());
-        cx.doc.set_settings(settings);
-        let short: Vec<String> = report
+        let projections = done
+            .created
+            .iter()
+            .filter_map(|u| kentos_domain::Uuid::parse_str(u).ok())
+            .filter_map(|u| cx.doc.slot_of(u))
+            .filter_map(|s| cx.doc.get(s))
+            .filter(|e| e.base().attrs.get(MARK_ATTR).map(String::as_str) == Some("Çıkma izdüşümü"))
+            .count();
+        let short: Vec<String> = done
             .edges
             .iter()
             .enumerate()
-            .filter(|(_, e)| e.short())
+            .filter(|(_, e)| e.short)
             .map(|(i, e)| {
                 format!(
                     "{}. kenar ({}) {} m < {} m",
                     i + 1,
                     e.kind.label(),
-                    m2(e.drawn.unwrap_or(0.0)),
+                    m2(e.distance.unwrap_or(0.0)),
                     m2(e.required)
                 )
             })
@@ -506,9 +235,9 @@ impl ParcelTool {
             },
             format!(
                 "Parsel {} m², kat adedi {}, ağaç {}; yapı yaklaşma sınırı çizildi{}.{}",
-                m2(report.area),
-                report.floors,
-                report.trees,
+                m2(done.area),
+                done.floors,
+                done.trees,
                 match (self.marks, projections) {
                     (false, _) => String::new(),
                     (true, 0) => ", bahçe mesafeleri ve ±0,00 ölçülendi".to_owned(),

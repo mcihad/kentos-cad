@@ -71,6 +71,10 @@ Tarih: 2026-11-09. Durum: kabul (M32, iki bölüm; ADV-22; plan S22).
     değişince tablo da yenilenir.
   - Proje ayarları › Mimari › İmar durumu'na "±0,00 kotu (m)" eklendi.
 - **Yeni ikon `siteParcel`:** parsel, kesikli çekme çizgisi ve içinde bina.
+- **Komut** (29 Kasım 2026, [ADR 9401 §10.8](9401-correctness-fixes-from-the-review.md)): aracın Enter'ı `cad.site.set`
+  ile yazar (parsel, kenarlar, Ölçüler, katman): yaklaşma sınırı, vaziyet işaretleri, çıkma izdüşümleri ve vaziyet
+  planı tek adımda. Proje ayarı geri alma adımı değildir (`Document::set_settings`); geri alma çizilenleri kaldırır,
+  vaziyet planı ayarda kalır. Python, MCP, eklenti ve ajan aynı komutu çalıştırır.
 
 ### §2 Çizime basılan vaziyet planı ögeleri (M32 2. bölüm)
 

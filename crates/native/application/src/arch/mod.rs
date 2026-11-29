@@ -153,6 +153,7 @@ pub mod sections_query;
 pub mod shadows;
 #[cfg(feature = "mod-arch")]
 pub mod site_ground;
+pub mod site_set;
 #[cfg(feature = "mod-arch")]
 pub mod slab_quantities;
 #[cfg(feature = "mod-arch")]

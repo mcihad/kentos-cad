@@ -102688,6 +102688,39 @@ class SiteEdge(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class SiteEdgeMeasure(_Model):
+    """One parcel edge as the site plan reads it.
+    Attributes:
+        required: The garden distance it asks, m. Unit: length.
+        distance: The nearest the footprint comes, m; absent: no footprint. Unit: length.
+        short: The footprint comes nearer than its distance.
+    """
+    required: float
+    distance: float | None | Unset = UNSET
+    kind: SiteEdgeKind | SiteEdgeKindName = SiteEdgeKind.SIDE
+    short: bool | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["required"] = float(self.required)
+        if self.distance is not UNSET:
+            out["distance"] = None if self.distance is None else float(self.distance)
+        out["kind"] = _enum_out(self.kind)
+        if self.short is not UNSET:
+            out["short"] = self.short
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> SiteEdgeMeasure:
+        return cls(
+            required=float(data["required"]),
+            distance=UNSET if "distance" not in data else None if data["distance"] is None else float(data["distance"]),
+            kind=_enum_in(SiteEdgeKind, data["kind"]) if "kind" in data else SiteEdgeKind.SIDE,
+            short=data.get("short", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class SiteGround(_Model):
     """A site's ground (docs/adr/8174 §3.1): the terrain surface of the points with a height on its layers (a survey's),
     made when it is read; its heights absolute, as the site's `datum` is. The site's own: an architecture project keeps
@@ -102753,6 +102786,166 @@ class SitePlan(_Model):
             graded_ground=UNSET if "gradedGround" not in data else None if data["gradedGround"] is None else SiteGround.from_json(data["gradedGround"]),
             natural_ground=UNSET if "naturalGround" not in data else None if data["naturalGround"] is None else SiteGround.from_json(data["naturalGround"]),
             parcel=data.get("parcel", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class SiteSet(_Model):
+    """Input of `cad.site.set` v1 (“Parsel”, docs/adr/8032): `parcel` (a closed line's or an area's persistent id) made the
+    site plan's parcel and `edges` its edges' kinds and own setbacks in the boundary's order (past the list a side
+    garden), the rest of the site plan (±0.00's elevation, the grounds) kept. One undo step “Parsel”; the project's
+    settings are no undo step (a project setting never is), the drawn objects are.
+
+    - **Setbacks (PAİY 23):** an edge's own, else its kind's: 5 m on a road or a public area, 3 m at the side and the
+      back with 0.50 m for each storey past four (none against a public area), none against a party wall. The storeys
+      (23/1-d): the heights of the storeys at and over ±0.00 summed and divided by three, a remainder over 2.50 m one
+      more.
+    - **The footprint:** the ground storey's rooms counted in the coverage, together; an edge's distance is its nearest
+      point (0 where it crosses).
+    - **The setback line:** the parcel less the points nearer to an edge than its setback, a dashed red (#d32f2f)
+      closed line labelled “Yapı yaklaşma sınırı” on `layerId`; one the site plan keeps where it still stands is kept.
+    - **Trees (23/6):** one for each whole 30 m² of the parcel outside the footprint.
+    - **Marks** (with `marks`, the default): the old marks (attribute “Vaziyet”) taken away; an aligned dimension from
+      the footprint's nearest point to each edge it stands apart from; ±0.00 as an elevation mark in the footprint's
+      upper middle, and with ±0.00's elevation “±0.00 = +1285.40” under it; each projection's outline, dashed.
+    - A project without a zoning takes the parcel's drawn area as its own.
+
+    Refusals, in this order: `invalid_uid` (`parcel`), `entity_not_found`, `not_a_parcel` (not a closed line or an
+    area), `not_finite` (a setback), `invalid_input` (a setback below 0, more edges than 1000), `invalid_revision`,
+    `revision_conflict` (status `conflict`), the layer's as every create command's, `layer_locked` for an old mark on a
+    locked layer, `no_envelope` (the setbacks leave the parcel no room). Warnings: `layer_hidden`.
+    Attributes:
+        parcel: The parcel: a closed line's or an area's persistent id.
+        layer_id: The layer the setback line and the marks go on, a layer's id.
+        edges: Its edges' kinds and own setbacks, in the boundary's order; past the list a side garden.
+        expected_revision: The document revision the input was prepared against, as decimal text.
+        marks: Whether the site plan's marks and the projections are drawn too; absent: they are.
+    """
+    parcel: str
+    layer_id: str
+    edges: list[SiteEdge] | Unset = UNSET
+    expected_revision: str | None | Unset = UNSET
+    marks: bool | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["parcel"] = self.parcel
+        out["layerId"] = self.layer_id
+        if self.edges is not UNSET:
+            out["edges"] = [e0.to_json() for e0 in self.edges]
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.marks is not UNSET:
+            out["marks"] = self.marks
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> SiteSet:
+        return cls(
+            parcel=data["parcel"],
+            layer_id=data["layerId"],
+            edges=[SiteEdge.from_json(e0) for e0 in data["edges"]] if "edges" in data else UNSET,
+            expected_revision=data.get("expectedRevision", UNSET),
+            marks=data.get("marks", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class SiteSetDone(_Model):
+    """Output of `cad.site.set` v1.
+    Attributes:
+        area: Unit: area.
+        floors: Unit: count.
+        footprint: Unit: area.
+        trees: Unit: count.
+        envelope: The setback line, its persistent id.
+        created: The objects drawn (the setback line when new, the marks), by their persistent ids.
+        removed: The old marks taken away.
+    """
+    area: float
+    floors: int
+    footprint: float
+    trees: int
+    edges: list[SiteEdgeMeasure]
+    envelope: str
+    revision: str
+    created: list[str] | Unset = UNSET
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["area"] = float(self.area)
+        out["floors"] = self.floors
+        out["footprint"] = float(self.footprint)
+        out["trees"] = self.trees
+        out["edges"] = [e0.to_json() for e0 in self.edges]
+        out["envelope"] = self.envelope
+        out["revision"] = self.revision
+        if self.created is not UNSET:
+            out["created"] = list(self.created)
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> SiteSetDone:
+        return cls(
+            area=float(data["area"]),
+            floors=data["floors"],
+            footprint=float(data["footprint"]),
+            trees=data["trees"],
+            edges=[SiteEdgeMeasure.from_json(e0) for e0 in data["edges"]],
+            envelope=data["envelope"],
+            revision=data["revision"],
+            created=list(data["created"]) if "created" in data else UNSET,
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class SiteSetPlan(_Model):
+    """What `cad.site.set` v1 reads of the parcel: the plan's and the output's.
+    Attributes:
+        area: The parcel's drawn area, m². Unit: area.
+        floors: The storeys 23/1-d counts. Unit: count.
+        footprint: The footprint's area, m². Unit: area.
+        trees: The trees 23/6 asks. Unit: count.
+        envelope_area: The setback line's area, m². Unit: area.
+        removed: The old marks execute would take away, by their persistent ids.
+    """
+    area: float
+    floors: int
+    footprint: float
+    trees: int
+    edges: list[SiteEdgeMeasure]
+    envelope_area: float
+    revision: str
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["area"] = float(self.area)
+        out["floors"] = self.floors
+        out["footprint"] = float(self.footprint)
+        out["trees"] = self.trees
+        out["edges"] = [e0.to_json() for e0 in self.edges]
+        out["envelopeArea"] = float(self.envelope_area)
+        out["revision"] = self.revision
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> SiteSetPlan:
+        return cls(
+            area=float(data["area"]),
+            floors=data["floors"],
+            footprint=float(data["footprint"]),
+            trees=data["trees"],
+            edges=[SiteEdgeMeasure.from_json(e0) for e0 in data["edges"]],
+            envelope_area=float(data["envelopeArea"]),
+            revision=data["revision"],
+            removed=list(data["removed"]) if "removed" in data else UNSET,
         )
 
 
@@ -153300,8 +153493,12 @@ __all__ = [
     "SiteEdge",
     "SiteEdgeKind",
     "SiteEdgeKindName",
+    "SiteEdgeMeasure",
     "SiteGround",
     "SitePlan",
+    "SiteSet",
+    "SiteSetDone",
+    "SiteSetPlan",
     "SizeRectangleFrame",
     "SlabBound",
     "SlabBoundary",
