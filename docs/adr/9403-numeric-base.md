@@ -365,6 +365,11 @@ Değer yuvarlayan yerlerin geçişi sonuçları eksi yarımlarda değiştirir; h
   SVG'de olağandır: −0,0625 eskiden “-0.062”, şimdi “-0.063” (elle hesaplanan sınama eski kuralla kırmızıydı);
   dondurulmuş yanıtların (`fixtures/svg/v1/cases.json`) hiçbiri oynamadı.
 
+Sayım (30 Kasım 2026): 34 değer yeri `round_half_away`'e geçti (ilk dökümün 46'sı sınama kopyalarını ve aynı
+satırdaki iki çağrıyı ayrı sayıyordu). Üretim kodunda kalan 97 `round_half_up` kafestir: ızgaraya ve açı adımına
+oturtma, piksel ve hücre, indeks ve adet, yinelenen noktaların anahtarı (milimetre, nanometre ızgarası), tohum, renk
+baytı, sembol yamasının adım anahtarı. Bulut hücresinin ve yerleşimin kendi yazdığı iki kopya kalktı.
+
 **`jsmath` silindi (28 Kasım 2026).** 446 dosya adları doğrudan `kentos_num`'dan alıyor; `log` adı `ln` oldu, π ve
 2π de temelden gelir. Taşımadan kalan beş yardımcı (`js_cmp`: NaN'ı eşit sayan karşılaştırma; `truthy` ve `or`:
 sıfır ve NaN'ı “verilmemiş” sayan sınama; `stable_sort`: böyle bir karşılaştırmayı taşıyan sıralama; `js_hypot_n`:

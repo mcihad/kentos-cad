@@ -944,7 +944,9 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
   altına özelliksiz eklenen `lineage` çekirdeğe taşındı) ve `ifc_revisions` (BCF'nin kamerası platformun `tan`'ını
   kullanıyordu; IFC crate'indeki beş platform çağrısı `libm`'e bağlandı, crate'e clippy.toml eklendi; saklanan dosya
   değişmeden yeşile döndü).
-- [~] **BK-88 — Sayısal temel** ([ADR 9403](../docs/adr/9403-numeric-base.md)). `jsmath` 696 dosyada kullanılıyor
+- [x] **BK-88 — Sayısal temel** ([ADR 9403](../docs/adr/9403-numeric-base.md)). Bitti (30 Kasım 2026): alt maddelerin hepsi
+  yapıldı; bekçinin saydığı kalıntı (masaüstü çiziminin float32 ekran hesabı, `hypot_n`, `js_number` okuyucuları)
+  yalnız azalır, “bu işten bağımsız” diye yazılan üç açık kendi yerinde izlenir. `jsmath` 696 dosyada kullanılıyor
   (`js_max` 882, `js_hypot` 702, `js_min` 494, `js_round` 159 çağrı; `libm`'den 15 işlev). Sıra: araştırma (doğru
   yuvarlanan temel işlevler, hatasız dönüşümler, kesin yüklemler, aralık aritmetiği; kaynakları ADR'de), karar,
   bağımsız yüksek hassasiyetli başvuru, işlev ailesi başına geçiş. Beklenen değerler başvurudan yeniden üretilir,
@@ -983,10 +985,14 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
   - [x] Sıralama `total_cmp` (sahibin kararı, 29 Kasım 2026 gece; ADR 9403 §8): 49 karşılaştırma tam sıralamaya,
     kararlı sıralamalar Rust'ın `sort_by`'ına geçti; `cmp_nan_equal` ve `sort_stable` silindi. Fark yalnız NaN ve −0
     taşıyan girdide; bütün sınamalar ve ortak durumlar değişmeden geçti. Bekçinin taşıma sayısı 364 → 248.
-  - [~] Yuvarlama: `js_round` kuralının adıyla tek tanım oldu (`kentos_num::round_half_up`: yarım +∞'a, kafesin
-    kuralı; 201 kullanım, davranış aynı; `style`'daki ikinci kopya kalktı). Kalan: değer yuvarlayan yerlerin (döküm
-    ADR 9403 §6: 46'sı ondalık basamağa yuvarlıyor) yarımı sıfırdan uzağa yuvarlayan kurala tek tek geçişi; her biri
-    eksi yarımlarda sonucu değiştirir, kendi commit'i ve durumlarıyla.
+  - [x] Yuvarlama: `js_round` kuralının adıyla tek tanım oldu (`kentos_num::round_half_up`: yarım +∞'a, kafesin
+    kuralı; 201 kullanım, davranış aynı; `style`'daki ikinci kopya kalktı). Değer kuralı `kentos_num::round_half_away`
+    (30 Kasım 2026, ADR 9403 §6): 34 değer yeri dört commit'te geçti, her biri elle hesaplanmış ya da üreteçten gelen
+    durumla, eski kuralla kırmızı: ifade dilinin `yuvarla`'sı (on iki basamakta itmenin oynatamadığı tam yarım; on
+    durum), stilin etiket ve lejant sayıları (kayıttaki tek eksi yarım “-0.12 – 0.13” → “-0.13 – 0.13”) ve stil
+    pencerelerinin alanları, çekirdeğin yazdığı kot, eğim, çap, kiriş ve ayak-inç değerleri ile tanımanın nanometre
+    temizliği, SVG çekirdeğinin yazdığı sayılar. Bulut hücresinin ve yerleşimin `(x + 0,5).floor()` kopyaları kalktı.
+    Kalan 97 `round_half_up` kafestir (ızgara, piksel, indeks, anahtar, adet, tohum).
   - [x] Tek boşluk kümesi (29 Kasım 2026): `kentos_num::text::{is_white, trim_white}` (ECMAScript'in WhiteSpace ve
     LineTerminator'ı: Unicode boşlukları, NEL yok, BOM var; açık yazılı, standart kitaplığın Unicode sürümüyle
     oynamaz). Dört `js_trim` ve dört boşluk yüklemi (işlem araçları, sözleşmelerin alan okuyucusu, grafik verisi,
