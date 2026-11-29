@@ -130,6 +130,10 @@ bir `DialogWindow`'dur (`shell/dialogs.rs`); örneği `cad/flatten_window.rs`.
 
 Modülün penceresi modülün parçalarından geçer (§9.9); eski pencereler öbek öbek bu arayüze taşınır.
 
+`DialogWindow` olmayan bir panel ya da penceresinin durumu bir katmanınsa kendi katmanının parçasına yazılır, `App`'e
+değil (BK-31): CAD katmanınınki `cad/state.rs`'e (`App::cad`, ileti `Message::Cad(Event::…)`, soru
+`Dialog::Cad(CadDialogKind::…)`), CBS katmanınınki `gis/state.rs`'e (`App::gis`, `Message::Gis`, `Dialog::Gis`).
+
 ### 9.7b Arayüz komutunun işleyicisi (masaüstü)
 
 Arayüz komutu (şerit, menü, komut satırı; `catalog/v1/desktop.json`) kabuğun komut çalıştırıcısına yazılmaz
