@@ -19,7 +19,7 @@ use crate::vec2::Vec2;
 use kentos_num::{PI, atan, atan2, cos, hypot, sin};
 
 /// Two points this close are one (the elevations' “at a vertex”, docs/adr/0142).
-pub const SAME: f64 = 1e-6;
+pub const SAME: f64 = kentos_num::tol::TOUCH.metres();
 
 /// A bulge this small is a straight edge (`geom::bulge`).
 const STRAIGHT: f64 = 1e-12;

@@ -14,7 +14,7 @@ use crate::vec2::Vec2;
 use kentos_num::hypot;
 
 /// A drawn point this near the previous one is the same point.
-const SAME: f64 = 1e-9;
+const SAME: f64 = kentos_num::tol::SAME_PLACE.metres();
 
 /// A path's two ends and the directions out of them: from the first
 /// backwards, from the last onwards (along an end arc's tangent).

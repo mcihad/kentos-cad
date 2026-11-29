@@ -266,7 +266,7 @@ pub fn shared_boundary(a: &Geometry, b: &Geometry, tol: f64) -> Shared {
 const PROBE: f64 = 0.01;
 
 /// What the edge boxes' tests add to let the intersection's own slack in.
-const PAD: f64 = 1e-6;
+const PAD: f64 = kentos_num::tol::TOUCH.metres();
 
 /// A point just inside the area by the middle of each of its edges, where
 /// the area is not thinner than the step there; only by the edges whose

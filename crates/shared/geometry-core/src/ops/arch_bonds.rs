@@ -28,7 +28,7 @@ use crate::vec2::dot;
 use crate::vec2::sub;
 
 /// A shift this small is no shift, and a right side this small meets its row, metres.
-pub const TIE: f64 = 1e-9;
+pub const TIE: f64 = kentos_num::tol::SAME_PLACE.metres();
 /// A coefficient this small is none.
 pub const COEF: f64 = 1e-9;
 /// Two directions this near are parallel: the sine of 0.001° (as Kaydır, docs/adr/0710).
@@ -36,7 +36,7 @@ pub const PARALLEL: f64 = 1.745_329_251_994_33e-5;
 /// A jamb's bond crosses its wall at 30° at least: the cosine between the line's normal and the wall.
 pub const CROSSING: f64 = 0.5;
 /// Two arcs' lines whose centres are this near are concentric (as Kaydır's gaps), metres.
-pub const CONCENTRIC: f64 = 1e-6;
+pub const CONCENTRIC: f64 = kentos_num::tol::TOUCH.metres();
 
 fn left(u: Vec2) -> Vec2 {
     Vec2::new(-u.y, u.x)

@@ -58,7 +58,7 @@ fn turn(x: f64) -> f64 {
     if t >= 2.0 * PI { 0.0 } else { t }
 }
 /// A tolerance on an arc's angle: a point at an end computed through a circle's centre is not lost.
-const END: f64 = 1e-12;
+const END: f64 = kentos_num::tol::ANGLE.radians();
 
 /// A limit's centre line: a line (`at` + `v`·s, s in [0, 1]) or an arc of a circle (`c`, `r`) from `a0` by `sweep`.
 enum Limit {

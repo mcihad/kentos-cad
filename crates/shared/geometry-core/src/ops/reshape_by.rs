@@ -28,7 +28,7 @@ use crate::vec2::Vec2;
 use kentos_num::{atan, hypot, maximum};
 
 /// A sketch's end this near a path is on it (the snap's place, 1 µm).
-pub const TOUCH: f64 = 1e-6;
+pub const TOUCH: f64 = kentos_num::tol::TOUCH.metres();
 
 /// Why a reshape is refused.
 #[derive(Clone, Debug, PartialEq)]

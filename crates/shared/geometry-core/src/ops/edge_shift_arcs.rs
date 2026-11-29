@@ -20,7 +20,7 @@ use crate::vec2::dot;
 use crate::vec2::sub;
 
 /// A neighbour is parallel to the edge when the sine of the angle between them is at most this (as `edge_shift`).
-const PARALLEL_SINE: f64 = 1e-12;
+const PARALLEL_SINE: f64 = kentos_num::tol::PARALLEL.ratio_value();
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Curve {

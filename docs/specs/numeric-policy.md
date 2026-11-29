@@ -90,6 +90,10 @@ başvuruyla (aynı tanım) toleranssız, bit bit karşılaştırılır.
 | Kenet ve seçim | ekranda piksel | yalnız neyin tutulduğunu seçer; yeri kaynaktan gelir |
 | Kayıtlı ölçü denetimi | proje ayarı | ADR 0180 |
 
+- **Adlı toleranslar** (`kentos_num::tol`, ADR 9403 §9): `SAME_PLACE` 10⁻⁹ m (iki yer bir), `TOUCH` 10⁻⁶ m (köşeye,
+  kenara ya da yüze değer; kesişim çekirdeğininki), `NO_LENGTH` 10⁻¹² m (altındaki uzunluk yok), `PARALLEL` 10⁻¹²
+  (birim vektörlerin vektörel çarpımı), `ANGLE` 10⁻¹² rad. Her biri ölçtüğü şeyle okunur. Yeni kod çıplak `1e-9`
+  yazmaz; dokunulan dosyanınki ad alır; sözlükte olmayan anlam önce buraya yazılır.
 - Koordinat dönüşümünün sayısal bütçesi (ADR 1230 §4): motor PROJ'dan ızgara hedefte en çok 10⁻⁶ m, coğrafi hedefte
   10⁻⁹°, kotta 10⁻⁶ m ayrılır; dönüşümün cevabı bütçeyi `chain.budget`'ta söyler. Bütçe doğruluk değildir: doğruluk
   EPSG'nin ya da projenin söylediğidir (`report.transformation`), dayanağı `chain.bases`'tadır. Doğruluğu bilinmeyen,

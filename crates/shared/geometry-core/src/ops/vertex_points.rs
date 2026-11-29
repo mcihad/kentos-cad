@@ -16,7 +16,7 @@ use crate::vec2::Vec2;
 use kentos_num::hypot;
 
 /// “The same place”, metres: the elevation rules' (ADR 0142).
-pub const TOUCH: f64 = 1e-6;
+pub const TOUCH: f64 = kentos_num::tol::TOUCH.metres();
 
 /// A point to place: where, its elevation, its name.
 #[derive(Clone, Debug, PartialEq)]

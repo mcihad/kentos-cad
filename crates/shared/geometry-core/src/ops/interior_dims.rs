@@ -16,7 +16,7 @@ use kentos_num::{TAU, atan2, hypot};
 /// The shortest cut, in the drawing's length: a millimetre of a metre drawing.
 pub const SHORTEST: f64 = 1e-3;
 /// Two crossings nearer than this along the cut are one; a crossing this far inside another body is hidden.
-pub const TIE: f64 = 1e-9;
+pub const TIE: f64 = kentos_num::tol::SAME_PLACE.metres();
 
 /// The lines of a wall a cut measures.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -63,7 +63,7 @@ struct Group {
 /// place counts as on it (m).
 const MOST_STEPS: usize = 10_000;
 const STEP_DONE: f64 = 1e-10;
-const ON_PLACE: f64 = 1e-12;
+const ON_PLACE: f64 = kentos_num::tol::NO_LENGTH.metres();
 
 /// The weighted mean of the places.
 fn mean_of(g: &Group, total: f64) -> Vec2 {

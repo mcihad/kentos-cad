@@ -138,7 +138,7 @@ pub enum NoArea {
 
 /// How far apart a line's ends may be and still close it (the drawing's
 /// Alana çevir, docs/adr/0065).
-const CLOSE_TOL: f64 = 1e-6;
+const CLOSE_TOL: f64 = kentos_num::tol::TOUCH.metres();
 
 /// Çizgileri alana çevir (§10): a polyline whose ends meet as an area
 /// without its repeated end (its last edge's bulge the closing one); an

@@ -686,7 +686,13 @@ düzenlenir.
     `geometry-core`, etkileşim, uygulama) onları aynı adla içe aktarır, çağıranlar değişmedi. Sözleşmelerin ayrı
     `Vec2`'sini kullanan dosyalar (çizim onarımı, sağlık denetimi, başsız aktarım denetimi) kendi kopyalarını tutar:
     o tür ayrı; iki `Vec2`'nin birleşmesi ayrı bir iştir.
-  - [ ] Adlı tolerans türü (`1e-9` 988, `1e-12` 427, `1e-6` 257 yer); farklı tür ve sözleşme `Vec2`'lerinin yardımcıları.
+  - [x] Adlı tolerans türü (29 Kasım 2026, ADR 9403 §9): `kentos_num::tol`, ölçüsüyle okunan `Tolerance` ve beş adlı
+    tolerans (`SAME_PLACE` 10⁻⁹ m, `TOUCH` 10⁻⁶ m, `NO_LENGTH` 10⁻¹² m, `PARALLEL` 10⁻¹², `ANGLE` 10⁻¹² rad). Değerler
+    bugünküler, hiçbir yanıt değişmez. Geometri çekirdeğinin belgesi bu anlamları birebir söyleyen 36 yerel sabiti
+    sözlükten alır. Ölçüm: sınama dışında 2 217 çıplak literal, 250 yerel adlı sabit. Kalanı dokunulan dosya kuralıyla
+    ad alır (yeni kod çıplak yazmaz). Bekçi yok: aynı literal ölçek çarpanı da oluyor (`* 1e-6`).
+  - [ ] Sözleşmelerin ayrı `Vec2`'sini kullanan dosyaların yardımcıları (çizim onarımı, sağlık denetimi, başsız aktarım
+    denetimi): iki `Vec2`'nin birleşmesiyle birlikte, ayrı iş.
 - [~] **BK-52** (F3) XML kaçışı, renk, base64, CRC, bayt okuyucu birer tane; PostGIS'in eski sürücüsü yenisinin
   arkasına. Renk: CSS rengini üç kod okuyor (`svg-core/src/values/color.rs`, `services/src/style/color.rs`,
   `maplibre/src/colour.rs`); ad tablosu iki yerde (ilk ikisi). MapLibre okuyucusu adları BK-15'te SVG çekirdeğinden

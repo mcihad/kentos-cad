@@ -39,7 +39,7 @@ pub const STEP_RULE: (f64, f64) = (0.60, 0.65);
 /// How far a ramp's given slope may be from its rise over its sloped length, per cent points.
 pub const SLOPE_TOLERANCE: f64 = 0.1;
 /// Arc lengths closer than this are the same, metres.
-const EPS: f64 = 1e-9;
+const EPS: f64 = kentos_num::tol::SAME_PLACE.metres();
 
 fn word(v: &Json, name: &str) -> Option<String> {
     match v.get(name) {

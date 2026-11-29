@@ -22,7 +22,7 @@ use kentos_num::{TAU, atan2, cos, hypot, maximum, sin};
 use std::collections::HashMap;
 
 /// How far an edge's curve may end from its loop's point (m).
-pub const END_TOL: f64 = 1e-6;
+pub const END_TOL: f64 = kentos_num::tol::TOUCH.metres();
 
 /// The shortest run of a curve's outline vertices `of_area` takes back as the curve.
 const RUN: usize = 3;

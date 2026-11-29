@@ -26,7 +26,7 @@ mod ends;
 mod join;
 
 /// "The same place" and "on" (m): the elevation rules' (`ops::elevation::ON`).
-pub const TOUCH: f64 = 1e-6;
+pub const TOUCH: f64 = kentos_num::tol::TOUCH.metres();
 
 /// A path of an object with its bulges and its vertices' elevations.
 #[derive(Clone, Debug, PartialEq)]

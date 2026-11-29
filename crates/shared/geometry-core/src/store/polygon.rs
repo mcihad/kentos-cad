@@ -40,7 +40,7 @@ impl PolygonMode {
 
 /// How near the boundary a point is on it, metres: far above the rounding
 /// of a meeting point at map coordinates, far below anything drawn.
-pub const ON_BOUNDARY: f64 = 1e-6;
+pub const ON_BOUNDARY: f64 = kentos_num::tol::TOUCH.metres();
 
 /// Why a ring cannot select, in the words the tools say; none when it can:
 /// fewer than three corners, no area, or a ring that crosses itself (an

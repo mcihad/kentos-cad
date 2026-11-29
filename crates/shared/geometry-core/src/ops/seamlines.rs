@@ -44,7 +44,7 @@ pub type Pt = [f64; 2];
 /// How near (metres) a point lies to an edge to be on it.
 const ON: f64 = 1e-7;
 /// Two points this near are one.
-const SAME: f64 = 1e-9;
+const SAME: f64 = kentos_num::tol::SAME_PLACE.metres();
 /// Halvings of a bisection: past a double's precision.
 const HALVINGS: u32 = 80;
 

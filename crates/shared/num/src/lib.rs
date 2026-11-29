@@ -20,6 +20,7 @@ mod order;
 mod port;
 mod rounding;
 pub mod text;
+pub mod tol;
 
 pub use elementary::{
     acos, asin, asinh, atan, atan2, atanh, cbrt, cos, cosh, erfc, exp, exp2, lgamma, ln, log2,

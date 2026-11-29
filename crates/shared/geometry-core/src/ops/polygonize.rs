@@ -22,7 +22,7 @@ use crate::vec2::Vec2;
 use kentos_num::{hypot, maximum, minimum};
 
 /// “The same place”, “on” and “touching”, metres: the elevation rules' (ADR 0142).
-pub const TOUCH: f64 = 1e-6;
+pub const TOUCH: f64 = kentos_num::tol::TOUCH.metres();
 
 /// A label: where it is (a text's box middle, a point) and its value.
 #[derive(Clone, Debug, PartialEq)]

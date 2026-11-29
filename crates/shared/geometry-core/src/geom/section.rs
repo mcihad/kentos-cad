@@ -34,9 +34,9 @@ use crate::vec2::Vec2;
 use kentos_num::{hypot, maximum, minimum};
 
 /// Two heights or two places closer than this are one, metres.
-const EPS: f64 = 1e-9;
+const EPS: f64 = kentos_num::tol::SAME_PLACE.metres();
 /// How far behind a face a point must be to be hidden by it, metres: an edge lying on a face is never hidden by it.
-const BEHIND: f64 = 1e-6;
+const BEHIND: f64 = kentos_num::tol::TOUCH.metres();
 /// How far either side of a line a footprint is looked at, metres: to tell a cut from a face on the line, and a
 /// face's outward side.
 const SIDE: f64 = 1e-6;

@@ -23,7 +23,7 @@ use crate::vec2::cross;
 use kentos_num::maximum;
 
 /// How near a face's edge must run along a wall's face to be on it, metres.
-pub const ON_FACE: f64 = 1e-6;
+pub const ON_FACE: f64 = kentos_num::tol::TOUCH.metres();
 /// The label's height on paper, millimetres.
 pub const LABEL_MM: f64 = 2.5;
 

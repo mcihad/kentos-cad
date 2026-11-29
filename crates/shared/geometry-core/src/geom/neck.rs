@@ -36,7 +36,7 @@ const REFINE: usize = 32;
 /// circle is tried first.
 const SAME: f64 = 1e-6;
 /// A ray meets nothing nearer its start than this, metres (its own edge, its own corner).
-const NEAR: f64 = 1e-9;
+const NEAR: f64 = kentos_num::tol::SAME_PLACE.metres();
 /// The region's largest circle is found to within this first, metres: it only orders the chords and bounds their
 /// length (a long corridor's circle to the final precision is a long search along its middle).
 const COARSE: f64 = 1e-2;

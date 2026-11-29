@@ -25,7 +25,7 @@ use crate::vec2::Vec2;
 use kentos_num::hypot;
 
 /// How near a vertex must be to lie on a source vertex or edge (m).
-pub const ON: f64 = 1e-6;
+pub const ON: f64 = kentos_num::tol::TOUCH.metres();
 
 /// A path of an object before the edit, with its elevations: a line (two
 /// vertices), a polyline, a polygon's outer ring or one of its holes.

@@ -5,7 +5,7 @@ use crate::vec2::Vec2;
 use kentos_num::{atan2, hypot};
 
 /// A line shorter than this has no length.
-const SLACK: f64 = 1e-9;
+const SLACK: f64 = kentos_num::tol::SAME_PLACE.metres();
 
 /// A run's frame: its line's start, its unit direction, the unit normal toward its side and its length; none for a
 /// line with no length.

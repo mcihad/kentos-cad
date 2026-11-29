@@ -108,7 +108,7 @@ impl Rule {
 }
 
 /// Points closer than this (metres) are one vertex.
-pub const TOL: f64 = 1e-6;
+pub const TOL: f64 = kentos_num::tol::TOUCH.metres();
 
 // ── Vertices ──────────────────────────────────────────────────────────
 

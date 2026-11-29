@@ -14,7 +14,7 @@ use kentos_num::{PI, atan2, hypot, maximum, minimum};
 /// How square an edge must be to count as parallel or perpendicular to the direction: the sine of its angle off.
 pub const SQUARE: f64 = 1e-6;
 /// Points this close along the direction are one.
-pub const SAME: f64 = 1e-9;
+pub const SAME: f64 = kentos_num::tol::SAME_PLACE.metres();
 
 /// Which of a wall's lines a recipe measures (docs/adr/0729 §1).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

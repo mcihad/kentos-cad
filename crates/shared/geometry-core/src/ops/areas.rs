@@ -16,7 +16,7 @@ use crate::vec2::Vec2;
 use kentos_num::hypot;
 
 /// Polyline ends closer than this count as closed.
-const CLOSE_TOL: f64 = 1e-6;
+const CLOSE_TOL: f64 = kentos_num::tol::TOUCH.metres();
 
 fn ring(pts: Vec<Vec2>, bulges: Option<Vec<f64>>) -> Ring {
     if has_bulges(bulges.as_deref()) {

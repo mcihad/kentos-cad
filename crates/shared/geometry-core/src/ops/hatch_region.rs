@@ -222,7 +222,7 @@ pub fn region_cut(
 }
 
 /// How near a face's edge must run along an object's for the object to bound it (m).
-const BOUND_TOL: f64 = 1e-6;
+const BOUND_TOL: f64 = kentos_num::tol::TOUCH.metres();
 
 /// The middles of an area's edges (an arc's on the arc).
 fn edge_middles(a: &Area) -> Vec<Vec2> {

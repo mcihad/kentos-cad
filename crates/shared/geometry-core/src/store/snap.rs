@@ -125,7 +125,7 @@ pub enum Extension {
 crate::json_tagged!(Extension, "kind", Line => "line" { end, dir }, Arc => "arc" { c, r, a0, sweep });
 
 /// How near a point must lie to an extension to be on it, metres.
-const ON: f64 = 1e-6;
+const ON: f64 = kentos_num::tol::TOUCH.metres();
 
 impl Extension {
     /// How far `p` lies along it from its end (a line's distance beyond the

@@ -40,7 +40,7 @@ pub const MULTI: &str = "Çok parçalı nesnenin kenarı kaydırılmaz; önce Pa
 
 /// A neighbour is parallel to the edge when the sine of the angle between
 /// them is at most this.
-const PARALLEL_SINE: f64 = 1e-12;
+const PARALLEL_SINE: f64 = kentos_num::tol::PARALLEL.ratio_value();
 
 /// The rings of a shape an edge can be shifted on: an area's outer ring and
 /// holes (closed), or a polyline's path.

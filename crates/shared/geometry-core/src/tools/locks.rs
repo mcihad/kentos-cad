@@ -14,7 +14,7 @@ use crate::vec2::Vec2;
 use kentos_num::{PI, atan2, cos, hypot, sin};
 
 /// Two points closer than this give no direction (the core's `toward_point`).
-const SAME: f64 = 1e-9;
+const SAME: f64 = kentos_num::tol::SAME_PLACE.metres();
 
 /// A locked direction: its unit vector, and whether the point may lie the
 /// other way along the line too (Paralel, Dik, the right angle: the cursor

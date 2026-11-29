@@ -22,7 +22,7 @@ use crate::vec2::sub;
 use kentos_num::{atan2, cos, hypot, maximum, minimum, sin};
 
 /// How far past a vertex or an end an interval may reach and still be on one edge, metres.
-pub const SPAN_TOLERANCE: f64 = 1e-9;
+pub const SPAN_TOLERANCE: f64 = kentos_num::tol::SAME_PLACE.metres();
 
 /// The plan's cut height above the floor, metres (docs/adr/0719 §2; the contract's `PLAN_CUT_HEIGHT`).
 pub const PLAN_CUT: f64 = 1.1;

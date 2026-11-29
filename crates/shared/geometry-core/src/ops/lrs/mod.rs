@@ -40,7 +40,7 @@ macro_rules! words {
 
 /// Two places this near are one (m): a chain's joint, a vertex a
 /// calibration point falls on, a piece's touching end.
-pub const ON: f64 = 1e-6;
+pub const ON: f64 = kentos_num::tol::TOUCH.metres();
 
 /// A part of a route: its vertices, its arcs' bulges and each vertex's
 /// measure, none where it has none.

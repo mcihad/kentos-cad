@@ -399,6 +399,52 @@ son basamak değil, seçimin kendisiydi.
   taşma), bu yüzden başka hiçbir sonuç değişmez: uygulama katmanının 711 sınaması ve bütün ortak durumlar,
   geometri (796), SVG (378), etkileşim (1 028) sınamaları değişmeden geçti.
 
+### 9. Adlı toleranslar: `kentos_num::tol` (29 Kasım 2026, BK-51)
+
+**Ölçüm.** Sınama kodu dışında 2 217 çıplak tolerans literali var: `1e-9` 1 307, `1e-6` 424, `1e-12` 419, öbürleri 67.
+686'sı geometri çekirdeğinde, 565'i uygulama katmanında. Ayrıca 250 yerel adlı sabit var; aynı anlamı ve değeri taşıyan
+sabitler `EPS`, `SAME`, `TIE`, `SLACK`, `ON`, `TOUCH` gibi onlarca ayrı adla yazılmış. Bir `1e-9`'un metre mi, radyan mı,
+eğri parametresi mi olduğu çevresi okunmadan anlaşılmıyor.
+
+**Kaynak.** OpenCASCADE'in `Precision` sınıfı (bu makinede 7.9.3'ün `Precision.hxx`'i okundu) toleransı ölçtüğü şeye
+göre adlandırır:
+- `Confusion()` 10⁻⁷: iki nokta çakışır, vektör sıfırdır. Değer kullanıcı birimindedir; belge, milimetre için
+  ayarlandığını ve kilometreyle çalışan haritacılıkta aynı sayının 0,1 mm anlamına geldiğini söyler.
+- `Angular()` 10⁻¹²: iki açı aynıdır; birim vektörlerin skaler ve vektörel çarpımları da bununla sınanır, çünkü küçük
+  açıda sinüs ile açı birdir.
+- `Intersection()` ve `Approximation()`: `Confusion`'ın yüzde biri ve on katı.
+- `PConfusion(T)`: parametre uzayında `Confusion / T`. Belge, parametre toleransının tek bir değerle doğru
+  verilemeyeceğini ayrıca uyarır.
+
+**Karar.**
+- `kentos_num::tol` toleransı ölçtüğü şeyle (`Measure`: uzunluk, açı, oran) tutar. Değeri ölçüsüyle okunur:
+  `metres()`, `radians()`, `ratio_value()`. Başka ölçüyle okunan tolerans derlemede (sabitte) reddedilir.
+- Sözlük KentOS'un bugünkü değerleridir; bir ad hiçbir yanıtı değiştirmez:
+  - `SAME_PLACE` 10⁻⁹ m: iki yer bir sayılır.
+  - `TOUCH` 10⁻⁶ m: köşeye, kenara ya da yüze değer; kesişim çekirdeğinin toleransı.
+  - `NO_LENGTH` 10⁻¹² m: altındaki uzunluk yoktur.
+  - `PARALLEL` 10⁻¹²: birim vektörlerin vektörel çarpımı; `Angular` ile aynı değer.
+  - `ANGLE` 10⁻¹² rad.
+- KentOS'un birimi metredir. Bu yüzden çakışma toleransı OpenCASCADE'inkinden (birim başına 10⁻⁷) küçüktür. Ölçüldü:
+  dik koordinatlarda kuzey yaklaşık 4,4 · 10⁶ m'dir; orada bir çift duyarlıklı sayının adımı 2⁻³⁰ ≈ 9,3 · 10⁻¹⁰ m'dir.
+  `SAME_PLACE` o büyüklükteki iki koordinatın farkında yaklaşık bir adımdır. Değer değiştirilmedi (ADR 9403 §7: tolerans
+  büyütülerek hata örtülmez).
+- **Bağlanan:** geometri çekirdeğinin belgesi bu anlamlardan birini birebir söyleyen 36 yerel sabiti değerini sözlükten
+  alır (14'ü `SAME_PLACE`, 18'i `TOUCH`, ikisi `PARALLEL`, biri `ANGLE`, biri `NO_LENGTH`). Yerel adlar ve kullanımları
+  kaldı. 1 183 sınama geçti.
+- **Bağlanmayan, gerekçesiyle:**
+  - göreli toleranslar (ölçeğin ucu, çembere yakınlık, duvar kesimi);
+  - matrisin payı olan tekillik sınırları (`SINGULAR`, uydurmanın `COLLINEAR`'ı);
+  - yinelemenin durma ölçütleri;
+  - piksel gürültüsü;
+  - başka değerli olanlar (kiriş 10⁻⁴ m, kare olmanın sinüsü 10⁻⁶);
+  - belgesi olmayan yerel sabitler.
+  Hepsi başka türden ya da anlamı okunarak verilecek kararlardır.
+- **Yeni kod** çıplak tolerans yazmaz, sözlükten alır. Dokunulan dosyanın çıplak toleransları da aynı işte ad alır.
+  Sözlükte olmayan bir anlam önce buraya ve sayısal politikanın §5'ine yazılır.
+- **Bekçi yok.** Aynı literal ölçek çarpanı olarak da yazılıyor (`* 1e-6`: mm² → m²); sayaç toleransı ondan ayıramaz.
+  Kural sınama yerine incelemeyle tutulur.
+
 ## Modül ve kanal tablosu
 
 | İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |

@@ -25,7 +25,7 @@ use crate::vec2::sub;
 use kentos_num::{PI, maximum, minimum, sin};
 
 /// Slack, metres.
-pub const TIE: f64 = 1e-9;
+pub const TIE: f64 = kentos_num::tol::SAME_PLACE.metres();
 /// Two directions this near are parallel: the sine of 0.001°.
 pub const PARALLEL: f64 = 1.745_329_251_994_33e-5;
 

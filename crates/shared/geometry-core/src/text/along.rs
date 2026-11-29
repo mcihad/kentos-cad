@@ -32,7 +32,7 @@ pub struct Curve {
 crate::json_struct!(Curve { pts, bulges });
 
 /// Two points this close are one (a direction's and a piece's rule, §2.8, §4).
-pub const ONE_POINT: f64 = 1e-9;
+pub const ONE_POINT: f64 = kentos_num::tol::SAME_PLACE.metres();
 
 /// An angle in degrees from 0 up to 360.
 pub fn degrees(rad: f64) -> f64 {
