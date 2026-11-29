@@ -42,7 +42,6 @@
   "crates/sheet-ui/src/gallery.rs": 2344,
   "crates/ui/src/widget/command_line.rs": 2756,
   "crates/ui/src/widget/context_menu.rs": 2594,
-  "crates/ui/src/widget/docking.rs": 4333,
   "crates/ui/src/widget/floating.rs": 2317,
   "crates/ui/src/widget/inspector.rs": 2302
  }
