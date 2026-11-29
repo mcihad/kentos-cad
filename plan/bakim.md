@@ -416,11 +416,17 @@ düzenlenir.
   - [ ] Özelliğin komutları kendi dosyasında satır satır (kimlik, işleyici, açık mı, işaretli mi); `run`, `checked`
     ve `available`'daki 246 + 46 + 36 metin kolu ve sıraya bağlı zincir ona döner. Ölçüm: `run`'ın büyük eşleşmesinde
     114 kol tek çağrı, 66'sı parametreli tek çağrı, 48'i gövde.
-- [~] **BK-33** (C4) İleti sonrası kancalar açık bir listede; altı `*_wanted` alanı tek kuyruk.
+- [x] **BK-33** (C4) İleti sonrası kancalar açık bir listede; altı `*_wanted` alanı tek kuyruk.
   - [x] Tek kuyruk (`shell/asked.rs`, `App::asked`): aracın güncellemeden sonra yapılmasını istediği altı iş (metin
     dosyası, resim dosyası, raster değerleri, nokta bulutu sorgusu, ağ sorusu, komut) `Ask`'ın altı koludur; her kanca
     kendininkini istenen sırayla alır, çizimden çıkılınca kuyruk tek satırla boşalır. `App` altı alan kısaldı.
-  - [ ] İleti sonrası kancaların sırası açık bir listede.
+  - [x] Kancaların sırası tek listede (`apps/desktop/src/after_list.rs`, türü ve koşucusu `shell/after.rs`): 62 satır,
+    her satır bir kanca; `update` 155 satırdan 36'ya indi ve hiçbir özelliği adıyla anmıyor. Başka bir kancadan sonra
+    gelmesi gereken satır bunu söyler (`.after(&[…])`), listenin sınaması tutar. Çağrı sırası eskisiyle mekanik olarak
+    karşılaştırıldı (63 çağrı, aynı sıra).
+  - [x] Ölçüm (C4'ün maliyeti): fare hareketinde 62 kancanın toplamı geliştirme derlemesinde 13 µs, en pahalısı 2 µs;
+    çizimin büyüklüğüyle değişmiyor (ADR 9400). Kancaları iletiye göre seçmek bugün gerekmiyor; ölçüm depoda
+    (`after_list::tests::cost`).
 - [ ] **BK-34** (C5) Gerçek modül ağacı: `shell/mod.rs`, `cad/mod.rs`, `gis/mod.rs`; `native/application`'da beş
   klasör modülü.
 - [ ] **BK-35** (C5) Kabuktaki modül dalları profile taşınır; `module_deps.baseline.json` azalır.

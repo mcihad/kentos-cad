@@ -173,12 +173,12 @@ impl App {
     /// yakınlaştır) or the command came back from a tool run over it, it sees
     /// the pointer again where it is, so its preview follows (docs/adr/0283).
     /// Kaydır itself is left alone: it reads the drag, not the view.
-    pub(crate) fn follow_view(&mut self, before: Viewpoint) {
+    pub(crate) fn follow_view(&mut self, before: &Viewpoint) {
         if self.sheets.model_scope().is_some() {
             return;
         }
         let resumed = self.session.take_resumed();
-        if !resumed && self.viewpoint() == before {
+        if !resumed && self.viewpoint() == *before {
             return;
         }
         if !(self.session.is_running() || self.session.grip_active())

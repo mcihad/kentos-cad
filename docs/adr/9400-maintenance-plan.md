@@ -360,6 +360,35 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   - **Sınama.** Kuyruğun kendi sınaması (her kanca kendininkini sırayla alır, alınmayan kalır); masaüstünün tamamı
     (2 618), dört modül paketi ve hepsi bir arada program yeşil. Ağ araçlarının sorusunu CBS paketi kendi kancasında
     alır (`kentos_desktop::asked::Ask::Network`).
+- **BK-33, ikinci adım (29 Kasım 2026): ileti sonrası kancaların listesi.** Kabuğun `update`'i her iletiden sonra 63
+  çağrı yapıyordu (`follow_*`, `*_tasks`): 155 satırlık bir işlevin içinde, üç ayrı `Task::batch`'e dağılmış; hangi
+  çağrının hangisinden sonra gelmesi gerektiği yanındaki yorumda yazılıydı. Yeni bir özellik kancasını bu işlevin
+  ortasına elle eklerdi.
+  - **Karar.** Kancalar tek sıralı listedir: `apps/desktop/src/after_list.rs` (kökte, pencere listesi gibi: kabuk
+    hiçbir özelliği adıyla anmaz), 62 satır (macOS dışında 61). Tür ve koşucu `shell/after.rs`'tedir: `Hook` (ad,
+    sonra geldikleri, işlev), `Pass` (iletiden önceki görünüm, kilitler, “yalnız fare hareketi”), `App::after`.
+    Satır `hook!(ad)` (`App::ad`'ı çağırır) ya da `hook!(ad, |app, pass| …)` biçimindedir; sonuç görev de olabilir,
+    hiçbir şey de (`Followed`). `update` 36 satırdır: iletiden önceki durumu alır, iletiyi işler, listeyi koşar.
+  - **Sıra listede tutulur.** Başka bir kancadan sonra gelmesi gereken satır bunu söyler (`.after(&["…"])`);
+    listenin sınaması her kancanın bir kez yazıldığını ve adını verdiklerinden sonra geldiğini denetler. Yorumların
+    söylediği üç sıra yazıldı: tuş ipuçları seçimin sekmesinden sonra, ileti günlüğü komut geçmişinden sonra, veri
+    katmanlarının kapsamı genel bakıştan sonra. 3B görünüm, IFC modeli ve ayrı pencerelerin sırası tek satırın
+    gövdesindedir.
+  - **Davranış değişmedi.** Eski işlevdeki çağrı sırası ile listenin sırası mekanik olarak karşılaştırıldı: 63 çağrı,
+    aynı sıra. Görevlerin birleştirilme biçimi de aynıdır: eskiden ayrı birleştirilen iki kanca (veri kapsamları ve
+    macOS erişilebilirliği) satırında `apart` taşır, koşucu onları eskisi gibi ayrı `Task::batch`'e koyar; böylece aynı
+    anda hazır olan iletilerin geliş sırası da korunur. `apart`'ı kaldırmak o sırayı değiştirebilir; istenirse ayrı iştir.
+  - **Ölçüm (C4'ün maliyeti).** `after_list::tests::cost` fare hareketinde her kancanın süresini okur (2 000 geçiş;
+    Apple M5, macOS 27.2.1, rustc 1.100.0, geliştirme derlemesi: iyileştirmesiz, yani üst sınır; kancaların görevleri
+    çalıştırılmaz). Dört durumda (13 ve 20 013 nesne; araçsız ve çizgi çizilirken) güncellemenin tamamı 20–26 µs,
+    iletinin kendisi 3,6–9,3 µs, 62 kancanın toplamı 13,0–13,4 µs. En pahalı beşi: `follow_layout` 2,0,
+    `data_extents_tasks` 1,4, `data_rows_tasks` 1,3, `own_windows` 0,8, `data_table_tasks` 0,5 µs; hiçbiri çizimin
+    büyüklüğüyle artmıyor. 120 Hz'te bir karenin (8,3 ms) yüzde 0,3'ü. Sonuç: kancaları iletiye göre seçmek (fare
+    hareketinde atlamak) bugün gerekmiyor; bulgunun “her iletide her şey yoklanıyor” yarısı ölçümle kapandı, ölçüm
+    yeniden bakılabilsin diye depodadır.
+  - **Sınama.** Listenin sınaması; masaüstünün tamamı (2 619), dört modül paketi ve hepsi bir arada program yeşil.
+    Çoklu çizgi çizilirken bir sahnenin resmi çekildi ve bakıldı (yakalama işareti, yay önizlemesi, değer kutusu,
+    komut satırı yerinde).
 - **BK-21'in sonucu.** Bir komutun elle yazıldığı yerler 11–15'ten altıya indi: (1) kimlik sabiti ve türleri
   (sözleşme dosyası), (2) komut tablosunda bir satır (kimlik, sürüm, kim çalıştırır, girdi, çıktı, plan),
   (3) kataloğun konusundaki dosyada tanım işlevi ve parçanın sıra listesinde adı, (4) yetenekler, (5) işleyicinin

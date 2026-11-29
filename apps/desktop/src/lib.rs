@@ -370,6 +370,10 @@ mod message_log;
 mod modes;
 #[path = "shell/module_parts.rs"]
 pub mod module_parts;
+// What follows every message (plan/bakim.md BK-33): the hook as the shell knows it, and the program's list of them.
+#[path = "shell/after.rs"]
+mod after;
+mod after_list;
 // What a tool asked the host to do once the update is over (plan/bakim.md BK-33).
 #[path = "shell/asked.rs"]
 pub mod asked;

@@ -188,14 +188,9 @@ impl App {
         if let Message::ExchangeReply { run, reply } = message {
             return self.exchange_reply(run, *reply);
         }
-        // A lock that changes with the pointer still shows at once (locks.rs);
-        // the drawing area's own events move the pointer themselves.
-        #[cfg(target_os = "macos")]
-        let pointer_only = matches!(message, Message::Viewport(crate::viewport::Event::Moved(_)));
-        let locks = (!matches!(message, Message::Viewport(_)))
-            .then_some((self.locks.length, self.locks.toward));
+        // What the hooks after the message are told of the program before it (after.rs).
+        let pass = crate::after::Pass::before(self, &message);
         let held = self.window_over();
-        let view = self.viewpoint();
         // What an import brings into a CBS project goes into its tables (docs/adr/9196 §2): the layers its data would
         // keep in the project file before and after an import window's message; without a place yet, the import asks
         // for it once (docs/adr/9321 §3). A run's or a tool's output layers do not stop the work to ask: Kaydet's window
@@ -211,122 +206,8 @@ impl App {
                 .collect();
             self.data_into_tables(new);
         }
-        // A window resized since the last message keeps its size (dialog_sizes.rs, docs/adr/0746).
-        self.dialog_sizes.write_changed();
-        // A template's run ends with its tool (templates.rs).
-        self.follow_template();
-        // The running command's preview follows a view change and a tool run over it (navigation.rs, docs/adr/0283).
-        self.follow_view(view);
-        // Another drawing goes back to one view (split_view.rs).
-        self.follow_split();
-        if locks.is_some_and(|l| l != (self.locks.length, self.locks.toward)) {
-            self.repoint();
-        }
-        self.follow_document();
-        // Önceki's history follows the drawing's UCS (ucs.rs, docs/adr/0261 §1).
-        self.follow_ucs();
-        // The sheets follow the project and the drawing (sheets.rs).
-        self.follow_sheets();
-        self.follow_wall_view();
-        self.follow_selection_layers();
-        self.follow_scene_browse();
-        // Follow selection before rebuilding keyboard targets for the visible tab.
-        self.follow_selection_tab();
-        // The key tips follow what the ribbon shows now (ribbon_keys.rs).
-        self.refresh_key_tips();
-        self.dialog_back();
-        // The edited data layers' unsaved rows outlined (data_edits.rs, docs/adr/9103 §5).
-        self.data_edits_tasks();
-        // The project's pending data edits kept beside it follow its tables (data_journal.rs, docs/adr/9111 §3).
-        self.journal_tasks();
-        let task = Task::batch([
-            task,
-            self.text_field_tasks(),
-            self.paragraph_tasks(),
-            self.blocks_tasks(),
-            self.template_editor_tasks(),
-            self.attribute_values_tasks(),
-            self.find_replace_tasks(),
-            self.text_file_tasks(),
-            self.image_file_tasks(),
-            // A drawn object's form (forms/mod.rs, docs/adr/0403 §4).
-            self.open_form_on_create(),
-            // The attachments' photos the shell shows, decoded off the thread (attachments.rs).
-            self.photo_tasks(),
-            self.raster_values_tasks(),
-            self.service_info_tasks(),
-            self.cloud_query_tasks(),
-            // Bilgi's clicks on the data layers, asked of their sources (data_info.rs, docs/adr/9101 §6).
-            self.data_info_tasks(),
-            // A data layer's table: its pages read from its source (features/data.rs, docs/adr/9102 §5).
-            self.data_table_tasks(),
-            // Its selected rows outlined on the map (data_selection.rs).
-            self.data_selection_tasks(),
-            // The data layers' rows İstatistik and Grafik count, read from their sources (data_rows.rs, docs/adr/9130).
-            self.data_rows_tasks(),
-            // A measuring tool snaps to every shown data layer's rows (measure_box.rs, docs/adr/9351).
-            {
-                crate::data_view::service().snap_all(self.measuring());
-                Task::none()
-            },
-            // The data layers' fields İstatistik and Grafik count, counted by their sources (data_counts.rs, docs/adr/9181).
-            self.data_counts_tasks(),
-            // The data layers' rows the inspector says, counted by their sources (source_counts.rs, docs/adr/9340).
-            self.source_counts_tasks(),
-            // A database table's mark asked while Topoloji shows a check that read one (topology/, docs/adr/9182).
-            self.topology_marks_tasks(),
-            // Seç's clicks and boxes on the data layers, asked of their sources (data_pick.rs, docs/adr/9103 §5).
-            self.data_pick_tasks(),
-            // The counted layers' class counts, asked again when their style or data changed (layer_classes.rs).
-            self.layer_classes_tasks(),
-            // Konumdan adres's places, asked on the address thread or of a provider (address/).
-            self.address_tasks(),
-            self.command_tasks(),
-            // An extension's map tool: the shape drawn, run through its code (extensions/runner.rs).
-            self.ext_capture_tasks(),
-            // A panel's point picked on the map: its field's onChange command (extensions/panel_points.rs).
-            self.ext_point_tasks(),
-            // The Python environment of an extension the manager chose itself (extensions/environment.rs).
-            self.ext_look_tasks(),
-            self.follow_hover(),
-            self.follow_tracking(),
-            // The grids the project's datum choices name, read into the core (grids.rs).
-            self.follow_grids(),
-            // The modules' work that follows the window: Mimari's underlay models read, their plan drawn (underlays.rs).
-            self.modules_follow(),
-            // The rows round a bound layer's part, the obstacles of its labels at the part's edge (band_ghosts.rs).
-            self.follow_bands(),
-            // The drawing's new calls join Komut geçmişi before the log is followed (history/).
-            {
-                self.follow_history();
-                self.follow_log(Instant::now())
-            },
-            // The operations and selections as code in the Python console when asked (python/echo.rs).
-            self.follow_python_echo(),
-            // The sheet templates' library follows the sign-in and the connection (sheet_library.rs).
-            self.follow_sheet_library(Instant::now()),
-            // The windows of their own follow what is open (windows/, docs/adr/8060); 3B görünüm follows the
-            // drawing first, so a window it closes goes in the same pass (scene3d_window.rs).
-            {
-                let scene3d = self.follow_scene3d();
-                self.follow_ifc_viewer();
-                Task::batch([scene3d, self.follow_windows()])
-            },
-        ]);
-        self.follow_layout(Instant::now());
-        self.follow_navigation(Instant::now());
-        // The data layers' boxes and outlines Tümünü göster and Genel bakış asked for, read from their sources
-        // (data_extents.rs, docs/adr/9327): after the overview, which asks for them as it draws.
-        let task = Task::batch([task, self.data_extents_tasks()]);
-        // İstatistik and Grafik keep the layer they read (charts/).
-        self.follow_charts();
-        // Bilgi's card goes with its tool and its object (info_card.rs).
-        self.follow_info_card();
-        // Google's geocoding answers only beside a shown Google basemap (address/online.rs).
-        self.follow_address();
-        self.cloud_after(Instant::now());
-        #[cfg(target_os = "macos")]
-        let task = Task::batch([task, self.follow_accessibility(pointer_only)]);
+        // Every feature looks at what the message changed, in the order of the program's list (after_list.rs).
+        let task = self.after(task, &pass);
         // A window that opens over the drawing has the keyboard: a text box under
         // it (the command line that opened it) lets go first, before the window's
         // own field takes it. The view keeps the window's widgets as they were
@@ -402,7 +283,7 @@ impl App {
         self.viewport.follow_units(doc.model.settings());
     }
 
-    pub(super) fn handle(&mut self, message: Message) -> Task<Message> {
+    pub(crate) fn handle(&mut self, message: Message) -> Task<Message> {
         if matches!(
             message,
             Message::Viewport(
