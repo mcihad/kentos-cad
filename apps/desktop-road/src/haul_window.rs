@@ -1296,7 +1296,7 @@ impl canvas::Program<Message> for Diagram<'_> {
             }
         });
         frame.stroke(&curve, Stroke::default().with_color(t.text).with_width(1.8));
-        let green = Color::from_rgb8(0x16, 0xa3, 0x4a);
+        let green = t.series(2);
         for s in &rep.balance_points {
             frame.fill(&Path::circle(at(*s, rep.balance), 3.5), green);
         }

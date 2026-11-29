@@ -25,13 +25,7 @@ impl canvas::Program<Message> for Departures<'_> {
                 ..Text::default()
             });
         };
-        let colours = [
-            t.accent,
-            Color::from_rgb8(0xea, 0x58, 0x0c),
-            Color::from_rgb8(0x16, 0xa3, 0x4a),
-            Color::from_rgb8(0x93, 0x33, 0xea),
-            t.danger,
-        ];
+        let colours = [t.accent, t.series(1), t.series(2), t.series(6), t.danger];
         let s1 = self
             .traces
             .iter()

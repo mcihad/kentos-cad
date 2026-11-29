@@ -642,8 +642,15 @@ düzenlenir.
     modülü; eski sürücü onu kullanır, bağımlılık yönü kuralı (`scripts/arch/deps.mjs`) bu yönde açıldı, tersi
     kapalı. Kalan: bağlantı ve tablo okumasının da yeni sürücüye geçmesi (bağlı katman Harita'nın teslim yoludur;
     ayrı iş, ölçümüyle).
-- [ ] **BK-53** (F4) Grafik paleti ve yazı boyu tema jetonu; komut sonucu tek yardımcı; kullanılmayan yedi kit
+- [~] **BK-53** (F4) Grafik paleti ve yazı boyu tema jetonu; komut sonucu tek yardımcı; kullanılmayan yedi kit
   bileşeni için sahibin kararı. MCP sınamalarının ortak `call` yardımcısı (133 kopya).
+  - [x] Grafik paleti (29 Kasım 2026): DESIGN.md §7.17'nin seri renkleri (`--chart-1` … `--chart-8`, Diğer) kitin
+    jetonlarında (`Tokens::series`, `series_other`); CBS grafiklerinin paleti onu kullanır, Yol grafiklerinin elle
+    yazılmış yeşili, turuncusu ve moru (14 yer) aynı tonun serisine geçti. Kübaj penceresinin resmine bakıldı.
+  - [x] Komut sonucu: `App::answered`'ın çıktısını almayan eşi `App::said`; birebir aynı iki yerel kopya ona bağlı.
+    Öbür eşlemeler pencereye özgü ileti yazar, kopya değildir.
+  - [ ] Yazı boyu jetonu ve kalan sabit renkler (programlarda 113 `Color::from_rgb*`); MCP sınamalarının `call`'ları
+    (159 kopya, istemci adları ve döndürdükleri farklı); kullanılmayan yedi kit bileşeni sahibin kararı.
 - [~] **BK-54** (F5) Sınır hatalarına tür, önce dosya biçimleri; eksik üç kod tabloya.
   - [x] Eksik kodlar (ADR 9401 §14): değişiklik kümesinin `scope_mismatch` ve `model_scope_command` retleri kod
     tablosunda yoktu (ajan anlamlarını bulamıyordu); tabloya ve kümenin ret listesine girdi, komut onları sabitlerden

@@ -188,23 +188,9 @@ pub static TEXT_CHECK: Plain = Plain::new(
     feature_event,
 );
 
-/// What a command answered, as the app says it: its warnings, or its refusal; whether it was done.
+/// What a command answered, as the app says it; whether it was done.
 fn answered<T>(app: &mut App, result: &CommandResult<T>) -> bool {
-    match result {
-        CommandResult::Completed { warnings, .. } => {
-            for w in warnings {
-                app.warn(w.message.clone());
-            }
-            true
-        }
-        CommandResult::Failed { error }
-        | CommandResult::Conflict { error }
-        | CommandResult::NeedsInput { error } => {
-            app.warn(error.message.clone());
-            false
-        }
-        CommandResult::Queued { .. } | CommandResult::Cancelled => false,
-    }
+    app.said(result)
 }
 
 impl FieldWindow {

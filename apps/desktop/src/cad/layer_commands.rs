@@ -68,6 +68,25 @@ impl App {
         }
     }
 
+    /// What a command answered, said as [`App::answered`] says it, without taking its output: whether it was done.
+    pub fn said<T>(&mut self, result: &CommandResult<T>) -> bool {
+        match result {
+            CommandResult::Completed { warnings, .. } => {
+                for w in warnings {
+                    self.warn(w.message.clone());
+                }
+                true
+            }
+            CommandResult::Failed { error }
+            | CommandResult::Conflict { error }
+            | CommandResult::NeedsInput { error } => {
+                self.warn(error.message.clone());
+                false
+            }
+            CommandResult::Queued { .. } | CommandResult::Cancelled => false,
+        }
+    }
+
     /// A window's Kaydet that holds several edits of one command (docs/adr/9401 §4). One edit goes in by its own
     /// command. Several go in as one change (`cad.changeset.apply`) or not at all: a refused edit takes the others
     /// back, the project's settings too (a loop of the command's own calls left the earlier ones written). A refusal

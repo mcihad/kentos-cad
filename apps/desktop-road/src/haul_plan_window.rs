@@ -932,7 +932,7 @@ impl canvas::Program<Message> for Flow<'_> {
                     &part,
                     Color {
                         a: 0.75,
-                        ..Color::from_rgb8(0x93, 0x33, 0xea)
+                        ..tk.series(6)
                     },
                 );
             }

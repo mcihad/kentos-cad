@@ -366,7 +366,40 @@ impl Tokens {
     pub fn scrim(&self) -> Color {
         Color::from_rgba(0.0, 0.0, 0.0, 0.25)
     }
+
+    /// A chart's `k`th series (DESIGN.md §7.17, `--chart-1` … `--chart-8`): in order, never cycling; past the eighth
+    /// the muted ink. Every chart's series take these, CBS's and Yol's alike.
+    pub fn series(&self, k: usize) -> Color {
+        let series = if self.is_dark {
+            &DARK_SERIES
+        } else {
+            &LIGHT_SERIES
+        };
+        series.get(k).map_or(self.muted, |c| hex(*c))
+    }
+
+    /// A chart's “Diğer” (`--chart-other`).
+    pub fn series_other(&self) -> Color {
+        hex(if self.is_dark {
+            DARK_OTHER
+        } else {
+            LIGHT_OTHER
+        })
+    }
 }
+
+/// The chart series' order on the dark surface (DESIGN.md §7.17).
+pub const DARK_SERIES: [u32; 8] = [
+    0x3987e5, 0xd95926, 0x199e70, 0xc98500, 0xd55181, 0x008300, 0x9085e9, 0xe66767,
+];
+/// “Diğer” on the dark surface.
+pub const DARK_OTHER: u32 = 0x5d6875;
+/// The same hues on the light surface.
+pub const LIGHT_SERIES: [u32; 8] = [
+    0x2a78d6, 0xeb6834, 0x1baf7a, 0xeda100, 0xe87ba4, 0x008300, 0x4a3aa7, 0xe34948,
+];
+/// “Diğer” on the light surface.
+pub const LIGHT_OTHER: u32 = 0x9aa3ad;
 
 /// `0xRRGGBB` biçimindeki rengi çözer.
 pub const fn hex(rgb: u32) -> Color {

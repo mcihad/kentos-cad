@@ -237,7 +237,7 @@ impl canvas::Program<Message> for Mass<'_> {
             &Path::line(at(s0, 0.0), at(s1, 0.0)),
             Stroke::default().with_color(t.muted).with_width(1.0),
         );
-        let green = Color::from_rgb8(0x16, 0xa3, 0x4a);
+        let green = t.series(2);
         let series: [(Value, Color); 3] = [
             (|r| r.total_cut, t.danger),
             (|r| r.total_fill, t.accent),
@@ -257,7 +257,7 @@ impl canvas::Program<Message> for Mass<'_> {
             );
         }
         // The stretches without volume, under the axis.
-        let orange = Color::from_rgb8(0xea, 0x58, 0x0c);
+        let orange = t.series(1);
         for g in &rep.gaps {
             let (a, b) = (at(g[0].max(s0), lo), at(g[1].min(s1), lo));
             frame.fill_rectangle(
@@ -571,7 +571,7 @@ impl canvas::Program<Message> for Works<'_> {
             }
             v += step;
         }
-        let orange = Color::from_rgb8(0xea, 0x58, 0x0c);
+        let orange = t.series(1);
         // Left: the colour washed towards white, seen on the light and the dark ground alike.
         let pale = |c: Color| Color {
             r: c.r + (1.0 - c.r) * 0.62,

@@ -9,28 +9,13 @@ use kentos_geometry_core::ops::charts::layout::Role;
 use kentos_geometry_core::ops::charts::svg::Palette;
 use kentos_ui::theme::Tokens;
 
-/// The categorical order on the dark surface (`tokens.css`, dark).
-pub const DARK_SERIES: [u32; 8] = [
-    0x3987e5, 0xd95926, 0x199e70, 0xc98500, 0xd55181, 0x008300, 0x9085e9, 0xe66767,
-];
-pub const DARK_OTHER: u32 = 0x5d6875;
-/// The same hues on the light surface (`tokens.css`, light).
-pub const LIGHT_SERIES: [u32; 8] = [
-    0x2a78d6, 0xeb6834, 0x1baf7a, 0xeda100, 0xe87ba4, 0x008300, 0x4a3aa7, 0xe34948,
-];
-pub const LIGHT_OTHER: u32 = 0x9aa3ad;
-
-fn hex(rgb: u32) -> Color {
-    Color::from_rgb8((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8)
-}
+#[cfg(test)]
+pub use kentos_ui::theme::tokens::{DARK_OTHER, DARK_SERIES};
+/// The series' colours are the kit's tokens (`Tokens::series`), Yol's charts' too.
+pub use kentos_ui::theme::tokens::{LIGHT_OTHER, LIGHT_SERIES};
 
 /// A role's colour in the theme.
 pub fn color(t: &Tokens, role: Role) -> Color {
-    let (series, other) = if t.is_dark {
-        (&DARK_SERIES, DARK_OTHER)
-    } else {
-        (&LIGHT_SERIES, LIGHT_OTHER)
-    };
     match role {
         Role::Surface => t.surface,
         Role::Grid => t.border,
@@ -38,8 +23,8 @@ pub fn color(t: &Tokens, role: Role) -> Color {
         Role::Ink1 => t.text,
         Role::Ink2 => t.muted,
         Role::Ink3 => t.faint,
-        Role::Series(k) => series.get(k as usize).map_or(t.muted, |c| hex(*c)),
-        Role::Other => hex(other),
+        Role::Series(k) => t.series(k as usize),
+        Role::Other => t.series_other(),
         Role::Selection => t.accent,
     }
 }

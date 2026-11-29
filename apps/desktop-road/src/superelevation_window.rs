@@ -1362,7 +1362,7 @@ impl canvas::Program<Message> for Chart<'_> {
             frame.stroke(&line, Stroke::default().with_color(color).with_width(2.0));
         }
         if widened {
-            let green = Color::from_rgb8(0x16, 0xa3, 0x4a);
+            let green = t.series(2);
             let base = bottom - 6.0;
             frame.stroke(
                 &Path::line(

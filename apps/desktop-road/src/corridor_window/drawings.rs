@@ -77,7 +77,7 @@ impl canvas::Program<Message> for Plan<'_> {
             });
             frame.fill(&path, fill);
         }
-        let green = Color::from_rgb8(0x16, 0xa3, 0x4a);
+        let green = t.series(2);
         for f in &rep.features {
             let kind = f.code.rsplit('.').next().unwrap_or("");
             let (color, width) = match kind {
@@ -173,7 +173,7 @@ impl canvas::Program<Message> for Plan<'_> {
         // The preflight (docs/adr/0956): each finding's sections across the road, coloured by kind; a seam's line and
         // its step.
         if let Some(c) = self.check {
-            let violet = Color::from_rgb8(0x93, 0x33, 0xea);
+            let violet = t.series(6);
             let amber = Color::from_rgb8(0xd9, 0x77, 0x06);
             let mark = |frame: &mut canvas::Frame, from: f64, to: f64, color: Color, width: f32| {
                 for (key, pts) in &across {
@@ -255,7 +255,7 @@ impl canvas::Program<Message> for Plan<'_> {
             }
         }
         // The stretches not solved, over the axis.
-        let orange = Color::from_rgb8(0xea, 0x58, 0x0c);
+        let orange = t.series(1);
         if let Some(axis) = rep.features.iter().find(|f| f.code == "axis") {
             for u in &rep.unsolved {
                 let pts: Vec<Point> = axis
@@ -478,7 +478,7 @@ impl canvas::Program<Message> for Daylights<'_> {
                 true,
             );
         }
-        let green = Color::from_rgb8(0x16, 0xa3, 0x4a);
+        let green = t.series(2);
         for (k, color) in [(0usize, t.accent), (1, green)] {
             let mut path = canvas::path::Builder::new();
             let mut open = false;
@@ -503,7 +503,7 @@ impl canvas::Program<Message> for Daylights<'_> {
             );
         }
         // The bands: a mark a section, by how the side ends.
-        let orange = Color::from_rgb8(0xea, 0x58, 0x0c);
+        let orange = t.series(1);
         let band_top = top + plot + 10.0;
         for (k, word) in [(0usize, "Sol"), (1, "Sağ")] {
             let yb = band_top + k as f32 * 22.0;
