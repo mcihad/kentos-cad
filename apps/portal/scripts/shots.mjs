@@ -1,49 +1,57 @@
-// Screenshots of the cloud portal (docs/adr/9000 §9), each person signed in through the sign-in page with the keyboard
-// as they would: the platform administrator, a municipality's owner, its project manager and editor, an architect, a
-// surveyor and a professional waiting for the check. Run after scripts/seed.mjs on a fresh database:
+// Screenshots of the cloud portal (docs/adr/9000 §9, docs/adr/9005), each person signed in through the sign-in page
+// with the keyboard as they would: the platform administrator, a municipality's owner, an architect (who also owns an
+// office) and a professional waiting for the check. Every page of their places, the windows a page opens (opened,
+// never sent: the tour changes nothing, so it can run again), the dark theme and a phone's width. Run after
+// scripts/seed.mjs:
 //
-//   PORTAL_URL=http://127.0.0.1:5180/ PORTAL_ADMIN_PASSWORD=… PORTAL_DEMO_PASSWORD=… node scripts/shots.mjs
+//   PORTAL_URL=http://127.0.0.1:5180/ PORTAL_ADMIN_PASSWORD=… PORTAL_DEMO_PASSWORD=… node scripts/shots.mjs [name…]
 //
-// The pictures go to .run/gui-evidence/portal/ (CLAUDE.md: GUI evidence, never in Git).
+// A name (or a part of one) takes only those pictures. The pictures go to .run/gui-evidence/portal/ (CLAUDE.md: GUI
+// evidence, never in Git). The KentOS İmza address is pointed at a closed port first: the tour never calls the
+// signing service of the computer it runs on.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, sleep } from './cdp.mjs';
 
 const PORTAL = process.env.PORTAL_URL ?? 'http://127.0.0.1:5180/';
-const API = process.env.PORTAL_API ?? 'http://127.0.0.1:8797';
 const PASSWORD = process.env.PORTAL_DEMO_PASSWORD;
 const ADMIN_PASSWORD = process.env.PORTAL_ADMIN_PASSWORD;
+if (!PASSWORD || !ADMIN_PASSWORD) throw new Error('PORTAL_DEMO_PASSWORD ve PORTAL_ADMIN_PASSWORD gerekli.');
 const OUT = join(new URL('.', import.meta.url).pathname, '../../../.run/gui-evidence/portal');
 mkdirSync(OUT, { recursive: true });
 const only = process.argv.slice(2);
-// SHOTS_BLOCK=harc,imza runs only those blocks (each block opens its own browser).
-const blocks = process.env.SHOTS_BLOCK?.split(',').map((b) => b.trim()).filter(Boolean) ?? [];
-const block = (name) => !blocks.length || blocks.includes(name);
 const shots = [];
 
-// A Turkish browser: dates and numbers in the browser's own controls as a Turkish user sees them.
-const TR = ['--lang=tr-TR', '--accept-lang=tr-TR,tr'];
+const DESKTOP = { width: 1440, height: 900 };
+const PHONE = { width: 390, height: 844 };
 
-async function signIn(login, password = PASSWORD, size = { width: 1560, height: 1000 }) {
-  const b = await launch(`${PORTAL}#/giris`, { ...size, args: TR });
+async function signIn(login, password = PASSWORD, size = DESKTOP) {
+  const b = await launch(`${PORTAL}#/giris`, { ...size, args: ['--lang=tr-TR', '--accept-lang=tr-TR,tr'] });
   await b.waitFor(`!!document.querySelector('input[name=login]')`, 20000);
+  await b.eval(`localStorage.setItem('kentos.imza.base', 'http://127.0.0.1:9'); true`);
+  if (login === 'sistem') {
+    await shot(b, '00-giris');
+    await b.eval(`location.hash = '#/kayit'; true`);
+    await sleep(1500);
+    await shot(b, '00-kayit');
+    await b.eval(`location.hash = '#/giris'; true`);
+    await b.waitFor(`!!document.querySelector('input[name=login]')`, 20000);
+  }
   await b.eval(`document.querySelector('input[name=login]').focus()`);
   await b.type(login);
   await b.eval(`document.querySelector('input[name=password]').focus()`);
   await b.type(password);
   await b.key('Enter');
-  await b.waitFor(`!!document.querySelector('.shell .content > .page')`, 20000);
+  await b.waitFor(`!!document.querySelector('[data-slot=page]')`, 20000);
+  await sleep(600);
   return b;
 }
 
-/** Opens `hash` and waits for its page (not the loading line, not the page before). */
-async function open(b, hash) {
-  // The same address again draws the page again (the app listens to hashchange only).
-  await b.eval(
-    `window.__before = document.querySelector('.content > *'); if (location.hash === ${JSON.stringify(hash)}) window.dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = ${JSON.stringify(hash)}; true`,
-  );
-  await b.waitFor(`(() => { const el = document.querySelector('.content > *'); return el && el !== window.__before && !el.classList.contains('loading'); })()`, 20000);
-  await sleep(250);
+/** Opens `path` and waits for its page: the address taken and a page drawn. */
+async function open(b, path) {
+  await b.eval(`location.hash = ${JSON.stringify(`#${path}`)}; true`);
+  await b.waitFor(`location.hash.split('?')[0] === ${JSON.stringify(`#${path.split('?')[0]}`)} && !!document.querySelector('[data-slot=page]')`, 20000);
+  await sleep(1200);
 }
 
 async function shot(b, name) {
@@ -51,405 +59,175 @@ async function shot(b, name) {
   shots.push(await b.shot(name, null, OUT));
 }
 
-async function click(b, selector, text) {
-  const found = await b.eval(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find((e) => e.textContent.trim() === ${JSON.stringify(text)}); if (el) el.click(); return !!el; })()`);
-  if (!found) throw new Error(`“${text}” bulunamadı (${selector})`);
-  await sleep(350);
-}
-
-async function closeDialog(b) {
-  await b.key('Escape');
-  await sleep(150);
-}
-
-/** The demo's dossiers by title, as the API lists them to `login`. */
-async function ids(login, password = PASSWORD) {
-  const res = await fetch(`${API}/v1/auth/login`, { method: 'POST', headers: { 'x-kentos-client': 'web', 'content-type': 'application/json' }, body: JSON.stringify({ login, password }) });
-  const cookie = res.headers.get('set-cookie').split(';')[0];
-  const me = await (await fetch(`${API}/v1/portal/me`, { headers: { cookie } })).json();
-  const tenant = me.organizations.find((o) => o.tenantSlug === 'ornek-belediyesi');
-  const list = await (await fetch(`${API}/v1/tenants/${tenant.tenantId}/dossiers?limit=100`, { headers: { cookie } })).json();
-  const byTitle = Object.fromEntries(list.items.map((d) => [d.title, d.id]));
-  return { tenant: tenant.tenantId, byTitle };
-}
-
-const known = await ids('mehmet.kaya');
-const A1 = known.byTitle['412 ada 7 parsel konut yapı ruhsatı'];
-const A3 = known.byTitle['105 ada 2 parsel yapı kullanma izni'];
-const T1 = known.byTitle['501 ada 1–4 parseller zemin aplikasyonu'];
-const T2 = known.byTitle['Belediye hizmet binası cephe düzenlemesi'];
-const ORG = '#/kurum/ornek-belediyesi';
-
-// ── Signing in ───────────────────────────────────────────────────────
-if (block('giris')) {
-  const b = await launch(`${PORTAL}#/giris`, { width: 1560, height: 1000, args: TR });
-  await b.waitFor(`!!document.querySelector('input[name=login]')`, 20000);
-  await sleep(300);
-  await shot(b, '01-giris');
-  await b.eval(`location.hash = '#/kayit'`);
-  await b.waitFor(`!!document.querySelector('select[name=profession]')`, 20000);
-  await b.eval(`(() => { const s = document.querySelector('select[name=profession]'); s.value = 'surveyor'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-  await sleep(200);
-  await shot(b, '02-kayit');
-  b.close();
-}
-
-// ── The platform administrator ───────────────────────────────────────
-if (block('sistem')) {
-  const b = await signIn('sistem', ADMIN_PASSWORD);
-  await open(b, '#/sistem');
-  await shot(b, '10-sistem-genel-bakis');
-  await open(b, '#/sistem/kurumlar');
-  await shot(b, '11-sistem-kurumlar');
-  await click(b, 'button', 'Yeni kurum');
-  await b.eval(`(() => { const n = document.querySelector('.dialog input[name=name]'); n.value = 'Pınarlı Belediyesi'; n.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-  await sleep(150);
-  await shot(b, '12-sistem-yeni-kurum');
-  await closeDialog(b);
-  await open(b, `#/sistem/kurumlar/${known.tenant}`);
-  await shot(b, '13-sistem-kurum-ayrintisi');
-  await open(b, '#/sistem/meslek-mensuplari');
-  await shot(b, '14-sistem-meslek-mensuplari');
-  await click(b, 'button', 'İncele');
-  await shot(b, '15-sistem-kayit-dogrulama');
-  await closeDialog(b);
-  await open(b, '#/sistem/hesaplar');
-  await shot(b, '16-sistem-hesaplar');
-  await open(b, '#/sistem/kayit');
-  await shot(b, '17-sistem-denetim-kaydi');
-  await open(b, '#/sistem/ayarlar');
-  await shot(b, '18-sistem-ayarlar');
-  b.close();
-}
-
-// ── The municipality: its owner, its project manager, its editor ─────
-if (block('belediye')) {
-  const b = await signIn('mehmet.kaya');
-  await open(b, ORG);
-  await shot(b, '20-belediye-genel-bakis');
-  await open(b, `${ORG}/basvurular?liste=tumu`);
-  await shot(b, '21-belediye-gelen-basvurular');
-  await open(b, `${ORG}/aktarimlar?liste=tumu`);
-  await shot(b, '22-belediye-proje-aktarimlari');
-  await open(b, `${ORG}/dosya/${T1}`);
-  await shot(b, '23-belediye-teslim-onay-bekliyor');
-  await open(b, `${ORG}/aktarimlar/yeni`);
-  await b.waitFor(`document.querySelectorAll('.pick').length > 0`, 10000);
-  await shot(b, '24-belediye-yeni-aktarim');
-  await open(b, `${ORG}/meslek-mensuplari`);
-  await shot(b, '25-belediye-meslek-mensuplari');
-  await open(b, `${ORG}/uyeler`);
-  await shot(b, '26-belediye-uyeler');
-  await open(b, `${ORG}/ayarlar`);
-  await shot(b, '27-belediye-ayarlar');
-  b.close();
-}
-if (block('belediye')) {
-  const b = await signIn('ali.celik', PASSWORD, { width: 1560, height: 1180 });
-  await open(b, `${ORG}/dosya/${A1}`);
-  await shot(b, '30-belediye-basvuru-paketler');
-  await open(b, `${ORG}/dosya/${A1}?sekme=yazisma`);
-  await shot(b, '31-belediye-basvuru-yazisma');
-  await open(b, `${ORG}/dosya/${A1}?sekme=gecmis`);
-  await shot(b, '32-belediye-basvuru-gecmis');
-  await open(b, `${ORG}/dosya/${A1}`);
-  await click(b, 'button', 'Düzeltme iste');
-  await b.eval(`document.querySelector('.dialog textarea[name=note]').value = '1. Otopark hesabı imar durumundaki orana göre yeniden yapılmalı.\\n2. Çatı arası kullanım alanı kat alanına katılmalı.'`);
-  await shot(b, '33-belediye-duzeltme-iste');
-  await closeDialog(b);
-  await click(b, 'button', 'Onayla');
-  await shot(b, '34-belediye-onay-penceresi');
-  await closeDialog(b);
-  await b.eval(`document.documentElement.dataset.theme = 'dark'`);
-  await sleep(200);
-  await shot(b, '35-belediye-basvuru-koyu-tema');
-  b.close();
-}
-
-// ── The architect ────────────────────────────────────────────────────
-if (block('mimar')) {
-  const b = await signIn('ayse.yilmaz', PASSWORD, { width: 1560, height: 1080 });
-  await open(b, '#/mesleki');
-  await shot(b, '40-mimar-genel-bakis');
-  await open(b, '#/mesleki/basvurular?liste=tumu');
-  await shot(b, '41-mimar-basvurularim');
-  await open(b, '#/mesleki/basvurular/yeni');
-  await shot(b, '42-mimar-yeni-basvuru');
-  await open(b, `#/mesleki/dosya/${A3}`);
-  await shot(b, '43-mimar-duzeltme-istendi');
-  await open(b, `#/mesleki/dosya/${A1}`);
-  await shot(b, '44-mimar-basvuru-belediyede');
-  await open(b, '#/mesleki/isler?liste=tumu');
-  await shot(b, '45-mimar-aktarilan-isler');
-  await open(b, `#/mesleki/dosya/${T2}`);
-  await shot(b, '46-mimar-is-ustlenme');
-  await open(b, '#/mesleki/profil');
-  await shot(b, '47-mimar-profil');
-  await open(b, '#/bildirimler');
-  await shot(b, '48-mimar-bildirimler');
-  await b.eval(`document.querySelector('.bell').click()`);
-  await b.waitFor(`!!document.querySelector('.notif-menu .notif')`, 10000);
-  await sleep(200);
-  await shot(b, '49-mimar-bildirim-kutusu');
-  b.close();
-}
-
-// ── The surveyor ─────────────────────────────────────────────────────
-if (block('haritaci')) {
-  const b = await signIn('can.ozturk', PASSWORD, { width: 1560, height: 1080 });
-  await open(b, `#/mesleki/dosya/${T1}`);
-  await shot(b, '50-haritaci-teslim-edilen-is');
-  await open(b, '#/mesleki/projeler');
-  await shot(b, '51-haritaci-projelerim');
-  b.close();
-}
-
-// ── A professional waiting for the check ─────────────────────────────
-if (block('bekleyen')) {
-  const b = await signIn('elif.sahin');
-  await open(b, '#/mesleki');
-  await shot(b, '60-muhendis-dogrulama-bekliyor');
-  b.close();
-}
-
-// ── Files in the cloud (docs/adr/9000 §12-§15) ───────────────────────
-/** A person's cloud projects by name, as the API lists them. */
-async function projectsOf(login, view, tenant) {
-  const res = await fetch(`${API}/v1/auth/login`, { method: 'POST', headers: { 'x-kentos-client': 'web', 'content-type': 'application/json' }, body: JSON.stringify({ login, password: PASSWORD }) });
-  const cookie = res.headers.get('set-cookie').split(';')[0];
-  const q = new URLSearchParams({ view, ...(tenant ? { tenant } : {}) });
-  const page = await (await fetch(`${API}/v1/me/catalog?${q}`, { headers: { cookie } })).json();
-  return page.projects;
-}
-
-/** Drops files made in the page onto the drop zone, as a person dragging them from their folder. */
-async function drop(b, files) {
-  await b.eval(`(() => {
-    const dt = new DataTransfer();
-    for (const [name, text, type] of ${JSON.stringify(files)}) dt.items.add(new File([Uint8Array.from(atob(text), (c) => c.charCodeAt(0))], name, { type }));
-    const zone = document.querySelector('.drop');
-    zone.scrollIntoView({ block: 'center' });
-    zone.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
-    return true;
-  })()`);
-}
-const b64 = (bytes) => Buffer.from(bytes).toString('base64');
-
-if (block('bulut')) {
-  const b = await signIn('ayse.yilmaz', PASSWORD, { width: 1560, height: 1180 });
-  await open(b, '#/hesabim');
-  await shot(b, '70-hesabim-oturumlar-ve-anahtarlar');
-  await b.eval(`document.querySelector('input[name=name]').focus()`);
-  await b.type('Belge özetleyici ajan');
-  await click(b, 'button', 'Anahtar oluştur');
-  await b.waitFor(`!!document.querySelector('.token-box')`, 10000);
-  await sleep(300);
-  await shot(b, '71-anahtar-bir-kez-gosterilir');
-  await closeDialog(b);
-  await open(b, `#/mesleki/dosya/${A3}`);
-  await shot(b, '72-mimar-belgeler-tarandi');
-  b.close();
-}
-if (block('bulut')) {
-  const orgProjects = await projectsOf('mehmet.kaya', 'organization', known.tenant);
-  const project = orgProjects.find((p) => p.name.startsWith('Konut')) ?? orgProjects[0];
-  const b = await signIn('mehmet.kaya', PASSWORD, { width: 1560, height: 1240 });
-  await open(b, `${ORG}/projeler`);
-  await shot(b, '73-belediye-projeler');
-  await open(b, `#/proje/${project.tenantId}/${project.id}`);
-  await b.waitFor(`!!document.querySelector('.preview-image')`, 20000);
-  await sleep(500);
-  await shot(b, '74-proje-cizim-ve-ekler');
-  // A program passed off as a PDF: refused with the server's reason, nothing kept.
-  await drop(b, [['ruhsat-eki.pdf', b64([0x4d, 0x5a, 0x90, 0, 3, 0, 0, 0]), 'application/pdf']]);
-  await b.waitFor(`!!document.querySelector('.upload.is-failed')`, 20000);
-  await sleep(200);
-  await shot(b, '75-proje-reddedilen-dosya');
-  // A report goes up in parts and joins the list.
-  const before = await b.eval(`document.querySelectorAll('.panel .table tbody tr').length`);
-  await drop(b, [['kontrol-notlari.txt', b64(Buffer.from('412 ada 7 parsel: temel betonu öncesi kontrol notları.\n', 'utf8')), 'text/plain']]);
-  await b.waitFor(`document.querySelectorAll('.panel .table tbody tr').length > ${before}`, 20000);
-  await sleep(500);
-  await shot(b, '76-proje-ek-eklendi');
-  await b.eval(`document.documentElement.dataset.theme = 'dark'; window.scrollTo(0, 0); true`);
-  await sleep(300);
-  await shot(b, '77-proje-koyu-tema');
-  b.close();
-}
-if (block('bulut')) {
-  const mine = await projectsOf('can.ozturk', 'mine');
-  const project = mine.find((p) => p.storage === 'file') ?? mine[0];
-  const b = await signIn('can.ozturk', PASSWORD, { width: 1560, height: 1080 });
-  await open(b, '#/mesleki/projeler');
-  await shot(b, '78-haritaci-projelerim');
-  await open(b, `#/proje/${project.tenantId}/${project.id}`);
-  await b.waitFor(`!!document.querySelector('.preview-image')`, 20000);
-  await sleep(500);
-  await shot(b, '79-haritaci-dosya-projesi-revizyonlar');
-  b.close();
-}
-if (block('bulut')) {
-  const b = await signIn('sistem', ADMIN_PASSWORD);
-  await open(b, '#/sistem/kayit');
-  await shot(b, '80-sistem-reddedilen-dosyalar');
-  await open(b, '#/sistem/ayarlar');
-  await shot(b, '81-sistem-bildirim-kanallari');
-  b.close();
-}
-if (block('bulut')) {
-  const b = await signIn('ayse.yilmaz', PASSWORD, { width: 1560, height: 1400 });
-  await open(b, '#/hesabim');
-  await b.eval(`[...document.querySelectorAll('.panel')].find((p) => p.textContent.includes('Bildirimler'))?.scrollIntoView({ block: 'start' }); true`);
-  await sleep(300);
-  await shot(b, '82-hesabim-bildirimler');
-  b.close();
-}
-
-// ── An office's shared dossiers (docs/adr/9000 §18) ──────────────────
-if (block('buro')) {
-  const titled = (list, title) => list.items.find((d) => d.title === title).id;
-  const login = async (who) => {
-    const res = await fetch(`${API}/v1/auth/login`, { method: 'POST', headers: { 'x-kentos-client': 'web', 'content-type': 'application/json' }, body: JSON.stringify({ login: who, password: PASSWORD }) });
-    return res.headers.get('set-cookie').split(';')[0];
-  };
-  const cookie = await login('emre.tas');
-  const me = await (await fetch(`${API}/v1/portal/me`, { headers: { cookie } })).json();
-  const office = me.organizations.find((o) => o.tenantSlug === 'yilmaz-mimarlik');
-  const list = await (await fetch(`${API}/v1/tenants/${office.tenantId}/dossiers?limit=50`, { headers: { cookie } })).json();
-  const A6 = titled(list, '233 ada 4 parsel ticaret binası mimari projesi');
-  const OFFICE = '#/kurum/yilmaz-mimarlik';
-  let b = await signIn('emre.tas');
-  await open(b, OFFICE);
-  await shot(b, '83-buro-genel-bakis');
-  await open(b, `${OFFICE}/basvurular?liste=tumu`);
-  await shot(b, '84-buro-basvurulari');
-  b.close();
-  b = await signIn('selin.kara', PASSWORD, { width: 1560, height: 1080 });
-  await open(b, `${OFFICE}/dosya/${A6}`);
-  await shot(b, '85-buro-duzenleyici-dosyada');
-  b.close();
-  b = await signIn('ayse.yilmaz', PASSWORD, { width: 1560, height: 1080 });
-  await open(b, `#/mesleki/dosya/${A3}`);
-  await shot(b, '86-mimar-buroyla-paylas');
-  b.close();
-}
-
-// ── Fees and charges (docs/adr/9003) ─────────────────────────────────
-if (block('harc')) {
-  const res = await fetch(`${API}/v1/auth/login`, { method: 'POST', headers: { 'x-kentos-client': 'web', 'content-type': 'application/json' }, body: JSON.stringify({ login: 'mehmet.kaya', password: PASSWORD }) });
-  const cookie = res.headers.get('set-cookie').split(';')[0];
-  const tariffs = await (await fetch(`${API}/v1/tenants/${known.tenant}/fees/schedules`, { headers: { cookie } })).json();
-  const draft = tariffs.find((t) => t.state === 'draft').id;
-  const A2 = known.byTitle['398 ada 12 parsel mimari proje tadilatı'];
-  const panelTo = (title) => `[...document.querySelectorAll('.panel')].find((p) => p.querySelector('h2')?.textContent === ${JSON.stringify(title)})?.scrollIntoView({ block: 'start' }); true`;
-  let b = await signIn('mehmet.kaya', PASSWORD, { width: 1560, height: 1100 });
-  await open(b, `${ORG}/harclar`);
-  await shot(b, '87-belediye-harc-tarifeleri');
-  await open(b, `${ORG}/harclar/${draft}`);
-  await shot(b, '88-belediye-tarife-taslagi');
-  await b.eval(panelTo('Birim tutar tabloları'));
-  await sleep(250);
-  await shot(b, '89-belediye-tarife-tablolari');
-  await b.eval(panelTo('Kalemler'));
-  await sleep(600);
-  await shot(b, '90-belediye-tarife-kalemleri-ve-deneme');
-  await b.eval(`(() => { const p = [...document.querySelectorAll('.panel')].find((p) => p.querySelector('h2')?.textContent === 'Kalemler'); [...p.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Düzenle').click(); return true; })()`);
-  await sleep(400);
-  await shot(b, '91-belediye-kalem-duzenleme');
-  await closeDialog(b);
-  b.close();
-  b = await signIn('zeynep.demir', PASSWORD, { width: 1560, height: 1100 });
-  await open(b, `${ORG}/dosya/${A1}?sekme=harc`);
-  await b.waitFor(`!!document.querySelector('.fee-lines')`, 10000);
-  await shot(b, '92-belediye-dosyada-harc');
-  const pick = (name, value) => `(() => { const el = document.querySelector('[name=${name}]'); el.value = ${JSON.stringify(value)}; el.dispatchEvent(new Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); return true; })()`;
-  await click(b, 'button', 'Ek tahakkuk');
-  await b.eval(pick('yapi_turu', 'isyeri'));
-  await b.eval(pick('insaat_alani', '86,4'));
-  await b.eval(pick('bolge', 'ticaret'));
+/** Clicks the button (or tab, or link) whose words are `text`, then lets its window open. */
+async function press(b, text) {
+  const found = await b.eval(
+    `(() => { const el = [...document.querySelectorAll('button,[role=tab],a')].find((e) => e.textContent.trim() === ${JSON.stringify(text)}); if (el) el.click(); return !!el; })()`,
+  );
+  if (!found) throw new Error(`“${text}” bulunamadı`);
   await sleep(700);
-  await b.eval(`[...document.querySelectorAll('.panel')].find((p) => p.querySelector('h2')?.textContent === 'Yeni tahakkuk')?.scrollIntoView({ block: 'start' }); true`);
-  await sleep(250);
-  await shot(b, '93-belediye-tahakkuk-onizleme');
-  b.close();
-  b = await signIn('ayse.yilmaz', PASSWORD, { width: 1560, height: 1100 });
-  await open(b, `#/mesleki/dosya/${A1}?sekme=harc`);
-  await shot(b, '94-mimar-odenecek-harc');
-  await open(b, `#/mesleki/dosya/${A2}?sekme=harc`);
-  await shot(b, '95-mimar-odenmis-harc');
-  b.close();
 }
 
-// ── E-signing (docs/adr/9004): the test card; KentOS İmza and its PIN window on a virtual display ──
-if (block('imza')) {
-  const A1 = known.byTitle['412 ada 7 parsel konut yapı ruhsatı'];
-  const b = await signIn('ayse.yilmaz', PASSWORD, { width: 1560, height: 1100 });
-  await open(b, `#/mesleki/dosya/${A1}`);
-  await b.waitFor(`!!document.querySelector('.sign-mark')`, 10000);
-  await shot(b, '96-mimar-e-imzali-belgeler');
-  await b.eval(`document.querySelector('.sign-mark').click(); true`);
-  await sleep(400);
-  await shot(b, '97-mimar-imza-ayrintisi');
-  await closeDialog(b);
-  await click(b, 'button', 'E-imzala');
-  await shot(b, '98-mimar-e-imzala-penceresi');
-  await click(b, '.dialog button', 'İmzala');
-  await b.waitFor(`document.querySelector('.dialog')?.textContent.includes('PIN’inizi KentOS İmza penceresine girin')`, 30000);
-  await shot(b, '99-mimar-pin-bekleniyor');
-  await click(b, '.dialog button', 'Vazgeç');
-  await open(b, '#/hesabim');
-  await b.eval(`[...document.querySelectorAll('.panel')].find((p) => p.querySelector('h2')?.textContent === 'E-imza')?.scrollIntoView({ block: 'start' }); true`);
-  await sleep(800);
-  await shot(b, '100-hesabim-e-imza');
-  b.close();
-}
-
-// ── Figures, the calendar, the retention and the archive (docs/adr/9000 §19, §21, §22) ──
-if (block('istatistik') || block('grafik')) {
-  let b = await signIn('mehmet.kaya', PASSWORD, { width: 1560, height: 1150 });
-  await open(b, `${ORG}/istatistik?donem=12ay`);
-  await b.waitFor(`!!document.querySelector('.viz-svg')`, 10000);
-  await shot(b, '101-belediye-istatistikler');
-  await b.eval(`(() => { const hits = [...document.querySelectorAll('.viz-hit')]; hits[hits.length - 1].dispatchEvent(new PointerEvent('pointerenter')); return true; })()`);
-  await sleep(250);
-  await b.eval(`document.querySelector('.viz').scrollIntoView({ block: 'center' }); true`);
-  await sleep(250);
-  await shot(b, '102-istatistik-ipucu');
-  b.close();
-}
-if (block('istatistik')) {
-  let b = await signIn('sistem', ADMIN_PASSWORD, { width: 1560, height: 1150 });
-  await open(b, '#/sistem/ayarlar');
-  await b.eval(`[...document.querySelectorAll('.panel')].find((p) => p.querySelector('h2')?.textContent === 'Tatil takvimi')?.scrollIntoView({ block: 'start' }); true`);
-  await sleep(600);
-  await shot(b, '103-sistem-tatil-takvimi-ve-saklama');
-  await click(b, 'button', 'Şimdi çalıştır');
-  await sleep(1200);
-  await b.eval(`[...document.querySelectorAll('.panel')].find((p) => p.querySelector('h2')?.textContent === 'Kişisel verilerin saklanması')?.scrollIntoView({ block: 'start' }); true`);
+async function closeWindow(b) {
+  await b.key('Escape');
   await sleep(300);
-  await shot(b, '104-sistem-periyodik-imha');
-  b.close();
-  b = await signIn('mehmet.kaya', PASSWORD, { width: 1560, height: 900 });
-  await open(b, `${ORG}/basvurular?liste=arsiv`);
-  await shot(b, '105-belediye-arsiv');
-  b.close();
 }
 
-// ── A transfer in the live project (docs/adr/9000 §24) ──
-if (block('canli')) {
-  const T4 = known.byTitle['412 ada imar uygulaması ölçümü'];
-  let b = await signIn('mehmet.kaya', PASSWORD, { width: 1560, height: 1000 });
-  await open(b, `${ORG}/dosya/${T4}`);
-  await shot(b, '106-belediye-canli-proje');
-  b.close();
-  b = await signIn('can.ozturk', PASSWORD, { width: 1560, height: 1000 });
-  await open(b, `#/mesleki/dosya/${T4}`);
-  await shot(b, '107-haritaci-canli-projede-misafir');
-  await click(b, 'a', 'Projeyi aç');
-  await b.waitFor(`location.hash.startsWith('#/proje/') && !!document.querySelector('.content > .page')`, 15000);
-  await sleep(1500);
-  await shot(b, '108-haritaci-belediyenin-projesi');
-  b.close();
+/** The API through the page's session: the ids the pictures need. */
+const api = (b, path) => b.eval(`fetch(${JSON.stringify(path)}).then((r) => r.json())`);
+
+// The platform administrator.
+{
+  const b = await signIn('sistem', ADMIN_PASSWORD);
+  try {
+    const tenants = await api(b, '/v1/platform/tenants');
+    const municipality = tenants.find((t) => t.category === 'municipality');
+    for (const [path, name] of [
+      ['/sistem', '01-sistem-genel'],
+      ['/sistem/kurumlar', '02-sistem-kurumlar'],
+      [`/sistem/kurumlar/${municipality.id}`, '03-sistem-kurum'],
+      ['/sistem/meslek-mensuplari', '04-sistem-meslek-mensuplari'],
+      ['/sistem/hesaplar', '05-sistem-hesaplar'],
+      ['/sistem/kayit', '06-sistem-denetim-kaydi'],
+      ['/sistem/ayarlar', '07-sistem-ayarlar'],
+    ]) {
+      await open(b, path);
+      await shot(b, name);
+    }
+    await open(b, '/sistem/kurumlar');
+    await press(b, 'Yeni kurum');
+    await shot(b, '08-sistem-yeni-kurum');
+    await closeWindow(b);
+    await open(b, '/sistem/meslek-mensuplari');
+    await press(b, 'İncele');
+    await shot(b, '09-sistem-kayit-inceleme');
+    await closeWindow(b);
+  } finally {
+    b.close();
+  }
 }
 
-console.log(shots.join('\n'));
+// A municipality's owner.
+{
+  const b = await signIn('mehmet.kaya');
+  try {
+    const me = await api(b, '/v1/portal/me');
+    const org = me.organizations.find((o) => o.category === 'municipality');
+    const slug = org.tenantSlug;
+    const list = await api(b, `/v1/tenants/${org.tenantId}/dossiers?limit=50`);
+    const review = list.items.find((d) => d.status === 'in_review') ?? list.items[0];
+    const schedules = await api(b, `/v1/tenants/${org.tenantId}/fees/schedules`);
+    const draft = schedules.find((s) => s.state === 'draft') ?? schedules[0];
+    const projects = await api(b, `/v1/me/catalog?view=organization&tenant=${org.tenantId}&limit=10`);
+    const project = projects.projects?.[0];
+    const pages = [
+      [`/kurum/${slug}`, '10-belediye-genel'],
+      [`/kurum/${slug}/basvurular`, '11-belediye-basvurular'],
+      [`/kurum/${slug}/aktarimlar`, '12-belediye-aktarimlar'],
+      [`/kurum/${slug}/aktarimlar/yeni`, '13-belediye-yeni-aktarim'],
+      [`/kurum/${slug}/dosya/${review.id}`, '14-belediye-dosya'],
+      [`/kurum/${slug}/dosya/${review.id}?sekme=harc`, '15-belediye-dosya-harc'],
+      [`/kurum/${slug}/dosya/${review.id}?sekme=gecmis`, '16-belediye-dosya-gecmis'],
+      [`/kurum/${slug}/meslek-mensuplari`, '17-belediye-meslek-mensuplari'],
+      [`/kurum/${slug}/istatistik`, '18-belediye-istatistik'],
+      [`/kurum/${slug}/harclar`, '19-belediye-harclar'],
+      [`/kurum/${slug}/harclar/${draft.id}`, '20-belediye-tarife'],
+      [`/kurum/${slug}/uyeler`, '21-belediye-uyeler'],
+      [`/kurum/${slug}/ayarlar`, '22-belediye-ayarlar'],
+      [`/kurum/${slug}/projeler`, '23-belediye-projeler'],
+      ['/bildirimler', '24-bildirimler'],
+      ['/hesabim', '25-hesabim'],
+      ['/hesabim?bolum=anahtarlar', '26-hesabim-anahtarlar'],
+      ['/hesabim?bolum=e-imza', '27-hesabim-e-imza'],
+    ];
+    if (project) pages.push([`/proje/${project.tenantId}/${project.id}`, '28-proje']);
+    for (const [path, name] of pages) {
+      await open(b, path);
+      await shot(b, name);
+    }
+    await open(b, `/kurum/${slug}/dosya/${review.id}`);
+    await press(b, 'Düzeltme iste');
+    await shot(b, '29-belediye-duzeltme-iste');
+    await closeWindow(b);
+    await open(b, `/kurum/${slug}/harclar/${draft.id}`);
+    await press(b, 'Kalem ekle');
+    await shot(b, '30-belediye-tarife-kalem');
+    await closeWindow(b);
+    await open(b, `/kurum/${slug}/istatistik`);
+    await b.eval(`document.querySelector('[aria-label=Başlangıç]').click(); true`);
+    await sleep(500);
+    await shot(b, '31-belediye-tarih-secici');
+    await closeWindow(b);
+    await open(b, `/kurum/${slug}`);
+    await b.key('k', { ctrl: true });
+    await sleep(500);
+    await shot(b, '32-komut-paleti');
+    await closeWindow(b);
+    // The dark theme, chosen as a person would.
+    await b.eval(`document.querySelector('[aria-label="Koyu tema"]').click(); true`);
+    for (const [path, name] of [
+      [`/kurum/${slug}`, '33-karanlik-genel'],
+      [`/kurum/${slug}/dosya/${review.id}`, '34-karanlik-dosya'],
+      [`/kurum/${slug}/istatistik`, '35-karanlik-istatistik'],
+    ]) {
+      await open(b, path);
+      await shot(b, name);
+    }
+    await b.eval(`document.querySelector('[aria-label="Açık tema"]').click(); true`);
+  } finally {
+    b.close();
+  }
+}
+
+// An architect, who also owns an office; on a desktop, then on a phone.
+for (const [size, prefix] of [
+  [DESKTOP, ''],
+  [PHONE, 'telefon-'],
+]) {
+  const b = await signIn('ayse.yilmaz', PASSWORD, size);
+  try {
+    const me = await api(b, '/v1/portal/me');
+    const list = await api(b, '/v1/me/dossiers?limit=50');
+    const changes = list.items.find((d) => d.status === 'changes_requested') ?? list.items[0];
+    const office = me.organizations.find((o) => o.category === 'office');
+    const pages = [
+      ['/mesleki', '40-mesleki-genel'],
+      ['/mesleki/basvurular', '41-mesleki-basvurular'],
+      ['/mesleki/basvurular/yeni', '42-mesleki-yeni-basvuru'],
+      ['/mesleki/isler', '43-mesleki-isler'],
+      [`/mesleki/dosya/${changes.id}`, '44-mesleki-dosya'],
+      [`/mesleki/dosya/${changes.id}?sekme=yazisma`, '45-mesleki-dosya-yazisma'],
+      ['/mesleki/projeler', '46-mesleki-projeler'],
+      ['/mesleki/profil', '47-mesleki-profil'],
+    ];
+    if (office) pages.push([`/kurum/${office.tenantSlug}`, '48-buro-genel'], [`/kurum/${office.tenantSlug}/basvurular`, '49-buro-basvurular']);
+    for (const [path, name] of pages) {
+      await open(b, path);
+      await shot(b, `${prefix}${name}`);
+    }
+    if (size === PHONE) {
+      await open(b, '/mesleki');
+      await b.eval(`document.querySelector('[data-slot=sidebar-trigger]').click(); true`);
+      await sleep(600);
+      await shot(b, 'telefon-50-menu');
+    }
+  } finally {
+    b.close();
+  }
+}
+
+// A professional waiting for the chamber check.
+{
+  const b = await signIn('elif.sahin');
+  try {
+    await open(b, '/mesleki');
+    await shot(b, '51-dogrulama-bekleyen');
+    await open(b, '/mesleki/basvurular/yeni');
+    await shot(b, '52-dogrulama-bekleyen-basvuru');
+  } finally {
+    b.close();
+  }
+}
+
+for (const s of shots) console.log(s);
+console.log(`${shots.length} görüntü`);

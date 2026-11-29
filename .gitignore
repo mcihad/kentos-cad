@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 *.local
+# The portal's route generator writes its scratch files here (TanStack Router, docs/adr/9005).
+.tanstack
 
 # Editor directories and files
 .vscode/*

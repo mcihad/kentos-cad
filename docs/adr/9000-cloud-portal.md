@@ -213,6 +213,8 @@ Bir belediye ile bir meslek mensubu arasındaki her iş bir **dosyadır** (`kent
   - mühendisin aynı projeyi kendi alanına alıp teslim etmesi.
 - **Ekran görüntüleri:** `apps/portal/scripts/shots.mjs` 38 görüntü alır. Her kişi giriş sayfasından klavyeyle oturum
   açar; tarayıcı dili Türkçedir.
+- **29 Kasım 2026:** Arayüz React, TanStack, shadcn/ui ve ReUI ile yeniden yazıldı. Paket boyutu, sınamalar ve görüntü
+  turunun güncel ölçümleri [ADR 9005](9005-portal-react-tanstack-shadcn.md) §3'tedir.
 
 ## §11 Açık işler
 
