@@ -4,21 +4,12 @@
   "apps/desktop-road/src/corridor_window.rs": 2197,
   "apps/desktop-road/src/profile_window.rs": 2488,
   "apps/desktop-road/src/volume_window.rs": 2074,
-  "apps/ui-showcase/src/gallery.rs": 2135,
-  "crates/native/application/src/gis/sources/mod.rs": 2127,
   "crates/native/application/tests/all/capabilities.rs": 2217,
-  "crates/native/geopackage/src/lib.rs": 2171,
-  "crates/native/headless/src/agent_tools.rs": 2379,
   "crates/native/postgis/tests/all.rs": 3329,
-  "crates/native/processing/src/command.rs": 2500,
   "crates/server/application/tests/all/portal.rs": 2114,
   "crates/shared/contracts/src/arch/arch.rs": 3446,
   "crates/shared/contracts/src/core/entity.rs": 2163,
   "crates/shared/contracts/src/gis/fields.rs": 2206,
-  "crates/shared/contracts/src/gis/forms.rs": 2423,
-  "crates/shared/geometry-core/src/entity.rs": 2734,
-  "crates/ui/src/widget/command_line.rs": 2756,
-  "crates/ui/src/widget/context_menu.rs": 2594,
-  "crates/ui/src/widget/floating.rs": 2317
+  "crates/shared/contracts/src/gis/forms.rs": 2423
  }
 }
