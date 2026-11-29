@@ -1,4 +1,4 @@
-//! Yakınlık (docs/adr/0215; the web's `builtin/proximity/`): En yakını bul,
+//! Yakınlık (docs/adr/0215): En yakını bul,
 //! Uzaklık matrisi, En yakın merkeze bağla, Komşu alanlar and En kısa çizgi,
 //! and what they share: the objects they take, the measure's choice, how an
 //! object is named in a table or on a line, and how distances, areas and

@@ -1,7 +1,7 @@
 //! The array command of the product command catalog (docs/adr/0047): copies
 //! of objects named by their persistent ids laid out in rows and columns, or
 //! around a centre, as one undo step. The Dizi and Kutupsal dizi tools write
-//! through `cad.entities.array` on the web (`apps/web/src/product`) and on
+//! through `cad.entities.array` on the web and on
 //! the desktop (`crates/native/application`); both pass the shared cases in
 //! `fixtures/commands/v1`.
 //!

@@ -1,5 +1,5 @@
-//! The values of an SVG file as the importer reads them
-//! (`apps/web/src/style/svg/svgValues.ts`): colours (every CSS syntax and
+//! The values of an SVG file as the importer reads them:
+//! colours (every CSS syntax and
 //! keyword, with alpha), paints (the symbol's colours, references),
 //! transforms, lengths with units, viewBox mapping with
 //! preserveAspectRatio, and `<style>` sheets with the selectors icon files

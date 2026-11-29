@@ -1,9 +1,9 @@
-//! Document properties (the web's `svgDocProps.ts`, Inkscape's): the canvas
+//! Document properties: the canvas
 //! as a window on the drawing (viewBox: move it, crop or grow it, fit it to
 //! the content with a margin), a unit scale for drawing and canvas together,
 //! the symbol's intended width in mm ("1 birim = … mm", written into the file
 //! and used by exports), and the preview's paper colour. One undo step. The
-//! guides move with the drawing, on both platforms (the web used to leave them).
+//! guides move with the drawing, on both platforms.
 
 use iced::widget::{button, column, row, space};
 use iced::{Center, Color, Element, Length};

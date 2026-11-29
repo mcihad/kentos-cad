@@ -16,7 +16,7 @@ of crates/shared/geometry-core/src/crs.rs, the choices of crs/datum.rs).
 - A datum choice: from, to, name, and its seven parameters, or its grid by SHA-256 with the accuracy given (the
   file's name and size are the device's library's).
 
-The desktop (crates/native/project/src/crs.rs) and the web (apps/web/src/model/projectCrs.ts) must give exactly these.
+The desktop (crates/native/project/src/crs.rs) must give exactly these.
 """
 
 import argparse

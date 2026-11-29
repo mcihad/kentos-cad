@@ -1,4 +1,4 @@
-//! Expressions over objects (the web's `model/expression/expression.ts`):
+//! Expressions over objects:
 //! the style core's language (`kentos_style_core::expr`), evaluated for each
 //! object with what it reads of it, and the dialog's one-line preview.
 
@@ -13,7 +13,7 @@ use kentos_geometry_core::store::Store;
 use kentos_geometry_core::store::draw::measure_record;
 use kentos_native_application::geometry::shape;
 /// The language's variables and functions with their help: the expression
-/// field's Değişkenler and İşlevler menus (the web's `exprCatalog`).
+/// field's Değişkenler and İşlevler menus.
 pub use kentos_style_core::expr::library::{FUNCTIONS, FuncDef, VARIABLES, VarDef};
 use kentos_style_core::expr::rows::{As, MEASURE_STRIDE};
 use kentos_style_core::expr::{Expr, Geometry, Value};
@@ -48,7 +48,7 @@ pub fn vertex_count(e: &Entity) -> Option<f64> {
 }
 
 /// The geometry values of objects without a store: the core's, one object
-/// at a time (the web's `measuresOf`).
+/// at a time.
 pub fn measures_of(list: &[&Entity]) -> Vec<f64> {
     let mut out = Vec::with_capacity(list.len() * MEASURE_STRIDE);
     for e in list {
@@ -220,7 +220,7 @@ pub fn evaluate_all(
 }
 
 /// The dialog's line for an expression on the objects it will read:
-/// "12 / 68 nesne koşulu sağlıyor." or the first value (the web's `previewExpression`).
+/// "12 / 68 nesne koşulu sağlıyor." or the first value.
 pub fn preview_expression(
     expr: &Expr,
     entities: &[&Entity],

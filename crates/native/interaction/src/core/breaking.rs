@@ -1,4 +1,4 @@
-//! Kır: the web's `BreakTool` (`apps/web/src/tools/pathEditTools.ts`) on its
+//! Kır: the web's `BreakTool` on its
 //! edge-picking base, step for step (docs/adr/0047):
 //!
 //! - click the object at the first break point (object snaps apply: an
@@ -94,7 +94,7 @@ impl Break {
 }
 
 impl Tool for Break {
-    /// An object is picked (the web's `cursor = 'pick'`).
+    /// An object is picked.
     fn cursor(&self) -> Cursor {
         Cursor::Pick
     }

@@ -219,7 +219,7 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
             if path.is_none() {
                 app.start_at_launch();
             }
-            // The server cell's first answer (the web asks once it is idle after start).
+            // The server cell's first answer.
             let server = app.check_server_quietly();
             // The main window, opened first: the app's first tasks run once it is there, as with one window.
             let (main, opened) = iced::window::open(main_window(program));

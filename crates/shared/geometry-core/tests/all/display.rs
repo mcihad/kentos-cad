@@ -1,7 +1,6 @@
 //! The display rule (docs/adr/0149) against the independent reference in
 //! `fixtures/numeric/v1/display.json` (Python decimal, not KentOS code;
-//! `scripts/fixtures/numeric_display.py`). The web's
-//! `apps/web/src/core/displayNumber.test.ts` reads the same cases.
+//! `scripts/fixtures/numeric_display.py`).
 
 use kentos_geometry_core::display::fixed;
 use serde_json::Value;

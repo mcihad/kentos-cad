@@ -1,4 +1,4 @@
-//! Explode (`apps/web/src/model/ops/explode.ts`): a compound entity breaks into simple
+//! Explode: a compound entity breaks into simple
 //! ones. Paths become lines and arcs (holes included), a spline a polyline
 //! through its curve, a dimension lines, an arc, its filled arrowheads and
 //! dots (solid hatches) and its text, a patterned hatch its lines, a leader

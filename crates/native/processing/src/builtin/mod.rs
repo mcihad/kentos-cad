@@ -1,4 +1,4 @@
-//! The tools and models that ship with KentOS (the web's `builtin/`).
+//! The tools and models that ship with KentOS.
 
 pub mod address;
 pub mod calculate_field;

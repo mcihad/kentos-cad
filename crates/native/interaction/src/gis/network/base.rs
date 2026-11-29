@@ -700,7 +700,7 @@ pub fn no_network_words() -> &'static str {
     "projede ağ tanımlı değil; Ağlar ile yol ya da şebeke ağını tanımlayın"
 }
 
-/// A way's points with its arcs as short segments (the web's `bulgePathOutline`).
+/// A way's points with its arcs as short segments.
 pub fn outline(line: &Line) -> Vec<Vec2> {
     let pts: Vec<Vec2> = line.pts.iter().map(|p| Vec2::new(p[0], p[1])).collect();
     if line.bulges.iter().all(|b| *b == 0.0) {

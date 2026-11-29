@@ -409,7 +409,7 @@ async fn the_desktop_client_keeps_a_template_library() {
     db.close().await;
 }
 
-/// The desktop's sync (`kentos_cloud::sheet_library`, the web's `templateSync`)
+/// The desktop's sync (`kentos_cloud::sheet_library`)
 /// against the real routes, three devices: Ayşe's two and Bora's. A template
 /// made on one device goes up and reaches the other; shared, it reaches Bora
 /// as his editor's copy; an edit travels, heard by the long poll; a conflict
@@ -485,7 +485,7 @@ async fn the_desktop_syncs_a_template_library_across_devices_and_accounts() {
     assert_eq!(mine.template.meta.id, id, "the cloud's id in the copy too");
 
     // Her second device downloads it: the same template on both (the cloud wrote its own dates
-    // into its copy; the device that sent it keeps the ones it sent, as the web's does).
+    // into its copy; the device that sent it keeps the ones it sent).
     let r = sync_once(&a2, ayse_space, &ayse, &dev_a2, &quiet).await;
     assert_eq!(r.end, SyncEnd::Synced);
     let undated = |mut t: kentos_sheet::template::Template| {

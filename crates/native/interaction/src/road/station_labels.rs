@@ -1,5 +1,4 @@
-//! Km yaz (docs/adr/0189; Netcad's Obje Üzerinde Dizi with ??KM labels; the
-//! web's `StationLabelTool`, `apps/web/src/tools/stationLabelTool.ts`): a
+//! Km yaz (docs/adr/0189): a
 //! route's stations at the multiples of an interval of its km and its ends,
 //! and at each a tick, the km as a text square to the route, a cross-section
 //! and a point. Where and what is the core's (`ops::stationing`); the tool

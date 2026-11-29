@@ -559,7 +559,7 @@ pub(crate) fn degrees_text(deg: f64) -> String {
 }
 
 /// The declination as the inspector writes it: “6°19' D · WMM2025 · 2026-10”, “2°10' B · elle ·
-/// 2024”, or why it is not known (the web's `declinationText`).
+/// 2024”, or why it is not known.
 pub(crate) fn declination_text(info: &kentos_sheet::display::NorthInfo) -> String {
     use kentos_sheet::display::{DeclinationSource, NorthMissing};
     match (info.missing, info.declination) {
@@ -585,7 +585,7 @@ pub(crate) fn declination_text(info: &kentos_sheet::display::NorthInfo) -> Strin
     }
 }
 
-/// Where the date the declination is for comes from (the web's `FROM`), and whether it is outside
+/// Where the date the declination is for comes from, and whether it is outside
 /// the model's years.
 pub(crate) fn date_hint(info: &kentos_sheet::display::NorthInfo) -> String {
     use kentos_sheet::display::DateSource;
@@ -605,7 +605,7 @@ pub(crate) fn date_hint(info: &kentos_sheet::display::NorthInfo) -> String {
     )
 }
 
-/// What the declination's value is from, under it (the web's hint of “Manyetik sapma”).
+/// What the declination's value is from, under it.
 pub(crate) fn value_hint(info: &kentos_sheet::display::NorthInfo, hand: bool) -> String {
     if hand {
         return match model_declination(info) {

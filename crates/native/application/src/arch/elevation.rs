@@ -1,9 +1,7 @@
-//! Elevations of what `cad.entities.edit` writes (docs/adr/0142). The
-//! core's geometry comes without them, so each vertex of a changed or new
-//! object takes one from the objects the edit names, by the shared core's
-//! rules (`kentos_geometry_core::ops::elevation`). A route's measures (M)
-//! are carried by the same rules (docs/adr/0224 §2). The web's is
-//! `apps/web/src/product/elevation.ts`; both pass the shared cases.
+//! Elevations of what `cad.entities.edit` writes (docs/adr/0142). The core's geometry comes without them, so each
+//! vertex of a changed or new object takes one from the objects the edit names, by the shared core's rules
+//! (`kentos_geometry_core::ops::elevation`). A route's measures (M) are carried by the same rules (docs/adr/0224 §2).
+//! It passes the shared cases.
 
 use kentos_commands::{AreaPart, Entity, EntityGeometry, RingGeometry, Vec2 as Point};
 use kentos_geometry_core::Vec2;

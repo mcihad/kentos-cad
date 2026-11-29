@@ -1,4 +1,4 @@
-//! Tarama: the web's `HatchTool` (`apps/web/src/tools/hatchTool.ts`) with
+//! Tarama: the web's `HatchTool` with
 //! its `VisibleFaces` (`tools/visibleFaces.ts`), step for step
 //! (docs/adr/0062, 0186). A click inside fills the region with the pattern.
 //! Two ways to find the region:
@@ -44,10 +44,10 @@ use crate::tool::{self, Context, Cursor, Flow, Memory, OptionChoice, Pointer, Pr
 pub const ID: &str = "hatch";
 pub const LABEL: &str = "Tarama";
 
-/// The most lines and dots a preview draws (the web's 3000); the hatch itself draws them all.
+/// The most lines and dots a preview draws; the hatch itself draws them all.
 const PREVIEW_PIECES: usize = 3000;
 
-/// A ring's points, arcs tessellated (the web's `polygonRing`).
+/// A ring's points, arcs tessellated.
 fn ring_points(r: &Ring) -> Vec<Vec2> {
     polygon_ring(&r.pts, r.bulges.as_deref())
 }
@@ -183,7 +183,7 @@ impl Hatch {
         }
     }
 
-    /// Fills the region around `p` (the web's `pointerDown`).
+    /// Fills the region around `p`.
     fn fill(&mut self, p: Vec2, cx: &mut Context<'_>) {
         let Some(planned) = self.region(p, cx) else {
             cx.say(
@@ -223,7 +223,7 @@ impl Hatch {
         cx.say(Level::Success, text);
     }
 
-    /// An option went in: the preview waits for the next move (the web's `hover = null`).
+    /// An option went in: the preview waits for the next move.
     fn changed(&mut self) -> bool {
         self.hover = None;
         self.hover_lines.clear();
@@ -245,7 +245,7 @@ pub(crate) fn left_out(islands: usize, texts: usize) -> String {
 }
 
 impl Tool for Hatch {
-    /// An object is picked (the web's `cursor = 'pick'`).
+    /// An object is picked.
     fn cursor(&self) -> Cursor {
         Cursor::Pick
     }
@@ -445,7 +445,7 @@ impl Tool for Hatch {
     }
 
     /// The region under the cursor, outlined dashed; filled for a solid or a
-    /// gradient, else its lines faint (the web's `draw`).
+    /// gradient, else its lines faint.
     fn preview(&self, _format: &Format) -> Preview {
         let Some(area) = self.hover.as_ref().filter(|_| !self.picking_layer) else {
             return Preview::default();

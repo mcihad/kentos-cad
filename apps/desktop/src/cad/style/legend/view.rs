@@ -1,4 +1,4 @@
-//! How Lejant looks (the web's `LegendDialog` and its `leg__*` rules): the
+//! How Lejant looks: the
 //! two choices at the top; the layers, each with its check box, name and
 //! count, and its rows with their pictures (only the lines in view are
 //! built); the footer with the count or the last word, Kapat and “PNG
@@ -106,7 +106,7 @@ impl App {
                             })
                             .height(Fill)
                             .style(style::button::ghost);
-                        // A hairline above every layer but the first (the web's group border).
+                        // A hairline above every layer but the first.
                         let line: Element<'_, Message> = if g == 0 {
                             space().height(1).into()
                         } else {

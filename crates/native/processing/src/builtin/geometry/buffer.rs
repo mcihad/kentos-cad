@@ -1,4 +1,4 @@
-//! Tampon (the web's `builtin/geometry/buffer.ts`; docs/adr/0201 §2): the places within a
+//! Tampon (docs/adr/0201 §2): the places within a
 //! distance of each object, written to the output layer. A point's buffer is
 //! a disc, a segment's a capsule, an arc's a band with discs at its ends, an
 //! area's all of them around its boundary and the area itself; a minus

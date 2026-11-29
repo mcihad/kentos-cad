@@ -1,4 +1,4 @@
-//! Puts what a reader produced into the drawing (the web's `io/apply.ts`):
+//! Puts what a reader produced into the drawing:
 //! the desktop's import windows (DXF, NCZ, GeoJSON, Shapefile, KML,
 //! coordinate lists, GNSS) and `file.import.dxf` ([`crate::file_import`],
 //! docs/adr/0257 §3) write through here, so a window and a script take a
@@ -89,7 +89,7 @@ pub struct Styles {
     pub table: Vec<kentos_commands::TableStyleDef>,
 }
 
-/// The styles ready to go in (docs/adr/0183 §7; the web's `importedStyles`):
+/// The styles ready to go in (docs/adr/0183 §7):
 /// each the project's style of the same name (case aside) when it has one,
 /// the file's values staying the objects' own; else a new style under a new
 /// id. One the project may not keep (a name of Standart's, values out of
@@ -1218,7 +1218,7 @@ fn finite(e: &Entity) -> bool {
         }
 }
 
-/// What the import window says when [`unusable`] finds one (the web's words).
+/// What the import window says when [`unusable`] finds one.
 pub fn unusable_text(place: usize, kind: &str) -> String {
     format!(
         "Dosyadan okunan nesneler çizime uymuyor (İçe aktarılan nesne {place} ({kind}): sonlu olmayan bir sayı taşıyor). Hiçbir şey eklenmedi; dosyayla birlikte bildirin."

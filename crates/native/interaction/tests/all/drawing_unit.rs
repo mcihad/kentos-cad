@@ -1,6 +1,5 @@
-//! A local project's drawing unit (docs/adr/0165 §2) through the session:
-//! what is typed is in the unit, what the drawing keeps is metres. The web's
-//! are `apps/web/src/tools/drawingUnit.test.ts`.
+//! A local project's drawing unit (docs/adr/0165 §2) through the session: what is typed is in the unit, what the
+//! drawing keeps is metres.
 
 use crate::common;
 
@@ -129,8 +128,7 @@ fn in_unit(b: &mut Bench, unit: Option<DrawingUnit>) {
 
 /// A label's expression and a layer's filter read lengths and areas in the
 /// drawing unit, as Öznitelikler shows them (docs/adr/0165 §2, the 12 Ekim
-/// addendum); another unit makes them again. The web's are in
-/// `apps/web/src/viewport/picking.test.ts`.
+/// addendum); another unit makes them again.
 #[test]
 fn labels_and_filters_read_lengths_and_areas_in_the_drawing_unit() {
     let mut b = local("line", DrawingUnit::Mm);

@@ -1,8 +1,8 @@
 //! The document's objects: by slot, in document order, per layer in document
 //! order, and by persistent id.
 //!
-//! Document order is the order objects entered the document, as on the web
-//! (apps/web/src/model/document.ts): changing an object keeps its place, even
+//! Document order is the order objects entered the document, as on the web:
+//! changing an object keeps its place, even
 //! on another layer, and an object removed and put back (undo, redo, a rolled
 //! back transaction) returns to its place (docs/adr/0020). It is the drawing
 //! order and the order a saved file lists the objects in.

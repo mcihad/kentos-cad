@@ -15,12 +15,12 @@
 //!   when the zoom leaves their band ([`lod`]), never per frame.
 //!
 //! - the construction lines ([`build_construction`]): infinite lines and
-//!   rays, clipped to a box around the view (the web clips them to the view);
+//!   rays, clipped to a box around the view;
 //!   built again when the view leaves the box.
 //!
 //! The parts list the same layers in the same order: the leaves of the layer
 //! tree that are visible with all their ancestors, the top of the list drawn
-//! last (the web's order). Colours are resolved here: the object's own
+//! last. Colours are resolved here: the object's own
 //! colour, else its layer's; theme tokens through the host's palette.
 //! Dimensions are their layout's lines here, their values text over the
 //! scene (the host's, as on the web); text objects are the host's too. A
@@ -60,11 +60,11 @@ use crate::layout::{FillVertex, MarkerInstance, SegmentInstance, join_code, join
 use crate::precision::{MAX_SEGMENT_LENGTH, MAX_SEGMENT_PIECES, split_offset};
 use crate::{Bounds, Vec2};
 
-/// Diameter of a point mark when the layer's style names none (the web's), logical pixels.
+/// Diameter of a point mark when the layer's style names none, logical pixels.
 pub const DEFAULT_MARK_SIZE: f32 = 7.0;
 /// The diameter of a layer's dot when it has no point symbol (docs/adr/1540).
 pub const DOT_MARK_SIZE: f32 = 4.0;
-/// A solid hatch is its colour at this opacity (the web's).
+/// A solid hatch is its colour at this opacity.
 const SOLID_HATCH_ALPHA: f64 = 0.45;
 /// Tries at coarsening the curve tolerance (×4 each) to stay within the budget.
 const BUDGET_ATTEMPTS: usize = 12;
@@ -270,7 +270,7 @@ fn construction_line(b: &mut Builder, entity: &Entity, clip: &Bounds, color: Rgb
 /// The grid's line spacing at `scale` (pixels per world unit), minor and
 /// major: the smallest 1-2-5 step that keeps minor lines at least `min_px`
 /// apart on screen; a major every five minors, four after a 5, so majors
-/// land on round values (the web's `gridSpacing`, render/grid.ts).
+/// land on round values.
 pub fn grid_spacing(scale: f64, min_px: f64) -> (f64, f64) {
     let target = min_px / scale;
     let p = 10f64.powf(target.log10().floor());

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Uzaklık ve maliyet (docs/adr/0236): the four tools' rules written from the ADR with Python, without KentOS code, and the
-cases the raster core plays (crates/shared/raster/tests/all/distance.rs) and the web's WASM module
-(apps/web/src/io/raster.wasm.test.ts) bit for bit.
+cases the raster core plays (crates/shared/raster/tests/all/distance.rs) bit for bit.
 
 - Uzaklık yüzeyi: by brute force, every cell against every source cell: the least (Δi·sx)² + (Δj·sy)² as an exact fraction
   of the float64 step lengths, then the smaller column, then the smaller row; the distance √(x·x + y·y) in float64.

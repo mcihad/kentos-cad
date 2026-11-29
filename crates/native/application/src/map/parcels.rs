@@ -141,7 +141,7 @@ fn base(input: &ParcelsCreate, number: &str) -> PolygonCreate {
     }
 }
 
-/// The parcel's attributes the user fills later kept empty, so Öznitelikler offers them (the web's `createParcel`);
+/// The parcel's attributes the user fills later kept empty, so Öznitelikler offers them;
 /// the area's write drops empty values.
 fn keep_blanks(ruled: &mut polygon::Ruled) {
     let attrs = &mut ruled.1.base_mut().attrs;

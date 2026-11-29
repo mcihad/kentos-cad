@@ -5,7 +5,7 @@
 //! projection's parameters the host gives (Karney 2011, the Krüger series
 //! to the third order in n: far below a second of arc inside a zone); the
 //! host's own value is only the fallback (docs/sheet/tasks-rust.md
-//! §Sapmalar). `libm` keeps native and WASM bit for bit equal.
+//! §Sapmalar). `libm` keeps every platform bit for bit equal.
 
 use serde::{Deserialize, Serialize};
 

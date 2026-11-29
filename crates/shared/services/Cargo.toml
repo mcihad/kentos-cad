@@ -1,6 +1,6 @@
 [package]
 name = "kentos-services"
-description = "Map services of KentOS (docs/adr/0208): requests, capabilities, vector tiles and their styles, labels, features and the HTTP cache rules, shared by the browser (WASM), the desktop and the server"
+description = "Map services of KentOS (docs/adr/0208): requests, capabilities, vector tiles and their styles, labels, features and the HTTP cache rules, shared by the desktop and the server"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

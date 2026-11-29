@@ -1,4 +1,4 @@
-//! The designer's layer list (the web's `renderList` and the left column):
+//! The designer's layer list:
 //! Katmanlar and Katman ekle's menu, a row per layer (a marker's layers
 //! under the layer that places them), the list's tools with Geri al and
 //! Yinele, and the drawing order's note.
@@ -22,7 +22,7 @@ use super::parts;
 use super::{Designer, Event, ev};
 use crate::app::Message;
 
-/// A layer type's icon in Katman ekle's menu (the web's `LAYER_ICON`).
+/// A layer type's icon in Katman ekle's menu.
 fn layer_icon(t: &str) -> &'static str {
     match t {
         "simpleFill" => "fillSolid",

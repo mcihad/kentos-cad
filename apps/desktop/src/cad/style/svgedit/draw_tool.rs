@@ -1,4 +1,4 @@
-//! The SVG editor's drawing tools (the web's `svgDrawTool.ts`): shapes
+//! The SVG editor's drawing tools: shapes
 //! dragged out (rectangle, ellipse, regular polygon or star, text), and the
 //! polyline and Bézier pen drafts clicked node by node (the pen's drag gives
 //! a node symmetric handles; a click on the first node closes, Enter or a
@@ -83,7 +83,7 @@ pub fn line_stroke_width(width: f64) -> f64 {
     maximum(1.0, width / 25.0)
 }
 
-/// What a drag needs besides its two points (the web's `DragSpec`).
+/// What a drag needs besides its two points.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DragSpec {
     pub tool: ToolId,

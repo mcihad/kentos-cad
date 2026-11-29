@@ -1,4 +1,4 @@
-//! Parametrelerle (docs/adr/0156 §7; the web's `FitDialog.ts`): the
+//! Parametrelerle (docs/adr/0156 §7): the
 //! transform given by its numbers instead of control points: a base point,
 //! the Y (east) and X (north) scales, a counter-clockwise turn and a shift,
 //! an affine about the base whose linear part is the core's `scale_turn`.
@@ -122,7 +122,7 @@ impl Typed {
     }
 
     /// The numbers read and the base resolved, the turn in radians; or what
-    /// is wrong, in the fields' order (the web's `readParams`).
+    /// is wrong, in the fields' order.
     pub fn read(&self, model: &Model, format: &Format) -> Result<Params, Vec<(Line, String)>> {
         let mut problems = Vec::new();
         let base = match resolve_point_first(model, &self.base) {
@@ -188,7 +188,7 @@ impl Params {
         }
     }
 
-    /// The summary (the web's `solveParams`): the numbers, where the base
+    /// The summary: the numbers, where the base
     /// lands, and what the objects become.
     pub fn summary(&self, format: &Format) -> Vec<(Line, String)> {
         let mirrored = if self.scale_y * self.scale_x < 0.0 {
@@ -229,7 +229,7 @@ impl Params {
         ]
     }
 
-    /// The report (the web's `reportParams`): the base, the numbers as read
+    /// The report: the base, the numbers as read
     /// and the linear part, tab-separated.
     pub fn report(&self, typed: &Typed, format: &Format) -> Vec<Vec<String>> {
         let line = |cells: &[&str]| cells.iter().map(|c| (*c).to_owned()).collect::<Vec<_>>();

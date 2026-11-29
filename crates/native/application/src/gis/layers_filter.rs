@@ -1,8 +1,6 @@
-//! `cad.layers.filter` v1 (docs/adr/0211 §5): a layer's filter written, or
-//! taken away, as one undo step “Katman süzgeci”; a layer that already has it
-//! as given is left as it is. The answer counts the layer's objects that pass
-//! it. The desktop's handler over the native document; the web's is
-//! `apps/web/src/product/layersFilter.ts`. Both pass the shared cases in
+//! `cad.layers.filter` v1 (docs/adr/0211 §5): a layer's filter written, or taken away, as one undo step “Katman
+//! süzgeci”; a layer that already has it as given is left as it is. The answer counts the layer's objects that pass it.
+//! The desktop's handler over the native document. It passes the shared cases in
 //! `fixtures/commands/v1/cad.layers.filter.json`.
 //!
 //! The checks, in the contract's order: the filter's rules; its condition

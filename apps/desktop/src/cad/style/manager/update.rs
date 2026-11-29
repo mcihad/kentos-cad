@@ -1,4 +1,4 @@
-//! What Stil yöneticisi's events do (the web's `StyleManager` methods):
+//! What Stil yöneticisi's events do:
 //! opening and closing, choosing in the tree and the list, the chosen
 //! item's fields written back when they are left, copies, deletions, the
 //! tree's categories, imports and exports. Every change to the library is
@@ -177,7 +177,7 @@ impl App {
                     "description"
                 };
                 let mut patch = Map::new();
-                // Cleared: the field goes (the web keeps the old text, docs/adr/0092).
+                // Cleared: the field goes (docs/adr/0092).
                 patch.insert(
                     key.into(),
                     if trimmed.is_empty() {
@@ -211,8 +211,7 @@ impl App {
         }
     }
 
-    /// After Kategori's Enter or a copy: the list goes with the item to its category
-    /// (the web's stays where it was, and the item leaves it).
+    /// After Kategori's Enter or a copy: the list goes with the item to its category.
     fn follow_item(&mut self, id: &str) {
         let Some((item, source)) = self.cad.styles.library.get(id) else {
             return;
@@ -338,7 +337,7 @@ impl App {
 
     /// F2, Delete and Enter with no field holding the keyboard: rename the
     /// chosen category, ask to delete the chosen item, answer the question
-    /// or pick (the web's tree F2; the others are the desktop's).
+    /// or pick.
     pub(crate) fn style_manager_key(&mut self, key: Named) -> Task<Message> {
         let Some(m) = &self.cad.styles.manager else {
             return Task::none();
@@ -660,8 +659,7 @@ impl App {
                     };
                     m.say(format!("“{name}” {whose} kitaplığına kopyalandı."), false);
                     m.choose_item(lib, Some(copy.id().to_owned()));
-                    // The list goes to the copy, so the chosen card is in view
-                    // (the web's stayed where it was).
+                    // The list goes to the copy, so the chosen card is in view.
                     m.query.clear();
                 }
                 self.follow_item(copy.id());
@@ -797,7 +795,7 @@ impl App {
     }
 
     /// The tree's name field left with Enter or a click elsewhere: the category
-    /// is renamed, and the list follows it (the web's stays on the old name).
+    /// is renamed, and the list follows it.
     fn rename_category(&mut self) {
         let Some((source, path, name)) = self
             .cad

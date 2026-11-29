@@ -1,7 +1,6 @@
 //! The system library: everything that ships with KentOS. Three files:
-//! - the basic symbols and MPYY's 695 symbols and 81 drawings (docs/STYLE.md §8), whose source is the web's
-//!   TypeScript (`apps/web/src/style/system`), written as a `.kstil` file by
-//!   `apps/web/scripts/style/system-library.test.ts` (which also fails when the file falls behind the TypeScript);
+//! - the basic symbols and MPYY's 695 symbols and 81 drawings (docs/STYLE.md §8), a `.kstil` file kept as it is: its
+//!   TypeScript source left with the web app (docs/adr/9402);
 //! - the general library: Genel, point, line and area symbols for every kind of map by theme (docs/adr/9118), and
 //!   Kent, a city's trees, plants, furniture, signs, markings, paving and utility details (docs/adr/9119), written by
 //!   `scripts/style/general_library.py` (`--check` fails when the file falls behind the script);

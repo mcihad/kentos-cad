@@ -773,7 +773,7 @@ fn tab_element<'a, Message: Clone + 'a>(
             Length::Shrink,
         )
     };
-    // The tab's key tip under its middle (the web's KeyTips).
+    // The tab's key tip under its middle.
     let tab_button = key_tip(tab_button, spec.tip.clone(), Place::Under);
     let tab_button = match &spec.layout_id {
         Some(id) => container(tab_button).id(id.clone()).into(),

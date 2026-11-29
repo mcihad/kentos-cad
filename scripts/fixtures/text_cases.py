@@ -9,7 +9,7 @@ Writes fixtures/text/v1/increment.json, pattern.json, readable.json,
 realign.json and file.json. The
 rules are written here from the ADR on their own, not from an
 implementation's output; the geometry core (crates/shared/geometry-core,
-`text::edit` and `TextPlace::readable`, natively and through WASM) is held to
+`text::edit` and `TextPlace::readable`, on every platform) is held to
 them.
 
 - Artır: the digits a text ends with, as a decimal number, one more, as many

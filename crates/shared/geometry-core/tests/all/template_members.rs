@@ -1,8 +1,6 @@
-//! A group template's members (docs/adr/0176 §5) against the independent
-//! reference in `fixtures/template-members/v1/cases.json`
-//! (`scripts/fixtures/template_member_cases.py`, exact fractions, no KentOS
-//! code): the operations, called by name as the web calls them through WASM,
-//! give every case's parallels or refusal and every centroid; numbers within
+//! A group template's members (docs/adr/0176 §5) against the independent reference in
+//! `fixtures/template-members/v1/cases.json` (`scripts/fixtures/template_member_cases.py`, exact fractions, no KentOS
+//! code): the operations, called by name, give every case's parallels or refusal and every centroid; numbers within
 //! 1e-9 m, a missing field null.
 
 // Test harness code, not the core: the std float methods are fine here.

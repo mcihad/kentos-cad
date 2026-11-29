@@ -230,7 +230,7 @@ impl App {
         ])
     }
 
-    /// Blok oluştur (the web's `openBlockDefineDialog`).
+    /// Blok oluştur.
     pub(crate) fn block_define_view(&self) -> Element<'_, Message> {
         let Some(d) = &self.cad.blocks.define else {
             return text("").into();
@@ -307,7 +307,7 @@ impl App {
     }
 }
 
-/// What “Seçilenleri blokla değiştir” does, as it is set (the web's `replaceHint`).
+/// What “Seçilenleri blokla değiştir” does, as it is set.
 fn replace_hint(replace: bool, layer: &str) -> String {
     if replace {
         format!("Nesneler silinir; yerlerine bloğun bir yerleştirmesi “{layer}” katmanına konur.")

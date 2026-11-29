@@ -1,4 +1,4 @@
-//! The coordinate systems KentOS knows (the web's `geo/crs.ts`): the
+//! The coordinate systems KentOS knows: the
 //! registry the web also reads (fixtures/crs/v1/registry.json), in its
 //! order, its systems grouped by datum as the web's list is. A project, a
 //! new project and a file's statement choose from it; setting a system is
@@ -284,7 +284,7 @@ pub fn datum_label(datum: &str) -> &str {
 /// The local system's SRID: not an EPSG code; PostGIS reads 0 as “unknown” (docs/adr/0165 §2).
 pub const LOCAL_SRID: u32 = 0;
 
-/// A system as a sentence names it (the web's `crsTitle`): “TUREF / TM36
+/// A system as a sentence names it: “TUREF / TM36
 /// (EPSG:5256)”, the local one “Yerel (koordinat sistemi yok)”.
 pub fn title(s: &System) -> String {
     if s.is_local() {
@@ -294,7 +294,7 @@ pub fn title(s: &System) -> String {
     }
 }
 
-/// A system's code as a value or a chip shows it (the web's `crsCode`):
+/// A system's code as a value or a chip shows it:
 /// “EPSG:5256”; the local one is no EPSG code: “SRID 0”.
 pub fn code(s: &System) -> String {
     if s.is_local() {
@@ -361,8 +361,7 @@ impl System {
     }
 }
 
-/// An ellipsoid of the registry: semi-major axis (m) and inverse flattening
-/// (the web's `ELLIPSOIDS`).
+/// An ellipsoid of the registry: semi-major axis (m) and inverse flattening.
 pub fn ellipsoid(name: &str) -> Option<(f64, f64)> {
     match name {
         "GRS80" => Some((6_378_137.0, 298.257_222_101)),

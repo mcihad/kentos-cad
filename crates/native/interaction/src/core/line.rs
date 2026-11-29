@@ -1,4 +1,4 @@
-//! Çizgi: the web's `LineTool` (`apps/web/src/tools/drawTools.ts`) on its
+//! Çizgi: the web's `LineTool` on its
 //! `PointInputTool` base, step for step (docs/adr/0027):
 //!
 //! - points come from clicks (ortho and polar tracking applied) and from
@@ -49,9 +49,9 @@ pub struct Line {
     hover: Option<Vec2>,
     tracking: Option<Tracking>,
     /// Lines of this chain, newest last, so G can take the last one back
-    /// (AutoCAD LINE → Undo).
+    /// (Geri al).
     created: Vec<Slot>,
-    /// Objects written for the chain being drawn, newest last (the web's `made`).
+    /// Objects written for the chain being drawn, newest last.
     made: Vec<Slot>,
     /// The drawing's revision right after the newest of them was written or taken back.
     made_at: Option<u64>,
@@ -139,7 +139,7 @@ impl Line {
 
     /// Takes back the newest object this chain wrote, as an undo, when the
     /// drawing has not changed since: a later Ctrl+Z on the drawing then
-    /// cannot bring it back. False otherwise (the web's `undoLastMade`).
+    /// cannot bring it back. False otherwise.
     fn undo_last_made(&mut self, cx: &mut Context<'_>) -> bool {
         if self.made.is_empty() || self.made_at != Some(cx.doc.revision()) {
             return false;
@@ -154,7 +154,7 @@ impl Line {
     /// `cad.entities.delete` (docs/adr/0029), as the erase tool deletes: one
     /// undo step, “Sil”. Its lock rule holds: a line on a locked layer is not
     /// deleted and the refusal is said. A line already gone counts as
-    /// deleted. Whether it is gone (the web's `eraseLine`).
+    /// deleted. Whether it is gone.
     fn erase_line(&mut self, slot: Slot, cx: &mut Context<'_>) -> bool {
         let Some(uid) = cx.doc.uid(slot) else {
             return true;
@@ -214,7 +214,7 @@ impl Line {
 }
 
 impl Tool for Line {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -227,7 +227,7 @@ impl Tool for Line {
         ID
     }
 
-    /// Perpendicular and tangent snaps are taken from the last point (the web's `snapFrom`).
+    /// Perpendicular and tangent snaps are taken from the last point.
     fn snap_from(&self) -> Option<Vec2> {
         self.last()
     }

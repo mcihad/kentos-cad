@@ -1,8 +1,6 @@
-//! Birleştir's Zincir (docs/adr/0161 §2) on the shared trace's drawing
-//! (fixtures/interaction/v1/join-chain.kcad): lines 1 and 2, the arc 3 and
-//! the junction's lines 4 and 5 on Yol; line 6 on the locked Eski yol, at
-//! line 1's western end. Expected values are worked out by hand; the web's
-//! are `apps/web/src/tools/joinChain.test.ts`.
+//! Birleştir's Zincir (docs/adr/0161 §2) on the shared trace's drawing (fixtures/interaction/v1/join-chain.kcad): lines
+//! 1 and 2, the arc 3 and the junction's lines 4 and 5 on Yol; line 6 on the locked Eski yol, at line 1's western end.
+//! Expected values are worked out by hand.
 
 use crate::common;
 

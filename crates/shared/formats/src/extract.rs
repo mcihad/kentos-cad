@@ -1,7 +1,7 @@
 //! Veri çıkarımı's core (docs/adr/1030): a recipe (`kentos_contracts::ExtractionRecipe`) worked out over drawings
 //! already read, with a joined table already read. Pure: the host reads the files, gives each drawing's objects by
 //! their persistent ids, and writes the dimension's shown text by the project's format (`Shown`); everything else is
-//! here, so a server or the web's WASM works a recipe out alike.
+//! here, so every caller works a recipe out alike.
 //!
 //! Each drawing's objects are visited in their order; with `scope.nested` (or into an external reference with
 //! `scope.xrefs`) an insert's block is looked into, its pieces placed by the inserts above them (a dynamic block's

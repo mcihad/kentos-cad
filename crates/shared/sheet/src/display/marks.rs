@@ -505,7 +505,7 @@ pub enum NorthMissing {
     NoDate,
 }
 
-/// What a north arrow shows and from what (design §8a; WASM `northInfo`): the centre of its map
+/// What a north arrow shows and from what (design §8a; `northInfo`): the centre of its map
 /// on the ground, the convergence there, the declination with its source, and the date it was
 /// worked out for with where that date came from. The inspector's lines; a host needs no lat/lon
 /// of its own.

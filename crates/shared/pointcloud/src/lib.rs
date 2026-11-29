@@ -26,7 +26,7 @@
 //! - [`ops`]: queries, thinning, the ground filter, classing by height, clip,
 //!   merge, tiles, rasterizing and the boundary.
 #![forbid(unsafe_code)]
-// A panic traps the WASM module; user data must never cause one (docs/adr/0008).
+// A panic stops the program; user data must never cause one (docs/adr/0008).
 #![cfg_attr(
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)

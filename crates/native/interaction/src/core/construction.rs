@@ -1,12 +1,10 @@
-//! Yardımcı çizgi and Işın: the web's `XlineTool` and `RayTool` (AutoCAD
-//! XLINE and RAY, `apps/web/src/tools/constructionTools.ts`) on their
-//! `PointInputTool` base, step for step (docs/adr/0057):
+//! Yardımcı çizgi and Işın on their `PointInputTool` base, step for step (docs/adr/0057):
 //!
 //! - Yardımcı çizgi: a point, then every point a line through it passes
 //!   through, one line a click; before the first point Yatay (Y), Düşey (D)
 //!   and Açı (A, a typed angle that stays for as long as the app lives) fix
 //!   the direction and every click is a line; Açıortay (B) takes an angle's
-//!   vertex and a point on each arm; Paralel (P, AutoCAD's Offset, docs/adr/0287)
+//!   vertex and a point on each arm; Paralel (P, docs/adr/0287)
 //!   takes a distance typed (or Noktadan, N: through a point), then a straight
 //!   edge picked and the side clicked, one line a pick, the distance kept
 //!   (`xline_offset`); Enter starts over;
@@ -38,7 +36,7 @@ pub const XLINE_LABEL: &str = "Yardımcı çizgi";
 pub const RAY_ID: &str = "ray";
 pub const RAY_LABEL: &str = "Işın";
 
-/// How far the preview runs either way, in view diagonals (the web's `strokeInfinite`).
+/// How far the preview runs either way, in view diagonals.
 const REACH: f64 = 4.0;
 
 /// The line through `p` along `dir`, as far as the preview draws it; from `p` only for a ray.
@@ -256,7 +254,7 @@ impl Xline {
 }
 
 impl Tool for Xline {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -495,7 +493,7 @@ impl Ray {
 }
 
 impl Tool for Ray {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }

@@ -1,7 +1,7 @@
 """Independent reference values for the numeric policy (CLAUDE.md §23).
 
 Computed with Python's exact `decimal` and `fractions` modules, never with
-KentOS code, so the Rust core (native and WASM) is checked against an
+KentOS code, so the Rust core (every platform) is checked against an
 outside reference and not against itself. Run from the repository root:
 
     python3 scripts/fixtures/numeric_reference.py

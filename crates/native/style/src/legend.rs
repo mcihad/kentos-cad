@@ -1,4 +1,4 @@
-//! The legend of a drawing (plan açıklamaları; the web's `style/legend.ts`):
+//! The legend of a drawing (plan açıklamaları):
 //! for each layer, what its symbols mean, and the picture Lejant saves.
 //!
 //! - [`legend_of`]: a layer without a renderer shows its own look; single,

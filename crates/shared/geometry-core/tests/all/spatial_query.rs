@@ -1,10 +1,7 @@
-//! Mekânsal ve öznitelik sorgusu (docs/adr/0200) against the independent
-//! reference in `fixtures/spatial-query/v1/cases.json`
-//! (`scripts/fixtures/spatial_query_cases.py`, no KentOS code): the
-//! relations, distances and centres of shape pairs (`ops::spatial_query`),
-//! the same through the store (`Store::relate_pairs`), numbers, figures,
-//! statistics and Özet istatistik's tables, and join keys and plans
-//! (`ops::statistics`, by name as the web calls them through WASM).
+//! Mekânsal ve öznitelik sorgusu (docs/adr/0200) against the independent reference in
+//! `fixtures/spatial-query/v1/cases.json` (`scripts/fixtures/spatial_query_cases.py`, no KentOS code): the relations,
+//! distances and centres of shape pairs (`ops::spatial_query`), the same through the store (`Store::relate_pairs`),
+//! numbers, figures, statistics and Özet istatistik's tables, and join keys and plans (`ops::statistics`, by name).
 
 use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::api::run_named;

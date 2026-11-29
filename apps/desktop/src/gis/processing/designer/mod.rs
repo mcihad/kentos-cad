@@ -144,7 +144,7 @@ impl Designer {
         self.saved.is_some() && registry.model(&self.draft.id).is_some()
     }
 
-    /// The window's title (the web's `titleOf`).
+    /// The window's title.
     pub(crate) fn title(&self) -> String {
         plan::texts::title_of(&self.draft.label, self.dirty())
     }

@@ -11,7 +11,7 @@ use kentos_interaction::survey::polar::{
 };
 use kentos_interaction::{Vec2, trim_white, upper_tr};
 
-/// A known point as typed: a point object's name, or “Y,X” (the web's `Known`).
+/// A known point as typed: a point object's name, or “Y,X”.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Known {
     /// Nothing typed.
@@ -33,7 +33,7 @@ impl Known {
     }
 }
 
-/// “Y,X”, “Y;X” or “Y X” with point decimals, east first (the web's `COORDS`).
+/// “Y,X”, “Y;X” or “Y X” with point decimals, east first.
 fn coords(text: &str) -> Option<Vec2> {
     let t = text.trim();
     // The first number, then a comma, a semicolon or white space, then the second.
@@ -76,7 +76,7 @@ fn number_prefix(s: &str) -> Option<(&str, &str)> {
     Some((&s[..end], &s[end..]))
 }
 
-/// Reads a known point (the web's `resolvePointIn`): “Y,X”, or the first
+/// Reads a known point: “Y,X”, or the first
 /// point object whose label (else its Ad) matches, Turkish upper-casing.
 pub fn resolve_point(doc: &Model, text: &str) -> Known {
     resolve(doc, text, true)
@@ -181,7 +181,7 @@ pub fn unique_name_at(doc: &Model, p: Vec2) -> Option<String> {
     (points_named(doc, &name).len() == 1).then_some(name)
 }
 
-/// The name a point object at exactly `p` has, if any (the web's `nameAt`), however many carry it: Vektör oturtma's
+/// The name a point object at exactly `p` has, if any, however many carry it: Vektör oturtma's
 /// rows, whose source and target sets share names, keep it beside the place picked.
 pub fn name_at(doc: &Model, p: Vec2) -> Option<String> {
     doc.entities().find_map(|e| match e {
@@ -203,7 +203,7 @@ pub fn unit_name(unit: kentos_commands::AngleUnit) -> &'static str {
     }
 }
 
-/// Kutupsal alım's fields read and computed (the web's `readPolar`).
+/// Kutupsal alım's fields read and computed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct PolarRead {
     pub errors: Vec<String>,
@@ -219,7 +219,7 @@ pub struct PolarRead {
 
 /// The core numbers the shots it is given (“2. noktanın …”) and the table
 /// leaves its empty rows out of them: the message is given back with the
-/// row the user sees (the web's `atTableRow`; `row_of`: shot → table row).
+/// row the user sees.
 pub fn at_table_row(message: &str, row_of: impl Fn(usize) -> Option<usize>) -> String {
     let digits = message.bytes().take_while(u8::is_ascii_digit).count();
     let shot = message[..digits].parse::<usize>().ok();
@@ -373,7 +373,7 @@ pub fn read_polar(
     }
 }
 
-/// Aplikasyon's fields read and computed (the web's `readStakeout`).
+/// Aplikasyon's fields read and computed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct StakeoutRead {
     pub errors: Vec<String>,

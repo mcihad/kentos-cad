@@ -1,7 +1,6 @@
-//! Bul ve değiştir's matches and write (docs/adr/0145 §6) over a document:
-//! the core's rule decides (fixtures/text/v1/pattern.json holds it); here the
-//! scope, the locked and emptied texts, the trimming and the one step. The
-//! web's are apps/web/src/ui/text/findReplace.test.ts.
+//! Bul ve değiştir's matches and write (docs/adr/0145 §6) over a document: the core's rule decides
+//! (fixtures/text/v1/pattern.json holds it); here the scope, the locked and emptied texts, the trimming and the one
+//! step.
 
 use crate::common;
 

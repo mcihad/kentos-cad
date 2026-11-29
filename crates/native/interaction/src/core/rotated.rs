@@ -1,5 +1,5 @@
 //! Döndürülmüş dikdörtgen: the web's `RotatedRectangleTool`
-//! (`apps/web/src/tools/shapeTools.ts`) on its `PointInputTool` base, step
+//! on its `PointInputTool` base, step
 //! for step (docs/adr/0032): one edge (its length and direction with snaps,
 //! ortho, polar tracking or a typed distance), then the width, pulled sideways
 //! with the mouse or typed (the side the mouse is on decides where it goes).
@@ -94,7 +94,7 @@ impl RotatedRectangle {
 }
 
 impl Tool for RotatedRectangle {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }

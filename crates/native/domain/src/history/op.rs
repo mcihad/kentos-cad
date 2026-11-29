@@ -14,7 +14,7 @@ use crate::store::Stored;
 use crate::units::UnitState;
 
 /// What a layer is drawn from or took its objects from (docs/adr/0208):
-/// none, a map service, a source (the web's `ServedBy`), or a table read as
+/// none, a map service, a source, or a table read as
 /// it is now (a data layer, docs/adr/9101 §2).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ServedBy {
@@ -24,7 +24,7 @@ pub struct ServedBy {
 }
 
 /// A node's time setting, scenario and base layer (docs/adr/0210 §2), as
-/// their undo step keeps them (the web's `Temporal`).
+/// their undo step keeps them.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Temporal {
     pub time: Option<kentos_contracts::LayerTime>,
@@ -33,7 +33,7 @@ pub struct Temporal {
 }
 
 /// A layer's actions and card (docs/adr/0225 §4, §5) and its description as a dataset and derivation record
-/// (docs/adr/0633), as their undo step keeps them (the web's `LayerInfo`).
+/// (docs/adr/0633), as their undo step keeps them.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct LayerInfo {
     pub actions: Vec<kentos_contracts::LayerAction>,
@@ -170,7 +170,7 @@ pub(crate) enum Op {
     },
     /// The active layer an addition set (`add_layer` activating): applied
     /// only while the active layer is still `before`, so undo and redo leave
-    /// a layer made active by hand in between as it is (the web's `layerActive`).
+    /// a layer made active by hand in between as it is.
     LayerActive {
         before: String,
         after: String,

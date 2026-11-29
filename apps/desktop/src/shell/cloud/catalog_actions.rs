@@ -181,7 +181,7 @@ impl App {
         if !yes {
             return Task::none();
         }
-        // The open project's unsent edits go first (the web's `settle`).
+        // The open project's unsent edits go first.
         if matches!(act, Act::Archive | Act::Trash)
             && self.is_open_project(&p.id)
             && self.cloud.live.is_some()
@@ -346,11 +346,11 @@ impl App {
         };
         let why = reason(&failure);
         match act {
-            // The questions' actions say their failure in the log (the web's ProjectActions).
+            // The questions' actions say their failure in the log.
             Act::Trash => self.error(lines::trash_failed(&name, &why)),
             Act::Purge => self.error(lines::purge_failed(&name, &why)),
             Act::Archive => self.error(lines::archive_failed(&name, &why)),
-            // A download's too, and its line goes (the web's `downloadKcad`).
+            // A download's too, and its line goes.
             Act::Download => {
                 self.error(format!(
                     "“{}.kcad” indirilemedi: {}",
@@ -421,7 +421,7 @@ impl App {
                 say(self, lines::unarchived_status(&name));
                 let list = self.catalog_load(false);
                 // Unarchived, the open project opens again: its saving resumes
-                // and edits kept on this device come back (the web's `unarchive`).
+                // and edits kept on this device come back.
                 if open && change.changed {
                     self.cloud.reopen_keeps_catalog = true;
                     return Task::batch([list, self.leave(Then::Reopen)]);
@@ -486,7 +486,7 @@ impl App {
     }
 
     /// “.kcad olarak indir”: where first, then the bytes with their progress,
-    /// checked against the server's SHA-256, then written (the web's `downloadKcad`).
+    /// checked against the server's SHA-256, then written.
     pub(crate) fn catalog_download(&mut self, p: ProjectSummary, d: Download) -> Task<Message> {
         let id = self.cloud.next_id();
         let extension = d.extension;
@@ -624,7 +624,7 @@ impl App {
                 // A database project as one file of one moment.
                 client.snapshot(tenant, project, Some(progress)).await?
             };
-            // The list's SHA-256 too, besides the server's (the web's `verifyDownload`).
+            // The list's SHA-256 too, besides the server's.
             if listed.as_ref().is_some_and(|want| *want != got.sha256) {
                 return Err(ApiFailure::new(
                     0,
@@ -657,7 +657,7 @@ impl App {
         Task::batch([fetch, progress])
     }
 
-    /// How far a download is (the web's `İndiriliyor: 1,2 MB / 3,4 MB`).
+    /// How far a download is.
     pub(crate) fn catalog_download_progress(&mut self, id: u64, done: u64, total: u64) {
         if let Some(a) = self
             .cloud
@@ -699,7 +699,7 @@ impl App {
     }
 }
 
-/// A file name without what file systems refuse (the web's `safe`).
+/// A file name without what file systems refuse.
 pub(super) fn safe_name(name: &str) -> String {
     let cleaned: String = name
         .chars()

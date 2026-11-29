@@ -3,7 +3,7 @@
 use super::*;
 
 impl Designer {
-    /// Does what the gallery offers for the chosen card (the web's `templateAction`).
+    /// Does what the gallery offers for the chosen card.
     pub(super) fn act(&mut self, a: TemplateAction) -> Vec<Effect> {
         let Some((id, source, role, name)) = self.picked_card().map(|c| {
             (
@@ -163,7 +163,7 @@ impl Designer {
             .as_ref()
             .and_then(|g| g.use_paper)
             .filter(|c| t.meta.papers.first() != Some(c));
-        // Its questions first (the web's `useTemplate`): the gallery stays under them.
+        // Its questions first: the gallery stays under them.
         let label = format!("Şablondan pafta: {}", t.meta.name);
         self.ask_then_use(&t, choice, label)
     }

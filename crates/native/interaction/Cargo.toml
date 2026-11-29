@@ -13,7 +13,7 @@ linker_messages = "allow"
 
 # Pure Rust, native only (TODOS.md §2.1 `native/interaction`): no Iced, no GPU,
 # no runtime (scripts/arch/deps.mjs, group `interaction`). The web keeps its
-# own TypeScript session (apps/web/src/tools). The geometry comes from the
+# own TypeScript session. The geometry comes from the
 # shared core; a finished object is written through a product command
 # (native/application, docs/adr/0022) over the native document.
 

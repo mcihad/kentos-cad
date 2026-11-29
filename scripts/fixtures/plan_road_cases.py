@@ -8,7 +8,7 @@ into a median.
 
 Writes fixtures/plan-road/v1/cases.json. The rules are written here from the
 ADR on their own, not from an implementation's output; the geometry core
-(crates/shared/geometry-core, `ops::road`, natively and through WASM:
+(crates/shared/geometry-core, `ops::road`, on every platform:
 `roadParts`, `roundInnerCorners`, `medianRing`) is held to them within 1e-9,
 a ring compared from any of its vertices.
 

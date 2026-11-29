@@ -7,7 +7,7 @@ direction, speed and fee as attributes and the closed one by the network's expre
 addresses on Adres (the last far from every street); the project's network Yollar. The cases run En yakın tesis,
 Maliyet matrisi and Hizmet alanları on it: their written objects (attributes exactly; lengths and areas within the
 file's tolerance, the areas being shapely's), their tables, their notes and their refusals, as both apps' runners must
-give them (apps/web/src/processing/cases.test.ts, crates/native/processing/tests/cases.rs). Numbers written into
+give them. Numbers written into
 attributes and tables follow the display rule (scripts/fixtures/numeric_display.py).
 
     python3 scripts/fixtures/network_processing_cases.py [--check]

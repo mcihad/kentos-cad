@@ -26,7 +26,7 @@ pub(crate) static ROWS: &[CommandRow] = &[
 
 impl App {
     /// Where the value field opens: beside the pointer, when it is on the
-    /// drawing, a command runs and the preference is on (the web's `CursorInput.accepts`).
+    /// drawing, a command runs and the preference is on.
     pub(super) fn field_place(&self) -> Option<Vec2> {
         // A grip waiting for its new place takes one too (docs/adr/0068, 0069).
         let takes = self.session.is_running() || self.session.grip_active();
@@ -144,7 +144,7 @@ impl App {
     }
 
     /// A lock chosen from the menu (Uzunluk…, Açı…, Sapma…): the value
-    /// field opens under its name, empty (the web's `CursorInput.ask`).
+    /// field opens under its name, empty.
     pub(crate) fn ask_lock(&mut self, kind: LockAsk) {
         let Some(at) = self.session.lock_reference() else {
             self.warn(kentos_interaction::NO_LOCK_REFERENCE.to_owned());
@@ -422,7 +422,7 @@ impl App {
     }
 
     /// The point the locks hold, given to the tool as if clicked; the
-    /// cursor gives what is not locked (the web's `placeLocked`).
+    /// cursor gives what is not locked.
     pub(super) fn place_locked(&mut self) {
         if !self.locks.any() {
             return;
@@ -445,7 +445,7 @@ impl App {
         }
     }
 
-    /// Enter or Space in the value field (the web's `CursorInput.submit`).
+    /// Enter or Space in the value field.
     pub(super) fn submit_field(&mut self) -> Task<Message> {
         self.refresh_value_preview();
         if self
@@ -578,7 +578,7 @@ impl App {
     }
 
     /// A value an option offers chosen from its menu, as if its key and the
-    /// value had been typed (the web's `runPromptChoice`, docs/adr/0145 §6).
+    /// value had been typed (docs/adr/0145 §6).
     pub(crate) fn prompt_choice(&mut self, key: &'static str, typed: &str) -> Task<Message> {
         self.echo_value(format!("{key} {typed}"));
         if self.with_tool(|s, cx| s.choose_option(key, typed, cx)) != Some(true) {

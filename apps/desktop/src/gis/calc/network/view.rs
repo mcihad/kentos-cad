@@ -1,4 +1,4 @@
-//! The two windows' views (docs/adr/0203 §7; the web's `NetworkDialog.ts`):
+//! The two windows' views (docs/adr/0203 §7):
 //! the known points and the observations side by side, the a priori
 //! standard deviations, the summary, the points' and the observations'
 //! results, the footer.

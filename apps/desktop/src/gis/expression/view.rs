@@ -220,7 +220,7 @@ fn signature(b: &Builder) -> Element<'_, Message> {
     };
     row![
         face,
-        // One line: a long description ends in “…” (the web's ellipsis).
+        // One line: a long description ends in “…”.
         kentos_ui::widget::Elided::new(note)
             .size(typography::caption())
             .style(style::text::muted)

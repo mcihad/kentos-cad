@@ -121,7 +121,7 @@ impl std::fmt::Display for Kind {
 }
 
 impl Kind {
-    /// Its icon (the web's `ui/icons.ts`, the same on both).
+    /// Its icon.
     pub fn icon(self) -> &'static str {
         match self {
             Kind::Simple => "rendererSimple",
@@ -194,7 +194,7 @@ impl Kind {
     }
 }
 
-/// The kinds in the list's order (the web's `KINDS`).
+/// The kinds in the list's order.
 pub const KINDS: [Kind; 14] = [
     Kind::Simple,
     Kind::Single,
@@ -274,7 +274,7 @@ pub enum Event {
     /// The layer's path to the clipboard (the second round's T26).
     CopyPath,
     Kind(Kind),
-    /// → or ← with no field holding the keyboard: the next or the previous kind (the web's segmented control).
+    /// → or ← with no field holding the keyboard: the next or the previous kind.
     Step(bool),
     /// Vazgeç, Esc or the backdrop: closes, or asks first when changes were not applied.
     Close,
@@ -450,7 +450,7 @@ pub struct LayerStyleWindow {
     pub geometry: Option<kentos_commands::LayerGeometry>,
     /// The last thing the window said, and whether it warns.
     said: Option<(String, bool)>,
-    /// Closing asked about the changes not applied (the web's `askUnsaved`).
+    /// Closing asked about the changes not applied.
     pub asking: bool,
     /// Fields whose typed text is kept apart from the value it gives (expressions, numbers).
     pub(super) typed: HashMap<String, String>,

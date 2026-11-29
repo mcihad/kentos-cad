@@ -1,8 +1,7 @@
 //! A table's layout (docs/adr/0184 §2): its outline, the lines it draws,
 //! its frame's band and where each cell's words stand, in its own axes turned
-//! and placed at its top left corner. One function for both platforms (the web through its WASM,
-//! `tableLayout`); scripts/fixtures/table_cases.py is its independent
-//! reference (fixtures/table/v1/cases.json, `layout`).
+//! and placed at its top left corner. Its independent reference is
+//! scripts/fixtures/table_cases.py (fixtures/table/v1/cases.json, `layout`).
 //!
 //! In the table's axes x runs along its rows (its `rotation`), y down its
 //! columns from the top; a point (x, y) of it is `p + u·x − v·y`, u the
@@ -43,7 +42,7 @@ pub const PAD: f64 = 0.5;
 /// centred dimension value's, docs/adr/0183 §3).
 pub const DROP: f64 = 0.35;
 /// How far apart a cell's lines are, baseline to baseline, in the text height (docs/adr/1030 §7): a single line
-/// spacing of 5/3 of the height, as AutoCAD's multiline text's.
+/// spacing of 5/3 of the height, as multiline text's.
 pub const LINE: f64 = 5.0 / 3.0;
 
 /// Where one cell's words stand.

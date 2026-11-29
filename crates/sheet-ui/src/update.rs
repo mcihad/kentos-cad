@@ -88,7 +88,7 @@ impl Designer {
                     self.commit(vec![Op::MoveSheet(MoveSheet { id, to: t as u32 })]);
                 }
             }
-            // Yeni pafta: the mode's template, its questions asked first (the web's `newSheet`).
+            // Yeni pafta: the mode's template, its questions asked first.
             Message::LevelSheets => return self.level_sheets(),
             Message::NewSheet => {
                 let id = self.profile.default_template.clone();
@@ -694,7 +694,7 @@ impl Designer {
     }
 
     /// The file name an export suggests: the sheet's export name, else its name.
-    /// The file name an export offers (the web's `fileName`, `pdfName`, `exportName`): a sheet's
+    /// The file name an export offers: a sheet's
     /// name for SVG and PNG; the project's for a `.kpafta`; for a PDF the sheet's export name
     /// (`[% … %]` text, by default `[% @pafta_adi %]`, as the core writes it), or for several
     /// sheets “<çizim> paftaları”.
@@ -943,7 +943,7 @@ impl Designer {
         }
     }
 
-    /// The chosen north arrows' declination (the inspector's part; the web's `northSection`).
+    /// The chosen north arrows' declination (the inspector's part).
     pub(crate) fn north_update(&mut self, m: crate::message::NorthMessage) -> Vec<Effect> {
         use crate::message::NorthMessage;
         use kentos_sheet::kinds::ItemKind;
@@ -1362,7 +1362,7 @@ impl Designer {
             .collect()
     }
 
-    /// A picture file for the chosen picture frames (the web's `choosePicture`): its bytes
+    /// A picture file for the chosen picture frames: its bytes
     /// kept with the book, the frames given its digest, one undo step “Resim: …”.
     fn picture_file(&mut self, name: &str, bytes: Vec<u8>) -> Vec<Effect> {
         let frames = self.picture_frames();
@@ -1393,7 +1393,7 @@ impl Designer {
     }
 }
 
-/// A file's name from a sheet's (the web's `fileName`): the characters no file system takes
+/// A file's name from a sheet's: the characters no file system takes
 /// become spaces, runs of spaces one; an empty name is “pafta”.
 pub(crate) fn file_name(name: &str, ext: &str) -> String {
     let mut out = String::with_capacity(name.len());

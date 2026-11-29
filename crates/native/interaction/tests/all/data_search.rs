@@ -1,8 +1,7 @@
 //! What Veride ara reads of a drawing (docs/adr/0178 §1, §3) over a document:
 //! the records, the scope and the attribute names against the independent
 //! reference in `fixtures/search/v1/cases.json`
-//! (`scripts/fixtures/data_search_cases.py`), the cases the web runs in
-//! apps/web/src/model/dataSearch.test.ts. The matching is the core's
+//! (`scripts/fixtures/data_search_cases.py`). The matching is the core's
 //! (crates/shared/geometry-core/tests/all/data_search.rs).
 
 use crate::common;

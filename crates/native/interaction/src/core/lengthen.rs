@@ -1,5 +1,5 @@
 //! Uzat-kısalt: the web's `LengthenTool`
-//! (`apps/web/src/tools/lengthenTool.ts`) on its edge-picking base, step for
+//! on its edge-picking base, step for
 //! step (docs/adr/0047):
 //!
 //! - click near the end of a line, an arc or an open polyline to change;
@@ -189,7 +189,7 @@ impl Lengthen {
         };
     }
 
-    /// The preview (the web's `draw`): the end following the mouse, or in
+    /// The preview: the end following the mouse, or in
     /// the other modes what a click on the hovered end would do.
     fn redraw(&mut self, cx: &Context<'_>) {
         self.drawn = Preview::default();
@@ -210,7 +210,7 @@ impl Lengthen {
 }
 
 impl Tool for Lengthen {
-    /// An object is picked (the web's `cursor = 'pick'`).
+    /// An object is picked.
     fn cursor(&self) -> Cursor {
         Cursor::Pick
     }

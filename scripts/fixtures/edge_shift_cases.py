@@ -25,9 +25,7 @@ jumps half a turn; a straight neighbour must not pass its far vertex, a
 straight edge must not turn round. A target area: bracketed by doubling
 |A0 − target|/length outward from 0, solved with mpmath's own root finder.
 
-The core runs the cases natively and through WASM
-(crates/shared/geometry-core/tests/all/edge_shift.rs,
-apps/web/src/tools/edgeShift.wasm.test.ts).
+The core runs the cases on every platform (crates/shared/geometry-core/tests/all/edge_shift.rs).
 
     python3 scripts/fixtures/edge_shift_cases.py          # write
     python3 scripts/fixtures/edge_shift_cases.py --check  # compare

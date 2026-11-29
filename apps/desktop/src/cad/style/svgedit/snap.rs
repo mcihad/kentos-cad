@@ -1,4 +1,4 @@
-//! Snapping on the SVG editor's canvas (the web's `svgSnap.ts`): an index of
+//! Snapping on the SVG editor's canvas: an index of
 //! the drawing's snap points (the SVG core's `SnapIndex`), built once per
 //! drag, the grid when no point is near, and the marker drawn where the
 //! pointer snapped: the main CAD's shapes (square node, triangle middle,
@@ -191,7 +191,7 @@ pub enum Hang {
     Below,
 }
 
-/// A label in screen space (the web's `svge__tag`, a chip on both platforms):
+/// A label in screen space:
 /// `color` on a chip of the panel's colour. A chip reads over shapes and lines,
 /// where a halo blurred small bold letters.
 pub fn tag(

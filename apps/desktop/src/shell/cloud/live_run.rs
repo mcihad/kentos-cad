@@ -1,6 +1,6 @@
 //! The desktop's cloud interface against a real KentOS server (docs/adr/0041),
 //! as a person would use it and as the web's cloud e2e plays its second
-//! editor (apps/web/scripts/e2e/cloud.mjs): `kentosd` runs on the development
+//! editor: `kentosd` runs on the development
 //! database under this test's control (it is stopped to take the connection
 //! away), the app runs its own tasks on threads the way Iced would, a clock
 //! ticks, and the windows are drawn into `.run/shots/` with KentOS's own
@@ -209,7 +209,7 @@ pub(super) fn said(app: &App) -> Vec<String> {
     app.log.lines().map(|l| l.text.clone()).collect()
 }
 
-/// The other editor (the web's HTTP): one JSON line back.
+/// The other editor: one JSON line back.
 fn web(server: &Server, args: &[&str]) -> serde_json::Value {
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("scripts/web-client.mjs");
     let out = Command::new("node")
@@ -482,7 +482,7 @@ fn cloud_live() {
     r.until("kayıt", Duration::from_secs(15), saved);
     r.shot("07-kaydedildi");
 
-    // 5. The other editor's change (the web's HTTP) arrives by the long poll.
+    // 5. The other editor's change arrives by the long poll.
     let x = point_x(&r.app, uid);
     let started = Instant::now();
     web(
@@ -944,7 +944,7 @@ fn share_live(r: &mut Runner, mehmet: &str, stamp: &str) {
     });
     r.cloud(Event::Share(Share::Close));
     assert!(r.app.cloud.share.is_none());
-    // Closed over the catalog, its list is read again (the web's `done`).
+    // Closed over the catalog, its list is read again.
     r.until("paylaşımdan sonra liste", Duration::from_secs(15), |a| {
         a.cloud
             .catalog

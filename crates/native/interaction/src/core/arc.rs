@@ -1,5 +1,4 @@
-//! Yay: the web's `ArcTool` (`apps/web/src/tools/curveTools.ts`) on its
-//! `PointInputTool` base, step for step (docs/adr/0032). Every AutoCAD arc
+//! Yay on its `PointInputTool` base, step for step (docs/adr/0032). Every arc
 //! construction, chosen with the options as the arc is given:
 //!
 //! - üç nokta (the default): start, a point on the arc, end;
@@ -311,7 +310,7 @@ impl Arc {
             })
     }
 
-    /// Option letters by step (the web's `option`); false when the key is none of those now.
+    /// Option letters by step; false when the key is none of those now.
     fn option(&mut self, key: &str, cx: &mut Context<'_>) -> bool {
         let n = self.d.pts.len();
         if n == 0
@@ -510,7 +509,7 @@ fn or_full(sweep: f64) -> f64 {
 }
 
 impl Tool for Arc {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }

@@ -1,12 +1,9 @@
-//! Trace bitmap (`apps/web/src/style/svg/trace.ts`; Inkscape's,
-//! simplified): a raster picture into filled paths with holes, for
-//! redrawing the regulation's raster pictograms. Brightness threshold → ink
-//! mask; marching squares give the outlines on the pixel lattice with ink
-//! always on the same side, so outer rings and holes differ by the sign of
-//! their area; rings are nested into outers with their holes and specks
-//! below an area go; Douglas–Peucker picks the corners (chamfered pixel
-//! corners are recovered first) and the runs between them are fitted with
-//! cubics (`fit.rs`). Coordinates are pixels from the image's top-left corner.
+//! Trace bitmap (Inkscape's, simplified): a raster picture into filled paths with holes, for redrawing the regulation's
+//! raster pictograms. Brightness threshold → ink mask; marching squares give the outlines on the pixel lattice with ink
+//! always on the same side, so outer rings and holes differ by the sign of their area; rings are nested into outers
+//! with their holes and specks below an area go; Douglas–Peucker picks the corners (chamfered pixel corners are
+//! recovered first) and the runs between them are fitted with cubics (`fit.rs`). Coordinates are pixels from the
+//! image's top-left corner.
 
 use std::collections::HashMap;
 

@@ -1,5 +1,5 @@
 //! Vektör oturtma's warping of objects (docs/adr/0156 §4–§5), one for both
-//! platforms (the web through WASM): a shape under a similarity, an affine
+//! platforms: a shape under a similarity, an affine
 //! or a projective transform, given in the command's centred form, with its
 //! paths' elevations. A similarity moves every kind as the modify tools do;
 //! otherwise straight geometry maps exactly, curves become the exact ellipse

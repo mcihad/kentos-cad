@@ -1,5 +1,5 @@
 //! Nokta editörü's computations (docs/adr/0153 §2, §3, §5, §6), one for both
-//! platforms (the web through WASM): the table's rows after its search,
+//! platforms: the table's rows after its search,
 //! layer and selection filters in the order a column sorts them; the groups
 //! of duplicate points and what each keeps; and the vertices of a line,
 //! polyline or area that follow a point moved or given a new elevation. The

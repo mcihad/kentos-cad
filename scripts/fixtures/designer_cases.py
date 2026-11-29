@@ -7,12 +7,10 @@ geometry (format in fixtures/processing/README.md; docs/specs/model-designer.md)
     python3 scripts/fixtures/designer_cases.py --check   # writes nothing; compares
 
 Writes fixtures/processing/v1/designer.json. The words, the tables and the
-fixture's own tools are written here by hand from the web's designer; every
-answer below is worked out here, apart from the web's TypeScript
-(JavaScript's rounding, half up, where the web rounds; its Turkish upper
-case where it folds a label into a name).
-apps/web/src/ui/processing/model/designerPlan.test.ts holds the web to the
-file, and the desktop's designer reads the same file.
+fixture's own tools are written here by hand from the designer's rules; every
+answer below is worked out here (rounding half up; its
+Turkish upper case where it folds a label into a name). The desktop's designer
+reads the same file.
 
 `--check` rebuilds the file in memory and compares it with the one on disk.
 """

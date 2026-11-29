@@ -1,5 +1,5 @@
 //! What a tool is and what it gets: the web's `Tool` interface
-//! (`apps/web/src/tools/Tool.ts`) without its DOM side. The host feeds
+//! without its DOM side. The host feeds
 //! pointer events and typed text; the tool changes the drawing only through
 //! the document and says what to draw as [`Preview`] data.
 
@@ -29,7 +29,7 @@ pub enum InputPreview {
     Invalid,
 }
 
-/// Where the pointer is, as a tool sees it (the web's `ToolPointer`).
+/// Where the pointer is, as a tool sees it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pointer {
     /// The world point it stands for (x east, y north): the object snap's
@@ -42,7 +42,7 @@ pub struct Pointer {
     /// Shift held: turns ortho over for this point, and adds to the selection (web).
     pub shift: bool,
     /// The object snap `world` came from. A snapped point is exact: ortho and
-    /// polar tracking never move it (the web's `constrainPoint`).
+    /// polar tracking never move it.
     pub snap: Option<SnapHit>,
     /// `world` is where object tracking locked the cursor (no snap under it):
     /// exact as a snap is (docs/adr/0085).
@@ -73,7 +73,7 @@ impl Pointer {
     }
 
     /// On the point object tracking locked the cursor to, when there is no
-    /// snap (the web's `pointer`: the snap, else the lock, else the cursor).
+    /// snap.
     pub fn tracked(mut self, lock: Option<Vec2>) -> Self {
         if let (None, Some(p)) = (self.snap, lock) {
             self.world = p;
@@ -101,7 +101,7 @@ pub enum DataRegion {
 /// after the call that made them.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ViewChange {
-    /// The view follows the pointer by logical pixels, right and down (the web's `camera.panBy`).
+    /// The view follows the pointer by logical pixels, right and down.
     Pan { dx: f64, dy: f64 },
     /// This world box as large as it fits, `padding` logical pixels in from the edges (`camera.fit`).
     Fit { bounds: Bounds, padding: f64 },
@@ -231,7 +231,7 @@ pub struct ParagraphField {
 }
 
 /// One value an option offers in its menu (Yazı's Hiza, docs/adr/0145 §6;
-/// a style, docs/adr/0183 §4; the web's `OptionChoice`).
+/// a style, docs/adr/0183 §4).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OptionChoice {
     pub label: String,
@@ -241,7 +241,7 @@ pub struct OptionChoice {
     /// The web's icon (`ui/icons.ts`); none for a list of names (the styles).
     pub icon: Option<&'static str>,
     /// A wide sample drawn in its menu instead of the icon (a hatch
-    /// pattern's, docs/adr/0186 §11; the web's `preview`).
+    /// pattern's, docs/adr/0186 §11).
     pub preview: Option<&'static str>,
     pub checked: bool,
     /// A command the host runs instead of choosing (“Yazı stilleri…” opens
@@ -249,17 +249,16 @@ pub struct OptionChoice {
     pub command: Option<&'static str>,
 }
 
-/// The pointer's look over the drawing while a tool runs (the web's `Tool.cursor`):
+/// The pointer's look over the drawing while a tool runs:
 /// the drawing's crosshair for a point, a shorter one with a pick box for
-/// an object, or an open hand for Kaydır. The host draws the crosshair
-/// (the web's `drawCrosshair`).
+/// an object, or an open hand for Kaydır. The host draws the crosshair.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Cursor {
-    /// A point is wanted (the web's `cross`).
+    /// A point is wanted.
     #[default]
     Cross,
     /// An object is wanted: the select tool, Sil, Tarama, the edge tools and
-    /// Sahneden seç (the web's `pick`).
+    /// Sahneden seç.
     Pick,
     Grab,
 }
@@ -508,7 +507,7 @@ pub fn default_snap_kinds() -> u32 {
 use kentos_geometry_core::scale::METRES_PER_PX;
 
 /// The view's screen scale as the status bar shows it, the N of 1:N, from
-/// the metres one logical pixel spans (the web's `screenScale`).
+/// the metres one logical pixel spans.
 pub fn screen_scale(metres_per_px: f64) -> f64 {
     round_half_up(metres_per_px / METRES_PER_PX)
 }
@@ -579,7 +578,7 @@ impl Draft {
     }
 }
 
-/// The rectangle tool's corners (the web's `CornerStyle`): sharp, rounded
+/// The rectangle tool's corners: sharp, rounded
 /// by a radius (Köşe yuvarla) or cut by a distance (Pah).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Corners {
@@ -588,7 +587,7 @@ pub enum Corners {
     Chamfer(f64),
 }
 
-/// Uzat-kısalt's mode (the web's `LengthenTool.mode`): the moving end
+/// Uzat-kısalt's mode: the moving end
 /// follows the mouse, or every clicked end changes by a difference, a
 /// percentage or to a total length.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -599,7 +598,7 @@ pub enum LengthenMode {
     Total,
 }
 
-/// Ölçülendirme's style (the web's `DimensionTool.mode`, a `DimensionStyle`).
+/// Ölçülendirme's style.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DimensionMode {
     #[default]
@@ -701,7 +700,7 @@ pub struct Memory {
     pub divide_ends: kentos_commands::DivideEnds,
     pub divide_start: Option<f64>,
     /// The annotation tools' Yükseklik typed in this drawing, paper mm, by
-    /// kind (docs/adr/0205 §2; the web's `tools/annotationHeights.ts`): none
+    /// kind (docs/adr/0205 §2): none
     /// is the project's height of the kind. Another drawing opened forgets
     /// them (`Memory::forget_heights`).
     pub heights: Heights,
@@ -1022,7 +1021,7 @@ pub struct Memory {
     /// Kırpma çerçevesi's view by its place among the named views (docs/adr/0789 §2): the one the Görünümler window
     /// chose for it; taken once.
     pub view_crop: Option<usize>,
-    /// Ağ analizi's tools (docs/adr/0209 §10; the web's `networkOptions`):
+    /// Ağ analizi's tools (docs/adr/0209 §10):
     /// the network last chosen by its id (empty: the first of the tool's
     /// kind), the cost by its name (empty or one the network lacks:
     /// Uzunluk), Sıra; Hizmet alanı's breaks for each kind of cost (length,
@@ -1521,7 +1520,7 @@ impl Context<'_> {
     }
 
     /// The point `distance` along the tracking line the cursor is locked to
-    /// (a typed distance while tracking, the web's `trackAlong`); none when
+    /// (a typed distance while tracking); none when
     /// the cursor is on no single line.
     pub fn track_along(&self, distance: f64) -> Option<Vec2> {
         self.tracking.along(distance)
@@ -1539,7 +1538,7 @@ impl Context<'_> {
         (self.frame().angle * 180.0) / kentos_num::PI
     }
 
-    /// Typed point text (the web's `pointFromText`): an absolute, relative or
+    /// Typed point text: an absolute, relative or
     /// polar point, or a distance along the tracking line or toward
     /// `cursor`; its lengths and coordinates typed in the project's unit
     /// (docs/adr/0165 §2), a polar angle in its type's way and angle unit (§4),
@@ -1565,7 +1564,7 @@ impl Context<'_> {
     }
 
     /// A typed length (a distance, a radius, a tolerance, an elevation) in
-    /// the project's unit, in metres (the web's `parseLength`); none for no
+    /// the project's unit, in metres; none for no
     /// number. Counts, angles, factors and paper millimetres are read with
     /// `parse_number`.
     pub fn typed_length(&self, text: &str) -> Option<f64> {
@@ -1601,7 +1600,7 @@ pub struct Tag {
     pub lines: Vec<String>,
 }
 
-/// The colour a preview part is drawn in, from the theme (the web's palette):
+/// The colour a preview part is drawn in, from the theme:
 /// the accent, the danger colour (what a trim takes away, a vertex to go) or
 /// the snap colour (a corner's reach).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -1672,7 +1671,7 @@ pub struct Preview {
     /// Points marked with a 9 px square: the objects picked for a tangent circle.
     pub squares: Vec<Vec2>,
     /// Points marked with a 7 px square, solid: points and texts among a
-    /// modify tool's ghosts (the web's `strokePaths` markers, docs/adr/0037).
+    /// modify tool's ghosts (docs/adr/0037).
     pub marks: Vec<Vec2>,
     pub tag: Option<Tag>,
     /// The tag's colour: the danger colour where it names what goes (web `drawTag`).
@@ -1686,13 +1685,13 @@ pub struct Preview {
     pub areas: Vec<Area>,
     /// Short texts beside points: the reference line's start “A” (docs/adr/0057).
     pub labels: Vec<Label>,
-    /// The lines of a hatch to come, drawn faint (the web's 60 %; docs/adr/0062).
+    /// The lines of a hatch to come, drawn faint (docs/adr/0062).
     pub hatch: Vec<[Vec2; 2]>,
     /// Texts to come, drawn faint as text objects are drawn (the web's
     /// `drawTextGhost`; Etiketleri yazıya çevir, docs/adr/0175 §3).
     pub texts: Vec<TextGhost>,
     /// A table's words to come, drawn faint in its face (Tablo ekle's
-    /// placement, docs/adr/0184 §3; the web's `TablePlaceTool.draw`).
+    /// placement, docs/adr/0184 §3).
     pub cells: Vec<CellGhost>,
 }
 
@@ -1784,7 +1783,7 @@ pub trait Tool {
     /// The tool's name in the prompt (`Kapalı alan`).
     fn label(&self) -> &'static str;
     fn prompt(&self) -> Prompt;
-    /// Points the running command has taken (the web's `Tool.pointCount`).
+    /// Points the running command has taken.
     fn point_count(&self) -> usize;
     /// Right after it starts, with what the session knows (the web's
     /// `activate`): the erase tool deletes the selection and leaves.
@@ -1808,12 +1807,12 @@ pub trait Tool {
     fn activate(&mut self, _cx: &mut Context<'_>) -> Flow {
         Flow::Stay
     }
-    /// Whether object snaps apply while it runs (the web's `Tool.snaps`).
+    /// Whether object snaps apply while it runs.
     fn snaps(&self) -> bool {
         true
     }
     /// The point perpendicular and tangent snaps are taken from: the last
-    /// point given (the web's `snapFrom`).
+    /// point given.
     fn snap_from(&self) -> Option<Vec2> {
         None
     }
@@ -1824,7 +1823,7 @@ pub trait Tool {
     }
     /// The object being drawn, its points so far (not the segment to the
     /// cursor) as an open path: snapped to as one more object while
-    /// `snap.self` is on (the web's `draftPath`, docs/adr/0163 §3).
+    /// `snap.self` is on (docs/adr/0163 §3).
     fn draft_path(&self) -> Option<GeomShape> {
         None
     }
@@ -1878,7 +1877,7 @@ pub trait Tool {
         false
     }
     /// One of `option_choices(key)` chosen, as typing the key and then
-    /// `typed`; false when this step takes none (the web's `chooseOption`).
+    /// `typed`; false when this step takes none.
     fn choose_option(&mut self, _key: &str, _typed: &str, _cx: &mut Context<'_>) -> bool {
         false
     }
@@ -1892,8 +1891,7 @@ pub trait Tool {
         true
     }
     /// Whether this step asks for words (a style's name, docs/adr/0183 §4):
-    /// Space types a space in the command line then, Enter alone confirms
-    /// (the web's `Tool.takesWords`).
+    /// Space types a space in the command line then, Enter alone confirms.
     fn takes_words(&self) -> bool {
         false
     }
@@ -1952,7 +1950,7 @@ pub trait Tool {
     }
     /// Esc while the tool runs: it steps back (drops the object it picked,
     /// leaves a sub-step) and returns true, or false when it has nothing to
-    /// drop and the session leaves it (the web's `Tool.cancel`).
+    /// drop and the session leaves it.
     fn cancel(&mut self, _cx: &mut Context<'_>) -> bool {
         false
     }
@@ -1974,7 +1972,7 @@ pub trait Tool {
         false
     }
     /// A computed point, as if clicked at this step: the same as a typed
-    /// point, no ortho or polar applied (the web's `acceptPoint`). False
+    /// point, no ortho or polar applied. False
     /// when this step takes no point.
     fn accept_point(&mut self, _p: Vec2, _cx: &mut Context<'_>) -> bool {
         false

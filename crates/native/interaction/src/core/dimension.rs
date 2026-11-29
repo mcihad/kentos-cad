@@ -1,4 +1,4 @@
-//! Ölçülendirme: the web's `DimensionTool` (`apps/web/src/tools/dimensionTool.ts`)
+//! Ölçülendirme: the web's `DimensionTool`
 //! on its `PointInputTool` base, step for step, with the web's fixes of
 //! 26 September (docs/adr/0061):
 //!
@@ -72,7 +72,7 @@ use crate::tool::{
 
 /// The tool's id: its command is `tool.dimension`.
 pub const ID: &str = "dimension";
-/// The prompt's name (the web's `label`); the catalog's is “Ölçülendirme”.
+/// The prompt's name; the catalog's is “Ölçülendirme”.
 pub const LABEL: &str = "Ölçü";
 
 /// The styles with their keys, in the web's order (`MODE_KEYS`).
@@ -94,7 +94,7 @@ pub const SAME_POINT: &str =
     "Bu nokta bir öncekiyle aynı yerde; ölçünün noktaları farklı olmalı. Başka bir nokta gösterin.";
 
 impl Mode {
-    /// The style's name (the web's `DIMENSION_STYLE_LABEL`).
+    /// The style's name.
     pub fn label(self) -> &'static str {
         match self {
             Mode::Aligned => "Hizalı",
@@ -224,7 +224,7 @@ fn near_of(slot: Slot, at: Vec2, cx: &Context<'_>) -> Option<EdgeNear> {
     })
 }
 
-/// Every object's edge can be picked, on any layer (the web's `pickEdge`).
+/// Every object's edge can be picked, on any layer.
 fn any(_: &Entity, _: &Document) -> bool {
     true
 }
@@ -381,7 +381,7 @@ impl Dimension {
         }
     }
 
-    /// Letter options (the web's `option`): a style while nothing is
+    /// Letter options: a style while nothing is
     /// picked, Köşeden for the angle, the linear lock once two points are in.
     fn option(&mut self, key: &str, cx: &mut Context<'_>) -> bool {
         if key == "Z" && !self.asking_angle {
@@ -451,7 +451,7 @@ impl Dimension {
         false
     }
 
-    /// A point given (the web's `accept`, then `onPoint`).
+    /// A point given.
     fn accept(&mut self, p: Vec2, cx: &mut Context<'_>) {
         let snap = self.snap.take();
         // Eğim waits for the elevation it asked for.
@@ -731,7 +731,7 @@ impl Dimension {
     }
 
     /// Writes the dimension placed at `at` (a typed value instead of its
-    /// distance) through `cad.dimensions.create` (the web's `commit`): one
+    /// distance) through `cad.dimensions.create`: one
     /// that does not form is said and the tool waits; written or refused,
     /// the next one starts.
     fn commit(&mut self, at: Vec2, typed: Option<f64>, cx: &mut Context<'_>) {
@@ -768,7 +768,7 @@ impl Dimension {
         self.reset();
     }
 
-    /// A click (the web's `onPointerDown`): a point, or an edge or a circle picked.
+    /// A click: a point, or an edge or a circle picked.
     fn down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         if !self.picks_edge() {
             let point = self.d.constrain(p, cx);
@@ -898,7 +898,7 @@ impl Dimension {
         }
     }
 
-    /// Back to the first pick (the web's `reset`): what was written is the
+    /// Back to the first pick: what was written is the
     /// drawing's to undo.
     fn reset(&mut self) {
         self.edges.clear();
@@ -921,7 +921,7 @@ impl Dimension {
 }
 
 impl Tool for Dimension {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -1266,7 +1266,7 @@ impl Tool for Dimension {
         Flow::Stay
     }
 
-    /// Ctrl+Z, newest first (the web's `undoStep`): a picked circle or the
+    /// Ctrl+Z, newest first: a picked circle or the
     /// last picked edge, then the points (the dimension starts over);
     /// otherwise the drawing's undo, which takes back a dimension just written.
     fn undo_step(&mut self, cx: &mut Context<'_>) -> bool {

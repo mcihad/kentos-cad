@@ -1,4 +1,4 @@
-//! “Buluta yükle” (docs/adr/0041; the web's UploadDialog.ts): the drawing on
+//! “Buluta yükle” (docs/adr/0041): the drawing on
 //! screen becomes a new cloud project in a workspace where the account may
 //! open projects (`project.create`), under a name, kept as a file (every
 //! save a revision) or in the database (PostGIS). The drawing is written
@@ -29,7 +29,7 @@ use crate::app::{App, Message};
 use crate::cloud::forms_plan::parse_tags;
 use crate::cloud::{Event, Once, uuid, words};
 
-/// The stages the window says (the web's UploadDialog `STAGE_TEXT`).
+/// The stages the window says.
 pub(crate) mod stages {
     pub(crate) const CREATING: &str = "Proje oluşturuluyor…";
     pub(crate) const ENCODING: &str = "Çizim KCAD v2 olarak hazırlanıyor…";
@@ -44,7 +44,7 @@ pub struct Upload {
     pub tenant: usize,
     pub name: String,
     pub storage: ProjectStorage,
-    /// The catalog's fields of the new project (the web's `catalogFields`).
+    /// The catalog's fields of the new project.
     pub project_type: ProjectType,
     pub description: text_editor::Content,
     pub tags: String,
@@ -278,7 +278,7 @@ impl App {
     }
 
     /// How far the file is: a percentage and the sizes, then what the server
-    /// does with it (the web's `onProgress` and `STAGE_TEXT`).
+    /// does with it.
     fn upload_progress(&mut self, id: u64, done: u64, total: u64) {
         let Some(u) = self
             .cloud
@@ -355,7 +355,7 @@ impl App {
             u.work = None;
             return Task::none();
         };
-        // The catalog's fields go with the project (the web's `createInput`); a CBS project's data layers went up as
+        // The catalog's fields go with the project; a CBS project's data layers went up as
         // the layers of its objects (`take_rows`).
         let mut create = project_create(&doc.model, &u.name, u.storage);
         if u.storage == ProjectStorage::Database {

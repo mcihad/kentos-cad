@@ -1,7 +1,6 @@
 //! Metin dosyası yerleştir (docs/adr/0145 §6): the file's lines against the
 //! shared cases (fixtures/text/v1/file.json, written from the rule by
-//! scripts/fixtures/text_cases.py; the web's are
-//! apps/web/src/model/textFile.test.ts), and the tool over the session: the
+//! scripts/fixtures/text_cases.py), and the tool over the session: the
 //! file asked for as it starts, the lines written 1.5 heights apart in one
 //! step, a cancelled picker or a refused file leaving. Expected places are
 //! worked out by hand.

@@ -28,7 +28,7 @@ impl App {
     }
 
     /// A command put on the bar (at its end) or taken off; the fixed three
-    /// (the web's, as the inventory writes them) stay, and a module's program
+    /// stay, and a module's program
     /// puts on it only its own commands (docs/adr/0802).
     pub(crate) fn quick_access_changed(&mut self, id: &str, on: bool) {
         if catalog().quick().contains(&id) || (on && !self.offers(id)) {
@@ -128,7 +128,7 @@ pub(crate) fn split_entry(e: &Entry) -> SplitEntry<'static> {
     }
 }
 
-/// A split button's list (the web's `splitMenu`): a tool's methods under
+/// A split button's list: a tool's methods under
 /// its name, a family without a title; each row the entry's icon, words,
 /// what it does and the command's shortcut. Choosing one keeps it on top
 /// and runs it; a command not on the desktop is off.
@@ -535,8 +535,7 @@ mod tests {
     }
 }
 
-/// The ribbon's bar, menus and split lists, the web's scenes
-/// (apps/web/scripts/e2e/shots.mjs `ribbon`), in `.run/shots/serit-*`:
+/// The ribbon's bar, menus and split lists, in `.run/shots/serit-*`:
 ///
 /// ```text
 /// cargo test -p kentos-desktop ribbon_bar::screens -- --ignored --nocapture

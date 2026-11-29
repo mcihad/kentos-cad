@@ -15,7 +15,7 @@ use kentos_geometry_core::tools::point_text::{PointText, parse_point_text, trim_
 
 use crate::Vec2;
 
-/// An object's kind as the interface names it (the web's `ENTITY_KIND_LABEL`).
+/// An object's kind as the interface names it.
 pub fn kind_name(e: &Entity) -> &'static str {
     match e {
         Entity::Point(_) => "Nokta",

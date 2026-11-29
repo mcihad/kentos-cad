@@ -1,8 +1,7 @@
 //! Toplu alan (docs/adr/0151): every region the line work closes becomes an
 //! area in one undo step, the text or the named point inside each its
-//! attribute. The finding is the shared core's (`polygonize`); the web's
-//! tool is `apps/web/src/tools/polygonizeTool.ts`, and both play
-//! `fixtures/interaction/v1/polygonize.json`.
+//! attribute. The finding is the shared core's (`polygonize`); the tool
+//! plays `fixtures/interaction/v1/polygonize.json`.
 //!
 //! - **Input**, taken when it starts (§2): the selection's line work and
 //!   labels, else every visible layer's. Line work is lines, polylines,
@@ -111,7 +110,7 @@ fn line_work(e: &Entity) -> bool {
 }
 
 /// A label's value: a text's (trimmed), a point's label; none for anything
-/// else or an empty one (the web's `labelValue`).
+/// else or an empty one.
 pub fn label_value(e: &Entity) -> Option<String> {
     let v = match e {
         Entity::Text(t) => t.text.trim(),
@@ -122,7 +121,7 @@ pub fn label_value(e: &Entity) -> Option<String> {
 }
 
 /// Where a label is: a text's box middle (its alignment and the drawing's
-/// typeface counted), a point itself (the web's `labelAt`).
+/// typeface counted), a point itself.
 pub fn label_at(e: &Entity, doc: &Document) -> Option<Vec2> {
     match e {
         Entity::Point(p) => Some(Vec2::new(p.p.x, p.p.y)),
@@ -262,7 +261,7 @@ impl Polygonize {
     }
 
     /// Says the finding when it changed; when the tool starts, with what it
-    /// read and what to do (the web's `tell`).
+    /// read and what to do.
     fn tell(&mut self, cx: &mut Context<'_>, scope: Option<String>) {
         let Some(plan) = &self.plan else { return };
         let text = finding(plan);
@@ -284,7 +283,7 @@ impl Polygonize {
     }
 
     /// What to look at: free ends (with Topolojik temizlik's offer), regions
-    /// with many labels, labels on a boundary (the web's `details`).
+    /// with many labels, labels on a boundary.
     fn details(&self, cx: &mut Context<'_>) {
         let Some(plan) = &self.plan else { return };
         let free = plan.result.free_ends.len();
@@ -459,7 +458,7 @@ fn tag_lines(plan: &Plan) -> Vec<String> {
     lines
 }
 
-/// The areas to be written, the free ends and the labels on a boundary (the web's `draw`).
+/// The areas to be written, the free ends and the labels on a boundary.
 fn drawn(plan: &Plan) -> Preview {
     let mut areas = Vec::new();
     let mut strokes = Vec::new();
@@ -596,7 +595,7 @@ impl Tool for Polygonize {
     }
 
     /// The name's field answers: the name typed, or none (Esc). An empty or
-    /// too long name is said and the old one kept (the web's `takeName`).
+    /// too long name is said and the old one kept.
     fn text_typed(&mut self, text: Option<&str>, cx: &mut Context<'_>) {
         if !self.typing {
             return;

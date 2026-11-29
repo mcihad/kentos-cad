@@ -540,7 +540,7 @@ impl Designer {
         col.push(data).into()
     }
 
-    /// A north arrow's declination (design §8a; the web's `northSection` and its words): what the
+    /// A north arrow's declination (design §8a): what the
     /// paper writes and from what (the core's `north_info`: the World Magnetic Model at the map's
     /// centre on the sheet's date), the date it is for and where that comes from with the way to
     /// change it; “Sapmayı elle gir”, and the value typed by hand with its year. Several arrows
@@ -638,8 +638,8 @@ impl Designer {
             .then(|| hint("Manyetik sapma tek kuzey oku seçiliyken gösterilir.".into()))
     }
 
-    /// Picture frames: the picture they show and “Resim seç…” (the web's picture section).
-    /// A coordinate list's source and names (docs/adr/0206 §2, the web's `coordinateSection`):
+    /// Picture frames: the picture they show and “Resim seç…”.
+    /// A coordinate list's source and names (docs/adr/0206 §2):
     /// Noktalar (the objects taken, a layer, or the drawing's choice now), what it gives in the
     /// core's words, Seçimi al and Çizimde göster, Nokta adları. One list chosen.
     fn coordinate_part(&self, chosen: &[&Item], editable: bool) -> Option<Element<'_, Message>> {
@@ -1009,7 +1009,7 @@ impl Designer {
         Some(container(col).padding([4, 4]).into())
     }
 
-    /// Fixed maps' scale and centre from the drawing (docs/adr/0206 §1, the web's `mapSection`):
+    /// Fixed maps' scale and centre from the drawing (docs/adr/0206 §1):
     /// Çizim ölçeğini al (off when every map is at it), Görünüme sığdır and Görünümden al (off
     /// without a drawing area); the scale typed above stays.
     fn map_row(&self, chosen: &[&Item], editable: bool) -> Option<Element<'_, Message>> {
@@ -1545,7 +1545,7 @@ impl Designer {
                 )),
             )
             .row("Kılavuzlar", value(s.guides.len().to_string(), true, None));
-        // The template it was made from (the web's page tab): its name, “Yeni sürüm var”.
+        // The template it was made from: its name, “Yeni sürüm var”.
         let open = self.open_section("template");
         let origin = s.origin.as_ref().map(|o| {
             self.template_of(o)
@@ -1677,7 +1677,7 @@ fn hint<'a>(text: String) -> Element<'a, Message> {
         .into()
 }
 
-/// A label over its value and the hint under it (the web's `labelled`).
+/// A label over its value and the hint under it.
 fn labelled<'a>(
     name: &'static str,
     content: Element<'a, Message>,

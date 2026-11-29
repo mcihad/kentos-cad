@@ -1,5 +1,5 @@
-//! Anahtarla birleştir (the web's `builtin/joinByField.ts`; docs/adr/0200 §6; Veri aktar maps, adds and moves geometry,
-//! docs/adr/0216): fields of a source (another layer's objects, or a CSV, TXT or Excel file's rows) are copied into the
+//! Anahtarla birleştir (docs/adr/0200 §6; Veri aktar maps, adds and moves geometry,
+//! docs/adr/0216): fields of a source (another layer's objects, or a CSV, TXT or XLSX file's rows) are copied into the
 //! target objects whose key matches. Keys match trimmed; two numbers as numbers (`007` is `7`), otherwise as texts
 //! exactly (the core's `ops::statistics::join_plan`). A key the source has more than once takes its first row, its
 //! targets take nothing or the tool stops, as Yinelenen anahtar says (docs/adr/0439 §4); unmatched targets and unused

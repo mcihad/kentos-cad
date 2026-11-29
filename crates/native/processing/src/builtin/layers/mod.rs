@@ -1,4 +1,4 @@
-//! Katman işlemleri (docs/adr/0217; the web's `builtin/layers/`): objects
+//! Katman işlemleri (docs/adr/0217): objects
 //! split into layers by their values, layers merged with a field map,
 //! objects extracted into a layer, duplicates deleted, ordered copies. What
 //! they share is here: a copy, an object's value of some fields, the copy

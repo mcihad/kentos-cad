@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Independent reference of İzle and Zincir (docs/adr/0161 §1, §2, §5).
 
-Writes fixtures/trace/v1/trace.json from the ADR's rules alone, with
-50-digit mpmath and no KentOS code. Both platforms trace every case with the
-shared core (`ops::trace`, WASM `tracePath`) and walk every chain with it
-(`ops::join::chain`, WASM `joinChain`); they must give the same ways and
-chains.
+Writes fixtures/trace/v1/trace.json from the ADR's rules alone, with 50-digit mpmath and no KentOS code. Both platforms
+trace every case with the shared core (`ops::trace`) and walk every chain with it (`ops::join::chain`); they must give
+the same ways and chains.
 
 İzle's rules:
 

@@ -1,10 +1,7 @@
-//! Bitişik alan (docs/adr/0162 §3): the path tool's shape that draws only
-//! the new boundary; the region it closes with the neighbouring areas is the
-//! new area. The neighbours are the visible areas in view on the overlap
-//! layers (§1; the active layer while the mode is Serbest or no layer is
-//! chosen), kept while the view, the drawing and the layers stand; the
-//! region is the shared core's (`ops::adjoin::Neighbours::fill`). The web's
-//! is `apps/web/src/tools/adjoinTool.ts`; both play
+//! Bitişik alan (docs/adr/0162 §3): the path tool's shape that draws only the new boundary; the region it closes with
+//! the neighbouring areas is the new area. The neighbours are the visible areas in view on the overlap layers (§1; the
+//! active layer while the mode is Serbest or no layer is chosen), kept while the view, the drawing and the layers
+//! stand; the region is the shared core's (`ops::adjoin::Neighbours::fill`). Both play
 //! `fixtures/interaction/v1/adjoin.json`.
 
 use kentos_commands::{AdjoinWindow, EntitiesAdjoin};

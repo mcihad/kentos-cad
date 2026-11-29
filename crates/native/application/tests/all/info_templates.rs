@@ -1,7 +1,5 @@
-//! The information card's texts for many objects (docs/adr/0225 §7): 10 000
-//! parcels, a template of four placeholders (three attributes and the area),
-//! ≤ 200 ms in release on this machine; the web's is
-//! `apps/web/scripts/perf/attachments.test.ts`.
+//! The information card's texts for many objects (docs/adr/0225 §7): 10 000 parcels, a template of four placeholders
+//! (three attributes and the area), ≤ 200 ms in release on this machine.
 
 use std::collections::BTreeMap;
 

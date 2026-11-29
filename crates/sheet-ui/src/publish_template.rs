@@ -20,7 +20,7 @@ use crate::gallery::Source;
 use crate::library::{self, LibraryRequest};
 use crate::message::Message;
 
-/// The window's words (the web's `PUBLISH_TEXTS`).
+/// The window's words.
 pub mod texts {
     pub const TITLE: &str = "Kuruma yayımla";
     pub fn intro(name: &str) -> String {

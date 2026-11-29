@@ -114,7 +114,7 @@ fn codec_version(version: DwgVersion) -> DxfVersion {
 }
 
 /// Protect the native host from a dependency's recoverable parser panic. This
-/// does not promise recovery from allocation failure or wasm panic=abort.
+/// does not promise recovery from allocation failure or from a build with panic=abort.
 fn guarded<T>(f: impl FnOnce() -> Result<T, Error>) -> Result<T, Error> {
     catch_unwind(AssertUnwindSafe(f)).map_err(|_| error(
         "import_unreadable", "CAD kodeği dosyayı işlerken durdu; çizim değiştirilmedi. Dosyayı kaynak yazılımda denetleyip yeniden kaydedin."

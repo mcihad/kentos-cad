@@ -1,4 +1,4 @@
-//! Başlangıç (the web's `ui/start/StartScreen.ts`): what to do first, as
+//! Başlangıç: what to do first, as
 //! a desktop CAD program's start page offers it: a new project, a drawing
 //! file, a cloud project, a DXF, the recent files, or on with the drawing on
 //! screen. It opens with the program when the preference says so
@@ -295,7 +295,7 @@ impl App {
 }
 
 /// One recent file: its name, what it held and when; a click opens it
-/// again, × forgets it (the web's `recentFileRow`). `current`: the keyboard is on it.
+/// again, × forgets it. `current`: the keyboard is on it.
 pub(crate) fn recent_row(
     r: &Recent,
     open: Message,

@@ -5,8 +5,7 @@ Without --check: writes the cases' values (a network, or a project's list of the
 verdict of tools/kcad/kcad.py's own copy of the rules; a case's words (`problem`) are the contract's and Rust writes
 them (`KENTOS_WRITE_NETWORK_RULES=1 cargo test -p kentos-contracts --test all network_rules`), words already in the
 file are kept. With --check: the reader written from the specification refuses exactly the cases the contract gives
-words for. Rust (crates/shared/contracts/tests/all/network_rules.rs) and TypeScript
-(apps/web/src/model/networkRules.test.ts) give the same words.
+words for. Rust (crates/shared/contracts/tests/all/network_rules.rs) gives the same words.
 
     python3 scripts/fixtures/network_rules_cases.py [--check]
 """
@@ -337,8 +336,8 @@ def build(old):
         "version": 1,
         "note": "The rules of a project's networks (docs/adr/0209 §2), each case with the contract's words; null where the value is one. "
         "scripts/fixtures/network_rules_cases.py writes the values from the ADR and checks the verdicts with tools/kcad/kcad.py's own copy "
-        "of the rules; Rust (crates/shared/contracts/tests/all/network_rules.rs, KENTOS_WRITE_NETWORK_RULES=1 writes the words) and "
-        "TypeScript (apps/web/src/model/networkRules.test.ts) give the same words.",
+        "of the rules; Rust (crates/shared/contracts/tests/all/network_rules.rs, KENTOS_WRITE_NETWORK_RULES=1 writes the words) "
+        "gives the same words.",
         "networks": [],
         "lists": [],
     }

@@ -2,8 +2,7 @@
 //! reference in `fixtures/point-calc/v1/cases.json`
 //! (`scripts/fixtures/point_calc_cases.py`: edges and arcs at 50 digits,
 //! curves by their own arc length, the km by the display rule; no KentOS
-//! code), through the op table as the web calls it
-//! (`apps/web/src/tools/pointCalcExtras.wasm.test.ts`).
+//! code), through the op table.
 
 use kentos_geometry_core::api::run_named;
 use serde_json::{Value, json};

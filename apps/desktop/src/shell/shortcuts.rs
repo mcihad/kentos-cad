@@ -38,7 +38,7 @@ const COMMAND_CLICK: &str = if cfg!(target_os = "macos") {
     "Ctrl + tık"
 };
 
-/// What each mouse action does (the web's `MOUSE_ACTIONS`): its meaning, then the action.
+/// What each mouse action does: its meaning, then the action.
 pub const MOUSE_ACTIONS: [(&str, &str); 25] = [
     ("Seç, nokta koy, adımı onayla", "Sol tık"),
     ("Komutu onayla ya da bitir (Enter gibi)", "Sağ tık"),
@@ -153,7 +153,7 @@ pub const DRAWING_KEYS: [(&str, &str); 10] = [
     ),
 ];
 
-/// A chord as menus and tooltips write it (the web's `formatChord`).
+/// A chord as menus and tooltips write it.
 pub fn chord(text: &str) -> String {
     // UR-002: as this platform shows it (⌘ on macOS).
     crate::keys::shown(&plain_chord(text))
@@ -390,7 +390,7 @@ impl App {
                 group("Klasik CAD komut adları (komut satırı)", classic),
             ));
         }
-        // Two columns, the groups dealt to the shorter one (the web's grid).
+        // Two columns, the groups dealt to the shorter one.
         let (mut left, mut right) = (Column::new().spacing(18), Column::new().spacing(18));
         let (mut left_rows, mut right_rows) = (0, 0);
         let empty = blocks.is_empty();

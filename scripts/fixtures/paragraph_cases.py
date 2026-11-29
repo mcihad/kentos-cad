@@ -6,12 +6,12 @@ break and stand, and its letter formats' runs as an editor changes them.
 
 Writes fixtures/text/v1/paragraph.json. The rules are written here from the
 ADR on their own, not from an implementation's output; the geometry core
-(crates/shared/geometry-core, `text::paragraph`, natively and through WASM:
+(crates/shared/geometry-core, `text::paragraph`, on every platform:
 `textLayout`, `textRunsToggle`, `textRunsRetext`) is held to them. The
 letters' advances are the drawing typefaces' measured widths, read as data
 from the table the font recorder writes
-(crates/shared/geometry-core/src/text/metrics.rs, measured in Chrome by
-apps/web/scripts/fixtures/record-font-metrics.mjs).
+(crates/shared/geometry-core/src/text/metrics.rs, measured in a browser by the
+web app's recorder, removed with it).
 
 - A letter's advance, thousandths of an em: its face's table (the bold table
   for a bold letter) when the table has the code point and a width over 0;

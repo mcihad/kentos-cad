@@ -1,15 +1,10 @@
-//! `cad.scenarios.edit` v1 (docs/adr/0210 §9, §11): Senaryo oluştur makes a
-//! scenario group on top of the tree, hidden (the view stays Mevcut durum
-//! until the interface shows it), with a copy of each base layer given
-//! standing for its source (`replaces`) and, when asked, copies of its
-//! objects under new ids; Senaryoyu uygula moves each scenario layer's
-//! objects onto its base layer in place of that layer's own, removes the
-//! emptied scenario layers and makes the group an ordinary one keeping its
-//! other layers (or removes it when it keeps none); a kept layer standing for
-//! a base layer the tree no longer has loses that link. Each is one undo step.
-//! The desktop's handler over the native document; the web's is
-//! `apps/web/src/product/scenariosEdit.ts`. Both pass the shared cases in
-//! `fixtures/commands/v1/cad.scenarios.edit.json`.
+//! `cad.scenarios.edit` v1 (docs/adr/0210 §9, §11): Senaryo oluştur makes a scenario group on top of the tree, hidden
+//! (the view stays Mevcut durum until the interface shows it), with a copy of each base layer given standing for its
+//! source (`replaces`) and, when asked, copies of its objects under new ids; Senaryoyu uygula moves each scenario
+//! layer's objects onto its base layer in place of that layer's own, removes the emptied scenario layers and makes the
+//! group an ordinary one keeping its other layers (or removes it when it keeps none); a kept layer standing for a base
+//! layer the tree no longer has loses that link. Each is one undo step. The desktop's handler over the native document.
+//! It passes the shared cases in `fixtures/commands/v1/cad.scenarios.edit.json`.
 
 use std::collections::HashSet;
 

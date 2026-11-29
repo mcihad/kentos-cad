@@ -1,6 +1,6 @@
 //! The shared grammar cases (`fixtures/point-input/v1/cases.json`) through the
 //! Rust reader of typed point input. The web runs the same file through its
-//! own reader (`apps/web/src/tools/coordinateInput.test.ts`), so the two
+//! own reader, so the two
 //! cannot drift (docs/adr/0021).
 
 use kentos_geometry_core::Vec2;

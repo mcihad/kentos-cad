@@ -122,7 +122,7 @@ fn order_mask_transparency_and_hairline_print_the_same_through_two_viewports() {
             m.stroke.is_none(),
             "1:{scale}: a mask without its frame draws no edge"
         );
-        // The theme's `fg` prints in the paper palette's fixed ink (`maps.rs`, the web's `paperPalette`), whatever the
+        // The theme's `fg` prints in the paper palette's fixed ink (`maps.rs`), whatever the
         // screen's theme: no screen colour reaches the paper.
         assert_eq!(
             stroke_color(&got[hair]),

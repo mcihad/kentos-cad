@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Independent reference of topological editing (docs/adr/0160).
 
-Writes fixtures/topology/v1/edit.json from the ADR's rules alone, with exact
-fractions and no KentOS code. Both platforms put every case's neighbours
-right with the shared core (`ops::topology_edit`, WASM `topologyEdit`) and
-must give the same shapes, the same locked and the same invalid counts.
+Writes fixtures/topology/v1/edit.json from the ADR's rules alone, with exact fractions and no KentOS code. Both
+platforms put every case's neighbours right with the shared core (`ops::topology_edit`) and must give the same shapes,
+the same locked and the same invalid counts.
 
 The rules (docs/adr/0160 §2–§3):
 

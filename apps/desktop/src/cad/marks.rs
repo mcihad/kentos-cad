@@ -54,7 +54,7 @@ pub fn snap_label(kind: SnapKind) -> &'static str {
     }
 }
 
-/// A snap kind as the traces write it (the web's `SnapKind` names).
+/// A snap kind as the traces write it.
 pub fn snap_name(kind: SnapKind) -> &'static str {
     match kind {
         SnapKind::Endpoint => "endpoint",
@@ -155,7 +155,7 @@ pub struct LockMarks {
     pub lines: [Option<(Vec2, Vec2)>; 2],
 }
 
-/// How long the crosshair's arms are (`appearance.crosshair`, the web's `CROSSHAIR_ARM`).
+/// How long the crosshair's arms are (`appearance.crosshair`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CrosshairSize {
     Small,
@@ -176,7 +176,7 @@ impl CrosshairSize {
     }
 
     /// An arm's length in pixels: 16, 40, or through the drawing; 55 % of it,
-    /// rounded, while an object is picked, unless across the drawing (the web's).
+    /// rounded, while an object is picked, unless across the drawing.
     pub fn arm(self, pick: bool) -> f32 {
         let arm = match self {
             Self::Small => 16.0,
@@ -188,14 +188,14 @@ impl CrosshairSize {
 }
 
 /// The crosshair's look: its arms, and whether an object is picked (a
-/// shorter cross with a pick box, the web's `pick` cursor).
+/// shorter cross with a pick box).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Crosshair {
     pub size: CrosshairSize,
     pub pick: bool,
 }
 
-/// What object tracking shows (the web's `drawObjectTracking`).
+/// What object tracking shows.
 pub struct TrackingMarks {
     /// The acquired points (tracking points and ends).
     pub acquired: Vec<Vec2>,
@@ -1215,7 +1215,7 @@ fn locks(frame: &mut canvas::Frame, l: &LockMarks, camera: &Camera, colors: &Mar
     };
     let [ox, oy] = camera.world_to_screen(l.reference);
     let o = Point::new(ox as f32, oy as f32);
-    // The reference point: a cross and “R” (the web's `drawLocks`).
+    // The reference point: a cross and “R”.
     if let Some(r) = l.named {
         let [x, y] = camera.world_to_screen(r);
         let c = Point::new(x as f32, y as f32);
@@ -1233,7 +1233,7 @@ fn locks(frame: &mut canvas::Frame, l: &LockMarks, camera: &Camera, colors: &Mar
     if !l.locks {
         return;
     }
-    // The picked edge, solid (the web's `drawLocks`).
+    // The picked edge, solid.
     if let Some(edge) = l.edge {
         let at = |p: Vec2| {
             let [x, y] = camera.world_to_screen(p);

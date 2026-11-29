@@ -1,5 +1,5 @@
-//! The SVG editor's path operations (Inkscape's Path menu) on shapes
-//! (`apps/web/src/style/svg/pathOps.ts`): booleans (union, difference,
+//! The SVG editor's path operations (Inkscape's Path menu) on shapes:
+//! booleans (union, difference,
 //! intersection, exclusion, division, cut path), combine and break apart,
 //! object to path, stroke to path, inset and outset, simplify, reverse,
 //! close and open. Booleans keep curves as curves (`boolean.rs`); stroke
@@ -10,7 +10,7 @@
 //! New shapes need new ids, which the page makes (`shapeId`: time and a
 //! counter). The core names them by the order the TypeScript made them
 //! ("\u{1}0", "\u{1}1" …) and says how many it made; the page puts fresh
-//! ids in their place (`apps/web/src/style/svg/pathOps.ts`).
+//! ids in their place.
 
 use kentos_geometry_core::api::json::{Json, ToJson, write_str};
 use kentos_num::{PI, atan2, hypot, maximum};

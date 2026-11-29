@@ -428,7 +428,6 @@ mod tests {
     }
 
     // ── TODOS.md §9 acceptance: the desktop's part of the exchange with the web ──
-    // (apps/web/src/app/kcadExchange.test.ts has the chain and the web's part).
 
     /// The persistent id the web gave its new point.
     const NEW_POINT: &str = "0192f5a0-7c3e-7000-8000-00000000e001";

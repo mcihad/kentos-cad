@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Independent reference of Vektör oturtma's Parametrelerle (docs/adr/0156 §7).
 
-Writes fixtures/fit/v1/parameters.json from the rule alone, with Python's
-standard library and no KentOS code. Both platforms turn every case's
-numbers into the transform's linear part with the shared core
-(`ops::fit::scale_turn`, WASM `fitScaleTurn`) and must find the same four
-numbers within the file's tolerance.
+Writes fixtures/fit/v1/parameters.json from the rule alone, with Python's standard library and no KentOS code. Both
+platforms turn every case's numbers into the transform's linear part with the shared core (`ops::fit::scale_turn`) and
+must find the same four numbers within the file's tolerance.
 
 The rule: east (Y, sağa) is scaled by `east`, north (X, yukarı) by `north`,
 then the plane turns by `rotation` radians counter-clockwise (as the fit's

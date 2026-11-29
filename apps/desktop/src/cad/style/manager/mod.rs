@@ -52,7 +52,7 @@ pub static STYLE_MANAGER: crate::dialogs::Plain = crate::dialogs::Plain::shown(
 /// Two presses on one card closer than this are a double click.
 const DOUBLE_CLICK: Duration = Duration::from_millis(400);
 
-/// The search field, focused when the window opens (the web's).
+/// The search field, focused when the window opens.
 pub const SEARCH: &str = "kentos-style-manager-search";
 
 /// The sources in the tree's order.

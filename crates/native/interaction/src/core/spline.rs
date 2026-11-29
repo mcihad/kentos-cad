@@ -1,4 +1,4 @@
-//! Eğri: the web's `SplineTool` (`apps/web/src/tools/curveTools.ts`) on its
+//! Eğri: the web's `SplineTool` on its
 //! `PointInputTool` base, step for step (docs/adr/0057):
 //!
 //! - the points the smooth curve passes through, clicked or typed; Geri (G)
@@ -30,7 +30,7 @@ use crate::tool::{Context, Flow, Pointer, Preview, Stroke, Tool};
 pub const ID: &str = "spline";
 pub const LABEL: &str = "Eğri";
 
-/// Points a span of the previewed curve (the web's `catmullRom` default).
+/// Points a span of the previewed curve.
 const PER_SPAN: f64 = 16.0;
 
 /// The spline tool.
@@ -94,7 +94,7 @@ impl Spline {
 }
 
 impl Tool for Spline {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }

@@ -1,5 +1,5 @@
 //! Tablo ekle's placement: the web's `TablePlaceTool`
-//! (`apps/web/src/tools/tablePlaceTool.ts`) on its `PointInputTool` base,
+//! on its `PointInputTool` base,
 //! step for step (docs/adr/0184 §3). The table Tablo ekle made hangs from the
 //! cursor by its top left corner, its lines dashed, its frame's band lightly
 //! filled and its words faint; a click or a typed point writes it on the
@@ -20,7 +20,7 @@ use crate::points::{self, Taken, wire};
 use crate::prompt::Prompt;
 use crate::tool::{Area, CellGhost, Context, Flow, Pointer, Preview, Stroke, Tone, Tool};
 
-/// The tool's id (the web's `TablePlaceTool.id`); no command starts it by this name.
+/// The tool's id; no command starts it by this name.
 pub const ID: &str = "tablePlace";
 pub const LABEL: &str = "Tablo ekle";
 
@@ -150,7 +150,7 @@ impl TablePlace {
 }
 
 impl Tool for TablePlace {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -203,7 +203,7 @@ impl Tool for TablePlace {
         }
     }
 
-    /// It never holds a point: a confirm leaves (the web's `PointInputTool.confirm`).
+    /// It never holds a point: a confirm leaves.
     fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
         Flow::Exit
     }

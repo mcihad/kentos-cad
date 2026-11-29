@@ -247,7 +247,7 @@ impl App {
         }
     }
 
-    /// Paketten çıkar: a pending file goes, at once (it was not sent; the web's too).
+    /// Paketten çıkar: a pending file goes, at once (it was not sent).
     fn portal_remove(&mut self, file: String) -> Task<Message> {
         let id = self.cloud.next_id();
         let Some(client) = self.cloud.signed_in().cloned() else {

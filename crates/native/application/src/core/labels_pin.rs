@@ -1,10 +1,7 @@
-//! `cad.labels.pin` v1 (docs/adr/0212 §5): labels moved, turned or hidden by
-//! hand, or freed, as one undo step “Etiket”. A label is an object's and a
-//! class's (a rule-based layer's name; none, the object's first label); its
-//! pin is kept on the object (`EntityBase.label_pins`), so it goes with the
-//! object when it is moved or copied. The desktop's handler over the native
-//! document; the web's is `apps/web/src/product/labelsPin.ts`. Both pass the
-//! shared cases in `fixtures/commands/v1/cad.labels.pin.json`.
+//! `cad.labels.pin` v1 (docs/adr/0212 §5): labels moved, turned or hidden by hand, or freed, as one undo step “Etiket”.
+//! A label is an object's and a class's (a rule-based layer's name; none, the object's first label); its pin is kept on
+//! the object (`EntityBase.label_pins`), so it goes with the object when it is moved or copied. The desktop's handler
+//! over the native document. It passes the shared cases in `fixtures/commands/v1/cad.labels.pin.json`.
 //!
 //! The checks, in the contract's order: at least one change; each id is one;
 //! each pin by its rules and its change's class; no label twice; the

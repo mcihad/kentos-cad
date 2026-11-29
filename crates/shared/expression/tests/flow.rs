@@ -1,7 +1,6 @@
 //! The expression's flow (docs/adr/0101) against fixtures/expression/v2/flow.json:
 //! the nodes, places and texts `exprFlow` gives and the trees `exprFlowEdit`
-//! leaves, as the web gets them through WASM
-//! (apps/web/src/model/expression/flow.test.ts). An argument "@fields" is
+//! leaves. An argument "@fields" is
 //! the fixture's field list. KENTOS_WRITE_FLOW=1 writes every answer anew:
 //! read the difference before keeping it.
 //!

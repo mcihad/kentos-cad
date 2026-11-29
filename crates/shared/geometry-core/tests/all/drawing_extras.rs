@@ -2,8 +2,7 @@
 //! `fixtures/drawing-extras/v1/cases.json` (`scripts/fixtures/drawing_extras_cases.py`,
 //! written from the ADR; no KentOS code): two circles' or arcs' common
 //! tangents and the one two clicks choose, a parallelogram's fourth corner,
-//! range rings and their rays; through the op table as the web calls them
-//! (`apps/web/src/tools/drawingExtras.wasm.test.ts`).
+//! range rings and their rays; through the op table.
 
 use kentos_geometry_core::api::run_named;
 use serde_json::{Value, json};

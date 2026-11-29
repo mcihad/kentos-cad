@@ -1,4 +1,4 @@
-//! Döndür: the web's `RotateTool` (`apps/web/src/tools/modifyTools.ts`) on
+//! Döndür: the web's `RotateTool` on
 //! its `SelectionFirstTool` base ([`crate::modify`]), step for step
 //! (docs/adr/0037):
 //!

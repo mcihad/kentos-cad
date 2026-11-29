@@ -1,5 +1,5 @@
 //! What the status bar's cloud cells say and do, apart from their drawing
-//! (the web's ui/statusbar/cellsPlan.ts; docs/adr/0113): the open cloud
+//! (docs/adr/0113): the open cloud
 //! project's save cell, its tip and what a click on it runs; the server
 //! cell's words and tip; and the account menu behind the server cell, with
 //! why an action on the open project is off. fixtures/cloud/v1/cells.json
@@ -10,7 +10,7 @@ use kentos_commands::{Health, ProjectPermission};
 use super::local_time::Zone;
 use super::revisions::{NewerRevision, newer_tip};
 
-/// A database project's save state (the web's `SaveState`).
+/// A database project's save state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum DatabaseState {
     Saved,
@@ -27,7 +27,7 @@ pub(crate) enum DatabaseState {
 }
 
 impl DatabaseState {
-    /// The state's name, the lamp's colour's key (the web's `data-state`).
+    /// The state's name, the lamp's colour's key.
     pub(crate) fn name(self) -> &'static str {
         match self {
             Self::Saved => "saved",
@@ -60,7 +60,7 @@ impl DatabaseState {
     }
 }
 
-/// A file project's Kaydet state (the web's `FileSaveState`, docs/adr/0038).
+/// A file project's Kaydet state (docs/adr/0038).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum FileState {
     Saved,
@@ -116,7 +116,7 @@ pub(crate) struct FileSave {
 /// What the save cell shows: nothing without a cloud project.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum SaveInput {
-    /// No cloud project: the desktop draws no cell then (the web hides its own).
+    /// No cloud project: the desktop draws no cell then.
     #[allow(dead_code)]
     None,
     Database {
@@ -233,7 +233,7 @@ pub(crate) fn ago(at: Option<i64>, now: i64) -> String {
     }
 }
 
-/// The live link's state (the web's `LinkState`); the desktop asks the
+/// The live link's state; the desktop asks the
 /// server by long polls, so it is online or offline, or none.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum LinkState {
@@ -381,7 +381,7 @@ pub(crate) fn file_tip(t: &FileTip<'_>) -> CellTip {
     }
 }
 
-/// The server as its cell names it (the web's `ServerState`).
+/// The server as its cell names it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum ServerState {
     Checking,

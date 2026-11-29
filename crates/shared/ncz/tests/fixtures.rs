@@ -1,6 +1,6 @@
 //! The NCZ reader on the fixtures of `fixtures/formats/v1/ncz/`, which
 //! `scripts/fixtures/ncz_reference.py` writes block by block from their
-//! offsets (the browser's test, `apps/web/src/io/ncz.wasm.test.ts`, reads the
+//! offsets (the browser's test, reads the
 //! same files through the NCZ module). Expected values are worked out by hand
 //! from that script: what each block holds, where, and on which layer; the
 //! origin is its `N0, E0` (northing 4 448 000, easting 421 000), and a file's

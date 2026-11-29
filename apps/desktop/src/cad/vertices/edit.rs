@@ -238,7 +238,7 @@ fn ring(p: &Elevated) -> RingGeometry {
 
 /// The object's geometry with `paths` put back (in the elevations' order),
 /// as `kind`: a line given a vertex is a polyline; an area keeps its holes
-/// and parts, each ring its own bulges and elevations (the web's `geometryOf`).
+/// and parts, each ring its own bulges and elevations.
 pub fn geometry_of(e: &Entity, kind: Kind, paths: &[Elevated]) -> Option<EntityGeometry> {
     let first = paths.first()?;
     Some(match kind {
@@ -520,7 +520,7 @@ pub fn write_cell(
     )
 }
 
-/// A vertex's measure (docs/adr/0224 §6; the web's `writeMeasure`): the
+/// A vertex's measure (docs/adr/0224 §6): the
 /// route's measures written with its geometry as they are (empty removes
 /// that vertex's), one step “Köşe düzenle”; an unchanged one writes nothing.
 fn write_measure(doc: &mut Document, slot: Slot, e: &Entity, at: At, m: Option<f64>) -> Outcome {

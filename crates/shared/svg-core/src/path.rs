@@ -1,4 +1,4 @@
-//! SVG path data as editable nodes (`apps/web/src/style/svg/pathData.ts`):
+//! SVG path data as editable nodes:
 //! every command (lines, cubic and quadratic Béziers, smooth variants,
 //! elliptic arcs) becomes nodes with optional cubic handles, in absolute
 //! coordinates. A segment from node i to i+1 is a cubic with controls

@@ -5,8 +5,7 @@
 //! A v1 `.kcad` numbers its objects 1…n inside the file and keeps no
 //! persistent ids. They are derived from the file's content, so the same
 //! drawing gets the same ids every time and wherever it is opened: in the
-//! browser (through the formats WASM module), in the desktop app, on the
-//! server.
+//! desktop app, on the server.
 //!
 //! 1. The file is read as `DocumentSnapshotV1` and written again canonically
 //!    (`write_canonical_v1`).
@@ -19,7 +18,7 @@
 //! security. The same steps are computed independently, with Python's
 //! standard library, by `scripts/fixtures/v1_identity_reference.py`;
 //! `fixtures/document/v1/identity` holds its results, which the native test
-//! (`tests/identity.rs`) and the browser's (`apps/web/src/io/identity.wasm.test.ts`)
+//! (`tests/identity.rs`) and the browser's
 //! reproduce.
 
 use std::collections::HashSet;

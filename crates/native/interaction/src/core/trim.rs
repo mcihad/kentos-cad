@@ -1,8 +1,8 @@
 //! Buda and Uzat: the web's `TrimTool` and `ExtendTool` on their shared
-//! `BoundaryEdgeTool` (`apps/web/src/tools/edgeTools.ts`, docs/adr/0047),
-//! with AutoCAD's TRIM and EXTEND options (docs/adr/0294):
+//! `BoundaryEdgeTool` (docs/adr/0047),
+//! with the options of docs/adr/0294:
 //!
-//! - the boundaries are every visible edge in view (AutoCAD's quick mode), or
+//! - the boundaries are every visible edge in view (the quick mode), or
 //!   the objects picked after Sınır seç (S): a click turns one over in the
 //!   selection, a confirm (Enter, Space, a quick right click) takes them and
 //!   they stay highlighted as the selection; Tüm kenarlar (T) goes back to
@@ -10,9 +10,9 @@
 //! - a click on an edge trims the part between the boundaries around the
 //!   click (Buda) or extends the end nearest the click to the first boundary
 //!   (Uzat); with Shift held, the other one. In quick mode Buda erases an
-//!   object no boundary cuts (AutoCAD's quick mode); with chosen boundaries
+//!   object no boundary cuts (the quick mode); with chosen boundaries
 //!   it says so and leaves it;
-//! - Uzantılar (U, AutoCAD's EDGEMODE): the boundaries bound along their
+//! - Uzantılar (U, the edge mode): the boundaries bound along their
 //!   extensions too (a line as its whole line, an arc as its circle, an open
 //!   polyline's end segments on past its ends); kept for the session, the
 //!   two tools share it;
@@ -22,9 +22,9 @@
 //! - Çit (C, docs/adr/0140): a fence is drawn instead ([`crate::fence`]) and
 //!   every object it crosses is trimmed where it crosses (Buda) or extended
 //!   at the end nearest the crossing, once for each end (Uzat);
-//! - Sil (R, Buda only; AutoCAD's eRase): clicks erase objects until R or
+//! - Sil (R, Buda only): clicks erase objects until R or
 //!   Esc goes back;
-//! - Ctrl+Z inside the tool takes the last trim back (AutoCAD's Undo), or a
+//! - Ctrl+Z inside the tool takes the last trim back (Geri al), or a
 //!   fence's last point while one is drawn;
 //! - the preview follows the pointer: the whole object dashed in the danger
 //!   colour and the pieces that stay over it (Buda), the extended object
@@ -383,7 +383,7 @@ impl Boundary {
         }
     }
 
-    /// The preview under the pointer, from the command's plan (the web's `preview`).
+    /// The preview under the pointer, from the command's plan.
     fn redraw(&mut self, cx: &Context<'_>) {
         self.drawn = Preview::default();
         if self.picking || self.erasing {
@@ -441,7 +441,7 @@ impl Boundary {
 }
 
 impl Tool for Boundary {
-    /// An object is picked (the web's `cursor = 'pick'`).
+    /// An object is picked.
     fn cursor(&self) -> Cursor {
         if self.fence.on || self.windowing() {
             Cursor::Cross
@@ -598,7 +598,7 @@ impl Tool for Boundary {
         if self.erasing {
             return self.erase_at(p, cx);
         }
-        // Nothing there: the click is a crossing window's first corner (AutoCAD's implicit window).
+        // Nothing there: the click is a crossing window's first corner (the implicit window).
         if Self::empty_at(p, cx) {
             self.corner = Some(p.raw);
             self.hover = None;

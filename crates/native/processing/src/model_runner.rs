@@ -1,4 +1,4 @@
-//! Runs a model (the web's `processing/modelRunner.ts`): its steps in
+//! Runs a model: its steps in
 //! dependency order, each a normal tool run whose values come from fixed
 //! values, the model's inputs or earlier steps' outputs (a features output
 //! reaches the next step as the ids of the objects it made or chose). The

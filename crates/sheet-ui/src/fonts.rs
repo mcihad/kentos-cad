@@ -12,7 +12,7 @@ use std::path::Path;
 use iced::Font;
 use iced::font::{Family, Style, Weight};
 
-/// The family name of a `DRAWING_FONTS` id (the web's CSS family); none for an id the core does not know.
+/// The family name of a `DRAWING_FONTS` id; none for an id the core does not know.
 pub fn family(font: &str) -> Option<&'static str> {
     Some(match font {
         "barlow" => "Barlow",

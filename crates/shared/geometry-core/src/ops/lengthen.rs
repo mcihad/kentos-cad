@@ -1,4 +1,4 @@
-//! Uzat-kısalt, AutoCAD LENGTHEN (`apps/web/src/model/ops/lengthen.ts`): a line, an
+//! Uzat-kısalt: a line, an
 //! arc, an elliptical arc or an open polyline gets a new total length, changed
 //! at one end. Shortening cuts the path there (arcs exactly); lengthening
 //! continues the end segment along its direction or on its own circle, an
@@ -143,7 +143,7 @@ impl Why {
     }
 }
 
-/// How the new length is given (AutoCAD LENGTHEN's options, docs/adr/0298 §2).
+/// How the new length is given (docs/adr/0298 §2).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Change {
     /// The length changed by this much (negative shortens).

@@ -1,4 +1,4 @@
-//! Form controls of the style windows (the web's `ui/style/designerFields.ts`):
+//! Form controls of the style windows:
 //! the symbol designer's property forms, and the SVG editor's. A row is a
 //! label over its control, a hint under it; two rows may stand side by side.
 //! Numbers, texts, dashes and colours are typed as text and each keystroke
@@ -24,7 +24,7 @@ use kentos_ui::widget::{Choice as SelectChoice, Menu, MenuButton, Select, Tip, t
 /// A select's choices: the value written and the name shown.
 pub type Choice = (&'static str, &'static str);
 
-/// A control's height at the default text size (the web's `--ctl-h`).
+/// A control's height at the default text size.
 const CONTROL: f32 = 26.0;
 /// A label line's height at the default text size: the label and, after it, the ƒ switch. Every label line has it,
 /// so the controls of two fields side by side start on one line whether or not one of them has ƒ.

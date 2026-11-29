@@ -28,7 +28,7 @@ pub enum PolygonMode {
 }
 
 impl PolygonMode {
-    /// The mode by its number on the WASM boundary: 0 inside, 1 crossing, 2 outside.
+    /// The mode by its number at the call table: 0 inside, 1 crossing, 2 outside.
     pub fn of(n: u8) -> Self {
         match n {
             1 => PolygonMode::Crossing,

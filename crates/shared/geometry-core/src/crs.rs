@@ -8,7 +8,7 @@
 //! why there is none. Latitudes and longitudes are written and read in
 //! degrees, minutes and seconds or in decimal degrees (0167 §1). The
 //! references are PROJ itself (`scripts/fixtures/crs_transform_cases.py`,
-//! `scripts/fixtures/crs_custom_cases.py`); `libm` keeps native and WASM bit
+//! `scripts/fixtures/crs_custom_cases.py`); `libm` keeps every platform bit
 //! for bit equal. Heights are 0 on both sides: 2D, as the ADRs say.
 
 mod datum;

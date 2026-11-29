@@ -4,7 +4,7 @@
 //! (a file project's next revision on Kaydet; a database project's changes
 //! as they happen, with a device draft), other editors' changes followed,
 //! the conflicts, and a drawing uploaded as a new project. It follows the
-//! web's cloud interface (apps/web/src/ui/cloud/, app/cloud/session.ts) and
+//! web's cloud interface and
 //! its words.
 //!
 //! Every request is a task of its own on Iced's executor; its answer comes
@@ -806,7 +806,7 @@ impl App {
                 self.open_portal()
             }
             "cloud.upload" | "cloud.uploadFile" => {
-                // Buluta dosya olarak kaydet: the same window, on file storage (the web's).
+                // Buluta dosya olarak kaydet: the same window, on file storage.
                 let storage = if id == "cloud.uploadFile" {
                     ProjectStorage::File
                 } else {
@@ -829,7 +829,7 @@ impl App {
                 Task::none()
             }
             "cloud.openNewest" => self.offer_newest(),
-            // Proje geçmişi…: the catalog on the open project's Geçmiş tab (the web's).
+            // Proje geçmişi…: the catalog on the open project's Geçmiş tab.
             "cloud.history" => {
                 let Some(id) = self
                     .document
@@ -857,7 +857,7 @@ impl App {
         match id {
             "cloud.signIn" => self.cloud.me.is_none(),
             "cloud.signOut" => self.cloud.me.is_some(),
-            // The open project's own actions (the web's `openMay`).
+            // The open project's own actions.
             "cloud.rename" => self.open_may(ProjectPermission::Edit, true),
             "cloud.delete" => self.open_may(ProjectPermission::Delete, false),
             "cloud.share" => self.open_may(ProjectPermission::Share, false),

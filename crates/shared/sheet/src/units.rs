@@ -2,7 +2,7 @@
 //! thousandths of a degree (`Mdeg`), the page's origin at its top-left corner
 //! with y growing downwards, rotation clockwise as on a screen. Every result
 //! is rounded to a whole micrometre by one rule, a half away from zero; the
-//! transcendental functions come from `libm`, so native and WASM agree bit
+//! transcendental functions come from `libm`, so every platform agree bit
 //! for bit.
 
 use serde::{Deserialize, Serialize};

@@ -1,5 +1,5 @@
 //! The .kstil style file's rules as `fixtures/style/v1/kstil.json` holds them
-//! (the web records it, `apps/web/scripts/fixtures/record-kstil.test.ts`, and
+//! (the web records it, and
 //! checks it in `style/kstilFixture.test.ts`): reading and refusing files,
 //! symbol checks, SVG cleaning, export and import. The desktop's style
 //! manager reads and writes files through the same code.

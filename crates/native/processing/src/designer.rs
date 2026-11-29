@@ -13,7 +13,7 @@ use crate::types::Tool;
 
 type Lookup<'a> = &'a dyn Fn(&str) -> Option<Tool>;
 
-/// The designer's words (the web's `DESIGNER_TEXTS`).
+/// The designer's words.
 pub mod texts {
     pub const TITLE: &str = "Model tasarımcısı";
 
@@ -460,7 +460,7 @@ impl Pt {
     }
 }
 
-/// The diagram's measures (the web's `CANVAS`).
+/// The diagram's measures.
 pub mod canvas {
     pub const INPUT_W: f64 = 190.0;
     pub const INPUT_H: f64 = 52.0;

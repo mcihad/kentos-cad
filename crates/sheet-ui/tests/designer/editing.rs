@@ -222,7 +222,7 @@ fn a_stage_drawn_at_a_new_size_says_so() {
     assert_ne!(d.zoom_percent(), before);
 }
 
-/// “Resim seç…” (the web's): the host is asked for a file; a PNG (or an SVG)
+/// “Resim seç…”: the host is asked for a file; a PNG (or an SVG)
 /// is kept with the book and shown by the chosen frame in one step; anything
 /// else is refused with the web's words, sizes written with a point.
 #[test]
@@ -1070,7 +1070,7 @@ fn a_template_s_questions_are_asked_before_its_sheet_is_made() {
     );
 }
 
-/// The names an export offers (the web's `fileName`, `pdfName`, `exportName`): SVG and PNG the
+/// The names an export offers: SVG and PNG the
 /// sheet's name; a PDF of one sheet its export name as the core writes it (`[% @pafta_adi %]`
 /// by default, a fixed text as it is); a PDF of several “<çizim> paftaları”; `.kpafta` the
 /// project's; the characters no file system takes as spaces.

@@ -12,9 +12,7 @@ publish.workspace = true
 linker_messages = "allow"
 
 # Pure Rust, native only (scripts/arch/deps.mjs, group `style`): no Iced, no
-# GPU, no runtime. The web keeps its own TypeScript page (apps/web/src/render/
-# styledLayer.ts, styledBatches.ts, apps/web/src/style/library.ts); both are
-# held to fixtures/style/v1. The drawing comes from the shared style core; the
+# GPU, no runtime. It is held to fixtures/style/v1. The drawing comes from the shared style core; the
 # desktop's wgpu renderer draws what this crate hands it.
 
 [dependencies]

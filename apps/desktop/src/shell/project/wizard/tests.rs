@@ -1,5 +1,5 @@
 //! The Yeni proje wizard driven by its events and keys, as the web's smoke run
-//! drives its own (apps/web/scripts/e2e/smoke.mjs), and its pictures.
+//! drives its own, and its pictures.
 
 use iced::keyboard::key::Named;
 use kentos_commands::{CadWork, DrawingUnit, Workspace};

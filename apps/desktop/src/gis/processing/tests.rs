@@ -185,7 +185,7 @@ fn durdur_ends_a_background_run_at_once_and_its_late_answer_is_dropped() {
     );
 }
 
-/// Otomatik (the web's rule): inputs of 2 000 objects or more run in the
+/// Otomatik: inputs of 2 000 objects or more run in the
 /// background, and the answer is the one a run here gives.
 #[test]
 fn otomatik_sends_two_thousand_objects_to_the_background_with_the_same_answer() {
@@ -766,7 +766,7 @@ fn the_toolbox_is_a_tab_beside_the_layers_with_search_and_this_session_s_runs() 
     // denetle (docs/adr/1980), the point cloud registration's matrix (docs/adr/3100), İmar planını denetle
     // (docs/adr/3840) and Altyapı bağlarını çiz (docs/adr/3860).
     assert_eq!(app.processing_meta(), "157 araç");
-    // Turkish letters folded: “kose numara” finds Köşe noktalarını numarala only (as the web's test).
+    // Turkish letters folded: “kose numara” finds Köşe noktalarını numarala only.
     event(
         &mut app,
         Event::Panel(PanelEvent::Search("kose numara".into())),

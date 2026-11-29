@@ -115,7 +115,7 @@ impl From<bool> for Check {
 pub struct Toggle<Message> {
     on: bool,
     /// The state that stands out (hidden, locked, not selectable): its icon
-    /// is drawn stronger than the resting ones (the web's `aria-pressed`).
+    /// is drawn stronger than the resting ones.
     pressed: bool,
     glyphs: (Icon, Icon),
     tips: (&'static str, &'static str),

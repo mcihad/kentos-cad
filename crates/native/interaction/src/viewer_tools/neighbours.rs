@@ -22,7 +22,7 @@ use crate::tool::Context;
 
 /// The visible objects sharing a corner with the places `at` might be
 /// (lines, paths, areas; points with Noktalar da), the `edited` ones left
-/// out, in the order the store finds them (the web's `neighboursAt`).
+/// out, in the order the store finds them.
 pub(crate) fn around(cx: &Context<'_>, at: &[Vec2], edited: &[Slot]) -> Found {
     topology_follow::around(
         cx.doc,
@@ -34,14 +34,14 @@ pub(crate) fn around(cx: &Context<'_>, at: &[Vec2], edited: &[Slot]) -> Found {
 }
 
 /// `found` put right by `changes` (the core's `apply`): their writes and
-/// shapes, the locked and invalid counts (the web's `putRight`).
+/// shapes, the locked and invalid counts.
 pub(crate) fn put_right(cx: &Context<'_>, found: &Found, changes: &[Change]) -> Neighbours {
     topology_follow::put_right(cx.doc, cx.draft.topology_points, found, changes)
 }
 
 /// The neighbours the edited objects (each its slot, its shape before and
 /// after) put right together; `None` while the mode is off or nothing is
-/// shared. A point is a corner only with Noktalar da (the web's `neighboursOf`).
+/// shared. A point is a corner only with Noktalar da.
 pub(crate) fn neighbours_of(
     cx: &Context<'_>,
     edits: &[(Slot, Shape, Shape)],
@@ -99,7 +99,7 @@ pub fn stopped(locked: usize) -> String {
 }
 
 /// Says what the neighbours did, once the edit is written: how many changed
-/// with it, how many could not (the web's `sayNeighbours`).
+/// with it, how many could not.
 pub(crate) fn say(n: Option<&Neighbours>, cx: &mut Context<'_>) {
     for (level, text) in n.map(lines).unwrap_or_default() {
         cx.say(level, text);
@@ -153,7 +153,7 @@ pub fn lines(n: &Neighbours) -> Vec<(Level, String)> {
 /// them, while the mode is on (the grip's tag, docs/adr/0160 §5): the core
 /// finds the corners as a move that stays in place would. `None` when only
 /// `own` has one, for an object of a kind without corners, and for a point
-/// without Noktalar da (the web's `cornerCount`).
+/// without Noktalar da.
 pub(crate) fn corner_count(cx: &Context<'_>, own: Slot, at: Vec2) -> Option<usize> {
     use kentos_commands::Entity;
     if !cx.draft.topology {

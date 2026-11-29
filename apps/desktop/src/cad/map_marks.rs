@@ -1,6 +1,5 @@
-//! The drawing's fixed marks, drawn after its text (labels.rs) as the web's
-//! overlay draws them (`drawNorthArrow`, `drawScaleBar`,
-//! apps/web/src/viewport/overlay.ts):
+//! The drawing's fixed marks, drawn after its text (labels.rs) as the web's overlay draws them (`drawNorthArrow`,
+//! `drawScaleBar`):
 //!
 //! - grid north at the top right: an arrow half filled, half outlined, in
 //!   the drawing's ink, “K” (Kuzey) above it with a halo;
@@ -9,7 +8,7 @@
 //!   and its length above its ends.
 //!
 //! A CAD project has neither: its scene shows the coordinate axes' icon
-//! instead (docs/adr/0165 §5; the web's `drawUcsIcon`), X to the right and
+//! instead (docs/adr/0165 §5), X to the right and
 //! Y up from a small square, always at the bottom left (the owner's wish of
 //! 12 Oct: it stood on the origin when 0,0 was on screen, in the middle of a
 //! local drawing). Being fixed, it was read as the origin (usage review
@@ -29,7 +28,7 @@ use kentos_ui::theme::typography;
 
 use crate::labels::Colors;
 
-/// How far on screen the scale bar aims to reach, pixels (the web's `targetPx`).
+/// How far on screen the scale bar aims to reach, pixels.
 const TARGET: f64 = 120.0;
 /// The halo's width each side, as the text's (labels.rs).
 const HALO: f32 = 1.5;
@@ -421,7 +420,7 @@ struct Mark<'t> {
     color: Color,
 }
 
-/// The text over eight copies of it in the halo's colour (the web's `haloText`).
+/// The text over eight copies of it in the halo's colour.
 fn haloed(frame: &mut impl crate::gpu_frame::Paint, mark: Mark<'_>, halo: Color) {
     let text = |position: Point, color: Color| Text {
         content: mark.text.to_owned(),

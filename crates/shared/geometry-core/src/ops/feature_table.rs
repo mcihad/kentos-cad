@@ -1,5 +1,5 @@
-//! The attribute table's rows (docs/adr/0199 §4), one for both platforms
-//! (the web through WASM): which objects of a layer the table shows and in
+//! The attribute table's rows (docs/adr/0199 §4), one for both platforms:
+//! which objects of a layer the table shows and in
 //! what order. A row arrives as its cells, each the text it shows and, when
 //! its value is there and keeps its field's rules, its sort key (the value's
 //! canonical text, `kentos_contracts::fields`; a value list's label), as each

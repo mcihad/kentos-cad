@@ -5,13 +5,10 @@ leader and lines stand.
     python3 scripts/fixtures/coordinate_label_cases.py           # writes the file
     python3 scripts/fixtures/coordinate_label_cases.py --check   # writes nothing; compares
 
-Writes fixtures/coordinate-labels/v1/cases.json. The rules are written here
-from the ADR on their own, not from an implementation's output; the geometry
-core (crates/shared/geometry-core, `ops::coordinate_labels`, natively and
-through WASM: `coordinatePlaces`, `coordinateLabels`) is held to them. Numbers
-are written by the display rule (measure_cases.shown, docs/adr/0149); the
-letters' advances are the drawing typefaces' measured widths
-(paragraph_cases.advance).
+Writes fixtures/coordinate-labels/v1/cases.json. The rules are written here from the ADR on their own, not from an
+implementation's output; the geometry core (crates/shared/geometry-core, `ops::coordinate_labels`, on every platform:
+`coordinatePlaces`, `coordinateLabels`) is held to them. Numbers are written by the display rule (measure_cases.shown,
+docs/adr/0149); the letters' advances are the drawing typefaces' measured widths (paragraph_cases.advance).
 
 - Places (§2, the coordinate schedule's, docs/adr/0184 §3): the objects in
   the order given; a point object's points (its own, then its other parts'),

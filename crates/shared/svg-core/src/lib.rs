@@ -1,12 +1,11 @@
 //! The geometry of KentOS's own SVG editor (docs/STYLE.md §7), shared by
-//! the browser (through `kentos-svg-wasm`, loaded with the editor, CLAUDE.md
-//! §20) and the server (CLAUDE.md §14): path data as Bézier nodes, curve
+//! the desktop and the server (CLAUDE.md §14): path data as Bézier nodes, curve
 //! helpers and fitting, path booleans on the geometry core's plane overlay,
 //! stroke outlines and offsets, and the drawing model's shapes. A faithful
 //! port of the TypeScript it replaces (docs/adr/0008 “SVG düzenleyicisi”):
 //! same values, same text, same messages.
 #![forbid(unsafe_code)]
-// User data must never crash the core (a panic traps the WASM module).
+// User data must never crash the core (a panic stops the program).
 #![cfg_attr(
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)

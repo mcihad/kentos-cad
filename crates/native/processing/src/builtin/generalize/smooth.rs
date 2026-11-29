@@ -1,4 +1,4 @@
-//! Yumuşat (the web's `smooth.ts`; docs/adr/0221 §2): Chaikin's corner
+//! Yumuşat (docs/adr/0221 §2): Chaikin's corner
 //! cutting on lines and areas, the neighbours' shared edges together when
 //! asked; elevations go along.
 

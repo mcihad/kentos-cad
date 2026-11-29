@@ -1,7 +1,7 @@
 //! Doğrusal referanslama (docs/adr/0224) against the independent reference in
 //! `fixtures/lrs/v1/cases.json` (`scripts/fixtures/lrs_cases.py`, 50 digits,
-//! no KentOS code), through the op table as the web calls it
-//! (`apps/web/src/model/ops/lrs.wasm.test.ts`), and the route index against
+//! no KentOS code), through the op table,
+//! and the route index against
 //! walking every route.
 
 use kentos_geometry_core::Vec2;

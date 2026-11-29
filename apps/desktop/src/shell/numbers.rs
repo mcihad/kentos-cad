@@ -1,10 +1,10 @@
-//! Numbers as the windows read and write them (the web's `readNumber`, `smallAngleText`, `mmText`): a typed number with
+//! Numbers as the windows read and write them: a typed number with
 //! its first comma a decimal point, a small angle with its fine unit and a small length in millimetres. The core's:
 //! CBS's calculators and Harita's windows both use them (docs/adr/9199 §4.3).
 
 use kentos_interaction::{Format, fixed, trim_white};
 
-/// A number as typed (the web's `readNumber`): the first comma is a decimal
+/// A number as typed: the first comma is a decimal
 /// point; empty is none; anything else not a number is NaN.
 pub fn read_number(text: &str) -> Option<f64> {
     let t = trim_white(text).replacen(',', ".", 1);
@@ -69,7 +69,7 @@ fn is_number(t: &str) -> bool {
 }
 
 /// A small angle (a misclosure) with its fine unit: grad with cc (10⁻⁴ g),
-/// degrees with seconds (the web's `smallAngleText`).
+/// degrees with seconds.
 pub fn small_angle_text(format: &Format, v: f64) -> String {
     if format.angle_unit_label() == "°" {
         format!(
@@ -86,7 +86,7 @@ pub fn small_angle_text(format: &Format, v: f64) -> String {
     }
 }
 
-/// A small length (a misclosure) in millimetres (the web's `mmText`).
+/// A small length (a misclosure) in millimetres.
 pub fn mm_text(m: f64) -> String {
     format!("{} mm", unsigned(fixed(m * 1000.0, 1)))
 }

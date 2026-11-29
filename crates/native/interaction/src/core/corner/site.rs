@@ -14,7 +14,7 @@ use crate::Vec2;
 use crate::edge;
 use crate::tool::{Context, Pointer};
 
-/// How near the cursor a corner is found, logical pixels (the web's `HOVER_PX`).
+/// How near the cursor a corner is found, logical pixels.
 const HOVER_PX: f64 = 12.0;
 
 pub(super) use kentos_native_application::corner::{Corner, Site, lines_corner, path_corner};
@@ -33,7 +33,7 @@ pub(super) fn editable(e: &Entity, doc: &Document) -> bool {
 
 /// The nearest corner within reach of the cursor: path vertices and
 /// shared line ends among the editable objects around it, as the core
-/// finds it (`corner_near`, the web's `cornerAt`).
+/// finds it (`corner_near`).
 pub(super) fn corner_at(p: &Pointer, cx: &Context<'_>) -> Option<Corner> {
     let tol = cx.view.world_length(HOVER_PX);
     let (a, b) = (
@@ -73,7 +73,7 @@ pub(super) fn corner_at(p: &Pointer, cx: &Context<'_>) -> Option<Corner> {
     })
 }
 
-/// The corner two picks name (the web's `cornerOfPicks`): two lines, or
+/// The corner two picks name: two lines, or
 /// two neighbouring edges of one path; the reason when they do not.
 pub(super) fn corner_of_picks(
     a: (Slot, Vec2),

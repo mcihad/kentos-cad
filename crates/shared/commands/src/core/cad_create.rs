@@ -1,7 +1,7 @@
 //! The create command of the product command catalog (docs/adr/0057): new
 //! objects of any kind on a named layer, as one undo step. The drawing tools
 //! whose objects have no command of their own write through
-//! `cad.entities.create` on the web (`apps/web/src/product`) and on the
+//! `cad.entities.create` on the web and on the
 //! desktop (`crates/native/application`): Elips, Eğri, Yardımcı çizgi, Işın,
 //! Halka, Paralel çizgi, Dik in, Dik çık and Böl; so do the Hesap windows'
 //! “Çizime ekle” (Poligon hesabı, Kutupsal alım, Önden and Geriden kestirme).

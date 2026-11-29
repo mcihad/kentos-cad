@@ -1,4 +1,4 @@
-//! Grafik's view (docs/adr/0227 §8; the web's `ChartPanel`): the bar (the
+//! Grafik's view (docs/adr/0227 §8): the bar (the
 //! six kinds at the left; Grafik | Tablo, Panoya kopyala and Kaydet ▾ at the
 //! right) over the settings column (Kaynak, Göster, the kind's settings and
 //! the notes under them) and the chart, or its table.
@@ -34,7 +34,7 @@ fn set(s: Setting) -> Message {
     msg(Event::Set(s))
 }
 
-/// The settings column's width (the web's 260 px).
+/// The settings column's width.
 const SETTINGS_WIDTH: f32 = 260.0;
 
 /// A kind as a segment.
@@ -231,7 +231,7 @@ impl App {
         let current = self.chart_layer();
         let mut ids: Vec<Option<String>> =
             layers.iter().map(|(id, _, _)| Some(id.clone())).collect();
-        // The list counts each layer's objects; the closed box names the layer (the web's).
+        // The list counts each layer's objects; the closed box names the layer.
         let mut choices: Vec<Choice> = layers
             .iter()
             .map(|(id, path, n)| {
@@ -479,7 +479,7 @@ impl App {
                     })
             })
             .collect();
-        // The columns share the room (the web's full-width table).
+        // The columns share the room.
         let columns = t.columns.iter().zip(&numeric).map(|(c, n)| {
             let column = TableColumn::new(c.clone()).width(Length::Fill);
             if *n { column.align_right() } else { column }

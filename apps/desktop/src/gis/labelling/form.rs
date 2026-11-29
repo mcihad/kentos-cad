@@ -1,4 +1,4 @@
-//! Etiketler's style form (docs/adr/0212 §4; the web's `ui/labels/labelForm.ts`):
+//! Etiketler's style form (docs/adr/0212 §4):
 //! one label style's fields in five tabs, Metin, Yerleşim, Biçim, Sığdırma and
 //! Öncelik. Each control shows the style's value (absent: the engine's default,
 //! said in its placeholder) and writes a change; an emptied number takes its
@@ -37,7 +37,7 @@ pub enum Tab {
     Order,
 }
 
-/// The tabs in their order, with their words (the web's `LABEL_TABS`).
+/// The tabs in their order, with their words.
 pub const TABS: [(Tab, &str); 5] = [
     (Tab::Text, "Metin"),
     (Tab::Place, "Yerleşim"),
@@ -133,7 +133,7 @@ pub struct Host<'a> {
     pub kind: Option<&'static str>,
 }
 
-/// A change of a control applied to the style (the web's patches, field for field).
+/// A change of a control applied to the style.
 pub fn apply(s: &mut LabelStyle, edit: Edit) {
     match edit {
         Edit::ScaleHere(farthest, n) if n.is_finite() && n > 0.0 => {
@@ -447,7 +447,7 @@ pub fn dictionary_text(s: &LabelStyle) -> String {
         .unwrap_or_default()
 }
 
-/// A dictionary's lines read back; a line without “=” is left out (the web's `readDictionary`).
+/// A dictionary's lines read back; a line without “=” is left out.
 pub fn read_dictionary(text: &str) -> Vec<LabelWord> {
     text.split('\n')
         .filter_map(|line| {
@@ -490,7 +490,7 @@ pub(super) fn choice<'a>(
     Segmented::new(all, selected, move |o| on(o.0))
 }
 
-/// A row: its name, its control and a hint under it (the web's `.lbl-row`).
+/// A row: its name, its control and a hint under it.
 pub(super) fn line<'a>(
     name: &'a str,
     name_width: f32,
@@ -512,7 +512,7 @@ pub(super) fn line<'a>(
     .into()
 }
 
-/// The row's name column (the web's 118 px).
+/// The row's name column.
 const NAME: f32 = 118.0;
 
 fn row_of<'a>(
@@ -564,7 +564,7 @@ fn check<'a>(on: bool, words: &'a str, edit: impl Fn(bool) -> Edit) -> Element<'
     words::check(on, words, Some(msg(Event::Edit(edit(!on)))))
 }
 
-/// The theme's colours a label may name, with their words (the web's `THEME`).
+/// The theme's colours a label may name, with their words.
 const THEME: [(&str, &str); 4] = [
     ("fg", "Ana yazı"),
     ("fg-dim", "Soluk"),
@@ -1139,7 +1139,7 @@ mod tests {
 
     #[test]
     fn the_scale_range_reads_and_writes_as_one_to_n() {
-        // Held in pixels a metre (the contract, the web), shown and typed as 1:N (14 November 2026).
+        // Held in pixels a metre (the contract), shown and typed as 1:N (14 November 2026).
         let mut s = LabelStyle::default();
         assert!(typed(&mut s, Key::MinScale, "1:10.000"));
         assert!(typed(&mut s, Key::MaxScale, "500"));
@@ -1148,7 +1148,7 @@ mod tests {
         assert!((s.max_scale.unwrap() - px(500.0)).abs() < 1e-12);
         assert_eq!(value_text(&s, Key::MinScale), "10.000");
         assert_eq!(value_text(&s, Key::MaxScale), "500");
-        // The renderer's rule reads it as QGIS does: shown between them.
+        // The renderer's rule reads it so: shown between them.
         let class = |s: &LabelStyle| (s.min_scale, s.max_scale);
         assert_eq!(class(&s), (Some(px(10_000.0)), Some(px(500.0))));
         assert!(!typed(&mut s, Key::MinScale, "on bin"), "not a scale");

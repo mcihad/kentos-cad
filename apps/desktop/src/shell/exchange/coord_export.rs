@@ -1,4 +1,4 @@
-//! Koordinat listesi dışa aktar (the web's `ui/io/CoordExportDialog.ts`):
+//! Koordinat listesi dışa aktar:
 //! the point objects of the selection, of the visible layers or of the whole
 //! drawing, one per line (name, Y, X, Z) as NCN, TXT or CSV. Values
 //! are written as the shortest decimal that reads back to the same float64:
@@ -27,7 +27,7 @@ use super::words::{self, Kind as Line};
 use super::{Event as Exchange, Window, message, off_thread};
 use crate::app::{App, Message};
 
-/// An output format of the export (the web's `COORD_FORMATS`).
+/// An output format of the export.
 struct Format {
     label: &'static str,
     delimiter: CoordDelimiter,
@@ -148,7 +148,7 @@ fn event(e: Event) -> Message {
 }
 
 /// Point objects as coordinate list rows: the name is the label, else the
-/// `Ad` attribute; the code the `Kod` attribute (the web's `coordPoints`).
+/// `Ad` attribute; the code the `Kod` attribute.
 pub fn coord_points<'a>(entities: impl IntoIterator<Item = &'a Entity>) -> Vec<CoordPoint> {
     entities
         .into_iter()

@@ -823,7 +823,7 @@ impl canvas::Program<Message> for LensCross {
             (bounds.width / 2.0).round() + 0.5,
             (bounds.height / 2.0).round() + 0.5,
         );
-        // Arms of 9 px, 3 px clear of the middle, in the drawing's ink (the web's too).
+        // Arms of 9 px, 3 px clear of the middle, in the drawing's ink.
         let arms = Path::new(|b| {
             for (dx, dy) in [(1.0, 0.0), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)] {
                 b.move_to(Point::new(x + 3.0 * dx, y + 3.0 * dy));

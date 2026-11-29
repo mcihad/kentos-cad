@@ -1,6 +1,5 @@
-//! The charts' words across the WASM boundary (the web's `ChartWork`): a
-//! spec, a frame and a palette read; summaries, details, a model, a layout
-//! (its bulk points as a typed array apart) and a tooltip written.
+//! The charts' words across the JSON boundary: a spec, a frame and a palette read; summaries, details, a model, a
+//! layout (its bulk points as a typed array apart) and a tooltip written.
 
 use std::fmt::Write;
 

@@ -1,10 +1,7 @@
-//! Drawing with an object template (docs/adr/0176 §3): the layer a template
-//! draws on and what every object drawn with it takes. The template itself is
-//! the style library's (`kentos_native_style::object_template`); the host
-//! reads it, finds or opens its layer here, makes it active, takes the
-//! template's colour and weight into the draft and starts its tool with the
-//! [`Stamp`] in the tools' context. The web's rules are
-//! `apps/web/src/model/objectTemplate.ts`'s `templateLayer`; both pass
+//! Drawing with an object template (docs/adr/0176 §3): the layer a template draws on and what every object drawn with
+//! it takes. The template itself is the style library's (`kentos_native_style::object_template`); the host reads it,
+//! finds or opens its layer here, makes it active, takes the template's colour and weight into the draft and starts its
+//! tool with the [`Stamp`] in the tools' context. The web's rules are both pass
 //! `fixtures/style/v1/template-layers.json`.
 
 use std::collections::BTreeMap;

@@ -1488,7 +1488,7 @@ impl canvas::Program<Message> for Sample {
 }
 
 /// A colour of a dimension's line: none (the object's), a drawing colour
-/// but ink, or the one it has (the web's `colorSelect`).
+/// but ink, or the one it has.
 fn color_select<'a>(part: Part, value: Option<&str>) -> Element<'a, Message> {
     let colors = crate::ribbon_panels::line_colors();
     let mut values: Vec<Option<String>> = vec![None];
@@ -1516,7 +1516,7 @@ fn color_select<'a>(part: Part, value: Option<&str>) -> Element<'a, Message> {
 }
 
 /// A weight of a dimension's line on paper: none (a hairline) or one of the
-/// drawing's weights (the web's `weightSelect`).
+/// drawing's weights.
 fn weight_select<'a>(part: Part, value: Option<f64>) -> Element<'a, Message> {
     let weights = crate::ribbon_panels::LINE_WEIGHTS;
     let mut values: Vec<Option<f64>> = std::iter::once(None)
@@ -1541,7 +1541,7 @@ fn weight_select<'a>(part: Part, value: Option<f64>) -> Element<'a, Message> {
     .into()
 }
 
-/// A type of a dimension's line: none (continuous) or another (the web's `typeSelect`).
+/// A type of a dimension's line: none (continuous) or another.
 fn type_select<'a>(part: Part, value: Option<kentos_commands::LineType>) -> Element<'a, Message> {
     use crate::ribbon_panels::LINE_TYPES;
     use kentos_commands::LineType;

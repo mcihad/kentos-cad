@@ -1,9 +1,7 @@
-//! Hazır altlıklar (docs/adr/0208 §1, §14): a ready basemap goes to the
-//! bottom of the layer tree in place of the ready basemap there (as ArcGIS's
-//! Basemap gallery does), else below everything, by `cad.layers.service` as
-//! one undo step; Altlığı kaldır takes the bottom basemap away. A basemap
-//! that needs a key this device does not have opens Bağlantılar on it. The
-//! web's are `apps/web/src/app/services.ts`.
+//! Hazır altlıklar (docs/adr/0208 §1, §14): a ready basemap goes to the bottom of the layer tree in place of the ready
+//! basemap there, else below everything, by `cad.layers.service` as one undo step;
+//! Altlığı kaldır takes the bottom basemap away. A basemap that needs a key this device does not have opens Bağlantılar
+//! on it.
 
 use iced::Task;
 use kentos_commands::{

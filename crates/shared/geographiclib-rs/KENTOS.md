@@ -3,7 +3,7 @@
 The crates.io release of [geographiclib-rs](https://github.com/georust/geographiclib-rs) 0.2.7 (MIT, `LICENSE`),
 GeographicLib's geodesics and polygon areas (Karney 2013), for the plane, ellipsoid and ground values of
 docs/adr/0171. One change: each transcendental float method call (`sin`, `cos`, `sin_cos`, `atan2`, `hypot`, `cbrt`,
-`atanh`, `atan`) goes through `libm` (`src/lm.rs`), so that the desktop and the browser's WASM give the same bits
+`atanh`, `atan`) goes through `libm` (`src/lm.rs`), so that every platform gives the same bits
 (docs/adr/0008); the release calls Rust's own methods, glibc's on the desktop. The binary `geodsolve` is left out.
 
 Written by `python3 scripts/vendor/geographiclib.py` from the release's archive (its SHA-256 is Cargo's); `--check`

@@ -1,7 +1,6 @@
 //! Orta hat (docs/adr/0190) against the independent reference in
 //! `fixtures/centerline/v1/cases.json` (`scripts/fixtures/centerline_cases.py`,
-//! 50 digits, no KentOS code), through the op table as the web calls it
-//! (`apps/web/src/tools/centerline.wasm.test.ts`).
+//! 50 digits, no KentOS code), through the op table.
 
 use kentos_geometry_core::api::run_named;
 use serde_json::{Value, json};

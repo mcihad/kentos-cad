@@ -1,10 +1,7 @@
-//! Çok boyutlu veri's tools (docs/adr/0243 §8–§10): Kesit (a raster's values
-//! along lines), Zaman serisi (values at points over a dataset's time steps
-//! or a raster's bands) and Mesh hesaplayıcı (a new dataset on a mesh from an
-//! expression over its datasets). Each is a job over the file's bytes as the
-//! raster jobs are: it says which runs of the file it needs, the host reads
-//! and puts them, and it steps. Its tables and texts are the same on both
-//! platforms (the web's come from here through WASM).
+//! Çok boyutlu veri's tools (docs/adr/0243 §8–§10): Kesit (a raster's values along lines), Zaman serisi (values at
+//! points over a dataset's time steps or a raster's bands) and Mesh hesaplayıcı (a new dataset on a mesh from an
+//! expression over its datasets). Each is a job over the file's bytes as the raster jobs are: it says which runs of the
+//! file it needs, the host reads and puts them, and it steps. Its tables and texts are the same on both platforms.
 
 pub mod calc;
 pub mod points;

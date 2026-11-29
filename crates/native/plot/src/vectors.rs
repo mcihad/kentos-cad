@@ -12,7 +12,7 @@
 //!   outer rings with the holes inside them;
 //! - a hatch as its lines, cut to the triangles;
 //! - a marker of the drawing's shapes as its outline (the render crate's
-//!   shapes, the web's `canvasShapes.ts`), placed, turned and anchored as the
+//!   shapes), placed, turned and anchored as the
 //!   shader places it; a ring with its dot.
 //!
 //! What has no vector form here (a pattern or picture fill, a picture or text
@@ -101,7 +101,7 @@ fn signed(p: &[[f64; 2]]) -> f64 {
     2.0 * kentos_geometry_core::geometry::signed_area(&points)
 }
 
-/// A look's parts as the core's paths (the web's `corePaths`): a filled one as rings with their
+/// A look's parts as the core's paths: a filled one as rings with their
 /// holes, a line as it is.
 fn core_paths(s: Shape) -> Vec<MapPath> {
     let Some((fill, rule)) = s.fill else {
@@ -229,7 +229,7 @@ fn stroke_paths(layer: &StyledLayer, b: &StyledBatch, o: &VectorScale) -> Option
 fn triangle_rings(t: &[f64], dx: f64, dy: f64) -> Vec<Part> {
     type Key = (u64, u64);
     let key = |x: f64, y: f64| (x.to_bits(), y.to_bits());
-    // Each point's outgoing edges, in the order they came (the web's Map keeps insertion order).
+    // Each point's outgoing edges, in the order they came.
     let mut order: Vec<Key> = Vec::new();
     let mut edges: BTreeMap<Key, Vec<Key>> = BTreeMap::new();
     let mut point: BTreeMap<Key, (f64, f64)> = BTreeMap::new();
@@ -655,7 +655,7 @@ fn marker_paths(
     Ok(out)
 }
 
-/// Why a batch has no vector form here, if it has none (the web's `layerPaths` reasons): a
+/// Why a batch has no vector form here, if it has none: a
 /// hatch of more than 20 000 lines, a pattern or picture fill (a gradient is bands, docs/adr/0333 §1), a picture or text marker, a
 /// soft-edged line.
 fn why_not(layer: &StyledLayer, b: &StyledBatch) -> Option<&'static str> {
@@ -788,7 +788,7 @@ pub fn layer_paths(
             },
         }
     }
-    // Only the parts that reach the box (the web's `within`).
+    // Only the parts that reach the box.
     if let Some(w) = within {
         for s in &mut shapes {
             s.parts.retain(|p| reaches(&p.points, w));

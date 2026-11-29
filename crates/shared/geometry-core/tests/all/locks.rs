@@ -221,7 +221,7 @@ fn the_square_corner() {
     }
 }
 
-/// An edge as the cases write it (the web's `Edge`).
+/// An edge as the cases write it.
 fn edge(v: &Value) -> Edge {
     match v["kind"].as_str().expect("kind") {
         "seg" => Edge::Seg {

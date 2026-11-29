@@ -1,6 +1,5 @@
-//! The expression builder's services in the browser's call table
-//! (docs/adr/0100 §5): `kentos-geometry-wasm` looks a name up here after the
-//! geometry core's and the style core's tables. Arguments and results are
+//! The expression builder's services as a call table (docs/adr/0100 §5), looked up after the geometry core's and the
+//! style core's tables. Arguments and results are
 //! JSON; positions are UTF-16 units from 0. `fixtures/expression/v2/builder.json`
 //! pins every operation's answers on both platforms, `flow.json` the flow's
 //! (`exprFlow`, `exprFlowEdit`; docs/adr/0101).

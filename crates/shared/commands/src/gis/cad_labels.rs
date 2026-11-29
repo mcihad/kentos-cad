@@ -3,7 +3,7 @@
 //! style, its rule-based classes, its objects as obstacles) and
 //! `cad.labels.pin` moves, turns, hides or frees objects' labels by hand.
 //! Each is one undo step. The Etiketler window and the label tools write
-//! through them on the web (`apps/web/src/product`) and on the desktop
+//! through them on the web and on the desktop
 //! (`crates/native/application`); both pass the shared cases in
 //! `fixtures/commands/v1`.
 

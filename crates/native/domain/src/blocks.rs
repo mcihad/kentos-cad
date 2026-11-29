@@ -1,6 +1,6 @@
 //! The drawing's block definitions (docs/adr/0144), kept as undoable state
-//! like its objects, as the web's `CadDocument` keeps them
-//! (apps/web/src/model/document.ts): a definition is added at the end,
+//! like its objects, as the web's `CadDocument` keeps them:
+//! a definition is added at the end,
 //! changed in place (renamed, its base point moved, redefined) or removed,
 //! each one undo step or part of the open transaction or group.
 //!

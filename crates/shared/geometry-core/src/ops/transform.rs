@@ -1,7 +1,7 @@
 //! A similarity transform (move, rotate, uniform scale, mirror) applied to
-//! any entity (`apps/web/src/model/ops/transform.ts`). The result keeps the id and
+//! any entity. The result keeps the id and
 //! every other field. Under a reflection a text's way is the policy's
-//! (docs/adr/0292, AutoCAD's MIRRTEXT): readable (the default, MIRRTEXT = 0)
+//! (docs/adr/0292, the DXF's MIRRTEXT): readable (the default, MIRRTEXT = 0)
 //! takes the text to its mirrored place reading upright, its alignment
 //! turned so that it fills that place; mirrored turns it with the drawing.
 //! A text's words and a block's attribute values never change.
@@ -18,7 +18,7 @@ use crate::text::{Font, TextAlign};
 use crate::vec2::Vec2;
 use kentos_num::{PI, atan2, cos, given_or, hypot, sin};
 
-/// How a reflection treats texts (docs/adr/0292): AutoCAD's MIRRTEXT.
+/// How a reflection treats texts (docs/adr/0292): the DXF's MIRRTEXT.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TextPolicy {
     /// MIRRTEXT = 0: in its mirrored place, reading upright; never upside down.

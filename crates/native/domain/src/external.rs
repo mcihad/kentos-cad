@@ -1,6 +1,6 @@
 //! Changes from outside this drawing: another editor's commits, the server's
 //! copy chosen in a conflict (docs/adr/0040), as the web's `applyExternal`
-//! takes them (apps/web/src/model/document.ts).
+//! takes them.
 //!
 //! They are not this user's edits: nothing goes into the undo history, the
 //! drawing does not become unsaved and its revision stays. The undo and redo
@@ -151,7 +151,7 @@ impl Document {
         let mut ops = Vec::with_capacity(change.put.len() + change.remove.len());
         let mut next_slot = self.next_slot;
         let mut slots = HashSet::new();
-        // The layers the change puts objects on (the web's `onLayers`).
+        // The layers the change puts objects on.
         let on_layers: HashSet<String> = change
             .put
             .iter()

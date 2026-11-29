@@ -44,7 +44,7 @@ use menus::{
     weight_menu,
 };
 
-/// The colours new objects can take (the web's `DRAW_COLORS`). `ink` is CAD
+/// The colours new objects can take. `ink` is CAD
 /// colour 7: black, drawn white on a dark drawing.
 pub(crate) const DRAW_COLORS: [(&str, &str); 8] = [
     ("Siyah", "ink"),
@@ -57,7 +57,7 @@ pub(crate) const DRAW_COLORS: [(&str, &str); 8] = [
     ("Gri", "#8C9AAA"),
 ];
 
-/// The colours a dimension's lines take (the web's `LINE_COLORS`, docs/adr/0205
+/// The colours a dimension's lines take (docs/adr/0205
 /// §6): the drawing colours but ink, which is the object's own.
 pub fn line_colors() -> impl Iterator<Item = (&'static str, &'static str)> {
     DRAW_COLORS.iter().copied().filter(|(_, v)| *v != "ink")
@@ -71,7 +71,7 @@ pub(crate) const LINE_TYPES: [(LineType, &str); 4] = [
     (LineType::Dotted, "Noktalı"),
 ];
 
-/// Plot line weights in mm (the web's `LINE_WEIGHTS`).
+/// Plot line weights in mm.
 pub(crate) const LINE_WEIGHTS: [f64; 6] = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7];
 
 /// What the fields' choices ask; the active layer goes through the layer
@@ -247,7 +247,7 @@ impl App {
         Some(Group::new(panel.label).stepped(widths, view, folded))
     }
 
-    /// The layers as the field's menu lists them (the web's `layerField`):
+    /// The layers as the field's menu lists them:
     /// every group a header with its path, every layer a choice with its
     /// colour and object count, a locked one not to be chosen.
     fn layer_menu_items(&self, doc: &Document) -> Vec<LayerLine> {
@@ -276,7 +276,7 @@ impl App {
     }
 
     /// Şablonlar: the template field over Yeni şablon… and Nesneden şablon,
-    /// then Şablonlar (the web's templates panel).
+    /// then Şablonlar.
     fn templates_group(&self, panel: &RibbonPanel) -> Option<Group<'static, Message>> {
         self.document.as_ref()?;
         let lines = self.template_menu_lines();
@@ -445,7 +445,7 @@ impl App {
         let view_menus = menus.clone();
         let view = move |level: Level| -> Element<'static, Message> {
             let width = fields_width(level);
-            // Narrow, the fields' icons take their names' place (the web's `dropdown--glyph`).
+            // Narrow, the fields' icons take their names' place.
             let glyph = |name: &str| (level >= 2).then(|| crate::icons::from_web(Some(name)));
             let m = view_menus.clone();
             let colors = Choice::new(color_text(color), move || m().0)
@@ -496,8 +496,7 @@ impl App {
         )
     }
 
-    /// Seçim: the count and the kinds of the selection, then its commands
-    /// (the web's selection panel: the kinds give way when narrow).
+    /// Seçim: the count and the kinds of the selection, then its commands.
     fn selection_group(&self, panel: &RibbonPanel) -> Group<'static, Message> {
         let count = self.selection.len();
         let kinds = self.selection_kinds();
@@ -577,7 +576,7 @@ impl App {
                 }
             }
         }
-        // Most first; the first seen first among equals (the web's stable sort).
+        // Most first; the first seen first among equals.
         kinds.sort_by_key(|k| std::cmp::Reverse(k.1));
         kinds
             .into_iter()
@@ -591,9 +590,9 @@ impl App {
     }
 }
 
-/// The gap between buttons in a row (the web's `.rpanel__row`).
+/// The gap between buttons in a row.
 const ROW_GAP: f32 = 2.0;
-/// A stack's side padding (the web's `.rpanel__stack`).
+/// A stack's side padding.
 const STACK_PAD: f32 = 2.0;
 
 mod menus;

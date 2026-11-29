@@ -1,4 +1,4 @@
-//! The drawing tools' constructions (`apps/web/src/tools/shapeTools.ts`,
+//! The drawing tools' constructions (
 //! `curveTools.ts`, `ellipseTool.ts`, `constructionTools.ts`, `pathTool.ts`,
 //! `annotateTools.ts`, `markupTools.ts`): directions and angles, the
 //! typed-radius polygon, the arc continuation, circle and ellipse helpers,
@@ -206,7 +206,7 @@ pub fn xline_direction(mode: &str, pts: &[Vec2], p: Vec2, angle: f64) -> Option<
     }
 }
 
-/// AutoCAD XLINE's Offset (Paralel, docs/adr/0287): the construction line
+/// Yardımcı çizgi's Paralel (docs/adr/0287): the construction line
 /// parallel to the straight edge a→b, `distance` from it on the side `side`
 /// lies on, or through `side` when no distance is given. Its point (the foot
 /// of `a` on it, or `side`) and unit direction (a→b's); none for an edge of no

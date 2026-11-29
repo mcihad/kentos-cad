@@ -1,6 +1,5 @@
-//! The golden cases shared with the TypeScript core (`fixtures/geometry/v1`,
-//! checked on the TS side by `apps/web/src/model/geom/golden.test.ts`): the Rust port
-//! must reproduce every recorded result within the file's tolerance.
+//! The golden cases (`fixtures/geometry/v1`, recorded from the TypeScript core the Rust one replaced): every
+//! recorded result is reproduced within the file's tolerance.
 
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]

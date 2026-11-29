@@ -23,7 +23,7 @@ use crate::cloud::plan::{self, DetailAction};
 use crate::cloud::{Event, catalog_forms, share, words};
 
 impl App {
-    /// The selected project (the web's `renderDetails`): its name and
+    /// The selected project: its name and
     /// favourite, chips, tabs, what describes it and its facts; its actions
     /// stay in view below.
     pub(super) fn catalog_pane<'a>(&'a self, c: &'a Catalog) -> Element<'a, Message> {
@@ -161,7 +161,7 @@ impl App {
                 body = body.push(tags.wrap());
             }
             body = body.push(horizontal_divider());
-            // The terms' column is as wide as its widest term (the web's `auto` column).
+            // The terms' column is as wide as its widest term.
             let terms = plan
                 .facts
                 .iter()

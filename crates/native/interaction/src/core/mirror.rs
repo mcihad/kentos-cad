@@ -1,4 +1,4 @@
-//! Aynala: the web's `MirrorTool` (`apps/web/src/tools/modifyTools.ts`) on
+//! Aynala: the web's `MirrorTool` on
 //! its `SelectionFirstTool` base ([`crate::modify`]), step for step
 //! (docs/adr/0037):
 //!

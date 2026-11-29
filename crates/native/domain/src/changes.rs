@@ -1,5 +1,5 @@
 //! Which objects changed, for readers that follow the document without
-//! rebuilding from it (the web's `touched` event, apps/web/src/model/document.ts):
+//! rebuilding from it:
 //! the desktop's geometry store for picking, snapping and window selection
 //! (docs/adr/0029), later the drawing area's layers (CLAUDE.md §4.9).
 //!

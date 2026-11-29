@@ -1,6 +1,6 @@
 //! KentOS: the float methods whose results the platforms' maths libraries
-//! may round differently, through `libm` on every target, so that a native
-//! build and the browser's WASM answer alike bit for bit (docs/adr/0171;
+//! may round differently, through `libm` on every target, so that every
+//! build answers alike bit for bit (docs/adr/0171;
 //! written by scripts/vendor/geographiclib.py).
 
 pub(crate) trait Lm: Sized {

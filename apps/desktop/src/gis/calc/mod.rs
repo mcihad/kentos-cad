@@ -1,4 +1,4 @@
-//! Hesap: the surveying windows (the web's `ui/calc/`, docs/adr/0070,
+//! Hesap: the surveying windows (docs/adr/0070,
 //! 0071): Poligon hesabı ([`traverse`]), Kutupsal alım ([`polar`]), Önden
 //! and Geriden kestirme ([`intersection`]), Aplikasyon ([`stakeout`]),
 //! Vektör oturtma ([`fit`], docs/adr/0156), Koordinat dönüştür
@@ -175,7 +175,7 @@ pub enum Event {
     RasterFit(raster_fit::Event),
 }
 
-/// The windows' state while the app runs (the web's module state).
+/// The windows' state while the app runs.
 #[derive(Debug, Default)]
 pub struct Calc {
     pub open: Option<Window>,
@@ -246,7 +246,7 @@ pub(crate) fn arrow(up: bool) -> Task<Message> {
     operate(find_focused()).map(move |from| event(Event::Arrow(up, from)))
 }
 
-/// An angle already in the project's unit, with its mark (the web's `angleText`).
+/// An angle already in the project's unit, with its mark.
 pub fn angle_text(format: &Format, v: f64) -> String {
     let mark = if format.angle_unit_label() == "°" {
         "°"
@@ -668,7 +668,7 @@ impl App {
         self.calc_show(window);
     }
 
-    /// The report, tab-separated lines, to the system clipboard (the web's `copyReport`).
+    /// The report, tab-separated lines, to the system clipboard.
     /// Cihaza gönder (docs/adr/0169 §4): Aplikasyon's table as an instrument's
     /// coordinate file, the drawing's points with their codes and elevations;
     /// a point typed as Y,X has no name, and the window says so.

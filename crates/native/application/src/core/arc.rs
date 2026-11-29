@@ -1,8 +1,6 @@
-//! `cad.arc.create` v1 (docs/adr/0032): one circular arc on a named layer,
-//! as the document stores it (centre, radius, counter-clockwise from `a0` to
-//! `a1`), as one undo step. The desktop's handler over the native document;
-//! the web's is `apps/web/src/product/arcCreate.ts`. Both pass the shared
-//! cases in `fixtures/commands/v1/cad.arc.create.json`.
+//! `cad.arc.create` v1 (docs/adr/0032): one circular arc on a named layer, as the document stores it (centre, radius,
+//! counter-clockwise from `a0` to `a1`), as one undo step. The desktop's handler over the native document. It passes
+//! the shared cases in `fixtures/commands/v1/cad.arc.create.json`.
 //!
 //! The arc tool computes the arc of each of its methods through the shared
 //! core (`kentos-geometry-core`) and gives the result here.

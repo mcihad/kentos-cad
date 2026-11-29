@@ -13,7 +13,7 @@ fixtures/terrain/v1/cases.json'daki adı verilen durumun değerleri), eğriler e
 eklenen çoklu çizgiler fixtures/contours/v1/cases.json'daki durumun eğrileri; köşeleri, kotları, Kot ve
 Tür'ü, ana eğrinin kalınlığı). Kapsam nesnelerin kutusuysa (docs/adr/0535) sonuç kaynağın ızgarasında, kutunun
 değdiği hücrelerdir: hücreler burada afinin tersiyle bulunur (kutunun köşeleri pikselde, tam hücrelere genişletilip
-rastere kırpılarak) ve `rasterOf` bütün rasterin başvurusunun o hücrelerini ister (`window`). Sonucun yeni katmanı kaynağın katmanının hemen üstündedir (`layerAbove`). İki oynatıcı (apps/web/src/processing/surface.test.ts,
+rastere kırpılarak) ve `rasterOf` bütün rasterin başvurusunun o hücrelerini ister (`window`). Sonucun yeni katmanı kaynağın katmanının hemen üstündedir (`layerAbove`). İki oynatıcı (
 crates/native/processing/tests/surface.rs) çizimi açar, aracı ev sahibinin dosyalarıyla çalıştırır
 (rasterler `rasters`'ın dosyalarından okunur, sonuçlar bellekte toplanır) ve sonucu bunlarla karşılaştırır.
 """

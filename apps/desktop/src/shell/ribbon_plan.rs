@@ -7,7 +7,7 @@
 
 use crate::layout_plan::QUICK_ACCESS;
 
-/// The ribbon's words (the web's `RIBBON_TEXTS`).
+/// The ribbon's words.
 pub(crate) mod texts {
     pub(crate) const QUICK_ACCESS: &str = "Hızlı erişim";
     pub(crate) const CUSTOMIZE: &str = "Hızlı erişimi özelleştir";
@@ -180,7 +180,7 @@ pub(crate) fn ribbon_menu() -> Vec<Row> {
 }
 
 /// One choice of a split button: a tool, or a tool started with one of its
-/// methods (the web's `SplitEntry`).
+/// methods.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct SplitEntry<'a> {
     pub command: &'a str,

@@ -6,8 +6,7 @@ Without --check: writes the cases' values (a layer's time setting, a scenario, a
 with the verdict of tools/kcad/kcad.py's own copy of the rules; a case's words (`problem`) are the contract's and Rust
 writes them (`KENTOS_WRITE_TEMPORAL_RULES=1 cargo test -p kentos-contracts --test all temporal_rules`), words already in
 the file are kept. With --check: the reader written from the specification refuses exactly the cases the contract gives
-words for. Rust (crates/shared/contracts/tests/all/temporal_rules.rs) and TypeScript
-(apps/web/src/model/temporalRules.test.ts) give the same words.
+words for. Rust (crates/shared/contracts/tests/all/temporal_rules.rs) gives the same words.
 
     python3 scripts/fixtures/temporal_rules_cases.py [--check]
 """
@@ -117,8 +116,8 @@ def build(old):
         "note": "The rules of a layer's time setting, a scenario and the layer tree's scenarios (docs/adr/0210 §2), each case with "
         "the contract's words; null where the value is one. scripts/fixtures/temporal_rules_cases.py writes the values from the ADR "
         "and checks the verdicts with tools/kcad/kcad.py's own copy of the rules; Rust "
-        "(crates/shared/contracts/tests/all/temporal_rules.rs, KENTOS_WRITE_TEMPORAL_RULES=1 writes the words) and TypeScript "
-        "(apps/web/src/model/temporalRules.test.ts) give the same words.",
+        "(crates/shared/contracts/tests/all/temporal_rules.rs, KENTOS_WRITE_TEMPORAL_RULES=1 writes the words) gives the "
+        "same words.",
     }
     for group, cases, problem in (
         ("times", TIMES, kcad.layer_time_problem),

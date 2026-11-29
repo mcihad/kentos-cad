@@ -8,7 +8,7 @@
 //! benzer, boş as a test, `^`, the new functions) the reference never had:
 //! there the column engine is held to one object at a time, its own tree
 //! walker, and `fixtures/expression/v2/language.json` holds the values.
-//! The generator is the web's (`apps/web/src/model/expression/cases.ts`),
+//! The generator is the web's,
 //! with text outside the Basic Multilingual Plane (emoji) and Greek sigmas
 //! added, and numbers that are not finite among the geometry values.
 //!

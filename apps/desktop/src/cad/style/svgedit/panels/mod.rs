@@ -1,4 +1,4 @@
-//! The SVG editor's right column, in tabs (the web's `svgProps.ts`):
+//! The SVG editor's right column, in tabs:
 //! Özellikler (with nothing selected the canvas; with a selection its paint,
 //! stroke and look, box, geometry, path operations, order and selection
 //! helpers; the node tool's box and the polygon tool's settings on top while
@@ -60,7 +60,7 @@ pub fn with_room<T>(room: f32, build: impl FnOnce() -> T) -> T {
 /// A segmented control (`liveSeg`, KentOS UI's `Segmented` look): the
 /// value's segment lit (none when mixed). The parts share the width equally
 /// while every name fits its part on one line; else each part's share follows
-/// its name (the web's `flex: 1` with `white-space: nowrap`), with narrower
+/// its name, with narrower
 /// sides when even that is too wide. A larger text neither breaks a name in
 /// two (“Satır-sütun”) nor pushes the last part out of the column (“Matris”).
 pub fn seg<'a>(

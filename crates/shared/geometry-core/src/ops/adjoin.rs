@@ -1,9 +1,8 @@
 //! Bitişik alan and the overlap control (docs/adr/0162): a new area less
 //! the neighbours it overlaps (`Neighbours::avoid`, §2), the region a
 //! drawn path closes with them (`Neighbours::fill`, §3) and, with Topoloji
-//! on, the corners it shares with them (`junctions`, §4). The web reaches
-//! it through WASM (`AdjoinWork`; ops `adjoinAvoid`, `adjoinFill`,
-//! `adjoinJunctions`); the independent reference is
+//! on, the corners it shares with them (`junctions`, §4). The independent
+//! reference is
 //! `scripts/fixtures/adjoin_cases.py`.
 
 use crate::api::Op;

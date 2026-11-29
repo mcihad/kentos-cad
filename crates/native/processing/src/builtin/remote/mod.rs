@@ -1,4 +1,4 @@
-//! Uzaktan algılama (docs/adr/0242; the web's `builtin/remote/`): Bant
+//! Uzaktan algılama (docs/adr/0242): Bant
 //! birleştir, Bantlara ayır, Spektral indis, Denetimli ve Denetimsiz
 //! sınıflandırma, Değişim tespiti and Görüntü birleştirme (a raster beside
 //! the first input, its object right above the first input's layer) and

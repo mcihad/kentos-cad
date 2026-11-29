@@ -1,4 +1,4 @@
-//! Fillet and chamfer (`apps/web/src/model/ops/fillet.ts`): two lines joined by a
+//! Fillet and chamfer: two lines joined by a
 //! tangent arc or a straight cut, and the same at a corner of a path.
 
 use crate::api::Op;
@@ -348,7 +348,7 @@ pub fn corner_in_path(e: &Shape, index: usize, op: &CornerOp) -> Result<Geometry
 }
 
 /// Every corner of a closed ring rounded (`radius`) or cut (`d1`, `d2`):
-/// the rectangle tool's corner style (`RectangleTool`, AutoCAD RECTANG's
+/// the rectangle tool's corner style (`RectangleTool`, Dikdörtgen's
 /// Fillet and Chamfer; docs/adr/0032). Corners are done last first, so the
 /// ones still to do keep their indices. The first corner that cannot be done
 /// answers with its reason, and nothing of the others is kept.

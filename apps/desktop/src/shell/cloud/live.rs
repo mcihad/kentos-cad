@@ -1,5 +1,5 @@
 //! A database project's autosave and device draft (docs/adr/0041, 0040),
-//! with the web's timing (apps/web/src/app/cloud/sync.ts):
+//! with the web's timing:
 //!
 //! - an edit is sent 1 s after the last one, and at most 5 s after the
 //!   first one waiting; the next batch, a resent command and Ctrl+S go at once;
@@ -25,11 +25,11 @@ use kentos_domain::Uuid;
 use crate::app::{App, Message};
 use crate::cloud::Event;
 
-/// An edit waits this long for the next one (the web's `debounceMs`).
+/// An edit waits this long for the next one.
 pub const DEBOUNCE: Duration = Duration::from_millis(1000);
-/// And at most this long after the first one waiting (the web's `maxDelayMs`).
+/// And at most this long after the first one waiting.
 pub const MAX_WAIT: Duration = Duration::from_millis(5000);
-/// The device draft is written this long after an edit (the web's `DRAFT_MS`).
+/// The device draft is written this long after an edit.
 pub const DRAFT_DELAY: Duration = Duration::from_millis(300);
 
 /// What was said once while this project is open.
@@ -519,7 +519,7 @@ impl App {
     }
 }
 
-/// What the command line says when sending stops (the web's words); an
+/// What the command line says when sending stops; an
 /// ended project is said by `ended` (follow.rs).
 fn stopped(sync: &ProjectSync, failure: &ApiFailure) -> (bool, String) {
     let text = match sync.state() {

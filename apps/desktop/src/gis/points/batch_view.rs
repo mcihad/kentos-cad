@@ -162,7 +162,7 @@ impl fmt::Display for Kept {
 }
 
 /// Tutulan's hint: whose point each choice keeps after İçe aktar (the
-/// file's points are last), and what Ortalaması moves (the web's `keptHint`).
+/// file's points are last), and what Ortalaması moves.
 pub fn kept_hint(imported: bool, follow: bool) -> &'static str {
     match (imported, follow) {
         (true, true) => {

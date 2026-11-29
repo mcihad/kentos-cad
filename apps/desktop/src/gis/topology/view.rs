@@ -1,4 +1,4 @@
-//! Topoloji's view (docs/adr/0202 §5; the web's `TopologyPanel`): the bar
+//! Topoloji's view (docs/adr/0202 §5): the bar
 //! (Denetle, Kurallar…, Kural, Açık / İstisna / Hepsi; the count, Düzelt ▾
 //! and İstisna yap), a note when the results may be stale or rules were
 //! not checked, and the table of findings.
@@ -34,7 +34,7 @@ fn msg(e: Event) -> Message {
     Message::Gis(gis::Event::Topology(e))
 }
 
-/// The icon of each fix in Düzelt ▾ (the operations they are; the web's `FIX_ICONS`).
+/// The icon of each fix in Düzelt ▾ (the operations they are).
 fn fix_icon(key: &str) -> &'static str {
     match key {
         "subtractFirst" => "areaSubtract",
@@ -111,7 +111,7 @@ impl App {
         let outside = self.topology_sources_changed();
         let shown = self.topology_shown();
         let chosen = &self.gis.topology.selected;
-        // The bar on one line where it fits, else its end on a second (the web's wrapping bar).
+        // The bar on one line where it fits, else its end on a second.
         let bar = iced::widget::responsive(move |room| self.topology_bar(room.width))
             .height(Length::Shrink);
 

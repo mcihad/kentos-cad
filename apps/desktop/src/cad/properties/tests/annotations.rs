@@ -322,9 +322,8 @@ pub(super) fn text_box(_app: &App, t: &TextEntity) -> Vec<[i64; 2]> {
         .collect()
 }
 
-/// Öznitelikler's Hiza, Genişlik çarpanı and Zemin (docs/adr/0145 §6): one
-/// text's values, the twelve points with their pictures; the web's are
-/// apps/web/src/ui/properties/textRows.test.ts.
+/// Öznitelikler's Hiza, Genişlik çarpanı and Zemin (docs/adr/0145 §6): one text's values, the twelve points with their
+/// pictures.
 #[test]
 fn a_texts_rows_show_its_alignment_width_factor_and_mask() {
     let mut app = objects();

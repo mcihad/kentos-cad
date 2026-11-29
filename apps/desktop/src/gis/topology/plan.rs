@@ -11,7 +11,7 @@ use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::ops::topology_rules::{Finding, Kind, MeasureKind};
 use kentos_interaction::Format;
 
-/// The tab's words (the web's `TOPOLOGY_TEXTS`).
+/// The tab's words.
 pub mod texts {
     pub const CHECK: &str = "Denetle";
     pub const CHECK_HINT: &str = "Projenin topoloji kurallarını çizimde denetler; bulgular tabloda, satıra tıklamak bulguya gider.";

@@ -1,5 +1,5 @@
 //! The cloud API over HTTP (docs/adr/0040): the routes the web's
-//! `HttpCloudApi` uses (apps/web/src/app/cloud/api.ts), for the desktop.
+//! `HttpCloudApi` uses, for the desktop.
 //!
 //! - **Signing in** with a local account's login and password. The server's
 //!   session token is kept in memory only, never written to a file or a log
@@ -43,9 +43,9 @@ mod portal;
 
 pub use portal::DossierQuery;
 
-/// How long an ordinary request may take (the web's too).
+/// How long an ordinary request may take.
 const TIMEOUT: Duration = Duration::from_secs(30);
-/// A health check's patience (the web's 4 s).
+/// A health check's patience.
 const HEALTH_TIMEOUT: Duration = Duration::from_secs(4);
 /// How long a file's bytes may take either way (the server's upload limit, docs/adr/0031).
 pub const FILE_TIMEOUT: Duration = Duration::from_secs(600);
@@ -491,7 +491,7 @@ impl Cloud {
     }
 
     /// Whether the server answers and which build and contracts it speaks
-    /// (`GET /v1/health`), within a few seconds (the web's `ServerStatus`).
+    /// (`GET /v1/health`), within a few seconds.
     pub fn health(&self) -> impl Future<Output = Result<Health, ApiFailure>> + Send + 'static {
         let url = self.inner.url("/v1/health");
         self.call(move |inner| async move {

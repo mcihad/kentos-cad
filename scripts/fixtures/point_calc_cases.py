@@ -23,9 +23,7 @@ reflected end points; its own arc length by quadrature). The core walks a
 curve along chords within 0.1 mm of it (docs/adr/0149 §5.3), so a curve's
 case holds to 0.1 mm (`tolerance`), the others to 10⁻⁷ m.
 
-The core runs the cases natively and through WASM
-(crates/shared/geometry-core/tests/all/point_calc.rs,
-apps/web/src/tools/pointCalcExtras.wasm.test.ts).
+The core runs the cases on every platform (crates/shared/geometry-core/tests/all/point_calc.rs).
 
     python3 scripts/fixtures/point_calc_cases.py          # write
     python3 scripts/fixtures/point_calc_cases.py --check  # compare

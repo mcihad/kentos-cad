@@ -187,7 +187,7 @@ impl<'a, Message: Clone + 'a> Select<'a, Message> {
         }
     }
 
-    /// The box's own label before the chosen value, muted (the web's dropdown label: “Katman  Taslak ▾”): a bar
+    /// The box's own label before the chosen value, muted: a bar
     /// needs no label beside it.
     pub fn prefix(mut self, prefix: impl Into<String>) -> Self {
         self.prefix = Some(prefix.into());

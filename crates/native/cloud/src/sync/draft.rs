@@ -1,5 +1,5 @@
 //! The device draft of an open database project (docs/adr/0040), as the web
-//! keeps it (apps/web/src/app/cloud/drafts.ts, syncRestore.ts; CLAUDE.md
+//! keeps it (syncRestore.ts; CLAUDE.md
 //! §21.3): what is not sent yet, and the command on its way with its
 //! idempotency key, written on this device as edits happen, so a crash or a
 //! lost connection loses nothing and a command whose answer was lost is
@@ -44,7 +44,7 @@ use super::blocks::{block_key, renamed_block_text, takes};
 use super::remote::{is_layer, tree_ids, with_nodes_from};
 use super::{Conflict, Inflight, Meta, PROJECT_KEY, Planned, PlannedBlock, ProjectSync, SaveState};
 
-/// The draft format this code writes (the web's `DRAFT_VERSION`).
+/// The draft format this code writes.
 pub const DRAFT_VERSION: u32 = 2;
 
 /// One object's unsent state: what it should become (`None`: deleted) and

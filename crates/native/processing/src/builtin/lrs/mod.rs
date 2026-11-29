@@ -1,4 +1,4 @@
-//! Doğrusal referans (docs/adr/0224 §5; the web's `builtin/lrs/`): routes
+//! Doğrusal referans (docs/adr/0224 §5): routes
 //! made and calibrated, events shown and overlaid, objects located along
 //! routes, measures extracted. The routes' rules are the geometry core's
 //! (`ops::lrs`); what the tools share is here: a route of an object, the

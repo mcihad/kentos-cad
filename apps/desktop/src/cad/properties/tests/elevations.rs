@@ -383,7 +383,7 @@ fn an_object_on_a_locked_layer_names_its_elevations_without_a_cell_to_edit() {
 }
 
 /// Several objects: a Kot row among what they share, over every vertex of them all as one list
-/// (the web's row): the value when every vertex has it, `kot yok` when none has one, else Çeşitli.
+///: the value when every vertex has it, `kot yok` when none has one, else Çeşitli.
 #[test]
 fn several_objects_show_their_elevation_only_when_every_vertex_has_the_same() {
     let mut app = objects();

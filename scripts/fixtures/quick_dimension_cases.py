@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Independent reference of Hızlı ölçü (docs/adr/0147 §7).
 
-Writes fixtures/dimension/v1/quick.json from the rules alone, with Python's
-standard library and no KentOS code: for a selection of lines, polylines and
-areas, the cursor and an optional typed distance, the dimensions Hızlı ölçü
-writes. The geometry core (`geom::dimension::quick::quick_dimensions`) must
-give the same within 1e-9 m on both platforms
-(crates/shared/geometry-core/tests/all/dimensions.rs; the web through its WASM).
+Writes fixtures/dimension/v1/quick.json from the rules alone, with Python's standard library and no KentOS code: for a
+selection of lines, polylines and areas, the cursor and an optional typed distance, the dimensions Hızlı ölçü writes.
+The geometry core (`geom::dimension::quick::quick_dimensions`) must give the same within 1e-9 m on both platforms
+(crates/shared/geometry-core/tests/all/dimensions.rs;).
 
 The rules:
 

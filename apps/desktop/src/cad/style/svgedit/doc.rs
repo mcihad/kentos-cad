@@ -1,4 +1,4 @@
-//! The SVG editor's drawing (the web's `SvgDoc`, `style/svg/svgModel.ts`):
+//! The SVG editor's drawing:
 //! a canvas and its shapes back to front, the symbol's intended width in
 //! mm, the preview's paper and the editor's guides. Shapes stay the SVG
 //! core's JSON objects (`Obj`), field for field and in order, so what the
@@ -198,7 +198,7 @@ pub fn shape_name(s: &Obj) -> String {
     kind_name(s.kind()).to_owned()
 }
 
-/// Whether two shapes are the same field for field (the web's JSON comparison).
+/// Whether two shapes are the same field for field.
 pub fn same(a: &Obj, b: &Obj) -> bool {
     let mut x = String::new();
     let mut y = String::new();

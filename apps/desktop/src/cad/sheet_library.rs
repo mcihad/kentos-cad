@@ -18,7 +18,7 @@
 //!
 //! The lists show the signed-in account's copies; without a session (the
 //! program started offline) the last account's (`cloud.account`), so they
-//! can be used; after a sign-out in this session, none (the web's).
+//! can be used; after a sign-out in this session, none.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -46,7 +46,7 @@ use kentos_sheet_ui::{Library, LibraryAccount, LibraryEvent, LibraryRequest, Sto
 use crate::app::{App, Message};
 use crate::cloud::copy::Link;
 
-/// The waits before a sync that could not reach the server runs again (the web's `RETRY_MS`).
+/// The waits before a sync that could not reach the server runs again.
 const RETRY: [Duration; 4] = [
     Duration::from_secs(5),
     Duration::from_secs(15),
@@ -219,7 +219,7 @@ pub fn ticks() -> impl Stream<Item = Message> {
     ticks
 }
 
-/// A refusal as the share window says it (the web's `failureText`): what failed, then why.
+/// A refusal as the share window says it: what failed, then why.
 fn failure_text(e: &ApiFailure, failed: &str) -> String {
     format!("{failed}: {}", failure_why(e))
 }

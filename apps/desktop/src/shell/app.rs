@@ -200,7 +200,7 @@ pub enum Picker {
     /// The system's file dialog (`rfd`).
     #[default]
     Dialog,
-    /// This file, without asking: the trace player's (the web runner's picker).
+    /// This file, without asking: the trace player's.
     File(PathBuf),
 }
 
@@ -484,7 +484,7 @@ pub struct App {
     pub document: Option<Document>,
     pub tab: &'static str,
     /// The contextual Seçim tab is the one shown, while something is
-    /// selected; an empty selection gives the ribbon back to `tab` (the web's).
+    /// selected; an empty selection gives the ribbon back to `tab`.
     pub ribbon_context: bool,
     /// The contextual tab the selection opens, kept by the selection's and
     /// the drawing's change counts (docs/adr/0622 §4): the view asks it often.
@@ -541,7 +541,7 @@ pub struct App {
     pub asked: crate::asked::Asked,
     pub(crate) text_field_select: bool,
     pub(crate) text_field_release: bool,
-    /// Öznitelikler's closed sections, by id, while the app runs (the web's `collapsed`).
+    /// Öznitelikler's closed sections, by id, while the app runs.
     pub(crate) props_closed: std::collections::HashSet<&'static str>,
     pub(crate) props_groups_closed: std::collections::HashSet<String>,
     /// What the drawing area's overlays send its renderer (shell/gpu_frame.rs, plan/render.md RM-14).
@@ -607,7 +607,7 @@ pub struct App {
     pub spatial: Spatial,
     /// What the drawing tools remember between runs for as long as the app
     /// lives: the last circle radius, the rectangle's rotation and corners, the
-    /// regular polygon's sides (the web's static tool fields, docs/adr/0032).
+    /// regular polygon's sides (docs/adr/0032).
     pub memory: Memory,
     /// The selected objects and the hovered one (session state, not the drawing's).
     pub selection: Selection,

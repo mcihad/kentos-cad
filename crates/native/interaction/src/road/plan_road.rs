@@ -1,5 +1,5 @@
 //! Plan yolu çizimi (docs/adr/0198): the web's `PlanRoadTool`,
-//! `RoadJunctionsTool` and `MedianCloseTool` (`apps/web/src/tools/planRoadTools.ts`).
+//! `RoadJunctionsTool` and `MedianCloseTool`.
 //!
 //! - **Plan yolu** (`planRoad`): the axis clicked (snapping) or typed; Enter
 //!   or a right click ends it. The road is an area `Genişlik` wide around
@@ -66,7 +66,7 @@ const CARRIAGEWAY: &str = "Taşıt yolu";
 /// How finely a preview draws an arc.
 const SEGMENTS: f64 = 96.0;
 
-/// The areas as one object's geometry, the largest first (the web's `oneArea`).
+/// The areas as one object's geometry, the largest first.
 fn area_geometry(areas: &[Area]) -> Option<EntityGeometry> {
     one_area(areas).and_then(|e| edit_geometry(e.shape))
 }

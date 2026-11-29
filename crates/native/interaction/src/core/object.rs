@@ -1,5 +1,5 @@
 //! Birleştir and Patlat: the web's `JoinTool` and `ExplodeTool` on their
-//! `SelectionActionTool` base (`apps/web/src/tools/editTools.ts`), on the
+//! `SelectionActionTool` base, on the
 //! desktop's selection-first base ([`crate::modify`]), step for step
 //! (docs/adr/0047):
 //!
@@ -201,7 +201,7 @@ impl ObjectAction {
         })
     }
 
-    /// Okunur yap (the web's `ReadableTool.run`, docs/adr/0145 §6): the texts
+    /// Okunur yap (docs/adr/0145 §6): the texts
     /// that read upside down, turned half round about their box's middle in
     /// the drawing's typeface, in one step “Okunur yap”.
     fn run_readable(targets: &[Slot], cx: &mut Context<'_>) {
@@ -282,7 +282,7 @@ impl ObjectAction {
         }
     }
 
-    /// The selected objects not on a locked layer, saying how many were left out (the web's `begin`).
+    /// The selected objects not on a locked layer, saying how many were left out.
     pub(crate) fn targets(cx: &mut Context<'_>) -> Vec<Slot> {
         let all: Vec<Slot> = cx
             .selection
@@ -309,7 +309,7 @@ impl ObjectAction {
         editable
     }
 
-    /// Zincir (docs/adr/0161 §2, the web's `JoinTool.joinChain`): the
+    /// Zincir (docs/adr/0161 §2): the
     /// visible lines, arcs and polylines walked from `hit` and joined, by the
     /// command `cad.entities.join` with its chain over the view. Whether a
     /// chain was joined.
@@ -330,7 +330,7 @@ impl ObjectAction {
         Self::write_join(input, cx)
     }
 
-    /// Birleştir (the web's `JoinTool.run`): the command `cad.entities.join`
+    /// Birleştir: the command `cad.entities.join`
     /// with the selection's objects.
     fn run_join(targets: &[Slot], cx: &mut Context<'_>) {
         let doc = &*cx.doc;
@@ -394,7 +394,7 @@ impl ObjectAction {
         true
     }
 
-    /// Patlat (the web's `ExplodeTool.run`) through `cad.entities.explode` (docs/adr/0302): the pieces are the
+    /// Patlat through `cad.entities.explode` (docs/adr/0302): the pieces are the
     /// command's; an item of an associative array explodes its whole array.
     fn run_explode(targets: &[Slot], cx: &mut Context<'_>) {
         let input = Self::explode_input(targets, cx);

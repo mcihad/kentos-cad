@@ -1,5 +1,5 @@
 //! Where Raster ekle puts a raster (docs/adr/0204 §1, §8), one rule for both
-//! platforms (the web through its raster worker): a raster placed by its
+//! platforms: a raster placed by its
 //! file (GeoTIFF) or its world file goes where they say when its system is
 //! the project's; one whose system is another's is refused (no reprojection;
 //! docs/adr/0046); one whose system is not known goes there only when the

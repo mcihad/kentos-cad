@@ -1,10 +1,7 @@
-//! Geometri işlemleri (docs/adr/0201) against the independent reference in
-//! `fixtures/geoprocess/v1/cases.json` (`scripts/fixtures/geoprocess_cases.py`,
-//! no KentOS code): Tampon's pieces (closed-form areas, places inside and
-//! outside), Kes, the overlays, Birleştir, the problems Geçerliliği denetle
-//! finds and where, Onar, Sadeleştir, Koordinat sistemine dönüştür (PROJ's
-//! vertices) and Alan oranıyla paylaştır; by name, as the web calls them
-//! through WASM (`ops::geoprocess::calls`, `ops::statistics::apportion`).
+//! Geometri işlemleri (docs/adr/0201) against the independent reference in `fixtures/geoprocess/v1/cases.json`
+//! (`scripts/fixtures/geoprocess_cases.py`, no KentOS code): Tampon's pieces (closed-form areas, places inside and
+//! outside), Kes, the overlays, Birleştir, the problems Geçerliliği denetle finds and where, Onar, Sadeleştir,
+//! Koordinat sistemine dönüştür (PROJ's vertices) and Alan oranıyla paylaştır; by name.
 
 use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::api::run_named;

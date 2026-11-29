@@ -1,4 +1,4 @@
-//! A layer's one-line summary in the designer's list (the web's `summary`).
+//! A layer's one-line summary in the designer's list.
 
 use kentos_style_core::js::number;
 use serde_json::Value;

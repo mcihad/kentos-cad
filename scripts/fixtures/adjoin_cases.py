@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Independent reference of Bitişik alan and the overlap control (docs/adr/0162).
 
-Writes fixtures/adjoin/v1/cases.json from the ADR's rules alone, with
-Python's standard library (and mpmath for the arc cases), no KentOS code.
-The geometry core (`ops::adjoin`, crates/shared/geometry-core/tests/adjoin.rs)
-and the web through its WASM (apps/web/src/model/ops/adjoin.test.ts) must
-give the same: a vertex that is an input vertex bit for bit, any other
-within 1e-9 m; bulges within 1e-12; areas within 1e-9 relative.
+Writes fixtures/adjoin/v1/cases.json from the ADR's rules alone, with Python's standard library (and mpmath for the arc
+cases), no KentOS code. The geometry core (`ops::adjoin`, crates/shared/geometry-core/tests/adjoin.rs) must give the
+same: a vertex that is an input vertex bit for bit, any other within 1e-9 m; bulges within 1e-12; areas within 1e-9
+relative.
 
 avoid(area, neighbours) (§2): the neighbours whose inside meets the new
 area's inside, by their places, and the new area less them. When none does,

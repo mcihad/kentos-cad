@@ -1,5 +1,5 @@
 //! A dimension's rows of docs/adr/0147 §7 in Öznitelikler, for one dimension
-//! or the dimensions of a selection (the web's `dimensionRows.ts`): Zemin; its
+//! or the dimensions of a selection: Zemin; its
 //! lines' colours, weights and types and its value's colour (docs/adr/0205
 //! §6); an ordinate's Koordinat (Y or X); a slope's two elevations; an arc
 //! length's radius and angle, shown only. Each row is the dimensions' common
@@ -21,7 +21,7 @@ const OBJECT_COLOR: &str = "Nesnenin rengi";
 /// A line's weight when its look names none.
 const HAIRLINE: &str = "Kılcal";
 
-/// A colour's name among the line colours, else its value (the web's `lineColorName`).
+/// A colour's name among the line colours, else its value.
 pub(crate) fn line_color_name(v: Option<&str>) -> String {
     match v {
         None => OBJECT_COLOR.to_owned(),
@@ -179,7 +179,7 @@ fn type_row(
     Row::text(label, text).editor((!locked).then_some(editor))
 }
 
-/// The value every dimension has, or none when they differ (NaN never matches, as the web's `===`).
+/// The value every dimension has, or none when they differ (NaN never matches).
 fn common<T: PartialEq>(
     dims: &[&DimensionEntity],
     of: impl Fn(&DimensionEntity) -> T,

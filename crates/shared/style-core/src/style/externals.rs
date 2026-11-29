@@ -2,7 +2,7 @@
 //! condition, a category's or a class's value, a data-defined symbol. The host registers which functions there are and
 //! what answers them; a drawing never waits: the host's answers are the ones it already has, an answer it does not
 //! have yet is empty and asked in the background, and when answers come it builds the layers calling them again
-//! ([`answers_generation`]). Without a host (the web, a headless run) there are none and such a call does not compile.
+//! ([`answers_generation`]). Without a host there are none and such a call does not compile.
 //! The host's one registry is the expression engine's (`kentos_expression::external::set_host`): labels, filters and
 //! forms read it too.
 

@@ -1,8 +1,6 @@
-//! What every create command checks after its own input (docs/adr/0022,
-//! 0027): the expected revision, then the layer; and how it writes. The
-//! codes, paths and messages are the same for every command, so the shared
-//! cases of each (`fixtures/commands/v1`) hold them the same way. The web's
-//! counterpart is `apps/web/src/product/checks.ts`.
+//! What every create command checks after its own input (docs/adr/0022, 0027): the expected revision, then the layer;
+//! and how it writes. The codes, paths and messages are the same for every command, so the shared cases of each
+//! (`fixtures/commands/v1`) hold them the same way.
 
 use std::collections::{BTreeMap, HashSet};
 
@@ -1168,7 +1166,7 @@ pub(crate) fn is_blank(text: &str) -> bool {
 }
 
 /// A persistent id as the contract writes it: lowercase hexadecimal with
-/// hyphens, 8-4-4-4-12 (the web's `isUuid`).
+/// hyphens, 8-4-4-4-12.
 pub(crate) fn is_uid_text(text: &str) -> bool {
     let bytes = text.as_bytes();
     bytes.len() == 36

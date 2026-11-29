@@ -1,9 +1,7 @@
-//! File exchange (CLAUDE.md §9.7, §14): what the format readers and writers
-//! of `crates/shared/formats` take and give. The browser runs them in a Web Worker
-//! (the `kentos-formats-wasm` module); the server's import job will run the
-//! same code natively. Coordinates are float64 exactly as the file wrote
-//! them, converted to metres only by the explicit unit/reference policy;
-//! no display rounding or implicit reprojection (§5, §23).
+//! File exchange (CLAUDE.md §9.7, §14): what the format readers and writers of `crates/shared/formats` take and give.
+//! The browser runs them in a Web Worker; the server's import job will run the same code natively. Coordinates are
+//! float64 exactly as the file wrote them, converted to metres only by the explicit unit/reference policy; no display
+//! rounding or implicit reprojection (§5, §23).
 
 use std::collections::BTreeMap;
 
@@ -15,7 +13,7 @@ use crate::entity::{BlockDefinition, Entity, Vec2};
 use crate::identity::EntityId;
 use crate::layer::LineType;
 
-/// Version of this boundary; the WASM module reports the one it was built with.
+/// Version of this boundary.
 /// 2: `writeDxf` (`DxfWriteInput`), and the reader takes back KentOS's DXF data.
 /// 3: dimensions are written as DXF dimensions (`dimensionValues`) and read back.
 /// 4: `v1Identities`, the persistent ids of a v1 drawing's objects (`identity`, docs/adr/0014).
@@ -123,7 +121,7 @@ use crate::layer::LineType;
 ///    (opacity, blending mode, the mask of its labels and markers).
 /// 54: address data (docs/adr/0229 §2): `.kcad` document schema 42, the settings'
 ///    `addressLocators` (a project's doors', streets' and areas' layers and fields). The web's copy
-///    (`apps/web/src/io/version.ts`) stays 53 while the web is paused (docs/adr/0228).
+/// stays 53 while the web is paused (docs/adr/0228).
 /// 55: associative dimensions (docs/adr/0249 §4): `.kcad` document schema 43, a dimension's `refs`
 ///    (the places on objects its points `a`, `b` and `c` follow; the typed columns' dimension
 ///    `REFS` flag). The web's copy stays 53 while the web is paused.

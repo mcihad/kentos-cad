@@ -1,4 +1,4 @@
-//! Form patches turned into layers (the web's `applyPatch`), and the
+//! Form patches turned into layers, and the
 //! JavaScript values the TypeScript leaned on: whole numbers written without
 //! a point, truthiness, a template's text, `Number()`.
 

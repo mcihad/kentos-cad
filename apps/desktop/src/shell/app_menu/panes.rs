@@ -137,7 +137,7 @@ impl App {
         }
     }
 
-    /// Where Kaydet writes (the web's `saveWhere`).
+    /// Where Kaydet writes.
     pub(super) fn save_where(&self) -> String {
         let Some(doc) = &self.document else {
             return "Açık çizim yok".to_owned();
@@ -175,7 +175,7 @@ impl App {
         }
     }
 
-    /// The cloud row's line (the web's `cloudLine`).
+    /// The cloud row's line.
     pub(super) fn cloud_line(&self) -> String {
         let Some(me) = &self.cloud.me else {
             return "Giriş yapın, projelerinizi açın ve paylaşın".to_owned();

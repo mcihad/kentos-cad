@@ -1,5 +1,5 @@
 //! İzle's graph of the visible line work (docs/adr/0161 §1, §5) for the
-//! path tools: the web's `VisibleTrace` (`apps/web/src/tools/visibleTrace.ts`).
+//! path tools: the web's `VisibleTrace`.
 //! It is built once and rebuilt only when the view or the drawing changes,
 //! as the faces are (`faces.rs`).
 

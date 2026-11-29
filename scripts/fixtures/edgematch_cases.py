@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Independent reference of Kenar eşleme (docs/adr/0159).
 
-Writes fixtures/fit/v1/edgematch.json from the ADR's rules alone, with
-mpmath at 50 digits and no KentOS code. Both platforms find every case's
-links with the shared core (`ops::edgematch`, WASM `edgematchLinks`) and put
-the lines together (`edgematchApply`); they must give the same links, the
-same counts, the same geometry and the same elevations.
+Writes fixtures/fit/v1/edgematch.json from the ADR's rules alone, with mpmath at 50 digits and no KentOS code. Both
+platforms find every case's links with the shared core (`ops::edgematch`) and put the lines together (`edgematchApply`);
+they must give the same links, the same counts, the same geometry and the same elevations.
 
 The rules (docs/adr/0159 §3–§7):
 

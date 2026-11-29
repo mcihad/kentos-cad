@@ -1,4 +1,4 @@
-//! The export window (the web's `svgExport.ts`, Inkscape's Export dialog):
+//! The export window:
 //! a symbol SVG (the colour parameters kept, as the library stores it), a
 //! plain SVG (the preview colours written in, the size in mm, for other
 //! programs) or a PNG at a pixel width or DPI on a transparent or paper

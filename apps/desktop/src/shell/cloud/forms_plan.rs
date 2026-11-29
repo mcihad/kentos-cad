@@ -1,5 +1,5 @@
 //! What the catalog's project forms say and decide, apart from their drawing
-//! (the web's app/cloud/formsPlan.ts; docs/adr/0028, 0039, 0112): Proje
+//! (docs/adr/0028, 0039, 0112): Proje
 //! bilgileri, Kopyasını oluştur and a new project in the other storage mode.
 //! Which workspaces a form offers, when its button is on, what it sends and
 //! the lines it writes. The server checks and normalizes every value; the

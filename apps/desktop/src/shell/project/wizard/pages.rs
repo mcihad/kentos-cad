@@ -60,7 +60,7 @@ fn page<'a>(head: Element<'a, Message>, parts: Vec<Element<'a, Message>>) -> Ele
         .into()
 }
 
-/// A card's look (the web's `.wspick__card`, `.wiz__choice`): the field's
+/// A card's look: the field's
 /// ground and a strong edge; the chosen one in the accent.
 fn card(on: bool) -> impl Fn(&Theme, button::Status) -> button::Style {
     move |theme, status| {
@@ -111,7 +111,7 @@ fn check<'a>(on: bool) -> Element<'a, Message> {
         .into()
 }
 
-/// A mark's box (the web's `.wiz__mark`, `.wspick__art`): the panel head's
+/// A mark's box: the panel head's
 /// ground, the accent's when chosen.
 fn mark_box(on: bool) -> impl Fn(&Theme) -> container::Style {
     move |theme| {
@@ -128,7 +128,7 @@ fn mark_box(on: bool) -> impl Fn(&Theme) -> container::Style {
     }
 }
 
-/// The accent as text (the web's `--c-accent-text`).
+/// The accent as text.
 fn accent_text(theme: &Theme) -> text::Style {
     text::Style {
         color: Some(Tokens::of(theme).accent_hover),
@@ -423,7 +423,7 @@ fn heights<'a>(ellipsoidal: bool) -> Element<'a, Message> {
     section("Kotlar", column![ways, label::caption(note)].spacing(6))
 }
 
-/// A card to choose one of (the web's `.wiz__choice`): a mark in its box,
+/// A card to choose one of: a mark in its box,
 /// the name, what it is for and the round mark.
 pub(in crate::shell_layer::project) fn choice_card<'a>(
     mark: Element<'a, Message>,

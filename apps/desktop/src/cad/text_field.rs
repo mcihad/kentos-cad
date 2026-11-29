@@ -1,4 +1,4 @@
-//! The text field over the drawing (the web's `ui/shell/InlineTextEditor.ts`),
+//! The text field over the drawing,
 //! for two things:
 //!
 //! - Yazı: the tool asks for it where the text will start
@@ -12,8 +12,7 @@
 //! press on the drawing or a command from the ribbon or a menu keeps it
 //! first: a click elsewhere with Yazı running keeps this text and opens the
 //! next field there. The field follows the drawing when the view pans or
-//! zooms. It is not turned with the text: Iced's text box does not rotate
-//! (the web turns it with CSS).
+//! zooms. It is not turned with the text: Iced's text box does not rotate.
 
 use std::time::{Duration, Instant};
 
@@ -30,7 +29,7 @@ use crate::app::{App, Message};
 /// The field's widget id: focused when it opens.
 pub const ID: &str = "cizim-yazi-alani";
 
-/// Two presses on the same object closer than this are a double click (the web's 450 ms).
+/// Two presses on the same object closer than this are a double click.
 const DOUBLE_CLICK: Duration = Duration::from_millis(450);
 
 /// An open field.
@@ -84,7 +83,7 @@ impl App {
     }
 
     /// A left press on the drawing with no command running: a second one on
-    /// the same text or dimension soon after opens its field (the web's 450 ms).
+    /// the same text or dimension soon after opens its field.
     pub(crate) fn maybe_edit_text(&mut self, world: Vec2) {
         let Some(doc) = &self.document else {
             return;

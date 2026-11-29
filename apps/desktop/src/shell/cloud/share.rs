@@ -42,14 +42,14 @@ use crate::cloud::plan::{self as catalog_plan, DetailAction};
 use crate::cloud::share_plan::{self as plan, PersonRow, Question, find, invites, people};
 use crate::cloud::uuid;
 
-/// How long typing rests before the finder asks the server (the web's 250 ms).
+/// How long typing rests before the finder asks the server.
 const SEARCH: Duration = Duration::from_millis(250);
 
 /// The fields the window focuses: Kişi ekle's finder and the invitation's address.
 pub const FIND_FIELD: &str = "share-find";
 pub const EMAIL_FIELD: &str = "share-email";
 
-/// The project the window shares (the web's `ProjectTarget`).
+/// The project the window shares.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Target {
     pub tenant_id: String,

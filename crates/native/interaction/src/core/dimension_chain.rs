@@ -13,8 +13,8 @@
 //!
 //! Each click writes one dimension through `cad.dimensions.create`'s `continue`
 //! or `baseline` (docs/adr/0320 §3) as its own undo step (“Ekle”), a linear one
-//! along the base's direction, in the base's style and look (AutoCAD's
-//! DIMCONTINUEMODE 1, docs/adr/0183 §4), the last one the base of the next;
+//! along the base's direction, in the base's style and look
+//! (docs/adr/0183 §4), the last one the base of the next;
 //! its first point follows what its base's does, its second the place it
 //! snapped to. Enter, a quick right click or Esc ends. An undone dimension
 //! takes the run back to where it was. The preview is the command's own
@@ -362,7 +362,7 @@ impl Tool for DimensionChain {
         Flow::Stay
     }
 
-    /// The base is picked by its edge: no snaps then (the web's `EdgePickTool`).
+    /// The base is picked by its edge: no snaps then.
     fn snaps(&self) -> bool {
         !self.choosing
     }

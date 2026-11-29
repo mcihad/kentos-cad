@@ -1,6 +1,4 @@
-//! Paralel kaydır (docs/adr/0191; Netcad's Paralel Kaydır and Alan
-//! Düzeltme (Paralel); the web's `EdgeShiftTool`,
-//! `apps/web/src/tools/edgeShiftTool.ts`): an area's or a polyline's
+//! Paralel kaydır (docs/adr/0191): an area's or a polyline's
 //! straight edge moved parallel to itself, its neighbours lengthened or
 //! shortened to meet it (the core's `ops::edge_shift`). The edge is clicked;
 //! it follows the cursor (the parallel line through the cursor's point,

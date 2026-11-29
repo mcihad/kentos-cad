@@ -1,7 +1,5 @@
-//! What the interface does with the elevations of vertices (docs/adr/0142):
-//! Kot ver, Öznitelikler, the grip's tag, Koordinat oku and the hover card
-//! all read and write them through here, so the desktop says and does one
-//! thing. The web's is `apps/web/src/product/elevationValues.ts`.
+//! What the interface does with the elevations of vertices (docs/adr/0142): Kot ver, Öznitelikler, the grip's tag,
+//! Koordinat oku and the hover card all read and write them through here, so the desktop says and does one thing.
 //!
 //! A vertex without an elevation is `None`, not 0. A point's is its `z`, a
 //! line's its two ends, a polyline's one for each vertex, an area's the outer

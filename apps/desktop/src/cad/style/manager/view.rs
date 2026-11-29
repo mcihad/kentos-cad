@@ -43,7 +43,7 @@ const CARD_MIN: f32 = 132.0;
 const GAP: f32 = 8.0;
 
 /// A card's height: its padding, the picture, the name on two lines and, in
-/// a search, the source's badge under it (the web's `.scard`).
+/// a search, the source's badge under it.
 fn card_height(searching: bool) -> f32 {
     let name = name_height();
     let mut h = 7.0 + PICTURE.1 + 6.0 + name + 8.0 + 2.0;
@@ -463,7 +463,7 @@ fn card<'a>(
         return space().into();
     };
     let symbol = symbol_of_item(item, lib);
-    // The name on two lines at most (the web's line clamp), cut when longer.
+    // The name on two lines at most, cut when longer.
     let name_h = name_height();
     let mut body = Column::new()
         .spacing(6)

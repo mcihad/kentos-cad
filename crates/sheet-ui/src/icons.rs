@@ -1,4 +1,4 @@
-//! The sheet layouts' icons: the web's own (apps/web/src/ui/sheet/icons.ts),
+//! The sheet layouts' icons: the web's own,
 //! drawn from the same SVG text by the KentOS UI icon set's rule (20×20,
 //! `currentColor`, 1.4 px round strokes), so both platforms show the same
 //! pictures. The existing icons (select, pan, text, legend, table, export …)
@@ -204,7 +204,7 @@ pub const BACKWARD: Icon = Icon::Svg(
     r#"<rect x="3.5" y="3.5" width="9" height="8" rx=".5"/><path d="M15 8.5v8m-2.5-2.5L15 16.5l2.5-2.5"/>"#,
 );
 
-// The template gallery's actions and sections (apps/web/src/ui/icons.ts).
+// The template gallery's actions and sections.
 pub const CLOUD: Icon = Icon::Svg(
     r#"<path d="M6 15.5a3.5 3.5 0 0 1-.4-7A4.8 4.8 0 0 1 14.8 7a3.3 3.3 0 0 1-.3 8.5z"/><path d="M10 9v4.6M7.9 11.6 10 13.7l2.1-2.1"/>"#,
 );
@@ -226,13 +226,13 @@ pub const STYLES: Icon = Icon::Svg(
     r#"<path d="M10 3a7 7 0 1 0 0 14c1 0 1.5-.8 1.2-1.6-.4-1 .2-2 1.3-2H14a3.5 3.5 0 0 0 3.5-3.5C17.5 6 14.1 3 10 3z"/><circle cx="6.6" cy="9.2" r=".9"/><circle cx="8.9" cy="6.2" r=".9"/><circle cx="12.6" cy="6.6" r=".9"/>"#,
 );
 
-/// Seçime ekle / çıkar (the item tree's menu; the web's tree has no such row): the pointer with ±.
+/// Seçime ekle / çıkar (the item tree's menu): the pointer with ±.
 pub const SELECT_TOGGLE: Icon = Icon::Svg(
     r#"<path d="M4 3.2 13 8.7l-4 1.1-2.1 3.9z"/><path d="M15 10.8v4M13 12.8h4M13 16.8h4" stroke-width="1.2"/>"#,
 );
 
 /// A map's scale and centre from the drawing (docs/adr/0206 §1): the app's
-/// `plotScale`, `zoomExtents` and `target` (apps/web/src/ui/icons.ts).
+/// `plotScale`, `zoomExtents` and `target`.
 pub const PLOT_SCALE: Icon = Icon::Svg(
     r#"<rect x="2.5" y="7.5" width="15" height="5"/><path d="M2.5 7.5h3.75v5H2.5zM10 7.5h3.75v5H10z" fill="currentColor" stroke="none"/><path d="M2.5 15v1.5M10 15v1.5M17.5 15v1.5" stroke-width="1.2"/>"#,
 );

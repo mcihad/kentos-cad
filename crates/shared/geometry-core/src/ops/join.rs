@@ -1,4 +1,4 @@
-//! Join (`apps/web/src/model/ops/join.ts`): lines, arcs and open polylines whose ends
+//! Join: lines, arcs and open polylines whose ends
 //! meet become polylines with arc segments; a chain that returns to its
 //! start becomes a closed polygon. Entities that connect to nothing are
 //! left out.
@@ -233,7 +233,7 @@ pub fn join_entities(list: &[Entity], tol: f64) -> Result<Joined, String> {
     Ok(Joined { groups, skipped })
 }
 
-/// AutoCAD's JOIN (docs/adr/0296): what [`join_entities`] made of `members`
+/// Birleştir (docs/adr/0296): what [`join_entities`] made of `members`
 /// (`joined`) in its simplest kind. A chain of lines on one straight line,
 /// running one way, is that line; a chain of arcs of one circle turning one
 /// way is one arc, or the circle when it closes. Any other chain stays as it

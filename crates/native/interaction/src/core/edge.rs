@@ -1,5 +1,5 @@
 //! What the tools that act on the edge under the cursor share: the web's
-//! `EdgePickTool` (`apps/web/src/tools/edgeTools.ts`) without its DOM side
+//! `EdgePickTool` without its DOM side
 //! (docs/adr/0047).
 //!
 //! - The target is picked by its edge: the nearest object whose edge is
@@ -28,7 +28,7 @@ use crate::outlines;
 use crate::points;
 use crate::tool::{Context, Pointer, Stroke, Tone};
 
-/// The object under the pointer and where the pointer is on it (the web's `hover`).
+/// The object under the pointer and where the pointer is on it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Hover {
     pub slot: Slot,
@@ -41,7 +41,7 @@ pub(crate) fn unlocked(e: &Entity, doc: &Document) -> bool {
     !doc.layers().is_locked(&e.base().layer_id)
 }
 
-/// The object whose edge is under the pointer among those `editable` takes (the web's `pickEdge`).
+/// The object whose edge is under the pointer among those `editable` takes.
 pub(crate) fn pick(
     p: &Pointer,
     cx: &Context<'_>,
@@ -93,7 +93,7 @@ pub(crate) fn pick_said(
 }
 
 /// The pointer moved with no object picked yet: the edge under it is
-/// hovered, highlighted as the select tool highlights (the web's `pointerMove`).
+/// hovered, highlighted as the select tool highlights.
 pub(crate) fn hover(
     p: &Pointer,
     cx: &mut Context<'_>,
@@ -131,7 +131,7 @@ pub(crate) fn write(
 }
 
 /// Cutting open a closed area with holes would lose them: such a tool says
-/// so instead (the web's `refuseHoled`). True when `e` was refused.
+/// so instead. True when `e` was refused.
 pub(crate) fn refuse_holed(e: &Entity, action: &str, cx: &mut Context<'_>) -> bool {
     let Entity::Polygon(p) = e else {
         return false;

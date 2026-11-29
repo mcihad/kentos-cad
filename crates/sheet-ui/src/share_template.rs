@@ -26,7 +26,7 @@ use crate::designer::{Designer, Effect};
 use crate::library::{self, CardSource, LibraryRequest, TemplateAction};
 use crate::message::Message;
 
-/// What the window says (the web's `SHARE_TEMPLATE_TEXTS`, the project window's people texts).
+/// What the window says.
 pub mod texts {
     use kentos_sheet::cloud::TemplateGrantRole;
 
@@ -202,7 +202,7 @@ fn searches(query: &str) -> bool {
 }
 
 impl Designer {
-    /// Why a template cannot be shared now (the web's: only on this device, not the owner's, the cloud away).
+    /// Why a template cannot be shared now.
     fn share_reason(&self, source: CardSource, role: Option<TemplateRole>) -> Option<&'static str> {
         library::action(source, role, self.library.can(), TemplateAction::Share).reason
     }

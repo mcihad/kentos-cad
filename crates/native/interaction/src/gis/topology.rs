@@ -1,8 +1,7 @@
 //! Topolojik temizlik (docs/adr/0148): line work and area outlines put right
 //! within a tolerance the user gives, shown first and written in one undo
-//! step. The finding is the shared core's (`topology_clean`); the web's tool
-//! is `apps/web/src/tools/topologyTool.ts`, and both play
-//! `fixtures/interaction/v1/topology.json`.
+//! step. The finding is the shared core's (`topology_clean`); the tool
+//! plays `fixtures/interaction/v1/topology.json`.
 //!
 //! - **Scope**, taken when it starts (§2): the selection, else every object
 //!   on a visible, unlocked layer. The other objects on visible layers are
@@ -50,7 +49,7 @@ pub const FIRST_WORKS: TopoWorks = kentos_native_application::topology_clean::FI
 const LEAST: f64 = 1e-6;
 /// The changes marked at most.
 const MAX_MARKS: usize = 2000;
-/// The marks, logical pixels (the web's `ringMark` and `markVertices`).
+/// The marks, logical pixels.
 const RING_PX: f32 = 5.0;
 const CROSS_PX: f32 = 3.5;
 /// Where a moved vertex was.
@@ -162,7 +161,7 @@ impl Topology {
 
     /// Says the finding when it changed, so the history and the status bar
     /// keep the current one; when the tool starts, with its scope and what
-    /// to do (the web's `tell`).
+    /// to do.
     fn tell(&mut self, cx: &mut Context<'_>, scope: Option<String>) {
         let Some(plan) = &self.plan else { return };
         let f = cx.format();
@@ -323,7 +322,7 @@ fn tag_lines(plan: &Plan, f: &Format) -> Vec<String> {
 /// new one in the accent; at every change a mark of fixed size: a ring for
 /// a vertex joined or an end moved onto a line (a small ring where it was
 /// and a fine dashed line from there), a green ring and the piece added for
-/// an end extended, a struck ring where an end is cut (the web's `draw`).
+/// an end extended, a struck ring where an end is cut.
 fn drawn(doc: &Document, edits: &[(Slot, EntityGeometry)], r: &TopoResult) -> Preview {
     let mut strokes = Vec::new();
     let mut marks = Vec::new();

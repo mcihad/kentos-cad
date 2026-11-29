@@ -1,4 +1,4 @@
-//! Sadeleştir (the web's `builtin/geometry/simplify.ts`; docs/adr/0201 §7):
+//! Sadeleştir (docs/adr/0201 §7):
 //! Sadeleştir's rule (ADR 0140: a vertex within the tolerance of the chord
 //! that would replace it goes, arc edges stay whole) on areas and polylines,
 //! written with their attributes to the output layer; the report says each

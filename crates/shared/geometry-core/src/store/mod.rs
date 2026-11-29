@@ -1,7 +1,6 @@
 //! A copy of the drawing's objects for the hot paths (docs/adr/0008, S1):
 //! picking, object snap and window selection ask it on every pointer move
-//! instead of walking every object in TypeScript (`apps/web/src/viewport/picking.ts`
-//! is its thin face). It follows the document by object: puts (new objects
+//! instead of walking every object. It follows the document by object: puts (new objects
 //! go last, known ones keep their place) and removals, and whole reloads.
 //! It keeps the document's order because results that tie (two parcels
 //! sharing an edge) are decided by it, as the TypeScript's `Map` order did.
@@ -965,7 +964,7 @@ impl Store {
     }
 
     /// `pieces` at the view's line group (docs/adr/8013): the model's lines (a wall, an opening, a column, a beam, a
-    /// stair, a ramp, a slab, furniture) take the group's share of their pen, as Revit's model line weights go by the view's
+    /// stair, a ramp, a slab, furniture) take the group's share of their pen, as model line weights go by the view's
     /// scale; annotation (a grid, a tag, a view mark, a room's outline and label) keeps its own. Nothing changes at a
     /// share of 1: on a 1:21–1:50 plan, or while every object keeps its own pen.
     fn with_line_group(
@@ -1421,7 +1420,7 @@ impl Store {
 
     /// The objects shown only to snap to (docs/adr/0715 §2): the level under the active one, drawn faint. A click,
     /// a window, a fence or a polygon does not pick them, nor do they bound a hatch or a trim; snaps find them (as
-    /// Revit's underlay with Select underlay elements off, Archicad's Trace Reference).
+    /// an underlay whose elements are not selected).
     pub fn set_unpicked(&mut self, ids: impl IntoIterator<Item = f64>) {
         self.unpicked.clear();
         for id in ids {

@@ -215,7 +215,7 @@ fn walk(nodes: &[Value], above: &[String], out: &mut Vec<(Value, Vec<String>)>) 
 }
 
 /// What another drawing offers, row by row, each marked when this drawing
-/// has the same (the web's `takeRows`).
+/// has the same.
 pub fn take_rows(ours: &Value, theirs: &Value) -> Vec<Row> {
     let folded = |p: &[String]| p.iter().map(|s| exchange::fold(s)).collect::<Vec<_>>();
     let mut rows = Vec::new();
@@ -293,7 +293,7 @@ pub fn take_rows(ours: &Value, theirs: &Value) -> Vec<Row> {
     rows
 }
 
-/// The checked rows as Başka çizimden al's picks (the web's `picksOf`).
+/// The checked rows as Başka çizimden al's picks.
 pub fn picks_of(rows: &[Row], checked: &BTreeSet<String>) -> Picks {
     let of = |s: Section| -> Vec<String> {
         rows.iter()
@@ -551,7 +551,7 @@ impl App {
 
     /// The settings `result` holds, as settings (not an undo step): the
     /// styles, the layer states, the library and, with `units`, the units
-    /// and the scale (the web's `putSettings`).
+    /// and the scale.
     fn put_settings(&mut self, result: &DocumentSnapshotV2, units: bool) {
         let Some(doc) = self.document.as_mut() else {
             return;

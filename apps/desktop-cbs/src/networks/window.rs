@@ -1,4 +1,4 @@
-//! Ağlar (docs/adr/0209 §10; the web's `ui/networks/NetworksDialog.ts`): the
+//! Ağlar (docs/adr/0209 §10): the
 //! project's networks on the left (Yeni ağ, Sil), the chosen one's
 //! definition on the right: its name and kind, edge layers with their
 //! filters, junction layers with their roles, filters and closed expressions,

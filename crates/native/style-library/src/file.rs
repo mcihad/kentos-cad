@@ -1,4 +1,4 @@
-//! The .kstil file (the web's `style/file.ts`, docs/STYLE.md §5): styles to
+//! The .kstil file (docs/STYLE.md §5): styles to
 //! export, import and share. Versioned JSON with the assets its symbols draw
 //! with embedded, so a file is complete on its own. Everything read from a
 //! file is checked (a shared file is untrusted data) and SVG drawings are

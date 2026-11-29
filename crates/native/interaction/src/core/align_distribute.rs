@@ -1,5 +1,5 @@
 //! Hizala ve dağıt (docs/adr/0194 §1): the web's `AlignDistributeTool`
-//! (`apps/web/src/tools/alignDistributeTool.ts`) on the modify tools' base
+//! on the modify tools' base
 //! ([`crate::modify`]):
 //!
 //! - the objects first (or the selection); the method's letter (Sola S,

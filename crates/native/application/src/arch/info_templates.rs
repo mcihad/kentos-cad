@@ -1,11 +1,8 @@
-//! A layer's templates (docs/adr/0225 §6): an action's target and the
-//! information card's title and text, split by the expression core
-//! (`kentos_expression::template`) and their expressions compiled once
-//! (`$sıra` and `$ölçek` refused: a card does not change with a run or the
-//! drawing's scale), then filled for objects with the language's values,
-//! a batch at a time (the label texts' `values`). `cad.layers.info` checks
-//! with them, the Bilgi tool, the actions and the dialog's preview fill with
-//! them. The web's is `apps/web/src/model/infoTemplates.ts`.
+//! A layer's templates (docs/adr/0225 §6): an action's target and the information card's title and text, split by the
+//! expression core (`kentos_expression::template`) and their expressions compiled once (`$sıra` and `$ölçek` refused: a
+//! card does not change with a run or the drawing's scale), then filled for objects with the language's values, a batch
+//! at a time (the label texts' `values`). `cad.layers.info` checks with them, the Bilgi tool, the actions and the
+//! dialog's preview fill with them.
 
 use kentos_commands::Entity;
 use kentos_expression::rows::As;

@@ -9,8 +9,7 @@ from the ADR on their own, not from an implementation's output: a number is
 shown as JavaScript's `String(+n.toFixed(6))` writes it (six decimals of the
 exact binary value, then the shortest text that reads back, never “-0”);
 arithmetic is IEEE double, as Python's floats are, in the rule's order. The
-web (apps/web/src/ui/blocks/attributeTable.test.ts) and the desktop
-(apps/desktop/src/attribute_table.rs) read the file. A definition's alignment
+desktop (apps/desktop/src/gis/attribute_table.rs) reads the file. A definition's alignment
 and width factor (docs/adr/0145) have no cells: a row keeps them as they were.
 """
 import json

@@ -106,7 +106,7 @@ pub fn targets(shown: &[Slot], selected: impl Fn(Slot) -> bool) -> (Vec<Slot>, S
 /// the drawing carry, and the points carrying them in the drawing's order,
 /// for Çift noktaları ayıkla by Aynı ad (İlki keeps the drawing's, Sonuncusu
 /// the file's), with the window's header; none when there are none: no
-/// window (the web's `importTargets`).
+/// window.
 pub fn import_targets(doc: &Document, imported: &[Slot]) -> Option<(Vec<Slot>, String)> {
     fn name_of(e: Option<&Entity>) -> &str {
         match e {
@@ -147,7 +147,7 @@ pub fn import_targets(doc: &Document, imported: &[Slot]) -> Option<(Vec<Slot>, S
 }
 
 /// The names the points would take, in order (none: the point keeps its
-/// own), or why none can be given (the web's `plannedNames`).
+/// own), or why none can be given.
 pub fn planned_names(points: &[&PointEntity], op: &Op) -> Result<Vec<Option<String>>, String> {
     match op {
         Op::Rename { add, prefix } => {
@@ -424,7 +424,7 @@ pub struct Move {
     pub z_changed: bool,
 }
 
-/// Çift noktaları ayıkla's plan (the web's `DedupePlan`): the groups, the
+/// Çift noktaları ayıkla's plan: the groups, the
 /// points removed, the kept ones that move, and the window's summary.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DedupePlan {

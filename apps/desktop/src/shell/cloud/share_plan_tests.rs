@@ -461,7 +461,7 @@ fn the_commands_inputs_failures_and_lines_are_the_webs() {
     for c in items(&f["failures"]) {
         let e = &c["error"];
         let failure = if let Some(plain) = e["plain"].as_str() {
-            // What never came from the server (the web's plain Error).
+            // What never came from the server.
             ApiFailure::new(0, "local", plain)
         } else {
             let status = e["status"].as_u64().expect("a status") as u16;

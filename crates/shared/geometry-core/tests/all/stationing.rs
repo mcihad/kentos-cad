@@ -2,8 +2,7 @@
 //! route's measures (docs/adr/0224 §6, `measureCases`) against the
 //! independent reference in `fixtures/stationing/v1/cases.json`
 //! (`scripts/fixtures/stationing_cases.py`, 50 digits, no KentOS code),
-//! through the op table as the web calls it
-//! (`apps/web/src/tools/stationing.wasm.test.ts`).
+//! through the op table.
 
 use kentos_geometry_core::api::run_named;
 use serde_json::{Value, json};

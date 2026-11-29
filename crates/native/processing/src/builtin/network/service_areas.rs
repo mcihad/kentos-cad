@@ -1,4 +1,4 @@
-//! Hizmet alanları (the web's `builtin/network/serviceAreas.ts`; docs/adr/0209 §6): the facilities of a layer and the
+//! Hizmet alanları (docs/adr/0209 §6): the facilities of a layer and the
 //! network within each break of the chosen cost, as Hizmet alanı draws it: the areas (the reached lines' buffers, Kenar
 //! payı wide; discs or rings; merged or one each) and, when asked, the lines. Their layers are named as the tool's
 //! (docs/adr/9333): Yaklaşık hizmet alanı, Ulaşılan yollar.

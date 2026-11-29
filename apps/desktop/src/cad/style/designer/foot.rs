@@ -1,4 +1,4 @@
-//! The designer's foot and its question (the web's footer and `askUnsaved`):
+//! The designer's foot and its question:
 //! name and category, or the note on a layer style's symbol; what the window
 //! said; Vazgeç and Kaydet (Uygula); and the question on closing with changes.
 

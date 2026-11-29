@@ -127,7 +127,7 @@ async fn a_deleted_id_comes_back_above_every_version_it_had() {
     let ayse_p = open(&db, &ayse, project).await;
     share(&db, &ayse_p, &bora.actor, GrantRole::Editor).await;
     let bora_p = open(&db, &bora, project).await;
-    // The id the client gave the object when it was drawn (a UUIDv7, as the web makes them).
+    // The id the client gave the object when it was drawn (a UUIDv7).
     let id = Uuid::now_v7().to_string();
     let create = |x: f64| FeatureChange::Create {
         id: id.clone(),

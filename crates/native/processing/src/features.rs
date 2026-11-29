@@ -1,5 +1,5 @@
 //! Turns a features value (selection, visible, all, a layer, explicit ids)
-//! into the objects a tool works on (the web's `processing/features.ts`).
+//! into the objects a tool works on.
 //! The selection, the visible area and the drawing's geometry store come
 //! from the host, so this stays free of UI and viewport.
 
@@ -63,7 +63,7 @@ pub fn scope_label(scope: &Scope) -> &'static str {
     }
 }
 
-/// An object kind's name (the web's `ENTITY_KIND_LABEL`).
+/// An object kind's name.
 pub fn kind_label(kind: &str) -> &'static str {
     match kind {
         "point" => "Nokta",
@@ -443,8 +443,7 @@ pub fn summarize_features(
 }
 
 /// Rasters in a raster operation's order (docs/adr/0233 §2): the layers
-/// from the top of the panel down, on a layer the one drawn later first
-/// (the web's `rasterRun`).
+/// from the top of the panel down, on a layer the one drawn later first.
 pub fn raster_order(list: &mut [&RasterEntity], doc: &Document) {
     if list.len() < 2 {
         return;

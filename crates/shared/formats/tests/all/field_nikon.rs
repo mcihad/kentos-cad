@@ -1,10 +1,7 @@
-//! The Nikon RAW field book (docs/adr/0169 §1) against
-//! fixtures/field/v1/nikon.json (scripts/fixtures/field_nikon_cases.py, from
-//! Nikon's description alone): comma-separated records, the units from the
-//! download's comments, DDD.MMSS degrees and gon, zeniths or angles from the
-//! horizon, the stations with their coordinates, the observations, the
-//! records not read with the same words. The web runs the same file
-//! through WASM (`apps/web/src/io/formats.wasm.test.ts`).
+//! The Nikon RAW field book (docs/adr/0169 §1) against fixtures/field/v1/nikon.json
+//! (scripts/fixtures/field_nikon_cases.py, from Nikon's description alone): comma-separated records, the units from the
+//! download's comments, DDD.MMSS degrees and gon, zeniths or angles from the horizon, the stations with their
+//! coordinates, the observations, the records not read with the same words.
 
 use kentos_contracts::{FieldObservation, FieldStation};
 use kentos_formats::field::nikon::{

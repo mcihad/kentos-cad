@@ -1,11 +1,7 @@
-//! KML and KMZ (docs/adr/0222) against fixtures/formats/v1/kml/
-//! (scripts/fixtures/kml_cases.py, from OGC KML 2.2 and the ADR's rules with
-//! Python's expat and PROJ, no KentOS code): each sample read as the
-//! reference reads it, float for float; each reading moved into a project's
-//! system as PROJ moves it; and the writer's files as committed
-//! (`KENTOS_WRITE_KML=1` rewrites them; the reference's --check holds them to
-//! their inputs). The web reads the same files through WASM
-//! (`apps/web/src/io/kml.wasm.test.ts`).
+//! KML and KMZ (docs/adr/0222) against fixtures/formats/v1/kml/ (scripts/fixtures/kml_cases.py, from OGC KML 2.2 and
+//! the ADR's rules with Python's expat and PROJ, no KentOS code): each sample read as the reference reads it, float for
+//! float; each reading moved into a project's system as PROJ moves it; and the writer's files as committed
+//! (`KENTOS_WRITE_KML=1` rewrites them; the reference's --check holds them to their inputs).
 
 use std::path::{Path, PathBuf};
 

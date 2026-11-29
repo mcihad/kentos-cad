@@ -1,12 +1,9 @@
-//! A drawing's objects as typed columns (docs/adr/0030, TODOS.md FILE-15):
-//! how the browser hands a drawing between its page and its formats worker.
-//! A JSON text of a large drawing, or a structured copy of every object,
-//! took seconds and held the page; these are six typed arrays the two sides
-//! pass without copying (transferable buffers), written and read by one loop
-//! on each side. The page's side is `apps/web/src/io/columns.ts`, which
-//! follows the same layout; the fixtures hold the two to each other. The
-//! desktop compares a written drawing with the one read back through the
-//! same packing (`first_difference`), every float bit for bit.
+//! A drawing's objects as typed columns (docs/adr/0030, TODOS.md FILE-15): how the browser hands a drawing between its
+//! page and its formats worker. A JSON text of a large drawing, or a structured copy of every object, took seconds and
+//! held the page; these are six typed arrays the two sides pass without copying (transferable buffers), written and
+//! read by one loop on each side. The page's side is which follows the same layout; the fixtures hold the two to each
+//! other. The desktop compares a written drawing with the one read back through the same packing (`first_difference`),
+//! every float bit for bit.
 //!
 //! Everything but the objects (name, settings, layers, styles …) stays the
 //! contract's JSON: it is small, and the style engine's parts are JSON anyway.

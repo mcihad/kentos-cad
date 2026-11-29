@@ -40,8 +40,7 @@ docs/PROCESSING.md §5 states them, written anew here:
   string makes the whole expression boş, but only where it is computed: the
   branches durum does not choose are not.
 
-Rust (crates/shared/expression/tests/language.rs) and the web
-(apps/web/src/model/expression/language.test.ts) compare the engine with this
+Rust (crates/shared/expression/tests/language.rs) compares the engine with this
 file to the bit (within one unit in the last place where "ulp": 1).
 """
 import decimal

@@ -35,7 +35,7 @@ use crate::widget::elided::Elided;
 use crate::widget::sheet_row::{KeyWidth, SheetRow};
 use crate::widget::{Menu, MenuButton, Responsive, Tip, tip};
 
-/// The label column's share of the width, in hundredths (the web's 42 %).
+/// The label column's share of the width, in hundredths.
 const LABEL_SHARE: u16 = 42;
 /// A section head's chevron stands in this gutter, the title after it: over a kind icon and a
 /// name in the inspector's rows. Pixels at the default size.
@@ -427,7 +427,7 @@ pub fn value<'a, Message: 'a>(
     numeric: bool,
     unit: Option<String>,
 ) -> Element<'a, Message> {
-    // One line: a long value ends in “…” (the web's cell), never cut mid-letter, whole in its tip.
+    // One line: a long value ends in “…”, never cut mid-letter, whole in its tip.
     let text = text.into_fragment();
     let all = text.to_string();
     let mut shown = Elided::new(text)

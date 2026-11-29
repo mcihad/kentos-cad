@@ -1,8 +1,6 @@
-//! `cad.entities.transform` v1 (docs/adr/0037, 0047): objects named by their
-//! persistent ids moved, rotated, scaled, mirrored or aligned as one undo
-//! step, in place or as copies. The desktop's handler over the native
-//! document; the web's is `apps/web/src/product/entitiesTransform.ts`. Both
-//! pass the shared cases in `fixtures/commands/v1/cad.entities.transform.json`.
+//! `cad.entities.transform` v1 (docs/adr/0037, 0047): objects named by their persistent ids moved, rotated, scaled,
+//! mirrored or aligned as one undo step, in place or as copies. The desktop's handler over the native document. It
+//! passes the shared cases in `fixtures/commands/v1/cad.entities.transform.json`.
 //!
 //! The modify tools (Taşı, Kopyala, Döndür, Ölçekle, Aynala, Hizala) make
 //! the selection explicit here (TODOS.md CMD-07): they give the selected
@@ -284,9 +282,8 @@ pub fn arrange_mode(mode: ArrangeMode) -> Mode {
     }
 }
 
-/// The affine of a transform, built by the shared core (`similarity`), as
-/// the web's handler builds it through WASM. None for numbers the checks
-/// would refuse first, and for Oturt's transforms (the core's warp).
+/// The affine of a transform, built by the shared core (`similarity`). None for numbers the checks would refuse first,
+/// and for Oturt's transforms (the core's warp).
 pub fn affine(transform: &Transform) -> Option<Affine> {
     match *transform {
         Transform::Similarity { .. }

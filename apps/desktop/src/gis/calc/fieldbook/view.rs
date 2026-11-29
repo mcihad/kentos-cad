@@ -74,7 +74,7 @@ fn cell<'a>(t: String, numeric: bool, over: bool) -> Element<'a, Message> {
 }
 
 impl Form {
-    /// The window (the web's `FieldBookDialog`).
+    /// The window.
     pub fn view<'a>(&'a self, model: &Model, format: &Format) -> Element<'a, Message> {
         let settings = model.settings();
         let unit = self.unit(settings.angle_unit);

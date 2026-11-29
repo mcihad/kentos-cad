@@ -29,7 +29,7 @@ metres) is in the unit too.
 `--check` rebuilds the file in memory and compares it with the one on disk.
 Rust compares the engine with this file (crates/shared/expression/tests/typed.rs)
 within a stated tolerance; the web does too
-(apps/web/src/model/expression/geometryFixture.test.ts).
+.
 """
 import json
 import math

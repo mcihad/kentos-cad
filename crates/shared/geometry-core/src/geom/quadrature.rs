@@ -4,7 +4,7 @@
 //! until they agree to the tolerance. Ten nodes are exact for polynomials
 //! to degree 19, so a curve's smooth speed settles in a level or two; a
 //! sharp one (a very flat ellipse) is split where it bends. The same steps
-//! run on every target, so the bits are the same natively and in WASM.
+//! run on every target, so the bits are the same on every platform.
 
 /// Gauss–Legendre nodes on [−1, 1] (the positive half) and their weights
 /// (Abramowitz and Stegun, table 25.4).

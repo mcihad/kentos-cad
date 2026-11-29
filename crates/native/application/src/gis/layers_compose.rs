@@ -1,9 +1,7 @@
-//! `cad.layers.compose` v1 (docs/adr/0226 §3, §4): a layer's opacity,
-//! blending mode and mask written as one undo step “Katman çizimi”; the
-//! layer's composition becomes exactly what is given, a layer that already
-//! has it is left as it is. The desktop's handler over the native document;
-//! the web's is `apps/web/src/product/layersCompose.ts`. Both pass the shared
-//! cases in `fixtures/commands/v1/cad.layers.compose.json`.
+//! `cad.layers.compose` v1 (docs/adr/0226 §3, §4): a layer's opacity, blending mode and mask written as one undo step
+//! “Katman çizimi”; the layer's composition becomes exactly what is given, a layer that already has it is left as it
+//! is. The desktop's handler over the native document. It passes the shared cases in
+//! `fixtures/commands/v1/cad.layers.compose.json`.
 //!
 //! The checks, in the contract's order: the opacity, the mask's rule; the
 //! expected revision; the layer is the drawing's and a layer; each of the

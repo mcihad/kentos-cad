@@ -7,8 +7,8 @@ positions (months and years by the calendar, every position from the anchor), it
 an object's time from its start and end texts, whether it shows in a window (the ADR's table) and a layer's summary.
 The calendar is Python's `datetime`; the grammar a regular expression of ASCII digits.
 
-Writes fixtures/temporal/v1/cases.json; the geometry core (crates/shared/geometry-core/tests/all/time.rs) and the web
-(apps/web/src/model/temporal.wasm.test.ts) must give the same.
+Writes fixtures/temporal/v1/cases.json; the geometry core (crates/shared/geometry-core/tests/all/time.rs) must give the
+same.
 
     python3 scripts/fixtures/temporal_cases.py           # writes the file
     python3 scripts/fixtures/temporal_cases.py --check   # compares it with the one on disk

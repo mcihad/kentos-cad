@@ -1,4 +1,4 @@
-//! İçindekinden bilgi al (the web's `builtin/infoFromInside.ts`; docs/adr/0200 §3): each target area gets a statistic
+//! İçindekinden bilgi al (docs/adr/0200 §3): each target area gets a statistic
 //! of the source objects in the relation to it (in it, meeting it, or with their centre in it): how many, the sum,
 //! mean, least or most of a field, or the first value. The pairs come from the run's store, the numbers from the core's
 //! `ops::statistics`; one undo step.

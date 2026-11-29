@@ -1,13 +1,12 @@
-//! JSON for the WASM boundary and the golden fixtures (docs/adr/0008),
+//! JSON for the call table and the golden fixtures (docs/adr/0008),
 //! without serde: the core's types read and write themselves through two
-//! small traits and the `json_struct!` / `json_tagged!` macros. serde's
-//! per-type visitor and serializer code was 42 % of the WASM package.
+//! small traits and the `json_struct!` / `json_tagged!` macros (serde's
+//! per-type visitor and serializer code was 42 % of a build that held the core).
 //!
 //! - Numbers parse with `str::parse::<f64>` (correctly rounded) and are
 //!   written in their shortest round-trip form, so values cross bit for bit.
 //! - NaN and ±∞ are written as the strings `"#NaN"`, `"#Inf"` and `"#-Inf"`
-//!   (`apps/web/src/wasm/core.ts` turns them back into numbers, and writes them so
-//!   in arguments). A bare `null` where a number is required reads as NaN.
+//!   (and read back as numbers in arguments). A bare `null` where a number is required reads as NaN.
 //! - A missing object field reads as `null`; `Option` fields that are
 //!   `None` are left out, as TypeScript leaves out undefined properties.
 //! - Unknown fields are ignored (an Entity carries id, layer and attributes).

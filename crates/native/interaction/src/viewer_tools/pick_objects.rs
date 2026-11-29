@@ -195,7 +195,7 @@ impl PickObjects {
 }
 
 impl Tool for PickObjects {
-    /// An object is picked (the web's `cursor = 'pick'`).
+    /// An object is picked.
     fn cursor(&self) -> Cursor {
         Cursor::Pick
     }

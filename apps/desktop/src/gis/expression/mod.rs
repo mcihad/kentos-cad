@@ -1,5 +1,5 @@
 //! İfade oluşturucu on the desktop (DESIGN.md §7.16, docs/adr/0100 §5): the
-//! web's builder (apps/web/src/ui/expression/) in KentOS UI. It opens over
+//! web's builder in KentOS UI. It opens over
 //! the window whose expression field asked for it (the processing window's
 //! ε button) and edits that field's text:
 //!
@@ -13,8 +13,8 @@
 //!   list or under the cursor.
 //!
 //! Tamam writes the text back; Vazgeç, Esc and × leave the field as it was.
-//! Every meaning is the core's (`kentos_expression::editor`), the same the
-//! web's builder asks through WASM (fixtures/expression/v2/builder.json).
+//! Every meaning is the core's (`kentos_expression::editor`), held to
+//! fixtures/expression/v2/builder.json.
 
 mod editor;
 mod flow;

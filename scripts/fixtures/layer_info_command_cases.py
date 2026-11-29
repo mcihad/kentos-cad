@@ -3,7 +3,7 @@ their expectations built here from the contract's rules (crates/shared/commands/
 checks and their order, the codes, the paths and the words; the step's name) and from the ADR's templates (§6: `{…}` an
 expression, `{{` and `}}` plain braces, positions 1-based), without KentOS code. The expression language's own words
 for the few broken expressions below are its lexer's and its world rule's (docs/adr/0100, 0214). The web
-(apps/web/src/product/fixtures.test.ts), the desktop (crates/native/application/tests/all/fixtures.rs) and Python
+, the desktop (crates/native/application/tests/all/fixtures.rs) and Python
 (python/tests/test_command_cases.py) run them.
 
     python3 scripts/fixtures/layer_info_command_cases.py           # writes the file

@@ -44,7 +44,7 @@ impl PickPoint {
 }
 
 impl Tool for PickPoint {
-    /// A computed point is the one picked (the web's `acceptPoint`).
+    /// A computed point is the one picked.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -63,7 +63,7 @@ impl Tool for PickPoint {
 
     /// “Poligon hesabı: Başlangıç noktası (A): haritada bir nokta gösterin ya
     /// da Y,X yazın [Vazgeç (Esc)]”; without a title (a processing tool's
-    /// point, the web's `PickPointTool`) the field's name leads.
+    /// point) the field's name leads.
     fn prompt(&self) -> Prompt {
         let step = format!(
             "{}: haritada bir nokta gösterin ya da Y,X yazın",

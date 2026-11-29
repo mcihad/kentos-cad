@@ -30,7 +30,7 @@ pub(crate) const FADE: Duration = Duration::from_millis(160);
 /// The lists' scroll id: new lines take them to their end.
 pub(crate) const LIST: &str = "bottom-log";
 
-/// The icons' size in the lists and in the status bar's message (the web's `ICON_SIZE`).
+/// The icons' size in the lists and in the status bar's message.
 const ICON_SIZE: f32 = 14.0;
 
 /// The status bar's message: its line, and when it came and goes.
@@ -78,7 +78,7 @@ pub struct Follow {
     flashed: u64,
     /// The list on screen and the newest line it showed.
     shown: Option<(Listing, u64)>,
-    /// The list was near its end at its last scroll (the web's `FOLLOW_WITHIN`).
+    /// The list was near its end at its last scroll.
     near_end: bool,
 }
 
@@ -109,7 +109,7 @@ const TYPED: usize = plan::LIMIT;
 impl App {
     /// A line in the log, with the web's level: commands and what the user
     /// typed, information, success, warnings, errors. Said while Uyarılar is
-    /// on screen, it is seen (the web's badge).
+    /// on screen, it is seen.
     pub fn say(&mut self, level: Level, text: impl Into<String>) {
         // UR-002: the shortcuts a message names as this platform shows them (⌘S on macOS).
         let text = crate::keys::shown(&text.into());
@@ -265,7 +265,7 @@ impl App {
         }
     }
 
-    /// A tab's list (the web's `.log`): every line of the tab with its time,
+    /// A tab's list: every line of the tab with its time,
     /// its level's icon and its text; or what the empty list says.
     pub(crate) fn log_list(&self, listing: Listing) -> Element<'_, Message> {
         let mut lines = self
@@ -301,7 +301,7 @@ impl App {
             .into()
     }
 
-    /// The status bar's message (the web's `status__flash`): the newest line
+    /// The status bar's message: the newest line
     /// the bar shows, with its level's icon, fading in and out; the text is
     /// cut with “…” where the cell ends.
     /// Whether the status bar shows a message now (the second system's
@@ -373,7 +373,7 @@ fn faint(theme: &Theme) -> text::Style {
     }
 }
 
-/// A line's text colour (the web's `.log__row--*`): a command's the text's,
+/// A line's text colour: a command's the text's,
 /// a warning's and an error's their own, the rest the second tone.
 fn text_color(level: Level, theme: &Theme) -> Color {
     let t = Tokens::of(theme);
@@ -397,7 +397,7 @@ fn icon_color(level: Level, theme: &Theme) -> Color {
     }
 }
 
-/// A line of a list (the web's `.log__row`): its time (64 px), its level's
+/// A line of a list: its time (64 px), its level's
 /// icon (18 px) and its text, which keeps its spaces and wraps; the row
 /// lights up under the pointer.
 fn log_row<'a>(line: &'a Line, zone: &Zone) -> Element<'a, Message> {

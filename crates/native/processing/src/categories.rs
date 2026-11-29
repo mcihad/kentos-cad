@@ -1,4 +1,4 @@
-//! The toolbox tree (the web's `processing/categories.ts`). Tools name a
+//! The toolbox tree. Tools name a
 //! category; a category may sit under a parent. Empty categories are not
 //! shown, so the list can name what is coming before the tools exist.
 

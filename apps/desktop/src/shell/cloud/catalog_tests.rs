@@ -191,7 +191,7 @@ fn the_details_are_asked_once_the_selection_rests() {
         },
     );
     assert!(matches!(catalog(&app).details, Details::Database(_)));
-    // The same project picked again keeps them; the tab stays as it was on another (the web's).
+    // The same project picked again keeps them; the tab stays as it was on another.
     cloud(&mut app, Event::CatalogTab(Tab::History));
     cloud(&mut app, Event::CatalogPick(PROJECT.into()));
     assert!(matches!(catalog(&app).details, Details::Database(_)));
@@ -531,8 +531,8 @@ fn trashing_the_open_project_here_leaves_it_with_the_drawing() {
     }));
 }
 
-/// The catalog as the web's reference pictures show it
-/// (apps/web/scripts/e2e/cloud-shots.mjs): its lists, the selected
+/// The catalog as the web's reference pictures show it:
+/// its lists, the selected
 /// project's pane, the trash and a question, dark and light, at 1440×900
 /// and 1100×650. Not run by default:
 /// `cargo test -p kentos-desktop cloud::catalog_tests::screens -- --ignored --nocapture`.

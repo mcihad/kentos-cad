@@ -648,7 +648,7 @@ async fn layer_ids(db: &TestDb, project: Uuid) -> Vec<String> {
     out
 }
 
-/// Katmanlar → Sil in a database project (the web's and the desktop's): the
+/// Katmanlar → Sil in a database project: the
 /// layer's objects deleted and the tree without it, in one command. The
 /// objects' layer is judged as it was, since the new tree no longer has it.
 /// A layer that still holds an object once the command's objects are written

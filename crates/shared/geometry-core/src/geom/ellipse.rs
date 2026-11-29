@@ -1,4 +1,4 @@
-//! Ellipses and elliptical arcs in the DXF ELLIPSE form (`apps/web/src/model/geom/ellipse.ts`):
+//! Ellipses and elliptical arcs in the DXF ELLIPSE form:
 //! P(t) = c + major·cos t + minor·sin t, minor = major turned +90° × ratio.
 
 use crate::api::Op;
@@ -54,8 +54,7 @@ pub fn ellipse_point(e: &EllipseGeom, t: f64) -> Vec2 {
 }
 
 /// The drawn outline's point: the centre plus each axis term in turn, left to right. This is the
-/// order the style compiler's frozen answers were recorded with (fixtures/style/v1/cases.json, the
-/// same bits through WASM); `ellipse_point`'s single origin addition, which the constraint solver
+/// order the style compiler's frozen answers were recorded with (fixtures/style/v1/cases.json); `ellipse_point`'s single origin addition, which the constraint solver
 /// needs for its correctly rounded endpoints (ADR 0835), differs from it in the last digit at map
 /// coordinates and must not change what is drawn (ADR 1123).
 fn drawn_point(e: &EllipseGeom, t: f64) -> Vec2 {
@@ -283,7 +282,7 @@ pub fn inside_ellipse(e: &EllipseGeom, p: Vec2) -> bool {
     q.x * q.x + q.y * q.y < 1.0
 }
 
-/// Ellipse through an axis (two ends) and the other half-axis (AutoCAD's default).
+/// Ellipse through an axis (two ends) and the other half-axis (the default).
 pub fn ellipse_from_axis(p1: Vec2, p2: Vec2, other_half: f64) -> Option<EllipseGeom> {
     let c = Vec2::new((p1.x + p2.x) / 2.0, (p1.y + p2.y) / 2.0);
     ellipse_from_center(c, p2, other_half)

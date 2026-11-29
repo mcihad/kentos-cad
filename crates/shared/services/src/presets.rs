@@ -68,7 +68,7 @@ pub fn layer_of(p: &Preset) -> ServiceLayer {
 }
 
 /// A preset's command in both apps: `basemap.` and its id in camel case
-/// (`osm-standard` → `basemap.osmStandard`; the web's `basemapCommand`).
+/// (`osm-standard` → `basemap.osmStandard`).
 pub fn command_of(id: &str) -> String {
     let mut out = String::from("basemap.");
     let mut upper = false;

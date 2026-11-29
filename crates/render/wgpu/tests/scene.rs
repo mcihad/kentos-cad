@@ -543,7 +543,7 @@ fn the_grid_spaces_its_lines_as_the_webs() {
     );
     assert_eq!(part.layers.len(), 2, "minor, then major");
     let segments = |i: usize| part.layers[i].segments.end - part.layers[i].segments.start;
-    // From the round value at or below the area (the web's `x0`): x 486500…486600
+    // From the round value at or below the area: x 486500…486600
     // every 20 (486500 and 486600 major), y 4420100…4420140 (4420100 major).
     assert_eq!((segments(0), segments(1)), (6, 3));
     assert!(part.segments[..6].iter().all(|s| s.color == colors[0].0));

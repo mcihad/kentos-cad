@@ -1,10 +1,9 @@
-//! Revizyon bulutu: the web's `RevCloudTool` (AutoCAD REVCLOUD,
-//! `apps/web/src/tools/markupTools.ts`) on its `PointInputTool` base, step
-//! for step (docs/adr/0057):
+//! Revizyon bulutu on its `PointInputTool` base, step for step
+//! (docs/adr/0057):
 //!
 //! - a rectangle's two corners (the default), or with Çokgen (Ç, or C) a
 //!   polygon's corners ended by Enter or a quick right click; Dikdörtgen (D)
-//!   goes back; both before the first corner; Nesne (N, AutoCAD's Object,
+//!   goes back; both before the first corner; Nesne (N,
 //!   docs/adr/0287): every closed object clicked (an area, a closed polyline,
 //!   a circle, a closed curve, a full ellipse) gets a cloud round its outer
 //!   outline (`cloud_around`), the object stays;
@@ -312,7 +311,7 @@ impl RevCloud {
 }
 
 impl Tool for RevCloud {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }

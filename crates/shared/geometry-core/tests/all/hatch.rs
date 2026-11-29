@@ -1,11 +1,8 @@
-//! Hatch patterns (docs/adr/0186) against the independent reference in
-//! `fixtures/hatch/v1/cases.json` (`scripts/fixtures/hatch_pattern_cases.py`,
-//! written from the ADR, no KentOS code): the operations, called by name as
-//! the web calls them through WASM, give the library as the ADR lists it, a
-//! family's dashes as drawn, a pattern's families as hatch paints, its lines
-//! and dots cut to a region, a pattern carried through a similarity and a
-//! hatch's region (its area, holes and the islands and cutouts that reach
-//! in). Numbers within 1e-9 (relative for the larger).
+//! Hatch patterns (docs/adr/0186) against the independent reference in `fixtures/hatch/v1/cases.json`
+//! (`scripts/fixtures/hatch_pattern_cases.py`, written from the ADR, no KentOS code): the operations, called by name,
+//! give the library as the ADR lists it, a family's dashes as drawn, a pattern's families as hatch paints, its lines
+//! and dots cut to a region, a pattern carried through a similarity and a hatch's region (its area, holes and the
+//! islands and cutouts that reach in). Numbers within 1e-9 (relative for the larger).
 
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]

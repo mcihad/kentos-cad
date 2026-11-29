@@ -329,8 +329,7 @@ fn the_report_lists_the_settings_and_the_links() {
 
 /// The window in the web's scenes, for the owner. Not run by default:
 /// `cargo test -p kentos-desktop calc::edgematch::tests::screens -- --ignored --nocapture`
-/// (`KENTOS_SHOTS=kenar,…` for some of them); the web's are
-/// `node apps/web/scripts/e2e/shots.mjs edgematch`.
+/// (`KENTOS_SHOTS=kenar,…` for some of them).
 #[test]
 #[ignore = "pictures for the owner, run by hand"]
 fn screens() {

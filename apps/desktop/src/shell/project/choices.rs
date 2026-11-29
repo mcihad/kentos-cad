@@ -367,8 +367,7 @@ mod tests {
     /// Proje ayarları' Datum dönüşümleri: ED50–TUREF by seven parameters
     /// with a translation still to type (Kaydet waits), ED50–WGS 84 by a
     /// grid of the library, TUREF–WGS 84 EPSG's way; light at 1440 × 900,
-    /// dark at 1100 × 650; `.run/shots/datum-*` (the web's: `(cd apps/web &&
-    /// node scripts/e2e/shots.mjs datums)`):
+    /// dark at 1100 × 650; `.run/shots/datum-*`:
     ///
     /// ```text
     /// cargo test -p kentos-desktop project::choices::tests::screens -- --ignored --nocapture

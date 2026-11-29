@@ -1,7 +1,7 @@
 //! Paralel kaydır (docs/adr/0191) against the independent reference in
 //! `fixtures/edge-shift/v1/cases.json` (`scripts/fixtures/edge_shift_cases.py`,
 //! exact fractions and 50 digits, no KentOS code), through the op table as
-//! the web calls it (`apps/web/src/tools/edgeShift.wasm.test.ts`).
+//! the web calls it.
 
 use kentos_geometry_core::api::run_named;
 use serde_json::{Value, json};

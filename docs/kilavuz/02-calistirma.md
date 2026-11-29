@@ -5,10 +5,8 @@
 ## 2. Çalıştırma
 
 Komutlar depo kökünden çalışır; kesin kaynak `package.json`, `Makefile`, `Cargo.toml` ve `rust-toolchain.toml`
-dosyalarıdır. Web uygulaması donduruldu (ADR 0228, F3, 24 Kasım 2026): `apps/web` kodu durur ama komutları (`pnpm dev`,
-`typecheck`, `test`, `build`, `e2e*`, `perf:*`, `inventory`, `shots.mjs`, `pnpm wasm` ve web'e özgü WASM derlemeleri,
-web'in perf ve resim betikleri) bu kılavuzdan, `package.json`'dan ve `Makefile`'dan çıkarıldı; geçmişi Git'tedir.
-Bulut portalının komutları (`pnpm portal*`) ve masaüstü ve ortak komutlar aynen geçerlidir.
+dosyalarıdır. Web uygulaması ve WASM sistemden kaldırıldı (ADR 9402, 28 Kasım 2026); geçmişi Git'tedir. Tarayıcıda
+çalışan tek program bulut portalıdır; onun komutları (`pnpm portal*`) ve masaüstü ve ortak komutlar geçerlidir.
 
 ```bash
 make                     # gruplu komut listesi; servisler: make up/dev-api/desktop/stop/status
@@ -30,7 +28,6 @@ cargo test -p kentos-native-application   # ürün komutlarının durumları mas
 cargo run -p kentos-model-view-ui --example viewer -- fixtures/arch/v1/ifc/kesit-binasi.ifc   # model görüntüleyicisi uygulama olmadan, tek pencerede (ADR 8073 §4)
 KENTOS_SNAPSHOT_BACKEND=wgpu cargo test -p kentos-model-view-ui --test screens -- --ignored --nocapture   # görüntüleyicinin resimleri uygulama olmadan, .run/gui-evidence/model-view-ui/
 KENTOS_SNAPSHOT_BACKEND=wgpu RUST_MIN_STACK=67108864 cargo test -p kentos-desktop-arch --lib ifc_viewer_tests::screens -- --ignored --nocapture   # IFC modeli uygulamada: şerit, ayrı pencere, kesit, çizimin üstü, .run/gui-evidence/ifc-modeli-8073/
-cargo build -p kentos-model-view -p kentos-ifc --features kentos-ifc/view --target wasm32-unknown-unknown   # görüntüleyicinin çekirdeği ve okuma yüzü wasm32'de (ADR 8061 §3.3)
 cargo run -p kentos-ui-showcase -- snapshot model.png --senaryo galeri --sayfa model --boyut 1440x1500 --tikla 880,700   # vitrinde Model görüntüleyici sayfası, bir duvar tıklanmış (ADR 8073 §4)
 uv run --offline --no-project --python 3.11 --with ifcopenshell==0.9.0.post1 python -I scripts/fixtures/ifc_inspect_cases.py --check   # cad.ifc.inspect'in durumları bağımsız okuyucudan (ADR 8073 §6)
 make test-module MOD=gis   # uygulama katmanının testleri tek modülle: arch | map | gis | road (testler CBS'yi kendileri açar; ADR 8054 §11)
@@ -84,11 +81,11 @@ cargo run -q -p kentos-kcad --bin kcad -- inspect|validate|sniff DOSYA   # KCAD 
 python3 tools/kcad/kcad.py validate DOSYA   # bağımsız Python okuyucusu
 python3 scripts/fixtures/kcad_v2_reference.py --check   # örnek dosyaları bağımsız yazıcıyla denetle
 python3 scripts/fixtures/gis_reference.py --check   # GeoJSON/Shapefile fixture'larını bağımsız okuyucuyla denetle (ADR 0046)
-python3 scripts/fonts/drawing_fonts.py --check   # masaüstünün çizim yazı tiplerini web'in WOFF2'lerinden denetle (ADR 0055)
+python3 scripts/fonts/drawing_fonts.py --check   # masaüstünün çizim yazı tiplerini portalın WOFF2'lerinden denetle (ADR 0055)
 .run/py/bin/python scripts/fonts/drawing_metrics.py --check   # Arial'ın ve Times New Roman'ın çekirdek ölçü satırları (metrics_more.rs) ikizlerinin dosyalarından; --check'siz yazar (ADR 9311)
 python3 scripts/fonts/sheet_metrics.py --check   # paftanın yazı ölçüleri (font-metrics.json), Arial ve Times New Roman dahil; fontTools ve brotli ister (ADR 9311)
 PYTHONPATH=paket/eklentiler/ornek-isleme/src .run/py/bin/python -m unittest discover -s paket/eklentiler/ornek-isleme/tests   # örnek Python işlem aracının hesabı, KentOS'suz (ADR 9310)
-python3 scripts/fonts/ui_fonts.py --check   # KentOS UI'ın Noto Sans ve Roboto'sunu web'in WOFF2'lerinden denetle; --advance genişlik tahminlerini ölçer
+python3 scripts/fonts/ui_fonts.py --check   # KentOS UI'ın Noto Sans ve Roboto'sunu portalın WOFF2'lerinden denetle; --advance genişlik tahminlerini ölçer
 KENTOS_WRITE_GIS_EXPORTS=1 cargo test -p kentos-formats --test gis   # GeoJSON yazıcısının örnek çıktısını yeniden yaz; farkı okuyun
 KENTOS_WRITE_DXF=1 cargo test -p kentos-formats --test dxf_write   # DXF yazıcısının örnek çıktısını (fixtures/formats/v1/dxf-write) yeniden yaz; farkı okuyun
 python3 scripts/fixtures/dxf_write_reference.py --check   # DXF yazıcısının blok, öznitelik, yazı, kılavuz, çok satırlı yazı (MTEXT), eğri boyunca yazı ve yerel projenin birimi örneklerini KentOS kodu olmadan denetle (ADR 0144, 0145, 0146, 0165, 0182, 0196)
@@ -827,7 +824,7 @@ python3 scripts/fixtures/point_dedupe_cases.py --check   # Çift noktaları ayı
 cargo test --release -p kentos-geometry-core --test curve_perf -- --ignored --nocapture   # 2 000 eğri ve 500 elips arasında kenet, tıklama ve kesişim penceresi süreleri (ADR 0149 §5.3)
 cargo test -p kentos-render-wgpu --test styled_precision   # stilli çizimin uzak karolarda hassasiyeti, gölgelendiricinin float32 adımlarıyla (ADR 0157)
 KENTOS_GPU_TESTS=1 cargo test -p kentos-render-wgpu --test gpu   # gerçek GPU'da hassasiyet
-nice -n 10 bash scripts/perf/rebuild-times.sh [rust|wasm|all]   # gerçek bir düzenlemeden sonra yeniden derleme süreleri: test ikilileri, masaüstü, WASM'ın iki profili (ADR 0170)
+nice -n 10 bash scripts/perf/rebuild-times.sh   # gerçek bir düzenlemeden sonra yeniden derleme süreleri: test ikilileri ve masaüstü (ADR 0170)
 cargo test --release -p kentos-desktop perf::kcad -- --ignored --nocapture --test-threads=1   # aynı ölçüm masaüstünde
 cargo test -p kentos-kcad --test all shared_objects; KENTOS_PERF_SIZES=250000,1000000 cargo test --release -p kentos-desktop --lib perf::memory -- --ignored --nocapture --test-threads=1   # paylaşılan nesnelerden yazmanın baytları her örnek dosyada aynı; belleğin aşama aşama dağılımı ve nesne türlerinin boyları; kaydın ve açmanın tepesi perf::kcad'de (ADR 0654)
 cargo test --release -p kentos-desktop perf::frame -- --ignored --nocapture --test-threads=1   # masaüstünün karesi büyük çizimde: olay, uygulama, görünüm, düzen, çizim ve GPU; KENTOS_PERF_OUT=docs/perf ile rapor (ADR 0120)
@@ -837,7 +834,6 @@ cargo test -p kentos-desktop python::tests::screens -- --ignored --nocapture   #
 cargo test -p kentos-mcp   # MCP sunucusu: yeni ve eski istemci, araçlar, redler, kaynaklar, stdio süreci (ADR 0133)
 claude mcp add kentos -- $PWD/target/debug/kentos-mcp   # MCP sunucusunu bir istemciye tanıtma örneği (önce cargo build -p kentos-mcp)
 python3 scripts/python/sdk.py   # katalog değişince kentos.cad'in tiplerini ve sarmalayıcılarını yeniden yaz; --check farkı arar
-node crates/wasm/sheet-wasm/tests/smoke.mjs   # pafta çekirdeğinin WASM sonuçları Rust testlerinin beklediğiyle aynı mı (ADR 0164)
 cargo test -p kentos-sheet-ui --test screens -- --ignored   # masaüstünün pafta tasarımcısı resimleri, .run/shots/sheet-desktop/
 cargo test -p kentos-sheet-ui --test screens adr_0206 -- --ignored --nocapture   # haritanın ölçek düğmeleri ve koordinat listesinin kaynağı, .run/shots/sheet-desktop/*-0206-* (ADR 0206)
 .run/py/bin/python scripts/python/live.py   # SDK ve MCP sunucusu gerçek kentosd ile, geçici veritabanında (önce: cargo build -p kentos-api --bin kentosd --example e2e_database; cargo build -p kentos-mcp)
@@ -866,9 +862,7 @@ pnpm kentosd -- <komut>  # yönetim CLI; yetkili hedefte bilinçli kullanılır
 - Rust araç zinciri sabittir; `.cargo/config.toml` derlemeyi 4 işle sınırlar. Geliştirme ve test derlemeleri
   yalnız satır tablolarıyla (bağımlılıklar hata ayıklama bilgisiz) derlenir; bir crate'in entegrasyon testleri tek
   ikilidir (`tests/all/main.rs`, her dosya bir modül; `--test` ile ayrı çalıştırılanlar `tests/`'te kendi
-  dosyalarında); yeni test dosyası `tests/all/`'a modül olarak eklenir. Web'in WASM paketleri
-  ve derleme betikleri donduruldu (§4); `wasm-bindgen-cli` sürümü yine workspace bağımlılığıyla aynı olmalıdır
-  (şu an `0.2.128`). Ağır cargo ve benchmark süreçlerini eşzamanlı koşturmayın.
+  dosyalarında); yeni test dosyası `tests/all/`'a modül olarak eklenir. Ağır cargo ve benchmark süreçlerini eşzamanlı koşturmayın.
 - Üreteçler (`scripts/*/*.py`, ortak durumların bağımsız başvuruları) sabit ortamda koşar: `scripts/fixtures/py
   <betik> [--check]` ortamı `scripts/fixtures/pyproject.toml` ile `uv.lock`'tan `.run/fixtures-py`'ye kurar (uv
   gerekir; GDAL'ın Python bağı Homebrew'un libgdal'ına karşı derlenir, sürümleri denetlenir). Kılavuzdaki
@@ -885,33 +879,20 @@ pnpm kentosd -- <komut>  # yönetim CLI; yetkili hedefte bilinçli kullanılır
 - DB testleri için `KENTOS_TEST_ADMIN_URL`; DB zorunluluğu için
   `KENTOS_TEST_DB=required` kullanılır. Atlanan DB testi geçmiş test değildir.
   Kurulum/seed komutlarını üretime veya bilinmeyen veritabanına uygulamayın.
-- `kentos.ui.v1`, `kentos.settings.v1` (tipli ayarlar, ADR 0023), `kentos.processing.v1`,
-  `kentos.styles.v1` localStorage anahtarlarıdır. Eski `kentos.prefs.v1` bir kez taşınır
-  ve yedek olarak kalır; kurtarılan kayıt `kentos.settings.v1.backup`'tadır. Masaüstü
-  ayarları `~/.config/kentos-cad/ayarlar.json`'dadır (vitrinin `ayarlar`'ı ayrıdır); yerleşimi (web'in
-  `kentos.ui.v1`'i: dok, alt panel, İşlemler, şerit) yanında `yerlesim.json`'dadır (ADR 0115).
-  Gönderilmemiş cloud taslakları IndexedDB `kentos.cloud/drafts` içindedir (biçim 2,
-  ADR 0026; okunamayan taslak `<anahtar>#unreadable-<zaman>` altında ayrıca saklanır).
-  Davet bağlantısının belirteci yalnız sekmede, sessionStorage `kentos.invitation`'da durur;
-  kabul ya da pencere kapanınca silinir, localStorage'a yazılmaz (ADR 0042). Masaüstünün bulut
-  taslakları `$XDG_DATA_HOME/kentos-cad/bulut-taslak`, projelerin yerel kopyaları
-  `…/kentos-cad/bulut-kopya` altındadır (ADR 0040, 0043).
-  Masaüstünün son dosyaları `$XDG_STATE_HOME/kentos-cad/son-dosyalar.json`'dadır (yoksa
-  `~/.local/state/kentos-cad/`; yalnız yollar ve kısa bilgi, ADR 0050). Kaynaklar'ın klasörleri web'de IndexedDB
-  `kentos.sources/folders`'ta (tarayıcının klasör tutamaçları), masaüstünde yanında `kaynak-klasorleri.json`'dadır (yollar; ADR 0199 §7). Masaüstünün Kitaplığım'ı
-  (web'de `kentos.styles.v1`) `$XDG_DATA_HOME/kentos-cad/kitaplik.kstil`'dedir; okunamayan dosya
-  `kitaplik-okunamadi-<zaman>.kstil` olarak ayrılır, üzerine yazılmaz (ADR 0092).
-  Yerel çizimin kaydedilmemiş işinin kurtarma kopyaları IndexedDB `kentos.recovery/copies`'tedir;
-  masaüstünde `$XDG_DATA_HOME/kentos-cad/kurtarma` (yoksa `~/.local/share/kentos-cad/kurtarma`)
-  altında, her çalışan KentOS'un kilitli klasöründe (ADR 0030). Pafta kitabı masaüstünde projenin `.kcad`'indedir
-  (ADR 0251); bu cihazdaki pafta şablonları ve şablon resimlerinin baytları `$XDG_DATA_HOME/kentos-cad/pafta/`'dadır (yoksa
-  `~/.local/share/kentos-cad/pafta/`; ADR 0164); oradaki `kitaplar/<anahtar>.json` eski sürümlerin kitaplarıdır, proje açılınca
-  projeye alınır ve kaydedilince `kitaplar/tasindi/`'ye ayrılır, silinmez. Web'in kitapları, şablonları ve resimleri hâlâ IndexedDB
-  `kentos.sheets.v1`'dedir (sürüm 2: `books`, anahtarı `bulut/…`, `proje/…`, `dosya/…`, `oturum/…`; `templates`, hesabın bulut
-  kitaplığının kopyaları da; `assets`, anahtarı SHA-256, yazılırken özeti denetlenir; sürüm 1'den yükseltme yalnız eksik depoyu
-  açar; göçü TODOS.md §0.2'de). NTv2 ızgaraları cihazındır, projeninki değil: IndexedDB `kentos.grids` (`grids` bilgiler, `bytes` baytlar; anahtar
-  SHA-256), masaüstünde `$XDG_DATA_HOME/kentos-cad/izgara/<sha256>.gsb` ve yanında `<sha256>.json` (ADR 0168 §4).
-  Harita servislerinin bağlantılarının gizli değerleri çizime yazılmaz: web'de localStorage `kentos.connections.v1`, masaüstünde
-  `~/.config/kentos-cad/baglantilar.json` (0600); okunamayan kayıt `…#unreadable-<zaman>` olarak ayrılır. Masaüstünün servis önbelleği
-  `$XDG_CACHE_HOME/kentos-cad/servis/` (en çok 2 GB; ADR 0208 §3).
+- Masaüstü ayarları `~/.config/kentos-cad/ayarlar.json`'dadır (tipli ayarlar, ADR 0023; vitrinin `ayarlar`'ı ayrıdır);
+  yerleşimi (dok, alt panel, İşlemler, şerit) yanında `yerlesim.json`'dadır (ADR 0115). Bulut taslakları
+  `$XDG_DATA_HOME/kentos-cad/bulut-taslak`, projelerin yerel kopyaları `…/kentos-cad/bulut-kopya` altındadır (ADR 0040,
+  0043). Son dosyalar `$XDG_STATE_HOME/kentos-cad/son-dosyalar.json`'dadır (yoksa `~/.local/state/kentos-cad/`; yalnız
+  yollar ve kısa bilgi, ADR 0050). Kaynaklar'ın klasörleri yanında `kaynak-klasorleri.json`'dadır (yollar; ADR 0199 §7).
+  Kitaplığım `$XDG_DATA_HOME/kentos-cad/kitaplik.kstil`'dedir; okunamayan dosya `kitaplik-okunamadi-<zaman>.kstil`
+  olarak ayrılır, üzerine yazılmaz (ADR 0092). Kaydedilmemiş işin kurtarma kopyaları
+  `$XDG_DATA_HOME/kentos-cad/kurtarma` (yoksa `~/.local/share/kentos-cad/kurtarma`) altında, her çalışan KentOS'un
+  kilitli klasöründedir (ADR 0030). Pafta kitabı projenin `.kcad`'indedir (ADR 0251); bu cihazdaki pafta şablonları ve
+  şablon resimlerinin baytları `$XDG_DATA_HOME/kentos-cad/pafta/`'dadır (yoksa `~/.local/share/kentos-cad/pafta/`; ADR
+  0164); oradaki `kitaplar/<anahtar>.json` eski sürümlerin kitaplarıdır, proje açılınca projeye alınır ve kaydedilince
+  `kitaplar/tasindi/`'ye ayrılır, silinmez. NTv2 ızgaraları cihazındır, projeninki değil:
+  `$XDG_DATA_HOME/kentos-cad/izgara/<sha256>.gsb` ve yanında `<sha256>.json` (ADR 0168 §4). Harita servislerinin
+  bağlantılarının gizli değerleri çizime yazılmaz: `~/.config/kentos-cad/baglantilar.json` (0600); okunamayan kayıt
+  `…#unreadable-<zaman>` olarak ayrılır. Servis önbelleği `$XDG_CACHE_HOME/kentos-cad/servis/`'tedir (en çok 2 GB; ADR
+  0208 §3).
   Hata ayıklarken kullanıcı verisini izinsiz silmeyin.

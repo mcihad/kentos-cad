@@ -1,8 +1,6 @@
-//! Çizimler arası alışveriş (docs/adr/0193) against the shared cases
-//! fixtures/exchange/v1/cases.json (scripts/fixtures/exchange_cases.py, no
-//! KentOS code): the selection's drawing, taking from another drawing, a
-//! drawing as a block and a layer with its objects (docs/adr/0199 §7). The
-//! web plays the same file (`model/exchange.wasm.test.ts`).
+//! Çizimler arası alışveriş (docs/adr/0193) against the shared cases fixtures/exchange/v1/cases.json
+//! (scripts/fixtures/exchange_cases.py, no KentOS code): the selection's drawing, taking from another drawing, a
+//! drawing as a block and a layer with its objects (docs/adr/0199 §7).
 
 use kentos_contracts::{BlockId, DocumentSnapshotV2, EntityId};
 use kentos_domain::exchange::{self, Picks, Same};

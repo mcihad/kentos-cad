@@ -1,4 +1,4 @@
-//! Vektör katmanlarını birleştir (the web's `builtin/layers/merge.ts`; docs/adr/0217 §3): the chosen layers' objects
+//! Vektör katmanlarını birleştir (docs/adr/0217 §3): the chosen layers' objects
 //! copied into one layer, the layers in the tree's order, each in the drawing's order; a field map (docs/adr/0216 §2)
 //! gives the copies' attributes, else they keep their own; the source layer's name goes into a field. Into a layer with
 //! typed fields the values go by their rules, its defaults fill what is left empty, and an object with a required field

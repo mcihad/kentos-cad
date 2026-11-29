@@ -1,4 +1,4 @@
-//! Konumlu fotoğraflar (docs/adr/0225 §3; the web's `ui/io/PhotoImportDialog.ts`):
+//! Konumlu fotoğraflar (docs/adr/0225 §3):
 //! JPEG photos' EXIF read off the UI thread by the shared reader
 //! (`kentos_formats::exif`), each place moved from WGS 84 into the project's
 //! system the way Koordinat dönüştür moves it (the rules are

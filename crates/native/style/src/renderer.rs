@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 /// The geometry classes the style engine draws: every object is an area, a
-/// set of lines or a point (the web's `GeometryClass`).
+/// set of lines or a point.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum GeometryClass {
     Fill,

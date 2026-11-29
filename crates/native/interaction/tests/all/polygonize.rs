@@ -1,9 +1,7 @@
 //! Toplu alan (docs/adr/0151 §8) through the session, over the native
 //! document: the line work and labels taken when it starts, the finding
 //! shown first, Adalar and the attribute's name, the areas written in one
-//! step on the active layer; as the web's
-//! `apps/web/src/tools/polygonizeTool.test.ts` walks it, the same cases moved
-//! to (E, N). Values worked out by hand from the rules of §2–§5; the core
+//! step on the active layer. Values worked out by hand from the rules of §2–§5; the core
 //! itself is checked against the independent reference in the core's
 //! `tests/polygonize.rs`.
 

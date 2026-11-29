@@ -210,7 +210,7 @@ fn typed_fields_are_written_when_they_are_left() {
     assert_eq!(item.text("description"), Some("İki\nsatır"));
     assert_eq!(user_file(&dir)["items"][0]["name"], "Benim çizgim");
 
-    // Cleared, a field goes (the web kept the old text).
+    // Cleared, a field goes.
     sm(&mut app, Event::Press(copy.clone()));
     sm(&mut app, Event::Field(Field::Reference, " ".into()));
     sm(&mut app, Event::Commit(Field::Reference));

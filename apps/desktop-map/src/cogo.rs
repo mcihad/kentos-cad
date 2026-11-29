@@ -1,7 +1,6 @@
-//! Kayıtlı ölçüler (docs/adr/0180; the web's `app/cogo.ts` and
-//! `ui/cogo/CogoCheckDialog.ts`): the recorded measurements of the drawing's
+//! Kayıtlı ölçüler (docs/adr/0180): the recorded measurements of the drawing's
 //! lines and arcs checked against the drawing by the core's rules
-//! (`kentos_geometry_core::ops::cogo`, the web's through WASM): Kayıtlı
+//! (`kentos_geometry_core::ops::cogo`): Kayıtlı
 //! ölçüleri denetle's window, a row per recorded value, and Kayıtlı ölçüleri
 //! çizimden yaz (`cogo.update`), which writes the selected objects' measured
 //! values in one undo step “Kayıtlı ölçüleri yaz”.

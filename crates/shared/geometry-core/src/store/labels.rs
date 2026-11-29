@@ -1,10 +1,7 @@
-//! Labels and grips from the store (`drawLabels`, `drawGrips`,
-//! `apps/web/src/viewport/overlay.ts`): which texts, dimensions and labels a frame
-//! draws and where, and the grips of selected objects. The overlay walked
-//! every object each frame; the store asks its tree for the view and applies
-//! the same tests (visible layer, box in view, text size on screen, the
-//! label style's scale range and smallest feature). Strings and styles stay
-//! with the overlay: it reads them from the object.
+//! Labels and grips from the store (`drawLabels`, `drawGrips`): which texts, dimensions and labels a frame draws and
+//! where, and the grips of selected objects. The overlay walked every object each frame; the store asks its tree for
+//! the view and applies the same tests (visible layer, box in view, text size on screen, the label style's scale range
+//! and smallest feature). Strings and styles stay with the overlay: it reads them from the object.
 
 use super::Store;
 use super::legible::{LABEL_SHOWN_STRIDE, TRUE_MAX_PX, TRUE_MIN_PX};

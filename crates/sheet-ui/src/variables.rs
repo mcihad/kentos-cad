@@ -1,4 +1,4 @@
-//! Değişkenler (design §7; the web's `VariablesDialog`): the values written
+//! Değişkenler (design §7): the values written
 //! `[% @ad %]` in the sheet's texts and title block cells — the sheet's own
 //! (ada, parsel, mahalle … a template's questions) and the project's (proje
 //! no, idare …), the sheet's found first. One with no value is written ‹ad?›
@@ -63,7 +63,7 @@ pub(crate) fn value_of(kind: VarKind, text: &str) -> Option<VarValue> {
         return Some(VarValue::Null);
     }
     Some(match kind {
-        // A comma is a decimal point too (the web's `parseNumber`).
+        // A comma is a decimal point too.
         VarKind::Number => VarValue::Number(
             t.replace(',', ".")
                 .parse::<f64>()
@@ -382,7 +382,7 @@ mod tests {
 
     #[test]
     fn values_and_names_read_as_typed() {
-        // The display rule's point, and a comma as a decimal point too (the web's `parseNumber`).
+        // The display rule's point, and a comma as a decimal point too.
         assert_eq!(
             value_of(VarKind::Number, "1234.5"),
             Some(VarValue::Number(1234.5))

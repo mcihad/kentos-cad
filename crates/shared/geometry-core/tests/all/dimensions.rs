@@ -25,10 +25,9 @@ fn layout(s: &Shape) -> kentos_geometry_core::geom::dimension::DimensionLayout {
         .expect("laid out")
 }
 
-/// The shared cases (fixtures/dimension/v1/layout.json), written from
-/// docs/adr/0147 §2 alone by scripts/fixtures/dimension_cases.py: the core
-/// lays every dimension out as the independent reference does, within 1e-9
-/// m. The web runs the same file through its WASM (`dimension.test.ts`).
+/// The shared cases (fixtures/dimension/v1/layout.json), written from docs/adr/0147 §2 alone by
+/// scripts/fixtures/dimension_cases.py: the core lays every dimension out as the independent reference does, within
+/// 1e-9 m.
 #[test]
 fn every_shared_layout_case_is_laid_out_as_the_reference_lays_it_out() {
     let file: Value = serde_json::from_str(include_str!(
@@ -660,11 +659,9 @@ fn the_tools_take_an_ordinate_s_axis_and_an_arc_s_ends_as_the_rules_say() {
     );
 }
 
-/// Hızlı ölçü's shared cases (fixtures/dimension/v1/quick.json), written
-/// from docs/adr/0147 §7 alone by scripts/fixtures/quick_dimension_cases.py:
-/// for each selection, cursor and typed distance, the core gives the same
+/// Hızlı ölçü's shared cases (fixtures/dimension/v1/quick.json), written from docs/adr/0147 §7 alone by
+/// scripts/fixtures/quick_dimension_cases.py: for each selection, cursor and typed distance, the core gives the same
 /// dimensions in the same order, within 1e-9 m, and the same count skipped.
-/// The web runs the same file through its WASM (`dimension.test.ts`).
 #[test]
 fn quick_dimensions_are_the_references() {
     use kentos_geometry_core::geom::dimension::quick_dimensions;

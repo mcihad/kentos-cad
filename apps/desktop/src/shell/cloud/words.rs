@@ -1,5 +1,4 @@
-//! The cloud interface's words, as the web says them (apps/web/src/app/cloud/
-//! catalog.ts, sharing.ts, session.ts; ui/cloud/ConflictDialog.ts): roles,
+//! The cloud interface's words: roles,
 //! workspaces, lists, how a project is kept, where a save stands, why a
 //! conflict happened, and a server's time as “3 saat önce”.
 
@@ -23,7 +22,7 @@ pub fn role(role: ProjectRole) -> &'static str {
 
 /// How the interface names a workspace: an organisation by its name, one's
 /// own personal space “Kişisel”, someone else's (a project shared from it)
-/// by its person (the web's `workspaceName`).
+/// by its person.
 pub fn workspace(kind: TenantKind, name: &str, own: bool) -> String {
     match kind {
         TenantKind::Organization => name.to_owned(),
@@ -40,7 +39,7 @@ pub fn storage_badge(storage: ProjectStorage) -> &'static str {
     }
 }
 
-/// How a project is kept, in a sentence (the web's `STORAGE_TEXT`).
+/// How a project is kept, in a sentence.
 pub fn storage_title(storage: ProjectStorage) -> &'static str {
     match storage {
         ProjectStorage::File => "Dosya (KCAD revizyonları)",
@@ -48,7 +47,7 @@ pub fn storage_title(storage: ProjectStorage) -> &'static str {
     }
 }
 
-/// What a storage mode means (the web's `STORAGE_TEXT` detail).
+/// What a storage mode means.
 pub fn storage_detail(storage: ProjectStorage) -> &'static str {
     match storage {
         ProjectStorage::File => {
@@ -61,7 +60,7 @@ pub fn storage_detail(storage: ProjectStorage) -> &'static str {
 }
 
 /// A list of the catalog: its name, its orders (the first is its own) and
-/// what it says empty (the web's `VIEWS`).
+/// what it says empty.
 pub struct ViewText {
     pub label: &'static str,
     pub sorts: &'static [CatalogSort],
@@ -134,7 +133,7 @@ pub fn view(view: CatalogView) -> ViewText {
     }
 }
 
-/// Why the server no longer takes this account's work on a kept project (the web's words).
+/// Why the server no longer takes this account's work on a kept project.
 pub fn ended(ended: kentos_cloud::replica::Ended) -> &'static str {
     use kentos_cloud::replica::Ended;
     match ended {
@@ -205,7 +204,7 @@ pub fn size_text(bytes: usize) -> String {
     }
 }
 
-/// Why an object could not be saved (the web's ConflictDialog.ts `REASON`).
+/// Why an object could not be saved.
 pub fn reason(reason: ConflictReason) -> &'static str {
     match reason {
         ConflictReason::Changed => "başkası değiştirdi",
@@ -217,7 +216,7 @@ pub fn reason(reason: ConflictReason) -> &'static str {
     }
 }
 
-/// An object kind as a row names it (the web's conflict dialog).
+/// An object kind as a row names it.
 pub fn kind(kind: &str) -> &'static str {
     match kind {
         "point" => "Nokta",

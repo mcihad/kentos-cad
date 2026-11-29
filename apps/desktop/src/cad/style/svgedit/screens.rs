@@ -1,5 +1,5 @@
 //! Pictures of the SVG editor for the owner (docs/adr/0095), in the states
-//! of the web's pictures (`apps/web/scripts/e2e/out/shots/svgedit`): a new
+//! of the web's pictures: a new
 //! drawing, shapes drawn and chosen, node editing, a polyline being drawn,
 //! a measure, a text, the Hizala, Dönüştür and Dizi tabs, the menus, the XML
 //! source, document properties, export, import, tracing, the tracing

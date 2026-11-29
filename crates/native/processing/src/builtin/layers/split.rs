@@ -1,4 +1,4 @@
-//! Özniteliğe göre böl (the web's `builtin/layers/split.ts`; docs/adr/0217 §2): the objects split into layers by their
+//! Özniteliğe göre böl (docs/adr/0217 §2): the objects split into layers by their
 //! fields' values, a layer a value in the order the values first come, in a new group named after the fields right
 //! above the first object's layer; each layer takes the look and fields of its value's first object's layer. The
 //! objects are copied, or moved. One undo step.

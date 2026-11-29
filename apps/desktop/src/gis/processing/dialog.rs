@@ -449,7 +449,7 @@ impl ToolDialog {
 
     /// Varsayılanlar: every field back to its default.
     pub fn reset(&mut self, defaults: &Defaults) {
-        // It waits while a run is going (the web's footer disables it).
+        // It waits while a run is going.
         if self.running() {
             return;
         }
@@ -484,7 +484,7 @@ impl ToolDialog {
         self.touched.insert(name.to_owned());
         self.run_issues.clear();
         self.reopen_note = None;
-        // A finished run's line clears; a running one stays (the web's).
+        // A finished run's line clears; a running one stays.
         if !matches!(self.status, RunStatus::Idle | RunStatus::Running { .. }) {
             self.status = RunStatus::Idle;
             self.layer_results = None;
@@ -619,7 +619,7 @@ impl ToolDialog {
         }
     }
 
-    /// A kind chip pressed (the web's): the kind leaves or joins the run;
+    /// A kind chip pressed: the kind leaves or joins the run;
     /// when every kind in scope is taken again, the filter goes.
     fn toggle_kind(&mut self, name: String, kind: &str) {
         let present: Vec<String> = self
@@ -775,7 +775,7 @@ impl ToolDialog {
     }
 
     /// Nerede çalışır for this window (plan.rs): the places the tool names
-    /// (a model: every place one of its steps can go here, the web's), those
+    /// (a model: every place one of its steps can go here), those
     /// this program has, and where Otomatik sends the inputs now.
     pub(super) fn targets(&self, registry: &Registry, server: &ServerPlace) -> Targets {
         let here = |t: &Target| matches!(t, Target::Client | Target::Worker);
@@ -847,7 +847,7 @@ impl ToolDialog {
         }
     }
 
-    /// The line beside the buttons (the web's plan, plan.rs): how the run
+    /// The line beside the buttons: how the run
     /// goes or ended, or what to fix; the run's refusal comes first.
     pub(super) fn line(&self) -> StatusLine {
         let issues: Vec<Issue> = self
@@ -859,7 +859,7 @@ impl ToolDialog {
         status_line(&self.status, self.attempted, &issues)
     }
 
-    /// The tool's preview line, or why there is none (the web's `renderPreview`).
+    /// The tool's preview line, or why there is none.
     pub(super) fn preview(&self) -> Option<String> {
         let valid = !self.issues.iter().any(|i| i.param.is_some());
         if !valid {

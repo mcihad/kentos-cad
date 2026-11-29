@@ -21,7 +21,7 @@ pub enum NodeRef {
 }
 
 /// A model input the designer offers: its type, the button's word, its
-/// icon (the web's name) and its tip.
+/// icon and its tip.
 pub struct InputType {
     pub type_name: &'static str,
     pub label: &'static str,
@@ -106,7 +106,7 @@ fn unique(base: &str, taken: impl Fn(&str) -> bool) -> String {
     name
 }
 
-/// A new, empty model (the web's `newModel`) under `id`.
+/// A new, empty model under `id`.
 pub fn new_model(id: String) -> Model {
     Model {
         id,

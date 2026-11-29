@@ -4,7 +4,7 @@
 //! while a sheet is in front, its status cells, its keys, the project's
 //! values and the maps' content: the drawing's layers through the style
 //! engine at the map's scale on the paper's palette, the same paths its PDF
-//! writes (sheet_pdf.rs, map_vectors.rs; the web's map frames), and where a
+//! writes (sheet_pdf.rs, map_vectors.rs), and where a
 //! layer has no vector form the drawing pipeline's plain scene. The books
 //! are kept in the data folder by the project's key until `.kcad` carries
 //! them (design §10).
@@ -34,7 +34,7 @@ use crate::viewport::{Canvas, palette};
 
 mod dashes;
 
-/// The Pafta tab's id in the ribbon (the web's `SHEET_TAB_ID`).
+/// The Pafta tab's id in the ribbon.
 pub const SHEET_TAB: &str = "sheet";
 /// The curves of a map's content: chords within 5 cm on the ground (a quarter
 /// pixel of a 1:1000 map at its real size), at most this many in all.
@@ -1011,7 +1011,7 @@ impl SheetPainter<'_> {
     }
 
     /// The map's shown layers as a picture the styled shaders' CPU twin draws (render-wgpu
-    /// `styled::cpu`: the drawing area's look, the web's map pictures' look), at the frame's
+    /// `styled::cpu`: the drawing area's look), at the frame's
     /// pixels (a screen's at most 4096 a side, an export's 8192), drawn over the frame.
     fn paint_picture(
         &self,
@@ -1121,7 +1121,7 @@ impl SheetPainter<'_> {
 
     /// Where the drawing's text over a map is laid out: a camera on the map's view, north up,
     /// in the paper's CSS pixels (25.4/96 mm each: a label keeps its size on the paper whatever
-    /// the zoom, as the web's map frames and the PDF write it), over the box the turned content
+    /// the zoom), over the box the turned content
     /// covers; the frame as the labels see it (turned by the view's turn about the content's
     /// middle, the picture's pixels to the frame's); the spots of the layers the map shows.
     fn label_layout(

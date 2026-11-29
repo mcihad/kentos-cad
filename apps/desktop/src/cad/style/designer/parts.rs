@@ -255,8 +255,7 @@ fn color_control<'a>(
 }
 
 /// A colour that may come from each object's data (`ddColor`). Switched back
-/// from an expression without a fallback, a colour that must be one is ink
-/// (the web's became none, which the layer then refused).
+/// from an expression without a fallback, a colour that must be one is ink.
 pub(super) fn dd_color<'a>(
     env: &Env<'_>,
     key: &'static str,

@@ -1,4 +1,4 @@
-//! Rota oluştur, Rotayı kalibre et and M değerlerini çıkar (the web's `builtin/lrs/routes.ts`; docs/adr/0224 §5).
+//! Rota oluştur, Rotayı kalibre et and M değerlerini çıkar (docs/adr/0224 §5).
 
 use std::collections::BTreeMap;
 

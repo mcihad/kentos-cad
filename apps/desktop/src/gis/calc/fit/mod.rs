@@ -1,4 +1,4 @@
-//! Vektör oturtma (the web's `ui/calc/FitDialog.ts`, docs/adr/0156 §7): a
+//! Vektör oturtma (docs/adr/0156 §7): a
 //! drawing or a layer fitted to another system by control points. Each row
 //! is a pair: where the point is in the drawing (source) and where it is to
 //! go (target), typed, pasted from a spreadsheet or shown on the drawing;
@@ -47,7 +47,7 @@ use words::kind_name;
 
 pub const TITLE: &str = "Vektör oturtma";
 
-/// The table's columns (the web's keys use, name, sy, sx, ty, tx, vy, vx, v).
+/// The table's columns.
 pub const USE: usize = 0;
 pub const NAME: usize = 1;
 pub const SOURCE_Y: usize = 2;
@@ -156,7 +156,7 @@ pub struct Form {
     pub scope: Scope,
     pub layer: Option<String>,
     pub copy: bool,
-    /// Why Uygula wrote nothing (the web's status), until the window opens again.
+    /// Why Uygula wrote nothing, until the window opens again.
     pub status: Option<String>,
     /// The row and end a pick is for, while the window is closed.
     pub(super) picking: Option<(usize, Side)>,
@@ -315,7 +315,7 @@ impl Form {
         self.solve();
     }
 
-    /// The table's pairs solved again, the residuals into their cells (the web's `solve`).
+    /// The table's pairs solved again, the residuals into their cells.
     pub fn solve(&mut self) {
         let mut pairs = Vec::new();
         self.pair_rows.clear();
@@ -366,7 +366,7 @@ impl Form {
         })
     }
 
-    /// Sabit (the web's `fix`): the row's target is its source, a fixed
+    /// Sabit: the row's target is its source, a fixed
     /// point; a row without its source keeps its target and says why.
     pub fn fix(&mut self, row: usize) -> Result<(), String> {
         let Some(r) = self.rows.get_mut(row) else {
@@ -466,7 +466,7 @@ impl Form {
         (counts, target)
     }
 
-    /// The objects Uygula takes by their persistent ids (the web's `targets`):
+    /// The objects Uygula takes by their persistent ids:
     /// the selection's, a layer's or every object, in document order.
     fn targets(&self, model: &Model, selection: &[Slot]) -> Vec<String> {
         let uid = |slot: Slot| model.uid(slot).map(|u| u.to_string());
@@ -485,7 +485,7 @@ impl Form {
         }
     }
 
-    /// Adla eşle (the web's `matchByName`): the points of the same name on
+    /// Adla eşle: the points of the same name on
     /// the two layers become the table's pairs; a name on a layer more than
     /// once is left out. How many pairs, and how many names were left out;
     /// with no pair the table stays.
@@ -526,7 +526,7 @@ impl Form {
     }
 
     /// A row's source or target shown on the drawing: its coordinates, and
-    /// the name of the point it snapped to when the row has none (the web's `pick`).
+    /// the name of the point it snapped to when the row has none.
     pub fn picked(&mut self, row: usize, side: Side, p: Vec2, name: Option<String>) {
         let Some(r) = self.rows.get_mut(row) else {
             return;
@@ -546,7 +546,7 @@ impl Form {
     }
 }
 
-/// What Uygula writes, and how the log says it (the web's `plan`).
+/// What Uygula writes, and how the log says it.
 struct Plan {
     transform: Transform,
     how: String,
@@ -592,7 +592,7 @@ impl Form {
 }
 
 /// The layers holding named points, in the tree's order: id, path, how
-/// many (the web's `choices`).
+/// many.
 fn named_layers(model: &Model) -> Vec<(String, String, usize)> {
     let mut counts: HashMap<&str, usize> = HashMap::new();
     for e in model.entities() {

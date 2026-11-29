@@ -1,4 +1,4 @@
-//! SVG text into the editor's model (the web's `readSvg.ts`): the text is
+//! SVG text into the editor's model: the text is
 //! cleaned as the library cleans it, parsed with roxmltree (after mending
 //! what hand-made and exported files often break: HTML entities, prefixes
 //! used without a declaration) and handed to the SVG core's importer as its

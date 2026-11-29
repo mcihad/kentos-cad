@@ -1,5 +1,5 @@
 //! Çizginin parçası, Alanları çizgiye çevir, Çizgileri alana çevir and Köşe
-//! ekle (the web's `paths.ts`; docs/adr/0218 §8–§11): the shapes are the
+//! ekle (docs/adr/0218 §8–§11): the shapes are the
 //! core's (`ops::convert::paths`), the elevations carried by docs/adr/0142's rules.
 
 use kentos_commands::Entity;

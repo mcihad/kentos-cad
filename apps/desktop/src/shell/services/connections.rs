@@ -1,11 +1,11 @@
-//! Bağlantılar (docs/adr/0208 §12; the web's `ui/services/ConnectionsDialog.ts`):
+//! Bağlantılar (docs/adr/0208 §12):
 //! the project's connections on the left, the one chosen on the right: its
 //! name, its origin (where its proof goes), how it proves itself and its
 //! secret values. Kaydet writes the connections into the project's settings
 //! (not an undo step, as the other settings) and the secrets into this
 //! device's file (`secrets.rs`): a secret never goes into the drawing. Dene
 //! asks a service that uses the connection (its capabilities, a tile, a
-//! session) with the values as typed and says what it answered; ArcGIS and
+//! session) with the values as typed and says what it answered; ArcGIS REST and
 //! OAuth 2 ask for their token first.
 
 use iced::widget::{Column, button, column, container, row, scrollable};

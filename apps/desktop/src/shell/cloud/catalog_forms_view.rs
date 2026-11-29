@@ -155,8 +155,7 @@ fn place<'a>(places: &[Place], chosen: usize, on: bool) -> Element<'a, Message> 
     .into()
 }
 
-/// What a form will do, one point a line, wrapped lines under their text
-/// (the web's `cloud-consequences`).
+/// What a form will do, one point a line, wrapped lines under their text.
 fn bullets<'a>(items: Vec<String>) -> Element<'a, Message> {
     items
         .into_iter()
@@ -178,7 +177,7 @@ fn bullets<'a>(items: Vec<String>) -> Element<'a, Message> {
         .into()
 }
 
-/// A field with its label above (the web's `cloud-field`).
+/// A field with its label above.
 fn labelled<'a>(caption: &'a str, field: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
     Column::new()
         .push(label::caption(caption).style(style::text::muted))

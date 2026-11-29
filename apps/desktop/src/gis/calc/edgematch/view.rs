@@ -1,4 +1,4 @@
-//! Kenar eşleme's view (the web's `EdgematchDialog.ts`): Kaynak, Komşu and
+//! Kenar eşleme's view: Kaynak, Komşu and
 //! Sınır; the search distance, the angle tolerance and the criterion; where
 //! the ends meet and how; the links with Kullan and Göster; the summary and
 //! the buttons.

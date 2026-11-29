@@ -1,4 +1,4 @@
-//! Stretch, "Esnet" (`apps/web/src/model/ops/stretch.ts`): vertices inside the
+//! Stretch, "Esnet": vertices inside the
 //! crossing window move by (dx, dy), the rest stay; None when none of the
 //! entity's vertices lies in the window (an arc's are its ends: one moving
 //! keeps its chord height, docs/adr/0297 §1).
@@ -224,7 +224,7 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
             pts: pts.iter().map(|&p| mv(p)).collect(),
             closed: *closed,
         })?,
-        // Its control points in the window move, as AutoCAD stretches a curve (docs/adr/0259 §2).
+        // Its control points in the window move (docs/adr/0259 §2).
         Shape::Nurbs {
             degree,
             ctrl,
@@ -427,7 +427,7 @@ pub fn stretch_entity(e: &Entity, r: &Bounds, dx: f64, dy: f64) -> Option<Entity
                 return None;
             }
             // Both ends: the arc moves. One end: the chord height (sagitta) stays, on the same side of the
-            // chord, as AutoCAD's STRETCH keeps it.
+            // chord.
             let mid = if in_s && in_f {
                 mv(m)
             } else {

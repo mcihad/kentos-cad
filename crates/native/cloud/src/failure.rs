@@ -1,5 +1,5 @@
-//! Why a cloud request failed, as the web's `ApiFailure` tells it
-//! (apps/web/src/app/cloud/api.ts): the server's stable code and Turkish
+//! Why a cloud request failed, as the web's `ApiFailure` tells it:
+//! the server's stable code and Turkish
 //! message (`ApiError`, TODOS.md ARCH-07), or `network`/`timeout` when no
 //! answer came, and whether the same request may go again unchanged.
 

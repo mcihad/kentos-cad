@@ -39,7 +39,7 @@ pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
         },
     );
 
-/// The side panels F4 hides and shows together (the web's right panel): the program's own of them
+/// The side panels F4 hides and shows together: the program's own of them
 /// (module_surfaces.rs). Kaynaklar shares Katmanlar' slot and goes with them too.
 const SIDE_PANELS: [Panel; Panel::ALL.len()] = Panel::ALL;
 
@@ -61,7 +61,7 @@ impl App {
 
     /// `view.rightPanel` (F4): the layers and properties panels go away
     /// together and come back as they were: their sides, tabs, sizes and
-    /// floating windows (the web hides its right panel whole).
+    /// floating windows.
     pub fn toggle_right_panel(&mut self) {
         // Katman paneli (UR-019): open with another tab in front (Bloklar, İşlemler…), it brings the layer list forward
         // where it is docked rather than closing; with the list in front it closes as before.
@@ -149,7 +149,7 @@ impl App {
 
     /// The server answered a cloud request (a sign-in, the connection's
     /// return): the server cell asks it again quietly unless it already says
-    /// it is there (the web asks again when the network returns).
+    /// it is there.
     pub(crate) fn server_answers_again(&mut self) -> Task<Message> {
         if self.server_checking || matches!(self.server_health, Some(Ok(_))) {
             return Task::none();
@@ -157,7 +157,7 @@ impl App {
         self.check_server_quietly()
     }
 
-    /// `server.check`: asks the KentOS server now (the web's `ServerStatus.check`).
+    /// `server.check`: asks the KentOS server now.
     fn check_server(&mut self) -> Task<Message> {
         let server = self.cloud.client.as_ref().map_or_else(
             || self.settings.text("cloud.server"),
@@ -219,7 +219,7 @@ impl App {
 }
 
 impl App {
-    /// The server as KentOS CAD hakkında names it (the web's `serverText`):
+    /// The server as KentOS CAD hakkında names it:
     /// its service, version and commit from the last check, or why there is
     /// none.
     pub(crate) fn server_text(&self) -> String {

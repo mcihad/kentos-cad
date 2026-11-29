@@ -1,9 +1,7 @@
-//! `cad.blocks.define` v1 (docs/adr/0144 §4): a block definition made of a
-//! drawing's objects, with the base point given, as one undo step (“Blok
-//! tanımla”); with `replace` the objects are deleted and an insert of the new
-//! block takes their place in the same step. The desktop's handler over the
-//! native document; the web's is `apps/web/src/product/blocksDefine.ts`. Both
-//! pass the shared cases in `fixtures/commands/v1/cad.blocks.define.json`.
+//! `cad.blocks.define` v1 (docs/adr/0144 §4): a block definition made of a drawing's objects, with the base point
+//! given, as one undo step (“Blok tanımla”); with `replace` the objects are deleted and an insert of the new block
+//! takes their place in the same step. The desktop's handler over the native document. It passes the shared cases in
+//! `fixtures/commands/v1/cad.blocks.define.json`.
 //!
 //! The objects are copied as they are: their geometry, layer, colour, line
 //! weight, attributes, label and symbol, with local ids 1, 2, … in the order
@@ -205,7 +203,7 @@ pub(crate) fn unitless_factor(doc: &Document, block: &mut BlockDefinition) -> f6
     kentos_commands::units::Scale::from_unit(unit).apply(1.0)
 }
 
-/// Objects of the drawing as a block holds them to look as they were drawn (docs/adr/0315 §2, AutoCAD's BLOCK):
+/// Objects of the drawing as a block holds them to look as they were drawn (docs/adr/0315 §2):
 /// each on its own layer, every part of its look without a value of its own following that layer (`byLayer`)
 /// instead of the insert.
 pub(crate) fn as_drawn(mut objects: Vec<Entity>) -> Vec<Entity> {

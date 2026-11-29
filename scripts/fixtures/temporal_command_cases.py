@@ -3,7 +3,7 @@ and `cad.scenarios.edit` v1 (docs/adr/0210 §9, §11), their expectations built 
 (crates/shared/commands/src/core/cad_layers.rs, gis/cad_scenarios.rs, crates/shared/contracts/src/gis/temporal.rs:
 the checks and their order, the codes, the paths and the words; where the scenario goes and what its layers keep; the
 steps' names), without KentOS code. The web
-(apps/web/src/product/fixtures.test.ts), the desktop (crates/native/application/tests/all/fixtures.rs) and Python
+, the desktop (crates/native/application/tests/all/fixtures.rs) and Python
 (python/tests/test_command_cases.py) run them.
 
     python3 scripts/fixtures/temporal_command_cases.py           # writes the files

@@ -74,7 +74,7 @@ impl SourceKind {
         }
     }
 
-    /// Its icon: its import command's (the web's names).
+    /// Its icon: its import command's.
     pub fn icon(self) -> &'static str {
         match self {
             SourceKind::GeoJson => "importGeojson",

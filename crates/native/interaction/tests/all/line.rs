@@ -99,7 +99,7 @@ fn geri_takes_the_last_line_back_as_an_undo() {
 
 /// Geri (G) once the drawing has changed deletes the line through
 /// `cad.entities.delete`: a line on a layer locked since stays, with the
-/// command's refusal, and so does the chain (the web's lineGeri.test.ts).
+/// command's refusal, and so does the chain.
 #[test]
 fn geri_leaves_a_line_on_a_layer_locked_since() {
     let mut b = Bench::new("line");

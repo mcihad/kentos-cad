@@ -1,4 +1,4 @@
-//! The Dizi tab (the web's `svgArray.ts`), for pattern and symbol design:
+//! The Dizi tab, for pattern and symbol design:
 //! rows and columns by step or gap, copies round a centre over a full turn
 //! or an arc (turning with it or not), and a mirror copy across a vertical,
 //! horizontal or slanted line. The copies show on the canvas as ghosts

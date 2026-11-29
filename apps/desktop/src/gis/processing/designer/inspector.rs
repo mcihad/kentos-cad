@@ -32,7 +32,7 @@ fn ev(e: Event) -> Message {
     Message::Gis(gis::Event::ModelDesigner(e))
 }
 
-/// The settings' width (the web's 340 px, with the type size).
+/// The settings' width.
 pub(super) const WIDTH: f32 = 340.0;
 
 /// The object kinds a features input may take, in the web's order.

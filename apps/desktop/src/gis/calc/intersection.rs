@@ -102,7 +102,7 @@ pub(crate) fn unit(model: &Model) -> Unit {
 }
 
 impl Form {
-    /// The fields read and computed (the web's `recompute`).
+    /// The fields read and computed.
     pub fn compute(&self, model: &Model) -> Computed {
         let mut errors = Vec::new();
         let mut known = |text: &str, label: &str| match resolve_point(model, text) {
@@ -186,7 +186,7 @@ impl Form {
         })
     }
 
-    /// The report's lines (the web's `copyReport`): none without a result.
+    /// The report's lines: none without a result.
     pub fn report(&self, model: &Model, format: &Format) -> Option<Vec<Vec<String>>> {
         let found = self.compute(model).result?;
         let title = self.kind.title().to_owned();
@@ -331,7 +331,7 @@ impl Form {
     }
 }
 
-/// The sketch's box (the web's `calc-sketch-box`): the heading's ground
+/// The sketch's box: the heading's ground
 /// and a faint edge.
 fn sketch_box(theme: &Theme) -> container::Style {
     let t = Tokens::of(theme);

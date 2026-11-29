@@ -1,15 +1,15 @@
 //! A tool's prompt as data: the step it waits for, its options, each with
 //! the key that chooses it, and its notes (a current value, a hint). The web
 //! builds the same thing as text, `Araç: adım [Seçenek (TUŞ) / Seçenek (TUŞ):
-//! değer; not]`, and parses it back into buttons and notes
-//! (`apps/web/src/ui/promptOptions.ts`); [`Prompt::text`] writes exactly that
+//! değer; not]`, and parses it back into buttons and notes;
+//! [`Prompt::text`] writes exactly that
 //! text, so the command line, the status bar and the traces read the same
 //! words on both platforms. A typed `PromptSpec` is TODOS.md UX-02.
 
 use std::borrow::Cow;
 
 /// One option of a prompt: `Geri (G)`, or with its current value
-/// `Döndür (D): 30°` (the web's `PromptOption.value`).
+/// `Döndür (D): 30°`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PromptOption {
     pub label: &'static str,
@@ -38,7 +38,7 @@ pub struct Prompt {
     /// (`yarıçapı yazın (Enter: 12.500 m)`).
     pub step: Cow<'static, str>,
     pub options: Vec<PromptOption>,
-    /// Bracketed text that is not an option (the web's `notes`): a current
+    /// Bracketed text that is not an option: a current
     /// value (`mesafe 1.000 m`), a hint (`Shift+tık: uzat`).
     pub notes: Vec<String>,
     /// How the bracket reads, as the web writes it: groups of parts, “; ”
@@ -216,7 +216,7 @@ impl Prompt {
 
     /// The option a pressed letter chooses: its key exactly (Turkish upper
     /// case), else the same letter without Turkish marks, so `Çap (Ç)` also
-    /// answers to C (the web's `optionForKey`).
+    /// answers to C.
     /// The option a typed word names (docs/adr/0281): its label in full, Turkish marks and case aside
     /// (`kopya`, `Olcekle`); with `starts`, also the start of one label only, two letters at least. Several
     /// labels a start fits: `Err` with them. A word that is no label: `Ok(None)`.

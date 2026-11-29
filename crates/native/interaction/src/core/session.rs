@@ -1,5 +1,5 @@
 //! The tool session (ADR 0018, TODOS.md UX-01): the web's `ToolManager`
-//! (`apps/web/src/tools/ToolManager.ts`) without the DOM.
+//! without the DOM.
 //!
 //! | State | Here |
 //! |---|---|
@@ -133,7 +133,7 @@ pub struct Session {
 pub const NO_POINT_NOW: &str =
     "Çalışan araç şu adımda nokta beklemiyor; hesaplanan nokta kullanılmadı.";
 
-/// A lock asked for with no point to measure it from (docs/adr/0166 §1; the web's words).
+/// A lock asked for with no point to measure it from (docs/adr/0166 §1).
 pub const NO_LOCK_REFERENCE: &str =
     "Kilit için önce bir nokta verin: uzunluk ve doğrultu son noktadan ölçülür.";
 
@@ -170,7 +170,7 @@ impl Session {
             return false;
         };
         // Kaydır is not repeated: Enter while panning repeats the command
-        // before it (the web's `lastRepeatable`).
+        // before it.
         if tool.id() != navigate::PAN_ID {
             self.last = Some(tool.id());
         }
@@ -317,7 +317,7 @@ impl Session {
         self.parents.iter().any(|n| n.over == Over::Calc)
     }
 
-    /// Whether the point calculator may run now (the web's `canCalcPoint`):
+    /// Whether the point calculator may run now:
     /// a command that takes points and snaps, or a grip being moved; not
     /// over another calculator. Over a transparent Mesafe ölç it may: its
     /// point goes to the measure (docs/adr/0283).
@@ -332,7 +332,7 @@ impl Session {
     }
 
     /// Ends the tool run over the suspended command, which goes on; `point`
-    /// reaches it as if clicked (the web's `unnest`).
+    /// reaches it as if clicked.
     fn unnest(&mut self, point: Option<Vec2>, cx: &mut Context<'_>) {
         let Some(nest) = self.parents.pop() else {
             self.tool = None;
@@ -368,7 +368,7 @@ impl Session {
 
     /// Right after a start: the select tool lets go of the hovered object,
     /// and the new tool may act at once (the erase tool deletes a selection
-    /// and leaves; the web's `activate`).
+    /// and leaves).
     pub fn activate(&mut self, cx: &mut Context<'_>) {
         // A new command starts with nothing locked (docs/adr/0166 §1).
         cx.locks.reset();
@@ -539,7 +539,7 @@ impl Session {
 
     /// Whether a running tool takes Enter, Space and a quick right click as
     /// its confirm. Kaydır and Pencere yakınlaştır do not: Enter repeats the
-    /// last command instead (the web's `tool.confirm`, docs/adr/0056). With no
+    /// last command instead (docs/adr/0056). With no
     /// command, a grip being moved takes them (docs/adr/0068). Run over a
     /// command, Kaydır and Pencere yakınlaştır take them too: they end and
     /// the command comes back (docs/adr/0283).
@@ -570,7 +570,7 @@ impl Session {
         self.tool.is_none() && self.select.grip_active()
     }
 
-    /// The grip being moved, drawn larger (the web's `activeGrip`).
+    /// The grip being moved, drawn larger.
     /// The hot grips, drawn larger: the one being moved, those moved with it, those made hot with Shift
     /// (docs/adr/0280).
     pub fn hot_grips(&self) -> Vec<(kentos_domain::Slot, usize)> {
@@ -588,7 +588,7 @@ impl Session {
     }
 
     /// The pointer's look over the drawing: the running tool's, else the
-    /// select tool's pick (the web's `SelectTool.cursor`).
+    /// select tool's pick.
     pub fn cursor(&self) -> Cursor {
         // An edge awaited for a lock is picked, whatever the tool's look (docs/adr/0166 §3).
         if self.lock_pick.is_some() {
@@ -761,13 +761,12 @@ impl Session {
         }
     }
 
-    /// The object snap for the pointer at `at` (the web's `updateSnap`):
+    /// The object snap for the pointer at `at`:
     /// while a tool that snaps runs and snapping is on, the store's snap
     /// point among the drafting kinds within the aperture, perpendicular and
     /// tangent from the tool's last point. None otherwise: the erase tool
     /// does not snap, the select tool only while a grip moves (from where it was).
-    /// Whether object tracking follows the cursor: a command runs and snaps
-    /// (the web's: not the select tool, not a tool that takes no snap).
+    /// Whether object tracking follows the cursor: a command runs and snaps.
     pub fn tracks(&self) -> bool {
         self.tool.as_ref().is_some_and(|t| t.snaps())
     }
@@ -1259,7 +1258,7 @@ impl Session {
         let line = match named_point_at(cx.doc, name) {
             Err(line) => line,
             Ok(p) => {
-                // A tool that takes computed points (the web's `acceptPoint` is there).
+                // A tool that takes computed points.
                 let taken = match &mut self.tool {
                     Some(tool) => tool.accepts_points() && tool.accept_point(p, cx),
                     None => self.select.accept_point(p, cx),
@@ -1363,7 +1362,7 @@ impl Session {
     }
 
     /// Enter, Space or a quick right click while a tool runs: it commits what
-    /// it has, or leaves when it has nothing (the web's `PointInputTool.confirm`).
+    /// it has, or leaves when it has nothing.
     pub fn confirm(&mut self, cx: &mut Context<'_>) {
         // A transparent tool that takes no confirm ends with it (docs/adr/0283).
         if self.over_transparent() && self.tool.as_ref().is_some_and(|t| !t.confirms()) {

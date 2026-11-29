@@ -2,7 +2,7 @@
 //! `fixtures/plan-road/v1/cases.json` (`scripts/fixtures/plan_road_cases.py`,
 //! written from the ADR; no KentOS code): a road's areas from its axis, the
 //! inner corners of an area rounded, two lines closed into a median; through
-//! the op table as the web calls them (`apps/web/src/tools/planRoad.wasm.test.ts`).
+//! the op table.
 //! A ring is compared from whichever of its vertices matches the
 //! reference's first.
 

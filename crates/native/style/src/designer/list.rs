@@ -1,4 +1,4 @@
-//! The designer's layer list (the web's `designerModel.ts` edits): where a
+//! The designer's layer list: where a
 //! layer is, a layer read and replaced, and the list's edits: add, move,
 //! duplicate, remove and switch off. A layer that places markers
 //! (`markerLine`, `patternFill`, `centroidMarker`) shows its marker's layers

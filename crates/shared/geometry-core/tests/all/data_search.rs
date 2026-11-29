@@ -1,8 +1,6 @@
-//! Veride ara (docs/adr/0178) against the independent reference in
-//! `fixtures/search/v1/cases.json` (`scripts/fixtures/data_search_cases.py`,
-//! no KentOS code): `text::edit::matches` and the operation `dataSearch`,
-//! called by name as the web calls it through WASM, give every case's
-//! answer exactly (a missing field is null).
+//! Veride ara (docs/adr/0178) against the independent reference in `fixtures/search/v1/cases.json`
+//! (`scripts/fixtures/data_search_cases.py`, no KentOS code): `text::edit::matches` and the operation `dataSearch`,
+//! called by name, give every case's answer exactly (a missing field is null).
 
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]

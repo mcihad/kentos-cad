@@ -1,4 +1,4 @@
-//! Model tasarımcısı's parts, the left column (the web's modelPalette):
+//! Model tasarımcısı's parts, the left column:
 //! the model inputs by type, and the tools by category with a search. A
 //! click adds next to the selected box (and connects to it); a tool carried
 //! out of the list is let go on the diagram.
@@ -24,7 +24,7 @@ fn ev(e: Event) -> Message {
     Message::Gis(gis::Event::ModelDesigner(e))
 }
 
-/// The parts' width (the web's 248 px, with the type size).
+/// The parts' width.
 pub(super) const WIDTH: f32 = 248.0;
 
 /// A row of the tool list: a category's name, or a tool.
@@ -114,7 +114,7 @@ pub(super) fn palette<'a>(
             .spacing(5)
             .align_y(Center);
             line = line.push(tip(
-                // Left, and in the middle of the button's height (the web's).
+                // Left, and in the middle of the button's height.
                 button(container(face).height(Fill).align_y(Center))
                     .padding([0, 7])
                     .height(Length::Fixed(typography::scaled(30.0)))

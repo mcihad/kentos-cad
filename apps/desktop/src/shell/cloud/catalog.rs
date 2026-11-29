@@ -32,11 +32,11 @@ pub static CATALOG: crate::dialogs::Plain =
     crate::dialogs::Plain::shown("cloud_catalog", "Catalog", App::catalog_view)
         .closing(App::catalog_closed);
 
-/// Projects asked for at once (the web's page).
+/// Projects asked for at once.
 pub const PAGE: u32 = 50;
-/// How long typing rests before the server is asked (the web's).
+/// How long typing rests before the server is asked.
 pub const SEARCH_DELAY: Duration = Duration::from_millis(250);
-/// How long a selection rests before its counts are asked (the web's `DETAILS_MS`).
+/// How long a selection rests before its counts are asked.
 pub const DETAILS_DELAY: Duration = Duration::from_millis(120);
 
 /// A list of the catalog: one of the server's, or this device's copies.
@@ -167,7 +167,7 @@ pub struct Catalog {
     /// The Sunucu işleri tab (catalog_jobs.rs).
     pub jobs: Jobs,
     /// A project made here to select once the list shows it, and whether to
-    /// open it then (the web's `wanted` and `openAfter`).
+    /// open it then.
     pub(super) wanted: Option<(String, bool)>,
     /// A project form over the window (catalog_forms.rs), and its request on its way.
     pub form: Option<crate::cloud::catalog_forms::Form>,
@@ -436,7 +436,7 @@ impl App {
         }
     }
 
-    /// The selected project's counts, once the selection rested (the web's `loadDetails`).
+    /// The selected project's counts, once the selection rested.
     pub(crate) fn catalog_details_tick(&mut self, now: Instant) -> Task<Message> {
         let id = self.cloud.next_id();
         let client = self.cloud.signed_in().cloned();
@@ -540,7 +540,7 @@ impl App {
                 c.select(Some(id));
                 return self.tabs_follow();
             }
-            // ↑ ↓ Home End in the list (the web's list keys).
+            // ↑ ↓ Home End in the list.
             Event::CatalogStep(step) => {
                 let ids: Vec<String> = match c.list {
                     List::Device => c.device.iter().map(|k| k.info.id.clone()).collect(),
@@ -813,7 +813,7 @@ fn page(c: &mut Catalog, more: bool, result: Result<ProjectPage, ApiFailure>) {
     }
 }
 
-/// The row's `place`: where a project is, as the account names it (the web's `placeOf`).
+/// The row's `place`: where a project is, as the account names it.
 pub(crate) fn place_of(app: &App, p: &ProjectSummary) -> String {
     let own = app.cloud.membership(&p.tenant_id).is_some();
     words::workspace(p.tenant_kind, &p.tenant_name, own)

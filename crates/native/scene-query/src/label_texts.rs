@@ -1,11 +1,8 @@
-//! The label engine's texts on the desktop (docs/adr/0212 §3.1): each
-//! object's text for every class that labels it, worked out here and handed
-//! to the geometry store, which places them. A layer's classes are its
-//! rules' (a class labels an object its condition holds for), its single
-//! label style's or, without one, its objects' kinds' defaults; a class's
-//! text is its expression (İfadeyle seç's language) or its template filled
-//! with the object's own label. A contour's class gives its height too (its
-//! first vertex's). The web's is `apps/web/src/model/labelTexts.ts`.
+//! The label engine's texts on the desktop (docs/adr/0212 §3.1): each object's text for every class that labels it,
+//! worked out here and handed to the geometry store, which places them. A layer's classes are its rules' (a class
+//! labels an object its condition holds for), its single label style's or, without one, its objects' kinds' defaults; a
+//! class's text is its expression (İfadeyle seç's language) or its template filled with the object's own label. A
+//! contour's class gives its height too (its first vertex's).
 
 use kentos_commands::{Entity, LabelStyle, LabelsMode, LayerNode, LineLabelMode, default_label};
 

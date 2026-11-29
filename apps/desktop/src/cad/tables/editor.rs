@@ -1,4 +1,4 @@
-//! Tabloyu düzenle (docs/adr/0184 §5; the web's `ui/table/TableEditor.ts`):
+//! Tabloyu düzenle (docs/adr/0184 §5):
 //! the table's cells in a grid as a spreadsheet's (column letters, row
 //! numbers, the heading row bold, merged ranges as one cell), the active
 //! cell's words in the bar above. Rows and columns are added and deleted,
@@ -1617,7 +1617,7 @@ fn bar_keys(press: text_editor::KeyPress) -> Option<text_editor::Binding<Message
     }
 }
 
-/// A toolbar button by its words (its tip, as the web's `aria-label`): a trace's `press`.
+/// A toolbar button by its words (its tip): a trace's `press`.
 fn tool_by_words(words: &str) -> Option<Tool> {
     let counted = |suffix: &str| {
         words
@@ -1773,7 +1773,7 @@ fn tool_edits(e: &Editor, t: Tool) -> Vec<TableEdit> {
         Tool::SourceKey(column) => vec![TableEdit::SourceKey { column }],
         Tool::SourceRule(rule) => vec![TableEdit::SourceRule { rule }],
         Tool::Grid(g) => vec![TableEdit::Grid { grid: g }],
-        // 0,7 mm on paper, as Tablo ekle's (the web's).
+        // 0,7 mm on paper, as Tablo ekle's.
         Tool::Frame => vec![TableEdit::Frame {
             width: match e.draft.frame {
                 Some(_) => None,

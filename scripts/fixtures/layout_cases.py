@@ -8,10 +8,9 @@ CLAUDE.md §4.4 “Yerleşim”).
     python3 scripts/fixtures/layout_cases.py --check   # writes nothing; compares
 
 Writes fixtures/shell/v1/layout.json. The fields, defaults, rules and limits
-are written here by hand from the web's layout; every answer below is worked
-out here, apart from the web's TypeScript (JavaScript's rounding, half up,
-where the web rounds). apps/web/src/app/layoutPlan.test.ts holds the web to
-the file, and the desktop's layout reads the same file.
+are written here by hand from the layout's rules; every answer below is worked
+out here (rounding half up). The desktop's layout reads
+the same file.
 
 `--check` rebuilds the file in memory and compares it with the one on disk.
 """
@@ -54,7 +53,7 @@ FIELDS = {
     'layersFraction': {'kind': 'number', 'min': LAYERS['min'], 'max': LAYERS['max']},
     'bottomExpanded': {'kind': 'boolean'},
     'bottomHeight': {'kind': 'number', 'min': BOTTOM['min']},
-    # The desktop's Denetim and Python tabs come back at start too (docs/adr/0802; the web's when it returns).
+    # The desktop's Denetim and Python tabs come back at start too (docs/adr/0802).
     'bottomTab': {'kind': 'enum', 'values': ['history', 'coords', 'points', 'table', 'statistics', 'chart', 'search', 'address', 'topology', 'serviceInfo', 'messages', 'audit', 'python']},
     'dockTab': {'kind': 'enum', 'values': ['layers', 'processing', 'blocks', 'templates', 'sources']},
     'processingTab': {'kind': 'enum', 'values': ['tools', 'history']},

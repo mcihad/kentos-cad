@@ -3,7 +3,7 @@
 //! own.
 //!
 //! - **One contract:** a descriptor is read into the same [`Tool`] the built-in tools are, its parameters in İşlemler'
-//!   own JSON (the web's `ParamDef`, as models keep theirs): the window, the command line, a model, a batch, Python and
+//!   own JSON: the window, the command line, a model, a batch, Python and
 //!   MCP list and run it under one id, `ext.<extension>.<tool>`, with one schema and one result (PY-TOOL-04, 21). The
 //!   descriptor is read without the extension's code (PY-TOOL-02).
 //! - **Its work elsewhere:** the host registers a [`Provider`] that runs the extension's code; this crate starts no

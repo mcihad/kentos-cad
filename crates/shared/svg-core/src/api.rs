@@ -1,8 +1,5 @@
-//! The SVG core's operations for the page (docs/adr/0008 “SVG
-//! düzenleyicisi”): the editor's own WASM package (`kentos-svg-wasm`) looks
-//! a name up here; arguments and results are JSON, as in the geometry
-//! core's table. Names are those of the TypeScript functions they replace
-//! (`apps/web/src/style/svg/*.ts`).
+//! The SVG core's operations as a call table (docs/adr/0008 “SVG düzenleyicisi”); arguments and results are JSON, as in the geometry core's table. Names are those of the TypeScript
+//! functions they replace.
 
 use kentos_geometry_core::api::Op;
 use kentos_geometry_core::api::json::{FromJson, Json, read_field};
@@ -490,7 +487,7 @@ pub static OPS: &[Op] = &[
             ids: ids.count,
         })
     }),
-    // trace.ts (the bitmap itself crosses as bytes: kentos-svg-wasm)
+    // trace.ts (the bitmap itself crosses as bytes)
     op!("ringArea", |r: Ring| ring_area(&r)),
     op!("nestRings", |rings: Vec<Ring>, min_area: Option<f64>| {
         let n = nest_rings(rings, min_area.unwrap_or(0.0));
@@ -547,7 +544,7 @@ pub static OPS: &[Op] = &[
                       second: Option<String>| {
         map_colors(&doc, symbol.as_deref(), second.as_deref())
     }),
-    // exportSvg.ts (the PNG bytes cross as bytes: kentos-svg-wasm)
+    // exportSvg.ts (the PNG bytes cross as bytes)
     op!("exportBox", |doc: Obj, only: Option<Vec<String>>| {
         let shapes: Vec<Obj> = read_field(&doc_tree(&doc), "shapes")?;
         let only = only.map(|ids| ids.into_iter().collect::<std::collections::HashSet<_>>());

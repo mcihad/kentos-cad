@@ -7,8 +7,7 @@ applied, and an object following its style when the style changes.
 
 Writes fixtures/text/v1/styles.json. The rules are written here from the ADR
 on their own, not from an implementation's output; the contract's rules
-(crates/shared/contracts/src/annotation.rs) and the web's
-(apps/web/src/model/annotationStyles.ts) are held to them.
+(crates/shared/contracts/src/annotation.rs) are held to them.
 
 - A table (text or dimension styles) is checked style by style, in order:
   an empty id, an id seen before; a name empty when trimmed, a name with

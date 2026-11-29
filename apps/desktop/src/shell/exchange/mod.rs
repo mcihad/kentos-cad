@@ -1,4 +1,4 @@
-//! File exchange (the web's `app/fileExchange.ts` and `ui/io/`): coordinate
+//! File exchange: coordinate
 //! lists (NCN, TXT, CSV) and DXF, in and out; NCZ in
 //! (docs/adr/0138); GeoJSON in and out and Shapefile in, from its files or a
 //! zip archive; GNSS (GPX, NMEA) in, moved from WGS 84 into the project's

@@ -45,7 +45,7 @@ pub const NEW_GROUP: &str = "Yeni grup";
 
 /// An object as `cad.entities.create` writes its copy in place: its
 /// geometry, its own colour, weight, attributes, label and symbol (Katmana
-/// kopyala, Kopyasını oluştur; the web's `newObjectOf`).
+/// kopyala, Kopyasını oluştur).
 pub fn new_object(e: &Entity) -> Option<NewObject> {
     Some(NewObject {
         line_type: None,

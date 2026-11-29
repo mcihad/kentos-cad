@@ -22,7 +22,7 @@ use kentos_ui::widget::vertical_divider;
 use crate::app::{App, Message};
 use crate::catalog::catalog;
 
-/// The strip's distance from the top of the drawing (the web's `top: 10px`).
+/// The strip's distance from the top of the drawing.
 const TOP: f32 = 10.0;
 /// Room the strip leaves beside it (the web's `max-width: calc(100% - 320px)`).
 const BESIDE: f32 = 320.0;
@@ -137,7 +137,7 @@ impl App {
             |step, note| step.push(label::caption(note.clone())),
         );
         let mut options: Vec<Element<'_, Message>> = options.collect();
-        // Nokta hesabı, whenever the command waits for a point (the web's `cmdbar__calc`).
+        // Nokta hesabı, whenever the command waits for a point.
         if self.session.can_calc_point() {
             let hidden_calc = self.hidden_point_calcs();
             let face = row![

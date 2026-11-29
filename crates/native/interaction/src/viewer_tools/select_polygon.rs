@@ -1,6 +1,6 @@
 //! Çokgenle seç (`tool.selectPolygon`, docs/adr/0187 §2): a polygon is drawn
 //! and the visible objects inside it, touching it or outside it are
-//! selected. The web's `PolygonSelectTool` (`apps/web/src/tools/selectTools.ts`).
+//! selected. The web's `PolygonSelectTool`.
 //!
 //! - Click the polygon's corners (snaps, ortho and polar tracking apply from
 //!   the last); Geri (G) drops the last one. A right click or Enter ends.
@@ -231,7 +231,7 @@ impl Tool for SelectPolygon {
 
     /// The polygon closed back to its first corner, dashed: lightly filled in
     /// the window's colour for İçindekiler, in the snap colour for
-    /// Kesişenler, unfilled for Dışındakiler (as the web's `drawSelectionPolygon`).
+    /// Kesişenler, unfilled for Dışındakiler.
     fn preview(&self, _format: &Format) -> Preview {
         let mut ring = self.pts.clone();
         ring.extend(self.hover.filter(|_| !self.pts.is_empty()));

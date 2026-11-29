@@ -1,6 +1,6 @@
 //! The clipboard's commands on the desktop (docs/adr/0056, 0309): Kes (Ctrl+X),
 //! Panoya kopyala (Ctrl+C), Yapıştır (Ctrl+V), Özgün koordinatlara
-//! yapıştır (Ctrl+Shift+V), the web's (`apps/web/src/app/commands.ts`), and
+//! yapıştır (Ctrl+Shift+V), the web's, and
 //! Blok olarak yapıştır, over the session's clipboard
 //! (`kentos_interaction::clipboard`); Taban noktasıyla kopyala is a tool
 //! (`tool.copyBase`, `kentos_interaction::copy_base`).
@@ -51,7 +51,7 @@ impl App {
         Task::none()
     }
 
-    /// Whether a clipboard command can run now (the web's `isEnabled`): Kes
+    /// Whether a clipboard command can run now: Kes
     /// and Panoya kopyala with a selection, the pastes with something on the clipboard.
     pub(crate) fn clipboard_available(&self, id: &str) -> bool {
         match id {

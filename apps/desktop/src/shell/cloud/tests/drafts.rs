@@ -336,7 +336,7 @@ fn a_refused_upload_names_the_object_and_a_good_one_opens_the_project() {
     );
     let u = app.cloud.upload.as_ref().expect("the window");
     assert_eq!(u.stage.as_deref(), Some("Proje oluşturuluyor…"));
-    // How far the file is, then what the server does with it (the web's words).
+    // How far the file is, then what the server does with it.
     cloud(
         &mut app,
         Event::UploadProgress {
@@ -449,7 +449,7 @@ fn a_refused_upload_names_the_object_and_a_good_one_opens_the_project() {
     );
 }
 
-/// The drawing changed while it went up (the web's f7616e4): the project
+/// The drawing changed while it went up: the project
 /// holds it as it went up, the window closes, nothing opens over the change.
 #[test]
 fn a_drawing_changed_while_it_went_up_stays_as_it_is() {

@@ -1,6 +1,5 @@
 //! A database project's block definitions in the autosave (docs/adr/0144
-//! §5), as the web keeps them (apps/web/src/app/cloud/tracker.ts
-//! `BlockTracker`, syncBlocks.ts):
+//! §5):
 //!
 //! - **What the server has** of each definition is kept, its version and the
 //!   definition then; the changes are found by comparison, so an undo back
@@ -119,7 +118,7 @@ pub fn unmerged_text(why: &str) -> String {
     )
 }
 
-/// How the server's definitions are taken (the web's `Taking`).
+/// How the server's definitions are taken.
 pub(super) struct Taking<'a> {
     /// The definitions the events named: one of them with unsent changes
     /// here that moved on the server is a conflict. `None`: the server's

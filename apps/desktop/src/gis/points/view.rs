@@ -1,4 +1,4 @@
-//! Noktalar's view (docs/adr/0153 §1–§5; the web's `PointTable`): the bar
+//! Noktalar's view (docs/adr/0153 §1–§5): the bar
 //! (search, layer, only the selected, Bağlı çizgiler izler, the count,
 //! İşlemler ▾, Satır ekle, Sil, Göster) over the table; a value cell
 //! double-clicked holds the editor's field (`cell.rs`), the draft row after
@@ -102,7 +102,7 @@ fn batch_items(
 }
 
 /// A row's menu's header when the row is not selected: the point by its
-/// name (the web's `rowHeader`).
+/// name.
 pub fn row_header(p: &kentos_commands::PointEntity) -> String {
     match p
         .base
@@ -116,7 +116,7 @@ pub fn row_header(p: &kentos_commands::PointEntity) -> String {
     }
 }
 
-/// A row's menu (the web's `rowItems`): Göster, the batch operations, Sil;
+/// A row's menu: Göster, the batch operations, Sil;
 /// over the selected rows when the row is one of them, else over that row (a
 /// command selects it alone first). The right click leaves the selection.
 fn row_menu(at: usize, header: String, send: bool) -> Menu<Message> {
@@ -146,7 +146,7 @@ const BAR_ONE_ROW: f32 = 1110.0;
 impl App {
     /// The bar: the filters on the left, the count and the buttons on the
     /// right; a narrow panel takes the right group to a second line, to the
-    /// right, rather than cut it (the web's bar wraps the same way). The
+    /// right, rather than cut it. The
     /// panel is as wide as the drawing area above it. Cihaza gönder with `send`
     /// (the program offers `field.send`, docs/adr/0802).
     #[allow(clippy::too_many_arguments)]

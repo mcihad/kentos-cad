@@ -51,8 +51,7 @@ const BUILDING_TABS: [&str; 5] = [
     "ctx.arch",
 ];
 
-/// The kinds a one-shot snap offers, in the order surveyors reach for them
-/// (the web's `SNAP_ORDER`).
+/// The kinds a one-shot snap offers, in the order surveyors reach for them.
 const SNAP_ORDER: [SnapKind; 14] = [
     SnapKind::Endpoint,
     SnapKind::Midpoint,
@@ -70,7 +69,7 @@ const SNAP_ORDER: [SnapKind; 14] = [
     SnapKind::Grid,
 ];
 
-/// A snap kind's name (the web's `SNAP_LABEL`).
+/// A snap kind's name.
 pub fn snap_label(kind: SnapKind) -> &'static str {
     match kind {
         SnapKind::Endpoint => "Uç nokta",
@@ -179,7 +178,7 @@ impl App {
 
     /// The right button went down on the drawing; with Shift, the snap menu opens.
     pub(crate) fn right_pressed(&mut self, at: Point) {
-        // The drawing takes the keyboard from the layer tree (web: its blur).
+        // The drawing takes the keyboard from the layer tree.
         self.layers_keyboard = false;
         self.cad.blocks_panel.keyboard = false;
         self.cad.template_work.templates_panel.keyboard = false;
@@ -282,7 +281,7 @@ impl App {
         Task::none()
     }
 
-    /// The grip menu's grip under `at`, for the idle menu (the web's `gripItems`).
+    /// The grip menu's grip under `at`, for the idle menu.
     fn grip_under(&mut self, kind: Kind, at: Point) -> Option<GripMenu> {
         if kind != Kind::Idle {
             return None;
@@ -310,7 +309,7 @@ impl App {
         }
     }
 
-    /// A catalog command as a menu item (the web's `commandItem`): its title,
+    /// A catalog command as a menu item: its title,
     /// icon and key, its check where it has one; dimmed where it cannot run.
     /// A command a module's program does not offer is left out (docs/adr/0802):
     /// the drawing's menus, Yardım and the cloud cells list the program's own.
@@ -336,8 +335,8 @@ impl App {
         }
     }
 
-    /// No command running (the web's `idleItems`), after the grip's actions
-    /// when the menu opened over one (the web's `gripItems`).
+    /// No command running, after the grip's actions
+    /// when the menu opened over one.
     fn idle_menu(&self) -> Menu<Message> {
         let mut menu = Menu::new();
         if let Some(grip) = self.cad.drawing_menu.and_then(|open| open.grip) {
@@ -577,7 +576,7 @@ impl App {
         right_click_words(&text, &self.confirm_label())
     }
 
-    /// A command running (the web's `commandItems`).
+    /// A command running.
     fn command_menu(&self) -> Menu<Message> {
         let prompt = self.prompt();
         let confirm = self.confirm_label();
@@ -653,7 +652,7 @@ impl App {
         })
     }
 
-    /// Kilit ▸ (the web's `lockItems`): the locks for the next point; Açı
+    /// Kilit ▸: the locks for the next point; Açı
     /// is a CBS project's Semt.
     fn lock_menu(&self) -> Menu<Message> {
         let mut menu = self.command_item(Menu::new(), "draft.lock.length");
@@ -689,7 +688,7 @@ impl App {
         self.command_item(menu, "draft.lock.clear")
     }
 
-    /// The one-shot snaps (the web's `snapItems`), after `menu`'s header.
+    /// The one-shot snaps, after `menu`'s header.
     fn snap_menu(&self, menu: Menu<Message>) -> Menu<Message> {
         let current = self.snap_once();
         let menu = SNAP_ORDER
@@ -1171,7 +1170,7 @@ mod tests {
     }
 
     /// A quick right click on a grip of the selected parcel opens the idle
-    /// menu with the grip's actions first (the web's `gripItems`); Köşeyi
+    /// menu with the grip's actions first; Köşeyi
     /// sil takes the corner away in one step, “Köşe sil”. Away from the
     /// grips, the plain idle menu.
     #[test]

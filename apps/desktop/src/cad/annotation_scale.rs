@@ -79,7 +79,7 @@ impl DialogWindow for PlotScaleWindow {
 }
 
 /// A typed plot scale: a whole number from 1 to `MAX_PLOT_SCALE` (1:N, N,
-/// dots between its digits); none for anything else (the web's `typedPlotScale`).
+/// dots between its digits); none for anything else.
 pub fn typed_plot_scale(text: &str) -> Option<f64> {
     typed_scale(text).filter(|n| *n <= MAX_PLOT_SCALE)
 }

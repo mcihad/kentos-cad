@@ -1,6 +1,6 @@
 //! The interaction traces (`fixtures/interaction/v1`, docs/adr/0018) played
-//! on the desktop: the files the web plays in a browser
-//! (`apps/web/scripts/e2e/interaction.mjs`), unchanged, in the same three
+//! on the desktop: the files the web plays in a browser,
+//! unchanged, in the same three
 //! variants (US keyboard, Turkish Q, a 2× screen).
 //!
 //! The player drives the real [`App`] with what its window would send, no

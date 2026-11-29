@@ -2,7 +2,7 @@
 //! value, which layer may hold which setting, resolving the layers into the
 //! requested and the effective value, reading and writing the stored
 //! document, and presets. The web app's TypeScript twin
-//! (`apps/web/src/core/settings`) runs the same cases
+//! runs the same cases
 //! (`fixtures/settings/v1/cases.json`) and must give the same codes.
 //!
 //! Checks run in a fixed order, so both hosts report the same code for a

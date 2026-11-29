@@ -229,7 +229,7 @@ impl Styles {
     }
 
     /// What the drawing area draws the styled layers with: the typed settings'
-    /// `graphics.symbolSize` and `graphics.lineWeights` (the web's `prefs`).
+    /// `graphics.symbolSize` and `graphics.lineWeights`.
     pub fn styling<'a>(
         &'a self,
         spatial: &'a kentos_interaction::Spatial,

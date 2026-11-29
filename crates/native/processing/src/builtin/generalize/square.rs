@@ -1,4 +1,4 @@
-//! Dik açılandır (the web's `square.ts`; docs/adr/0221 §3): corners near a
+//! Dik açılandır (docs/adr/0221 §3): corners near a
 //! right angle or near straight made exact, the usual squaring rule; the other
 //! corners stay, elevations go with their vertices.
 

@@ -429,7 +429,7 @@ impl App {
     }
 
     /// Opens a tool's or a model's window with these values, else with its
-    /// last ones (the web's `openToolDialog`).
+    /// last ones.
     pub fn open_processing(&mut self, id: &str, values: Option<Values>) {
         let Some(tool) = self.gis.processing.registry.get(id) else {
             // The web's words: a model gone is likely deleted (ToolDialog.ts).
@@ -706,7 +706,7 @@ impl App {
         Task::none()
     }
 
-    /// Çalıştır (the web's `ToolDialog.run`): every problem shows, or the
+    /// Çalıştır: every problem shows, or the
     /// tool runs; the window stays open with what it did. Where it runs is
     /// Nerede çalışır's: Otomatik sends inputs of 2 000 objects or more to
     /// another thread, the window showing how far it is (background.rs).
@@ -773,7 +773,7 @@ impl App {
             return self.processing_sink_run();
         }
         // Otomatik's answer for the whole: a tool's is taken again from its
-        // job below, its locked objects left out (the web's).
+        // job below, its locked objects left out.
         // An expression that calls an extension's function (`ext.…`) runs in the background whatever the choice: its
         // answers come from the extension's process, and the window never waits for it (extensions/tools.rs).
         let asks_extension = tool.targets.contains(&Target::Worker)
@@ -872,7 +872,7 @@ impl App {
         };
         let id = running.id;
         self.gis.processing.running.push(running);
-        // What resolving the inputs left out, said as the run starts (the web's).
+        // What resolving the inputs left out, said as the run starts.
         for line in log {
             self.say_line(line);
         }
@@ -882,7 +882,7 @@ impl App {
         task
     }
 
-    /// After a run that gave a table, the form scrolled to its end so the table under it is seen (the web's).
+    /// After a run that gave a table, the form scrolled to its end so the table under it is seen.
     fn result_shown(&self) -> Task<Message> {
         match self.gis.processing.dialog.as_ref().map(|w| &w.status) {
             Some(RunStatus::Ok { table: Some(_), .. }) => {
@@ -1076,7 +1076,7 @@ impl App {
         self.processing_ran(&label, Some(id), log, outcome);
     }
 
-    /// Durdur (the web's): the window's background run ends now and the
+    /// Durdur: the window's background run ends now and the
     /// drawing stays as it is; the thread is asked to stop, and what it
     /// still says is not heard.
     fn processing_stop(&mut self) {
@@ -1228,7 +1228,7 @@ impl App {
     }
 
     /// Sonuçları seç: what the run made or changed becomes the selection,
-    /// the window over the drawing closes and the view goes to it (the web's).
+    /// the window over the drawing closes and the view goes to it.
     fn processing_results(&mut self) {
         let Some(window) = &self.gis.processing.dialog else {
             return;

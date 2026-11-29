@@ -1,14 +1,9 @@
-//! Proje ayarları › Değişkenler's form (docs/adr/0214 §2.3, §4): the
-//! project's variables as rows of texts (name, label, kind, value), the
-//! rows read back into variables with what is said of a row that does not
-//! hold, the row a new variable starts as and a row whose kind changes. A
-//! name is a letter or `_`, then letters, digits and `_`, compared with
-//! Turkish letters and case aside; a value is typed as its kind reads it
-//! (a number as the Hesap windows read one, a date as YYYY-AA-GG or
-//! GG.AA.YYYY, true/false from the switch). The web's twin is
-//! `apps/web/src/model/variableForm.ts`; both pass
-//! `fixtures/project/v1/variable-form.json`, which
-//! `scripts/fixtures/variable_form_cases.py` writes from the rules alone.
+//! Proje ayarları › Değişkenler's form (docs/adr/0214 §2.3, §4): the project's variables as rows of texts (name, label,
+//! kind, value), the rows read back into variables with what is said of a row that does not hold, the row a new
+//! variable starts as and a row whose kind changes. A name is a letter or `_`, then letters, digits and `_`, compared
+//! with Turkish letters and case aside; a value is typed as its kind reads it (a number as the Hesap windows read one,
+//! a date as YYYY-AA-GG or GG.AA.YYYY, true/false from the switch). Both pass `fixtures/project/v1/variable-form.json`,
+//! which `scripts/fixtures/variable_form_cases.py` writes from the rules alone.
 
 use kentos_contracts::{
     ProjectVariable, VARIABLE_TEXT_MAX, VARIABLES_MAX, VariableKind, VariableValue, is_date,

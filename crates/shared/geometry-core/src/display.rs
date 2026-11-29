@@ -10,10 +10,8 @@
 //! digits or more the value is rounded once, to them. A value that rounds to
 //! zero is written without a minus sign.
 //!
-//! The web's twin is `apps/web/src/core/displayNumber.ts`; both pass
-//! `fixtures/numeric/v1/display.json`, which `scripts/fixtures/numeric_display.py`
-//! writes from the rule alone. Display only: a written value is never read
-//! back into a computation (CLAUDE.md §23.2).
+//! Both pass `fixtures/numeric/v1/display.json`, which `scripts/fixtures/numeric_display.py` writes from the rule
+//! alone. Display only: a written value is never read back into a computation (CLAUDE.md §23.2).
 
 use crate::api::Op;
 use crate::op;

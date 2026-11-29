@@ -1,8 +1,6 @@
-//! The expression builder's services against fixtures/expression/v2/builder.json:
-//! the answers the web's dialog gets through WASM as well (docs/adr/0100 §5;
-//! apps/web/src/model/expression/builder.test.ts). An argument "@fields" is
-//! the fixture's field list. KENTOS_WRITE_BUILDER=1 writes every answer
-//! anew: read the difference before keeping it.
+//! The expression builder's services against fixtures/expression/v2/builder.json: the answers every dialog gets
+//! (docs/adr/0100 §5). An argument "@fields" is the fixture's field list. KENTOS_WRITE_BUILDER=1
+//! writes every answer anew: read the difference before keeping it.
 
 use serde_json::Value;
 

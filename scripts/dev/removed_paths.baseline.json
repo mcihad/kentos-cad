@@ -1,4 +1,5 @@
 {
- "apps/web": 476,
- "wasm": 306
+ "apps/web": 0,
+ "wasm": 2,
+ "the web": 1880
 }

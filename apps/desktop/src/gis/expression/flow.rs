@@ -1,5 +1,5 @@
 //! The builder's Akış view on the desktop (DESIGN.md §7.16, docs/adr/0101):
-//! the web's FlowMode (apps/web/src/ui/expression/FlowMode.ts). The text
+//! the web's FlowMode. The text
 //! stays the builder's: a change here goes to the core
 //! (`kentos_expression::editor::flow`), which answers with the new text
 //! (canonical), and the builder's editor takes it; its check, preview and

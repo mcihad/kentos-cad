@@ -1,6 +1,4 @@
-//! Koordinat yaz and Köşelere koordinat yaz (docs/adr/0185; Netcad's
-//! Koordinat Yaz; the web's `CoordinateLabelTool` and
-//! `CoordinateVerticesTool`, `apps/web/src/tools/coordinateLabelTool.ts`).
+//! Koordinat yaz and Köşelere koordinat yaz (docs/adr/0185).
 //! A label is a leader from its place to an elbow and a bar, the template's
 //! first line over the bar and the others under it; without the leader its
 //! lines stand beside the place. Where and what is the core's
@@ -66,7 +64,7 @@ pub const MOST_DECIMALS: u8 = 8;
 /// What is said when the selection has no vertices to take.
 const NOTHING: &str = "Köşelere koordinat yaz: seçimde nokta, çizgi, çoklu çizgi ya da alan yok.";
 
-/// The template a project's type starts with: east over north, as Netcad writes them.
+/// The template a project's type starts with: east over north, as survey drawings write them.
 pub fn first_template(cad: bool) -> &'static str {
     if cad { "{X}|{Y}" } else { "{Y}|{X}" }
 }

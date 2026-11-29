@@ -29,7 +29,7 @@ from drawing_fonts import WEIGHTS, faces, merged  # noqa: E402  (the same faces 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "crates/shared/sheet/data/font-metrics.json"
 
-# The CSS family → the DrawingFont id the sheet names it by (apps/web/src/app/appearance.ts).
+# The CSS family → the DrawingFont id the sheet names it by.
 IDS = {
     "Barlow": "barlow",
     "Arimo": "arimo",

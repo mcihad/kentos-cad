@@ -2,7 +2,7 @@
 //! `render/symbolPreview.ts`): a symbol on a sample object
 //! (`kentos_native_style::preview`), drawn by the drawing's own styled
 //! pipelines and atlas in a small shader widget, so a picture is exactly
-//! what the map draws (the web paints its pictures with Canvas2D). Built
+//! what the map draws. Built
 //! pictures are kept by what they show: the symbol, the sample, the size,
 //! the palette and the library's drawings (`assets_version`). The GPU keeps a picture's
 //! buffers while it is on the screen and lets them go two frames after.

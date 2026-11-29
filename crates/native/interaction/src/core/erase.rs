@@ -1,4 +1,4 @@
-//! Sil: the web's `EraseTool` (`apps/web/src/tools/drawTools.ts`), writing
+//! Sil: the web's `EraseTool`, writing
 //! through the product command `cad.entities.delete` (docs/adr/0029):
 //!
 //! - started with a selection (the Delete key after selecting), it deletes
@@ -82,7 +82,7 @@ impl Erase {
 }
 
 impl Tool for Erase {
-    /// An object is picked (the web's `cursor = 'pick'`).
+    /// An object is picked.
     fn cursor(&self) -> Cursor {
         Cursor::Pick
     }
@@ -103,7 +103,7 @@ impl Tool for Erase {
         0
     }
 
-    /// With a selection: deletes it and leaves (the web's `activate`).
+    /// With a selection: deletes it and leaves.
     fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
         if cx.selection.is_empty() {
             return Flow::Stay;

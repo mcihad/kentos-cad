@@ -239,7 +239,7 @@ impl Designer {
                         VarValue::Bool(d.bools.get(i).copied().unwrap_or(false))
                     } else {
                         let text = d.texts.get(i).map_or("", String::as_str);
-                        // A text of several lines keeps its lines (the web's text area).
+                        // A text of several lines keeps its lines.
                         let text = if v.kind == VarKind::Text && text.contains('\n') {
                             text.trim_end_matches('\n')
                         } else {

@@ -1,8 +1,8 @@
 //! KentOS domain: the desktop's drawing document (docs/adr/0020, TODOS.md
 //! DOM-02, TX-01), and later the server's.
 //!
-//! It is the native counterpart of the web's `CadDocument`
-//! (apps/web/src/model/document.ts), not a facade over it or under it: the web
+//! It is the native counterpart of the web's `CadDocument`,
+//! not a facade over it or under it: the web
 //! keeps its TypeScript document, the desktop owns this one. What makes them
 //! agree is shared data, not shared code:
 //!
@@ -10,9 +10,9 @@
 //!   `Entity`, `LayerNode`) that both read and write;
 //! - the operation fixtures in `fixtures/document-ops/v1`, which describe the
 //!   web's behaviour step by step and which both run
-//!   (`apps/web/src/model/documentOps.test.ts`, `tests/fixtures.rs`).
+//!   (`tests/fixtures.rs`).
 //!
-//! Objects have a runtime slot (`u32`, the web's `Entity.id`) and a persistent
+//! Objects have a runtime slot (`u32`) and a persistent
 //! UUID (docs/adr/0014). Transactions are all or nothing, nested ones are
 //! savepoints, every edit is one undo step (docs/adr/0003).
 //!

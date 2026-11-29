@@ -270,7 +270,7 @@ impl App {
         }
     }
 
-    /// The key the open project's book is kept under (the web's `projectKeyOf`).
+    /// The key the open project's book is kept under.
     pub(crate) fn sheet_key(&self) -> kentos_sheet_ui::ProjectKey {
         let doc = self.document.as_ref();
         let cloud =

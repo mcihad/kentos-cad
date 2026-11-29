@@ -1,7 +1,6 @@
-//! `cad.polyline.create` v1 (docs/adr/0027): one polyline on a named layer,
-//! open or closed and with or without widths (docs/adr/0258), as one undo step. The desktop's handler over the native document;
-//! the web's is `apps/web/src/product/polylineCreate.ts`. Both pass the shared
-//! cases in `fixtures/commands/v1/cad.polyline.create.json`.
+//! `cad.polyline.create` v1 (docs/adr/0027): one polyline on a named layer, open or closed and with or without widths
+//! (docs/adr/0258), as one undo step. The desktop's handler over the native document. It passes the shared cases in
+//! `fixtures/commands/v1/cad.polyline.create.json`.
 //!
 //! The checks, in order (the first that fails answers):
 //! 1. at least 2 points, every coordinate finite (x before y), one bulge per

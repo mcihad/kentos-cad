@@ -1,9 +1,6 @@
-//! The overlap control (docs/adr/0162 §1–§2): while it is on, a new area
-//! drawn by its outline loses what overlaps the visible areas of the overlap
-//! layers (its own layer, or the chosen ones). The session gives the layers;
-//! the commands cut (`rules.avoid`, docs/adr/0622 §9; `points::area_rules`).
-//! The web's is `apps/web/src/tools/overlap.ts`; both play
-//! `fixtures/interaction/v1/overlap.json`.
+//! The overlap control (docs/adr/0162 §1–§2): while it is on, a new area drawn by its outline loses what overlaps the
+//! visible areas of the overlap layers (its own layer, or the chosen ones). The session gives the layers; the commands
+//! cut (`rules.avoid`, docs/adr/0622 §9; `points::area_rules`). Both play `fixtures/interaction/v1/overlap.json`.
 
 use crate::tool::{Context, Overlap};
 

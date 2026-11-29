@@ -38,7 +38,7 @@ const CASES: [(&str, As); 6] = [
     ("Parsel * 2 + 1", As::Number),
 ];
 
-/// The objects as the web's benchmark makes them (apps/web/scripts/perf/expression.test.ts):
+/// The objects as the web's benchmark makes them:
 /// Parsel 1…n, Nitelik Tarla for every third and Arsa otherwise, an area of 0…1000 m².
 struct Objects {
     n: usize,

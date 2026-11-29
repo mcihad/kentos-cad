@@ -2,10 +2,8 @@
 //! operations over many objects, declared as data so that the dialog, the
 //! toolbox, the command line, history and models run the same tool.
 //!
-//! It is the native counterpart of the web's `apps/web/src/processing`, not a
-//! facade over it: what makes the two agree is the shared cases in
-//! `fixtures/processing/v1`, which both play (`tests/cases.rs`,
-//! `apps/web/src/processing/cases.test.ts`).
+//! It is the native counterpart of the web's not a facade over it: what makes the two agree is the shared cases in
+//! `fixtures/processing/v1`, which both play (`tests/cases.rs`).
 //!
 //! - A tool ([`Tool`]) never touches the document. It receives resolved,
 //!   read-only inputs and returns a [`ChangeSet`]; the [`Runner`] applies it

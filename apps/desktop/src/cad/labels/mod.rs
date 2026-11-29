@@ -1,6 +1,6 @@
 //! The drawing's text over the scene (docs/adr/0055): text objects,
 //! dimension values and object labels, as the web's overlay draws them
-//! (`drawLabels`, apps/web/src/viewport/overlay.ts). Which of them a view
+//! (`drawLabels`). Which of them a view
 //! shows and where comes from the shared geometry store
 //! ([`Spatial::labels`]: visible layer, box in view, size on screen, the
 //! label style's scale range and smallest feature); strings, sizes and
@@ -422,7 +422,7 @@ fn build<'a>(
                 shows,
                 true_size.then(|| cells_near(&view)),
             );
-            // A text or a dimension's value being edited in place (the web's `setEditing`).
+            // A text or a dimension's value being edited in place.
             if let Some(hidden) = hidden {
                 spots.retain(|spot| match spot {
                     LabelSpot::Text { slot, .. }
@@ -601,7 +601,7 @@ impl Colors {
         }
     }
 
-    /// The canvas's accent (the web's `--canvas-accent`): a pinned label's outline (docs/adr/0212 §4).
+    /// The canvas's accent: a pinned label's outline (docs/adr/0212 §4).
     fn accent(&self) -> Color {
         Color::from_rgb8(0xf2, 0xb6, 0x32)
     }
@@ -617,7 +617,7 @@ fn color(c: Rgba8) -> Color {
 }
 
 /// The paper's colours for the drawing's text on a sheet's map, on the screen and in its PDF:
-/// the core's (`kentos_sheet::display::paper`, the web's `paperPalette`): #111111 letters on
+/// the core's (`kentos_sheet::display::paper`): #111111 letters on
 /// white, whatever the theme; a dimension in a colour of its own keeps it.
 pub fn paper_colors() -> Colors {
     use kentos_sheet::display::paper;
@@ -1267,7 +1267,7 @@ impl Labels<'_> {
     }
 }
 
-/// The halo's width each side (the web strokes 3 px under the text).
+/// The halo's width each side.
 const HALO: f32 = 1.5;
 /// Text smaller than this on screen is not drawn (the store keeps dimensions to 5 … 240 px).
 const SMALLEST: f32 = 1.0;
@@ -1514,7 +1514,7 @@ struct Measure {
 }
 
 /// Text widths by face, kept between frames: a pan measures each text once
-/// (the web's `widths`). Forgets everything when it grows large.
+///. Forgets everything when it grows large.
 static MEASURES: Mutex<Option<HashMap<Font, HashMap<String, Measure>>>> = Mutex::new(None);
 
 /// A text shaped at the reference size: its width and where its baseline falls.

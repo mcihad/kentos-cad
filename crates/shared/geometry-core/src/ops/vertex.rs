@@ -1,4 +1,4 @@
-//! Adding and removing path vertices (`apps/web/src/model/ops/vertex.ts`). An arc
+//! Adding and removing path vertices. An arc
 //! segment split by a new vertex keeps its circle; Köşeyi sil may join two arcs of
 //! one circle into one (docs/adr/5000).
 

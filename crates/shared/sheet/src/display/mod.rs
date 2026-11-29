@@ -792,7 +792,7 @@ fn glyphs(prims: &mut [Prim], notes: &mut Vec<Note>) {
 /// The paper's colours a map's content is drawn in on a sheet, on the screen and in a PDF alike
 /// (design §9a): white paper, black ink, whatever the interface's theme. A style's own colour is
 /// drawn as it is; what is the theme's ink on the drawing area (`fg`, `fg-dim`, `ink`), and the
-/// drawing's text, take these (the web's `LEGEND_PAPER`, app/sheet/mapFrames.ts `paperPalette`).
+/// drawing's text, take these.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PaperPalette {
@@ -846,7 +846,7 @@ pub fn export_name(book: &SheetBook, sheet_id: &str, inputs: &RenderInputs) -> R
     })
 }
 
-/// What a north arrow of a sheet shows and from what (design §8a; WASM `northInfo`): its map's
+/// What a north arrow of a sheet shows and from what (design §8a; `northInfo`): its map's
 /// centre on the ground, the convergence, the declination with its source, the date it was
 /// worked out for and where the date came from. An item that is not a north arrow of the sheet
 /// (its own or its master page's) is refused.

@@ -1,5 +1,5 @@
 //! The faces the visible line work closes, for Alan hesapla's İçine tıkla
-//! (the web's `VisibleFaces`, `apps/web/src/tools/visibleFaces.ts`). The
+//!. The
 //! faces are the ones İçine tıklayarak alan's and Tarama's command finds
 //! (`kentos_native_application::region::faces` over the view's objects,
 //! docs/adr/0254 §6), built once and rebuilt only when the view, the drawing

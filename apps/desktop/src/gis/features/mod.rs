@@ -70,7 +70,7 @@ pub(crate) mod whole;
 mod whole_tests;
 pub mod write;
 
-/// The tab's words (the web's `FEATURE_TEXTS`).
+/// The tab's words.
 pub mod texts {
     pub const LAYER: &str = "Katman";
     pub const SEARCH: &str = "Ara";

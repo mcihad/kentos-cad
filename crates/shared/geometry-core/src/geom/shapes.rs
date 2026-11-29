@@ -1,5 +1,5 @@
-//! Constructions behind the drawing tools (`apps/web/src/model/geom/shapes.ts`):
-//! rectangles, regular polygons, AutoCAD's arc modes, revision clouds.
+//! Constructions behind the drawing tools:
+//! rectangles, regular polygons, the arc modes, revision clouds.
 
 use crate::api::Op;
 use crate::geom::arc::{ArcGeom, norm_angle};
@@ -64,7 +64,7 @@ pub fn rect_from_corners(a: Vec2, b: Vec2, rotation: f64) -> Option<Vec<Vec2>> {
 }
 
 /// The other side of a rectangle of `area` (m²) whose one side is `side` (m):
-/// AutoCAD RECTANG's Alan (docs/adr/0287). None unless both are above zero
+/// Dikdörtgen's Alan (docs/adr/0287). None unless both are above zero
 /// and finite.
 pub fn rect_side_for_area(area: f64, side: f64) -> Option<f64> {
     (area.is_finite() && side.is_finite() && area > 0.0 && side > 0.0)

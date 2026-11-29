@@ -11,10 +11,8 @@ without KentOS code, at 50 digits with mpmath.
   centreline goes through the middles: at the shares of both sides'
   vertices, its ends and every step along the longer side.
 
-The routes' edges are the point calculator's reference's
-(`point_calc_cases.py`, ADR 0188). The core runs the cases natively and
-through WASM (crates/shared/geometry-core/tests/all/centerline.rs,
-apps/web/src/tools/centerline.wasm.test.ts).
+The routes' edges are the point calculator's reference's (`point_calc_cases.py`, ADR 0188). The core runs the cases on
+every platform (crates/shared/geometry-core/tests/all/centerline.rs).
 
     python3 scripts/fixtures/centerline_cases.py          # write
     python3 scripts/fixtures/centerline_cases.py --check  # compare

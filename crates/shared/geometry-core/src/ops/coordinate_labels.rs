@@ -469,7 +469,7 @@ mod tests {
 
     /// The shared cases (fixtures/coordinate-labels/v1/cases.json), written
     /// by scripts/fixtures/coordinate_label_cases.py from docs/adr/0185, not
-    /// from this code; the web runs them through WASM
+    /// from this code
     /// (model/ops/coordinateLabels.test.ts).
     #[test]
     fn places_and_labels_are_as_the_shared_cases_say() {

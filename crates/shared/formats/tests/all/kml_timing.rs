@@ -3,11 +3,9 @@
 //!
 //!     cargo test --release -p kentos-formats --test all kml_timing -- --ignored --nocapture
 //!
-//! 100 000 objects of a TUREF / TM36 drawing (40 000 parcels of five corners,
-//! 30 000 three-corner paths, 30 000 points with elevations; 350 000
-//! vertices): KML written (with each vertex moved into WGS 84) and read back,
-//! the reading moved into the project's system, GPX and RFC 7946 GeoJSON
-//! written. The web runs the same through WASM (apps/web/scripts/perf/kml.test.ts).
+//! 100 000 objects of a TUREF / TM36 drawing (40 000 parcels of five corners, 30 000 three-corner paths, 30 000 points
+//! with elevations; 350 000 vertices): KML written (with each vertex moved into WGS 84) and read back, the reading
+//! moved into the project's system, GPX and RFC 7946 GeoJSON written.
 
 use std::time::Instant;
 

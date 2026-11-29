@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # Writes the Netcad NCZ fixtures under fixtures/formats/v1/ncz/: the synthetic
-# drawings the NCZ reader (crates/shared/ncz) is tested with, natively and in
-# WASM (docs/adr/0138).
+# drawings the NCZ reader (crates/shared/ncz) is tested with (docs/adr/0138).
 #
 # WHY A GENERATOR AND NOT JUST THE FILES. An NCZ is binary and nothing in a diff
 # of one says what it holds. Every block below is built from its offsets, named

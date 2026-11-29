@@ -1,4 +1,4 @@
-//! Ağ oluştur (the web's `grid.ts`; docs/adr/0220 §2): rectangular,
+//! Ağ oluştur (docs/adr/0220 §2): rectangular,
 //! hexagonal or triangular cells, or a rectangular grid's lines, over the
 //! objects' box, all of them or those that meet the objects.
 

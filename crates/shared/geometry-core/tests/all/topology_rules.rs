@@ -1,8 +1,6 @@
-//! Topoloji kuralları (docs/adr/0202) against the independent reference in
-//! `fixtures/topology-rules/v1/cases.json` (`scripts/fixtures/topology_rules_cases.py`,
-//! no KentOS code): each rule's findings (problem, objects, place, measure,
-//! exception, fixes) and what the fixes write, by name, as the web calls
-//! them through WASM (`ops::topology_rules::calls`).
+//! Topoloji kuralları (docs/adr/0202) against the independent reference in `fixtures/topology-rules/v1/cases.json`
+//! (`scripts/fixtures/topology_rules_cases.py`, no KentOS code): each rule's findings (problem, objects, place,
+//! measure, exception, fixes) and what the fixes write, by name.
 
 use kentos_geometry_core::api::run_named;
 use serde_json::{Value, json};

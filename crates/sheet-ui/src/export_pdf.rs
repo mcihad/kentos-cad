@@ -77,7 +77,7 @@ impl std::fmt::Display for Scope {
     }
 }
 
-/// How a map frame goes into the PDF (the web's `MapWayView`).
+/// How a map frame goes into the PDF.
 #[derive(Clone, Debug, PartialEq)]
 pub struct MapWay {
     pub name: String,
@@ -97,7 +97,7 @@ impl std::fmt::Display for Dpi {
 }
 
 impl Designer {
-    /// How each map frame of the sheets going goes into the PDF (the web's `mapWays`), each once
+    /// How each map frame of the sheets going goes into the PDF, each once
     /// (a master page's on every sheet that uses it): as vectors, or as a picture and why.
     pub fn pdf_ways(&self, painter: &dyn MapPainter) -> Vec<MapWay> {
         let inputs = self.export_inputs();

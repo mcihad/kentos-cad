@@ -3,8 +3,7 @@
 //! `scripts/fixtures/v1_identity_reference.py` with Python's standard library.
 //! The canonical text must match it byte for byte, and every input of a case
 //! (the same drawing with other whitespace, key order and number spelling) must
-//! give the case's ids. The browser checks the same fixture through the formats
-//! WASM module (`apps/web/src/io/identity.wasm.test.ts`).
+//! give the case's ids.
 
 use kentos_contracts::{
     DocumentSnapshotV1, V1EntityIdentity, V1Identities, canonical_v1, uuid_text, v1_identities,

@@ -1,5 +1,5 @@
-//! Çok satırlı yazı (docs/adr/0182 §4): the web's `ParagraphTextTool`
-//! (`apps/web/src/tools/paragraphTool.ts`), step for step:
+//! Çok satırlı yazı (docs/adr/0182 §4): the web's `ParagraphTextTool`,
+//! step for step:
 //!
 //! - two corners give the box (the core's `corner_box`): its width along the
 //!   text's angle (Yazı's Açı) and its top left corner, which the text hangs

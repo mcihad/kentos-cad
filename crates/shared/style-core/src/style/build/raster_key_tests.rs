@@ -3,8 +3,7 @@
 use super::dataset_key;
 use kentos_geometry_core::api::json::Json;
 
-/// The key's part as the web writes it too (`apps/web/src/model/rasterRules.ts`
-/// `rasterKey`, its test `rasterKey.test.ts`): the same text for the same slice.
+/// The key's part: the same text for the same slice.
 #[test]
 fn a_datasets_part_is_its_variable_mesh_and_slice() {
     let grid = Json::parse(

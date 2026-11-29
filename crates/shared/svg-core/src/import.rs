@@ -1,5 +1,5 @@
-//! An SVG file read into the editor's model
-//! (`apps/web/src/style/svg/importSvg.ts`). The page parses the XML into
+//! An SVG file read into the editor's model.
+//! The page parses the XML into
 //! plain nodes; this walks them the way a browser would: CSS `<style>`
 //! rules (class, id, tag, descendant and child selectors), presentation
 //! attributes and `style` with inheritance, every transform, nested

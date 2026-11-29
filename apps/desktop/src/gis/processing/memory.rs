@@ -118,7 +118,7 @@ impl Memory {
         self.write();
     }
 
-    /// Where a tool is asked to run: the stored choice, else Otomatik (the web's `targetChoice`).
+    /// Where a tool is asked to run: the stored choice, else Otomatik.
     pub fn target(&self, tool: &str) -> &str {
         self.targets.get(tool).map_or("auto", String::as_str)
     }

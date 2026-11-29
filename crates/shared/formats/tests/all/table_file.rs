@@ -1,9 +1,6 @@
-//! The table file reader (docs/adr/0184 §4, 0223 §1) as the shared cases
-//! say: fixtures/table/v1/files.json, written with its sample files by
-//! scripts/fixtures/table_file_cases.py from the rule (Python's zipfile and
-//! xml.etree for the workbooks, cross-checked with openpyxl and LibreOffice),
-//! not from this code. The web reads the same files through WASM
-//! (io/formats.wasm.test.ts).
+//! The table file reader (docs/adr/0184 §4, 0223 §1) as the shared cases say: fixtures/table/v1/files.json, written
+//! with its sample files by scripts/fixtures/table_file_cases.py from the rule (Python's zipfile and xml.etree for the
+//! workbooks, cross-checked with openpyxl and LibreOffice), not from this code.
 
 use std::path::PathBuf;
 

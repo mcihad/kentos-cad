@@ -7,7 +7,7 @@
 //! nodes open, a draft ends, a guide's window opens).
 //!
 //! Esc during a move, a scale or a turn puts the shapes back where they
-//! were, on both platforms (the web used to let the drag go on).
+//! were, on both platforms.
 
 use std::time::{Duration, Instant};
 
@@ -249,7 +249,7 @@ impl SvgEditor {
         if self.ruler_down(p, &hit) {
             return;
         }
-        // An unlocked reference is dragged from where no shape lies over it (the web's image).
+        // An unlocked reference is dragged from where no shape lies over it.
         if hit == Hit::Nothing
             && let Some(r) = &self.files.reference
             && r.visible

@@ -1,4 +1,4 @@
-//! Hat boyunca nokta (the web's `along.ts`; docs/adr/0220 §5): points along
+//! Hat boyunca nokta (docs/adr/0220 §5): points along
 //! each path of the lines and of the areas' boundaries, every so far or at
 //! equal parts, with their distance, bearing and elevation.
 

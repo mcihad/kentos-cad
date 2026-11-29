@@ -1,4 +1,4 @@
-//! Cihaza gönder (docs/adr/0169 §4, §6; the web's `ui/io/FieldSendDialog.ts`):
+//! Cihaza gönder (docs/adr/0169 §4, §6):
 //! points written as an instrument's own coordinate file by the shared writer
 //! (`kentos_formats::field::write`): Leica GSI-16 and GSI-8, Topcon GTS-7
 //! points, Trimble JobXML, Nikon RAW or CSV. The window shows the file's
@@ -286,7 +286,7 @@ impl App {
             words::empty("Önizleme yok.")
         } else {
             let lines: Vec<&str> = w.text.lines().collect();
-            // As high as the lines shown (as the web's box), at most 240.
+            // As high as the lines shown, at most 240.
             let rows = lines.len().min(PREVIEW_LINES) + usize::from(lines.len() > PREVIEW_LINES);
             let height = (rows as f32 * 16.0 + 30.0).min(240.0);
             let mut shown = lines

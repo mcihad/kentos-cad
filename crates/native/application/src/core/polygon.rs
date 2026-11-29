@@ -1,8 +1,6 @@
-//! `cad.polygon.create` v1 (docs/adr/0022): one closed area on a named
-//! layer, as one undo step. The desktop's handler over the native document;
-//! the web's is `apps/web/src/product/polygonCreate.ts`. Both pass the shared
-//! cases in `fixtures/commands/v1/cad.polygon.create.json`, which fix the
-//! checks, their order, the codes, paths and messages.
+//! `cad.polygon.create` v1 (docs/adr/0022): one closed area on a named layer, as one undo step. The desktop's handler
+//! over the native document. It passes the shared cases in `fixtures/commands/v1/cad.polygon.create.json`, which fix
+//! the checks, their order, the codes, paths and messages.
 //!
 //! The checks, in order (the first that fails answers):
 //! 1. the outer ring, then each hole: at least 3 corners, every coordinate

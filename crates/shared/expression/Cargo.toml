@@ -1,6 +1,6 @@
 [package]
 name = "kentos-expression"
-description = "The KentOS expression language: fields, geometry values and functions over objects, compiled once and evaluated over whole columns; shared by the browser (WASM), the desktop and the server"
+description = "The KentOS expression language: fields, geometry values and functions over objects, compiled once and evaluated over whole columns; shared by the desktop and the server"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

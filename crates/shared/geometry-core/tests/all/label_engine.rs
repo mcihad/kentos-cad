@@ -293,8 +293,7 @@ fn the_store_places_the_labels_the_reference_places() {
 /// ADR 0212 §6's budgets, the engine alone (`place_labels`; the store holds the objects, the
 /// layers' labelling and the texts): 2 000 survey points named around them, 10 000 parcels
 /// numbered inside them, 500 contours round 25 hills read uphill every 400 px and an overview of 100 000
-/// parcels too small to label. The scenes are `label_scenes` below; the web's
-/// `apps/web/scripts/perf/labels.test.ts` builds the same. Release, by hand:
+/// parcels too small to label. The scenes are `label_scenes` below. Release, by hand:
 /// `cargo test --release -p kentos-geometry-core --test all label_engine::timing -- --ignored --nocapture`.
 #[test]
 #[ignore = "timings, run by hand in release"]

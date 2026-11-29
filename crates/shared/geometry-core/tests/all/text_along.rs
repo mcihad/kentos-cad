@@ -3,8 +3,8 @@
 //! written from the ADR; no KentOS code): the letters, box, records and
 //! direction of a text along its curve, Okunur yap, the transforms, the
 //! piece of a curve a tool cuts, Düzleştir and Doğrultuya döndür; the
-//! records and pieces through the op table as the web calls them
-//! (`apps/web/src/tools/textAlong.wasm.test.ts`).
+//! records and pieces through the op table.
+//!
 //!
 //! The reference works in the world where the core works in the text's
 //! frame, so the two meet within 1e−9 of the coordinates' size.

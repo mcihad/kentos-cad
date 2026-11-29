@@ -203,7 +203,7 @@ fn walk(
 }
 
 /// How a field is written in an expression: bare when it can be, in
-/// brackets otherwise (the web's `fieldToken`); `"…"` would be a text.
+/// brackets otherwise; `"…"` would be a text.
 pub fn field_token(name: &str) -> String {
     const RESERVED: [&str; 12] = [
         "VE", "VEYA", "DEGIL", "AND", "OR", "NOT", "DOGRU", "YANLIS", "TRUE", "FALSE", "BOS",

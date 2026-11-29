@@ -146,9 +146,8 @@ pub fn tool_choices(blocks: bool, current: &str) -> Vec<(&'static str, &'static 
         .collect()
 }
 
-/// A text's alignments by their names (the web's `textAlignName`), the left of the baseline first.
-/// A group member's rules and an offset's sides, as the window names them
-/// (the web's `MEMBER_RULE_LABEL`, `MEMBER_SIDE_LABEL`).
+/// A text's alignments by their names, the left of the baseline first.
+/// A group member's rules and an offset's sides, as the window names them.
 const RULES: [(&str, &str); 5] = [
     ("", "Kural seçin"),
     ("same", "Aynı geometri"),
@@ -184,7 +183,7 @@ const ALIGNS: [(&str, &str); 12] = [
     ("topRight", "sağ üst"),
 ];
 
-/// A circle's methods as the ribbon's menu names them (the web's catalog).
+/// A circle's methods as the ribbon's menu names them.
 const CIRCLE_METHODS: [(&str, &str); 5] = [
     ("", "Merkez, yarıçap"),
     ("2N", "2 nokta"),
@@ -681,7 +680,7 @@ impl App {
         ]
         .spacing(16)
         .align_y(iced::alignment::Vertical::Top);
-        // The tool and its method as wide as their words need (the web's selects).
+        // The tool and its method as wide as their words need.
         let narrow = |e: Element<'static, Message>| container(e).width(Length::Fixed(240.0));
         let blocks = self.offers_tool_option(kentos_interaction::ToolOption::Blocks);
         let mut tool_row = row![narrow(labelled(
@@ -1285,9 +1284,8 @@ mod tests {
         );
     }
 
-    /// Şablon düzenleyici on a template with a symbol, attributes and a
-    /// label, light and dark at 1440 × 900 and dark at 1100 × 650;
-    /// `.run/shots/sablon-duzenleyici-*` (the web's: `node apps/web/scripts/e2e/shots.mjs stylemanager`):
+    /// Şablon düzenleyici on a template with a symbol, attributes and a label, light and dark at 1440 × 900 and dark at
+    /// 1100 × 650; `.run/shots/sablon-duzenleyici-*`:
     ///
     /// ```text
     /// cargo test -p kentos-desktop template_editor::tests::screens -- --ignored --nocapture

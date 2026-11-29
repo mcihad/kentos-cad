@@ -1,4 +1,4 @@
-//! Gruplayarak birleştir (the web's `builtin/geometry/dissolve.ts`; docs/adr/0201 §4): the objects grouped by a field's
+//! Gruplayarak birleştir (docs/adr/0201 §4): the objects grouped by a field's
 //! value (all one group without one), each group's areas joined in the core's overlay, its paths and points gathered;
 //! one object a group, or each joined part on its own. A group's object carries the group's value, how many objects it
 //! joined and the sums of the fields asked for (`kentos.statistics/1`).
@@ -75,7 +75,7 @@ pub fn tool() -> Tool {
     }
 }
 
-/// The names a multiple field parameter holds, each trimmed (the web's `fieldNames`).
+/// The names a multiple field parameter holds, each trimmed.
 pub fn field_names(value: &str) -> Vec<&str> {
     value
         .split(',')

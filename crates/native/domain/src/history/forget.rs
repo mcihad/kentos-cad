@@ -1,4 +1,4 @@
-//! The undo and redo steps let go when another editor's change makes them wrong (the web's `forgetHistoryOf`).
+//! The undo and redo steps let go when another editor's change makes them wrong.
 
 use std::collections::{HashSet, VecDeque};
 
@@ -83,8 +83,7 @@ impl Document {
     /// Drops the undo and redo steps that add or remove a node holding one
     /// of these layers, as the step recorded it or as it is in the tree now
     /// (a layer put into an added group since): another editor put objects
-    /// there, and undoing the step would take the layer from under them
-    /// (the web's `applyExternal`).
+    /// there, and undoing the step would take the layer from under them.
     pub(crate) fn forget_layer_history(&mut self, layers: &HashSet<String>) {
         if layers.is_empty() {
             return;

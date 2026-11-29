@@ -1,4 +1,4 @@
-//! Ağlar's form (docs/adr/0209 §10; the web's `model/networkForm.ts`): a
+//! Ağlar's form (docs/adr/0209 §10): a
 //! network as its window shows and takes it, everything as typed. The
 //! tolerance in the project's length unit; the direction's values a list
 //! with commas or semicolons; a speed cost's default speed (km/sa) empty for

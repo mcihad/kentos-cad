@@ -1,5 +1,5 @@
 //! The drawing document of the desktop (docs/adr/0020): the native counterpart
-//! of the web's `CadDocument` (apps/web/src/model/document.ts). Both are held
+//! of the web's `CadDocument`. Both are held
 //! to the same behaviour by the shared fixtures in fixtures/document-ops/v1;
 //! neither calls the other. The web keeps its TypeScript document.
 //!
@@ -451,7 +451,7 @@ impl Document {
     /// The slot the next new object takes: every object added after reading
     /// it has this slot or a later one, as slots are never reused (a group
     /// template's members find the objects a tool wrote by it, docs/adr/0176
-    /// §5; the web's `nextSlot`).
+    /// §5).
     pub fn next_slot(&self) -> u64 {
         self.next_slot
     }
@@ -469,7 +469,7 @@ impl Document {
         }
     }
 
-    /// The drawing has changes no save has written (web: cloud sync restoring a device draft).
+    /// The drawing has changes no save has written.
     pub fn mark_unsaved(&mut self) {
         self.mark_edited();
     }

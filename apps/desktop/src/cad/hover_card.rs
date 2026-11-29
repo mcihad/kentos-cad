@@ -1,16 +1,16 @@
-//! The rollover card (the web's `ui/shell/HoverCard.ts`, docs/adr/0068):
+//! The rollover card (docs/adr/0068):
 //! resting the pointer on an object while no command runs shows what it is
 //! (kind, layer, length or area, parcel data) without selecting it.
 //!
 //! - It waits half a second on the same object, then follows the pointer
 //!   18 px right and 20 px down. Near the drawing's right edge it goes left
 //!   of the pointer, near its bottom above it, and it stays 8 px inside the
-//!   drawing (`kentos_ui::widget::beside`, the web's `besidePointer`).
+//!   drawing (`kentos_ui::widget::beside`).
 //! - It is 160 to 280 px × the type scale wide, and 16 px narrower than the
 //!   drawing. Long names and texts wrap, inside a word when they must. The
 //!   layer goes under the kind when both do not fit on one line and wraps
 //!   there, its swatch on the first line. Row labels stay on one line; values
-//!   wrap, right-aligned (DESIGN.md §7.4.2; the web's 5c1cf5a).
+//!   wrap, right-aligned (DESIGN.md §7.4.2).
 //! - It goes when the pointer leaves the object or the drawing, when a
 //!   command starts or a grip is taken, and never shows while the
 //!   preference `drafting.hoverInfo` is off.
@@ -41,7 +41,7 @@ use kentos_ui::widget::{InfoCard, Pairs, beside, swatch};
 use crate::app::{App, Message};
 use crate::selecting::kind_title;
 
-/// How long the pointer rests on an object before the card shows (the web's `DELAY_MS`).
+/// How long the pointer rests on an object before the card shows.
 pub(crate) const DELAY: Duration = Duration::from_millis(500);
 
 /// The card's place from the pointer where there is room: right and down.
@@ -350,7 +350,7 @@ pub(crate) fn view<'a>(card: Card, photo: Option<Element<'a, Message>>) -> Eleme
 
 impl App {
     /// After every message: a new hover starts the card's wait, and the card
-    /// it showed goes (the web's `watchAll` on the hover).
+    /// it showed goes.
     pub(crate) fn follow_hover(&mut self) -> iced::Task<Message> {
         let version = self.selection.hover_version();
         if version == self.hover_seen {
@@ -755,7 +755,7 @@ mod tests {
 
 /// The grips of a selected parcel with one being moved, and the rollover
 /// card over it: as it is, with a layer named as long as the MPYY showcase's
-/// (the web's `hover-card-long`), and that card at the drawing's bottom
+///, and that card at the drawing's bottom
 /// right corner (`hover-card-corner`), the last two with large text too
 /// (`-buyuk`); and the value field beside the cursor, in the middle and at
 /// the drawing's top right corner (`deger-alani`). Not run by default:

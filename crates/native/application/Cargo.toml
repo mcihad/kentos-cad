@@ -13,7 +13,7 @@ linker_messages = "allow"
 
 # Pure Rust, native only (TODOS.md §2.1 `native/application`): no UI, GPU, database,
 # async runtime or network (scripts/arch/deps.mjs, group `application`). The web runs
-# its own TypeScript handlers (apps/web/src/product); this crate is never built for the
+# its own TypeScript handlers; this crate is never built for the
 # browser. The package is not `kentos-application`: that name is the server's use cases.
 
 [dependencies]
@@ -31,14 +31,13 @@ kentos-geopackage = { path = "../geopackage" }
 # A data layer's rows read from its source (cad.layers.rows, docs/adr/9102 §4): the drivers' contract only; the host
 # registers the drivers.
 kentos-data = { path = "../data" }
-# The shared geometry core: what a transform does to each kind of object (docs/adr/0037),
-# the same code the web reaches through WASM.
+# The shared geometry core: what a transform does to each kind of object (docs/adr/0037).
 kentos-geometry-core = { path = "../../shared/geometry-core" }
 # Katman süzgeci (docs/adr/0211 §3): the expression language, evaluated as İfadeyle seç evaluates a condition.
 kentos-expression = { path = "../../shared/expression" }
 # The forms core (docs/adr/0401): a form's preflight, rules and a record's validation.
 kentos-forms = { path = "../../shared/forms" }
-# Katman stili's renderers (docs/adr/0213 §5): the style core's rules of a renderer, the web's through WASM.
+# Katman stili's renderers (docs/adr/0213 §5): the style core's rules of a renderer.
 kentos-style-core = { path = "../../shared/style-core" }
 # The style library and its .kstil file (cad.library.edit, docs/adr/0314 §3).
 kentos-style-library = { path = "../style-library" }

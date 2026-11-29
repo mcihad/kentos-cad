@@ -26,7 +26,7 @@ pub(crate) const DRAWING: &str = include_str!("../../../../fixtures/interaction/
 const X0: f64 = 487_000.0;
 const Y0: f64 = 4_420_000.0;
 
-/// The regions of the scene, relative to its origin (the web's `REGIONS`).
+/// The regions of the scene, relative to its origin.
 const SAHNE: [f64; 4] = [-40.0, -140.0, 3700.0, 1300.0];
 const SUREKLI: [f64; 4] = [-30.0, 570.0, 930.0, 1270.0];
 const IKI: [f64; 4] = [970.0, 570.0, 1930.0, 1270.0];

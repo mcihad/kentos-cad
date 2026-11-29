@@ -1,11 +1,8 @@
-//! Biçim değiştir, Sürdür and the hole operations (docs/adr/0173) against the
-//! independent reference in `fixtures/reshape/v1/cases.json`
-//! (`scripts/fixtures/reshape_cases.py`: rings and paths spliced with exact
-//! fractions, the arc case in mpmath; no KentOS code). The operations are
-//! called by name, as the web calls them through WASM. Rings are compared as
-//! shapes: their start, their direction and vertices on straight lines
-//! between straight edges do not matter; coordinates within 1e-9 m, bulges
-//! within 1e-12.
+//! Biçim değiştir, Sürdür and the hole operations (docs/adr/0173) against the independent reference in
+//! `fixtures/reshape/v1/cases.json` (`scripts/fixtures/reshape_cases.py`: rings and paths spliced with exact fractions,
+//! the arc case in mpmath; no KentOS code). The operations are called by name. Rings are compared as shapes: their
+//! start, their direction and vertices on straight lines between straight edges do not matter; coordinates within 1e-9
+//! m, bulges within 1e-12.
 
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]

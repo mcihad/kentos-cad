@@ -55,7 +55,7 @@ mod view;
 use edit::{Draft, EditColumn};
 
 /// The columns: their header, the core's sort key (none: Sıra, the drawing's
-/// order), whether they hold numbers and the cell edited (the web's `POINT_COLUMNS`).
+/// order), whether they hold numbers and the cell edited.
 pub const COLUMNS: [(&str, Option<&str>, bool, Option<EditColumn>); 7] = [
     ("Sıra", None, true, None),
     ("Ad", Some("name"), false, Some(EditColumn::Name)),
@@ -75,7 +75,7 @@ pub const EDIT_COLUMNS: [EditColumn; 5] = [
     EditColumn::Code,
 ];
 
-/// The tab's words (the web's `POINT_TEXTS`).
+/// The tab's words.
 pub mod texts {
     pub const SEARCH: &str = "Ad ya da kod ara";
     pub const ALL_LAYERS: &str = "Bütün katmanlar";
@@ -120,7 +120,7 @@ pub mod texts {
 }
 
 /// A header click (docs/adr/0153 §2): ascending, then descending, then the
-/// drawing's order; Sıra is the drawing's order (the web's `nextSort`).
+/// drawing's order; Sıra is the drawing's order.
 pub fn next_sort(
     sort: Option<&'static str>,
     descending: bool,
@@ -135,7 +135,7 @@ pub fn next_sort(
 
 /// What a click on the row at `at` (in the order shown) selects: that point
 /// alone; with Ctrl the selection with it turned over; with Shift the run
-/// from `anchor` (the last click without Shift) to it (the web's `clickPick`).
+/// from `anchor` (the last click without Shift) to it.
 pub fn click_pick(
     selected: &[Slot],
     shown: &[Slot],
@@ -197,7 +197,7 @@ fn walk_columns(
     ids.get(row).map(|&s| (s, col))
 }
 
-/// A point as the table reads it (the core's `TableRow`; the web's `rowOf`).
+/// A point as the table reads it (the core's `TableRow`).
 pub fn row_of(
     p: &kentos_commands::PointEntity,
     layer: &str,

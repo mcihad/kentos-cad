@@ -1,6 +1,6 @@
 //! A join's source as rows (Anahtarla birleştir, docs/adr/0200 §6; Veri
-//! aktar, docs/adr/0216; the web's `builtin/joinSource.ts`): another layer's
-//! objects or a CSV, TXT or Excel file's rows, read the same way by both
+//! aktar, docs/adr/0216): another layer's
+//! objects or a CSV, TXT or XLSX file's rows, read the same way by both
 //! tools.
 
 use std::collections::{BTreeSet, HashMap, HashSet};

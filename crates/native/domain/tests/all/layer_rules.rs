@@ -2,7 +2,7 @@
 //! §5) against the shared cases (fixtures/layers/v1/states.json and
 //! purge.json, written by scripts/fixtures/layer_state_cases.py and
 //! layer_purge_cases.py from the ADR, not KentOS code). The web reads the same
-//! files (apps/web/src/model/layerStates.test.ts, layerPurge.test.ts).
+//! files.
 
 use std::path::PathBuf;
 

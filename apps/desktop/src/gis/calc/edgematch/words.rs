@@ -1,4 +1,4 @@
-//! Kenar eşleme's words (the web's `ui/calc/edgematchWords.ts`): the
+//! Kenar eşleme's words: the
 //! choices with their names and hints, an object as the links table names
 //! it, the summary under the table and the report.
 
@@ -96,7 +96,7 @@ impl fmt::Display for Counted {
 }
 
 /// An object as the links table names it: its layer, then its label, its
-/// first attribute's value or its kind (the web's `describe`).
+/// first attribute's value or its kind.
 pub(super) fn describe(e: &Entity, layer: &str) -> String {
     let base = e.base();
     let named = base
@@ -119,7 +119,7 @@ pub(super) fn describe(e: &Entity, layer: &str) -> String {
 }
 
 impl Form {
-    /// The summary under the table (the web's `summaryLines`).
+    /// The summary under the table.
     pub(super) fn summary_lines(&self) -> Vec<(Line, String)> {
         if let Some(problem) = &self.problem {
             return vec![(Line::Warn, problem.clone())];
@@ -221,7 +221,7 @@ impl Form {
         lines
     }
 
-    /// The report (the web's `report`): the settings, the links and the counts, tab-separated.
+    /// The report: the settings, the links and the counts, tab-separated.
     pub fn report(&self, model: &Model, selected: usize) -> Option<Vec<Vec<String>>> {
         let f = self.found.as_ref()?;
         let layers = model.layers();

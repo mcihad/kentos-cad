@@ -1,10 +1,7 @@
-//! The network thread (docs/adr/0209 §12; the web's network worker,
-//! `apps/web/src/io/network/`): one long-lived thread keeps the project's
-//! networks built and answers their questions in the order they were asked,
-//! off the interface's thread. A build brings what the interface's thread
-//! read of the drawing (the edges' paths and values, the junctions); the
-//! graph is put together here. The way to the cursor is answered as points,
-//! its arcs as short segments.
+//! The network thread (docs/adr/0209 §12): one long-lived thread keeps the project's networks built and answers their
+//! questions in the order they were asked, off the interface's thread. A build brings what the interface's thread read
+//! of the drawing (the edges' paths and values, the junctions); the graph is put together here. The way to the cursor
+//! is answered as points, its arcs as short segments.
 
 use std::collections::HashMap;
 use std::sync::mpsc;

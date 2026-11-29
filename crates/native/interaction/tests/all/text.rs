@@ -1,6 +1,6 @@
 //! Yazı through the session, over the native document: the web's words, the
 //! field it asks the host for, one undo step, the locked layer said at the
-//! click, what it remembers (the web's `TextTool`, docs/adr/0060).
+//! click, what it remembers (docs/adr/0060).
 //! Expected values are worked out by hand, not taken from a run.
 
 use crate::common;
@@ -214,9 +214,8 @@ fn a_texts_extras_stay_when_its_words_change() {
     assert_eq!((t.text.as_str(), t.mask), ("Ada 101", true));
 }
 
-/// Yazı's options (docs/adr/0145 §6): Hiza from its menu or its name typed
-/// together, Genişlik, Zemin and Artır, kept in the session's memory and
-/// written with the texts. The web's are apps/web/src/tools/textTool.test.ts.
+/// Yazı's options (docs/adr/0145 §6): Hiza from its menu or its name typed together, Genişlik, Zemin and Artır, kept in
+/// the session's memory and written with the texts.
 #[test]
 fn hiza_genişlik_zemin_and_artır_are_kept_and_written() {
     let mut b = Bench::new("text");
@@ -395,11 +394,9 @@ fn text_at(b: &Bench, slot: u32) -> kentos_commands::TextEntity {
     }
 }
 
-/// Okunur yap (docs/adr/0145 §6) over the trace's drawing (texts.kcad):
-/// the upside-down texts of the selection turn half round about their box,
-/// what reads and what is locked stay, one step. The web's are
-/// apps/web/src/tools/readableTool.test.ts; centred alignments turn by
-/// amounts that need no width, worked out by hand.
+/// Okunur yap (docs/adr/0145 §6) over the trace's drawing (texts.kcad): the upside-down texts of the selection turn
+/// half round about their box, what reads and what is locked stay, one step. Centred alignments turn by amounts that
+/// need no width, worked out by hand.
 #[test]
 fn okunur_yap_turns_what_reads_upside_down_and_leaves_the_rest() {
     let mut b = Bench::on(TEXTS);

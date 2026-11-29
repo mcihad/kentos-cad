@@ -115,7 +115,7 @@ impl Registry {
             .any(|m| m.id == id)
     }
 
-    /// The user's models (the web's `kentos.processing.v1` → `models`).
+    /// The user's models.
     pub fn user_models(&self) -> &[Model] {
         &self.models[self.builtin_models..]
     }
@@ -132,7 +132,7 @@ impl Registry {
 
     /// Keeps a user's model (the designer's Kaydet): a known one in its
     /// place, a new one after the others. A built-in model cannot be
-    /// changed: its copy is saved instead (the web's words).
+    /// changed: its copy is saved instead.
     pub fn save_model(&mut self, model: Model) -> Result<(), String> {
         if self.is_builtin_model(&model.id) {
             return Err("Hazır modeller değiştirilemez; kopyasını kaydedin.".into());

@@ -25,7 +25,7 @@ use crate::vectors::{VectorScale, layer_paths};
 /// the PDF.
 pub const PX_MM: f64 = 25.4 / 96.0;
 
-/// A label of a sheet's map as the PDF writes it (the web's mapLabels.ts `VecText`): its text
+/// A label of a sheet's map as the PDF writes it: its text
 /// anchored on the ground as the drawing area anchors it (the middle of a centred label, a text's
 /// baseline start, a dimension value's baseline middle), its turn (degrees, counter-clockwise on
 /// the paper), its size in paper mm (the screen's pixels at 100 % are the paper's CSS pixels), its
@@ -71,7 +71,7 @@ pub struct MapLabel {
     pub shx: Option<(Vec<Vec<[f64; 2]>>, f64)>,
 }
 
-/// A label as the PDF writes it (the web's pdfExport.ts `coreText`).
+/// A label as the PDF writes it.
 fn text_of(l: &MapLabel, font: &str) -> MapText {
     MapText {
         glyphs: glyphs_of(l),
@@ -277,7 +277,7 @@ fn mask_of(points: &[[f64; 2]]) -> MapPath {
     }
 }
 
-/// The paper's palette for the style engine (the web's `paperPalette`): its ink `#111111`.
+/// The paper's palette for the style engine: its ink `#111111`.
 pub fn paper_style() -> StylePalette {
     StylePalette {
         fg: paper::FG.to_owned(),

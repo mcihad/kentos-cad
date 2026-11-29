@@ -1,5 +1,5 @@
 //! Path booleans on the app's plane overlay engine
-//! (`apps/web/src/style/svg/pathBool.ts`, `kentos_geometry_core::geom::overlay`).
+//! (`kentos_geometry_core::geom::overlay`).
 //!
 //! Curves are flattened to chords within a tolerance (a ten-thousandth of
 //! the drawing's size) and every chord remembers the input segment and the

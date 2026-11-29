@@ -287,7 +287,7 @@ fn settings() -> Vec<SettingDescriptor> {
             "Nokta",
             "Poligon, kot ve tekil noktalar.",
         ),
-        // docs/adr/0269 §1: the desktop's (the web reads the insertion points as Nokta).
+        // docs/adr/0269 §1: the desktop's.
         snap_kind(
             "snap.insertion",
             true,

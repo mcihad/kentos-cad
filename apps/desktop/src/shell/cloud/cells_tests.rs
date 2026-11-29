@@ -176,8 +176,7 @@ fn a_viewer_is_told_which_right_the_menus_actions_need() {
     let _ = app.account_menu();
 }
 
-/// The cloud cells as the web's pictures show them (status-* in
-/// apps/web/scripts/e2e/out/shots/cloud): a database project saving, a file
+/// The cloud cells: a database project saving, a file
 /// project uploading, the server away while signed out, and the account menu,
 /// dark and light, at 1440×900 and 1100×650. Not run by default:
 /// `cargo test -p kentos-desktop cloud::cells_tests::screens -- --ignored --nocapture`.

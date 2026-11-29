@@ -1,4 +1,4 @@
-//! Geometri dönüştürme (docs/adr/0218; the web's `builtin/convert/`): points
+//! Geometri dönüştürme (docs/adr/0218): points
 //! from objects, lines from points and tables, a path's piece, an area's
 //! rings and a line's area, edges divided. The shapes are the geometry
 //! core's (`ops::convert`); what the tools share is here: an object's
@@ -67,7 +67,7 @@ fn from_layer(v: &Values) -> bool {
     v.get("sourceKind").and_then(Value::as_str) == Some("layer")
 }
 
-/// Where a table tool's rows come from (the web's `sourceParams`).
+/// Where a table tool's rows come from.
 pub fn source_params(what: &str) -> Vec<ParamDef> {
     vec![
         ParamDef::new(

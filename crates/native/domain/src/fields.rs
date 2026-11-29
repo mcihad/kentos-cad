@@ -2,7 +2,7 @@
 //! Alanlar window's Verilerden al offers, the keys in the natural order
 //! (docs/adr/0153 §6) the geometry core gives. The rules of a kind are the
 //! contract's (`kentos_contracts::infer_fields`); the web composes the same
-//! (`inferFields`, apps/web/src/model/layerFields.ts).
+//! (`inferFields`).
 
 use kentos_contracts::{LayerField, infer_fields};
 use kentos_geometry_core::text::natural::natural_cmp;

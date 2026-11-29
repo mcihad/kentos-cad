@@ -1,5 +1,4 @@
-//! Sürdür (docs/adr/0173 §4), one for both platforms (the web through
-//! WASM): a line or an open polyline continued from one of its ends by a
+//! Sürdür (docs/adr/0173 §4): a line or an open polyline continued from one of its ends by a
 //! drawn path. The drawn path starts at that end. From the last end its
 //! points follow the object's; from the first they go before them turned
 //! (their order and their arcs' sides reversed), so the object keeps its

@@ -1,8 +1,6 @@
-//! `cad.entities.set` v1 (docs/adr/0066): the layer, colour, line weight
-//! (docs/adr/0139), symbol, attributes or label of objects named by their persistent ids, as one
-//! undo step named after the operation. The desktop's handler over the
-//! native document; the web's is `apps/web/src/product/entitiesSet.ts`. Both
-//! pass the shared cases in `fixtures/commands/v1/cad.entities.set.json`.
+//! `cad.entities.set` v1 (docs/adr/0066): the layer, colour, line weight (docs/adr/0139), symbol, attributes or label
+//! of objects named by their persistent ids, as one undo step named after the operation. The desktop's handler over the
+//! native document. It passes the shared cases in `fixtures/commands/v1/cad.entities.set.json`.
 //!
 //! Öznitelikler's Katman, Renk, Kalınlık and attribute rows write here. They put the
 //! objects and the value in the input (TODOS.md CMD-07): the command reads

@@ -1,5 +1,4 @@
-//! The rules of a rule-based layer style (the web's `rulesEditor.ts`, QGIS
-//! “Kurala dayalı”): each rule has a condition (empty: every object), a
+//! The rules of a rule-based layer style (“Kurala dayalı”): each rule has a condition (empty: every object), a
 //! scale range, symbols and child rules that narrow it; “değilse” rules
 //! catch what no sibling took. Every matching rule draws. Each rule says how
 //! many objects it takes, among its parent's (`kentos_native_style::tally`).
@@ -19,7 +18,7 @@ use super::widgets::{Env, check, ev, expression, help, input, number, problem, s
 use super::{Event, Field, LayerStyleWindow, RuleEdit, SetAt, Source, scale_key};
 use crate::app::Message;
 
-/// How far a child rule is set in, logical pixels (the web's 22).
+/// How far a child rule is set in, logical pixels.
 const INDENT: f32 = 22.0;
 
 pub(super) fn rules_panel<'a>(

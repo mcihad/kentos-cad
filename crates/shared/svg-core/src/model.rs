@@ -1,4 +1,4 @@
-//! The drawing model's geometry (`apps/web/src/style/svg/svgModel.ts`,
+//! The drawing model's geometry (
 //! docs/STYLE.md §7): a shape as an SVG element and the drawing as an SVG
 //! file, rectangles and ellipses as paths, boxes, and shapes under affine
 //! maps. Rectangles, ellipses and texts keep their kind while a map allows

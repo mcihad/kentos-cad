@@ -1,19 +1,18 @@
 //! The desktop's copy of the drawing for picking, object snap and window
 //! selection (docs/adr/0029): the shared geometry store
-//! (`kentos_geometry_core::store`), which the web feeds through WASM
-//! (`apps/web/src/viewport/picking.ts`, `PickIndex`), kept in step with the
+//! (`kentos_geometry_core::store`), kept in step with the
 //! native document.
 //!
 //! - **Incrementally.** The document notes every object an applied op
-//!   touches (`Document::changes_since`, the web's `touched` event); a sync
+//!   touches (`Document::changes_since`); a sync
 //!   puts the touched objects as they are now and removes the ones that are
 //!   gone, in the order they were first touched, so new objects land in the
 //!   document's order and returning ones take their places. Only a journal
 //!   that no longer reaches back (or another drawing) reads everything again.
 //! - **Directly.** An object becomes the store's shape in one place,
 //!   [`record`], with no JSON on the way; the shared cases in
-//!   `fixtures/store-records/v1` hold it to the records the web packs
-//!   (`apps/web/src/wasm/pack.ts`).
+//!   `fixtures/store-records/v1` hold it to the records the web packs.
+//!
 //! - **Layers as the web gives them.** Every node of the layer tree with
 //!   its visibility and lock resolved through the groups above it, interior
 //!   picking and the label rule, as `layerTable` sends them; sent again only
@@ -832,13 +831,13 @@ impl Spatial {
     }
 
     /// The extensions of object `id`'s edges that end at `at` (Uzantı's
-    /// acquisition, docs/adr/0163 §2; the web's `PickIndex.extensionsAt`).
+    /// acquisition, docs/adr/0163 §2).
     pub fn extensions_at(&self, id: f64, at: Vec2) -> Vec<Extension> {
         self.store.extensions_at(id, at)
     }
 
     /// The direction of the straight edge nearest `p` within `tol`, unit
-    /// (Paralel's acquisition; the web's `PickIndex.directionAt`).
+    /// (Paralel's acquisition).
     pub fn direction_at(&self, p: Vec2, tol: f64) -> Option<Vec2> {
         self.store.direction_at(p, tol)
     }
@@ -1396,7 +1395,7 @@ impl GripSet {
 
     /// Whether grip `index` is shown and can be taken: a mid grip only while
     /// its segment is at least 28 px long on the area, to tell it from the
-    /// vertices (the web's `midGripVisible`).
+    /// vertices.
     pub fn shown(&self, index: usize, view: &dyn crate::view::View) -> bool {
         let (Some(Some(segment)), Some(Some((first, count)))) =
             (self.segments.get(index), self.rings.get(index))
@@ -1480,7 +1479,7 @@ mod label_layout;
 mod syncing;
 
 /// What a block's text piece shows on an insert with these attributes
-/// (docs/adr/0144 §7; the web's `pieceText`): an attribute's piece the
+/// (docs/adr/0144 §7): an attribute's piece the
 /// insert's value under its tag, else its text (the default); any other its
 /// text. Empty: nothing is drawn.
 pub fn shown_text<'a>(

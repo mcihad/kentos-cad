@@ -4,7 +4,7 @@
     python3 scripts/fixtures/workbook_cases.py           # writes the cases' inputs and expectations
     python3 scripts/fixtures/workbook_cases.py --check   # writes nothing; checks the written files
 
-The writer (`workbook::write`, natively and through WASM: `writeWorkbook`)
+The writer (`workbook::write`, on every platform: `writeWorkbook`)
 writes each case's input; its files are kept in fixtures/table/v1/written
 (KENTOS_WRITE_WORKBOOK=1 cargo test -p kentos-formats --test all workbook
 rewrites them). This script holds them to the rule, from the ADR on its

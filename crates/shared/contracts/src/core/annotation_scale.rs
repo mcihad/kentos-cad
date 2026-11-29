@@ -1,12 +1,9 @@
-//! The project's annotation heights and how annotations follow the scale
-//! (docs/adr/0205). A project keeps seven heights on paper
-//! (`ProjectSettings::annotation`); a new annotation's height is its kind's
-//! at the plot scale (`paper_height`). When the plot scale or a kind's height
-//! changes, the annotations still at the old height take the new one
-//! (`follow_annotation_scale`), as a style's do when it changes (ADR 0183 §1);
-//! what was changed by hand stays. The TypeScript twin is
-//! `apps/web/src/model/annotationScale.ts`; `scripts/fixtures/annotation_scale_cases.py`
-//! is the independent reference (fixtures/text/v1/scale.json).
+//! The project's annotation heights and how annotations follow the scale (docs/adr/0205). A project keeps seven heights
+//! on paper (`ProjectSettings::annotation`); a new annotation's height is its kind's at the plot scale
+//! (`paper_height`). When the plot scale or a kind's height changes, the annotations still at the old height take the
+//! new one (`follow_annotation_scale`), as a style's do when it changes (ADR 0183 §1); what was changed by hand stays.
+//! The TypeScript twin is `scripts/fixtures/annotation_scale_cases.py` is the independent reference
+//! (fixtures/text/v1/scale.json).
 
 use serde::{Deserialize, Serialize};
 

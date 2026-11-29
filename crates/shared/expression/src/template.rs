@@ -16,9 +16,8 @@
 //! neither (another scheme: `javascript:`, `data:`, `file:` … are refused).
 //!
 //! Positions are 1-based UTF-16 code units, as the language's errors are
-//! (the dialogs count them so). The web reaches this through
-//! `kentos-geometry-wasm` (`templateParse`, `templateFill`); both platforms
-//! pass `fixtures/expression/v2/template.json`, which
+//! (the dialogs count them so). It passes
+//! `fixtures/expression/v2/template.json`, which
 //! `scripts/fixtures/template_cases.py` writes from the rules alone.
 
 use kentos_geometry_core::display;

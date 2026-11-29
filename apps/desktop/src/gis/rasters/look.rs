@@ -1,4 +1,4 @@
-//! Raster stili (docs/adr/0204 §4, §8; the web's `ui/raster/RasterStyleDialog.ts`):
+//! Raster stili (docs/adr/0204 §4, §8):
 //! a raster's look edited and seen on the drawing as it changes: how it is
 //! drawn (its colours, grey, its palette, a ramp, a shaded relief or a ramp
 //! lit by its relief), its bands, the stretch with the bands' statistics,

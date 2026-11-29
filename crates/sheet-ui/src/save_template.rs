@@ -35,7 +35,7 @@ pub struct Origin {
     pub source: CardSource,
 }
 
-/// The project types a template may be for (the web's `PROJECT_TYPES`).
+/// The project types a template may be for.
 pub const PROJECT_TYPES: [(ProjectType, &str); 7] = [
     (ProjectType::Cad, "CAD"),
     (ProjectType::Gis, "CBS"),

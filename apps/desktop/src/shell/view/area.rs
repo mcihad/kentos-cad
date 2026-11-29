@@ -433,7 +433,7 @@ impl App {
         match panel {
             Panel::Layers => {
                 // The open tree as flat rows, built only as they scroll into view
-                // (the web's VirtualRows): a DXF can bring hundreds of layers.
+                //: a DXF can bring hundreds of layers.
                 // Katman ara keeps what it finds (layer_tree.rs).
                 let search = self.layer_search_state();
                 let rows = crate::layer_tree::open_rows(doc.layers(), &search);
@@ -625,7 +625,7 @@ impl App {
             None => node.name.clone(),
         };
         let mut row = Node::new(name)
-            // Its place in the tree (the web's name title).
+            // Its place in the tree.
             .tip(kentos_ui::widget::Tip::new(
                 doc.model.layers().path(&node.id),
             ))
@@ -633,7 +633,7 @@ impl App {
             .on_press(Message::LayerSelected(node.id.clone()))
             .selected(self.layer_row_selected(&node.id))
             .active(active)
-            // Hidden of its own or under a hidden group, faint (the web's `data-hidden`).
+            // Hidden of its own or under a hidden group, faint.
             .muted(!parent_visible || !node.visible || doc.model.layers().is_frozen(&node.id))
             .toggle(Toggle::visible(
                 node.visible,

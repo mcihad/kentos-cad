@@ -3,7 +3,7 @@
 //! the very same value; the refusals have their codes. The results are
 //! recorded in `fixtures/sheet/v1/ops/cases.json` (the resulting book's
 //! SHA-256, the inverse and the undo step's name; `KENTOS_WRITE_SHEET=1`
-//! rewrites it): the WASM binding is held to the same file.
+//! rewrites it).
 
 use crate::common;
 
@@ -19,7 +19,7 @@ fn base() -> SheetBook {
     read_book(&text).unwrap()
 }
 
-/// The cases: a name, the operation as JSON (the web sends the same), and the error code when it is refused.
+/// The cases: a name, the operation as JSON, and the error code when it is refused.
 fn cases() -> Vec<(&'static str, Value, Option<&'static str>)> {
     let page = |paper: &str, orientation: &str, w: i32, h: i32| {
         json!({ "paper": paper, "orientation": orientation, "size": { "width": w, "height": h },

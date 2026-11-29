@@ -56,15 +56,15 @@ struct HighlightKey {
     theme: u64,
 }
 
-/// The selection's fill of closed areas, and the hovered object's alpha (the web's).
+/// The selection's fill of closed areas, and the hovered object's alpha.
 const SELECTION_FILL: f64 = 0.13;
 const HOVER_ALPHA: f64 = 0.85;
-/// Point marks of a highlight, logical pixels (the web's `pointStyle: { size: 15, shape: 'ring' }`).
+/// Point marks of a highlight, logical pixels.
 const HIGHLIGHT_MARK: f32 = 15.0;
 /// A selection this large is highlighted on several cores (docs/adr/0123).
 const PARALLEL_FROM: usize = 2048;
 /// Past this many selected objects the selection is highlighted as the box round it, not object by object
-/// (AutoCAD's SELECTIONPREVIEWLIMIT default, docs/adr/1027): building a million objects' highlight held the screen
+/// (docs/adr/1027): building a million objects' highlight held the screen
 /// for over half a second.
 pub(crate) const HIGHLIGHT_LIMIT: usize = 20_000;
 

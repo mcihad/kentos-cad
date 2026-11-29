@@ -1,7 +1,6 @@
-"""Writes fixtures/compose/v1/cases.json: layer composition and draw effects (docs/adr/0226 §2–§4) computed from the
-ADR's definitions with numpy, without KentOS code: the expected pictures of small scenes the renderers draw and read
-back (crates/render/wgpu/tests/gpu/compose.rs with a real GPU; apps/web/scripts/e2e/compose.mjs in a browser's WebGPU
-and WebGL2).
+"""Writes fixtures/compose/v1/cases.json: layer composition and draw effects (docs/adr/0226 §2–§4) computed from the ADR's
+definitions with numpy, without KentOS code: the expected pictures of small scenes the renderers draw and read back
+(crates/render/wgpu/tests/gpu/compose.rs with a real GPU in a browser's WebGPU and WebGL2).
 
 The definitions, as the ADR writes them: the picture is 8-bit, premultiplied, sRGB-encoded values mixed as they are;
 outside a picture is transparent. An effect group's picture K (alpha A) and its effects, laid over the target in this

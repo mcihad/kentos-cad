@@ -634,8 +634,7 @@ fn cloud_share_opens_the_open_projects_window_alone() {
     assert_eq!(app.dialog, None);
 }
 
-/// The window as the web's reference pictures show it (share-* in
-/// apps/web/scripts/e2e/out/shots/cloud): Kişiler, the finder's list, the
+/// The window: Kişiler, the finder's list, the
 /// offer to invite, Davetler with a new link, a question and no right,
 /// dark and light, at 1440×900 and 1100×650. Not run by default:
 /// `cargo test -p kentos-desktop cloud::share_tests::screens -- --ignored --nocapture`.

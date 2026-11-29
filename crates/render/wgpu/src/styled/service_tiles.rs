@@ -155,7 +155,7 @@ pub type InView = Shown;
 
 /// What `view` shows of `service` in the project's box `box_world` (east and
 /// north, `px_per_unit` logical pixels a unit): the level and its tiles in
-/// view, nearest the centre first (`geom::tiles::shown`, the web's too).
+/// view, nearest the centre first (`geom::tiles::shown`).
 pub fn in_view(service: &ServiceView, box_world: [f64; 4], px_per_unit: f64) -> Option<InView> {
     let to_grid = service.to_grid.clone();
     shown(

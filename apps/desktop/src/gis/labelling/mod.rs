@@ -65,7 +65,7 @@ const ADD_FIELD: &str = "Alan ekle";
 const CLASSES_MAX: usize = 64;
 /// Why a command has no layer to label.
 const NO_LAYER: &str = "Etiketleme katmanın olur: etkin katman bir grup ya da servisten çizilen bir katman. Nesneleri olan bir katmanı etkin yapın.";
-/// The classes column's width and its rows' name column (the web's 220 and 44 px).
+/// The classes column's width and its rows' name column.
 const CLASSES_WIDTH: f32 = 220.0;
 const CLASS_NAME: f32 = 44.0;
 
@@ -364,7 +364,7 @@ impl App {
                 None => counts.push((kind, 1)),
             }
         }
-        // The most common kind, the first seen of equals (the web's stable sort).
+        // The most common kind, the first seen of equals.
         let mut most: Option<(&str, usize)> = None;
         for (kind, n) in counts {
             if most.is_none_or(|(_, m)| n > m) {

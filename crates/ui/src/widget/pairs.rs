@@ -146,7 +146,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Pairs<'_, Message> {
             Size::new(x + value_width, rows + gaps)
         };
         // Given more width than it needs (a card's), the values' column
-        // reaches the right edge (the web's `1fr`).
+        // reaches the right edge.
         let size = limits.resolve(Length::Shrink, Length::Shrink, natural);
         let column = (size.width - x).max(value_width);
         let mut nodes = Vec::with_capacity(self.cells.len());

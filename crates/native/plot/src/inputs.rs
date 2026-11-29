@@ -1,5 +1,5 @@
 //! What the sheet mode needs of the drawing to draw a sheet
-//! (docs/sheet/design.md §8 `RenderInputs`; the web's `app/sheet/inputs.ts`):
+//! (docs/sheet/design.md §8 `RenderInputs`):
 //! the coordinate system with its transverse Mercator parameters (the core
 //! works out the meridian convergence itself), the rows of the layer tables
 //! (each object's attributes, area and length as the drawing measures them,
@@ -7,7 +7,7 @@
 //! points (the chosen objects', or a layer's), and the legends' rows: the
 //! layers their map shows, as the Lejant window lists them
 //! (`kentos_native_style::legend`), each symbol drawn as a patch, a line or a
-//! marker of its colours (the web draws the symbol's own small picture). The
+//! marker of its colours. The
 //! core filters, sorts, lays out and writes them; this only reads the
 //! drawing. “Inside the map” is asked of the drawing's index with the ground
 //! each map frame covers, which the core gives (`MapPrim.extent`).
@@ -42,7 +42,7 @@ pub struct SheetData {
 }
 
 /// A coordinate system with its transverse Mercator parameters, from the
-/// shared registry (fixtures/crs/v1/registry.json, the web's geo/crs.ts).
+/// shared registry (fixtures/crs/v1/registry.json).
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Registry {
@@ -66,7 +66,7 @@ struct System {
     false_northing: Option<f64>,
 }
 
-/// The CRS registry's systems (`fixtures/crs/v1/registry.json`, the web's geo/crs.ts).
+/// The CRS registry's systems (`fixtures/crs/v1/registry.json`).
 fn system(srid: u32) -> Option<&'static System> {
     static SYSTEMS: std::sync::OnceLock<Vec<System>> = std::sync::OnceLock::new();
     SYSTEMS
@@ -441,7 +441,7 @@ fn features(
         .collect()
 }
 
-/// A coordinate list's objects (docs/adr/0206 §2, the web's `coordinateObjects`): the drawing's
+/// A coordinate list's objects (docs/adr/0206 §2): the drawing's
 /// chosen ones now (live), a layer's, or the ones taken by their lasting ids, and how many of
 /// those the drawing no longer has.
 pub fn coordinate_objects(

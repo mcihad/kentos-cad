@@ -1,6 +1,6 @@
 [package]
 name = "kentos-svg-core"
-description = "The geometry of KentOS's own SVG editor: path data, Béziers, curve fitting, path booleans, stroke outlines, node and path operations, snapping, tracing and the SVG file model, shared by the browser (WASM, loaded with the editor) and the server"
+description = "The geometry of KentOS's own SVG editor: path data, Béziers, curve fitting, path booleans, stroke outlines, node and path operations, snapping, tracing and the SVG file model, shared by the desktop and the server"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -1,6 +1,6 @@
 //! The rules of a layer's map service, a feed and the project's connections
 //! (docs/adr/0208 §2) against fixtures/services/v1/rules.json: each case's
-//! words, the same the browser's port gives (apps/web/src/model/serviceRules.ts).
+//! words, the same the browser's port gives.
 //! `KENTOS_WRITE_SERVICE_RULES=1` writes the words; read the diff before
 //! committing it.
 

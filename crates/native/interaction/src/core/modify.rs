@@ -1,5 +1,5 @@
 //! What the modify tools share: the web's `SelectionFirstTool`
-//! (`apps/web/src/tools/modifyTools.ts`) without its DOM side, step for step
+//! without its DOM side, step for step
 //! (docs/adr/0037):
 //!
 //! - started with a selection, the tool asks for its points at once;
@@ -40,18 +40,18 @@ use crate::select::SelectBox;
 use crate::tool::{Context, Flow, Memory, Pointer, Preview, Stroke, Tag, Tool};
 use crate::trim_white;
 
-/// Ghosts drawn at most (the web's `MAX_GHOSTS`): one more is drawn, then the rest are left out.
+/// Ghosts drawn at most: one more is drawn, then the rest are left out.
 pub(crate) const MAX_GHOSTS: usize = 400;
 /// How far the pointer must move with the button down to draw a box, logical pixels.
 const DRAG_THRESHOLD: f64 = 4.0;
-/// A ghost's dash and gap, logical pixels (the web's `[4, 3]`).
+/// A ghost's dash and gap, logical pixels.
 pub(crate) const GHOST_DASH: [f32; 2] = [4.0, 3.0];
 
 /// One modify tool's own part: its stages after the selection is confirmed.
 pub trait Stages {
     fn id(&self) -> &'static str;
     fn label(&self) -> &'static str;
-    /// The selection is confirmed: the stages start over (the web's `begin`).
+    /// The selection is confirmed: the stages start over.
     /// A tool that acts at once on the selection (Birleştir, Patlat) does so
     /// here and answers [`Flow::Exit`].
     fn begin(&mut self, cx: &mut Context<'_>) -> Flow;
@@ -62,7 +62,7 @@ pub trait Stages {
     fn layer_kind(&self, _cx: &Context<'_>) -> Option<crate::arch_layer::Kind> {
         None
     }
-    /// The picking prompt, with what the tool adds to it (the web's `pickHint`).
+    /// The picking prompt, with what the tool adds to it.
     fn picking_hint(&self, prompt: Prompt) -> Prompt {
         prompt
     }
@@ -77,9 +77,9 @@ pub trait Stages {
         None
     }
     /// Where ortho, polar tracking, perpendicular snaps and typed `@` points
-    /// are measured from (the web's `anchor`).
+    /// are measured from.
     fn anchor(&self) -> Option<Vec2>;
-    /// Whether object snaps apply (the web's `snaps`): not for Hızlı ölçü,
+    /// Whether object snaps apply: not for Hızlı ölçü,
     /// whose cursor's distance to the nearest edge places its dimensions.
     fn snaps(&self) -> bool {
         true
@@ -101,7 +101,7 @@ pub trait Stages {
     fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
         Flow::Exit
     }
-    /// The transform to preview with the cursor at `hover` (the web's `previewTransforms`).
+    /// The transform to preview with the cursor at `hover`.
     fn preview(&self, hover: Vec2) -> Option<Affine>;
     /// Only edits of the existing sources carry their followers. Copies
     /// keep the original sources and their linked objects where they are.
@@ -116,7 +116,7 @@ pub trait Stages {
             .into_iter()
             .collect()
     }
-    /// What the tag beside the cursor says (the web's `previewTag`).
+    /// What the tag beside the cursor says.
     fn tag(&self, _hover: Vec2, _format: &Format) -> Vec<String> {
         Vec::new()
     }
@@ -207,7 +207,7 @@ pub struct Modify<S: Stages> {
     stages: S,
     picking: bool,
     press: Option<Press>,
-    /// The effective cursor in the stages (the web's `hover`).
+    /// The effective cursor in the stages.
     hover: Option<Vec2>,
     tracking: Option<Tracking>,
     /// The selection's size when it was last looked at, for the prompt.
@@ -247,7 +247,7 @@ impl<S: Stages> Modify<S> {
     }
 
     /// The ghosts where the transforms would put the selection, from the
-    /// geometry store (the web draws them every frame from `ghosts`).
+    /// geometry store.
     fn refresh(&mut self, cx: &Context<'_>) {
         self.stages.see(cx);
         self.ghosts.clear();

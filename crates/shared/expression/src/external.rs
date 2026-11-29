@@ -46,7 +46,7 @@ static HOST_ANSWERS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64
 
 /// The host's functions and what answers them while drawing (docs/adr/8057 §8): one place every part that works out
 /// an expression while drawing reads (a label's text, a style's rule, a layer's filter, a form's calculation);
-/// replaced as the extensions change. Without a host (the web, a headless run that offers no extension) there are none;
+/// replaced as the extensions change. Without a host there are none;
 /// MCP and the Python library offer the functions of the extensions that run headless (docs/adr/8057 §80).
 pub fn set_host(defs: Vec<ExternalDef>, calls: HostCalls) {
     if let Ok(mut slot) = HOST.write() {

@@ -49,8 +49,8 @@ struct Input {
     annotations: kentos_contracts::DxfAnnotations,
 }
 
-/// A `DxfWriteInput` read with this module's visitor for the objects. The
-/// WASM boundary parses it itself (`serde_json::from_str::<WriteInput>`):
+/// A `DxfWriteInput` read with this module's visitor for the objects. A JSON
+/// caller parses it itself (`serde_json::from_str::<WriteInput>`):
 /// serde_json's parser is then built once in that crate, next to the other
 /// options it reads, instead of a second copy here (~25 KB in the module).
 pub struct WriteInput(pub DxfWriteInput);

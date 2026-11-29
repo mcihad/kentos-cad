@@ -1,4 +1,4 @@
-//! The chosen layer's form (the web's `layerForm` and `waveForm`): its
+//! The chosen layer's form: its
 //! type's own fields, then Genel (unit, transparency, drawn or not). Every
 //! field sends its patch as it changes; the form follows the layer.
 

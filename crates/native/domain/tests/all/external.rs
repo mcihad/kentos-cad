@@ -285,7 +285,7 @@ fn tops(doc: &Document) -> Vec<&str> {
 /// Another editor's object on a layer this drawing added drops the step
 /// that added it: undo cannot take the layer from under it. A layer put
 /// since into a group added here drops the group's step too; a step the
-/// object does not concern stays (the web's layerAdd.test.ts, docs/adr/0076).
+/// object does not concern stays (docs/adr/0076).
 #[test]
 fn another_editors_object_on_an_added_layer_drops_its_step() {
     use kentos_domain::NewLayer;

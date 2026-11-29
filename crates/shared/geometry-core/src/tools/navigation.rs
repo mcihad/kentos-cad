@@ -2,7 +2,7 @@
 //! the drawing area, the side the magnifier takes as the pointer nears it,
 //! and the overview's fit — the drawing's extent in its picture, the view's
 //! frame on it, a press turned into the view's new centre. Both platforms
-//! keep these rules (the web's `viewport/navigation.ts`), and play the cases
+//! keep these rules, and play the cases
 //! of `fixtures/navigation/v1/cases.json` (scripts/fixtures/navigation_cases.py).
 
 use crate::geometry::Bounds;

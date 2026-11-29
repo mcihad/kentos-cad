@@ -166,7 +166,7 @@ impl Report {
                 self.decisions.len() - 1
             }
         };
-        // By its index: `last_mut().expect(..)` is refused here (a panic traps the WASM module, docs/adr/0008).
+        // By its index: `last_mut.expect(..)` is refused here (a panic stops the program, docs/adr/0008).
         let d = &mut self.decisions[i];
         d.count += n;
         if line > 0 && d.lines.len() < LINES_KEPT && d.lines.last() != Some(&line) {

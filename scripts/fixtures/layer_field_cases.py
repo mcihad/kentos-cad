@@ -8,9 +8,8 @@ display.
 
 Writes fixtures/layer-fields/v1/cases.json. The rules are written here from
 the ADR on their own, with Python's standard library and no KentOS code. The
-contracts (`kentos_contracts::fields`; crates/shared/contracts/tests) and the
-web (apps/web/src/model/layerFields.test.ts) give the same values and
-messages, word for word.
+contracts (`kentos_contracts::fields`; crates/shared/contracts/tests) give the
+same values and messages, word for word.
 
 A field's name in a message is its alias when it has one. Folding is the
 Turkish caseless form (I is ı's, İ is i's, any other letter its lowercase

@@ -1,9 +1,6 @@
-//! Instrument coordinate files (docs/adr/0169 §4) against
-//! fixtures/field/v1/write.json (scripts/fixtures/field_write_cases.py, from
-//! the formats' descriptions alone): every format's text byte for byte, how
-//! many points went in, those that did not with the same words, and a job's
-//! name a format cannot carry. The web runs the same file through WASM
-//! (`apps/web/src/io/formats.wasm.test.ts`).
+//! Instrument coordinate files (docs/adr/0169 §4) against fixtures/field/v1/write.json
+//! (scripts/fixtures/field_write_cases.py, from the formats' descriptions alone): every format's text byte for byte,
+//! how many points went in, those that did not with the same words, and a job's name a format cannot carry.
 
 use kentos_contracts::{FieldPoint, FieldWriteOptions};
 use kentos_formats::field::write::{

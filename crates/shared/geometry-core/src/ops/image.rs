@@ -1,5 +1,5 @@
 //! What the picture tools compute (docs/adr/0192 §5), for both platforms
-//! (the web through the op table): Resim ekle's frame from its lower left
+//!: Resim ekle's frame from its lower left
 //! corner and a second point, and Resmi kırp's boundary from world points.
 
 use crate::api::Op;

@@ -5,11 +5,11 @@
 #   - derleme araçları ve masaüstünün (Iced + wgpu) sistem kitaplıkları
 #   - GDAL, PROJ, OpenCASCADE (geliştirme paketleriyle), QGIS ve GRASS, LibreOffice, poppler, sqlite3,
 #     PostgreSQL istemcisi (bağımsız başvuruların ve çapraz denetimlerin araçları)
-#   - Rust (rust-toolchain.toml'daki sürüm, wasm32 hedefi, clippy, rustfmt) ve wasm-bindgen-cli 0.2.128
+#   - Rust (rust-toolchain.toml'daki sürüm, clippy, rustfmt)
 #   - Node.js 24 ve pnpm 11.24.0, Google Chrome (e2e ve resimler), GitHub CLI, Docker (PostGIS için)
 #   - uv, Python ortamları: .run/py (SDK ve maturin), .run/geo-py (sistemin GDAL'ıyla pyarrow),
 #     .run/pyref (laspy + LASzip), R ortamı .run/r (micromamba: fpc, dbscan, spatstat)
-#   - OpenCASCADE başvuru aracı .run/occt_ref, deponun pnpm paketleri ve WASM paketleri
+#   - OpenCASCADE başvuru aracı .run/occt_ref ve bulut portalının pnpm paketleri
 #   - ~/Projects/database/compose.yml ile PostGIS (postgis/postgis:18-3.6), kentos_cad veritabanı
 #
 # Kullanım (normal kullanıcıyla; gerektiğinde sudo sorar):
@@ -25,7 +25,6 @@ set -euo pipefail
 # --- Sürümler (depodaki dosyalarla aynı tutun) -----------------------------------------------------
 NODE_MAJOR=24
 PNPM_VERSION=11.24.0
-WASM_BINDGEN_VERSION=0.2.128            # Cargo.toml: wasm-bindgen = "=0.2.128"
 REPO_URL="https://github.com/mcihad/kentos-cad.git"
 PROJECTS="${KENTOS_PROJECTS:-$HOME/Projects}"
 REPO="$PROJECTS/kentos-cad"
@@ -182,7 +181,7 @@ fi
 
 # --- 6. Rust -------------------------------------------------------------------------------------
 if want rust; then
-  say "rust (rustup), wasm32, clippy, rustfmt, wasm-bindgen-cli $WASM_BINDGEN_VERSION"
+  say "rust (rustup), clippy, rustfmt"
   if ! have rustup && [[ ! -x "$HOME/.cargo/bin/rustup" ]]; then
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
   fi
@@ -191,11 +190,8 @@ if want rust; then
   # Depodaki rust-toolchain.toml'un sürümü; depo henüz yoksa bilinen sürüm.
   TOOLCHAIN="1.96.0"
   [[ -f "$REPO/rust-toolchain.toml" ]] && TOOLCHAIN="$(sed -n 's/^channel *= *"\(.*\)"/\1/p' "$REPO/rust-toolchain.toml")"
-  rustup toolchain install "$TOOLCHAIN" --profile minimal -c clippy -c rustfmt -c rust-analyzer -t wasm32-unknown-unknown
+  rustup toolchain install "$TOOLCHAIN" --profile minimal -c clippy -c rustfmt -c rust-analyzer
   rustup default "$TOOLCHAIN"
-  if ! wasm-bindgen --version 2>/dev/null | grep -q "$WASM_BINDGEN_VERSION"; then
-    cargo +"$TOOLCHAIN" install wasm-bindgen-cli --version "$WASM_BINDGEN_VERSION" --locked
-  fi
 fi
 [[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
 
@@ -267,11 +263,10 @@ if want occt && [[ -f "$REPO/tools/occt/occt_ref.cpp" ]]; then
     -lTKernel -lTKMath -lTKG2d -lTKG3d -lTKGeomBase -lTKGeomAlgo || FAILED+=("occt_ref")
 fi
 
-# --- 11. Web paketleri ve WASM ---------------------------------------------------------------------
+# --- 11. Bulut portalının paketleri ---------------------------------------------------------------
 if want web && [[ -d "$REPO" ]] && have pnpm; then
-  say "pnpm install ve WASM paketleri"
+  say "pnpm install (bulut portalı)"
   (cd "$REPO" && pnpm install --frozen-lockfile) || FAILED+=("pnpm install")
-  (cd "$REPO" && pnpm wasm) || FAILED+=("pnpm wasm")
 fi
 
 # --- 12. Yerel PostGIS ve kentos_cad veritabanı ----------------------------------------------------
@@ -345,7 +340,7 @@ fi
 
 # --- Özet ----------------------------------------------------------------------------------------
 say "Bitti"
-for t in rustc cargo wasm-bindgen node pnpm uv gdalinfo projinfo qgis grass soffice docker google-chrome gh; do
+for t in rustc cargo node pnpm uv gdalinfo projinfo qgis grass soffice docker google-chrome gh; do
   if have "$t"; then printf '  %-14s %s\n' "$t" "$("$t" --version 2>/dev/null | head -1)"; else printf '  %-14s —\n' "$t"; fi
 done
 if [[ ${#FAILED[@]} -gt 0 ]]; then

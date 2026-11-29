@@ -271,7 +271,7 @@ pub(super) fn set_input(
 
 /// A Kot cell's text into the drawing (docs/adr/0142): a number sets the
 /// elevation of the vertices it stands for, an empty text clears it, and
-/// anything else changes nothing (the web's `parseElevation`). What to say:
+/// anything else changes nothing. What to say:
 /// the command's refusal.
 pub(super) fn commit_elevation(
     model: &mut kentos_domain::Document,

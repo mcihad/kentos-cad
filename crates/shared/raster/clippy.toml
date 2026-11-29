@@ -1,6 +1,4 @@
-# A raster must work out to the same samples on every target (the desktop's
-# processing thread natively, the browser's analysis worker in WASM; CLAUDE.md
-# §23.4, docs/adr/0231): the std transcendental functions call the platform's
+# A raster must work out to the same samples on every target (CLAUDE.md §23.4, docs/adr/0231): the std transcendental functions call the platform's
 # C library natively, so they are forbidden here; use the numeric base (kentos-num).
 disallowed-methods = [
   { path = "f64::sin", reason = "use kentos_num::sin" },

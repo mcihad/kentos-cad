@@ -1,12 +1,8 @@
-//! Bitişik alan, the overlap control and corner joining (docs/adr/0162)
-//! against the independent reference in `fixtures/adjoin/v1/cases.json`
-//! (`scripts/fixtures/adjoin_cases.py`: exact rationals, the arc cases by
-//! hand with 50-digit mpmath, no KentOS code). The operations, called by name
-//! as the web calls them through WASM, give every case's areas: a vertex
-//! that is an input vertex bit for bit, any other within 1e-9 m; bulges
-//! within 1e-12; areas within 1e-9 relative; and which neighbours a new area
-//! overlaps. The core's order is its own: both sides are put in the
-//! reference's order first.
+//! Bitişik alan, the overlap control and corner joining (docs/adr/0162) against the independent reference in
+//! `fixtures/adjoin/v1/cases.json` (`scripts/fixtures/adjoin_cases.py`: exact rationals, the arc cases by hand with
+//! 50-digit mpmath, no KentOS code). The operations, called by name, give every case's areas: a vertex that is an input
+//! vertex bit for bit, any other within 1e-9 m; bulges within 1e-12; areas within 1e-9 relative; and which neighbours a
+//! new area overlaps. The core's order is its own: both sides are put in the reference's order first.
 
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]

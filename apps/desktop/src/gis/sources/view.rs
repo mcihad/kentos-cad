@@ -1,4 +1,4 @@
-//! Kaynaklar's view (the web's `SourcesPanel`): Klasör ekle and Bağlantı ekle
+//! Kaynaklar's view: Klasör ekle and Bağlantı ekle
 //! over one list of rows: the sections, the folders and their files, the
 //! database connections, their schemas and tables (docs/adr/0623), the KentOS
 //! lists, projects and their layers; a row opens and closes with its caret, a
@@ -461,7 +461,7 @@ impl App {
                 color: faint.then(|| Tokens::of(t).faint),
             });
         let what = crate::exchange::postgis::describe(r);
-        // Short beside the name, as QGIS's Browser keeps its rows: the whole of it in the tip.
+        // Short beside the name: the whole of it in the tip.
         let short = if faint {
             "bağlanamaz".to_owned()
         } else if matches!(

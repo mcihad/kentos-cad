@@ -23,7 +23,7 @@ pub const ROTATION: usize = 4;
 pub const EAST: usize = 5;
 pub const NORTH: usize = 6;
 
-/// The table's columns (the web's `ATTRIBUTE_COLUMNS`).
+/// The table's columns.
 pub const COLUMNS: [Col; 7] = [
     Col {
         label: "Etiket",

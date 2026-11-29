@@ -2,8 +2,7 @@
 //! how the page sends whole drawings to the store. A JSON array of 80 000
 //! parcels is 26 MB and builds a tree of millions of small values before a
 //! single object is read; the packed form is one run of numbers and a short
-//! list of strings (layer ids, texts), read straight into shapes.
-//! `apps/web/src/wasm/pack.ts` writes it. Every number is a float64, so ids and
+//! list of strings (layer ids, texts), read straight into shapes. Every number is a float64, so ids and
 //! coordinates arrive bit for bit (−0 and NaN included).
 //!
 //! Per object: `id, layer, label, kind`, then the kind's fields:
@@ -961,7 +960,7 @@ pub struct Packer {
     index: HashMap<String, u32>,
 }
 
-/// A multi-line text's run's flags in a pack (docs/adr/0182), as `apps/web/src/wasm/pack.ts` writes them.
+/// A multi-line text's run's flags in a pack (docs/adr/0182).
 const RUN_BOLD: u32 = 1;
 const RUN_ITALIC: u32 = 2;
 const RUN_UNDERLINE: u32 = 4;
@@ -1079,7 +1078,7 @@ impl Packer {
                 self.put(&[0.0, p.x, p.y, flag(z.is_some()), z.unwrap_or(f64::NAN)]);
             }
             Shape::Line { a, b } => self.put(&[1.0, a.x, a.y, b.x, b.y]),
-            // An empty part list is a one-part area, laid out as kind 3 (the web's `packEntities`).
+            // An empty part list is a one-part area, laid out as kind 3.
             Shape::Polygon {
                 pts,
                 bulges,

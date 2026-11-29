@@ -7,7 +7,7 @@
 //! (fixtures/terrain/v1/cases.json: a 32-bit sample within one unit in the
 //! last place, a byte exact) and the contour lines are the contour
 //! reference's (fixtures/contours/v1/cases.json), bit for bit. The web plays
-//! the same file (apps/web/src/processing/surface.test.ts).
+//! the same file.
 
 use kentos_commands::{CloudSource, RasterFields};
 use kentos_formats::multidim::cube::{Cube, Part, Want};
@@ -650,7 +650,7 @@ fn the_remote_sensing_cases_do_what_they_say() {
 
 /// The names an expression field offers on rasters (docs/adr/0233 §3): the
 /// input's fields are every raster's name and its bands after the first,
-/// each on one object (`inputFields` of raster-ops.json; the web reads the same).
+/// each on one object (`inputFields` of raster-ops.json).
 #[test]
 fn a_raster_input_offers_its_bands_names() {
     let file = case_file("raster-ops.json");

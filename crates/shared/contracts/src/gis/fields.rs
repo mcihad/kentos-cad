@@ -3,8 +3,7 @@
 //! and in what one form (its canonical text), which the product commands
 //! write, the attribute table sorts by and the forms edit.
 //!
-//! The rules are written once here; the web keeps the same in
-//! `apps/web/src/model/layerFields.ts`. Both pass the independent
+//! The rules are written once here. They pass the independent
 //! reference's cases (`scripts/fixtures/layer_field_cases.py`,
 //! `fixtures/layer-fields/v1/cases.json`) word for word.
 

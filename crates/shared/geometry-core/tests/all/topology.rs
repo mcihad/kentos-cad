@@ -1,8 +1,6 @@
-//! Topolojik temizlik (docs/adr/0148) against the independent reference in
-//! `fixtures/topology/v1/clean.json` (`scripts/fixtures/topology_cases.py`,
-//! no KentOS code): the operation, called by name as the web calls it
-//! through WASM, gives every case's changed paths, changes, counts and
-//! largest move, numbers within 1e-9 m.
+//! Topolojik temizlik (docs/adr/0148) against the independent reference in `fixtures/topology/v1/clean.json`
+//! (`scripts/fixtures/topology_cases.py`, no KentOS code): the operation, called by name, gives every case's changed
+//! paths, changes, counts and largest move, numbers within 1e-9 m.
 
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]

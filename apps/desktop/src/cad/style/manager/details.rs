@@ -1,4 +1,4 @@
-//! The right column of Stil yöneticisi (the web's `managerDetails.ts`): a
+//! The right column of Stil yöneticisi: a
 //! large picture of the chosen item on a sample the user picks, what it is
 //! and where it comes from, its editable fields (user and project items),
 //! and what can be done with it; or the import panel while a .kstil file is
@@ -124,7 +124,7 @@ fn small_button<'a>(
 }
 
 /// The Açıklama box's keys: Ctrl+Enter keeps the text, Esc keeps it and lets
-/// the keyboard go (the web keeps it when the box loses focus); the rest as
+/// the keyboard go; the rest as
 /// in any text box.
 fn notes_keys(press: KeyPress) -> Option<Binding<Message>> {
     let focused = matches!(press.status, text_editor::Status::Focused { .. });
@@ -641,7 +641,7 @@ fn import_panel<'a>(
     .into()
 }
 
-/// A template's recipe as the details show it (the web's `templateRows`): the tool
+/// A template's recipe as the details show it: the tool
 /// (its method and block), the layer's path, the look, the symbol's name,
 /// the attributes, the label, a point's name and code, a text's height.
 fn template_rows(lib: &StyleLibrary, template: &Value) -> Vec<(&'static str, String)> {

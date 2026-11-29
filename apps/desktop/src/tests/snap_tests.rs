@@ -115,7 +115,7 @@ fn the_cells_menu_ticks_a_kind_and_chooses_a_spacing() {
 }
 
 /// The status bar's coordinates are where the tools take the cursor to be:
-/// Karelaj's node, not the pointer's own place (the web's `cursorWorld`).
+/// Karelaj's node, not the pointer's own place.
 #[test]
 fn the_coordinates_cell_shows_the_snapped_point() {
     let size = Size::new(1440.0, 900.0);

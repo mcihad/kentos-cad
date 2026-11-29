@@ -414,7 +414,7 @@ mod tests {
 
     /// Değişkenler's pictures, in the light theme at 1440×900 and the dark at
     /// 1100×650: none, five with the built-in values under them, and a row
-    /// typed wrong (the web's are `shots.mjs variables`, degiskenler-*).
+    /// typed wrong.
     #[test]
     #[ignore = "writes pictures: cargo test -p kentos-desktop project::variables::tests::screens -- --ignored --nocapture"]
     fn screens() {

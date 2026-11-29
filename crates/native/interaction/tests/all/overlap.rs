@@ -5,8 +5,7 @@
 //! one multi-part area. The scene is `fixtures/interaction/v1/overlap.kcad`:
 //! parcels 21 (−25..−5) and 22 (−5..15) between y −10 and 10 on Parsel (the
 //! active layer), a road below them on Yol (y −16..−10). Expected values are
-//! worked out by hand; the web's are `apps/web/src/tools/overlap.test.ts`,
-//! the shared trace `fixtures/interaction/v1/overlap.json`.
+//! worked out by hand; the shared trace is `fixtures/interaction/v1/overlap.json`.
 
 use crate::common;
 

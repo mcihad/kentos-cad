@@ -1,4 +1,4 @@
-//! Konuma göre seç (the web's `builtin/selectByLocation.ts`; docs/adr/0200
+//! Konuma göre seç (docs/adr/0200
 //! §2): selects the
 //! objects that stand in a relation to any of the reference objects (Ayrık:
 //! to none), combined with the current selection as the user chose. The

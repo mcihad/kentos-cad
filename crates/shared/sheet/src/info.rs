@@ -1,4 +1,4 @@
-//! What the engine is (`engineInfo` at the WASM boundary): its version, the
+//! What the engine is (`engineInfo`): its version, the
 //! schemas it reads and writes, the typefaces it measures, the preflight's
 //! placeholder codes and the constants of a drag, so a platform names none
 //! of them itself.

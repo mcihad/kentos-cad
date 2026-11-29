@@ -1,4 +1,4 @@
-//! Colours as the style engine writes them (the web's `render/color.ts`):
+//! Colours as the style engine writes them:
 //! `#RRGGBB`, `#RRGGBBAA` or a theme token, read into 0..1 RGBA of the
 //! sRGB-encoded values (no linearisation), straight alpha.
 
@@ -116,7 +116,7 @@ pub struct ViewColors {
     pub opaque: bool,
 }
 
-/// `c` as the mode draws it, its alpha kept (the web's `viewRgba`): in one
+/// `c` as the mode draws it, its alpha kept: in one
 /// colour the palette's ink, in gray its brightness `0.2126 r + 0.7152 g +
 /// 0.0722 b` over the sRGB values (Rec. 709).
 pub fn view_rgba(c: [f64; 4], mode: ColorMode, palette: &StylePalette) -> [f64; 4] {
@@ -134,7 +134,7 @@ pub fn view_rgba(c: [f64; 4], mode: ColorMode, palette: &StylePalette) -> [f64; 
 }
 
 /// A resolved colour's text as the mode draws it (a text's colour, an SVG
-/// symbol's parameter; the web's `viewHex`): `#RRGGBB`, with its alpha byte
+/// symbol's parameter): `#RRGGBB`, with its alpha byte
 /// when it is not opaque; a colour that does not read stays as it is.
 pub fn view_hex(hex: &str, mode: ColorMode, palette: &StylePalette) -> String {
     if mode == ColorMode::Color {

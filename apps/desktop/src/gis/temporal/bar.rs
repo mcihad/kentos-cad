@@ -24,7 +24,7 @@ const HEIGHT: f32 = 36.0;
 /// An icon button's width (a 16-pixel icon, 6 on each side).
 const BUTTON: f32 = 28.0;
 
-/// The room the slider keeps before something else gives way (the web's `.timebar__range`).
+/// The room the slider keeps before something else gives way.
 const TRACK_MIN: f32 = 80.0;
 
 /// What the bar shows besides what it always does: the ends' dates, the words
@@ -36,7 +36,7 @@ struct Shown {
     looping: bool,
 }
 
-/// What a bar `width` wide shows (the web's `TimeBar.fit`): the ends' dates
+/// What a bar `width` wide shows: the ends' dates
 /// give way first, then the words, then Hız, then Döngü, each as soon as the
 /// slider would have less than [`TRACK_MIN`]; the texts measured as drawn.
 fn shown(width: f32, when: &str, ends: [&str; 2], known: bool) -> Shown {

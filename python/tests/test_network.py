@@ -3,7 +3,7 @@ scripts/fixtures/network_cases.py), the whole way Python asks: each scene drawn 
 direction and costs as attributes, a closed edge by the network's expression; each junction on a layer of its own
 with its role, a closed valve by its layer's expression), opened as a Document, its network defined in the project
 and built from the drawing as the İşlemler tools build it, and every question asked through kentos.network. The web
-plays the same file through its worker (apps/web/src/app/networks.wasm.test.ts), the core natively."""
+plays the same file through its worker, the core natively."""
 
 from __future__ import annotations
 

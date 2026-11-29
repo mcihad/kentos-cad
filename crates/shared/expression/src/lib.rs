@@ -18,14 +18,13 @@
 //! (CASE), `içinde` (IN), `arasında … ve` (BETWEEN), `gibi` and `benzer`
 //! (LIKE, ILIKE), `boş` / `boş değil` after a value (IS [NOT] NULL), each
 //! with `değil` before it where SQL puts NOT. A faithful port of the TypeScript it replaced
-//! (`apps/web/src/model/expression/`, docs/adr/0008 “İfade dili”): the same
+//! (docs/adr/0008 “İfade dili”): the same
 //! values, the same text, the same errors at the same positions.
 //!
-//! Its own crate since docs/adr/0100 (it was `kentos_style_core::expr`, which
-//! stays as a re-export): the browser (through `kentos-geometry-wasm`), the
-//! desktop and the server share it (CLAUDE.md §14).
+//! Its own crate since docs/adr/0100 (it was `kentos_style_core::expr`, which stays as a re-export): the desktop and
+//! the server share it (CLAUDE.md §14).
 #![forbid(unsafe_code)]
-// User data must never crash the core (a panic traps the WASM module).
+// User data must never crash the core (a panic stops the program).
 #![cfg_attr(
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)

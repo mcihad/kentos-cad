@@ -6,8 +6,8 @@ the direction's values as lists with commas or semicolons, a speed cost's defaul
 expressions and the unit as typed. Cases: a form and the project's unit, and the network it writes (names and values
 trimmed, empty expressions and units left out, the tolerance in metres) or the form's own words (a tolerance or a
 speed that is not a number); every network written holds by the contract's rules (tools/kcad/kcad.py's copy). Then
-how the kind changes what is still the other kind's default, and networks shown in the form and written back. The web
-(apps/web/src/model/networkForm.test.ts) and the desktop (kentos_interaction::network::form) play the file.
+how the kind changes what is still the other kind's default, and networks shown in the form and written back. The desktop
+(kentos_interaction::network::form) plays the file.
 
     python3 scripts/fixtures/network_form_cases.py [--check]
 """

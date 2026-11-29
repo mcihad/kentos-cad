@@ -1,5 +1,4 @@
-//! The style core's operations in the browser's call table (docs/adr/0008):
-//! the WASM crate looks a name up here after the geometry core's table.
+//! The style core's operations as a call table (docs/adr/0008), looked up after the geometry core's table.
 //! Arguments and results are JSON; the bulk evaluation of an expression has
 //! a typed entry instead (`expr::rows`).
 

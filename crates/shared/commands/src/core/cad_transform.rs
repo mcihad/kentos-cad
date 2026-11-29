@@ -2,7 +2,7 @@
 //! 0047): objects named by their persistent ids moved, rotated, scaled,
 //! mirrored or aligned, in place or as copies. The move, copy, rotate,
 //! scale, mirror and align tools write through `cad.entities.transform` on
-//! the web (`apps/web/src/product`) and on the desktop
+//! the web and on the desktop
 //! (`crates/native/application`); both pass the shared cases in
 //! `fixtures/commands/v1`.
 //!

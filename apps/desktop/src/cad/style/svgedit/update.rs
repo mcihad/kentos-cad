@@ -392,7 +392,7 @@ impl App {
     }
 }
 
-/// A file dropped on the window, for the editor (the web's drop on its canvas).
+/// A file dropped on the window, for the editor.
 pub fn dropped(
     event: iced::Event,
     _status: iced::event::Status,

@@ -7,8 +7,8 @@ rust-version.workspace = true
 publish.workspace = true
 
 # Its own crate (docs/adr/8057 §1): a .kek package's inspector reads zips too, and should not carry the file formats'
-# geometry and contracts for it. Pure like them: inflate and deflate are miniz_oxide's, it builds for the browser (WASM)
-# and never touches the file system. kentos-formats gives it on as `kentos_formats::zip`.
+# geometry and contracts for it. Pure like them: inflate and deflate are miniz_oxide's, it builds for never touches the
+# file system. kentos-formats gives it on as `kentos_formats::zip`.
 
 [dependencies]
 kentos-codec = { path = "../codec" }

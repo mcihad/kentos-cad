@@ -1,7 +1,5 @@
-//! Point input (`apps/web/src/tools/coordinateInput.ts`, `apps/web/src/tools/tracking.ts`,
-//! `apps/web/src/tools/pointCalc.ts`): typed relative, polar and distance input, the
-//! ortho and polar cursor, and the point calculator's own arithmetic around
-//! the surveying constructions (`geom::survey`).
+//! Point input: typed relative, polar and distance input, the ortho and polar cursor, and the point calculator's own
+//! arithmetic around the surveying constructions (`geom::survey`).
 
 use crate::api::Op;
 use crate::api::json::Nullable;
@@ -24,7 +22,7 @@ pub fn polar_offset(last: Vec2, distance: f64, angle: f64) -> Vec2 {
 /// Where a typed polar angle starts and which way it runs (docs/adr/0165 §4).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AngleFrom {
-    /// A CAD project's: from east, counter-clockwise (AutoCAD's).
+    /// A CAD project's: from east, counter-clockwise.
     #[default]
     East,
     /// A CBS project's: from north, clockwise, the surveyor's semt.

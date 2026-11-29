@@ -1,6 +1,4 @@
-//! Elips: the web's `EllipseTool` (AutoCAD ELLIPSE,
-//! `apps/web/src/tools/ellipseTool.ts`) on its `PointInputTool` base, step
-//! for step (docs/adr/0057):
+//! Elips on its `PointInputTool` base, step for step (docs/adr/0057):
 //!
 //! - both ends of one axis, then the other half-axis: shown (its distance
 //!   from the centre) or typed; Döndürme (D) asks for an angle instead, 0 to
@@ -39,7 +37,7 @@ pub const ID: &str = "ellipse";
 pub const LABEL: &str = "Elips";
 
 const DEG: f64 = PI / 180.0;
-/// Points a turn of a previewed ellipse (the web's `tessellateEllipse` default).
+/// Points a turn of a previewed ellipse.
 const PER_TURN: f64 = 128.0;
 
 /// The ellipse tool.
@@ -248,7 +246,7 @@ impl Ellipse {
 }
 
 impl Tool for Ellipse {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }

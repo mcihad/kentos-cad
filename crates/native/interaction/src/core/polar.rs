@@ -1,4 +1,4 @@
-//! Kutupsal dizi: the web's `PolarArrayTool` (`apps/web/src/tools/arrangeTools.ts`)
+//! Kutupsal dizi: the web's `PolarArrayTool`
 //! on its `SelectionFirstTool` base ([`crate::modify`]), step for step
 //! (docs/adr/0047):
 //!
@@ -34,7 +34,7 @@ use crate::tool::{Context, Flow, Memory};
 pub const ID: &str = "arrayPolar";
 pub const LABEL: &str = "Kutupsal dizi";
 
-/// The value a typed number answers (the web's `ask`).
+/// The value a typed number answers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Ask {
     Count,
@@ -46,7 +46,7 @@ enum Ask {
 pub struct Polar {
     centre: Option<Vec2>,
     ask: Option<Ask>,
-    /// What the session remembers (the web's `PolarArrayTool.last`), seen at every event.
+    /// What the session remembers, seen at every event.
     last: Memory,
     /// The copies' affines with the centre given, from the last event.
     copies: Vec<Affine>,
@@ -59,7 +59,7 @@ impl Polar {
 }
 
 /// The middle of the box of the selected objects the array copies (those on
-/// locked layers left out), from the geometry store (the web's `centreOf`).
+/// locked layers left out), from the geometry store.
 fn middle(cx: &Context<'_>) -> Vec2 {
     let doc = &*cx.doc;
     let ids: Vec<f64> = cx
@@ -183,7 +183,7 @@ impl Stages for Polar {
     }
 
     /// Before the centre a typed point is the centre; after it, only the
-    /// options and numbers are read (the web's `input`).
+    /// options and numbers are read.
     fn typed_points(&self) -> bool {
         self.centre.is_none()
     }

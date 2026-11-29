@@ -1,4 +1,4 @@
-//! En yakın merkeze bağla (the web's `builtin/proximity/hub.ts`; docs/adr/0215 §3.3): each object's centre joined to
+//! En yakın merkeze bağla (docs/adr/0215 §3.3): each object's centre joined to
 //! the nearest hub's by a line on the output layer, the line carrying the object's attributes, the hub's name (Merkez)
 //! and the distance (Uzaklık). Centre to centre, by the run's store (`Store::nearest`).
 

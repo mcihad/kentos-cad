@@ -1,7 +1,5 @@
-//! `cad.entities.delete` v1 (docs/adr/0029): objects named by their
-//! persistent ids deleted as one undo step (“Sil”, the document's own
-//! `remove`). The desktop's handler over the native document; the web's is
-//! `apps/web/src/product/entitiesDelete.ts`. Both pass the shared cases in
+//! `cad.entities.delete` v1 (docs/adr/0029): objects named by their persistent ids deleted as one undo step (“Sil”, the
+//! document's own `remove`). The desktop's handler over the native document. It passes the shared cases in
 //! `fixtures/commands/v1/cad.entities.delete.json`.
 //!
 //! The erase tool (Sil, the Delete key) makes the selection explicit here

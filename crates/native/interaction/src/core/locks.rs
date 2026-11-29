@@ -1,7 +1,6 @@
 //! The session's digitizing locks (docs/adr/0166 §1): what holds the next
 //! point, when the locks go, and how they read. The arithmetic is the
-//! geometry core's (`tools::locks`); the web keeps the same state in
-//! `apps/web/src/tools/locks.ts`.
+//! geometry core's (`tools::locks`).
 
 use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::ops::edges::nearest_edge;
@@ -60,7 +59,7 @@ impl LockPick {
 pub const NO_LOCK_EDGE: &str = "Tıklanan yerde düz kenar ya da yay yok.";
 
 /// The kinds whose edges lend a lock their direction: those a tangent circle
-/// touches (the web's `LOCK_EDGE_KINDS`).
+/// touches.
 const EDGE_KINDS: [&str; 7] = [
     "line", "polyline", "polygon", "arc", "circle", "xline", "ray",
 ];

@@ -1,5 +1,5 @@
 //! The project's coordinate systems as the transforms read them (docs/adr/0168
-//! §1–§3; the web's `model/projectCrs.ts`): its own system and its second,
+//! §1–§3): its own system and its second,
 //! each one of the registry's or a definition of the project's
 //! (`customCrs`, `secondCustomCrs`), named; its datum choices
 //! (`datumTransforms`). The shared cases are fixtures/geodesy/v1/project.json
@@ -416,7 +416,7 @@ mod tests {
     /// Every system the core reads from the texts of fixtures/geodesy/v1/text.json
     /// (PROJ's) is a definition that the transforms read back as it was; a
     /// local system's base is the registry's when every value is, else a
-    /// definition of its own (the web's `definitionFrom`).
+    /// definition of its own.
     #[test]
     fn a_system_read_is_a_definition_read_back_as_it_was() {
         let file: Value =

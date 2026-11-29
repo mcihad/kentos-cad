@@ -1,5 +1,5 @@
 //! Changes to the document, as the web's `CadDocument` and `LayerStore` make
-//! them (apps/web/src/model/document.ts, layers.ts).
+//! them.
 //!
 //! Object edits and layer styles are undoable: each call is one undo step, or
 //! joins the open transaction. The document does not check layer locks: like
@@ -59,7 +59,7 @@ impl fmt::Display for SlotsExhausted {
 impl std::error::Error for SlotsExhausted {}
 
 /// An edit the document refuses, with the reason for people; nothing was
-/// changed (the web's `Refusal`).
+/// changed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Refusal(pub String);
 
@@ -321,7 +321,7 @@ impl Document {
     /// the schema `fields` (empty: none), and the keys `renames` moves on the
     /// layer's objects (old → new, all at once, so two may swap), their values
     /// kept; a deleted field's values stay as attributes without a schema.
-    /// Refused with nothing changed (the web's `setLayerFields`): a group,
+    /// Refused with nothing changed: a group,
     /// fields with a problem (`kentos_contracts::fields_problem`), renames
     /// that would give an object two attributes of one name. An unknown id
     /// changes nothing; returns whether anything changed.
@@ -644,7 +644,7 @@ impl Document {
 
     /// Gives a layer its actions and card (docs/adr/0225 §4, §5), or takes
     /// them away (no actions, no card), as one undo step named `label`.
-    /// Refused with nothing changed (the web's `setLayerInfo`): actions or a
+    /// Refused with nothing changed: actions or a
     /// card on a group or on a layer drawn from a service, or broken by the
     /// contract's rules. Whether their templates compile is the command's.
     /// An unknown id changes nothing; returns whether it changed.
@@ -722,7 +722,7 @@ impl Document {
 
     /// A layer's composition (docs/adr/0226 §3, §4) as one undo step `label`;
     /// None, or one that says nothing (opaque, normal, no mask), takes it
-    /// away. Refused with nothing changed (the web's `setLayerCompose`) on a
+    /// away. Refused with nothing changed on a
     /// group or when broken by the contract's rule; whether its mask's
     /// targets are the tree's other layers is the command's. An unknown id
     /// changes nothing; returns whether it changed.
@@ -1068,7 +1068,7 @@ impl Document {
 
     /// Why [`Document::remove_layer`] would refuse, in its words, or none
     /// when it would not: the interface asks this before its own question
-    /// (the web's `layerRemovalRefused`). In this order: the last layer (or a
+    ///. In this order: the last layer (or a
     /// group holding every layer), the active layer (or a group holding it),
     /// a locked node (by itself or a group above it), a group with a locked
     /// layer under it.

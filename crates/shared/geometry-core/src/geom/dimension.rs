@@ -1,4 +1,4 @@
-//! Dimension layout (`apps/web/src/model/geom/dimension.ts`): extension lines with a
+//! Dimension layout: extension lines with a
 //! gap, the dimension line or arc with oblique ticks, the value readable
 //! left to right. `dimensionLabel` (formatting) stays in TypeScript. The
 //! kinds of docs/adr/0147 (ordinate, arc length, jogged radius, azimuth and
@@ -598,7 +598,7 @@ pub fn ordinate_axis_for(a: Vec2, p: Vec2) -> f64 {
     }
 }
 
-/// Horizontal (ΔY, 0°) or vertical (ΔX, 90°) for a linear dimension placed at p (AutoCAD's rule).
+/// Horizontal (ΔY, 0°) or vertical (ΔX, 90°) for a linear dimension placed at p.
 pub fn linear_angle_for(a: Vec2, b: Vec2, p: Vec2) -> f64 {
     let out_x = maximum_of([minimum(a.x, b.x) - p.x, p.x - maximum(a.x, b.x), 0.0]);
     let out_y = maximum_of([minimum(a.y, b.y) - p.y, p.y - maximum(a.y, b.y), 0.0]);

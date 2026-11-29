@@ -25,17 +25,17 @@ use kentos_geometry_core::tools::object_tracking::{along_track, track_angles, tr
 
 use crate::Vec2;
 
-/// Resting on a snap this long acquires (or releases) it, milliseconds (the web's `TRACK_DWELL_MS`).
+/// Resting on a snap this long acquires (or releases) it, milliseconds.
 pub const DWELL_MS: u64 = 350;
-/// Acquisitions kept at most (the web's `MAX_TRACK_POINTS`).
+/// Acquisitions kept at most.
 pub const MAX_POINTS: usize = 3;
 /// How close the cursor must come to an alignment line to lock onto it,
-/// logical pixels (the web's `TRACK_PX`).
+/// logical pixels.
 pub const TRACK_PX: f64 = 8.0;
 /// How near a point lies to a parallel line through the last point to be on it, metres.
 const ON: f64 = 1e-6;
 
-/// The snaps that make sense as tracking points (the web's `TRACKABLE`).
+/// The snaps that make sense as tracking points.
 fn trackable(kind: SnapKind) -> bool {
     matches!(
         kind,
@@ -355,7 +355,7 @@ impl ObjectTracking {
     }
 
     /// The point `distance` along what the cursor is on: the lock's single
-    /// line from its origin (the web's `trackAlong`), or the one extension
+    /// line from its origin, or the one extension
     /// snapped to from its end, or the parallel snapped to from the last
     /// point toward the cursor (docs/adr/0163 §2).
     pub fn along(&self, distance: f64) -> Option<Vec2> {

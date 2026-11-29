@@ -6,7 +6,7 @@
 
 ### 21.1 Sürekli bağlantı
 
-Mevcut WS heartbeat/reconnect/replay/resync akışını koruyun (web). Masaüstü olayları
+Mevcut WS heartbeat/reconnect/replay/resync akışını koruyun. Masaüstü olayları
 uzun sorguyla izler (`GET …/events?wait=`, ADR 0044). Auth, offline,
 uyumsuz protokol ve server hatası ayrı durumlardır; socket açık diye veri güncel değildir.
 
@@ -18,7 +18,7 @@ mevcut çalışmanın yerine geçirilmez. Büyük veride bounded bellek kullanı
 
 ### 21.3 Otomatik kayıt
 
-Masaüstü internetsiz çalışır, web çevrimiçi kalır (sahibin kararı, ADR 0043). Masaüstünde bulut
+Masaüstü internetsiz çalışır (sahibin kararı, ADR 0043). Masaüstünde bulut
 projesi yerel kopyadan (sunucunun son bilinen hâli) açılır, iş cihaz taslağında bekler, bağlantı
 dönünce kendiliğinden eşitlenir; kopyaya sunucunun hâlindeki değişiklik taslaktan önce yazılır.
 Çizim komutları sunucuda çalışmaz.
@@ -33,4 +33,4 @@ başkasının revizyonu kendiliğinden yüklenmez (ADR 0038).
 ### 21.4 Doğrulama
 
 Offline/reconnect, tekrar istek, ACK kaybı, mixed-client, quota, yetki iptali,
-upload/finalize crash ve restore senaryolarını native/web/server sınırında sınayın.
+upload/finalize crash ve restore senaryolarını native/server sınırında sınayın.

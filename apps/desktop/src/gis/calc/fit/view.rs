@@ -1,4 +1,4 @@
-//! Vektör oturtma's view (the web's `FitDialog.ts`): the method; the kind,
+//! Vektör oturtma's view: the method; the kind,
 //! Adla eşle and the control points' table with its picks, or
 //! Parametrelerle's base point and numbers; the summary, what Uygula takes,
 //! and the buttons.
@@ -349,7 +349,7 @@ impl Form {
     }
 }
 
-/// A row's button (the web's `actions`): its source or target shown on the
+/// A row's button: its source or target shown on the
 /// drawing, or Sabit.
 fn row_button<'a>(
     on: Event,

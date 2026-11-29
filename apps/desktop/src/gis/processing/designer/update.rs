@@ -133,7 +133,7 @@ pub enum Event {
 
 impl App {
     /// `processing.newModel`, with a model's id to edit it: a built-in one
-    /// opens as its copy (the web's `openModelDesigner`).
+    /// opens as its copy.
     pub(crate) fn open_model_designer(&mut self, model: Option<&str>) {
         let designer = match model {
             None => Designer::new(edit::new_model(new_model_id()), false, false),
@@ -673,7 +673,7 @@ impl App {
 
     /// Sahneden seç in a step's settings: the designer steps aside, the point
     /// is shown on the drawing and the designer opens again on the same draft
-    /// (docs/adr/0088; the web's `pickPoint`).
+    /// (docs/adr/0088).
     fn designer_pick(&mut self, step: String, name: String, then: Option<(String, String)>) {
         let Some(mut designer) = self.gis.processing.designer.take() else {
             return;
@@ -849,7 +849,7 @@ impl App {
 }
 
 /// A model id: time and a random tail, so two made in the same millisecond
-/// differ (the web's `modelId`).
+/// differ.
 fn new_model_id() -> String {
     let ms = crate::cloud::now_ms().max(0) as u64;
     let tail = std::collections::hash_map::RandomState::new();

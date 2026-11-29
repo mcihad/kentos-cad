@@ -1,10 +1,7 @@
-//! Node editing of a path (`apps/web/src/style/svg/nodeOps.ts`; Inkscape's
-//! node tool, and the CAD corner tools): node types (cusp, smooth,
-//! symmetric, auto), new nodes in the middle of segments, deleting nodes
-//! while keeping the shape, joining and breaking, deleting segments,
-//! segments to lines or curves, fillet and chamfer of a corner, aligning
-//! and distributing nodes. A node is addressed by its sub-path and index;
-//! every function returns new sub-paths and leaves its input alone.
+//! Node editing of a path (Inkscape's node tool, and the CAD corner tools): node types (cusp, smooth, symmetric, auto),
+//! new nodes in the middle of segments, deleting nodes while keeping the shape, joining and breaking, deleting
+//! segments, segments to lines or curves, fillet and chamfer of a corner, aligning and distributing nodes. A node is
+//! addressed by its sub-path and index; every function returns new sub-paths and leaves its input alone.
 
 use kentos_num::{PI, acos, given_or, hypot, maximum, minimum, sin, tan};
 

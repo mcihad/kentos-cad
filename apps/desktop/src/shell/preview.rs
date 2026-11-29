@@ -118,7 +118,7 @@ pub fn layer<'a>(
         );
         if let Some(tag) = tag {
             // Below right of the cursor; on its other side where the drawing's
-            // edge would cut the tag off (the web's `drawTag`).
+            // edge would cut the tag off.
             let at = screen(tag.at);
             layers.push(pinned(
                 tag.at,
@@ -172,7 +172,7 @@ pub fn layer<'a>(
 /// radius and length, and the area once there are three corners; in the
 /// danger colour where it names what goes (a vertex to remove).
 fn measurement<'a>(lines: Vec<String>, tone: Tone, snap: Color) -> Element<'a, Message> {
-    // The point calculator's readings are in the drawing's snap colour (the web's `pal.snap`).
+    // The point calculator's readings are in the drawing's snap colour.
     let color = move |t: &Tokens| match tone {
         Tone::Danger => t.danger,
         Tone::Snap => snap,
@@ -201,7 +201,7 @@ fn measurement<'a>(lines: Vec<String>, tone: Tone, snap: Color) -> Element<'a, M
         .into()
 }
 
-/// The value field (the web's `CursorInput`): what is typed so far with a
+/// The value field: what is typed so far with a
 /// caret, and what can be typed (`hint`, in the project's axes); in a
 /// lock's field its name before it, and the locks held as chips under it,
 /// each with its × (docs/adr/0166 §6).
@@ -325,7 +325,7 @@ fn lock_chip<'a>(words: String, length: bool, snap: Color) -> Element<'a, Messag
     .into()
 }
 
-/// The draft's lines, in the accent colour (the web's `PathTool.draw`), and
+/// The draft's lines, in the accent colour, and
 /// the parts a tool gives another tone: what a trim takes away in the danger
 /// colour, a corner's reach in the snap colour (docs/adr/0047).
 struct Draft {
@@ -399,7 +399,7 @@ impl canvas::Program<Message> for Draft {
             },
             ..Stroke::default().with_color(accent).with_width(1.0)
         };
-        // Filled areas under the lines (the web's `drawArea`): a corridor, a
+        // Filled areas under the lines: a corridor, a
         // donut; holes left out (even-odd), outlined solid (docs/adr/0057) or
         // dashed, as the region a hatch will fill (docs/adr/0062).
         for area in &self.preview.areas {
@@ -439,7 +439,7 @@ impl canvas::Program<Message> for Draft {
                 );
             }
         }
-        // A hatch's lines to come, faint (the web's 60 %; docs/adr/0062).
+        // A hatch's lines to come, faint (docs/adr/0062).
         if !self.preview.hatch.is_empty() {
             let lines = Path::new(|b| {
                 for [p, q] in &self.preview.hatch {

@@ -1,4 +1,4 @@
-//! Aplikasyon (the web's `ui/calc/StakeoutDialog.ts`, docs/adr/0070): the
+//! Aplikasyon (docs/adr/0070): the
 //! values to set out known points from a station: the bearing (semt) and
 //! horizontal distance to each (the second fundamental task) and, with a
 //! back point, the angle to turn clockwise from it. Nothing is added to the

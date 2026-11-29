@@ -463,7 +463,7 @@ impl Grid {
 }
 
 impl Grid {
-    /// What the grid says, as JSON (the web's): the datums, their
+    /// What the grid says, as JSON: the datums, their
     /// ellipsoids' axes, the subgrids' count and the extent in degrees.
     pub fn info_json(&self) -> String {
         use crate::api::json::field;

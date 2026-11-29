@@ -1,6 +1,6 @@
 //! The rules of a project's networks (docs/adr/0209 §2) against
 //! fixtures/network/v1/rules.json: each case's words, the same the browser's
-//! port gives (apps/web/src/model/networkRules.ts); the values and the
+//! port gives; the values and the
 //! verdicts are the independent reader's (scripts/fixtures/network_rules_cases.py).
 //! `KENTOS_WRITE_NETWORK_RULES=1` writes the words where the verdicts agree;
 //! read the diff before committing it.

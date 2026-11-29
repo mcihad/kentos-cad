@@ -3,7 +3,7 @@
 //! (`kentos_processing::network::from_document`), then asked as the apps ask
 //! it: a place on the network, a route, a service area, the nearest targets
 //! (and a cost matrix), a trace and Denetle. The answers cross as the geometry
-//! core's JSON (the web's network worker sends the same); a refusal is a
+//! core's JSON; a refusal is a
 //! `HostError` with the apps' words. Nothing here writes: Python writes what it
 //! keeps with `cad.entities.create`.
 

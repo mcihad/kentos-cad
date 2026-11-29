@@ -931,7 +931,7 @@ impl App {
     }
 
     /// While code runs the drawing takes no other edit; the first refusal is
-    /// said once (the web's words for a busy document).
+    /// said once.
     pub(crate) fn while_scripting(&mut self, message: &Message) -> Option<Task<Message>> {
         let run = self.python.running.as_mut()?;
         let quiet = held(message)?;

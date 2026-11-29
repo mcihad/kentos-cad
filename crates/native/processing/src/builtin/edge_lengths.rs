@@ -1,4 +1,4 @@
-//! Kenar uzunluklarını yaz (the web's `builtin/edgeLengths.ts`): every edge
+//! Kenar uzunluklarını yaz: every edge
 //! of the chosen areas, paths and lines gets its length as text, centred on
 //! the edge and turned to read along it, outside (or inside) the shape. An
 //! edge two parcels share is written once. Where each label goes and which

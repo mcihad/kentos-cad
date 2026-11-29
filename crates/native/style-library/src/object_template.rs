@@ -1,9 +1,7 @@
-//! Nesne şablonları (docs/adr/0176): a template is a drawing recipe for one kind
-//! of object: the tool it is drawn with, the layer it goes on (found by
-//! name, opened when the drawing lacks it), its colour, line weight, symbol,
-//! attributes and label. Templates are the style library's third kind of item
-//! (`kind: "template"`, [`crate::library`]). The web's rules are
-//! `apps/web/src/model/objectTemplate.ts`; both pass `fixtures/style/v1/object-templates.json`.
+//! Nesne şablonları (docs/adr/0176): a template is a drawing recipe for one kind of object: the tool it is drawn with,
+//! the layer it goes on (found by name, opened when the drawing lacks it), its colour, line weight, symbol, attributes
+//! and label. Templates are the style library's third kind of item (`kind: "template"`, [`crate::library`]). The web's
+//! rules are both pass `fixtures/style/v1/object-templates.json`.
 
 use kentos_contracts::blocks::name_key;
 use kentos_style_core::js::collate::compare_tr;
@@ -662,7 +660,7 @@ fn tool_of_kind(kind: &str) -> Option<&'static str> {
     })
 }
 
-/// An object kind's name as the interface says it (the web's `ENTITY_KIND_LABEL`).
+/// An object kind's name as the interface says it.
 fn kind_label(kind: &str) -> &'static str {
     match kind {
         "point" => "Nokta",

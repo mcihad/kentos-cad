@@ -1,4 +1,4 @@
-//! İfadeye göre sırala (the web's `builtin/layers/orderBy.ts`; docs/adr/0217 §6): copies of the objects written in an
+//! İfadeye göre sırala (docs/adr/0217 §6): copies of the objects written in an
 //! expression's order into the result layer (the attribute table and the drawing order are theirs), the order field 1,
 //! 2, 3 …; the order is the core's (`ops::order`). A new result layer takes the look and fields of the first object's
 //! layer and goes right above it. One undo step.

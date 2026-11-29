@@ -1,5 +1,4 @@
-//! Veride ara (docs/adr/0178 §1, §2, §4), one for both platforms (the web
-//! through WASM): which objects of a drawing answer a word, by which field,
+//! Veride ara (docs/adr/0178 §1, §2, §4): which objects of a drawing answer a word, by which field,
 //! in what order. An object arrives as a [`Record`], the words it holds
 //! (its label, a text's words or a leader's note, an insert's block name,
 //! its attributes), as each platform reads them from its own objects; the

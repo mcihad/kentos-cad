@@ -23,14 +23,14 @@ use crate::input::release_keyboard;
 /// The search box's field (`view.commandSearch` focuses it).
 pub const SEARCH_INPUT: &str = "ribbon-search";
 
-/// How many commands the list shows (the web's `LIMIT`).
+/// How many commands the list shows.
 const LIMIT: usize = 9;
 
-/// How long a revealed button stays outlined (the web's 1600 ms).
+/// How long a revealed button stays outlined.
 pub(crate) const FLASH: Duration = Duration::from_millis(1600);
 
 /// What Komut ara found: a command of the catalog, or one of the user's
-/// models (the web registers each as `processing.model.<id>`, “<label>…”).
+/// models.
 pub enum Hit {
     Command(&'static Command),
     Model {
@@ -110,14 +110,14 @@ fn scored_commands(
 }
 
 /// Every command a panel offers: its buttons, a family's tools, a menu's
-/// items and its seldom used ones (the web's `panelCommands`).
+/// items and its seldom used ones.
 fn panel_commands(panel: &Panel) -> Vec<&'static str> {
     panel.commands()
 }
 
 impl App {
     /// The tab and panel a command lives in: the tabs other than Giriş
-    /// first, then Giriş (the web's `where` and `reveal`).
+    /// first, then Giriş.
     fn home_of(&self, id: &str) -> Option<(&'static str, &'static str, &Panel)> {
         let tabs: Vec<_> = self.ribbon_tabs().chain(self.context_tab()).collect();
         let order = tabs
@@ -258,7 +258,7 @@ impl App {
     }
 
     /// Enter or a click on a row: the command runs; the box empties and
-    /// gives the keyboard back (a tool takes it next, the web's `view.focus`).
+    /// gives the keyboard back (a tool takes it next).
     pub fn search_run(&mut self, index: usize) -> Task<Message> {
         let command = match self.hits().into_iter().nth(index) {
             Some(Hit::Command(command)) => command,
@@ -290,7 +290,7 @@ impl App {
     }
 
     /// Alt+Enter or the row's pin: the command's tab opens and its place is
-    /// outlined for a moment (the web's `reveal`).
+    /// outlined for a moment.
     pub(crate) fn search_reveal(&mut self, index: usize) -> Task<Message> {
         let command = match self.hits().into_iter().nth(index) {
             Some(Hit::Command(command)) => command,
@@ -325,7 +325,7 @@ impl App {
             return Task::none();
         };
         self.ribbon_search.clear();
-        // Its own tab, never the contextual one (the web's `homeOf`).
+        // Its own tab, never the contextual one.
         self.tab = tab;
         self.ribbon_context = false;
         // The desktop's folded ribbon has no peek over the drawing: it opens.

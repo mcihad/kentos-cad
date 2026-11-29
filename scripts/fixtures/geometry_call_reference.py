@@ -1,8 +1,7 @@
 """Independent reference values for core operations called by name
 (CLAUDE.md §23.4, docs/adr/0008): exact rational arithmetic on the
 arguments' decimal text (Python fractions) and 60-digit square roots,
-never KentOS code. Native Rust, WASM and (while it exists) the TypeScript
-reference must stay within each case's bound.
+never KentOS code. The Rust core must stay within each case's bound.
 
     python3 scripts/fixtures/geometry_call_reference.py
 

@@ -52,7 +52,7 @@ pub fn tool_icon(id: &str) -> Icon {
     }
 }
 
-/// A ready look's icon in its tool's list: its own picture, or the tool's (the web's `presetIcon`).
+/// A ready look's icon in its tool's list: its own picture, or the tool's.
 pub fn preset_icon(tool: &str, preset: &str) -> Icon {
     match preset {
         "rect" => icons::RECT,

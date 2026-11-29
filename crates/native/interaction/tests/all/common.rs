@@ -47,7 +47,7 @@ pub struct Bench {
     pub draft: Draft,
     pub spatial: Spatial,
     pub selection: Selection,
-    /// What the drawing tools remember between runs (the web's static fields).
+    /// What the drawing tools remember between runs.
     pub memory: Memory,
     /// Shift held for the next pointer events.
     pub shift: bool,

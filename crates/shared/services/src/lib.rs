@@ -1,7 +1,6 @@
-//! Map services (docs/adr/0208): what a host asks a service for and how it
-//! reads the answer, the same on the desktop, in the browser (WASM) and on
-//! the server, so the platforms ask for the same tiles with the same
-//! addresses and draw what comes back the same way.
+//! Map services (docs/adr/0208): what a host asks a service for and how it reads the answer, the same on the desktop,
+//! in on the server, so the platforms ask for the same tiles with the same addresses and draw what comes back the same
+//! way.
 //!
 //! - [`query`], [`template`], [`crs`]: addresses and their parameters, URL
 //!   templates, coordinate system names and axis orders.

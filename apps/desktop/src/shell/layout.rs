@@ -329,7 +329,7 @@ impl App {
     pub(crate) fn window_resized(&mut self, size: Size) {
         self.window_size = size;
         self.apply_sizes();
-        // The key tips go when the window changes size (the web's).
+        // The key tips go when the window changes size.
         self.key_tips = None;
     }
 

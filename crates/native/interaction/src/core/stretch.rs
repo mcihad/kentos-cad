@@ -1,4 +1,4 @@
-//! Esnet: the web's `StretchTool` (`apps/web/src/tools/editTools.ts`), step
+//! Esnet: the web's `StretchTool`, step
 //! for step (docs/adr/0047):
 //!
 //! - a window over the vertices to move: two corners clicked, or one dragged
@@ -50,7 +50,7 @@ pub const LABEL: &str = "Esnet";
 
 /// How far a drag must go to be the window, logical pixels.
 const DRAG_THRESHOLD: f64 = 4.0;
-/// The window's dash and gap once drawn, logical pixels (the web's `[5, 4]`).
+/// The window's dash and gap once drawn, logical pixels.
 const WINDOW_DASH: [f32; 2] = [5.0, 4.0];
 /// What the tool waits for.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -94,7 +94,7 @@ impl Stretch {
         matches!(self.stage, Stage::Base | Stage::Target)
     }
 
-    /// The effective cursor: ortho and polar tracking from the base (the web's `constrain`).
+    /// The effective cursor: ortho and polar tracking from the base.
     fn constrain(&mut self, p: &Pointer, cx: &Context<'_>) -> Vec2 {
         let from = if self.stage == Stage::Target {
             self.base
@@ -143,7 +143,7 @@ impl Stretch {
         }
     }
 
-    /// The window from the first corner to `w` takes its objects (the web's `closeWindow`).
+    /// The window from the first corner to `w` takes its objects.
     fn close_window(&mut self, w: Vec2, cx: &mut Context<'_>) {
         let Some((a, _)) = self.first else {
             return;
@@ -311,7 +311,7 @@ impl Stretch {
 }
 
 impl Tool for Stretch {
-    /// A computed point for the base or the target (the web's `acceptPoint`).
+    /// A computed point for the base or the target.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -413,7 +413,7 @@ impl Tool for Stretch {
         true
     }
 
-    /// Enter, Space or a quick right click leaves, whatever the step (the web's `confirm`).
+    /// Enter, Space or a quick right click leaves, whatever the step.
     fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
         Flow::Exit
     }

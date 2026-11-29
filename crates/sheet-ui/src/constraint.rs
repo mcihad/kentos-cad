@@ -59,7 +59,7 @@ fn v_pins(v: VConstraint) -> &'static [Pin] {
     }
 }
 
-/// What a click on a pin makes of the axis (the web's `clickPin`): the pin alone, or with Shift both sides.
+/// What a click on a pin makes of the axis: the pin alone, or with Shift both sides.
 fn click(pin: Pin, extend: bool) -> Message {
     match (pin, extend) {
         (Pin::Left | Pin::Right, true) => Message::ConstraintH(HConstraint::LeftRight),

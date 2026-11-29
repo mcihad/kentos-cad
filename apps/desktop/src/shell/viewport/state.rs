@@ -76,7 +76,7 @@ impl Viewport {
     /// The grid for the view now: the one built while it still covers the
     /// view with this zoom's spacing, origin and ground, so panning and
     /// zooming inside it upload nothing; else new lines three views wide
-    /// around the view (the web's `gridExtent`).
+    /// around the view.
     pub(super) fn grid(&self, canvas: Canvas, origin: Vec2, frame: (Vec2, f64)) -> Arc<ScenePart> {
         // On a map of another system the grid is the map's (docs/adr/0583 §3).
         let view = Camera {
@@ -712,7 +712,7 @@ impl Viewport {
     /// The scale paper-mm symbols are built at: the project's plot scale, or
     /// with symbols of a fixed size on the screen the view's own in quarter
     /// octaves. While the wheel turns the layers keep the scale they were
-    /// built at; they are built again when it stops (the web's 150 ms).
+    /// built at; they are built again when it stops.
     pub(super) fn symbol_scale(&self, doc: &Document, screen: bool) -> f64 {
         let now = kentos_native_style::symbol_scale_of(
             screen,

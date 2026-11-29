@@ -1,4 +1,4 @@
-//! Özellikler with nothing chosen (the web's `canvasProps`): the canvas's
+//! Özellikler with nothing chosen: the canvas's
 //! size, the grid, snapping to the grid, the rulers, the tile preview, the
 //! snap kinds, deleting the guides, and the preview's colours (the symbol's
 //! colour following the theme until one is picked).

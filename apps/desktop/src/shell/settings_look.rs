@@ -36,21 +36,21 @@ use crate::settings::schema;
 use crate::settings_view::Edit;
 use crate::viewport::palette;
 
-/// A workbench's height (the web's 108 px, in a card of about 180 px).
+/// A workbench's height.
 const MOCK: f32 = 92.0;
-/// An accent's option and its swatch (the web's 84 and 30 px).
+/// An accent's option and its swatch.
 const ACCENT_OPTION: f32 = 84.0;
 const SWATCH: f32 = 30.0;
 /// The own colour's option: its field needs room for `#RRGGBB`.
 const OWN_OPTION: f32 = 116.0;
-/// Accents in a row, and typeface cards (the web's grid of 170 px and more).
+/// Accents in a row, and typeface cards.
 const ACCENTS_IN_ROW: usize = 5;
 const TYPEFACES_IN_ROW: usize = 4;
 /// Text's line height (iced's default, which the labels keep).
 const LINE: f32 = 1.3;
-/// What a typeface card writes (the web's sample).
+/// What a typeface card writes.
 const SAMPLE: &str = "Ağ Şı İ 123";
-/// The text size's steps (the web's TEXT_SIZES).
+/// The text size's steps.
 pub(crate) const TEXT_SIZES: [(u8, &str); 5] = [
     (12, "Küçük"),
     (13, "Standart"),
@@ -164,7 +164,7 @@ impl canvas::Program<Message> for Workbench {
             t.border,
         );
         // Lines of text and idle tools: a fifth of the way from the panel to
-        // the text (the web's --m-dim), not the high-contrast theme's white.
+        // the text, not the high-contrast theme's white.
         let dim = mix(t.surface, t.text, 0.2);
         for i in 0..4 {
             let long = if i == 1 { 0.7 } else { 1.0 };
@@ -205,7 +205,7 @@ fn mix(from: Color, to: Color, k: f32) -> Color {
     )
 }
 
-/// The four themes as cards (the web's `.theme-card`), each a workbench in
+/// The four themes as cards, each a workbench in
 /// its own colours with the chosen accent.
 pub(crate) fn theme_cards(current: &Value, accent: Accent) -> Element<'static, Message> {
     let cards = Mode::ALL.into_iter().map(|mode| {
@@ -253,7 +253,7 @@ pub(crate) fn theme_id(mode: Mode) -> &'static str {
 }
 
 /// A theme card: a border that strengthens under the pointer; the chosen
-/// one in the accent, two pixels wide (the web's border and ring).
+/// one in the accent, two pixels wide.
 fn card(theme: &Theme, status: button::Status, chosen: bool) -> button::Style {
     let t = Tokens::of(theme);
     let hovered = matches!(status, button::Status::Hovered | button::Status::Pressed);
@@ -365,7 +365,7 @@ fn tones(accent: Accent) -> Option<(Color, Color)> {
 }
 
 /// The ten accents as swatches with their names, in rows of five, and a
-/// colour of one's own beside them (the web's `.accent-pick`). A colour
+/// colour of one's own beside them. A colour
 /// that does not read yet is kept as typed and said so under them.
 pub(crate) fn accent_swatches(current: &str) -> Element<'static, Message> {
     let chosen = Accent::parse(current);
@@ -537,7 +537,7 @@ fn typeface_card(theme: &Theme, status: button::Status, chosen: bool) -> button:
     }
 }
 
-/// The setting's id of a typeface (the web's UI_FONTS).
+/// The setting's id of a typeface.
 pub(crate) fn family_id(family: Family) -> &'static str {
     match family {
         Family::PlusJakartaSans => "jakarta",

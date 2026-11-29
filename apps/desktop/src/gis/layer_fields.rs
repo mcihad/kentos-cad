@@ -1,4 +1,4 @@
-//! Alanlar (docs/adr/0199 §3; the web's `ui/layers/LayerFieldsDialog.ts`): a
+//! Alanlar (docs/adr/0199 §3): a
 //! layer's fields in a table, each its name, alias, kind, length or
 //! decimals, whether it is required, its default, its range and its value
 //! list (Liste… opens the codes and labels). Alan ekle, Sil, Yukarı, Aşağı;
@@ -92,7 +92,7 @@ pub struct FieldRow {
     pub column: Option<kentos_commands::FieldColumn>,
 }
 
-/// A field as the window shows it (the web's `rowOf`).
+/// A field as the window shows it.
 pub fn row_of(f: &LayerField) -> FieldRow {
     let size = match f.kind {
         LayerFieldKind::Text => f.length.map(|n| n.to_string()),
@@ -242,7 +242,7 @@ fn count(text: &str) -> Result<Option<u32>, ()> {
     Ok(Some(t.parse::<u32>().unwrap_or(u32::MAX)))
 }
 
-/// The field a row writes: what is typed, a kind's own parts only (the web's `fieldOf`).
+/// The field a row writes: what is typed, a kind's own parts only.
 pub fn field_of(r: &FieldRow) -> LayerField {
     let mut f = LayerField::new(r.name.clone(), r.kind);
     if !r.alias.trim().is_empty() {
@@ -323,7 +323,7 @@ fn set_day(w: &mut Window, i: usize, typed: String, from: bool) {
 }
 
 /// The renamed fields' keys: (old, new) for each field kept under another
-/// name (the web's `renamesOf`).
+/// name.
 pub fn renames_of(rows: &[FieldRow]) -> Vec<(String, String)> {
     rows.iter()
         .filter_map(|r| {

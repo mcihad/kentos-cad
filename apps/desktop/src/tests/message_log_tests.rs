@@ -18,7 +18,7 @@ fn the_status_bar_shows_the_newest_line_it_shows_for_its_seconds() {
     // Well after the opening's own message has gone.
     let now = Instant::now() + Duration::from_secs(60);
     app.say(Level::Info, "Çizgi: 12.500 m");
-    // A line that goes on the one before it is not shown (the web's `flashOf`).
+    // A line that goes on the one before it is not shown.
     app.say(Level::Info, "  Y 10.000  X 5.000");
     let _ = app.follow_log(now);
     let flash = app.follow.flash.clone().expect("a message");
@@ -121,7 +121,7 @@ fn the_command_line_is_one_row_and_its_button_opens_the_panel() {
     let _ = app.view();
 }
 
-/// The log as the web's pictures show it (apps/web/scripts/e2e/out/layout,
+/// The log as the web's pictures show it (
 /// the bottom panel and the status bar): Komut geçmişi with every level and
 /// the Uyarılar badge, Uyarılar, and the closed panel with a long warning in
 /// the status bar, dark and light, at 1440×900 and 1100×650;

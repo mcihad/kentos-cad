@@ -3,7 +3,7 @@ their expectations built here from the contract's rules (crates/shared/commands/
 checks and their order, the codes, the paths and the words; the step's name) and from the ADR's meaning of a filter
 (§3: a condition passes when it is true; a list passes the ids it names; both, both), without KentOS code: each case's
 condition is written below as Python over the objects' attributes and their exact areas. The web
-(apps/web/src/product/fixtures.test.ts), the desktop (crates/native/application/tests/all/fixtures.rs) and Python
+, the desktop (crates/native/application/tests/all/fixtures.rs) and Python
 (python/tests/test_command_cases.py) run them.
 
     python3 scripts/fixtures/layer_filter_command_cases.py           # writes the file

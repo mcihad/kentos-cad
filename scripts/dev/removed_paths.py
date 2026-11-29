@@ -7,8 +7,9 @@ held here:
 1. Neither folder exists, tracked or not. A merge from an older branch, or a tool that still writes to an old path
    (generated TypeScript, a WASM package), would bring files back without anyone asking.
 2. The lines of source that still speak of them only become fewer. Comments written when the web app was the first
-   client name its files (`apps/web/src/...`) and say “native and WASM”; they are cleaned in the files a change
-   touches, and no new one is written. The counts are in removed_paths.baseline.json.
+   client named its files (`apps/web/src/...`), said “native and WASM” and held the desktop to “the web's” way; the
+   first two are gone, the third is cleaned in the files a change touches, and no new one is written. The counts are
+   in removed_paths.baseline.json. The cloud portal is not the web app: “the web portal” is not counted.
 
     python3 scripts/dev/removed_paths.py           # the check (make guard)
     python3 scripts/dev/removed_paths.py --write   # lowers the baseline to today's counts; writes nothing when one grew
@@ -32,6 +33,7 @@ GONE = ["apps/web", "crates/wasm"]
 MENTIONS = {
     "apps/web": re.compile(r"apps/web\b"),
     "wasm": re.compile(r"wasm", re.IGNORECASE),
+    "the web": re.compile(r"\b(?:the web\b(?!\s+portal)|web's\b)", re.IGNORECASE),
 }
 SOURCE = (".rs", ".py", ".toml", ".mjs", ".js", ".ts", ".sh", ".wgsl", ".yaml", ".yml", ".css")
 # This guard and its baseline name what they guard.

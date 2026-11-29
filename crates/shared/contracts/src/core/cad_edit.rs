@@ -3,7 +3,7 @@
 //! followed by new objects made from them, or deleted, as one undo step
 //! named after the modify tool. Ötele, Buda, Uzat, Köşe yuvarla, Pah, Kır,
 //! Birleştir, Patlat, Uzat-kısalt, Köşe ekle/sil and Esnet write through
-//! `cad.entities.edit` on the web (`apps/web/src/product`) and on the
+//! `cad.entities.edit` on the web and on the
 //! desktop (`crates/native/application`); so do Öznitelikler's geometry rows
 //! and the in-place text editor (operation `properties`) and the area tools
 //! (Alan birleştir, kesiştir, çıkar, böl, Alana çevir, Çizgiye çevir; docs/adr/0065).

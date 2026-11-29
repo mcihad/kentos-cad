@@ -16,7 +16,7 @@ use kentos_sheet::cloud::{
 
 use crate::store::StoredTemplate;
 
-/// What the library and the gallery say (the web's `LIBRARY_TEXTS`, `PROVIDER_TEXTS`, galleryPlan's reasons).
+/// What the library and the gallery say.
 pub mod texts {
     pub const SIGN_IN: &str = "Bulut şablonları için önce bulut hesabınızla giriş yapın.";
     pub const OFFLINE: &str = "Sunucuya şu an ulaşılamıyor: bulut şablonlarının son indirilen sürümleri kullanılıyor; bağlantı gelince eşitlenir.";
@@ -91,7 +91,7 @@ pub struct LibraryAccount {
     pub email: Option<String>,
 }
 
-/// How the sync stands (the web's `SyncStatus`).
+/// How the sync stands.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum SyncStatus {
     #[default]
@@ -155,7 +155,7 @@ impl Library {
     }
 }
 
-/// Where a card comes from (the web's `TemplateSource`).
+/// Where a card comes from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CardSource {
     /// The program's own, read-only.
@@ -182,7 +182,7 @@ impl CardSource {
     }
 }
 
-/// A card's badges (the web's `TemplateBadge`).
+/// A card's badges.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Badge {
     System,
@@ -253,7 +253,7 @@ impl Badge {
     }
 }
 
-/// A template kept here: only on this device, or its place in the cloud and the account's role (the web's `libraryBadges`).
+/// A template kept here: only on this device, or its place in the cloud and the account's role.
 pub fn badges_of(r: &StoredTemplate, busy: &BTreeSet<String>) -> Vec<Badge> {
     let Some(c) = &r.cloud else {
         return vec![Badge::Device];
@@ -291,7 +291,7 @@ pub fn badges_of(r: &StoredTemplate, busy: &BTreeSet<String>) -> Vec<Badge> {
 }
 
 /// The templates a viewer sees: this device's own, and the copies of one
-/// account's library (deleted ones wait unseen) (the web's `visibleRecords`).
+/// account's library (deleted ones wait unseen).
 pub fn visible<'a>(
     records: &'a [StoredTemplate],
     viewer: Option<&str>,
@@ -344,7 +344,7 @@ impl crate::designer::Designer {
     }
 }
 
-/// What the gallery offers for a card (the web's `TemplateAction`).
+/// What the gallery offers for a card.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TemplateAction {
     Use,
@@ -368,7 +368,7 @@ impl TemplateAction {
         TemplateAction::Delete,
     ];
 
-    /// What it does, for its tooltip (the web's `ACTION_TIP`).
+    /// What it does, for its tooltip.
     pub fn tip(self) -> &'static str {
         match self {
             TemplateAction::Use => {

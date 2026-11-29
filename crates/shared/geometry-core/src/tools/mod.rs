@@ -4,8 +4,7 @@
 //! calculator's own arithmetic, and each tool's constructions (directions,
 //! typed-radius polygons, arc bulges, corners, transforms, dimension arms,
 //! two circles' common tangents, range rings).
-//! The tools in `apps/web/src/tools` and `apps/web/src/viewport` only pick,
-//! preview and record; camera and screen pixels stay there.
+//! The tools that use them only pick, preview and record; camera and screen pixels stay with them.
 
 pub mod construct;
 pub mod drawing;

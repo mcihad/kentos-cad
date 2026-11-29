@@ -2,8 +2,7 @@
 //! document: Ad, Kod and Kot kept for as long as the app lives, the name
 //! moving on by Artır, the question where a point already is, Ctrl+Z giving
 //! the name back, and `#ad` giving a named point's place to the running
-//! tool; as the web's `apps/web/src/tools/surveyPointTool.test.ts` walks it,
-//! the same cases moved to (E, N). Values worked out by hand from the ADR's
+//! tool. Values worked out by hand from the ADR's
 //! rules.
 
 use crate::common;

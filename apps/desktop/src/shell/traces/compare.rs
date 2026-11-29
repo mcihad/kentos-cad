@@ -605,7 +605,7 @@ pub fn compare(expect: &Expect, got: &Observation, trace: &Trace) -> Vec<String>
 
 /// An object's expected shape against what it is: `name` (`newest`,
 /// `objects[2]`) begins each difference.
-/// A table's differences from what a step expects (the web's `compareTable`).
+/// A table's differences from what a step expects.
 fn compare_table(
     name: &str,
     want: &super::format::TableExpect,

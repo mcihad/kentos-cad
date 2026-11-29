@@ -65,10 +65,8 @@ fn its_note_turns_as_a_text_does() {
     assert!((rot - 330.0).abs() < 1e-9, "{rot}");
 }
 
-/// The shared cases (fixtures/leader/v1/layout.json), written from
-/// docs/adr/0146 §2 and 0205 §7 alone by scripts/fixtures/leader_cases.py: the core lays
-/// every leader out as the independent reference does, within 1e-9 m. The
-/// web runs the same file through its WASM (`leader.wasm.test.ts`).
+/// The shared cases (fixtures/leader/v1/layout.json), written from docs/adr/0146 §2 and 0205 §7 alone by
+/// scripts/fixtures/leader_cases.py: the core lays every leader out as the independent reference does, within 1e-9 m.
 #[test]
 fn every_shared_layout_case_is_laid_out_as_the_reference_lays_it_out() {
     use kentos_geometry_core::api::json::{FromJson, Json};

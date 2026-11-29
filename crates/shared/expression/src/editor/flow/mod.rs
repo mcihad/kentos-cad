@@ -9,8 +9,7 @@
 //! Reading a tree is the language's parser (`tree::read`); writing it is
 //! canonical (`T::text`), and reading what was written gives the same tree.
 //! A host keeps the trees' texts, draws `flow`'s nodes and sends each
-//! change as an `Edit`; `edit` answers with the new texts. The web (through
-//! WASM) and the desktop get the same nodes, places and texts;
+//! change as an `Edit`; `edit` answers with the new texts. Every caller gets the same nodes, places and texts;
 //! `fixtures/expression/v2/flow.json` pins them.
 //!
 //! Places are in units of a pixel at the dialogs' normal size: the result

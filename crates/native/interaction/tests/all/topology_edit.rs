@@ -1,11 +1,7 @@
-//! Topolojik düzenleme through the select tool's grips, the grip menu and
-//! Esnet (docs/adr/0160) on the shared trace's drawing
-//! (fixtures/interaction/v1/topology-edit.kcad): parcels 21 (slot 1) and 22
-//! (slot 2) share the edge x = −20 from (−20, −20) to (−20, 10), its corners'
-//! elevations 100 and 103 in both; at (−20, 10) the locked triangle 40 (3),
-//! the road (4), P1 (5) and a line on a hidden layer (6) meet them. Expected
-//! values are worked out by hand; the web's are
-//! `apps/web/src/tools/selectGripTopology.test.ts`.
+//! Topolojik düzenleme through the select tool's grips, the grip menu and Esnet (docs/adr/0160) on the shared trace's
+//! drawing (fixtures/interaction/v1/topology-edit.kcad): parcels 21 (slot 1) and 22 (slot 2) share the edge x = −20
+//! from (−20, −20) to (−20, 10), its corners' elevations 100 and 103 in both; at (−20, 10) the locked triangle 40 (3),
+//! the road (4), P1 (5) and a line on a hidden layer (6) meet them. Expected values are worked out by hand.
 
 use crate::common;
 

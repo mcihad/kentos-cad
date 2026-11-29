@@ -1,4 +1,4 @@
-//! A chart's colours (docs/adr/0227 §10; the web's `ui/charts/drawChart.ts`):
+//! A chart's colours (docs/adr/0227 §10):
 //! the roles of the core's drawing list as the theme gives them, the chart
 //! tokens `--chart-1` … `--chart-8` and `--chart-other` of the web's
 //! `tokens.css` (a test keeps them equal), and the light theme's colours on
@@ -34,7 +34,7 @@ fn css(rgb: u32) -> String {
 }
 
 /// The light theme's colours on white paper and the interface's typeface: a
-/// saved picture's (the web's `PAPER`).
+/// saved picture's.
 pub fn paper(font: &str) -> Palette {
     Palette {
         background: "#ffffff".into(),

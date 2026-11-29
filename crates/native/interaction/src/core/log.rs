@@ -1,5 +1,4 @@
-//! Messages a tool writes for the user, with the web's levels
-//! (`apps/web/src/app/state.ts` `LogLevel`). The traces read the level of
+//! Messages a tool writes for the user, with their levels. The traces read the level of
 //! the newest one (docs/adr/0018: “son iletinin düzeyi”).
 
 /// How a message is meant: the web's `command`, `info`, `success`, `warn`, `error`.

@@ -3,7 +3,7 @@
 use super::*;
 
 /// Several objects: what they share, editable unless one is on a locked
-/// layer, and their totals (the web's `multiSections`).
+/// layer, and their totals.
 pub(super) fn many_sections(
     doc: &Document,
     objects: &[&Entity],

@@ -1,4 +1,4 @@
-//! Çevreleyenden bilgi al (the web's `builtin/infoFromEnclosing.ts`; docs/adr/0200 §3): each target object gets a field
+//! Çevreleyenden bilgi al (docs/adr/0200 §3): each target object gets a field
 //! of the source area its centre is in (a building its parcel's number). Several areas: the first in the drawing's
 //! order, counted and said; none: the target stays as it is, counted and said. The centres and the areas are the core's
 //! (`Merkezi içinde`); one undo step.

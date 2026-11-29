@@ -197,7 +197,7 @@ fn line_type_weight_and_scale_are_the_webs_fields() {
     assert_eq!(color_text(color("#4F8EF7")), "Mavi");
     // An object template's colour that is none of the drawing colours (docs/adr/0176 §3).
     assert_eq!(color_text(color("#7a5c3e")), "#7A5C3E");
-    // Ölçek is the project's: an edit of the drawing, no undo step (the web's).
+    // Ölçek is the project's: an edit of the drawing, no undo step.
     let _ = app.update(Message::RibbonPanel(Event::Scale(2000.0)));
     let doc = app.document.as_ref().expect("a drawing");
     assert_eq!(doc.settings().plot_scale, 2000.0);

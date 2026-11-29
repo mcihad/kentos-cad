@@ -1,6 +1,6 @@
 //! Drawing commands of the product command catalog (docs/adr/0013, 0022,
 //! 0027, 0029): their names, versions and typed input and output. The web's
-//! handlers are TypeScript (`apps/web/src/product`), the desktop's Rust
+//! handlers are TypeScript, the desktop's Rust
 //! (`crates/native/application`); both pass the shared cases in
 //! `fixtures/commands/v1`. Each command has its own input, output and plan
 //! types, even where two look alike: a command's version covers its own

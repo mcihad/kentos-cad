@@ -1,4 +1,4 @@
-//! Öznitelik hesapla (the web's `builtin/calculateField.ts`): writes an expression's value into an attribute of every
+//! Öznitelik hesapla: writes an expression's value into an attribute of every
 //! chosen object, new field or existing. Values are stored as text (attributes are text until typed schemas arrive). A
 //! label that showed the old value follows the new one.
 

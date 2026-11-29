@@ -1,7 +1,6 @@
-//! Opening a cloud project into a drawing (docs/adr/0040), as the web opens
-//! one (apps/web/src/app/cloud/session.ts `open`): its metadata first, then
+//! Opening a cloud project into a drawing (docs/adr/0040): its metadata first, then
 //!
-//! - **a database project:** its objects page by page (the web's 2000), each
+//! - **a database project:** its objects page by page, each
 //!   under the server's id as its persistent id (docs/adr/0026), with the
 //!   server's version of each kept as the base of the changes sent later
 //!   (sync.rs); its block definitions come with the metadata, with their
@@ -29,7 +28,7 @@ use crate::failure::ApiFailure;
 use crate::runtime::run;
 use crate::saving::retrying;
 
-/// Objects asked for at once (the web's page).
+/// Objects asked for at once.
 pub const PAGE: u32 = 2000;
 
 /// A committed revision of a file project.

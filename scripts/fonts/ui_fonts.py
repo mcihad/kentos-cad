@@ -33,7 +33,7 @@ WEB = ROOT / "apps/portal/src/assets/fonts"
 CSS = ROOT / "apps/portal/src/styles/fonts.css"
 OUT = ROOT / "paket/fonts/arayuz"
 
-# The web's families KentOS UI did not carry, and their folders (apps/web/src/app/appearance.ts).
+# The portal's families KentOS UI did not carry, and their folders.
 FAMILIES = {
     "Noto Sans": "noto-sans",
     "Roboto": "roboto",

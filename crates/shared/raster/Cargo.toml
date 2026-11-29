@@ -1,6 +1,6 @@
 [package]
 name = "kentos-raster"
-description = "Raster analysis of KentOS (docs/adr/0231–0236): a raster worked out cell by cell into a new raster or lines, one core for the web's analysis worker (WASM) and the desktop's processing thread"
+description = "Raster analysis of KentOS (docs/adr/0231–0236): a raster worked out cell by cell into a new raster or lines, the desktop's processing thread's core"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

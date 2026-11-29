@@ -1,6 +1,6 @@
 [package]
 name = "kentos-kcad"
-description = "The KentOS project file, .kcad v2 (docs/specs/kcad-v2.md): its container, CBOR profile and document schema; encoder, decoder and sniffer shared by the browser (WASM), the desktop and the server"
+description = "The KentOS project file, .kcad v2 (docs/specs/kcad-v2.md): its container, CBOR profile and document schema; encoder, decoder and sniffer shared by the desktop and the server"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

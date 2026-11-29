@@ -77,7 +77,7 @@ fn msg(event: Event) -> Message {
 }
 
 /// What the window says above the list, each line with its kind, and
-/// whether Birleştir may write (the web's `mergeSummary`).
+/// whether Birleştir may write.
 pub(crate) struct Summary {
     pub ready: bool,
     pub lines: Vec<(Kind, String)>,

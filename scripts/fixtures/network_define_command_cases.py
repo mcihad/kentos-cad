@@ -2,7 +2,7 @@
 their expectations built here from the contract's rules (crates/shared/commands/src/cad_networks.rs: the checks and
 their order, the codes, the paths and the words), without KentOS code. A network that breaks a rule takes its words
 from fixtures/network/v1/rules.json (the contract's, held by Rust and TypeScript). The web
-(apps/web/src/product/fixtures.test.ts), the desktop (crates/native/application/tests/all/fixtures.rs) and Python
+, the desktop (crates/native/application/tests/all/fixtures.rs) and Python
 (python/tests/test_command_cases.py) run them.
 
     python3 scripts/fixtures/network_define_command_cases.py           # writes the file

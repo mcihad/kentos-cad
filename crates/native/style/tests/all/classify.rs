@@ -1,5 +1,5 @@
 //! The layer style window's classes as `fixtures/style/v1/classify.json`
-//! holds them (the web records it, `apps/web/scripts/fixtures/record-classify.test.ts`,
+//! holds them (the web records it,
 //! and checks it in `style/classifyFixture.test.ts`): values and categories,
 //! numeric classes and their counts, ramps, plain symbols, labels, the class
 //! count field and the texts. The desktop's window computes them here.

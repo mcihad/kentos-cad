@@ -137,7 +137,7 @@ impl ExportKind {
     }
 }
 
-/// Which sheets a PDF writes (the web's `PdfScope`).
+/// Which sheets a PDF writes.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum PdfScope {
     /// The sheet in front.
@@ -338,7 +338,7 @@ pub enum Message {
     CloseDialog,
 }
 
-/// The inspector's declination part of a north arrow (design §8a; the web's `northSection`).
+/// The inspector's declination part of a north arrow (design §8a).
 #[derive(Clone, Debug, PartialEq)]
 pub enum NorthMessage {
     /// “Sapmayı elle gir”: on, it starts from the model's value to the minute when nothing was

@@ -3,7 +3,7 @@
 use super::*;
 
 /// A layer another editor removed while this device had an object on it
-/// not sent yet (the web's 88ca558): the layer stays, in its group, and the
+/// not sent yet: the layer stays, in its group, and the
 /// notice counts the object; the next command sends the tree with it over
 /// the server's metadata version, and the object with it.
 #[test]
@@ -147,7 +147,7 @@ fn taking_the_servers_metadata_keeps_a_layer_with_unsent_objects() {
 
 /// Another editor's object on a layer removed here, the removal not sent
 /// yet, waits for it, unsaid; an undo brings the layer and the object comes
-/// at its version (the web's b3c022f).
+/// at its version.
 #[test]
 fn an_object_on_a_layer_removed_here_waits_and_comes_with_the_layer() {
     let mut o = editor();
@@ -254,7 +254,7 @@ fn objects_still_waiting_are_said_by_layer() {
 }
 
 /// The server's guard refused our tree without “Çizim”: someone drew on it
-/// before the removal went (the web's 36d87de). Once the missed events are
+/// before the removal went. Once the missed events are
 /// in, the layer comes back from the server's tree, said once; the guard
 /// alone refused, so its conflict ends, our deletions go and theirs comes.
 #[test]

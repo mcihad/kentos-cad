@@ -207,7 +207,7 @@ impl App {
         ))
     }
 
-    /// “Buluta yükle” (the web's UploadDialog.ts): the workspace, the name,
+    /// “Buluta yükle”: the workspace, the name,
     /// the storage mode for good, the catalog's type, description and tags,
     /// what goes up, and how far it is.
     pub(crate) fn upload_view(&self) -> Element<'_, Message> {

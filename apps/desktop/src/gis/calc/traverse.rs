@@ -1,4 +1,4 @@
-//! Poligon hesabı (the web's `ui/calc/TraverseDialog.ts`, docs/adr/0071):
+//! Poligon hesabı (docs/adr/0071):
 //! from a known point oriented on a known back point, through the measured
 //! angles (kırılma açısı: at each station clockwise from the previous point
 //! to the next) and horizontal leg lengths, to the new points. Bağlı: closed
@@ -171,7 +171,7 @@ fn point_height(model: &Model, text: &str) -> Option<f64> {
 }
 
 /// A known point's name for the table's station rows: the name it was
-/// found by, else `fallback` (the web's `nameOf`).
+/// found by, else `fallback`.
 fn name_of(model: &Model, text: &str, fallback: &str) -> String {
     match resolve_point(model, text) {
         Known::Point { name, .. } if !name.is_empty() => name,
@@ -190,7 +190,7 @@ impl Form {
         self.kind == Kind::Closed || (self.kind == Kind::Connected && self.end_oriented)
     }
 
-    /// The station rows named after the known points (the web's `viewRows`):
+    /// The station rows named after the known points:
     /// the start's, and the end's (the start's again on a closed traverse);
     /// the end station has no leg after it.
     pub fn sync(&mut self, model: &Model) {
@@ -205,7 +205,7 @@ impl Form {
         }
     }
 
-    /// The fields read and computed (the web's `recompute`).
+    /// The fields read and computed.
     /// Docs/adr/4900: the pairs' measured k together, as the window computes them now.
     pub(crate) fn measured(&self, model: &Model) -> Option<kentos_commands::MeasuredRefraction> {
         self.compute(model).result.as_ref().and_then(measured)
@@ -611,7 +611,7 @@ impl Form {
         Some(lines)
     }
 
-    /// What the summary says of a result (the web's `show`); the
+    /// What the summary says of a result; the
     /// misclosures against the project's tolerances (docs/adr/0169 §3).
     fn summary_lines(
         &self,

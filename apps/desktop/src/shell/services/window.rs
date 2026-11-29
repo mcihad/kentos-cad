@@ -1,4 +1,4 @@
-//! Harita servisi (docs/adr/0208 §14; the web's `ui/services/ServiceDialog.ts`):
+//! Harita servisi (docs/adr/0208 §14):
 //! the kinds on the left (Hazır altlıklar, XYZ / TMS, WMS, WMTS, OGC API
 //! Tiles, Vektör karo, ArcGIS REST, Google), on the right the address, the
 //! connection and Bağlan, which reads what the service has

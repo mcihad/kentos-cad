@@ -1,4 +1,4 @@
-//! The catalog's project forms (docs/adr/0112; the web's ProjectForms.ts):
+//! The catalog's project forms (docs/adr/0112):
 //! Proje bilgileri (name, type, description, tags), Kopyasını oluştur (a
 //! copy of the account's, in a workspace it may open projects in) and a new
 //! project in the other storage mode (PostGIS'e aktar, Dosya projesine
@@ -11,11 +11,11 @@
 //!   showed (`@catalog`): a newer one on the server refuses and nothing is
 //!   written. The open database project's new name goes through its
 //!   autosave first, so it cannot conflict with itself; the rest follows
-//!   with the version that rename made (the web's `updateMetadata`). An open
+//!   with the version that rename made. An open
 //!   file project's name is the catalog's: the drawing takes it quietly.
 //! - A copy is shown selected in Projelerim; a converted project is shown
-//!   and opened (the web's `openMade`). The open project's unsent edits go
-//!   before a conversion (the web's `settle`).
+//!   and opened. The open project's unsent edits go
+//!   before a conversion.
 
 use std::collections::BTreeMap;
 
@@ -349,7 +349,7 @@ impl App {
                             name: (!name.is_empty()).then_some(name),
                             tenant_id: tenant,
                         };
-                        // The open project's unsent edits go first (the web's `settle`).
+                        // The open project's unsent edits go first.
                         if self.is_open_project(&p.id) && self.cloud.live.is_some() {
                             self.cloud.settling = Some(Settle::Convert(Box::new((p, input))));
                             return self.flush();
@@ -568,7 +568,7 @@ impl App {
                             Level::Success,
                             plan::converted_line(&made.project.name, &made.objects, convert.to),
                         );
-                        // The new project is shown and opened (the web's `openMade`).
+                        // The new project is shown and opened.
                         self.project_form_show(&made.project.id, true)
                     }
                 }

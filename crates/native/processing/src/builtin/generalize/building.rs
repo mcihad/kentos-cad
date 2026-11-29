@@ -1,4 +1,4 @@
-//! Bina sadeleştir (the web's `building.ts`; docs/adr/0221 §4): Ruas's
+//! Bina sadeleştir (docs/adr/0221 §4): Ruas's
 //! short-edge removal on buildings; a building whose result would grow to
 //! more than twice its area or be invalid stays as it is.
 

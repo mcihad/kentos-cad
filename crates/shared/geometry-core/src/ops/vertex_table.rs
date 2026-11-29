@@ -1,5 +1,4 @@
-//! Köşe tablosu (docs/adr/0172), one for both platforms (the web through
-//! WASM): an object's vertices as table rows, and the table's writes on its
+//! Köşe tablosu (docs/adr/0172): an object's vertices as table rows, and the table's writes on its
 //! paths with their elevations (`elevation::Elevated`, in the order of the
 //! elevations' `paths`: a line's two ends, a polyline, an area's outer ring,
 //! its holes, then each other part's ring and holes). A write gives the new

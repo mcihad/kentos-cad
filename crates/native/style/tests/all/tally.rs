@@ -1,6 +1,5 @@
 //! The layer style window's counts as `fixtures/style/v1/tally.json` holds
-//! them (written by hand; the web checks the same file in
-//! `apps/web/src/ui/style/tally.test.ts`): what each category, class and
+//! them (written by hand): what each category, class and
 //! rule takes of the drawn objects, which categories are shadowed, and how
 //! a field is written in an expression.
 

@@ -1,4 +1,4 @@
-//! Ortak kenarları koruyarak sadeleştir (the web's `coverage.ts`; docs/adr/0221
+//! Ortak kenarları koruyarak sadeleştir (docs/adr/0221
 //! §8): the coverage's edges simplified once each, GEOS's
 //! CoverageSimplifier's way; neighbours keep sharing their edges.
 

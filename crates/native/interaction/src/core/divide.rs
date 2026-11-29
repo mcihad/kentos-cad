@@ -1,7 +1,5 @@
-//! Böl: the web's `DivideTool` (AutoCAD DIVIDE and MEASURE,
-//! `apps/web/src/tools/pathEditTools.ts`) on its edge-picking base, step
-//! for step (docs/adr/0057), with blocks, the step's first distance and the
-//! object's ends (docs/adr/0299):
+//! Böl on its edge-picking base, step for step (docs/adr/0057),
+//! with blocks, the step's first distance and the object's ends (docs/adr/0299):
 //!
 //! - the object is picked by its edge (a line, polyline, closed area, arc,
 //!   circle, ellipse or spline, on any layer); the points to come are shown
@@ -49,7 +47,7 @@ pub const LABEL: &str = "Böl";
 
 /// Most points a division places (and the most a typed part count may ask for).
 const MAX_POINTS: usize = 10_000;
-/// The preview marks the points only up to this many (the web's draw).
+/// The preview marks the points only up to this many.
 const MAX_SHOWN: usize = 2000;
 /// The preview draws the inserts' outlines only up to this many.
 const MAX_INSERTS_SHOWN: usize = 400;
@@ -252,7 +250,7 @@ impl Divide {
 }
 
 impl Tool for Divide {
-    /// An object is picked (the web's `cursor = 'pick'`).
+    /// An object is picked.
     fn cursor(&self) -> Cursor {
         Cursor::Pick
     }
@@ -335,7 +333,7 @@ impl Tool for Divide {
         0
     }
 
-    /// The object is picked by its edge: no snaps (the web's `EdgePickTool`).
+    /// The object is picked by its edge: no snaps.
     fn snaps(&self) -> bool {
         false
     }

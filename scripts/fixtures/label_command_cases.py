@@ -1,7 +1,7 @@
 """Writes fixtures/commands/v1/cad.layers.labels.json and cad.labels.pin.json: the shared cases of the label engine's
 commands (docs/adr/0212 §5), their expectations built here from the contract's rules (crates/shared/contracts/src/
 cad_labels.rs and labels.rs: the checks and their order, the codes, the paths and the words; the steps' names), without
-KentOS code. The web (apps/web/src/product/fixtures.test.ts), the desktop (crates/native/application/tests/all/
+KentOS code. The desktop (crates/native/application/tests/all/
 fixtures.rs) and Python (python/tests/test_command_cases.py) run them.
 
     python3 scripts/fixtures/label_command_cases.py           # writes the files

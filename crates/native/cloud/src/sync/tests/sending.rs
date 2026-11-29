@@ -323,7 +323,7 @@ fn many_objects_go_in_batches() {
 /// A layer removed with more objects than a command takes (Katmanlar →
 /// Sil): the deletions go first, the tree with the last of them, since the
 /// server keeps a layer that still holds an object; a new object on a layer
-/// the tree adds goes with the tree (the web's `leavingObjects`).
+/// the tree adds goes with the tree.
 #[test]
 fn a_removed_layer_goes_after_its_objects() {
     let mut o = editor();

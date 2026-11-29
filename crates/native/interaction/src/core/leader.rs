@@ -1,5 +1,5 @@
 //! Kılavuz (docs/adr/0146 §7): the web's `LeaderTool`
-//! (`apps/web/src/tools/leaderTool.ts`) on its `PointInputTool` base, step for step:
+//! on its `PointInputTool` base, step for step:
 //!
 //! - the first click (or typed point) is the arrow's tip, the next ones its
 //!   vertices; Enter or a right click ends them, and a text field opens past
@@ -165,7 +165,7 @@ pub fn arrow_icon(a: Option<LeaderArrow>) -> &'static str {
 }
 
 /// The arrowhead a typed name or label is, with or without the Turkish
-/// marks and spaces; none when it names none (the web's `leaderArrowFromName`).
+/// marks and spaces; none when it names none.
 pub fn arrow_from_name(typed: &str) -> Option<Option<LeaderArrow>> {
     let folded = fold_name(typed);
     ARROWS
@@ -307,7 +307,7 @@ impl Leader {
         true
     }
 
-    /// A point given (the web's `accept`, then `onPoint`).
+    /// A point given.
     fn accept(&mut self, p: Vec2, cx: &mut Context<'_>) {
         points::echo(p, cx);
         if self.pts.is_empty() {
@@ -397,7 +397,7 @@ impl Leader {
 }
 
 impl Tool for Leader {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }

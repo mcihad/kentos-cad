@@ -2,8 +2,8 @@
 //! nearest targets, `k` of them or all, within a distance or not, edge to
 //! edge or centre to centre; and the areas' neighbours with the boundary
 //! they share and whether their insides overlap. A run builds a store of
-//! the objects it reads, in the page and in the processing worker alike
-//! (`apps/web/src/processing/geometry.ts`), and the desktop's run does the
+//! the objects it reads, in the page and in the processing worker alike,
+//! and the desktop's run does the
 //! same (`RunGeometry`), so both run this code. Targets are found in a tree
 //! of their own, searched best first; neighbours by the store's index.
 

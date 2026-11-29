@@ -1,4 +1,4 @@
-//! What Kenar eşleme does to the app (the web's `EdgematchDialog.ts`): its
+//! What Kenar eşleme does to the app: its
 //! controls, Sınır shown on the drawing, a link looked at (Göster), and
 //! Uygula through `cad.entities.edit`.
 
@@ -44,7 +44,7 @@ impl App {
     }
 
     /// Sahneden seç for Sınır: the window steps aside, one line, polyline or
-    /// area is picked on the drawing, the window comes back (the web's `pickBorder`).
+    /// area is picked on the drawing, the window comes back.
     fn edgematch_pick_border(&mut self) {
         if self.document.is_none() {
             return;
@@ -83,7 +83,7 @@ impl App {
     }
 
     /// Göster: the window steps aside, the link's two lines are selected and
-    /// the view goes to it; a click, Enter or Esc brings the window back (the web's `show`).
+    /// the view goes to it; a click, Enter or Esc brings the window back.
     fn edgematch_show(&mut self, row: usize) {
         let form = &self.gis.calc.edgematch;
         let Some(l) = form.found.as_ref().and_then(|f| f.links.get(row)) else {
@@ -136,7 +136,7 @@ impl App {
         }
     }
 
-    /// Uygula (the web's `write`): the used links through
+    /// Uygula: the used links through
     /// `cad.entities.edit` as one undo step (Kenar eşle); the lines put
     /// right are selected; the window closes. A refusal stays in the window.
     fn edgematch_apply(&mut self) {

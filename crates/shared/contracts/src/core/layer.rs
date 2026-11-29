@@ -1,4 +1,4 @@
-//! The layer tree and its simple look (`LayerNode`, `LayerStyle` in `apps/web/src/model/layers.ts`).
+//! The layer tree and its simple look (`LayerNode`, `LayerStyle`).
 
 use serde::{Deserialize, Serialize};
 #[cfg(feature = "ts")]
@@ -247,7 +247,7 @@ impl Default for LabelStyle {
 }
 
 /// The label style of an object whose layer has none, by its kind: the
-/// web's `DEFAULT_LABELS` (apps/web/src/model/labelDefaults.ts); the desktop
+/// web's `DEFAULT_LABELS`; the desktop
 /// app's tests hold the two to each other (labels.rs). The drawing's labels,
 /// Etiketleri yazıya çevir and the linked texts the documents keep with
 /// their objects (docs/adr/0175 §4) read it.

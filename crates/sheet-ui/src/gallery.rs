@@ -97,7 +97,7 @@ impl std::fmt::Display for Source {
     }
 }
 
-/// Whether a section has its cards, and why not (the web's `ProviderState`).
+/// Whether a section has its cards, and why not.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum State {
     Ready,
@@ -225,7 +225,7 @@ pub struct CardView {
     pub badges: Vec<Badge>,
 }
 
-/// How a card stands with the project (the web's `FIT_LABEL`).
+/// How a card stands with the project.
 fn fit_label(f: TemplateFit) -> &'static str {
     match f {
         TemplateFit::ProjectType => "İşin türüne uygun",
@@ -301,7 +301,7 @@ fn type_label(t: ProjectType) -> &'static str {
     }
 }
 
-/// A template's layouts (design §3.2a): each with the papers it is for (the web's `layoutsOf`).
+/// A template's layouts (design §3.2a): each with the papers it is for.
 fn layouts_of(t: &Template) -> String {
     let vs = &t.sheet.variants;
     if vs.is_empty() {
@@ -319,7 +319,7 @@ fn layouts_of(t: &Template) -> String {
         .join("\n")
 }
 
-/// A layout's condition (the web's `conditionText`): “Yatay; genişlik en çok 420 mm”.
+/// A layout's condition: “Yatay; genişlik en çok 420 mm”.
 fn condition_text(w: &kentos_sheet::model::VariantCondition) -> String {
     let mm = |um: i32| kentos_geometry_core::display::fixed(f64::from(um) / 1000.0, 0);
     let mut parts = vec![
@@ -342,7 +342,7 @@ fn condition_text(w: &kentos_sheet::model::VariantCondition) -> String {
     parts.join("; ")
 }
 
-/// Where a template is kept, and the account's place in it (the web's `cloudText`).
+/// Where a template is kept, and the account's place in it.
 fn where_text(c: &Card<'_>) -> String {
     match c.source {
         CardSource::System => "Uygulamayla gelir; web ve masaüstünde aynı.".to_owned(),
@@ -1158,7 +1158,7 @@ impl Designer {
         painter: Painter<'a>,
     ) -> Element<'a, Message> {
         let gm = Message::Gallery;
-        // As large as the window lets it be (the web's: the viewport less a margin).
+        // As large as the window lets it be.
         let base: Element<'a, Message> = responsive(move |room| {
             overlay::modal(
                 self.gallery_view(g, painter.clone(), Fitted::of(room)),
@@ -1465,7 +1465,7 @@ impl Designer {
                                 .unwrap_or_default(),
                             category_label(&c.template.meta.category)
                         );
-                        // Three to a row, each a third of the list's width (the web's grid).
+                        // Three to a row, each a third of the list's width.
                         let card = column![
                             container(thumb_fill(g, c.id, &painter, 124.0))
                                 .width(Fill)
@@ -1632,7 +1632,7 @@ impl Designer {
             } else {
                 style::button::secondary
             });
-            // The reason it cannot run now, under what it does (the web's tooltip note).
+            // The reason it cannot run now, under what it does.
             let t = Tip::new(v.label).body(match v.reason {
                 Some(reason) => format!("{}\n{reason}", a.tip()),
                 None => a.tip().to_owned(),

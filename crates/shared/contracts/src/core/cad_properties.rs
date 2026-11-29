@@ -3,7 +3,7 @@
 //! line weight, symbol, GIS attributes and label — set for objects named by their
 //! persistent ids, as one undo step. Öznitelikler's Katman, Renk, Kalınlık and Sembol
 //! rows and its attribute rows, Sembol ver and Sembolü kaldır write through
-//! it on the web (`apps/web/src/product`) and on the desktop
+//! it on the web and on the desktop
 //! (`crates/native/application`); both pass the shared cases in
 //! `fixtures/commands/v1`.
 //!

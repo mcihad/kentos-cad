@@ -14,7 +14,7 @@ pub struct Counts {
 }
 
 /// The layers of `nodes` the drawing has not, added under `parent`, and the
-/// looks of those it has, in the open group (the web's `putLayersAndBlocks`).
+/// looks of those it has, in the open group.
 pub fn put_nodes(
     model: &mut kentos_domain::Document,
     nodes: &[LayerNode],

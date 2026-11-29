@@ -2,11 +2,9 @@
 //!
 //!     cargo test --release -p kentos-formats --test all workbook_timing -- --ignored --nocapture
 //!
-//! A table of 100 000 rows and 10 columns (three texts, four numbers, a date,
-//! a yes or no and a column of no kind) written as XLSX, ODS and CSV; a sheet
-//! of 250 000 rows and the same columns, İşlemler's most, written once in each
-//! workbook and read back within İşlemler's limits. The web runs the same
-//! through WASM (apps/web/scripts/perf/workbook.test.ts).
+//! A table of 100 000 rows and 10 columns (three texts, four numbers, a date, a yes or no and a column of no kind)
+//! written as XLSX, ODS and CSV; a sheet of 250 000 rows and the same columns, İşlemler's most, written once in each
+//! workbook and read back within İşlemler's limits.
 
 use std::time::Instant;
 

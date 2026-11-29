@@ -5,11 +5,8 @@ which objects of a layer the table shows and in what order.
     python3 scripts/fixtures/feature_table_cases.py           # writes the file
     python3 scripts/fixtures/feature_table_cases.py --check   # writes nothing; compares
 
-Writes fixtures/feature-table/v1/cases.json from the rules alone, with
-Python's standard library and no KentOS code. The geometry core
-(`ops::feature_table`; crates/shared/geometry-core/tests/all/feature_table.rs)
-and the web through its WASM (apps/web/src/wasm/featureTable.wasm.test.ts)
-give the same rows.
+Writes fixtures/feature-table/v1/cases.json from the rules alone, with Python's standard library and no KentOS code. The
+geometry core (`ops::feature_table`; crates/shared/geometry-core/tests/all/feature_table.rs) give the same rows.
 
 A row is an object of the layer, in the drawing's order: its cells (one per
 column: the text it shows and, when its value is there and keeps its field's

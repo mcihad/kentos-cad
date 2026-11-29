@@ -1,4 +1,4 @@
-//! The drawing's marker shapes (the web's `canvasShapes.ts`), y up: a
+//! The drawing's marker shapes, y up: a
 //! named shape as a tiny-skia path (what the renderer's atlas fills and
 //! strokes) and as polylines (what a PDF writes, docs/adr/0252). Pure: no
 //! GPU, no window; the renderer and the plotter share it.

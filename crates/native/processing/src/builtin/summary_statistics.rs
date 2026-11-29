@@ -1,4 +1,4 @@
-//! Özet istatistik (the web's `builtin/summaryStatistics.ts`; docs/adr/0200 §5): a field's figures over the objects,
+//! Özet istatistik (docs/adr/0200 §5): a field's figures over the objects,
 //! group by group when a grouping field is given: how many objects, how many values read as numbers, the sum, mean,
 //! least, most and the sample standard deviation. The table is the core's (`ops::statistics::summarize`); the dialog
 //! shows it after the run with Panoya kopyala and CSV olarak kaydet. Edits nothing.

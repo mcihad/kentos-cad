@@ -3,7 +3,7 @@
 //! and its map's vectors in layers, a geographic viewport per map frame,
 //! and the same bytes every time. The golden digest in
 //! `fixtures/sheet/v1/pdf/ifraz.json` holds the file (`KENTOS_WRITE_SHEET=1`
-//! rewrites it); `smoke.mjs` holds the WASM package to the same digest.
+//! rewrites it).
 //! `pdf_files` (ignored) writes the files the acceptance tools read into
 //! `.run/shots/sheet-pdf`.
 
@@ -500,7 +500,7 @@ fn the_ifraz_pdf_is_the_golden_one() {
     let file = dir.join("ifraz.json");
     if writing() {
         std::fs::create_dir_all(&dir).unwrap();
-        // What the WASM package is given: the book and the inputs without the faces' bytes.
+        // The book and the inputs without the faces' bytes.
         let mut light = inputs.clone();
         light.fonts.iter_mut().for_each(|f| f.data.clear());
         std::fs::write(
@@ -573,7 +573,7 @@ fn pdf_files() {
     println!("{}", file.display());
 }
 
-/// A sheet's export file name (`display::export_name`, WASM `exportName`): the default template
+/// A sheet's export file name (`display::export_name`): the default template
 /// writes the sheet's name, a template reads the sheet's values, a missing one is its mark, a
 /// fixed name is kept, an empty one is the sheet's name.
 #[test]

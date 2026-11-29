@@ -1,5 +1,5 @@
 //! Sending a database project's changes (docs/adr/0026, 0040): the web's
-//! tracker and autosave (apps/web/src/app/cloud/tracker.ts, sync.ts) as a
+//! tracker and autosave as a
 //! state the desktop drives with its own timers and messages.
 //!
 //! - **What the server has** of every object is kept: its version and its
@@ -41,13 +41,13 @@ use crate::failure::ApiFailure;
 use crate::open::{Opened, Source};
 use crate::saving::envelope;
 
-/// Objects in one command at most (the web's).
+/// Objects in one command at most.
 pub const BATCH: usize = 2000;
 
 /// The expected-version key of the project's metadata.
 pub const PROJECT_KEY: &str = "@project";
 
-/// Where the autosave stands (the web's `SaveState`).
+/// Where the autosave stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SaveState {
     /// The server has everything.
@@ -499,7 +499,7 @@ impl ProjectSync {
 
     /// When `tree` drops nodes the server's tree has: the objects waiting to
     /// be sent whose change the server must have before or with that tree,
-    /// in id order (the web's `leavingObjects`). They are every deletion (a
+    /// in id order. They are every deletion (a
     /// deletion never needs the new tree) and every change of an object the
     /// server holds on a dropped layer. Empty when the tree drops nothing.
     fn leaving(&self, doc: &Document, tree: &[LayerNode]) -> BTreeSet<Uuid> {

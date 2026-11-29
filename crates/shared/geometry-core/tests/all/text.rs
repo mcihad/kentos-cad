@@ -1,9 +1,6 @@
-//! A text's editing rules (docs/adr/0145 §3, §6) against the shared cases
-//! (fixtures/text/v1, written from the rules by scripts/fixtures/text_cases.py):
-//! Artır's next number, Bul ve değiştir's matching, Okunur yap's turn and
-//! the point a new alignment gives,
-//! through the core's call table, as the web calls them through WASM
-//! (apps/web/src/model/textEdit.test.ts).
+//! A text's editing rules (docs/adr/0145 §3, §6) against the shared cases (fixtures/text/v1, written from the rules by
+//! scripts/fixtures/text_cases.py): Artır's next number, Bul ve değiştir's matching, Okunur yap's turn and the point a
+//! new alignment gives, through the core's call table.
 
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]

@@ -18,7 +18,7 @@ use crate::catalog::catalog;
 use crate::settings_sections::Section;
 
 /// The kinds' commands and the settings they turn, in the menu's order:
-/// the one-shot menu's, then the additions (the web's `KINDS`).
+/// the one-shot menu's, then the additions.
 const KINDS: [(&str, &str); 13] = [
     ("draft.snap.endpoint", "snap.endpoint"),
     ("draft.snap.midpoint", "snap.midpoint"),
@@ -38,7 +38,7 @@ const KINDS: [(&str, &str); 13] = [
 /// Çizilmekte olan nesneye's command and setting (§3).
 const SELF: (&str, &str) = ("draft.snap.self", "snap.self");
 
-/// Karelaj's usual spacings, metres: the same east and north (the web's `GRID_SPACINGS`).
+/// Karelaj's usual spacings, metres: the same east and north.
 pub(crate) const GRID_SPACINGS: [f64; 10] =
     [0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0];
 
@@ -60,7 +60,7 @@ pub(crate) fn setting(id: &str) -> Option<&'static str> {
         .map(|(_, key)| *key)
 }
 
-/// A spacing as set, not to the drawing's decimals: “0.25 m”, “1 m” (the web's `spacing`).
+/// A spacing as set, not to the drawing's decimals: “0.25 m”, “1 m”.
 pub(crate) fn spacing(v: f64) -> String {
     format!("{v} m")
 }
@@ -110,7 +110,7 @@ impl App {
         })
     }
 
-    /// The Kenet cell's right-click menu (the web's `snapMenu`). The kinds
+    /// The Kenet cell's right-click menu. The kinds
     /// and Çizilmekte olan nesneye are ticked one after another: the menu
     /// stays open (docs/adr/0187 §5's checklist).
     pub(crate) fn snap_cell_menu(&self) -> Menu<Message> {

@@ -1,5 +1,5 @@
 //! The tabs under the drawing and the status bar's cells while a sheet is in
-//! front (design §11; the web's `SheetTabs` and `statusCells`): where the
+//! front (design §11): where the
 //! pointer is on the paper (Sol, Üst in millimetres: X and Y are ground
 //! coordinates in KentOS), the chosen items' size, the zoom, which sheet of
 //! how many, and the preflight. They stand where the drawing's cells were.
@@ -24,7 +24,7 @@ pub fn model_name(workspace: Option<kentos_contracts::Workspace>) -> &'static st
     }
 }
 
-/// Millimetres with one decimal, by the display rule (ADR 0149: a point, as the web's `fixed`).
+/// Millimetres with one decimal, by the display rule (ADR 0149: a point).
 fn mm1(um: f64) -> String {
     kentos_geometry_core::display::fixed(um / 1000.0, 1)
 }
@@ -52,7 +52,7 @@ impl Designer {
             self.book
                 .sheets
                 .iter()
-                // A dot where the sheet's template has a newer revision (the web's tab).
+                // A dot where the sheet's template has a newer revision.
                 .map(|s| {
                     Tab::new(s.listed_name().into_owned())
                         .icon(icons::LAYOUT)

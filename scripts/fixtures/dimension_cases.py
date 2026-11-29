@@ -1,13 +1,10 @@
 #!/usr/bin/env python3
 """Independent reference of the new dimensions' layout (docs/adr/0147 §2).
 
-Writes fixtures/dimension/v1/layout.json from the rules alone, with Python's
-standard library and no KentOS code: for each dimension, its lines, where its
-value stands and how it turns, the value, its unit and prefix, and the grip
-that moves it. The geometry core (`geom::dimension::layout_dimension`) must
-give the same within 1e-9 m on both platforms
-(crates/shared/geometry-core/tests/dimension_layout.rs; the web through its
-WASM).
+Writes fixtures/dimension/v1/layout.json from the rules alone, with Python's standard library and no KentOS code: for
+each dimension, its lines, where its value stands and how it turns, the value, its unit and prefix, and the grip that
+moves it. The geometry core (`geom::dimension::layout_dimension`) must give the same within 1e-9 m on both platforms
+(crates/shared/geometry-core/tests/dimension_layout.rs;).
 
 Every length is in the value's height h; g = h/2 is the gap. As every
 dimension:

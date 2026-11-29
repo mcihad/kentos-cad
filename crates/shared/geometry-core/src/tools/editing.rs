@@ -1,5 +1,5 @@
 //! The modify, corner and dimension tools' constructions
-//! (`apps/web/src/tools/modifyTools.ts`, `arrangeTools.ts`, `cornerTools.ts`,
+//! (`arrangeTools.ts`, `cornerTools.ts`,
 //! `dimensionTool.ts`): rotation and scale parameters, rectangular and polar
 //! array and align transforms, the corner a fillet or chamfer works on and
 //! its pieces, and the arms of angular and radial dimensions — what those
@@ -597,7 +597,7 @@ fn part_points(e: &Shape) -> &[Vec2] {
     }
 }
 
-/// The corner at outer vertex `index` of a path (the web's `pathCorner`),
+/// The corner at outer vertex `index` of a path,
 /// an area's vertices counted part after part (docs/adr/0143): none past the
 /// last vertex, at an open path's end, beside an arc or on a straight run.
 pub fn path_corner_at(e: &Shape, index: usize) -> Option<CornerGeom> {

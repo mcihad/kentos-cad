@@ -1,8 +1,7 @@
 //! Sheet layouts, pafta düzeni (docs/sheet/design.md): everything about a
-//! sheet that is computed is computed here, once, for the web (through
-//! `kentos-sheet-wasm`) and the desktop (directly); the platforms only paint.
+//! sheet that is computed is computed here, once; the desktop only paints.
 #![forbid(unsafe_code)]
-// User data must never crash the core (a panic traps the WASM module).
+// User data must never crash the core (a panic stops the program).
 #![cfg_attr(
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)

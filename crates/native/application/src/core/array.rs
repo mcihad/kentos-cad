@@ -1,8 +1,6 @@
-//! `cad.entities.array` v1 (docs/adr/0047): copies of objects named by their
-//! persistent ids laid out in rows and columns, or around a centre, as one
-//! undo step. The desktop's handler over the native document; the web's is
-//! `apps/web/src/product/entitiesArray.ts`. Both pass the shared cases in
-//! `fixtures/commands/v1/cad.entities.array.json`.
+//! `cad.entities.array` v1 (docs/adr/0047): copies of objects named by their persistent ids laid out in rows and
+//! columns, or around a centre, as one undo step. The desktop's handler over the native document. It passes the shared
+//! cases in `fixtures/commands/v1/cad.entities.array.json`.
 //!
 //! The array tools (Dizi, Kutupsal dizi) make the selection explicit here
 //! (TODOS.md CMD-07): they give the selected objects' ids. The layout is the

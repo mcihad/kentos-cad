@@ -1,6 +1,6 @@
 //! A leader's layout (docs/adr/0146 §2): where its arrowhead, its landing
 //! and its note go, every length in the note's height. One function for
-//! both platforms (the web through its WASM, `leaderLayout`);
+//! both platforms;
 //! scripts/fixtures/leader_cases.py is its independent reference
 //! (fixtures/leader/v1/layout.json).
 

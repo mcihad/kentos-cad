@@ -343,7 +343,7 @@ impl App {
                     .style(style::button::navigation(*section == current)),
                 )
             });
-        // Where these settings are kept (the web's scope box).
+        // Where these settings are kept.
         let scope = container(
             row![
                 icon(Icon::Properties).size(16.0),
@@ -576,7 +576,7 @@ impl App {
                 ),
             )
             .help(Fields::help("newProjects.srid"));
-        // The open project keeps its own system: said, with the way to it (the web's).
+        // The open project keeps its own system: said, with the way to it.
         if let Some(doc) = &self.document {
             let name = crate::crs::project_title(doc.settings());
             form = form

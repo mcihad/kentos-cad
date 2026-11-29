@@ -1,4 +1,4 @@
-//! En yakın tesis (the web's `builtin/network/closestFacility.ts`; docs/adr/0209 §7): for each incident the `count`
+//! En yakın tesis (docs/adr/0209 §7): for each incident the `count`
 //! cheapest facilities along the network, within an upper bound when one is given; from the incident to the facility or
 //! the other way. Each way is written to the output layer as a polyline with its incident, facility, rank and costs;
 //! the same rows are the table. Equal costs: the facility first in the list first.

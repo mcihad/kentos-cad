@@ -1,5 +1,5 @@
-//! Vektör oturtma's solution (docs/adr/0156 §2–§3), one for both platforms
-//! (the web through WASM): the Helmert, affine or projective transform that
+//! Vektör oturtma's solution (docs/adr/0156 §2–§3), one for both platforms:
+//! the Helmert, affine or projective transform that
 //! best carries the used pairs' sources onto their targets, worked out in the
 //! pairs' centred frames; every pair's residual and m0. The independent
 //! reference is `scripts/fixtures/fit_cases.py` (exact fractions).

@@ -213,7 +213,7 @@ impl App {
         ])
     }
 
-    /// Öznitelik değerleri (the web's `openAttributeValuesDialog`).
+    /// Öznitelik değerleri.
     pub(crate) fn attribute_values_view(&self) -> Element<'_, Message> {
         let Some(w) = &self.gis.attribute_values else {
             return text("").into();

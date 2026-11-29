@@ -1,4 +1,4 @@
-//! The layer tree (`LayerStore` in apps/web/src/model/layers.ts): groups and
+//! The layer tree: groups and
 //! layers, their visibility, lock and fold, and the active layer.
 //!
 //! Visibility and lock are inherited: a layer is shown only when it and every
@@ -21,14 +21,14 @@ pub struct LayerTree {
     /// resolves to its last node in tree order, as the web's index does.
     paths: HashMap<String, Vec<usize>>,
     /// The number in the last `layer-N` id given or read: new layers count on
-    /// from it, so an id is never given twice (the web's `uid`).
+    /// from it, so an id is never given twice.
     counter: u64,
     /// The nodes the last Katmanı yalıt hid (docs/adr/0311 §2): the
     /// session's, never the file's; Yalıtımı kaldır shows them again.
     isolated: Vec<String>,
 }
 
-/// A layer or group to add (the web's `LayerInit` for `CadDocument.addLayer`).
+/// A layer or group to add.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NewLayer {
     /// The node's id (an import's `import-parsel`); the document refuses one
@@ -116,7 +116,7 @@ impl NewLayer {
     }
 }
 
-/// A new node's style when none is given (the web's `defaultStyle`).
+/// A new node's style when none is given.
 pub fn default_style() -> LayerStyle {
     LayerStyle {
         line_pattern: None,
@@ -141,7 +141,7 @@ fn counted(id: &str) -> Option<u64> {
 
 impl LayerTree {
     /// A tree read from a file. The active layer is kept when it is a layer,
-    /// else the first layer is active (web: `LayerStore.reset`).
+    /// else the first layer is active.
     pub(crate) fn new(roots: Vec<LayerNode>, active: &str) -> Self {
         let mut paths = HashMap::new();
         index(&roots, &mut Vec::new(), &mut paths);
@@ -184,7 +184,7 @@ impl LayerTree {
         node(&self.roots, path.get(..path.len().checked_sub(1)?)?)
     }
 
-    /// A node's names from the top of the tree down (the web's `path`):
+    /// A node's names from the top of the tree down:
     /// “Kadastro / Parsel”; empty for an unknown id.
     pub fn path(&self, id: &str) -> String {
         let Some(path) = self.paths.get(id) else {
@@ -205,7 +205,7 @@ impl LayerTree {
     }
 
     /// The layers under a node, in tree order: the node itself when it is a
-    /// layer (the web's `leavesOf`); none for an unknown id.
+    /// layer; none for an unknown id.
     pub fn leaves_of(&self, id: &str) -> Vec<&LayerNode> {
         let mut out = Vec::new();
         if let Some(node) = self.get(id) {
@@ -215,7 +215,7 @@ impl LayerTree {
     }
 
     /// Where a node sits: its group (none at the top of the tree) and its
-    /// place among the group's nodes (the web's `placeOf`).
+    /// place among the group's nodes.
     pub fn place_of(&self, id: &str) -> Option<(Option<String>, usize)> {
         let (&index, above) = self.paths.get(id)?.split_last()?;
         Some((
@@ -486,7 +486,7 @@ impl LayerTree {
     }
 
     /// Shows the node, the groups above it and everything below it; hides the
-    /// rest. An unknown id changes nothing (the web hides every node then).
+    /// rest. An unknown id changes nothing.
     pub(crate) fn isolate(&mut self, id: &str) -> bool {
         let Some(target) = self.paths.get(id).cloned() else {
             return false;
@@ -606,7 +606,7 @@ impl LayerTree {
     /// Puts a node where `detach` took it from (undo), or where the
     /// document's `add_layer` puts a new one: a copy of it with its
     /// children, flags and style, at `index` in `parent` (or last there); a
-    /// group that is gone puts it at the top (the web's `attach`). A node
+    /// group that is gone puts it at the top. A node
     /// whose id the tree already has is not put in twice.
     pub(crate) fn attach(&mut self, node: &LayerNode, parent: Option<&str>, index: usize) {
         if self.paths.contains_key(&node.id) {
@@ -787,7 +787,7 @@ impl LayerTree {
 
     /// A node as the document's `add_layer` makes it, not yet in the tree:
     /// open, with no children, its id the given one (the counter kept ahead
-    /// of a `layer-N`) or the next `layer-N` (the web's `LayerStore.make`).
+    /// of a `layer-N`) or the next `layer-N`.
     pub(crate) fn make(&mut self, new: NewLayer) -> LayerNode {
         let id = match new.id {
             Some(id) => {

@@ -1,6 +1,6 @@
 //! A layer of the drawing through the style engine whole (docs/STYLE.md §6,
 //! docs/adr/0090), as the drawing area's scene and a sheet's map frame build
-//! it (the web's app/sheet/mapFrames.ts `styleAt` and `buildStyledLayer`):
+//! it:
 //! the look every layer's build depends on, the shown layers bottom first,
 //! and one layer built at a map's scale on a palette. The desktop's scene
 //! keeps its cache over these; the headless host's PDF builds the same
@@ -370,7 +370,7 @@ pub fn build_whole(
 
 static SHEET_MADE: AtomicU64 = AtomicU64::new(0);
 
-/// A layer's build on a sheet's map (the web's `layerStyleAt`): a view-dependent renderer's
+/// A layer's build on a sheet's map: a view-dependent renderer's
 /// (docs/adr/0213 §3) at the paper's CSS px per ground metre (96 dpi over the scale), a heat map's
 /// picture under a key of its own.
 fn sheet_frame(node: &LayerNode, scale: f64) -> Option<(f64, String)> {

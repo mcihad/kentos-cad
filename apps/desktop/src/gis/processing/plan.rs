@@ -17,9 +17,9 @@ use kentos_processing::{Issue, Target, WORKER_THRESHOLD};
 
 use super::RunStatus;
 
-/// A run in the window's own thread (the web's `running.here`).
+/// A run in the window's own thread.
 pub const RUNNING_HERE: &str = "Çalışıyor…";
-/// A run on another thread (the web's `running.worker`, in the desktop's words).
+/// A run on another thread.
 pub const RUNNING_BACKGROUND: &str = "Arka planda çalışıyor; Durdur ile durdurabilirsiniz.";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -195,7 +195,7 @@ pub fn footer_at(status: &RunStatus, server: bool) -> Footer {
     }
 }
 
-/// Where a run goes: Otomatik or one place (the web's `TargetChoice`).
+/// Where a run goes: Otomatik or one place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Choice {
     Auto,
@@ -203,7 +203,7 @@ pub enum Choice {
 }
 
 impl Choice {
-    /// The stored id (`islemler.json`, the web's): "auto" or a place's.
+    /// The stored id (`islemler.json`): "auto" or a place's.
     pub fn id(self) -> &'static str {
         match self {
             Choice::Auto => "auto",
@@ -245,7 +245,7 @@ pub fn target_short(t: Target) -> &'static str {
     }
 }
 
-/// Under Otomatik: when it sends a job to the background (the web's rule).
+/// Under Otomatik: when it sends a job to the background.
 /// The web adds that the page does not freeze; here the result is still
 /// written on the UI thread (docs/adr/0125), so the line says only where
 /// the work is done.
@@ -261,7 +261,7 @@ pub enum ServerPlace {
     Off(String),
 }
 
-/// What the window knows of the places (the web's `TargetsInput`).
+/// What the window knows of the places.
 pub struct Targets {
     /// The places the tool names, in its order.
     pub declared: Vec<Target>,
@@ -284,7 +284,7 @@ pub struct TargetOption {
     pub checked: bool,
 }
 
-/// Where Otomatik sends a job of `size` objects (the web's `executorFor`):
+/// Where Otomatik sends a job of `size` objects:
 /// the background from [`WORKER_THRESHOLD`] objects when the tool may go
 /// there, else the tool's first place here.
 pub fn auto_target(available: &[Target], size: usize) -> Option<Target> {

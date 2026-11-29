@@ -1,5 +1,4 @@
-//! Delikler (docs/adr/0173 §5), one for both platforms (the web through
-//! WASM): a hole added to an area part, a hole removed, a hole's ring for
+//! Delikler (docs/adr/0173 §5): a hole added to an area part, a hole removed, a hole's ring for
 //! the area that fills it. A ring wholly inside a part's outer ring, meeting
 //! none of its holes, is added as drawn; one that meets or covers holes
 //! merges with them (the part less the ring, on the overlay engine). The

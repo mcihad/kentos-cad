@@ -1,5 +1,5 @@
 //! Pictures of Sembol tasarımcısı for the owner (docs/adr/0094), in the
-//! states of the web's pictures (`apps/web/scripts/e2e/out/shots/symboldesigner`):
+//! states of the web's pictures:
 //! every layer type's form, Katman ekle's menu, a marker's layer, an
 //! expression, a symbol of the library, a layer style's symbol, the sample
 //! with a hole and the question on closing; dark and light at 1440×900 and

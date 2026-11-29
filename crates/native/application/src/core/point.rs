@@ -1,7 +1,5 @@
-//! `cad.point.create` v1 (docs/adr/0032): one point object on a named layer,
-//! as one undo step. The desktop's handler over the native document; the
-//! web's is `apps/web/src/product/pointCreate.ts`. Both pass the shared cases
-//! in `fixtures/commands/v1/cad.point.create.json`.
+//! `cad.point.create` v1 (docs/adr/0032): one point object on a named layer, as one undo step. The desktop's handler
+//! over the native document. It passes the shared cases in `fixtures/commands/v1/cad.point.create.json`.
 //!
 //! The point tool calls it once per point it places. Its elevation and the
 //! text beside it are optional (the spot elevation tool writes both). With

@@ -1,6 +1,6 @@
-//! Hizala: the web's `AlignTool` (`apps/web/src/tools/arrangeTools.ts`) on
+//! Hizala: the web's `AlignTool` on
 //! its `SelectionFirstTool` base ([`crate::modify`]), step for step
-//! (docs/adr/0047), AutoCAD's ALIGN:
+//! (docs/adr/0047):
 //!
 //! - the objects, then the first source point and the first target point: a
 //!   confirm here only moves the objects, the one onto the other;
@@ -37,7 +37,7 @@ pub const LABEL: &str = "Hizala";
 pub struct Align {
     /// Source, target, source, target, as far as given.
     pts: Vec<Vec2>,
-    /// Ölçekle, as the session remembers it (the web's `AlignTool.scale`), seen at every event.
+    /// Ölçekle, as the session remembers it, seen at every event.
     scale: bool,
 }
 
@@ -142,7 +142,7 @@ impl Stages for Align {
     }
 
     fn point(&mut self, p: Vec2, cx: &mut Context<'_>) -> Flow {
-        // A source point on the target just given is let go (the web's `point`).
+        // A source point on the target just given is let go.
         if let Some(last) = self.pts.last()
             && dist(*last, p) < SAME
             && self.pts.len().is_multiple_of(2)

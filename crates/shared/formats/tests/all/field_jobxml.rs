@@ -1,9 +1,6 @@
-//! The Trimble JobXML field book (docs/adr/0169 §1) against
-//! fixtures/field/v1/jobxml.json (scripts/fixtures/field_jobxml_cases.py,
-//! from Trimble's schema alone, read with Python's own XML parser): the
-//! FieldBook's stations, targets and raw readings, the records not read
-//! with the same words. The web runs the same file through WASM
-//! (`apps/web/src/io/formats.wasm.test.ts`).
+//! The Trimble JobXML field book (docs/adr/0169 §1) against fixtures/field/v1/jobxml.json
+//! (scripts/fixtures/field_jobxml_cases.py, from Trimble's schema alone, read with Python's own XML parser): the
+//! FieldBook's stations, targets and raw readings, the records not read with the same words.
 
 use kentos_contracts::FieldStation;
 use kentos_formats::field::jobxml::{

@@ -1,5 +1,5 @@
 //! Eğri boyunca yazı (docs/adr/0196 §4): the web's `TextAlongTool` and
-//! `TextCurveTool` (`apps/web/src/tools/textAlongTool.ts`).
+//! `TextCurveTool`.
 //!
 //! - **Eğri boyunca yazı** (`textAlong`): a click picks the curve (a line, an
 //!   arc, a circle, a polyline's part, an area's ring or hole, an ellipse, a
@@ -109,7 +109,7 @@ pub fn split(a: TextAlign) -> (f64, Side) {
     (a.along(), side)
 }
 
-/// A text's letters, faint, one ghost each (the web's `drawTextGhost`).
+/// A text's letters, faint, one ghost each.
 fn ghosts(t: &TextEntity, font: Font, out: &mut Vec<TextGhost>) {
     let s = shape(&Entity::Text(t.clone()));
     let Some(along) = TextPlace::of(&s).and_then(|p| p.along(font)) else {
@@ -361,7 +361,7 @@ impl Tool for TextAlong {
         false
     }
 
-    /// An object is wanted, then a place on it (the web's `cursor = 'pick'`).
+    /// An object is wanted, then a place on it.
     fn cursor(&self) -> Cursor {
         Cursor::Pick
     }

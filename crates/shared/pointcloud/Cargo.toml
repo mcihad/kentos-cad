@@ -1,6 +1,6 @@
 [package]
 name = "kentos-pointcloud"
-description = "Point clouds of KentOS (docs/adr/0207): LAS, LAZ, COPC and text clouds read in pieces, their COPC index, looks, virtual clouds and operations; shared by the desktop (natively) and the web (WASM)"
+description = "Point clouds of KentOS (docs/adr/0207): LAS, LAZ, COPC and text clouds read in pieces, their COPC index, looks, virtual clouds and operations; shared by the desktop and the server"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

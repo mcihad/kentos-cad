@@ -3,13 +3,12 @@
 
 Writes the photos of fixtures/exif/v1 by hand and fixtures/exif/v1/cases.json with what each must read as, without
 KentOS code: a small JPEG (an 8×6 picture Pillow encoded once, its APP0 JFIF first) into which our own APP1 is put after
-the SOI: `Exif\\0\\0`, a TIFF header (II or MM), IFD0 (Make, Model, the Exif IFD's and the GPS IFD's pointers), the
-Exif IFD (DateTimeOriginal, OffsetTimeOriginal) and the GPS IFD (the latitude's and longitude's references and three
+the SOI: `Exif\\0\\0`, a TIFF header (II or MM), IFD0 (Make, Model, the Exif IFD's and the GPS IFD's pointers), the Exif
+IFD (DateTimeOriginal, OffsetTimeOriginal) and the GPS IFD (the latitude's and longitude's references and three
 rationals each, the altitude's reference and rational, the image direction's reference and rational, the GPS date and
-time). The expected values follow the ADR's rules with Python's `Fraction`, rounded to a float once (`float()` is
-correctly rounded); Pillow's `getexif()` reads every photo back (a cross-check of our writing). The expression core's
-reader (`kentos_formats::exif`, crates/shared/formats/tests/all/exif.rs) and the web through WASM
-(apps/web/src/io/exif.wasm.test.ts) must give exactly the expected values.
+time). The expected values follow the ADR's rules with Python's `Fraction`, rounded to a float once (`float` is
+correctly rounded); Pillow's `getexif` reads every photo back (a cross-check of our writing). The expression core's
+reader (`kentos_formats::exif`, crates/shared/formats/tests/all/exif.rs) must give exactly the expected values.
 
 The rules (what the reader says):
 

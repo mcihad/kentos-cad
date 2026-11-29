@@ -1,4 +1,4 @@
-//! Kutupsal alım (the web's `ui/calc/PolarDialog.ts`, docs/adr/0071): points
+//! Kutupsal alım (docs/adr/0071): points
 //! surveyed from a known station oriented on a known back point, by their
 //! horizontal readings and lengths. A slope length has its zenith angle
 //! (0 straight up, a quarter turn level); then the point's height comes too,

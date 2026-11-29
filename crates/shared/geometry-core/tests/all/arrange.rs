@@ -1,8 +1,8 @@
 //! Hizala ve dağıt (docs/adr/0194 §2) against the independent reference in
 //! `fixtures/arrange/v1/cases.json` (`scripts/fixtures/arrange_cases.py`,
 //! IEEE doubles in the ADR's order, checked against exact fractions; no
-//! KentOS code), through the op table as the web calls it
-//! (`apps/web/src/tools/arrange.wasm.test.ts`); and an insert's box as the
+//! KentOS code), through the op table;
+//! and an insert's box as the
 //! geometry store keeps it.
 
 use kentos_geometry_core::api::json::{FromJson, Json};

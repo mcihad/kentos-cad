@@ -1,6 +1,5 @@
-//! The model designer's rules as the web's (fixtures/processing/v1/
-//! designer.json, the format in fixtures/processing/README.md; the web plays
-//! it in apps/web/src/ui/processing/model/designerPlan.test.ts): its words,
+//! The model designer's rules (fixtures/processing/v1/designer.json, the format in
+//! fixtures/processing/README.md): its words,
 //! the edits step by step with the model and its problems after each, what
 //! the designer reads from a model (status, order, edges and their labels,
 //! box texts, sources, the wire menu, extent), where a new box goes, the

@@ -1,4 +1,4 @@
-//! The editor's data as it crosses the boundary (`apps/web/src/style/svg/pathData.ts`,
+//! The editor's data as it crosses the boundary (
 //! `svgModel.ts`): path nodes and sub-paths as typed values, shapes as JSON
 //! objects kept field for field. A shape carries paints, names, groups and
 //! flags the geometry never reads; an operation changes the fields it owns

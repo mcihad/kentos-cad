@@ -1,4 +1,4 @@
-//! Rota boyunca konumla (the web's `builtin/lrs/locate.ts`; docs/adr/0224 §5): each object's places along the routes
+//! Rota boyunca konumla (docs/adr/0224 §5): each object's places along the routes
 //! within a radius, as a table and, when asked, the first place written into the object's attributes. The search is the
 //! core's (`ops::lrs::locate_run`, its routes' edges in a packed R-tree).
 

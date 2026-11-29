@@ -1,4 +1,4 @@
-//! Kenar eşleme (the web's `ui/calc/EdgematchDialog.ts`, docs/adr/0159 §9):
+//! Kenar eşleme (docs/adr/0159 §9):
 //! the line ends of two sheets put together across their common edge.
 //! Kaynak is the selection or a layer, Komşu a layer, Sınır an object shown
 //! on the drawing. At every change the core (`ops::edgematch`) finds the
@@ -38,7 +38,7 @@ use crate::app::Message;
 
 pub use words::TITLE;
 
-/// The table's columns (the web's keys use, src, adj, gap, angle); a row
+/// The table's columns; a row
 /// keeps its link's ends by persistent id after them.
 pub const USE: usize = 0;
 pub const SOURCE: usize = 1;
@@ -121,7 +121,7 @@ pub struct Form {
     pub method: Method,
     /// Links left out, by their ends (`link_key`).
     off: BTreeSet<String>,
-    /// Why Uygula wrote nothing (the web's status), until the window opens again.
+    /// Why Uygula wrote nothing, until the window opens again.
     pub status: Option<String>,
     pub(crate) aside: Option<Aside>,
     /// The rows: a link each, its ends' key last.
@@ -277,7 +277,7 @@ impl Form {
         self.preview(model);
     }
 
-    /// Why nothing can be looked for: the layers, the numbers (the web's `check`).
+    /// Why nothing can be looked for: the layers, the numbers.
     fn check(&self) -> Option<String> {
         let text = |s: &str| Some(s.to_owned());
         if self.scope == Scope::Layer && self.source.is_none() {
@@ -518,7 +518,7 @@ fn border_slot(model: &Model, uid: &str) -> Option<Slot> {
 }
 
 /// The layers holding line work, in the tree's order: id and the select's
-/// words, the path and how many lines and polylines (the web's `lineLayers`).
+/// words, the path and how many lines and polylines.
 fn line_layers(model: &Model) -> Vec<(String, String)> {
     let mut counts: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
     for e in model.entities() {

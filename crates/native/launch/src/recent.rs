@@ -16,7 +16,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::Module;
 
-/// Files kept (the web's `MAX`).
+/// Files kept.
 const MAX: usize = 10;
 const FORMAT: &str = "kentos.recent-files";
 const FILE: &str = "son-dosyalar.json";

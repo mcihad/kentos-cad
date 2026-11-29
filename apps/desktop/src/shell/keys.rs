@@ -1,5 +1,4 @@
-//! Keys, the web's way (docs/adr/0018; `apps/web/src/core/keymap.ts`,
-//! `app/keybindings.ts`, `ui/bottom/CommandLine.ts`): which chord a key press
+//! Keys (docs/adr/0018): which chord a key press
 //! is, which character it types, whether that character starts a value, and
 //! whether it is an option letter. [`crate::app::App::key`] decides with these
 //! in ADR 0018's order.
@@ -24,9 +23,9 @@ use crate::app::Message;
 /// A key press no widget took: the window's `KeyPressed`, for the app to route.
 #[derive(Debug, Clone, PartialEq)]
 pub struct KeyPress {
-    /// The key as the layout produced it, modifiers applied (the web's `KeyboardEvent.key`).
+    /// The key as the layout produced it, modifiers applied.
     pub key: Key,
-    /// Where it is on the keyboard (the web's `KeyboardEvent.code`).
+    /// Where it is on the keyboard.
     pub physical: Physical,
     pub modifiers: Modifiers,
     /// What it types, AltGr applied; a control character for a Ctrl chord.
@@ -313,7 +312,7 @@ pub fn is_chorded(chord: &str) -> bool {
         })
 }
 
-/// The character that starts a typed value (the web's `keymap.fallback`):
+/// The character that starts a typed value:
 /// a digit, `.`, `@`, `+`, `-` or `#` (a point by its name, docs/adr/0152
 /// §4). `+` and `-` get here only when no shortcut took them, that is while
 /// a command runs (ADR 0018).
@@ -327,9 +326,8 @@ pub fn value_start(press: &KeyPress) -> Option<char> {
 }
 
 /// An option letter of the running command: a letter, upper-cased the Turkish
-/// way (the web's `CommandLine.intercept`). Shift and Caps Lock change nothing:
-/// an option reads its letter in either case, as AutoCAD's do (“You can enter
-/// uppercase or lowercase letters”, docs/adr/8003). Shift+E was Uzat's chord
+/// way. Shift and Caps Lock change nothing:
+/// an option reads its letter in either case (docs/adr/8003). Shift+E was Uzat's chord
 /// even while the wall waited for E. Ctrl, Alt and the logo key make a chord.
 pub fn option_letter(press: &KeyPress) -> Option<String> {
     let m = press.modifiers;

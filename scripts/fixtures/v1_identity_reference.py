@@ -3,8 +3,7 @@
 A v1 `.kcad` keeps no persistent object ids; they are derived from its content
 when it is opened. This computes them with Python's standard library only
 (json, hashlib, uuid, decimal), never with KentOS code, so the Rust contracts
-(native) and the browser (the formats WASM module) are held to an outside
-reference and not to themselves:
+are held to an outside reference and not to themselves:
 
 1. the drawing is written canonically: the contract's fields in their declared
    order (crates/shared/contracts/src/{document,layer,entity}.rs, mirrored in

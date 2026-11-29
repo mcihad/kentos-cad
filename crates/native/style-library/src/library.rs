@@ -1,4 +1,4 @@
-//! The style library (the web's `style/library.ts`): symbols, assets and
+//! The style library: symbols, assets and
 //! object templates (docs/adr/0176) from three sources. System items ship with KentOS and can be copied but
 //! never changed or deleted; the user's items follow the user across
 //! projects; project items travel in the project file, so everyone who opens
@@ -236,7 +236,7 @@ pub struct TreeFilter<'a> {
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(0);
 
-/// A fresh id for a user or project item (the web's `newItemId`): the time
+/// A fresh id for a user or project item: the time
 /// and six random letters in base 36, after the prefix (`u`, `p`, `a`).
 pub fn new_item_id(prefix: &str) -> String {
     fn base36(mut n: u128, out: &mut String) {

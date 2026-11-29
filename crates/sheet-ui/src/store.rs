@@ -35,7 +35,7 @@ use kentos_sheet::model::SheetBook;
 use kentos_sheet::template::{Template, read_template, sha256_hex};
 use serde::{Deserialize, Serialize};
 
-/// A template file's format and version (the web's `TEMPLATE_FORMAT`, `TEMPLATE_VERSION`).
+/// A template file's format and version.
 pub const TEMPLATE_FORMAT: &str = "kentos.sheets.deviceTemplate";
 pub const TEMPLATE_VERSION: u32 = 1;
 
@@ -296,7 +296,7 @@ impl Store {
     }
 }
 
-/// Which project a book belongs to (the web's `projectKeyOf`, app/sheet/projectKey.ts).
+/// Which project a book belongs to.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProjectKey {
     /// The store's key.

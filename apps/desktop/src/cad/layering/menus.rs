@@ -388,7 +388,7 @@ impl App {
         if has(LayerEntry::Remove) {
             menu = menu
                 .separator()
-                // Always offered: what cannot go says why (the web's).
+                // Always offered: what cannot go says why.
                 .item("Sil", event(Event::Remove(id)))
                 .icon(icon("trash"))
                 // The web's `formatChord`: Delete is “Del”, Space “Boşluk”.

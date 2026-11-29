@@ -30,9 +30,9 @@ use super::widgets::{Env, check, ev, expression, help, input, problem, slots_in,
 use super::{Event, Field, Kind, LayerStyleWindow, SetAt, Source};
 use crate::app::Message;
 
-/// The label column's width (the web's `lsty__label--w`).
+/// The label column's width.
 const LABEL: f32 = 110.0;
-/// A number field's width (the web's `lsty__n2`).
+/// A number field's width.
 const NUMBER: f32 = 78.0;
 
 /// Which renderer a shared control (a ramp, a unit, a value list) belongs to.
@@ -140,8 +140,7 @@ pub const INNER_KINDS: [(Kind, &str); 8] = [
     (Kind::Rules, "Kurallar"),
 ];
 
-/// The thematic renderers' drafts of a window: the layer's, else a start from its look
-/// (the web's `LayerStyleDialog` constructor).
+/// The thematic renderers' drafts of a window: the layer's, else a start from its look.
 pub struct Drafts {
     pub unclassed: Unclassed,
     pub proportional: Proportional,

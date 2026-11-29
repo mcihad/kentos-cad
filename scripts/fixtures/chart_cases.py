@@ -6,10 +6,9 @@ ticks, four significant digits and the text's estimated width.
     python3 scripts/fixtures/chart_cases.py           # writes the file
     python3 scripts/fixtures/chart_cases.py --check   # writes nothing; compares
 
-Writes fixtures/charts/v1/cases.json from the ADR's rules alone, with
-Python's standard library (exact fractions, the calendar) and no KentOS
-code. The geometry core (`ops::charts`; crates/shared/geometry-core/tests/
-all/charts.rs) and the web through WASM give the same answers.
+Writes fixtures/charts/v1/cases.json from the ADR's rules alone, with Python's standard library (exact fractions, the
+calendar) and no KentOS code. The geometry core (`ops::charts`; crates/shared/geometry-core/tests/ all/charts.rs) give
+the same answers.
 
 The rules, in short (the ADR has them in full):
 

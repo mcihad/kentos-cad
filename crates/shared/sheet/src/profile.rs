@@ -21,7 +21,7 @@
 //! its types (`programs`, [`profile_for_types`]), and its gallery shows the
 //! templates made for its types and those made for no type, another type's
 //! only with “Bütün türlerin şablonları” ([`rank_templates_for_types`]).
-//! Without types (kentos-cad, the web) both are as before.
+//! Without types (kentos-cad) both are as before.
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;

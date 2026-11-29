@@ -43,7 +43,7 @@ pub struct SourcePanel {
     spans: Vec<(String, usize, usize)>,
     pub edited: bool,
     pub note: Option<(String, bool)>,
-    /// Its height once its top edge was dragged (the web's grip); until then
+    /// Its height once its top edge was dragged; until then
     /// it has two parts of the middle to the canvas's three.
     pub height: Option<f32>,
 }

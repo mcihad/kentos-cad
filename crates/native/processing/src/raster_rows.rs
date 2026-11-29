@@ -1,5 +1,5 @@
 //! What a Rasterlere değer and a Raster çiftleri field shows and does
-//! (docs/adr/0237 §9; the web's `fieldPlan.ts`): the rows, a row's value
+//! (docs/adr/0237 §9): the rows, a row's value
 //! as its field shows it, and the value after a row is typed, removed or
 //! added, or a pair's comparison chosen.
 

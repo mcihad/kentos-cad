@@ -1,11 +1,11 @@
-//! DXF ve Netcad NCZ içe aktar (the web's `ui/io/DrawingImportDialog.ts`).
+//! DXF ve NCZ içe aktar.
 //!
 //! The shared reader reads the whole file once on a thread of its own and
 //! says how far it is (the window's bar), and Vazgeç stops it: a DXF with its
 //! blocks kept as definitions its inserts place, or opened into their objects
 //! when Blokları patlat is chosen (docs/adr/0144 §5; changing it reads the
-//! file again), and object coordinate systems applied; an NCZ with Netcad
-//! 8's smart objects drawn as their symbols and its declared coordinate
+//! file again), and object coordinate systems applied; an NCZ with its
+//! version 8 smart objects drawn as their symbols and its declared coordinate
 //! system (docs/adr/0138). The window shows the source's layers with their
 //! object counts and where each goes (a project layer with the same name, or
 //! a new layer in a group named after the file), the report, and the
@@ -1104,7 +1104,7 @@ impl App {
         self.import_said(name, chosen, slots.len(), made, skipped);
     }
 
-    /// What went in, said in the message log (the web's `said`).
+    /// What went in, said in the message log.
     fn import_said(
         &mut self,
         name: &str,
@@ -1313,7 +1313,7 @@ impl App {
     }
 
     /// What “Sunucuya içe aktar” asks of the server for a DXF as the window stands (docs/adr/0561 §4): the command's
-    /// input without its path, the bytes the window read, the layers left out; none for a Netcad drawing or while the
+    /// input without its path, the bytes the window read, the layers left out; none for an NCZ drawing or while the
     /// file is not read.
     pub(super) fn dxf_server_work(&self, s: &State) -> Option<super::server_work::Work> {
         if s.source != Source::Dxf {
@@ -1592,7 +1592,7 @@ impl App {
     }
 
     /// The block definitions that go in with the objects, and the names the
-    /// drawing already has that they will not take (the web's `blocksLine`).
+    /// drawing already has that they will not take.
     fn blocks_line(&self, r: &ImportResult) -> Option<String> {
         if r.blocks.is_empty() {
             return None;

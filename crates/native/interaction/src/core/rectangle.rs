@@ -1,6 +1,4 @@
-//! Dikdörtgen: the web's `RectangleTool` (AutoCAD RECTANG,
-//! `apps/web/src/tools/shapeTools.ts`) on its `PointInputTool` base, step for
-//! step (docs/adr/0032):
+//! Dikdörtgen on its `PointInputTool` base, step for step (docs/adr/0032):
 //!
 //! - two opposite corners; the corners are free (object snaps apply, ortho
 //!   and polar tracking would flatten the box and do not);
@@ -8,13 +6,13 @@
 //!   or the distance (0: sharp corners);
 //! - before the second: Döndür (D), a typed angle in degrees or a direction
 //!   pointed from the first corner; Boyutlar (B), `uzunluk,genişlik`, then a
-//!   click shows the side it opens to; Alan (A, AutoCAD's Area), the area
+//!   click shows the side it opens to; Alan (A), the area
 //!   in the project's area unit, then one side's length: the other side is
 //!   the area over it (`rect_side_for_area`), then a click shows the side;
 //! - the ribbon's methods (docs/adr/0287): `BOYUT` and `ALAN` before the first
 //!   corner go to Boyutlar or Alan after every first corner while the tool runs;
 //! - the rotation and the corners stay for the next rectangles, for as long
-//!   as the app lives (the web's static fields, [`crate::tool::Memory`]).
+//!   as the app lives.
 //!
 //! Every rectangle is written through `cad.rectangle.create` (docs/adr/0290),
 //! one closed area and one undo step, rounded or cut corners as arcs or extra
@@ -214,7 +212,7 @@ impl Rectangle {
     }
 
     /// Writes the rectangle from `a` to `p` through `cad.rectangle.create`, its corners as remembered;
-    /// corners that do not fit are said and it is written sharp (the web's `styled`).
+    /// corners that do not fit are said and it is written sharp.
     fn commit(&mut self, a: Vec2, p: Vec2, ring: &[Vec2], cx: &mut Context<'_>) {
         let corners = match cx.memory.rect_corners {
             Corners::Sharp => None,
@@ -296,7 +294,7 @@ fn unsigned(s: &str) -> Option<(f64, &str)> {
 }
 
 impl Tool for Rectangle {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -442,7 +440,7 @@ impl Tool for Rectangle {
 }
 
 impl Rectangle {
-    /// Typed text by stage (the web's `input`): an option, the corner size,
+    /// Typed text by stage: an option, the corner size,
     /// the rotation, the size, or a point.
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         if self.option(&upper_tr(trim_white(text))) {

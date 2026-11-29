@@ -1,5 +1,4 @@
-//! Hızlı ölçü (docs/adr/0147 §7; the web's `QuickDimensionTool`,
-//! `apps/web/src/tools/quickDimensionTool.ts`): the selected lines, polylines
+//! Hızlı ölçü (docs/adr/0147 §7): the selected lines, polylines
 //! and areas measured at once, an aligned dimension along each straight edge
 //! and an arc length along each arc; out of an area, into a hole, on the
 //! cursor's side of an open path; an edge two objects share measured once.
@@ -38,7 +37,7 @@ pub struct QuickDimension {
     /// The selection in the drawing's order, as the core reads it, and its slots.
     shapes: Vec<Shape>,
     slots: Vec<Slot>,
-    /// The cursor as it is, no snap (the web's `hover`).
+    /// The cursor as it is, no snap.
     hover: Option<Vec2>,
     height: f64,
     mask: bool,
@@ -254,7 +253,7 @@ impl Stages for QuickDimension {
             return Some(Flow::Stay);
         }
         let n = points::plain_length(text, cx)?;
-        // Without a cursor, the origin gives an open path's side (the web's).
+        // Without a cursor, the origin gives an open path's side.
         let at = self.hover.unwrap_or(Vec2::new(0.0, 0.0));
         Some(self.write(at, Some(n), cx))
     }

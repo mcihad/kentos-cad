@@ -1,5 +1,5 @@
-//! The selection's commands of docs/adr/0187 on the desktop, as the web's
-//! (`apps/web/src/app/selectionCommands.ts`): Önceki seçim (§3), Sıradakini
+//! The selection's commands of docs/adr/0187 on the desktop, as the web's:
+//! Önceki seçim (§3), Sıradakini
 //! seç (§1, Shift+Boşluk; its chip is `selection_chip.rs`) and Seçim süzgeci
 //! with its kinds (§5): the status bar's Süzgeç cell and its right-click
 //! menu.
@@ -31,7 +31,7 @@ pub(crate) static ROWS: &[CommandRow] = &[
 ];
 
 /// A kind's icon in the filter's menu and in Sıradakini seç's list: its
-/// drawing tool's (the web's `ENTITY_KIND_ICON`).
+/// drawing tool's.
 pub(crate) fn kind_icon(kind: &str) -> &'static str {
     match kind {
         "point" => "point",
@@ -68,7 +68,7 @@ pub(crate) fn kind_icon(kind: &str) -> &'static str {
     }
 }
 
-/// The kinds a filter holds as the log says them (the web's `kindsText`).
+/// The kinds a filter holds as the log says them.
 fn kinds_text(mask: u32) -> String {
     if mask == selectable::ALL {
         return "bütün türler".to_owned();
@@ -85,7 +85,7 @@ fn kinds_text(mask: u32) -> String {
 }
 
 impl App {
-    /// Seçim süzgeci's list (the web's `SELECT_FILTER_KINDS`): the shown ribbon's Seçim süzgeci ▾ under
+    /// Seçim süzgeci's list: the shown ribbon's Seçim süzgeci ▾ under
     /// its on/off row, so the architectural kinds only where the work is a building's (docs/adr/0802), then
     /// every kind or none at once. Without the menu, the kinds whose commands the program offers.
     fn select_filter_blocks(&self) -> Vec<(&'static str, Vec<&'static str>)> {
@@ -199,7 +199,7 @@ impl App {
         self.select_kinds & selectable::bit(kind) != 0
     }
 
-    /// The Süzgeç cell's right-click menu (the web's `selectFilterMenu`): the
+    /// The Süzgeç cell's right-click menu: the
     /// kinds by their short names and icons, each ticked or not, then every
     /// kind or none at once; it stays open as rows are ticked (docs/adr/0187
     /// §5). The ribbon's Seçim süzgeci ▾ shows the same list under its on/off

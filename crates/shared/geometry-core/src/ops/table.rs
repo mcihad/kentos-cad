@@ -1,5 +1,4 @@
-//! Tablo's rules (docs/adr/0184 §3–§5), one for both platforms (the web
-//! through its WASM): the rows a schedule writes from objects (Koordinat
+//! Tablo's rules (docs/adr/0184 §3–§5): the rows a schedule writes from objects (Koordinat
 //! çizelgesi, Alan çizelgesi, Öznitelik tablosu), a file's rows made a
 //! table's cells, a cell's words made one line, the alignment a column's
 //! words ask for and a new table's sizes. The independent reference is
@@ -658,7 +657,7 @@ mod tests {
 
     /// The shared cases (fixtures/table/v1/cases.json), written by
     /// scripts/fixtures/table_cases.py from docs/adr/0184, not from this
-    /// code; the web runs them through WASM (model/ops/table.test.ts).
+    /// code.
     #[test]
     fn lays_out_sizes_and_schedules_as_the_shared_cases_say() {
         let f = file();

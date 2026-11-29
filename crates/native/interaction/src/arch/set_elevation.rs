@@ -1,7 +1,5 @@
-//! Kot ver (`tool.setElevation`, docs/adr/0142): gives the vertices of the
-//! selected lines, polylines, areas (their holes too) and points their
-//! elevations, in metres. The web's is `apps/web/src/tools/elevationTool.ts`;
-//! the steps and the words are the same.
+//! Kot ver (`tool.setElevation`, docs/adr/0142): gives the vertices of the selected lines, polylines, areas (their
+//! holes too) and points their elevations, in metres. The steps and the words are the same.
 //!
 //! - Objects are picked before or after ([`crate::modify`]): a selection made
 //!   before the tool started skips the step. Enter or a right click ends the
@@ -122,7 +120,7 @@ impl SetElevation {
             .collect();
         if takers.is_empty() {
             // The selection changed under the tool: back to picking, as a confirmed
-            // selection of such objects goes (the web's tool does the same).
+            // selection of such objects goes.
             cx.say(Level::Warn, NONE_TAKES);
             self.back = true;
             return;

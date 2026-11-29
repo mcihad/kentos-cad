@@ -541,7 +541,7 @@ impl App {
         }
     }
 
-    /// Blok öznitelikleri (the web's `openBlockAttributesDialog`).
+    /// Blok öznitelikleri.
     pub(crate) fn block_attributes_view(&self) -> Element<'_, Message> {
         let Some(w) = &self.cad.block_attributes else {
             return text("").into();

@@ -12,9 +12,9 @@
 pub enum Glyph {
     /// A building's front: KentOS Mimari.
     Mimari,
-    /// A surveyor's instrument on its tripod (the web's `stakeout`): KentOS Harita.
+    /// A surveyor's instrument on its tripod: KentOS Harita.
     Harita,
-    /// A folded map (the web's `modeGis`): KentOS GIS.
+    /// A folded map: KentOS GIS.
     Cbs,
     /// A road running off to the horizon: KentOS YOL.
     Yol,
@@ -24,20 +24,20 @@ pub enum Glyph {
     /// A seismograph's trace (the web's `modeDisaster`, the mark of the
     /// announced Afet Analizi type): KentOS Afet.
     Afet,
-    /// A page (the web's `document`): a report or a document.
+    /// A page: a report or a document.
     Rapor,
     /// Four tiles: any program.
     #[default]
     Uygulama,
-    /// A globe (the web's `crs`): a web address.
+    /// A globe: a web address.
     Web,
-    /// A terminal (the web's `terminal`): a script.
+    /// A terminal: a script.
     Terminal,
-    /// A table (the web's `table`).
+    /// A table.
     Tablo,
-    /// A chart (the web's `chart`).
+    /// A chart.
     Grafik,
-    /// A folder (the web's `folder`).
+    /// A folder.
     Klasor,
 }
 

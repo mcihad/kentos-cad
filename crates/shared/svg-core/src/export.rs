@@ -1,4 +1,4 @@
-//! The drawing written out (`apps/web/src/style/svg/exportSvg.ts`,
+//! The drawing written out (
 //! docs/STYLE.md §7): as a symbol SVG (the symbol's colours stay
 //! currentColor and param(stroke), as the library keeps it), as a plain SVG
 //! for other programs (colours resolved to the preview colours, alpha as

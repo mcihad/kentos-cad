@@ -1,5 +1,5 @@
 //! What the catalog shows and offers for a project, decided apart from
-//! drawing it (the web's app/cloud/catalogPlan.ts, docs/adr/0028): the texts
+//! drawing it (docs/adr/0028): the texts
 //! of a list's row, the selected project's pane (favourite toggle, chips,
 //! tabs, fact rows, actions with the reason each one is off), the window's
 //! main button, and the questions and lines of the lifecycle's actions.
@@ -40,7 +40,7 @@ pub const PROJECT_TYPES: [ProjectType; 7] = [
     ProjectType::Architecture,
 ];
 
-/// A project type as the interface names it (the web's `TYPE_LABEL`).
+/// A project type as the interface names it.
 pub fn type_label(t: ProjectType) -> &'static str {
     match t {
         ProjectType::Cad => "Genel CAD",
@@ -53,7 +53,7 @@ pub fn type_label(t: ProjectType) -> &'static str {
     }
 }
 
-/// A project's state (the web's `STATE_LABEL`).
+/// A project's state.
 pub fn state_label(s: ProjectState) -> &'static str {
     match s {
         ProjectState::Active => "Etkin",
@@ -62,7 +62,7 @@ pub fn state_label(s: ProjectState) -> &'static str {
     }
 }
 
-/// An order of a list (the web's `SORT_LABEL`).
+/// An order of a list.
 pub fn sort_label(s: CatalogSort) -> &'static str {
     match s {
         CatalogSort::Updated => "Son değişiklik",
@@ -121,7 +121,7 @@ impl DetailAction {
     }
 }
 
-/// One action: what it says, its icon (the web's name), why it is off.
+/// One action: what it says, its icon, why it is off.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActionPlan {
     pub id: DetailAction,
@@ -504,8 +504,7 @@ pub fn archive_question(name: &str) -> Question {
     }
 }
 
-/// The lines the catalog's actions write: to the log and under the list
-/// (the web's `CATALOG_LINES`).
+/// The lines the catalog's actions write: to the log and under the list.
 pub mod lines {
     use super::{Zone, day};
 

@@ -1,9 +1,7 @@
-//! Mekânsal istatistik (docs/adr/0238; the web's `builtin/stats/`): Ortalama
-//! ve Ortanca merkez, Standart uzaklık, Yön dağılımı, En yakın komşu, Moran
-//! I, Sıcak nokta (Gi\*), Yerel Moran (docs/adr/0520), DBSCAN and k-ortalamalar. Every run is the shared
-//! core's (`ops::spatial_stats`), the same functions the web reaches through
-//! WASM, its texts written there; what the tools share is here: the refusal
-//! on a geographic project and a run's answer turned into the tool's result.
+//! Mekânsal istatistik (docs/adr/0238): Ortalama ve Ortanca merkez, Standart uzaklık, Yön dağılımı, En yakın komşu,
+//! Moran I, Sıcak nokta (Gi\*), Yerel Moran (docs/adr/0520), DBSCAN and k-ortalamalar. Every run is the shared core's
+//! (`ops::spatial_stats`), the same functions, its texts written there; what the tools share is here: the refusal on a
+//! geographic project and a run's answer turned into the tool's result.
 
 pub mod tools;
 

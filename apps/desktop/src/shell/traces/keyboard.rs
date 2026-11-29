@@ -1,5 +1,4 @@
-//! The web runner's variants and the keyboards that type a trace's
-//! characters (`LAYOUTS` and `keyFor` in apps/web/scripts/e2e/interaction.mjs):
+//! The keyboards that type a trace's characters:
 //! a US or a Turkish Q keyboard as Iced reports its key presses, AltGr as
 //! Ctrl+Alt, as Windows reports it.
 
@@ -60,7 +59,7 @@ fn character(c: &str) -> Key {
     Key::Character(c.into())
 }
 
-/// The key that types `ch` on `layout` (the web runner's `LAYOUTS` and `keyFor`).
+/// The key that types `ch` on `layout`.
 pub(super) fn stroke_for(ch: &str, layout: Layout) -> Result<Stroke, String> {
     let named = |named: Named, code: Code, text: Option<&str>| Stroke {
         key: Key::Named(named),

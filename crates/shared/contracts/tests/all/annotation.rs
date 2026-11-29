@@ -125,7 +125,7 @@ fn every_style_rule_holds_to_the_shared_cases() {
                 dimension_value(&look, height)
             }
             // A dimension's value as written is the formatters' (kentos_interaction's
-            // `Format::dimension_in`, the web's `dimensionValue`); they hold to these cases.
+            // `Format::dimension_in`); they hold to these cases.
             "dimensionValue" => continue,
             other => panic!("bilinmeyen işlem {other}"),
         };

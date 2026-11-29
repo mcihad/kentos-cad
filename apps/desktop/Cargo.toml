@@ -36,7 +36,7 @@ kentos-data-postgis = { path = "../../crates/native/data-postgis" }
 kentos-launch = { path = "../../crates/native/launch" }
 kentos-ui = { path = "../../crates/ui", default-features = false, features = ["fonts", "snapshot"] }
 kentos-commands = { path = "../../crates/shared/commands", default-features = false }
-# The project file, .kcad v2 (docs/specs/kcad-v2.md, docs/adr/0025): the shared codec the web runs in WASM.
+# The project file, .kcad v2 (docs/specs/kcad-v2.md, docs/adr/0025): the shared codec.
 kentos-kcad = { path = "../../crates/shared/kcad" }
 # The drawing document: the web's CadDocument semantics, natively (docs/adr/0020).
 kentos-domain = { path = "../../crates/native/domain" }
@@ -94,7 +94,7 @@ kentos-plot = { path = "../../crates/native/plot" }
 # Point clouds (docs/adr/0207): LAS, LAZ, COPC and text clouds, their index, looks and operations.
 kentos-pointcloud = { path = "../../crates/shared/pointcloud" }
 # Map services (docs/adr/0208): requests, capabilities, vector tiles and their styles, labels,
-# features and the HTTP cache rules, shared with the web's WASM.
+# features and the HTTP cache rules.
 kentos-services = { path = "../../crates/shared/services" }
 # NCZ in (docs/adr/0138): a port of GPL-2.0-or-later code, not distributed before the
 # author's permission (crates/shared/ncz/README.md).

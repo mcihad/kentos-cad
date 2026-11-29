@@ -7,7 +7,7 @@
 //!   else waits, so it cannot conflict with itself; a file project's through
 //!   the catalog's `project.rename`, the drawing taking it quietly.
 //! - Before the open project goes to the trash, what waits is sent first
-//!   (the web's `settle`); then the drawing stays on screen as a local one.
+//!; then the drawing stays on screen as a local one.
 //! - Son revizyonu aç asks first, and over unsaved work it is the question
 //!   before the drawing is left (leaving.rs), since the work would be lost.
 
@@ -73,7 +73,7 @@ impl Rename {
     }
 }
 
-/// The line under the field (the web's `cloud-status`).
+/// The line under the field.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Status {
     Info(String),
@@ -81,12 +81,12 @@ pub enum Status {
 }
 
 /// What waits for the open database project's autosave to send everything
-/// first (the web's `flush`).
+/// first.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Settle {
     /// The new name, said once the server has it (or once sending stops).
     Rename(String),
-    /// The trash, sent after (whether everything went or not, as the web's `settle`).
+    /// The trash, sent after (whether everything went or not).
     Trash,
     /// The catalog's archive or trash of the open project (catalog_actions.rs).
     Catalog(
@@ -128,7 +128,7 @@ pub enum Settle {
 }
 
 /// A failed request as a sentence: the server's words, or what to do when it
-/// gave none (the web's `reason`).
+/// gave none.
 pub(crate) fn reason(failure: &ApiFailure) -> String {
     match failure.code.as_str() {
         "conflict" => {
@@ -149,7 +149,7 @@ pub(crate) fn reason(failure: &ApiFailure) -> String {
 impl App {
     /// Whether the open cloud project exists for this account and it may do
     /// `permission` there (`writes`: it changes the project, which an archived
-    /// one refuses; the web's `openMay`).
+    /// one refuses).
     pub(crate) fn open_may(&self, permission: ProjectPermission, writes: bool) -> bool {
         let Some(c) = self.document.as_ref().and_then(|d| d.cloud_source()) else {
             return false;
@@ -189,7 +189,7 @@ impl App {
         ])
     }
 
-    /// `cloud.delete`: the question first (the web's `askRemove`).
+    /// `cloud.delete`: the question first.
     pub(crate) fn ask_trash(&mut self) {
         if self
             .document
@@ -201,7 +201,7 @@ impl App {
         }
     }
 
-    /// `cloud.openNewest` (the web's `offerNewest`, revisions.rs `offer`):
+    /// `cloud.openNewest`:
     /// a line while a Kaydet is on its way or where the project cannot be
     /// read any more; over unsaved work the conflict's question when a newer
     /// revision is known, else the unsaved question; over a clean drawing a
@@ -318,7 +318,7 @@ impl App {
         Task::none()
     }
 
-    /// What waits goes now (the web's `flush`); `settled` says when it went.
+    /// What waits goes now; `settled` says when it went.
     pub(crate) fn flush(&mut self) -> Task<Message> {
         // The autosave looks at the drawing first: a name just given differs now.
         self.live_observe(Instant::now());
@@ -387,7 +387,7 @@ impl App {
         }
     }
 
-    /// Çöpe taşı on the open project: what waits goes first (the web's `settle`).
+    /// Çöpe taşı on the open project: what waits goes first.
     fn trash_open_project(&mut self) -> Task<Message> {
         if self.cloud.live.is_some() {
             self.cloud.settling = Some(Settle::Trash);
@@ -462,7 +462,7 @@ impl App {
         self.say(kentos_interaction::Level::Success, text);
     }
 
-    /// Yeniden adlandır (the web's `openRenameDialog`).
+    /// Yeniden adlandır.
     pub(crate) fn rename_view(&self) -> Element<'_, Message> {
         let Some(r) = &self.cloud.rename else {
             return text("").into();
@@ -492,7 +492,7 @@ impl App {
             .modal(cloud(Event::Close))
     }
 
-    /// Çöp kutusuna taşı (the web's `trashProject` question).
+    /// Çöp kutusuna taşı.
     pub(crate) fn trash_view(&self) -> Element<'_, Message> {
         let Some(source) = self.document.as_ref().and_then(|d| d.cloud_source()) else {
             return text("").into();

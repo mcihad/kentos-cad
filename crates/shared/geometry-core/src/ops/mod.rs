@@ -1,4 +1,4 @@
-//! Entity operations (`apps/web/src/model/ops`), one Rust module per TypeScript file.
+//! Entity operations, one Rust module per TypeScript file.
 
 pub mod adjoin;
 pub mod arch_bonds;

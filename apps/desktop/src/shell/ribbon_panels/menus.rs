@@ -66,7 +66,7 @@ pub(super) enum TemplateLine {
     },
 }
 
-/// The templates to draw with (the web's `templateField`); a choice draws
+/// The templates to draw with; a choice draws
 /// with it, the one being drawn with is marked.
 pub(super) fn template_menu(lines: &[TemplateLine]) -> Menu<Message> {
     if lines.is_empty() {
@@ -87,7 +87,7 @@ pub(super) fn template_menu(lines: &[TemplateLine]) -> Menu<Message> {
     })
 }
 
-/// “Katmana göre”, then the choices (the web's `colorItems`, `lineTypeItems`, `weightItems`).
+/// “Katmana göre”, then the choices.
 pub(super) fn color_menu(current: Option<&str>, swatches: &[Color]) -> Menu<Message> {
     let set = |color| Message::RibbonPanel(Event::Color(color));
     DRAW_COLORS.iter().zip(swatches).fold(
@@ -122,7 +122,7 @@ pub(super) fn weight_menu(current: Option<f64>) -> Menu<Message> {
 }
 
 /// The kinds' column: up to three lines, else two and “n tür daha”, a line
-/// before it (the web's `.rsel__kinds`).
+/// before it.
 pub(super) fn kinds_column(kinds: &[(usize, String)], width: f32) -> Element<'static, Message> {
     let shown = if kinds.len() > 3 { &kinds[..2] } else { kinds };
     let room = width - 12.0;

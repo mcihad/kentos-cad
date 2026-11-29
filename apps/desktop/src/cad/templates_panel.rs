@@ -1,7 +1,7 @@
-//! Şablonlar (the web's `ui/templates/TemplatesPanel.ts`, docs/adr/0176 §4):
+//! Şablonlar (docs/adr/0176 §4):
 //! the style library's object templates in the dock's upper slot, a tab
 //! beside Katmanlar, İşlemler and Bloklar. The templates are grouped by their
-//! categories (`object_template::listed`, the web's `listTemplates`), each row
+//! categories (`object_template::listed`), each row
 //! its picture, its name and what it draws where (“Kapalı alan · Kadastro /
 //! Parsel”); the last used ones come first while nothing is searched, and the
 //! one being drawn with is marked. A press draws with the template
@@ -41,7 +41,7 @@ pub(crate) static ROWS: &[CommandRow] = &[
 
 /// The search box's id.
 const SEARCH: &str = "sablon-ara";
-/// A row's height and a picture's side, at the body text's size (the web's 40 and 30 px).
+/// A row's height and a picture's side, at the body text's size.
 const ROW: f32 = 40.0;
 const THUMB: f32 = 30.0;
 /// How many last used templates the panel shows first.
@@ -587,7 +587,7 @@ impl App {
         .id(SEARCH)
         .on_down(msg(Event::Down))
         .fill();
-        // Yeni şablon, Seçili nesneden şablon and Stil yöneticisi beside the search (the web's toolbar).
+        // Yeni şablon, Seçili nesneden şablon and Stil yöneticisi beside the search.
         let search = container(
             row![
                 search,
@@ -764,7 +764,7 @@ impl App {
         ContextMenu::new(face, move |_| self.template_menu(&owned)).into()
     }
 
-    /// The row's menu (the web's `menuFor`).
+    /// The row's menu.
     fn template_menu(&self, id: &str) -> Menu<Message> {
         let editable = self.cad.styles.library.can_edit(id);
         let project_open = self.document.is_some();
@@ -1172,10 +1172,8 @@ mod tests {
         assert!(!doc.styles().items.iter().any(|i| i["id"] == "p-ada"));
     }
 
-    /// The ribbon's Şablonlar panel (docs/adr/0176 §4c) before a template is
-    /// drawn with, then with one and its menu open, light and dark at
-    /// 1440 × 900 and dark at 1100 × 650; `.run/shots/sablon-serit-*` (the
-    /// web's: `node apps/web/scripts/e2e/shots.mjs templates`):
+    /// The ribbon's Şablonlar panel (docs/adr/0176 §4c) before a template is drawn with, then with one and its menu
+    /// open, light and dark at 1440 × 900 and dark at 1100 × 650; `.run/shots/sablon-serit-*`:
     ///
     /// ```text
     /// cargo test -p kentos-desktop templates_panel::tests::ribbon_screens -- --ignored --nocapture
@@ -1251,10 +1249,8 @@ mod tests {
         }
     }
 
-    /// The Şablonlar panel's row menu with the drawing's objects selected:
-    /// Seçili nesnelere uygula (docs/adr/0176 §6), light and dark at
-    /// 1440 × 900 and dark at 1100 × 650; `.run/shots/sablon-panel-menu-*`
-    /// (the web's: `node apps/web/scripts/e2e/shots.mjs templates --only panel-menu`):
+    /// The Şablonlar panel's row menu with the drawing's objects selected: Seçili nesnelere uygula (docs/adr/0176 §6),
+    /// light and dark at 1440 × 900 and dark at 1100 × 650; `.run/shots/sablon-panel-menu-*`:
     ///
     /// ```text
     /// cargo test -p kentos-desktop templates_panel::tests::panel_screens -- --ignored --nocapture

@@ -1,10 +1,6 @@
-//! New layers and groups (the web's `layer.new` and `layer.newGroup`,
-//! apps/web/src/app/commands.ts, and the two buttons of its Katmanlar panel).
-//! A new layer goes last into the active layer's group and becomes the
-//! active layer; a new group goes last at the top of the tree. Each is one
-//! undo step, “Katman ekle” or “Grup ekle”: undo takes it away and makes the
-//! layer before active again (kentos-domain `add_layer`,
-//! fixtures/document-ops/v1/layer-add.json, docs/adr/0076).
+//! New layers and groups. A new layer goes last into the active layer's group and becomes the active layer; a new group
+//! goes last at the top of the tree. Each is one undo step, “Katman ekle” or “Grup ekle”: undo takes it away and makes
+//! the layer before active again (kentos-domain `add_layer`, fixtures/document-ops/v1/layer-add.json, docs/adr/0076).
 //!
 //! In a cloud database project this account may not edit (a project
 //! Editor: objects, not the tree), a new, renamed or removed layer could not
@@ -37,7 +33,7 @@ use kentos_ui::widget::{Menu, MenuButton, Tip, tip};
 use crate::app::{App, Message};
 use crate::module_surfaces::LayerEntry;
 
-/// Why the layer tree may not change here (the web's `TREE_LOCKED`).
+/// Why the layer tree may not change here.
 pub const TREE_LOCKED: &str = "Bu projede katman ağacını değiştirme yetkiniz yok (project.edit); proje sahibinden ya da yöneticisinden isteyin.";
 
 /// Two presses on one row closer than this are a double click (KentOS UI's sash's).
@@ -73,7 +69,7 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("layer.newGroup", |app, _id| app.new_group()).enabled(|app, _id| app.tree_locked().is_none()).why(|app, _id| app.tree_locked().map(str::to_owned)),
 ];
 
-/// What the layer tree's rows and their menu ask (the web's LayersPanel).
+/// What the layer tree's rows and their menu ask.
 #[derive(Debug, Clone)]
 pub enum Event {
     /// Etkin katman yap: new objects go there.
@@ -201,7 +197,7 @@ impl App {
         (doc.is_database() && !may_edit).then_some(TREE_LOCKED)
     }
 
-    /// A row pressed: it is chosen (the web's focused row), and the tree has
+    /// A row pressed: it is chosen, and the tree has
     /// the keyboard (layer_tree.rs). A second press soon after is a double
     /// click: a layer becomes the active one, a group opens or closes (the
     /// web's `onActivate`).
@@ -415,7 +411,7 @@ impl App {
                 }
                 return Task::none();
             }
-            // As Yeni katman: one step, the new layer made active (the web's since bdaed77).
+            // As Yeni katman: one step, the new layer made active.
             Event::AddBeside(id) => {
                 let Some(doc) = &self.document else {
                     return Task::none();
@@ -557,7 +553,7 @@ impl App {
         }
     }
 
-    /// Sil (the web's `LayersPanel.remove`): what the drawing refuses (the
+    /// Sil: what the drawing refuses (the
     /// last or the active layer, a lock) is said in its words; a layer or
     /// group with objects on it is asked about first (`Dialog::Own(crate::dialogs::Shown(&REMOVE_LAYER))`).
     fn ask_remove_layer(&mut self, id: String) {
@@ -577,7 +573,7 @@ impl App {
         }
     }
 
-    /// The question before a layer or group goes with its objects (the web's `askRemove`).
+    /// The question before a layer or group goes with its objects.
     pub(crate) fn remove_layer_question(&self) -> Element<'_, Message> {
         let id = self.removing_layer.as_deref().unwrap_or_default();
         let (title, message) = match self.document.as_ref().and_then(|doc| {
@@ -755,7 +751,7 @@ impl App {
             .map_or(0, |doc| doc.count_below(node))
     }
 
-    /// The layer's colour menu, from its swatch (the web's `colorItems`): the ink colours,
+    /// The layer's colour menu, from its swatch: the ink colours,
     /// then the colours, each with its sample, the layer's chosen.
     pub(crate) fn layer_colors(&self, node: &LayerNode) -> Menu<Message> {
         let id = node.id.clone();
@@ -906,7 +902,7 @@ impl App {
                 "layer.new",
             )
         };
-        // The count is the ⋯ menu's heading: the header keeps its room for the tab's title (the web's meta gives way the same).
+        // The count is the ⋯ menu's heading: the header keeps its room for the tab's title.
         row![
             // The commands' own icons, as the web's panel draws them.
             new_layer,
@@ -926,7 +922,7 @@ impl App {
     /// Katman durumları ▾ (docs/adr/0177 §4): the project's states, the one
     /// the layers are in now marked, each applied by a click; Yeni durum
     /// kaydet saves the layers at once as “Durum n”; Katman durumları… opens
-    /// the window (the web's `statesMenu`).
+    /// the window.
     fn states_button(&self) -> Element<'_, Message> {
         let states: Vec<(String, String, bool, String)> = self
             .layer_states()

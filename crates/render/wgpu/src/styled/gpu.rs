@@ -1,4 +1,4 @@
-//! The styled layers on the GPU (the web's `webgpu/styledRenderer.ts`):
+//! The styled layers on the GPU:
 //! the six pipelines of the shared styled WGSL per sample count, the atlas
 //! texture, and each layer's buffers: its batches' numbers in one vertex
 //! high/low buffer pair and their style blocks in one uniform buffer read at a dynamic
@@ -882,7 +882,7 @@ impl StyledGpu {
     fn block(&self, b: &kentos_native_style::StyledBatch) -> StyleBlock {
         let mut block = style_block(b);
         if self.srgb_target {
-            // Only on a gamma-correct surface (Iced picks a plain one, as the web's canvas is).
+            // Only on a gamma-correct surface (Iced picks a plain one).
             for c in [0usize, 4] {
                 for v in &mut block.f[c..c + 3] {
                     *v = srgb_to_linear(*v);

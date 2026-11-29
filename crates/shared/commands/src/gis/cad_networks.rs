@@ -1,7 +1,7 @@
 //! The networks' command of the product command catalog (docs/adr/0209
 //! §11): `cad.network.define` writes a network's definition into the
 //! project's settings, or takes one away. Ağlar writes through it on the web
-//! (`apps/web/src/product`) and on the desktop (`crates/native/application`);
+//! and on the desktop (`crates/native/application`);
 //! both pass the shared cases in `fixtures/commands/v1`. A network is a
 //! project setting, as the topology rules are: writing it makes the drawing
 //! dirty and is no undo step.

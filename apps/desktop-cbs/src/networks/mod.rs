@@ -412,7 +412,7 @@ impl NetworksApp for App {
                 if b.again {
                     self.modules.cbs_mut().networks.built.remove(&b.network);
                 }
-                // What building said, once a build (not every question) says it (the web's service).
+                // What building said, once a build (not every question) says it.
                 for p in &b.problems {
                     self.say(Level::Warn, format!("{}: {p}", b.name));
                 }

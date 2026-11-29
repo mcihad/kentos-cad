@@ -1,4 +1,4 @@
-//! Kaynaklar (docs/adr/0199 §7; the web's `ui/sources/SourcesPanel.ts`): the
+//! Kaynaklar (docs/adr/0199 §7): the
 //! dock's sources, a tab beside Katmanlar, İşlemler, Bloklar and Şablonlar.
 //! Klasörler lists the folders the user added (Klasör ekle; kept in
 //! `kaynak-klasorleri.json` beside the recent files) with their folders and
@@ -439,7 +439,7 @@ fn read_parts(folder: &Path, file: &SourceFile) -> Result<Vec<Picked>, String> {
 }
 
 /// A downloaded `.kcad` as the contract's drawing, through the document's
-/// rules (the web's `otherDrawing`).
+/// rules.
 fn drawing_of(bytes: &[u8]) -> Result<Arc<ProjectDrawing>, String> {
     let snapshot = kentos_kcad::decode(bytes).map_err(|e| e.message)?;
     let doc = crate::document::Document::from_v2(snapshot, None)?;

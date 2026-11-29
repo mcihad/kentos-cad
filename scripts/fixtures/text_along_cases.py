@@ -7,7 +7,7 @@ the piece of a curve a tool gives it, Düzleştir and Doğrultuya döndür.
 
 Writes fixtures/text/v1/along.json. The rules are written here from the ADR
 on their own, not from an implementation's output; the geometry core
-(crates/shared/geometry-core, `text::along`, natively and through WASM:
+(crates/shared/geometry-core, `text::along`, on every platform:
 `textLines`, `textAlongPiece`, `textAlongStraight`, `textAlongTurn`) is
 held to them. The letters' advances are the drawing typefaces' measured
 widths, read as data from the font recorder's table

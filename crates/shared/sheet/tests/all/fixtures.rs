@@ -1,6 +1,4 @@
-//! Every family of `fixtures/sheet/v1` (its README says what each holds and
-//! where its expectations come from). The web runs the same files through
-//! `kentos-sheet-wasm`.
+//! Every family of `fixtures/sheet/v1` (its README says what each holds and where its expectations come from).
 
 use crate::common;
 
@@ -336,7 +334,7 @@ fn kpafta() {
     }
 }
 
-/// The display lists: recorded (`KENTOS_WRITE_SHEET=1`), held byte for byte; the WASM binding is held to the same.
+/// The display lists: recorded (`KENTOS_WRITE_SHEET=1`), held byte for byte.
 #[test]
 fn display() {
     for f in files("display") {

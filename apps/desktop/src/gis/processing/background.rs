@@ -29,10 +29,10 @@ use kentos_processing::{
     Bounds, Feedback, Host, Job, Level, LogLine, Model, RunResult, Runner, Scene, Tool, Values,
 };
 
-/// Least time between two progress messages (the web's worker's `PROGRESS_MS`).
+/// Least time between two progress messages.
 const PROGRESS_EVERY: Duration = Duration::from_millis(50);
 
-/// What the thread says (the web's worker replies).
+/// What the thread says.
 #[derive(Clone, Debug)]
 pub enum Reply {
     /// The share done, 0..1, and the tool's step label (empty: none).

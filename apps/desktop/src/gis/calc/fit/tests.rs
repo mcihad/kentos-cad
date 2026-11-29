@@ -126,7 +126,7 @@ fn fit(app: &mut App, e: Event) {
     calc(app, Calc::Fit(e));
 }
 
-/// The scene's start (the web's `matchFit`): Helmert, Adla eşle from the
+/// The scene's start: Helmert, Adla eşle from the
 /// local points to the TUREF ones, Uygula on the local layer.
 fn matched() -> App {
     let mut app = app_with_fit_drawing();
@@ -726,8 +726,7 @@ fn the_rubber_report_says_the_links_and_helmert() {
 
 /// The window in the web's scenes, for the owner. Not run by default:
 /// `cargo test -p kentos-desktop calc::fit::tests::screens -- --ignored --nocapture`
-/// (`KENTOS_SHOTS=oturt,…` for some of them); the web's are
-/// `node apps/web/scripts/e2e/shots.mjs vectorfit`.
+/// (`KENTOS_SHOTS=oturt,…` for some of them).
 #[test]
 #[ignore = "pictures for the owner, run by hand"]
 fn screens() {

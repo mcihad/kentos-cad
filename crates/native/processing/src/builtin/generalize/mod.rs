@@ -1,4 +1,4 @@
-//! Genelleştirme (docs/adr/0221; the web's `builtin/generalize/`): smoothing,
+//! Genelleştirme (docs/adr/0221): smoothing,
 //! squaring, building simplification, aggregation, part removal,
 //! elimination and coverage simplification. The geometry is the core's
 //! (`ops::generalize`); what the tools share is here.

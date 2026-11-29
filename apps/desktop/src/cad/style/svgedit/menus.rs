@@ -135,7 +135,7 @@ fn path_menu(ed: &SvgEditor) -> Menu<Message> {
     p(m, PathOp::Open, "Yolu aç", None, None)
 }
 
-/// A path operation's icon (the web's `svgIcons.ts`).
+/// A path operation's icon.
 fn op_icon(op: PathOp) -> &'static str {
     match op {
         PathOp::Union => "pathUnion",

@@ -1,5 +1,5 @@
 //! Block definitions in the desktop's autosave (docs/adr/0144 §5), the
-//! web's cases (apps/web/src/app/cloud/syncBlocks.test.ts) without a server:
+//! web's cases without a server:
 //! what each edit sends and in which order, what the server's list does to
 //! the drawing, the conflicts, the rules that keep data over a removal and a
 //! name once, the device draft, and the local copy's base. The same rules

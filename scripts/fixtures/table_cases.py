@@ -8,14 +8,11 @@ made one line.
     python3 scripts/fixtures/table_cases.py           # writes the file
     python3 scripts/fixtures/table_cases.py --check   # writes nothing; compares
 
-Writes fixtures/table/v1/cases.json. The rules are written here from the ADR
-on their own, not from an implementation's output; the geometry core
-(`geom::table`, `ops::table`; through WASM `tableLayout`, `tableSizes`,
-`tableSchedule`, `tableFromRows`, `tableOneLine`) is held to them. Letters'
-advances are the drawing typefaces' measured widths, read as data as
-paragraph_cases.py reads them; areas, perimeters and positions are computed
-with 50-digit arithmetic (mpmath) as measure_cases.py defines them, and
-written by the display rule (ADR 0149) as it states it.
+Writes fixtures/table/v1/cases.json. The rules are written here from the ADR on their own, not from an implementation's
+output; the geometry core (`geom::table`, `ops::table`; through, `tableSizes`, `tableSchedule`, `tableFromRows`,
+`tableOneLine`) is held to them. Letters' advances are the drawing typefaces' measured widths, read as data as
+paragraph_cases.py reads them; areas, perimeters and positions are computed with 50-digit arithmetic (mpmath) as
+measure_cases.py defines them, and written by the display rule (ADR 0149) as it states it.
 
 Layout (§2). A table hangs from its top left corner p, turned by its
 rotation ρ: a point x along its rows and y down its columns is

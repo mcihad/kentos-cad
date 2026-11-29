@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Independent reference of templates (docs/adr/0225 §6, §4).
 
-Writes fixtures/expression/v2/template.json from the ADR's rules alone, with
-Python's standard library and no KentOS code. The expression core
-(`kentos_expression::template`, its unit test `the_shared_cases_pass`) and the
-web through WASM (`apps/web/src/model/infoTemplates.wasm.test.ts`) must give
-exactly the expected pieces, errors, texts and kinds for every case.
+Writes fixtures/expression/v2/template.json from the ADR's rules alone, with Python's standard library and no KentOS
+code. The expression core (`kentos_expression::template`, its unit test `the_shared_cases_pass`) must give exactly the
+expected pieces, errors, texts and kinds for every case.
 
 The rules:
 

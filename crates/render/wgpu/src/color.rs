@@ -1,7 +1,7 @@
 //! Colours as the drawing writes them (TODOS.md REN-01): layer and entity
 //! colours are data, `#rrggbb` (optionally with alpha) or a theme token that
 //! the host's palette resolves (`fg`, `fg-dim`, `ink`, `paper`), as the web
-//! does it (`apps/web/src/render/color.ts`). Nothing branches on a layer id.
+//! does it. Nothing branches on a layer id.
 
 /// An sRGB colour with straight alpha, 8 bits per channel.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]

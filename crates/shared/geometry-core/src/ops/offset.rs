@@ -1,4 +1,4 @@
-//! Parallel copy of an entity (`apps/web/src/model/ops/offset.ts`): circles and arcs
+//! Parallel copy of an entity: circles and arcs
 //! grow or shrink about their centre, paths are offset with mitred corners,
 //! ellipses and construction lines by their own rules. An area's holes go with
 //! it, to the other side; a fit-point or NURBS curve is offset by its chords
@@ -128,7 +128,7 @@ fn offset_parts(e: &Shape, distance: f64, through: Vec2) -> Geometry {
 
 /// A multi-part polyline's parallel (docs/adr/0174): every part offset by
 /// the same distance to the same side of its direction (left or right of
-/// travel, as QGIS and ArcGIS offset a multi-part line), the side `through`
+/// travel, as GIS offsets a multi-part line), the side `through`
 /// is on of the nearest edge.
 fn offset_path_parts(e: &Shape, distance: f64, through: Vec2) -> Geometry {
     let d = f64::from(bulged_side(e, through)) * distance;

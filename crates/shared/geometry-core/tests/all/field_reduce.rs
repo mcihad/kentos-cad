@@ -1,11 +1,8 @@
-//! The field book's reduction (docs/adr/0169 §3) against
-//! fixtures/field/v1/reduce.json (scripts/fixtures/field_reduce_cases.py:
-//! mpmath, 50 digits, from the rules alone): every row's faces, the
-//! observations it came from, its reading and zenith in face I, the faces'
-//! differences, the horizontal distance and the height difference, within
-//! the file's tolerances, the project's tolerances it is above; each
-//! observation's face and the observations left out. The web runs the same
-//! file through WASM (`apps/web/src/wasm/fieldReduce.wasm.test.ts`).
+//! The field book's reduction (docs/adr/0169 §3) against fixtures/field/v1/reduce.json
+//! (scripts/fixtures/field_reduce_cases.py: mpmath, 50 digits, from the rules alone): every row's faces, the
+//! observations it came from, its reading and zenith in face I, the faces' differences, the horizontal distance and the
+//! height difference, within the file's tolerances, the project's tolerances it is above; each observation's face and
+//! the observations left out.
 
 use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::survey::Unit;

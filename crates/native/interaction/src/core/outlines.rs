@@ -1,7 +1,7 @@
 //! The geometry store's flat outlines as the preview draws them: what
 //! `outline_paths`, `transform_outlines` and `stretch_outlines` give,
 //! `flags, n, x0, y0, …` per path (0 open, 1 closed, 2 a marker for a point
-//! or a text), read into lines and point marks (the web's `strokePaths`).
+//! or a text), read into lines and point marks.
 
 use crate::Vec2;
 use crate::tool::Stroke;

@@ -1,7 +1,5 @@
-//! `cad.entities.create` v1 (docs/adr/0057): new objects of any kind on a
-//! named layer, as one undo step named “Ekle” or after the drawing tool.
-//! The desktop's handler over the native document; the web's is
-//! `apps/web/src/product/entitiesCreate.ts`. Both pass the shared cases in
+//! `cad.entities.create` v1 (docs/adr/0057): new objects of any kind on a named layer, as one undo step named “Ekle” or
+//! after the drawing tool. The desktop's handler over the native document. It passes the shared cases in
 //! `fixtures/commands/v1/cad.entities.create.json`.
 //!
 //! Elips, Eğri, Yardımcı çizgi, Işın, Halka, Paralel çizgi, Dik in, Dik çık

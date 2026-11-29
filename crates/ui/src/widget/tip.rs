@@ -519,7 +519,7 @@ mod tests {
     use super::{DELAY, EDGE, State, place, step};
 
     /// A side without room gives way to the opposite one, then the tip is
-    /// held inside the window (the web's tooltip.ts).
+    /// held inside the window.
     #[test]
     fn a_tip_goes_to_the_other_side_without_room_and_stays_inside() {
         let window = Size::new(1100.0, 650.0);

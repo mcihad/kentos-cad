@@ -1,8 +1,7 @@
 //! Köşelere nokta (docs/adr/0152 §5) through the session, over the native
 //! document: selection first, the points shown with their names, Ad and Kod
 //! Nokta's, the points written in one step on the active layer and Nokta's
-//! Ad moved on; as the web's `apps/web/src/tools/vertexPointsTool.test.ts`
-//! walks it, the same cases moved to (E, N). Values worked out by hand from
+//! Ad moved on. Values worked out by hand from
 //! the rules; the core itself is checked against the independent reference
 //! in the core's `tests/vertex_points.rs`.
 

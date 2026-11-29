@@ -1,8 +1,8 @@
 //! The shared processing cases (fixtures/processing/v1, the format in
 //! fixtures/processing/README.md): each case runs a built-in tool or model
 //! on a drawing through the native runner, and what the run did is compared
-//! with what the case says. The web plays the same files
-//! (apps/web/src/processing/cases.test.ts): cases.json, queries.json
+//! with what the case says. The web plays the same files:
+//! cases.json, queries.json
 //! (docs/adr/0200), whose file values name files beside it, read through the
 //! formats core as the dialog reads a chosen file, geometry.json
 //! (docs/adr/0201), whose new objects are measured (`addedShapes`), and
@@ -896,8 +896,8 @@ impl Feedback for Online<'_> {
     }
 }
 
-/// The scene of Veri aktar's timing (docs/adr/0216 §7), the web's too
-/// (apps/web/scripts/perf/transfer.test.ts): 10 000 parcels on a layer with
+/// The scene of Veri aktar's timing (docs/adr/0216 §7), the web's too:
+/// 10 000 parcels on a layer with
 /// typed fields, and a deed list of 10 000 rows, 9 900 of them the parcels'
 /// and 100 new ones with their east and north.
 pub fn transfer_scene() -> (Document, Values) {
@@ -1118,7 +1118,7 @@ pub fn point_table(geographic: bool) -> Value {
 }
 
 /// 100 000 survey points scattered over 2 km by 2 km to the centimetre (a
-/// 32-bit congruential sequence, the web's `scatter` value for value).
+/// 32-bit congruential sequence).
 pub fn scatter_scene() -> Document {
     let (e0, n0) = (487_000.0, 4_420_000.0);
     let mut x = 20_261_011u32;

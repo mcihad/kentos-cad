@@ -44,7 +44,7 @@ pub(crate) struct Painted {
     key: Cell<Option<(u64, u64, u32)>>,
 }
 
-/// The room's text: the interface's caption size and typeface (the web's `--fs-xs`, `--font-ui`).
+/// The room's text: the interface's caption size and typeface.
 pub(crate) fn room(size: Size) -> Room {
     Room {
         width: size.width,
@@ -377,7 +377,7 @@ impl canvas::Program<Message> for Overlay<'_> {
 }
 
 /// The hovered element outlined in the first ink: its bars, slices and
-/// markers, or its point (the web's `outline`).
+/// markers, or its point.
 fn outline(frame: &mut Frame, layout: &Layout, e: u32, t: &Tokens) {
     let ink = Stroke::default()
         .with_color(color(t, Role::Ink1))

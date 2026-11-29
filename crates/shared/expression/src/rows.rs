@@ -4,8 +4,7 @@
 //! expression for thousands of objects; one call per object would cost more
 //! than the evaluation.
 //!
-//! The table's layout follows the expression's `Needs` (the TypeScript side,
-//! `apps/web/src/model/expression/expression.ts`, builds the same):
+//! The table's layout follows the expression's `Needs`:
 //! - text slots per object: the fields in the expression's order, then the
 //!   label, the layer name and the kind label, each only when read; `texts`
 //!   holds them one after another and `text_lens` their lengths in UTF-16

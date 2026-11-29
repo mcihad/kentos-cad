@@ -1,6 +1,6 @@
 //! Ölçülendirme through the session, over the native document: the web's
 //! words, what each style writes, the typed values, the picks and Ctrl+Z
-//! (the web's `DimensionTool` with its fixes of 26 September, docs/adr/0061).
+//! (docs/adr/0061).
 //! Expected values are worked out by hand, not taken from a run.
 
 use crate::common;

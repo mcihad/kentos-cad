@@ -1,8 +1,6 @@
-//! A chart's work kept between calls (docs/adr/0227 §11): the data is read
-//! once, a chart is worked out when its spec or its rows change, laid out
-//! when its frame does, and only its marks are found again when the
-//! drawing's selection changes. The desktop keeps one in its panels; the web
-//! keeps one in WASM (`ChartWork`), so nothing crosses as JSON per row.
+//! A chart's work kept between calls (docs/adr/0227 §11): the data is read once, a chart is worked out when its spec or
+//! its rows change, laid out when its frame does, and only its marks are found again when the drawing's selection
+//! changes. The desktop keeps one in its panels.
 
 use super::data::{DataSet, Read};
 use super::fields::{Detail, Summary, detail, summary};

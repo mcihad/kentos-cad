@@ -1,7 +1,6 @@
 //! The `.kpafta` file (design §9, §10): a book of sheets and the bytes of its
 //! pictures, JSON — `{format: "kentos.sheet.file", version: 1, book, assets}`.
-//! One codec for both platforms: the web reads and writes it through the
-//! WASM binding (`encodeKpafta`, `decodeKpafta`), the desktop directly.
+//! One codec, read and written by the desktop directly.
 //!
 //! Reading checks the format and its version, reads the book as
 //! [`read_book`](crate::validate::read_book) does (checked and normalised)

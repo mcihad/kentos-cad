@@ -1,8 +1,6 @@
-//! `cad.entities.edit` v1 (docs/adr/0047): objects named by their
-//! persistent ids given a new geometry, replaced in their place, followed by
-//! new objects made from them, or deleted, as one undo step named after the
-//! modify tool. The desktop's handler over the native document; the web's
-//! is `apps/web/src/product/entitiesEdit.ts`. Both pass the shared cases in
+//! `cad.entities.edit` v1 (docs/adr/0047): objects named by their persistent ids given a new geometry, replaced in
+//! their place, followed by new objects made from them, or deleted, as one undo step named after the modify tool. The
+//! desktop's handler over the native document. It passes the shared cases in
 //! `fixtures/commands/v1/cad.entities.edit.json`.
 //!
 //! The edge, corner and object tools (Ötele, Buda, Uzat, Köşe yuvarla, Pah,
@@ -362,7 +360,7 @@ pub fn label(operation: EditOperation) -> &'static str {
         EditOperation::AreaSplit => "Alan böl",
         EditOperation::ToArea => "Alana çevir",
         EditOperation::ToPolyline => "Çizgiye çevir",
-        // The grips and their menu (docs/adr/0068; the web's dd39864).
+        // The grips and their menu (docs/adr/0068).
         EditOperation::Grip => "Tutamaçla düzenle",
         EditOperation::StraightEdge => "Düz kenar yap",
         EditOperation::ArcEdge => "Yaya dönüştür",

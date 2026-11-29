@@ -1,4 +1,4 @@
-//! İçine tıklayarak alan: the web's `BoundaryTool` (`apps/web/src/tools/areaTools.ts`),
+//! İçine tıklayarak alan: the web's `BoundaryTool`,
 //! step for step (docs/adr/0065). A click inside a region the visible line
 //! work closes makes it an area on the active layer; closed groups inside it are holes unless Adalar
 //! is off. The boundary set is the view's visible objects, or one layer's,
@@ -86,7 +86,7 @@ impl Boundary {
         entities_boundary::region_in(cx.doc, Some(cx.spatial.store()), &input, &mut self.cache)
     }
 
-    /// The region around `p` becomes an area (the web's `pointerDown`).
+    /// The region around `p` becomes an area.
     fn make(&mut self, p: Vec2, cx: &mut Context<'_>) {
         let Some(area) = self.face_at(p, cx) else {
             cx.say(

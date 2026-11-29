@@ -18,7 +18,7 @@
 //! Faults are found in a fixed order (definitions in list order, then their
 //! nesting, then the drawing's own objects), so every implementation names
 //! the same one first. The web's document keeps the same rules and says them
-//! in the same words (apps/web/src/model/blocks.ts); the shared document
+//! in the same words; the shared document
 //! fixtures (fixtures/document-ops/v1/blocks.json) hold the two together.
 
 use std::borrow::Borrow;
@@ -814,7 +814,7 @@ mod tests {
             check(&[block(1, " \t", &[])], &[]),
             Err(BlockFault::EmptyName { definition: 0 })
         );
-        // Unicode's White_Space: U+0085 is, U+FEFF is not (the web's list is the same).
+        // Unicode's White_Space: U+0085 is, U+FEFF is not.
         assert!(!name_ok("\u{85}\u{3000}") && name_ok("\u{feff}") && !name_ok(""));
     }
 
@@ -854,7 +854,7 @@ mod tests {
         assert_eq!(free_name(["Blok 1", "BLOK 2"]), "Blok 3");
         assert_eq!(free_name(["blok 1", "Blok 3"]), "Blok 2");
         assert_eq!(free_name(["Rögar"]), "Blok 1");
-        // A window trims a name with `str::trim` (the web's `trimName` is the same).
+        // A window trims a name with `str::trim`.
         let trimmed = ["  Rögar \t", "\u{85}Direk\u{3000}", "\u{feff}A", " "].map(str::trim);
         assert_eq!(trimmed, ["Rögar", "Direk", "\u{feff}A", ""]);
     }

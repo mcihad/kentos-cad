@@ -1,5 +1,5 @@
 //! A run's attribute writes against the layers' fields (docs/adr/0199 §1,
-//! 0200 §3; the web's `processing/writeCheck.ts`), before the runner applies
+//! 0200 §3), before the runner applies
 //! them: each value given to a field becomes the field's canonical text, and
 //! the first that does not keep the field's rules refuses the whole run with
 //! its reason and its object. Updates are checked first, in their order, each
@@ -27,7 +27,7 @@ pub fn check(doc: &Document, ch: &mut ChangeSet) -> Result<(), String> {
             continue;
         };
         let base = e.base();
-        // An object moved to another layer is checked against that layer's fields (as the web's `patch.layerId`).
+        // An object moved to another layer is checked against that layer's fields.
         let layer = u.layer.as_deref().unwrap_or(&base.layer_id);
         let Some(node) = layers
             .get(layer)

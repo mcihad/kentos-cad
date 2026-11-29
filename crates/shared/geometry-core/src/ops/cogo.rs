@@ -1,8 +1,7 @@
 //! Kayıtlı ölçüler (docs/adr/0180): a line's and an arc's recorded
-//! measurements, kept as attributes beside the geometry (ArcGIS's COGO
+//! measurements, kept as attributes beside the geometry (COGO
 //! fields), measured from the drawing, checked against it, and recorded from
-//! a typed polar point. One rule for both platforms (the web calls `cogoMeasure`,
-//! `cogoCheck` and `cogoRecord` through WASM); the independent reference is
+//! a typed polar point. The independent reference is
 //! scripts/fixtures/cogo_cases.py, whose cases (fixtures/cogo/v1/cases.json)
 //! both run.
 //!
@@ -394,8 +393,7 @@ mod tests {
     }
 
     /// The shared cases (fixtures/cogo/v1/cases.json), written by
-    /// scripts/fixtures/cogo_cases.py from docs/adr/0180, not from this code;
-    /// the web runs them through WASM (model/ops/cogo.test.ts).
+    /// scripts/fixtures/cogo_cases.py from docs/adr/0180, not from this code.
     #[test]
     fn measures_checks_and_records_as_the_shared_cases_say() {
         let f = file();

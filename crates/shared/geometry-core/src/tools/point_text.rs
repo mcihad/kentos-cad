@@ -98,7 +98,7 @@ pub fn parse_point_text(text: &str) -> Option<PointText> {
     whole_len(t).map(PointText::Distance)
 }
 
-/// The point typed text gives (the web's `parsePointInput`): `last` is the
+/// The point typed text gives: `last` is the
 /// tool's last point, `cursor` the effective cursor, `along` a point that far
 /// along an active tracking line (object tracking; `None` when there is none).
 /// Relative and polar input need a last point, a distance a last point and a
@@ -140,7 +140,7 @@ pub fn point_from_text_in(
 }
 
 /// A single typed number (a length, a radius, an angle): a decimal comma is
-/// taken for the point, once (the web's `parseNumber`).
+/// taken for the point, once.
 pub fn parse_number(text: &str) -> Option<f64> {
     whole(&trim_white(text).replacen(',', ".", 1))
 }
@@ -186,7 +186,7 @@ pub fn parse_plain_number(text: &str) -> Option<f64> {
 
 /// Whether text starts like a number or a coordinate: a digit, `.`, `@`,
 /// `+`, `-`, `#` (a point's name, docs/adr/0152 §4), `<` (a direction
-/// lock, docs/adr/0166 §6; the web's `looksLikeCoordinate`) or `(` (a sum,
+/// lock, docs/adr/0166 §6) or `(` (a sum,
 /// docs/adr/0266 §2).
 pub fn looks_like_coordinate(text: &str) -> bool {
     trim_white(text)
@@ -197,7 +197,7 @@ pub fn looks_like_coordinate(text: &str) -> bool {
 
 /// `#ad`: a point's name typed for its place (docs/adr/0152 §4), the name
 /// after the `#` without the spaces round it; none for any other text or an
-/// empty name (the web's `pointName`). The application finds the point.
+/// empty name. The application finds the point.
 pub fn point_name(text: &str) -> Option<&str> {
     let name = trim_white(trim_white(text).strip_prefix('#')?);
     (!name.is_empty()).then_some(name)

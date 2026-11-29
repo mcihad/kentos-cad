@@ -221,7 +221,7 @@ pub struct PanelState {
     pub corner: f64,
     pub transform: TransformUi,
     pub array: ArrayUi,
-    /// The box's width and height keep their ratio (the web forgot it on every redraw).
+    /// The box's width and height keep their ratio.
     pub box_lock: bool,
     /// The angle of the box's ↺ and ↻.
     pub turn: f64,
@@ -495,7 +495,7 @@ impl SvgEditor {
     }
 
     /// One undo step for `f`'s change; the same key within a second adds to the last step.
-    /// Nothing is kept when `f` changes nothing (the web kept an empty step).
+    /// Nothing is kept when `f` changes nothing.
     pub fn edit(&mut self, key: &str, f: impl FnOnce(&mut SvgEditor)) {
         let now = Instant::now();
         let merge =

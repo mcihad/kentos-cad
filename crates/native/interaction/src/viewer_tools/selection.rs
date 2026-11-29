@@ -1,5 +1,5 @@
 //! The selection: which objects are selected, in the order they were, and
-//! the one under the pointer (`apps/web/src/model/selection.ts`). It is
+//! the one under the pointer. It is
 //! session state, not the drawing's (CLAUDE.md §4.4): nothing here is saved
 //! or undone. A command never reads it: the tool that acts on it gives its
 //! objects to the command explicitly (TODOS.md CMD-07, `cad.entities.delete`).
@@ -70,7 +70,7 @@ impl Selection {
         self.set.contains(&id)
     }
 
-    /// Selects exactly these (the web's `set`); the selection it replaces
+    /// Selects exactly these; the selection it replaces
     /// becomes the previous one.
     pub fn set(&mut self, ids: impl IntoIterator<Item = Slot>) {
         self.cycle = None;
@@ -78,7 +78,7 @@ impl Selection {
         let mut next = Selection::default();
         next.extend(ids);
         if next.ids != self.ids {
-            // Another order of the same objects is no new selection (the web's set equality).
+            // Another order of the same objects is no new selection.
             if !self.ids.is_empty() && next.set != self.set {
                 self.previous = std::mem::take(&mut self.ids);
             }
@@ -88,7 +88,7 @@ impl Selection {
         }
     }
 
-    /// Adds these after the ones selected (the web's `add`: Shift with a window).
+    /// Adds these after the ones selected.
     pub fn add(&mut self, ids: impl IntoIterator<Item = Slot>) {
         self.cycle = None;
         self.subs.clear();
@@ -109,7 +109,7 @@ impl Selection {
         }
     }
 
-    /// Selects or deselects one (the web's `toggle`: Shift with a click).
+    /// Selects or deselects one.
     pub fn toggle(&mut self, id: Slot) {
         self.cycle = None;
         self.subs.clear();
@@ -210,7 +210,7 @@ impl Selection {
     }
 
     /// Drops the objects that no longer exist (an undo, a delete), and the
-    /// hovered one with them (the web's `retain`).
+    /// hovered one with them.
     pub fn retain(&mut self, exists: impl Fn(Slot) -> bool) {
         let before = self.ids.len();
         self.ids.retain(|s| exists(*s));

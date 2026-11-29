@@ -1,4 +1,4 @@
-//! A layer's simple look as symbols (the web's `style/fromLayer.ts`): its
+//! A layer's simple look as symbols: its
 //! colour, line type, weight, fill and point symbol, so layers without a
 //! renderer go through the same drawing path as styled ones. Line types are
 //! paper millimetres like CAD linetypes; point symbols stay in screen pixels.
@@ -50,7 +50,7 @@ fn line_layer(id: &str, color: &str, line_type: LineType, weight: f64) -> Value 
     })
 }
 
-/// A leader's look (docs/adr/0146 §5, the web's `leaderSymbolsOf`): its
+/// A leader's look (docs/adr/0146 §5): its
 /// lines as its layer's simple line in its own colour and weight, its
 /// filled arrowhead or dot solid in that colour.
 pub fn leader_symbols_of(style: &LayerStyle, color: &str, weight: f64, hairlines: bool) -> Value {

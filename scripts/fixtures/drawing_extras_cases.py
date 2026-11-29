@@ -5,11 +5,9 @@ corner, range rings and their rays.
     python3 scripts/fixtures/drawing_extras_cases.py           # writes the file
     python3 scripts/fixtures/drawing_extras_cases.py --check   # writes nothing; compares
 
-Writes fixtures/drawing-extras/v1/cases.json. The rules are written here from
-the ADR on their own, not from an implementation's output; the geometry core
-(crates/shared/geometry-core, `tools::drawing_extras`, natively and through
-WASM: `commonTangents`, `chosenTangent`, `fourthCorner`, `rangeRings`) is held
-to them within 1e-9.
+Writes fixtures/drawing-extras/v1/cases.json. The rules are written here from the ADR on their own, not from an
+implementation's output; the geometry core (crates/shared/geometry-core, `tools::drawing_extras`, on every platform:
+`commonTangents`, `chosenTangent`, `fourthCorner`, `rangeRings`) is held to them within 1e-9.
 
 - Two circles: centres C1, C2, radii r1, r2, d = |C2 − C1|, u = (C2 − C1)/d,
   n = (−u.y, u.x). Outer tangents when d > |r1 − r2|: c = (r1 − r2)/d, for

@@ -357,7 +357,7 @@ fn a_sheet_s_pdf_is_written_with_the_drawing_s_vectors_and_faces() {
     assert!(app.log.lines().any(|l| l.text.contains("yazıldı")), "said");
 }
 
-/// A layer with no vector form here (a pattern fill, the web's own case): the PDF window
+/// A layer with no vector form here (a pattern fill): the PDF window
 /// names it and why, and its map goes to the PDF as a picture at the window's resolution.
 #[test]
 fn a_map_with_a_pattern_fill_goes_as_a_picture_and_the_window_says_why() {

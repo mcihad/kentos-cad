@@ -1,5 +1,5 @@
 //! Other editors' commits, and the server's side of a conflict
-//! (docs/adr/0040), as the web takes them (apps/web/src/app/cloud/syncRemote.ts):
+//! (docs/adr/0040):
 //!
 //! - events are read in order and this sync's own commits are skipped;
 //! - each object they name is fetched once at its latest version
@@ -12,11 +12,11 @@
 //!   brings; with unsent metadata here it is a conflict too;
 //! - a layer the new tree drops that still holds this device's unsent
 //!   objects stays in the drawing and goes back to the server with them
-//!   (the web's `keepUnsentLayers`, 88ca558): losing the user's objects is
+//!: losing the user's objects is
 //!   worse than bringing back a layer someone removed;
 //! - an object on a layer the drawing lacks waits for it, unsaid (a copy
 //!   here leaves meanwhile), and is fetched once the drawing has the layer
-//!   again (`arrived`; the web's waiting.ts, b3c022f): the drawing lacks it
+//!   again (`arrived`): the drawing lacks it
 //!   when its removal here has not gone through;
 //! - when the server refuses our tree because a layer it drops still holds
 //!   others' objects, that layer is given back (`give_back`, 36d87de);
@@ -104,7 +104,7 @@ pub struct KeptLayer {
 }
 
 impl KeptLayer {
-    /// What the user hears (the web's `keptText`).
+    /// What the user hears.
     pub fn text(&self) -> String {
         format!(
             "“{}” katmanını başka biri sildi; üzerinde gönderilmemiş {} nesneniz olduğu için katman bu çizimde kaldı ve yeniden kaydedilecek.",
@@ -122,7 +122,7 @@ pub struct GivenBack {
     pub guard_only: bool,
 }
 
-/// What the user hears for a layer given back (the web's `givenBackText`).
+/// What the user hears for a layer given back.
 pub fn given_back_text(name: &str) -> String {
     format!(
         "“{name}” katmanında başkasının nesnesi olduğu için katman silinmedi; sizin nesneleriniz silindi."
@@ -184,7 +184,7 @@ fn locate<'a>(
 
 /// `into` with the nodes `ids` of `from` put in, as copies: each into its
 /// parent group in `from` when `into` has that group, else at the top; at
-/// its place there when it fits (the web's `withNodesFrom`).
+/// its place there when it fits.
 pub(super) fn with_nodes_from(
     into: &[LayerNode],
     from: &[LayerNode],
@@ -780,7 +780,7 @@ impl ProjectSync {
     /// with changes the server does not have (unsent, or on their way) put
     /// back, each a copy of this drawing's node: into its group when the
     /// incoming tree has that group, else at the top, at its place there when
-    /// it fits (the web's `keepUnsentLayers`). None when it drops none of those.
+    /// it fits. None when it drops none of those.
     fn keep_unsent(
         &self,
         doc: &Document,
@@ -846,8 +846,7 @@ impl ProjectSync {
     }
 
     /// What the user hears when the project is left while objects still
-    /// wait: one line per layer, named as the server's tree last named it
-    /// (the web's `waitingTexts`).
+    /// wait: one line per layer, named as the server's tree last named it.
     pub fn waiting_texts(&self) -> Vec<String> {
         self.waiting
             .iter()

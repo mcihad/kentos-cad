@@ -1,4 +1,4 @@
-//! Alt bölümlere ayır (the web's `subdivide.ts`; docs/adr/0220 §6): areas
+//! Alt bölümlere ayır (docs/adr/0220 §6): areas
 //! and polylines cut into pieces of at most so many vertices, PostGIS's
 //! `ST_Subdivide` on curved geometry, each piece with its object's
 //! attributes, its number and its elevations.

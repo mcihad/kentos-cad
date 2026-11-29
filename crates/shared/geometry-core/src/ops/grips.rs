@@ -1,4 +1,4 @@
-//! Grip points and what moving one means (`apps/web/src/model/ops/grips.ts`). The
+//! Grip points and what moving one means. The
 //! order is stable: `move_grip` reads the index the way `entity_grips` lists it.
 
 use crate::api::Op;
@@ -182,7 +182,7 @@ pub fn entity_grips(e: &Shape) -> Vec<Vec2> {
             Vec2::new(p.x + dir.x * DIRECTION_GRIP, p.y + dir.y * DIRECTION_GRIP),
         ],
         Shape::Spline { pts, .. } => pts.clone(),
-        // Its control points (docs/adr/0259 §2): AutoCAD's control vertex grips.
+        // Its control points (docs/adr/0259 §2): control vertex grips.
         Shape::Nurbs { ctrl, .. } => ctrl.clone(),
         // Its vertices, then the middle of each segment, as a polyline's (docs/adr/0146 §4).
         // Then its other arms' vertices (docs/adr/0326 §1).

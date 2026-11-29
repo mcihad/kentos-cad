@@ -1,6 +1,5 @@
 //! Yeni sürüm oluştur (`tool.timeVersion`) and Sona erdir (`tool.timeEnd`),
-//! docs/adr/0210 §7; the web's is `apps/web/src/tools/timeVersionTool.ts`,
-//! the steps and the words the same.
+//! docs/adr/0210 §7.
 //!
 //! - Objects are picked before or after ([`crate::modify`]): a selection made
 //!   before the tool started skips the step.

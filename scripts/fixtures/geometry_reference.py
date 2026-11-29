@@ -2,8 +2,8 @@
 
 Areas are computed exactly from the coordinates' decimal text with Python
 `fractions` (shoelace on rationals) and with closed formulas for arcs using
-a 60-digit π, never with KentOS code. The TypeScript, native Rust and WASM
-results must stay within each case's documented error bound of these values:
+a 60-digit π, never with KentOS code. The Rust core's results must stay within
+each case's documented error bound of these values:
 equality with the old TypeScript result is not accuracy (§19 Faz A).
 
     python3 scripts/fixtures/geometry_reference.py

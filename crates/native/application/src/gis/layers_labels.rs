@@ -1,9 +1,6 @@
-//! `cad.layers.labels` v1 (docs/adr/0212 §5): a layer's labelling (its
-//! single label's style and how it is labelled) written as one undo step
-//! “Etiketler”; a layer that already has it as given is left as it is. The
-//! desktop's handler over the native document; the web's is
-//! `apps/web/src/product/layersLabels.ts`. Both pass the shared cases in
-//! `fixtures/commands/v1/cad.layers.labels.json`.
+//! `cad.layers.labels` v1 (docs/adr/0212 §5): a layer's labelling (its single label's style and how it is labelled)
+//! written as one undo step “Etiketler”; a layer that already has it as given is left as it is. The desktop's handler
+//! over the native document. It passes the shared cases in `fixtures/commands/v1/cad.layers.labels.json`.
 //!
 //! The checks, in the contract's order: the style's and the labelling's
 //! rules; their texts' and conditions' expressions compile (`$sıra` and

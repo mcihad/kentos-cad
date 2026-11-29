@@ -1,5 +1,5 @@
 //! Numbers as the user reads them, from the project's settings: the web's
-//! `Formatter` (`apps/web/src/app/format.ts`). Display only (CLAUDE.md §5,
+//! `Formatter`. Display only (CLAUDE.md §5,
 //! §23.2): nothing here rounds a coordinate that is kept. The decimal
 //! separator is the point, as typed input takes it.
 
@@ -46,7 +46,7 @@ pub enum Axes {
 }
 
 impl Default for Format {
-    /// A new project's settings (web: `DEFAULT_PROJECT_SETTINGS`).
+    /// A new project's settings.
     fn default() -> Self {
         Self {
             length_decimals: 3,
@@ -163,7 +163,7 @@ impl Format {
         }
     }
 
-    /// The value field's hint (the web's `CursorInput`): “mesafe · Y,X ·
+    /// The value field's hint: “mesafe · Y,X ·
     /// @dY,dX · @mesafe<semt” in the project's axes.
     pub fn input_hint(&self) -> String {
         format!(
@@ -176,7 +176,7 @@ impl Format {
 
     /// Words written in a CBS project's terms (`Y,X`, `@dY,dX`, `Y (sağa)`,
     /// `X (yukarı)`) in the project's axes: a tool's steps, a column's
-    /// heading (the web's `axesText`).
+    /// heading.
     pub fn axes_text(&self, text: &str) -> String {
         if self.axes == Axes::Gis {
             return text.to_owned();
@@ -200,7 +200,7 @@ impl Format {
     }
 
     /// An area typed in the project's area unit (m², dönüm, ha; a local
-    /// project's mm² or cm²), in square metres (the web's `areaToSquareMetres`).
+    /// project's mm² or cm²), in square metres.
     pub fn area_to_square_metres(&self, typed: f64) -> f64 {
         if self.unit != DrawingUnit::M {
             let (mul, div) = self.unit.metres();
@@ -245,7 +245,7 @@ impl Format {
         shortest(format!("{v:.14e}").parse().unwrap_or(v))
     }
 
-    /// The length unit in words, for prompts (the web's `lengthUnitName`):
+    /// The length unit in words, for prompts:
     /// `metre`, or a local project's `milimetre` or `santimetre`.
     pub fn length_unit_name(&self) -> &'static str {
         match self.unit {
@@ -257,7 +257,7 @@ impl Format {
         }
     }
 
-    /// The length unit's mark (the web's `lengthUnitLabel`): `m`, or a local project's `mm` or `cm`.
+    /// The length unit's mark: `m`, or a local project's `mm` or `cm`.
     pub fn length_unit_label(&self) -> &'static str {
         self.unit.mark()
     }
@@ -304,7 +304,7 @@ impl Format {
         }
     }
 
-    /// The area unit's name (the web's `areaUnitLabel`): `m²`, `dönüm` or `ha`;
+    /// The area unit's name: `m²`, `dönüm` or `ha`;
     /// a local project's `mm²` or `cm²`.
     pub fn area_unit_label(&self) -> &'static str {
         match self.unit {
@@ -361,7 +361,7 @@ impl Format {
 
     /// A direction given as its semt in grads, as the project's type reads
     /// it: the semt, or a CAD project's angle from east, counter-clockwise
-    /// (100 − semt grads), in the project's angle unit (the web's `direction`).
+    /// (100 − semt grads), in the project's angle unit.
     pub fn direction(&self, semt_grad: f64) -> String {
         self.bearing(self.direction_grads(semt_grad))
     }
@@ -385,7 +385,7 @@ impl Format {
         g
     }
 
-    /// The angle unit's mark (the web's `angleUnitLabel`): `°` or `g`.
+    /// The angle unit's mark: `°` or `g`.
     pub fn angle_unit_label(&self) -> &'static str {
         match self.angle_unit {
             AngleUnit::Deg => "°",
@@ -463,12 +463,12 @@ impl Format {
         self.bearing_bare((rad * 200.0) / std::f64::consts::PI)
     }
 
-    /// A slope in percent, two decimals (docs/adr/0147 §2; the web's `percent`).
+    /// A slope in percent, two decimals (docs/adr/0147 §2).
     pub fn percent(&self, v: f64) -> String {
         fixed(v, 2)
     }
 
-    /// A dimension's measured value as drawn (the web's `dimensionText`): its
+    /// A dimension's measured value as drawn: its
     /// prefix (“R ”, “Ø ”, “Y=”, “X=”, “t=”, “%”), then a length or a
     /// coordinate without its unit, an angle in the project's angle unit or a
     /// percentage.
@@ -688,7 +688,7 @@ pub fn short_degrees(rad: f64) -> String {
     format!("{}°", shortest(rounded))
 }
 
-/// Radians in degrees as the arc tool writes them (the web's `deg`: `rad * 180 / π`).
+/// Radians in degrees as the arc tool writes them.
 pub fn degrees(rad: f64) -> f64 {
     (rad * 180.0) / kentos_num::PI
 }

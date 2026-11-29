@@ -1,21 +1,13 @@
-//! “Bu koordinatlar hangi sistemde?” (the web's `CrsQuestion`,
-//! apps/web/src/ui/io/common.ts). A file that says nothing of its system
-//! (DXF, a coordinate list, a Shapefile without .prj) starts at the
-//! project's system; one that says (GeoJSON, a .prj, a Netcad NCZ's MPROJ;
-//! [`CrsQuestion::declare`])
-//! starts at what it says, or at no choice when that could not be read: a
-//! statement is never guessed into a system. Another system than the
-//! project's blocks the import, as coordinates are never reprojected
-//! silently (CLAUDE.md §5); a GeoJSON, Shapefile or KML window may move them
-//! into the project's system when the user ticks “Projenin sistemine çevir”,
-//! the way and its accuracy said first (docs/adr/0222 §2). The
-//! user may say the file is in the project's system after all (a file that
-//! claims WGS 84 but holds TM coordinates); the window then says what that
-//! means. Where the extent is known, coordinates that cannot be in the
-//! chosen system are pointed out. The systems are the web's registry
-//! (fixtures/crs/v1/registry.json), in its order and grouped by datum as the
-//! web's list is; a new project and the project settings choose from the
-//! same list.
+//! “Bu koordinatlar hangi sistemde?”. A file that says nothing of its system (DXF, a coordinate list, a Shapefile
+//! without .prj) starts at the project's system; one that says (GeoJSON, a .prj, an NCZ's MPROJ;
+//! [`CrsQuestion::declare`]) starts at what it says, or at no choice when that could not be read: a statement is never
+//! guessed into a system. Another system than the project's blocks the import, as coordinates are never reprojected
+//! silently (CLAUDE.md §5); a GeoJSON, Shapefile or KML window may move them into the project's system when the user
+//! ticks “Projenin sistemine çevir”, the way and its accuracy said first (docs/adr/0222 §2). The user may say the file
+//! is in the project's system after all (a file that claims WGS 84 but holds TM coordinates); the window then says what
+//! that means. Where the extent is known, coordinates that cannot be in the chosen system are pointed out. The systems
+//! are the web's registry (fixtures/crs/v1/registry.json), in its order and grouped by datum as the web's list is; a
+//! new project and the project settings choose from the same list.
 
 use iced::widget::{Column, button, column, container, row, scrollable, text};
 use iced::{Center, Element, Fill, Length};
@@ -74,7 +66,7 @@ pub fn code_of(srid: u32) -> String {
     system(srid).map_or_else(|| format!("EPSG:{srid}"), code)
 }
 
-/// Where a file's statement of its system comes from (the web's `CrsStatement.source`).
+/// Where a file's statement of its system comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Said {
     /// RFC 7946 GeoJSON: no `crs` member, so WGS 84 longitude, latitude.
@@ -83,7 +75,7 @@ pub enum Said {
     GeoJsonCrs,
     /// A Shapefile's .prj.
     Prj,
-    /// A Netcad NCZ's MPROJ and TILED_XML blocks (docs/adr/0138).
+    /// An NCZ's MPROJ and TILED_XML blocks (docs/adr/0138).
     Ncz,
     /// A KML or KMZ file: WGS 84 longitude, latitude (docs/adr/0222).
     Kml,
@@ -102,7 +94,7 @@ pub struct Statement {
 }
 
 impl Statement {
-    /// What a reader found (the web's `statement`): a GeoJSON file that
+    /// What a reader found: a GeoJSON file that
     /// declares nothing is RFC 7946's; a Shapefile without .prj says nothing.
     pub fn of(declared: Option<&DeclaredCrs>, shapefile: bool) -> Self {
         let Some(d) = declared else {
@@ -334,7 +326,7 @@ impl CrsQuestion {
         None
     }
 
-    /// The lines under the list (the web's `render`).
+    /// The lines under the list.
     pub fn notes(&self, own: &Project, format: &Format) -> Vec<Note> {
         let project = own.srid;
         let project_name = own.name();
@@ -512,7 +504,7 @@ impl CrsQuestion {
     }
 }
 
-/// The systems a search finds (the web's `searchCrs`): the start of the
+/// The systems a search finds: the start of the
 /// SRID (`epsg:` left out), or a part of the name or the area.
 pub fn search(query: &str) -> Vec<&'static System> {
     let q = query.trim().to_lowercase();
@@ -553,7 +545,7 @@ pub struct Defined<'a, Message> {
 
 /// The searchable list of systems grouped by datum with the project's
 /// definition at its head, the chosen one's card and its parameters, and
-/// the notes (the web's `crsPicker`): the open project's system, assigned on
+/// the notes: the open project's system, assigned on
 /// save, never a transformation. A new project chooses its system in the
 /// wizard (project/wizard/).
 pub fn picker<'a, Message: Clone + 'a>(
@@ -812,7 +804,7 @@ fn group_label<'a, Message: 'a>(name: &'a str) -> Element<'a, Message> {
         .into()
 }
 
-/// A registry system's card rows (the web's `detailsCard`).
+/// A registry system's card rows.
 fn registry_details(chosen: &System) -> Vec<(&'static str, String)> {
     let mut details: Vec<(&'static str, String)> = vec![(
         "Tür",
@@ -852,7 +844,7 @@ fn registry_details(chosen: &System) -> Vec<(&'static str, String)> {
     details
 }
 
-/// A definition's card rows (docs/adr/0168 §6; the web's `definitionCard`):
+/// A definition's card rows (docs/adr/0168 §6):
 /// its kind, its datum (a project's own with its ellipsoid and its link to
 /// WGS 84), its projection's values or a local system's base and plane.
 pub fn definition_details(d: &CrsDefinition) -> Vec<(&'static str, String)> {

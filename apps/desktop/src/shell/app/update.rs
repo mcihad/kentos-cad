@@ -395,8 +395,8 @@ impl App {
         if let Some(task) = self.while_importing(&message) {
             return task;
         }
-        // A command from the ribbon or a menu keeps the text field's text first (the web's blur),
-        // and takes the keyboard from the layer tree (the web's button takes the focus).
+        // A command from the ribbon or a menu keeps the text field's text first,
+        // and takes the keyboard from the layer tree.
         if matches!(
             message,
             Message::Run(_)
@@ -405,7 +405,7 @@ impl App {
                 | Message::DrawTemplate(_)
                 | Message::ApplyTemplate(_)
         ) {
-            // A command closes the folded ribbon open over the drawing (the web's).
+            // A command closes the folded ribbon open over the drawing.
             if !matches!(message, Message::Run("view.keyTips")) {
                 self.ribbon_peek = false;
             }
@@ -521,7 +521,7 @@ impl App {
             }
             Message::CommandFocus(focused) => {
                 self.line_focused = focused;
-                // The value field and the layer tree lose the keyboard to the command line (web: their blur).
+                // The value field and the layer tree lose the keyboard to the command line.
                 if focused {
                     self.field = None;
                     self.layers_keyboard = false;

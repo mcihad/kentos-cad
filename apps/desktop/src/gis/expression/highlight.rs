@@ -31,7 +31,7 @@ pub enum Paint {
     Unmatched,
 }
 
-/// The syntax colours of a theme (the web's `--c-syn-*`).
+/// The syntax colours of a theme.
 pub(crate) struct Syntax {
     pub field: Color,
     pub variable: Color,

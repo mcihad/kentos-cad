@@ -1,5 +1,5 @@
-//! A layer's own snapping in the layer tree (docs/adr/0163 §4), as the web's
-//! (`apps/web/src/ui/layers/layerSnap.ts`): the row's magnet (the general
+//! A layer's own snapping in the layer tree (docs/adr/0163 §4), as the web's:
+//! the row's magnet (the general
 //! kinds, off, or kinds of its own; a group's from its layers) and the row
 //! menu's Kenet ▸. A group's magnet and menu write to all its layers (a group
 //! keeps none). The document's `set_layer_snap` is an edit, not an undo step,
@@ -23,7 +23,7 @@ pub(crate) enum SnapState {
     Kinds,
 }
 
-/// The snap kinds a layer can keep to, in the Kenet menu's order (the web's `SNAP_KINDS`).
+/// The snap kinds a layer can keep to, in the Kenet menu's order.
 pub(crate) const SNAP_KINDS: [&str; 12] = [
     "endpoint",
     "midpoint",
@@ -77,7 +77,7 @@ fn off() -> LayerSnap {
     }
 }
 
-/// What a magnet says, by its state (the web's `SNAP_TIP`).
+/// What a magnet says, by its state.
 fn tip(state: SnapState) -> &'static str {
     match state {
         SnapState::General => "Kenet: genel türler; kapatmak için tıklayın",
@@ -187,8 +187,7 @@ mod tests {
         })
     }
 
-    /// The magnet's click and Kenet ▸ write through the document, as an edit
-    /// (the web's `layerSnap.test.ts`).
+    /// The magnet's click and Kenet ▸ write through the document, as an edit.
     #[test]
     fn the_magnet_turns_off_and_back_and_the_menu_makes_a_list_of_its_own() {
         let mut app = app_with_drawing();

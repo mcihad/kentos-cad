@@ -1,10 +1,7 @@
-//! Seçim süzgeci (docs/adr/0187 §5): while it is on, only the kinds it holds
-//! are selected, by a click and its hover, a window or crossing box, the
-//! selection tools, Tümünü seç, Ters çevir and a command's step that
-//! selects objects. What it leaves out is said. The web's twin is
-//! `apps/web/src/tools/selectable.ts`. Every selection asks the one query
-//! of `cad.entities.select` (docs/adr/0275) with the filter's kinds, and with
-//! Otomatik seçim off (docs/adr/0622 §5) the active layer alone.
+//! Seçim süzgeci (docs/adr/0187 §5): while it is on, only the kinds it holds are selected, by a click and its hover, a
+//! window or crossing box, the selection tools, Tümünü seç, Ters çevir and a command's step that selects objects. What
+//! it leaves out is said. Every selection asks the one query of `cad.entities.select` (docs/adr/0275) with the filter's
+//! kinds, and with Otomatik seçim off (docs/adr/0622 §5) the active layer alone.
 
 use kentos_commands::{EntitiesSelect, Entity, SelectRegion, Vec2 as Point};
 use kentos_domain::{Document, Slot};
@@ -15,7 +12,7 @@ use crate::data_search::kind_name;
 use crate::log::Level;
 use crate::tool::{Context, ViewChange};
 
-/// The kinds the filter can hold, in its menu's order (the web's `FILTER_KINDS`).
+/// The kinds the filter can hold, in its menu's order.
 pub const KINDS: [&str; 30] = [
     "point",
     "line",

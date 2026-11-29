@@ -1,4 +1,4 @@
-//! Tablo ekle (docs/adr/0184 §3, §4; the web's `ui/table/TableInsertDialog.ts`):
+//! Tablo ekle (docs/adr/0184 §3, §4):
 //! the source (Boş tablo, Dosyadan, a schedule of objects picked with
 //! Sahneden seç or selected before), the heading row, Yazı stili (a CAD
 //! project's) and the text height on paper, Çizgiler and Kalın çerçeve; a
@@ -114,7 +114,7 @@ impl Source {
         }
     }
 
-    /// The kinds Sahneden seç takes for a schedule (the web's `SCHEDULE_KINDS`).
+    /// The kinds Sahneden seç takes for a schedule.
     fn kinds(self) -> Option<Vec<String>> {
         let kinds: &[&str] = match self {
             Source::Coordinates => &["point", "line", "polyline", "polygon"],
@@ -158,7 +158,7 @@ impl Lines {
     }
 }
 
-/// What Tablo ekle keeps for as long as the app runs (the web's `insertState`).
+/// What Tablo ekle keeps for as long as the app runs.
 #[derive(Clone, Debug)]
 pub struct Insert {
     pub source: Source,
@@ -393,7 +393,7 @@ impl App {
     }
 
     /// Tablo ekle's look: the chosen style's face and fixed height, else the
-    /// paper height; lines and frame at the plot scale (the web's `lookOf`).
+    /// paper height; lines and frame at the plot scale.
     fn table_look(&self) -> Option<Look> {
         let w = &self.cad.table_insert;
         let doc = self.document.as_ref()?;
@@ -483,7 +483,7 @@ impl App {
     }
 
     /// Sahneden seç: the window steps aside, the objects are picked, the
-    /// window comes back with them (the web's `pickObjects`).
+    /// window comes back with them.
     fn table_insert_pick(&mut self) {
         let Some(doc) = &self.document else {
             return;
@@ -956,7 +956,7 @@ impl App {
     }
 }
 
-/// A source card: bordered, the chosen one in the accent (the web's `.table-source`).
+/// A source card: bordered, the chosen one in the accent.
 fn card(
     theme: &Theme,
     status: iced::widget::button::Status,

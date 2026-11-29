@@ -114,7 +114,7 @@ impl State {
 }
 
 /// A path or area with an arc among its edges (a bulge), holes included,
-/// in any part of a multi-part area (docs/adr/0143; the web's `hasArcs`).
+/// in any part of a multi-part area (docs/adr/0143).
 pub(super) fn bulged(e: &Entity) -> bool {
     let arcs = |b: &Option<Vec<f64>>| {
         b.as_ref()

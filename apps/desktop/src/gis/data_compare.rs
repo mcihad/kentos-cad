@@ -1,8 +1,7 @@
-//! Veri karşılaştır (docs/adr/0179; the web's `app/dataCompare.ts` and
-//! `ui/data/DataCompareDialog.ts`): two sides, each a layer, a group or a
+//! Veri karşılaştır (docs/adr/0179): two sides, each a layer, a group or a
 //! whole drawing (the old one may come from another drawing file), paired and
-//! compared by the core (`kentos_geometry_core::ops::compare`, the web's
-//! through WASM): the rows' words, the report, and Farkları çizime yaz, which
+//! compared by the core (`kentos_geometry_core::ops::compare`): the
+//! rows' words, the report, and Farkları çizime yaz, which
 //! writes the differences' copies into a “Karşılaştırma” group in one undo
 //! step “Veri karşılaştır”.
 

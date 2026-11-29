@@ -1,4 +1,4 @@
-//! Yapıştır and Blok olarak yapıştır: the web's `PasteTool` (`apps/web/src/tools/editTools.ts`), step for step
+//! Yapıştır and Blok olarak yapıştır: the web's `PasteTool`, step for step
 //! (docs/adr/0056), writing through `cad.entities.paste` (docs/adr/0309). The clipboard's objects follow the cursor
 //! by their base point (the lower left corner of their box, or the one Taban noktasıyla kopyala took) until a click
 //! or a typed point places them: a coordinate, `@dY,dX` from the base point, a distance toward the cursor. They are
@@ -23,7 +23,7 @@ use crate::prompt::Prompt;
 use crate::spatial::record;
 use crate::tool::{Context, Flow, Pointer, Preview, Stroke, Tool};
 
-/// Yapıştır's id (the web's `PasteTool.id`); no command starts it by this name.
+/// Yapıştır's id; no command starts it by this name.
 pub const ID: &str = "paste";
 pub const LABEL: &str = clipboard::PASTE_LABEL;
 /// Blok olarak yapıştır's name in the command line.
@@ -107,7 +107,7 @@ impl Paste {
 }
 
 impl Tool for Paste {
-    /// A computed point is where the objects go (the web's `acceptPoint`).
+    /// A computed point is where the objects go.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -154,7 +154,7 @@ impl Tool for Paste {
         true
     }
 
-    /// Enter leaves without pasting (the web's `confirm`).
+    /// Enter leaves without pasting.
     fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
         Flow::Exit
     }

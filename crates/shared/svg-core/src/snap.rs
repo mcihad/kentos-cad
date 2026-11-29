@@ -1,4 +1,4 @@
-//! Snapping in the SVG editor (`apps/web/src/style/svg/snapping.ts`), like
+//! Snapping in the SVG editor, like
 //! the main CAD's object snaps: nodes (cusp and smooth), segment middles,
 //! crossings of outlines, bounding box corners, edge middles and centres,
 //! object centres, the foot of a perpendicular and tangent points (from the

@@ -1,4 +1,4 @@
-//! Çok boyutlu veri (docs/adr/0243 §8–§10; the web's `builtin/multidim/`):
+//! Çok boyutlu veri (docs/adr/0243 §8–§10):
 //! Kesit (a raster's values along lines: a table, and the lines with the
 //! values as their vertices' elevations on a new layer), Zaman serisi
 //! (values at points over a NetCDF dataset's time steps, or over a raster's

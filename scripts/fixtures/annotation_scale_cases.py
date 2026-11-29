@@ -6,8 +6,8 @@ follow the scale (docs/adr/0205 §1, §3).
 
 Writes fixtures/text/v1/scale.json. The rules are written here from the ADR
 on their own, not from an implementation's output; the contract's rules
-(crates/shared/contracts/src/annotation_scale.rs) and the web's
-(apps/web/src/model/annotationScale.ts) are held to them. Heights are
+(crates/shared/contracts/src/annotation_scale.rs) are held to
+them. Heights are
 compared exactly, so the expressions are the ADR's, in float64:
 
 - A kind's height is the project's, else its default: Yazı, Kılavuz, Ölçü and

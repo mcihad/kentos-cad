@@ -1,4 +1,4 @@
-//! Öznitelik tablosu's view (docs/adr/0199 §4; the web's `FeatureTable`):
+//! Öznitelik tablosu's view (docs/adr/0199 §4):
 //! the bar (Katman ▾, Ara, Göster ▾, İfade süzgeci and its ε, the count,
 //! Seçime yakınlaş, Alanlar…) over the table; a value cell double-clicked
 //! holds its editor (a list for a value list and yes or no, else Noktalar's
@@ -308,7 +308,7 @@ impl App {
             |p| msg(Event::Pane(p)),
         )
         .compact();
-        // The labels are inside their boxes (the web's `ftable` bar); in a narrow panel the controls wrap, the
+        // The labels are inside their boxes; in a narrow panel the controls wrap, the
         // filter last.
         let filters = row![
             pane,

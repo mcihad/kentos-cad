@@ -1,6 +1,6 @@
 [package]
 name = "kentos-sheet"
-description = "KentOS sheet layouts (pafta düzeni, docs/sheet/design.md): the model, operations and their inverses, constraint relayout, master pages, snapping, text metrics, data-bound values, the display list, SVG, templates, workspace profiles, preflight, atlas and sync plans; shared by the browser (WASM), the desktop and the server"
+description = "KentOS sheet layouts (pafta düzeni, docs/sheet/design.md): the model, operations and their inverses, constraint relayout, master pages, snapping, text metrics, data-bound values, the display list, SVG, templates, workspace profiles, preflight, atlas and sync plans; shared by the desktop and the server"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -18,7 +18,7 @@ kentos-contracts = { path = "../contracts", default-features = false }
 kentos-expression = { path = "../expression" }
 # The display rule of numbers (docs/adr/0149) and polygon area.
 kentos-geometry-core = { path = "../geometry-core" }
-# Transcendental functions: the same code on every target, so native and WASM agree bit for bit.
+# Transcendental functions: the same code on every target, so every platform agree bit for bit.
 libm = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

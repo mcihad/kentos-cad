@@ -1,4 +1,4 @@
-//! The canvas's view (the web's `SvgCanvas` zoom and offset): drawing units
+//! The canvas's view: drawing units
 //! to screen pixels and back, fitting the canvas into the stage (with room
 //! for the rulers, three canvases across for the tile preview), and zooming
 //! about a point, between 20 % and 20 000 %.
@@ -9,7 +9,7 @@ use kentos_ui::theme::typography;
 use super::doc::Drawing;
 use super::state::Options;
 
-/// The rulers' breadth at the default text size (the web's `RULER`).
+/// The rulers' breadth at the default text size.
 pub const RULER: f32 = 18.0;
 
 /// The rulers' breadth at the current text size.
@@ -28,7 +28,7 @@ pub struct Camera {
     pub oy: f64,
     /// The stage's size once the canvas has told it.
     pub size: Option<(f64, f64)>,
-    /// Fitted once the size was known (the web's first `ResizeObserver` call).
+    /// Fitted once the size was known.
     pub fitted: bool,
 }
 

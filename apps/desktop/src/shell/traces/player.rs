@@ -40,7 +40,7 @@ pub const AREA: Rectangle = Rectangle {
     height: 641.0,
 };
 
-/// The newest object as a step sees it (the web runner's `newest`).
+/// The newest object as a step sees it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Seen {
     pub kind: String,
@@ -123,7 +123,7 @@ pub struct TableSeen {
 impl Seen {
     /// An object of `doc` as a step sees it: a path's corners; a line's two
     /// ends; a point's or a text's place; an arc's start and end; a
-    /// dimension's measured points (the web runner's `shape`).
+    /// dimension's measured points.
     pub fn of(e: &Entity, doc: &kentos_domain::Document) -> Self {
         let (pts, bulges) = match e {
             Entity::Polygon(p) | Entity::Polyline(p) => (
@@ -417,7 +417,7 @@ impl Seen {
     }
 }
 
-/// What a trace step can see (the web runner's `observe`).
+/// What a trace step can see.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Observation {
     pub tool: String,
@@ -553,7 +553,7 @@ pub struct Player<'a> {
 
 impl<'a> Player<'a> {
     /// Opens the trace's drawing in `app` and sets the view, the draft aids
-    /// and the preferences (the web runner's `setUp`). `area` is where the
+    /// and the preferences. `area` is where the
     /// drawing area is; `file` answers the file picker.
     pub fn new(
         app: &'a mut App,
@@ -620,8 +620,8 @@ impl<'a> Player<'a> {
                 "drafting.cursorInput",
                 trace.prefs.cursor_input.unwrap_or(true).into(),
             ),
-            // A trace's right click is the web's quick right click: Enter for a command that takes a
-            // confirm, AutoCAD's time-sensitive right click, which the desktop has on this choice; its
+            // A trace's right click is the quick right click: Enter for a command that takes a
+            // confirm, the time-sensitive right click, which the desktop has on this choice; its
             // own default opens the menu of what is going on (docs/adr/0622 §6, drawing_menus.rs).
             (crate::drawing_menus::RIGHT_CLICK_ENTER, true.into()),
             (
@@ -864,7 +864,7 @@ impl<'a> Player<'a> {
             for ch in text.chars() {
                 // A capital typed into the value field is Shift and the letter, as a keyboard
                 // types it (a point's name, docs/adr/0152 §4); on the drawing an option letter
-                // goes without Shift (the web runner's rule).
+                // goes without Shift.
                 let stroke = if ch.is_uppercase() && self.app.field.is_some() {
                     chord_stroke(&format!("Shift+{ch}"), self.variant.layout)?
                 } else {
@@ -1209,7 +1209,7 @@ impl<'a> Player<'a> {
     }
 
     /// The left button down at `from`, moved through the middle to `to`,
-    /// released there (the web runner's `drag`).
+    /// released there.
     fn drag(&mut self, from: [f64; 2], to: [f64; 2]) -> Result<(), String> {
         let a = self.window_point(from)?;
         let middle = self.window_point([(from[0] + to[0]) / 2.0, (from[1] + to[1]) / 2.0])?;
@@ -1429,7 +1429,7 @@ impl<'a> Player<'a> {
         self.line.has_keyboard()
     }
 
-    /// What the step can see, read from the app (the web runner's `observe`).
+    /// What the step can see, read from the app.
     pub fn observe(&self) -> Observation {
         let app = &*self.app;
         let doc = app.document.as_ref();

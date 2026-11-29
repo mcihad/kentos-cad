@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Independent reference of Vektör oturtma's warping of objects (docs/adr/0156 §4–§5).
 
-Writes fixtures/fit/v1/warp.json from the rules alone, with Python's standard
-library and no KentOS code. Both platforms warp every case's objects with the
-shared core (`ops::warp`, WASM `warpShapes`) and must give the same
-geometry, the same elevations and the same counts, or refuse the same object.
+Writes fixtures/fit/v1/warp.json from the rules alone, with Python's standard library and no KentOS code. Both platforms
+warp every case's objects with the shared core (`ops::warp`) and must give the same geometry, the same elevations and
+the same counts, or refuse the same object.
 
 A warp is the command's centred form (§6): `from`, `to` and its numbers;
 f(p) = to + g(p − from), g the centred map, J its derivative.

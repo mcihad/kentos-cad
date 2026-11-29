@@ -1,10 +1,7 @@
-//! Köşe tablosu's rows and writes (docs/adr/0172 §7) against the independent
-//! reference in `fixtures/vertex-table/v1/cases.json`
-//! (`scripts/fixtures/vertex_table_cases.py`, no KentOS code): the
-//! operations, called by name as the web calls them through WASM, give every
-//! object's rows and every write's paths or refusal. Coordinates and
-//! elevations are copied and compared bit for bit; chords, radii, bulges and
-//! the least radius come from arithmetic, within 1e-12 (relative).
+//! Köşe tablosu's rows and writes (docs/adr/0172 §7) against the independent reference in
+//! `fixtures/vertex-table/v1/cases.json` (`scripts/fixtures/vertex_table_cases.py`, no KentOS code): the operations,
+//! called by name, give every object's rows and every write's paths or refusal. Coordinates and elevations are copied
+//! and compared bit for bit; chords, radii, bulges and the least radius come from arithmetic, within 1e-12 (relative).
 
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]

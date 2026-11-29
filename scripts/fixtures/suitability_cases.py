@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Uygunluk analizi (docs/adr/0237): the six tools' rules written from the ADR with Python, without KentOS code, and the cases
-the raster core plays (crates/shared/raster/tests/all/suitability.rs) and the web's WASM module (apps/web/src/io/raster.wasm.test.ts).
+"""Uygunluk analizi (docs/adr/0237): the six tools' rules written from the ADR with Python, without KentOS code, and the
+cases the raster core plays (crates/shared/raster/tests/all/suitability.rs).
 
 - Bulanık üyelik: the ADR's formulas in float64 in its order; exp and pow from mpmath at 50 digits rounded once to float64
   (the engine's libm is within one unit of them: those cases' rule is "f32ulp", or "f64ulp" for a 64-bit result).

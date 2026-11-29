@@ -12,7 +12,7 @@ use crate::files;
 use crate::query::{self, Filter, Measure, Page};
 
 /// What a new drawing starts as: the new project's choices
-/// (`kentos_project::new_project`, the web's `model/newProject.ts`).
+/// (`kentos_project::new_project`).
 pub use kentos_project::new_project::NewProject as NewDrawing;
 
 /// A new drawing's choices asked by name (docs/adr/0245): `name`, `workspace`,

@@ -1,4 +1,4 @@
-//! Köşe noktalarını numarala (the web's `builtin/vertexNumbering.ts`):
+//! Köşe noktalarını numarala:
 //! every corner of the chosen areas (and paths) gets a point named in a
 //! fixed format — "P00001", "P00002", … — walked clockwise or
 //! counter-clockwise from a chosen start corner. Corners shared by

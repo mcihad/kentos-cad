@@ -153,7 +153,7 @@ pub(crate) fn field_widget_id(token: u64) -> iced::widget::Id {
     iced::widget::Id::from(format!("cursor-value-{token}"))
 }
 
-/// A plain typed number: what Tab locks as a length (the web's `PLAIN_NUMBER`).
+/// A plain typed number: what Tab locks as a length.
 fn plain_number(text: &str) -> bool {
     let t = text.strip_prefix(['-', '+']).unwrap_or(text);
     let mut parts = t.splitn(2, ['.', ',']);
@@ -590,7 +590,7 @@ impl App {
     }
 
     /// `tool.select`: back to selecting; the running command's draft is
-    /// dropped, the selection stays (the web activates its select tool).
+    /// dropped, the selection stays.
     pub(crate) fn leave_tool(&mut self) {
         self.field = None;
         self.snap = None;
@@ -644,10 +644,10 @@ impl App {
     /// `tool.cancel`: Esc. The running tool steps back when it can (an edge
     /// tool drops the object it picked, docs/adr/0047); otherwise it leaves and
     /// its draft is dropped: nothing reaches the drawing. With no command
-    /// running, it clears the selection (the web's `ToolManager.exit`).
+    /// running, it clears the selection.
     pub fn cancel(&mut self) {
         self.field = None;
-        // The snap marker belongs to the command (the web drops it when the tool changes).
+        // The snap marker belongs to the command.
         self.snap = None;
         if self.session.is_running() {
             if self.with_tool(|s, cx| s.cancel(cx)) != Some(true) {
@@ -714,7 +714,7 @@ impl App {
             let _ = self.pointer(viewport::Event::ViewChanged { from, to, at });
         }
         // A press on the drawing, or a pan with the middle button, keeps the text
-        // field's text first (the web's blur); the wheel does not (text_field.rs).
+        // field's text first; the wheel does not (text_field.rs).
         if matches!(
             event,
             viewport::Event::Pressed(_)
@@ -735,7 +735,7 @@ impl App {
             self.viewport.update(event.clone(), self.document.as_ref());
         }
         self.keep_view(&event, before, was_panning);
-        // No crosshair while the middle button pans (the web's `panFrom`): a
+        // No crosshair while the middle button pans: a
         // pan reports itself, and the first plain move after it ends it.
         match event {
             viewport::Event::Panned { .. } => self.panning = true,
@@ -766,8 +766,7 @@ impl App {
                 // A new drag of Kaydır records its start again.
                 self.pan_recorded = false;
                 // A click on the drawing takes the keyboard from any text field
-                // and the layer tree: the value field closes without applying
-                // (web: it loses focus).
+                // and the layer tree: the value field closes without applying.
                 self.field = None;
                 self.line_focused = false;
                 self.layers_keyboard = false;
@@ -779,7 +778,7 @@ impl App {
                 let running = self.session.is_running();
                 let gripping = self.session.grip_active();
                 self.with_tool(|s, cx| s.pointer_down(&p, cx));
-                // A one-shot snap was for this press (the web drops it on a left press).
+                // A one-shot snap was for this press.
                 self.snap_once = None;
                 // No command: a second press on a text or a dimension edits it
                 // (text_field.rs), unless the press took or placed a grip.
@@ -822,7 +821,7 @@ impl App {
 
     /// The pointer at a place of the drawing area as the tools get it: the
     /// world point under it, on the object snap when the running tool snaps
-    /// and snapping is on (the web's `updateSnap` and `pointer`). The snap is
+    /// and snapping is on. The snap is
     /// kept for its marker.
     pub(crate) fn pointer_at(&mut self, at: iced::Point) -> Pointer {
         self.sync_sheet_model_index();
@@ -877,7 +876,7 @@ impl App {
     }
 
     /// The drafting aids the snap is asked with: a one-shot snap works even with running snaps off (F3), and
-    /// only for its own kind (the web's `updateSnap`, drawing_menus.rs).
+    /// only for its own kind.
     pub(crate) fn snap_draft(&self) -> Draft {
         match self.snap_once() {
             // A one-shot Uzantı snaps to ends too: an end is rested on to
@@ -937,7 +936,7 @@ impl App {
             self.scale_field = None;
             return Task::none();
         }
-        // Esc closes the folded ribbon open over the drawing first (the web's).
+        // Esc closes the folded ribbon open over the drawing first.
         if self.ribbon_peek && press.named() == Some(Named::Escape) {
             self.ribbon_peek = false;
             return Task::none();
@@ -1075,7 +1074,7 @@ impl App {
                         return self.cloud_event(crate::cloud::Event::RevisionAnswer(answer));
                     }
                 }
-                // Ctrl+Enter runs a processing tool from anywhere in its window (the web's).
+                // Ctrl+Enter runs a processing tool from anywhere in its window.
                 Some(Named::Enter)
                     if press.modifiers.control()
                         && self.dialog
@@ -1083,7 +1082,7 @@ impl App {
                 {
                     return self.processing_event(crate::processing::Event::Run);
                 }
-                // The catalog's list keys (the web's): ↑ ↓ Home End move the
+                // The catalog's list keys: ↑ ↓ Home End move the
                 // selection, Enter does the main action; not under its question.
                 Some(key @ (Named::ArrowUp | Named::ArrowDown | Named::Home | Named::End))
                     if self.shows(&crate::cloud::catalog::CATALOG)
@@ -1141,7 +1140,7 @@ impl App {
             return Task::none();
         }
         // 1. The text field over the drawing takes the keys: Esc drops what
-        // was typed, nothing reaches the app (the web's InlineTextEditor).
+        // was typed, nothing reaches the app.
         if self.cad.text_field.is_some() {
             if press.named() == Some(Named::Escape) {
                 self.close_text_field(false);

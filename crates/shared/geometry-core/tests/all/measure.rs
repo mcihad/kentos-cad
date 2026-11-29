@@ -1,10 +1,7 @@
-//! The measures against the independent reference in
-//! `fixtures/measure/v1/cases.json` (docs/adr/0149 §3; 50-digit mpmath,
-//! `scripts/fixtures/measure_cases.py`, not KentOS code): every operation,
-//! called by name as the web calls it through WASM
-//! (`apps/web/src/wasm/measure.wasm.test.ts`), must give the exact value
-//! within the case's bound and be written, with 0 to 6 decimals, as the
-//! exact value is written by the display rule.
+//! The measures against the independent reference in `fixtures/measure/v1/cases.json` (docs/adr/0149 §3; 50-digit
+//! mpmath, `scripts/fixtures/measure_cases.py`, not KentOS code): every operation, called by name, must give the exact
+//! value within the case's bound and be written, with 0 to 6 decimals, as the exact value is written by the display
+//! rule.
 
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]

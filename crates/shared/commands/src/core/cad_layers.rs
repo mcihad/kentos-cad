@@ -4,7 +4,7 @@
 //! one, or removes a service layer; the project's connections (without
 //! their secrets) go in with it. Each is one undo step. Harita servisi,
 //! Servisten veri al and the layers' menus write through it on the web
-//! (`apps/web/src/product`) and on the desktop (`crates/native/application`);
+//! and on the desktop (`crates/native/application`);
 //! both pass the shared cases in `fixtures/commands/v1`.
 
 use serde::{Deserialize, Serialize};

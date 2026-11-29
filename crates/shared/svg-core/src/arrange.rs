@@ -1,4 +1,4 @@
-//! Arranging shapes in the SVG editor (`apps/web/src/style/svg/arrange.ts`):
+//! Arranging shapes in the SVG editor:
 //! align and distribute (Inkscape's Align and Distribute), the numeric
 //! transforms (move, scale, rotate, skew, matrix; together or each
 //! separately) and arrays for pattern and symbol design (rectangular,

@@ -68,9 +68,8 @@ kalıcılık ve live-apply davranışını birlikte ekleyin. Ayar
 
 ### 9.4 Test
 
-- Portal (`apps/portal`) davranışında `pnpm -C apps/portal typecheck` ve `pnpm portal:test` (`make test-portal`). Web uygulaması donmuş
-  olduğundan (ADR 0228, F3) onun denetimleri yoktur.
-- Rust/hesap değişiminde ilgili native testler, clippy, WASM fixture/bağımsız
+- Portal (`apps/portal`) davranışında `pnpm -C apps/portal typecheck` ve `pnpm portal:test` (`make test-portal`).
+- Rust/hesap değişiminde ilgili native testler, clippy, fixture'lar ve bağımsız
   referanslar; sözleşme değişiminde Rust → TS üretimi ve drift denetimi.
   Sözleşme tipi ürün komutu kataloğunun şemasını da değiştirir:
   `KENTOS_WRITE_CATALOG=1 cargo test -p kentos-commands catalog` (ADR 0013).
@@ -83,7 +82,7 @@ kalıcılık ve live-apply davranışını birlikte ekleyin. Ayar
 
 ### 9.5 Render backend
 
-Masaüstünde wgpu/WGSL yolunu doğrulayın (donmuş web'in WebGPU ve WebGL2 yolları için bkz. §4); renk/alpha,
+Masaüstünde wgpu/WGSL yolunu doğrulayın; renk/alpha,
 dash, piksel ölçeği, AA ve device-loss davranışını koruyun. Headless SwiftShader
 sonuçları gerçek GPU benchmark'ı değildir.
 
@@ -94,16 +93,13 @@ runner üzerinden belge testi ekleyin. Ayrıntı `docs/PROCESSING.md`'dedir.
 
 ### 9.7 Dosya biçimi
 
-Reader/writer `crates/shared/formats`, şema `contracts`, dar binding
-`crates/wasm/formats-wasm` içindedir (donmuş web'in akışı `apps/web/src/io/`).
-DXF (`crates/wasm/dxf-wasm`) ve Netcad NCZ (`crates/shared/ncz`, `crates/wasm/ncz-wasm`)
-kendi modüllerindedir; biçim işçisi onları ilk gerektiğinde yükler, sonuçları tipli sütunlarla
-geçer ve büyük içe aktarma iki platformda kare kare, tek geri alma adımında yazılır (ADR 0138).
+Reader/writer `crates/shared/formats`, şema `contracts` içindedir. DXF ve NCZ (`crates/shared/ncz`) kendi
+modüllerindedir; büyük içe aktarma kare kare, tek geri alma adımında yazılır (ADR 0138).
 NCZ okuyucusu GPL-2.0-or-later bir kaynaktan türetildi: yazarın izni gelene dek onu içeren
 derleme dağıtılmaz (TODOS.md `NCZ-01`).
 Bozuk/kötücül girdide panic yok; boyut, nesting/karmaşıklık ve iptal sınırı vardır.
-CRS sorulur, kayıp raporlanır, import tek undo olur; Rust ve WASM aynı fixture'ı
-okur. Ayrıntı ADR 0009. GeoJSON (okuma/yazma) ve Shapefile (okuma) aynı yoldadır (ADR 0046):
+CRS sorulur, kayıp raporlanır, import tek undo olur; okuyucu fixture'larla ve
+bağımsız başvuruyla sınanır. Ayrıntı ADR 0009. GeoJSON (okuma/yazma) ve Shapefile (okuma) aynı yoldadır (ADR 0046):
 kurallar ADR'de, bağımsız okuyucu `tools/formats/gis.py`, fixture'lar `fixtures/formats/v1/gis`;
 dosyanın dediği koordinat sistemi gösterilir, projeninkinden başkaysa içe aktarma kapalıdır,
 dönüşüm yoktur. Proje dosyası değişim biçimi değildir: kodek `crates/shared/kcad`,

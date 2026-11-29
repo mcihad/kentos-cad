@@ -73,7 +73,7 @@ mod tests {
 
     /// The shared cases (fixtures/raster-vector/v1/cases.json's `elevations`),
     /// written by scripts/fixtures/raster_vector_cases.py from docs/adr/0234 §9
-    /// with exact rationals, not from this code; the web runs them through WASM.
+    /// with exact rationals, not from this code.
     #[test]
     fn as_the_shared_cases_say() {
         let path = concat!(

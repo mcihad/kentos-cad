@@ -1,5 +1,5 @@
-//! Sıradakini seç's chip (docs/adr/0187 §1), the web's `SelectionChip`
-//! (`apps/web/src/ui/shell/SelectionChip.ts`): beside a click that found
+//! Sıradakini seç's chip (docs/adr/0187 §1), the web's `SelectionChip`:
+//! beside a click that found
 //! several objects, “1/3 ▾”. Shift+Boşluk takes the next
 //! (`edit.cycleSelection`); a click opens their list, kind and layer, the
 //! chosen one marked, the one under the pointer highlighted in the drawing.
@@ -19,7 +19,7 @@ use crate::app::{App, Message};
 use crate::selecting::kind_title;
 use crate::selection_commands::kind_icon;
 
-/// The chip's distance right of and below the click, logical pixels (the web's `OFFSET`).
+/// The chip's distance right of and below the click, logical pixels.
 const OFFSET: f32 = 10.0;
 
 impl App {

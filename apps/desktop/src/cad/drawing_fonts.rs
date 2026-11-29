@@ -76,7 +76,7 @@ pub fn has_italic(font: DrawingFont) -> bool {
 /// (Skia's synthetic oblique: a quarter of the height, about 14°).
 pub const SYNTHETIC_ITALIC: f32 = 0.25;
 
-/// A typeface's family name (the web's CSS family); Arial's and Times New Roman's the operating system's face's when
+/// A typeface's family name; Arial's and Times New Roman's the operating system's face's when
 /// it was given, else their twins' (docs/adr/9311); a fonts folder's family's own, Arial's for one this program's
 /// folders do not hold (docs/adr/9313).
 pub fn family(font: DrawingFont) -> &'static str {

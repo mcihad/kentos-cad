@@ -1,4 +1,4 @@
-//! Özellikler with a selection (the web's `svgProps.ts` `selectionProps`):
+//! Özellikler with a selection:
 //! the title (a shape's name or kind, how many, whether locked), Dolgu and
 //! Çizgi as the symbol's colour, the second colour, a fixed colour or none,
 //! the stroke's width and the transparency, the stroke's look and the box

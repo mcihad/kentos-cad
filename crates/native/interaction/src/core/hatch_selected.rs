@@ -1,5 +1,5 @@
 //! Çoklu tara (docs/adr/0186 §4; the web's
-//! `HatchSelectedTool`, `apps/web/src/tools/hatchSelectedTool.ts`):
+//! `HatchSelectedTool`):
 //! selection first; each closed object of it (an area and each part of a
 //! multi-part one, a circle, a full ellipse, a closed curve) is hatched by
 //! itself with Tarama's options, from a point inside it (its seed), its

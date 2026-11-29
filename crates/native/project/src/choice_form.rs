@@ -276,7 +276,7 @@ mod tests {
     }
 
     /// What is typed turns into the choice, or the problems by field, as the
-    /// shared cases say (the web reads the same file, `model/choiceForm.test.ts`);
+    /// shared cases say;
     /// a choice's form gives it back.
     #[test]
     fn the_forms_are_the_shared_cases() {

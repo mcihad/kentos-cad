@@ -1,5 +1,4 @@
-//! The right dock's İşlemler tab (the web's `ProcessingPanel`, QGIS's
-//! Processing Toolbox): Araçlar, the tools by category with the Modeller
+//! The right dock's İşlemler tab: Araçlar, the tools by category with the Modeller
 //! branch first and a search box; Geçmiş, this session's runs. A tool's row
 //! opens its window with one click (the toolbox is a launcher, not a
 //! selection list); a run opens again with its values, and selects what it
@@ -349,7 +348,7 @@ impl App {
             }),
             iced::widget::tooltip::Position::Top,
         ));
-        // The time of day it ran (the web's `toLocaleTimeString`).
+        // The time of day it ran.
         let head = row![
             label::body(r.label.clone())
                 .font(typography::ui_strong())
@@ -644,7 +643,7 @@ impl App {
                 }
             }
             Event::EditModel(id) => {
-                // The model's own window steps aside for the designer (the web's); in a window of its own it does when
+                // The model's own window steps aside for the designer; in a window of its own it does when
                 // it is this model's, another tool there stays (apart.rs).
                 let this_model = self.gis.processing.dialog.as_ref().is_some_and(|w| {
                     w.tool

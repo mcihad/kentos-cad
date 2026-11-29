@@ -1,8 +1,8 @@
 //! Benzerini seç (`tool.selectSimilar`, docs/adr/0187 §4): the selected
 //! objects are the examples, or the one clicked; every visible object
 //! similar to one of them is selected. The web's `SelectSimilarTool`
-//! (`apps/web/src/tools/selectSimilarTool.ts`) and its rule
-//! (`apps/web/src/model/selectSimilar.ts`); both run
+//! and its rule;
+//! both run
 //! `fixtures/selection/v1/similar.json`.
 //!
 //! - An object is similar when it equals at least one example in every

@@ -2,7 +2,7 @@
 
 use super::*;
 
-/// A north arrow's declination in the inspector (design §8a; the web's `northSection`): what the
+/// A north arrow's declination in the inspector (design §8a): what the
 /// paper writes and from what (the core's `north_info`), the date it is for and where that comes
 /// from; “Sapmayı elle gir” starts from the model's value to the minute when nothing was typed,
 /// and then the value and its year are fields of their own.
@@ -1118,7 +1118,7 @@ fn kat_plani_paftalari_make_a_sheet_per_level() {
 }
 
 /// docs/adr/0802: a program whose projects have some catalog types (a KentOS module's) starts Yeni pafta with its
-/// own template, the gallery opening on it; without types (kentos-cad, the web) with the mode's, as before.
+/// own template, the gallery opening on it; without types (kentos-cad) with the mode's, as before.
 #[test]
 fn yeni_pafta_starts_with_the_programs_own_template() {
     use kentos_contracts::ProjectType::*;

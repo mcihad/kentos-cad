@@ -31,8 +31,7 @@ the Turkish alphabet):
   shapely's intersections. The world's coordinates are whole metres, so
   no relation stands within the core's 1 mm tolerance.
 
-Rust (crates/shared/expression/tests/language.rs) and the web
-(apps/web/src/model/expression/extras.test.ts) compare the engine with this
+Rust (crates/shared/expression/tests/language.rs) compares the engine with this
 file to the bit, but for the overlaps' and distances' numbers ("near": true,
 within 1e-9 relative).
 """

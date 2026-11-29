@@ -2,7 +2,7 @@
 //! middle of the drawing area and how many logical pixels a world unit spans.
 //! Everything is float64; screen positions are logical pixels from the area's
 //! top-left corner, y down, as the host's pointer events give them. The
-//! behaviour follows the web's camera (`apps/web/src/viewport/Camera.ts`):
+//! behaviour follows the web's camera:
 //! the same zoom limits, zoom about the cursor, fit with 48 px of margin.
 
 use crate::layout::FrameUniform;

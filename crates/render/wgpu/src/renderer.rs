@@ -15,7 +15,7 @@
 //!   and composes the resolved picture into the host's frame
 //!   ([`Renderer::render`], `targets`): GPU to GPU, nothing read back.
 //! - No depth buffer: a 2D drawing is drawn in order (fills, then strokes,
-//!   then marks, each bottom layer first, as the web does).
+//!   then marks, each bottom layer first).
 //! - DPI and resize: the host gives the area's size in device pixels and the
 //!   scale factor with every frame.
 //!

@@ -1,4 +1,4 @@
-//! Alanları kümele (the web's `aggregate.ts`; docs/adr/0221 §5): areas no
+//! Alanları kümele (docs/adr/0221 §5): areas no
 //! farther apart than the distance joined by the closing's bridges, group
 //! by group; each result with how many objects it holds.
 

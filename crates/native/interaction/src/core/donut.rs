@@ -1,6 +1,4 @@
-//! Halka: the web's `DonutTool` (AutoCAD DONUT,
-//! `apps/web/src/tools/markupTools.ts`) on its `PointInputTool` base, step
-//! for step (docs/adr/0057):
+//! Halka on its `PointInputTool` base, step for step (docs/adr/0057):
 //!
 //! - every click (or typed point) places a filled ring at it; the tool waits
 //!   for the next;
@@ -123,7 +121,7 @@ impl Donut {
 }
 
 impl Tool for Donut {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -196,7 +194,7 @@ impl Tool for Donut {
         done
     }
 
-    /// It never holds a point: a confirm leaves (the web's `PointInputTool.confirm`).
+    /// It never holds a point: a confirm leaves.
     fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
         Flow::Exit
     }

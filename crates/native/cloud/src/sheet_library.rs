@@ -41,7 +41,7 @@ use crate::api::{Cloud, hex_sha256};
 use crate::failure::ApiFailure;
 use crate::sheet_templates as api;
 
-/// What the sync says to the user (the web's `SYNC_TEXTS`).
+/// What the sync says to the user.
 pub mod texts {
     pub const NO_SPACE: &str =
         "Hesabın kişisel alanı bulunamadı; sunucu bu sürümle uyuşmuyor olabilir.";
@@ -184,7 +184,7 @@ pub fn key_of(what: &str) -> Uuid {
     Uuid::from_bytes(b)
 }
 
-/// The first 12 bytes of the content's SHA-256, in hex (the web's `digest`).
+/// The first 12 bytes of the content's SHA-256, in hex.
 fn digest(t: &Template) -> String {
     let text = serde_json::to_string(t).unwrap_or_default();
     let hex = hex_sha256(text.as_bytes());

@@ -25,7 +25,7 @@ pub(super) fn ev(e: Event) -> Message {
     Message::Cad(crate::cad::Event::LayerStyle(e))
 }
 
-/// A slot's picture, logical pixels (the web's canvas).
+/// A slot's picture, logical pixels.
 const PICTURE: (f32, f32) = (64.0, 36.0);
 
 /// What the slots of a window read.
@@ -75,7 +75,7 @@ fn slot<'a>(
         .center_y(PICTURE.1)
         .into(),
     };
-    // The name in the web's small size, a little past the picture at most (the web's 72 px).
+    // The name in the web's small size, a little past the picture at most.
     let size = typography::caption() - 1.0;
     let face = container(
         column![
@@ -193,7 +193,7 @@ pub(super) fn slots_in<'a>(
     out.into()
 }
 
-/// A name cut with an ellipsis to `width` logical pixels at `size` (the web's `text-overflow`).
+/// A name cut with an ellipsis to `width` logical pixels at `size`.
 fn fit(s: &str, size: f32, width: f32) -> String {
     if typography::text_width(s, size) <= width {
         return s.to_owned();
@@ -228,7 +228,7 @@ pub(super) fn number<'a>(
         .into()
 }
 
-/// A switch in a row (the web's checkbox).
+/// A switch in a row.
 pub(super) fn check<'a>(on: bool, press: Message) -> Element<'a, Message> {
     check_box(
         if on { Check::Checked } else { Check::Unchecked },

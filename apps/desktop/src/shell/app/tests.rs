@@ -280,7 +280,7 @@ fn a_typed_tool_is_said_once_by_its_own_name() {
 }
 
 /// A value or an option given to the running command is echoed as typed
-/// (the web's `› X`), never taken for a command's short name: X is also
+///, never taken for a command's short name: X is also
 /// Patlat's (docs/adr/0061).
 #[test]
 fn a_value_or_an_option_is_echoed_as_typed() {

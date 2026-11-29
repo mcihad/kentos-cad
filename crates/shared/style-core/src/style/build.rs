@@ -497,8 +497,7 @@ pub struct View {
     /// the largest insert shows them at most `batch::BLOCK_PROXY_PX`.
     pub block_proxy: bool,
     /// The drawing's own looks (`MODE_SET`) dash a CAD line type along the source
-    /// curve itself (docs/adr/1122); off, the renderer measures the drawn chords
-    /// (the web's build and the frozen answers until it opts in).
+    /// curve itself (docs/adr/1122); off, the renderer measures the drawn chords.
     pub cad_phase: bool,
     /// Deep zoom (plan/render.md RM-24): a box round the view and the curves' tolerance in it. Every path's and
     /// ring's segments are split where they cross the box's edge (`geom::deep`), so the pieces in the view have their
@@ -1557,7 +1556,7 @@ fn draw_part(
         },
         _ => Vec::new(),
     };
-    // No matching rule or category: the renderer leaves the object out (as in QGIS).
+    // No matching rule or category: the renderer leaves the object out.
     let mut drew = false;
     for r in &sets {
         sink.set_scale(r.scale);

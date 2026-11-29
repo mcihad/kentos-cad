@@ -1,4 +1,4 @@
-//! Drawing objects and their geometry (`apps/web/src/model/entities.ts`): the 13
+//! Drawing objects and their geometry: the 13
 //! kinds, and the helpers every tool and view uses (vertices, outlines,
 //! bounds, anchors, lengths, areas). An entity keeps the fields the core
 //! does not interpret (id, layer, colour, attributes, label, symbol) as they
@@ -449,7 +449,7 @@ pub enum Shape {
     /// A general NURBS curve (docs/adr/0259): its source numbers, never
     /// rounded; `geom::nurbs` evaluates it. The fit points, their tangents and
     /// tolerance are kept beside them and transformed with them; an edit that
-    /// changes the curve's shape drops them (AutoCAD's rule).
+    /// changes the curve's shape drops them.
     Nurbs {
         degree: usize,
         ctrl: Vec<Vec2>,
@@ -547,7 +547,7 @@ pub enum Shape {
         text: Option<String>,
         height: f64,
         rotation: f64,
-        /// The arrowhead's name (`open`, `dot`, `none` and AutoCAD's others,
+        /// The arrowhead's name (`open`, `dot`, `none` and the DXF's others,
         /// `geom::arrowhead`); none: a filled triangle.
         arrow: Option<String>,
         /// The arrowhead's length, times the note's height; none: 1 (docs/adr/0205 §7).

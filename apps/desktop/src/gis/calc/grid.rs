@@ -9,7 +9,7 @@
 //! messages, and its rows have a button of their own (Sahneden seç).
 //! Vektör oturtma (fit/) has a check box column (Kullan) and marks its
 //! rows: a pair left out reads faded, the worst residual in the warning
-//! colour (the web's `check` and `mark`).
+//! colour.
 
 use iced::widget::tooltip::Position;
 use iced::widget::{Column, Row, button, column, container, row, scrollable, text};
@@ -40,7 +40,7 @@ pub trait Owner: Copy {
         "Satır ekle"
     }
     /// Whether the table has an add button: not when its rows come from
-    /// elsewhere (Kenar eşleme's links; the web's `addLabel: null`).
+    /// elsewhere (Kenar eşleme's links).
     fn adds(self) -> bool {
         true
     }
@@ -66,7 +66,7 @@ impl Owner for Window {
     fn add_row(self) -> Message {
         event(Event::AddRow)
     }
-    /// Vektör oturtma's rows are pairs (the web's `addLabel`).
+    /// Vektör oturtma's rows are pairs.
     fn add_label(self) -> &'static str {
         match self {
             Window::Fit => "Çift ekle",
@@ -88,7 +88,7 @@ pub struct Col {
     pub numeric: bool,
 }
 
-/// How a row reads (the web's `data-mark`).
+/// How a row reads.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mark {
     /// Left out (a pair not used): the row reads faded.
@@ -97,7 +97,7 @@ pub enum Mark {
     Worst,
 }
 
-/// What a table's rows are and what may be done to them (the web's `GridModel`).
+/// What a table's rows are and what may be done to them.
 pub trait Table {
     fn columns(&self) -> usize;
     fn rows(&self) -> usize;
@@ -112,12 +112,12 @@ pub trait Table {
     fn portion(&self, _col: usize) -> u16 {
         1
     }
-    /// A check box column (the web's `GridColumn.check`): on unless the
+    /// A check box column: on unless the
     /// cell holds "0"; a click writes "1" or "0". Nothing is pasted into it.
     fn check(&self, _col: usize) -> bool {
         false
     }
-    /// How a row reads (the web's `GridModel.mark`).
+    /// How a row reads.
     fn mark(&self, _row: usize) -> Option<Mark> {
         None
     }
@@ -128,7 +128,7 @@ pub trait Table {
     /// A new row after the table's row `row`.
     fn insert_after(&mut self, row: usize);
     /// Whether an empty table takes a first row from “Satır ekle” (the
-    /// Hesap tables always keep one; the web's add inserts after row −1).
+    /// Hesap tables always keep one).
     fn can_insert_first(&self) -> bool {
         false
     }
@@ -144,7 +144,7 @@ pub fn cell_id(owner: impl Owner, row: usize, col: usize) -> iced::widget::Id {
 }
 
 /// Enter in a cell: the next row with this column open, or a new row after
-/// this one (the web's `key`).
+/// this one.
 pub fn submit(table: &mut dyn Table, owner: impl Owner, row: usize, col: usize) -> Task<Message> {
     if let Some(next) = (row + 1..table.rows()).find(|&next| !table.readonly(next, col)) {
         return iced::widget::operation::focus(owner.cell_id(next, col));
@@ -156,10 +156,10 @@ pub fn submit(table: &mut dyn Table, owner: impl Owner, row: usize, col: usize) 
     iced::widget::operation::focus(owner.cell_id(row + 1, col))
 }
 
-/// ↑ or ↓ in the cell `from` (the web's `key`): ↓ is Enter (the next row
+/// ↑ or ↓ in the cell `from`: ↓ is Enter (the next row
 /// with this column open, or a new row); ↑ goes to the nearest row above
 /// with this column open. A fixed cell takes no keyboard, so it is passed
-/// over (the web focuses its read-only field). Nothing when `from` is none of
+/// over. Nothing when `from` is none of
 /// the table's cells.
 pub fn arrow(
     table: &mut dyn Table,
@@ -251,7 +251,7 @@ pub fn cells(line: &str) -> Vec<String> {
 }
 
 /// Several lines or cells pasted into the cell (`row`, `col`) fill from it
-/// down and right, adding rows (the web's `paste`); the row the paste ended
+/// down and right, adding rows; the row the paste ended
 /// in. None for a single value: it stays as the field pasted it.
 pub fn paste(table: &mut dyn Table, row: usize, col: usize, raw: &str) -> Option<usize> {
     if !trim_white(raw).contains(['\t', ';', '\n']) {
@@ -283,11 +283,11 @@ pub fn paste(table: &mut dyn Table, row: usize, col: usize, raw: &str) -> Option
 /// The row number's and the delete button's columns.
 const NO: f32 = 34.0;
 const ACT: f32 = 30.0;
-/// A check box column's width: its heading's (the web's `width: 1%`).
+/// A check box column's width: its heading's.
 const CHECK: f32 = 60.0;
-/// A row left out (the web's `opacity: .55`).
+/// A row left out.
 const FADED: f32 = 0.55;
-/// Where the rows start to scroll (the web's 280 px box).
+/// Where the rows start to scroll.
 const HEIGHT: f32 = 280.0;
 
 /// The table as the web draws it; `placeholder` gives a cell's hint.
@@ -301,7 +301,7 @@ pub fn view<'a>(
 }
 
 /// The table with `actions` buttons of each row's own before its delete
-/// button (the web's `GridModel.actions`).
+/// button.
 pub fn view_with<'a>(
     owner: impl Owner + 'a,
     columns: &'a [Col],
@@ -506,7 +506,7 @@ fn fixed<'a>(value: &str, numeric: bool, mark: Option<Mark>) -> Element<'a, Mess
     }
 }
 
-/// A check box cell (the web's `calc-grid__check`): on unless the cell
+/// A check box cell: on unless the cell
 /// holds "0"; never faded, so a pair left out can be taken back.
 fn check<'a>(
     owner: impl Owner + 'a,

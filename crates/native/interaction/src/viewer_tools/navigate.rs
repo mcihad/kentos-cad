@@ -1,5 +1,5 @@
-//! Kaydır and Pencere yakınlaştır: the web's `PanTool` and `ZoomWindowTool`
-//! (`apps/web/src/tools/SelectTool.ts`), step for step (docs/adr/0056):
+//! Kaydır and Pencere yakınlaştır: the web's `PanTool` and `ZoomWindowTool`,
+//! step for step (docs/adr/0056):
 //!
 //! - Kaydır: a drag with the left button moves the view with the pointer
 //!   (the middle button does it with any tool). It stays until Esc and is
@@ -29,11 +29,11 @@ pub const ZOOM_WINDOW_ID: &str = "zoomWindow";
 pub const ZOOM_WINDOW_LABEL: &str = "Pencere yakınlaştır";
 
 /// How far the pointer must move with the button down to drag a box, logical
-/// pixels (the web's `DRAG_THRESHOLD`).
+/// pixels.
 const DRAG_THRESHOLD: f64 = 4.0;
-/// The box's dash and gap, logical pixels (the web's `[5, 4]`).
+/// The box's dash and gap, logical pixels.
 const BOX_DASH: [f32; 2] = [5.0, 4.0];
-/// A side this short is no box (the web's `1e-6`).
+/// A side this short is no box.
 const LEAST_SIDE: f64 = 1e-6;
 
 /// Kaydır.

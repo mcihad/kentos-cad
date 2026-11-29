@@ -1,4 +1,4 @@
-//! Uzaklık matrisi (the web's `builtin/proximity/matrix.ts`; docs/adr/0215 §3.2): the distances from each object to its
+//! Uzaklık matrisi (docs/adr/0215 §3.2): the distances from each object to its
 //! nearest `k` targets (0: all), within a bound: a list (one pair a row, with its rank), a matrix (the targets as
 //! columns) or a summary (each object's count, least, mean and most). The search is the run's store's
 //! (`Store::nearest`). Edits nothing.

@@ -3,7 +3,7 @@
 //! technical drawing layers or the standard layer tree of a cadastral sheet,
 //! the chosen coordinate system, plot scale, type and typeface, and the
 //! default units. Its anchor is the zone's work-area
-//! centre (the web's `workAreaCentre`), since no object exists yet to anchor
+//! centre, since no object exists yet to anchor
 //! it. It opens on its start view, which stays its home view (`start_view`,
 //! docs/adr/0165 §3).
 //!
@@ -34,10 +34,10 @@ pub const CAD_ACTIVE_LAYER: &str = "cizim";
 /// The one layer a new CBS project of the wizard starts with (docs/adr/9302): its texts and notes, which the project
 /// file keeps (CLAUDE.md §25 rule 5); a project's tree holds at least one layer (`.kcad`).
 pub const CBS_START_LAYER: &str = "aciklama";
-/// Plot scales offered (the web's `PLOT_SCALES`).
+/// Plot scales offered.
 pub const PLOT_SCALES: [f64; 5] = [500.0, 1000.0, 2000.0, 5000.0, 25_000.0];
 
-/// Where the work area of a zone lies (the web's `WORK_*`): the middle of
+/// Where the work area of a zone lies: the middle of
 /// Türkiye's longitudes and latitudes, a northing near its centre.
 const WORK_LON: f64 = 35.0;
 const WORK_LAT: f64 = 39.0;
@@ -79,7 +79,7 @@ pub fn road_heights() -> kentos_contracts::HeightReference {
     }
 }
 
-/// The default units of a project (the web's `PROJECT_SETTINGS_DEFAULTS`).
+/// The default units of a project.
 pub fn default_settings(srid: u32) -> ProjectSettings {
     ProjectSettings {
         map_srid: None,
@@ -240,7 +240,7 @@ pub fn standard_layer(id: &str, plot_scale: f64, cad: bool) -> Option<LayerNode>
         .or_else(|| find(standard_layers(plot_scale), id))
 }
 
-/// The middle of the zone at Türkiye's centre latitude (the web's `workAreaCentre`).
+/// The middle of the zone at Türkiye's centre latitude.
 pub fn work_area_centre(crs: &System) -> Vec2 {
     // A drawing in no coordinate system starts at 0,0, as a new drawing usually does.
     if crs.is_local() {
@@ -273,8 +273,7 @@ const A3: (f64, f64) = (0.42, 0.297);
 /// Where a new project opens and comes back to, its home view (docs/adr/0165
 /// §3): a local project on an A3 landscape sheet at its scale with 0,0 at the
 /// bottom left, as a new drawing usually is; any other on one sheet at its scale
-/// around its province's centre, or around its zone's work area without one
-/// (the web's `startView`).
+/// around its province's centre, or around its zone's work area without one.
 pub fn start_view(crs: &System, plot_scale: f64, province: Option<&Province>) -> Bounds {
     if crs.is_local() {
         return Bounds {
@@ -306,7 +305,7 @@ pub fn sheet_around(p: Vec2, plot_scale: f64, degrees: bool) -> Bounds {
     }
 }
 
-/// A style over the default one (the web's `{ ...defaultStyle, ...style }`).
+/// A style over the default one.
 fn style(color: &str, line_weight: Option<f64>) -> LayerStyle {
     LayerStyle {
         color: color.to_owned(),
@@ -396,7 +395,7 @@ pub fn cad_tool_layers() -> Vec<kentos_contracts::ToolLayer> {
 
 /// The technical drawing layers a CAD project starts with (docs/adr/0165
 /// §3): drawn edges in the drawing's ink, then dimensions, texts, hatches,
-/// construction and centre lines, the usual drafting set (the web's `cadLayers`).
+/// construction and centre lines, the usual drafting set.
 pub fn cad_layers() -> Vec<LayerNode> {
     let lined = |line_type, color: &str, weight| LayerStyle {
         line_type,

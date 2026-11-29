@@ -1,4 +1,4 @@
-//! Kırp (the web's `builtin/geometry/clip.ts`; docs/adr/0201 §3): each object's parts inside the cutting areas, which
+//! Kırp (docs/adr/0201 §3): each object's parts inside the cutting areas, which
 //! are joined first; an area meets them in the core's overlay, a path is cut where it crosses their boundary and keeps
 //! the pieces inside or on it, a point stays when it is inside or on it. The objects keep their attributes.
 

@@ -30,7 +30,7 @@ pub const TITLE: &str = "Karne editörü";
 /// What the window asks for before a book is open.
 pub const OPEN_HINT: &str = "Alet dosyasını (Leica GSI, Sokkia SDR, Topcon GTS-7, Nikon RAW, Trimble JobXML) ya da sütunları eşlenecek bir CSV/TXT karneyi açın.";
 
-/// A book's format as the window names it (the web's `formatName`).
+/// A book's format as the window names it.
 pub fn format_name(format: &str) -> &'static str {
     match format {
         "gsi" => "Leica GSI",

@@ -1,4 +1,4 @@
-//! Köşe tablosu (docs/adr/0172; the web's `ui/bottom/VertexTable.ts`): the
+//! Köşe tablosu (docs/adr/0172): the
 //! bottom panel's Koordinat listesi for one line, polyline or area, its
 //! vertices in the core's order (the outer ring, its holes, then each part's
 //! ring and holes) with Halka (when there is more than one), Y, X, Z, the
@@ -41,7 +41,7 @@ mod view;
 
 use edit::{At, Column, TableRow, cell_editable, cell_text, kind_of, rows_of};
 
-/// The tab's words (the web's `VERTEX_TEXTS`).
+/// The tab's words.
 pub mod texts {
     pub const SHOW: &str = "Göster";
     pub const SHOW_HINT: &str = "Seçili satırın köşesini görünümün ortasına getirir";
@@ -272,7 +272,7 @@ pub fn next_cell(
 
 /// The rings' names, path by path (the elevations' order): Dış, Delik 1,
 /// Parça 2, Parça 2, delik 1; a multi-part polyline's Parça 1, Parça 2
-/// (docs/adr/0174; the web's `ringNames`).
+/// (docs/adr/0174).
 pub fn ring_names(e: &Entity) -> Vec<String> {
     if let Entity::Polyline(l) = e
         && let Some(parts) = &l.parts

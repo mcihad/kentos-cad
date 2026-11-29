@@ -35,7 +35,7 @@ pub(super) struct Env<'a, 'b> {
     /// Where the control's events go: the tool's window, or the model
     /// designer's fixed value (processing/designer).
     pub send: fn(Event) -> Message,
-    /// Sahneden seç beside a features field (the web's designer offers none).
+    /// Sahneden seç beside a features field.
     pub pick_objects: bool,
     /// İfade oluşturucu beside an expression field.
     pub builder: bool,
@@ -51,7 +51,7 @@ impl Env<'_, '_> {
     }
 }
 
-/// The scope buttons' short names (the web's `SCOPE_SHORT`).
+/// The scope buttons' short names.
 #[derive(Clone, Copy, PartialEq)]
 struct ScopeButton(ScopeKind);
 
@@ -302,7 +302,7 @@ fn features<'a>(
         }
         parts = parts.push(chips.wrap());
     } else if let Some(kinds) = kinds {
-        // A tool that takes nearly every kind says what it leaves out (the web's `kindsView`).
+        // A tool that takes nearly every kind says what it leaves out.
         let left: Vec<&str> = KINDS
             .iter()
             .copied()
@@ -366,7 +366,7 @@ fn text<'a>(
     let name = def.name.clone();
     let field = input(placeholder.unwrap_or(""), value, invalid, ev)
         .on_input(move |t| ev(Event::Text(name.clone(), t)));
-    // A one or two letter field is short and centred (the web's `pfield__text--short`).
+    // A one or two letter field is short and centred.
     if max_length.is_some_and(|m| m <= 2) {
         field
             .align_x(Alignment::Center)
@@ -674,7 +674,7 @@ const KINDS: [&str; 19] = [
 /// An attribute name: typed (a new one too, with `allow_new`) or picked
 /// from those its source has (a layer's objects, or a file's columns, the
 /// first of `of` shown), with a note on what writing it does; `multiple`:
-/// several names, the list checks each (the web's `attrFieldView`).
+/// several names, the list checks each.
 fn field<'a>(
     def: &'a ParamDef,
     of: &'a [String],
@@ -1096,7 +1096,7 @@ fn network<'a>(def: &'a ParamDef, env: &Env<'a, '_>) -> Element<'a, Message> {
 const CHIP_FIELDS: usize = 6;
 
 /// How a field is written in an expression: bare when it can be, in
-/// brackets otherwise (the web's `fieldToken`).
+/// brackets otherwise.
 fn field_token(name: &str) -> String {
     const RESERVED: [&str; 12] = [
         "VE", "VEYA", "DEGIL", "AND", "OR", "NOT", "DOGRU", "YANLIS", "TRUE", "FALSE", "BOS",
@@ -1221,7 +1221,7 @@ fn expression<'a>(
                 .on_press(ev(Event::Text(name, text))),
         );
     }
-    // The live line, hidden while the field shows a problem (the web's).
+    // The live line, hidden while the field shows a problem.
     if let (Some(text), false) = (env.window.previews.get(&def.name), invalid) {
         let note = text.contains(" yok.") || text.contains(" boş.");
         // The preview counts the expression alone: what Gelişmiş ayarlar adds is said with it.
@@ -1293,7 +1293,7 @@ fn remove_row<'a>(on_press: Message) -> Element<'a, Message> {
     )
 }
 
-/// A value for each raster (docs/adr/0237 §9; the web's `rasterValuesField`): a row a raster, its name and its
+/// A value for each raster (docs/adr/0237 §9): a row a raster, its name and its
 /// field; the names the input does not hold faint with ×; in a model's step a name can be added.
 fn raster_values<'a>(
     def: &'a ParamDef,
@@ -1367,7 +1367,7 @@ fn raster_values<'a>(
     col.into()
 }
 
-/// A comparison for each pair of rasters (İkili karşılaştırma, docs/adr/0237 §9; the web's `rasterPairsField`): a
+/// A comparison for each pair of rasters (İkili karşılaştırma, docs/adr/0237 §9): a
 /// row a pair, its list of 17.
 fn raster_pairs<'a>(def: &'a ParamDef, of: &str, env: &Env<'a, '_>) -> Element<'a, Message> {
     use kentos_processing::raster_rows::{PAIR_VALUES, pair_label, pairs_view, with_pair};
@@ -1412,7 +1412,7 @@ fn names_of(summary: Option<&kentos_processing::InputSummary>) -> Option<Vec<Str
     summary.map(|s| s.fields.iter().map(|(n, _)| n.clone()).collect())
 }
 
-/// Alan eşleme (docs/adr/0216 §2; the web's `fieldMapField`): a row a
+/// Alan eşleme (docs/adr/0216 §2): a row a
 /// target field (typed, or picked from the target's fields), its source
 /// column (or none) and its default, its × last; a row with a problem framed
 /// in the warning colour, its reason under it; Satır ekle and Aynı adlarla
@@ -1435,7 +1435,7 @@ fn field_map<'a>(
     );
     let key = field_map_key(key, &env.window.values);
     let view = fm::view(&map, targets.as_deref(), columns.as_deref(), &key);
-    // The columns' shares (the web's 1.15 : 1 : 0.85) and the ×'s width.
+    // The columns' shares and the ×'s width.
     let (wide, mid, narrow) = (23, 20, 17);
     let cross = Length::Fixed(typography::scaled(24.0));
     let set =
@@ -1595,7 +1595,7 @@ fn trim_white_owned(s: &str) -> String {
     kentos_processing::text::trim_white(s).to_owned()
 }
 
-/// Katmanlar (docs/adr/0217 §7; the web's `layersField`): every layer in the
+/// Katmanlar (docs/adr/0217 §7): every layer in the
 /// tree's order with its objects, checked to be chosen; a locked one marked
 /// (its objects are not taken); under the list what the chosen ones hold.
 fn layers_list<'a>(def: &'a ParamDef, env: &Env<'a, '_>) -> Element<'a, Message> {

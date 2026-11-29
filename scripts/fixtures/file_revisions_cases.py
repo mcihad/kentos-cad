@@ -8,9 +8,7 @@ fixtures/cloud/README.md; docs/adr/0038).
     python3 scripts/fixtures/file_revisions_cases.py --check   # writes nothing; compares
 
 Writes fixtures/cloud/v1/file-revisions.json. The words are the web's,
-written here by hand; every answer below is worked out here, apart from the
-web's TypeScript (apps/web/src/app/cloud/fileRevisionsPlan.ts), which
-apps/web/src/app/cloud/fileRevisionsPlan.test.ts holds to the file.
+written here by hand; every answer below is worked out here.
 
 `--check` rebuilds the file in memory and compares it with the one on disk.
 """

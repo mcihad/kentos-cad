@@ -45,7 +45,7 @@ fn act<'a>(
     }
 }
 
-/// A row of the history (the web's `catalog-history__row`).
+/// A row of the history.
 fn frame<'a>(body: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
     container(body)
         .padding([8, 10])
@@ -65,7 +65,7 @@ fn frame<'a>(body: impl Into<Element<'a, Message>>) -> Element<'a, Message> {
         .into()
 }
 
-/// A heading with its count (the web's `catalog-history__head`).
+/// A heading with its count.
 fn head<'a>(text: &'a str, count: Option<usize>) -> Element<'a, Message> {
     let mut r = Row::new().spacing(6).align_y(iced::Alignment::End).push(
         label::caption(text)
@@ -486,7 +486,7 @@ impl App {
     }
 }
 
-/// A file project's revision (the web's `revisionRow`).
+/// A file project's revision.
 fn revision_row<'a>(
     r: &'a FileRevision,
     marks: &[&'static str],

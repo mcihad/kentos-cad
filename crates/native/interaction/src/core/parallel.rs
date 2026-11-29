@@ -1,6 +1,5 @@
-//! Paralel çizgi: the web's `ParallelLineTool` (Netcad's “Paralel çizgi”,
-//! `apps/web/src/tools/parallelTool.ts`) on its `PointInputTool` base, step
-//! for step (docs/adr/0057):
+//! Paralel çizgi on its `PointInputTool` base, step for step
+//! (docs/adr/0057):
 //!
 //! - the axis point by point, while the lines at the left and right
 //!   distances appear beside it, mitred at the corners (road edges, kerbs,
@@ -54,7 +53,7 @@ pub struct Parallel {
     seen: Option<(Memory, Format)>,
 }
 
-/// A ring's points, arcs tessellated (the web's `polygonRing`).
+/// A ring's points, arcs tessellated.
 fn ring_points(r: &Ring) -> Vec<Vec2> {
     match &r.bulges {
         Some(b) => bulge_path_outline(&r.pts, Some(b), true, DEFAULT_STEP),
@@ -84,7 +83,7 @@ impl Parallel {
     }
 
     /// The point the next one is taken from: the distance's first point while
-    /// one is shown, else the axis's last (the web's `last`).
+    /// one is shown, else the axis's last.
     fn last(&self) -> Option<Vec2> {
         match self.ask {
             Some(_) => self.measure_from,
@@ -208,7 +207,7 @@ impl Parallel {
 }
 
 impl Tool for Parallel {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }

@@ -1,7 +1,6 @@
 //! Veri karşılaştır (docs/adr/0179): two sets of objects, old and new,
 //! paired by location or by a key attribute and compared, geometry and
-//! attributes. One rule for both platforms (the web calls `dataCompare`
-//! through WASM); the independent reference is
+//! attributes. The independent reference is
 //! scripts/fixtures/compare_cases.py, whose cases
 //! (fixtures/compare/v1/cases.json) both run.
 //!
@@ -1052,7 +1051,7 @@ mod tests {
 
     /// The shared cases (fixtures/compare/v1/cases.json), written by
     /// scripts/fixtures/compare_cases.py from docs/adr/0179, not from this
-    /// code; the web runs them through WASM (model/ops/compare.test.ts).
+    /// code.
     #[test]
     fn compares_as_the_shared_cases_say() {
         let path = concat!(

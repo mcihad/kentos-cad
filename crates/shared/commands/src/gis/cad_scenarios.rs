@@ -2,7 +2,7 @@
 //! §11): `cad.scenarios.edit` makes a scenario (a group whose layers copy
 //! base layers, each standing for its source) or applies one to the field
 //! state (Mevcut durum). Each is one undo step. Senaryo oluştur and
-//! Senaryoyu uygula write through it on the web (`apps/web/src/product`) and
+//! Senaryoyu uygula write through it on the web and
 //! on the desktop (`crates/native/application`); both pass the shared cases
 //! in `fixtures/commands/v1`. Showing a scenario is a view (layers'
 //! visibility), not a command.

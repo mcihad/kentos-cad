@@ -309,7 +309,7 @@ impl Settings {
         true
     }
 
-    /// The stored settings as a `kentos.settings` document (the web reads it too).
+    /// The stored settings as a `kentos.settings` document.
     pub fn export_text(&self) -> String {
         self.file.to_json(self.schema)
     }

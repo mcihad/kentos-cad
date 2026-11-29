@@ -50,7 +50,7 @@ fn boxed(b: Option<Bounds>, what: Geometry) -> Option<f64> {
 }
 
 /// Corners of a path or area, holes included, every part of a multi-part
-/// area (docs/adr/0143) (the web's `vertexCount`).
+/// area (docs/adr/0143).
 pub fn vertices(s: &Shape) -> Option<f64> {
     let n = match s {
         Shape::Polyline { pts, .. } | Shape::Spline { pts, .. } => pts.len(),

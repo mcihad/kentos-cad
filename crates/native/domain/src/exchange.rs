@@ -1,4 +1,4 @@
-//! Çizimler arası alışveriş (docs/adr/0193; the web's `model/exchange.ts`):
+//! Çizimler arası alışveriş (docs/adr/0193):
 //! the rules of its three works over drawings in the contract's form, both
 //! platforms held to the shared cases fixtures/exchange/v1/cases.json written
 //! by scripts/fixtures/exchange_cases.py.

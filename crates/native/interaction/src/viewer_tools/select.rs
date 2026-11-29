@@ -1,4 +1,4 @@
-//! Seç: the web's `SelectTool` (`apps/web/src/tools/SelectTool.ts`), what the
+//! Seç: the web's `SelectTool`, what the
 //! pointer does while no command runs (docs/adr/0029):
 //!
 //! - a click picks the most specific object under it within the pick
@@ -16,7 +16,7 @@
 //!   where the grip was. It writes through `cad.entities.edit`, operation
 //!   `grip`, one undo step “Tutamaçla düzenle”: a layer locked while the grip
 //!   waited is refused in the command's words, and an object gone meanwhile
-//!   is said (the web's dd39864).
+//!   is said.
 //!
 //! Hidden layers' objects are never picked; locked layers' are, as on the
 //! web (the erase tool leaves them in place), but their grips are not
@@ -57,9 +57,9 @@ use crate::tool::{Context, DataRegion, Pointer, Preview, Stroke, Tag, Tone, View
 
 /// How far the pointer must move with the button down to draw a box, logical pixels.
 const DRAG_THRESHOLD: f64 = 4.0;
-/// How near a grip the pointer must be to take it, logical pixels (the web's `gripAt`).
+/// How near a grip the pointer must be to take it, logical pixels.
 const GRIP_REACH: f64 = 6.0;
-/// Past this many selected objects no grips are shown or taken (the web's limit).
+/// Past this many selected objects no grips are shown or taken.
 pub const GRIP_LIMIT: usize = 150;
 
 /// Where a press or the pointer is: on the area and in the world (before snapping).
@@ -81,7 +81,7 @@ pub struct SelectBox {
 }
 
 impl SelectBox {
-    /// Right to left: every object it touches (the web draws it dashed, in the snap colour).
+    /// Right to left: every object it touches.
     pub fn crossing(&self) -> bool {
         self.to[0] < self.from[0]
     }
@@ -98,7 +98,7 @@ impl SelectBox {
     }
 }
 
-/// A grip being moved (the web's `GripEdit`).
+/// A grip being moved.
 #[derive(Clone, Debug, PartialEq)]
 struct GripEdit {
     slot: Slot,
@@ -629,12 +629,12 @@ impl Select {
     }
 
     /// Whether a grip is being moved: the select tool then takes points,
-    /// Enter and Esc, and snaps (the web's `snaps`).
+    /// Enter and Esc, and snaps.
     pub fn grip_active(&self) -> bool {
         self.grip.is_some() || self.param.is_some() || self.room.is_some()
     }
 
-    /// The grip being moved, drawn larger (the web's `activeGrip`).
+    /// The grip being moved, drawn larger.
     pub fn active_grip(&self) -> Option<(Slot, usize)> {
         self.grip.as_ref().map(|g| (g.slot, g.index))
     }
@@ -777,7 +777,7 @@ impl Select {
     /// new geometry explicit (TODOS.md CMD-07), with Kopya as a new object.
     /// The other modes write the selection's transform. An object gone
     /// meanwhile, a shape it cannot take and the command's refusal are said;
-    /// nothing changes then (the web's `commitGrip`). With Kopya the grip
+    /// nothing changes then. With Kopya the grip
     /// stays hot for the next placement.
     fn commit(&mut self, at: Vec2, cx: &mut Context<'_>) {
         let Some(g) = self.grip.as_mut() else {
@@ -1094,7 +1094,7 @@ impl Select {
     }
 
     /// While a grip moves: the object as it would be, dashed; a dashed line
-    /// from where the grip was; its distance beside the pointer (the web's `draw`).
+    /// from where the grip was; its distance beside the pointer.
     pub fn preview(&self, format: &Format) -> Option<Preview> {
         if let Some(g) = &self.param {
             return Some(g.preview(format));
@@ -1175,7 +1175,7 @@ impl Select {
 }
 
 /// The grip under the pointer of a selected object not on a locked layer,
-/// the nearest within reach (the web's `gripAt`): the object, the grip's
+/// the nearest within reach: the object, the grip's
 /// index and where it is.
 pub(crate) fn grip_at(screen: [f64; 2], cx: &Context<'_>) -> Option<(Slot, usize, Vec2)> {
     let ids = cx.selection.ids();

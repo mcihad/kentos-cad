@@ -1,9 +1,7 @@
 //! Etiketleri yazıya çevir (docs/adr/0175 §3, 0212 §4) through the session,
 //! over the native document: the objects taken when it starts, the finding
 //! shown first, the scale and the options, the texts written in one step on
-//! the standard text layer (opened in that step) or the active one; as the
-//! web's `apps/web/src/tools/labelsToTextTool.test.ts` walks it, the same
-//! cases moved to (E, N). The places and sizes are the label engine's,
+//! the standard text layer (opened in that step) or the active one. The places and sizes are the label engine's,
 //! checked against the independent reference in the core's
 //! `tests/all/label_engine.rs`.
 
@@ -331,10 +329,8 @@ fn writes_texts_linked_to_their_objects_which_they_follow_and_whose_labels_leave
     );
 }
 
-/// An object whose label a text writes shows none of its own in the drawing
-/// (docs/adr/0175 §4): the store hears it from the document as it syncs,
-/// through undo and redo, the link's breaking and the object's removal (the
-/// web's `apps/web/src/viewport/linkedLabels.test.ts`).
+/// An object whose label a text writes shows none of its own in the drawing (docs/adr/0175 §4): the store hears it from
+/// the document as it syncs, through undo and redo, the link's breaking and the object's removal.
 #[test]
 fn an_object_whose_label_a_text_writes_shows_none_of_its_own() {
     let mut b = drawing();

@@ -1,7 +1,6 @@
 // Another editor for the desktop's cloud live run (apps/desktop/src/cloud/live_run.rs,
-// docs/adr/0041): the web's HTTP calls (`x-kentos-client: web`, as
-// apps/web/src/app/cloud/api.ts sends them and apps/web/scripts/e2e/cloud.mjs
-// plays its second editor), signed in with a seeded development account.
+// docs/adr/0041): the browser client's HTTP calls (`x-kentos-client: web`, as
+// the cloud portal sends them), signed in with a seeded development account.
 //
 //   node apps/desktop/scripts/web-client.mjs whoami <login>
 //   node apps/desktop/scripts/web-client.mjs move-point <login> <tenant> <project> <id> <dx>

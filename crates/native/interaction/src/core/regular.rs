@@ -1,6 +1,5 @@
-//! Düzgün çokgen: the web's `RegularPolygonTool` (AutoCAD POLYGON,
-//! `apps/web/src/tools/shapeTools.ts`) on its `PointInputTool` base, step for
-//! step (docs/adr/0032):
+//! Düzgün çokgen on its `PointInputTool` base, step for step
+//! (docs/adr/0032):
 //!
 //! - the number of sides, typed before the centre or after Kenar sayısı (S),
 //!   a whole number from 3 to 1024;
@@ -191,7 +190,7 @@ impl RegularPolygon {
         self.d.pts.clear();
     }
 
-    /// Typed text (the web's `input`): an option, the side count, a radius, or a point.
+    /// Typed text: an option, the side count, a radius, or a point.
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         if self.option(&upper_tr(trim_white(text)), cx) {
             return true;
@@ -248,7 +247,7 @@ impl RegularPolygon {
 }
 
 impl Tool for RegularPolygon {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }

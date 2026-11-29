@@ -1,10 +1,7 @@
-//! Geometri işlemleri (docs/adr/0201; the web's `builtin/geometry/`): Tampon,
-//! Kırp, Gruplayarak birleştir, Kesişim, Fark, Simetrik fark, Birleşim,
-//! Geçerliliği denetle, Onar, Sadeleştir and Koordinat sistemine dönüştür.
-//! The geometry is the shared core's (`ops::geoprocess::calls`), the same
-//! functions the web reaches through WASM; what the tools share is here: the
-//! kinds they take, their output layers' look, a result as a new object and
-//! the notes every run gives about its inputs.
+//! Geometri işlemleri (docs/adr/0201): Tampon, Kırp, Gruplayarak birleştir, Kesişim, Fark, Simetrik fark, Birleşim,
+//! Geçerliliği denetle, Onar, Sadeleştir and Koordinat sistemine dönüştür. The geometry is the shared core's
+//! (`ops::geoprocess::calls`), the same functions; what the tools share is here: the kinds they take, their output
+//! layers' look, a result as a new object and the notes every run gives about its inputs.
 
 pub mod buffer;
 pub mod clip;
@@ -50,7 +47,7 @@ pub fn geo_scopes() -> Option<Vec<ScopeKind>> {
 }
 
 /// An output layer's look when the tool makes it: its colour, a 0.25 mm
-/// line, the colour faint inside areas (the web's `outputStyle`).
+/// line, the colour faint inside areas.
 pub fn output_style(color: &str) -> NewLayerStyle {
     NewLayerStyle {
         color: Some(color.to_owned()),
@@ -182,7 +179,7 @@ pub fn attrs_of(e: &Entity) -> BTreeMap<String, String> {
     e.base().attrs.clone()
 }
 
-/// The output layer's parameter (the web's `{ name: 'layer', … }`). A new one goes right above the layer of the
+/// The output layer's parameter. A new one goes right above the layer of the
 /// input's first object, so a result drawn inside its source (an inward buffer, a clip) is not hidden under the
 /// source's fill; a tool without an `input` puts it last, as before.
 pub fn layer_param(name: &str, color: &str) -> crate::types::ParamDef {

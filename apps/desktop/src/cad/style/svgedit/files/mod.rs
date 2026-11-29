@@ -1,4 +1,4 @@
-//! The SVG editor's files (the web's `svgFile.ts`, Inkscape's File menu):
+//! The SVG editor's files:
 //! a new drawing, an SVG opened as a new drawing or into this one (a file,
 //! the clipboard, a file dropped on the window), a drawing of the library,
 //! saving under a new name, export, document properties, the tracing

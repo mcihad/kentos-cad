@@ -55,7 +55,7 @@ impl Backdrop {
     }
 }
 
-/// The setting's values of the typefaces (`appearance.uiFont`, the web's UI_FONTS ids).
+/// The setting's values of the typefaces (`appearance.uiFont`).
 fn family_key(family: Family) -> &'static str {
     match family {
         Family::IbmPlexSans => "plex",

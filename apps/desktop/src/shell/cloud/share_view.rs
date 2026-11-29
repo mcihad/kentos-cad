@@ -40,7 +40,7 @@ pub static SHARE: crate::dialogs::Plain =
             }
         });
 
-/// The window (the web's 680 px) and its columns: the form's role and end,
+/// The window and its columns: the form's role and end,
 /// a row's role and action, the avatars.
 const WIDTH: f32 = 680.0;
 const ROLE: f32 = 136.0;
@@ -573,7 +573,7 @@ fn state_chip<'a>(state: InvitationState) -> Element<'a, Message> {
     chip(plan::state_label(state), kind)
 }
 
-/// The letters in a round badge (the web's `share-avatar`).
+/// The letters in a round badge.
 fn avatar<'a>(letters: String) -> Element<'a, Message> {
     let size = typography::scaled(AVATAR);
     container(
@@ -622,7 +622,7 @@ fn question<'a>(s: &Share, asking: &Asking) -> Element<'a, Message> {
     overlay::modal(confirm, msg(Event::Answer(false)))
 }
 
-/// A form's field with its label above (the web's `cloud-field`).
+/// A form's field with its label above.
 fn labelled<'a>(
     caption: &'static str,
     field: impl Into<Element<'a, Message>>,
@@ -722,7 +722,7 @@ fn boxed(theme: &Theme) -> container::Style {
     }
 }
 
-/// A form's main button, as tall as the fields beside it (the web's 28 px row).
+/// A form's main button, as tall as the fields beside it.
 fn form_button<'a>(caption: &'static str, on: Option<Message>) -> Element<'a, Message> {
     button(label::body(caption).wrapping(Wrapping::None))
         .on_press_maybe(on)

@@ -1,5 +1,4 @@
-// Distance functions of the point marks, in device pixels (the web's point
-// symbols: apps/web/src/render/webgpu/shaders.ts, pointFs).
+// Distance functions of the point marks, in device pixels.
 
 // Signed distance to an equilateral triangle of circumradius-like size r, pointing up.
 fn sd_triangle(q: vec2<f32>, r: f32) -> f32 {

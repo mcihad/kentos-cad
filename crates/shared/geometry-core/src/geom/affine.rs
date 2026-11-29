@@ -1,4 +1,4 @@
-//! 2D affine transforms `[a, b, c, d, e, f]` (`apps/web/src/model/geom/affine.ts`):
+//! 2D affine transforms `[a, b, c, d, e, f]`:
 //! x' = a·x + c·y + e, y' = b·x + d·y + f.
 
 use crate::api::Op;
@@ -52,7 +52,7 @@ pub fn mirror(p: Vec2, q: Vec2) -> Affine {
     ]
 }
 
-/// Align (Hizala, AutoCAD's ALIGN; docs/adr/0047): the first source point
+/// Align (Hizala, docs/adr/0047): the first source point
 /// onto the first target; with a second pair the direction from the first
 /// source point to the second turns onto the direction from the first target
 /// to the second, and with `scale` the one length becomes the other. `pts`
@@ -86,9 +86,8 @@ pub fn align(pts: &[Vec2], scale: bool) -> Option<Affine> {
 /// factor), `mirror` (ax, ay, bx, by), `align` (the first source and target
 /// points sx, sy, tx, ty, then the second pair's when it is given) or
 /// `alignScale` (both pairs, scaled to fit). None for another kind, another
-/// count of numbers, or an alignment whose second pair has no direction. The
-/// web's handler reaches it through WASM with the numbers as float64 (no
-/// JSON), the desktop's natively: one matrix, bit for bit, on both. Whether
+/// count of numbers, or an alignment whose second pair has no direction: one matrix, bit for bit, on every
+/// platform. Whether
 /// the numbers make sense (a factor above zero, an axis with a direction) is
 /// the command's to check first.
 pub fn similarity(kind: &str, p: &[f64]) -> Option<Affine> {

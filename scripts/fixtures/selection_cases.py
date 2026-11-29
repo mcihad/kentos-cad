@@ -14,11 +14,9 @@ without KentOS code.
 - similar.json: Benzerini seç (§4): the objects equal to an example in every
   criterion that is on.
 
-Straight edges are decided with exact fractions; circles with floats far from
-any edge case. The core runs hits.json and polygon.json natively and through
-WASM (crates/shared/geometry-core/tests/all/selection.rs,
-apps/web/src/viewport/selection.wasm.test.ts); both platforms run similar.json
-(kentos_interaction's select_similar tests, apps/web/src/model/selectSimilar.test.ts).
+Straight edges are decided with exact fractions; circles with floats far from any edge case. The core runs hits.json and
+polygon.json on every platform (crates/shared/geometry-core/tests/all/selection.rs); both platforms run similar.json
+(kentos_interaction's select_similar tests).
 
     python3 scripts/fixtures/selection_cases.py          # write
     python3 scripts/fixtures/selection_cases.py --check  # compare

@@ -20,8 +20,7 @@ as the window writes it.
   choice whose grid the device does not have leaves no value (`noGrid`), as does a datum of the project's with no way
   to WGS 84 (`noLink`).
 
-The desktop (apps/desktop/src/calc/convert.rs) and the web (apps/web/src/ui/calc/convert.ts) must give exactly the
-expected texts.
+The desktop (apps/desktop/src/gis/calc/convert.rs) must give exactly the expected texts.
 """
 
 import argparse

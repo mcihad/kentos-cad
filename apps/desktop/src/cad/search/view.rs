@@ -1,4 +1,4 @@
-//! Arama's view (docs/adr/0178; the web's `SearchPanel`): the bar (the
+//! Arama's view (docs/adr/0178): the bar (the
 //! search box and Katman, the count with Hepsini seç and Göster; the fields
 //! asked for with Öznitelik's list, and the three options), Koordinata
 //! git's bar (the place typed with Git, the place marked with İşareti
@@ -212,7 +212,7 @@ impl App {
 
     /// The bar: the words and the layer with the count and its buttons; the
     /// fields asked for and the options (a narrow panel takes the options to
-    /// a third line rather than cut them, as the web's bar wraps).
+    /// a third line rather than cut them).
     fn data_bar<'a>(&'a self, rows: &Results) -> Element<'a, Message> {
         let panel = &self.cad.search;
         let some = !self.selection.is_empty();

@@ -97,7 +97,7 @@ fn a_click_selects_the_row_ctrl_turns_one_over_shift_takes_a_run() {
 }
 
 /// A local project's drawing unit (docs/adr/0165 §2): a cell opens and is
-/// typed in it, the drawing keeps metres (the web's `pointEdit.test.ts`).
+/// typed in it, the drawing keeps metres.
 #[test]
 fn a_local_project_edits_its_points_in_its_unit() {
     use kentos_commands::{DrawingUnit, Entity, ProjectSettings};
@@ -536,7 +536,7 @@ fn a_cell_is_edited_in_place_and_satir_ekle_writes_rows() {
 }
 
 /// Sil: the selected rows' points go in one step, as the Sil tool takes a
-/// selection (the web's `noktalar-sil` scene).
+/// selection.
 #[test]
 fn sil_removes_the_selected_rows_in_one_step() {
     let mut app = app_with_points();
@@ -677,7 +677,7 @@ fn the_actions_window_numbers_the_selected_rows_in_one_step() {
 }
 
 /// A row's menu on a row not selected: it alone is selected, and its
-/// Katmana taşı moves it (the web's `noktalar-katmana-tasi` scene); a prefix
+/// Katmana taşı moves it; a prefix
 /// left empty keeps Uygula off.
 #[test]
 fn a_rows_menu_takes_that_row_alone_when_it_is_not_selected() {
@@ -716,7 +716,7 @@ fn a_rows_menu_takes_that_row_alone_when_it_is_not_selected() {
     assert!(app.dialog.is_none());
 }
 
-/// The coordinate list import the table's İçe aktar reads (the web's `IMPORTED`):
+/// The coordinate list import the table's İçe aktar reads:
 /// 101 and 105 measured anew, 201 new.
 const IMPORTED: &str =
     "101 487000.02 4419999.99 100.3\r\n105 487024.01 4420018 101.8\r\n201 487050 4420010 103\r\n";
@@ -728,7 +728,7 @@ fn exchange(app: &mut App, event: crate::exchange::Event) {
 
 /// Dışa aktar with nothing selected, the table sorted by Ad descending: the
 /// coordinate list window takes the table's rows, and the file holds them in
-/// the table's order, not the drawing's (the web's `noktalar-disa-aktar`).
+/// the table's order, not the drawing's.
 #[test]
 fn the_export_writes_the_tables_rows_in_its_order() {
     let mut app = app_with_points();
@@ -833,8 +833,7 @@ fn an_import_of_new_names_opens_nothing_after_it() {
     assert_eq!(names(&app).len(), 38);
 }
 
-/// Pictures of Noktalar for the owner, the scenes the web's
-/// `node apps/web/scripts/e2e/shots.mjs pointeditor` takes: three points
+/// Pictures of Noktalar for the owner: three points
 /// selected in the drawing; sorted by Ad; a search; one layer; a cell
 /// written with Enter; two rows added; two rows removed; the batch windows;
 /// Dışa aktar and İçe aktar. Dark and light, at 1440×900 and 1100×650;
@@ -897,7 +896,7 @@ fn screens() {
                     }
                     "noktalar-katman" => ev(&mut app, Event::Layer(Some("Kot".into()))),
                     // The second row's Y opened by a double click (its first press selects the
-                    // row), written with Enter: the row below open (the web's scene).
+                    // row), written with Enter: the row below open.
                     "noktalar-duzenle" => {
                         ev(&mut app, Event::Press(1));
                         ev(&mut app, Event::Edit(1, 2));
@@ -918,7 +917,7 @@ fn screens() {
                             ev(&mut app, Event::Finish(Some(walk)));
                         }
                     }
-                    // The first two rows selected and removed (the web's scene).
+                    // The first two rows selected and removed.
                     "noktalar-sil" => {
                         ev(&mut app, Event::Press(0));
                         app.modifiers = iced::keyboard::Modifiers::SHIFT;
@@ -961,7 +960,7 @@ fn screens() {
                             Event::Window(super::batch_view::WindowEvent::Apply),
                         );
                     }
-                    // Çift noktaları ayıkla over every row: Ortalaması chosen (the web's scenes).
+                    // Çift noktaları ayıkla over every row: Ortalaması chosen.
                     "noktalar-cift-ayikla" => {
                         app.selection.set(Vec::<Slot>::new());
                         ev(&mut app, Event::Batch(super::batch::Kind::Dedupe));
@@ -1000,7 +999,7 @@ fn screens() {
                         );
                     }
                     // Dışa aktar with nothing selected, sorted by Ad: the window on the table's
-                    // rows (the web's scene).
+                    // rows.
                     "noktalar-disa-aktar" => {
                         app.selection.set(Vec::<Slot>::new());
                         ev(&mut app, Event::Sort(1));

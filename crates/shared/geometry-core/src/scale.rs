@@ -3,7 +3,7 @@
 //! the labels' and the layers' visibility, the expressions. A view holds its scale as pixels per metre (px/m); its
 //! denominator N is 1 / (px/m × 0.26458 mm), a 96 dpi pixel on paper.
 
-/// Metres of paper a screen pixel is at 96 dpi (the web's `METRES_PER_PX`).
+/// Metres of paper a screen pixel is at 96 dpi.
 pub const METRES_PER_PX: f64 = 0.000_264_58;
 
 /// The N of 1:N for a view of `px_per_metre` pixels a metre.
@@ -21,7 +21,7 @@ pub fn px_per_metre(denominator: f64) -> f64 {
 /// end however the two were worked out.
 pub const PRECISION: f64 = 1e-9;
 
-/// Whether a view at 1:`n` is in a visibility range as QGIS reads one (its "Minimum (exclusive)" and "Maximum
+/// Whether a view at 1:`n` is in a visibility range as GIS styles read one (its "Minimum (exclusive)" and "Maximum
 /// (inclusive)"): `farthest` the most zoomed-out scale's denominator, itself not shown (1:10 000: shown from 1:9 999
 /// in); `nearest` the most zoomed-in, itself shown (1:500: shown down to 1:500, not at 1:499). Either may be absent.
 /// A scale within [`PRECISION`] of an end is at it.

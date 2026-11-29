@@ -685,9 +685,8 @@ mod tests {
     }
 }
 
-/// The key tips' and the folded ribbon's pictures, the web's scenes
-/// (apps/web/scripts/e2e/shots.mjs `ribbon`: keytips-tabs, keytips-controls,
-/// keytips-typed, folded-open), in `.run/shots/serit-*`:
+/// The key tips' and the folded ribbon's pictures (key tips on the tabs, on the controls, typed; the folded ribbon
+/// open), in `.run/shots/serit-*`:
 ///
 /// ```text
 /// cargo test -p kentos-desktop ribbon_keys::screens -- --ignored --nocapture

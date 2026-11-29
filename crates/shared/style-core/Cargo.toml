@@ -1,6 +1,6 @@
 [package]
 name = "kentos-style-core"
-description = "The KentOS style engine's core: the style compiler (symbols on geometry, renderers, a layer's GPU batches), shared by the browser (WASM) and the server; the expression language comes from kentos-expression"
+description = "The KentOS style engine's core: the style compiler (symbols on geometry, renderers, a layer's GPU batches), shared by the desktop and the server; the expression language comes from kentos-expression"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

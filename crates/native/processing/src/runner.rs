@@ -1,4 +1,4 @@
-//! Runs processing tools (the web's `processing/runner.ts`): validate →
+//! Runs processing tools: validate →
 //! resolve what depends on the host (objects to ids, layers to a target) →
 //! run the tool over the document as it is → apply its change set as one
 //! undo step → record history.
@@ -58,7 +58,7 @@ pub enum Status {
     Canceled,
 }
 
-/// A run in history (the web's `RunRecord`).
+/// A run in history.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RunRecord {
     pub seq: u64,
@@ -127,7 +127,7 @@ pub enum Outcome {
     },
 }
 
-/// Input size (objects) from which a job goes to the background (the web's `WORKER_THRESHOLD`).
+/// Input size (objects) from which a job goes to the background.
 pub const WORKER_THRESHOLD: usize = 2000;
 
 /// A run resolved against the host and ready to compute (the web's
@@ -384,7 +384,7 @@ fn layer_ids(v: &Value) -> Option<Vec<String>> {
 
 /// A new layer's id from its name (`islem-merkez`): the folded name's
 /// letters and digits, “-” for every other run; “-2”, then “-2-3” …
-/// appended while `taken` says it is taken (as the web does).
+/// appended while `taken` says it is taken.
 /// The values a history record keeps: a file's name and path, not its rows
 /// (as the last values keep them, `stored_value`; Yeniden aç reads the file
 /// again), so that a run of a big table does not copy it into the history.
@@ -423,7 +423,7 @@ pub fn new_layer_id(name: &str, taken: impl Fn(&str) -> bool) -> String {
 }
 
 /// A name for a node among these: the name, or with “ (2)”, “ (3)” … when a
-/// node there has it (folded, the web's `freeName`).
+/// node there has it (folded).
 pub fn free_name<'a>(name: &str, siblings: impl Iterator<Item = &'a str> + Clone) -> String {
     let mut out = name.to_owned();
     let mut k = 2;
@@ -935,7 +935,7 @@ impl Runner {
         if !stopped.is_empty() {
             return Prepared::Done(Outcome::Invalid { issues: stopped });
         }
-        // This program runs a tool here or on its own thread (the web's worker);
+        // This program runs a tool here or on its own thread;
         // the server and PostGIS are elsewhere.
         let Some(run) = tool.run.filter(|_| {
             tool.targets
@@ -997,7 +997,7 @@ impl Runner {
         })
     }
 
-    /// The tool's work (the web's executors run this part): what it would
+    /// The tool's work: what it would
     /// change, computed on `doc`, the drawing the job was prepared on or a
     /// copy of it, on any thread. It reads and never writes; the runner
     /// applies the result on the host ([`Runner::finish`]).

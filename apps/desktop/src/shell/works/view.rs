@@ -16,7 +16,7 @@ use crate::app::{App, Message};
 use crate::bottom::BottomTab;
 use crate::cloud::local_time::{Zone, clock};
 
-/// The tab's and the cell's icon (the web's).
+/// The tab's and the cell's icon.
 pub(crate) const GLYPH: &str = "play";
 
 /// The longest title the cell shows of a single work; the tip has it whole.

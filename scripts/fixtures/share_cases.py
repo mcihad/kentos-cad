@@ -7,9 +7,8 @@ sends and the lines it writes (format in fixtures/cloud/README.md).
     python3 scripts/fixtures/share_cases.py --check   # writes nothing; compares
 
 Writes fixtures/cloud/v1/share.json. The texts are the web's words, written
-here by hand; every answer below is worked out here, apart from the web's
-TypeScript. apps/web/src/app/cloud/sharePlan.test.ts holds the web to the
-file, and the desktop's Paylaş window reads the same file.
+here by hand; every answer below is worked out here. The desktop's Paylaş
+window reads the same file.
 
 `--check` rebuilds the file in memory and compares it with the one on disk.
 """

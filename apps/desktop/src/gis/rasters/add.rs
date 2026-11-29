@@ -1,4 +1,4 @@
-//! Raster ekle (docs/adr/0204 §1, §8; the web's `ui/raster/RasterAddDialog.ts`):
+//! Raster ekle (docs/adr/0204 §1, §8):
 //! a GeoTIFF, TIFF, PNG or JPEG chosen, its header read off the interface's
 //! thread (a TIFF's directories only; a PNG or JPEG decoded whole) with the
 //! world file beside it; the window shows its size, bands, samples, how it

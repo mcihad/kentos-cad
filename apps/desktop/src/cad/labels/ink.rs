@@ -180,7 +180,7 @@ impl Ink for Collect<'_> {
         // Clockwise on the screen (y down) is counter-clockwise on the paper.
         let rotation = -f64::from(piece.angle).to_degrees();
         let px = 1.0 / self.camera.scale.max(f64::MIN_POSITIVE);
-        // A masked text's box (the web's `mask`): from below the baseline to above the letters,
+        // A masked text's box: from below the baseline to above the letters,
         // a tenth of the height round it (a dimension's value along its line, no margin up and down).
         let mask = (piece.mask > 0.0).then(|| {
             let (w, h) = (f64::from(piece.mask) * px, f64::from(piece.size) * px);

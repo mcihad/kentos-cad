@@ -1,8 +1,7 @@
 //! The GNSS import's points and lines (docs/adr/0169 §6, 0222 §6) against
 //! fixtures/gnss/v1/import.json (scripts/fixtures/gnss_import_cases.py, from
 //! the ADR's rules and PROJ): names, elevations and attributes exactly, the
-//! positions within the fixture's tolerance. The web checks the same file
-//! (`apps/web/src/model/gnssImport.test.ts`).
+//! positions within the fixture's tolerance. The web checks the same file.
 
 use kentos_commands::Entity;
 use kentos_commands::{GnssLine, GnssPoint};

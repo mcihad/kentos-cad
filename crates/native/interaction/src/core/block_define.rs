@@ -1,4 +1,4 @@
-//! Blok oluştur: the web's `BlockDefineTool` (`apps/web/src/tools/blockTools.ts`)
+//! Blok oluştur: the web's `BlockDefineTool`
 //! on its `SelectionFirstTool` base ([`crate::modify`]), step for step
 //! (docs/adr/0144 §6):
 //!
@@ -71,7 +71,7 @@ impl Stages for BlockDefine {
 }
 
 /// What `cad.blocks.define` answers for `input` now, writing nothing: the
-/// warnings' words, or the refusal's (the web window's `refresh`).
+/// warnings' words, or the refusal's.
 pub fn check(doc: &mut Document, input: &BlocksDefine) -> Result<Vec<String>, String> {
     match blocks_define::validate(&ExecutionContext::new(doc), input) {
         CommandResult::Completed { warnings, .. } => {

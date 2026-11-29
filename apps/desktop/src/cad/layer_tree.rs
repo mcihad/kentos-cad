@@ -9,7 +9,7 @@
 //!   layer filters' wildcards (`A-*`, `duvar*,wall*`); Süzgeç ▾ beside it keeps the layers
 //!   by their properties (shown, hidden, frozen, locked, not printed, empty)
 //!   through `cad.layers.find`'s rule (docs/adr/0311 §4).
-//! - A pressed row gives the tree the keyboard (the web's focused tree) until
+//! - A pressed row gives the tree the keyboard until
 //!   a press on the drawing, the command line taking it, or a command from
 //!   the ribbon or a menu:
 //!   - ↑ ↓ Home End choose a row;
@@ -109,7 +109,7 @@ impl Search {
 /// empty one keeps every node), the children of the open groups and the style classes of the open layers. The
 /// search keeps a match with everything under it (a matching group shows its
 /// layers) and the groups above it; while it searches every group it keeps
-/// is open (the web's `render`, since c63cd77).
+/// is open.
 pub(crate) fn open_rows<'a>(nodes: &'a [LayerNode], search: &Search) -> Vec<OpenRow<'a>> {
     fn keep(node: &LayerNode, search: &Search) -> bool {
         !search.active()
@@ -241,10 +241,10 @@ pub(crate) fn lower_tr(text: &str) -> String {
 }
 
 impl App {
-    /// The search box over the tree (the web's `panel__toolbar`): a field the
+    /// The search box over the tree: a field the
     /// panel's width, its magnifier inside on the left. ↓ takes the keyboard
     /// into the tree at its first row; Esc clears the text, and on an empty
-    /// box gives the keyboard back to the drawing (the web's since c63cd77).
+    /// box gives the keyboard back to the drawing.
     pub(crate) fn layer_search_view(&self) -> Element<'_, Message> {
         let field = SearchBox::new(
             self.layer_query.clone(),
@@ -348,7 +348,7 @@ impl App {
     }
 
     /// ↓ in Katman ara: the tree has the keyboard, its first row chosen
-    /// (the web's `enterFirst`); the box lets go of the keys.
+    ///; the box lets go of the keys.
     pub(crate) fn layer_search_down(&mut self) -> Task<Message> {
         let Some(first) = self.tree_lines().first().map(|(id, ..)| id.clone()) else {
             return Task::none();
@@ -362,7 +362,7 @@ impl App {
     /// Katman ara: the tree shows what the text finds.
     pub(crate) fn layer_search(&mut self, text: String) {
         self.layer_query = text;
-        // Typing in the search is not the tree's keyboard (the web's search box is outside it).
+        // Typing in the search is not the tree's keyboard.
         self.layers_keyboard = false;
     }
 
@@ -468,7 +468,7 @@ impl App {
         Some(Task::none())
     }
 
-    /// Whether a group is open (the web's `isExpanded`).
+    /// Whether a group is open.
     fn expanded(&self, id: &str) -> bool {
         self.document
             .as_ref()
@@ -483,7 +483,7 @@ impl App {
         self.layer_reveal = Some(id);
     }
 
-    /// Enter or a double click on a row (the web's `onActivate`): a layer
+    /// Enter or a double click on a row: a layer
     /// becomes the active one, a group opens or closes.
     pub(crate) fn activate_row(&mut self, id: &str) {
         let Some(doc) = &mut self.document else {
@@ -559,7 +559,7 @@ mod tests {
         let doc = app.document.as_mut().expect("open");
         doc.model.set_layer_expanded("layer-g", false);
         assert_eq!(ids(&app), ["layer-g", "bina"]);
-        // A matching group keeps its layers (the web's since c63cd77).
+        // A matching group keeps its layers.
         let _ = app.update(Message::LayerSearch("kadastro".into()));
         assert_eq!(ids(&app), ["layer-g", "parsel", "bina"]);
         let _ = app.update(Message::LayerSearch("yok".into()));

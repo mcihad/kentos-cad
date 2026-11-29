@@ -1,4 +1,4 @@
-//! The SVG editor's shape list (the web's `svgObjects.ts`), front on top:
+//! The SVG editor's shape list, front on top:
 //! the eye hides a shape, the lock keeps it from being picked or moved on
 //! the canvas, a double click on the name renames it (Enter keeps, a click
 //! elsewhere keeps too), and dragging a row moves the shape in the stack

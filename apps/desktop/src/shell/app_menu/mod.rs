@@ -100,7 +100,7 @@ const NAV: [Nav; 10] = [
     },
 ];
 
-/// A format of İçe aktar or Dışa aktar: its command and what it takes or gives (the web's `FORMATS`).
+/// A format of İçe aktar or Dışa aktar: its command and what it takes or gives.
 struct Format {
     id: &'static str,
     label: &'static str,
@@ -212,7 +212,7 @@ const EXPORTS: [Format; 7] = [
     },
 ];
 
-/// The quick starts under the drawing (the web's tiles).
+/// The quick starts under the drawing.
 const TILES: [(&str, Icon, &str); 4] = [
     ("file.new", Icon::DocumentNew, "Yeni proje"),
     ("file.open", Icon::Open, "Dosya aç"),

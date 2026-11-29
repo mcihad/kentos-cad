@@ -1,4 +1,4 @@
-//! Bloklar (the web's `ui/blocks/BlocksPanel.ts`, docs/adr/0144 §6): the
+//! Bloklar (docs/adr/0144 §6): the
 //! drawing's blocks in the dock's upper slot, a tab beside Katmanlar and
 //! İşlemler. Each row shows the block as it is drawn (its outline from the
 //! geometry store at the origin, fitted), its name and description, and how
@@ -72,7 +72,7 @@ pub static BLOCK_FIND: crate::dialogs::Plain =
 const DOUBLE_CLICK: Duration = Duration::from_millis(400);
 /// The search box's id.
 const SEARCH: &str = "blok-ara";
-/// A row's height and its picture's side, at the body text's size (the web's `--blk-row-h`).
+/// A row's height and its picture's side, at the body text's size.
 const ROW: f32 = 46.0;
 const THUMB: f32 = 34.0;
 /// A card's height and its picture's side (docs/adr/0317 §4).
@@ -596,7 +596,7 @@ impl App {
         if self.cad.blocks_panel.find.is_some() {
             return find::panel(self);
         }
-        // Bu çizim | Kitaplık (docs/adr/0726 §1), as AutoCAD's Blocks palette has Current Drawing and Libraries.
+        // Bu çizim | Kitaplık (docs/adr/0726 §1).
         let shown = self.cad.blocks_panel.library_shown;
         let side = |library: bool, words: &'static str| {
             button(container(label::caption(words)).center_x(Fill))
@@ -626,7 +626,7 @@ impl App {
         })
         .id(SEARCH)
         .fill();
-        // Blok oluştur, Blok ekle and Blokları temizle beside the search (the web's toolbar).
+        // Blok oluştur, Blok ekle and Blokları temizle beside the search.
         let search = container(
             row![
                 search,
@@ -1011,7 +1011,7 @@ impl App {
         )
     }
 
-    /// The row's menu (the web's `menuFor`).
+    /// The row's menu.
     fn block_menu(&self, id: BlockId) -> Menu<Message> {
         let Some(doc) = &self.document else {
             return Menu::new();
@@ -1255,7 +1255,7 @@ pub(crate) fn thumb_tile(theme: &Theme, chosen: bool) -> container::Style {
 
 /// A block's outline paths (`flags, n, x0, y0, …`; flags 0 open, 1 closed,
 /// 2 a mark) fitted into the canvas, north up, 3 pixels in from its edges;
-/// marks are small squares (the web's `drawThumb`).
+/// marks are small squares.
 pub(crate) struct Thumb {
     pub(crate) paths: Vec<f64>,
     /// Mark the insertion point, and optionally the wall-facing edge in block-local coordinates.
@@ -1422,7 +1422,7 @@ mod tests {
         assert_eq!(names(&app), ["Vana"]);
         send(&mut app, Event::Search("rögar".into()));
         assert!(names(&app).is_empty());
-        // The empty list says why (the web's words).
+        // The empty list says why.
         send(&mut app, Event::Search(String::new()));
         assert_eq!(names(&app), ["Vana"]);
     }

@@ -1,5 +1,5 @@
 //! A picture of pixels on the screen, for the SVG editor's tracing
-//! reference and Bitmap izle's source (the web drew them with `<image>`):
+//! reference and Bitmap izle's source:
 //! Iced's shader widget draws one textured quad, placed and turned by the
 //! caller, at an opacity, clipped to the widget. Iced's canvas draws no
 //! pictures without the `image` feature (a new package; not needed for one

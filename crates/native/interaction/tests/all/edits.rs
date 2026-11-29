@@ -754,7 +754,7 @@ fn a_vertex_is_added_on_an_edge_and_removed_at_a_vertex() {
     assert!(near(&path(&b, 12), &[[-28.0, -18.0], [-8.0, -18.0]]));
     assert_eq!(b.doc.undo().as_deref(), Some("Köşe sil"));
     assert_eq!(b.doc.undo().as_deref(), Some("Köşe ekle"));
-    // Enter: the tool stays (the web starts it again).
+    // Enter: the tool stays.
     b.confirm();
     assert_eq!(b.session.tool_id(), "vertex");
 }

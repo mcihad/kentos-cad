@@ -254,7 +254,7 @@ fn layers(kind: Kind) -> &'static str {
     }
 }
 
-/// A scale as written: 1:25.000 with Turkish digit groups (the web's `scaleText`).
+/// A scale as written: 1:25.000 with Turkish digit groups.
 pub fn scale_text(n: f64) -> String {
     format!("1:{}", tr_number(n))
 }
@@ -300,7 +300,7 @@ fn tr_number(n: f64) -> String {
     }
 }
 
-/// A system as a sentence names it (the web's `crsTitle`).
+/// A system as a sentence names it.
 fn title(s: &System) -> String {
     if s.is_local() {
         "Yerel (koordinat sistemi yok)".to_owned()

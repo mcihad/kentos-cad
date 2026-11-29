@@ -59,9 +59,9 @@ use crate::label;
 use crate::style;
 use crate::theme::{Tokens, typography};
 
-/// En çok bu kadar öneri görünür (web: 240 px'lik liste).
+/// En çok bu kadar öneri görünür.
 const SHOWN: usize = 6;
-/// Listeyle alan arası (web: 4 px) ve pencere kenarında kalan boşluk.
+/// Listeyle alan arası ve pencere kenarında kalan boşluk.
 const GAP: f32 = 4.0;
 const EDGE: f32 = 8.0;
 /// Listenin en dar hâli: dar alanda da e-postalar okunur.
@@ -551,7 +551,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for Field<'a, Mes
     }
 }
 
-/// The note and the suggestions shown (the web's `share-suggest`), the active one marked.
+/// The note and the suggestions shown, the active one marked.
 fn list<'a, Message: 'a>(
     suggestions: &[Suggestion<'a>],
     note: Option<&str>,

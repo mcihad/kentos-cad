@@ -433,7 +433,7 @@ fn changes_name_every_object_an_applied_op_touched() {
 }
 
 /// A layer without an id gets `layer-N` after the largest `layer-N` the file
-/// has (the web's counter), never one a node has, and never the same twice.
+/// has, never one a node has, and never the same twice.
 /// A given id is kept unless a node has it already.
 #[test]
 fn new_layers_count_on_from_the_file_and_never_repeat_an_id() {
@@ -485,8 +485,7 @@ fn new_layers_count_on_from_the_file_and_never_repeat_an_id() {
     assert_eq!(doc.undo().as_deref(), Some("Katman ekle"));
 }
 
-/// A group is made empty and open; a new layer is not made active by itself
-/// (the web's Yeni katman command does that).
+/// A group is made empty and open; a new layer is not made active by itself.
 #[test]
 fn a_new_group_is_empty_and_the_active_layer_stays() {
     let mut doc = empty();

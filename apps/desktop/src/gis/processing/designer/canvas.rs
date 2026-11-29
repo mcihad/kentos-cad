@@ -1,4 +1,4 @@
-//! Model tasarımcısı's diagram (the web's ModelCanvas): the boxes and
+//! Model tasarımcısı's diagram: the boxes and
 //! their connections in one world, moved and scaled together. The canvas
 //! only draws and reports gestures; the designer changes the draft.
 //!
@@ -158,7 +158,7 @@ impl Diagram<'_> {
         let reach = 8.0 / k;
         for node in self.nodes() {
             if let Some(port) = self.port_of(&node) {
-                // The ring's centre stands 1 px right of the box's edge (the web's -7 px, 12 px wide).
+                // The ring's centre stands 1 px right of the box's edge.
                 let centre = Pt::new(port.x + 1.0, port.y);
                 if kentos_num::hypot(w.x - centre.x, w.y - centre.y) <= reach {
                     return Some(Hit::Port(node));
@@ -554,7 +554,7 @@ fn curve(v: View, a: Pt, b: Pt) -> Path {
     })
 }
 
-/// A label with a halo of the diagram's ground (the web's 4 px stroke), its
+/// A label with a halo of the diagram's ground, its
 /// right end at `at` on the baseline.
 fn halo_text(frame: &mut Frame, content: &str, at: Point, size: f32, color: Color, ground: Color) {
     let text = |p: Point, color: Color| Text {
@@ -590,7 +590,7 @@ enum Meta {
     Warn(String),
 }
 
-/// How a box is drawn (the web's `.mnode`).
+/// How a box is drawn.
 struct BoxLook {
     at: Pt,
     w: f64,
@@ -723,7 +723,7 @@ impl BoxLook {
             ..Text::default()
         });
         if self.port {
-            // The port: a 12 px ring on the right edge (the web's -7 px).
+            // The port: a 12 px ring on the right edge.
             let centre = Point::new(top_left.x + size.width + 1.0 * k, middle);
             let ring = Path::circle(centre, 6.0 * k);
             frame.fill(&ring, t.surface);
@@ -741,7 +741,7 @@ impl BoxLook {
     }
 }
 
-/// A text cut with “…” to `room` px (the web's `text-overflow: ellipsis`).
+/// A text cut with “…” to `room` px.
 fn elide_to(text: &str, size: f32, room: f32, strong: bool) -> String {
     let width = if strong {
         typography::strong_width(text, size)
@@ -754,7 +754,7 @@ fn elide_to(text: &str, size: f32, room: f32, strong: bool) -> String {
     typography::elide(text, size, room).into_owned()
 }
 
-/// The carried tool beside the pointer (the web's ghost: 10 px right, 8 px down).
+/// The carried tool beside the pointer.
 fn ghost(frame: &mut Frame, p: Point, name: &str, icon: Option<&str>, t: &Tokens) {
     let size = typography::body();
     let width = 10.0 + 15.0 + 6.0 + typography::text_width(name, size) + 10.0;

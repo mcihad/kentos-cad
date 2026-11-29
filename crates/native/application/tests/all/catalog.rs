@@ -2,7 +2,7 @@
 //! 0022; TODOS.md CMD-03): a command added to the catalog for the desktop
 //! without a handler here, or a handler without its catalog entry, fails.
 //! The server (`kentos-application`, tests/catalog.rs) and the web
-//! (apps/web/src/product/registry.test.ts) are held to theirs the same way.
+//! are held to theirs the same way.
 use std::collections::BTreeSet;
 
 use kentos_commands::{CommandHost, FILE_COMMANDS, catalog};

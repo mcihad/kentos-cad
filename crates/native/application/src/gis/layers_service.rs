@@ -1,14 +1,9 @@
-//! `cad.layers.service` v1 (docs/adr/0208 §15): one change of the layer
-//! tree's service layers as one undo step named after the operation: a
-//! layer drawn from a map service added (“Harita servisi ekle”), a layer for
-//! a service's objects added with its fields (“Veri katmanı ekle”), one
-//! changed (“Servis katmanını değiştir”: its name, service or source) or a
-//! service layer removed (“Servis katmanını sil”). The project's connections
-//! the input brings are added or replace those of the same id first;
-//! project settings are not undo steps, so they stay after an undo. The
-//! desktop's handler over the native document; the web's is
-//! `apps/web/src/product/layersService.ts`. Both pass the shared cases in
-//! `fixtures/commands/v1/cad.layers.service.json`.
+//! `cad.layers.service` v1 (docs/adr/0208 §15): one change of the layer tree's service layers as one undo step named
+//! after the operation: a layer drawn from a map service added (“Harita servisi ekle”), a layer for a service's objects
+//! added with its fields (“Veri katmanı ekle”), one changed (“Servis katmanını değiştir”: its name, service or source)
+//! or a service layer removed (“Servis katmanını sil”). The project's connections the input brings are added or replace
+//! those of the same id first; project settings are not undo steps, so they stay after an undo. The desktop's handler
+//! over the native document. It passes the shared cases in `fixtures/commands/v1/cad.layers.service.json`.
 //!
 //! The checks, in the contract's order: the layer an update or a removal
 //! needs; the name; what the operation needs (a service, a source, not

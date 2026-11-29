@@ -25,7 +25,7 @@ use crate::log::Level;
 use crate::points::wire;
 use crate::tool::Context;
 
-/// The undo steps' names (the web's).
+/// The undo steps' names.
 pub const CUT_LABEL: &str = "Kes";
 pub const PASTE_LABEL: &str = "Yapıştır";
 

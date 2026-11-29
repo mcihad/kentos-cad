@@ -646,8 +646,7 @@ fn step_of(n: f64, unit: &str) -> Result<Step, String> {
     Step::new(n as i64, unit).ok_or_else(|| "Adım 1 ile 999 birim arasında olmalı.".to_owned())
 }
 
-/// The web's calls (`apps/web/src/wasm/time.ts`); the objects' times of a
-/// layer cross in one typed call instead (`timeLayer`, geometry-wasm).
+/// The calls of the call table.
 pub static OPS: &[crate::api::Op] = &[
     // [0 empty | 1 moment | 2 unreadable, the moment or NaN].
     crate::op!("timeRead", |text: String| match read(&text) {

@@ -1,4 +1,4 @@
-//! Kitaplıktan aç (the web opens Stil yöneticisi to pick): the library's SVG
+//! Kitaplıktan aç: the library's SVG
 //! drawings as cards with their pictures, searched by name or category, in
 //! a window over the editor (the editor may itself stand over Stil
 //! yöneticisi, so it keeps its own picker). A system drawing opens as the

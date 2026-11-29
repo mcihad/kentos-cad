@@ -1,4 +1,4 @@
-//! Drawing objects (`Entity` in `apps/web/src/model/entities.ts`), version 1.
+//! Drawing objects (`Entity`), version 1.
 
 use std::collections::BTreeMap;
 
@@ -1571,7 +1571,7 @@ impl Entity {
 
     /// Whether the object is drawn with lines, so its own line weight shows
     /// and a new one takes the current weight: not a point, a text, a
-    /// dimension or a hatch (docs/adr/0139; the web's `drawsLines`).
+    /// dimension or a hatch (docs/adr/0139).
     pub fn draws_lines(&self) -> bool {
         !matches!(
             self,

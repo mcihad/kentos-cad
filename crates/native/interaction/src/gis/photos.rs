@@ -1,4 +1,4 @@
-//! Konumlu fotoğraflar (docs/adr/0225 §3; the web's `model/photoImport.ts`):
+//! Konumlu fotoğraflar (docs/adr/0225 §3):
 //! photos whose EXIF gives a place, moved from WGS 84 into the project's
 //! system the way Koordinat dönüştür moves them (docs/adr/0167, the
 //! project's datum choices taken), each a point named after its file, with

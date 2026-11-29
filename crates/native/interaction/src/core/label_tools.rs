@@ -1,4 +1,4 @@
-//! The label tools (docs/adr/0212 §4; the web's `tools/labelTools.ts`):
+//! The label tools (docs/adr/0212 §4):
 //! Etiketi taşı, Etiketi döndür, Etiketi sabitle and Etiketi gizle. Each
 //! takes a label the label engine placed in the view (`Spatial::label_at`,
 //! the main view's last labels) and writes its pin with `cad.labels.pin` as

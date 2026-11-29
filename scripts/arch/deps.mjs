@@ -38,7 +38,7 @@ const GROUPS = [
   { name: 'cad-codec', path: 'crates/native/dwg/', targets: [HOST], uses: ['shared'], forbid: [...RUNTIMES, ...BROWSER, ...DESKTOP, 'pyo3*', 'gdal*', 'proj', 'proj-sys'] },
   { name: 'shared', path: 'crates/shared/', targets: [HOST], uses: ['shared'], forbid: [...RUNTIMES, ...BROWSER, ...DESKTOP, 'pyo3*', 'gdal*', 'proj', 'proj-sys'] },
   // The native drawing document (docs/adr/0020): innermost native layer, pure like the shared
-  // libraries but never built for the browser (the web keeps its TypeScript document). Listed
+  // libraries but never built for the browser. Listed
   // before `native`, whose path contains it. Only the contracts and other shared libraries below it.
   { name: 'domain', path: 'crates/native/domain/', targets: [HOST], uses: ['shared'], forbid: [...RUNTIMES, ...BROWSER, ...DESKTOP, 'pyo3*', 'gdal*', 'proj', 'proj-sys'], formats: [] },
   // The native product commands (docs/adr/0022): typed, versioned operations over the document.

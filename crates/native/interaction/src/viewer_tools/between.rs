@@ -135,7 +135,7 @@ impl PointsBetween {
             })
     }
 
-    /// A point given (the web's `accept`): the first two are kept; with both
+    /// A point given: the first two are kept; with both
     /// in, a click has nothing to say, so it is left.
     fn accept(&mut self, p: Vec2, cx: &mut Context<'_>) {
         self.see(cx);

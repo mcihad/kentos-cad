@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Hidroloji (docs/adr/0235): the eight tools' rules written from the ADR with Python, without KentOS code, and the
-cases the raster core plays (crates/shared/raster/tests/all/hydrology.rs) and the web's WASM module
-(apps/web/src/io/raster.wasm.test.ts) bit for bit; only what goes through libm (Çoklu yön's exponent, D∞'s angle,
-TWI's logarithm) is held to one unit in the last place of the 32-bit result.
+"""Hidroloji (docs/adr/0235): the eight tools' rules written from the ADR with Python, without KentOS code, and the cases
+the raster core plays (crates/shared/raster/tests/all/hydrology.rs) bit for bit; only what goes through libm (Çoklu
+yön's exponent, D∞'s angle, TWI's logarithm) is held to one unit in the last place of the 32-bit result.
 
 - Çukur doldur: ε = 0 a plain priority flood from the outlets (a cell set when first reached); ε > 0 Dijkstra with the
   candidate max(z, f + ε·d) over every neighbour (the least fixpoint; no Zhou-style tracing here).

@@ -34,7 +34,7 @@ WEB = ROOT / "apps/portal/src/assets/fonts"
 CSS = ROOT / "apps/portal/src/styles/fonts.css"
 OUT = ROOT / "paket/fonts/cizim"
 
-# DrawingFont → the CSS family and its folder (apps/web/src/model/projectSettings.ts).
+# DrawingFont → the CSS family and its folder.
 FAMILIES = {
     "Barlow": "barlow",
     "Arimo": "arimo",

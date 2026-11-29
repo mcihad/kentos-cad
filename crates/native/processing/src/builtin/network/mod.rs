@@ -239,7 +239,7 @@ pub fn run_network(
     })
 }
 
-/// A way as a polyline's geometry: its points, and its bulges when it has an arc (the web's `lineGeometry`).
+/// A way as a polyline's geometry: its points, and its bulges when it has an arc.
 pub fn line_geometry(
     l: &kentos_geometry_core::ops::network::Line,
 ) -> kentos_commands::EntityGeometry {

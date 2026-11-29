@@ -1,10 +1,7 @@
-//! The language since docs/adr/0100 §4 against fixtures/expression/v2/language.json,
-//! whose values scripts/fixtures/expression_language.py computes without the
-//! engine: durum … son, içinde, arasında, gibi, benzer, boş and IS NULL, `^`
-//! and the new functions. Each source on each object, one object at a time
-//! (the tree walker) and a table at a time (the column engine), to the bit;
-//! the sources the reference refuses do not compile. The web plays the same
-//! file through WASM (apps/web/src/model/expression/language.test.ts).
+//! The language since docs/adr/0100 §4 against fixtures/expression/v2/language.json, whose values
+//! scripts/fixtures/expression_language.py computes without the engine: durum … son, içinde, arasında, gibi, benzer,
+//! boş and IS NULL, `^` and the new functions. Each source on each object, one object at a time (the tree walker) and a
+//! table at a time (the column engine), to the bit; the sources the reference refuses do not compile.
 
 use kentos_expression::exec::{Slot, Source};
 use kentos_expression::host::objects_source;

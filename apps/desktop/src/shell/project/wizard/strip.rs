@@ -1,5 +1,5 @@
 //! Türkiye's longitudes 25.5°–46.5° on a strip with the seven TUREF TM3
-//! zones (the web's `ui/settings/zoneStrip.ts`, docs/adr/0165 §3): the
+//! zones (docs/adr/0165 §3): the
 //! zone of the chosen system lit, the province's place marked with its
 //! name. A click on a zone chooses it. Drawn in the web's units (its SVG's
 //! view box), scaled to the strip's box.

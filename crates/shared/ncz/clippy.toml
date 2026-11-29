@@ -1,5 +1,4 @@
-# A file must read to the same coordinates on every target (the server's
-# import job natively, the browser's formats worker in WASM; CLAUDE.md §23.4,
+# A file must read to the same coordinates on every target (CLAUDE.md §23.4,
 # docs/adr/0008): the std transcendental functions call the platform's C
 # library natively, so they are forbidden here; use kentos_formats::math (kentos-num).
 disallowed-methods = [

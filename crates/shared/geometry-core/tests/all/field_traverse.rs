@@ -1,10 +1,7 @@
-//! A field book's traverse (docs/adr/0169 §3) against
-//! fixtures/field/v1/traverse.json (scripts/fixtures/field_traverse_cases.py:
-//! the reduction's mpmath reference, from the rules alone): the stations in
-//! order, each angle from the back target to the fore target, each leg's
-//! distances from both ends with their mean and difference, the targets a
-//! station has no row for. The web runs the same file through WASM
-//! (`apps/web/src/wasm/fieldReduce.wasm.test.ts`).
+//! A field book's traverse (docs/adr/0169 §3) against fixtures/field/v1/traverse.json
+//! (scripts/fixtures/field_traverse_cases.py: the reduction's mpmath reference, from the rules alone): the stations in
+//! order, each angle from the back target to the fore target, each leg's distances from both ends with their mean and
+//! difference, the targets a station has no row for.
 
 use kentos_geometry_core::api::json::{FromJson, Json};
 use kentos_geometry_core::survey::Unit;

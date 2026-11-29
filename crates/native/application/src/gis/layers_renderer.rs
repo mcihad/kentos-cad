@@ -1,14 +1,9 @@
-//! `cad.layers.renderer` v1 (docs/adr/0213 §5): a layer's renderer written,
-//! or taken away (the layer's simple look), as one undo step “Katman
-//! stili”; a layer that already has it is left as it is. The desktop's
-//! handler over the native document; the web's is
-//! `apps/web/src/product/layersRenderer.ts`. Both pass the shared cases in
-//! `fixtures/commands/v1/cad.layers.renderer.json`.
+//! `cad.layers.renderer` v1 (docs/adr/0213 §5): a layer's renderer written, or taken away (the layer's simple look), as
+//! one undo step “Katman stili”; a layer that already has it is left as it is. The desktop's handler over the native
+//! document. It passes the shared cases in `fixtures/commands/v1/cad.layers.renderer.json`.
 //!
-//! The checks, in the contract's order: the style core's rules of a renderer
-//! (`style::rules::renderer_problem`, the web's through WASM: one answer);
-//! the expected revision; the layer is the drawing's, a layer, not drawn
-//! from a service.
+//! The checks, in the contract's order: the style core's rules of a renderer (`style::rules::renderer_problem`: one
+//! answer); the expected revision; the layer is the drawing's, a layer, not drawn from a service.
 
 use kentos_commands::{
     CommandResult, LayerNode, LayerNodeType, LayerStyle, LayersRendered, LayersRenderer,
@@ -72,7 +67,7 @@ fn check(doc: &Document, input: &LayersRenderer) -> Result<(LayerNode, LayerStyl
     Ok((node.clone(), style))
 }
 
-/// The layer's look with `input`'s renderer, or why it cannot be (a GeoPackage's QGIS style, docs/adr/0627 §7).
+/// The layer's look with `input`'s renderer, or why it cannot be (a GeoPackage's QML style, docs/adr/0627 §7).
 pub(crate) fn style_of(doc: &Document, input: &LayersRenderer) -> Result<LayerStyle, String> {
     check(doc, input)
         .map(|(_, style)| style)

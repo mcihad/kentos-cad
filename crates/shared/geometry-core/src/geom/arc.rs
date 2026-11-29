@@ -1,4 +1,4 @@
-//! Angles, circles and arcs (`apps/web/src/model/geom/arc.ts`).
+//! Angles, circles and arcs.
 
 use crate::api::Op;
 use crate::op;

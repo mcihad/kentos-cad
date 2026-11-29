@@ -1,4 +1,4 @@
-//! İfadeyle seç (the web's `builtin/selectByExpression.ts`): selects the objects for which a condition over attributes
+//! İfadeyle seç: selects the objects for which a condition over attributes
 //! and geometry holds, combined with the current selection as the user chose. Edits nothing, so there is nothing to
 //! undo; the selection is the result.
 

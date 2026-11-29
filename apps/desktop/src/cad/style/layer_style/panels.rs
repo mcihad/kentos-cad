@@ -24,7 +24,7 @@ use super::{Event, Field, Kind, LayerStyleWindow, SetAt, Source, bound_key};
 use crate::app::{App, Message};
 use crate::style::thumbs::Look;
 
-/// The window's size (the web's: 980 wide, at most 760 tall).
+/// The window's size.
 const WIDTH: f32 = 980.0;
 const HEIGHT: f32 = 760.0;
 /// A slot's width in the tables, with its border and gap.

@@ -1,4 +1,4 @@
-//! Şebeke izleme (docs/adr/0209 §8; the web's `tools/networkTraceTool.ts`):
+//! Şebeke izleme (docs/adr/0209 §8):
 //! starting points clicked (a broken pipe, a feeder); Tür (T) traces what is
 //! connected (Bağlı), what the edges' directions lead to or from (Akış aşağı,
 //! Akış yukarı), or what closing the nearest open valves isolates (Yalıtım:

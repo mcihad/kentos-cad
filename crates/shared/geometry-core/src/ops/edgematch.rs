@@ -1,5 +1,4 @@
-//! Kenar eşleme (docs/adr/0159), one for both platforms (the web through
-//! WASM): the line ends of two sheets that meet across their common edge,
+//! Kenar eşleme (docs/adr/0159): the line ends of two sheets that meet across their common edge,
 //! found as links (the best continuation within a search distance and an
 //! angle) and put together: an end moved, a segment added, or the vertices
 //! adjusted by a shift that fades along the line; at the adjacent end, in

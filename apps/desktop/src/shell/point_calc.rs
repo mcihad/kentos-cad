@@ -18,12 +18,12 @@ use kentos_ui::widget::Menu;
 
 use crate::app::{App, Message};
 
-/// The chip's and the strip button's name (the web's).
+/// The chip's and the strip button's name.
 pub const CHIP: &str = "Nokta hesabı";
-/// Its tip (the web's `cmdbar__calc` title).
+/// Its tip.
 pub const CHIP_TIP: &str = "Ölçüyle nokta hesapla (yan nokta, kesişim, açı-mesafe…)";
 
-/// The calculator's rows (the web's `calcMenuItems`): its heading, then each
+/// The calculator's rows: its heading, then each
 /// construction with its icon, what it computes and its alias, but `hidden`: a module's program leaves out
 /// the constructions it has not (docs/adr/0802; KentOS Mimari a route's km and a named point).
 pub fn calc_menu_without(hidden: &[CalcKind]) -> Menu<Message> {
@@ -40,7 +40,7 @@ pub fn calc_menu_without(hidden: &[CalcKind]) -> Menu<Message> {
 
 impl App {
     /// Starts a construction over the running command, or says why not
-    /// when no command waits for a point (the web's `startPointCalc`).
+    /// when no command waits for a point.
     pub(crate) fn start_point_calc(&mut self, kind: CalcKind) -> Task<Message> {
         if !self.offers_point_calc(kind) {
             return Task::none();

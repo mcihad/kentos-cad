@@ -378,7 +378,7 @@ fn rounded_and_cut_corners_stay_for_the_next_rectangles() {
         4,
         "a quarter arc a corner"
     );
-    // The next run of the tool keeps them (the web's static fields).
+    // The next run of the tool keeps them.
     b.start("rectangle");
     assert!(b.type_text("P") && b.type_text("1.5"));
     assert_eq!(b.memory.rect_corners, Corners::Chamfer(1.5));

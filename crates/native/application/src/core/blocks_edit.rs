@@ -1,10 +1,7 @@
-//! `cad.blocks.edit` v1 (docs/adr/0144 §4): one change of the drawing's
-//! block definitions as one undo step named after it: a new name, new
-//! objects, a new base point or new attribute definitions (“Blok değiştir”),
-//! a definition deleted (“Blok sil”) or every unused one (“Blokları
-//! temizle”). Every insert shows a changed definition. The desktop's handler over the native document; the
-//! web's is `apps/web/src/product/blocksEdit.ts`. Both pass the shared cases
-//! in `fixtures/commands/v1/cad.blocks.edit.json`.
+//! `cad.blocks.edit` v1 (docs/adr/0144 §4): one change of the drawing's block definitions as one undo step named after
+//! it: a new name, new objects, a new base point or new attribute definitions (“Blok değiştir”), a definition deleted
+//! (“Blok sil”) or every unused one (“Blokları temizle”). Every insert shows a changed definition. The desktop's
+//! handler over the native document. It passes the shared cases in `fixtures/commands/v1/cad.blocks.edit.json`.
 //!
 //! What would change nothing writes nothing and completes with nothing in
 //! `changed` and `removed`.

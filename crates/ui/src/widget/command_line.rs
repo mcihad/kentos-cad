@@ -28,7 +28,7 @@
 //! | ↑ ↓   | Öneriler arasında gezinir. Giriş boşken ↑ önceki komutları geri getirir, ↓ bütün komutları listeler. |
 //! | Tab   | Vurgulanan öneriyi girişe yazar.                                 |
 //! | Enter | Vurgulanan öneriyi çalıştırır; öneri yoksa yazılanı iletir.      |
-//! | Boşluk | [`CommandLine::space_submits`] ile Enter gibidir (AutoCAD); yoksa boşluk yazar. |
+//! | Boşluk | [`CommandLine::space_submits`] ile Enter gibidir; yoksa boşluk yazar. |
 //! | Esc   | Önerileri kapatır; öneri yoksa yazılanı siler ([`CommandLine::escape_clears`] ile öneriler açıkken de ikisini birden yapar). Giriş boşsa [`CommandLine::on_cancel`] mesajını gönderir ve odağı bırakır. |
 //!
 //! Giriş odağı değişince [`CommandLine::on_focus`] mesajı gider: uygulama
@@ -269,7 +269,7 @@ impl<'a> Command<'a> {
 
 /// Etkin komutun istemi: komutun adı, beklenen adım ve seçenekleri.
 ///
-/// AutoCAD'deki `LINE Specify next point or [Undo]:` isteminin karşılığıdır.
+/// Çizgi'nin `Sonraki nokta [Geri al]:` gibi istemidir.
 /// Seçenekler tıklanarak ya da yazılarak seçilir: "g", "geri" ve "geri al"
 /// "Geri al" seçeneğini seçer.
 pub struct Prompt<'a, Message> {
@@ -587,7 +587,7 @@ impl<'a, Message: Clone + 'a> CommandLine<'a, Message> {
     }
 
     /// Boşluk Enter gibi çalışır: vurgulanan öneriyi çalıştırır, öneri yoksa
-    /// yazılanı iletir (AutoCAD; KentOS CAD'de ADR 0018). Girişe boşluk
+    /// yazılanı iletir (ADR 0018). Girişe boşluk
     /// yazılamaz; `Y X` yerine `Y,X` yazılır.
     pub fn space_submits(mut self) -> Self {
         self.space_submits = true;
@@ -1029,7 +1029,7 @@ fn input_row<'a, Message: Clone + 'a>(
     if let Some(prompt) = prompt {
         let mut ask = Row::new().spacing(ASK_SPACING).align_y(Center);
         // The chips keep their width and the field its minimum; the prompt's
-        // words give way with an ellipsis (the web's `.cmdline__text`).
+        // words give way with an ellipsis.
         // Iced's rows reserve every inter-child gap before laying out the
         // step. chips_width includes those gaps for the fit budget above;
         // subtract them here so the step does not lose the same room twice.

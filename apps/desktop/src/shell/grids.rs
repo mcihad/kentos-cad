@@ -41,7 +41,7 @@ pub struct Entry {
     pub extent: [f64; 4],
 }
 
-/// A grid's line under its name (the web's `gridLine`): the datums, the
+/// A grid's line under its name: the datums, the
 /// extent, the subgrids when more than one, the size, the SHA-256's start.
 pub fn grid_line(e: &Entry) -> String {
     use kentos_interaction::fixed;
@@ -84,7 +84,7 @@ pub enum Missing {
     Unread(GridError),
 }
 
-/// Why a file is not read as NTv2, in the user's words (the web's `gridErrorText`).
+/// Why a file is not read as NTv2, in the user's words.
 pub fn grid_error_text(e: GridError) -> &'static str {
     match e {
         GridError::TooLarge => "256 MiB'tan büyük",
@@ -624,8 +624,7 @@ mod tests {
 
     /// Proje ayarları' Izgaralar: a grid added, one a datum choice names
     /// that this device does not have, and Kaldır asked in its row; light at
-    /// 1440 × 900, dark at 1100 × 650; `.run/shots/izgara-*` (the web's:
-    /// `(cd apps/web && node scripts/e2e/shots.mjs grids)`):
+    /// 1440 × 900, dark at 1100 × 650; `.run/shots/izgara-*`:
     ///
     /// ```text
     /// cargo test -p kentos-desktop grids::tests::screens -- --ignored --nocapture

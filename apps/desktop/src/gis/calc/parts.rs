@@ -38,7 +38,7 @@ pub(crate) fn leaves(model: &kentos_domain::Document) -> Vec<(String, String, bo
         .collect()
 }
 
-/// A known point field (the web's `knownField`): the text, Çizimden, and
+/// A known point field: the text, Çizimden, and
 /// under them what it resolves to: the point, the error, or the hint.
 pub(crate) fn known_field<'a>(
     model: &kentos_domain::Document,
@@ -106,7 +106,7 @@ pub(crate) fn number_field<'a>(
     labelled(title, value, placeholder, 130.0, true, on_input)
 }
 
-/// A text field with its label (the web's `textField`: 280 px).
+/// A text field with its label.
 pub(crate) fn text_field<'a>(
     title: impl IntoFragment<'a>,
     value: &'a str,
@@ -224,7 +224,7 @@ pub(crate) fn result_table_marked<'a, S: AsRef<str>>(
         .into()
 }
 
-/// The layer select of the footer (the web's `layerChoice`): locked layers marked.
+/// The layer select of the footer: locked layers marked.
 pub(crate) fn layer_select<'a>(
     model: &kentos_domain::Document,
     chosen: Option<&str>,
@@ -259,7 +259,7 @@ pub(crate) fn footer_button<'a>(
     }
 }
 
-/// The footer of a window that adds points (the web's): Raporu kopyala,
+/// The footer of a window that adds points: Raporu kopyala,
 /// the layer, Çizime ekle, Kapat; and the windows' height.
 pub(crate) fn footer<'a>(
     dialog: Dialog<'a, Message>,

@@ -33,7 +33,7 @@ impl App {
         let mut quick_tips = Vec::new();
         for command in bar.iter().filter_map(|id| catalog.get(id)) {
             quick_tips.push(self.key_tip(&TipKey::Quick(command.id)));
-            // Undo and redo are dimmed with no step to take (web: isEnabled).
+            // Undo and redo are dimmed with no step to take.
             let on_press = enabled(command).filter(|_| self.available(command.id));
             let menu = ribbon_plan::command_menu(command.id, &bar);
             ribbon = ribbon.quick_with_menu(command.icon, command.title, on_press, move || {
@@ -351,7 +351,7 @@ impl App {
             }
         }
         // The model library's panel lists the user's models after the built-in
-        // ones (the web's `@models`): each opens its window, as its command does.
+        // ones: each opens its window, as its command does.
         if panel.items.iter().any(|item| {
             matches!(
                 item,
@@ -411,7 +411,7 @@ impl App {
             .collect()
     }
 
-    /// A ▾ list's headers (docs/adr/0221 §9, the web's `overflowRows`): when its
+    /// A ▾ list's headers (docs/adr/0221 §9): when its
     /// commands are the tools of two İşlemler categories or more, each
     /// category's name before its first tool there.
     pub(crate) fn overflow_heads(&self, ids: &[&'static str]) -> Vec<Option<&'static str>> {
@@ -467,7 +467,7 @@ impl App {
             move || rows_menu(&menu, folded)
         };
         let make = |command: &Command, size: Size| {
-            // The label is the short name without its “…” (the web's `ribbonLabel`); the tip has the title. Düzenlemeyi
+            // The label is the short name without its “…”; the tip has the title. Düzenlemeyi
             // başlat says Düzenlemeyi bitir while its layer is being edited (edit_commands.rs, docs/adr/9301).
             let label = self
                 .edit_face(command.id)
@@ -478,7 +478,7 @@ impl App {
                 Some(tool) => button.layout_id(tool.id()),
                 None => button,
             };
-            // An off command that says why has the reason in its tip (the web's `whyDisabled`).
+            // An off command that says why has the reason in its tip.
             // Düzenlemeyi başlat names its layer and the other sessions (edit_commands.rs, docs/adr/9347).
             let tip_of = match (self.why_disabled(command.id), self.edit_tip(command.id)) {
                 (Some(why), _) => Tip::new(command.title).body(why),

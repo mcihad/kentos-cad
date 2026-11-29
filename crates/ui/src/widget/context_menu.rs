@@ -109,22 +109,22 @@ const MAX_WIDTH: f32 = 360.0;
 /// The most a row's hint takes of the row; a longer one wraps, so that the
 /// label keeps its room (a method's description, Kot ver's “Artır”).
 const HINT_MAX: f32 = 224.0;
-/// A row with a detail line (the web's `menu__label--2`): its text column,
+/// A row with a detail line: its text column,
 /// the icon's column, and the padding above and below.
 const DETAIL_WIDTH: f32 = 300.0;
 const DETAIL_ICON: f32 = 22.0;
 const DETAIL_ICON_SLOT: f32 = 26.0;
 const DETAIL_PAD: (f32, f32) = (6.0, 7.0);
 /// A wide sample in place of the icon (a hatch pattern's, docs/adr/0186
-/// §11; the web's `.menu__item[data-preview]`): its size, the gap after
+/// §11): its size, the gap after
 /// it, and its row's height.
 const PREVIEW: (f32, f32) = (56.0, 24.0);
 const PREVIEW_GAP: f32 = 10.0;
 const PREVIEW_ROW: f32 = 34.0;
-/// Such a menu's widest (the web's `.menu`'s), so that a pattern's
+/// Such a menu's widest, so that a pattern's
 /// description beside its sample is read whole.
 const PREVIEW_MAX_WIDTH: f32 = 420.0;
-/// The detail's line height, relative to its size (the web's 1.35).
+/// The detail's line height, relative to its size.
 const DETAIL_LEADING: f32 = 1.35;
 /// Alt menünün ana menünün üstüne binen kısmı.
 const SUBMENU_OVERLAP: f32 = 2.0;
@@ -1327,7 +1327,7 @@ fn item_row<'a, Message: 'a>(
             false,
             None,
         ),
-        // Inset from the menu's sides (the web's `.menu__sep`: 4 px, 6 px).
+        // Inset from the menu's sides.
         Item::Separator => {
             return container(rule::horizontal(1).style(style::field::hairline))
                 .padding([0.0, 6.0])
@@ -1335,7 +1335,7 @@ fn item_row<'a, Message: 'a>(
                 .align_y(Center)
                 .into();
         }
-        // Over the labels, quiet and strong (the web's `.menu__header`), where the labels start.
+        // Over the labels, quiet and strong, where the labels start.
         Item::Header(title) => {
             let lead = match (details, radio_icons) {
                 (true, true) => ICON_SLOT + 8.0 + DETAIL_ICON_SLOT + 8.0,
@@ -1360,7 +1360,7 @@ fn item_row<'a, Message: 'a>(
     };
 
     if let Some(detail) = detail {
-        // A radio's own icon in a column of its own, after its dot (the web's `menu__check`, `menu__icon`).
+        // A radio's own icon in a column of its own, after its dot.
         let glyph = match item {
             Item::Command(command) if radio_icons => Some(command.icon),
             _ => None,
@@ -1460,7 +1460,7 @@ fn dot<'a, Message: 'a>() -> Element<'a, Message> {
         .into()
 }
 
-/// A command with a detail line (the web's `menu__label--2`): a larger icon,
+/// A command with a detail line: a larger icon,
 /// the label over the detail in a fixed column, the shortcut at the right.
 #[allow(clippy::too_many_arguments)]
 fn detail_row<'a, Message: 'a>(
@@ -1481,7 +1481,7 @@ fn detail_row<'a, Message: 'a>(
     };
     let slot: Element<'a, Message> = match mark {
         Mark::Icon(glyph) => icon(glyph).size(DETAIL_ICON).into(),
-        // A chosen radio's dot, beside the first line (the web's).
+        // A chosen radio's dot, beside the first line.
         Mark::Dot => container(dot())
             .center_x(mark_width.min(DETAIL_ICON))
             .height(typography::body() * 1.3)

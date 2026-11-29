@@ -226,7 +226,7 @@ fn expr_of(v: Option<&Value>) -> Option<(&str, Option<&Value>)> {
 }
 
 /// A step's number that may come from each object's data (`dataDefined`): its field, or its expression with ƒ pressed.
-/// A step's icon in Adım ekle's menu (the web's `STEP_ICON`): the app's icon of the same operation.
+/// A step's icon in Adım ekle's menu: the app's icon of the same operation.
 fn step_icon(kind: &str) -> &'static str {
     match kind {
         "centroid" => "snapCentroid",

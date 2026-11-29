@@ -1,4 +1,4 @@
-//! Maliyet matrisi (the web's `builtin/network/odMatrix.ts`; docs/adr/0209 §7): from each origin the cost along the
+//! Maliyet matrisi (docs/adr/0209 §7): from each origin the cost along the
 //! network to each destination, the cheapest first, within an upper bound and the nearest `count` when given. The table
 //! (Başlangıç, Varış, Sıra and the chosen cost) goes to the clipboard or a CSV; straight lines from each origin to its
 //! destinations are written when asked.

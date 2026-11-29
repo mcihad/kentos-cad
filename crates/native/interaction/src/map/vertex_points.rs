@@ -1,6 +1,4 @@
-//! Köşelere nokta (docs/adr/0152 §5; Netcad's Otomatik Nokta Üret, QGIS'
-//! Extract vertices; the web's `VertexPointsTool`,
-//! `apps/web/src/tools/vertexPointsTool.ts`): a named point at every vertex
+//! Köşelere nokta (docs/adr/0152 §5): a named point at every vertex
 //! of the selected lines, polylines and areas. The finding is the shared
 //! core's (`vertex_points`): objects in the drawing's order, an area's outer
 //! ring, its holes, then its other parts; a place two vertices share (1 µm)
@@ -61,7 +59,7 @@ pub struct VertexPoints {
     slots: HashSet<Slot>,
     /// Ad or Kod: its value is being typed in the field.
     typing: Option<Field>,
-    /// The cursor as it is (the web's `hover`): where the tag goes.
+    /// The cursor as it is: where the tag goes.
     hover: Option<Vec2>,
     plan: Option<Plan>,
     /// Nokta's values when last seen: what the prompt shows.

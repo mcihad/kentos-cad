@@ -1,10 +1,7 @@
-//! Writing a sheet out (design §9): SVG by the core's writer, its maps as
-//! PNG pictures the host painted and its pictures as they are; PNG drawn by
-//! the desktop's own renderer (Iced's software one, the same paint as the
-//! stage) in strips, at the dpi chosen; `.kpafta`, the book and its
-//! pictures' bytes, by the core's one codec (`kentos_sheet::kpafta`, the
-//! web's too through WASM). What is drawn is the core's export list: only
-//! what prints.
+//! Writing a sheet out (design §9): SVG by the core's writer, its maps as PNG pictures the host painted and its
+//! pictures as they are; PNG drawn by the desktop's own renderer (Iced's software one, the same paint as the stage) in
+//! strips, at the dpi chosen; `.kpafta`, the book and its pictures' bytes, by the core's one codec
+//! (`kentos_sheet::kpafta`). What is drawn is the core's export list: only what prints.
 
 use std::io::{BufWriter, Write};
 
@@ -30,7 +27,7 @@ pub fn read_file(text: &str) -> Result<(SheetBook, Vec<AssetWithBytes>), String>
         .map_err(|e| e.message)
 }
 
-/// The largest PNG drawn (the web's limits, so both platforms write the same files).
+/// The largest PNG drawn.
 pub const PNG_MAX_SIDE: u32 = 16_384;
 pub const PNG_MAX_PIXELS: u64 = 120_000_000;
 /// The rows drawn at once.
@@ -148,7 +145,7 @@ pub struct PdfHost {
 }
 
 /// CSS pixels per paper millimetre: a map's request for its vectors lays its labels out at the
-/// paper's own size (the web's rule, `mapLabels.ts`).
+/// paper's own size.
 const CSS_PX_PER_MM: f64 = 96.0 / 25.4;
 
 impl Designer {
@@ -643,7 +640,7 @@ impl Designer {
         Vec::new()
     }
 
-    /// The book with new ids for its sheets, masters, items and guides (the web's `renewIds`): every place an id is written takes the new one.
+    /// The book with new ids for its sheets, masters, items and guides: every place an id is written takes the new one.
     fn renew_ids(&mut self, book: &SheetBook) -> SheetBook {
         kentos_sheet::book_transfer::renew_ids(book, || self.new_id("i"))
     }

@@ -17,11 +17,8 @@
 //!   factor and mask; a writer writes the oldest schema that holds what the
 //!   drawing has.
 //!
-//! One implementation for every platform (CLAUDE.md §14): the desktop app and
-//! the server call it natively, the browser through the formats WASM module
-//! (`kentos-formats-wasm`). An independent reader in Python
-//! (`tools/kcad/kcad.py`) and the byte-level fixtures (`fixtures/kcad/v2`)
-//! hold it to the specification.
+//! One implementation for every platform (CLAUDE.md §14): the desktop app and the server call it. An independent reader in Python (`tools/kcad/kcad.py`) and the byte-level fixtures
+//! (`fixtures/kcad/v2`) hold it to the specification.
 //!
 //! Large drawings (docs/adr/0030): every read and write can be watched and
 //! stopped (`watch`: the project first, then the objects, a few thousand at a
@@ -32,7 +29,7 @@
 //! memory than the file itself could fill; a drawing is written only if a
 //! reader would take it back; the same drawing always gives the same bytes.
 #![forbid(unsafe_code)]
-// A panic traps the WASM module; user data must never cause one (docs/adr/0008).
+// A panic stops the program; user data must never cause one (docs/adr/0008).
 #![cfg_attr(
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
@@ -1367,9 +1364,7 @@ pub fn encode_columns(
     let mut doc: DocumentSnapshotV2 = serde_json::from_str(head).map_err(|e| {
         KcadError::new(
             Code::BadColumns,
-            format!(
-                "Kaydedilecek çizimin proje bilgisi okunamadı ({e}); uygulama ile dosya biçimi paketi uyuşmuyor olabilir (pnpm wasm). Dosya yazılmadı."
-            ),
+            format!("Kaydedilecek çizimin proje bilgisi okunamadı ({e}); dosya yazılmadı."),
         )
     })?;
     let (entities, uids) = columns::unpack(cols)?;

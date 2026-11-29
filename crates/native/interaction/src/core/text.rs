@@ -1,4 +1,4 @@
-//! Yazı: the web's `TextTool` (`apps/web/src/tools/annotateTools.ts`) on its
+//! Yazı: the web's `TextTool` on its
 //! `PointInputTool` base, step for step:
 //!
 //! - a click (or a typed point) where the text starts opens a text field
@@ -160,7 +160,7 @@ pub fn align_icon(a: Option<TextAlign>) -> &'static str {
     align_row(a).3
 }
 
-/// A name as typed, folded (the web's `foldName`): lower case, Turkish
+/// A name as typed, folded: lower case, Turkish
 /// letters without their marks, nothing but letters (“Sağ-üst” → “sagust”).
 pub(crate) fn fold_name(s: &str) -> String {
     s.chars()
@@ -297,7 +297,7 @@ impl Text {
         true
     }
 
-    /// A point given (the web's `accept`, then `onPoint`). Every point starts
+    /// A point given. Every point starts
     /// a new object: what was written before is the drawing's to undo.
     fn accept(&mut self, p: Vec2, cx: &mut Context<'_>) {
         points::echo(p, cx);
@@ -358,7 +358,7 @@ impl Text {
         }
     }
 
-    /// The field closed: back to where the next text starts (the web's `afterTyping`).
+    /// The field closed: back to where the next text starts.
     fn after_typing(&mut self) {
         self.at = None;
         self.draft = None;
@@ -367,7 +367,7 @@ impl Text {
 }
 
 impl Tool for Text {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -608,8 +608,7 @@ impl Tool for Text {
         self.see(cx);
     }
 
-    /// Where the text starts: a confirm leaves; typing, it drops the field
-    /// (the web's `confirm`).
+    /// Where the text starts: a confirm leaves; typing, it drops the field.
     /// A style's name is words: Space types a space (docs/adr/0183 §4).
     fn takes_words(&self) -> bool {
         self.stage == Stage::Style

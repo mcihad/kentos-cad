@@ -25,7 +25,7 @@ pub(super) fn weight_text(current: Option<Option<f64>>) -> String {
 }
 
 /// Kalınlık ▾: by layer, then the weights, an imported one not in the list
-/// among them (the web's `weightEditor`, docs/adr/0139).
+/// among them (docs/adr/0139).
 pub(super) fn weight_editor(ids: &[Slot], current: Option<Option<f64>>) -> Editor {
     let set = |w: Option<f64>| {
         Message::Cad(crate::cad::Event::Properties(Event::Weight(
@@ -273,7 +273,7 @@ pub(super) fn symbol_text(doc: &Document, current: Option<Option<&str>>) -> Stri
     }
 }
 
-/// Katman ▾: every layer by its path, the locked ones not to be chosen (the web's `layerEditor`).
+/// Katman ▾: every layer by its path, the locked ones not to be chosen.
 pub(super) fn layer_editor(doc: &Document, ids: &[Slot], current: Option<&str>) -> Editor {
     let layers = doc.model.layers();
     let shown = current.and_then(|id| layers.get(id));
@@ -301,7 +301,7 @@ pub(super) fn layer_editor(doc: &Document, ids: &[Slot], current: Option<&str>) 
     }
 }
 
-/// Renk ▾: by layer, then the colours (the web's `colorEditor`).
+/// Renk ▾: by layer, then the colours.
 pub(super) fn color_editor(ids: &[Slot], current: Option<Option<&str>>) -> Editor {
     let known = current
         .flatten()
@@ -341,7 +341,7 @@ pub(super) fn color_editor(ids: &[Slot], current: Option<Option<&str>>) -> Edito
     }
 }
 
-/// Sembol ▾: the layer's style, or one from the library (the web's `symbolEditor`).
+/// Sembol ▾: the layer's style, or one from the library.
 pub(super) fn symbol_editor(doc: &Document, current: Option<Option<&str>>) -> Editor {
     Editor::Select {
         text: symbol_text(doc, current),
@@ -372,8 +372,7 @@ pub(super) fn symbol_editor(doc: &Document, current: Option<Option<&str>>) -> Ed
     }
 }
 
-/// Whether an object takes a symbol of its own: all but texts and dimensions
-/// (the web's `geometryClassOf`).
+/// Whether an object takes a symbol of its own: all but texts and dimensions.
 pub(super) fn takes_symbol(e: &Entity) -> bool {
     !matches!(e, Entity::Text(_) | Entity::Dimension(_))
 }

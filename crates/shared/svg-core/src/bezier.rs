@@ -1,5 +1,5 @@
-//! Cubic Bézier helpers for the SVG editor's path operations
-//! (`apps/web/src/style/svg/bezier.ts`): segments of a sub-path, points and
+//! Cubic Bézier helpers for the SVG editor's path operations:
+//! segments of a sub-path, points and
 //! tangents, de Casteljau splitting, flattening to a tolerance, lengths and
 //! nearest points. A straight segment is a cubic whose controls sit on its
 //! ends, so every segment has one form.

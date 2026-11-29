@@ -83,7 +83,7 @@ impl App {
     }
 
     /// İkinci sistem: Yok, a submenu of systems for each datum, then Coğrafi
-    /// değerler (the web's `secondMenu`).
+    /// değerler.
     pub(crate) fn second_menu(&self) -> Menu<Message> {
         let Some(doc) = &self.document else {
             return Menu::new();
@@ -397,13 +397,10 @@ mod tests {
         }
     }
 
-    /// The project's own definitions in the status bar (docs/adr/0168): a
-    /// second system the project defines (a municipality's local system)
-    /// and İkinci sistem with it; a project whose system is its own
-    /// definition, its second system by the project's datum choice, the
-    /// cell's tip and Koordinat oku. Light at 1440 × 900, dark at 1100 ×
-    /// 650; `.run/shots/ozel-sistem-*` (the web's: `node
-    /// apps/web/scripts/e2e/shots.mjs customcrs`):
+    /// The project's own definitions in the status bar (docs/adr/0168): a second system the project defines (a
+    /// municipality's local system) and İkinci sistem with it; a project whose system is its own definition, its second
+    /// system by the project's datum choice, the cell's tip and Koordinat oku. Light at 1440 × 900, dark at 1100 × 650;
+    /// `.run/shots/ozel-sistem-*`:
     ///
     /// ```text
     /// cargo test -p kentos-desktop second_crs::tests::custom_screens -- --ignored --nocapture
@@ -503,7 +500,7 @@ mod tests {
         }
     }
 
-    /// A municipality's local system on TUREF TM36 (the web's pictures use the same).
+    /// A municipality's local system on TUREF TM36.
     const CUSTOM_SECOND: &str = r#"{"name":"Belediye sistemi","system":{"kind":"local","base":{"srid":5256},
         "plane":{"kind":"similarity","east":486000.0,"north":4419800.0,"rotation":-15.0,"scale":1.0}}}"#;
     /// A site system shifted off TUREF TM36.

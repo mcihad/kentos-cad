@@ -1,4 +1,4 @@
-//! Küçük parçaları ayıkla (the web's `parts.ts`; docs/adr/0221 §6): the
+//! Küçük parçaları ayıkla (docs/adr/0221 §6): the
 //! small parts and holes of areas gone, the largest part kept when all are
 //! small; what stays unchanged, elevations too.
 

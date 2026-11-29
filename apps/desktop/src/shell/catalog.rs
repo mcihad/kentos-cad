@@ -93,7 +93,7 @@ impl Command {
     }
 }
 
-/// A work mode (the web's `WORKSPACES`, app/workspaces.ts): what it is
+/// A work mode: what it is
 /// for, and whether it can be chosen yet.
 #[derive(Debug, Clone)]
 pub struct Mode {
@@ -107,11 +107,11 @@ pub struct Mode {
 }
 
 /// The type a project not asked its type yet, or of an announced type,
-/// shows as (the web's `FALLBACK_WORKSPACE`, docs/adr/0165 §1).
+/// shows as (docs/adr/0165 §1).
 pub const FALLBACK_MODE: kentos_commands::Workspace = kentos_commands::Workspace::Gis;
 
 /// The type the interface shows for a project's setting: its own when it
-/// can be chosen, else CBS (the web's `effectiveWorkspace`).
+/// can be chosen, else CBS.
 pub fn effective_mode(workspace: Option<kentos_commands::Workspace>) -> &'static Mode {
     use kentos_commands::Workspace;
     let modes = catalog().modes();
@@ -170,7 +170,7 @@ pub struct Panel {
     /// The icon of the button the panel folds into when the window is narrow.
     pub icon: Icon,
     pub items: Vec<Item>,
-    /// Seldom used commands: under the ▾ beside the panel's title (the web's `overflow`).
+    /// Seldom used commands: under the ▾ beside the panel's title.
     pub overflow: Vec<&'static str>,
     /// Keeps its large buttons until the tab's other panels show icons only.
     pub keep: bool,
@@ -184,7 +184,7 @@ pub struct Panel {
 
 impl Panel {
     /// Every command the panel offers: its buttons, a family's tools, a menu's items, its seldom used ones and its
-    /// launcher's command (the web's `panelCommands`).
+    /// launcher's command.
     pub fn commands(&self) -> Vec<&'static str> {
         let mut ids = Vec::new();
         for item in &self.items {
@@ -207,7 +207,7 @@ impl Panel {
     }
 }
 
-/// A panel's launcher (the web's `RibbonLauncher`).
+/// A panel's launcher.
 #[derive(Debug, Clone)]
 pub struct Launcher {
     pub title: &'static str,
@@ -222,7 +222,7 @@ pub enum LauncherTarget {
     Command(&'static str),
 }
 
-/// How large a ribbon button is drawn (the web's `RibbonSize`).
+/// How large a ribbon button is drawn.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Size {
     Large,
@@ -263,7 +263,7 @@ pub enum Item {
     Builtin(&'static str),
 }
 
-/// One entry of a split button's menu (the web's `SplitEntry`, docs/adr/0032).
+/// One entry of a split button's menu (docs/adr/0032).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
     pub id: &'static str,
@@ -280,7 +280,7 @@ pub struct Entry {
     /// Typed names that start the tool with this method (`DOR`: Ölçülendirme
     /// as Koordinat; the web's `ToolMethod.aliases`, docs/adr/0147 §7).
     pub aliases: &'static [&'static str],
-    /// The method's own icon (Ölçülendirme's kinds; the web's `ToolMethod.icon`);
+    /// The method's own icon (Ölçülendirme's kinds);
     /// none: its command's.
     pub icon: Option<&'static str>,
 }

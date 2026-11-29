@@ -1,4 +1,4 @@
-//! A chart's data (docs/adr/0227 §2; the web's `model/chartData.ts`), read
+//! A chart's data (docs/adr/0227 §2), read
 //! from a layer's objects or an İşlemler table for the shared core's
 //! `ops::charts`, which also says what to chart first (`specs`). A layer's
 //! columns are its fields in order (their aliases; a value list sorts by

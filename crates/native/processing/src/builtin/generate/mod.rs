@@ -1,4 +1,4 @@
-//! Geometri üretimi (docs/adr/0219; the web's `builtin/generate/`): the
+//! Geometri üretimi (docs/adr/0219): the
 //! points' Voronoi cells and Delaunay triangles, bounding geometries and
 //! concave hulls, the areas' poles of inaccessibility. The geometry is the
 //! core's (`ops::generate`); what the tools share is here: their scopes, the

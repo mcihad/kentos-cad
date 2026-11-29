@@ -1,6 +1,6 @@
-//! Taşı and Kopyala: the web's `MoveTool` (`apps/web/src/tools/modifyTools.ts`)
+//! Taşı and Kopyala: the web's `MoveTool`
 //! on its `SelectionFirstTool` base ([`crate::modify`]), step for step
-//! (docs/adr/0037), with AutoCAD's MOVE and COPY rules (docs/adr/0291):
+//! (docs/adr/0037), with the rules of docs/adr/0291:
 //!
 //! - the objects (the selection, or picked first), a base point, then the
 //!   target: clicked, or typed (`@dY,dX` from the base, a distance along the
@@ -87,7 +87,7 @@ impl Move {
         }) = self.array
         {
             let layout = ArrayLayout::Line { count, dx, dy, fit };
-            // Kopyala's Dizi stays independent copies, as AutoCAD's COPY Array (docs/adr/0302).
+            // Kopyala's Dizi stays independent copies (docs/adr/0302).
             if let Some(n) = array_selection(layout, false, cx) {
                 cx.memory.last_displacement = Some([dx, dy]);
                 let line = format!(
@@ -277,7 +277,7 @@ impl Stages for Move {
         }
     }
 
-    /// Enter: at the base point, Yer değiştirme (AutoCAD's default); in it, the last displacement, or with none
+    /// Enter: at the base point, Yer değiştirme (the default); in it, the last displacement, or with none
     /// the tool leaves; in Dizi, back to the copies; after a base point, the tool leaves (Bitir).
     fn confirm(&mut self, cx: &mut Context<'_>) -> Flow {
         if self.array.is_some() {

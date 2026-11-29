@@ -7,9 +7,8 @@ fixtures/cloud/README.md; CLAUDE.md §21.1, docs/adr/0038).
     python3 scripts/fixtures/cells_cases.py --check   # writes nothing; compares
 
 Writes fixtures/cloud/v1/cells.json. The words are the web's, written here by
-hand; every answer below is worked out here, apart from the web's TypeScript.
-apps/web/src/ui/statusbar/cellsPlan.test.ts holds the web to the file, and the
-desktop's status bar reads the same file.
+hand; every answer below is worked out here. The desktop's status bar reads the
+same file.
 
 `--check` rebuilds the file in memory and compares it with the one on disk.
 """

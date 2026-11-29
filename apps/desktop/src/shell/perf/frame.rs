@@ -159,7 +159,7 @@ fn scenarios(n: usize) -> (String, Vec<(&'static str, Vec<Parts>)>) {
                 frames.push(h.frame(&mut app, &[wheel(lines)]));
             }
         }
-        // Screen-sized symbols settle after the wheel stops (the web's 150 ms).
+        // Screen-sized symbols settle after the wheel stops.
         if round == 0 {
             std::thread::sleep(std::time::Duration::from_millis(200));
             h.frame(&mut app, &[]);

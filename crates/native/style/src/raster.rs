@@ -358,7 +358,7 @@ pub fn text_image(
     Some(painted(p, w, h))
 }
 
-// The shapes (the web's `canvasShapes.ts`) are the style crate's: a PDF writes their outlines too.
+// The shapes are the style crate's: a PDF writes their outlines too.
 use crate::shapes::{OPEN, arc, shape_path};
 
 /// Draws a shape look centred at the transform's origin (y up) (`drawShape`).

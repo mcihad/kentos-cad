@@ -1,9 +1,6 @@
-//! `cad.layers.info` v1 (docs/adr/0225 §4, §5): a layer's actions and
-//! information card written as one undo step “Bilgi kartı”; a layer that
-//! already has them as given is left as it is. A card with nothing in it is
-//! no card. The desktop's handler over the native document; the web's is
-//! `apps/web/src/product/layersInfo.ts`. Both pass the shared cases in
-//! `fixtures/commands/v1/cad.layers.info.json`.
+//! `cad.layers.info` v1 (docs/adr/0225 §4, §5): a layer's actions and information card written as one undo step “Bilgi
+//! kartı”; a layer that already has them as given is left as it is. A card with nothing in it is no card. The desktop's
+//! handler over the native document. It passes the shared cases in `fixtures/commands/v1/cad.layers.info.json`.
 //!
 //! The checks, in the contract's order: the actions' rules, the card's; the
 //! templates split and their expressions compile (`$sıra` and `$ölçek`

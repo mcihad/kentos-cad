@@ -48,7 +48,7 @@ pub(crate) fn lower_tr(s: &str) -> String {
 
 /// Provinces whose name starts with or holds the query, Turkish case folded
 /// (“iz” finds İzmir), or whose plate code it begins (the exact one first);
-/// all for none (the web's `searchProvinces`).
+/// all for none.
 pub fn search(query: &str) -> Vec<&'static Province> {
     let q = lower_tr(query.trim());
     if q.is_empty() {

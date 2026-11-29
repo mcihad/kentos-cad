@@ -292,7 +292,7 @@ pub struct SheetTemplateCandidates {
 }
 
 /// A template's place in an account's cloud library, as a device keeps it
-/// beside its copy (design §13; the web's `TemplateCloudState`): what the
+/// beside its copy (design §13): what the
 /// sync plan reads (`LocalTemplate`) and what the gallery's badges say. A
 /// copy of the cloud's is the device's cache of its last downloaded revision
 /// (used offline); one waiting to be uploaded has revision 0.

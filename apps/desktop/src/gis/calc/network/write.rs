@@ -1,4 +1,4 @@
-//! Çizime yaz (docs/adr/0203 §8; the web's `writeNetwork`, `writeLevels`) through `cad.survey.adjust`
+//! Çizime yaz (docs/adr/0203 §8) through `cad.survey.adjust`
 //! (docs/adr/0622 §9): the tables go to the command as they are typed (a known point by its name alone is the
 //! drawing's), the command adjusts the network and writes the new points only, never the known ones. Yatay ağ moves
 //! the drawing's points of the same name to their adjusted places with the vertices on them and adds the others on

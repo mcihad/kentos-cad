@@ -1,4 +1,4 @@
-//! Örnekleme (docs/adr/0220; the web's `builtin/sampling/`): grids of cells
+//! Örnekleme (docs/adr/0220): grids of cells
 //! and lines, regular and seeded random points, points along paths and
 //! objects cut into pieces of at most so many vertices. The geometry is the
 //! core's (`ops::sampling`); what the tools share is here.

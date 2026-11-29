@@ -1,4 +1,4 @@
-//! The tracing reference (the web's `svgReference.ts`, izleme altlığı): a
+//! The tracing reference: a
 //! PNG, JPEG or SVG picture laid under the drawing, above the paper, to
 //! redraw the regulation's raster pictograms. Locked by default (clicks go
 //! through to the drawing); unlocked, its position and size are set in its

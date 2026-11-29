@@ -1,4 +1,4 @@
-//! Object snap on the store (`PickIndex.snap`, `apps/web/src/viewport/picking.ts`):
+//! Object snap on the store (`PickIndex.snap`):
 //! endpoints, midpoints, centres, nodes, quadrants, intersections,
 //! perpendicular and tangent points from the last point, nearest; a closed
 //! area's centroid, an acquired end's extension, the parallel through the

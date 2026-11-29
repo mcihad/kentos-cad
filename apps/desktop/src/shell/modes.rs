@@ -22,7 +22,7 @@ use kentos_ui::widget::{Tip, tip};
 use crate::app::{App, Message};
 use crate::catalog::{Tab, catalog, effective_mode, mode_command};
 
-/// A mode's mark in the status bar and its menu (the web's `workspace.*` commands' icons).
+/// A mode's mark in the status bar and its menu.
 pub(crate) fn mode_icon(mode: Workspace) -> Icon {
     crate::icons::from_web(Some(match mode {
         Workspace::Cad => "modeCad",
@@ -201,7 +201,7 @@ impl App {
         self.regular_tab()
     }
 
-    /// A click on a tab (the web's `select`): the contextual tab opens over
+    /// A click on a tab: the contextual tab opens over
     /// the chosen one, which stays for when the selection is gone; another
     /// becomes the chosen one.
     pub(crate) fn choose_tab(&mut self, id: &'static str) {

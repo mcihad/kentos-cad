@@ -1,10 +1,7 @@
-//! `cad.network.define` v1 (docs/adr/0209 §11): a network's definition
-//! written into the project's settings (`set`: in place of the one of its
-//! id, else last) or taken away (`remove`). A network is a project setting,
-//! as the topology rules are: the drawing becomes dirty and no undo step is
-//! written. The desktop's handler over the native document; the web's is
-//! `apps/web/src/product/networkDefine.ts`. Both pass the shared cases in
-//! `fixtures/commands/v1/cad.network.define.json`.
+//! `cad.network.define` v1 (docs/adr/0209 §11): a network's definition written into the project's settings (`set`: in
+//! place of the one of its id, else last) or taken away (`remove`). A network is a project setting, as the topology
+//! rules are: the drawing becomes dirty and no undo step is written. The desktop's handler over the native document. It
+//! passes the shared cases in `fixtures/commands/v1/cad.network.define.json`.
 //!
 //! The checks, in the contract's order: what the operation needs
 //! (`network`, `id`); the network's and the list's rules; the expected

@@ -62,7 +62,7 @@ impl canvas::Program<Message> for Backdrop<'_> {
             (b[0] - a[0]) as f32,
             (b[1] - a[1]) as f32,
         );
-        // A soft shadow under the paper (the web's drop shadow).
+        // A soft shadow under the paper.
         for (i, alpha) in [(3.0, 0.10), (2.0, 0.14), (1.0, 0.18)] {
             frame.fill_rectangle(
                 iced::Point::new(x - i + 1.0, y - i + 2.0),
@@ -277,7 +277,7 @@ fn source_room(ed: &SvgEditor, s: &files::source::SourcePanel) -> (f32, f32, f32
     (now, least, (canvas + now - least).max(least))
 }
 
-/// The source's top edge (the web's grip): dragged, the source takes that
+/// The source's top edge: dragged, the source takes that
 /// height; a double click gives the first share back.
 fn source_sash<'a>(ed: &SvgEditor, s: &files::source::SourcePanel) -> Element<'a, Message> {
     let (now, least, most) = source_room(ed, s);

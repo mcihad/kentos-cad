@@ -101,7 +101,7 @@ const WHEEL_PIXEL: f64 = 0.0015;
 const DOUBLE_CLICK: Duration = Duration::from_millis(500);
 const DOUBLE_CLICK_DISTANCE: f32 = 4.0;
 /// A right press released sooner is a click (Enter, or the idle menu); held
-/// longer it opens the command menu (the web's `RIGHT_HOLD_MS`, drawing_menus.rs).
+/// longer it opens the command menu.
 pub const RIGHT_HOLD: Duration = Duration::from_millis(300);
 
 static NEXT_VIEW: AtomicU64 = AtomicU64::new(1);
@@ -297,7 +297,7 @@ impl Default for Graphics {
     }
 }
 
-/// The named highlight colours (`graphics.highlightColor`, docs/adr/0195 §1; the web's `HIGHLIGHT_COLORS`);
+/// The named highlight colours (`graphics.highlightColor`, docs/adr/0195 §1);
 /// `accent` and anything else is the theme's accent.
 pub fn highlight_color(key: &str, accent: Rgba8) -> Rgba8 {
     match key {
@@ -414,12 +414,12 @@ type KeptTheme = (
     std::sync::Arc<kentos_domain::LayerTree>,
 );
 
-/// How long after the wheel's last turn screen-sized symbols are built again (the web's).
+/// How long after the wheel's last turn screen-sized symbols are built again.
 const SYMBOLS_SETTLE: Duration = Duration::from_millis(150);
 
 /// The grid lines on the GPU and what they were built for: the world box
 /// they span (three views wide around the view then), their spacing, the
-/// origin and the drawing area's ground (the web's `GridExtent`).
+/// origin and the drawing area's ground.
 struct Grid {
     area: Bounds,
     spacing: (f64, f64),
@@ -430,7 +430,7 @@ struct Grid {
     part: Arc<ScenePart>,
 }
 
-/// How far apart minor grid lines stay on screen, at least (the web's `minPx`).
+/// How far apart minor grid lines stay on screen, at least.
 const GRID_MIN_PX: f64 = 14.0;
 
 /// The grid's minor and major lines on a ground (the web's
@@ -570,7 +570,7 @@ pub struct MarkColors {
     pub window: iced::Color,
     /// The halo around the snap marker's name, and the grips' edge: the area's colour.
     pub halo: iced::Color,
-    /// The grip being moved: the drawing's ink (the web's `pal.fg`).
+    /// The grip being moved: the drawing's ink.
     pub fg: iced::Color,
 }
 
@@ -895,7 +895,7 @@ pub fn gesture(
                 return Some((Some(Event::Panned { by: at - last, at }), true));
             }
             // A left press that began over the area follows the pointer over the
-            // command strip above it too (command_bar.rs; the web captures the pointer).
+            // command strip above it too (command_bar.rs).
             let cursor = if state.left { cursor.land() } else { cursor };
             if cursor.position_in(bounds).is_some() {
                 state.inside = true;
@@ -937,7 +937,7 @@ pub fn gesture(
         }
         mouse::Event::ButtonReleased(mouse::Button::Left) => {
             // Released anywhere, the command strip above the area included: the press
-            // began over the area (the web captures the pointer).
+            // began over the area.
             if !std::mem::take(&mut state.left) {
                 return None;
             }
@@ -952,7 +952,7 @@ pub fn gesture(
         }
         mouse::Event::ButtonReleased(mouse::Button::Right) => {
             // Released anywhere, the command strip above the area included: the press
-            // began over the area (the web captures the pointer).
+            // began over the area.
             let (pressed, pressed_at, told) = state.right.take()?;
             let position = cursor.land().position()?;
             let at = Point::new(position.x - bounds.x, position.y - bounds.y);

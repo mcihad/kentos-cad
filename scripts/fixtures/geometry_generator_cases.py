@@ -1,7 +1,6 @@
-"""Writes fixtures/style/v1/generator.json: Geometri üretici's steps (docs/adr/0226 §1) on small geometries, computed
-from the ADR's definitions without KentOS code. The style core runs every case through `generate::run`
-(crates/shared/style-core/tests/all/generator.rs); the web draws the same steps through the same core in WASM
-(fixtures/style/v1/batches.json's generator cases).
+"""Writes fixtures/style/v1/generator.json: Geometri üretici's steps (docs/adr/0226 §1) on small geometries, computed from
+the ADR's definitions without KentOS code. The style core runs every case through `generate::run`
+(crates/shared/style-core/tests/all/generator.rs); (fixtures/style/v1/batches.json's generator cases).
 
 The definitions, as the ADR writes them: centroids by Green's theorem (holes minus), of paths by their edges'
 lengths, of points their mean, exact in fractions; the interior point the centroid of the outer ring when it lies

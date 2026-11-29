@@ -1,4 +1,4 @@
-//! Köşe tablosu's view (docs/adr/0172 §2–§4; the web's `VertexTable`): the
+//! Köşe tablosu's view (docs/adr/0172 §2–§4): the
 //! bar (what the table does, the count, Göster) over the table, the object's
 //! measures below; a value cell double-clicked holds the editor's field
 //! (`points::cell`).

@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Independent reference of Toplu alan (docs/adr/0151).
 
-Writes fixtures/polygonize/v1/cases.json from the rules alone, with Python's
-standard library and no KentOS code. The geometry core
-(`ops::polygonize::polygonize`, crates/shared/geometry-core/tests/all/polygonize.rs)
-and the web through its WASM must give the same, points within 1e-8 m.
+Writes fixtures/polygonize/v1/cases.json from the rules alone, with Python's standard library and no KentOS code. The
+geometry core (`ops::polygonize::polygonize`, crates/shared/geometry-core/tests/all/polygonize.rs) must give the same,
+points within 1e-8 m.
 
 Input: the line work in the drawing's order (lines, polylines, areas with
 holes; straight edges only), labels ({at, value}) and Adalar. Arcs,

@@ -14,7 +14,7 @@ const ROOM: f64 = 28.0;
 pub const MIN_ZOOM: f64 = REAL * 0.05;
 pub const MAX_ZOOM: f64 = REAL * 16.0;
 /// The steps Yakınlaştır and Uzaklaştır (and the + and − keys) go through, as shares of the real size, the least and
-/// the largest zoom's among them (the web's `ZOOM_STEPS`).
+/// the largest zoom's among them.
 pub const ZOOM_STEPS: [f64; 17] = [
     0.05, 0.1, 0.125, 0.25, 0.33, 0.5, 0.67, 0.75, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0, 16.0,
 ];
@@ -103,8 +103,7 @@ impl View {
         }
     }
 
-    /// A box of the paper (the chosen items') filling the stage less `pad` pixels a side
-    /// (the web's `zoomChoice`).
+    /// A box of the paper (the chosen items') filling the stage less `pad` pixels a side.
     pub fn around(stage: Size, rect: RectUm, pad: f64) -> View {
         let (w, h) = (
             (f64::from(rect.width) / 1000.0).max(0.001),

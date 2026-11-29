@@ -1,5 +1,4 @@
-//! Koordinat listesi içe aktar: Netcad NCN, TXT, CSV (the web's
-//! `ui/io/CoordImportDialog.ts`). The shared reader reads the file off the
+//! Koordinat listesi içe aktar: NCN, TXT, CSV. The shared reader reads the file off the
 //! UI thread; the window shows what it found (delimiter, decimal mark,
 //! header, what each column holds) with the first rows, and every choice
 //! reads the file again. The coordinate system is asked, the project's by
@@ -74,7 +73,7 @@ const DELIMITERS: [CoordDelimiter; 5] = [
     CoordDelimiter::Comma,
 ];
 
-/// Column orders survey files use; Netcad's is first (the web's `COORD_ORDERS`).
+/// Column orders survey files use; the NCN order is first.
 pub const ORDERS: [(&str, &[CoordColumn]); 4] = [
     (
         "Ad Y X Z",
@@ -140,7 +139,7 @@ impl fmt::Display for Mark {
 }
 
 /// The look of a layer made for imported points: a cross with the name
-/// beside it (the web's `POINT_LAYER_STYLE`).
+/// beside it.
 pub fn point_layer_style() -> LayerStyle {
     LayerStyle {
         color: "ink".into(),
@@ -612,7 +611,7 @@ impl App {
             move |m| !(m.0 == DecimalMark::Comma && comma_delimited),
         )
         .into();
-        // Why Virgül is off (the web's hint on it).
+        // Why Virgül is off.
         let decimal = if comma_delimited {
             kentos_ui::widget::tip(
                 decimal,

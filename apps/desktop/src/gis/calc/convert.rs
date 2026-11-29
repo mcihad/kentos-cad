@@ -49,7 +49,7 @@ use crate::exchange::words::Kind as Line;
 
 pub const TITLE: &str = "Koordinat dönüştür";
 
-/// The source when the project has no system of its own (the web's `DEFAULT_SRID`).
+/// The source when the project has no system of its own.
 const DEFAULT_SRID: u32 = 5256;
 /// WGS 84's latitudes and longitudes: the target when the project has no second system.
 const WGS84: u32 = 4326;
@@ -506,7 +506,7 @@ impl Table for Form {
     }
 }
 
-/// A value's field across its half of the row (the web's `calc-convert-point`).
+/// A value's field across its half of the row.
 fn wide_field<'a>(
     title: &'static str,
     value: &'a str,
@@ -1285,8 +1285,7 @@ mod tests {
 /// system is its own definition (“Şantiye”), its second ED50 TM36 by the
 /// project's datum choice, and the source's list with the project's
 /// definitions first (docs/adr/0168 §9 3c); at 1440 × 900 and 1100 × 650 in
-/// both themes; `.run/shots/donustur-*` (the web's: `(cd apps/web && node
-/// scripts/e2e/shots.mjs convert)`):
+/// both themes; `.run/shots/donustur-*`:
 ///
 /// ```text
 /// cargo test -p kentos-desktop calc::convert::screens -- --ignored --nocapture

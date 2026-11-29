@@ -366,7 +366,7 @@ fn tree_locked_screens() {
     }
 }
 
-/// Buluta yükle for the owner (the web's UploadDialog, parity-audit Y1–Y4):
+/// Buluta yükle for the owner:
 /// a database project, a file project with the catalog's fields filled, and
 /// a file going up; `.run/shots/bulut-yukle-*`.
 /// `cargo test -p kentos-desktop cloud::tests::upload_screens -- --ignored --nocapture`

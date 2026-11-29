@@ -29,7 +29,7 @@ use crate::cloud::local_time::Zone;
 use crate::cloud::revisions::{self, RevisionState};
 use crate::saving::Stage;
 
-/// How a cell's words and lamp look (the web's `data-state` colours).
+/// How a cell's words and lamp look.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Shade {
     /// The web's `--c-text-2`.
@@ -273,7 +273,7 @@ impl App {
         )
     }
 
-    /// The server cell's menu: the account's (the web's `accountMenu`).
+    /// The server cell's menu: the account's.
     pub(crate) fn account_menu(&self) -> Menu<Message> {
         self.account_rows()
             .into_iter()
@@ -292,7 +292,7 @@ impl App {
 
     /// The status bar's cloud cells: the save cell with an open cloud project,
     /// then the server cell with the account's menu. In a narrow window
-    /// (`words` false) their lamps only, their words in the tips (the web's step).
+    /// (`words` false) their lamps only, their words in the tips.
     pub(crate) fn cloud_cells(&self, words: bool) -> Vec<Element<'_, Message>> {
         let mut cells: Vec<Element<'_, Message>> = Vec::new();
         if let Some(cell) = self.save_cell() {
@@ -350,7 +350,7 @@ fn color(shade: Shade, theme: &Theme) -> Color {
     }
 }
 
-/// The lamp (the web's `status__lamp`): a 7 px ring, filled when it says so.
+/// The lamp: a 7 px ring, filled when it says so.
 pub(crate) fn lamp<'a>(shade: Shade, lamp: Lamp) -> Element<'a, Message> {
     container(Space::new().width(7).height(7))
         .style(move |theme: &Theme| {

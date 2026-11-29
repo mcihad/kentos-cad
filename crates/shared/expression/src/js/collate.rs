@@ -1,12 +1,8 @@
-//! The expression language's text order: ICU's Turkish collation
-//! (`localeCompare(b, 'tr')` in the TypeScript) as a fixed table, so the
-//! order is the same in every browser and on the server. Text compares by
-//! its letters first (a < b < c < ç … ı < i … z, punctuation and digits
-//! before letters), then by accents, then by case (lower first); characters
-//! with no weight (zero-width, controls) are skipped. The table
-//! (`collation_tr.rs`) is written from ICU by
-//! `apps/web/scripts/fixtures/record-collation.test.ts`; a character it
-//! leaves out or does not cover orders by code point after every letter.
+//! The expression language's text order: ICU's Turkish collation (`localeCompare(b, 'tr')` in the TypeScript) as a
+//! fixed table, so the order is the same in every browser and on the server. Text compares by its letters first (a < b
+//! < c < ç … ı < i … z, punctuation and digits before letters), then by accents, then by case (lower first); characters
+//! with no weight (zero-width, controls) are skipped. The table (`collation_tr.rs`) is written from ICU by a character
+//! it leaves out or does not cover orders by code point after every letter.
 
 use std::cmp::Ordering;
 

@@ -1,4 +1,4 @@
-//! Olayları rotada göster and Olayları çakıştır (the web's `builtin/lrs/events.ts`; docs/adr/0224 §5).
+//! Olayları rotada göster and Olayları çakıştır (docs/adr/0224 §5).
 
 use std::collections::BTreeMap;
 

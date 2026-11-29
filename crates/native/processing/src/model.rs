@@ -1,4 +1,4 @@
-//! Models (the web's `processing/model.ts`, the model designer's): tools
+//! Models: tools
 //! wired into a flow diagram. A step runs one tool; each of its parameters
 //! takes a fixed value, one of the model's own inputs, or an output of an
 //! earlier step — a features output becomes a `{ scope: 'ids' }` value, so
@@ -542,7 +542,7 @@ pub fn check_model(model: &Model, lookup: &dyn Fn(&str) -> Option<Tool>) -> Vec<
 }
 
 /// Steps in an order where every step comes after the steps it reads from
-/// (Kahn, as the web walks it), or the cycle.
+/// (Kahn), or the cycle.
 pub fn order_steps(model: &Model) -> Result<Vec<String>, String> {
     let mut deps: Vec<(String, Vec<String>)> = model
         .steps

@@ -70,7 +70,7 @@ pub enum Effect {
     FocusRename,
 }
 
-/// A name typed in place (the web's sheet list and item tree): a sheet's in
+/// A name typed in place: a sheet's in
 /// the sheets' list, an item's in the item tree; Enter or a click outside
 /// keeps it, Esc leaves the name as it was.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -308,7 +308,7 @@ pub struct Designer {
     pub(crate) gallery: Option<Gallery>,
     pub(crate) dialog: Option<Dialog>,
     pub(crate) export_dpi: u16,
-    /// The export window's PDF choices (kept while the mode lives, as the web keeps them).
+    /// The export window's PDF choices (kept while the mode lives).
     pub(crate) pdf: PdfChoice,
 
     // Caches the view draws from.

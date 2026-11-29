@@ -1,5 +1,5 @@
 //! Kapalı alan, Çoklu çizgi, Mesafe ölç, Alan hesapla, Parsel oluştur and
-//! Bitişik alan: the web's `PathTool` (`apps/web/src/tools/pathTool.ts`) with
+//! Bitişik alan: the web's `PathTool` with
 //! its `closed`, `measureOnly` and `parcelLayer` flags and its `AdjoinTool`
 //! (`adjoinTool.ts`), on its `PointInputTool` base (`drawTools.ts`), step for
 //! step. One tool, six shapes (docs/adr/0021, 0027, 0067, 0162):
@@ -129,7 +129,7 @@ pub const AREA_LABEL: &str = "Alan hesapla";
 /// Parsel oluştur: `tool.parcel`. Its prompt names it “Parsel”, as the web's tool.
 pub const PARCEL_ID: &str = "parcel";
 pub const PARCEL_LABEL: &str = "Parsel";
-/// The layer parcels go on and are numbered by (the web's `LAYERS.parcel`, the project template's).
+/// The layer parcels go on and are numbered by.
 pub const PARCEL_LAYER: &str = "parsel";
 /// Alan olarak çiz's undo step (docs/adr/0141).
 pub const DRAW_AREA_LABEL: &str = "Alan olarak çiz";
@@ -1078,7 +1078,7 @@ impl Tool for Path {
         self.see(cx);
     }
 
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -1097,7 +1097,7 @@ impl Tool for Path {
         }
     }
 
-    /// Perpendicular and tangent snaps are taken from the last point (the web's `snapFrom`);
+    /// Perpendicular and tangent snaps are taken from the last point;
     /// with Sabit ilk nokta, from the first.
     fn snap_from(&self) -> Option<Vec2> {
         self.base()

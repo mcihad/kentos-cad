@@ -100,7 +100,7 @@ pub enum ToolId {
     Measure,
 }
 
-/// A tool as the column shows it: its name, key, icon (the web's name) and hint.
+/// A tool as the column shows it: its name, key, icon and hint.
 pub struct ToolDef {
     pub id: ToolId,
     pub label: &'static str,

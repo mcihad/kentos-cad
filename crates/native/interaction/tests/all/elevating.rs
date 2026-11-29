@@ -3,7 +3,7 @@
 //! it says, one undo step named “Kot ver”, what it leaves out, and the locked
 //! layer. The drawing is the traces' `edits.kcad` (a locked layer `kilitli`)
 //! with the objects each test adds north of y = 22 m. The web's tool says the
-//! same words (`apps/web/src/tools/elevationTool.test.ts`). Expected values
+//! same words. Expected values
 //! are worked out by hand.
 
 use crate::common;

@@ -1,4 +1,4 @@
-//! Alan işlemleri: the web's area tools (`apps/web/src/tools/areaTools.ts`)
+//! Alan işlemleri: the web's area tools
 //! on the desktop's selection-first base ([`crate::modify`]), step for step
 //! (docs/adr/0065):
 //!
@@ -74,7 +74,7 @@ struct Picked {
     a: Area,
 }
 
-/// The objects at `slots` that enclose an area (the web's `areasOf`).
+/// The objects at `slots` that enclose an area.
 fn areas_of(slots: &[Slot], doc: &Document) -> Vec<Picked> {
     slots
         .iter()
@@ -206,7 +206,7 @@ enum Kind {
     PartsSplit,
 }
 
-/// The tools that act on the selection at once (the web's `SelectionActionTool`s).
+/// The tools that act on the selection at once.
 #[derive(Clone, Debug)]
 pub struct AreaAction {
     kind: Kind,
@@ -487,7 +487,7 @@ impl Stages for AreaAction {
     }
 
     /// The selection, locked layers left out, acted on at once; the tool
-    /// leaves (the web's `SelectionActionTool.begin`).
+    /// leaves.
     fn begin(&mut self, cx: &mut Context<'_>) -> Flow {
         let targets = editable(cx.selection.ids().to_vec(), "nesne", cx);
         if !targets.is_empty() {
@@ -554,7 +554,7 @@ impl Stages for AreaAction {
 
 // ── Çıkar ───────────────────────────────────────────────────────────────
 
-/// Two selections: the areas to cut from, then the areas to take away (the web's `AreaSubtractTool`).
+/// Two selections: the areas to cut from, then the areas to take away.
 #[derive(Clone, Debug)]
 pub struct AreaSubtract {
     from: Option<Vec<Whole>>,
@@ -617,7 +617,7 @@ impl Stages for AreaSubtract {
     }
 
     /// Each confirmed selection: the areas to cut from, then those to take
-    /// away, which act and leave (the web's `begin`).
+    /// away, which act and leave.
     fn begin(&mut self, cx: &mut Context<'_>) -> Flow {
         let picked = wholes_of(cx.selection.ids(), cx.doc);
         cx.selection.clear();
@@ -726,7 +726,7 @@ impl Stages for AreaSubtract {
 
 // ── Böl ─────────────────────────────────────────────────────────────────
 
-/// The areas, then the cut line (the web's `AreaSplitTool`).
+/// The areas, then the cut line.
 #[derive(Clone, Debug, Default)]
 pub struct AreaSplit {
     list: Vec<Picked>,
@@ -831,7 +831,7 @@ impl AreaSplit {
     }
 }
 
-/// Every object's edge can be picked as the cutter (the web's `pickEdge`).
+/// Every object's edge can be picked as the cutter.
 fn any(_: &Entity, _: &Document) -> bool {
     true
 }

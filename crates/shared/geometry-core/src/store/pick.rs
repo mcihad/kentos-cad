@@ -1,4 +1,4 @@
-//! Picking and selection on the store (`apps/web/src/viewport/picking.ts`), ported
+//! Picking and selection on the store, ported
 //! rule for rule: points and edges before interiors, the smallest area
 //! containing the cursor, window and crossing selection, the smallest
 //! closed shape around a point. Candidates come in the document's order and
@@ -380,7 +380,7 @@ impl Store {
                 continue;
             }
             let b = &it.bounds;
-            // Infinite lines are never "inside" a window (as in AutoCAD); a crossing box catches them.
+            // Infinite lines are never "inside" a window; a crossing box catches them.
             let inf = infinite(&it.shape);
             let inside = !inf
                 && b.min_x >= r.min_x

@@ -1,9 +1,7 @@
-//! The Sokkia SDR field book (docs/adr/0169 §1) against
-//! fixtures/field/v1/sdr.json (scripts/fixtures/field_sdr_cases.py, from
-//! Sokkia's description alone): SDR2x and SDR33 records, the jobs' units,
-//! the stations with their coordinates and heights, the observations in the
-//! book's angle unit, the records not read with the same words. The web
-//! runs the same file through WASM (`apps/web/src/io/formats.wasm.test.ts`).
+//! The Sokkia SDR field book (docs/adr/0169 §1) against fixtures/field/v1/sdr.json
+//! (scripts/fixtures/field_sdr_cases.py, from Sokkia's description alone): SDR2x and SDR33 records, the jobs' units,
+//! the stations with their coordinates and heights, the observations in the book's angle unit, the records not read
+//! with the same words.
 
 use kentos_contracts::{FieldObservation, FieldStation};
 use kentos_formats::field::sdr::{

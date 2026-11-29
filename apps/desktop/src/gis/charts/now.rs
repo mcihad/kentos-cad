@@ -1,5 +1,5 @@
 //! What the Grafik tab shows, worked out again only when something it
-//! depends on changed (docs/adr/0227 §11; the web's `ChartPanel.refresh`):
+//! depends on changed (docs/adr/0227 §11):
 //! the data is read once for the drawing as it is (a layer's objects, or
 //! the İşlemler table), the chart is worked out when its spec or its rows
 //! change, and only its marks are found again when the drawing's selection

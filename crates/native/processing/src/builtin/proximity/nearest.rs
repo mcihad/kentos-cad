@@ -1,4 +1,4 @@
-//! En yakını bul (the web's `builtin/proximity/nearest.ts`; docs/adr/0215 §3.1): each object gets its nearest target's
+//! En yakını bul (docs/adr/0215 §3.1): each object gets its nearest target's
 //! distance, the target's chosen fields and, if asked, the bearing between them, under a prefix. The search is the
 //! run's store's (`Store::nearest`, edge to edge or centre to centre); one undo step.
 

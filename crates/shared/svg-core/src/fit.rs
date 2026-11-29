@@ -1,10 +1,7 @@
-//! Fits cubic Béziers through a polyline within a tolerance
-//! (`apps/web/src/style/svg/fitCurve.ts`; Schneider, "An Algorithm for
-//! Automatically Fitting Digitized Curves", Graphics Gems 1990):
-//! chord-length parameters, least-squares handles along fixed end tangents,
-//! Newton re-parameterisation, and a split at the worst point when one
-//! curve is not enough. Straight runs stay lines and sharp turns stay
-//! corners. Simplify, stroke to path and offsets use it.
+//! Fits cubic Béziers through a polyline within a tolerance (Schneider, "An Algorithm for Automatically Fitting
+//! Digitized Curves", Graphics Gems 1990): chord-length parameters, least-squares handles along fixed end tangents,
+//! Newton re-parameterisation, and a split at the worst point when one curve is not enough. Straight runs stay lines
+//! and sharp turns stay corners. Simplify, stroke to path and offsets use it.
 
 use kentos_num::{PI, cos, given_or, hypot, maximum, minimum};
 

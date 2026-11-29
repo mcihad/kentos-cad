@@ -1,4 +1,4 @@
-//! GNSS içe aktar (docs/adr/0169 §6; the web's `ui/io/GnssImportDialog.ts`):
+//! GNSS içe aktar (docs/adr/0169 §6):
 //! a receiver's GPX or NMEA file, read off the UI thread by the shared reader
 //! (`kentos_formats::gnss`), its positions moved from WGS 84 into the
 //! project's system the way Koordinat dönüştür moves them, with the accuracy

@@ -1,5 +1,5 @@
 //! Grips through the session, while no command runs: the web's `SelectTool`
-//! (`apps/web/src/tools/SelectTool.ts`, docs/adr/0068) over the selection
+//! (docs/adr/0068) over the selection
 //! traces' drawing (fixtures/interaction/v1/objects.kcad): line 1 from
 //! (−24, −12) to (−8, −12), the 12 × 10 m area 4 from (−24, 4), point 5 at
 //! (20, −8), line 6 on the locked layer from (4, −16) to (16, −16). Expected
@@ -283,8 +283,7 @@ fn corners(b: &Bench) -> (Vec<[f64; 2]>, Option<Vec<f64>>) {
 }
 
 /// A grip left waiting while its layer is locked from the panel is refused
-/// in the command's words; one whose object is deleted meanwhile is said
-/// (the web's dd39864: the grip writes through `cad.entities.edit`).
+/// in the command's words; one whose object is deleted meanwhile is said.
 #[test]
 fn a_waiting_grip_meets_a_lock_or_a_deletion() {
     let mut b = bench(&[1]);
@@ -319,7 +318,7 @@ fn a_waiting_grip_meets_a_lock_or_a_deletion() {
     );
 }
 
-/// The grip menu (docs/adr/0074, the web's `gripItems`) on the 12 × 10 m
+/// The grip menu (docs/adr/0074) on the 12 × 10 m
 /// area 4, a counter-clockwise ring from (−24, 4): a corner offers Köşeyi
 /// sil; the bottom edge's middle Ortasına köşe ekle and Yaya dönüştür, which
 /// bows it out of the ring (bulge 0.5, sagitta 3 m, the mid grip at

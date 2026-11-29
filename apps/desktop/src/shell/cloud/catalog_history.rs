@@ -35,11 +35,11 @@ use crate::cloud::catalog_actions::{Download, Fetch};
 use crate::cloud::history::{self, HistoryData, point_text};
 use crate::cloud::{Event, uuid, words};
 
-/// How long a burst of events rests before the history is asked again (the web's `SETTLE_MS`).
+/// How long a burst of events rests before the history is asked again.
 const SETTLE: Duration = Duration::from_millis(250);
 /// After a failed wait, the next one.
 const WATCH_AGAIN: Duration = Duration::from_secs(5);
-/// The longest name a new project takes, in UTF-16 units (the web's field).
+/// The longest name a new project takes, in UTF-16 units.
 const PROJECT_NAME_MAX: usize = 200;
 
 /// The history while it is on its way, or why it is not there.
@@ -155,7 +155,7 @@ impl History {
     }
 }
 
-/// The workspaces the account may open projects in, `first` first (the web's `creatableWorkspaces`).
+/// The workspaces the account may open projects in, `first` first.
 pub(crate) fn creatable(app: &App, first: &str) -> Vec<(String, String)> {
     // The forms' rule (forms_plan.rs, fixtures/cloud/v1/forms.json).
     app.creatable_places(first)
@@ -175,7 +175,7 @@ impl App {
     }
 
     /// After the tab or the selection changed: the history of the project
-    /// shown, asked now and followed; or nothing (the web's `show` and `hide`).
+    /// shown, asked now and followed; or nothing.
     pub(crate) fn history_follow(&mut self) -> Task<Message> {
         let project = self.history_project();
         let Some(c) = self.cloud.catalog.as_mut() else {
@@ -813,7 +813,7 @@ impl App {
                         f.busy = false;
                         f.status = Some(Said::error(why));
                     }
-                    // A removal's refusal is said in the log (the web's `remove`).
+                    // A removal's refusal is said in the log.
                     None => self.error(format!(
                         "“{}” kontrol noktası silinemedi: {why}",
                         removal.unwrap_or_default()
@@ -825,7 +825,7 @@ impl App {
     }
 
     /// A project made from the history: shown selected in “Projelerim” and
-    /// opened as soon as the list shows it (the web's `openMade`).
+    /// opened as soon as the list shows it.
     fn catalog_show_made(&mut self, id: &str) -> Task<Message> {
         let Some(c) = self.cloud.catalog.as_mut() else {
             return Task::none();

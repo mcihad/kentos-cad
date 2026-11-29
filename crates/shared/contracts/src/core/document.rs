@@ -1004,8 +1004,7 @@ impl MigrationSource {
 
 /// A whole drawing as a binary `.kcad` v2 holds it (docs/specs/kcad-v2.md):
 /// what v1 holds, every object's persistent id, the project's id and, for a
-/// drawing migrated from v1, where it came from. This is its JSON form, which
-/// the browser and the formats WASM module exchange; the file itself is
+/// drawing migrated from v1, where it came from. This is its JSON form; the file itself is
 /// written and read by `kentos-kcad`.
 ///
 /// The objects' `id`s are the open document's slots: a v2 file does not write

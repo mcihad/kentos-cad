@@ -90,7 +90,7 @@ impl App {
             return self.with_toasts(self.sheet_view());
         }
         // The side panels run the body's whole height; the bottom panel and the
-        // command line sit under the drawing only (DESIGN.md §5.1, the web's shell).
+        // command line sit under the drawing only (DESIGN.md §5.1).
         let docked = DockSpace::new(
             // The ribbon's shade falls on the drawing only, not on the docks;
             // “Model | Pafta 1 | +” under the drawing (sheets.rs).
@@ -120,8 +120,8 @@ impl App {
                     (Panel::Layers, Some(doc)) => {
                         pane.actions(self.layers_actions(doc.layer_count()))
                     }
-                    // The header's meta: “#12”, “3 nesne” (the web's panel meta).
-                    // “4 araç”, “3 kayıt” (the web's panel meta); the tab scrolls its own lists.
+                    // The header's meta: “#12”, “3 nesne”.
+                    // “4 araç”, “3 kayıt”; the tab scrolls its own lists.
                     (Panel::Processing, Some(_)) => {
                         pane.meta(label::caption(self.processing_meta()))
                     }
@@ -288,7 +288,7 @@ fn is_choice(id: &str) -> bool {
         .any(|p| id.starts_with(p))
 }
 
-/// A drop-down's commands (the web's `commandItem`): a toggle its check beside its icon (docs/adr/9337), a choice its
+/// A drop-down's commands: a toggle its check beside its icon (docs/adr/9337), a choice its
 /// dot beside its icon, a tool and a plain command their icon.
 #[cfg(test)]
 pub(crate) fn menu_of(
@@ -436,7 +436,7 @@ pub const STATUS_AIDS: [(&str, &str); 11] = [
     ("view.lineWeights", "Kalınlık"),
 ];
 
-/// The status bar's narrow-window steps (the web's `STEPS`): the engine's
+/// The status bar's narrow-window steps: the engine's
 /// name, the coordinate system, the screen scale, the cloud cells' words,
 /// the mode's name, the aids' padding. The second system's values share
 /// the message's room.
@@ -601,7 +601,7 @@ pub(crate) fn thousands(value: f64) -> String {
     if value < 0.0 { format!("-{out}") } else { out }
 }
 
-/// The drawing's name in the tab row (the web's `ribbon__doc`), on one line; an accent dot before it while the project
+/// The drawing's name in the tab row, on one line; an accent dot before it while the project
 /// is unsaved, and after it the count of its data layers' rows their sources do not have yet, in amber, a click opening
 /// Katman değişiklikleri (docs/adr/9123): the project saved, its rows may still wait.
 fn document_title(name: &str, dirty: bool, waiting: usize) -> Element<'static, Message> {
@@ -653,7 +653,7 @@ fn document_title(name: &str, dirty: bool, waiting: usize) -> Element<'static, M
     title.into()
 }
 
-/// The project's coordinate system in the tab row (the web's `ribbon__crs`):
+/// The project's coordinate system in the tab row:
 /// its icon and, with room, its name; a click opens Koordinat sistemi.
 fn crs_button(title: String, name: String, named: bool) -> Element<'static, Message> {
     let mut face = row![kentos_ui::icon::icon(crate::icons::from_web(Some("crs"))).size(14.0)]
@@ -692,7 +692,7 @@ fn fullscreen_view(on: bool) -> Element<'static, Message> {
     )
 }
 
-/// Yardım at the end of the tab row (the web's ribbon ?): the menu bar's
+/// Yardım at the end of the tab row: the menu bar's
 /// Yardım menu from the inventory (Komut ara, Klavye kısayolları, the
 /// program's Hakkında), `program` its name (KentOS CAD, KentOS Mimari …).
 fn help_button(items: Menu<Message>, program: &'static str) -> Element<'static, Message> {

@@ -1,4 +1,4 @@
-//! Daire: the web's `CircleTool` (`apps/web/src/tools/curveTools.ts`) on its
+//! Daire: the web's `CircleTool` on its
 //! `PointInputTool` base, step for step (docs/adr/0032). Five methods:
 //!
 //! - centre and radius (the default): the centre, then a point on the circle
@@ -42,13 +42,13 @@ use crate::tool::{Context, Flow, Memory, Pointer, Preview, Stroke, Tag, Tool};
 pub const ID: &str = "circle";
 pub const LABEL: &str = "Daire";
 
-/// Kinds a tangent circle may touch (the web's `pickEdge` filter).
+/// Kinds a tangent circle may touch.
 const TANGENT_KINDS: [&str; 7] = [
     "line", "polyline", "polygon", "arc", "circle", "xline", "ray",
 ];
 /// Segments of a previewed circle (the web's `tessellateCircle(…, 96)`).
 const PREVIEW_SEGMENTS: f64 = 96.0;
-/// A radius at or below this writes nothing (the web's `r > 1e-9`).
+/// A radius at or below this writes nothing.
 const TINY: f64 = 1e-9;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -102,7 +102,7 @@ pub struct Circle {
     /// Centre mode: the second input is a diameter (Çap).
     diameter: bool,
     /// What the session remembered and the project's units, as of the last
-    /// call: the prompt offers the last radius (the web's `lastRadius`).
+    /// call: the prompt offers the last radius.
     seen: Option<(Memory, Format)>,
 }
 
@@ -207,7 +207,7 @@ impl Circle {
     }
 
     /// A tangent pick: the nearest edge of the object under the pointer,
-    /// among the kinds a circle can touch (the web's `pickEdge`).
+    /// among the kinds a circle can touch.
     fn pick_tangent(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         let hit = cx
             .spatial
@@ -333,7 +333,7 @@ fn id_slot(id: f64) -> Option<kentos_domain::Slot> {
 }
 
 impl Tool for Circle {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -407,7 +407,7 @@ impl Tool for Circle {
         Flow::Stay
     }
 
-    /// No snaps while objects are picked for a tangent circle (the web's `snaps`).
+    /// No snaps while objects are picked for a tangent circle.
     fn snaps(&self) -> bool {
         !self.tangent_modes()
     }

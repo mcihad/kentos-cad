@@ -1,4 +1,4 @@
-//! The picture Lejant saves (the web's `savePng`): white paper, black ink,
+//! The picture Lejant saves: white paper, black ink,
 //! twice its size; where everything goes is `legend_layout`'s, held to
 //! `fixtures/style/v1/legend.json`. The symbols are drawn by the drawing's
 //! own styled pipelines (`thumbs.rs`), so the picture is what the map draws.

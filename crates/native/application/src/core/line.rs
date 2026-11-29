@@ -1,7 +1,5 @@
-//! `cad.line.create` v1 (docs/adr/0027): one straight line on a named layer,
-//! as one undo step. The desktop's handler over the native document; the
-//! web's is `apps/web/src/product/lineCreate.ts`. Both pass the shared cases
-//! in `fixtures/commands/v1/cad.line.create.json`.
+//! `cad.line.create` v1 (docs/adr/0027): one straight line on a named layer, as one undo step. The desktop's handler
+//! over the native document. It passes the shared cases in `fixtures/commands/v1/cad.line.create.json`.
 //!
 //! The line tool draws a chain and calls this once per segment: each segment
 //! is its own object and its own undo step, as the tool always wrote them.

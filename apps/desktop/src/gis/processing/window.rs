@@ -33,12 +33,12 @@ fn ev(e: Event) -> Message {
 
 /// The form's scrollable: scrolled to its end after a run that gave a table.
 pub const FORM: &str = "islem-formu";
-/// The window's size (the web's: 940 px wide, at most 660 tall).
+/// The window's size.
 const WIDTH: f32 = 940.0;
 const HEIGHT: f32 = 660.0;
 /// The right-hand panel and a field's control column.
 const SIDE: f32 = 300.0;
-/// The running run's bar (the web's `.ptool__progress`).
+/// The running run's bar.
 const PROGRESS: f32 = 140.0;
 
 impl App {
@@ -334,7 +334,7 @@ fn result(t: &super::dialog::ResultTable, chart: bool) -> Element<'_, Message> {
             cells().next().is_some() && cells().all(|c| number_cell(c))
         })
         .collect();
-    // Each column as wide as its widest text (the web's table sizes its columns so): the names in
+    // Each column as wide as its widest text: the names in
     // the interface's face, the figures in mono.
     let size = typography::caption();
     let widths: Vec<f32> = t
@@ -634,7 +634,7 @@ fn side<'a>(
                 );
             }
         }
-        // Model tasarımcısı on the model, or on a copy of a built-in one (the web's button, same words).
+        // Model tasarımcısı on the model, or on a copy of a built-in one.
         let edit = button(
             row![
                 icon(crate::icons::from_web(Some("edit"))).size(14.0),
@@ -669,7 +669,7 @@ fn side<'a>(
                 .style(style::container::bordered),
         );
     }
-    // Nerede çalışır (the web's plan, plan.rs): Otomatik and what it picks
+    // Nerede çalışır: Otomatik and what it picks
     // for these inputs now, then each place the tool names; places this
     // program does not have are coming.
     let (options, hint, current) = plan::targets_view(

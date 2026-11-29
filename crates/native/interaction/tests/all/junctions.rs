@@ -4,8 +4,7 @@
 //! `fixtures/interaction/v1/adjoin.kcad`: parcels 101 (−30..−10) and 103
 //! (10..30) between y 0 and 24, a 4 m transformer lot (−2..2, 10..14)
 //! between them on Parsel (the active layer), a road below them on Yol
-//! (y −8..0). Expected values are worked out by hand; the web's are
-//! `apps/web/src/tools/junctions.test.ts`, the shared trace
+//! (y −8..0). Expected values are worked out by hand; the shared trace is
 //! `fixtures/interaction/v1/junctions.json`.
 
 use crate::common;

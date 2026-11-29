@@ -1,4 +1,4 @@
-//! What the exchange windows share (the web's `ui/io/common.ts`): the
+//! What the exchange windows share: the
 //! picked file's line, labelled fields, summary lines, a report item as a
 //! sentence, object counts by kind and where the data lies.
 
@@ -98,7 +98,7 @@ pub fn field<'a, Message: 'a>(
     parts.into()
 }
 
-/// A check box with its text (the web's `checkField` without its label).
+/// A check box with its text.
 pub fn check<'a, Message: Clone + 'a>(
     checked: bool,
     words: impl iced::widget::text::IntoFragment<'a>,

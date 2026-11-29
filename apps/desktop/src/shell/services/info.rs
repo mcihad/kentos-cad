@@ -1,6 +1,6 @@
-//! Servis bilgisi (docs/adr/0208 §11; the web's `ui/bottom/serviceInfoRun.ts`): a
+//! Servis bilgisi (docs/adr/0208 §11): a
 //! point picked on the drawing, then every WMS layer shown is asked with
-//! GetFeatureInfo and every ArcGIS layer with `identify`, each with its
+//! GetFeatureInfo and every ArcGIS REST layer with `identify`, each with its
 //! connection's proof, off the window's thread. A small map of 101 pixels
 //! around the point is asked for, in the service's own system, so the
 //! answer does not depend on the view's size. The answers are listed in the
@@ -89,7 +89,7 @@ impl App {
         };
         let settings = doc.model.settings();
         let project = super::systems::ProjectSystem::of(settings);
-        // Each shown WMS or ArcGIS layer, its name, connection and the point in its system.
+        // Each shown WMS or ArcGIS REST layer, its name, connection and the point in its system.
         let mut jobs = Vec::new();
         for n in crate::style::scene::shown_layers(doc.model.layers().nodes()) {
             let Some(s) = &n.service else {

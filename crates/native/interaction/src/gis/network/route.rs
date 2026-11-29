@@ -1,4 +1,4 @@
-//! En kısa yol (docs/adr/0209 §5; the web's `tools/networkRouteTool.ts`):
+//! En kısa yol (docs/adr/0209 §5):
 //! stops clicked in turn; from the second on, the route through them shows,
 //! and the way from the last stop to the cursor follows the pointer (the
 //! last stop's search kept in the host's network thread, the way read from

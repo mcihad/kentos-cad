@@ -342,7 +342,7 @@ pub(crate) fn picture(layout: &Layout, t: &Tokens, w: u32, h: u32, k: f32) -> Op
                 let from = *start as usize * 2;
                 let to = (*start + *count) as usize * 2;
                 let pts = layout.points.get(from..to).unwrap_or_default();
-                // The surface's ring under every point first, then the points (the web's two passes).
+                // The surface's ring under every point first, then the points.
                 if *ring {
                     splat(&mut pix, pts, (r + 2.0) * k, k, ground, *alpha);
                 }

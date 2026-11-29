@@ -1,6 +1,5 @@
 //! Tabloyu düzenle's edits and Tabloyu güncelle's rule (docs/adr/0184 §5,
-//! §6), one for both platforms (the web through its WASM: `tableEdit`,
-//! `tableRefresh`). The independent reference is
+//! §6). The independent reference is
 //! scripts/fixtures/table_cases.py (fixtures/table/v1/cases.json, `edits`
 //! and `refresh`).
 //!
@@ -543,7 +542,7 @@ mod tests {
 
     /// The shared cases (fixtures/table/v1/cases.json `edits`, `refresh`),
     /// written by scripts/fixtures/table_cases.py from docs/adr/0184, not
-    /// from this code; the web runs them through WASM (model/ops/table.test.ts).
+    /// from this code.
     #[test]
     fn edits_and_refreshes_as_the_shared_cases_say() {
         let f = file();

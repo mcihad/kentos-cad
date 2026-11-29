@@ -8,7 +8,7 @@
 //! dependency: the plain determinant when its error bound proves the sign,
 //! otherwise more and more of the exact expansion until the sign is certain.
 //! Only +, − and × of float64 are used, never a fused multiply-add
-//! (`clippy.toml`), so native and WASM give the same bits. The error bounds
+//! (`clippy.toml`), so every platform give the same bits. The error bounds
 //! assume no underflow: coordinates are metres, far above 1e-150.
 
 use crate::api::Op;

@@ -1,7 +1,5 @@
-//! Nokta and Kot noktası: the web's `SurveyPointTool` (docs/adr/0152 §2–§3,
-//! `apps/web/src/tools/surveyPointTool.ts`) and its `PointTool` with an
-//! elevation (`askZ`, `apps/web/src/tools/drawTools.ts`) on their
-//! `PointInputTool` base, step for step (docs/adr/0032, 0057):
+//! Nokta and Kot noktası: the web's `SurveyPointTool` (docs/adr/0152 §2–§3) and its `PointTool` with an elevation
+//! (`askZ`) on their `PointInputTool` base, step for step (docs/adr/0032, 0057):
 //!
 //! - Nokta: every point, clicked (snaps, ortho and polar tracking applied)
 //!   or typed (the shared grammar, `#ad` included), writes one point object
@@ -59,7 +57,7 @@ pub const LABEL: &str = "Nokta";
 /// elevation is read with Kot oku (docs/adr/9335).
 pub const SPOT_ID: &str = "spot";
 pub const SPOT_LABEL: &str = "Kot noktası ekle";
-/// The layer spot elevations go on (the web's `LAYERS.spot`, the project template's).
+/// The layer spot elevations go on.
 pub const SPOT_LAYER: &str = "kot";
 /// Düzelt's undo step (docs/adr/0152 §3).
 pub const CORRECT_LABEL: &str = "Nokta düzelt";
@@ -101,7 +99,7 @@ impl Field {
 
 /// The text field asking Ad (A) or Kod (K) by the cursor (or the view's
 /// middle), the old value in it; an empty Enter answers with an empty text
-/// (the web's `askPointField`). Köşelere nokta asks them too: they are Nokta's (§5).
+///. Köşelere nokta asks them too: they are Nokta's (§5).
 pub(crate) fn ask_field(field: Field, near: Option<Vec2>, cx: &Context<'_>) -> ViewChange {
     let b = cx.view.visible();
     let at = near.unwrap_or(Vec2::new(
@@ -255,7 +253,7 @@ impl Point {
         self.stage = Stage::Points;
     }
 
-    /// Letter options (the web's `option`): A, K and Z where a place is
+    /// Letter options: A, K and Z where a place is
     /// asked; D and E in the question.
     fn option(&mut self, key: &str, cx: &mut Context<'_>) -> bool {
         match (&self.stage, key) {
@@ -482,7 +480,7 @@ fn refusal<T>(result: CommandResult<T>) -> Result<(), String> {
 
 impl Tool for Point {
     /// A point computed by the point calculator or named by `#ad`, as if
-    /// clicked (the web's `acceptPoint`): only where a place is asked.
+    /// clicked: only where a place is asked.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -606,7 +604,7 @@ impl Tool for Point {
         taken
     }
 
-    /// Ad's or Kod's field answers (the web's `askPointField`): a name given
+    /// Ad's or Kod's field answers: a name given
     /// anew is not taken back by Ctrl+Z.
     fn text_typed(&mut self, text: Option<&str>, cx: &mut Context<'_>) {
         let Stage::Field(field) = self.stage else {

@@ -223,7 +223,7 @@ pub fn scale_label(scale: f64) -> String {
     format!("1:{}", grouped(scale))
 }
 
-/// The project types as cards (the web's `workspacePicker`): the ones that
+/// The project types as cards: the ones that
 /// can be chosen, then, with `soon`, the announced ones, dimmed, with
 /// “Yakında”. `compact` leaves out what each is for (Proje ayarları) and the
 /// announced ones.
@@ -283,7 +283,7 @@ fn modes<'a, M: Clone + 'a>(
     out.into()
 }
 
-/// A titled group of a window (the web's `group`).
+/// A titled group of a window.
 fn group<'a, M: 'a>(title: &'a str, content: impl Into<Element<'a, M>>) -> Element<'a, M> {
     column![
         text(title)
@@ -295,7 +295,7 @@ fn group<'a, M: 'a>(title: &'a str, content: impl Into<Element<'a, M>>) -> Eleme
     .into()
 }
 
-/// A labelled row: the name and what it does on the left, the control on the right (the web's `settingRow`).
+/// A labelled row: the name and what it does on the left, the control on the right.
 fn setting<'a, M: 'a>(
     name: &'a str,
     hint: Option<&'a str>,

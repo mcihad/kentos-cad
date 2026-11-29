@@ -1,9 +1,6 @@
-//! The Leica GSI field book (docs/adr/0169 §1) against
-//! fixtures/field/v1/gsi.json (scripts/fixtures/field_gsi_cases.py, from
-//! Leica's description alone): GSI-8 and GSI-16 blocks, the stations with
-//! their coordinates and heights, the observations in the book's angle
-//! unit, the blocks not read with the same words. The web runs the same
-//! file through WASM (`apps/web/src/io/formats.wasm.test.ts`).
+//! The Leica GSI field book (docs/adr/0169 §1) against fixtures/field/v1/gsi.json (scripts/fixtures/field_gsi_cases.py,
+//! from Leica's description alone): GSI-8 and GSI-16 blocks, the stations with their coordinates and heights, the
+//! observations in the book's angle unit, the blocks not read with the same words.
 
 use kentos_contracts::FieldStation;
 use kentos_formats::field::gsi::{HORIZONTAL, TARGET, TURN, UNIT, VALUE, WORD, read};

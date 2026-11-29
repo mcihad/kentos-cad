@@ -1,4 +1,4 @@
-//! The stroke's look and the selection's box (the web's `svgStyleProps.ts`):
+//! The stroke's look and the selection's box:
 //! dash (presets scaled by the stroke width, or typed), line ends, corners
 //! and fill rule; X, Y, width and height of the selection (the proportions
 //! kept on request) and a turn by a typed angle.
@@ -293,6 +293,6 @@ pub(super) fn box_fields<'a>(ed: &SvgEditor, sel: &[Obj]) -> Element<'a, Message
     )
 }
 
-/// ↺ and ↻ as icons (the web wrote the glyphs).
+/// ↺ and ↻ as icons.
 const ROT_CCW: &str = r#"<path d="M5.5 7.5A5.5 5.5 0 1 1 4.5 11"/><path d="M5.5 3.5v4h4"/>"#;
 const ROT_CW: &str = r#"<path d="M14.5 7.5A5.5 5.5 0 1 0 15.5 11"/><path d="M14.5 3.5v4h-4"/>"#;

@@ -1,7 +1,6 @@
 //! Hızlı ölçü (docs/adr/0147 §7) through the session, over the native
 //! document: the selection first, then where the dimensions go or their
-//! distance typed, all in one step; as the web's
-//! `apps/web/src/tools/quickDimensionTool.test.ts` walks it. Values worked
+//! distance typed, all in one step. Values worked
 //! out by hand; what each edge gets is the core's, checked against the
 //! independent reference in the core's `tests/dimensions.rs`.
 

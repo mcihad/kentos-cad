@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Independent reference of Kauçuk levha's solution (docs/adr/0158 §2).
 
-Writes fixtures/fit/v1/rubber.json from the rules alone, with mpmath at 50
-digits and no KentOS code. Both platforms solve every case with the shared
-core (`ops::rubber`, WASM `rubberSheet`) and must find the same images of
-the probes and the same derivatives there, or the same reason there is no
-sheet.
+Writes fixtures/fit/v1/rubber.json from the rules alone, with mpmath at 50 digits and no KentOS code. Both platforms
+solve every case with the shared core (`ops::rubber`) and must find the same images of the probes and the same
+derivatives there, or the same reason there is no sheet.
 
 The rules:
 

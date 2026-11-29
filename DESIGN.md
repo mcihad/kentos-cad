@@ -2,7 +2,7 @@
 
 KentOS'un görsel dilini ve etkileşim kurallarını tanımlar. Mimari ve kod
 kuralları için [CLAUDE.md](CLAUDE.md) dosyasına bakın. Değerlerin tek kaynağı
-`apps/web/src/styles/tokens.css` dosyasıdır; bu belge o değerlerin **neden** öyle
+`apps/portal/src/styles/tokens.css` dosyasıdır (masaüstü kitinin jetonları aynı değerleri taşır); bu belge o değerlerin **neden** öyle
 olduğunu ve nasıl kullanılacağını anlatır.
 
 ---
@@ -140,7 +140,7 @@ Serin, kâğıt paftayı andıran griler. Krem ya da sıcak kâğıt tonu kullan
 | **Barlow** (varsayılan çizim yazı tipi) | Çizimin kendi yazıları: yazı nesneleri, ölçü değerleri, etiketler (üst katman). **Proje ayarları → Genel → Çizim yazı tipi** (`doc.settings.drawingFont`, projeyle kaydedilir; yeni projelerin varsayılanı Uygulama ayarları → Yeni projeler) ile klasik teknik çizim yazıları seçilir: Arimo (Arial ölçülerinde), Overpass (DIN/ISO), Quicksand (ince, yuvarlak uçlu; plotter yazısına benzer), Architects Daughter (mimari el yazısı), Courier Prime (daktilo), IBM Plex Mono. Veridir; arayüz yazı tipi seçimini izlemez. |
 | **IBM Plex Mono** (400, 500; `appearance.monoFont` ile JetBrains Mono) | Komut satırı girdisi, komut geçmişi, takma ad gösterimi (`PL`, `PARSEL`), kod ve işlem pencerelerindeki ifade alanı (komut gibi yazılır). Masaüstünde bir de **sütunda hizalanacak sayılar** (koordinat, ölçü, tablo değeri): Plus Jakarta Sans'ın rakamları orantılıdır, iced 0.14 `tnum` özelliğini açamaz ([ADR 0804](docs/adr/0804-one-control-height-cells-and-frames.md)). Adlar, sözcükler, kısayollar, sayaçlar ve tek başına duran sayı mono yazılmaz. |
 
-**Yazı tipleri uygulamayla gelir, CDN'den ya da internetten yüklenmez** (`apps/web/src/assets/fonts/<ad>/`, her birinin yanında SIL OFL 1.1 lisansı; `styles/fonts.css`). Yalnız Latin ve Latin Extended alt kümeleri vardır (ğ, ş, İ ikincisindedir); tarayıcı yalnız kullanılan yazı tipini indirir. Seçim kartında her yazı tipi kendisiyle yazılır (“Ağ Şı İ 123”). Arayüz yazı tipi çizim alanındaki işaretlere (kenet adı, ölçek çubuğu, kuzey oku) de uygulanır; çizimdeki yazı nesneleri, ölçü değerleri ve etiketler veridir, yazı tipi değişmez. Masaüstü aynı yüzleri web'in dosyalarından üretilmiş TrueType olarak taşır (`paket/fonts/cizim`, [ADR 0055](docs/adr/0055-desktop-drawing-text.md)).
+**Yazı tipleri uygulamayla gelir, CDN'den ya da internetten yüklenmez** (`paket/fonts/` ve portalın `apps/portal/src/assets/fonts/<ad>/`'i, her birinin yanında lisansı). Yalnız Latin ve Latin Extended alt kümeleri vardır (ğ, ş, İ ikincisindedir); tarayıcı yalnız kullanılan yazı tipini indirir. Seçim kartında her yazı tipi kendisiyle yazılır (“Ağ Şı İ 123”). Arayüz yazı tipi çizim alanındaki işaretlere (kenet adı, ölçek çubuğu, kuzey oku) de uygulanır; çizimdeki yazı nesneleri, ölçü değerleri ve etiketler veridir, yazı tipi değişmez. Masaüstü aynı yüzleri web'in dosyalarından üretilmiş TrueType olarak taşır (`paket/fonts/cizim`, [ADR 0055](docs/adr/0055-desktop-drawing-text.md)).
 
 Rakamlar her yerde **tabular** (`.num` sınıfı ya da `font-variant-numeric: tabular-nums`) yazılır, böylece koordinatlar imleç hareket ederken titremez.
 
@@ -457,7 +457,7 @@ Uygulama bir şeyi yapmadan önce sorduğunda **tek yol budur** (`ui/widgets/con
 
 ### 7.10.1 Yeni proje sihirbazı
 
-[ADR 0165](docs/adr/0165-project-types-cad-gis.md) §3; web `ui/settings/NewProjectWizard.ts`, kuralları `model/newProjectWizard.ts` (masaüstünün eşi `fixtures/project/v1/wizard.json`'la tutulur).
+[ADR 0165](docs/adr/0165-project-types-cad-gis.md) §3; kuralları `fixtures/project/v1/wizard.json`'la tutulur.
 
 - **Yerleşim:** 1040 px genişlik, sabit yükseklik (704 px × yazı ölçeği; adım değişince pencere zıplamaz). Solda adım rayı (236 px, panel başlığı zemini): her adımda 26 px'lik daire içinde numara (geçilmişse amber onay), adın altında o adımda seçilen (üçüncül renk, tek satır, sığmazsa üç nokta); etkin adımda 3 px amber çubuk ve dolu amber daire. Raydaki adıma tıklamak oraya gider. Sağda sayfa: başlık (`--fs-xl`), bir satırlık açıklama, gruplar; sığmazsa yalnız sayfa kayar.
 - **Alt çubuk:** solda hayalet “Geri” (ilk adımda yok), sağda “Vazgeç” ve birincil “İleri”; son adımda birincil “Oluştur”. İlerlenemezse neden alt çubukta kırmızı yazılır.
@@ -528,7 +528,7 @@ Uygulama bir şeyi yapmadan önce sorduğunda **tek yol budur** (`ui/widgets/con
 
 ### 7.16 İfade oluşturucu
 
-İfade alan her alanın yanındaki **ε** düğmesi (simge düğmesi, ipucu “İfade oluşturucu…”) açar; QGIS'in ifade penceresinin karşılığıdır. Açıldığı pencerenin üstünde durur (`Dialog` `stack`). Web `ui/expression/`, masaüstü `apps/desktop/src/expression/`; iki platformun dil hizmetleri tek çekirdektir (`kentos_expression::editor`, [ADR 0100](docs/adr/0100-expression-engine.md) §5).
+İfade alan her alanın yanındaki **ε** düğmesi (simge düğmesi, ipucu “İfade oluşturucu…”) açar; QGIS'in ifade penceresinin karşılığıdır. Açıldığı pencerenin üstünde durur (`Dialog` `stack`). Masaüstü `apps/desktop/src/gis/expression/`; iki platformun dil hizmetleri tek çekirdektir (`kentos_expression::editor`, [ADR 0100](docs/adr/0100-expression-engine.md) §5).
 
 - **Pencere:** 1180 px (yazı ölçeğiyle), 720 px yükseklik; başlık “İfade oluşturucu · <alanın adı>”. Üç sütun: solda düzenleyici, ortada ağaç (248), sağda yardım (300). Yan sütunlar `--c-panel-head`, düzenleyici alan tonunda; sütunlar ince çizgiyle ayrılır.
 - **İşleç düğmeleri** düzenleyicinin üstünde tek sırada: `=` `!=` `<` `>` `+` `-` `*` `/` `^` `||` `(` `)` ve `ve` `veya` `değil` (sözcükler anahtar sözcük renginde). Tıklamak imlecin yerine ekler; işleç iki yanında birer boşlukla gelir, orada zaten boşluk varsa ikilenmez. Düğme odağı almaz, düzenleyicinin seçimi kalır.
@@ -553,7 +553,7 @@ Uygulama bir şeyi yapmadan önce sorduğunda **tek yol budur** (`ui/widgets/con
 
 ### 7.17 İstatistik ve Grafik
 
-Alt panelin iki sekmesi ([ADR 0227](docs/adr/0227-charts-and-field-statistics.md)); açılınca panel en az 300 px'tir. Web `ui/bottom/StatisticsPanel.ts`, `ChartPanel.ts`, `styles/charts.css`; masaüstü `apps/desktop/src/statistics/`, `charts/`. İki platform çekirdeğin aynı çizim listesini çizer.
+Alt panelin iki sekmesi ([ADR 0227](docs/adr/0227-charts-and-field-statistics.md)); açılınca panel en az 300 px'tir. Masaüstü `apps/desktop/src/gis/statistics/`, `charts/`; çekirdeğin çizim listesini çizer.
 
 - **İstatistik:** üst çubukta Katman ▾ (220 px; liste katmanları nesne sayılarıyla, kutu katmanın yolunu gösterir), Göster ▾ (150 px), sayaç “63 nesne” (ikincil); sağda simgeli ikincil Grafik ve Panoya kopyala. Solda özet tablo: Alan (yarı kalın), Tür (ikincil), Dolu … Toplam sağa dayalı ve tabular; henüz sayılmamış satırda “…”; geometriden gelen satırın ipucu “Geometriden”; seçili satır vurgu zemininde. Sağda 320 px ayrıntı (panel zemini, solunda çizgi): alanın adı (`--fs-md`, 600) ve türü (üçüncül), istatistikler iki sütunda (ad ikincil, değer sağda), ince çizgi, “Değerler” (xs, 600, ikincil), değer satırları (24 px: değer, sayı, “%57.1” üçüncül; üzerine gelince hafif zemin; (uymayan) ve (boş) eğik ve üçüncül), “+k değer daha”, notlar ⚠ ile.
 - **Grafik:** üst çubukta türün altı simgeli parçalı düğmesi (30 px parçalar; adı ve ne yaptığı ipucunda), sağda Grafik | Tablo, Panoya kopyala, Kaydet ▾ (PNG resmi (2×), SVG çizimi). Solda 260 px ayarlar sütunu (panel zemini): Kaynak, Göster, türün ayarları; her ayarın adı üstte (xs, ikincil), listesi tam genişlikte; kullanılamayan liste değeriyle sönük; açma/kapama ayarları anahtar (web'de onay kutusu); en altta notlar ⚠ ile (xs, ikincil). Sağda grafik panel zemininde; Tablo görünümünde başlıklı tablo, sayılar sağa dayalı, sütunlar genişliği paylaşır.

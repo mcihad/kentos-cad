@@ -1,4 +1,4 @@
-//! Ulaşılmazlık kutbu (the web's `pole.ts`; docs/adr/0219 §6): each area's
+//! Ulaşılmazlık kutbu (docs/adr/0219 §6): each area's
 //! point farthest from its edges, holes too, within the precision; the
 //! part's whose pole is farthest in a multi-part area, a circle's centre.
 

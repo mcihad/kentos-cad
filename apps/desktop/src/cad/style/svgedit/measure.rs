@@ -1,4 +1,4 @@
-//! The measure tool (M) of the SVG editor (the web's `svgMeasure.ts`):
+//! The measure tool (M) of the SVG editor:
 //! between two snapped points (drag, or click and click) it shows the
 //! distance and the angle, in drawing units and in millimetres at the
 //! symbol's size (Belge özellikleri's width in mm). With nothing being

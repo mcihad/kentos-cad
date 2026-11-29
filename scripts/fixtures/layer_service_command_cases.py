@@ -1,7 +1,7 @@
 """Writes fixtures/commands/v1/cad.layers.service.json: the shared cases of `cad.layers.service` v1 (docs/adr/0208 §15),
 their expectations built here from the contract's rules (crates/shared/commands/src/core/cad_layers.rs: the checks and
-their order, the codes, the paths and the words; where a node goes; the step's name), without KentOS code. The web
-(apps/web/src/product/fixtures.test.ts) and the desktop (crates/native/application/tests/all/fixtures.rs) run them.
+their order, the codes, the paths and the words; where a node goes; the step's name), without KentOS code. The desktop
+(crates/native/application/tests/all/fixtures.rs) runs them.
 
     python3 scripts/fixtures/layer_service_command_cases.py           # writes the file
     python3 scripts/fixtures/layer_service_command_cases.py --check   # compares it with the one on disk

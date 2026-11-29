@@ -314,8 +314,7 @@ fn esc_and_vazgec_close_a_form_but_not_while_it_waits() {
     );
 }
 
-/// The forms as the web's reference pictures show them (form-* in
-/// apps/web/scripts/e2e/out/shots/cloud): Proje bilgileri, Kopyasını
+/// The forms: Proje bilgileri, Kopyasını
 /// oluştur, PostGIS'e aktar and Dosya projesine çevir, dark and light, at
 /// 1440×900 and 1100×650. Not run by default:
 /// `cargo test -p kentos-desktop cloud::catalog_forms_tests::screens -- --ignored --nocapture`.

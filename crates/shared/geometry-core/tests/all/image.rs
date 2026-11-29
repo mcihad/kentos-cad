@@ -1,7 +1,7 @@
 //! Resim nesnesi (docs/adr/0192 §5) against the independent reference in
 //! `fixtures/image/v1/cases.json` (`scripts/fixtures/image_cases.py`, exact
-//! fractions, no KentOS code), through the op table as the web calls it
-//! (`apps/web/src/tools/image.wasm.test.ts`): Resim ekle's frame from two
+//! fractions, no KentOS code), through the op table:
+//! Resim ekle's frame from two
 //! points, Resmi kırp's boundary in the picture's own fractions.
 
 use kentos_geometry_core::api::run_named;

@@ -1,4 +1,4 @@
-//! Dosya → Proje ayarları (the web's `ui/settings/ProjectSettingsDialog.ts`):
+//! Dosya → Proje ayarları:
 //! stored in the project file, shared by everyone who opens it. The window
 //! works on a draft: Kaydet assigns it (an edit, not an undo step), Vazgeç
 //! leaves the drawing as it was. A new coordinate system is assigned, never
@@ -855,7 +855,7 @@ impl App {
         }
     }
 
-    /// Kaydet: the draft goes into the drawing (the web's `onSave`). A local
+    /// Kaydet: the draft goes into the drawing. A local
     /// project's unit changing with a drawing in it is asked about first
     /// (`unit`: the answer, docs/adr/0256 §2) and written by `cad.units.change`.
     fn save_project_settings(&mut self, unit: Option<kentos_commands::UnitGeometry>) {
@@ -1578,7 +1578,7 @@ fn custom_context(
 
 /// İkinci koordinat sistemi (docs/adr/0167 §1): the registry's systems but
 /// the project's own, grouped by datum, the project's second definition
-/// (docs/adr/0168 §1) and Yok (the web's `secondGroup`); Özel sistem… under
+/// (docs/adr/0168 §1) and Yok; Özel sistem… under
 /// the list defines one, Düzenle beside it edits the one chosen. Its values
 /// show beside the project's in the status bar and Koordinat oku; the
 /// drawing is not transformed.

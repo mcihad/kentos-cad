@@ -4,10 +4,10 @@
 use super::*;
 
 impl App {
-    /// The command line (the web's `CommandLine`): one row, the history is the
+    /// The command line: one row, the history is the
     /// bottom panel's (bottom.rs); its Geçmiş button opens and closes the panel.
     /// Built at its own width: options it has no room for go into its “Diğer”
-    /// chip (the web's `CommandLine.fit`).
+    /// chip.
     pub(crate) fn command_line(&self) -> Element<'_, Message> {
         let line = container(iced::widget::responsive(move |size| {
             self.command_line_at(size.width)
@@ -100,7 +100,7 @@ impl App {
                     },
                 )
             })
-            // Nokta hesabı while the command waits for a point and the strip is off (the web's stripParts).
+            // Nokta hesabı while the command waits for a point and the strip is off.
             .map(|prompt| {
                 if !self.command_bar && self.session.can_calc_point() {
                     prompt
@@ -114,7 +114,7 @@ impl App {
                     prompt
                 }
             })
-            // The one-shot snap waits for the next click; its × drops it (the web's stripParts).
+            // The one-shot snap waits for the next click; its × drops it.
             .map(|prompt| match self.snap_once() {
                 Some(kind) => prompt
                     .option(
@@ -282,7 +282,7 @@ impl App {
                 .tip("Seçili nesne sayısı; Esc seçimi kaldırır"),
             );
         }
-        // The drafting aids (the web's `status__toggles`): a lamp each, lit while on.
+        // The drafting aids: a lamp each, lit while on.
         bar = bar.separator();
         if fit >= 8 {
             bar = bar.push(
@@ -364,7 +364,7 @@ impl App {
             }
             bar = bar.separator().push(self.mode_cell(fit < 6));
             if fit < 2 {
-                // Clicked, Proje ayarları on its coordinate system page (the web's cell); the second
+                // Clicked, Proje ayarları on its coordinate system page; the second
                 // system on its right-click menu where the program has one (docs/adr/0167 §1, module_surfaces.rs).
                 let second = if self.shows_cell(crate::module_surfaces::Cell::SecondCrs) {
                     "; ikinci sistem sağ tık menüsünde"
@@ -484,7 +484,7 @@ impl App {
         toggle.into()
     }
 
-    /// The Çakışma cell's menu (the web's `overlapMenu`): the three modes,
+    /// The Çakışma cell's menu: the three modes,
     /// and Seçili katmanlarda önle's layers with their swatches, a hidden
     /// one said so (its areas do not count while it is hidden). Ticking a
     /// layer puts the mode on Seçili katmanlarda önle.

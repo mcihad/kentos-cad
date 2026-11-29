@@ -20,7 +20,7 @@ use serde_json::{Value, json};
 use super::local_time::{self, Zone};
 use super::words::epoch;
 
-// ── The window's words (the web's `SHARE_TEXTS`) ─────────────────────────
+// ── The window's words ─────────────────────────
 
 pub(crate) const TITLE: &str = "Projeyi paylaş";
 pub(crate) const TAB_PEOPLE: &str = "Kişiler";
@@ -368,7 +368,7 @@ pub(crate) struct PeopleView {
 }
 
 /// The people as Kişiler lists them: the owner first, then by name in
-/// Turkish order (the web's `personRows` and `peopleView`).
+/// Turkish order.
 pub(crate) fn people_view(
     list: &ProjectAccessList,
     me: &str,

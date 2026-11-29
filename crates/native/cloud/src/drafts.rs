@@ -7,7 +7,7 @@
 //!   a crash leaves the old draft or the new one, never half of one.
 //! - **Never lost:** a draft that cannot be read, or that belongs to another
 //!   account, is not removed or overwritten: it is kept aside as it was
-//!   (`<name>#unreadable-<ms>.json`, as the web keeps it) and the caller is
+//!   (`<name>#unreadable-<ms>.json`) and the caller is
 //!   told, before a new draft takes its place.
 //! - It holds drawing data only: no session, password or address beyond the
 //!   server's name in its folder (TODOS.md SYNC-13).

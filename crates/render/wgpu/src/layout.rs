@@ -95,7 +95,7 @@ pub struct MarkerInstance {
     pub shape: u32,
 }
 
-/// The mark a point layer draws (`PointSymbol`; the web's point symbols).
+/// The mark a point layer draws (`PointSymbol`).
 pub mod marker_shape {
     pub const RING: u32 = 0;
     pub const CROSS: u32 = 1;

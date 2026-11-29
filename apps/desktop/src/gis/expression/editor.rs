@@ -128,7 +128,7 @@ fn keys(kp: KeyPress, list: bool) -> Option<Binding<Message>> {
             _ => {}
         }
     } else if named == Some(Named::Escape) {
-        // Esc in the editor is the window's Vazgeç (the web's), not the editor's unfocus.
+        // Esc in the editor is the window's Vazgeç, not the editor's unfocus.
         return custom(Event::Cancel);
     }
     Binding::from_key_press(kp)

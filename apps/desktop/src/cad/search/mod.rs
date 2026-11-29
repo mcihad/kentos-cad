@@ -70,7 +70,7 @@ pub(crate) const SEARCH_FIELD: &str = "search-box";
 pub const LIMIT: usize = 5000;
 
 /// The panel's height Veride ara opens it to when it is shorter (logical
-/// pixels, the web's `SEARCH_PANEL_HEIGHT`): the bar takes two lines and the
+/// pixels): the bar takes two lines and the
 /// rows want room.
 pub const PANEL_HEIGHT: f64 = 280.0;
 
@@ -83,7 +83,7 @@ pub const COLUMNS: [(&str, Option<&str>); 5] = [
     ("Değer", Some("value")),
 ];
 
-/// The panel's words (the web's `SEARCH_TEXTS`).
+/// The panel's words.
 pub mod texts {
     pub const SEARCH: &str = "Veride ara";
     pub const PLACEHOLDER: &str = "Ara: öznitelik, yazı, ad, blok adı — ya da Y,X";
@@ -247,7 +247,7 @@ impl Default for SearchPanel {
 }
 
 /// A header click: ascending, then descending, then the drawing's order;
-/// Sıra is the drawing's order (the web's `nextSort`).
+/// Sıra is the drawing's order.
 pub fn next_sort(
     sort: Option<&'static str>,
     descending: bool,
@@ -261,7 +261,7 @@ pub fn next_sort(
 }
 
 /// A row's Alan: the field that answered, an attribute by its name, “+n”
-/// for the others that answer too (the web's `fieldCell`).
+/// for the others that answer too.
 pub fn field_cell(row: &kentos_geometry_core::ops::data_search::Row) -> String {
     let name = match row.field {
         "label" => texts::LABEL_FIELD,
@@ -277,7 +277,7 @@ pub fn field_cell(row: &kentos_geometry_core::ops::data_search::Row) -> String {
 }
 
 /// The count line: how many objects answer, and how many are listed when
-/// the list is cut (the web's `countText`).
+/// the list is cut.
 pub fn count_text(listed: usize, total: usize) -> String {
     if listed < total {
         format!("{listed} / {total} sonuç")

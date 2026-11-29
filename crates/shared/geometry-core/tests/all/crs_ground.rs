@@ -8,7 +8,7 @@
 //! move for one ulp in each of its coordinates), a measure's scale as its
 //! values allow; none where the reference has none. The ops the web calls
 //! run the same cases through the call table, and their answers are frozen
-//! in `ground-answers.json`, which the web's WASM must give bit for bit.
+//! in `ground-answers.json`.
 
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]
@@ -276,11 +276,9 @@ fn calls(file: &Value) -> Vec<(&'static str, Value)> {
     out
 }
 
-/// The ops' answers to every case, frozen in
-/// `fixtures/geodesy/v1/ground-answers.json`: the web's WASM must give the
-/// same bits (`apps/web/src/wasm/crsGround.wasm.test.ts`; geodesics through
-/// the libm copy of GeographicLib, docs/adr/0171). `KENTOS_WRITE_GROUND=1`
-/// writes them anew; read the difference.
+/// The ops' answers to every case, frozen in `fixtures/geodesy/v1/ground-answers.json`, bit for bit (geodesics
+/// through the libm copy of GeographicLib, docs/adr/0171). `KENTOS_WRITE_GROUND=1` writes them
+/// anew; read the difference.
 #[test]
 fn the_answers_are_frozen_for_every_target() {
     let file = fixture();

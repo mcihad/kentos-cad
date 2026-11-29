@@ -121,7 +121,7 @@ enum Kind {
     Elevation,
 }
 
-/// A baseline level is this many times the base's value height (AutoCAD's DIMDLI, docs/adr/0140).
+/// A baseline level is this many times the base's value height (docs/adr/0140).
 pub const LEVEL_TEXT_HEIGHTS: f64 = 3.0;
 
 impl Kind {
@@ -166,7 +166,7 @@ impl Kind {
         }
     }
 
-    /// The style as the drawing keeps it; none for aligned (the web leaves it out).
+    /// The style as the drawing keeps it; none for aligned.
     fn contract(self) -> Option<DimensionStyle> {
         match self {
             Kind::Aligned => None,
@@ -629,7 +629,7 @@ fn check(doc: &Document, input: &DimensionsCreate) -> Result<Measured, Stop> {
         }
         _ => (None, None),
     };
-    // Zincir and Baz take their base's style, look and height unless a style is named (AutoCAD's DIMCONTINUEMODE 1).
+    // Zincir and Baz take their base's style, look and height unless a style is named.
     let base = match &edges {
         Edges::Base(b) => Some(&b.0),
         _ => None,

@@ -1,4 +1,4 @@
-//! Resmi kırp (docs/adr/0192 §5, 0622 §9; the web's `tools/imageClipTool.ts`): a picture's edge is clicked; its
+//! Resmi kırp (docs/adr/0192 §5, 0622 §9): a picture's edge is clicked; its
 //! boundary is drawn as a rectangle by two corners (Dikdörtgen, D) or as a polygon by its corners and Enter (Çokgen,
 //! Ç); Kaldır (K) takes the clip away. What is drawn goes to `cad.images.clip`, which cuts it to the picture in the
 //! picture's own fractions and writes one step “Resmi kırp”, the picture in its place; the tool waits for the next

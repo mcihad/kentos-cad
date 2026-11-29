@@ -9,7 +9,7 @@ and a hatch's region.
 Writes fixtures/hatch/v1/cases.json. The rules are written here from the ADR
 on their own, not from an implementation's output; the geometry core
 (crates/shared/geometry-core, `geom::hatch_pattern` and `ops::hatch_region`,
-natively and through WASM: `hatchPatterns`, `hatchPaints`,
+on every platform: `hatchPatterns`, `hatchPaints`,
 `hatchPatternPieces`, `hatchRegion`) is held to them.
 
 - Library (§2): the patterns' families in paper millimetres, unturned; e is

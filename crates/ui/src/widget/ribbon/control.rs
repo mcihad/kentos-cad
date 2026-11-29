@@ -321,7 +321,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         }
     }
 
-    /// Where a key tip sits on the button (the web's `KeyTips.badge`): a
+    /// Where a key tip sits on the button: a
     /// large one's bottom, a small one's icon.
     fn place(&self, form: Form) -> Place {
         match form {

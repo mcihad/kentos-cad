@@ -1,5 +1,5 @@
 //! A throwaway database for the cloud end-to-end test (`KENTOS_E2E_DB=scratch
-//! pnpm e2e:cloud`, apps/web/scripts/e2e/cloud.mjs): a new
+//! pnpm e2e:cloud`): a new
 //! `kentos_cad_test_*` database with every migration of this build applied
 //! (as the server tests make them, `kentos_postgres::testing`) and the
 //! development accounts of `kentosd dev-seed` (organisation `ornek-buro`;

@@ -138,8 +138,8 @@ pub enum Icon {
     StepBack,
     StepForward,
     Legend,
-    /// Web uygulamasının 20×20'lik çizgi ikonlarından biri, SVG metniyle
-    /// (apps/web/src/ui/icons.ts; masaüstü onları envanterden alır). Web'in
+    /// Web uygulamasının 20×20'lik çizgi ikonlarından biri, SVG metniyle.
+    /// Web'in
     /// çizdiği gibi çizilir: 1,4 birim çizgi, yuvarlak uçlar, tutamaçlar dolu.
     Svg(&'static str),
 }

@@ -1,5 +1,5 @@
-//! Veri aktar (the web's `builtin/transfer.ts`; docs/adr/0216): a source's rows (another layer's objects, or a CSV, TXT
-//! or Excel file's rows) go into the target layer's objects whose key matches, through a field map (each target field's
+//! Veri aktar (docs/adr/0216): a source's rows (another layer's objects, or a CSV, TXT
+//! or XLSX file's rows) go into the target layer's objects whose key matches, through a field map (each target field's
 //! source column or default), typed fields by their rules; optionally the source objects' geometry, and the rows no
 //! object took as new objects. A report says what happened to each object and row; Yalnız raporla changes nothing. Keys
 //! match as Anahtarla birleştir's (`ops::statistics::join_plan`). One undo step.

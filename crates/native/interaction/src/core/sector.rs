@@ -81,7 +81,7 @@ impl Sector {
         self.d.pts.first().copied()
     }
 
-    /// A point given, clicked or computed (the web's `accept`).
+    /// A point given, clicked or computed.
     fn accept(&mut self, p: Vec2, cx: &mut Context<'_>) {
         self.format = cx.format();
         let Some(c) = self.centre() else {

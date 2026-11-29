@@ -1,4 +1,4 @@
-//! Küçükleri komşuya kat (the web's `eliminate.ts`; docs/adr/0221 §7): small
+//! Küçükleri komşuya kat (docs/adr/0221 §7): small
 //! areas joined to the large neighbour they share the longest boundary
 //! with, or the largest; the report says each joining.
 

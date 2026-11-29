@@ -929,7 +929,7 @@ fn write_properties(doc: &mut Document, changes: Vec<EntityEdit>) -> Vec<String>
 
 /// The leaders in `slots`, each changed by `change` (none: it has the value
 /// already and is left out), in one step “Değiştir” (Öznitelikler's Kılavuz
-/// rows, docs/adr/0146 §7; the web's `leaderRows`); what to say: the
+/// rows, docs/adr/0146 §7); what to say: the
 /// command's refusal.
 pub fn change_leaders(
     doc: &mut Document,
@@ -948,7 +948,7 @@ pub fn change_leaders(
 
 /// The dimensions in `slots`, each changed by `change` (none: it has the
 /// value already and is left out), in one step “Değiştir” (Öznitelikler's
-/// Ölçü rows, docs/adr/0147 §7; the web's `dimensionRows`); what to say: the
+/// Ölçü rows, docs/adr/0147 §7); what to say: the
 /// command's refusal.
 pub fn change_dimensions(
     doc: &mut Document,

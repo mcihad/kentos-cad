@@ -347,7 +347,7 @@ impl App {
                         based_on,
                     });
                 } else {
-                    // The save cell says it until the next Kaydet (the web's `error`, `deleted`, `revoked`).
+                    // The save cell says it until the next Kaydet.
                     let state = if failure.deleted() {
                         FileState::Deleted
                     } else if failure.code == "forbidden" {

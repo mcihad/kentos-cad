@@ -1,8 +1,6 @@
-//! `cad.layers.time` v1 (docs/adr/0210 §11): a layer's time setting written,
-//! or taken away, as one undo step “Zaman ayarları”; a layer that already has
-//! it as given is left as it is. The desktop's handler over the native
-//! document; the web's is `apps/web/src/product/layersTime.ts`. Both pass the
-//! shared cases in `fixtures/commands/v1/cad.layers.time.json`.
+//! `cad.layers.time` v1 (docs/adr/0210 §11): a layer's time setting written, or taken away, as one undo step “Zaman
+//! ayarları”; a layer that already has it as given is left as it is. The desktop's handler over the native document. It
+//! passes the shared cases in `fixtures/commands/v1/cad.layers.time.json`.
 //!
 //! The checks, in the contract's order: the setting's rules; the expected
 //! revision; the layer is the drawing's, a layer, not drawn from a service.

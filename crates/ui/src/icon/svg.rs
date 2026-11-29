@@ -1,4 +1,4 @@
-//! Web uygulamasının 20×20'lik çizgi ikonları (apps/web/src/ui/icons.ts),
+//! Web uygulamasının 20×20'lik çizgi ikonları,
 //! SVG metinlerinden çizilir: o setin kullandığı alt küme. `path` (M, L, H,
 //! V, C, S, Q, T, A, Z; büyük ve küçük harf), köşesi yuvarlatılabilen `rect`,
 //! `circle`, `rotate()` ile döndürülebilen `ellipse`; `fill="currentColor"`
@@ -57,8 +57,7 @@ pub(super) struct Shape {
     pub paint: Paint,
 }
 
-/// Draws `markup` filling the frame. `weight` fixes the stroke in pixels
-/// (the web's large ribbon icons: `vector-effect: non-scaling-stroke`).
+/// Draws `markup` filling the frame. `weight` fixes the stroke in pixels.
 pub(super) fn draw(
     frame: &mut impl Surface,
     markup: &str,

@@ -1,4 +1,4 @@
-//! What Öznitelikler shows, as data (the web's `PropertiesPanel.ts`): the
+//! What Öznitelikler shows, as data: the
 //! summary over the grid, the header's meta, and the sections and rows for
 //! no selection, one object and several, each row with its editor. The view
 //! draws them (`properties::view`); the edits come back as `Event`s.
@@ -44,7 +44,7 @@ use crate::document::Document;
 use crate::selecting::kind_title;
 pub(super) use dimension::is_y_axis;
 
-/// The colours the panel offers (the web's `DRAW_COLORS`, fields.ts).
+/// The colours the panel offers.
 use crate::ribbon_panels::{DRAW_COLORS, LINE_WEIGHTS, weight_text as weight_label};
 
 /// The panel's content.
@@ -303,7 +303,7 @@ impl Row {
     }
 }
 
-/// A layer's path from the top of the tree: `Yapılar / Bina` (the web's `layers.path`).
+/// A layer's path from the top of the tree: `Yapılar / Bina`.
 pub(crate) fn layer_path(layers: &LayerTree, id: &str) -> String {
     let mut names = Vec::new();
     let mut at = layers.get(id);
@@ -417,7 +417,7 @@ pub(crate) fn panel(
             }
         }
         many => {
-            // Kinds in the order first met, lower case (the web's summary).
+            // Kinds in the order first met, lower case.
             let mut kinds: Vec<(&'static str, usize)> = Vec::new();
             for e in many {
                 let title = kind_title(e.kind());

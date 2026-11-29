@@ -1,6 +1,6 @@
 //! A text's editing rules (docs/adr/0145 §3): Artır's next number and Bul ve
-//! değiştir's matching, with or without wildcards. Both platforms call these
-//! (the web through WASM); fixtures/text/v1 holds them to the independent
+//! değiştir's matching, with or without wildcards. Both platforms call these;
+//! fixtures/text/v1 holds them to the independent
 //! reference (scripts/fixtures/text_cases.py).
 
 /// Scalar-indexed edits may replace complete visible characters, never detach

@@ -804,8 +804,7 @@ mod tests {
         }
     }
 
-    /// A text read as the shared cases say (the web reads the same file,
-    /// `wasm/definitionText.wasm.test.ts`): the definition, the registry's
+    /// A text read as the shared cases say: the definition, the registry's
     /// system it is and what its datum shares with the registry, or why not.
     #[test]
     fn texts_read_as_the_shared_cases() {
@@ -843,8 +842,7 @@ mod tests {
         }
     }
 
-    /// The common points' plane as the shared cases say (the web reads the
-    /// same file, `wasm/definitionFit.wasm.test.ts`): within the file's
+    /// The common points' plane as the shared cases say: within the file's
     /// tolerances, or the same words.
     #[test]
     fn the_common_points_give_the_shared_cases_plane() {

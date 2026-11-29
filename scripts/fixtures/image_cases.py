@@ -14,10 +14,8 @@ tools' computations, written from the ADR's rules without KentOS code.
   lowest). A boundary that leaves nothing of the picture (no area) is
   refused.
 
-An unturned frame's fractions are exact fractions here, and the cut with
-them; a turned frame's are within 1e-12. The core runs the cases natively
-and through WASM (crates/shared/geometry-core/tests/all/image.rs,
-apps/web/src/tools/image.wasm.test.ts).
+An unturned frame's fractions are exact fractions here, and the cut with them; a turned frame's are within 1e-12. The
+core runs the cases on every platform (crates/shared/geometry-core/tests/all/image.rs).
 
     python3 scripts/fixtures/image_cases.py          # write
     python3 scripts/fixtures/image_cases.py --check  # compare

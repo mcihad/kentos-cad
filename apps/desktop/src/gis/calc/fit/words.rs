@@ -1,4 +1,4 @@
-//! Vektör oturtma's words (the web's `FitDialog.ts`): the summary under
+//! Vektör oturtma's words: the summary under
 //! the table (or under Parametrelerle's fields), the parameters in words,
 //! the report, the kinds' names and hints, and the reasons there is no
 //! solution.
@@ -40,7 +40,7 @@ impl Form {
         }
     }
 
-    /// The summary under the table (the web's `solvePoints`' lines).
+    /// The summary under the table.
     fn points_summary(&self, format: &Format) -> Vec<(Line, String)> {
         if self.kind == Kind::Rubber {
             let Some(links) = &self.links else {
@@ -98,7 +98,7 @@ impl Form {
         lines
     }
 
-    /// Kauçuk levha's report (the web's `reportRubber`): the method, the
+    /// Kauçuk levha's report: the method, the
     /// pairs with their local corrections, the links and Helmert's numbers.
     pub(super) fn rubber_report(&self, format: &Format) -> Vec<Vec<String>> {
         let rows = self
@@ -122,7 +122,7 @@ impl Form {
         )
     }
 
-    /// The control points' report (the web's `report`): the transform, the
+    /// The control points' report: the transform, the
     /// pairs with their residuals, m0 and the parameters, tab-separated.
     pub(super) fn points_report(&self, format: &Format) -> Vec<Vec<String>> {
         let strings = |words: &[&str]| words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>();
@@ -168,7 +168,7 @@ impl Form {
     }
 }
 
-/// The parameters in words (the web's `parameters`): Helmert's scale and
+/// The parameters in words: Helmert's scale and
 /// turn (Kauçuk levha's too: its table is solved by Helmert), the affine's
 /// scales, turn and shear, the projective's numbers. The
 /// affine's scales by the surveyor's axes (CLAUDE.md §5): Y is east (the

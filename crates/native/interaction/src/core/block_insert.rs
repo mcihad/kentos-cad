@@ -1,4 +1,4 @@
-//! Blok ekle: the web's `BlockInsertTool` (`apps/web/src/tools/blockTools.ts`)
+//! Blok ekle: the web's `BlockInsertTool`
 //! on its `PointInputTool` base, step for step (docs/adr/0144 §6):
 //!
 //! - without a block in the drawing the tool says so and leaves;
@@ -763,7 +763,7 @@ impl BlockInsert {
 }
 
 impl Tool for BlockInsert {
-    /// A point computed by the point calculator, as if clicked (the web's `acceptPoint`).
+    /// A point computed by the point calculator, as if clicked.
     fn accepts_points(&self) -> bool {
         true
     }
@@ -905,7 +905,7 @@ impl Tool for BlockInsert {
         done
     }
 
-    /// It never holds a point: a confirm leaves (the web's `PointInputTool.confirm`).
+    /// It never holds a point: a confirm leaves.
     fn confirm(&mut self, _cx: &mut Context<'_>) -> Flow {
         Flow::Exit
     }

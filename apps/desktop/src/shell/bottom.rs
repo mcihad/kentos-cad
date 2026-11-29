@@ -1,4 +1,4 @@
-//! The bottom panel (the web's `BottomPanel`, ui/bottom/BottomPanel.ts): the
+//! The bottom panel: the
 //! command line is always there, one row; F2 (`view.bottomPanel`) opens a
 //! panel over it with its tabs:
 //!
@@ -113,7 +113,7 @@ impl BottomTab {
         BottomTab::Python,
     ];
 
-    /// Its name on its tab (the web's tab strip names it so; a trace's `panel`).
+    /// Its name on its tab.
     pub(crate) fn title(self) -> &'static str {
         match self {
             BottomTab::History => plan::TAB_HISTORY,
@@ -135,7 +135,7 @@ impl BottomTab {
         }
     }
 
-    /// Its icon on its tab (the web's icon names).
+    /// Its icon on its tab.
     fn glyph(self) -> &'static str {
         match self {
             BottomTab::History => "history",

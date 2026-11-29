@@ -1,4 +1,4 @@
-//! Bul ve değiştir (the web's `ui/text/FindReplaceDialog.ts`, docs/adr/0145
+//! Bul ve değiştir (docs/adr/0145
 //! §6): Bul and Değiştir, Joker (*), Büyük küçük harf eşleşsin, Tam sözcük
 //! and Yalnız seçimde; the matches as rows (layer, the text, what it
 //! becomes), each with its box, found again at every change; a row's words

@@ -332,7 +332,7 @@ pub fn stamp(ms: u64, zone: &Zone) -> String {
 }
 
 /// A moment (milliseconds since 1970) as the time of day in the device's
-/// zone, tr-TR: “14:05:09” (the web's `toLocaleTimeString`).
+/// zone, tr-TR: “14:05:09”.
 pub fn clock(ms: u64, zone: &Zone) -> String {
     let t = i64::try_from(ms / 1000).unwrap_or(0);
     let (_, _, _, secs) = civil(t + i64::from(zone.offset_at(t)));

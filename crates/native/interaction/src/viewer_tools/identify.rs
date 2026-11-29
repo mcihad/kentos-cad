@@ -1,4 +1,4 @@
-//! Bilgi (docs/adr/0225 §5; the web's `tools/identifyTool.ts`): a click on
+//! Bilgi (docs/adr/0225 §5): a click on
 //! an object opens its card beside the click, in the drawing: the host draws
 //! it from [`ViewChange::InfoCard`] (its layer's card's title, attributes and
 //! text, the object's attachments, the layer's actions). Another object's

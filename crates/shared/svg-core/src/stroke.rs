@@ -1,4 +1,4 @@
-//! Stroke outlines and offsets as fill regions (`apps/web/src/style/svg/pathStroke.ts`).
+//! Stroke outlines and offsets as fill regions.
 //! A stroke is the union of simple pieces, all counter-clockwise in one
 //! overlay source (so nonzero winding is their union): a ribbon along every
 //! smooth run of the flattened path (per chord rectangles where the inner

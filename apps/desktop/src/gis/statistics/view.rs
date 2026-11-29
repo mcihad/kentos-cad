@@ -1,4 +1,4 @@
-//! İstatistik's view (docs/adr/0227 §8; the web's `StatisticsPanel`): the
+//! İstatistik's view (docs/adr/0227 §8): the
 //! bar (Katman ▾, Göster ▾, the count; Grafik and Panoya kopyala at the
 //! right) over the summary table and the chosen field's statistics.
 
@@ -27,11 +27,11 @@ fn msg(e: Event) -> Message {
 /// While a data layer's source counts its fields (docs/adr/9181).
 const COUNTING: &str = "Kaynak sayıyor…";
 
-/// The detail pane's width (the web's 320 px).
+/// The detail pane's width.
 const DETAIL_WIDTH: f32 = 320.0;
 
 /// The summary table's columns' widths: the field's name, its kind, the
-/// numbers (in the interface's typeface, as the web's); all nine fit beside
+/// numbers (in the interface's typeface); all nine fit beside
 /// the field's statistics at 1440 px, a narrower window scrolls them.
 const WIDTHS: [f32; 9] = [132.0, 64.0, 40.0, 36.0, 64.0, 72.0, 72.0, 72.0, 78.0];
 

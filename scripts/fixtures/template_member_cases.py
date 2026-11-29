@@ -24,7 +24,7 @@ The rule:
   count, rounded down), none for a polyline without vertices.
 
 The core (`kentos_geometry_core::ops::template_members`, called by name as
-`templateMemberOffsets` and `templateMemberCentroid`) natively and through WASM
+`templateMemberOffsets` and `templateMemberCentroid`) on every platform
 gives these within 1e-9 m.
 
     python3 scripts/fixtures/template_member_cases.py          # writes the cases

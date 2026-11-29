@@ -563,8 +563,7 @@ fn problem_model() -> Model {
     .expect("the model reads")
 }
 
-/// Model tasarımcısı's pictures, the web's scenes (apps/web/scripts/e2e/shots.mjs
-/// `modeldesigner`), in `.run/shots/model-*`:
+/// Model tasarımcısı's pictures, in `.run/shots/model-*`:
 ///
 /// ```text
 /// cargo test -p kentos-desktop processing::designer::tests::screens -- --ignored --nocapture

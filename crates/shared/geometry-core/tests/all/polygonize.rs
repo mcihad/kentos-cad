@@ -1,10 +1,8 @@
-//! Toplu alan (docs/adr/0151) against the independent reference in
-//! `fixtures/polygonize/v1/cases.json` (`scripts/fixtures/polygonize_cases.py`,
-//! exact rationals, no KentOS code): the operation, called by name as the web
-//! calls it through WASM, gives every case's regions (their rings, holes,
-//! labels and the input area each repeats), the labels on a boundary and the
-//! free ends; points within 1e-8 m. The core's order is its own (smallest
-//! region first): both sides are put in the reference's order first.
+//! Toplu alan (docs/adr/0151) against the independent reference in `fixtures/polygonize/v1/cases.json`
+//! (`scripts/fixtures/polygonize_cases.py`, exact rationals, no KentOS code): the operation, called by name, gives
+//! every case's regions (their rings, holes, labels and the input area each repeats), the labels on a boundary and the
+//! free ends; points within 1e-8 m. The core's order is its own (smallest region first): both sides are put in the
+//! reference's order first.
 
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]

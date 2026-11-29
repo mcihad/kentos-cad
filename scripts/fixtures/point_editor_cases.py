@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Independent reference of the point editor's computations (docs/adr/0153 §2, §3, §5, §6).
 
-Writes fixtures/point-editor/v1/cases.json from the rules alone, with
-Python's standard library and no KentOS code. The geometry core
-(`text::natural`, `ops::point_editor`; crates/shared/geometry-core/tests/all/point_editor.rs)
-and the web through its WASM must give the same: orders and groups exactly,
-places and elevations within 1e-9 m.
+Writes fixtures/point-editor/v1/cases.json from the rules alone, with Python's standard library and no KentOS code. The
+geometry core (`text::natural`, `ops::point_editor`; crates/shared/geometry-core/tests/all/point_editor.rs) must give
+the same: orders and groups exactly, places and elevations within 1e-9 m.
 
 Natural order:
 1. A text is tokens: each run of ASCII digits is a number, every other

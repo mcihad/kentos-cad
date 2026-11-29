@@ -183,7 +183,7 @@ pub enum Edit {
 
 impl App {
     /// A window that waited under the one that just closed comes back, as
-    /// it was (the web's stacked dialogs); one whose state is gone does not.
+    /// it was; one whose state is gone does not.
     pub(crate) fn dialog_back(&mut self) {
         if self.dialog.is_some() {
             return;
@@ -865,7 +865,7 @@ mod tests {
     }
 
     /// Proje ayarları and Uygulama ayarları open over each other, the one
-    /// under comes back as it was (the web's stacked dialogs; A3, P2).
+    /// under comes back as it was.
     #[test]
     fn the_settings_windows_open_over_each_other_and_come_back() {
         use crate::app::Dialog;
@@ -918,8 +918,7 @@ mod tests {
         );
     }
 
-    /// New projects' defaults: saving says the open project stays as it is
-    /// (the web's AppSettingsDialog, parity-audit A4).
+    /// New projects' defaults: saving says the open project stays as it is.
     #[test]
     fn saving_new_projects_defaults_says_the_open_project_stays() {
         let (mut app, _) = App::boot(None);

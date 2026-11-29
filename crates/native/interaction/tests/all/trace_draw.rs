@@ -4,8 +4,7 @@
 //! it; not for Sabit ilk nokta's rays nor İçine tıkla. Two parcels side by
 //! side: (0, 0), (20, 0), (20, 10), (0, 12) and (20, 0)–(40, 10); the bench
 //! shows 8 px a metre, so the 11 px snap aperture is 1.375 m. Expected
-//! values are worked out by hand; the web's are
-//! `apps/web/src/tools/pathTrace.test.ts`, the shared trace
+//! values are worked out by hand; the shared trace is
 //! `fixtures/interaction/v1/trace-draw.json`.
 
 use crate::common;

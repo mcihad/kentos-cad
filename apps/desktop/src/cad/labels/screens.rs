@@ -133,7 +133,7 @@ fn text_extras_screens() {
 
 /// Leaders (docs/adr/0146) as the drawing shows them: the four arrowheads,
 /// one without a note, one masked, one turned and one in a block
-/// (fixtures/interaction/v1/leaders.kcad, the web's `shots.mjs leaders`),
+/// (fixtures/interaction/v1/leaders.kcad),
 /// the second selected so that Öznitelikler shows it, dark and light, at
 /// 1440×900 and 1100×650; `.run/shots/kilavuz-*`:
 ///

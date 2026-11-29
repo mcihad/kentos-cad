@@ -29,12 +29,10 @@ its rounding grows with the edges. Its polygon of an area's vertices is what the
 `areaNoise` is how far that polygon may move when each of its coordinates moves by one ulp (the sum of their moves),
 the core's floor: its latitudes and longitudes are its own projection's, a few ulps from PROJ's.
 
-The geometry core (crates/shared/geometry-core/tests/all/crs_ground.rs) and the web through its WASM
-(apps/web/src/wasm/crsGround.wasm.test.ts) must give the same: point and line scales within 1e-10 (PROJ's factors are
-numerical derivatives), lengths within 1e-6 m, areas within 1e-6 m² for every 100 m of their perimeter and four times
-their `areaNoise`, height factors within 1e-10; a measure's scale as its values allow (1e-10 and a path's length's
-tolerance over its length, or half an area's relative tolerance).
-"""
+The geometry core (crates/shared/geometry-core/tests/all/crs_ground.rs) must give the same: point and line scales within
+1e-10 (PROJ's factors are numerical derivatives), lengths within 1e-6 m, areas within 1e-6 m² for every 100 m of their
+perimeter and four times their `areaNoise`, height factors within 1e-10; a measure's scale as its values allow (1e-10
+and a path's length's tolerance over its length, or half an area's relative tolerance)."""
 
 import argparse
 import json

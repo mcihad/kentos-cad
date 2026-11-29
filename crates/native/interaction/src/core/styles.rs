@@ -1,9 +1,7 @@
-//! Yazı ve ölçü stilleri in the tools (docs/adr/0183 §4): Yazı, Çok satırlı
-//! yazı, Metin dosyası yerleştir and every dimension tool write in the
-//! style the session chose (`Memory::text_style`, `::dimension_style`),
-//! Stil (S) in their prompt, its menu the project's styles and the styles'
-//! window. A CAD project's interface only: a CBS project's tools write as
-//! they always did (§4). The web's twin is `apps/web/src/tools/styleOption.ts`.
+//! Yazı ve ölçü stilleri in the tools (docs/adr/0183 §4): Yazı, Çok satırlı yazı, Metin dosyası yerleştir and every
+//! dimension tool write in the style the session chose (`Memory::text_style`, `::dimension_style`), Stil (S) in their
+//! prompt, its menu the project's styles and the styles' window. A CAD project's interface only: a CBS project's tools
+//! write as they always did (§4).
 
 use kentos_commands::{
     DimensionLook, DimensionStyleDef, ProjectSettings, STANDARD_STYLE, TextFace, TextStyleDef,

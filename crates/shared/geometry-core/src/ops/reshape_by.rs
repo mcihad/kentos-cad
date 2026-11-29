@@ -1,5 +1,4 @@
-//! Biçim değiştir (docs/adr/0173 §2–§3), one for both platforms (the web
-//! through WASM): an area or a path reshaped by a sketched line.
+//! Biçim değiştir (docs/adr/0173 §2–§3): an area or a path reshaped by a sketched line.
 //!
 //! - An area part: the sketch cutting it keeps the largest piece; the sketch
 //!   closing pockets with its outer ring outside it adds them. Both at once,

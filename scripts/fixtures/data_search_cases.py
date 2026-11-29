@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """Independent reference of Veride ara (docs/adr/0178 §1, §2, §4).
 
-Writes fixtures/search/v1/cases.json from the rules alone, with Python's
-standard library and no KentOS code. The geometry core
-(`text::edit::matches`, `ops::data_search`;
-crates/shared/geometry-core/tests/all/data_search.rs), the web through its
-WASM (apps/web/src/wasm/dataSearch.wasm.test.ts), and both platforms' record
-builders (apps/web/src/model/dataSearch.test.ts,
-crates/native/interaction/tests/all/data_search.rs) must give the same.
+Writes fixtures/search/v1/cases.json from the rules alone, with Python's standard library and no KentOS code. The
+geometry core (`text::edit::matches`, `ops::data_search`; crates/shared/geometry-core/tests/all/data_search.rs), and
+both platforms' record builders ( crates/native/interaction/tests/all/data_search.rs) must give the same.
 
 Match: a word answers a text when, caseless (the Turkish way: I is ı's, İ is
 i's, any other letter its lowercase when that is one character; off with

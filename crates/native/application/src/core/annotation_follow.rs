@@ -1,5 +1,5 @@
 //! The plot scale or the project's annotation heights changed from the
-//! interface (docs/adr/0205 §3; the web's `app/annotationScale.ts`): the
+//! interface (docs/adr/0205 §3): the
 //! texts, leaders, dimensions and tables still at the old height take the
 //! new one (`follow_annotation_scale`, the shared rule) in one undo step
 //! “Yazı yüksekliklerini uydur” (`cad.entities.edit`'s `annotationScale`);

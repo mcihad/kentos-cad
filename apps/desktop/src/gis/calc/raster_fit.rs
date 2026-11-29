@@ -1,4 +1,4 @@
-//! Raster oturt (docs/adr/0204 §6, docs/adr/0518; the web's `ui/raster/RasterGeorefDialog.ts`): a raster fitted to the
+//! Raster oturt (docs/adr/0204 §6, docs/adr/0518): a raster fitted to the
 //! drawing by control points, as a record the raster keeps. Each row is a pixel of the raster's source (column and row,
 //! shown on the raster where it is drawn) and where it is to go (Y and X, shown on the drawing, snapped, or typed, in the
 //! project's system or in “Hedeflerin sistemi”); Kullan leaves a row out, Denetim makes it a check point (not fitted to,

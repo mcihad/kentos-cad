@@ -13,7 +13,7 @@ LibreOffice's own writing of two of them, kept as they are. The rule is
 written here from the ADRs on their own, not from an implementation's
 output: the workbooks are read with Python's zipfile and xml.etree, the
 text with this script's own record reader. The formats core
-(`table_file::read_with`, natively and through WASM: `readTableFile`) is
+(`table_file::read_with`, on every platform: `readTableFile`) is
 held to it. --check then reads every workbook with openpyxl (an
 independent reader) and every OpenDocument spreadsheet through LibreOffice
 (converted to XLSX, read with openpyxl), and compares their cells with the

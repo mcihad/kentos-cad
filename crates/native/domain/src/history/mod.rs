@@ -1,5 +1,5 @@
 //! Transactions, groups, undo and redo (docs/adr/0003), as the web's
-//! `CadDocument` has them (apps/web/src/model/document.ts):
+//! `CadDocument` has them:
 //!
 //! - every edit is applied at once and recorded as ops; outside a transaction
 //!   it is one undo step;

@@ -1,4 +1,4 @@
-//! What Vektör oturtma does to the app (the web's `FitDialog.ts`): its
+//! What Vektör oturtma does to the app: its
 //! controls, Adla eşle said in the log, a row's pick, and Uygula through
 //! `cad.entities.transform`.
 
@@ -74,7 +74,7 @@ impl App {
         );
     }
 
-    /// Uygula (the web's `write`): the solution's or the parameters'
+    /// Uygula: the solution's or the parameters'
     /// transform through `cad.entities.transform` as one undo step (Oturt);
     /// copies are selected; the window closes. A refusal stays in the window.
     fn fit_apply(&mut self) {

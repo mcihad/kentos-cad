@@ -1,6 +1,6 @@
 {
   "format": "kentos.temporal-rules",
-  "note": "The rules of a layer's time setting, a scenario and the layer tree's scenarios (docs/adr/0210 §2), each case with the contract's words; null where the value is one. scripts/fixtures/temporal_rules_cases.py writes the values from the ADR and checks the verdicts with tools/kcad/kcad.py's own copy of the rules; Rust (crates/shared/contracts/tests/all/temporal_rules.rs, KENTOS_WRITE_TEMPORAL_RULES=1 writes the words) and TypeScript (apps/web/src/model/temporalRules.test.ts) give the same words.",
+  "note": "The rules of a layer's time setting, a scenario and the layer tree's scenarios (docs/adr/0210 §2), each case with the contract's words; null where the value is one. scripts/fixtures/temporal_rules_cases.py writes the values from the ADR and checks the verdicts with tools/kcad/kcad.py's own copy of the rules; Rust (crates/shared/contracts/tests/all/temporal_rules.rs, KENTOS_WRITE_TEMPORAL_RULES=1 writes the words) gives the same words.",
   "scenarios": [
     {
       "name": "notsuz",

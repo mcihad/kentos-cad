@@ -1,7 +1,7 @@
 //! The point, circle and arc commands of the product command catalog
 //! (docs/adr/0032): their names, versions and typed input and output. The
 //! point, circle and arc tools write through them on the web
-//! (`apps/web/src/product`) and on the desktop (`crates/native/application`);
+//! and on the desktop (`crates/native/application`);
 //! both pass the shared cases in `fixtures/commands/v1`. As in `cad.rs`, each
 //! command has its own input, output and plan types.
 //!

@@ -1,9 +1,7 @@
-//! GNSS files (docs/adr/0169 §1, §6) against fixtures/gnss/v1/gpx.json and
-//! nmea.json (scripts/fixtures/gnss_gpx_cases.py and gnss_nmea_cases.py,
-//! from GPX 1.1's schema and NMEA 0183's sentences alone): the positions,
-//! heights, fixes and times, the routes and tracks (docs/adr/0222 §6), the
-//! points and sentences not read with the same words. The web runs the same files through WASM
-//! (`apps/web/src/io/formats.wasm.test.ts`).
+//! GNSS files (docs/adr/0169 §1, §6) against fixtures/gnss/v1/gpx.json and nmea.json
+//! (scripts/fixtures/gnss_gpx_cases.py and gnss_nmea_cases.py, from GPX 1.1's schema and NMEA 0183's sentences alone):
+//! the positions, heights, fixes and times, the routes and tracks (docs/adr/0222 §6), the points and sentences not read
+//! with the same words.
 
 use kentos_contracts::{GnssLine, GnssPoint};
 use kentos_formats::gnss::{gpx, nmea, read};

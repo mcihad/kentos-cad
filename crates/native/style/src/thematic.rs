@@ -1,5 +1,5 @@
 //! The thematic renderers' value rules for the window and the legend
-//! (docs/adr/0213 §2; the web's `style/thematic.ts`): the style core's
+//! (docs/adr/0213 §2): the style core's
 //! ramps, shares, steps and sizes, and a symbol's JSON with its main colour
 //! or its size changed (§2.10), as the core changes the symbol it draws. The
 //! legend's rows rest on them (fixtures/style/v1/legend.json).

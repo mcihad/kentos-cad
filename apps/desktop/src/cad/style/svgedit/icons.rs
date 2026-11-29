@@ -1,4 +1,4 @@
-//! The SVG editor's icons (the web's `ui/svgedit/svgIcons.ts`): path,
+//! The SVG editor's icons: path,
 //! node, align and arrange commands drawn like the app's set (20 × 20, 1.4
 //! stroke, filled squares are nodes, a light fill is the result), the markup
 //! expanded from the web's table; names the app's set already has come from

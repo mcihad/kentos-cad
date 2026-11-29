@@ -2,9 +2,8 @@
 //! into a new raster or into lines. The host opens the raster with the
 //! formats core's reader and hands over the blocks a [`job::Job`] asks for;
 //! the job gives the bytes of the result's tiled GeoTIFF (with its reduced
-//! levels) to append, or the result's lines. One core for the web's analysis
-//! worker (WASM, one thread) and the desktop's processing thread (its rows
-//! and tiles on the machine's cores).
+//! levels) to append, or the result's lines. The desktop's processing thread
+//! runs it, its rows and tiles on the machine's cores.
 //!
 //! - [`terrain`]: slope, aspect, the shaded relief, curvature and
 //!   ruggedness, from a 3 × 3 window (docs/adr/0231 §3–§7).

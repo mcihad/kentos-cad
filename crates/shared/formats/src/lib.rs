@@ -1,9 +1,7 @@
-//! File formats of KentOS (CLAUDE.md §9.7): coordinate lists (Netcad NCN,
-//! TXT, CSV), ASCII DXF, GeoJSON and Shapefile (docs/adr/0046). Readers turn a file's bytes into the
-//! app's objects (the versioned contracts, `kentos-contracts`) with a report
-//! of what was read, converted or left out; writers do the reverse. The
-//! browser runs this crate in a Web Worker (`kentos-formats-wasm`), the
-//! server's import job will run it natively: one implementation (§14).
+//! File formats of KentOS (CLAUDE.md §9.7): coordinate lists (NCN, TXT, CSV), ASCII DXF, GeoJSON and Shapefile
+//! (docs/adr/0046). Readers turn a file's bytes into the app's objects (the versioned contracts, `kentos-contracts`)
+//! with a report of what was read, converted or left out; writers do the reverse. The browser runs this crate in a Web
+//! Worker, the server's import job will run it natively: one implementation (§14).
 //!
 //! Rules:
 //! - coordinates are the float64 nearest to what the file wrote, never
@@ -19,7 +17,7 @@
 //! objects' own rules the viewer core draws with (blocks, walls, spaces, openings, grids) and the helpers every
 //! format shares, so a phone or a viewer compiles none of the heavy readers and writers.
 #![forbid(unsafe_code)]
-// A panic traps the WASM module; user data must never cause one (docs/adr/0008).
+// A panic stops the program; user data must never cause one (docs/adr/0008).
 #![cfg_attr(
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)

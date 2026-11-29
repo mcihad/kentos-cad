@@ -3,8 +3,7 @@
 //! Topcon's description alone): control words and their fields, the units,
 //! DDD.MMSS degrees and gon, the stations with their coordinates, the
 //! observations of the point named last, the records not read with the
-//! same words. The web runs the same file through WASM
-//! (`apps/web/src/io/formats.wasm.test.ts`).
+//! same words.
 
 use kentos_contracts::{FieldObservation, FieldStation};
 use kentos_formats::field::gts7::{

@@ -1,11 +1,8 @@
-//! Katman süzgeci (docs/adr/0211 §3): a layer's filter compiled and
-//! evaluated over its objects, as İfadeyle seç evaluates a condition: the
-//! language's column engine over a table of what the condition reads of each
-//! object, its geometry values from the object's shape. An object passes when
-//! the condition is true for it (false, empty or an error: it does not) and,
-//! with a list, when the list names its persistent id. The desktop's geometry
-//! store keeps the answers (`kentos_interaction::spatial`), the command counts
-//! with them; the web's is `apps/web/src/model/layerFilter.ts`.
+//! Katman süzgeci (docs/adr/0211 §3): a layer's filter compiled and evaluated over its objects, as İfadeyle seç
+//! evaluates a condition: the language's column engine over a table of what the condition reads of each object, its
+//! geometry values from the object's shape. An object passes when the condition is true for it (false, empty or an
+//! error: it does not) and, with a list, when the list names its persistent id. The desktop's geometry store keeps the
+//! answers (`kentos_interaction::spatial`), the command counts with them.
 
 use std::collections::HashSet;
 
@@ -55,7 +52,7 @@ pub fn compile_filter(filter: &LayerFilter, unit: Unit) -> Result<CompiledFilter
     Ok(CompiledFilter { expr, objects })
 }
 
-/// The kind of object as the language names it (`$tür`; the web's `ENTITY_KIND_LABEL`).
+/// The kind of object as the language names it (`$tür`).
 pub use kentos_forms::kind_label;
 
 /// Corners of a path or area, holes and every part's included (`$köşe`).

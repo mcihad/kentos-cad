@@ -3,8 +3,8 @@
 
 Written from docs/specs/kcad-v2.md with Python's standard library only, never
 from KentOS code, so the file format is held to an outside implementation
-(TODOS.md FILE-23, docs/adr/0025): the Rust codec (crates/shared/kcad), its
-browser build (crates/wasm/formats-wasm) and this reader read the same
+(TODOS.md FILE-23, docs/adr/0025): the Rust codec (crates/shared/kcad) and this
+reader read the same
 fixtures (fixtures/kcad/v2, expected.json) and must agree on every one.
 
     python3 tools/kcad/kcad.py inspect FILE       # header and a summary of the drawing

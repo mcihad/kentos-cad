@@ -1,7 +1,6 @@
 //! Kaynaklar's folder listing (docs/adr/0199 §7) against the shared cases
 //! fixtures/sources/v1/cases.json (scripts/fixtures/source_list_cases.py, no
-//! KentOS code), the cases the web runs in
-//! apps/web/src/model/sources.wasm.test.ts.
+//! KentOS code).
 
 use kentos_interaction::sources::{
     FAVOURITES_MOST, RECENT_MOST, SourceEntry, SourceKind, listing, recent_with, search_matches,

@@ -1,5 +1,5 @@
-//! Yeni sürüm oluştur and Sona erdir (docs/adr/0210 §7) with a date typed, as
-//! the web's `apps/web/src/tools/timeVersionTool.test.ts`: the values written,
+//! Yeni sürüm oluştur and Sona erdir (docs/adr/0210 §7) with a date typed: the values
+//! written,
 //! the copies selected, one undo step; a date field of the layer's
 //! (docs/adr/0199) takes the day alone (§3); a date the objects do not span is
 //! refused and nothing is written. The traces (`time-version.json`) play the

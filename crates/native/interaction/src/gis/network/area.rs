@@ -1,4 +1,4 @@
-//! Hizmet alanı (docs/adr/0209 §6; the web's `tools/networkAreaTool.ts`):
+//! Hizmet alanı (docs/adr/0209 §6):
 //! facilities clicked; the network within each break of the chosen cost
 //! shows at once (its lines, asked first) and then its areas (the lines'
 //! buffers, Kenar payı wide; each band paler than the one inside it).

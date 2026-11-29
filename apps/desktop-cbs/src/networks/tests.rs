@@ -2,7 +2,7 @@
 //! (fixtures/interaction/v1/networks.kcad): Ağlar lists the project's
 //! networks and checks the chosen one on the network thread, Kaydet writes a
 //! changed one, En yakın tesis writes its ways in one step; and the pictures
-//! for the owner (the web's `shots.mjs networks`).
+//! for the owner.
 
 use crate::cbs::CbsState;
 use crate::gis;
@@ -179,7 +179,7 @@ fn hizmet_alanlari_says_what_cuts_the_area_off() {
 
 /// Ağlar with Yollar and with İçme suyu after Denetle, En yakın tesis and
 /// Maliyet matrisi after a run, two results in the drawing and the CBS
-/// ribbon's Ağ panel; `.run/shots/aglar-*` (the web's `shots.mjs networks`).
+/// ribbon's Ağ panel; `.run/shots/aglar-*`.
 /// Not run by default:
 /// `cargo test -p kentos-desktop networks::tests::screens -- --ignored --nocapture`.
 #[test]

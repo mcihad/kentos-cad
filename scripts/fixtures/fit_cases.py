@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Independent reference of Vektör oturtma's solution (docs/adr/0156 §2–§3).
 
-Writes fixtures/fit/v1/solve.json from the rules alone, with Python's
-standard library and no KentOS code: every number below is worked out with
-exact fractions of the float64 inputs (centroids, sums, normal equations),
-and only the answers are rounded to float64. Both platforms solve every case
-with the shared core (`ops::fit`, WASM `fitTransform`) and must find the same
+Writes fixtures/fit/v1/solve.json from the rules alone, with Python's standard library and no KentOS code: every number
+below is worked out with exact fractions of the float64 inputs (centroids, sums, normal equations), and only the answers
+are rounded to float64. Both platforms solve every case with the shared core (`ops::fit`) and must find the same
 parameters, residuals and m0, or the same reason there is no solution.
 
 The rules:

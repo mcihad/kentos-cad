@@ -917,6 +917,16 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
     bugünkü yerleri söylüyor (komut satırı, pencere listesi, kanca listesi, katmanın `mod.rs`'i), saflık kuralı
     `kentos-num`'u.
   - Kalan: `TODOS.md`, `DESIGN.md` ve kılavuzun öbür bölümlerindeki web sözleri (BK-70 ile birlikte).
+  - Yapılan (30 Kasım 2026): kaynakta `apps/web` anan satır 484 → 0, `wasm` anan 319 → 2 (eklentinin yürütülebilir
+    uzantı listesindeki `"wasm"` ve `deps.mjs`'in tarayıcı listesi: ikisi de bugünkü kural). Yorumlardaki “the web's
+    `X`” parantezleri, “(docs/adr/N; the web's …)” ekleri ve “the web's tool is `apps/web/…`” cümleleri gitti
+    (yaklaşık 1 050 dosya); bekçi üçüncü bir sayı tutar: “the web” ve “web's” anan satır 3 376 → 1 898, yalnız azalır
+    (“the web portal” sayılmaz: o portaldır). Dokunulan dosyalarda başka uygulama adı anan 101 yorum satırı da
+    temizlendi (biçim ve protokol adları kalır: NCZ, NCN, XLSX, ArcGIS REST, DXF'in MIRRTEXT'i). `rust-toolchain.toml`
+    wasm32 hedefini, `scripts/setup/ubuntu.sh` wasm-bindgen'i ve `pnpm wasm`'ı, `scripts/perf/rebuild-times.sh` WASM
+    kipini bıraktı. Kılavuzun §1, §2, §9, §12, §21 ve §22'si ve DESIGN.md'nin dosya yolları bugünkü yerleri söylüyor
+    (jetonlar ve yazı tipleri portalda ve `paket/fonts/`'ta). Çalışma alanı bütün hedefleriyle derlendi; contracts,
+    formats, processing, interaction ve geometry-core sınamaları yeşil.
 - Aşamanın sonunda bir kez koşulan geniş doğrulama: çalışma alanı bütün hedefleriyle derlendi; masaüstü çekirdeği
   (2 616 sınama), dört modül paketi, birleşik program, başsız konak ve MCP (313 sınama) sınamaları yeşil; portalın
   tür denetimi, 9 sınaması ve paketi taşımadan önceki hâliyle aynı. Koşulmayan: sunucunun veritabanı sınamaları,

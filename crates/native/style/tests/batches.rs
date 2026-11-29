@@ -1,5 +1,5 @@
 //! A styled layer's way to the GPU as `fixtures/style/v1/batches.json` holds
-//! it (the web records it, `apps/web/scripts/fixtures/record-batches.test.ts`,
+//! it (the web records it,
 //! and checks it in `render/styledFixture.test.ts`): the scale symbols are
 //! compiled at, how each object is drawn, what the page sends the style core,
 //! and the GPU batches it makes of the answer with the file's palette. The
@@ -140,7 +140,7 @@ fn builds_the_web_s_batches() {
     let layer_name = f["layer"]["name"].as_str().unwrap().to_owned();
     let mut problems = Vec::new();
     // `KENTOS_WRITE_STYLE_BATCHES=1`: a change meant to change the strokes' segments (docs/adr/9226: the joins' codes)
-    // writes them anew; everything else must still be the web's record (the web that recorded it is paused, ADR 0228).
+    // writes them anew; everything else must still be the web's record (ADR 0228).
     let writing = std::env::var_os("KENTOS_WRITE_STYLE_BATCHES").is_some();
     let mut segments: Vec<Vec<Value>> = Vec::new();
     for c in f["cases"].as_array().unwrap() {

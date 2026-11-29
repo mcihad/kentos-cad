@@ -1,7 +1,7 @@
 //! Etiketleri yazıya çevir (docs/adr/0175 §3): the layers' labels written as objects where the label engine places them
 //! at 1:N, as a sheet writes them (docs/adr/0212 §4): a one-line label a text, a stacked one a multi-line text, a
 //! curved one a text along a curve, a callout a line. The placing is the shared core's (`ops::label_text`, through the
-//! store's `label_texts`); the web's tool is `apps/web/src/tools/labelsToTextTool.ts`, and both play
+//! store's `label_texts`); it plays
 //! `fixtures/interaction/v1/labels-to-text.json`. - **Scope**, taken when it starts: the selection's objects, else
 //! every object on a visible layer; their labels are the drawing's (each layer's labelling, its classes' texts). Texts,
 //! dimensions and leaders show none, and an object whose label a text writes already (docs/adr/0175 §4) has its text
@@ -155,7 +155,7 @@ impl LabelsToText {
     }
 
     /// Says the finding when it changed; when the tool starts, with its
-    /// scope and what to do (the web's `tell`).
+    /// scope and what to do.
     fn tell(&mut self, cx: &mut Context<'_>, scope: Option<String>) {
         let Some(r) = self.texts() else { return };
         let text = finding(r, self.scale);

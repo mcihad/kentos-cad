@@ -1,7 +1,6 @@
-//! `cad.circle.create` v1 (docs/adr/0032): one circle by its centre and
-//! radius on a named layer, as one undo step. The desktop's handler over the
-//! native document; the web's is `apps/web/src/product/circleCreate.ts`.
-//! Both pass the shared cases in `fixtures/commands/v1/cad.circle.create.json`.
+//! `cad.circle.create` v1 (docs/adr/0032): one circle by its centre and radius on a named layer, as one undo step. The
+//! desktop's handler over the native document. It passes the shared cases in
+//! `fixtures/commands/v1/cad.circle.create.json`.
 //!
 //! The circle tool computes the circle of each of its methods through the
 //! shared core (`kentos-geometry-core`) and gives the result here.

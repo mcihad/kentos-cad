@@ -34,7 +34,7 @@ pub(crate) use counted::Counted;
 use counted::CountedKey;
 pub(crate) use source::Whole;
 
-/// The tab's words (the web's `STATISTICS_TEXTS`).
+/// The tab's words.
 pub mod texts {
     pub const LAYER: &str = "Katman";
     pub const SHOW: &str = "Göster";
@@ -379,7 +379,7 @@ impl App {
     }
 }
 
-/// The summaries and the chosen field's statistics and values, tab-separated (the web's `copy`).
+/// The summaries and the chosen field's statistics and values, tab-separated.
 fn stats_text(now: &StatsNow) -> String {
     let mut lines = vec![texts::COLUMNS.join("\t")];
     for s in now.summaries.iter().flatten() {

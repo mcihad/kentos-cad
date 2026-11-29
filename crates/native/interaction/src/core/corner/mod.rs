@@ -1,5 +1,5 @@
 //! Köşe yuvarla and Pah: the web's `FilletTool` and `ChamferTool` on their
-//! shared `CornerTool` (`apps/web/src/tools/cornerTools.ts`), step for step
+//! shared `CornerTool`, step for step
 //! (docs/adr/0047):
 //!
 //! - point at a corner (a polyline's or a closed area's vertex between two
@@ -336,7 +336,7 @@ impl CornerTool {
         self.reset();
     }
 
-    /// The preview (the web's `draw`): the first pick; or the corner ringed,
+    /// The preview: the first pick; or the corner ringed,
     /// its objects, and with a size the reach along both sides, the result
     /// and the size beside the cursor.
     fn redraw(&mut self, cx: &Context<'_>) {
@@ -486,7 +486,7 @@ impl CornerTool {
 }
 
 impl Tool for CornerTool {
-    /// An object is picked (the web's `cursor = 'pick'`).
+    /// An object is picked.
     fn cursor(&self) -> Cursor {
         Cursor::Pick
     }

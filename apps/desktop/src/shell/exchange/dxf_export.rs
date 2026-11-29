@@ -1,4 +1,4 @@
-//! DXF dışa aktar (the web's `ui/io/DxfExportDialog.ts`): the objects of the
+//! DXF dışa aktar: the objects of the
 //! selection, of the visible layers or of the whole drawing, with their
 //! layers, as a DXF R2007 (UTF-8, the local drawing's unit or CRS metres; the shared writer, off the
 //! UI thread). Coordinates are written as the shortest decimal that reads
@@ -161,7 +161,7 @@ impl State {
     }
 }
 
-/// An area with a hole in any of its parts (docs/adr/0143; the web's `hasIslands`).
+/// An area with a hole in any of its parts (docs/adr/0143).
 fn islanded(e: &Entity) -> bool {
     let some =
         |h: &Option<Vec<kentos_commands::RingGeometry>>| h.as_ref().is_some_and(|h| !h.is_empty());
@@ -835,7 +835,7 @@ impl App {
 
 /// A dimension's measured value as drawn: its look's prefix and suffix, its
 /// kind's prefix, the value in its look's or the project's unit and decimals,
-/// a length without its unit (the web's `dimensionText`, docs/adr/0183 §3).
+/// a length without its unit (docs/adr/0183 §3).
 pub fn dimension_text(
     format: &Format,
     prefix: &str,

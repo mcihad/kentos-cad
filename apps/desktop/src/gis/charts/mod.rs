@@ -44,7 +44,7 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("data.chart", |app, _id| app.open_chart(None, None, None)),
 ];
 
-/// The tab's words (the web's `CHART_TEXTS`).
+/// The tab's words.
 pub mod texts {
     pub const SOURCE: &str = "Kaynak";
     pub const SHOW: &str = "Göster";
@@ -83,7 +83,7 @@ pub mod texts {
     pub const GEOMETRY: &str = "geometri";
 }
 
-/// A kind as the tab, the ribbon and the commands show it (the web's `CHART_KINDS`).
+/// A kind as the tab, the ribbon and the commands show it.
 pub(crate) struct KindInfo {
     pub kind: ChartKind,
     pub command: &'static str,
@@ -169,7 +169,7 @@ impl std::fmt::Display for View {
 }
 
 /// A İşlemler table charted: its tool's name and id (the chart its tool
-/// suggests, `specs::for_table`), its columns and rows (the web's `ChartTable`).
+/// suggests, `specs::for_table`), its columns and rows.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ChartTable {
     pub title: String,
@@ -244,14 +244,14 @@ pub enum Event {
     },
 }
 
-/// The panel's height the tabs ask for: a chart needs room (the web's `CHART_PANEL_HEIGHT`).
+/// The panel's height the tabs ask for: a chart needs room.
 const PANEL_HEIGHT: f32 = 300.0;
 
 /// The Histogram's interval counts offered (0: Otomatik).
 pub(crate) const BINS: [u32; 8] = [0, 5, 10, 15, 20, 30, 50, 100];
 
 /// The tabs' choices and what was worked out from them, kept for as long as
-/// the drawing is open (the web's `charts`).
+/// the drawing is open.
 #[derive(Default)]
 pub struct ChartsPanel {
     /// The layer charted and counted; none: the one at hand (pinned once a tab shows it).
@@ -458,7 +458,7 @@ impl App {
 
     /// After every message: while a tab of the two is on screen, the layer it
     /// reads is kept (a selection on another layer leaves it), and a layer
-    /// gone gives its place to the one at hand (the web's `charts.layer = layer`).
+    /// gone gives its place to the one at hand.
     pub(crate) fn follow_charts(&mut self) {
         let shown = self.command_expanded
             && matches!(self.bottom_tab, BottomTab::Statistics | BottomTab::Chart);

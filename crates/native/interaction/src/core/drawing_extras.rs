@@ -1,5 +1,5 @@
 //! Çizim ekleri (docs/adr/0197 §4): the web's `TangentLineTool`,
-//! `FourthCornerTool` and `RangeRingsTool` (`apps/web/src/tools/drawingExtrasTools.ts`).
+//! `FourthCornerTool` and `RangeRingsTool`.
 //!
 //! - **İki daireye teğet** (`tangentLine`): a click picks the first circle or
 //!   arc near where the tangent is to touch it; over the second one the

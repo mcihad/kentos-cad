@@ -1,4 +1,4 @@
-//! Resim ekle (docs/adr/0192 §5; the web's `tools/imageInsertTool.ts`):
+//! Resim ekle (docs/adr/0192 §5):
 //!
 //! - as the tool starts it asks the host for a PNG or JPEG
 //!   (`ViewChange::OpenImageFile`); the host gives it back read, or none

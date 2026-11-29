@@ -1,16 +1,11 @@
-//! Proje ayarları › Ölçme's form (docs/adr/0169 §3): the project's survey
-//! settings as fourteen texts (the refraction coefficient k, the two faces'
-//! horizontal reading difference, the index error, the two faces' slope
-//! distance difference; a traverse leg's two-way difference, a traverse's
-//! angular and linear misclosure; the mean ellipsoidal height of the ground
-//! values, docs/adr/0171 §2; a network's a priori standard deviations,
-//! docs/adr/0203 §1) and the texts read back. The height is typed in
-//! metres, the parts per million as they are. The angles are typed in cc
-//! in a gon project and in arc seconds in a degree one and kept in radians;
-//! the lengths are typed in millimetres and kept in metres. The
-//! web's twin is `apps/web/src/model/surveyForm.ts`; both pass
-//! `fixtures/project/v1/survey-form.json`, which
-//! `scripts/fixtures/survey_form_cases.py` writes from the rules alone.
+//! Proje ayarları › Ölçme's form (docs/adr/0169 §3): the project's survey settings as fourteen texts (the refraction
+//! coefficient k, the two faces' horizontal reading difference, the index error, the two faces' slope distance
+//! difference; a traverse leg's two-way difference, a traverse's angular and linear misclosure; the mean ellipsoidal
+//! height of the ground values, docs/adr/0171 §2; a network's a priori standard deviations, docs/adr/0203 §1) and the
+//! texts read back. The height is typed in metres, the parts per million as they are. The angles are typed in cc in a
+//! gon project and in arc seconds in a degree one and kept in radians; the lengths are typed in millimetres and kept in
+//! metres. Both pass `fixtures/project/v1/survey-form.json`, which `scripts/fixtures/survey_form_cases.py` writes from
+//! the rules alone.
 
 use std::f64::consts::PI;
 
@@ -302,7 +297,7 @@ pub fn read<S: AsRef<str>>(texts: &[S; FIELDS], unit: AngleUnit) -> Read {
 
 /// The settings read from the texts with the reduction to the grid the
 /// form keeps beside them (docs/adr/0171 §4): kept only with a height, as a
-/// project keeps them (the web's `withReduction`).
+/// project keeps them.
 pub fn with_reduction(survey: Option<SurveySettings>, reduce: bool) -> Option<SurveySettings> {
     SurveySettings {
         reduce_to_grid: reduce.then_some(true),
@@ -324,7 +319,7 @@ mod tests {
     }
 
     /// The settings as texts and the texts read back, as the shared cases
-    /// say (the web reads the same file, `model/surveyForm.test.ts`).
+    /// say.
     #[test]
     fn the_form_is_the_shared_cases() {
         let file: Value = serde_json::from_str(include_str!(

@@ -1,5 +1,4 @@
-//! Nokta hesapla (the web's `tools/pointCalc.ts`, docs/adr/0083, 0188):
-//! Netcad's “Koordinat hesap makinası”. While a command waits for a point,
+//! Nokta hesapla (docs/adr/0083, 0188), a coordinate calculator. While a command waits for a point,
 //! one of eleven constructions runs over it without ending it: the session suspends the
 //! command (ADR 0018 “Askıda”, [`Session::nest`](crate::Session::nest)). The
 //! calculator picks its references on the drawing, with snaps, takes the
@@ -8,7 +7,7 @@
 //!
 //! - Whatever is typed while it runs is its own. What it cannot read is
 //!   refused in its own words, saying what the step waits for, and the step
-//!   stays (the web's d0a358c).
+//!   stays.
 //! - Ctrl+Z takes back its newest step: the choice between two solutions,
 //!   else the last reference. It never undoes the drawing under the
 //!   suspended command.
@@ -157,10 +156,10 @@ pub const CALC_KINDS: [CalcDef; 11] = [
     },
 ];
 
-/// The heading of the calculator's menus (the web's `calcMenuItems`).
+/// The heading of the calculator's menus.
 pub const MENU_HEADER: &str = "Komut nokta beklerken ölçülerden nokta hesaplar";
 
-/// Why the calculator does not start (the web's `startPointCalc`).
+/// Why the calculator does not start.
 pub const NOT_NOW: &str = "Nokta hesabı, nokta bekleyen bir komut sırasında kullanılır.";
 
 impl CalcDef {
@@ -182,7 +181,7 @@ impl CalcDef {
         })
     }
 
-    /// The command line's entry when it starts (the web's `nest` label).
+    /// The command line's entry when it starts.
     pub fn started(&self) -> String {
         format!("Nokta hesabı: {}", self.label)
     }
@@ -234,7 +233,7 @@ impl CalcKind {
     }
 }
 
-/// The first letter in Turkish upper case (the web's `capitalize`).
+/// The first letter in Turkish upper case.
 fn capitalize(text: &str) -> String {
     let mut chars = text.chars();
     match chars.next() {

@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
 """Independent reference of Kauçuk levha's objects (docs/adr/0158 §3).
 
-Writes fixtures/fit/v1/rubber-warp.json from the rules alone, with no KentOS
-code: the sheet's map and derivative come from the mpmath reference
-(rubber_cases.py, 50 digits), the rules every transform shares (points,
-lines, a spline's fit points, xlines and rays, texts, notes, blocks,
-dimensions, hatch patterns) from warp_cases.py. Both platforms put every
-case's objects on the sheet with the shared core (`ops::warp::sheet_shapes`,
-WASM `rubberShapes`) and must give the same geometry, the same elevations
-and the same counts.
+Writes fixtures/fit/v1/rubber-warp.json from the rules alone, with no KentOS code: the sheet's map and derivative come
+from the mpmath reference (rubber_cases.py, 50 digits), the rules every transform shares (points, lines, a spline's fit
+points, xlines and rays, texts, notes, blocks, dimensions, hatch patterns) from warp_cases.py. Both platforms put every
+case's objects on the sheet with the shared core (`ops::warp::sheet_shapes`) and must give the same geometry, the same
+elevations and the same counts.
 
 The rules a sheet has of its own:
 

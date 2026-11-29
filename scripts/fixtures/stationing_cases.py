@@ -19,10 +19,8 @@ from the ADR's rules without KentOS code, at 50 digits with mpmath.
   baseline a quarter of the height off it), a cross-section, a point at an
   offset (the right of the way positive).
 
-The route's edges and the km's writing are the point calculator's
-reference's (`point_calc_cases.py`, ADR 0188). The core runs the cases
-natively and through WASM (crates/shared/geometry-core/tests/all/stationing.rs,
-apps/web/src/tools/stationing.wasm.test.ts).
+The route's edges and the km's writing are the point calculator's reference's (`point_calc_cases.py`, ADR 0188). The
+core runs the cases on every platform (crates/shared/geometry-core/tests/all/stationing.rs).
 
     python3 scripts/fixtures/stationing_cases.py          # write
     python3 scripts/fixtures/stationing_cases.py --check  # compare

@@ -1,5 +1,4 @@
-//! GeoJSON and Shapefile from `fixtures/formats/v1/gis/` (the same files the
-//! WASM test reads, `apps/web/src/io/formats.wasm.test.ts`), compared with
+//! GeoJSON and Shapefile from `fixtures/formats/v1/gis/`, compared with
 //! what the independent reader (`tools/formats/gis.py`, written from the
 //! rules in docs/adr/0046 without this crate) wrote for them: every object,
 //! layer, label, attribute and coordinate, float for float. Then the

@@ -1,4 +1,4 @@
-//! Ötele: the web's `OffsetTool` (`apps/web/src/tools/edgeTools.ts`) on its
+//! Ötele: the web's `OffsetTool` on its
 //! edge-picking base, step for step (docs/adr/0047):
 //!
 //! - click the object to offset (hovered by its edge as the pointer moves);
@@ -257,7 +257,7 @@ impl Offset {
 }
 
 impl Tool for Offset {
-    /// An object is picked (the web's `cursor = 'pick'`).
+    /// An object is picked.
     fn cursor(&self) -> Cursor {
         Cursor::Pick
     }

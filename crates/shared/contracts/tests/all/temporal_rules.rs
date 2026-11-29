@@ -1,7 +1,7 @@
 //! The rules of a layer's time setting, a scenario and the layer tree's
 //! scenarios (docs/adr/0210 §2) against fixtures/temporal/v1/rules.json: each
-//! case's words, the same the browser's port gives
-//! (apps/web/src/model/temporalRules.ts); the values and the verdicts are the
+//! case's words, the same the browser's port gives;
+//! the values and the verdicts are the
 //! independent reader's (scripts/fixtures/temporal_rules_cases.py).
 //! `KENTOS_WRITE_TEMPORAL_RULES=1` writes the words where the verdicts agree;
 //! read the diff before committing it.

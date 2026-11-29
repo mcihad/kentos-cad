@@ -1,4 +1,4 @@
-//! Yinelenenleri sil (the web's `builtin/layers/dedupe.ts`; docs/adr/0217 §5): of the objects whose key is the same the
+//! Yinelenenleri sil (docs/adr/0217 §5): of the objects whose key is the same the
 //! first (in the input's order) stays, the rest go. A key is the fields' values trimmed (with no field named: every
 //! attribute with a value), and with Geometri de aynı olsun the kind and the shape exactly; the shape is read only for
 //! objects whose values and first place another object shares, hashed and then compared. One undo step.

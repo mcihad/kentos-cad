@@ -1,4 +1,4 @@
-//! Köşe ekle/sil: the web's `VertexTool` (`apps/web/src/tools/pathEditTools.ts`)
+//! Köşe ekle/sil: the web's `VertexTool`
 //! on its edge-picking base, step for step (docs/adr/0047):
 //!
 //! - a click near a vertex (7 px) of a polyline or a closed area removes it;
@@ -40,7 +40,7 @@ use crate::tool::{Context, Cursor, Flow, Marker, MarkerShape, Pointer, Preview, 
 pub const ID: &str = "vertex";
 pub const LABEL: &str = "Köşe ekle/sil";
 
-/// How near a vertex a click removes it, logical pixels (the web's `VERTEX_PX`).
+/// How near a vertex a click removes it, logical pixels.
 const VERTEX_PX: f64 = 7.0;
 
 /// The kinds the vertex tool takes, off locked layers.
@@ -116,7 +116,7 @@ impl Vertex {
 }
 
 impl Tool for Vertex {
-    /// An object is picked (the web's `cursor = 'pick'`).
+    /// An object is picked.
     fn cursor(&self) -> Cursor {
         Cursor::Pick
     }

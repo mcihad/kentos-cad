@@ -89,7 +89,7 @@ pub(crate) fn echo(text: &str) -> String {
     format!("› {text}")
 }
 
-/// A line the status bar shows: its icon (the web's name) and how long (ms).
+/// A line the status bar shows: its icon and how long (ms).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct Shown {
     pub icon: &'static str,

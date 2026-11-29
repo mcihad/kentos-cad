@@ -1,8 +1,7 @@
 //! Topolojik temizlik (docs/adr/0148 §9) through the session, over the
 //! native document: the scope taken when it starts, the finding shown
 //! first, the tolerance typed and the works turned on and off, one step
-//! written; as the web's `apps/web/src/tools/topologyTool.test.ts` walks it,
-//! the same cases moved to (E, N). Values worked out by hand from the rules
+//! written. Values worked out by hand from the rules
 //! of §4–§6; the core itself is checked against the independent reference
 //! in the core's `tests/topology.rs`.
 

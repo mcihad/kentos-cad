@@ -1,10 +1,7 @@
-//! Seçim ekleri (docs/adr/0187) against the independent reference in
-//! `fixtures/selection/v1` (`scripts/fixtures/selection_cases.py`, written
-//! from the ADR, no KentOS code): every object a click could mean in the
-//! order Sıradakini seç steps through, the first of them the click's pick;
-//! Çokgenle seç's three modes on a concave ring; the rings that cannot
-//! select, in the tools' words. The web runs the same files through WASM
-//! (`apps/web/src/viewport/selection.wasm.test.ts`).
+//! Seçim ekleri (docs/adr/0187) against the independent reference in `fixtures/selection/v1`
+//! (`scripts/fixtures/selection_cases.py`, written from the ADR, no KentOS code): every object a click could mean in
+//! the order Sıradakini seç steps through, the first of them the click's pick; Çokgenle seç's three modes on a concave
+//! ring; the rings that cannot select, in the tools' words.
 
 use kentos_geometry_core::api::run_named;
 use kentos_geometry_core::store::Store;

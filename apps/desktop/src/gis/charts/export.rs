@@ -1,4 +1,4 @@
-//! Kaydet ▾ (docs/adr/0227 §7; the web's `ChartPanel.save`): the chart on
+//! Kaydet ▾ (docs/adr/0227 §7): the chart on
 //! white paper in the light theme's colours and the interface's typeface,
 //! unmarked, in the room it has on screen (at least 480 × 300). SVG is the
 //! core's document of the drawing list; PNG is that document drawn twice
@@ -22,7 +22,7 @@ use crate::app::{App, Message};
 /// A saved picture's least room.
 const LEAST: (f32, f32) = (480.0, 300.0);
 
-/// The saved file's name: the value axis's title made a file name (the web's rule).
+/// The saved file's name: the value axis's title made a file name.
 fn file_name(title: &str, picture: Picture) -> String {
     let mut name = String::new();
     for c in title.chars().flat_map(char::to_lowercase) {

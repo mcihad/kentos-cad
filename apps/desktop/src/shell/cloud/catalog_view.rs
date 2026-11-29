@@ -32,7 +32,7 @@ pub(super) fn cloud(event: Event) -> Message {
     crate::cloud::msg(event)
 }
 
-/// The window (the web's: 1040 wide, 700 tall at most) and its columns.
+/// The window and its columns.
 const WIDTH: f32 = 1040.0;
 const HEIGHT: f32 = 700.0;
 const NAV: f32 = 196.0;
@@ -47,7 +47,7 @@ pub(super) fn web(name: &str) -> Icon {
     crate::icons::from_web(Some(name))
 }
 
-/// A small label (the web's `catalog-chip`): the type, a state, the open project.
+/// A small label: the type, a state, the open project.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Chip {
     Kind,
@@ -94,7 +94,7 @@ pub(super) fn chip<'a>(text: impl Into<String>, kind: Chip) -> Element<'a, Messa
     .into()
 }
 
-/// A small button of the pane (the web's `btn--small`, `btn--danger`).
+/// A small button of the pane.
 pub(super) fn small_button<'a>(
     caption: &'a str,
     glyph: Icon,
@@ -146,7 +146,7 @@ impl App {
                 .center(Fill)
                 .into()
         }));
-        // Projeyi paylaş, a question or a form over the window (the web's stacked dialogs).
+        // Projeyi paylaş, a question or a form over the window.
         match self
             .share_window()
             .or_else(|| self.project_form_overlay())
@@ -573,7 +573,7 @@ impl App {
             .into()
     }
 
-    /// A row's frame: selected (the web's accent-soft with its bar), hovered,
+    /// A row's frame: selected, hovered,
     /// a click selects and a double click does the main action.
     fn row_frame<'a>(
         &'a self,
@@ -616,7 +616,7 @@ impl App {
             .into()
     }
 
-    /// One project of a server's list (the web's `catalogRow`).
+    /// One project of a server's list.
     fn catalog_row<'a>(
         &'a self,
         p: &'a ProjectSummary,

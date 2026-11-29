@@ -1,15 +1,11 @@
 //! KentOS interaction: the desktop's tool session (docs/adr/0018, 0021;
 //! TODOS.md UX-01, §2.1 `native/interaction`).
 //!
-//! It is the native counterpart of the web's tools (`apps/web/src/tools`:
-//! `ToolManager`, `PointInputTool`, `PathTool`), not a port of their DOM
-//! side: the desktop feeds it clicks and typed text and draws what it
-//! reports. What makes the two behave alike is shared data:
+//! The desktop feeds it clicks and typed text and draws what it reports. What holds it to its behaviour is shared
+//! data:
 //!
-//! - the interaction traces (`fixtures/interaction/v1`), which the web plays
-//!   in a browser and the desktop plays natively, unchanged;
-//! - the grammar cases of typed input (`fixtures/point-input/v1`), read by
-//!   the web's reader and by the shared Rust one this crate uses.
+//! - the interaction traces (`fixtures/interaction/v1`), which the desktop plays;
+//! - the grammar cases of typed input (`fixtures/point-input/v1`), read by the shared Rust reader this crate uses.
 //!
 //! What it holds:
 //! - [`Session`]: the ADR 0018 states (idle, running, preview, confirm,

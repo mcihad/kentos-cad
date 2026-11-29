@@ -7,7 +7,7 @@
 //! - [`library`]: symbols and assets from three sources (the system library
 //!   that ships with KentOS, the user's, the project's), read-only for the
 //!   system one; [`system`] holds the shipped library, generated from the
-//!   web's TypeScript (`apps/web/scripts/style/system-library.test.ts`).
+//!   web's TypeScript.
 //! - [`simple`]: a layer's simple look (colour, line type, weight, fill,
 //!   point symbol) and a hatch object's own pattern as symbols, so every layer
 //!   goes through the same drawing path.

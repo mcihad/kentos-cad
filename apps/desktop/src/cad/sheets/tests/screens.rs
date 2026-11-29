@@ -305,8 +305,7 @@ fn sheet_pdf_files() {
     println!("{}", file.display());
 }
 
-/// The web's demo drawing (`Ornek_1244-1249_Ada`, written by
-/// apps/web/scripts/style/demo-drawing.test.ts) open in the CAD mode, the drawing area on
+/// The demo drawing (`Ornek_1244-1249_Ada`) open in the CAD mode, the drawing area on
 /// its home view, and the ifraz sheet from the system template with the web's values and
 /// parcel table columns (sheet-shots.mjs `VALUES`, `COLUMNS`).
 pub(super) fn demo_ifraz(store: &str) -> (App, String) {
@@ -402,9 +401,8 @@ pub(super) fn demo_ifraz(store: &str) -> (App, String) {
 }
 
 /// Pictures of the desktop for setting beside the web's
-/// (apps/web/scripts/e2e/sheet-shots.mjs, `b1`, `b4`): the web's demo
-/// drawing (`Ornek_1244-1249_Ada`, written by
-/// apps/web/scripts/style/demo-drawing.test.ts), in the CAD mode, the ifraz
+/// (`b1`, `b4`): the web's demo
+/// drawing (`Ornek_1244-1249_Ada`), in the CAD mode, the ifraz
 /// sheet from the system template with the web's values and parcel table
 /// columns, an aplikasyon sketch beside it, a template of the user's own
 /// saved from it; the sheet, then the gallery's Sistem and Benim, light

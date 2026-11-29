@@ -1,5 +1,5 @@
 //! The geometry processing tools ask for, from the shared geometry store
-//! (docs/adr/0008, S4; the web's `processing/geometry.ts`). A run puts the
+//! (docs/adr/0008, S4). A run puts the
 //! objects it reads into a store of its own, as the web's page and worker
 //! do, and tools ask it by id: the expressions' geometry values, corner
 //! numbering, the texts beside numbered corners, edge-length labels. This

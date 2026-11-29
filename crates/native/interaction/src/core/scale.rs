@@ -1,4 +1,4 @@
-//! Ölçekle: the web's `ScaleTool` (`apps/web/src/tools/modifyTools.ts`) on
+//! Ölçekle: the web's `ScaleTool` on
 //! its `SelectionFirstTool` base ([`crate::modify`]), step for step
 //! (docs/adr/0037):
 //!
@@ -53,7 +53,7 @@ impl Scale {
         Modify::with(Self::default())
     }
 
-    /// The factor with the cursor at `hover` (the web's `factor`).
+    /// The factor with the cursor at `hover`.
     fn factor(&self, hover: Vec2) -> Option<f64> {
         let base = self.base?;
         if self.new_points {

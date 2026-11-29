@@ -2,13 +2,13 @@
 """GeographicLib's Rust port with libm's functions (docs/adr/0171): writes crates/shared/geographiclib-rs from the
 crates.io release of geographiclib-rs 0.2.7, its archive checked against the SHA-256 Cargo locked.
 
-The port calls Rust's own float methods (`x.sin()`, `y.atan2(x)` …): on a Linux machine those are glibc's, in the
-browser's WASM the `libm` port's, and the two part in the last bits; a geodesic's length and a polygon's area then
-part far more (the area is a sum of each edge's area to the equator: 6·10⁻⁷ of a small area between the desktop and the
-web). The geometry core keeps every target's answers equal bit for bit with `libm` (docs/adr/0008), so the copy here
-calls `libm` the same way on every target: each transcendental method call becomes a method of the crate's own `Lm`
-trait (`x.lm_sin()`, `y.lm_atan2(x)`), which calls `libm`. Nothing else changes; the binary `geodsolve` is left out.
-The Rust files are written as rustfmt formats them (the toolchain's, edition 2018): `cargo fmt --all` formats this path
+The port calls Rust's own float methods (`x.sin`, `y.atan2(x)` …): on a Linux machine those are glibc's, on another
+platform another library's, and the two part in the last bits; a geodesic's length and a polygon's area then part far
+more (the area is a sum of each edge's area to the equator: 6·10⁻⁷ of a small area between two platforms).
+The geometry core keeps every target's answers equal bit for bit with `libm` (docs/adr/0008), so the copy here calls
+`libm` the same way on every target: each transcendental method call becomes a method of the crate's own `Lm` trait
+(`x.lm_sin`, `y.lm_atan2(x)`), which calls `libm`. Nothing else changes; the binary `geodsolve` is left out. The Rust
+files are written as rustfmt formats them (the toolchain's, edition 2018): `cargo fmt --all` formats this path
 dependency too, so the copy is kept in the form it leaves (docs/adr/9303).
 
   python3 scripts/vendor/geographiclib.py           write the copy
@@ -41,8 +41,8 @@ TRANSCENDENTAL = ["sin", "cos", "tan", "asin", "acos", "atan", "atan2", "sinh", 
                   "sin_cos"]
 
 LM = '''//! KentOS: the float methods whose results the platforms' maths libraries
-//! may round differently, through `libm` on every target, so that a native
-//! build and the browser's WASM answer alike bit for bit (docs/adr/0171;
+//! may round differently, through `libm` on every target, so that every
+//! build answers alike bit for bit (docs/adr/0171;
 //! written by scripts/vendor/geographiclib.py).
 
 pub(crate) trait Lm: Sized {
@@ -120,7 +120,7 @@ NOTE = f'''# geographiclib-rs {VERSION}, libm on every target
 The crates.io release of [geographiclib-rs](https://github.com/georust/geographiclib-rs) {VERSION} (MIT, `LICENSE`),
 GeographicLib's geodesics and polygon areas (Karney 2013), for the plane, ellipsoid and ground values of
 docs/adr/0171. One change: each transcendental float method call (`sin`, `cos`, `sin_cos`, `atan2`, `hypot`, `cbrt`,
-`atanh`, `atan`) goes through `libm` (`src/lm.rs`), so that the desktop and the browser's WASM give the same bits
+`atanh`, `atan`) goes through `libm` (`src/lm.rs`), so that every platform gives the same bits
 (docs/adr/0008); the release calls Rust's own methods, glibc's on the desktop. The binary `geodsolve` is left out.
 
 Written by `python3 scripts/vendor/geographiclib.py` from the release's archive (its SHA-256 is Cargo's); `--check`

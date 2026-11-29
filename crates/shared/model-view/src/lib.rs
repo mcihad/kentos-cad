@@ -14,7 +14,7 @@
 //! - [`measure`]: a point snapped to a body's corner, an edge's middle, an edge or its face; a distance and its
 //!   components, an angle, a face's area (docs/adr/8121).
 //!
-//! Pure: no window, GPU, file, clock or thread; native and wasm32.
+//! Pure: no window, GPU, file, clock or thread.
 
 pub mod camera;
 pub mod caps;

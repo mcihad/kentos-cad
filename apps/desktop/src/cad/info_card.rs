@@ -1,4 +1,4 @@
-//! The Bilgi tool's card (docs/adr/0225 §5; the web's `ui/shell/InfoCard.ts`):
+//! The Bilgi tool's card (docs/adr/0225 §5):
 //! the object `App::info_card` names, beside the drawing's point it was
 //! clicked at and following the view, never outside the drawing. Its layer's
 //! card's title, rows and text; the object's photos (a click opens the

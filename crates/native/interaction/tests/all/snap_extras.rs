@@ -4,8 +4,7 @@
 //! scene is `fixtures/interaction/v1/snap-additions.kcad`: parcel 7, an L
 //! (−20..−4 × −10..−2 and −20..−12 × −2..6), its centroid (−40/3, −10/3).
 //! The core's rules are held to the independent reference in
-//! `crates/shared/geometry-core/tests/all/snap.rs`; the web's menu and range in
-//! `apps/web/src/ui/statusbar/snapMenu.test.ts`, the shared trace
+//! `crates/shared/geometry-core/tests/all/snap.rs`; the shared trace is
 //! `fixtures/interaction/v1/snap-additions.json`.
 
 use crate::common;

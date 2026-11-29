@@ -48,7 +48,7 @@ fn store(case: &Value) -> Store {
     s
 }
 
-/// Extensions as the WASM records give them.
+/// Extensions as the records give them.
 fn extensions(records: &[Value]) -> Vec<Extension> {
     let f: Vec<f64> = records.iter().map(num).collect();
     let mut out = Vec::new();

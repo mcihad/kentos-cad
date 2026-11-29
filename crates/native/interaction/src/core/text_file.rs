@@ -58,7 +58,7 @@ pub struct FileError {
     pub message: String,
 }
 
-/// The lines of the file `name` (the web's `textFileLines`), each to become a
+/// The lines of the file `name`, each to become a
 /// text, trimmed as JavaScript trims, an empty one keeping its place. Lines
 /// end at `\r\n`, `\n` or `\r`; a last line break ends the last line; a byte
 /// order mark is no letter. fixtures/text/v1/file.json holds both platforms

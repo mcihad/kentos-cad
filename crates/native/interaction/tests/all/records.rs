@@ -2,7 +2,7 @@
 //! (docs/adr/0029): `spatial::record` turns each object of the shared
 //! drawing in `fixtures/store-records/v1/cases.json` into the store's shape,
 //! and packed it gives the numbers and strings the web's `packEntities`
-//! gives for the same object (`apps/web/src/viewport/packedRecords.test.ts`).
+//! gives for the same object.
 //! The packed layout reads back to the very shape the store puts
 //! (geometry-core's own pack tests), so both hosts put the same objects.
 

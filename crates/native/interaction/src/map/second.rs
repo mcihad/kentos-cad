@@ -167,7 +167,7 @@ impl Second {
 }
 
 /// Why the cursor has no value in the second system, as the status bar's
-/// tip says it (the web's `cursorUnreached`).
+/// tip says it.
 pub fn cursor_unreached(why: Unreached) -> &'static str {
     match why {
         Unreached::Outside => "İmleç bu sistemin ulaştığı yerin dışında; değer yazılmadı.",
@@ -178,7 +178,7 @@ pub fn cursor_unreached(why: Unreached) -> &'static str {
 }
 
 /// Why a point has no value in the second system, as Koordinat oku says it
-/// after the system's name (the web's `pointUnreached`).
+/// after the system's name.
 pub fn point_unreached(why: Unreached) -> &'static str {
     match why {
         Unreached::Outside => "nokta bu sistemin ulaştığı yerin dışında; değeri yazılmadı.",
@@ -192,7 +192,7 @@ pub fn point_unreached(why: Unreached) -> &'static str {
 /// EPSG:5260; resmî dönüşüm değil” (an EPSG operation of ED50 was used,
 /// docs/adr/0167 §5), “±1 m, EPSG:5261”, “doğruluğu bilinmiyor, Bölge 7”
 /// (a step's accuracy is not written, docs/adr/0168 §2), or “kesin, yalnız
-/// projeksiyon” within one datum (the web's `accuracyText`).
+/// projeksiyon” within one datum.
 pub fn accuracy_text(t: &Transformed) -> String {
     if t.via.is_empty() {
         return "kesin, yalnız projeksiyon".to_owned();

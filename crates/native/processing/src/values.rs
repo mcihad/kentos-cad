@@ -1,5 +1,4 @@
-//! The JSON values of the parameters that have a shape, read and written
-//! (the web's `FeaturesValue`, `LayerValue` and `Vec2 | null`).
+//! The JSON values of the parameters that have a shape, read and written.
 
 use kentos_commands::Vec2;
 use serde_json::{Map, Value, json};

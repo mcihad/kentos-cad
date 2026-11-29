@@ -1,4 +1,4 @@
-//! Models that ship with KentOS (the web's `builtin/models.ts`): ready to
+//! Models that ship with KentOS: ready to
 //! run and a starting point to copy in the model designer. They cannot be
 //! changed in place (a copy can).
 

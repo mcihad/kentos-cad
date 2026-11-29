@@ -1,7 +1,6 @@
 //! The typed settings (docs/adr/0023): the shared cases every host runs
-//! (`fixtures/settings/v1/cases.json`; the web runs them in
-//! `apps/web/src/core/settings/settings.test.ts`), the schema's own rules, and
-//! the generated files the web reads. The user's keys and typed names
+//! (`fixtures/settings/v1/cases.json`), the schema's own rules, and
+//! the generated files. The user's keys and typed names
 //! (docs/adr/9308): how a chord and a name are written, the keys KentOS keeps.
 
 use std::collections::BTreeMap;

@@ -1,4 +1,4 @@
-//! En kısa çizgi (the web's `builtin/proximity/shortestLine.ts`; docs/adr/0215 §3.5): from each object to its nearest
+//! En kısa çizgi (docs/adr/0215 §3.5): from each object to its nearest
 //! `k` targets, the segment between their nearest points on the output layer, with Kaynak, Hedef, Sıra and Uzaklık.
 //! Pairs that meet (0 apart) give none and are counted. The search is the run's store's (`Store::nearest`, edge to
 //! edge).

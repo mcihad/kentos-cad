@@ -1,5 +1,5 @@
-//! Quick trim and extend, AutoCAD-style: every other visible edge is a
-//! boundary (`apps/web/src/model/ops/trim.ts`). The target is a path parameterised by
+//! Quick trim and extend: every other visible edge is a
+//! boundary. The target is a path parameterised by
 //! arc length; cuts are the s values where boundaries cross it.
 
 use crate::api::Op;
@@ -88,7 +88,7 @@ pub fn trim_entity(target: &Entity, pick: Vec2, boundaries: &[Edge]) -> Cut {
 }
 
 /// Whether [`trim_entity`] cuts objects of this kind at all: a failure on
-/// one of them means no boundary cuts it there (AutoCAD's quick mode then
+/// one of them means no boundary cuts it there (the quick mode then
 /// erases it, docs/adr/0294), on any other its kind is refused.
 pub fn trimmable(s: &Shape) -> bool {
     match s {
@@ -377,13 +377,13 @@ fn circle_hits(c: Vec2, r: f64, b: &Edge) -> Vec<Vec2> {
     }
 }
 
-/// A boundary's edges as AutoCAD's EDGEMODE 1 has them (docs/adr/0294):
+/// A boundary's edges as the extended edge mode has them (docs/adr/0294):
 /// along its natural path past its ends. A line is its whole line, an arc
 /// its whole circle; an open polyline's first segment goes on back past its
 /// start and its last on past its end the same way (a straight one as its
 /// line, an arc as its circle), the segments between as they are. `None`
 /// for every other kind: a closed object has no end, and an elliptic arc's
-/// or a curve's way on is not one AutoCAD and KentOS agree on; they bound
+/// or a curve's way on is not one the rules agree on; they bound
 /// where they are. The infinite line is a segment reaching
 /// `CONSTRUCTION_REACH` past each end, as a construction line is.
 pub fn extended_edges(s: &Shape) -> Option<Vec<Edge>> {

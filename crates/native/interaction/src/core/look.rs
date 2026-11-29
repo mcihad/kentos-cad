@@ -1,5 +1,5 @@
 //! A look at the drawing for a window that stepped aside (Kenar eşleme's
-//! Göster, docs/adr/0159 §9; the web's `tools/lookTool.ts`): the view may be
+//! Göster, docs/adr/0159 §9): the view may be
 //! moved, nothing is picked. A click, Enter, a quick right click or Esc ends
 //! it; the host hears it as [`ViewChange::Picked`] with no point and brings
 //! the window back. The tool is not in the catalog and is not repeated

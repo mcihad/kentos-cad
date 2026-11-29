@@ -1,9 +1,6 @@
-//! What the Bloklar panel and the block commands do (the web's
-//! `apps/web/src/app/blocks.ts`, docs/adr/0144 §6), in the same words: every
-//! change goes through `cad.blocks.edit`, one undo step, a refusal in its own
-//! words; how often each block is placed; the insert a new base point is
-//! shown on; why a block cannot be deleted. What a call has to say comes back
-//! as lines for the host's log.
+//! What the Bloklar panel and the block commands do, in the same words: every change goes through `cad.blocks.edit`,
+//! one undo step, a refusal in its own words; how often each block is placed; the insert a new base point is shown on;
+//! why a block cannot be deleted. What a call has to say comes back as lines for the host's log.
 
 use kentos_commands::blocks::{Placements, placements};
 use kentos_commands::{
@@ -204,7 +201,7 @@ pub fn attributes_insert(
 }
 
 /// The one block the selection's inserts place (Blok öznitelikleri's
-/// command, the web's `selectedBlock`); none for none or several.
+/// command); none for none or several.
 pub fn selected_block(doc: &Document, selection: &Selection) -> Option<BlockId> {
     let mut found: Option<BlockId> = None;
     for slot in selection.ids() {
@@ -388,7 +385,7 @@ pub fn remove_refusal(doc: &Document, id: BlockId) -> Option<String> {
     ))
 }
 
-/// “Çizimde 3 yerleştirme; 1 bloğun içinde” (a row's tip; the web's `placedText`).
+/// “Çizimde 3 yerleştirme; 1 bloğun içinde” (a row's tip).
 pub fn placed_text(p: Placements) -> String {
     let first = if p.drawing > 0 {
         format!("Çizimde {} yerleştirme", p.drawing)

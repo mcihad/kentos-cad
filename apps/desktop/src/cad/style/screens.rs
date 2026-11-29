@@ -1,11 +1,9 @@
-//! Pictures of the styled drawing for the owner (docs/adr/0090): the web's
-//! demo drawing (the sample project and its showcase of every system symbol,
-//! written by `apps/web/scripts/style/demo-drawing.test.ts`) at the views the
-//! web's pictures show, dark and light, 1440×900 and 1100×650. Not a test of
-//! correctness and not run by default:
+//! Pictures of the styled drawing for the owner (docs/adr/0090): the demo drawing (the sample project and its showcase
+//! of every system symbol) at its views, dark and light, 1440×900 and 1100×650. Not a test of correctness and not run
+//! by default. The drawing is a JSON file at `KENTOS_DEMO_OUT` (`.run/demo/demo.json`); the script that wrote it left
+//! with the web app (docs/adr/9402), so it is a file kept from before:
 //!
 //! ```text
-//! KENTOS_DEMO_OUT=$PWD/.run/demo/demo.json pnpm -C apps/web exec vitest run scripts/style/demo-drawing.test.ts
 //! cargo test -p kentos-desktop style::screens -- --ignored --nocapture
 //! ```
 //!
@@ -37,7 +35,7 @@ pub fn demo() -> Option<Document> {
         let snapshot = DocumentSnapshotV1::from_json(&text).ok()?;
         Document::new(snapshot, None).ok()
     };
-    // Without the web's demo (the web is paused, docs/adr/0228) the general library's town stands in: the editors'
+    // Without the web's demo (docs/adr/0228) the general library's town stands in: the editors'
     // pictures need a drawing under them, not that one.
     read().or_else(|| Some(super::general_screens::town()))
 }
@@ -277,8 +275,8 @@ struct ManagerState {
     click: Option<(&'static str, bool, bool)>,
 }
 
-/// Stil yöneticisi in the states of the web's pictures
-/// (`apps/web/scripts/e2e/shots.mjs stylemanager`): `.run/shots/smgr-*.png`.
+/// Stil yöneticisi in the states of the web's pictures:
+/// `.run/shots/smgr-*.png`.
 #[test]
 #[ignore = "pictures for the owner, run by hand"]
 fn manager_screens() {

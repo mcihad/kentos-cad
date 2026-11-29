@@ -1,5 +1,5 @@
 //! What the point-driven tools share: the web's `PointInputTool` base
-//! (`apps/web/src/tools/drawTools.ts`) without its DOM side. The effective
+//! without its DOM side. The effective
 //! cursor (ortho, polar tracking), the echo of a taken point, and how a
 //! product command's answer reaches the user.
 
@@ -525,14 +525,14 @@ impl Taken {
         }
     }
 
-    /// An object written for the object being drawn (the web's `noteMade`).
+    /// An object written for the object being drawn.
     pub fn note(&mut self, slot: u32, cx: &Context<'_>) {
         self.made.push(kentos_domain::Slot(slot));
         self.made_at = Some(cx.doc.revision());
     }
 
     /// Takes back the newest object written for the object being drawn, as
-    /// an undo, when the drawing has not changed since (the web's `undoLastMade`).
+    /// an undo, when the drawing has not changed since.
     pub fn undo_last_made(&mut self, cx: &mut Context<'_>) -> bool {
         if self.made.is_empty() || self.made_at != Some(cx.doc.revision()) {
             return false;
@@ -543,13 +543,13 @@ impl Taken {
         true
     }
 
-    /// Drops the draft's points and what it wrote (the web's `reset`).
+    /// Drops the draft's points and what it wrote.
     pub fn reset(&mut self) {
         self.pts.clear();
         self.made.clear();
     }
 
-    /// Ctrl+Z for a tool without Geri (G) (the web's `undoStep`): the object
+    /// Ctrl+Z for a tool without Geri (G): the object
     /// written for the draft (as an undo), else the draft's last point when
     /// its step follows from its points alone, else the draft starts over.
     /// False when there was nothing: the drawing is undone then.

@@ -1,5 +1,5 @@
 //! KentOS cloud client of the desktop (docs/adr/0040, TODOS.md SYNC-01): the
-//! protocol the web speaks (apps/web/src/app/cloud/), through a native
+//! protocol the web speaks, through a native
 //! adapter of its own. The web keeps its TypeScript client; what makes the
 //! two agree is the server and the shared contracts (`kentos-contracts`),
 //! not shared code.

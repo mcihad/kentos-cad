@@ -1,4 +1,4 @@
-//! Zaman ayarları (docs/adr/0210 §10; the web's `ui/time/TimeLayerDialog.ts`):
+//! Zaman ayarları (docs/adr/0210 §10):
 //! Katman (the active one, or the one the layer tree's menu named),
 //! Başlangıç alanı, Bitiş alanı (Yok: the objects are moments), Kimlik alanı
 //! (Yok), Birikimli; the fields offered are the layer's own and its objects'

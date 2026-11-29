@@ -192,7 +192,7 @@ fn read_field(rule: Rule, v: &Value) -> Option<Value> {
     }
 }
 
-/// A number as JSON writes it: a whole one without a fraction (as the web's).
+/// A number as JSON writes it: a whole one without a fraction.
 pub(crate) fn number(n: f64) -> Value {
     if n.fract() == 0.0 && n.abs() < 9.007_199_254_740_992e15 {
         Value::from(n as i64)

@@ -1,5 +1,4 @@
-//! Orta hat (docs/adr/0190; Netcad's Orta Hat Çiz; the web's
-//! `CenterlineTool`, `apps/web/src/tools/centerlineTool.ts`): the axis
+//! Orta hat (docs/adr/0190): the axis
 //! between two sides, a road's edges or a stream's banks. The first side and
 //! the second are clicked; with Zincir a side is the clicked line's chain
 //! (Birleştir's Zincir, docs/adr/0161 §3) joined into one path. The axis is

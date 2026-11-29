@@ -1230,7 +1230,7 @@ def tools_cases() -> list[dict]:
         }
     )
     # The models, when asked (docs/adr/0529): a model's id is “model:” and its own, its inputs its parameters (the web's
-    # built-in model, apps/web/src/processing/builtin/models.ts).
+    # built-in model).
     model_input = lambda name, label, kind: {  # noqa: E731
         "name": name, "label": label, "kind": kind, "description": "$any", "optional": False,
         "advanced": "$any", "default": "$any", "options": "$any",

@@ -206,7 +206,7 @@ fn dots_sit_at_their_distances_and_other_carriers_fall_back() {
 
 /// Only a build that asks for it (the drawing's CAD looks, `View::cad_phase`;
 /// a preview's `cadPhase`) changes: others keep the renderer's dash (the frozen
-/// style answers, the web's).
+/// style answers).
 #[test]
 fn only_a_cad_phase_build_is_cut_on_the_curve() {
     use kentos_geometry_core::api::json::Json;

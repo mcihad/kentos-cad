@@ -39,7 +39,7 @@ impl Document {
     /// same everywhere, docs/adr/0014), so a v2 save records where they came
     /// from. Refused, with the reason in Turkish, when the layer tree has no
     /// layer, or an object's id is not a unique positive number or its layer
-    /// is not a layer of the file (as the web's reader refuses them).
+    /// is not a layer of the file.
     pub fn from_snapshot(snapshot: DocumentSnapshotV1) -> Result<Self, String> {
         check(&snapshot.layers, &snapshot.entities, &snapshot.blocks)?;
         let ids = v1_uids(&snapshot)?;
@@ -356,7 +356,7 @@ fn shared(mut list: Vec<Entity>) -> Vec<Arc<Entity>> {
 }
 
 /// What the document itself needs of a file; field by field validation of the
-/// objects is the reader's (web: `model/snapshot.ts`; v2: `kentos-kcad`). The
+/// objects is the reader's. The
 /// blocks keep their rules (docs/adr/0144); a definition's objects keep their
 /// own layers, which need not be in the tree (an insert draws them on its own).
 fn check(

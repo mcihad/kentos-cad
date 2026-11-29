@@ -1,9 +1,6 @@
-//! The forward transverse Mercator projection against PROJ
-//! (`fixtures/geodesy/v1/tm-forward.json`, written by
-//! `scripts/fixtures/tm_cases.py` from PROJ's `tmerc`; docs/adr/0165 §3):
-//! every case within a micrometre, through the function and through the
-//! call table the web uses. The web reads the same file through WASM
-//! (`apps/web/src/model/geom/geodesy.test.ts`).
+//! The forward transverse Mercator projection against PROJ (`fixtures/geodesy/v1/tm-forward.json`, written by
+//! `scripts/fixtures/tm_cases.py` from PROJ's `tmerc`; docs/adr/0165 §3): every case within a micrometre, through the
+//! function and through the call table the web uses.
 
 use kentos_geometry_core::api;
 use kentos_geometry_core::geodesy::{Tm, tm_forward};

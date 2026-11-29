@@ -1,8 +1,6 @@
-//! Köşelere nokta (docs/adr/0152 §5) against the independent reference in
-//! `fixtures/vertex-points/v1/cases.json` (`scripts/fixtures/vertex_points_cases.py`,
-//! no KentOS code): the operation, called by name as the web calls it
-//! through WASM, gives every case's points (place, elevation, name), the
-//! places passed over and the next name; numbers within 1e-9 m.
+//! Köşelere nokta (docs/adr/0152 §5) against the independent reference in `fixtures/vertex-points/v1/cases.json`
+//! (`scripts/fixtures/vertex_points_cases.py`, no KentOS code): the operation, called by name, gives every case's
+//! points (place, elevation, name), the places passed over and the next name; numbers within 1e-9 m.
 
 // Test harness code, not the core: the std float methods are fine here.
 #![allow(clippy::disallowed_methods)]

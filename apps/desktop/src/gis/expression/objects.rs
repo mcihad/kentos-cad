@@ -1,4 +1,4 @@
-//! The objects the builder previews on (the web's `BuilderObjects`): the
+//! The objects the builder previews on: the
 //! expression's input objects in run order, one at a time, their geometry
 //! values from the drawing's geometry store (every `$` value, the centroid
 //! and the box too), and a field's values.

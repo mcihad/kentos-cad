@@ -1,6 +1,6 @@
 //! Multi-line text (docs/adr/0182 §2): where a text's lines break and stand,
 //! and its letter formats' runs as an editor changes them. Both platforms
-//! take these from here (the web through WASM); the cases of
+//! take these from here; the cases of
 //! `fixtures/text/v1/paragraph.json` are an independent reference's
 //! (scripts/fixtures/paragraph_cases.py).
 //!
@@ -160,7 +160,7 @@ pub fn stack_parts(
     Some((q, letters[q], num, den))
 }
 
-/// The baselines' distance in heights at line spacing 1 (AutoCAD's MTEXT).
+/// The baselines' distance in heights at line spacing 1 (the DXF's MTEXT).
 pub const PITCH: f64 = 5.0 / 3.0;
 
 /// One line, or a piece of one between tabs (docs/adr/0324 §2): its letters

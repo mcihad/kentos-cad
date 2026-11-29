@@ -9,10 +9,8 @@ typed, which lines the status bar shows and for how long, and the rows' look
 
 Writes fixtures/shell/v1/log.json. The words, tables and the look are
 written here by hand from the web's panel and its style sheets; every answer
-below is worked out here, apart from the web's TypeScript: the local times
-with Python's own time zone database. apps/web/src/ui/bottom/logPlan.test.ts
-holds the web to the file (and the look to panels.css and shell.css), and
-the desktop's bottom panel and status bar read the same file.
+below is worked out here, the local times with Python's own time zone
+database. The desktop's bottom panel and status bar read the same file.
 
 `--check` rebuilds the file in memory and compares it with the one on disk.
 """

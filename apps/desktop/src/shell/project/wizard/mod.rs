@@ -44,7 +44,7 @@ pub(crate) struct Note {
 }
 
 /// What Yeni proje says of the drawing on screen before anything is done
-/// (the web's newProjectNote.ts; docs/inventory/parity-audit.md N1): a cloud
+/// (docs/inventory/parity-audit.md N1): a cloud
 /// project that saves by itself is closed and what waits is sent; unsaved
 /// changes of a database project that does not save (read-only, archived,
 /// gone) are not sent, and what to do is asked at Oluştur; a local
@@ -416,7 +416,7 @@ impl App {
     }
 
     /// The drawing on screen is left: the new project goes on screen, on its
-    /// home view, its start view (docs/adr/0165 §3; the web's `newProject`).
+    /// home view, its start view (docs/adr/0165 §3).
     pub(crate) fn new_project_ready(&mut self) -> Task<Message> {
         let Some(Window::New(s)) = &mut self.project else {
             return Task::none();
@@ -488,7 +488,7 @@ impl App {
     }
 
     /// Enter with no field taking it: İleri, or Oluştur on the last step.
-    /// ← and → choose the type on the first step (the web's radio group).
+    /// ← and → choose the type on the first step.
     pub(crate) fn new_project_key(
         &mut self,
         key: iced::keyboard::key::Named,
@@ -561,7 +561,7 @@ impl App {
             .next(Some(event(Event::Next)))
             .finish("Oluştur", Some(event(Event::Next)))
             .on_cancel(message(ProjectEvent::Close))
-            // 1040 × 704 at the default text size (the web's); a lower window keeps a margin. A CBS project's one
+            // 1040 × 704 at the default text size; a lower window keeps a margin. A CBS project's one
             // page is taller (docs/adr/9184).
             .size(
                 960.0,

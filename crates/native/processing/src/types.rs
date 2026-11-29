@@ -1,4 +1,4 @@
-//! The contract of a processing tool (the web's `processing/types.ts`):
+//! The contract of a processing tool:
 //! parameters and their values, outputs, where a tool runs, what a run
 //! receives and what it gives back. A tool never touches the document: it
 //! receives resolved, read-only inputs and returns a [`ChangeSet`], which the
@@ -21,8 +21,7 @@ use crate::geometry::RunGeometry;
 /// them: JSON, the web's `Record<string, unknown>`.
 pub type Values = Map<String, Value>;
 
-/// What defaults may depend on: the project's settings when the dialog opens
-/// (the web's `DefaultsContext`).
+/// What defaults may depend on: the project's settings when the dialog opens.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Defaults {
     pub length_decimals: u32,
@@ -71,7 +70,7 @@ impl Defaults {
             "activeLayer": self.active_layer,
             "measureHeightMm": self.measure_height_mm,
         });
-        // The project's networks, when it has any (the web's `networks`).
+        // The project's networks, when it has any.
         if !self.networks.is_empty() {
             out["networks"] = serde_json::to_value(&self.networks).unwrap_or(Value::Null);
         }
@@ -137,7 +136,7 @@ impl EnumOption {
 }
 
 /// The style of a layer a tool creates for its output, over the new layer's
-/// default style (the web's `Partial<LayerStyle>`).
+/// default style.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct NewLayerStyle {
     pub color: Option<String>,
@@ -294,7 +293,7 @@ pub enum ParamKind {
     },
 }
 
-/// When a parameter is shown (the web's `visibleWhen`).
+/// When a parameter is shown.
 #[derive(Clone)]
 pub enum ShownWhen {
     /// A rule in code (the built-in tools).
@@ -412,7 +411,7 @@ impl ParamDef {
         self
     }
 
-    /// What an empty number or text field shows (the web's `placeholder`).
+    /// What an empty number or text field shows.
     pub fn placeholder(mut self, text: &str) -> Self {
         match &mut self.kind {
             ParamKind::Number { placeholder, .. } | ParamKind::Text { placeholder, .. } => {
@@ -531,7 +530,7 @@ impl Target {
 /// What a tool does with its values: pure, over the document as it is.
 pub type RunFn = fn(&Resolved<'_>, &RunContext<'_>, &mut dyn Feedback) -> RunResult;
 
-/// A processing tool, declared (the web's `ProcessingTool`).
+/// A processing tool, declared.
 #[derive(Clone)]
 pub struct Tool {
     /// "alan.eylem", English and stable.
@@ -587,7 +586,7 @@ pub struct TargetLayer {
     pub is_new: bool,
 }
 
-/// What `run` receives (the web's `ResolvedValues`): objects and layers
+/// What `run` receives: objects and layers
 /// resolved, expressions compiled, the rest as entered.
 #[derive(Default)]
 pub struct Resolved<'d> {
@@ -657,7 +656,7 @@ impl<'d> Resolved<'d> {
     }
 }
 
-/// What a run may consult beyond its inputs (the web's `RunContext`).
+/// What a run may consult beyond its inputs.
 pub struct RunContext<'d> {
     /// The running tool's id: what an extension's tool is found by (external.rs).
     pub tool: &'d str,
@@ -761,7 +760,7 @@ pub struct ChangeSet {
     pub name_links: Vec<(usize, usize)>,
 }
 
-/// What a run gives back (the web's `RunResult`).
+/// What a run gives back.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct RunResult {
     pub changes: Option<ChangeSet>,

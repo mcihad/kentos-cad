@@ -170,8 +170,8 @@ fn loose_box(it: &Item) -> bool {
     it.special()
 }
 
-/// Paths to stroke for an object's outline, as `strokeGeometry` draws it
-/// (`apps/web/src/tools/preview.ts`): `flags, n, x0, y0, …` per path, flags 0 open,
+/// Paths to stroke for an object's outline, as `strokeGeometry` draws it:
+/// `flags, n, x0, y0, …` per path, flags 0 open,
 /// 1 closed, 2 a marker (points and text: one point, drawn as a square).
 pub fn outline_paths(s: &Shape, out: &mut Vec<f64>) {
     // A multi-part area's parts, each as one area's rings (docs/adr/0143).
@@ -279,7 +279,7 @@ impl Store {
     }
 
     /// [`Store::trim_preview`], the boundaries along their extensions too
-    /// when `extended` (AutoCAD's EDGEMODE 1, docs/adr/0294): see
+    /// when `extended` (docs/adr/0294): see
     /// `ops::trim::extended_edges`.
     pub fn trim_preview_in(
         &self,
@@ -348,7 +348,7 @@ impl Store {
     }
 
     /// [`Store::extend_preview`], the boundaries along their extensions too
-    /// when `extended` (AutoCAD's EDGEMODE 1, docs/adr/0294).
+    /// when `extended` (docs/adr/0294).
     pub fn extend_preview_in(
         &self,
         target: &Entity,

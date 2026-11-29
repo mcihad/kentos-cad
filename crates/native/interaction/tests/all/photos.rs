@@ -2,7 +2,7 @@
 //! fixtures/photos/v1/import.json (scripts/fixtures/photo_import_cases.py,
 //! from the ADR's rules and PROJ): names, attributes, attachments and the
 //! photos left out exactly, the positions within the fixture's tolerance.
-//! The web checks the same file (`apps/web/src/model/photoImport.test.ts`).
+//! The web checks the same file.
 
 use kentos_commands::{Entity, PhotoExif};
 use kentos_interaction::photos::{Photo, entities, place};

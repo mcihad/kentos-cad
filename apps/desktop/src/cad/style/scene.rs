@@ -238,8 +238,7 @@ pub fn heat_box(view: &Bounds) -> Bounds {
 }
 
 impl ViewBuilt {
-    /// Built for another view: a box the view left now, another scale step once the zoom settled
-    /// (the web's 150 ms).
+    /// Built for another view: a box the view left now, another scale step once the zoom settled.
     fn stale(&self, view: &Bounds, scale: f64, settled: bool) -> bool {
         (settled && self.needs.scale && self.scale != scale)
             || self.frame.is_some_and(|b| {

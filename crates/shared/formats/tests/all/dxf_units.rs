@@ -2,8 +2,7 @@
 //! takes a file's values in the unit its $INSUNITS names and keeps metres; a
 //! file that names none is in the project's own unit; a project with a
 //! coordinate system takes the values as metres and is told of another
-//! unit. The fixture is `fixtures/formats/v1/units.dxf` (inches), which the
-//! web reads through the WASM module too (`apps/web/src/io/dxf.wasm.test.ts`);
+//! unit. The fixture is `fixtures/formats/v1/units.dxf` (inches);
 //! the expected values are worked out by hand, an inch being 25.4 mm.
 
 use kentos_contracts::{DrawingUnit, DxfReadOptions, Entity, ImportResult, Vec2};
@@ -182,7 +181,7 @@ fn a_file_without_a_unit_is_in_the_local_projects_own() {
         )
     );
     assert_eq!(line_end(&r), v(0.01, 0.0));
-    // A code AutoCAD does not define: the project's unit, and said.
+    // A code the format does not define: the project's unit, and said.
     let r = read(
         &one_line(&[(9, "$INSUNITS"), (70, "99")]),
         Some(DrawingUnit::M),

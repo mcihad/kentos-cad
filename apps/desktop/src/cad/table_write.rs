@@ -1,6 +1,6 @@
 //! Tables written as files (docs/adr/0223 §2, §3; the web's
 //! `ui/bottom/featureExport.ts`): Öznitelik tablosu's Dışa aktar ▾ and
-//! İşlemler's Kaydet ▾, an Excel workbook, an OpenDocument spreadsheet or a
+//! İşlemler's Kaydet ▾, an XLSX workbook, an OpenDocument spreadsheet or a
 //! CSV file, by the formats core's writer. Where is asked, the file is
 //! written on its own thread (a big table takes a while), and what was
 //! written, with what went otherwise than its column says, is said.
@@ -26,7 +26,7 @@ pub struct Choice {
     filter: &'static str,
 }
 
-/// The formats, in the menus' order (the web's `WORKBOOK_FORMATS`).
+/// The formats, in the menus' order.
 pub const FORMATS: [Choice; 3] = [
     Choice {
         format: WorkbookFormat::Xlsx,

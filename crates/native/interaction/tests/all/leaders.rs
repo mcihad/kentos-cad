@@ -134,7 +134,7 @@ fn a_dragged_grip_moves_a_leader_s_vertex_and_a_mid_grip_adds_one() {
     assert_eq!(l.text.as_deref(), Some("Mevcut bina"), "the note stays");
 }
 
-// ── The tool (docs/adr/0146 §7): the web's tests in apps/web/src/tools/leaderTool.test.ts, the same words ──
+// ── The tool (docs/adr/0146 §7): the web's tests in the same words ──
 
 /// The tool on the empty drawing, snapping off (the traces' default).
 fn tool() -> Bench {

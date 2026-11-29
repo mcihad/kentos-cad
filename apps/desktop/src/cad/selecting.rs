@@ -70,7 +70,7 @@ impl App {
         }
     }
 
-    /// What the selection filter left out of a selection, said (the web's `sayFiltered`).
+    /// What the selection filter left out of a selection, said.
     fn say_filtered(&mut self, n: usize) {
         if n > 0 {
             self.output(format!("Seçim süzgeci {n} nesneyi dışarıda bıraktı."));
@@ -102,7 +102,7 @@ impl App {
 
     /// `view.zoomSelection` (Ctrl+Shift+F): the selection's box as large as
     /// it fits, 96 px in from the edges (the web's `zoomToSelection`,
-    /// docs/adr/0056); nothing with no selection (the web's command is off).
+    /// docs/adr/0056); nothing with no selection.
     pub fn zoom_selection(&mut self) {
         // Nothing of the drawing selected: a data layer's selected rows framed, when there are (docs/adr/9133).
         if self.selection.is_empty() {

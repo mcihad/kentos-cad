@@ -80,7 +80,7 @@ pub fn point_name(p: &PointEntity, map: bool) -> Option<&String> {
 }
 
 /// The text a cell's editor opens with: the name and the code as written, a
-/// number whole (the web's `cellText`), in a local project's unit
+/// number whole, in a local project's unit
 /// (`per_metre`, docs/adr/0165 §2) without the multiplication's last-digit noise.
 pub fn cell_text(p: &PointEntity, col: EditColumn, per_metre: f64, map: bool) -> String {
     let shown = |v: f64| {
@@ -135,7 +135,7 @@ pub use kentos_native_application::elevation::with_paths;
 /// A command's refusal and one undo step: the core's (document.rs), Harita uses them too.
 pub use crate::document::{in_step, refusal};
 
-/// A point's cell given `text` (docs/adr/0153 §3; the web's `writeCell`).
+/// A point's cell given `text` (docs/adr/0153 §3).
 pub fn write_cell(
     doc: &mut Document,
     slot: Slot,
@@ -342,7 +342,7 @@ pub struct DraftOutcome {
     pub next: Option<String>,
 }
 
-/// Satır ekle's row written (docs/adr/0153 §4; the web's `writeDraft`).
+/// Satır ekle's row written (docs/adr/0153 §4).
 pub fn write_draft(
     doc: &mut Document,
     d: &Draft,

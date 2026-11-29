@@ -1,5 +1,4 @@
-//! Topological editing (docs/adr/0160), one for both platforms (the web
-//! through WASM): the neighbours of an edited vertex or edge put right with
+//! Topological editing (docs/adr/0160): the neighbours of an edited vertex or edge put right with
 //! it, so that shared corners and edges stay shared. Nothing is computed:
 //! vertices take the changes' points, edges their bulges, so both platforms
 //! give the same bits. The independent reference is

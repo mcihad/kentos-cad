@@ -356,7 +356,7 @@ fn without_a_session_the_last_account_s_copies_are_used_and_the_cloud_asks_to_si
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-/// “Yeni sürüm var” (the web's `TemplateShelf.known`): a sheet made from a template says so once
+/// “Yeni sürüm var”: a sheet made from a template says so once
 /// a newer revision is kept here — by its id, or by the id it had before the cloud gave it its
 /// own (its revision then counted on from the one it had here); the sheet itself is unchanged.
 #[test]

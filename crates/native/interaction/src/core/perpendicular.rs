@@ -1,8 +1,5 @@
-//! Dik in and Dik çık: the web's `PerpendicularInTool` and
-//! `PerpendicularOutTool` (Netcad's perpendiculars,
-//! `apps/web/src/tools/perpTools.ts`) on their shared base, step for step
-//! (docs/adr/0057). In surveying terms: dik ayak along the reference line
-//! from its start, dik boy square to it, positive to the right.
+//! Dik in and Dik çık on their shared base, step for step (docs/adr/0057). In surveying terms: dik ayak along the reference line from its start,
+//! dik boy square to it, positive to the right.
 //!
 //! - First the reference: the straight edge clicked (Dik in also takes an
 //!   arc or a circle, the perpendicular then runs through its centre); its
@@ -46,7 +43,7 @@ pub const IN_LABEL: &str = "Dik in";
 pub const OUT_ID: &str = "perpOut";
 pub const OUT_LABEL: &str = "Dik çık";
 
-/// How far the reference line's extension runs either way, in view diagonals (the web's `drawRef`).
+/// How far the reference line's extension runs either way, in view diagonals.
 const REACH: f64 = 2.0;
 
 /// The reference: a straight edge from its start `a` (the end nearer the
@@ -59,7 +56,7 @@ enum Reference {
 
 impl Reference {
     /// The edge of `e` nearest to `p`, oriented from the end nearer to `p`
-    /// (the web's `refAt`); straight edges only for Dik çık.
+    ///; straight edges only for Dik çık.
     fn at(e: &Entity, p: Vec2, straight_only: bool) -> Option<Reference> {
         let mut best: Option<(Edge, f64)> = None;
         for edge in entity_edges(&shape(e)) {
@@ -108,7 +105,7 @@ impl Reference {
     }
 }
 
-/// Every object with an edge can be the reference, on any layer (the web's `pickEdge`).
+/// Every object with an edge can be the reference, on any layer.
 fn any(_: &Entity, _: &Document) -> bool {
     true
 }
@@ -252,7 +249,7 @@ impl Perpendicular {
         }
     }
 
-    /// The reference drawn in the snap colour (the web's `drawRef`): a circle
+    /// The reference drawn in the snap colour: a circle
     /// dashed; a line solid between its ends, dashed past them, “A” at its start.
     fn reference_preview(&self, preview: &mut Preview) {
         match self.reference {
@@ -301,7 +298,7 @@ fn right_angle(foot: Vec2, along: Vec2, up: Vec2) -> Marker {
 }
 
 impl Tool for Perpendicular {
-    /// A computed point once there is a reference (the web's `acceptPoint`).
+    /// A computed point once there is a reference.
     fn accepts_points(&self) -> bool {
         true
     }

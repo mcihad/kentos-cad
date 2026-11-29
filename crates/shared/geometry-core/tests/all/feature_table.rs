@@ -1,8 +1,6 @@
-//! The attribute table's rows (docs/adr/0199 §4) against the independent
-//! reference in `fixtures/feature-table/v1/cases.json`
-//! (`scripts/fixtures/feature_table_cases.py`, no KentOS code): the
-//! operation `featureTable`, called by name as the web calls it through
-//! WASM, gives every query's rows in their order.
+//! The attribute table's rows (docs/adr/0199 §4) against the independent reference in
+//! `fixtures/feature-table/v1/cases.json` (`scripts/fixtures/feature_table_cases.py`, no KentOS code): the operation
+//! `featureTable`, called by name, gives every query's rows in their order.
 
 use kentos_geometry_core::api::run_named;
 use serde_json::{Value, json};

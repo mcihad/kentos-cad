@@ -48,16 +48,16 @@ use crate::label;
 use crate::style;
 use crate::theme::{Tokens, metrics, typography};
 
-/// Kutunun genişliği (web: 206 px); yüksekliği bütün girdilerinki ([`metrics::control`]).
+/// Kutunun genişliği; yüksekliği bütün girdilerinki ([`metrics::control`]).
 const WIDTH: f32 = 206.0;
 /// Büyütecin sütunu.
 const GLASS: f32 = 24.0;
-/// Listenin genişliği ve kutuyla arası (web: 390 px, 4 px).
+/// Listenin genişliği ve kutuyla arası.
 const LIST_WIDTH: f32 = 390.0;
 const LIST_GAP: f32 = 4.0;
-/// Pencere kenarıyla liste arasında kalan en az boşluk (web: 8 px).
+/// Pencere kenarıyla liste arasında kalan en az boşluk.
 const EDGE: f32 = 8.0;
-/// Sonuç satırı (web: 38 px) ve listenin iç boşluğu.
+/// Sonuç satırı ve listenin iç boşluğu.
 const ROW: f32 = 38.0;
 const PADDING: f32 = 4.0;
 /// Satırın sağındaki iğnenin tıklama alanı.
@@ -752,7 +752,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for Search<'a, Me
     }
 }
 
-/// The results as rows (the web's `rsearch__row`s), the active one marked.
+/// The results as rows, the active one marked.
 fn list<'a, Message: 'a>(
     results: &[Found<'a>],
     empty: Option<&str>,
@@ -879,7 +879,7 @@ impl<Message: Clone> overlay::Overlay<Message, Theme, Renderer> for Results<'_, 
             &layout::Limits::new(Size::ZERO, bounds),
         );
         let size = node.size();
-        // Right-aligned to the box, kept on the window (the web's `place`).
+        // Right-aligned to the box, kept on the window.
         let x = (self.field.x + self.field.width - size.width)
             .min(bounds.width - size.width - EDGE)
             .max(EDGE);

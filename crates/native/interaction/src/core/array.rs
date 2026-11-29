@@ -1,4 +1,4 @@
-//! Dizi: the web's `ArrayTool` (`apps/web/src/tools/modifyTools.ts`) on its
+//! Dizi: the web's `ArrayTool` on its
 //! `SelectionFirstTool` base ([`crate::modify`]), step for step
 //! (docs/adr/0047):
 //!
@@ -47,7 +47,7 @@ pub struct Array {
     cols: u32,
     stage: Stage,
     base: Option<Vec2>,
-    /// What the session remembers (the web's `ArrayTool.last`), seen at every event.
+    /// What the session remembers, seen at every event.
     last: Memory,
 }
 
@@ -64,7 +64,7 @@ impl Array {
     }
 
     /// Writes the array with this spacing: none when both are within a
-    /// nanometre of zero (the web lets such a point go); the tool leaves once
+    /// nanometre of zero; the tool leaves once
     /// it is written, and waits for another spacing when it is refused.
     fn build(&mut self, dx: f64, dy: f64, cx: &mut Context<'_>) -> Flow {
         if dx.abs() < 1e-9 && dy.abs() < 1e-9 {
@@ -231,7 +231,7 @@ impl Stages for Array {
         Some(Flow::Stay)
     }
 
-    /// Dizi reads counts and spacings, never a typed point (the web's `input`).
+    /// Dizi reads counts and spacings, never a typed point.
     fn typed_points(&self) -> bool {
         false
     }

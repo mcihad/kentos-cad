@@ -1,4 +1,4 @@
-//! Seçilenleri çıkar (the web's `builtin/layers/extract.ts`; docs/adr/0217 §4): the objects copied, or moved, into the
+//! Seçilenleri çıkar (docs/adr/0217 §4): the objects copied, or moved, into the
 //! result layer; a new result layer takes the look and fields of the first object's layer and goes right above it.
 //! Moving leaves the objects already there as they are. One undo step.
 

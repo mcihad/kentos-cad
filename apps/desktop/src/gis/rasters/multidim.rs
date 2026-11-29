@@ -1,4 +1,4 @@
-//! NetCDF and meshes added (docs/adr/0243 §11; the web's `ui/raster/MultidimDialog.ts`):
+//! NetCDF and meshes added (docs/adr/0243 §11):
 //! Raster ekle hands a NetCDF file over here, Mesh ekle opens it for a 2DM
 //! (and its ASCII DATs) or a UGRID NetCDF. The file is read off the
 //! interface's thread: a NetCDF's header, coordinates and meshes; a 2DM and

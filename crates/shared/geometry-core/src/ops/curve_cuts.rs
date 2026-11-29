@@ -1,7 +1,7 @@
 //! Trim, break, extend and offset for the curves that are not paths of
-//! segments and circular arcs (`apps/web/src/model/ops/curveCuts.ts`): ellipses (cut
+//! segments and circular arcs: ellipses (cut
 //! in parameter space, pieces stay elliptical arcs) and construction lines
-//! (pieces become rays or lines, as AutoCAD does).
+//! (pieces become rays or lines).
 
 use crate::api::json::{ToJson, field};
 use crate::entity::{Entity, Shape, ellipse_geom};
@@ -235,7 +235,7 @@ pub fn extend_ellipse(e: &EllipseGeom, pick: Vec2, boundaries: &[Edge]) -> Geome
 }
 
 /// Offset of an ellipse at distance d towards `through`: not an ellipse, so a
-/// dense polyline through exact offset points (like AutoCAD).
+/// dense polyline through exact offset points.
 pub fn offset_ellipse(e: &EllipseGeom, d: f64, through: Vec2) -> Geometry {
     let t = closest_param(e, through);
     let q = ellipse_point(e, t);
