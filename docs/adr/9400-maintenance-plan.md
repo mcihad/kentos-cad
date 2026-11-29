@@ -502,7 +502,16 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     modül eni, derinlik). Retler aynı sırayla, aynı yoldan döner (`?`). `lay_casework` 765 satırdır; dosya 2 029
     satırdan sınırın altına indi ve boy tabanından çıktı. Belge crate'inin (48) ve uygulama katmanının (983; tezgâh
     komutlarının ortak durumları dahil) sınamaları yeşil.
-  - **Kalan 9 işlev** planda adlarıyla yazılıdır.
+  - **Harita ölçü işinin düzenlemesi (aynı gün).** `map/map_survey_edit.rs::check` 1 338 satırdı: 22 kollu, joker
+    kolsuz bir eşleşme; üç işlemin (Çıkar, Al, Düzelt) önce korumalı, sonra korumasız kolu vardır, sıraları anlamlıdır.
+    Kollar konularına göre üç öbek işlevine ayrıldı: kampanya ve oturum (232 satır), çözüm (588; aynı işlemin korumalı
+    ve korumasız kolları aynı öbekte, sırasıyla), ağ, temel ve bilinen noktalar ile kaldırma (593). Her öbek kendi
+    dosyasındadır (`map_survey_edit/edit_campaigns.rs`, `edit_solutions.rs`, `edit_network.rs`). `check` 26 satırdır:
+    işlemi öbeğine gönderen eşleşme her işlemi adıyla anar; her öbeğin eşleşmesi de öbürlerinin işlemlerini adıyla bir
+    kola bağlar (programın kusurunu söyleyen ret), böylece hiçbir eşleşmede joker kol yoktur ve yeni bir işlem üç
+    yere de yazılmadan derlenmez. Dosya 2 423 satırdan 1 116'ya indi ve boy tabanından çıktı. Uygulama katmanının
+    sınamaları (983; ölçü işinin ortak durumları dahil) ve Harita paketi yeşil; tek modüllü derlemeler koşuldu.
+  - **Kalan 8 işlev** planda adlarıyla yazılıdır.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık

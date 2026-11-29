@@ -18,7 +18,6 @@
   "crates/native/application/src/gis/geopackage.rs": 2612,
   "crates/native/application/src/gis/gpkg_tiles.rs": 2437,
   "crates/native/application/src/gis/sources/mod.rs": 3876,
-  "crates/native/application/src/map/map_survey_edit.rs": 2423,
   "crates/native/application/tests/all/arch_ifc.rs": 2975,
   "crates/native/application/tests/all/capabilities.rs": 2217,
   "crates/native/cloud/src/sync/tests.rs": 2291,
