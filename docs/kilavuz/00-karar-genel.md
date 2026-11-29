@@ -1,0 +1,229 @@
+# KentOS CAD kılavuzu — §0 Güncel karar özeti: Genel: kabuk, mimari kararlar, bakım, kurulum, eklentiler, kataloglar
+
+> §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
+
+- **Web uygulaması ve WASM kaldırıldı; TypeScript yalnız Bulut için (28 Kasım 2026;
+  [ADR 9402](../adr/9402-web-and-wasm-removed.md), plan/bakim.md Aşama 8).**
+  - `apps/web` ve `crates/wasm` yoktur, geri gelemez (`make guard`, `scripts/dev/removed_paths.py`). Son hâlleri
+    `b00e8afb6` commit'indedir.
+  - Komut kataloğu `catalog/v1/commands.json`, ayar şeması `catalog/v1/settings-schema.json`.
+  - TypeScript `apps/portal/src/api/generated`'a, yalnız portalın kullandığı türler için üretilir: portalın kullandığı
+    tür `derive(TS)`, adını andığı tür `ts(export)` alır.
+  - Konaklar: komut `desktop` ya da `server`; ayar `desktop`. Tarayıcı istemcisi (`x-kentos-client: web`) portaldır.
+  - Kaynakta kaldırılanları anan satırlar yalnız azalır; dokunulan dosyada temizlenir.
+  - `jsmath`'in yerine geçecek sayısal temel araştırılıyor (BK-88); karar çıkana kadar bugünkü kurallar sürer.
+
+- **İncelemenin doğruluk düzeltmeleri ve onlardan çıkan kurallar (28 Kasım 2026;
+  [ADR 9401](../adr/9401-correctness-fixes-from-the-review.md), plan/bakim.md Aşama 1).**
+  - **Halka hesapları tek yerde:** nokta halkanın içinde mi (`point_in_ring`, `point_in_rings`, `ray_crosses`),
+    alan ve yön (`ring_area`), ağırlık merkezi (`ring_centroid`) geometri çekirdeğindedir
+    (`kentos_geometry_core::geometry`), her nokta türü için. Yerel kopya yazılmaz: ham TM koordinatıyla toplanan
+    merkez metrelerce, alan dördüncü basamakta kayar; küçük halkanın yönü ters okunur.
+  - **Çizime yazılan sayı** gösterim kuralıyla yuvarlanır (`display::fixed`, ADR 0149), dilin kendi biçimlemesiyle
+    değil.
+  - **Dosyaya yazılan sayı** platformun matematik kitaplığına gitmez: aşkın işlevler `libm`'dendir, crate'in
+    clippy.toml'u std yöntemlerini yasaklar (IFC crate'ine eklendi; bir BCF kamerası sistemden sisteme 1 ulp
+    değişiyordu).
+  - **Bir Kaydet birkaç komut yazıyorsa** hepsi ya da hiçbiri: `App::save_together` (`cad.changeset.apply`).
+    `transact` ve `begin_group` ayarları geri almaz.
+  - **Arka plan yanıtı soranındır:** aktarım pencereleri koşu numarası taşır (`exchange::Runs`); geç yanıt başka
+    pencereyi kapatmaz. Ağır okuma arayüz iş parçacığında koşmaz.
+  - **Kilitli katman:** komutun dışından silen yer kuralı atlar. Aracın kendi işaretleri `marks::take_away` ile
+    kalkar; eskisi kilitli katmandaysa yenisi çizilmez. Dış başvuruyu kaldırma ve Yol çizimini yeniden üretme
+    kilitli katmandaki nesneyi silmez.
+  - **Kişiye ulaşan metin** her crate'te denetlenir (`other_names_tests`): başka program adı yok; arayüzün, komutun,
+    aracın ve işlem aracının metninde ADR atfı yok.
+  - **Üreteçler** sabit ortamda koşar (`scripts/fixtures/py`, ADR 9303). Kübaj ve Brükner üreteçlerinin dosyaları o
+    ortamla son basamakta ayrışıyor (açık).
+  - Sorgu katmanının metni SQLite'a tek deyim olarak gider; ifade ve süzgeç ayrıştırıcılarının derinlik sınırı var;
+    hata kodu tablosu altı dosyada.
+
+- **Bakım planı: kod incelemesi, biçim tabanı, tek denetim komutu (28 Kasım 2026;
+  [ADR 9400](../adr/9400-maintenance-plan.md), [plan/bakim.md](../../plan/bakim.md)).**
+  - İnceleme kodun okunmasından çıkar: bulgu dosyası ve satırıyla yazılır, alt ajanın bulgusu kodda doğrulanmadan plana
+    girmez.
+  - Biçim rustfmt'ın varsayılanıdır; `cargo fmt --all -- --check` denetimin parçasıdır. Boy sınırı biçimlenmiş kodu
+    ölçer: satır sıkıştırmak ya da başka bir dolanma kabul edilmez, dosya bölünür.
+  - Derleme istemeyen bekçiler tek komuttur (`make guard`); Claude Code'un `Stop` hook'u onu koşar. CI ve git hook'u
+    yok.
+  - Bir crate'in bütünleşik sınamaları tek ikilide toplanır (`tests/all/main.rs`).
+  - Sıra: zemin → doğruluk düzeltmeleri → tek kaynak → masaüstü kabuğu → dev işlevler → ortak yardımcılar → `.kcad`
+    şema zinciri → harness. ADR'ler 9400–9449.
+
+- **Çizim yazı tipi Arial; etiketler kapalı başlar, nokta adları yazıdır (26 Kasım 2026, sahibin isteği;
+  [ADR 9311](../adr/9311-arial-times-point-names-labels-off.md)).**
+  - Yeni projeler Arial'la açılır; Times New Roman da seçilebilir. Program işletim sisteminin gerçek Arial'ını ve Times
+    New Roman'ını kullanır. Dosyaları pakete konmaz (lisans): olmayan makinede aynı ölçülü ikizler (Arimo,
+    Liberation Serif) çizer.
+  - Katman, etiketlemesi açılmadıkça etiketlemez. Köşe noktalarını numarala adları köşeye Metin nesnesi olarak yazar.
+
+- **Kurulum paketinin dizinleri (26 Kasım 2026, sahibin isteği; [ADR 9312](../adr/9312-install-layout.md),
+  CLAUDE.md §26).**
+  - Üç yer: `<program>`, `<kaynak>` (depoda `paket/`), `<kullanıcı>`. Yerleri tek modül söyler: `kentos_launch::install`.
+
+- **Render motoru (23 Kasım 2026, sahibin isteği; [ADR 9200](../adr/9200-render-engine-research.md),
+  [plan/render.md](../../plan/render.md), dal `render-motoru`).**
+  - Çizim alanı arayüzden bağımsız bir motor olur: kamera, jestler ve bütün çizim içeriği motorda; kamera olayı
+    `App::view`'ı çağırmaz; tuval kendi iş parçacığında kendi dokularına çizer, iced yalnız son dokuyu koyar.
+  - Geçici resim tek kurala iner (kamera damgalı doku, dönüşümle gösterilir); bugünkü beş yeniden kullanma yolu kalkar.
+  - Döşeme, görünüm ayıklaması ve LOD; görüntüde hiçbir nesne sessizce düşmez. NCZ ve DWG alımı aynı planda.
+  - Aracın önizlemesi görünüm hareket ederken de çizilir (26 Kasım 2026, sahibin sözü “zoom esnasında görmeden ben
+    çalışamam”; [ADR 9251](../adr/9251-tool-preview-drawn-while-the-view-moves.md)): işaretler, tutamaçlar ve taslak
+    canlı kamerayı her karede okur; ölçü etiketi ve değer alanı noktasıyla kayar; kartlar durana kadar gizli.
+
+- **Modül ve istemci ayrımı, saklama modeli (23 Kasım 2026, sahibin isteği; [ADR 9195](../adr/9195-module-separation.md),
+  [ADR 9196](../adr/9196-storage-by-project-kind.md), [plan/ayrim.md](../../plan/ayrim.md), CLAUDE.md §25).**
+  - Ekranı (şerit, paneller, alt sekmeler, katman menüsü, ayarlar, biçimler, sihirbaz) açık projenin modülü belirler;
+    hepsi bir arada program da öyle. Her yüzey her modül için açıkça yerleşir; katman menüsü katmanın türüne de bakar.
+  - Modüller ve istemciler (masaüstü, mobil görüntüleyici ve düzenleyici, web) ayrı yazılımlara bölünebilecek kadar
+    gevşek bağlıdır: kabuk modülü tanımaz, modül tanımı ortaktır, bağımlılık denetimi yeni bağı reddeder.
+  - CBS: veri ve öznitelikler veritabanında; proje dosyası yapıyı, stilleri, ayarları ve açıklamaları tutar ve dosyaya,
+    veritabanına ya da buluta kaydedilir. CAD (Mimari, Harita, Yol): tamamı proje dosyasında; dosyaya ya da buluta
+    (yalnız dosya revizyonu). Eski projelere taşıma yazılmaz (uygulama geliştirmede).
+  - Uygulama sırası AY-02…AY-07; kurallar şimdiden yeni her işe uygulanır. AY-02…AY-07 bitti (AY-05'in kalanı ADR 9196
+    §6'da; çekirdeğin katmanlarını crate'lere bölmek şimdilik bekliyor, ADR 9199 §5): ekran
+    açık projeyi izler; katman menüsü modül × katman türü tablosundandır (ADR 9195 §5, `layer_entries.rs`); her
+    modülün profili kendi klasöründedir, ortak katalog `catalog/v1/modules.json`, bağımlılık denetimi
+    `scripts/dev/module_deps.py --check` (ADR 9195 §6); CAD türünün bulut projesi yalnız dosyadır (ADR 9196 §4).
+  - AY-05 (ADR 9196 §5): CBS sihirbazı verinin ve proje dosyasının yerini sorar, amaçların tablolarını kurar; kayıt
+    nesne tutan çizim ya da bağlı katmanı proje dosyasına yazmaz (masaüstü, Python, MCP aynı kuralla,
+    `kentos_native_application::layer_kind`); içe alma tabloya gider; CBS'de bağlama yok (`bound_in_gis`); bulutta CBS
+    yalnız veritabanıdır ve yükleme veri katmanlarının satırlarını aktarır.
+  - Paketler (ADR 9199, AY-07): CBS (`apps/desktop-cbs`), Mimari (`apps/desktop-arch`), Harita (`apps/desktop-map`) ve Yol
+    (`apps/desktop-road`) kendi paketlerinde, programlar `apps/kentos-cad`'de; Harita ile Yol'un ortak arazi işi çekirdekte (`terrain_work`).
+    Çekirdek modülü adıyla anmaz (`module_parts`: kayıt, `ModuleParts`, `Message::Module`, `Dialog::Module`,
+    `App.modules`). Sınamalar: çekirdek `-p kentos-desktop`, CBS `-p kentos-desktop-cbs`, Mimari `-p kentos-desktop-arch`, Harita
+    `-p kentos-desktop-map`, Yol `-p kentos-desktop-road`, programlar arası `-p kentos-cad`. Modül paketlerinin sınamaları
+    çekirdeğin sınama kitini (`testing`: files_testing, tools_scenes, tools_screens, sahne yardımcıları) kullanır.
+    `src/gis` her modülün ortak CBS ve veri altyapısıdır (çekirdek; ADR 9199 §4.12), CBS modülünün kendisi kendi paketinde.
+  - Mobil görüntüleyici ve mobil uygulama (ADR 9197, AY-08): istemciler ortak tanımda (`kentos_launch::Client`);
+    görüntüleyici hiçbir şey yazmaz, mobil uygulama yalnız CBS'nin veri satırlarını sunucu komutuyla yazar; katmanın
+    mobildeki davranışını masaüstündeki proje belirler: göster, düzenle, gösterme (ADR 9198; `LayerNode.mobile`,
+    `.kcad` şema 256, `cad.layers.set`'in `mobile` işlemi; düzenle yalnız CBS'nin veri tablosunda; masaüstünde
+    Görünürlük ▸ Mobilde ▸).
+
+- **Main, yerel GUI kanıtları ve UX önceliği (27 Ekim 2026; kullanıcı kararı).**
+  Mimari dal `3ad0decc7` ile main'e birleşti; çalışma main'de sürer.
+  Gerçek fare/klavye ve ekran görüntüsüyle doğrulama sürer, ancak ham GUI
+  görüntüleri Git'e eklenmez; yeni kayıtlar `.run/gui-evidence/` altındadır.
+  Eski baseline görüntüleri yerel ignored kopya ve metin manifestiyle korunur;
+  görüntü yokluğu doğrulama başarısı sayılmaz. Ortak kullanım ve geri getirme
+  yolu [baseline kılavuzundadır](../../docs/baseline/README.md).
+  Her yeni mimari adımda üreticinin resmî internet belgeleri araştırılır;
+  kaynak ve KentOS tasarım kararı ilgili plan/ADR'ye yazılır. Görünür ayar,
+  anlaşılır önizleme, az işlem, tek onay/Esc/undo ve dar ekran kullanılabilirliği
+  kabul koşuludur. `plan/architecture.md` yalnız kanıtlanan alt maddelerle
+  ilerletilir; bütün görevler bitmiş gibi sunulmaz.
+
+- **Sekmeler daralmaz: oklar ve liste (30 Ekim 2026; [ADR 0806](../../docs/adr/0806-tabs-keep-their-width.md), dal `launcher-zarif`).**
+  Sahibin sözü: “sekmelerin boyutları daralmasın sadece sağa sola kaydırma okları çıksın veya bir tane açılır menü kalsın … aynı zamanda oklar da olsun”. `Tabs`, yuvanın yığını ve alt panel tek kuralla (`tabs::Scroll`): sekme başlığı kadar geniş, kapatmanın yeri ayrılı, ikonuna inmez; sığmayan şerit kayar: sağda `‹ ›` (her basış bir sekme), tekerlek, kesilen kenar solar; `⌄` bütün sekmeler (yuvada `⋯`), seçilen görünür olur. Yuvada panelin eylemleri sekmelerin yanına sığmazsa kendi satırına iner (`Frame::toolbar`), kısa bilgi `Pane::meta` düşer. Şerit `metrics::row`. Elle gerçek pencerede denenmedi.
+
+- **Veri tablosu: başlık bandı, satır çizgisi, hücre, sürüklenen sütun (30 Ekim 2026; [ADR 0805](../../docs/adr/0805-data-tables-head-rows-cells.md), dal `launcher-zarif`).**
+  Sahibin sözü: “başlıklar içerikle bütünleşmiş ve satır gibi gözüküyor”. Başlık satırla aynı boyda kendi bandında (`Tokens::table_head`), yarı kalın, altında `border_strong`; bütün hücresi basılır, ok sıralıyken vurgu renginde, imleçte soluk, sağa hizalıda yazının solunda. Satır `RowBox`: en az `metrics::row`, altında `Tokens::rule`, tıklanmasa da aydınlanır. Hücreler bitişik (`cell_pads`), `Cell` çizgiden çizgiye doldurur (`Cell::tint`), yazı kaymaz; `table::text`, `table::number` “…” ile biter. `Table::grid()` sütun çizgileri; `Column::resizable`, `on_fit`. Yatay kayan tabloda dikey çubuk görünen kenarda. Elle kurulan başlıklar `table::band`, `table::title`; Metraj, Blok çizelgesi, Sözlük, Hesap sonuçları `Table`; Hesap tablosu `Cell`. Kilit: `widget/table/tests.rs`. Elle gerçek pencerede denenmedi.
+
+- **Bileşenlerin tek dili: tek yükseklik, hücre ve çerçeve (30 Ekim 2026; [ADR 0804](../../docs/adr/0804-one-control-height-cells-and-frames.md), dal `launcher-zarif`).**
+  Sahibin sözleri: “girdi bileşenlerden tamamını yüksekliği ayrı olmamalı aynı olmalı, combo ile input aynı olmalı”, “arkaplanındaki ızgara hücresini şık bir şekilde doldurması gerekli”, “kapatma düğmesi isteğe bağlı”, “boyutlandırma indikatörü çok sıradan”, “tüm bileşenleri kısacası gözden geçir”.
+  Bütün girdiler ve eylem düğmeleri `metrics::control` (28), satırlar `metrics::row` (aynısı); ikinci girdi boyu yok (`.inline()`, `borderless`, `SearchBox::height`, `metrics::BUTTON` kalktı). Uygulamalar `text_input` kurmaz: `widget::text_field`, `bare_field`; düğmeler `metrics::action`, `action_small`, `icon`, `icon_small` (218 ham giriş, ~430 düğme geçti). Izgara hücresi `widget::Cell`: düzenleyici çizgiden çizgiye doldurur, yazılabilir gömük zeminde, salt okunur düz, durumları tek yerde, yazı kaymaz; `InputField`, `Select`, `NumberInput`, `DatePicker`, `TimePicker`, `ColorPicker`, `Segmented`'in `.cell()`'i. `PropertyGrid`, `PropertySheet`, `Inspector` tek satır (`sheet_row::SheetRow`, tam piksel) ve tek başlık. `Dialog::on_close`, `modal`, `no_close`; köşe tutamacı çerçevenin kendisi (`sizable::frame_mark`, yüzen pencereler de). Üzerine gelme `border_strong`, odak `accent_line`, hale yok (`focus_ring` kalktı). Seçili satır yumuşak zemin. Küçük yazı `Tokens::soft` (AA). Sözcükler mono değil. Kilit: `crates/ui/tests/control_heights.rs`. Elle gerçek pencerede denenmedi.
+
+- **Launcher'ın görünüşü: masa, pafta ve levhalar (30 Ekim 2026; [ADR 0803](../../docs/adr/0803-launcher-sheet-and-plates.md), dal `launcher-zarif`).**
+  Sahibin isteği: “daha estetik ve zarif”, “tüm uygulamalarımızın paneli”, “daha şık ve kaliteli”. Kenar çubuğu masada, sayfa üstünde yatan
+  paftada; kart kutuları kalktı: resim (özgün 16:9, 800 × 450, `pictures.py`) ve altında yazı, zemin yalnız imleç üstündeyken, pencerede en çok bir
+  dolu Başlat. Sayfa: çıkmış uygulamalar, Son dosyalar ile Güncelleme merkezi, Yakında (küçük ve soluk). Özet şeridi başlığın altında cümle, Uygulama
+  ekle başlıkta, Tümünü güncelle Güncellemeler sayfasında. Üç uygulama her pencerede tek satırda (`cards::columns`), artan pikseller aralıklara
+  (`Plan::gap_before`). Masada imar planı çizimi (`scripts/launcher/art.py`, `assets/art/imar.svg`). Kurallar DESIGN.md §7.18. Fare ve yazı olayları
+  gerçek pencere ağacında sınanır (`view/interaction_tests.rs`); gerçek pencerede el ile denenmedi. Yeni bağımlılık yok.
+
+- **Modüllerin sıkı ayrımı (30 Ekim 2026; [ADR 0802](../../docs/adr/0802-strict-module-separation.md)).**
+  Sahibin sözleri: “her biri ayrı uygulama olarak çalışacak”, “bizde iki tür cad var mimari ve harita”, “arama kısmında
+  ilgili modülde olmayan özellik aramada çıkmasın”, “blok gis içinde olmasa da olur, adres mimari içinde olmasa da olur”.
+  Tek program dosyası: `kentos-cad` açıldığı adı okur (`kentos-mimari`, `kentos-harita`, `kentos-gis` ona bağlantı,
+  `scripts/desktop/module_links.py`; ya da `--modul`); release'te semboller silinir (4 × 255 MB yerine ~216 MB). Her modül
+  kendi pencere kimliği ve `.desktop` kaydıyla; launcher modülü kendi adıyla, yoksa `kentos-cad --modul` ile başlatır. İki CAD işi: `CadWork { Architecture, Map }` (Detay
+  kalktı; yerel CAD Mimari'nindir). Yeni proje: Mimari sihirbazsız, Harita ve GIS türsüz iki adım. Modülün komutları
+  (`Catalog::module_has`, `App::offers`): Komut ara, komut satırı, kısayollar, `App::run`, hızlı erişim, F1, menüler;
+  başka modülün komutu `not_offered`'ın cümlesiyle reddedilir; kabuk komutları da modüle göre (`ribbon.json`'un
+  `modules`'ü). Modülün yüzeyleri (`module_surfaces.rs`; her modülün profili kendi klasöründe, ADR 9195 §6): alt panelin
+  sekmeleri, sağ panelin bölmeleri, durum çubuğu, ayar pencerelerinin bölümleri, katman menüsü, uygulama menüsünün
+  biçimleri, Kaynaklar, bırakılan dosyalar.
+  Araçların seçenekleri `Draft.offers`'tan (`ToolOption`: Mimari'de Semt, nokta adları, kayıtlı ölçü yok; GIS'te blok ve
+  genişlik yok). Her programın kendi yerleşim dosyası (`yerlesim-<modül>.json`) ve ajan soketi (`masaustu-<modül>.sock`,
+  MCP `desktop.attach`'ın `program`'ı); bulut kataloğu, kurtarma kopyaları ve pafta galerisi programa göre. CBS analizi
+  GIS'in, çizim standardı Mimari'nin; Mimari'de Ölçme sekmesi yok (sorgu Görünüm'de). `kentos-cad` açık projenin
+  modülünü sunar (ADR 9195).
+
+- **KentOS Launcher ve ayrı modül programları (30 Ekim 2026; [ADR 0800](../../docs/adr/0800-kentos-launcher.md), [ADR 0801](../../docs/adr/0801-kentos-modules-and-their-programs.md)).**
+  Sahibin isteği: görseldeki gibi bir launcher, Mimari CAD, Harita CAD ve GIS ayrı programlar, ileride Rust olmayan
+  yazılımlar da. `kentos-launcher` (`apps/launcher`) uygulamaları `kentos.launcher-app/1` manifestlerinden okur (gömülüler,
+  `uygulamalar/` klasörleri; herhangi bir program ya da web adresi), ayrı süreçte başlatır, Son dosyalar'ı gösterir;
+  güncelleme servisi yoktur, düğmeleri nedenleriyle kapalıdır. Kartlar: Mimari, Harita, GIS; Yakında YOL, 3D, Afet (sahibin
+  resimleriyle). Masaüstü artık kütüphanedir (`kentos_desktop`, birim testleri `cargo test -p kentos-desktop --lib`);
+  program `kentos-cad` (hepsi, `--modul mimari|harita|cbs`; modül adlarıyla da, ADR 0802 §1). CAD
+  projesinin işi `cadWork` (`.kcad` şema 135, opt-in): şerit işe göre (Mimari: Mimari sekmesi, Ölçme'de yalnız Sorgu;
+  Harita: Plan, Ölçme, altlıklar, servisler ve kaynaklar), işi olmayan CAD çizimi bir kez sorulur, başka modülün dosyası
+  o modülün programına devredilir. Ortak sözleşme `crates/native/launch` (modüller, komut satırı, `programs::find`, son
+  dosyalar). Her programın yalnız kendi kodunu taşıması, paketleme ve modül başına sürüm açıktır (TODOS.md `OPS-10`,
+  `OPS-16`, `OPS-17`).
+
+- **Komut kataloğu dosyasında paylaşılan tanımlar (28 Ekim 2026; [ADR 0731](../../docs/adr/0731-command-catalog-shared-definitions.md)).**
+  `commandCatalog.json` kataloğun 2. sürümüdür: şemaların `$defs`'i kataloğun üst düzey `$defs`'inde, her tanım bir kez
+  (`CommandCatalog::shared`); 56,6 MB → 4,25 MB, büyüme tür sayısıyla. Bellekteki `catalog()` (MCP, başsız sunucu, Python'un
+  yerli modülü) her şemayı yine kendi `$defs`'iyle verir. Dosyayı okuyan betik tanımları kökten alır (`sdk.py`, `coverage.py`,
+  `history_calls.py`); şemayı tek başına isteyen `standalone`'ın kuralını uygular.
+
+- **Eklentiler: `.kek` paketleri, kendi Python ortamı ve süreci (13–15 Kasım 2026; [ADR 8057](../../docs/adr/8057-phase-3-extension-packages.md)).**
+  - Paket `.kek` v1: manifest, onaylanan yetenekler, içerik özeti; kurum kataloğu ve ilkesi; kaldırılır, önceki sürüme
+    dönülür.
+  - Her eklenti sürümünün kendi Python ortamı (uv, kilitten; önce kurulacak paketler gösterilir) ve kendi süreci;
+    KentOS'a yetenek denetimli aracıyla erişir. Ayrı süreç korumalı alan değildir ve arayüz bunu söyler.
+  - Katkılar: komut (şerit, sağ tık, komut arama), İşlemler aracı (tanımı kod yüklenmeden okunur, Kur'dan önce
+    denetlenir), ifade işlevi `ext.<eklenti>.<işlev>` (çizim beklemez, kaydetme bekler), harita aracı (şekli KentOS
+    çizer, eklentinin kodu yerleştirir), Python'suz veri kaynağı. Form düğmesi ve model adımı eklentinin aracını
+    sürümü ve paket özetiyle sabitler (`ExtensionPin`); düğme hazır / bekliyor / kullanılamaz der, eklentisiz açılan
+    model bir şey kurmaz, hangi sürümle yapıldığını söyler (sürüm farkı uyarıdır). Eklenti aracının yazdığı katmanın
+    türetim kaydı eklentiyi ve ortamı taşır; dosyada CBS verisi sürüm 1 (belge şeması değişmez, ADR 8054 §10).
+  - İşlemler aracı başsız konaklarda da (16 Kasım, ADR 8057 §70): tanımı `capabilities.runtimes`'ta `headless-python`
+    bildiren araç MCP'de ve Python kitaplığında aynı kimlik, şema ve sonuçla, masaüstünün hazırladığı ortamda kendi
+    sürecinde çalışır; bildirmeyeni başsız konak listelemez, çalıştırmayı süreç başlamadan nedeniyle reddeder. Başsız
+    koşu eklentinin günlüğüne yazar (Ayrıntı onu da gösterir); araç çalışırken kullanıcıya sormaz, hiçbir konakta:
+    sorulacak olan parametresidir (§73).
+  - Denetim kuralı (`@ext.audit`) katmanları veri olarak okur, yazamaz; bulgular alt panelin Eklenti denetimi
+    sekmesinde: Göster nesneye götürür, Düzelt kuralın komutunu tek geri alma adımıyla yürütür (yalnız yazma izinli
+    eklentide).
+  - Hata eklentinin adıyla söylenir, iz kaydı eklentinin günlüğündedir; Durdur önce sorar, 5 sn'de süreci sonlandırır;
+    yazan çalıştırma tek geri alma adımıdır.
+  - Yapay zekâ eklentiyi aynı adımlarla yazar: `extension.sdk` (MCP'de `kentos://sdk/ai-kek-pack`: rehber, kaynaktan
+    üretilen `kentos.ext` imzaları, örnek), `extension.blueprint` (doğrulamadan geçen iskelet), `extension.workshop.write`
+    (ajanın kendi atölye klasörüne), `extension.verify`, `extension.workshop.review` (paketler, kullanıcının Gözden
+    geçir ve kur penceresine açar; kurmak kullanıcının); komut satırında `kentos kek sdk|new|verify`. Yerleşik ikonlar
+    tire biçiminde yazılır (`space-number`), bilinmeyen ikon ret değil uyarıdır.
+  - Eklentinin katmanları `schema.json`'da (`kentos.layerSchema` 1, KentOS'un sözcükleriyle); bir komut
+    `ctx.apply_declarative_schema` ile kurar: var olana dokunmaz, eksiği tek geri alma adımıyla ekler; katmanın kimliği
+    şema adıdır (`cad.layers.edit` `add` `id` alır); katmanın formu aynı adımda bağlanır.
+  - Eklentinin paneli veridir (`kentos.ui.panel` 1: metin, metin/sayı alanı, seçim, onay, katman/alan/nesne seçici,
+    düğme, tablo, ağaç, kart), dock'un Eklenti sekmesinde KentOS'un bileşenleriyle çizilir; düğmesi eklentinin bir komutunu
+    panelin değerleriyle (`ctx.params`) çalıştırır, satırları panelin tablosuna gelir; nesne seçici çizimdeki seçimi
+    alır. Kodu arayüz nesnesi almaz. Komutun `ctx.progress`'i çalışma bildiriminde ve başladığı panelde çubukla
+    görünür. Birden çok panel açık kalır: Eklenti sekmesinin üstünde birer sekme; yanıt, gösterilmese de başladığı
+    panele gider ve sekmesi işaretlenir. Tarih, saat, an alanları, çoklu seçim, gösterge ve grafik (KentOS'un grafik
+    motoru), zorunlu alan (`required`: boşsa altında söylenir); büyük veri sayfa sayfa (tablo 200, kart 100 satır;
+    ağaç bütün satırları sayar).
+  - Kod kullanıcıyla ve paneliyle konuşur: `ctx.dialog` / `ctx.confirm` KentOS'un penceresinde bir panelin alanlarıyla
+    sorar; panelden çalışan komut panelini çalışırken değiştirir (`ctx.panel.set/rows/say/focus/close`: değer, veriden
+    seçenek, yazı, etkin/görünür; kullanıcının o sırada değiştirdiği alan onun kalır, yanlış istek kodun hatasıdır ve
+    günlüğe de yazılır), `ctx.open_panel` komutun kendi panelini açar. Katmanın sağ tık menüsündeki komut tıklanan
+    katmanı `ctx.params["layer"]`'da alır.
+  - Ajanlar eklentiyle aynı kapılardan: eklenti denetimi `audit.run/report/apply_fix` (düzeltme sahibin koruyucusundan
+    ve kullanıcının Onayla'sından), eklentinin İşlemler aracı iş olarak okuma kopyasında (pencere beklemez; iş başladığı
+    çizime yazar), çalıştırmanın seçimi ekranda; eklentinin sözleri ajana veridir, talimat değildir. Plan kimliği yeni
+    katmanın türetim anını dışarıda bırakır (önce yeni katman açan hiçbir İşlemler çalıştırması planlandığı gibi
+    yürütülemiyordu). Manifest, katman şeması, araç tanımı ve panelin JSON Schema'ları SDK'da (`extension.sdk`).
+  - Örnek ve bütün gösterimler `samples/eklenti-vitrini` (Vitrin) ile; yeni yetenek aynı değişiklikte oraya girer.
+
+- **Web uygulaması iptal edildi (sahibin sözü, 24 Kasım 2026: “web uygulaması iptal edildi”).** 12 Ekim'in arası kalıcı oldu:
+  web'e dönülmez, TODOS.md §0.2'ye yeni satır yazılmaz, ADR'ler web adımı yazmaz. Bulut portalı (`apps/portal`, ADR 9000) bu
+  kararın dışındadır. Aşağıdaki 12 Ekim kaydı geçmiştir.
+  - **Dondurma (sahibin kararı F3, 24 Kasım 2026):** `apps/web` kodu depoda donmuş durur (silinmez, düzenlenmez; portal
+    onun `h()`, `Signal`, jeton ve sözleşme dosyalarını kullanır). Web'e özgü kurallar ve komutlar CLAUDE.md'den, kılavuzdan,
+    `package.json`'dan ve `Makefile`'dan çıkarıldı; web istemcisi (`kentos_launch::Client::Web`) ileride web görüntüleyici için
+    ortak tanımda kalır. Aşağıdaki 12 Ekim kaydındaki “web'in denetimleri”, “WASM bağlayıcıları derlenir” ve “geri dönüş planı”
+    cümleleri artık geçerli değildir.

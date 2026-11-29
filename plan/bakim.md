@@ -608,13 +608,18 @@ düzenlenir.
 
 ### Aşama 7 — Harness, belgeler ve kalan inceleme
 
-- [~] **BK-70** (G2) Kılavuz §0 alan başına dosyalara bölünür; `TODOS.md`'nin biten bölümleri arşive.
+- [x] **BK-70** (G2) Kılavuz §0 alan başına dosyalara bölünür; `TODOS.md`'nin biten bölümleri arşive.
   - [x] TODOS.md'de tamamen biten bölüm yoktu; biten maddeler (alt maddelerinin hiçbiri açık olmayan `[x]`'ler, 280
     madde, 748 satır) bölüm başlıklarıyla `docs/arsiv/TODOS-biten.md`'ye taşındı; TODOS.md 4 899 → 4 150 satır.
     §1 (bugünkü durum) ve §2'nin (hedef mimari) `[x]`'leri iş değil kayıt olduğu için yerinde kaldı. Satır kaybı yok
     (sayımla denetlendi); yalnız arşivde kalan 138 madde kimliğine “TODOS.md <kimlik>” diye atıf yapan dosya yok.
-  - [ ] Kılavuz §0'ın (5 101 satır, 429 madde) alan başına bölünmesi. TODOS.md'nin web'e ait bölümleri (§5, §6'nın
-    bir kısmı) ADR 9402'den sonra eskidi; ayıklanmaları sahibin ürün kararıdır.
+  - [x] Kılavuz §0 (5 101 satır, 429 madde) alan başına altı dosyaya bölündü (`docs/kilavuz/00-karar-<alan>.md`:
+    Genel 17, CBS 63, Harita 206, Mimari 140, Yol 2, Bulut 1 karar); `00-guncel-karar-ozeti.md` dizindir ve yeni
+    kararın nereye yazılacağını söyler. Sınıflama maddenin başlığından (MAP etiketi Harita'ya, ADV/MB/BIM ve 06xx–07xx
+    mimari ADR'leri Mimari'ye, 075x–076x formları CBS'ye…); maddeler yazıldıkları gibi ve sıralarıyla taşındı, satır
+    kaybı yok. Dosyalar aynı klasörde: göreli bağlantılar bozulmadı. CLAUDE.md'nin harita satırı ve dilim kapatma
+    skill'i yeni yeri söyler.
+  - Açık, sahibin kararı: TODOS.md'nin web'e ait bölümleri (§5, §6'nın bir kısmı) ADR 9402'den sonra eskidi.
 - [~] **BK-71** (G3) Proje skill'leri ve ajan tanımları. Yazıldı: `.claude/skills/dilim-kapat`, `sunucu-db-sinamasi`,
   `kod-incelemesi`; `.claude/agents/inceleyici.md` (salt okunur, Fable değil). Kalan: yeni komut skill'i (BK-21 tarifi
   değiştirince), resim çekme skill'i, kökteki inceleme dosyalarının `docs/devir/`'e taşınması.

@@ -15,7 +15,7 @@ bölümler (3, 5–8, 11, 13–15, 18–20, 23, 25, 26) aşağıdadır.
 
 | § | Dosya | Ne zaman okunur |
 |---|---|---|
-| 0 | [Güncel karar özeti](docs/kilavuz/00-guncel-karar-ozeti.md) | Bir modüle ya da özelliğe dokunmadan önce: o alanın son kararları, ADR'leri ve açıkları (Yol, mimari, form, bulut…) |
+| 0 | [Güncel karar özeti](docs/kilavuz/00-guncel-karar-ozeti.md) | Bir modüle ya da özelliğe dokunmadan önce: dizinden o alanın dosyası (Genel, CBS, Harita, Mimari, Yol, Bulut); son kararları, ADR'leri ve açıkları. Yeni karar alanının dosyasının başına |
 | 1 | [Ürün ve mevcut durum](docs/kilavuz/01-urun-ve-durum.md) | Ürünün kapsamı, modüller, neyin var neyin hedef olduğu |
 | 2 | [Çalıştırma](docs/kilavuz/02-calistirma.md) | Bir komutun, testin, ortak durum betiğinin, resim testinin tam satırı |
 | 4 | [Web mimarisi](docs/kilavuz/04-web-mimarisi.md) | Kaldırılan web uygulamasının mimarisi (ADR 9402; tarih). Koddaki “§4.N” atıflarının gösterdiği davranışlar (durum kapsamı, komut, klavye, araç, kayıt) masaüstünde geçerlidir |

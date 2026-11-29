@@ -30,8 +30,8 @@ olması gerektiğini söyler (ADR 9401 §3.5'te ilk yazım ADR 0560'la çelişti
      kırmızıya döndüğü görülür, hata geri alınır.
 5. **Arayüz değiştiyse resim.** İlgili `screens` sınaması, resim `.run/gui-evidence/` altında; resme yakından bakılır,
    kusur düzeltilir, yeniden çekilir.
-6. **Belgeler.** İşin ADR'si; plan maddesi `[x]` ya da `[~]` (kalanıyla); `docs/kilavuz/00-guncel-karar-ozeti.md`'ye bir
-   madde; gerekiyorsa `TODOS.md`.
+6. **Belgeler.** İşin ADR'si; plan maddesi `[x]` ya da `[~]` (kalanıyla); alanının karar dosyasının
+   (`docs/kilavuz/00-karar-<alan>.md`, dizini `00-guncel-karar-ozeti.md`) başına bir madde; gerekiyorsa `TODOS.md`.
 7. **Commit.** `git status` ile `??` satırlarına bakılır; yalnız bu dilimin dosyaları eklenir (`git add -A` yok).
    Commit iletisi commit'le aynı komutta yazılır; önceki komuttan kalan bir ileti dosyası kullanılmaz (bir düzeltme
    bu yüzden başka commit'in başlığıyla itildi ve geri alınıp yeniden işlendi). Clippy ile commit `&&` ile bağlanır.
