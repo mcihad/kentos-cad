@@ -960,16 +960,7 @@ pub(crate) fn js_number(v: f64) -> String {
 
 /// A whole number in Turkish grouping (`500000` → “500.000”, the web's `toLocaleString('tr-TR')`).
 pub fn grouped(v: f64) -> String {
-    let n = v.round() as i64;
-    let digits = n.unsigned_abs().to_string();
-    let mut out = String::new();
-    for (i, c) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            out.push('.');
-        }
-        out.push(c);
-    }
-    if n < 0 { format!("-{out}") } else { out }
+    kentos_num::text::thousands_signed(v)
 }
 
 #[cfg(test)]

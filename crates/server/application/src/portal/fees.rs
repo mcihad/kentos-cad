@@ -40,15 +40,7 @@ use crate::tenancy::Access;
 
 /// `1234` → `1.234`.
 fn grouped(whole: u64) -> String {
-    let digits = whole.to_string();
-    let mut out = String::new();
-    for (i, c) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            out.push('.');
-        }
-        out.push(c);
-    }
-    out
+    kentos_num::text::thousands(whole)
 }
 
 /// Kuruş as Turkish lira: `123450` → `1.234,50 TL`.

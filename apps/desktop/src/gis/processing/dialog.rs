@@ -153,17 +153,9 @@ pub fn file_value(
     Ok(value)
 }
 
-/// A count with its thousands apart: 250 000.
+/// A count with its thousands apart: 250.000.
 fn grouped(n: usize) -> String {
-    let digits = n.to_string();
-    let mut out = String::new();
-    for (i, c) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            out.push(' ');
-        }
-        out.push(c);
-    }
-    out
+    kentos_num::text::thousands(n as u64)
 }
 
 /// The value of a workbook's file parameter with the sheet `name` chosen: its rows.

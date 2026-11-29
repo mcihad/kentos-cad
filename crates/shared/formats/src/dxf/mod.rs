@@ -788,17 +788,9 @@ fn constraint_groups(bytes: &[u8]) -> usize {
     count
 }
 
-/// A count as the report writes it: digits in threes, a space between (“2 199 464”).
+/// A count as the report writes it: digits in threes, a point between (“2.199.464”).
 fn grouped(n: u64) -> String {
-    let digits = n.to_string();
-    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
-    for (i, c) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            out.push(' ');
-        }
-        out.push(c);
-    }
-    out
+    kentos_num::text::thousands(n)
 }
 
 pub fn read_watched(

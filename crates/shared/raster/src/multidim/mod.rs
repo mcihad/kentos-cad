@@ -48,15 +48,7 @@ pub fn value_text(v: f64) -> String {
 
 /// A count in Turkish grouping (12.345).
 pub fn grouped(n: u64) -> String {
-    let s = n.to_string();
-    let mut out = String::with_capacity(s.len() + s.len() / 3);
-    for (i, ch) in s.chars().enumerate() {
-        if i > 0 && (s.len() - i).is_multiple_of(3) {
-            out.push('.');
-        }
-        out.push(ch);
-    }
-    out
+    kentos_num::text::thousands(n)
 }
 
 /// A job of one of the tools.

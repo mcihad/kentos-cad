@@ -1052,7 +1052,7 @@ fn a_large_file_reads_in_one_pass() {
     assert_eq!(left.count, 59_000);
     assert!(
         left.reason
-            .contains("ilk 1 000 nesne alındı, kalan 59 000 nesne alınmadı"),
+            .contains("ilk 1.000 nesne alındı, kalan 59.000 nesne alınmadı"),
         "{}",
         left.reason
     );

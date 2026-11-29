@@ -826,15 +826,7 @@ pub(crate) fn describe(r: &Relation) -> String {
 
 /// `12400` as `12.400`.
 pub(crate) fn grouped(n: u64) -> String {
-    let digits = n.to_string();
-    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
-    for (i, ch) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            out.push('.');
-        }
-        out.push(ch);
-    }
-    out
+    kentos_num::text::thousands(n)
 }
 
 /// The connection a test or a picture names, kept in its app's store.
