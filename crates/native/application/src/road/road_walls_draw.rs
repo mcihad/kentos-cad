@@ -13,6 +13,7 @@ use kentos_road::corridor::place;
 use crate::ExecutionContext;
 use crate::checks::{self, Stop};
 use crate::road_walls as common;
+use kentos_geometry_core::display::fixed;
 
 /// A text's paper height (mm) at the drawing's plot scale.
 const TEXT_MM: f64 = 2.5;
@@ -107,10 +108,10 @@ fn check(
             annotative: None,
             p: Vec2 { x: p[0], y: p[1] },
             text: format!(
-                "İstinat duvarı km {} – {} · H en çok {:.2} m",
+                "İstinat duvarı km {} – {} · H en çok {} m",
                 r.rows[0].km_text,
                 r.rows[r.rows.len() - 1].km_text,
-                r.highest
+                fixed(r.highest, 2)
             ),
             height: h,
             rotation: angle,

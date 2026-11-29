@@ -24,10 +24,11 @@ use kentos_num::{cos, sin};
 use crate::checks::Stop;
 use crate::codes;
 use crate::map_survey::fail;
+use kentos_geometry_core::display::fixed;
 
 /// A number as the attributes write it: four decimals.
 fn four(v: f64) -> String {
-    format!("{v:.4}")
+    format!("{}", fixed(v, 4))
 }
 
 /// The ellipse of `mark`'s region `e` at its object's place `at` (the project's map), magnified as `with` says, made
@@ -173,9 +174,13 @@ pub(crate) fn label(
         .unwrap_or(kentos_commands::ELLIPSE_LABEL_HEIGHT)
         * plot_scale
         / 1000.0;
-    let mut text = format!("a {:.1} · b {:.1} mm", e.major * 1000.0, e.minor * 1000.0);
+    let mut text = format!(
+        "a {} · b {} mm",
+        fixed(e.major * 1000.0, 1),
+        fixed(e.minor * 1000.0, 1)
+    );
     if with.heights {
-        text.push_str(&format!(" · h ±{:.1} mm", e.up * 1000.0));
+        text.push_str(&format!(" · h ±{} mm", fixed(e.up * 1000.0, 1)));
     }
     let mut attrs = BTreeMap::new();
     attrs.insert("İşaret".to_owned(), mark.to_owned());

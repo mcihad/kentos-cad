@@ -1345,9 +1345,12 @@ fn write(
                 }
                 attrs.insert("Kaynaklar".into(), g.row.sources.join(", "));
                 attrs.insert("Adaylar".into(), g.row.candidates.join(", "));
-                attrs.insert("Yayılım".into(), format!("{:.3}", g.row.spread));
+                attrs.insert(
+                    "Yayılım".into(),
+                    kentos_geometry_core::display::fixed(g.row.spread, 3),
+                );
                 if let Some(o) = g.row.overlap {
-                    attrs.insert("Örtüşme".into(), format!("{o:.3}"));
+                    attrs.insert("Örtüşme".into(), kentos_geometry_core::display::fixed(o, 3));
                 }
                 let Some(mut asset) = doc.get(plan.candidates[first].slot).cloned() else {
                     continue;

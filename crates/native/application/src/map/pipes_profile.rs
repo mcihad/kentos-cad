@@ -35,6 +35,7 @@ use crate::codes;
 use crate::pipes_check::{self as pipes, attr, path_of, wall_of};
 use crate::pipes_clearance;
 use crate::road_profiles_draw::{grid_step, line, masked, turned};
+use kentos_geometry_core::display::fixed;
 
 /// The design's red (as `road.profiles.draw`'s).
 const RED: &str = "#d62828";
@@ -459,7 +460,10 @@ fn check(
         Some(d) if d > lo + 1e-9 => {
             return Err(refuse(
                 codes::INVALID_PIPE_CHECK,
-                format!("Kıyas kotu (datum) en alçak kottan ({lo:.2}) yüksek olamaz."),
+                format!(
+                    "Kıyas kotu (datum) en alçak kottan ({}) yüksek olamaz.",
+                    fixed(lo, 2)
+                ),
                 "datum",
             ));
         }
@@ -597,10 +601,14 @@ fn objects(
         }
         out.push(text(
             [x0 - h, yv],
-            format!("{v:.2}"),
+            format!("{}", fixed(v, 2)),
             TextAlign::MiddleRight,
         ));
-        out.push(text([x1 + h, yv], format!("{v:.2}"), TextAlign::MiddleLeft));
+        out.push(text(
+            [x1 + h, yv],
+            format!("{}", fixed(v, 2)),
+            TextAlign::MiddleLeft,
+        ));
     }
     // The ground, the inverts and the crowns.
     for r in runs(o.ground.iter().map(|p| (p.station, p.z))) {
@@ -718,8 +726,8 @@ fn objects(
             }
         };
         let words = match &c.name {
-            Some(n) => format!("{n} {inv:.2}"),
-            None => format!("{inv:.2}"),
+            Some(n) => format!("{n} {}", fixed(inv, 2)),
+            None => format!("{}", fixed(inv, 2)),
         };
         out.push(masked(text(
             [xs, top + 0.5 * h],
@@ -757,11 +765,11 @@ fn objects(
     for s in &o.structures {
         let cells: [Option<String>; 6] = [
             s.name.clone(),
-            Some(format!("{:.2}", s.station)),
-            s.ground.map(|v| format!("{v:.2}")),
-            s.inlet.map(|v| format!("{v:.2}")),
-            s.outlet.map(|v| format!("{v:.2}")),
-            s.depth.map(|v| format!("{v:.2}")),
+            Some(format!("{}", fixed(s.station, 2))),
+            s.ground.map(|v| format!("{}", fixed(v, 2))),
+            s.inlet.map(|v| format!("{}", fixed(v, 2))),
+            s.outlet.map(|v| format!("{}", fixed(v, 2))),
+            s.depth.map(|v| format!("{}", fixed(v, 2))),
         ];
         for (k, words) in cells.into_iter().enumerate() {
             if let Some(words) = words {
@@ -775,9 +783,9 @@ fn objects(
     }
     for p in &o.pipes {
         let cells: [Option<String>; 3] = [
-            p.slope.map(|v| format!("{:.2}", v * 1000.0)),
-            p.diameter.map(|v| format!("{:.0}", v * 1000.0)),
-            Some(format!("{:.2}", p.length)),
+            p.slope.map(|v| format!("{}", fixed(v * 1000.0, 2))),
+            p.diameter.map(|v| format!("{}", fixed(v * 1000.0, 0))),
+            Some(format!("{}", fixed(p.length, 2))),
         ];
         for (k, words) in cells.into_iter().enumerate() {
             if let Some(words) = words {

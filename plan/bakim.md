@@ -251,7 +251,7 @@ düzenlenir.
   `invalid_mass` eklendi (`cad.masses.create`, `cad.arch.edit`). Aynı yeniden üretimde: sözleşme yorumlarındaki kitaplık
   adı kalktı ve bekçiye girdi; `cad.layers.migrate`'in anılmayan `invalid_option` kodu listelendi (yetenek sınaması
   kırmızıydı). Üretilen TypeScript dosyaları yenilenmedi (BK-25).
-- [~] **BK-17** (A10; ADR 9401 §9) Yapılan: çizime yazan dört yer `display::fixed`'e bağlandı; nokta-alan kararı
+- [x] **BK-17** (A10; ADR 9401 §9) Yapılan: çizime yazan dört yer `display::fixed`'e bağlandı; nokta-alan kararı
   çekirdekte tek (`ray_crosses`, `point_in_ring`, `point_in_rings`; iki nokta türü için) ve 23 kopya ona bağlı;
   bağımsız başvuru `point_in_rings_cases.py` (239 durum). Ölçüm: çizim ölçeğinde ortak kenardaki orta noktaların
   %4,3'ü yuvarlanmış yazımda iki alana ya da hiçbirine düşüyordu.
@@ -268,6 +268,12 @@ düzenlenir.
     otokorkuluk, kavşak, istinat duvarı, kazı-dolgu, yüzey kapsamı), boru profili çizelgesi, ağ elipsleri,
     uzlaştırmanın öznitelikleri; etkileşim katmanında parsel aracının “±0.00 = …” yazısı. Tek tek okunmadı. Bu
     komutların ortak durumları var: üreteçleri aynı yuvarlamayı kullanıyorsa birlikte değişir (BK-50, BK-88).
+  - [x] Kalan çizim yazıları (29 Kasım 2026): 49 yer `display::fixed`'e bağlandı (koridor, menfez, otokorkuluk, kavşak,
+    istinat duvarı, boykesit ve enkesit çizimleri, boru profili, ağ elipsleri) ve uzlaştırmanın iki özniteliği ile
+    parsel aracının “±0.00 = …” yazısı. Biçim dizgisini ayrıştıran bir dönüştürücüyle: `{:.N}` argümanı ve satır içi
+    `{x:.N}` sıralarıyla. Ortak durumlarda değişen saklı değer olmadı (yarıya düşen değer yok); değerin ikili gösterimi
+    yarımın hemen altındaysa yazı artık insanın beklediği gibi yukarı yuvarlanır. Çizime girmeyen iletiler
+    (denetimlerin cümleleri) dokunulmadı.
   - Gerekçesiyle bırakılan üç kopya ADR'de yazılı.
 - [x] **BK-18** (A11; ADR 9401 §7) Üç değil sekiz metin: bekçi arayüz kitlerinin crate'lerini taramıyordu. Metinler
   yeniden yazıldı; bekçi dört ad daha arar ve `crates/ui`, `crates/sheet-ui`, `crates/model-view-ui`'yi de tarar.

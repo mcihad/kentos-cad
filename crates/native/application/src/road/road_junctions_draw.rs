@@ -14,6 +14,7 @@ use crate::checks::{self, Stop};
 use crate::codes;
 use crate::road_junctions as common;
 use crate::road_terrains::fail;
+use kentos_geometry_core::display::fixed;
 
 /// A text's paper height (mm) at the drawing's plot scale.
 const TEXT_MM: f64 = 2.5;
@@ -92,7 +93,7 @@ fn check(
             layout: None,
             annotative: None,
             p: Vec2 { x: r.x, y: r.y },
-            text: format!("{} · {:.1}°", r.name, r.angle),
+            text: format!("{} · {}°", r.name, fixed(r.angle, 1)),
             height: h,
             rotation: 0.0,
             align: Some(TextAlign::MiddleCenter),

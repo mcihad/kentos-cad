@@ -22,6 +22,7 @@ use crate::codes;
 use crate::road_alignments as alignments;
 use crate::road_profiles::{self as common, Built};
 use crate::road_terrains::fail;
+use kentos_geometry_core::display::fixed;
 
 /// The most columns one drawing writes.
 const MOST: usize = 100_000;
@@ -269,7 +270,10 @@ fn check(
         Some(d) if d > lo + 1e-9 => {
             return Err(fail(
                 codes::INVALID_LABEL,
-                format!("Kıyas kotu (datum) en alçak kottan ({lo:.2}) yüksek olamaz."),
+                format!(
+                    "Kıyas kotu (datum) en alçak kottan ({}) yüksek olamaz.",
+                    fixed(lo, 2)
+                ),
                 "datum",
             ));
         }
@@ -653,7 +657,7 @@ fn objects(
             for v in heights(before) {
                 out.push(masked(text(
                     [xa - 0.5 * h, y0 + (v - before) * c.exaggeration],
-                    format!("{v:.2}"),
+                    format!("{}", fixed(v, 2)),
                     h,
                     TextAlign::MiddleRight,
                     None,
@@ -668,7 +672,7 @@ fn objects(
             if i == 0 {
                 out.push(text(
                     [x0 - h, yv],
-                    format!("{v:.2}"),
+                    format!("{}", fixed(v, 2)),
                     h,
                     TextAlign::MiddleRight,
                     None,
@@ -677,7 +681,7 @@ fn objects(
                 // Masked: the grid's lines run through the heights at a split (Y84's first picture).
                 out.push(masked(text(
                     [xa + 0.5 * h, yv],
-                    format!("{v:.2}"),
+                    format!("{}", fixed(v, 2)),
                     h,
                     TextAlign::MiddleLeft,
                     None,
@@ -692,7 +696,7 @@ fn objects(
         for v in heights(last.datum) {
             out.push(text(
                 [x1 + h, yi(i, v)],
-                format!("{v:.2}"),
+                format!("{}", fixed(v, 2)),
                 h,
                 TextAlign::MiddleLeft,
                 None,
@@ -762,9 +766,13 @@ fn objects(
             VCurve::Asymmetric {
                 length_in,
                 length_out,
-            } => format!("L1={length_in:.2} L2={length_out:.2}"),
-            VCurve::Circle { radius } => format!("R={radius:.2} L={:.2}", cu.end[0] - cu.start[0]),
-            _ => format!("L={:.2}", cu.end[0] - cu.start[0]),
+            } => format!("L1={} L2={}", fixed(length_in, 2), fixed(length_out, 2)),
+            VCurve::Circle { radius } => format!(
+                "R={} L={}",
+                fixed(radius, 2),
+                fixed(cu.end[0] - cu.start[0], 2)
+            ),
+            _ => format!("L={}", fixed(cu.end[0] - cu.start[0], 2)),
         };
         let top = cu.start[1]
             .max(cu.end[1])
@@ -772,7 +780,7 @@ fn objects(
         let mid = 0.5 * (cu.start[0].max(s0) + cu.end[0].min(s1));
         out.push(text(
             [x(mid), ys(mid, top) + 2.0 * h],
-            format!("{} {size} K={:.1}", cu.pvi, cu.k.unwrap_or(0.0)),
+            format!("{} {size} K={}", cu.pvi, fixed(cu.k.unwrap_or(0.0), 1)),
             h,
             TextAlign::BottomCenter,
             Some(RED),
@@ -870,7 +878,7 @@ fn objects(
             )));
             out.push(masked(text(
                 [bx, y_kot],
-                format!("KOT = {z:.3}"),
+                format!("KOT = {}", fixed(z, 3)),
                 h,
                 align,
                 None,
@@ -956,7 +964,7 @@ fn objects(
         if let Some(b) = col.black {
             out.push(text(
                 [cx, mid(1)],
-                format!("{b:.2}"),
+                format!("{}", fixed(b, 2)),
                 h,
                 TextAlign::MiddleCenter,
                 None,
@@ -965,7 +973,7 @@ fn objects(
         if let Some(r) = col.red {
             out.push(text(
                 [cx, mid(2)],
-                format!("{r:.2}"),
+                format!("{}", fixed(r, 2)),
                 h,
                 TextAlign::MiddleCenter,
                 Some(RED),
@@ -989,7 +997,11 @@ fn objects(
         let g = (zb - za) / (sb - sa);
         out.push(text(
             [x(0.5 * (sa.max(s0) + sb.min(s1))), mid(4)],
-            format!("{} L={:.2}", kentos_road::profile::grade_text(g), sb - sa),
+            format!(
+                "{} L={}",
+                kentos_road::profile::grade_text(g),
+                fixed(sb - sa, 2)
+            ),
             h,
             TextAlign::MiddleCenter,
             None,
@@ -1302,7 +1314,7 @@ fn kgm_bands(
         if let Some(r) = col.red {
             out.push(turned(
                 [cx - 0.2 * h, mid(0)],
-                format!("{r:.2}"),
+                format!("{}", fixed(r, 2)),
                 h,
                 TextAlign::BottomCenter,
                 Some(RED),
@@ -1312,7 +1324,7 @@ fn kgm_bands(
         if let Some(b) = col.black {
             out.push(turned(
                 [cx - 0.2 * h, mid(1)],
-                format!("{b:.2}"),
+                format!("{}", fixed(b, 2)),
                 h,
                 TextAlign::BottomCenter,
                 None,
@@ -1367,7 +1379,7 @@ fn kgm_bands(
         out.push(line([x(a), rows[3].0], [x(a), rows[3].1], None, Some(0.13)));
         let cx = x(0.5 * (a + b));
         let words = match e.kind {
-            Kind::Tangent => format!("L={:.2}", e.length),
+            Kind::Tangent => format!("L={}", fixed(e.length, 2)),
             Kind::Arc => {
                 let delta = core
                     .curves
@@ -1376,15 +1388,19 @@ fn kgm_bands(
                     .map(|cu| cu.delta.abs());
                 match delta {
                     Some(d) => format!(
-                        "R={:.2} A={:.4}g L={:.2}",
-                        1.0 / e.k0.abs(),
-                        d * 200.0 / std::f64::consts::PI,
-                        e.length
+                        "R={} A={}g L={}",
+                        fixed(1.0 / e.k0.abs(), 2),
+                        fixed(d * 200.0 / std::f64::consts::PI, 4),
+                        fixed(e.length, 2)
                     ),
-                    None => format!("R={:.2} L={:.2}", 1.0 / e.k0.abs(), e.length),
+                    None => format!("R={} L={}", fixed(1.0 / e.k0.abs(), 2), fixed(e.length, 2)),
                 }
             }
-            Kind::Spiral => format!("Kl. A={:.2} L={:.2}", e.a().unwrap_or(0.0), e.length),
+            Kind::Spiral => format!(
+                "Kl. A={} L={}",
+                fixed(e.a().unwrap_or(0.0), 2),
+                fixed(e.length, 2)
+            ),
         };
         // The words on the step's far side from the axis, a tangent's over it.
         let side = 0.5 * (oa + ob);
@@ -1418,7 +1434,12 @@ fn kgm_bands(
         let length = cu.end[0] - cu.start[0];
         out.push(text(
             [x(0.5 * (a + b)), rows[4].0 - 0.3 * h],
-            format!("{} ŞK={length:.2} K={:.1}", cu.pvi, cu.k.unwrap_or(0.0)),
+            format!(
+                "{} ŞK={} K={}",
+                cu.pvi,
+                fixed(length, 2),
+                fixed(cu.k.unwrap_or(0.0), 1)
+            ),
             0.8 * h,
             TextAlign::TopCenter,
             None,
@@ -1434,7 +1455,7 @@ fn kgm_bands(
         let g = (zb - za) / (sb - sa);
         out.push(text(
             [x(0.5 * (sa.max(s0) + sb.min(s1))), ym + step + 0.3 * h],
-            format!("{} L={:.2}", grade_text(g), sb - sa),
+            format!("{} L={}", grade_text(g), fixed(sb - sa, 2)),
             0.8 * h,
             TextAlign::BottomCenter,
             None,
@@ -1453,7 +1474,7 @@ fn kgm_bands(
         ));
         out.push(text(
             [x(sp), rows[4].1 + 0.15 * h],
-            format!("{} {zp:.2}", km_text(km_of(sp), 3)),
+            format!("{} {}", km_text(km_of(sp), 3), fixed(zp, 2)),
             0.7 * h,
             TextAlign::BottomCenter,
             None,

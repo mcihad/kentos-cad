@@ -19,6 +19,7 @@ use crate::codes;
 use crate::road_profiles_draw::grid_step;
 use crate::road_sections as common;
 use crate::road_terrains::fail;
+use kentos_geometry_core::display::fixed;
 
 const RED: &str = "#d62828";
 const AXIS: &str = "#2563eb";
@@ -328,7 +329,7 @@ fn objects(c: &Checked, frames: &[[[f64; 2]; 2]], h: f64) -> Vec<NewObject> {
             }
             out.push(text(
                 [x0 - h, y(v)],
-                format!("{v:.2}"),
+                format!("{}", fixed(v, 2)),
                 h,
                 TextAlign::MiddleRight,
                 None,
@@ -371,7 +372,7 @@ fn objects(c: &Checked, frames: &[[[f64; 2]; 2]], h: f64) -> Vec<NewObject> {
         if let Some(a) = r.axis {
             out.push(text(
                 [mid, y0 - 1.5 * row],
-                format!("Eksen kotu {a:.2}"),
+                format!("Eksen kotu {}", fixed(a, 2)),
                 h,
                 TextAlign::MiddleCenter,
                 Some(RED),
@@ -380,7 +381,7 @@ fn objects(c: &Checked, frames: &[[[f64; 2]; 2]], h: f64) -> Vec<NewObject> {
         if let (Some(cut), Some(fill)) = (r.cut, r.fill) {
             out.push(text(
                 [mid, y0 - 2.5 * row],
-                format!("Yarma {cut:.2} m²  Dolgu {fill:.2} m²"),
+                format!("Yarma {} m²  Dolgu {} m²", fixed(cut, 2), fixed(fill, 2)),
                 h,
                 TextAlign::MiddleCenter,
                 None,

@@ -249,7 +249,11 @@ impl ParcelTool {
                                 x: mid.x,
                                 y: mid.y - 3.0 * height,
                             },
-                            text: format!("±0.00 = {}{:.2}", if z >= 0.0 { "+" } else { "" }, z),
+                            text: format!(
+                                "±0.00 = {}{}",
+                                if z >= 0.0 { "+" } else { "" },
+                                kentos_geometry_core::display::fixed(z, 2)
+                            ),
                             height,
                             rotation: 0.0,
                             align: Some(kentos_commands::TextAlign::MiddleCenter),

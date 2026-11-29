@@ -12,6 +12,7 @@ use kentos_domain::Document;
 use crate::ExecutionContext;
 use crate::checks::{self, Stop};
 use crate::road_culverts as common;
+use kentos_geometry_core::display::fixed;
 
 /// A text's paper height (mm) at the drawing's plot scale.
 const TEXT_MM: f64 = 2.5;
@@ -59,9 +60,9 @@ fn cross_words(shape: &CulvertShapeDef) -> String {
             diameter, count, ..
         } => {
             if count > 1 {
-                format!("Ø{diameter:.2} m × {count}")
+                format!("Ø{} m × {count}", fixed(diameter, 2))
             } else {
-                format!("Ø{diameter:.2} m")
+                format!("Ø{} m", fixed(diameter, 2))
             }
         }
         CulvertShapeDef::Box {
@@ -70,7 +71,7 @@ fn cross_words(shape: &CulvertShapeDef) -> String {
             cells,
             ..
         } => {
-            let one = format!("{width:.2} × {height:.2} m kutu");
+            let one = format!("{} × {} m kutu", fixed(width, 2), fixed(height, 2));
             if cells > 1 {
                 format!("{one} × {cells}")
             } else {
@@ -125,10 +126,10 @@ fn check(
             annotative: None,
             p: Vec2 { x: p[0], y: p[1] },
             text: format!(
-                "Menfez km {} · {} · L={:.2} m",
+                "Menfez km {} · {} · L={} m",
                 r.km_text,
                 cross_words(&def.shape),
-                r.length
+                fixed(r.length, 2)
             ),
             height: h,
             rotation: angle,

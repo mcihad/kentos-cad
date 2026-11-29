@@ -13,6 +13,7 @@ use kentos_domain::Document;
 use crate::ExecutionContext;
 use crate::checks::{self, Stop};
 use crate::road_guardrails::{self as common, Side};
+use kentos_geometry_core::display::fixed;
 
 /// A text's paper height (mm) at the drawing's plot scale.
 const TEXT_MM: f64 = 2.5;
@@ -124,10 +125,10 @@ fn check(
                     y: p[1] - cos * h * side,
                 },
                 text: format!(
-                    "Otokorkuluk km {} – {}, {:.1} m",
+                    "Otokorkuluk km {} – {}, {} m",
                     text(run.from),
                     text(run.to),
-                    run.to - run.from
+                    fixed(run.to - run.from, 1)
                 ),
                 height: h,
                 rotation: angle,
