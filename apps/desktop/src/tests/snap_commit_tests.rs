@@ -118,7 +118,7 @@ fn tab_s_candidates_of_a_drawing_since_changed_are_let_go() {
     }
     doc.model.add(copy).expect("a slot");
     press(&mut app, [0.2, 0.1]);
-    assert!(app.snap_cycle.is_none(), "the cycle went with the change");
+    assert!(app.cad.snap_cycle.is_none(), "the cycle went with the change");
     assert_ne!(app.snap, Some(cycled), "the press took the snap anew");
 }
 

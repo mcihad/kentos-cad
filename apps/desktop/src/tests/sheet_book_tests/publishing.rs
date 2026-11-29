@@ -542,7 +542,7 @@ fn kitapligim_app() -> App {
     let (mut app, _store) = app_with_store("kitapligim-baski");
     app.settings.choose(&[("appearance.theme", json!("light"))]);
     app.apply_settings();
-    app.styles
+    app.cad.styles
         .library
         .add(
             kentos_native_style::library::Source::User,

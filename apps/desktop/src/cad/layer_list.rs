@@ -194,7 +194,7 @@ impl DialogWindow for LayerListWindow {
     }
 
     fn closed(&self, app: &mut App) {
-        app.layer_list = None;
+        app.cad.layer_list = None;
     }
 }
 
@@ -215,7 +215,7 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         }
-        self.layer_list = Some(Window);
+        self.cad.layer_list = Some(Window);
         self.show(&WINDOW);
     }
 
@@ -272,7 +272,7 @@ impl App {
                 }
             }
             Event::Close => {
-                self.layer_list = None;
+                self.cad.layer_list = None;
                 self.dialog = None;
             }
         }
@@ -320,7 +320,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        if self.layer_list.is_none() {
+        if self.cad.layer_list.is_none() {
             return Err(format!("{LIST_TITLE} penceresi açık değil"));
         }
         Ok(match control {

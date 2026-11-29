@@ -19,7 +19,7 @@ impl App {
         Subscription::batch([
             crate::windows::routing::keys(
                 main,
-                if self.drawing_menu.is_some() {
+                if self.cad.drawing_menu.is_some() {
                     keys::drawing_menu_key_event
                 } else {
                     keys::key_event
@@ -37,7 +37,12 @@ impl App {
                 Subscription::none()
             },
             // Veri çıkarımı's preview of a large drawing running on its own thread (docs/adr/1131 §3).
-            if self.extract.as_ref().is_some_and(|x| x.running.is_some()) {
+            if self
+                .cad
+                .extract
+                .as_ref()
+                .is_some_and(|x| x.running.is_some())
+            {
                 Subscription::run(crate::tables::extract::ticks)
             } else {
                 Subscription::none()
@@ -55,7 +60,7 @@ impl App {
                 Subscription::none()
             },
             // A rebuild running as a job in the project tree (road_project_panel.rs, docs/adr/2440).
-            if self.terrain_work.road_project.running() {
+            if self.cad.terrain_work.road_project.running() {
                 Subscription::run(crate::road_project_panel::ticks)
             } else {
                 Subscription::none()
@@ -64,7 +69,7 @@ impl App {
             // Kaynaklar, which adds it by its kind (sources/, docs/adr/0599 §8).
             crate::windows::routing::main_only(
                 main,
-                if self.styles.svg_editor.is_some() {
+                if self.cad.styles.svg_editor.is_some() {
                     crate::style::svgedit::dropped
                 } else {
                     crate::sources::dropped
@@ -83,7 +88,7 @@ impl App {
                 Subscription::none()
             },
             // The sheet templates' library: its long poll's next wait, a retry, a run after events.
-            if self.sheet_library.wants_ticks() {
+            if self.cad.sheet_library.wants_ticks() {
                 Subscription::run(crate::sheet_library::ticks)
             } else {
                 Subscription::none()
@@ -245,7 +250,7 @@ impl App {
         }
         self.followed = Some(now);
         self.spatial.sync(&doc.model);
-        self.styles.follow_project(Some(doc.model.styles()));
+        self.cad.styles.follow_project(Some(doc.model.styles()));
         let model = &doc.model;
         self.selection
             .retain(|slot| model.get(slot).is_some() && model.isolation_shown(slot));
@@ -272,7 +277,7 @@ impl App {
             return;
         };
         let map = kentos_project::systems::map_projection(doc.model.settings());
-        if let Some(split) = self.split.as_mut() {
+        if let Some(split) = self.cad.split.as_mut() {
             for o in &mut split.others {
                 o.viewport.set_map(map);
                 o.viewport.follow_units(doc.model.settings());
@@ -290,7 +295,7 @@ impl App {
                 crate::viewport::Event::Pressed(_) | crate::viewport::Event::RightPressed(_)
             )
         ) {
-            self.scene_browse = None;
+            self.cad.scene_browse = None;
         }
         // The secondary windows' opening, closing, moves and resizes are taken whatever the app is doing, else the
         // windows and their list would part; their keys go through the waits below (an open, an import) as the main
@@ -306,7 +311,7 @@ impl App {
             return Task::none();
         }
         if matches!(message, Message::CapturedEscape) {
-            if self.field.is_some() && self.drawing_menu.take().is_some() {
+            if self.field.is_some() && self.cad.drawing_menu.take().is_some() {
                 return Task::none();
             }
             if self.field.take().is_some() {
@@ -407,9 +412,9 @@ impl App {
             self.close_text_field(true);
             self.close_paragraph(true);
             self.layers_keyboard = false;
-            self.blocks_panel.keyboard = false;
-            self.template_work.templates_panel.keyboard = false;
-            self.vertices.keyboard = false;
+            self.cad.blocks_panel.keyboard = false;
+            self.cad.template_work.templates_panel.keyboard = false;
+            self.cad.vertices.keyboard = false;
         }
         match message {
             #[cfg(target_os = "macos")]
@@ -529,9 +534,9 @@ impl App {
                 if focused {
                     self.field = None;
                     self.layers_keyboard = false;
-                    self.blocks_panel.keyboard = false;
-                    self.template_work.templates_panel.keyboard = false;
-                    self.vertices.keyboard = false;
+                    self.cad.blocks_panel.keyboard = false;
+                    self.cad.template_work.templates_panel.keyboard = false;
+                    self.cad.vertices.keyboard = false;
                 }
             }
             Message::PromptOption(key) => return self.prompt_option(key),
@@ -809,7 +814,7 @@ impl App {
             }
             // A key of a secondary window, past the waits above (windows/routing.rs).
             Message::Windows(event) => return self.windows_event(event),
-            Message::CloseRequested(_) if self.block_editor.is_some() => {
+            Message::CloseRequested(_) if self.cad.block_editor.is_some() => {
                 self.warn(crate::block_editor::OPEN);
             }
             Message::CloseRequested(window) => {

@@ -195,7 +195,7 @@ impl App {
         let model = &doc.model;
         let key = (doc.session, model.generation());
         let placed = {
-            let mut kept = self.blocks_panel.placed.borrow_mut();
+            let mut kept = self.cad.blocks_panel.placed.borrow_mut();
             match kept.as_ref() {
                 Some((k, p)) if *k == key => p.clone(),
                 _ => {
@@ -205,14 +205,14 @@ impl App {
                 }
             }
         };
-        let query = name_key(self.blocks_panel.query.trim());
+        let query = name_key(self.cad.blocks_panel.query.trim());
         model
             .blocks()
             .iter()
             .zip(placed)
             .filter(|(b, _)| {
                 // The category shown: the block's or one below it (docs/adr/0317 §4).
-                self.blocks_panel.category.as_ref().is_none_or(|c| {
+                self.cad.blocks_panel.category.as_ref().is_none_or(|c| {
                     b.card
                         .as_ref()
                         .and_then(|k| k.category.as_ref())
@@ -243,7 +243,7 @@ impl App {
                         .any(|a| name_key(&a.tag).contains(&query))
                     // The words people say for it: karyola a bed, tuvalet a toilet (docs/adr/8024).
                     || crate::fixture_search::names_it(
-                        &self.blocks_panel.query,
+                        &self.cad.blocks_panel.query,
                         &b.name,
                         b.card.as_ref().map_or(&[][..], |k| &k.tags[..]),
                     )
@@ -293,16 +293,16 @@ impl App {
             Event::Find(event) => return self.block_find_event(event),
             Event::Arrays(event) => return self.array_find_event(event),
             Event::Search(text) => {
-                self.blocks_panel.query = text;
-                self.blocks_panel.keyboard = false;
+                self.cad.blocks_panel.query = text;
+                self.cad.blocks_panel.keyboard = false;
             }
             Event::Pressed(id) => {
                 let now = Instant::now();
-                let double = self
-                    .blocks_panel
-                    .pressed
-                    .is_some_and(|(last, at)| last == id && now.duration_since(at) <= DOUBLE_CLICK);
-                self.blocks_panel.pressed = (!double).then_some((id, now));
+                let double =
+                    self.cad.blocks_panel.pressed.is_some_and(|(last, at)| {
+                        last == id && now.duration_since(at) <= DOUBLE_CLICK
+                    });
+                self.cad.blocks_panel.pressed = (!double).then_some((id, now));
                 self.blocks_choose(id);
                 if double {
                     return self.blocks_insert(id);
@@ -311,12 +311,12 @@ impl App {
             Event::Insert(id) => return self.blocks_insert(id),
             Event::Rename(id) => return self.blocks_rename(id),
             Event::RenameInput(text) => {
-                if let Some((_, name)) = self.blocks_panel.renaming.as_mut() {
+                if let Some((_, name)) = self.cad.blocks_panel.renaming.as_mut() {
                     *name = text;
                 }
             }
             Event::RenameDone => self.blocks_rename_done(),
-            Event::RenameCancel => self.blocks_panel.renaming = None,
+            Event::RenameCancel => self.cad.blocks_panel.renaming = None,
             Event::Rebase(id) => self.blocks_rebase(id),
             Event::Redefine(id) => self.blocks_redefine(id),
             Event::Attributes(id) => self.open_block_attributes(id),
@@ -345,9 +345,9 @@ impl App {
             Event::ReplaceWith(from, to) => return self.blocks_replace(from, to),
             Event::Replace(event) => return self.block_replace_event(event),
             Event::Schedule(id) => self.open_block_schedule(Some(id)),
-            Event::Cards(on) => self.blocks_panel.cards = on,
-            Event::Category(c) => self.blocks_panel.category = c,
-            Event::Source(library) => self.blocks_panel.library_shown = library,
+            Event::Cards(on) => self.cad.blocks_panel.cards = on,
+            Event::Category(c) => self.cad.blocks_panel.category = c,
+            Event::Source(library) => self.cad.blocks_panel.library_shown = library,
             Event::Library(e) => return self.blocks_library_event(e),
         }
         Task::none()
@@ -355,17 +355,17 @@ impl App {
 
     /// A row chosen: it is the keyboard's row and the block Blok ekle places next.
     fn blocks_choose(&mut self, id: BlockId) {
-        self.blocks_panel.focused = Some(id);
-        self.blocks_panel.keyboard = true;
+        self.cad.blocks_panel.focused = Some(id);
+        self.cad.blocks_panel.keyboard = true;
         self.layers_keyboard = false;
-        self.vertices.keyboard = false;
+        self.cad.vertices.keyboard = false;
         self.memory.block_insert = Some(id);
     }
 
     /// Blok ekle with this block.
     fn blocks_insert(&mut self, id: BlockId) -> Task<Message> {
         self.memory.block_insert = Some(id);
-        self.blocks_panel.keyboard = false;
+        self.cad.blocks_panel.keyboard = false;
         self.start_tool(kentos_interaction::block_insert::ID)
     }
 
@@ -379,7 +379,7 @@ impl App {
         else {
             return Task::none();
         };
-        self.blocks_panel.renaming = Some((id, name));
+        self.cad.blocks_panel.renaming = Some((id, name));
         let field = iced::widget::Id::new(tree_view::RENAME);
         Task::batch([
             iced::widget::operation::focus(field.clone()),
@@ -389,7 +389,7 @@ impl App {
 
     /// Enter or a click elsewhere: a new name, trimmed, when it is one.
     fn blocks_rename_done(&mut self) {
-        let Some((id, text)) = self.blocks_panel.renaming.take() else {
+        let Some((id, text)) = self.cad.blocks_panel.renaming.take() else {
             return;
         };
         let Some(doc) = self.document.as_mut() else {
@@ -429,7 +429,7 @@ impl App {
         match actions::rebase_insert(&doc.model, &self.selection, id) {
             Err(why) => self.warn(why),
             Ok(insert) => {
-                self.blocks_panel.picking = Some(Picking::Rebase { block: id, insert });
+                self.cad.blocks_panel.picking = Some(Picking::Rebase { block: id, insert });
                 self.blocks_pick(
                     format!("Taban noktası: {name}"),
                     format!("“{name}” için yeni taban noktası"),
@@ -456,7 +456,7 @@ impl App {
             let why = actions::redefine_refusal(model, id);
             return self.warn(why);
         }
-        self.blocks_panel.picking = Some(Picking::Redefine { block: id, uids });
+        self.cad.blocks_panel.picking = Some(Picking::Redefine { block: id, uids });
         self.blocks_pick(
             format!("Yeniden tanımla: {name}"),
             format!("“{name}” için taban noktası"),
@@ -466,7 +466,7 @@ impl App {
     /// Blok öznitelikleri's Sahneden seç: a row's place shown on `insert`;
     /// the window comes back with it (block_attributes.rs).
     pub(crate) fn blocks_pick_place(&mut self, insert: Slot, row: usize, name: String) {
-        self.blocks_panel.picking = Some(Picking::AttributePlace { insert, row });
+        self.cad.blocks_panel.picking = Some(Picking::AttributePlace { insert, row });
         self.blocks_pick(
             format!("Öznitelik yeri: {name}"),
             format!("{}. özniteliğin yeri", row + 1),
@@ -476,7 +476,7 @@ impl App {
     /// Asks for a point on the drawing (Çizimden), as the web's `PickPointTool`.
     fn blocks_pick(&mut self, command: String, field: String) {
         self.say(Level::Command, command);
-        self.blocks_panel.keyboard = false;
+        self.cad.blocks_panel.keyboard = false;
         self.field = None;
         self.snap = None;
         self.session.run(Box::new(PickPoint::new("", field)));
@@ -485,7 +485,7 @@ impl App {
 
     /// The point a block action asked for (input.rs); false when none asked.
     pub(crate) fn blocks_picked(&mut self, p: Option<Vec2>) -> bool {
-        let Some(picking) = self.blocks_panel.picking.take() else {
+        let Some(picking) = self.cad.blocks_panel.picking.take() else {
             return false;
         };
         // A row's place goes back to Blok öznitelikleri, which comes back even when none was shown.
@@ -524,7 +524,7 @@ impl App {
     /// The list's keys while it has the keyboard: ↑ ↓ choose, Enter places,
     /// F2 renames, Delete deletes, Esc gives the keyboard back to the drawing.
     pub(crate) fn blocks_key(&mut self, press: &KeyPress) -> Option<Task<Message>> {
-        if self.blocks_panel.renaming.is_some() {
+        if self.cad.blocks_panel.renaming.is_some() {
             return None;
         }
         let rows = self.listed_blocks();
@@ -533,13 +533,13 @@ impl App {
         }
         let at = rows
             .iter()
-            .position(|r| Some(r.id) == self.blocks_panel.focused);
+            .position(|r| Some(r.id) == self.cad.blocks_panel.focused);
         let step = |d: isize| {
             let n = rows.len() as isize;
             let i = at.map_or(0, |i| i as isize + d).clamp(0, n - 1);
             rows.get(i as usize).map(|r| r.id)
         };
-        let id = self.blocks_panel.focused;
+        let id = self.cad.blocks_panel.focused;
         match press.named()? {
             Named::ArrowDown => step(1).map(|id| self.blocks_choose(id)),
             Named::ArrowUp => step(-1).map(|id| self.blocks_choose(id)),
@@ -549,7 +549,7 @@ impl App {
             Named::F2 => return id.map(|id| self.blocks_rename(id)),
             Named::Delete => id.map(|id| self.blocks_remove(id)),
             Named::Escape => {
-                self.blocks_panel.keyboard = false;
+                self.cad.blocks_panel.keyboard = false;
                 Some(())
             }
             _ => return None,
@@ -561,7 +561,7 @@ impl App {
     pub(crate) fn blocks_panel_actions(&self) -> Option<Element<'_, Message>> {
         // Finder headers own their counts. A second block-count row steals space from
         // the review controls in a short dock (especially on existing-block drawings).
-        if self.blocks_panel.find.is_some() || self.blocks_panel.arrays.is_some() {
+        if self.cad.blocks_panel.find.is_some() || self.cad.blocks_panel.arrays.is_some() {
             return None;
         }
         let count = self.document.as_ref().map_or(0, |d| d.model.blocks().len());
@@ -590,14 +590,14 @@ impl App {
 
     /// The panel's body: the search box and the list.
     pub(crate) fn blocks_panel_view(&self) -> Element<'_, Message> {
-        if self.blocks_panel.arrays.is_some() {
+        if self.cad.blocks_panel.arrays.is_some() {
             return arrays::panel(self);
         }
-        if self.blocks_panel.find.is_some() {
+        if self.cad.blocks_panel.find.is_some() {
             return find::panel(self);
         }
         // Bu çizim | Kitaplık (docs/adr/0726 §1), as AutoCAD's Blocks palette has Current Drawing and Libraries.
-        let shown = self.blocks_panel.library_shown;
+        let shown = self.cad.blocks_panel.library_shown;
         let side = |library: bool, words: &'static str| {
             button(container(label::caption(words)).center_x(Fill))
                 .on_press(msg(Event::Source(library)))
@@ -621,7 +621,7 @@ impl App {
 
     /// The drawing's blocks: the search with its buttons, the view bar and the rows or cards.
     fn blocks_drawing_view(&self) -> Element<'_, Message> {
-        let search = SearchBox::new(self.blocks_panel.query.clone(), "Blok ara", |t| {
+        let search = SearchBox::new(self.cad.blocks_panel.query.clone(), "Blok ara", |t| {
             msg(Event::Search(t))
         })
         .id(SEARCH)
@@ -664,9 +664,9 @@ impl App {
         let search = column![search, recognition, self.blocks_view_bar()];
         let rows = self.listed_blocks();
         if rows.is_empty() {
-            let words = if self.blocks_panel.category.is_some() {
+            let words = if self.cad.blocks_panel.category.is_some() {
                 "Bu kategoride aramayla eşleşen blok yok. Bütün kategorileri seçin."
-            } else if self.blocks_panel.query.trim().is_empty() {
+            } else if self.cad.blocks_panel.query.trim().is_empty() {
                 "Çizimde blok yok. Seçili nesnelerden Blok oluştur ile bir blok tanımlayın."
             } else {
                 "Aramayla eşleşen blok yok. Başka bir ad deneyin."
@@ -680,8 +680,8 @@ impl App {
             .into();
         }
         let chosen = self.memory.block_insert;
-        let focused = self.blocks_panel.focused;
-        if self.blocks_panel.cards {
+        let focused = self.cad.blocks_panel.focused;
+        if self.cad.blocks_panel.cards {
             return column![search, self.block_cards(rows, chosen)].into();
         }
         let reveal = rows.iter().position(|r| Some(r.id) == focused);
@@ -714,7 +714,7 @@ impl App {
             .height(side),
         )
         .style(move |theme: &Theme| thumb_tile(theme, chosen));
-        let name: Element<'a, Message> = match &self.blocks_panel.renaming {
+        let name: Element<'a, Message> = match &self.cad.blocks_panel.renaming {
             Some((renamed, text)) if *renamed == id => tree_view::rename(
                 text,
                 |t| msg(Event::RenameInput(t)),
@@ -778,7 +778,7 @@ impl App {
 
     /// Under the search: the list's rows or cards, and the category shown (docs/adr/0317 §4).
     fn blocks_view_bar(&self) -> Element<'_, Message> {
-        let p = &self.blocks_panel;
+        let p = &self.cad.blocks_panel;
         let toggle = |on: bool, glyph: &'static str, words: &'static str| {
             tip(
                 button(icon(crate::icons::from_web(Some(glyph))).size(14.0))
@@ -1425,7 +1425,7 @@ mod tests {
         app.memory.block_insert = None;
         send(&mut app, Event::Pressed(id));
         assert_eq!(app.memory.block_insert, Some(id));
-        assert!(app.blocks_panel.keyboard, "the list has the keyboard");
+        assert!(app.cad.blocks_panel.keyboard, "the list has the keyboard");
         assert_ne!(app.session.tool_id(), kentos_interaction::block_insert::ID);
         send(&mut app, Event::Pressed(id));
         assert_eq!(app.session.tool_id(), kentos_interaction::block_insert::ID);
@@ -1436,7 +1436,7 @@ mod tests {
     fn a_block_is_renamed_in_its_row_and_a_taken_name_is_refused() {
         let (mut app, id, _) = with_block(true);
         send(&mut app, Event::Rename(id));
-        assert!(app.blocks_panel.renaming.is_some());
+        assert!(app.cad.blocks_panel.renaming.is_some());
         send(&mut app, Event::RenameInput("  Su vanası ".into()));
         send(&mut app, Event::RenameDone);
         assert_eq!(names(&app), ["Su vanası"]);

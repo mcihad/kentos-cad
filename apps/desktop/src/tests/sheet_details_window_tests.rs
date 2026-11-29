@@ -72,7 +72,7 @@ fn the_window_previews_builds_the_set_in_one_step_and_one_undo_takes_it_back() {
     // The table's parts, each a detail of its own.
     select(&mut app, 4);
     send(&mut app, D::FromTable);
-    let set = app.sheet_details.as_ref().expect("open");
+    let set = app.cad.sheet_details.as_ref().expect("open");
     let parts = set.details.len() - 2;
     assert!(parts >= 2, "the parts list is broken in parts: {parts}");
     let planned = set.result.clone().expect("previewed").expect("plans");
@@ -139,7 +139,8 @@ fn closing_writes_nothing_and_an_empty_selection_is_said() {
     assert!(app.shows(&crate::sheet_details_window::WINDOW));
     send(&mut app, D::FromSelection);
     assert!(
-        app.sheet_details
+        app.cad
+            .sheet_details
             .as_ref()
             .is_some_and(|s| s.details.is_empty())
     );

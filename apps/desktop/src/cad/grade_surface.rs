@@ -71,7 +71,7 @@ impl App {
     }
 
     fn drape_input(&self) -> EntitiesDrape {
-        let s = &self.terrain_work.grade;
+        let s = &self.cad.terrain_work.grade;
         EntitiesDrape {
             uids: vec![s.uid.clone()],
             surface: s.surface.clone(),
@@ -89,15 +89,15 @@ impl App {
 
     /// The command's plan for what the window holds; none without a surface.
     pub(crate) fn drape_plan(&mut self) {
-        if self.terrain_work.grade.surface.is_empty() {
-            self.terrain_work.grade.draped = None;
+        if self.cad.terrain_work.grade.surface.is_empty() {
+            self.cad.terrain_work.grade.draped = None;
             return;
         }
         let input = self.drape_input();
         let Some(doc) = self.document.as_mut() else {
             return;
         };
-        self.terrain_work.grade.draped = Some(
+        self.cad.terrain_work.grade.draped = Some(
             match entities_drape::plan(&ExecutionContext::new(&mut doc.model), &input) {
                 CommandResult::Completed { output, .. } => Ok(output),
                 CommandResult::Failed { error }
@@ -123,7 +123,7 @@ impl App {
                         drape_words(&output)
                     ),
                 );
-                self.terrain_work.grade = State::default();
+                self.cad.terrain_work.grade = State::default();
                 self.dialog = None;
             }
             CommandResult::Failed { error }
@@ -141,7 +141,7 @@ impl App {
         if all.len() < 2 {
             return form;
         }
-        let at = self.terrain_work.grade.ring;
+        let at = self.cad.terrain_work.grade.ring;
         let choices = all
             .iter()
             .map(|r| (format!("{}:{}", r.0.0, r.0.1), ring_name(r.0)))
@@ -158,7 +158,7 @@ impl App {
     pub(crate) fn ring_place(&self) -> String {
         let many = self.grade_object().map(rings).is_some_and(|r| r.len() > 1);
         if many {
-            format!(" ({})", ring_name(self.terrain_work.grade.ring))
+            format!(" ({})", ring_name(self.cad.terrain_work.grade.ring))
         } else {
             String::new()
         }
@@ -169,7 +169,7 @@ impl App {
         &'a self,
         form: Form<'a, Message>,
     ) -> (Form<'a, Message>, Vec<Element<'a, Message>>, bool) {
-        let s = &self.terrain_work.grade;
+        let s = &self.cad.terrain_work.grade;
         let surfaces = self.grade_surfaces();
         if surfaces.is_empty() {
             let line = words::text_line(

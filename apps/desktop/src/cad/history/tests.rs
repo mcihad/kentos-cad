@@ -53,6 +53,7 @@ fn a_tool_s_command_is_in_the_history_with_its_python_and_replay() {
     let mut app = drawing();
     circle_drawn(&mut app);
     let calls: Vec<_> = app
+        .cad
         .history
         .entries
         .iter()
@@ -64,7 +65,7 @@ fn a_tool_s_command_is_in_the_history_with_its_python_and_replay() {
     assert_eq!(calls.len(), 1, "{calls:?}");
     assert_eq!(calls[0].1.as_deref(), Some("cad.circle.create"));
     let id = calls[0].0;
-    let entry = app.history.get(id).expect("the call").clone();
+    let entry = app.cad.history.get(id).expect("the call").clone();
 
     let row = app.row_now(&entry).expect("its row");
     let layer = |id: &str| (id == "cizim").then(|| "Çizim".to_owned());
@@ -83,7 +84,7 @@ fn a_tool_s_command_is_in_the_history_with_its_python_and_replay() {
 
     // Shown under it, then copied: the log says where it went.
     let _ = app.update(Message::History(Event::Toggle(id)));
-    assert_eq!(app.history.open, Some(id));
+    assert_eq!(app.cad.history.open, Some(id));
     let _ = app.update(Message::History(Event::CopyPython(id)));
     assert!(app.log.said(
         kentos_interaction::Level::Info,
@@ -114,6 +115,7 @@ fn a_refused_call_says_its_code_and_gives_its_python() {
     let mut app = drawing();
     circle_refused(&mut app);
     let entry = app
+        .cad
         .history
         .entries
         .iter()
@@ -148,7 +150,7 @@ fn a_refused_call_says_its_code_and_gives_its_python() {
 fn the_replay_input_is_saved_where_asked_and_cleared_with_the_history() {
     let mut app = drawing();
     circle_drawn(&mut app);
-    let id = app.history.entries[0].id;
+    let id = app.cad.history.entries[0].id;
     let dir = std::env::temp_dir().join(format!("kentos-history-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("a folder");
     let path = dir.join("komut.json");
@@ -157,10 +159,10 @@ fn the_replay_input_is_saved_where_asked_and_cleared_with_the_history() {
     assert!(text.contains("\"format\": \"kentos.replay/1\""));
     let _ = std::fs::remove_dir_all(&dir);
     let _ = app.update(Message::HistoryCleared);
-    assert!(app.history.entries.is_empty());
+    assert!(app.cad.history.entries.is_empty());
     // A call after the clearing is listed; the ones before do not come back.
     circle_drawn(&mut app);
-    assert_eq!(app.history.entries.len(), 1);
+    assert_eq!(app.cad.history.entries.len(), 1);
 }
 
 #[test]
@@ -169,6 +171,7 @@ fn an_edit_without_a_command_has_no_buttons() {
     crate::files_testing::make_cad(&mut app);
     circle_drawn(&mut app);
     let edit = app
+        .cad
         .history
         .entries
         .iter()
@@ -188,6 +191,7 @@ fn an_edit_without_a_command_has_no_buttons() {
         "no Python, copy, play or save on an edit made without a command"
     );
     let call = app
+        .cad
         .history
         .entries
         .iter()
@@ -219,7 +223,7 @@ fn block_only_file_update_does_not_claim_the_drawing_was_unchanged() {
     crate::document::write(&source, &path).expect("source file");
     app.blocks_redefine_chosen(id, Some(path.clone()));
     let _ = app.update(Message::LogFrame);
-    let entry = app.history.entries.iter().find(|e| {
+    let entry = app.cad.history.entries.iter().find(|e| {
         matches!(&e.call, Call::Row(r) if r.command.as_deref() == Some("file.import.block"))
     }).expect("file command in history").clone();
     let row = app.row_now(&entry).expect("current row");
@@ -239,6 +243,7 @@ fn block_only_file_update_does_not_claim_the_drawing_was_unchanged() {
     app.blocks_redefine_chosen(id, Some(path));
     let _ = app.update(Message::LogFrame);
     let unchanged = app
+        .cad
         .history
         .entries
         .iter()
@@ -265,7 +270,7 @@ fn a_key_in_a_call_is_hidden_in_its_python_and_replay() {
     let mut app = drawing();
     circle_drawn(&mut app);
     let key = format!("{}{}", "sk-p", "roj-") + &"aB3dE5gH7jK9mN2pQ4sT6vW8yZ0cF1x".repeat(2);
-    for entry in &mut app.history.entries {
+    for entry in &mut app.cad.history.entries {
         if let Call::Row(row) = &mut entry.call
             && let Some(input) = row.input.as_mut()
         {
@@ -275,6 +280,7 @@ fn a_key_in_a_call_is_hidden_in_its_python_and_replay() {
         }
     }
     let entry = app
+        .cad
         .history
         .entries
         .iter()

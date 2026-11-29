@@ -168,7 +168,7 @@ pub(crate) fn msg(e: Event) -> Message {
 
 impl App {
     fn grade_input(&self) -> EntitiesGrade {
-        let s = &self.terrain_work.grade;
+        let s = &self.cad.terrain_work.grade;
         EntitiesGrade {
             uid: s.uid.clone(),
             from: (s.from.max(1.0) as u32) - 1,
@@ -185,11 +185,11 @@ impl App {
     }
 
     fn grade_plan(&mut self) {
-        if self.terrain_work.grade.target == Target::Reference {
+        if self.cad.terrain_work.grade.target == Target::Reference {
             self.raise_plan();
             return;
         }
-        if self.terrain_work.grade.target == Target::Surface {
+        if self.cad.terrain_work.grade.target == Target::Surface {
             self.drape_plan();
             return;
         }
@@ -197,7 +197,7 @@ impl App {
         let Some(doc) = self.document.as_mut() else {
             return;
         };
-        self.terrain_work.grade.plan = Some(
+        self.cad.terrain_work.grade.plan = Some(
             match entities_grade::plan(&ExecutionContext::new(&mut doc.model), &input) {
                 CommandResult::Completed { output, .. } => Ok(output),
                 CommandResult::Failed { error }
@@ -234,9 +234,9 @@ impl App {
             }
         };
         // A reference given before stays for the next object, with Referanstan.
-        let kept = std::mem::take(&mut self.terrain_work.grade);
+        let kept = std::mem::take(&mut self.cad.terrain_work.grade);
         let kept = kept.referenced.then_some(kept);
-        self.terrain_work.grade = State {
+        self.cad.terrain_work.grade = State {
             uid: uid.to_string(),
             from: 1.0,
             to: n as f64,
@@ -280,53 +280,53 @@ impl App {
 
     pub(crate) fn grade_event(&mut self, event: Event) -> Task<Message> {
         match event {
-            Event::From(v) => self.terrain_work.grade.from = v.round(),
-            Event::To(v) => self.terrain_work.grade.to = v.round(),
-            Event::Start(v) => self.terrain_work.grade.start = v,
-            Event::Target(t) => self.terrain_work.grade.target = t,
-            Event::End(v) => self.terrain_work.grade.end = v,
-            Event::Percent(v) => self.terrain_work.grade.percent = v,
-            Event::Ahead(v) => self.terrain_work.grade.ahead = v,
-            Event::Back(v) => self.terrain_work.grade.back = v,
-            Event::At(v) => self.terrain_work.grade.at = v.round(),
+            Event::From(v) => self.cad.terrain_work.grade.from = v.round(),
+            Event::To(v) => self.cad.terrain_work.grade.to = v.round(),
+            Event::Start(v) => self.cad.terrain_work.grade.start = v,
+            Event::Target(t) => self.cad.terrain_work.grade.target = t,
+            Event::End(v) => self.cad.terrain_work.grade.end = v,
+            Event::Percent(v) => self.cad.terrain_work.grade.percent = v,
+            Event::Ahead(v) => self.cad.terrain_work.grade.ahead = v,
+            Event::Back(v) => self.cad.terrain_work.grade.back = v,
+            Event::At(v) => self.cad.terrain_work.grade.at = v.round(),
             Event::East(v) => {
                 (
-                    self.terrain_work.grade.east,
-                    self.terrain_work.grade.referenced,
+                    self.cad.terrain_work.grade.east,
+                    self.cad.terrain_work.grade.referenced,
                 ) = (v, true)
             }
             Event::North(v) => {
                 (
-                    self.terrain_work.grade.north,
-                    self.terrain_work.grade.referenced,
+                    self.cad.terrain_work.grade.north,
+                    self.cad.terrain_work.grade.referenced,
                 ) = (v, true)
             }
             Event::Height(v) => {
                 (
-                    self.terrain_work.grade.height,
-                    self.terrain_work.grade.referenced,
+                    self.cad.terrain_work.grade.height,
+                    self.cad.terrain_work.grade.referenced,
                 ) = (v, true)
             }
-            Event::By(b) => self.terrain_work.grade.by = b,
-            Event::Difference(v) => self.terrain_work.grade.difference = v,
-            Event::Surface(id) => self.terrain_work.grade.surface = id,
-            Event::Breaks(on) => self.terrain_work.grade.breaks = on,
-            Event::Above(v) => self.terrain_work.grade.above = v,
-            Event::Partial(on) => self.terrain_work.grade.partial = on,
+            Event::By(b) => self.cad.terrain_work.grade.by = b,
+            Event::Difference(v) => self.cad.terrain_work.grade.difference = v,
+            Event::Surface(id) => self.cad.terrain_work.grade.surface = id,
+            Event::Breaks(on) => self.cad.terrain_work.grade.breaks = on,
+            Event::Above(v) => self.cad.terrain_work.grade.above = v,
+            Event::Partial(on) => self.cad.terrain_work.grade.partial = on,
             Event::Ring(id) => {
                 if let Some((part, ring)) = id
                     .split_once(':')
                     .and_then(|(a, b)| Some((a.parse().ok()?, b.parse().ok()?)))
                 {
-                    self.terrain_work.grade.ring = (part, ring);
+                    self.cad.terrain_work.grade.ring = (part, ring);
                     // The new ring's vertices from its first to its last; Referanstan's its first.
-                    self.terrain_work.grade.from = 1.0;
-                    self.terrain_work.grade.at = 1.0;
-                    self.terrain_work.grade.to = self.grade_vertices().len().max(1) as f64;
+                    self.cad.terrain_work.grade.from = 1.0;
+                    self.cad.terrain_work.grade.at = 1.0;
+                    self.cad.terrain_work.grade.to = self.grade_vertices().len().max(1) as f64;
                 }
             }
             Event::Pick => {
-                let first = if self.terrain_work.grade.target == Target::Reference {
+                let first = if self.cad.terrain_work.grade.target == Target::Reference {
                     Pick::Reference
                 } else {
                     Pick::Start
@@ -334,11 +334,11 @@ impl App {
                 self.start_grade_pick(first);
                 return Task::none();
             }
-            Event::Apply if self.terrain_work.grade.target == Target::Reference => {
+            Event::Apply if self.cad.terrain_work.grade.target == Target::Reference => {
                 self.raise_apply();
                 return Task::none();
             }
-            Event::Apply if self.terrain_work.grade.target == Target::Surface => {
+            Event::Apply if self.cad.terrain_work.grade.target == Target::Surface => {
                 self.drape_apply();
                 return Task::none();
             }
@@ -369,7 +369,7 @@ impl App {
                             ),
                         };
                         self.say(Level::Success, said);
-                        self.terrain_work.grade = State::default();
+                        self.cad.terrain_work.grade = State::default();
                         self.dialog = None;
                     }
                     CommandResult::Failed { error }
@@ -382,7 +382,7 @@ impl App {
                 return Task::none();
             }
             Event::Close => {
-                self.terrain_work.grade = State::default();
+                self.cad.terrain_work.grade = State::default();
                 self.dialog = None;
                 return Task::none();
             }
@@ -402,7 +402,7 @@ impl App {
         let Some(e) = self.grade_object() else {
             return (Vec::new(), None);
         };
-        let at = self.terrain_work.grade.ring;
+        let at = self.cad.terrain_work.grade.ring;
         crate::grade_surface::rings(e)
             .into_iter()
             .find(|r| r.0 == at)
@@ -412,7 +412,7 @@ impl App {
     /// The object the window was opened on.
     pub(crate) fn grade_object(&self) -> Option<&Entity> {
         let doc = self.document.as_ref()?;
-        kentos_domain::Uuid::parse_str(&self.terrain_work.grade.uid)
+        kentos_domain::Uuid::parse_str(&self.cad.terrain_work.grade.uid)
             .ok()
             .and_then(|u| doc.model.slot_of(u))
             .and_then(|s| doc.model.get(s))
@@ -426,12 +426,14 @@ impl App {
             == Some(Dialog::TerrainWork(
                 crate::terrain_work::TerrainDialogKind::Grade,
             ))
-            || self.terrain_work.grade.picking.is_some();
-        if open && self.terrain_work.grade.target == Target::Reference {
+            || self.cad.terrain_work.grade.picking.is_some();
+        if open && self.cad.terrain_work.grade.target == Target::Reference {
             return self.reference_marks();
         }
         // Yüzeyden takes the whole object unless its range is on (docs/adr/4580): then the range is marked too.
-        if self.terrain_work.grade.target == Target::Surface && !self.terrain_work.grade.partial {
+        if self.cad.terrain_work.grade.target == Target::Surface
+            && !self.cad.terrain_work.grade.partial
+        {
             return (Vec::new(), Vec::new());
         }
         if !open {
@@ -439,10 +441,10 @@ impl App {
         }
         let (pts, bulges) = self.grade_ring();
         let (from, to) = (
-            self.terrain_work.grade.from.max(1.0) as usize - 1,
-            self.terrain_work.grade.to.max(1.0) as usize - 1,
+            self.cad.terrain_work.grade.from.max(1.0) as usize - 1,
+            self.cad.terrain_work.grade.to.max(1.0) as usize - 1,
         );
-        match self.terrain_work.grade.picking {
+        match self.cad.terrain_work.grade.picking {
             Some(Pick::Start | Pick::Reference | Pick::Vertex) => (Vec::new(), Vec::new()),
             Some(Pick::End) => (Vec::new(), pts.get(from).copied().into_iter().collect()),
             None if from < to && to < pts.len() => {
@@ -464,9 +466,9 @@ impl App {
                 .map(|p| kentos_commands::Vec2 { x: p.x, y: p.y })
                 .collect();
                 // The high or low point the preview found, ringed with the range's ends (docs/adr/3380).
-                let point = match &self.terrain_work.grade.plan {
+                let point = match &self.cad.terrain_work.grade.plan {
                     Some(Ok(EntitiesGraded { point: Some(p), .. }))
-                        if self.terrain_work.grade.target == Target::Peak =>
+                        if self.cad.terrain_work.grade.target == Target::Peak =>
                     {
                         Some(kentos_commands::Vec2 { x: p.x, y: p.y })
                     }
@@ -483,7 +485,7 @@ impl App {
 
     /// Sahneden seç (docs/adr/2180): the window steps aside for a click on the drawing.
     pub(crate) fn start_grade_pick(&mut self, end: Pick) {
-        self.terrain_work.grade.picking = Some(end);
+        self.cad.terrain_work.grade.picking = Some(end);
         self.dialog = None;
         let asks = match end {
             Pick::Start => "Başlangıç köşesine tıklayın",
@@ -502,7 +504,7 @@ impl App {
     /// pick aperture is the range's start, then its end; the window opens again with the range previewed. Esc goes back
     /// to the window; a click by no vertex is said.
     pub(crate) fn grade_picked(&mut self, p: Option<kentos_interaction::Vec2>) -> bool {
-        let Some(end) = self.terrain_work.grade.picking.take() else {
+        let Some(end) = self.cad.terrain_work.grade.picking.take() else {
             return false;
         };
         self.dialog = Some(Dialog::TerrainWork(
@@ -533,12 +535,12 @@ impl App {
                 .filter(|(_, _, d)| *d <= reach)
                 .min_by(|a, b| a.2.total_cmp(&b.2));
             if let Some((at, i, _)) = nearest {
-                self.terrain_work.grade.ring = at;
+                self.cad.terrain_work.grade.ring = at;
                 if end == Pick::Vertex {
-                    self.terrain_work.grade.at = (i + 1) as f64;
+                    self.cad.terrain_work.grade.at = (i + 1) as f64;
                     self.grade_plan();
                 } else {
-                    self.terrain_work.grade.from = (i + 1) as f64;
+                    self.cad.terrain_work.grade.from = (i + 1) as f64;
                     self.start_grade_pick(Pick::End);
                 }
                 return true;
@@ -558,15 +560,15 @@ impl App {
         };
         match end {
             Pick::Start => {
-                self.terrain_work.grade.from = (i + 1) as f64;
+                self.cad.terrain_work.grade.from = (i + 1) as f64;
                 self.start_grade_pick(Pick::End);
             }
             Pick::End => {
-                self.terrain_work.grade.to = (i + 1) as f64;
+                self.cad.terrain_work.grade.to = (i + 1) as f64;
                 self.grade_plan();
             }
             Pick::Vertex | Pick::Reference => {
-                self.terrain_work.grade.at = (i + 1) as f64;
+                self.cad.terrain_work.grade.at = (i + 1) as f64;
                 self.grade_plan();
             }
         }
@@ -574,7 +576,7 @@ impl App {
     }
 
     pub(crate) fn grade_view(&self) -> Element<'_, Message> {
-        let s = &self.terrain_work.grade;
+        let s = &self.cad.terrain_work.grade;
         // One label column, every box the same width (the owner: a form's fields line up).
         const BOX: f32 = 140.0;
         let end = || {

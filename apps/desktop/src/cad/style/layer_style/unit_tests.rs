@@ -32,7 +32,11 @@ fn ls(app: &mut App, e: Event) {
 }
 
 fn window(app: &App) -> &super::LayerStyleWindow {
-    app.styles.layer_style.as_ref().expect("the window is open")
+    app.cad
+        .styles
+        .layer_style
+        .as_ref()
+        .expect("the window is open")
 }
 
 fn base(layer: &str) -> EntityBase {
@@ -123,7 +127,7 @@ fn fills(app: &mut App) -> Vec<([f64; 4], usize)> {
     let doc = app.document.as_ref().expect("a drawing");
     app.spatial.sync(&doc.model);
     let palette = crate::viewport::palette(app.canvas());
-    let styling = app.styles.styling(&app.spatial, &app.settings);
+    let styling = app.cad.styles.styling(&app.spatial, &app.settings);
     let scene = app.viewport.styled_scene(doc, &palette, styling);
     let mut out = Vec::new();
     for part in &scene.layers {

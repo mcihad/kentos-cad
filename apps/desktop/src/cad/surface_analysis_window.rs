@@ -538,7 +538,7 @@ impl App {
             return;
         };
         let comparison = surfaces.iter().find(|s| **s != first).cloned();
-        self.terrain_work.surface_analysis_window = Some(Box::new(Window {
+        self.cad.terrain_work.surface_analysis_window = Some(Box::new(Window {
             mode: Mode::Analysis,
             surface: Some(first),
             comparison,
@@ -599,7 +599,7 @@ impl App {
     fn preview_surface_analysis(&mut self) {
         let layers = self.relation_layers();
         let Some(doc) = &self.document else { return };
-        let Some(w) = self.terrain_work.surface_analysis_window.as_mut() else {
+        let Some(w) = self.cad.terrain_work.surface_analysis_window.as_mut() else {
             return;
         };
         let read = match w.mode {
@@ -646,7 +646,7 @@ impl App {
     }
 
     pub(crate) fn surface_analysis_event(&mut self, event: Event) -> Task<Message> {
-        let Some(w) = self.terrain_work.surface_analysis_window.as_mut() else {
+        let Some(w) = self.cad.terrain_work.surface_analysis_window.as_mut() else {
             return Task::none();
         };
         match event {
@@ -775,7 +775,7 @@ impl App {
                 };
                 let layers = self.relation_layers();
                 let materials = {
-                    let Some(w) = self.terrain_work.surface_analysis_window.as_ref() else {
+                    let Some(w) = self.cad.terrain_work.surface_analysis_window.as_ref() else {
                         return Task::none();
                     };
                     let Some(doc) = self.document.as_ref() else {
@@ -790,7 +790,7 @@ impl App {
                         }
                     }
                 };
-                let Some(w) = self.terrain_work.surface_analysis_window.as_ref() else {
+                let Some(w) = self.cad.terrain_work.surface_analysis_window.as_ref() else {
                     return Task::none();
                 };
                 let input = kentos_commands::TerrainsCutFill {
@@ -922,7 +922,7 @@ impl App {
                     return Task::none();
                 };
                 let read = road_terrains_repair::preview(&doc.model, &input);
-                if let Some(w) = self.terrain_work.surface_analysis_window.as_mut() {
+                if let Some(w) = self.cad.terrain_work.surface_analysis_window.as_mut() {
                     w.repair = Some((input, read));
                 }
                 return Task::none();
@@ -946,7 +946,7 @@ impl App {
                             out.excluded.len()
                         ),
                     );
-                    if let Some(w) = self.terrain_work.surface_analysis_window.as_mut() {
+                    if let Some(w) = self.cad.terrain_work.surface_analysis_window.as_mut() {
                         w.repair = None;
                     }
                     self.preview_surface_analysis();
@@ -954,13 +954,13 @@ impl App {
                 return Task::none();
             }
             Event::Close => {
-                self.terrain_work.surface_analysis_window = None;
+                self.cad.terrain_work.surface_analysis_window = None;
                 self.dialog = None;
                 return Task::none();
             }
         }
         // The result follows the form (DESIGN.md §7.19): read again, no Önizle.
-        if let Some(w) = self.terrain_work.surface_analysis_window.as_mut() {
+        if let Some(w) = self.cad.terrain_work.surface_analysis_window.as_mut() {
             w.repair = None;
         }
         self.preview_surface_analysis();
@@ -970,7 +970,7 @@ impl App {
     pub(crate) fn surface_analysis_view(&self) -> Element<'_, Message> {
         use crate::road_dialog::RoadDialog;
         use kentos_ui::widget::Banner;
-        let Some(w) = &self.terrain_work.surface_analysis_window else {
+        let Some(w) = &self.cad.terrain_work.surface_analysis_window else {
             return iced::widget::text("").into();
         };
         let model = self.document.as_ref().map(|d| &d.model);
@@ -1375,7 +1375,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        if self.terrain_work.surface_analysis_window.is_none() {
+        if self.cad.terrain_work.surface_analysis_window.is_none() {
             return Err(format!("{TITLE} penceresi açık değil"));
         }
         Ok(match control {

@@ -395,6 +395,7 @@ fn survey_names_keep_their_pixel_offset_during_zoom_and_pan() {
         let read = |app: &App| {
             drop(app.view());
             let spots = app
+                .cad
                 .label_spots
                 .last()
                 .expect("model view placed its labels");
@@ -481,7 +482,7 @@ fn survey_names_keep_their_pixel_offset_during_zoom_and_pan() {
         height: 650.,
     })));
     drop(app.view());
-    let spots = app.label_spots.last().unwrap();
+    let spots = app.cad.label_spots.last().unwrap();
     assert!(spots.placed.iter().any(|(spot, _)| {
         matches!(spot, LabelSpot::Placed { slot: Slot(3), at, .. }
             if (at.x - 487010.).abs() < 1e-6 && (at.y - 4420003.).abs() < 1e-6)

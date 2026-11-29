@@ -35,7 +35,7 @@ fn app_with_array_source() -> App {
 fn complete_search(app: &mut App) {
     let _ = app.array_find_event(Event::Run);
     assert_eq!(app.dialog, None);
-    let w = app.blocks_panel.arrays.as_ref().unwrap();
+    let w = app.cad.blocks_panel.arrays.as_ref().unwrap();
     let token = w.token;
     let doc = &app.document.as_ref().unwrap().model;
     let input = w.input(doc).unwrap();
@@ -43,7 +43,7 @@ fn complete_search(app: &mut App) {
     let _ = app.array_find_event(Event::Ready(token, Box::new(answer)));
 }
 fn complete_review(app: &mut App) {
-    let w = app.blocks_panel.arrays.as_ref().unwrap();
+    let w = app.cad.blocks_panel.arrays.as_ref().unwrap();
     let token = w.token;
     let answer = kentos_native_application::arrays_adopt::inspect(
         &app.document.as_ref().unwrap().model,
@@ -78,7 +78,7 @@ fn search_show_review_assignment_and_real_job_preserve_all_roots_dimension_refs_
         before
     );
     let _ = app.array_find_event(Event::Review(0));
-    let w = app.blocks_panel.arrays.as_ref().unwrap();
+    let w = app.cad.blocks_panel.arrays.as_ref().unwrap();
     let r = w.review.as_ref().unwrap();
     assert_eq!(r.choices.len(), 1);
     assert_eq!(r.place, 2.);
@@ -88,6 +88,7 @@ fn search_show_review_assignment_and_real_job_preserve_all_roots_dimension_refs_
     let _ = app.array_find_event(Event::Assign);
     complete_review(&mut app);
     let r = app
+        .cad
         .blocks_panel
         .arrays
         .as_ref()
@@ -122,7 +123,8 @@ fn search_show_review_assignment_and_real_job_preserve_all_roots_dimension_refs_
     let _ = app.array_find_event(Event::Unassign(1));
     complete_review(&mut app);
     assert_eq!(
-        app.blocks_panel
+        app.cad
+            .blocks_panel
             .arrays
             .as_ref()
             .unwrap()
@@ -140,13 +142,13 @@ fn search_show_review_assignment_and_real_job_preserve_all_roots_dimension_refs_
     let _ = app.array_find_event(Event::Apply);
     for _ in 0..5000 {
         let _ = app.array_find_event(Event::Tick);
-        if app.blocks_panel.arrays.is_none() {
+        if app.cad.blocks_panel.arrays.is_none() {
             break;
         }
         std::thread::sleep(std::time::Duration::from_millis(1));
     }
     assert!(
-        app.blocks_panel.arrays.is_none(),
+        app.cad.blocks_panel.arrays.is_none(),
         "job must finish and close review"
     );
     let model = &mut app.document.as_mut().unwrap().model;
@@ -172,7 +174,7 @@ fn stopped_and_late_results_never_replace_a_new_search_or_commit_a_cancelled_job
     let mut app = app_with_array_source();
     app.open_array_find();
     let _ = app.array_find_event(Event::Run);
-    let w = app.blocks_panel.arrays.as_ref().unwrap();
+    let w = app.cad.blocks_panel.arrays.as_ref().unwrap();
     let token = w.token;
     let answer = kentos_native_application::arrays_find::inspect(
         &app.document.as_ref().unwrap().model,
@@ -182,12 +184,20 @@ fn stopped_and_late_results_never_replace_a_new_search_or_commit_a_cancelled_job
     let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
     let _ = app.array_find_event(Event::Stop);
     let _ = app.array_find_event(Event::Ready(token, Box::new(answer)));
-    assert!(app.blocks_panel.arrays.as_ref().unwrap().output.is_none());
+    assert!(
+        app.cad
+            .blocks_panel
+            .arrays
+            .as_ref()
+            .unwrap()
+            .output
+            .is_none()
+    );
     complete_search(&mut app);
     let _ = app.array_find_event(Event::Review(0));
     complete_review(&mut app);
     let _ = app.array_find_event(Event::Apply);
-    assert!(app.blocks_panel.arrays.as_ref().unwrap().job.is_some());
+    assert!(app.cad.blocks_panel.arrays.as_ref().unwrap().job.is_some());
     let _ = app.array_find_event(Event::Stop);
     let _ = app.array_find_event(Event::Tick);
     assert_eq!(
@@ -221,7 +231,7 @@ fn a_changed_document_rejects_old_review_and_late_query_even_after_undo() {
         } else {
             let _ = app.array_find_event(Event::Run);
         }
-        let w = app.blocks_panel.arrays.as_ref().unwrap();
+        let w = app.cad.blocks_panel.arrays.as_ref().unwrap();
         let token = w.token;
         let input = w.input(&app.document.as_ref().unwrap().model).unwrap();
         let answer = kentos_native_application::arrays_find::inspect(
@@ -247,7 +257,7 @@ fn a_changed_document_rejects_old_review_and_late_query_even_after_undo() {
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
             before
         );
-        let w = app.blocks_panel.arrays.as_ref().unwrap();
+        let w = app.cad.blocks_panel.arrays.as_ref().unwrap();
         assert!(w.job.is_none());
         assert!(!w.busy);
         assert!(w.refused.as_ref().unwrap().contains("Çizim değişti"));
@@ -263,14 +273,22 @@ fn occupied_source_places_are_never_overwritten_and_invalid_local_assignment_blo
     for place in [1., 4., f64::NAN, 2.5, 10001.] {
         let _ = app.array_find_event(Event::KeepPlace(place));
         let _ = app.array_find_event(Event::Assign);
-        assert!(app.blocks_panel.arrays.as_ref().unwrap().refused.is_some());
+        assert!(
+            app.cad
+                .blocks_panel
+                .arrays
+                .as_ref()
+                .unwrap()
+                .refused
+                .is_some()
+        );
         assert!(
             app.array_find_control(Control::Press("Diziye bağla"))
                 .unwrap()
                 .is_none()
         );
         let _ = app.array_find_event(Event::Apply);
-        assert!(app.blocks_panel.arrays.as_ref().unwrap().job.is_none());
+        assert!(app.cad.blocks_panel.arrays.as_ref().unwrap().job.is_none());
         assert_eq!(
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
             before
@@ -297,7 +315,7 @@ fn missing_source_invalid_tolerance_and_cancelled_options_leave_existing_search_
             .is_none()
     );
     app.array_find_close_dialog();
-    assert!(app.blocks_panel.arrays.is_none());
+    assert!(app.cad.blocks_panel.arrays.is_none());
     app.selection.set([Slot(4)]);
     app.open_array_find();
     let _ = app.array_find_event(Event::Tolerance(0.));
@@ -308,12 +326,12 @@ fn missing_source_invalid_tolerance_and_cancelled_options_leave_existing_search_
     );
     let _ = app.array_find_event(Event::Tolerance(1e-6));
     complete_search(&mut app);
-    let before = app.blocks_panel.arrays.as_ref().unwrap().output.clone();
+    let before = app.cad.blocks_panel.arrays.as_ref().unwrap().output.clone();
     let _ = app.array_find_event(Event::Settings);
     let _ = app.array_find_event(Event::Hidden);
     let _ = app.array_find_event(Event::Tolerance(0.0001));
     app.array_find_close_dialog();
-    let w = app.blocks_panel.arrays.as_ref().unwrap();
+    let w = app.cad.blocks_panel.arrays.as_ref().unwrap();
     assert!(!w.hidden);
     assert_eq!(w.tolerance, 1e-6);
     assert_eq!(w.output, before);
@@ -325,7 +343,8 @@ fn missing_source_invalid_tolerance_and_cancelled_options_leave_existing_search_
     let _ = app.array_find_event(Event::Review(0));
     assert!(app.shows(&crate::blocks_panel::ARRAY_FIND));
     assert!(
-        app.blocks_panel
+        app.cad
+            .blocks_panel
             .arrays
             .as_ref()
             .unwrap()
@@ -337,10 +356,10 @@ fn missing_source_invalid_tolerance_and_cancelled_options_leave_existing_search_
     );
     app.open_block_find();
     assert!(
-        app.blocks_panel.arrays.is_none(),
+        app.cad.blocks_panel.arrays.is_none(),
         "the old block workflow remains independent"
     );
-    assert!(app.blocks_panel.find.is_some());
+    assert!(app.cad.blocks_panel.find.is_some());
 }
 
 #[test]
@@ -356,7 +375,15 @@ fn typed_aliases_open_the_same_cad_dialog_and_never_run_without_a_document() {
             "{name}: {:?}",
             app.log
         );
-        assert!(app.blocks_panel.arrays.as_ref().unwrap().source.is_some());
+        assert!(
+            app.cad
+                .blocks_panel
+                .arrays
+                .as_ref()
+                .unwrap()
+                .source
+                .is_some()
+        );
     }
     let mut architecture = app_with_array_source();
     architecture.program = Some(kentos_launch::Module::Architecture);
@@ -388,12 +415,12 @@ fn queries_respect_python_echo_and_closing_the_dock_cancels_the_worker() {
         .collect();
     assert_eq!(echoes.len(), 1);
     assert!(echoes[0].text.contains("cad.arrays.find"));
-    let cancel = Arc::clone(&app.blocks_panel.arrays.as_ref().unwrap().cancel);
+    let cancel = Arc::clone(&app.cad.blocks_panel.arrays.as_ref().unwrap().cancel);
     let _ = app.update(Message::Dock(kentos_ui::widget::docking::Event::Closed(
         crate::app::Panel::Blocks,
     )));
     assert!(cancel.load(Ordering::Relaxed));
-    assert!(app.blocks_panel.arrays.is_none());
+    assert!(app.cad.blocks_panel.arrays.is_none());
 }
 
 #[test]
@@ -404,7 +431,8 @@ fn grid_settings_cancel_restores_line_search_and_coordinates_address_the_request
     let _ = app.array_find_event(Event::Settings);
     let _ = app.array_find_event(Event::PatternKind(ArrayFindKind::Grid));
     assert_eq!(
-        app.blocks_panel
+        app.cad
+            .blocks_panel
             .arrays
             .as_ref()
             .unwrap()
@@ -415,13 +443,14 @@ fn grid_settings_cancel_restores_line_search_and_coordinates_address_the_request
     );
     app.array_find_close_dialog();
     assert_eq!(
-        app.blocks_panel.arrays.as_ref().unwrap().kind,
+        app.cad.blocks_panel.arrays.as_ref().unwrap().kind,
         ArrayFindKind::Line
     );
     let _ = app.array_find_event(Event::Review(0));
     complete_review(&mut app);
     // A 2x4 grid's place 7 is row 2, column 3. This edits only the assignment draft.
-    app.blocks_panel
+    app.cad
+        .blocks_panel
         .arrays
         .as_mut()
         .unwrap()
@@ -438,7 +467,8 @@ fn grid_settings_cancel_restores_line_search_and_coordinates_address_the_request
     let _ = app.array_find_event(Event::KeepRow(2.));
     let _ = app.array_find_event(Event::KeepCol(3.));
     assert_eq!(
-        app.blocks_panel
+        app.cad
+            .blocks_panel
             .arrays
             .as_ref()
             .unwrap()
@@ -449,13 +479,21 @@ fn grid_settings_cancel_restores_line_search_and_coordinates_address_the_request
         7.
     );
     let _ = app.array_find_event(Event::KeepRow(0.));
-    assert!(app.blocks_panel.arrays.as_ref().unwrap().refused.is_some());
+    assert!(
+        app.cad
+            .blocks_panel
+            .arrays
+            .as_ref()
+            .unwrap()
+            .refused
+            .is_some()
+    );
     assert!(
         app.array_find_control(Control::Press("Diziye bağla"))
             .unwrap()
             .is_none()
     );
-    let w = app.blocks_panel.arrays.as_ref().unwrap();
+    let w = app.cad.blocks_panel.arrays.as_ref().unwrap();
     assert_eq!(
         place_schema(
             &w.review.as_ref().unwrap().input.layout,
@@ -494,6 +532,7 @@ fn actual_grid_search_review_row_column_keep_and_apply_reuses_the_native_job() {
     let _ = app.array_find_event(Event::Review(0));
     complete_review(&mut app);
     let r = app
+        .cad
         .blocks_panel
         .arrays
         .as_ref()
@@ -516,6 +555,7 @@ fn actual_grid_search_review_row_column_keep_and_apply_reuses_the_native_job() {
     let _ = app.array_find_event(Event::Assign);
     complete_review(&mut app);
     let r = app
+        .cad
         .blocks_panel
         .arrays
         .as_ref()
@@ -538,12 +578,12 @@ fn actual_grid_search_review_row_column_keep_and_apply_reuses_the_native_job() {
     let _ = app.array_find_event(Event::Apply);
     for _ in 0..5000 {
         let _ = app.array_find_event(Event::Tick);
-        if app.blocks_panel.arrays.is_none() {
+        if app.cad.blocks_panel.arrays.is_none() {
             break;
         }
         std::thread::sleep(std::time::Duration::from_millis(1));
     }
-    assert!(app.blocks_panel.arrays.is_none());
+    assert!(app.cad.blocks_panel.arrays.is_none());
     let model = &mut app.document.as_mut().unwrap().model;
     let after = model.to_snapshot_v2();
     assert_eq!(after.entities, before.entities);
@@ -595,6 +635,7 @@ fn a_polar_candidate_reviews_the_circle_and_explicit_keep_then_commits_one_undo(
     let _ = app.update(message);
     complete_search(&mut app);
     let output = app
+        .cad
         .blocks_panel
         .arrays
         .as_ref()
@@ -609,7 +650,7 @@ fn a_polar_candidate_reviews_the_circle_and_explicit_keep_then_commits_one_undo(
     );
     let _ = app.array_find_event(Event::Review(0));
     complete_review(&mut app);
-    let w = app.blocks_panel.arrays.as_ref().unwrap();
+    let w = app.cad.blocks_panel.arrays.as_ref().unwrap();
     let r = w.review.as_ref().unwrap();
     assert!(matches!(
         r.input.layout,
@@ -628,6 +669,7 @@ fn a_polar_candidate_reviews_the_circle_and_explicit_keep_then_commits_one_undo(
     let _ = app.array_find_event(Event::Assign);
     complete_review(&mut app);
     let plan = app
+        .cad
         .blocks_panel
         .arrays
         .as_ref()
@@ -647,12 +689,12 @@ fn a_polar_candidate_reviews_the_circle_and_explicit_keep_then_commits_one_undo(
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
     while std::time::Instant::now() < deadline {
         let _ = app.array_find_event(Event::Tick);
-        if app.blocks_panel.arrays.is_none() {
+        if app.cad.blocks_panel.arrays.is_none() {
             break;
         }
         std::thread::sleep(std::time::Duration::from_millis(1));
     }
-    assert!(app.blocks_panel.arrays.is_none());
+    assert!(app.cad.blocks_panel.arrays.is_none());
     let model = &mut app.document.as_mut().unwrap().model;
     let after = model.to_snapshot_v2();
     assert_eq!(after.entities, before.entities);
@@ -674,7 +716,8 @@ fn polar_settings_cancel_restores_the_previous_family_without_changing_the_model
     let _ = app.array_find_event(Event::Settings);
     let _ = app.array_find_event(Event::PatternKind(ArrayFindKind::Polar));
     assert_eq!(
-        app.blocks_panel
+        app.cad
+            .blocks_panel
             .arrays
             .as_ref()
             .unwrap()
@@ -685,7 +728,7 @@ fn polar_settings_cancel_restores_the_previous_family_without_changing_the_model
     );
     app.array_find_close_dialog();
     assert_eq!(
-        app.blocks_panel.arrays.as_ref().unwrap().kind,
+        app.cad.blocks_panel.arrays.as_ref().unwrap().kind,
         ArrayFindKind::Line
     );
     assert_eq!(
@@ -716,11 +759,12 @@ fn a_selected_source_and_guide_open_path_search_and_review_the_native_proposal()
     app.selection.set([Slot(1), Slot(8)]);
     let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
     app.open_array_find();
-    let w = app.blocks_panel.arrays.as_ref().unwrap();
+    let w = app.cad.blocks_panel.arrays.as_ref().unwrap();
     assert_eq!(w.kind, ArrayFindKind::Path);
     assert!(w.path.is_some());
     complete_search(&mut app);
     let output = app
+        .cad
         .blocks_panel
         .arrays
         .as_ref()
@@ -732,6 +776,7 @@ fn a_selected_source_and_guide_open_path_search_and_review_the_native_proposal()
     let _ = app.array_find_event(Event::Review(0));
     complete_review(&mut app);
     let r = app
+        .cad
         .blocks_panel
         .arrays
         .as_ref()
@@ -754,12 +799,12 @@ fn a_selected_source_and_guide_open_path_search_and_review_the_native_proposal()
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
     while std::time::Instant::now() < deadline {
         let _ = app.array_find_event(Event::Tick);
-        if app.blocks_panel.arrays.is_none() {
+        if app.cad.blocks_panel.arrays.is_none() {
             break;
         }
         std::thread::sleep(std::time::Duration::from_millis(1));
     }
-    assert!(app.blocks_panel.arrays.is_none());
+    assert!(app.cad.blocks_panel.arrays.is_none());
     let model = &mut app.document.as_mut().unwrap().model;
     let after = model.to_snapshot_v2();
     assert_eq!(after.entities, before.entities);
@@ -801,6 +846,7 @@ fn lattice_settings_find_and_review_preserve_roots_and_expose_independent_direct
     let _ = app.array_find_event(Event::PatternKind(ArrayFindKind::Lattice));
     complete_search(&mut app);
     let index = app
+        .cad
         .blocks_panel
         .arrays
         .as_ref()
@@ -814,7 +860,7 @@ fn lattice_settings_find_and_review_preserve_roots_and_expose_independent_direct
         .unwrap();
     let _ = app.array_find_event(Event::Review(index));
     complete_review(&mut app);
-    let w = app.blocks_panel.arrays.as_ref().unwrap();
+    let w = app.cad.blocks_panel.arrays.as_ref().unwrap();
     let r = w.review.as_ref().unwrap();
     assert!(matches!(r.input.layout, ArrayLayout::Lattice { .. }));
     assert!(r.plan.is_some());

@@ -31,7 +31,7 @@ fn tariften_uret_adds_the_layer_with_its_fields_list_and_subtypes() {
         recipe("alanli-katmanli.json"),
     )))));
     let lines = plan_lines(
-        b.terrain_work
+        b.cad.terrain_work
             .project_graph
             .recipe
             .as_ref()
@@ -46,10 +46,10 @@ fn tariften_uret_adds_the_layer_with_its_fields_list_and_subtypes() {
         "nothing written before Üret"
     );
     let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm)));
-    let out = b.terrain_work.project_graph.produced.clone().expect("produced");
+    let out = b.cad.terrain_work.project_graph.produced.clone().expect("produced");
     let done = "“Kazı sınırı” katmanı tarifteki stiliyle eklendi. Alanları (3) ve alt türleri tarifteki gibi. “Sınır \
                 türü” değer listesi de eklendi.";
-    let said = produced_lines(&out, &b.terrain_work.project_graph.looks);
+    let said = produced_lines(&out, &b.cad.terrain_work.project_graph.looks);
     assert!(said.iter().any(|(_, l)| l == done), "{said:?}");
     let model = &b.document.as_ref().expect("a drawing").model;
     let layers = model.layers();
@@ -68,7 +68,7 @@ fn a_layer_of_the_name_here_keeps_its_fields_and_the_plan_says_the_lack() {
         recipe("alanli-adli.json"),
     )))));
     let lines = plan_lines(
-        b.terrain_work
+        b.cad.terrain_work
             .project_graph
             .recipe
             .as_ref()

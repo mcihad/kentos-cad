@@ -23,7 +23,7 @@ fn send(app: &mut App, e: W) {
 
 fn read(app: &App) -> Read {
     match &app
-        .terrain_work
+        .cad.terrain_work
         .surface_analysis_window
         .as_ref()
         .expect("open")
@@ -48,7 +48,7 @@ fn fark_reads_the_material_zones_from_a_layer() {
     let mut app = app();
     compared(&mut app);
     assert_eq!(
-        app.terrain_work
+        app.cad.terrain_work
             .surface_analysis_window
             .as_ref()
             .expect("open")

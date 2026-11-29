@@ -244,11 +244,16 @@ impl App {
 
     /// The draft changed by `event`; Tarifi uygula and Tarifi kaldır write.
     pub(crate) fn recipe_event(&mut self, event: Event) {
-        let chosen = self.views_window.as_ref().and_then(|w| w.chosen.clone());
+        let chosen = self
+            .cad
+            .views_window
+            .as_ref()
+            .and_then(|w| w.chosen.clone());
         let Some(name) = chosen else { return };
         match event {
             Event::RecipeApply => {
                 let draft = self
+                    .cad
                     .views_window
                     .as_ref()
                     .map(|w| w.recipe.clone())
@@ -263,7 +268,7 @@ impl App {
                         Level::Success,
                         format!("“{name}” görünümünün tarifi yazıldı: {words}. Bağlı paftalar bununla çizer."),
                     );
-                    if let Some(w) = self.views_window.as_mut() {
+                    if let Some(w) = self.cad.views_window.as_mut() {
                         w.recipe = r;
                     }
                 }
@@ -281,14 +286,14 @@ impl App {
                         Level::Success,
                         format!("“{name}” görünümünün tarifi kaldırıldı."),
                     );
-                    if let Some(w) = self.views_window.as_mut() {
+                    if let Some(w) = self.cad.views_window.as_mut() {
                         w.recipe = ViewRecipe::default();
                     }
                 }
                 return;
             }
             Event::TemplateSave => {
-                let Some(w) = self.views_window.as_ref() else {
+                let Some(w) = self.cad.views_window.as_ref() else {
                     return;
                 };
                 let tname = w.template_name.trim().to_owned();
@@ -320,7 +325,7 @@ impl App {
                         Level::Success,
                         format!("“{tname}” görünüş şablonu kaydedildi; görünümler Şablon'dan ona bağlanabilir."),
                     );
-                    if let Some(w) = self.views_window.as_mut() {
+                    if let Some(w) = self.cad.views_window.as_mut() {
                         w.template_name.clear();
                     }
                 }
@@ -364,7 +369,7 @@ impl App {
             })
             .unwrap_or_default();
         let active = self.active_level();
-        let Some(w) = self.views_window.as_mut() else {
+        let Some(w) = self.cad.views_window.as_mut() else {
             return;
         };
         let r = &mut w.recipe;
@@ -495,7 +500,7 @@ impl App {
 
     /// The recipe part of the window, for the chosen view.
     pub(crate) fn recipe_view(&self, editable: bool) -> Element<'_, Message> {
-        let Some(w) = &self.views_window else {
+        let Some(w) = &self.cad.views_window else {
             return iced::widget::text("").into();
         };
         let m = |e: Event| crate::views::msg(e);

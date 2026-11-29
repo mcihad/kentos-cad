@@ -26,12 +26,12 @@ fn sm(app: &mut App, e: Event) {
 }
 
 fn manager(app: &App) -> &super::Manager {
-    app.styles.manager.as_ref().expect("the window is open")
+    app.cad.styles.manager.as_ref().expect("the window is open")
 }
 
 fn listed(app: &App) -> Vec<String> {
     manager(app)
-        .listed(&app.styles.library)
+        .listed(&app.cad.styles.library)
         .iter()
         .map(|(id, _)| id.clone())
         .collect()
@@ -48,7 +48,7 @@ fn said(app: &App) -> String {
 fn app_with_library(name: &str) -> (App, std::path::PathBuf) {
     let mut app = app_with_drawing();
     let dir = scratch(name);
-    assert_eq!(app.styles.open_user_library(&dir), None);
+    assert_eq!(app.cad.styles.open_user_library(&dir), None);
     (app, dir)
 }
 
@@ -71,7 +71,7 @@ fn opens_on_the_system_symbols_and_searches_across_the_library() {
     let m = manager(&app);
     assert_eq!(m.at, (Source::System, Vec::new()));
     assert!(m.pick.is_none());
-    let system = app.styles.library.items(Some(Source::System)).len();
+    let system = app.cad.styles.library.items(Some(Source::System)).len();
     assert_eq!(listed(&app).len(), system);
 
     // A category shows everything under it.
@@ -98,7 +98,7 @@ fn opens_on_the_system_symbols_and_searches_across_the_library() {
     // Esc closes it.
     app.close_dialog();
     assert_eq!(app.dialog, None);
-    assert!(app.styles.manager.is_none());
+    assert!(app.cad.styles.manager.is_none());
 }
 
 #[test]
@@ -139,7 +139,7 @@ fn a_system_symbol_is_copied_to_kitapligim_and_kept_in_its_file() {
 
     sm(&mut app, Event::Copy(DOUBLE.into(), Source::User));
     let copy = manager(&app).selected.clone().expect("the copy is chosen");
-    let (item, source) = app.styles.library.get(&copy).expect("in the library");
+    let (item, source) = app.cad.styles.library.get(&copy).expect("in the library");
     assert_eq!(source, Source::User);
     assert_eq!(item.name(), "Çift çizgi (kopya)");
     assert!(copy.starts_with('u'), "{copy}");
@@ -194,7 +194,8 @@ fn typed_fields_are_written_when_they_are_left() {
     }
     // Nothing is written while typing…
     assert_eq!(
-        app.styles
+        app.cad
+            .styles
             .library
             .get(&copy)
             .map(|(i, _)| i.name().to_owned()),
@@ -202,7 +203,7 @@ fn typed_fields_are_written_when_they_are_left() {
     );
     // …and all of it when another item is chosen.
     sm(&mut app, Event::Press(FILL.into()));
-    let (item, _) = app.styles.library.get(&copy).expect("still there");
+    let (item, _) = app.cad.styles.library.get(&copy).expect("still there");
     assert_eq!(item.name(), "Benim çizgim");
     assert_eq!(item.tags(), vec!["yol", "sınır"]);
     assert_eq!(item.text("reference"), Some("Yönetmelik s. 3"));
@@ -213,7 +214,7 @@ fn typed_fields_are_written_when_they_are_left() {
     sm(&mut app, Event::Press(copy.clone()));
     sm(&mut app, Event::Field(Field::Reference, " ".into()));
     sm(&mut app, Event::Commit(Field::Reference));
-    let (item, _) = app.styles.library.get(&copy).expect("there");
+    let (item, _) = app.cad.styles.library.get(&copy).expect("there");
     assert_eq!(item.text("reference"), None);
     assert!(user_file(&dir)["items"][0].get("reference").is_none());
 
@@ -223,7 +224,7 @@ fn typed_fields_are_written_when_they_are_left() {
         Event::Field(Field::Path, "Sembollerim / Yollar".into()),
     );
     sm(&mut app, Event::Commit(Field::Path));
-    let (item, _) = app.styles.library.get(&copy).expect("there");
+    let (item, _) = app.cad.styles.library.get(&copy).expect("there");
     assert_eq!(item.path(), vec!["Sembollerim", "Yollar"]);
     let m = manager(&app);
     assert_eq!(
@@ -242,7 +243,8 @@ fn typed_fields_are_written_when_they_are_left() {
     sm(&mut app, Event::Field(Field::Name, "Son ad".into()));
     app.close_dialog();
     assert_eq!(
-        app.styles
+        app.cad
+            .styles
             .library
             .get(&copy)
             .map(|(i, _)| i.name().to_owned()),
@@ -253,7 +255,8 @@ fn typed_fields_are_written_when_they_are_left() {
     sm(&mut app, Event::Field(Field::Name, "   ".into()));
     sm(&mut app, Event::Commit(Field::Name));
     assert_eq!(
-        app.styles
+        app.cad
+            .styles
             .library
             .get(&copy)
             .map(|(i, _)| i.name().to_owned()),
@@ -279,12 +282,12 @@ fn deleting_asks_first_and_the_answer_decides() {
         )))
     );
     assert!(manager(&app).deleting.is_none());
-    assert!(app.styles.library.get(&copy).is_some());
+    assert!(app.cad.styles.library.get(&copy).is_some());
 
     // Sil and Enter delete it.
     sm(&mut app, Event::Delete(copy.clone()));
     let _ = app.style_manager_key(Named::Enter);
-    assert!(app.styles.library.get(&copy).is_none());
+    assert!(app.cad.styles.library.get(&copy).is_none());
     assert_eq!(manager(&app).selected, None);
     assert_eq!(said(&app), "“Düz dolgu (kopya)” silindi.");
     assert_eq!(user_file(&dir)["items"], json!([]));
@@ -320,7 +323,7 @@ fn style_assign_gives_the_selection_its_symbol_in_one_undo_step() {
     assert_eq!(pick.kind, Some(KindFilter::Line));
     assert_eq!(m.kind, KindFilter::Line);
     // A drawing cannot be picked for objects; a symbol can.
-    assert!(!m.pickable(&app.styles.library, "missing"));
+    assert!(!m.pickable(&app.cad.styles.library, "missing"));
     sm(&mut app, Event::Press(DOUBLE.into()));
     let _ = app.style_manager_key(Named::Enter);
     assert_eq!(app.dialog, None);
@@ -403,7 +406,7 @@ fn katman_stili_picks_from_the_library_and_keeps_its_own_symbols() {
             &crate::style::layer_style::LAYER_STYLE
         )))
     );
-    assert!(app.styles.layer_style.is_some());
+    assert!(app.cad.styles.layer_style.is_some());
 
     // A double press picks.
     let _ = app.update(Message::LayerStyle(LayerEvent::Pick(
@@ -420,7 +423,7 @@ fn katman_stili_picks_from_the_library_and_keeps_its_own_symbols() {
             &crate::style::layer_style::LAYER_STYLE
         )))
     );
-    let window = app.styles.layer_style.as_ref().expect("open");
+    let window = app.cad.styles.layer_style.as_ref().expect("open");
     assert_eq!(
         window.single.get(GeometryClass::Fill),
         Some(&json!({ "ref": FILL }))
@@ -457,7 +460,7 @@ fn katman_stili_picks_from_the_library_and_keeps_its_own_symbols() {
     assert_eq!(kept["name"], "Tek sembol (alan)");
     assert_eq!(kept["path"], json!(["Sembollerim"]));
     assert_eq!(kept["symbol"], own);
-    let window = app.styles.layer_style.as_ref().expect("open");
+    let window = app.cad.styles.layer_style.as_ref().expect("open");
     let slot = window
         .single
         .get(GeometryClass::Fill)
@@ -491,11 +494,13 @@ fn the_project_keeps_the_symbols_of_kitapligim_it_uses() {
         json!({ "kind": "symbol", "id": id, "name": name, "path": ["Sembollerim"],
             "symbol": { "type": "fill", "layers": [{ "id": "0", "type": "simpleFill", "color": color }] } })
     };
-    app.styles
+    app.cad
+        .styles
         .library
         .add(Source::User, mine("u-deneme", "Deneme", "#FF00FF"))
         .expect("added");
-    app.styles
+    app.cad
+        .styles
         .library
         .add(Source::User, mine("u-eski", "Eski", "#00FFFF"))
         .expect("added");
@@ -515,7 +520,7 @@ fn the_project_keeps_the_symbols_of_kitapligim_it_uses() {
     )));
     sm(&mut app, Event::Press("u-deneme".into()));
     sm(&mut app, Event::Press("u-deneme".into()));
-    let window = app.styles.layer_style.as_ref().expect("open");
+    let window = app.cad.styles.layer_style.as_ref().expect("open");
     let copy = window
         .single
         .get(GeometryClass::Fill)
@@ -616,7 +621,7 @@ fn the_project_s_library_lives_in_the_drawing() {
 fn a_style_file_is_offered_then_taken_in_with_its_conflicts() {
     let (mut app, dir) = app_with_library("ice");
     let _ = app.update(Message::Run("style.manager"));
-    let text = export_styles(&app.styles.library, &[DOUBLE, FILL]).to_string();
+    let text = export_styles(&app.cad.styles.library, &[DOUBLE, FILL]).to_string();
 
     app.offer_import("paylasilan.kstil", &text, false);
     let draft = manager(&app).import.as_ref().expect("the panel");
@@ -632,7 +637,8 @@ fn a_style_file_is_offered_then_taken_in_with_its_conflicts() {
     sm(&mut app, Event::ImportRun);
     assert_eq!(said(&app), "0 öğe eklendi, 2 atlandı.");
     assert!(
-        app.styles
+        app.cad
+            .styles
             .library
             .get(DOUBLE)
             .is_some_and(|(_, s)| s == Source::System)
@@ -685,7 +691,7 @@ fn categories_are_made_and_renamed_in_the_tree() {
     );
     sm(&mut app, Event::RenameInput("Yollar".into()));
     sm(&mut app, Event::RenameDone);
-    let trees = manager(&app).trees(&app.styles.library);
+    let trees = manager(&app).trees(&app.cad.styles.library);
     let user = &trees
         .iter()
         .find(|(s, _)| *s == Source::User)
@@ -709,7 +715,8 @@ fn categories_are_made_and_renamed_in_the_tree() {
         (Source::User, vec!["Benimkiler".to_owned()])
     );
     assert_eq!(
-        app.styles
+        app.cad
+            .styles
             .library
             .get(&copy)
             .map(|(i, _)| i.path().join("/")),
@@ -752,7 +759,7 @@ fn pictures_come_in_as_images_of_kitapligim() {
     }
     app.take_file("Logo.PNG", &png);
     let id = manager(&app).selected.clone().expect("the image is chosen");
-    let (item, source) = app.styles.library.get(&id).expect("taken in");
+    let (item, source) = app.cad.styles.library.get(&id).expect("taken in");
     assert_eq!(source, Source::User);
     assert_eq!(item.kind(), ItemKind::Asset);
     assert_eq!(item.name(), "Logo");
@@ -828,7 +835,7 @@ fn every_state_of_the_window_builds() {
     sm(&mut app, Event::Delete(copy));
     let _ = app.view();
     sm(&mut app, Event::DeleteCancelled);
-    let text = export_styles(&app.styles.library, &[DOUBLE]).to_string();
+    let text = export_styles(&app.cad.styles.library, &[DOUBLE]).to_string();
     app.offer_import("x.kstil", &text, false);
     let _ = app.view();
     sm(&mut app, Event::ImportCancel);

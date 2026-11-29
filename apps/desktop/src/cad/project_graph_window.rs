@@ -536,11 +536,11 @@ pub fn drawing_rows(g: &RoadProjectGraph, only_outdated: bool) -> Vec<Vec<String
 
 impl App {
     fn project_graph_read(&mut self) {
-        let deep = self.terrain_work.road_project.deep;
+        let deep = self.cad.terrain_work.road_project.deep;
         let Some(doc) = self.document.as_ref() else {
             return;
         };
-        self.terrain_work.project_graph.answer =
+        self.cad.terrain_work.project_graph.answer =
             Some(road_project_graph::preview(&doc.model, deep));
     }
 
@@ -550,7 +550,7 @@ impl App {
             self.output("Açık çizim yok.");
             return Task::none();
         }
-        self.terrain_work.project_graph = State::default();
+        self.cad.terrain_work.project_graph = State::default();
         self.project_graph_read();
         self.dialog = Some(Dialog::TerrainWork(
             crate::terrain_work::TerrainDialogKind::ProjectGraph,
@@ -559,7 +559,7 @@ impl App {
     }
 
     pub(crate) fn project_graph_save(&mut self, path: PathBuf) {
-        let Some(Ok(g)) = &self.terrain_work.project_graph.answer else {
+        let Some(Ok(g)) = &self.cad.terrain_work.project_graph.answer else {
             return;
         };
         let text = serde_json::to_string_pretty(g).unwrap_or_default();
@@ -584,7 +584,7 @@ impl App {
         let Some(doc) = self.document.as_mut() else {
             return;
         };
-        let Some(r) = self.terrain_work.project_graph.recipe.as_mut() else {
+        let Some(r) = self.cad.terrain_work.project_graph.recipe.as_mut() else {
             return;
         };
         let input = RoadProjectProduce {
@@ -629,7 +629,7 @@ impl App {
             .map(|(id, name)| (id, name, AUTO.to_owned()))
             .collect();
         let looks = recipe_looks(&path);
-        self.terrain_work.project_graph.recipe = Some(Recipe {
+        self.cad.terrain_work.project_graph.recipe = Some(Recipe {
             path,
             layers,
             plan: Err(String::new()),
@@ -643,7 +643,7 @@ impl App {
     /// Tariften üret (docs/adr/3240): the recipe's drawings drawn in this project with the layers chosen (docs/adr/3640),
     /// one undo step; the graph read again.
     pub(crate) fn project_graph_produce(&mut self) {
-        let Some(r) = self.terrain_work.project_graph.recipe.take() else {
+        let Some(r) = self.cad.terrain_work.project_graph.recipe.take() else {
             return;
         };
         let Some(doc) = self.document.as_mut() else {
@@ -677,8 +677,8 @@ impl App {
                     path.display()
                 ),
             );
-            self.terrain_work.project_graph.produced = Some(out);
-            self.terrain_work.project_graph.looks = r.looks;
+            self.cad.terrain_work.project_graph.produced = Some(out);
+            self.cad.terrain_work.project_graph.looks = r.looks;
             self.project_graph_read();
         }
     }
@@ -686,7 +686,7 @@ impl App {
     pub(crate) fn project_graph_event(&mut self, event: Event) -> Task<Message> {
         match event {
             Event::Open => return self.open_project_graph(),
-            Event::Show(v) => self.terrain_work.project_graph.show = v,
+            Event::Show(v) => self.cad.terrain_work.project_graph.show = v,
             Event::Save => {
                 return Task::perform(
                     async {
@@ -720,6 +720,7 @@ impl App {
             Event::Picked(None) => {}
             Event::Layer(k, to) => {
                 if let Some((_, _, chosen)) = self
+                    .cad
                     .terrain_work
                     .project_graph
                     .recipe
@@ -731,15 +732,15 @@ impl App {
                 self.project_graph_plan();
             }
             Event::AddFields(on) => {
-                if let Some(r) = self.terrain_work.project_graph.recipe.as_mut() {
+                if let Some(r) = self.cad.terrain_work.project_graph.recipe.as_mut() {
                     r.add_fields = on;
                 }
                 self.project_graph_plan();
             }
             Event::Confirm => self.project_graph_produce(),
-            Event::Cancel => self.terrain_work.project_graph.recipe = None,
+            Event::Cancel => self.cad.terrain_work.project_graph.recipe = None,
             Event::Close => {
-                self.terrain_work.project_graph = State::default();
+                self.cad.terrain_work.project_graph = State::default();
                 self.dialog = None;
             }
         }
@@ -747,7 +748,7 @@ impl App {
     }
 
     pub(crate) fn project_graph_view(&self) -> Element<'_, Message> {
-        let s = &self.terrain_work.project_graph;
+        let s = &self.cad.terrain_work.project_graph;
         let mut lines = Vec::new();
         let mut rows = Vec::new();
         match &s.answer {

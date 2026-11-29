@@ -40,7 +40,7 @@ pub static TABLE_STYLES: crate::dialogs::Plain = crate::dialogs::Plain::shown(
 )
 .titled(|_| crate::table_style_window::TITLE.to_owned())
 .closing(|app| {
-    app.table_style_window = None;
+    app.cad.table_style_window = None;
 });
 
 /// The window's title, which a trace names it by.
@@ -244,7 +244,7 @@ impl App {
                 return Task::none();
             };
             let styles = doc.model.settings().table_styles.clone();
-            self.table_style_window = Some(Window {
+            self.cad.table_style_window = Some(Window {
                 chosen: (!styles.is_empty()).then_some(0),
                 styles,
                 cell: Cell::Data,
@@ -255,7 +255,7 @@ impl App {
             return Task::none();
         }
         if matches!(event, Event::Close) {
-            self.table_style_window = None;
+            self.cad.table_style_window = None;
             self.dialog = None;
             return Task::none();
         }
@@ -275,7 +275,7 @@ impl App {
                     .collect()
             })
             .unwrap_or_default();
-        let Some(w) = self.table_style_window.as_mut() else {
+        let Some(w) = self.cad.table_style_window.as_mut() else {
             return Task::none();
         };
         match event {
@@ -354,7 +354,7 @@ impl App {
 
     /// Kaydet: each style removed, made or changed through `cad.styles.edit`, in one undo step.
     fn save_table_style_window(&mut self) {
-        let Some(w) = self.table_style_window.clone() else {
+        let Some(w) = self.cad.table_style_window.clone() else {
             return;
         };
         if w.problem().is_some() {
@@ -435,14 +435,14 @@ impl App {
             .as_ref()
             .map(|d| usage(&d.model))
             .unwrap_or_default();
-        if let Some(w) = self.table_style_window.as_mut() {
+        if let Some(w) = self.cad.table_style_window.as_mut() {
             w.typed.clear();
             w.usage = usage;
         }
     }
 
     pub(crate) fn table_style_window_view(&self) -> Element<'_, Message> {
-        let (Some(w), Some(doc)) = (&self.table_style_window, self.document.as_ref()) else {
+        let (Some(w), Some(doc)) = (&self.cad.table_style_window, self.document.as_ref()) else {
             return iced::widget::text("").into();
         };
         let settings = doc.model.settings();
@@ -886,17 +886,22 @@ pub(crate) mod tests {
         let mut app = crate::files_testing::app_with_drawing();
         drawing(&mut app);
         let _ = app.table_style_window_event(Event::Open);
-        let w = app.table_style_window.as_ref().expect("the window");
+        let w = app.cad.table_style_window.as_ref().expect("the window");
         assert_eq!(w.usage.get("ofis-cetvel"), Some(&1));
         let _ = app.table_style_window_event(Event::Cell(Cell::Data));
         let _ = app.table_style_window_event(Event::Field(Field::Height, "2,2".into()));
         let _ = app.table_style_window_event(Event::Field(Field::Weight, "kalın".into()));
         assert!(
-            app.table_style_window.as_ref().unwrap().problem().is_some(),
+            app.cad
+                .table_style_window
+                .as_ref()
+                .unwrap()
+                .problem()
+                .is_some(),
             "a weight that does not read keeps Kaydet"
         );
         let _ = app.table_style_window_event(Event::Field(Field::Weight, "".into()));
-        assert_eq!(app.table_style_window.as_ref().unwrap().problem(), None);
+        assert_eq!(app.cad.table_style_window.as_ref().unwrap().problem(), None);
         let _ = app.table_style_window_event(Event::Choose(1));
         let _ = app.table_style_window_event(Event::Remove);
         let _ = app.table_style_window_event(Event::Save);

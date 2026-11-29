@@ -1098,7 +1098,7 @@ fn a_single_objects_cached_properties_follow_edits_undo_and_other_drawings() {
     select(&mut app, &[4]);
     let before = value(&app, "Genel", "Renk");
     assert!(
-        app.properties_cache.0.borrow().is_some(),
+        app.cad.properties_cache.0.borrow().is_some(),
         "one object is cached too"
     );
     event(
@@ -1113,7 +1113,8 @@ fn a_single_objects_cached_properties_follow_edits_undo_and_other_drawings() {
     select(&mut app, &[4]);
     let _ = rows(&app);
     assert_eq!(
-        app.properties_cache
+        app.cad
+            .properties_cache
             .0
             .borrow()
             .as_ref()

@@ -19,6 +19,7 @@ fn opened() -> (App, std::path::PathBuf) {
 
 fn hand_back(app: &mut App, field: &str, then: Then) {
     let data = app
+        .cad
         .styles
         .layer_style
         .as_ref()
@@ -31,16 +32,16 @@ fn hand_back(app: &mut App, field: &str, then: Then) {
 #[test]
 fn a_data_layers_categories_and_classes_come_from_its_source() {
     let (mut app, path) = opened();
-    let w = app.styles.layer_style.as_ref().expect("the window");
+    let w = app.cad.styles.layer_style.as_ref().expect("the window");
     assert_eq!(w.categorized.expr, "kullanim", "a data layer's text field");
     assert_eq!(w.graduated.expr, "ada", "and its number field");
     let _ = app.update(Message::LayerStyle(Event::Kind(Kind::Categorized)));
     // Değerlerden sınıfla asks the source: nothing is classified until its values come.
     let _ = app.update(Message::LayerStyle(Event::Classify));
-    let w = app.styles.layer_style.as_ref().expect("the window");
+    let w = app.cad.styles.layer_style.as_ref().expect("the window");
     assert!(w.reading && w.categorized.categories.is_empty());
     hand_back(&mut app, "kullanim", Then::Classify);
-    let w = app.styles.layer_style.as_ref().expect("the window");
+    let w = app.cad.styles.layer_style.as_ref().expect("the window");
     let values: Vec<&str> = w
         .categorized
         .categories
@@ -55,17 +56,17 @@ fn a_data_layers_categories_and_classes_come_from_its_source() {
     let _ = app.update(Message::LayerStyle(Event::Kind(Kind::Graduated)));
     let _ = app.update(Message::LayerStyle(Event::Graduate));
     hand_back(&mut app, "ada", Then::Graduate);
-    let w = app.styles.layer_style.as_ref().expect("the window");
+    let w = app.cad.styles.layer_style.as_ref().expect("the window");
     assert!(!w.graduated.classes.is_empty(), "classes made");
     let (counts, rest) = w.source_class_tally().expect("counted by the source");
     assert_eq!(counts.iter().sum::<usize>() + rest, 41, "{counts:?} {rest}");
     assert_eq!(rest, 0, "every number in a class");
 
     // A field the table has not is not asked: the window says why.
-    let w = app.styles.layer_style.as_mut().expect("the window");
+    let w = app.cad.styles.layer_style.as_mut().expect("the window");
     w.categorized.expr = "$alan".into();
     let _ = app.update(Message::LayerStyle(Event::Classify));
-    let w = app.styles.layer_style.as_ref().expect("the window");
+    let w = app.cad.styles.layer_style.as_ref().expect("the window");
     assert_eq!(
         w.said.as_ref().map(|(t, _)| t.as_str()),
         Some(source_values::FIELD_ONLY)
@@ -108,14 +109,15 @@ fn listed_codes_are_named_by_their_labels_and_rows_without_a_value_have_a_catego
     }
     let _ = app.update(Message::LayerStyle(Event::Open(Some(id.clone()))));
     let _ = app.update(Message::LayerStyle(Event::Kind(Kind::Categorized)));
-    app.styles
+    app.cad
+        .styles
         .layer_style
         .as_mut()
         .expect("the window")
         .categorized
         .expr = "mahalle".into();
     hand_back(&mut app, "mahalle", Then::Classify);
-    let w = app.styles.layer_style.as_ref().expect("the window");
+    let w = app.cad.styles.layer_style.as_ref().expect("the window");
     let got: Vec<(&str, &str)> = w
         .categorized
         .categories
@@ -176,7 +178,8 @@ fn screens_9357() {
         }
         let _ = app.update(Message::LayerStyle(Event::Open(Some(id.clone()))));
         let _ = app.update(Message::LayerStyle(Event::Kind(Kind::Categorized)));
-        app.styles
+        app.cad
+            .styles
             .layer_style
             .as_mut()
             .expect("the window")

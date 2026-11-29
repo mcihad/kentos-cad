@@ -231,7 +231,7 @@ mod tests {
         let doc = app.document.as_ref().expect("a drawing");
         app.spatial.sync(&doc.model);
         let palette = crate::viewport::palette(app.canvas());
-        let styling = app.styles.styling(&app.spatial, &app.settings);
+        let styling = app.cad.styles.styling(&app.spatial, &app.settings);
         let scene = app.viewport.styled_scene(doc, &palette, styling);
         let held = 1.0 / (kentos_native_style::program::METRES_PER_PX * 100.0);
         let px_per_m = app.viewport.camera.scale;

@@ -68,7 +68,10 @@ fn device(login: &str, name: &str) -> App {
     app.cloud.me = Some(me);
     app.cloud.link = Link::Online;
     step(&mut app, Message::SheetLibrary(LibraryMsg::Tick));
-    assert!(app.sheet_library.cursor.is_some(), "the library started");
+    assert!(
+        app.cad.sheet_library.cursor.is_some(),
+        "the library started"
+    );
     app
 }
 
@@ -137,11 +140,11 @@ fn hear(app: &mut App, waiting: JoinHandle<(Instant, Vec<Message>)>) -> Instant 
         step(app, m);
     }
     assert!(
-        app.sheet_library.settle_at.is_some(),
+        app.cad.sheet_library.settle_at.is_some(),
         "an event asks for a sync"
     );
     // The next wait is not started here (it would wait 25 s); the sync is.
-    app.sheet_library.listen_at = None;
+    app.cad.sheet_library.listen_at = None;
     let task = app.library_tick(Instant::now() + Duration::from_secs(1));
     drive(app, task);
     at
@@ -398,7 +401,7 @@ fn an_organisation_s_library_is_live_for_two_people() {
     empty_library("bora");
     let mut a = device("ayse", "ayse-kurum");
     let mut b = device("bora", "bora-kurum");
-    let organisation = a.sheet_library.organizations.clone();
+    let organisation = a.cad.sheet_library.organizations.clone();
     assert!(
         organisation
             .iter()
@@ -406,7 +409,8 @@ fn an_organisation_s_library_is_live_for_two_people() {
         "Ayşe publishes into Büro: {organisation:?}"
     );
     assert!(
-        b.sheet_library
+        b.cad
+            .sheet_library
             .organizations
             .iter()
             .any(|o| o.name == "Harita Bürosu" && !o.can_publish),
@@ -591,11 +595,11 @@ fn without_the_server_the_library_waits_and_says_so() {
         .expect("an account");
     step(&mut app, Message::SheetLibrary(LibraryMsg::Tick));
     assert_eq!(
-        app.sheet_library.status,
+        app.cad.sheet_library.status,
         kentos_sheet_ui::SyncStatus::Offline
     );
-    assert!(app.sheet_library.retry_at.is_some(), "a retry waits");
-    assert!(app.sheet_library.wants_ticks());
+    assert!(app.cad.sheet_library.retry_at.is_some(), "a retry waits");
+    assert!(app.cad.sheet_library.wants_ticks());
     assert_eq!(
         app.cloud.link,
         Link::Online,
@@ -610,7 +614,7 @@ fn without_the_server_the_library_waits_and_says_so() {
     // Signed out here: nothing more is asked, and the copies of the account are hidden.
     app.cloud.me = None;
     step(&mut app, Message::SheetLibrary(LibraryMsg::Tick));
-    assert!(!app.sheet_library.wants_ticks());
+    assert!(!app.cad.sheet_library.wants_ticks());
     assert_eq!(app.sheets.library().viewer, None);
     assert_eq!(
         app.sheets.library().status,

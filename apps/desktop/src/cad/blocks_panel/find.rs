@@ -152,7 +152,7 @@ impl Window {
 impl App {
     pub(crate) fn close_block_find(&mut self) {
         self.close_array_find();
-        self.blocks_panel.find = None;
+        self.cad.blocks_panel.find = None;
         if self.shows(&crate::blocks_panel::BLOCK_FIND) {
             self.dialog = None;
         }
@@ -161,12 +161,13 @@ impl App {
         self.close_array_find();
         self.show_blocks_panel();
         if self
+            .cad
             .blocks_panel
             .find
             .as_ref()
             .is_some_and(|w| w.current(self))
         {
-            let w = self.blocks_panel.find.as_mut().unwrap();
+            let w = self.cad.blocks_panel.find.as_mut().unwrap();
             if !w.busy {
                 if w.output.is_some() && w.previous_options.is_none() {
                     w.previous_options = Some(OptionsSnapshot {
@@ -187,7 +188,7 @@ impl App {
         let Some(doc) = &self.document else {
             return;
         };
-        self.blocks_panel.find = Some(Window {
+        self.cad.blocks_panel.find = Some(Window {
             source: self.uids_of(self.selection.ids()),
             session: doc.session,
             generation: doc.model.generation(),
@@ -213,11 +214,11 @@ impl App {
         self.show(&crate::blocks_panel::BLOCK_FIND);
     }
     pub(crate) fn block_find_close_options(&mut self) {
-        if let Some(w) = self.blocks_panel.find.as_mut() {
+        if let Some(w) = self.cad.blocks_panel.find.as_mut() {
             w.conversion = None;
         }
         self.dialog = None;
-        if let Some(w) = self.blocks_panel.find.as_mut()
+        if let Some(w) = self.cad.blocks_panel.find.as_mut()
             && let Some(OptionsSnapshot {
                 rotations,
                 mirrors,
@@ -239,20 +240,21 @@ impl App {
             w.attribute_variants = attribute_variants;
         }
         if self
+            .cad
             .blocks_panel
             .find
             .as_ref()
             .is_some_and(|w| !w.busy && w.output.is_none())
         {
-            self.blocks_panel.find = None;
+            self.cad.blocks_panel.find = None;
         }
     }
     fn block_find_start(&mut self) -> Task<Message> {
-        let Some(w) = self.blocks_panel.find.as_ref() else {
+        let Some(w) = self.cad.blocks_panel.find.as_ref() else {
             return Task::none();
         };
         if !w.current(self) {
-            if let Some(w) = self.blocks_panel.find.as_mut() {
+            if let Some(w) = self.cad.blocks_panel.find.as_mut() {
                 w.refused =
                     Some("Çizim değişti. Yeni kaynak seçip aramayı yeniden başlatın.".into());
             }
@@ -269,7 +271,7 @@ impl App {
             return Task::none();
         }
         let model = doc.model.clone();
-        let w = self.blocks_panel.find.as_mut().unwrap();
+        let w = self.cad.blocks_panel.find.as_mut().unwrap();
         w.cancel.store(true, Ordering::Relaxed);
         w.cancel = Arc::new(AtomicBool::new(false));
         w.token = NEXT.fetch_add(1, Ordering::Relaxed);
@@ -302,13 +304,13 @@ impl App {
             Event::Back => self.close_block_find(),
             Event::CloseOptions => self.block_find_close_options(),
             Event::NewSource => {
-                self.blocks_panel.find = None;
+                self.cad.blocks_panel.find = None;
                 self.open_block_find();
             }
             Event::Settings => self.open_block_find(),
             Event::Run => return self.block_find_start(),
             Event::Stop => {
-                if let Some(w) = self.blocks_panel.find.as_mut() {
+                if let Some(w) = self.cad.blocks_panel.find.as_mut() {
                     w.cancel.store(true, Ordering::Relaxed);
                     w.token = NEXT.fetch_add(1, Ordering::Relaxed);
                     w.busy = false;
@@ -317,11 +319,13 @@ impl App {
             }
             Event::Ready(token, answer) => {
                 let current = self
+                    .cad
                     .blocks_panel
                     .find
                     .as_ref()
                     .is_some_and(|w| w.current(self));
                 if let Some(w) = self
+                    .cad
                     .blocks_panel
                     .find
                     .as_mut()
@@ -349,20 +353,26 @@ impl App {
                 }
             }
             Event::Toggle(i) => {
-                if let Some(w) = self.blocks_panel.find.as_mut()
+                if let Some(w) = self.cad.blocks_panel.find.as_mut()
                     && let Some(v) = w.chosen.get_mut(i)
                 {
                     *v = !*v;
                 }
             }
             Event::All => {
-                if let Some(w) = self.blocks_panel.find.as_mut() {
+                if let Some(w) = self.cad.blocks_panel.find.as_mut() {
                     let on = !w.chosen.iter().all(|v| *v);
                     w.chosen.fill(on);
                 }
             }
             Event::Show(i) => {
-                let Some(w) = self.blocks_panel.find.as_ref().filter(|w| w.current(self)) else {
+                let Some(w) = self
+                    .cad
+                    .blocks_panel
+                    .find
+                    .as_ref()
+                    .filter(|w| w.current(self))
+                else {
                     return Task::none();
                 };
                 let Some(group) = w.output.as_ref().and_then(|o| o.matches.get(i)) else {
@@ -381,7 +391,13 @@ impl App {
                 self.zoom_selection();
             }
             Event::Select => {
-                let Some(w) = self.blocks_panel.find.as_ref().filter(|w| w.current(self)) else {
+                let Some(w) = self
+                    .cad
+                    .blocks_panel
+                    .find
+                    .as_ref()
+                    .filter(|w| w.current(self))
+                else {
                     return Task::none();
                 };
                 let (Some(output), Some(doc)) = (&w.output, &self.document) else {
@@ -402,7 +418,7 @@ impl App {
                 self.zoom_selection();
             }
             option => {
-                if let Some(w) = self.blocks_panel.find.as_mut().filter(|w| !w.busy) {
+                if let Some(w) = self.cad.blocks_panel.find.as_mut().filter(|w| !w.busy) {
                     match option {
                         Event::Rotations => w.rotations = !w.rotations,
                         Event::Mirrors => w.mirrors = !w.mirrors,
@@ -422,6 +438,7 @@ impl App {
     }
     pub(crate) fn block_find_view(&self) -> Element<'_, Message> {
         if self
+            .cad
             .blocks_panel
             .find
             .as_ref()
@@ -429,7 +446,7 @@ impl App {
         {
             return self.block_convert_view();
         }
-        let Some(w) = &self.blocks_panel.find else {
+        let Some(w) = &self.cad.blocks_panel.find else {
             return text("").into();
         };
         let mut body=column![
@@ -481,7 +498,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        let Some(w) = &self.blocks_panel.find else {
+        let Some(w) = &self.cad.blocks_panel.find else {
             return Ok(None);
         };
         if w.conversion.is_some() {
@@ -544,7 +561,7 @@ fn scroll_direction() -> scrollable::Direction {
 }
 
 fn panel_at_height(app: &App, height: f32) -> Element<'_, Message> {
-    let Some(w) = &app.blocks_panel.find else {
+    let Some(w) = &app.cad.blocks_panel.find else {
         return text("").into();
     };
     let current = w.current(app);
@@ -746,7 +763,7 @@ mod tests {
     pub(super) fn complete(app: &mut App) {
         let _ = app.block_find_event(Event::Run);
         assert_eq!(app.dialog, None, "results leave the canvas interactive");
-        let w = app.blocks_panel.find.as_ref().unwrap();
+        let w = app.cad.blocks_panel.find.as_ref().unwrap();
         let token = w.token;
         let input = w.input(&app.document.as_ref().unwrap().model).unwrap();
         let answer = kentos_native_application::blocks_find::inspect(
@@ -766,7 +783,8 @@ mod tests {
         let _ = app.block_find_event(Event::Tolerance(tolerance("0,001").unwrap()));
         complete(&mut app);
         assert_eq!(
-            app.blocks_panel
+            app.cad
+                .blocks_panel
                 .find
                 .as_ref()
                 .unwrap()
@@ -786,10 +804,11 @@ mod tests {
         let _ = app.block_find_event(Event::Settings);
         assert!(app.shows(&crate::blocks_panel::BLOCK_FIND));
         let _ = app.block_find_event(Event::Mirrors);
-        assert!(app.blocks_panel.find.as_ref().unwrap().mirrors);
+        assert!(app.cad.blocks_panel.find.as_ref().unwrap().mirrors);
         let _ = app.block_find_event(Event::TextVariants);
         let _ = app.block_find_event(Event::AttributeVariants);
         let input = app
+            .cad
             .blocks_panel
             .find
             .as_ref()
@@ -799,11 +818,19 @@ mod tests {
         assert_eq!(input.text_variants, Some(true));
         assert_eq!(input.attribute_variants, Some(true));
         app.close_dialog();
-        assert!(!app.blocks_panel.find.as_ref().unwrap().text_variants);
-        assert!(!app.blocks_panel.find.as_ref().unwrap().attribute_variants);
-        assert!(!app.blocks_panel.find.as_ref().unwrap().mirrors);
+        assert!(!app.cad.blocks_panel.find.as_ref().unwrap().text_variants);
+        assert!(
+            !app.cad
+                .blocks_panel
+                .find
+                .as_ref()
+                .unwrap()
+                .attribute_variants
+        );
+        assert!(!app.cad.blocks_panel.find.as_ref().unwrap().mirrors);
         assert_eq!(
-            app.blocks_panel
+            app.cad
+                .blocks_panel
                 .find
                 .as_ref()
                 .unwrap()
@@ -815,11 +842,11 @@ mod tests {
             2
         );
         assert!(
-            app.blocks_panel.find.is_some(),
+            app.cad.blocks_panel.find.is_some(),
             "closing options keeps accepted results"
         );
         let _ = app.block_find_event(Event::Back);
-        assert!(app.blocks_panel.find.is_none());
+        assert!(app.cad.blocks_panel.find.is_none());
         assert_eq!(
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
             before
@@ -832,7 +859,7 @@ mod tests {
         let mut app = test_app();
         app.open_block_find();
         let _ = app.block_find_event(Event::Run);
-        let w = app.blocks_panel.find.as_ref().unwrap();
+        let w = app.cad.blocks_panel.find.as_ref().unwrap();
         let old = w.token;
         let cancel = Arc::clone(&w.cancel);
         let _ = app.block_find_event(Event::Stop);
@@ -844,7 +871,7 @@ mod tests {
                 warnings: Vec::new(),
             }),
         ));
-        assert!(app.blocks_panel.find.as_ref().unwrap().output.is_none());
+        assert!(app.cad.blocks_panel.find.as_ref().unwrap().output.is_none());
         complete(&mut app);
         let replacement = test_app();
         app.document = replacement.document;
@@ -881,7 +908,7 @@ mod tests {
                 .is_none()
         );
         app.close_dialog();
-        assert!(app.blocks_panel.find.is_none());
+        assert!(app.cad.blocks_panel.find.is_none());
     }
 
     #[test]
@@ -905,11 +932,11 @@ mod tests {
             .collect();
         assert_eq!(echoed.len(), 1);
         assert!(echoed[0].text.contains("cad.blocks.find"));
-        let cancel = Arc::clone(&app.blocks_panel.find.as_ref().unwrap().cancel);
+        let cancel = Arc::clone(&app.cad.blocks_panel.find.as_ref().unwrap().cancel);
         let _ = app.update(Message::Dock(kentos_ui::widget::docking::Event::Closed(
             crate::app::Panel::Blocks,
         )));
         assert!(cancel.load(Ordering::Relaxed));
-        assert!(app.blocks_panel.find.is_none());
+        assert!(app.cad.blocks_panel.find.is_none());
     }
 }

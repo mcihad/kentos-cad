@@ -204,7 +204,7 @@ impl App {
         }
         let element = card.element.clone();
         let number = |v: Option<f64>| v.map(|v| format!("{v}")).unwrap_or_default();
-        self.block_card = Some(Window {
+        self.cad.block_card = Some(Window {
             class: element.as_ref().map(|e| e.class),
             predefined: element.as_ref().and_then(|e| e.predefined.clone()),
             height: number(element.as_ref().and_then(|e| e.height)),
@@ -241,7 +241,7 @@ impl App {
     }
 
     pub(crate) fn block_card_event(&mut self, event: Event) -> Task<Message> {
-        let Some(w) = self.block_card.as_mut() else {
+        let Some(w) = self.cad.block_card.as_mut() else {
             return Task::none();
         };
         match event {
@@ -265,7 +265,7 @@ impl App {
             Event::Height(t) => w.height = t,
             Event::Elevation(t) => w.elevation = t,
             Event::Close => {
-                self.block_card = None;
+                self.cad.block_card = None;
                 self.dialog = None;
             }
             Event::Save => {
@@ -321,7 +321,7 @@ impl App {
                 };
                 match blocks_edit::execute(&mut ExecutionContext::new(&mut doc.model), input) {
                     CommandResult::Completed { .. } => {
-                        self.block_card = None;
+                        self.cad.block_card = None;
                         self.dialog = None;
                         self.say(
                             Level::Success,
@@ -331,7 +331,7 @@ impl App {
                     CommandResult::Failed { error }
                     | CommandResult::Conflict { error }
                     | CommandResult::NeedsInput { error } => {
-                        if let Some(w) = self.block_card.as_mut() {
+                        if let Some(w) = self.cad.block_card.as_mut() {
                             w.refused = Some(error.message);
                         }
                     }
@@ -343,7 +343,7 @@ impl App {
     }
 
     pub(crate) fn block_card_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.block_card else {
+        let Some(w) = &self.cad.block_card else {
             return text("").into();
         };
         let mut lines = vec![words::text_line(
@@ -465,7 +465,7 @@ mod tests {
         app.document = Some(crate::document::Document::from_v2(source, None).unwrap());
         let fresh = |app: &mut crate::app::App| {
             app.open_block_card(id);
-            let w = app.block_card.as_mut().unwrap();
+            let w = app.cad.block_card.as_mut().unwrap();
             w.publication = true;
             w.identity_details = false;
             w.family = "0192f5a1-7000-7000-8000-000000000001".into();
@@ -475,7 +475,7 @@ mod tests {
         fresh(&mut app);
         let _ = app.block_card_event(Event::Release("sıfır".into()));
         let _ = app.block_card_event(Event::Save);
-        let w = app.block_card.as_ref().unwrap();
+        let w = app.cad.block_card.as_ref().unwrap();
         assert!(
             w.refused
                 .as_deref()
@@ -486,7 +486,7 @@ mod tests {
         fresh(&mut app);
         let _ = app.block_card_event(Event::TypeId("TİP-1".into()));
         let _ = app.block_card_event(Event::Save);
-        let w = app.block_card.as_ref().unwrap();
+        let w = app.cad.block_card.as_ref().unwrap();
         assert!(w.refused.as_deref().unwrap_or("").contains("Tip kimliği"));
         assert!(w.identity_details, "the identity's section opens");
     }
@@ -519,7 +519,7 @@ mod tests {
             BlockElementClass::Furniture,
         ))));
         assert_eq!(
-            app.block_card.as_ref().unwrap().predefined,
+            app.cad.block_card.as_ref().unwrap().predefined,
             None,
             "a basin is no furniture type"
         );
@@ -527,7 +527,8 @@ mod tests {
         let _ = app.block_card_event(Event::Height("0,75 m".into()));
         let _ = app.block_card_event(Event::Save);
         assert!(
-            app.block_card
+            app.cad
+                .block_card
                 .as_ref()
                 .unwrap()
                 .refused
@@ -538,7 +539,7 @@ mod tests {
         assert_eq!(element(&app), None);
         let _ = app.block_card_event(Event::Height("0,75".into()));
         let _ = app.block_card_event(Event::Save);
-        assert!(app.block_card.is_none());
+        assert!(app.cad.block_card.is_none());
         assert_eq!(
             element(&app),
             Some(BlockElement {
@@ -549,7 +550,7 @@ mod tests {
             })
         );
         app.open_block_card(id);
-        assert_eq!(app.block_card.as_ref().unwrap().height, "0.75");
+        assert_eq!(app.cad.block_card.as_ref().unwrap().height, "0.75");
         let _ = app.block_card_event(Event::Class(ClassChoice(None)));
         let _ = app.block_card_event(Event::Save);
         assert_eq!(element(&app), None);
@@ -571,20 +572,20 @@ mod tests {
         app.document = Some(crate::document::Document::from_v2(source, None).unwrap());
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         app.open_block_card(id);
-        let w = app.block_card.as_ref().unwrap();
+        let w = app.cad.block_card.as_ref().unwrap();
         assert!(w.publication);
         assert_eq!(w.type_name, "Standart tek kanat");
         assert_eq!(w.release, "2");
         let _ = app.block_card_event(Event::Release("0".into()));
         let _ = app.block_card_event(Event::Save);
-        assert!(app.block_card.as_ref().unwrap().refused.is_some());
+        assert!(app.cad.block_card.as_ref().unwrap().refused.is_some());
         assert_eq!(
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
             before
         );
         let _ = app.block_card_event(Event::Release("3".into()));
         let _ = app.block_card_event(Event::Save);
-        assert!(app.block_card.is_none());
+        assert!(app.cad.block_card.is_none());
         let model = &mut app.document.as_mut().unwrap().model;
         assert_eq!(
             model.blocks()[0]

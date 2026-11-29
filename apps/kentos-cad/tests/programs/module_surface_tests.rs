@@ -1394,7 +1394,12 @@ fn katman_stili_lists_the_thematic_renderers_in_a_gis() {
     ];
     let open = |app: &mut App| {
         let _ = app.update(Message::LayerStyle(Ls::Open(Some("parsel".into()))));
-        app.styles.layer_style.as_ref().expect("the window").kinds()
+        app.cad
+            .styles
+            .layer_style
+            .as_ref()
+            .expect("the window")
+            .kinds()
     };
     for (program, thematic) in [(None, true), (MIMARI, false), (HARITA, true), (GIS, true)] {
         with(drawn, program, |app| {
@@ -1407,7 +1412,7 @@ fn katman_stili_lists_the_thematic_renderers_in_a_gis() {
                 // A thematic kind is not taken here.
                 let _ = app.update(Message::LayerStyle(Ls::Kind(Kind::Heatmap)));
                 assert_eq!(
-                    app.styles.layer_style.as_ref().map(|w| w.kind),
+                    app.cad.styles.layer_style.as_ref().map(|w| w.kind),
                     Some(Kind::Simple)
                 );
                 // Arrows step through the listed ones: Kurallar is the last.
@@ -1415,7 +1420,7 @@ fn katman_stili_lists_the_thematic_renderers_in_a_gis() {
                     let _ = app.update(Message::LayerStyle(Ls::Step(true)));
                 }
                 assert_eq!(
-                    app.styles.layer_style.as_ref().map(|w| w.kind),
+                    app.cad.styles.layer_style.as_ref().map(|w| w.kind),
                     Some(Kind::Rules)
                 );
             }
@@ -1426,12 +1431,12 @@ fn katman_stili_lists_the_thematic_renderers_in_a_gis() {
         let _ = open(app);
         let _ = app.update(Message::LayerStyle(Ls::Kind(Kind::Inverted)));
         let _ = app.update(Message::LayerStyle(Ls::Done));
-        assert!(app.styles.layer_style.is_none(), "{}", last_said(app));
+        assert!(app.cad.styles.layer_style.is_none(), "{}", last_said(app));
         app.program = MIMARI;
         let _ = app.update(Message::Swallowed);
         let kinds = open(app);
         assert_eq!(
-            app.styles.layer_style.as_ref().map(|w| w.kind),
+            app.cad.styles.layer_style.as_ref().map(|w| w.kind),
             Some(Kind::Inverted)
         );
         let mut expected = classic.to_vec();
@@ -1448,8 +1453,8 @@ fn kentos_mimari_s_style_library_has_no_zoning_legends() {
     for (program, mpyy) in [(None, true), (MIMARI, false), (HARITA, true), (GIS, true)] {
         let mut app = drawn(program);
         let _ = app.open_style_manager(None, None);
-        let lib = &app.styles.library;
-        let manager = app.styles.manager.as_mut().expect("the window");
+        let lib = &app.cad.styles.library;
+        let manager = app.cad.styles.manager.as_mut().expect("the window");
         let trees = manager.trees(lib);
         let system: Vec<&str> = trees
             .iter()
@@ -1723,7 +1728,7 @@ fn pictures_of_the_options() {
         for (program, word) in [(MIMARI, "mimari"), (HARITA, "harita")] {
             let mut app = ground(program, theme);
             let _ = app.open_style_manager(None, None);
-            if let Some(m) = app.styles.manager.as_mut() {
+            if let Some(m) = app.cad.styles.manager.as_mut() {
                 m.at = (kentos_native_style::library::Source::System, Vec::new());
             }
             shoot_after(

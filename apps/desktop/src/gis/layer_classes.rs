@@ -340,7 +340,7 @@ impl App {
         let Some(class) = classes_of(&node).into_iter().nth(at) else {
             return opened;
         };
-        let Some(window) = self.styles.layer_style.as_ref() else {
+        let Some(window) = self.cad.styles.layer_style.as_ref() else {
             return opened;
         };
         let geometry = match node.geometry {

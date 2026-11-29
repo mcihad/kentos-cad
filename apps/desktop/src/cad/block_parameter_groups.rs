@@ -106,7 +106,7 @@ impl App {
         let Some(doc) = &self.document else { return };
         let Some(b) = doc.model.block(id) else { return };
         let Some(dynamic) = &b.dynamic else { return };
-        self.block_parameter_groups = Some(Window {
+        self.cad.block_parameter_groups = Some(Window {
             block: id,
             name: b.name.clone(),
             session: doc.session,
@@ -134,7 +134,7 @@ impl App {
     }
 
     pub(crate) fn block_parameter_groups_event(&mut self, event: Event) -> Task<Message> {
-        let Some(w) = self.block_parameter_groups.as_mut() else {
+        let Some(w) = self.cad.block_parameter_groups.as_mut() else {
             return Task::none();
         };
         match event {
@@ -163,7 +163,7 @@ impl App {
                 }
             }
             Event::Close => {
-                self.block_parameter_groups = None;
+                self.cad.block_parameter_groups = None;
                 self.dialog = None;
             }
             Event::Save => {
@@ -190,7 +190,7 @@ impl App {
                 };
                 match blocks_edit::execute(&mut ExecutionContext::new(&mut doc.model), input) {
                     CommandResult::Completed { .. } => {
-                        self.block_parameter_groups = None;
+                        self.cad.block_parameter_groups = None;
                         self.dialog = None;
                         self.say(Level::Success, "Parametre grupları kaydedildi.");
                     }
@@ -205,7 +205,7 @@ impl App {
     }
 
     pub(crate) fn block_parameter_groups_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.block_parameter_groups else {
+        let Some(w) = &self.cad.block_parameter_groups else {
             return text("").into();
         };
         let result = prepared(w);
@@ -341,7 +341,7 @@ mod tests {
         let revision = app.document.as_ref().unwrap().model.revision();
         app.open_block_parameter_groups(id);
         assert_eq!(
-            prepared(app.block_parameter_groups.as_ref().unwrap()).unwrap(),
+            prepared(app.cad.block_parameter_groups.as_ref().unwrap()).unwrap(),
             before.blocks[0].dynamic.clone().unwrap()
         );
         let _ = app.block_parameter_groups_event(Event::Save);
@@ -360,7 +360,7 @@ mod tests {
         }
         let _ = app.block_parameter_groups_event(Event::Move(2, false));
         let _ = app.block_parameter_groups_event(Event::Save);
-        assert!(app.block_parameter_groups.is_none());
+        assert!(app.cad.block_parameter_groups.is_none());
         let doc = &mut app.document.as_mut().unwrap().model;
         let after = doc.to_snapshot_v2();
         assert_eq!(after.entities, before.entities);
@@ -401,10 +401,11 @@ mod tests {
         app.open_block_parameter_groups(id);
         let _ = app.block_parameter_groups_event(Event::Assign(0, "KANAT".into()));
         let _ = app.block_parameter_groups_event(Event::Assign(1, "kanat".into()));
-        assert!(prepared(app.block_parameter_groups.as_ref().unwrap()).is_err());
+        assert!(prepared(app.cad.block_parameter_groups.as_ref().unwrap()).is_err());
         let _ = app.block_parameter_groups_event(Event::Save);
         assert!(
-            app.block_parameter_groups
+            app.cad
+                .block_parameter_groups
                 .as_ref()
                 .unwrap()
                 .refused
@@ -438,7 +439,8 @@ mod tests {
         let after_other_change = doc.to_snapshot_v2();
         let _ = app.block_parameter_groups_event(Event::Save);
         assert!(
-            app.block_parameter_groups
+            app.cad
+                .block_parameter_groups
                 .as_ref()
                 .unwrap()
                 .refused
@@ -452,7 +454,8 @@ mod tests {
             Some(crate::document::Document::from_v2(after_other_change.clone(), None).unwrap());
         let _ = app.block_parameter_groups_event(Event::Save);
         assert!(
-            app.block_parameter_groups
+            app.cad
+                .block_parameter_groups
                 .as_ref()
                 .unwrap()
                 .refused

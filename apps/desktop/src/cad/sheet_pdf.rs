@@ -54,7 +54,7 @@ impl App {
                 let data = kentos_plot::inputs::sheet_data(
                     &doc.model,
                     unscoped.as_ref().unwrap_or(&self.spatial),
-                    &self.styles.library,
+                    &self.cad.styles.library,
                     self.selection.ids(),
                     book,
                     sheet,

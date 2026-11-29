@@ -599,7 +599,7 @@ fn the_preflight_s_coordinate_system_fix_opens_the_project_s_settings() {
 fn a_map_keeps_inside_its_frame_and_writes_the_drawing_s_text() {
     let mut app = app_with_drawing();
     app.spatial.reload(&app.document.as_ref().unwrap().model);
-    app.sheet_maps.sync(app.document.as_ref());
+    app.cad.sheet_maps.sync(app.document.as_ref());
     let doc = app.document.as_ref().unwrap();
     let b = scene::extents(doc).expect("the drawing has objects");
     let span = (b.max_x - b.min_x).max(b.max_y - b.min_y).max(1.0);
@@ -697,7 +697,7 @@ fn a_map_keeps_inside_its_frame_and_writes_the_drawing_s_text() {
 fn a_map_s_labels_are_placed_the_same_on_the_screen_and_in_the_pdf() {
     let mut app = app_with_drawing();
     app.spatial.reload(&app.document.as_ref().unwrap().model);
-    app.sheet_maps.sync(app.document.as_ref());
+    app.cad.sheet_maps.sync(app.document.as_ref());
     let doc = app.document.as_ref().unwrap();
     let b = scene::extents(doc).expect("the drawing has objects");
     let span = (b.max_x - b.min_x).max(b.max_y - b.min_y).max(1.0);
@@ -800,7 +800,7 @@ fn a_map_shows_the_drawing_from_the_drawing_pipeline_s_scene() {
         ..map
     };
     let request = MapRequest::of(&prim, size, k, false);
-    app.sheet_maps.sync(app.document.as_ref());
+    app.cad.sheet_maps.sync(app.document.as_ref());
     struct One<'a>(SheetPainter<'a>, MapRequest<'a>);
     impl canvas::Program<()> for One<'_> {
         type State = ();
@@ -837,10 +837,10 @@ fn a_map_shows_the_drawing_from_the_drawing_pipeline_s_scene() {
         "the drawing's lines are on the map: {inked} pixels"
     );
     // A changed drawing is a new revision: the stage paints its maps again.
-    let before = app.sheet_maps.revision();
-    app.sheet_maps.sync(app.document.as_ref());
+    let before = app.cad.sheet_maps.revision();
+    app.cad.sheet_maps.sync(app.document.as_ref());
     assert_eq!(
-        app.sheet_maps.revision(),
+        app.cad.sheet_maps.revision(),
         before,
         "nothing changed, nothing built"
     );

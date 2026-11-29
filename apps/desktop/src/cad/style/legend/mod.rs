@@ -28,7 +28,7 @@ use crate::command_rows::{CommandRow, command_row};
 /// The window as the shell knows it (dialogs.rs).
 pub static LEGEND: crate::dialogs::Plain =
     crate::dialogs::Plain::shown("legend", "Legend", App::legend_view).closing(|app| {
-        app.styles.legend = None;
+        app.cad.styles.legend = None;
     });
 
 /// The commands this file runs (command_rows.rs).
@@ -201,12 +201,12 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         }
-        self.styles.legend = Some(LegendWindow::default());
+        self.cad.styles.legend = Some(LegendWindow::default());
         self.show(&LEGEND);
     }
 
     pub(crate) fn legend_event(&mut self, event: Event) -> Task<Message> {
-        let Some(window) = &mut self.styles.legend else {
+        let Some(window) = &mut self.cad.styles.legend else {
             return Task::none();
         };
         match event {
@@ -220,7 +220,7 @@ impl App {
                 }
             }
             Event::Close => {
-                self.styles.legend = None;
+                self.cad.styles.legend = None;
                 self.dialog = None;
             }
             Event::Saved(outcome) => {
@@ -239,10 +239,10 @@ impl App {
 
     /// What PNG olarak kaydet draws, or why nothing: no rows, or more than a PNG holds.
     fn legend_sheet(&self) -> Option<Result<sheet::Sheet, String>> {
-        let (Some(window), Some(doc)) = (&self.styles.legend, &self.document) else {
+        let (Some(window), Some(doc)) = (&self.cad.styles.legend, &self.document) else {
             return None;
         };
-        let groups = window.groups(&doc.model, &self.styles.library);
+        let groups = window.groups(&doc.model, &self.cad.styles.library);
         let shown = window.shown(&groups);
         if shown.is_empty() {
             return Some(Err(texts::NO_ROWS.to_owned()));
@@ -260,27 +260,27 @@ impl App {
             layout,
             scales: entries.iter().map(|e| e.px_per_mm).collect(),
             symbols: entries.into_iter().map(|e| e.symbol).collect(),
-            library: self.styles.library.clone(),
-            images: self.styles.images.clone(),
+            library: self.cad.styles.library.clone(),
+            images: self.cad.styles.images.clone(),
         }))
     }
 
     /// PNG olarak kaydet: where to, then the picture drawn off the window's thread.
     fn save_legend(&mut self) -> Task<Message> {
-        if self.styles.legend.as_ref().is_none_or(|w| w.saving) {
+        if self.cad.styles.legend.as_ref().is_none_or(|w| w.saving) {
             return Task::none();
         }
         let sheet = match self.legend_sheet() {
             Some(Ok(sheet)) => sheet,
             Some(Err(why)) => {
-                if let Some(window) = &mut self.styles.legend {
+                if let Some(window) = &mut self.cad.styles.legend {
                     window.say(why, true);
                 }
                 return Task::none();
             }
             None => return Task::none(),
         };
-        if let Some(window) = &mut self.styles.legend {
+        if let Some(window) = &mut self.cad.styles.legend {
             window.saving = true;
         }
         Task::perform(

@@ -35,7 +35,7 @@ pub static XREF_ATTACH: crate::dialogs::Plain =
         .titled(|_| crate::xrefs_window::ATTACH_TITLE.to_owned())
         .answered(App::xrefs_control)
         .closing(|app| {
-            app.xrefs = Default::default();
+            app.cad.xrefs = Default::default();
         });
 
 /// The window as the shell knows it (dialogs.rs).
@@ -44,7 +44,7 @@ pub static XREFS: crate::dialogs::Plain =
         .titled(|_| crate::xrefs_window::TITLE.to_owned())
         .answered(App::xrefs_control)
         .closing(|app| {
-            app.xrefs = Default::default();
+            app.cad.xrefs = Default::default();
         });
 
 /// The windows' titles, which a trace names them by.
@@ -259,8 +259,8 @@ impl App {
             kentos_native_application::assets_check::check_in(&doc.model, &near).assets;
         others
             .extend(kentos_native_application::assets_check::check_in(&doc.model, &sources).assets);
-        self.xrefs.others = others;
-        self.xrefs.paths = doc.model.settings().xref_paths.clone();
+        self.cad.xrefs.others = others;
+        self.cad.xrefs.paths = doc.model.settings().xref_paths.clone();
     }
 
     /// Dış başvurular (`xref.manager`).
@@ -269,14 +269,15 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         }
-        self.xrefs.listed = self.xrefs_listed();
-        self.xrefs.chosen = self
+        self.cad.xrefs.listed = self.xrefs_listed();
+        self.cad.xrefs.chosen = self
+            .cad
             .xrefs
             .listed
             .as_ref()
             .filter(|l| !l.is_empty())
             .map(|_| 0);
-        self.xrefs.bind_menu = false;
+        self.cad.xrefs.bind_menu = false;
         self.xrefs_others();
         self.show(&XREFS);
     }
@@ -335,7 +336,7 @@ impl App {
         };
         match xrefs_edit::plan(&ExecutionContext::new(&mut doc.model), &input) {
             CommandResult::Completed { output, warnings } => {
-                self.xrefs.pending = Some(crate::xrefs_review_view::Pending {
+                self.cad.xrefs.pending = Some(crate::xrefs_review_view::Pending {
                     operation,
                     title,
                     output,
@@ -345,7 +346,7 @@ impl App {
             CommandResult::Failed { error }
             | CommandResult::Conflict { error }
             | CommandResult::NeedsInput { error } => {
-                self.xrefs.pending = None;
+                self.cad.xrefs.pending = None;
                 self.warn(format!("{TITLE}: {}", error.message));
             }
             _ => {}
@@ -384,9 +385,10 @@ impl App {
             };
         self.say_warnings(&warnings);
         if self.shows(&XREFS) {
-            self.xrefs.listed = self.xrefs_listed();
-            let n = self.xrefs.listed.as_ref().map_or(0, Vec::len);
-            self.xrefs.chosen = self
+            self.cad.xrefs.listed = self.xrefs_listed();
+            let n = self.cad.xrefs.listed.as_ref().map_or(0, Vec::len);
+            self.cad.xrefs.chosen = self
+                .cad
                 .xrefs
                 .chosen
                 .filter(|k| *k < n)
@@ -447,7 +449,7 @@ impl App {
     }
 
     fn attach_now(&mut self, at: Option<Vec2>) {
-        let Some(a) = self.xrefs.attach.take() else {
+        let Some(a) = self.cad.xrefs.attach.take() else {
             return;
         };
         let layer = self
@@ -494,7 +496,7 @@ impl App {
 
     /// The point Dış başvuru ekle asked for (input.rs); false when it asked none.
     pub(crate) fn xrefs_picked(&mut self, p: Option<kentos_interaction::Vec2>) -> bool {
-        if !std::mem::take(&mut self.xrefs.picking) {
+        if !std::mem::take(&mut self.cad.xrefs.picking) {
             return false;
         }
         match p {
@@ -543,8 +545,8 @@ impl App {
     /// Kaynağı aç (docs/adr/0351 §5): the chosen reference's source drawing in a tab of its own. Its edits are that
     /// file's, saved there with their own undo; this drawing takes them on Yeniden yükle.
     fn open_xref_source(&mut self) -> Task<Message> {
-        let listed = self.xrefs.listed.as_deref().unwrap_or_default();
-        let Some(x) = self.xrefs.chosen.and_then(|k| listed.get(k)).cloned() else {
+        let listed = self.cad.xrefs.listed.as_deref().unwrap_or_default();
+        let Some(x) = self.cad.xrefs.chosen.and_then(|k| listed.get(k)).cloned() else {
             return Task::none();
         };
         if x.page.is_some() {
@@ -605,8 +607,8 @@ impl App {
     }
 
     fn chosen_name(&self) -> Option<String> {
-        let listed = self.xrefs.listed.as_ref()?;
-        listed.get(self.xrefs.chosen?).map(|x| x.name.clone())
+        let listed = self.cad.xrefs.listed.as_ref()?;
+        listed.get(self.cad.xrefs.chosen?).map(|x| x.name.clone())
     }
 
     pub(crate) fn xrefs_event(&mut self, event: Event) -> Task<Message> {
@@ -618,7 +620,7 @@ impl App {
                     .map_or_else(String::new, |s| s.to_string_lossy().into_owned());
                 // A PDF is an underlay of one of its pages (docs/adr/0351 §2).
                 let pdf = std::fs::read(&path).is_ok_and(|b| kentos_formats::pdf::is_pdf(&b));
-                self.xrefs.attach = Some(Attach {
+                self.cad.xrefs.attach = Some(Attach {
                     path,
                     name,
                     mode: Mode::Attach,
@@ -638,19 +640,24 @@ impl App {
                 }
             }
             Event::Candidate(k) => {
-                let listed = self.xrefs.listed.as_deref().unwrap_or_default();
-                let picked = self.xrefs.chosen.and_then(|c| listed.get(c)).and_then(|x| {
-                    x.candidates
-                        .get(k)
-                        .map(|c| (x.name.clone(), c.path.clone()))
-                });
+                let listed = self.cad.xrefs.listed.as_deref().unwrap_or_default();
+                let picked = self
+                    .cad
+                    .xrefs
+                    .chosen
+                    .and_then(|c| listed.get(c))
+                    .and_then(|x| {
+                        x.candidates
+                            .get(k)
+                            .map(|c| (x.name.clone(), c.path.clone()))
+                    });
                 if let Some((name, path)) = picked {
                     let title = format!("Yolu değiştir: {name} → {}", file_name(Path::new(&path)));
                     self.xref_preview(XrefsOperation::Repath { name, path }, title);
                 }
             }
             Event::Apply => {
-                if let Some(p) = self.xrefs.pending.take()
+                if let Some(p) = self.cad.xrefs.pending.take()
                     && let Some(done) = self.xref_run_with(p.operation, true)
                 {
                     let changed = done
@@ -666,7 +673,7 @@ impl App {
                     );
                 }
             }
-            Event::Discard => self.xrefs.pending = None,
+            Event::Discard => self.cad.xrefs.pending = None,
             Event::ResetLayers => {
                 if let Some(name) = self.chosen_name()
                     && let Some(done) = self.xref_run(XrefsOperation::ResetLayers { name })
@@ -686,27 +693,27 @@ impl App {
                 }
             }
             Event::Name(t) => {
-                if let Some(a) = self.xrefs.attach.as_mut() {
+                if let Some(a) = self.cad.xrefs.attach.as_mut() {
                     a.name = t;
                 }
             }
             Event::Mode(m) => {
-                if let Some(a) = self.xrefs.attach.as_mut() {
+                if let Some(a) = self.cad.xrefs.attach.as_mut() {
                     a.mode = m;
                 }
             }
             Event::Scale(v) => {
-                if let Some(a) = self.xrefs.attach.as_mut() {
+                if let Some(a) = self.cad.xrefs.attach.as_mut() {
                     a.scale = v;
                 }
             }
             Event::Rotation(v) => {
-                if let Some(a) = self.xrefs.attach.as_mut() {
+                if let Some(a) = self.cad.xrefs.attach.as_mut() {
                     a.rotation = v;
                 }
             }
             Event::Page(v) => {
-                if let Some(a) = self.xrefs.attach.as_mut().filter(|a| a.page.is_some()) {
+                if let Some(a) = self.cad.xrefs.attach.as_mut().filter(|a| a.page.is_some()) {
                     a.page = Some(v.round().clamp(1.0, f64::from(u32::MAX)) as u32);
                 }
             }
@@ -722,7 +729,7 @@ impl App {
             }
             Event::OnScreen => {
                 self.dialog = None;
-                self.xrefs.picking = true;
+                self.cad.xrefs.picking = true;
                 self.say(Level::Command, ATTACH_TITLE.to_owned());
                 self.field = None;
                 self.snap = None;
@@ -733,13 +740,13 @@ impl App {
                 self.with_tool(|s, cx| s.activate(cx));
             }
             Event::CancelAttach => {
-                self.xrefs.attach = None;
+                self.cad.xrefs.attach = None;
                 self.dialog = None;
             }
             Event::Choose(k) => {
-                self.xrefs.chosen = Some(k);
-                self.xrefs.bind_menu = false;
-                self.xrefs.pending = None;
+                self.cad.xrefs.chosen = Some(k);
+                self.cad.xrefs.bind_menu = false;
+                self.cad.xrefs.pending = None;
             }
             Event::Reload => {
                 // Previewed first (docs/adr/1060 §4): Uygula writes it.
@@ -769,9 +776,9 @@ impl App {
                     );
                 }
             }
-            Event::BindMenu => self.xrefs.bind_menu = !self.xrefs.bind_menu,
+            Event::BindMenu => self.cad.xrefs.bind_menu = !self.cad.xrefs.bind_menu,
             Event::Bind(mode) => {
-                self.xrefs.bind_menu = false;
+                self.cad.xrefs.bind_menu = false;
                 if let Some(name) = self.chosen_name()
                     && let Some(done) = self.xref_run(XrefsOperation::Bind { name, mode })
                 {
@@ -806,22 +813,22 @@ impl App {
                     |folder| msg(Event::PathPicked(folder)),
                 );
             }
-            Event::Section(s) => self.xrefs.section = s,
+            Event::Section(s) => self.cad.xrefs.section = s,
             Event::PathPicked(None) => {}
             Event::PathPicked(Some(folder)) => {
-                let mut paths = self.xrefs.paths.clone();
+                let mut paths = self.cad.xrefs.paths.clone();
                 paths.push(folder.display().to_string());
                 self.xrefs_paths(paths);
             }
             Event::RemovePath(k) => {
-                let mut paths = self.xrefs.paths.clone();
+                let mut paths = self.cad.xrefs.paths.clone();
                 if k < paths.len() {
                     paths.remove(k);
                     self.xrefs_paths(paths);
                 }
             }
             Event::Close => {
-                self.xrefs = State::default();
+                self.cad.xrefs = State::default();
                 self.dialog = None;
             }
         }
@@ -829,8 +836,8 @@ impl App {
     }
 
     pub(crate) fn xrefs_view(&self) -> Element<'_, Message> {
-        let listed = self.xrefs.listed.as_deref().unwrap_or_default();
-        let chosen = self.xrefs.chosen.and_then(|k| listed.get(k));
+        let listed = self.cad.xrefs.listed.as_deref().unwrap_or_default();
+        let chosen = self.cad.xrefs.chosen.and_then(|k| listed.get(k));
         let counts = |s: XrefState| listed.iter().filter(|x| x.state == s).count();
         let line = if listed.is_empty() {
             words::text_line(
@@ -935,7 +942,7 @@ impl App {
                     .on_press(msg(Event::Choose(k)))
                     .padding([6, 10])
                     .width(Fill)
-                    .style(style::button::row(self.xrefs.chosen == Some(k))),
+                    .style(style::button::row(self.cad.xrefs.chosen == Some(k))),
             );
         }
         let top = chosen.is_some_and(|x| x.parent.is_none());
@@ -949,7 +956,7 @@ impl App {
             .push(words::secondary(OPEN_SOURCE, on(Event::OpenSource)))
             .push(words::secondary(RESET_LAYERS, on(Event::ResetLayers)))
             .push(words::secondary(
-                if self.xrefs.bind_menu {
+                if self.cad.xrefs.bind_menu {
                     "Bağla ▴"
                 } else {
                     "Bağla ▾"
@@ -959,12 +966,12 @@ impl App {
         if chosen.is_some_and(|x| x.parent.is_some()) {
             actions = actions.push(label::caption("İç içe olanı onu getiren değiştirir."));
         }
-        let sections = Segmented::new(SECTIONS, self.xrefs.section, |s| msg(Event::Section(s)));
+        let sections = Segmented::new(SECTIONS, self.cad.xrefs.section, |s| msg(Event::Section(s)));
         let mut body = Column::new().spacing(12).push(sections);
-        match self.xrefs.section {
+        match self.cad.xrefs.section {
             Section::References => {
                 // The list shorter when the review below it shows (the window fits 1100 × 650).
-                let below: Option<Element<'_, Message>> = match (&self.xrefs.pending, chosen) {
+                let below: Option<Element<'_, Message>> = match (&self.cad.xrefs.pending, chosen) {
                     (Some(p), _) => Some(self.xref_pending_view(p)),
                     (None, Some(x)) => Some(self.xref_detail_view(x)),
                     (None, None) => None,
@@ -1009,7 +1016,7 @@ impl App {
             Section::Paths => body = body.push(self.xref_paths_view()),
             Section::Others => body = body.push(self.xref_others_view()),
         }
-        if self.xrefs.bind_menu && top && self.xrefs.section == Section::References {
+        if self.cad.xrefs.bind_menu && top && self.cad.xrefs.section == Section::References {
             body = body.push(
                 container(
                     Column::new()
@@ -1044,10 +1051,10 @@ impl App {
             "Kaynak kayıtlı yolunda ve açık çizimin klasöründeki göreli yolunda yoksa bu klasörlerde, sırasıyla aranır: önce göreli yoluyla, sonra dosyanın adıyla. Göreli klasör projenin dosyasının klasöründendir. Arama yolları projenin ayarıdır.",
         );
         let mut list = Column::new().spacing(4);
-        if self.xrefs.paths.is_empty() {
+        if self.cad.xrefs.paths.is_empty() {
             list = list.push(label::caption("Arama yolu yok."));
         }
-        for (k, p) in self.xrefs.paths.iter().enumerate() {
+        for (k, p) in self.cad.xrefs.paths.iter().enumerate() {
             list = list.push(
                 container(
                     row![
@@ -1080,7 +1087,7 @@ impl App {
 
     /// Diğer bağlı dosyalar: the drawing's pictures, rasters, point clouds, tables, attachments and sources, read-only.
     fn xref_others_view(&self) -> Element<'_, Message> {
-        let others = &self.xrefs.others;
+        let others = &self.cad.xrefs.others;
         let bad = others
             .iter()
             .filter(|a| matches!(a.state, AssetState::Missing | AssetState::Changed))
@@ -1158,7 +1165,7 @@ impl App {
     }
 
     pub(crate) fn xref_attach_view(&self) -> Element<'_, Message> {
-        let Some(a) = &self.xrefs.attach else {
+        let Some(a) = &self.cad.xrefs.attach else {
             return iced::widget::text("").into();
         };
         let line = words::text_line(
@@ -1255,7 +1262,7 @@ impl App {
             Control::Press(BIND_INSERT) => Some(msg(Event::Bind(XrefBindMode::Insert))),
             Control::Press(IN_PLACE) => Some(msg(Event::InPlace)),
             Control::Press(ON_SCREEN) => Some(msg(Event::OnScreen)),
-            Control::Press(CANCEL) if self.xrefs.pending.is_some() => Some(msg(Event::Discard)),
+            Control::Press(CANCEL) if self.cad.xrefs.pending.is_some() => Some(msg(Event::Discard)),
             Control::Press(CANCEL) => Some(msg(Event::CancelAttach)),
             Control::Press(crate::xrefs_review_view::APPLY) => Some(msg(Event::Apply)),
             Control::Press(RESET_LAYERS) => Some(msg(Event::ResetLayers)),

@@ -560,8 +560,6 @@ pub struct App {
     /// The contextual tab the selection opens, kept by the selection's and
     /// the drawing's change counts (docs/adr/0622 §4): the view asks it often.
     pub(crate) selection_tab_cache: std::cell::Cell<Option<crate::modes::SelectionTab>>,
-    /// The selection's roles in the project (docs/adr/2480): what the contextual tabs' role panels ask.
-    pub(crate) selection_roles: crate::selection_roles::RolesCache,
     /// The selection's change count the ribbon last followed: a new
     /// selection brings its tab to the front, none takes it away.
     pub(crate) ribbon_follows: Option<(u64, u64)>,
@@ -582,8 +580,6 @@ pub struct App {
     pub(crate) renaming: Option<(String, String)>,
     /// The tree's last row press and when: a second one soon is a double click.
     pub(crate) last_layer_press: Option<(String, Instant)>,
-    /// Süzgeç ▾'s properties over the layer tree (layer_tree.rs, docs/adr/0311 §4).
-    pub(crate) layer_props: crate::layer_tree::LayerProps,
     /// Katman ara's text (layer_tree.rs).
     pub(crate) layer_query: String,
     /// Komut ara's text, and the command whose ribbon place is outlined
@@ -597,21 +593,10 @@ pub struct App {
     pub(crate) layers_keyboard: bool,
     /// The row the tree's keys chose, kept in view.
     pub(crate) layer_reveal: Option<String>,
-    /// The menu open over the drawing (drawing_menus.rs).
-    pub(crate) drawing_menu: Option<crate::drawing_menus::Open>,
     /// The one-shot snap and the command it was chosen in.
     pub(crate) snap_once: Option<(kentos_interaction::SnapKind, &'static str)>,
-    /// The text field over the drawing (text_field.rs) and what it asks of the
-    /// next task: the keyboard, its text chosen, the keyboard back.
-    pub(crate) text_field: Option<crate::text_field::Open>,
     pub(crate) text_field_focus: bool,
-    /// The paragraph editor over the drawing (paragraph_editor.rs) and whether it wants the keyboard.
-    pub(crate) paragraph: Option<crate::paragraph_editor::Open>,
     pub(crate) paragraph_focus: bool,
-    /// The block windows (blocks.rs, docs/adr/0144).
-    pub(crate) blocks: crate::blocks::Blocks,
-    /// The Bloklar panel (blocks_panel.rs).
-    pub(crate) blocks_panel: crate::blocks_panel::PanelState,
     pub(crate) navigator: crate::navigator::PanelState,
     /// The bound standards' tool palettes (docs/adr/1014).
     pub(crate) office_palettes: crate::office_palettes::OfficePalettes,
@@ -622,18 +607,6 @@ pub struct App {
     pub db_store: &'static kentos_postgis::connections::ConnectionStore,
     /// The connection PostGIS'e bağlan listed last, chosen when it opens again.
     pub(crate) postgis_last: Option<String>,
-    /// Blok öznitelikleri's window, while it is open or away for a point (block_attributes.rs).
-    pub(crate) block_attributes: Option<crate::block_attributes::Window>,
-    pub(crate) block_card: Option<crate::block_card::Window>,
-    pub(crate) block_parameter_groups: Option<crate::block_parameter_groups::Window>,
-    pub(crate) block_type_values: Option<crate::block_type_values::Window>,
-    pub(crate) block_schedule: Option<crate::block_schedule::Window>,
-    /// Bul ve değiştir's window, while it is open (find_replace.rs).
-    pub(crate) find_replace: Option<crate::find_replace::Window>,
-    /// Alan ekle, Numarala and Yazı denetimi (text_tools.rs, docs/adr/0325 §4).
-    pub(crate) text_tools: crate::text_tools::TextTools,
-    /// Kol ekle, Kol sil, Hizala and Kılavuz stilleri (leader_tools.rs, docs/adr/0326 §5).
-    pub(crate) leader_tools: crate::leader_tools::LeaderTools,
     /// What a tool asked the host to do once the update is over (asked.rs): file dialogs, values read off the
     /// thread, the network tools' questions, commands to run.
     pub asked: crate::asked::Asked,
@@ -642,20 +615,8 @@ pub struct App {
     /// Öznitelikler's closed sections, by id, while the app runs (the web's `collapsed`).
     pub(crate) props_closed: std::collections::HashSet<&'static str>,
     pub(crate) props_groups_closed: std::collections::HashSet<String>,
-    /// Öznitelikler for a selection of several objects, as last worked out (properties/).
-    pub(crate) properties_cache: crate::properties::PanelCache,
-    pub(crate) properties_scope: crate::properties::InspectScope,
-    /// The bottom panel's Arama tab: its choices and rows, and the place it marked (search/, docs/adr/0178).
-    pub(crate) search: crate::search::SearchPanel,
-    pub(crate) cad_inspection: crate::cad_inspection::Panel,
-    /// Köşe tablosu's rows selected and cell edited (vertices/, docs/adr/0172).
-    pub vertices: crate::vertices::VertexPanel,
-    /// The labels the view shows, as last asked of the geometry store (labels.rs).
-    pub(crate) label_spots: crate::labels::Spots,
     /// What the drawing area's overlays send its renderer (shell/gpu_frame.rs, plan/render.md RM-14).
     pub gpu_layers: crate::gpu_frame::GpuLayers,
-    /// Görünümü böl's other view (split_view.rs, docs/adr/0285 §3); none with one view.
-    pub(crate) split: Option<crate::split_view::Split>,
     /// The map services' labels and credits for the view, as last worked out (services/overlay.rs).
     pub(crate) service_marks: crate::services::overlay::Kept,
     /// Whether the services' credits card is open (services/app.rs).
@@ -673,8 +634,6 @@ pub struct App {
     /// The log (message_log.rs): every line said, 500 at most, with its time
     /// and level; the bottom panel lists it, the status bar shows its newest.
     pub log: crate::log_plan::Log,
-    /// The commands' calls Komut geçmişi lists beside the log (history/, docs/adr/0284).
-    pub(crate) history: crate::history::History,
     /// What was typed in the command line: its ↑ brings them back.
     pub(crate) typed: Vec<Entry>,
     /// What the log's views follow: the status bar's message, the list's end.
@@ -717,22 +676,17 @@ pub struct App {
     /// The geometry store kept in step with the open drawing: what a click
     /// picks, a box selects and a point snaps to (docs/adr/0029).
     pub spatial: Spatial,
-    /// The style library and the styled drawing's pictures (style/, docs/adr/0090).
-    pub styles: crate::style::Styles,
     /// What the drawing tools remember between runs for as long as the app
     /// lives: the last circle radius, the rectangle's rotation and corners, the
     /// regular polygon's sides (the web's static tool fields, docs/adr/0032).
     pub memory: Memory,
     /// The selected objects and the hovered one (session state, not the drawing's).
     pub selection: Selection,
-    pub(crate) scene_browse: Option<crate::scene_browse::Browse>,
     /// What Kes and Panoya kopyala put aside for Yapıştır (session state: it
     /// outlives the drawing on screen; clipboard.rs, docs/adr/0056).
     pub clipboard: Clipboard,
     /// The object snap under the pointer while a tool snaps: its marker.
     pub snap: Option<SnapHit>,
-    /// Tab's steps through the snap candidates where the pointer stands (docs/adr/0271).
-    pub(crate) snap_cycle: Option<crate::snap_cycle::SnapCycle>,
     /// The point the tools got for the cursor, beside the world point under
     /// it then: the snap's or the tracking lock's when there is one. The
     /// status bar shows it while the cursor is still there (the web's
@@ -755,8 +709,6 @@ pub struct App {
     pub command_bar: bool,
     /// The rollover card shows (`drafting.hoverInfo`, hover_card.rs).
     pub hover_info: bool,
-    /// The crosshair's arms (`appearance.crosshair`, marks.rs).
-    pub crosshair: crate::marks::CrosshairSize,
     /// The middle button pans the drawing: no crosshair meanwhile (input.rs).
     pub panning: bool,
     /// The views left by navigating, for Önceki and Sonraki görünüm; session
@@ -788,8 +740,6 @@ pub struct App {
     /// The digitizing locks (docs/adr/0166): what holds the next point; the
     /// session's, the tools see them in their context.
     pub locks: kentos_interaction::LockState,
-    /// The UCSs Önceki gives back (ucs.rs, docs/adr/0261 §1).
-    pub(crate) ucs_history: crate::ucs::UcsHistory,
     /// Kat görünümü (active_level.rs, docs/adr/0715): which levels the plan shows, the session's.
     pub level_view: kentos_interaction::level_view::LevelView,
     /// The last template started, for Son komutu yinele; none once another
@@ -799,38 +749,16 @@ pub struct App {
     /// its id: its series goes on from run to run in the drawing (docs/adr/0176
     /// §3b), and a group's members take theirs from it (§5).
     pub(crate) template_names: std::collections::HashMap<String, String>,
-    /// Çizim standardı's window (drawing_standard.rs, docs/adr/0312 §7).
-    pub(crate) drawing_standard: Option<crate::drawing_standard::Window>,
     pub(crate) review_window: Option<crate::review_window::Window>,
     pub(crate) standard_install: Option<crate::standard_install::Window>,
-    /// Çizgi tipleri's window (line_types_window.rs, docs/adr/0313 §7).
-    pub(crate) line_types_window: Option<crate::line_types_window::Window>,
-    /// Parametreler's window (parameters_window.rs, docs/adr/0338 §1).
-    pub(crate) parameters_window: Option<crate::parameters_window::Window>,
-    /// The constraints' marks over the drawing (constraint_view.rs, docs/adr/0338 §1).
-    pub(crate) constraint_view: crate::constraint_view::ConstraintView,
-    /// Tarama desenleri's window (hatch_patterns_window.rs, docs/adr/0331 §1).
-    pub(crate) hatch_patterns_window: Option<crate::hatch_patterns_window::Window>,
-    /// Değişikliğin etkisi's window (style_impact.rs, docs/adr/0314 §4).
-    pub(crate) style_impact: Option<crate::style_impact::Window>,
-    /// Blok düzenleyici, while it is open (block_editor.rs, docs/adr/0316 §1).
-    pub(crate) block_editor: Option<crate::block_editor::BlockEditor>,
     /// The drawings set aside in their tabs (doc_tabs.rs, docs/adr/0351 §3).
     pub doc_tabs: crate::doc_tabs::DocTabs,
-    /// Kırp's frames shown on the screen (clip_frames.rs, docs/adr/0351 §1).
-    pub(crate) clip_frames: crate::clip_frames::ClipFrames,
     /// Bilgi's card: the object it shows and the drawing's point it was clicked at (info_card.rs).
     pub(crate) info_card: Option<(kentos_domain::Slot, kentos_interaction::Vec2)>,
-    /// The attachments' photos decoded for the shell, each once (photo_view.rs).
-    pub(crate) photos: crate::photo_view::Photos,
     /// The photo viewer (attachments.rs).
     pub(crate) photo_viewer: Option<crate::attachments::Viewer>,
     /// Adres ekle and Eki düzenle (attachments.rs).
     pub(crate) attachment_form: Option<crate::attachments::Form>,
-    /// Katman durumları's window (layer_states.rs, docs/adr/0177 §4).
-    pub(crate) layer_states_window: Option<crate::layer_states::Window>,
-    /// Görünümler's window (views.rs, docs/adr/0285 §1).
-    pub(crate) views_window: Option<crate::views::Window>,
     pub(crate) form_clipboard:
         Option<(kentos_commands::FormItem, Vec<kentos_commands::LayerField>)>,
     /// Kırmızı kot önerisi (propose_window.rs, plan/road.md Y25).
@@ -845,46 +773,17 @@ pub struct App {
     pub(crate) form_on_create: Option<kentos_domain::Slot>,
     /// Aç's file, chosen before the drawing on screen is left for it (docs/adr/9347); dropped when the leaving is not.
     pub(crate) open_after_leave: Option<PathBuf>,
-    /// Yazı stilleri or Ölçü stilleri (annotation_styles.rs, docs/adr/0183 §5).
-    pub(crate) annotation_styles: Option<crate::annotation_styles::Window>,
-    /// Tablo stilleri (table_style_window.rs, docs/adr/1127 §4).
-    pub(crate) table_style_window: Option<crate::table_style_window::Window>,
-    pub(crate) sheet_set: Option<crate::sheet_set::Window>,
-    /// Dış başvurular and Dış başvuru ekle (xrefs_window.rs, docs/adr/0348 §5).
-    pub(crate) xrefs: crate::xrefs_window::State,
     pub(crate) clean_report: crate::clean_report_window::State,
     /// What opening each DWG, DXF or NCZ drawing reported, by its session (open_report_window.rs, UR-014).
     pub(crate) open_reports: std::collections::HashMap<u64, crate::open_report_window::OpenReport>,
     pub(crate) exchange_check: crate::exchange_check_window::State,
     pub(crate) catalog_report: crate::catalog_report_window::State,
-    /// The loaded references' files followed, and the card of a changed one (xrefs_watch.rs, docs/adr/0349 §3).
-    pub(crate) xref_watch: crate::xrefs_watch::Watch,
-    /// Kullanılmayanları temizle's window (layer_purge.rs, docs/adr/0177 §5).
-    pub(crate) layer_purge: Option<crate::layer_purge::Window>,
-    /// Başka çizimden al's window (drawing_exchange.rs, docs/adr/0193 §2).
-    pub(crate) take_from: Option<crate::drawing_exchange::Window>,
-    /// Katman listesi's window (layer_list.rs, docs/adr/0177 §6).
-    pub(crate) layer_list: Option<crate::layer_list::Window>,
     /// Ölçek yaz…'s typed scale while its window is open (annotation_scale.rs, docs/adr/0205 §4).
     pub(crate) plot_scale_field: Option<String>,
-    /// Tablo ekle's choices, kept while the app runs (tables/insert.rs, docs/adr/0184).
-    pub(crate) table_insert: crate::tables::insert::Insert,
-    /// Tabloyu düzenle's window (tables/editor.rs).
-    pub(crate) table_editor: Option<crate::tables::editor::Editor>,
     /// Çizimden seç: the window stepped aside and the selection before the pick (window_pick.rs, docs/adr/8006).
     pub(crate) window_pick: Option<(Dialog, Vec<kentos_domain::Slot>)>,
-    /// Veri çıkarımı's recipe, kept while the program runs (docs/adr/1030 §8).
-    pub(crate) extract: Option<crate::tables::extract::Extract>,
-    /// Detay paftaları' window (docs/adr/1112).
-    pub(crate) sheet_details: Option<crate::sheet_details_window::DetailSet>,
-    /// Baskı stili tablosu's window (docs/adr/1130).
-    pub(crate) plot_styles: Option<crate::plot_styles_window::PlotStyles>,
-    /// Tabloyu güncelle waiting for its files (tables/update.rs).
-    pub(crate) table_update: Option<crate::tables::update::Run>,
     /// Genel bakış and Büyüteç's session state (navigation_cards.rs, docs/adr/0181).
     pub(crate) navigation: crate::navigation_cards::Navigation,
-    /// The label spots the magnifier's window drew last (view.rs `lens_view`).
-    pub(crate) lens_spots: crate::labels::Spots,
     /// Cihaza gönder's last format, kept for the session (exchange/field_send.rs).
     pub(crate) field_send_format: usize,
     /// The mode the Çakışma cell's click turns on again: the last that avoided overlap.
@@ -974,13 +873,10 @@ pub struct App {
     pub(crate) server_health: Option<Result<kentos_commands::Health, String>>,
     // Sheet layouts (sheets.rs, docs/sheet/design.md §11).
     pub sheets: kentos_sheet_ui::Designer,
-    pub(crate) sheet_maps: crate::sheets::SheetMaps,
     /// The contextual Pafta tab is open (a sheet is in front).
     pub(crate) sheet_tab: bool,
     /// Where the books are kept; none in tests and snapshots.
     pub sheet_store: Option<kentos_sheet_ui::Store>,
-    /// The open project's book as the designer shows it (docs/adr/0251; sheets.rs `follow_sheets`).
-    pub(crate) sheet_book: crate::sheet_book::BookLink,
     pub(crate) sheet_session: Option<u64>,
     pub(crate) sheet_generation: Option<(u64, u64)>,
     pub(crate) sheet_attributes: std::cell::Cell<bool>,
@@ -991,8 +887,6 @@ pub struct App {
     /// session and generation they were read at: read again only when the drawing changes.
     pub(crate) sheet_drawing_variables:
         std::cell::RefCell<(Option<(u64, u64)>, Vec<kentos_sheet::model::Variable>)>,
-    /// The sheet templates' cloud library (sheet_library.rs, docs/sheet/design.md §13).
-    pub(crate) sheet_library: crate::sheet_library::SheetLibrary,
     /// What the sheet mode's tables, coordinate lists and legends were last given for (sheet_inputs.rs).
     pub(crate) sheet_data_key: Option<u64>,
     /// The window's notices in its corner (toasts.rs): a save that closed its window, a copy.
@@ -1002,12 +896,6 @@ pub struct App {
     pub program: Option<kentos_launch::Module>,
     /// Starts the program a file belongs to (program.rs); a test puts one of its own here.
     pub hand_over: fn(kentos_launch::Module, &std::path::Path) -> Result<String, String>,
-    /// The disciplines' own windows and panels (docs/adr/8054 §6): each module keeps its state in its
-    /// `state.rs`, so a new window of one leaves this struct as it is.
-    /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).
-    pub terrain_work: crate::terrain_work::TerrainWorkState,
-    /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).
-    pub template_work: crate::template_work::TemplateWorkState,
     /// Etkin kat (active_level.rs, docs/adr/0715): the level drawn on, every module's that has levels.
     pub active_level: crate::active_level::Chosen,
     /// The device's NTv2 grid library and the grids looked for (grids.rs, docs/adr/0168 §4).
@@ -1017,6 +905,8 @@ pub struct App {
     /// The states of the shell's own windows (dialogs.rs), each as its window keeps it.
     pub dialogs: crate::dialogs::DialogStates,
     pub gis: crate::gis::GisUiState,
+    /// The CAD layer's windows and panels (cad/state.rs, plan/bakim.md BK-31), as `gis` holds the GIS layer's.
+    pub cad: crate::cad::CadState,
 }
 
 impl App {

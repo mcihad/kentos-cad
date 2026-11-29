@@ -45,7 +45,7 @@ impl App {
                 u.angle,
             )
         });
-        let h = &mut self.ucs_history;
+        let h = &mut self.cad.ucs_history;
         match h.seen {
             Some((session, before)) if session == now.0 => {
                 if before != now.1 {
@@ -73,17 +73,17 @@ impl App {
 
     /// Önceki: the UCS before this one, from the session's history.
     pub(crate) fn ucs_previous(&mut self) {
-        let Some(before) = self.ucs_history.previous.pop() else {
+        let Some(before) = self.cad.ucs_history.previous.pop() else {
             self.warn("Önceki UCS yok: bu oturumda UCS değişmedi.");
             return;
         };
-        self.ucs_history.going_back = true;
+        self.cad.ucs_history.going_back = true;
         self.set_ucs(UcsTo::Frame {
             origin: before.origin,
             angle: before.angle,
         });
         self.follow_ucs();
-        self.ucs_history.going_back = false;
+        self.cad.ucs_history.going_back = false;
     }
 
     /// Runs `cad.ucs.set` and says where the axes are now.

@@ -98,7 +98,7 @@ impl App {
                 // Read-only: plan writes nothing.
                 match styles_impact::plan(&ExecutionContext::new(&mut doc.model), &input) {
                     CommandResult::Completed { output, .. } => {
-                        self.style_impact = Some(Window {
+                        self.cad.style_impact = Some(Window {
                             target,
                             impact: output,
                         });
@@ -111,7 +111,7 @@ impl App {
                 }
             }
             Event::Choose => {
-                let Some(w) = &self.style_impact else {
+                let Some(w) = &self.cad.style_impact else {
                     return Task::none();
                 };
                 let Some(doc) = &self.document else {
@@ -127,11 +127,11 @@ impl App {
                 let n = slots.len();
                 self.selection.set(slots);
                 self.say(Level::Info, format!("{n} nesne seçildi."));
-                self.style_impact = None;
+                self.cad.style_impact = None;
                 self.dialog = None;
             }
             Event::Close => {
-                self.style_impact = None;
+                self.cad.style_impact = None;
                 self.dialog = None;
             }
         }
@@ -139,7 +139,7 @@ impl App {
     }
 
     pub(crate) fn style_impact_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.style_impact else {
+        let Some(w) = &self.cad.style_impact else {
             return text("").into();
         };
         let i = &w.impact;
@@ -233,7 +233,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        if self.style_impact.is_none() {
+        if self.cad.style_impact.is_none() {
             return Err(format!("{IMPACT_TITLE} penceresi açık değil"));
         }
         Ok(match control {

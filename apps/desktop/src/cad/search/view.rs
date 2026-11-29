@@ -89,7 +89,7 @@ impl App {
         };
         let rows = self.data_rows(doc);
         let format = kentos_interaction::Format::of(doc.settings());
-        let panel = &self.search;
+        let panel = &self.cad.search;
         let place = self.data_place();
         let mark = self.data_mark_label();
 
@@ -214,7 +214,7 @@ impl App {
     /// fields asked for and the options (a narrow panel takes the options to
     /// a third line rather than cut them, as the web's bar wraps).
     fn data_bar<'a>(&'a self, rows: &Results) -> Element<'a, Message> {
-        let panel = &self.search;
+        let panel = &self.cad.search;
         let some = !self.selection.is_empty();
         // The words: as wide as their place, the box's own width ran under Katman.
         // The coordinate order is the open drawing's type's (Y,X, X,Y in a CAD project).

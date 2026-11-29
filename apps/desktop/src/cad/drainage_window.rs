@@ -192,7 +192,7 @@ impl App {
         if let Some(p) = chosen_point(self) {
             fields[0] = format!("{},{}", trimmed(p[0]), trimmed(p[1]));
         }
-        self.terrain_work.drainage_window = Some(Box::new(Window {
+        self.cad.terrain_work.drainage_window = Some(Box::new(Window {
             surface: Some(surface),
             culvert: None,
             fields,
@@ -207,7 +207,7 @@ impl App {
 
     fn preview_drainage(&mut self) {
         let Some(doc) = &self.document else { return };
-        let Some(w) = self.terrain_work.drainage_window.as_mut() else {
+        let Some(w) = self.cad.terrain_work.drainage_window.as_mut() else {
             return;
         };
         let (preview, warnings) = match w
@@ -223,7 +223,7 @@ impl App {
 
     pub(crate) fn drainage_event(&mut self, event: Event) -> Task<Message> {
         let picked = chosen_point(self);
-        let Some(w) = self.terrain_work.drainage_window.as_mut() else {
+        let Some(w) = self.cad.terrain_work.drainage_window.as_mut() else {
             return Task::none();
         };
         match event {
@@ -244,12 +244,12 @@ impl App {
             }
             Event::Draw => return self.draw_drainage(),
             Event::Close => {
-                self.terrain_work.drainage_window = None;
+                self.cad.terrain_work.drainage_window = None;
                 self.dialog = None;
                 return Task::none();
             }
         }
-        if let Some(w) = self.terrain_work.drainage_window.as_mut() {
+        if let Some(w) = self.cad.terrain_work.drainage_window.as_mut() {
             w.preview = None;
             w.warnings.clear();
         }
@@ -257,7 +257,7 @@ impl App {
     }
 
     fn draw_drainage(&mut self) -> Task<Message> {
-        let Some(w) = self.terrain_work.drainage_window.as_ref() else {
+        let Some(w) = self.cad.terrain_work.drainage_window.as_ref() else {
             return Task::none();
         };
         let (query, Some(layer)) = (w.query(), w.layer.clone()) else {
@@ -286,14 +286,14 @@ impl App {
                 Level::Success,
                 format!("Drenaj planda, {} nesne.", out.uids.len()),
             );
-            self.terrain_work.drainage_window = None;
+            self.cad.terrain_work.drainage_window = None;
             self.dialog = None;
         }
         Task::none()
     }
 
     pub(crate) fn drainage_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.terrain_work.drainage_window else {
+        let Some(w) = &self.cad.terrain_work.drainage_window else {
             return iced::widget::text("").into();
         };
         let muted = |t: &Theme| iced::widget::text::Style {
@@ -461,7 +461,7 @@ impl App {
     }
 
     pub(crate) fn drainage_control(&self, control: Control<'_>) -> Result<Option<Message>, String> {
-        if self.terrain_work.drainage_window.is_none() {
+        if self.cad.terrain_work.drainage_window.is_none() {
             return Err(format!("{TITLE} penceresi açık değil"));
         }
         Ok(match control {

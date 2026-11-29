@@ -144,13 +144,14 @@ impl App {
     /// The PNG's bytes: the drawing's plain SVG drawn at its pixel size, its DPI recorded.
     fn export_png(&self, st: &ExportDialog) -> Result<Vec<u8>, String> {
         let ed = self
+            .cad
             .styles
             .svg_editor
             .as_ref()
             .ok_or("Düzenleyici kapalı.")?;
         let (w, h) = px(ed, st);
         let svg = text(ed, st, true, false);
-        let images = &self.styles.images;
+        let images = &self.cad.styles.images;
         let glyphs = |t: &str, f: Option<&str>, weight: f64, italic: bool| {
             kentos_native_style::picture::ImageSource::text(&**images, t, f, weight, italic)
         };
@@ -181,7 +182,7 @@ impl App {
 
     /// Kaydet…: the file's place is asked, then it is written.
     pub(crate) fn svgedit_export_save(&mut self) -> Task<Message> {
-        let Some(ed) = self.styles.svg_editor.as_ref() else {
+        let Some(ed) = self.cad.styles.svg_editor.as_ref() else {
             return Task::none();
         };
         let Some(FileDialog::Export(st)) = &ed.files.dialog else {
@@ -193,7 +194,7 @@ impl App {
             match self.export_png(&st) {
                 Ok(b) => b,
                 Err(e) => {
-                    if let Some(ed) = self.styles.svg_editor.as_mut() {
+                    if let Some(ed) = self.cad.styles.svg_editor.as_mut() {
                         ed.warn(format!("Dışa aktarılamadı: {e}"));
                     }
                     return Task::none();
@@ -202,7 +203,7 @@ impl App {
         } else {
             text(ed, &st, st.format == Format::Plain, true).into_bytes()
         };
-        if let Some(ed) = self.styles.svg_editor.as_mut() {
+        if let Some(ed) = self.cad.styles.svg_editor.as_mut() {
             ed.export_last = st.clone();
         }
         let png = st.format == Format::Png;

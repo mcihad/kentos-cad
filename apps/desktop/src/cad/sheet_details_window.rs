@@ -318,9 +318,10 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         }
-        let set = self.sheet_details.take().unwrap_or_default();
-        self.sheet_details = Some(set);
+        let set = self.cad.sheet_details.take().unwrap_or_default();
+        self.cad.sheet_details = Some(set);
         if self
+            .cad
             .sheet_details
             .as_ref()
             .is_some_and(|s| s.details.is_empty())
@@ -390,7 +391,7 @@ impl App {
         let m = MARGIN * (b[2] - b[0]).max(b[3] - b[1]);
         let bounds = [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
         let ten = ratios().iter().position(|r| *r == (1.0, 10.0)).unwrap_or(0);
-        let Some(set) = self.sheet_details.as_mut() else {
+        let Some(set) = self.cad.sheet_details.as_mut() else {
             return;
         };
         let n = set.details.len() + 1;
@@ -422,7 +423,7 @@ impl App {
             return;
         };
         let twenty = ratios().iter().position(|r| *r == (1.0, 20.0)).unwrap_or(0);
-        let Some(set) = self.sheet_details.as_mut() else {
+        let Some(set) = self.cad.sheet_details.as_mut() else {
             return;
         };
         for part in 0..parts {
@@ -449,7 +450,8 @@ impl App {
 
     /// The plan of `cad.sheets.details` for the window's details: where each detail goes (nothing written).
     pub(crate) fn sheet_details_preview(&mut self) {
-        let (Some(doc), Some(set)) = (self.document.as_mut(), self.sheet_details.as_mut()) else {
+        let (Some(doc), Some(set)) = (self.document.as_mut(), self.cad.sheet_details.as_mut())
+        else {
             return;
         };
         set.warnings.clear();
@@ -483,7 +485,7 @@ impl App {
             }
             other => {
                 let (states, layers) = self.sheet_details_layers();
-                let Some(set) = self.sheet_details.as_mut() else {
+                let Some(set) = self.cad.sheet_details.as_mut() else {
                     return Task::none();
                 };
                 let chosen = set.chosen.filter(|k| *k < set.details.len());
@@ -557,7 +559,8 @@ impl App {
 
     /// Paftaları kur: the set written as one change of the book, one undo step; the window closes.
     fn sheet_details_build(&mut self) -> Task<Message> {
-        let (Some(doc), Some(set)) = (self.document.as_mut(), self.sheet_details.as_ref()) else {
+        let (Some(doc), Some(set)) = (self.document.as_mut(), self.cad.sheet_details.as_ref())
+        else {
             return Task::none();
         };
         let input = set.input();
@@ -578,7 +581,7 @@ impl App {
                     .filter_map(|m| m["number"].as_str().map(str::to_owned))
                     .collect();
                 self.dialog = None;
-                self.sheet_details = Some(DetailSet::default());
+                self.cad.sheet_details = Some(DetailSet::default());
                 self.say_warnings(&warnings);
                 self.say(
                     Level::Success,
@@ -601,7 +604,7 @@ impl App {
     }
 
     pub(crate) fn sheet_details_view(&self) -> Element<'_, Message> {
-        let Some(set) = &self.sheet_details else {
+        let Some(set) = &self.cad.sheet_details else {
             return label::body("").into();
         };
         let (states, layers) = self.sheet_details_layers();

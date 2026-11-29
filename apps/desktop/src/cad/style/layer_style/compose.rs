@@ -241,6 +241,7 @@ impl crate::app::App {
     /// The window's title as it shows it: “Katman stili: <layer>”.
     pub(crate) fn layer_style_title(&self) -> String {
         let name = self
+            .cad
             .styles
             .layer_style
             .as_ref()
@@ -257,7 +258,7 @@ impl crate::app::App {
         control: crate::traces::Control<'_>,
     ) -> Result<Option<Message>, String> {
         use crate::traces::Control;
-        let (Some(w), Some(doc)) = (&self.styles.layer_style, &self.document) else {
+        let (Some(w), Some(doc)) = (&self.cad.styles.layer_style, &self.document) else {
             return Err("Katman stili penceresi açık değil".to_owned());
         };
         let c = w.compose.clone().unwrap_or_default();

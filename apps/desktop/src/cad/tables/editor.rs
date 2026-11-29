@@ -432,7 +432,7 @@ impl App {
             asking: false,
         };
         e.fields(&self.format());
-        self.table_editor = Some(e);
+        self.cad.table_editor = Some(e);
         self.show(&WINDOW);
         iced::widget::operation::focus(Id::new("table-grid"))
     }
@@ -478,7 +478,7 @@ impl App {
 
     /// One step of edits: the draft their plan, or the refusal said in the window.
     fn table_push(&mut self, group: Vec<TableEdit>) {
-        let Some(e) = self.table_editor.as_ref() else {
+        let Some(e) = self.cad.table_editor.as_ref() else {
             return;
         };
         if group.is_empty() {
@@ -487,7 +487,7 @@ impl App {
         let mut all = e.edits.clone();
         all.extend(group);
         let planned = self.table_planned(e.uid, &all, &e.saved);
-        let Some(e) = self.table_editor.as_mut() else {
+        let Some(e) = self.cad.table_editor.as_mut() else {
             return;
         };
         match planned {
@@ -506,7 +506,7 @@ impl App {
 
     /// Ctrl+Z (`back`) or Ctrl+Y: a step taken back or made again.
     fn table_step(&mut self, back: bool) {
-        let Some(e) = self.table_editor.as_mut() else {
+        let Some(e) = self.cad.table_editor.as_mut() else {
             return;
         };
         if back {
@@ -524,7 +524,7 @@ impl App {
         }
         let (uid, edits, saved) = (e.uid, e.edits.clone(), e.saved.clone());
         let planned = self.table_planned(uid, &edits, &saved);
-        if let Some(e) = self.table_editor.as_mut() {
+        if let Some(e) = self.cad.table_editor.as_mut() {
             if let Ok(t) = planned {
                 e.draft = t;
             }
@@ -539,7 +539,7 @@ impl App {
     /// starts the bar with it. Esc: the bar's words back, else the window
     /// asks or closes. None for a key the window leaves.
     pub(crate) fn table_editor_key(&mut self, press: &KeyPress) -> Option<Task<Message>> {
-        let e = self.table_editor.as_ref()?;
+        let e = self.cad.table_editor.as_ref()?;
         if e.asking {
             return None;
         }
@@ -585,7 +585,7 @@ impl App {
 
     pub fn table_editor_event(&mut self, event: Event) -> Task<Message> {
         let format = self.format();
-        let Some(e) = self.table_editor.as_mut() else {
+        let Some(e) = self.cad.table_editor.as_mut() else {
             return Task::none();
         };
         let mut task = Task::none();
@@ -695,7 +695,7 @@ impl App {
                 if !e.edits.is_empty() && e.draft != e.saved {
                     e.asking = true;
                 } else {
-                    self.table_editor = None;
+                    self.cad.table_editor = None;
                     self.dialog = None;
                 }
                 return Task::none();
@@ -705,7 +705,7 @@ impl App {
                 return Task::none();
             }
             Event::Answer(Answer::Discard) => {
-                self.table_editor = None;
+                self.cad.table_editor = None;
                 self.dialog = None;
                 return Task::none();
             }
@@ -719,7 +719,7 @@ impl App {
         }
         self.table_push(group);
         let grid = grid_px(self.window_size.height);
-        let Some(e) = self.table_editor.as_mut() else {
+        let Some(e) = self.cad.table_editor.as_mut() else {
             return task;
         };
         // The bar and the sizes follow the selection and the draft; what is being typed stays.
@@ -746,11 +746,11 @@ impl App {
     /// Kaydet: the edits run in one step “Tabloyu düzenle” (`cad.tables.edit`); a schedule's cells are written to its
     /// objects instead (`cad.schedules.edit`, docs/adr/0344 §3), its sizes as a table's, in one step.
     fn save_table_editor(&mut self) {
-        let Some(e) = self.table_editor.as_ref() else {
+        let Some(e) = self.cad.table_editor.as_ref() else {
             return;
         };
         if e.edits.is_empty() || e.draft == e.saved {
-            self.table_editor = None;
+            self.cad.table_editor = None;
             self.dialog = None;
             return;
         }
@@ -777,13 +777,13 @@ impl App {
                     self.warn(w.message);
                 }
                 self.announce(Level::Success, "Tablo kaydedildi. Ctrl+Z geri alır.");
-                self.table_editor = None;
+                self.cad.table_editor = None;
                 self.dialog = None;
             }
             CommandResult::Failed { error }
             | CommandResult::Conflict { error }
             | CommandResult::NeedsInput { error } => {
-                if let Some(e) = self.table_editor.as_mut() {
+                if let Some(e) = self.cad.table_editor.as_mut() {
                     e.problem = Some(error.message);
                     e.asking = false;
                 }
@@ -795,7 +795,7 @@ impl App {
     /// Kaydet on a schedule: each cell written to its row's objects, the sizes as a table's; one step, all or none.
     fn save_schedule_editor(&mut self) {
         use kentos_commands::{ScheduleOperation, SchedulesEdit};
-        let Some(e) = self.table_editor.as_ref() else {
+        let Some(e) = self.cad.table_editor.as_ref() else {
             return;
         };
         let uid = e.uid.to_string();
@@ -862,7 +862,7 @@ impl App {
         match problem {
             Some(why) => {
                 doc.model.cancel_group(group);
-                if let Some(e) = self.table_editor.as_mut() {
+                if let Some(e) = self.cad.table_editor.as_mut() {
                     e.problem = Some(why);
                     e.asking = false;
                 }
@@ -873,14 +873,14 @@ impl App {
                     Level::Success,
                     "Çizelge kaydedildi: hücreler nesnelere yazıldı. Ctrl+Z geri alır.",
                 );
-                self.table_editor = None;
+                self.cad.table_editor = None;
                 self.dialog = None;
             }
         }
     }
 
     pub(crate) fn table_editor_view(&self) -> Element<'_, Message> {
-        let Some(e) = &self.table_editor else {
+        let Some(e) = &self.cad.table_editor else {
             return label::body("").into();
         };
         let format = self.format();
@@ -1548,7 +1548,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        let Some(e) = &self.table_editor else {
+        let Some(e) = &self.cad.table_editor else {
             return Err(format!("{EDITOR_TITLE} penceresi açık değil"));
         };
         Ok(match control {

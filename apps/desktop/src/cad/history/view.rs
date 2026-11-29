@@ -35,7 +35,7 @@ impl App {
         line: impl Fn(&'a Line, &Zone) -> Element<'a, Message>,
     ) -> Vec<Element<'a, Message>> {
         let mut items: Vec<Item<'a>> = Vec::new();
-        let mut calls = self.history.entries.iter().peekable();
+        let mut calls = self.cad.history.entries.iter().peekable();
         for l in lines {
             while let Some(e) = calls.next_if(|e| e.after < l.id) {
                 items.push(Item::Call(e));
@@ -64,7 +64,7 @@ impl App {
 
     /// Whether Komut geçmişi has calls to list.
     pub(crate) fn history_has_calls(&self) -> bool {
-        !self.history.entries.is_empty()
+        !self.cad.history.entries.is_empty()
     }
 
     /// A call: its head (time, title, command, buttons), its input, its
@@ -127,7 +127,7 @@ impl App {
             _ => return space::horizontal().into(),
         };
         let has_python = self.python_of(entry).is_some();
-        let open = self.history.open == Some(entry.id) && has_python;
+        let open = self.cad.history.open == Some(entry.id) && has_python;
 
         let time: Element<'a, Message> = if grouped {
             text("↳")

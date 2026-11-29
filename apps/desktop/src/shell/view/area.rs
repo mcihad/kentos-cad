@@ -87,7 +87,7 @@ impl App {
                     picked: self.panel_marks(),
                     bonds: self.bond_marks(),
                     constraints: self.constraint_marks(),
-                    constraint_pointer: self.constraint_view.pointer,
+                    constraint_pointer: self.cad.constraint_view.pointer,
                     tracking: self.tracking_marks(&format),
                     crosshair: self.crosshair_mark(),
                     locks: self.lock_marks(&format),
@@ -187,15 +187,15 @@ impl App {
                     &doc.model,
                     doc.session,
                     &self.spatial,
-                    &self.label_spots,
+                    &self.cad.label_spots,
                     &self.viewport.camera,
                     self.canvas(),
                     &crate::viewport::palette(self.canvas()),
                     &format,
-                    self.text_field
+                    self.cad.text_field
                         .as_ref()
                         .and_then(|f| f.editing)
-                        .or(self.paragraph.as_ref().and_then(|p| p.editing)),
+                        .or(self.cad.paragraph.as_ref().and_then(|p| p.editing)),
                     self.paragraph_preview(),
                     self.color_mode(),
                     self.label_size(),
@@ -207,7 +207,7 @@ impl App {
                 // `KENTOS_DIAG_SKIP=labels`: a measurement's frame without the drawing's texts (plan/render.md F3).
                 let skip_labels = std::env::var("KENTOS_DIAG_SKIP").is_ok_and(|s| s.contains("labels"));
                 // This frame's placed labels: the masks' shapes (docs/adr/0226 §3).
-                let spots = self.label_spots.last();
+                let spots = self.cad.label_spots.last();
                 // What the overlays below send the area's renderer, in their stack's order (gpu_frame.rs,
                 // docs/adr/9214): drawn over the picture, under the marks, grips and cards left on the canvas.
                 let layers = &self.gpu_layers;
@@ -220,7 +220,7 @@ impl App {
                 glyphs.extend(self.data_label_glyphs());
                 glyphs.extend([layers.selection.clone(), layers.edits.clone()]);
                 if !skip_labels {
-                    glyphs.extend([self.label_spots.glyphs().clone(), self.label_spots.marks().clone()]);
+                    glyphs.extend([self.cad.label_spots.glyphs().clone(), self.cad.label_spots.marks().clone()]);
                 }
                 let area = self.viewport.view(
                     doc,
@@ -233,7 +233,7 @@ impl App {
                         labels: spots.as_deref(),
                         // The texts and shapes the overlays' painting sends it (labels/gpu.rs, gpu_frame.rs).
                         glyphs: &glyphs,
-                        ..self.styles.styling(&self.spatial, &self.settings)
+                        ..self.cad.styles.styling(&self.spatial, &self.settings)
                     }),
                 );
                 // The running command's strip on top (command_bar.rs); the right
@@ -295,7 +295,7 @@ impl App {
                         .extend(typing.map(still))
                         .extend(writing.map(still))
                         .extend(self.command_bar()),
-                    self.drawing_menu.map(|open| open.at),
+                    self.cad.drawing_menu.map(|open| open.at),
                     move |_| self.drawing_menu_items(),
                     Message::DrawingMenu(crate::drawing_menus::Event::Closed),
                 )
@@ -364,7 +364,7 @@ impl App {
             picked: self.panel_marks(),
             bonds: self.bond_marks(),
             constraints: self.constraint_marks(),
-            constraint_pointer: self.constraint_view.pointer,
+            constraint_pointer: self.cad.constraint_view.pointer,
             tracking: None,
             crosshair: None,
             locks: None,
@@ -392,15 +392,16 @@ impl App {
             &doc.model,
             doc.session,
             &self.spatial,
-            &self.lens_spots,
+            &self.cad.lens_spots,
             &camera,
             self.canvas(),
             &crate::viewport::palette(self.canvas()),
             &format,
-            self.text_field
+            self.cad.text_field.as_ref().and_then(|f| f.editing).or(self
+                .cad
+                .paragraph
                 .as_ref()
-                .and_then(|f| f.editing)
-                .or(self.paragraph.as_ref().and_then(|p| p.editing)),
+                .and_then(|p| p.editing)),
             self.paragraph_preview(),
             self.color_mode(),
             self.label_size(),

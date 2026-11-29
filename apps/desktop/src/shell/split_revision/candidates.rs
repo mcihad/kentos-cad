@@ -87,11 +87,17 @@ impl Drop for Revision {
 
 impl App {
     fn candidate_revision(&self, i: usize) -> Option<&Revision> {
-        self.split.as_ref()?.others.get(i)?.revision.as_ref()
+        self.cad.split.as_ref()?.others.get(i)?.revision.as_ref()
     }
 
     fn candidate_revision_mut(&mut self, i: usize) -> Option<&mut Revision> {
-        self.split.as_mut()?.others.get_mut(i)?.revision.as_mut()
+        self.cad
+            .split
+            .as_mut()?
+            .others
+            .get_mut(i)?
+            .revision
+            .as_mut()
     }
 
     pub(crate) fn revision_candidates_event(&mut self, event: Event) -> Task<Message> {
@@ -122,7 +128,7 @@ impl App {
                 if now != Some((token.0, token.1)) {
                     return Task::none();
                 }
-                if let Some(r) = self.split.as_mut().and_then(|s| {
+                if let Some(r) = self.cad.split.as_mut().and_then(|s| {
                     s.others
                         .iter_mut()
                         .filter_map(|o| o.revision.as_mut())
@@ -133,7 +139,7 @@ impl App {
                 }
             }
             Event::Start(i) => {
-                let running = self.split.as_ref().is_some_and(|s| {
+                let running = self.cad.split.as_ref().is_some_and(|s| {
                     s.others.iter().any(|o| {
                         o.revision
                             .as_ref()
@@ -206,7 +212,7 @@ impl App {
 
     /// The window on the view it was opened for.
     fn revision_matches_window(&self) -> Element<'_, Message> {
-        self.revision_candidates_view(self.split.as_ref().map_or(0, |s| s.asked))
+        self.revision_candidates_view(self.cad.split.as_ref().map_or(0, |s| s.asked))
     }
 
     pub(crate) fn revision_candidates_view(&self, i: usize) -> Element<'_, Message> {
@@ -408,7 +414,7 @@ mod tests {
         app.ask_revision(1, &MATCHES);
         app.close_view(0);
         assert!(app.shows(&MATCHES));
-        assert_eq!(app.split.as_ref().map(|s| s.asked), Some(0));
+        assert_eq!(app.cad.split.as_ref().map(|s| s.asked), Some(0));
         let _ = app.revision_candidates_event(Event::Ready(
             token,
             Ok(MatchSuggestions {

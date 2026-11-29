@@ -88,7 +88,7 @@ impl App {
 
         // While Blok düzenleyici is open the drawing set aside waits: its file, cloud and sheet commands are refused
         // (block_editor.rs, docs/adr/0316 §1).
-        if self.block_editor.is_some()
+        if self.cad.block_editor.is_some()
             && ["file.", "cloud.", "sheet.", "project."]
                 .iter()
                 .any(|p| id.starts_with(p))

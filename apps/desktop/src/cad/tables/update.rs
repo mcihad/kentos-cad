@@ -227,7 +227,7 @@ impl App {
 
     fn ask_next(&mut self, mut run: Run) -> Task<Message> {
         if run.asking.is_empty() {
-            self.table_update = None;
+            self.cad.table_update = None;
             return Task::none();
         }
         let (uid, name) = run.asking.remove(0);
@@ -235,13 +235,13 @@ impl App {
             Level::Info,
             format!("“{name}” dosyasını seçin: tablo ona bağlanır ve ondan yazılır."),
         );
-        self.table_update = Some(run);
+        self.cad.table_update = Some(run);
         ask(uid, name)
     }
 
     pub(crate) fn table_update_event(&mut self, event: Event) -> Task<Message> {
         let Event::Picked(uid, path) = event;
-        let run = self.table_update.take().unwrap_or_default();
+        let run = self.cad.table_update.take().unwrap_or_default();
         if let Some(file) = path {
             let base = self.drawing_folder();
             let kept = kept_path(&file, base.as_deref());

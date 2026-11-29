@@ -398,9 +398,9 @@ impl App {
             Event::ReviewUpgrade(from, to, library, label) => {
                 return self.blocks_upgrade(from, to, (*library).clone(), label);
             }
-            Event::Search(t) => self.blocks_panel.library.query = t,
+            Event::Search(t) => self.cad.blocks_panel.library.query = t,
             Event::TakeBuiltin => self.blocks_take_builtin(),
-            Event::Builtin(on) => self.blocks_panel.library.builtin = on,
+            Event::Builtin(on) => self.cad.blocks_panel.library.builtin = on,
             Event::PlaceBuiltin(name) => return self.place_fixture(&name),
             Event::AddRoot => {
                 return Task::perform(
@@ -416,17 +416,17 @@ impl App {
             }
             Event::RootChosen(None) => {}
             Event::RootChosen(Some(path)) => {
-                if self.blocks_panel.library.add(&path) {
+                if self.cad.blocks_panel.library.add(&path) {
                     self.say(
                         Level::Success,
                         format!("Bloklar: “{}” kitaplığı eklendi.", name_of(&path)),
                     );
                 }
-                self.blocks_panel.library.at = Some(path);
-                self.blocks_panel.library.open = None;
+                self.cad.blocks_panel.library.at = Some(path);
+                self.cad.blocks_panel.library.open = None;
             }
             Event::RemoveRoot(path) => {
-                self.blocks_panel.library.remove(&path);
+                self.cad.blocks_panel.library.remove(&path);
                 self.say(
                     Level::Info,
                     format!(
@@ -436,15 +436,15 @@ impl App {
                 );
             }
             Event::Go(folder) => {
-                self.blocks_panel.library.at = folder;
-                self.blocks_panel.library.open = None;
+                self.cad.blocks_panel.library.at = folder;
+                self.cad.blocks_panel.library.open = None;
             }
             Event::Open(path) => {
-                self.blocks_panel.library.open = Some(path.clone());
+                self.cad.blocks_panel.library.open = Some(path.clone());
                 return self.library_read(path);
             }
             Event::Read(path, unit, done) => {
-                let lib = &mut self.blocks_panel.library;
+                let lib = &mut self.cad.blocks_panel.library;
                 // A reading for another unit than the one chosen now is late: dropped.
                 if lib.units.get(&path).copied() != unit {
                     return Task::none();
@@ -456,7 +456,11 @@ impl App {
                 lib.read.insert(path, reading);
             }
             Event::Unit(path, unit) => {
-                self.blocks_panel.library.units.insert(path.clone(), unit);
+                self.cad
+                    .blocks_panel
+                    .library
+                    .units
+                    .insert(path.clone(), unit);
                 return self.library_read(path);
             }
             Event::Place(path, block) => return self.library_place(&path, block),
@@ -466,7 +470,7 @@ impl App {
 
     /// Reads a drawing off the drawing's thread in the unit chosen for it.
     fn library_read(&mut self, path: PathBuf) -> Task<Message> {
-        let lib = &mut self.blocks_panel.library;
+        let lib = &mut self.cad.blocks_panel.library;
         let unit = lib.units.get(&path).copied();
         lib.read.insert(path.clone(), Reading::Busy);
         crate::db_connections::off_thread(
@@ -480,7 +484,7 @@ impl App {
 
     /// Yerleştir (docs/adr/0726 §1): the block (or the drawing) taken in with the library's category, then Blok ekle.
     fn library_place(&mut self, path: &Path, block: Option<String>) -> Task<Message> {
-        let lib = &self.blocks_panel.library;
+        let lib = &self.cad.blocks_panel.library;
         let category = lib.category(path, block.is_none());
         let source_unit = lib.units.get(path).copied();
         let Some(doc) = self.document.as_mut() else {
@@ -547,7 +551,7 @@ impl App {
 
     /// The Kitaplık view: the search, the place shown, and the libraries, folders, drawings or blocks.
     pub(crate) fn blocks_library_view(&self) -> Element<'_, Message> {
-        let lib = &self.blocks_panel.library;
+        let lib = &self.cad.blocks_panel.library;
         let search = SearchBox::new(lib.query.clone(), "Kitaplıkta ara", |t| {
             msg(Event::Search(t))
         })
@@ -576,7 +580,7 @@ impl App {
 
     /// Kitaplıklar › Mobilya › Yatak odası › yatak-seti.dwg: each part goes back to it.
     fn library_crumbs(&self) -> Element<'_, Message> {
-        let lib = &self.blocks_panel.library;
+        let lib = &self.cad.blocks_panel.library;
         let part = |words: String, to: Option<PathBuf>, strong: bool| -> Element<'_, Message> {
             let words = if strong {
                 label::strong(words)
@@ -670,7 +674,7 @@ impl App {
     /// KentOS temel blokları (UR-024): its blocks by category, the search narrowing them; a click places one, its
     /// definition alone taken in; Tanımlarının hepsini çizime al takes the whole library as one undo step.
     fn library_builtin_view(&self) -> Element<'_, Message> {
-        let lib = &self.blocks_panel.library;
+        let lib = &self.cad.blocks_panel.library;
         let shown = crate::fixture_search::library_matches(&lib.query);
         let format = self.format();
         let head = container(
@@ -759,7 +763,7 @@ impl App {
     }
 
     fn library_roots_view(&self) -> Element<'_, Message> {
-        let lib = &self.blocks_panel.library;
+        let lib = &self.cad.blocks_panel.library;
         // KentOS's own library (UR-024): opened to look and place one by one; looking changes no drawing.
         let builtin = self.library_line(
             icon(Icon::Folder).size(15.0).into(),
@@ -809,7 +813,7 @@ impl App {
     }
 
     fn library_folder_view(&self, folder: &Path) -> Element<'_, Message> {
-        let lib = &self.blocks_panel.library;
+        let lib = &self.cad.blocks_panel.library;
         let (dirs, files) = listing(folder);
         let query = name_key(lib.query.trim());
         let keep = |n: &String| query.is_empty() || name_key(n).contains(&query);
@@ -865,7 +869,7 @@ impl App {
     }
 
     fn library_file_view(&self, file: &Path) -> Element<'_, Message> {
-        let lib = &self.blocks_panel.library;
+        let lib = &self.cad.blocks_panel.library;
         let format = self.format();
         let reading = lib.read.get(file).cloned().unwrap_or(Reading::Busy);
         let read = match reading {

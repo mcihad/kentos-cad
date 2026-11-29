@@ -50,7 +50,7 @@ fn signed(by: f64, f: &kentos_interaction::Format) -> String {
 
 impl App {
     fn raise_input(&self) -> EntitiesRaise {
-        let s = &self.terrain_work.grade;
+        let s = &self.cad.terrain_work.grade;
         EntitiesRaise {
             uid: s.uid.clone(),
             at: (s.at.max(1.0) as u32) - 1,
@@ -69,15 +69,15 @@ impl App {
 
     /// The command's plan for what the window holds; none until a reference is given.
     pub(crate) fn raise_plan(&mut self) {
-        if !self.terrain_work.grade.referenced {
-            self.terrain_work.grade.raised = None;
+        if !self.cad.terrain_work.grade.referenced {
+            self.cad.terrain_work.grade.raised = None;
             return;
         }
         let input = self.raise_input();
         let Some(doc) = self.document.as_mut() else {
             return;
         };
-        self.terrain_work.grade.raised = Some(
+        self.cad.terrain_work.grade.raised = Some(
             match entities_raise::plan(&ExecutionContext::new(&mut doc.model), &input) {
                 CommandResult::Completed { output, .. } => Ok(output),
                 CommandResult::Failed { error }
@@ -105,8 +105,8 @@ impl App {
                     signed(output.by, &f)
                 );
                 self.say(Level::Success, said);
-                let was = std::mem::take(&mut self.terrain_work.grade);
-                self.terrain_work.grade = State {
+                let was = std::mem::take(&mut self.cad.terrain_work.grade);
+                self.cad.terrain_work.grade = State {
                     target: Target::Reference,
                     referenced: true,
                     east: was.east,
@@ -172,17 +172,20 @@ impl App {
         match self.elevated_near(p, reach) {
             Some((q, z)) => {
                 (
-                    self.terrain_work.grade.east,
-                    self.terrain_work.grade.north,
-                    self.terrain_work.grade.height,
+                    self.cad.terrain_work.grade.east,
+                    self.cad.terrain_work.grade.north,
+                    self.cad.terrain_work.grade.height,
                 ) = (q.x, q.y, z)
             }
             None => {
-                (self.terrain_work.grade.east, self.terrain_work.grade.north) = (p.x, p.y);
+                (
+                    self.cad.terrain_work.grade.east,
+                    self.cad.terrain_work.grade.north,
+                ) = (p.x, p.y);
                 self.warn(format!("{TITLE}: tıklanan yerde kotlu nokta ya da köşe yok; yeri alındı, referansın kotunu yazın."));
             }
         }
-        self.terrain_work.grade.referenced = true;
+        self.cad.terrain_work.grade.referenced = true;
         self.start_grade_pick(Pick::Vertex);
     }
 
@@ -191,7 +194,7 @@ impl App {
     pub(crate) fn reference_marks(
         &self,
     ) -> (Vec<kentos_commands::Vec2>, Vec<kentos_commands::Vec2>) {
-        let s = &self.terrain_work.grade;
+        let s = &self.cad.terrain_work.grade;
         if !s.referenced || s.picking == Some(Pick::Reference) {
             return (Vec::new(), Vec::new());
         }
@@ -214,7 +217,7 @@ impl App {
         form: Form<'a, Message>,
         width: f32,
     ) -> (Form<'a, Message>, Vec<Element<'a, Message>>, bool) {
-        let s = &self.terrain_work.grade;
+        let s = &self.cad.terrain_work.grade;
         let f = self.format();
         let number = |v: f64, on: fn(f64) -> Event, step: f64| {
             NumberInput::new(v, move |x| msg(on(x)))

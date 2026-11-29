@@ -260,7 +260,7 @@ impl App {
     /// the search; Son komutu araç yap at the end. Nothing when there is nothing to show and no drawing.
     pub(crate) fn office_palettes_view(&self) -> Option<Element<'_, Message>> {
         use crate::templates_panel::Event;
-        let query = crate::app::fold(self.template_work.templates_panel.query());
+        let query = crate::app::fold(self.cad.template_work.templates_panel.query());
         let shows = |title: &str| query.is_empty() || crate::app::fold(title).contains(&query);
         let personal = &self.office_palettes.personal;
         let tool_row = |words: String,

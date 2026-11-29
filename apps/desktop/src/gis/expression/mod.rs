@@ -1172,7 +1172,7 @@ impl App {
         at: kentos_native_style::designer::LayerPath,
         key: &str,
     ) -> Task<Message> {
-        let Some(d) = &self.styles.designer else {
+        let Some(d) = &self.cad.styles.designer else {
             return Task::none();
         };
         let Some(value) = kentos_native_style::designer::layer_at(&d.draft.symbol, at)
@@ -1200,7 +1200,7 @@ impl App {
         &mut self,
         field: crate::style::layer_style::Field,
     ) -> Task<Message> {
-        let Some(w) = &self.styles.layer_style else {
+        let Some(w) = &self.cad.styles.layer_style else {
             return Task::none();
         };
         let (layer, value) = (w.layer.clone(), w.expr_text(&field));
@@ -1213,10 +1213,10 @@ impl App {
     pub(crate) fn designer_layer(&self) -> Option<String> {
         let doc = self.document.as_ref()?;
         let from_style = matches!(
-            self.styles.designer.as_ref().map(|d| &d.target),
+            self.cad.styles.designer.as_ref().map(|d| &d.target),
             Some(crate::style::designer::Target::Slot { .. })
         );
-        match (&self.styles.layer_style, from_style) {
+        match (&self.cad.styles.layer_style, from_style) {
             (Some(w), true) => Some(w.layer.clone()),
             _ => Some(doc.model.layers().active().to_owned()),
         }

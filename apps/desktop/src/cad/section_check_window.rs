@@ -61,14 +61,14 @@ pub fn state_word(state: &str) -> &'static str {
 
 impl App {
     fn section_check_run(&mut self) {
-        let s = &self.terrain_work.section_check;
+        let s = &self.cad.terrain_work.section_check;
         let corridor = match s.corridor.trim() {
             "" => None,
             t => match t.replace(',', ".").parse::<f64>() {
                 Ok(v) => Some(v),
                 Err(_) => {
                     let why = format!("Kesitten uzaklık “{t}” bir sayı değil.");
-                    self.terrain_work.section_check.answer = Some(Err(why));
+                    self.cad.terrain_work.section_check.answer = Some(Err(why));
                     return;
                 }
             },
@@ -85,7 +85,7 @@ impl App {
         let Some(doc) = self.document.as_mut() else {
             return;
         };
-        self.terrain_work.section_check.answer = Some(
+        self.cad.terrain_work.section_check.answer = Some(
             match road_terrains_section::plan(&ExecutionContext::new(&mut doc.model), &input) {
                 CommandResult::Completed { output, warnings } => {
                     Ok((output, warnings.into_iter().map(|w| w.message).collect()))
@@ -149,12 +149,12 @@ impl App {
                 .iter()
                 .any(|w| n.contains(w))
         });
-        let contours = Some(self.terrain_work.sheet_contours.layer.clone())
+        let contours = Some(self.cad.terrain_work.sheet_contours.layer.clone())
             .filter(|l| layers.iter().any(|(id, _)| id == l))
             .or_else(|| named.map(|l| l.0.clone()))
             .or_else(|| layers.first().map(|l| l.0.clone()))
             .unwrap_or_default();
-        self.terrain_work.section_check = State {
+        self.cad.terrain_work.section_check = State {
             from: picked[a].0.clone(),
             to: picked[b].0.clone(),
             points: picked
@@ -178,15 +178,15 @@ impl App {
         match event {
             Event::Open => return self.open_section_check(),
             Event::Contours(v) => {
-                self.terrain_work.section_check.contours = v;
+                self.cad.terrain_work.section_check.contours = v;
                 self.section_check_run();
             }
             Event::Corridor(v) => {
-                self.terrain_work.section_check.corridor = v;
+                self.cad.terrain_work.section_check.corridor = v;
                 self.section_check_run();
             }
             Event::Close => {
-                self.terrain_work.section_check = State::default();
+                self.cad.terrain_work.section_check = State::default();
                 self.dialog = None;
             }
         }
@@ -194,7 +194,7 @@ impl App {
     }
 
     pub(crate) fn section_check_view(&self) -> Element<'_, Message> {
-        let s = &self.terrain_work.section_check;
+        let s = &self.cad.terrain_work.section_check;
         let f = self.format();
         let mut lines = Vec::new();
         let mut rows = Vec::new();

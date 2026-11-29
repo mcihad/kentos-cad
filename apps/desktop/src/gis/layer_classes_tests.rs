@@ -152,13 +152,13 @@ fn a_class_rows_double_click_opens_its_symbol_in_the_designer() {
     style(&mut app, &layer, renderer());
     let _ = app.layer_classes_event(Event::Pressed(layer.clone(), 1));
     assert_eq!(app.selected_layer.as_deref(), Some(layer.as_str()));
-    assert!(app.styles.layer_style.is_none(), "one press only chooses the row");
+    assert!(app.cad.styles.layer_style.is_none(), "one press only chooses the row");
     let _ = app.update(crate::app::Message::LayerSelected(layer.clone()));
     let _ = app.layer_classes_event(Event::Pressed(layer.clone(), 1));
-    assert!(app.styles.layer_style.is_none(), "the layer's row, then its class: two single presses");
+    assert!(app.cad.styles.layer_style.is_none(), "the layer's row, then its class: two single presses");
     let _ = app.layer_classes_event(Event::Pressed(layer.clone(), 1));
-    assert!(app.styles.layer_style.is_some(), "Katman stili on the layer");
-    let designer = app.styles.designer.as_ref().expect("the designer");
+    assert!(app.cad.styles.layer_style.is_some(), "Katman stili on the layer");
+    let designer = app.cad.styles.designer.as_ref().expect("the designer");
     match &designer.target {
         Target::Slot { at, title, .. } => {
             assert_eq!(*at, SetAt::Category(1));

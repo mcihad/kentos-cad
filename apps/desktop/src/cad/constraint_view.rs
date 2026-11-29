@@ -20,6 +20,7 @@ use crate::viewport::MarkColors;
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[command_row!("constraint.show", |app, _id| app
+    .cad
     .constraint_view
     .toggle())];
 
@@ -57,11 +58,11 @@ impl App {
     /// The constraints' marks for the drawing as it is; none when hidden or none.
     pub(crate) fn constraint_marks(&self) -> Option<Arc<ConstraintMarks>> {
         let doc = self.document.as_ref()?;
-        if !self.constraint_view.shown() || doc.model.constraints().constraints.is_empty() {
+        if !self.cad.constraint_view.shown() || doc.model.constraints().constraints.is_empty() {
             return None;
         }
         let key = (doc.session, doc.model.revision(), doc.model.generation());
-        if let Some((k, marks)) = self.constraint_view.kept.borrow().as_ref()
+        if let Some((k, marks)) = self.cad.constraint_view.kept.borrow().as_ref()
             && *k == key
         {
             return Some(marks.clone());
@@ -73,7 +74,7 @@ impl App {
                 .map(|i| bound(model, i))
                 .collect(),
         });
-        *self.constraint_view.kept.borrow_mut() = Some((key, marks.clone()));
+        *self.cad.constraint_view.kept.borrow_mut() = Some((key, marks.clone()));
         Some(marks)
     }
 }

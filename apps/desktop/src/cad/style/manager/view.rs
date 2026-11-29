@@ -61,7 +61,7 @@ fn name_height() -> f32 {
 impl App {
     /// Stil yöneticisi over the drawing (and over Katman stili when it picks for it).
     pub(crate) fn style_manager_view(&self) -> Element<'_, Message> {
-        let Some(m) = &self.styles.manager else {
+        let Some(m) = &self.cad.styles.manager else {
             return space().into();
         };
         let window: Element<'_, Message> = responsive(move |room| {
@@ -74,7 +74,7 @@ impl App {
         if matches!(
             m.pick.as_ref().map(|p| &p.target),
             Some(PickTarget::Slot(..))
-        ) && self.styles.layer_style.is_some()
+        ) && self.cad.styles.layer_style.is_some()
         {
             layers.push(self.layer_style_view());
         }
@@ -88,9 +88,9 @@ impl App {
     /// Sil's question (`askRemove`): the library keeps no undo.
     fn delete_question<'a>(&self, m: &Manager) -> Option<Element<'a, Message>> {
         let id = m.deleting.as_deref()?;
-        let (item, source) = self.styles.library.get(id)?;
+        let (item, source) = self.cad.styles.library.get(id)?;
         let users = if item.kind() == kentos_native_style::library::ItemKind::Asset {
-            self.styles.library.users_of(id).len()
+            self.cad.styles.library.users_of(id).len()
         } else {
             0
         };
@@ -119,10 +119,10 @@ impl App {
     }
 
     fn style_manager_window(&self, width: f32, height: f32) -> Element<'_, Message> {
-        let Some(m) = &self.styles.manager else {
+        let Some(m) = &self.cad.styles.manager else {
             return space().into();
         };
-        let lib = &self.styles.library;
+        let lib = &self.cad.styles.library;
         let title = m
             .pick
             .as_ref()
@@ -132,7 +132,7 @@ impl App {
         let look = Look {
             palette: &palette,
             library: lib,
-            images: &self.styles.images,
+            images: &self.cad.styles.images,
         };
         // A narrow window (or large text) takes from the side columns before the list.
         let tree_w = typography::from_default(TREE).min(width * 0.25).floor();
@@ -142,7 +142,7 @@ impl App {
         let details = details::details(
             m,
             lib,
-            &self.styles.thumbs,
+            &self.cad.styles.thumbs,
             &look,
             (self.selection.ids().len(), project_open),
             (preview_w, (preview_w * 172.0 / 300.0).round()),
@@ -179,7 +179,7 @@ impl App {
 
     /// The middle column: where the list is and how many, then the cards.
     fn style_manager_list<'a>(&'a self, m: &'a Manager) -> Element<'a, Message> {
-        let lib = &self.styles.library;
+        let lib = &self.cad.styles.library;
         let listed = m.listed(lib);
         let query = kentos_processing::text::trim_white(&m.query);
         let searching = !query.is_empty();
@@ -209,8 +209,8 @@ impl App {
             .into()
         } else {
             let palette = Arc::new(self.style_palette());
-            let images = self.styles.images.clone();
-            let thumbs = &self.styles.thumbs;
+            let images = self.cad.styles.images.clone();
+            let thumbs = &self.cad.styles.thumbs;
             let selected = m.selected.clone();
             responsive(move |size| {
                 let inner = (size.width - 28.0).max(1.0);

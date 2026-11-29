@@ -72,7 +72,8 @@ impl App {
             );
         let stage = kentos_ui::widget::ContextMenu::controlled(
             stage,
-            self.drawing_menu
+            self.cad
+                .drawing_menu
                 .map(|o| Point::new(o.at.x + ruler, o.at.y + ruler)),
             move |_| self.drawing_menu_items(),
             Message::DrawingMenu(crate::drawing_menus::Event::Closed),
@@ -112,11 +113,11 @@ impl App {
     /// The maps' painter of the open drawing (its scene and its text).
     pub(crate) fn sheet_painter(&self) -> SheetPainter<'_> {
         let mut painter = painter_of(
-            &self.sheet_maps,
+            &self.cad.sheet_maps,
             self.document.as_ref(),
             &self.spatial,
-            &self.styles.library,
-            &self.styles.images,
+            &self.cad.styles.library,
+            &self.cad.styles.images,
         );
         painter.interaction = Some(self);
         painter.book = Some(self.sheets.book());
@@ -205,7 +206,7 @@ impl App {
                     .unwrap_or(CrsInfo { name, tm: None })
             }),
             center: doc.map(|_| GroundPoint { x: c.x, y: c.y }),
-            annotation_scales: self.sheet_maps.annotation_scales.borrow().clone(),
+            annotation_scales: self.cad.sheet_maps.annotation_scales.borrow().clone(),
             named_views: settings.map_or_else(Vec::new, |s| s.drawn_views()),
             drawing_bounds: self.sheet_extent.get(),
             level_bounds: self.sheet_level_extent.get(),
@@ -321,7 +322,7 @@ impl App {
                     .is_some_and(|d| d.model.entities().any(|e| !e.base().attrs.is_empty())),
             );
             self.refresh_sheet_extents();
-            self.sheet_maps.sync(self.document.as_ref());
+            self.cad.sheet_maps.sync(self.document.as_ref());
         }
         let ctx = self.sheet_context();
         // The drawing area's centre changes as it is looked around; it matters only to a new map.
@@ -401,7 +402,7 @@ impl App {
         let data = kentos_plot::inputs::sheet_data(
             &doc.model,
             unscoped.as_ref().unwrap_or(&self.spatial),
-            &self.styles.library,
+            &self.cad.styles.library,
             self.selection.ids(),
             book,
             sheet,
@@ -553,7 +554,7 @@ impl App {
         }
         // The gallery's pictures show the drawing as it is now.
         if matches!(&m, kentos_sheet_ui::Message::Gallery(_)) {
-            self.sheet_maps.sync(self.document.as_ref());
+            self.cad.sheet_maps.sync(self.document.as_ref());
         }
         let effects = self.sheets.update(m);
         if self.sheets.model_scope().is_none()
@@ -625,11 +626,11 @@ impl App {
                         PointerAction::RightClick => crate::viewport::Event::RightClick(at),
                     };
                     task = self.pointer(event);
-                    self.sheet_maps.sync(self.document.as_ref());
+                    self.cad.sheet_maps.sync(self.document.as_ref());
                 }
                 Effect::ShowSheet => {
                     self.sheet_tab = true;
-                    self.sheet_maps.sync(self.document.as_ref());
+                    self.cad.sheet_maps.sync(self.document.as_ref());
                 }
                 Effect::ShowModel => {
                     self.sheet_tab = false;

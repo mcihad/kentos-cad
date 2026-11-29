@@ -68,21 +68,21 @@ fn case(name: &str) -> Value {
 fn referanstan_previews_the_case_and_writes_one_step() {
     let mut app = on_reference();
     assert_eq!(
-        (app.dialog, app.terrain_work.grade.target),
+        (app.dialog, app.cad.terrain_work.grade.target),
         (
             Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)),
             Target::Reference
         )
     );
     assert!(
-        app.terrain_work.grade.raised.is_none() && !app.terrain_work.grade.referenced,
+        app.cad.terrain_work.grade.raised.is_none() && !app.cad.terrain_work.grade.referenced,
         "nothing until a reference is given"
     );
     typed(&mut app);
     let step = &case("Eğimle: köşe eşikten %2 yukarıda")["steps"][0];
     let want = &step["result"]["output"];
     let got = serde_json::to_value(
-        app.terrain_work
+        app.cad.terrain_work
             .grade
             .raised
             .clone()
@@ -124,7 +124,7 @@ fn two_clicks_take_the_reference_and_the_vertex() {
     let mut app = on_reference();
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Pick)));
     assert_eq!(
-        (app.dialog, app.terrain_work.grade.picking),
+        (app.dialog, app.cad.terrain_work.grade.picking),
         (None, Some(Pick::Reference))
     );
     // The line's second end (60, 180), 901.5 m.
@@ -133,15 +133,15 @@ fn two_clicks_take_the_reference_and_the_vertex() {
         y: Y0 + 179.99
     })));
     assert_eq!(
-        app.terrain_work.grade.picking,
+        app.cad.terrain_work.grade.picking,
         Some(Pick::Vertex),
         "the vertex awaited"
     );
     assert_eq!(
         (
-            app.terrain_work.grade.east,
-            app.terrain_work.grade.north,
-            app.terrain_work.grade.height
+            app.cad.terrain_work.grade.east,
+            app.cad.terrain_work.grade.north,
+            app.cad.terrain_work.grade.height
         ),
         (X0 + 60.0, Y0 + 180.0, 901.5)
     );
@@ -151,11 +151,11 @@ fn two_clicks_take_the_reference_and_the_vertex() {
         y: Y0 + 40.0
     })));
     assert_eq!(
-        (app.terrain_work.grade.at, app.dialog),
+        (app.cad.terrain_work.grade.at, app.dialog),
         (3.0, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)))
     );
     let r = app
-        .terrain_work
+        .cad.terrain_work
         .grade
         .raised
         .clone()
@@ -170,9 +170,9 @@ fn two_clicks_take_the_reference_and_the_vertex() {
     })));
     assert_eq!(
         (
-            app.terrain_work.grade.east,
-            app.terrain_work.grade.north,
-            app.terrain_work.grade.height
+            app.cad.terrain_work.grade.east,
+            app.cad.terrain_work.grade.north,
+            app.cad.terrain_work.grade.height
         ),
         (X0 + 150.0, Y0 + 250.0, 901.5)
     );
@@ -197,7 +197,7 @@ fn the_reference_stays_for_the_next_object() {
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Apply)));
     app.selection.set([Slot(2)]);
     let _ = app.update(Message::Run("tool.grade"));
-    let s = &app.terrain_work.grade;
+    let s = &app.cad.terrain_work.grade;
     assert_eq!(
         (s.target, s.referenced, s.east, s.north, s.height, s.by),
         (
@@ -216,7 +216,7 @@ fn the_reference_stays_for_the_next_object() {
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Close)));
     let _ = app.update(Message::Run("tool.grade"));
     assert_eq!(
-        (app.terrain_work.grade.target, app.terrain_work.grade.referenced),
+        (app.cad.terrain_work.grade.target, app.cad.terrain_work.grade.referenced),
         (Target::Grade, false)
     );
 }
@@ -227,7 +227,7 @@ fn a_vertex_without_an_elevation_is_said_and_uygula_stays_off() {
     typed(&mut app);
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::At(2.0))));
     let why = app
-        .terrain_work
+        .cad.terrain_work
         .grade
         .raised
         .clone()
@@ -326,7 +326,7 @@ fn on_a_hole() -> App {
         y: Y0 - 15.0
     })));
     assert_eq!(
-        app.terrain_work.grade.picking,
+        app.cad.terrain_work.grade.picking,
         Some(Pick::Vertex),
         "the vertex awaited"
     );
@@ -335,7 +335,7 @@ fn on_a_hole() -> App {
         y: Y0 + 9.99
     })));
     assert_eq!(
-        (app.terrain_work.grade.ring, app.terrain_work.grade.at),
+        (app.cad.terrain_work.grade.ring, app.cad.terrain_work.grade.at),
         ((0, 1), 2.0),
         "the first part's hole, its second vertex"
     );
@@ -356,7 +356,7 @@ fn the_vertex_click_chooses_the_hole_and_uygula_writes_the_case() {
     let mut app = on_a_hole();
     let want = case("Alan: ilk parçanın deliğinin");
     let raised = app
-        .terrain_work
+        .cad.terrain_work
         .grade
         .raised
         .clone()

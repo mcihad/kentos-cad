@@ -211,7 +211,8 @@ impl App {
         form: Option<TemplateForm>,
     ) -> Task<Message> {
         let editing = id.and_then(|id| {
-            self.styles
+            self.cad
+                .styles
                 .library
                 .get(id)
                 .filter(|(item, _)| item.kind() == ItemKind::Template)
@@ -230,7 +231,7 @@ impl App {
             Some(Source::Project) => Where::Project,
             _ => Where::User,
         };
-        self.template_work.template_editor = Some(Editor {
+        self.cad.template_work.template_editor = Some(Editor {
             in_place,
             copy,
             form,
@@ -287,7 +288,7 @@ impl App {
 
     /// The window opened: the keyboard to its name, the name chosen.
     pub(crate) fn template_editor_tasks(&mut self) -> Task<Message> {
-        let Some(editor) = &mut self.template_work.template_editor else {
+        let Some(editor) = &mut self.cad.template_work.template_editor else {
             return Task::none();
         };
         if !std::mem::take(&mut editor.focus) {
@@ -301,7 +302,7 @@ impl App {
     }
 
     pub(crate) fn template_editor_event(&mut self, event: Event) -> Task<Message> {
-        let Some(editor) = &mut self.template_work.template_editor else {
+        let Some(editor) = &mut self.cad.template_work.template_editor else {
             return Task::none();
         };
         let f = &mut editor.form;
@@ -402,10 +403,10 @@ impl App {
 
     /// The symbol the Stil yöneticisi picked for the window, which comes back.
     pub(crate) fn template_symbol_picked(&mut self, id: Option<String>) {
-        if let (Some(editor), Some(id)) = (&mut self.template_work.template_editor, id) {
+        if let (Some(editor), Some(id)) = (&mut self.cad.template_work.template_editor, id) {
             editor.form.symbol = id;
         }
-        if self.template_work.template_editor.is_some() {
+        if self.cad.template_work.template_editor.is_some() {
             self.dialog = Some(Dialog::TemplateWork(
                 crate::template_work::TemplateDialogKind::TemplateEditor,
             ));
@@ -413,7 +414,7 @@ impl App {
     }
 
     pub(crate) fn close_template_editor(&mut self) {
-        self.template_work.template_editor = None;
+        self.cad.template_work.template_editor = None;
         if self.dialog
             == Some(Dialog::TemplateWork(
                 crate::template_work::TemplateDialogKind::TemplateEditor,
@@ -425,7 +426,7 @@ impl App {
 
     /// Kaydet: the template into its library, the window closed.
     fn save_template(&mut self) {
-        let Some(editor) = &self.template_work.template_editor else {
+        let Some(editor) = &self.cad.template_work.template_editor else {
             return;
         };
         let Ok(made) = from_form(&editor.form) else {
@@ -446,7 +447,10 @@ impl App {
                     made.description.clone().map_or(Value::Null, Value::from),
                 );
                 patch.insert("template".into(), made.template.clone());
-                (*source, self.styles.library.update(id, &patch).map(|_| ()))
+                (
+                    *source,
+                    self.cad.styles.library.update(id, &patch).map(|_| ()),
+                )
             }
             None => {
                 let source = to.source();
@@ -465,7 +469,10 @@ impl App {
                 if let Some(description) = &made.description {
                     item["description"] = Value::from(description.clone());
                 }
-                (source, self.styles.library.add(source, item).map(|_| ()))
+                (
+                    source,
+                    self.cad.styles.library.add(source, item).map(|_| ()),
+                )
             }
         };
         match done {
@@ -485,7 +492,7 @@ impl App {
 
     /// What keeps a group template from starting with the library (docs/adr/0176 §5).
     fn template_member_issues(&self, template: &Value) -> Vec<String> {
-        let lib = &self.styles.library;
+        let lib = &self.cad.styles.library;
         member_issues(template, |id| {
             lib.get(id)
                 .filter(|(item, _)| item.kind() == ItemKind::Template)
@@ -497,7 +504,7 @@ impl App {
     /// by name and kind), the rule, an offset's distance and side, and Sil;
     /// then Üye ekle.
     fn member_rows(&self, f: &TemplateForm, editing: Option<&str>) -> Element<'_, Message> {
-        let lib = &self.styles.library;
+        let lib = &self.cad.styles.library;
         let mut choices: Vec<(String, String)> = vec![(String::new(), "Şablon seçin".to_owned())];
         for group in listed(lib, "") {
             for (id, _) in group.items {
@@ -585,11 +592,11 @@ impl App {
 
     /// Şablon düzenleyici.
     pub(crate) fn template_editor_view(&self) -> Element<'_, Message> {
-        let Some(editor) = &self.template_work.template_editor else {
+        let Some(editor) = &self.cad.template_work.template_editor else {
             return label::body("").into();
         };
         let f = &editor.form;
-        let lib = &self.styles.library;
+        let lib = &self.cad.styles.library;
         let made = from_form(f);
         let title = if editor.in_place.is_some() {
             "Şablonu düzenle"
@@ -629,9 +636,9 @@ impl App {
                 let look = Look {
                     palette: &palette,
                     library: lib,
-                    images: &self.styles.images,
+                    images: &self.cad.styles.images,
                 };
-                self.styles.thumbs.picture(
+                self.cad.styles.thumbs.picture(
                     &preview_symbol(&item.template, lib),
                     None,
                     (PICTURE, PICTURE),
@@ -1051,7 +1058,8 @@ mod tests {
     }
 
     fn user_templates(app: &App) -> Vec<serde_json::Value> {
-        app.styles
+        app.cad
+            .styles
             .library
             .items(Some(Source::User))
             .into_iter()
@@ -1079,7 +1087,12 @@ mod tests {
         send(&mut app, Event::MemberAdd);
         send(&mut app, Event::MemberTemplate(0, "p-parsel".into()));
         send(&mut app, Event::MemberRule(0, "vertices"));
-        let editor = app.template_work.template_editor.as_ref().expect("open");
+        let editor = app
+            .cad
+            .template_work
+            .template_editor
+            .as_ref()
+            .expect("open");
         let made = super::from_form(&editor.form).expect("a template");
         assert_eq!(
             app.template_member_issues(&made.template),
@@ -1089,7 +1102,7 @@ mod tests {
         );
         // Kaydet does nothing while a member does not fit.
         send(&mut app, Event::Save);
-        assert!(app.template_work.template_editor.is_some());
+        assert!(app.cad.template_work.template_editor.is_some());
         send(&mut app, Event::MemberTemplate(0, "p-nokta".into()));
         send(&mut app, Event::MemberAdd);
         send(&mut app, Event::MemberTemplate(1, "p-parsel".into()));
@@ -1123,6 +1136,7 @@ mod tests {
             ))
         );
         let form = &app
+            .cad
             .template_work
             .template_editor
             .as_ref()
@@ -1169,7 +1183,7 @@ mod tests {
         );
         // Esc closes it, nothing kept.
         let _ = app.update(Message::DialogClosed);
-        assert!(app.template_work.template_editor.is_none());
+        assert!(app.cad.template_work.template_editor.is_none());
     }
 
     #[test]
@@ -1181,7 +1195,8 @@ mod tests {
             )),
         ));
         assert_eq!(
-            app.template_work
+            app.cad
+                .template_work
                 .template_editor
                 .as_ref()
                 .map(|e| e.form.name.clone())
@@ -1190,7 +1205,7 @@ mod tests {
         );
         send(&mut app, Event::Label("P".into()));
         send(&mut app, Event::Save);
-        let (item, source) = app.styles.library.get("p-parsel").expect("still there");
+        let (item, source) = app.cad.styles.library.get("p-parsel").expect("still there");
         assert_eq!(source, Source::Project);
         assert_eq!(item.value()["template"]["label"], "P");
         // The drawing's own library has it too.
@@ -1220,6 +1235,7 @@ mod tests {
             ))
         );
         let form = &app
+            .cad
             .template_work
             .template_editor
             .as_ref()
@@ -1248,7 +1264,8 @@ mod tests {
             ))
         );
         assert_eq!(
-            app.template_work
+            app.cad
+                .template_work
                 .template_editor
                 .as_ref()
                 .map(|e| e.form.symbol.clone())

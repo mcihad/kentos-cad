@@ -51,7 +51,7 @@ impl std::fmt::Display for Sample {
 impl App {
     /// Sembol tasarımcısı over the window that opened it.
     pub(crate) fn designer_view(&self) -> Element<'_, Message> {
-        let Some(d) = &self.styles.designer else {
+        let Some(d) = &self.cad.styles.designer else {
             return space().into();
         };
         let mut layers: Vec<Element<'_, Message>> = Vec::new();
@@ -59,14 +59,14 @@ impl App {
             Some(u)
                 if u == Under::Own(crate::dialogs::Shown(
                     &crate::style::manager::STYLE_MANAGER,
-                )) && self.styles.manager.is_some() =>
+                )) && self.cad.styles.manager.is_some() =>
             {
                 layers.push(self.style_manager_view());
             }
             Some(u)
                 if u == Under::Own(crate::dialogs::Shown(
                     &crate::style::layer_style::LAYER_STYLE,
-                )) && self.styles.layer_style.is_some() =>
+                )) && self.cad.styles.layer_style.is_some() =>
             {
                 layers.push(self.layer_style_view());
             }
@@ -198,8 +198,8 @@ impl App {
             strip::text_button("1:1", "Gerçek boyut (96 dpi)", Some(ev(Event::RealSize))),
         ];
         let palette = self.style_palette();
-        let images = self.styles.images.clone();
-        let library = &self.styles.library;
+        let images = self.cad.styles.images.clone();
+        let library = &self.cad.styles.library;
         let symbol = &d.draft.symbol;
         let (sample, thumbs) = (d.sample, &d.thumbs);
         let picture = responsive(move |size| {
@@ -276,7 +276,7 @@ impl App {
             Some(_) => "marker",
             None => d.kind(),
         };
-        let lib = &self.styles.library;
+        let lib = &self.cad.styles.library;
         // The program's own library (KentOS Mimari's without MPYY, module_surfaces.rs); the drawing the layer has
         // stays listed.
         let hidden = self.library_hidden();

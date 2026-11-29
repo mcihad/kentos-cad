@@ -474,6 +474,12 @@ düzenlenir.
     Modül pencereleri de arayüze geçerse `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar (ayrı iş).
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
   - **Sahibin kararı (29 Kasım 2026, gece): yapılsın.** Aşağıdaki ölçüm ve “yapılmasın” önerisi o karardan önceydi.
+  - [x] `App.cad` (29 Kasım 2026): CAD katmanının türündeki 59 alan `crate::cad::CadState`'e taşındı
+    (`apps/desktop/src/cad/state.rs`, CBS'nin `gis/state.rs`'i gibi); `App` 207 → 149 alan. Kullanımlar derleyicinin
+    “`App`'te bu alan yok” hatalarının konumundan `cad.` eklenerek düzeltildi (2 181 yer, ~230 dosya; aynı adlı başka
+    yapıların alanlarına dokunulmadı). CBS → CAD bağı 54 → 52. Masaüstü çekirdeği (2 623), dört modül paketi, birleşik
+    program, tek modüllü 17 derleme yeşil; Blok kartı'nın resmine bakıldı. `drawing_standard.rs` biçimle sınırı
+    geçtiği için sınamaları kendi dosyasına ayrıldı.
   - **Ertelendi; karar sahibin (29 Kasım 2026, ADR 9400).** BK-30, 32 ve 33'ten sonra ölçüm: `App` 230 alan (59'u CAD
     katmanının türü, 33'ü pencere durumu), `Message` 160 kol (40'ı CAD), `Dialog` 35 kol (2'si CAD). Yeni pencere,
     komut ve kanca artık kabuğun merkezî dosyalarına yazılmıyor; gruplama bu yüzden yazılan yer sayısını azaltmaz,

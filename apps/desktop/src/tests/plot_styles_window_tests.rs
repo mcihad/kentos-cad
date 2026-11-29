@@ -45,7 +45,7 @@ fn the_window_previews_gives_a_pen_applies_and_one_undo_takes_it_back() {
     let _ = app.update(Message::Run("sheet.plotStyles"));
     assert!(app.shows(&crate::plot_styles_window::WINDOW));
     send(&mut app, P::Picked(Some(table("siyah.ctb").into())));
-    let w = app.plot_styles.as_ref().expect("open");
+    let w = app.cad.plot_styles.as_ref().expect("open");
     let out = w.result.clone().expect("previewed").expect("plans");
     assert_eq!(
         (out.styles, out.exact, out.format.as_str()),
@@ -100,6 +100,7 @@ fn closing_writes_nothing_and_a_file_that_is_no_table_is_said() {
     let _ = app.update(Message::Run("sheet.plotStyles"));
     send(&mut app, P::Path(table("metin.ctb")));
     let said = app
+        .cad
         .plot_styles
         .as_ref()
         .and_then(|w| w.result.clone())
@@ -109,7 +110,7 @@ fn closing_writes_nothing_and_a_file_that_is_no_table_is_said() {
         "{said:?}"
     );
     send(&mut app, P::Picked(Some(table("stiller.stb").into())));
-    let w = app.plot_styles.as_ref().expect("open");
+    let w = app.cad.plot_styles.as_ref().expect("open");
     let out = w.result.clone().expect("previewed").expect("plans");
     assert_eq!(out.format, "stb");
     assert_eq!(

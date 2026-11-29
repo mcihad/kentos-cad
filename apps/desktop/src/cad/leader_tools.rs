@@ -179,7 +179,7 @@ impl App {
     }
 
     fn leader_pick(&mut self, picking: Picking, field: &'static str) {
-        self.leader_tools.picking = Some(picking);
+        self.cad.leader_tools.picking = Some(picking);
         self.say(Level::Command, format!("Kılavuz: {}", field.to_lowercase()));
         self.field = None;
         self.snap = None;
@@ -251,7 +251,7 @@ impl App {
                     self.warn("Hizalamak için en az iki kılavuz seçin; ilk seçilen yerinde kalır.");
                     return true;
                 }
-                self.leader_tools.align = Some(AlignWindow {
+                self.cad.leader_tools.align = Some(AlignWindow {
                     leaders,
                     way: Way::Across,
                     angle: "0".into(),
@@ -293,7 +293,7 @@ impl App {
                 if !w.styles.is_empty() {
                     w.choose(0);
                 }
-                self.leader_tools.styles = Some(w);
+                self.cad.leader_tools.styles = Some(w);
                 self.show(&LEADER_STYLES);
             }
             _ => return false,
@@ -303,7 +303,7 @@ impl App {
 
     /// The point Kol ekle or Kol sil asked for (input.rs); false when none asked.
     pub(crate) fn leader_tools_picked(&mut self, p: Option<kentos_geometry_core::Vec2>) -> bool {
-        let Some(picking) = self.leader_tools.picking.take() else {
+        let Some(picking) = self.cad.leader_tools.picking.take() else {
             return false;
         };
         let Some(p) = p.map(|p| Vec2 { x: p.x, y: p.y }) else {
@@ -395,7 +395,12 @@ impl App {
     }
 
     fn align_input(&self) -> Result<LeaderEdit, String> {
-        let w = self.leader_tools.align.as_ref().ok_or_else(String::new)?;
+        let w = self
+            .cad
+            .leader_tools
+            .align
+            .as_ref()
+            .ok_or_else(String::new)?;
         let angle = match w.way {
             Way::Across => 0.0,
             Way::Down => 90.0,
@@ -422,7 +427,7 @@ impl App {
     }
 
     pub(crate) fn leader_tools_event(&mut self, event: Event) -> Task<Message> {
-        if let Some(w) = self.leader_tools.align.as_mut() {
+        if let Some(w) = self.cad.leader_tools.align.as_mut() {
             match &event {
                 Event::Way(v) => w.way = *v,
                 Event::Angle(t) => w.angle.clone_from(t),
@@ -430,7 +435,7 @@ impl App {
                 _ => {}
             }
         }
-        if let Some(w) = self.leader_tools.styles.as_mut() {
+        if let Some(w) = self.cad.leader_tools.styles.as_mut() {
             match &event {
                 Event::Choose(i) => w.choose(*i),
                 Event::New => w.add(),
@@ -476,7 +481,7 @@ impl App {
             Event::Align => match self.align_input() {
                 Ok(edit) => {
                     if self.leaders_edit(edit, "Kılavuzlar hizalandı.") {
-                        self.leader_tools.align = None;
+                        self.cad.leader_tools.align = None;
                         self.dialog = None;
                     }
                 }
@@ -500,7 +505,7 @@ impl App {
             }
             Event::Save => self.leader_styles_save(),
             Event::Close => {
-                self.leader_tools = LeaderTools::default();
+                self.cad.leader_tools = LeaderTools::default();
                 self.dialog = None;
             }
             _ => {}
@@ -511,7 +516,7 @@ impl App {
     /// Kaydet: the table's styles by `cad.styles.edit` (created, updated, removed), the leaders that follow them in
     /// the same steps; all of them or none (docs/adr/9401 §4).
     fn leader_styles_save(&mut self) {
-        let Some(w) = self.leader_tools.styles.clone() else {
+        let Some(w) = self.cad.leader_tools.styles.clone() else {
             return;
         };
         let Some(doc) = self.document.as_ref() else {
@@ -556,13 +561,13 @@ impl App {
         // Every edit or none; any refusal keeps the window (a conflict was read as saved).
         if self.save_together(STYLES_TITLE, CAD_STYLES_EDIT, &inputs) {
             self.say(Level::Success, "Kılavuz stilleri kaydedildi.");
-            self.leader_tools.styles = None;
+            self.cad.leader_tools.styles = None;
             self.dialog = None;
         }
     }
 
     pub(crate) fn leader_align_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.leader_tools.align else {
+        let Some(w) = &self.cad.leader_tools.align else {
             return label::caption("").into();
         };
         let field = |placeholder: &'static str, value: &str, on: fn(String) -> Event| {
@@ -618,7 +623,7 @@ impl App {
     }
 
     pub(crate) fn leader_styles_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.leader_tools.styles else {
+        let Some(w) = &self.cad.leader_tools.styles else {
             return label::caption("").into();
         };
         let mut list = Column::new().spacing(2);
@@ -836,7 +841,7 @@ mod binding_tests {
         assert!(app.leader_tools_run("leader.bindTip"));
         assert!(app.leader_tools_picked(Some(kentos_geometry_core::Vec2::new(0., 0.))));
         assert!(matches!(
-            app.leader_tools.picking,
+            app.cad.leader_tools.picking,
             Some(Picking::BindTip(Slot(2), 0))
         ));
         assert!(app.leader_tools_picked(Some(kentos_geometry_core::Vec2::new(90., 90.))));
@@ -845,7 +850,7 @@ mod binding_tests {
             before
         );
         assert!(matches!(
-            app.leader_tools.picking,
+            app.cad.leader_tools.picking,
             Some(Picking::BindTip(_, 0))
         ));
         let tip = app.leader_tip_at(
@@ -974,7 +979,7 @@ mod binding_tests {
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         assert!(app.leader_tools_run("leader.bindTip"));
         assert!(app.leader_tools_picked(None));
-        assert!(app.leader_tools.picking.is_none());
+        assert!(app.cad.leader_tools.picking.is_none());
         assert_eq!(
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
             before
@@ -1010,7 +1015,7 @@ mod styles_tests {
         };
         let mut styles = before.clone();
         styles.extend([new("yeni-1"), new("yeni-2")]);
-        app.leader_tools.styles = Some(StylesWindow {
+        app.cad.leader_tools.styles = Some(StylesWindow {
             styles,
             chosen: None,
             height: String::new(),
@@ -1018,7 +1023,7 @@ mod styles_tests {
         });
         app.leader_styles_save();
         assert!(
-            app.leader_tools.styles.is_some(),
+            app.cad.leader_tools.styles.is_some(),
             "the window stays on what did not go in"
         );
         let doc = app.document.as_ref().expect("open");

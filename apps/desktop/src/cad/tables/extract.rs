@@ -507,8 +507,8 @@ impl App {
         if self.document.is_none() {
             return Task::none();
         }
-        let x = self.extract.take().unwrap_or_default();
-        self.extract = Some(x);
+        let x = self.cad.extract.take().unwrap_or_default();
+        self.cad.extract = Some(x);
         self.show(&WINDOW);
         self.extract_preview()
     }
@@ -524,7 +524,7 @@ impl App {
             .as_ref()
             .and_then(|d| d.path.as_ref())
             .map(|p| p.to_string_lossy().into_owned());
-        let (Some(doc), Some(x)) = (&self.document, self.extract.as_mut()) else {
+        let (Some(doc), Some(x)) = (&self.document, self.cad.extract.as_mut()) else {
             return Task::none();
         };
         let input = ExtractRun {
@@ -562,7 +562,7 @@ impl App {
 
     pub(crate) fn extract_event(&mut self, event: Event) -> Task<Message> {
         let folder = self.drawing_folder();
-        let Some(x) = self.extract.as_mut() else {
+        let Some(x) = self.cad.extract.as_mut() else {
             return Task::none();
         };
         match event {
@@ -746,7 +746,7 @@ impl App {
 
     /// Tabloyu yerleştir: the window closes and the table hangs from the cursor.
     fn extract_place(&mut self) -> Task<Message> {
-        let Some(x) = self.extract.as_ref() else {
+        let Some(x) = self.cad.extract.as_ref() else {
             return Task::none();
         };
         let breaks = match x.breaks() {
@@ -786,7 +786,7 @@ impl App {
     }
 
     pub(crate) fn extract_view(&self) -> Element<'_, Message> {
-        let Some(x) = &self.extract else {
+        let Some(x) = &self.cad.extract else {
             return label::body("").into();
         };
         let field = |value: &str, hint: &'static str, on: fn(String) -> Event| {

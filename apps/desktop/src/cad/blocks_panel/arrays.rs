@@ -346,6 +346,7 @@ fn available_choices(r: &Review) -> Vec<Choice> {
 impl App {
     pub(crate) fn array_find_title(&self) -> &'static str {
         if self
+            .cad
             .blocks_panel
             .arrays
             .as_ref()
@@ -357,7 +358,7 @@ impl App {
         }
     }
     pub(crate) fn array_find_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.blocks_panel.arrays else {
+        let Some(w) = &self.cad.blocks_panel.arrays else {
             return text("").into();
         };
         let current = w.current(self);
@@ -551,7 +552,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        let Some(w) = &self.blocks_panel.arrays else {
+        let Some(w) = &self.cad.blocks_panel.arrays else {
             return Ok(None);
         };
         let event = match control {
@@ -656,7 +657,7 @@ pub(super) fn panel(app: &App) -> Element<'_, Message> {
     iced::widget::responsive(move |size| panel_height(app, size.height)).into()
 }
 fn panel_height(app: &App, height: f32) -> Element<'_, Message> {
-    let Some(w) = &app.blocks_panel.arrays else {
+    let Some(w) = &app.cad.blocks_panel.arrays else {
         return text("").into();
     };
     let current = w.current(app);
@@ -900,7 +901,7 @@ fn msg(e: Event) -> Message {
 
 impl App {
     pub(crate) fn close_array_find(&mut self) {
-        self.blocks_panel.arrays = None;
+        self.cad.blocks_panel.arrays = None;
         if self.shows(&crate::blocks_panel::ARRAY_FIND) {
             self.dialog = None;
         }
@@ -972,7 +973,7 @@ impl App {
                 ))
             })
             .map_or((None, "Kaynak seçilmedi".into()), |(u, n)| (Some(u), n));
-        self.blocks_panel.arrays = Some(Window {
+        self.cad.blocks_panel.arrays = Some(Window {
             source,
             name,
             session: doc.session,
@@ -996,7 +997,7 @@ impl App {
         self.show(&crate::blocks_panel::ARRAY_FIND);
     }
     fn array_find_review_start(&mut self) -> Task<Message> {
-        let (Some(doc), Some(w)) = (&self.document, self.blocks_panel.arrays.as_mut()) else {
+        let (Some(doc), Some(w)) = (&self.document, self.cad.blocks_panel.arrays.as_mut()) else {
             return Task::none();
         };
         let Some(review) = &mut w.review else {
@@ -1017,7 +1018,7 @@ impl App {
     }
     pub(crate) fn array_find_close_dialog(&mut self) {
         self.dialog = None;
-        if let Some(w) = &mut self.blocks_panel.arrays {
+        if let Some(w) = &mut self.cad.blocks_panel.arrays {
             w.stop();
             w.review = None;
             if let Some((hidden, tolerance, kind, path)) = w.previous.take() {
@@ -1027,12 +1028,13 @@ impl App {
                 w.path = path;
             }
             if w.output.is_none() {
-                self.blocks_panel.arrays = None;
+                self.cad.blocks_panel.arrays = None;
             }
         }
     }
     pub(crate) fn array_find_subscription(&self) -> Subscription<Message> {
         if self
+            .cad
             .blocks_panel
             .arrays
             .as_ref()
@@ -1056,12 +1058,15 @@ impl App {
             _ => {}
         }
         let current = self
+            .cad
             .blocks_panel
             .arrays
             .as_ref()
             .is_some_and(|w| w.current(self));
-        let (Some(doc), Some(w)) = (self.document.as_mut(), self.blocks_panel.arrays.as_mut())
-        else {
+        let (Some(doc), Some(w)) = (
+            self.document.as_mut(),
+            self.cad.blocks_panel.arrays.as_mut(),
+        ) else {
             return Task::none();
         };
         if !current {

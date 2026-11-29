@@ -185,7 +185,7 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         }
-        self.hatch_patterns_window = Some(Window {
+        self.cad.hatch_patterns_window = Some(Window {
             chosen: None,
             unit: HatchPatternUnit::Mm,
             said: None,
@@ -208,7 +208,7 @@ impl App {
             CommandResult::Failed { error }
             | CommandResult::Conflict { error }
             | CommandResult::NeedsInput { error } => {
-                if let Some(w) = self.hatch_patterns_window.as_mut() {
+                if let Some(w) = self.cad.hatch_patterns_window.as_mut() {
                     w.said = Some((Kind::Warn, error.message.clone()));
                 }
                 self.warn(error.message);
@@ -233,17 +233,17 @@ impl App {
     }
 
     pub(crate) fn hatch_patterns_event(&mut self, event: Event) -> Task<Message> {
-        if self.hatch_patterns_window.is_none() {
+        if self.cad.hatch_patterns_window.is_none() {
             return Task::none();
         }
         match event {
             Event::Choose(name) => {
-                if let Some(w) = self.hatch_patterns_window.as_mut() {
+                if let Some(w) = self.cad.hatch_patterns_window.as_mut() {
                     w.chosen = Some(name);
                 }
             }
             Event::Unit(u) => {
-                if let Some(w) = self.hatch_patterns_window.as_mut() {
+                if let Some(w) = self.cad.hatch_patterns_window.as_mut() {
                     w.unit = u;
                 }
             }
@@ -266,7 +266,7 @@ impl App {
             }
             Event::Loaded(None) | Event::Exported(None) => {}
             Event::Loaded(Some((name, text))) => {
-                let unit = self.hatch_patterns_window.as_ref().map(|w| w.unit);
+                let unit = self.cad.hatch_patterns_window.as_ref().map(|w| w.unit);
                 let input = HatchPatternsEdit {
                     pat: Some(text),
                     unit,
@@ -281,7 +281,7 @@ impl App {
                         Kind::Warn
                     };
                     self.say(Level::Info, words.clone());
-                    if let Some(w) = self.hatch_patterns_window.as_mut() {
+                    if let Some(w) = self.cad.hatch_patterns_window.as_mut() {
                         w.said = Some((kind, words));
                     }
                 }
@@ -321,6 +321,7 @@ impl App {
             }
             Event::Remove => {
                 let Some(name) = self
+                    .cad
                     .hatch_patterns_window
                     .as_ref()
                     .and_then(|w| w.chosen.clone())
@@ -332,7 +333,7 @@ impl App {
                     ..Self::request(HatchPatternsOperation::Remove)
                 };
                 if self.edit_hatch_patterns(input).is_some()
-                    && let Some(w) = self.hatch_patterns_window.as_mut()
+                    && let Some(w) = self.cad.hatch_patterns_window.as_mut()
                 {
                     w.chosen = None;
                     w.said = Some((
@@ -344,7 +345,7 @@ impl App {
                 }
             }
             Event::Close => {
-                self.hatch_patterns_window = None;
+                self.cad.hatch_patterns_window = None;
                 self.dialog = None;
             }
         }
@@ -352,7 +353,7 @@ impl App {
     }
 
     pub(crate) fn hatch_patterns_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.hatch_patterns_window else {
+        let Some(w) = &self.cad.hatch_patterns_window else {
             return text("").into();
         };
         let defs = self.hatch_patterns();
@@ -447,7 +448,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        if self.hatch_patterns_window.is_none() {
+        if self.cad.hatch_patterns_window.is_none() {
             return Err(format!("{HATCH_PATTERNS_TITLE} penceresi açık değil"));
         }
         Ok(match control {

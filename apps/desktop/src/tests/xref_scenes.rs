@@ -154,7 +154,7 @@ fn network(app: &mut App) {
     send(app, Event::PathPicked(Some(dir.join("arsiv"))));
     on_inserts(app);
     let _ = app.run("xref.manager");
-    let k = app.xrefs.listed.as_ref().and_then(|l| l.iter().position(|x| x.name == "Plan"));
+    let k = app.cad.xrefs.listed.as_ref().and_then(|l| l.iter().position(|x| x.name == "Plan"));
     if let Some(k) = k {
         send(app, Event::Choose(k));
     }
@@ -254,7 +254,7 @@ fn pictures(app: &mut App) -> kentos_domain::Slot {
         for file in [logo.display().to_string(), "/proje/fotograflar/cephe.png".to_owned()] {
             let key = format!("file:{file}");
             let bitmap = crate::pictures::fetch(&key, &doc.model, None);
-            app.styles.images.put_bitmap(key, bitmap);
+            app.cad.styles.images.put_bitmap(key, bitmap);
         }
     }
     let ids: Vec<f64> = slots.iter().map(|s| f64::from(s.0)).collect();
@@ -276,7 +276,7 @@ fn picture_relinked(app: &mut App) {
     if let Some(doc) = app.document.as_ref() {
         let key = format!("file:{}", rgb.display());
         let bitmap = crate::pictures::fetch(&key, &doc.model, None);
-        app.styles.images.put_bitmap(key, bitmap);
+        app.cad.styles.images.put_bitmap(key, bitmap);
     }
 }
 
@@ -313,7 +313,7 @@ fn an_unloaded_reference_is_said_in_the_summary() {
     attached_plan(&mut app);
     let _ = app.run("xref.manager");
     send(&mut app, Event::Choose(0));
-    let objects = app.xrefs.listed.as_deref().and_then(|l| l.first()).map(|x| x.objects).unwrap_or(0);
+    let objects = app.cad.xrefs.listed.as_deref().and_then(|l| l.first()).map(|x| x.objects).unwrap_or(0);
     assert!(objects > 0);
     send(&mut app, Event::Unload);
     let size = iced::Size::new(1440.0, 900.0);

@@ -103,7 +103,7 @@ impl App {
             }
         }
         let active = self.spatial.store().wall_view();
-        let Some(split) = self.split.as_mut() else {
+        let Some(split) = self.cad.split.as_mut() else {
             return;
         };
         let swipe = split.swipe.is_some();

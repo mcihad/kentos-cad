@@ -43,7 +43,7 @@ fn the_stale_zero_line_and_the_sheet_that_shows_it() {
         Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::ProjectGraph))
     );
     let g = app
-        .terrain_work
+        .cad.terrain_work
         .project_graph
         .answer
         .as_ref()
@@ -73,7 +73,7 @@ fn the_stale_zero_line_and_the_sheet_that_shows_it() {
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Show(
         Show::Outdated,
     ))));
-    assert_eq!(app.terrain_work.project_graph.show, Show::Outdated);
+    assert_eq!(app.cad.terrain_work.project_graph.show, Show::Outdated);
     // Tarifi kaydet: the graph as JSON, every recipe in it.
     let dir = std::env::temp_dir().join(format!("kentos-is-grafigi-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("a folder");
@@ -98,7 +98,7 @@ fn the_stale_zero_line_and_the_sheet_that_shows_it() {
         .unwrap_or_default();
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open)));
     let g = app
-        .terrain_work
+        .cad.terrain_work
         .project_graph
         .answer
         .as_ref()
@@ -124,7 +124,7 @@ fn a_gis_project_has_no_graph() {
         doc.model.set_settings(settings);
     }
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open)));
-    let answer = app.terrain_work.project_graph.answer.clone().expect("an answer");
+    let answer = app.cad.terrain_work.project_graph.answer.clone().expect("an answer");
     assert!(
         answer.is_err_and(|why| why.contains("yol ve harita projesinde")),
         "refused in words"
@@ -249,7 +249,7 @@ fn tariften_uret_draws_the_recipe_in_another_project() {
     let mut b = other_project();
     let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open)));
     assert_eq!(
-        b.terrain_work
+        b.cad.terrain_work
             .project_graph
             .answer
             .as_ref()
@@ -258,7 +258,7 @@ fn tariften_uret_draws_the_recipe_in_another_project() {
         Some(0)
     );
     produce(&mut b, &file);
-    let out = b.terrain_work.project_graph.produced.clone().expect("produced");
+    let out = b.cad.terrain_work.project_graph.produced.clone().expect("produced");
     assert_eq!(out.produced.len(), 1);
     assert_eq!(
         (
@@ -268,7 +268,7 @@ fn tariften_uret_draws_the_recipe_in_another_project() {
         ("t-5", "Düz")
     );
     assert_eq!(
-        produced_lines(&out, &b.terrain_work.project_graph.looks),
+        produced_lines(&out, &b.cad.terrain_work.project_graph.looks),
         [
             (
                 Kind::Ok,
@@ -279,7 +279,7 @@ fn tariften_uret_draws_the_recipe_in_another_project() {
         ]
     );
     let g = b
-        .terrain_work
+        .cad.terrain_work
         .project_graph
         .answer
         .as_ref()
@@ -298,10 +298,10 @@ fn tariften_uret_draws_the_recipe_in_another_project() {
     assert!(said.contains("1 çizim tariften üretildi"), "{said}");
     // Once more: the project has it.
     produce(&mut b, &file);
-    let again = b.terrain_work.project_graph.produced.clone().expect("answered");
+    let again = b.cad.terrain_work.project_graph.produced.clone().expect("answered");
     assert!(again.produced.is_empty());
     assert_eq!(
-        produced_lines(&again, &b.terrain_work.project_graph.looks)[1],
+        produced_lines(&again, &b.cad.terrain_work.project_graph.looks)[1],
         (Kind::Info, "Tarifin cz-1 çizimi bırakıldı: Projede bu çizim var (aynı komut, ana kaynak ve katman); Yeniden üret ile güncellenir.".to_owned())
     );
     // One undo takes the drawing back.
@@ -309,7 +309,7 @@ fn tariften_uret_draws_the_recipe_in_another_project() {
     let _ = b.update(Message::Run("edit.undo"));
     let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open)));
     assert_eq!(
-        b.terrain_work
+        b.cad.terrain_work
             .project_graph
             .answer
             .as_ref()
@@ -367,7 +367,7 @@ fn tariften_uret_shows_the_recipe_s_layers_before_it_draws() {
         fixtures.join("yeni-katmanli.json"),
     )))));
     let r = b
-        .terrain_work
+        .cad.terrain_work
         .project_graph
         .recipe
         .as_ref()
@@ -399,7 +399,7 @@ fn tariften_uret_shows_the_recipe_s_layers_before_it_draws() {
         0,
         "drenaj".into(),
     ))));
-    let lines = plan_lines(b.terrain_work.project_graph.recipe.as_ref().expect("still shown"));
+    let lines = plan_lines(b.cad.terrain_work.project_graph.recipe.as_ref().expect("still shown"));
     assert!(
         lines
             .iter()
@@ -407,8 +407,8 @@ fn tariften_uret_shows_the_recipe_s_layers_before_it_draws() {
         "{lines:?}"
     );
     let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm)));
-    assert!(b.terrain_work.project_graph.recipe.is_none());
-    let out = b.terrain_work.project_graph.produced.clone().expect("produced");
+    assert!(b.cad.terrain_work.project_graph.recipe.is_none());
+    let out = b.cad.terrain_work.project_graph.produced.clone().expect("produced");
     assert_eq!(
         (out.produced.len(), out.layers[0].to.as_str()),
         (2, "drenaj")
@@ -428,9 +428,9 @@ fn tariften_uret_shows_the_recipe_s_layers_before_it_draws() {
     let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Picked(Some(
         fixtures.join("katman-adli.json"),
     )))));
-    assert!(b.terrain_work.project_graph.recipe.is_some());
+    assert!(b.cad.terrain_work.project_graph.recipe.is_some());
     let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Cancel)));
-    assert!(b.terrain_work.project_graph.recipe.is_none());
+    assert!(b.cad.terrain_work.project_graph.recipe.is_none());
 }
 
 /// `.run/gui-evidence/tarif-katmanlari-3640/`: the picked recipe before Üret (its layer to be added, then found by
@@ -519,7 +519,7 @@ fn tariften_uret_adds_the_recipe_layer_in_its_groups_with_its_style() {
         path.clone(),
     )))));
     let lines = plan_lines(
-        b.terrain_work
+        b.cad.terrain_work
             .project_graph
             .recipe
             .as_ref()
@@ -534,10 +534,10 @@ fn tariften_uret_adds_the_recipe_layer_in_its_groups_with_its_style() {
         "nothing written before Üret"
     );
     let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm)));
-    let out = b.terrain_work.project_graph.produced.clone().expect("produced");
+    let out = b.cad.terrain_work.project_graph.produced.clone().expect("produced");
     let done = "“Kazı sınırı” katmanı tarifteki stiliyle “Yol › Toprak işleri” grubuna eklendi. “Toprak işleri” grubu ve \
                 “SINIR” çizgi türü de eklendi.";
-    let said = produced_lines(&out, &b.terrain_work.project_graph.looks);
+    let said = produced_lines(&out, &b.cad.terrain_work.project_graph.looks);
     assert!(said.iter().any(|(_, l)| l == done), "{said:?}");
     let model = &b.document.as_ref().expect("a drawing").model;
     let id = out.layers[0].to.clone();

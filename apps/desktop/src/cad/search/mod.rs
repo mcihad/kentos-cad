@@ -319,13 +319,14 @@ impl App {
     pub(crate) fn data_place(&self) -> Option<Vec2> {
         let doc = self.document.as_ref()?;
         let format = Format::of(doc.settings());
-        typed_place(&self.search.text, |v| format.to_metres(v))
+        typed_place(&self.cad.search.text, |v| format.to_metres(v))
     }
 
     /// The place Koordinata git marked, in the open drawing.
     pub(crate) fn data_mark(&self) -> Option<Vec2> {
         let doc = self.document.as_ref()?;
-        self.search
+        self.cad
+            .search
             .mark
             .filter(|(session, _)| *session == doc.session)
             .map(|(_, p)| p)
@@ -334,7 +335,7 @@ impl App {
     /// The objects' words for the drawing as it is, made again only when it changes.
     fn data_index(&self, doc: &Document) -> Rc<Index> {
         let key = (doc.session, doc.model.generation());
-        if let Some((known, index)) = self.search.indexed.borrow().as_ref()
+        if let Some((known, index)) = self.cad.search.indexed.borrow().as_ref()
             && *known == key
         {
             return index.clone();
@@ -355,14 +356,14 @@ impl App {
             made.records.retain(|_| *k.next().unwrap_or(&true));
         }
         let made = Rc::new(made);
-        *self.search.indexed.borrow_mut() = Some((key, made.clone()));
+        *self.cad.search.indexed.borrow_mut() = Some((key, made.clone()));
         made
     }
 
     /// The rows for the drawing, the selection and the choices as they are,
     /// worked out again only when one of them changed.
     pub(crate) fn data_rows(&self, doc: &Document) -> Results {
-        let panel = &self.search;
+        let panel = &self.cad.search;
         let key = (
             doc.session,
             doc.model.generation(),
@@ -465,7 +466,7 @@ impl App {
         if f64::from(self.bottom_log()) + bar < PANEL_HEIGHT {
             self.bottom_dragged(Some((PANEL_HEIGHT - bar) as f32), Instant::now());
         }
-        self.search.focus = false;
+        self.cad.search.focus = false;
         let id = iced::widget::Id::new(SEARCH_FIELD);
         Task::batch([
             iced::widget::operation::focus(id.clone()),
@@ -476,11 +477,11 @@ impl App {
     pub(crate) fn data_event(&mut self, event: Event) -> Task<Message> {
         match event {
             Event::Text(text) => {
-                self.search.text = text;
-                self.search.changed();
+                self.cad.search.text = text;
+                self.cad.search.changed();
             }
             Event::Field(field) => {
-                let f = &mut self.search.fields;
+                let f = &mut self.cad.search.fields;
                 let on = match field {
                     Field::Label => &mut f.label,
                     Field::Text => &mut f.text,
@@ -488,30 +489,30 @@ impl App {
                     Field::Attrs => &mut f.attrs,
                 };
                 *on = !*on;
-                self.search.changed();
+                self.cad.search.changed();
             }
             Event::AttrName(name) => {
-                self.search.fields.attr_name = name;
-                self.search.changed();
+                self.cad.search.fields.attr_name = name;
+                self.cad.search.changed();
             }
             Event::Layer(layer) => {
-                self.search.layer = layer;
-                self.search.changed();
+                self.cad.search.layer = layer;
+                self.cad.search.changed();
             }
             Event::MatchCase(on) => {
-                self.search.match_case = on;
-                self.search.changed();
+                self.cad.search.match_case = on;
+                self.cad.search.changed();
             }
             Event::WholeWord(on) => {
-                self.search.whole_word = on;
-                self.search.changed();
+                self.cad.search.whole_word = on;
+                self.cad.search.changed();
             }
             Event::OnlySelected(on) => {
-                self.search.only_selected = on;
-                self.search.changed();
+                self.cad.search.only_selected = on;
+                self.cad.search.changed();
             }
             Event::Sort(column) => {
-                let p = &mut self.search;
+                let p = &mut self.cad.search;
                 (p.sort, p.descending) = next_sort(p.sort, p.descending, COLUMNS[column].1);
                 p.changed();
             }
@@ -526,16 +527,16 @@ impl App {
                         self.selection.ids(),
                         &shown,
                         at,
-                        self.search.anchor,
+                        self.cad.search.anchor,
                         ctrl,
                         shift,
                     );
                     if !shift {
-                        self.search.anchor = Some(at);
+                        self.cad.search.anchor = Some(at);
                     }
                     self.selection.set(ids);
                 } else {
-                    self.search.anchor = Some(at);
+                    self.cad.search.anchor = Some(at);
                     self.selection.set([shown[at]]);
                     self.navigating(Self::zoom_selection);
                 }
@@ -547,8 +548,9 @@ impl App {
                 let rows = self.data_rows(doc);
                 let all = if rows.found.total as usize > rows.found.rows.len() {
                     // Every object found, not only the rows listed.
-                    let mut query = self.search.query(0);
+                    let mut query = self.cad.search.query(0);
                     query.fields.attr_name = self
+                        .cad
                         .search
                         .fields
                         .attr_name
@@ -579,19 +581,19 @@ impl App {
                 if self.data_place().is_some() {
                     self.data_go();
                 } else if let Some(&slot) = self.shown_data().first() {
-                    self.search.anchor = None;
+                    self.cad.search.anchor = None;
                     self.selection.set([slot]);
                     self.navigating(Self::zoom_selection);
                 }
             }
-            Event::Unmark => self.search.mark = None,
+            Event::Unmark => self.cad.search.mark = None,
         }
         Task::none()
     }
 
     /// Another mark took the place of Koordinata git's (Adres's Git, docs/adr/0229 §13).
     pub(crate) fn search_unmark(&mut self) {
-        self.search.mark = None;
+        self.cad.search.mark = None;
     }
 
     /// Git: the view comes to the place typed, which is marked over the drawing.
@@ -601,7 +603,7 @@ impl App {
         else {
             return;
         };
-        self.search.mark = Some((session, p));
+        self.cad.search.mark = Some((session, p));
         self.address_unmark();
         self.navigating(|app| app.viewport.camera.center_on(p));
         let said = self
@@ -630,7 +632,7 @@ impl App {
         let msg = |e| Some(Message::Search(e));
         let doc = self.document.as_ref().ok_or("açık çizim yok")?;
         let rows = self.data_rows(doc);
-        let panel = &self.search;
+        let panel = &self.cad.search;
         let set = |now: bool, on: bool, event: Event| (now != on).then(|| Message::Search(event));
         Ok(match control {
             Control::Fill(texts::SEARCH, t) => msg(Event::Text(t.to_owned())),
@@ -728,7 +730,7 @@ impl App {
         }
         let doc = self.document.as_ref()?;
         let rows = self.data_rows(doc);
-        let count = if rows.found.total > 0 || !self.search.text.trim().is_empty() {
+        let count = if rows.found.total > 0 || !self.cad.search.text.trim().is_empty() {
             count_text(rows.found.rows.len(), rows.found.total as usize)
         } else {
             String::new()

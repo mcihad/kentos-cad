@@ -334,7 +334,7 @@ impl App {
                 ),
             },
         };
-        self.drawing_standard = Some(Window {
+        self.cad.drawing_standard = Some(Window {
             standard,
             custom,
             choices: Vec::new(),
@@ -359,7 +359,7 @@ impl App {
 
     /// The findings and the preview read again.
     fn refresh_standard(&mut self) {
-        let (Some(w), Some(doc)) = (&self.drawing_standard, &self.document) else {
+        let (Some(w), Some(doc)) = (&self.cad.drawing_standard, &self.document) else {
             return;
         };
         let choices = project_choices(&doc.model.settings().standard_docs);
@@ -425,7 +425,7 @@ impl App {
                 _ => Err("Düzeltme planlanamadı.".to_owned()),
             }
         };
-        if let Some(w) = self.drawing_standard.as_mut() {
+        if let Some(w) = self.cad.drawing_standard.as_mut() {
             w.choices = choices;
             let same_conflicts = match (&w.conflicts, &conflicts) {
                 (Ok(previous), Ok(next)) => previous.conflicts == next.conflicts,
@@ -458,7 +458,7 @@ impl App {
     }
 
     pub(crate) fn drawing_standard_event(&mut self, event: Event) -> Task<Message> {
-        let Some(w) = self.drawing_standard.as_mut() else {
+        let Some(w) = self.cad.drawing_standard.as_mut() else {
             return Task::none();
         };
         match event {
@@ -665,7 +665,7 @@ impl App {
                 self.apply_standard();
             }
             Event::Close => {
-                self.drawing_standard = None;
+                self.cad.drawing_standard = None;
                 self.dialog = None;
                 return Task::none();
             }
@@ -678,7 +678,7 @@ impl App {
     /// Gerekçeyle kabul et / Kabulü geri al (docs/adr/1129): the chosen finding through `cad.standards.exceptions`,
     /// against the standard the window checks with (its package's id and revision); who is the computer's user, when now.
     fn standard_exception(&mut self, accept: bool) {
-        let Some(w) = &self.drawing_standard else {
+        let Some(w) = &self.cad.drawing_standard else {
             return;
         };
         let Some(issue) = w
@@ -735,7 +735,7 @@ impl App {
                     )
                 };
                 self.say(kentos_interaction::Level::Success, said);
-                if let Some(w) = self.drawing_standard.as_mut() {
+                if let Some(w) = self.cad.drawing_standard.as_mut() {
                     w.reason.clear();
                 }
                 self.refresh_standard();
@@ -750,7 +750,7 @@ impl App {
     }
 
     fn attach_standard(&mut self) {
-        let Some(window) = self.drawing_standard.as_ref() else {
+        let Some(window) = self.cad.drawing_standard.as_ref() else {
             return;
         };
         let Some(selected) = window.custom.as_ref() else {
@@ -800,6 +800,7 @@ impl App {
         );
         if self.answered(result).is_some() {
             if let Some(selected) = self
+                .cad
                 .drawing_standard
                 .as_mut()
                 .and_then(|w| w.custom.as_mut())
@@ -818,7 +819,7 @@ impl App {
     /// Reorder or explicitly remove the selected embedded document through
     /// the same revision-checked command as Python and MCP.
     fn edit_bound_standard(&mut self, direction: Option<i8>) {
-        let Some(window) = self.drawing_standard.as_ref() else {
+        let Some(window) = self.cad.drawing_standard.as_ref() else {
             return;
         };
         if (window.load_error.is_some() && (direction.is_some() || window.invalid_bound.is_none()))
@@ -875,7 +876,7 @@ impl App {
             },
         );
         if self.answered(result).is_some() {
-            if let Some(w) = self.drawing_standard.as_mut() {
+            if let Some(w) = self.cad.drawing_standard.as_mut() {
                 w.confirm_remove = false;
                 if let Some(next) = next {
                     w.invalid_bound = None;
@@ -911,13 +912,14 @@ impl App {
     /// Writes the window's fix; whether it wrote (what it did said).
     pub(crate) fn apply_standard(&mut self) -> bool {
         if self
+            .cad
             .drawing_standard
             .as_ref()
             .is_some_and(|w| w.load_error.is_some() || w.report.is_err())
         {
             return false;
         }
-        let Some(input) = self.drawing_standard.as_ref().map(Window::apply_input) else {
+        let Some(input) = self.cad.drawing_standard.as_ref().map(Window::apply_input) else {
             return false;
         };
         if let Some(locked) = self.tree_locked() {
@@ -943,7 +945,7 @@ impl App {
     }
 
     pub(crate) fn drawing_standard_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.drawing_standard else {
+        let Some(w) = &self.cad.drawing_standard else {
             return text("").into();
         };
         let standard = w
@@ -1482,7 +1484,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        let Some(w) = &self.drawing_standard else {
+        let Some(w) = &self.cad.drawing_standard else {
             return Err(format!("{STANDARD_TITLE} penceresi açık değil"));
         };
         Ok(match control {
@@ -1644,323 +1646,4 @@ fn applied_words(p: &StandardsApplied) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    #[test]
-    fn combined_preview_must_be_refreshed_if_a_binding_changes() {
-        use super::Event;
-        use kentos_commands::{
-            ProjectStandardDocument, STANDARD_PACKAGE_FORMAT, STANDARD_PACKAGE_VERSION,
-            StandardPackage, built_in_standard,
-        };
-        let mut app = crate::selecting::tests::objects();
-        crate::files_testing::make_cad(&mut app);
-        let standard = built_in_standard("mimari-ofis").unwrap();
-        let package = |id: &str| ProjectStandardDocument {
-            text: serde_json::to_string(&StandardPackage {
-                format: STANDARD_PACKAGE_FORMAT.into(),
-                version: STANDARD_PACKAGE_VERSION,
-                id: id.into(),
-                revision: "1".into(),
-                standard: standard.clone(),
-                resources: None,
-            })
-            .unwrap(),
-        };
-        let doc = &mut app.document.as_mut().unwrap().model;
-        let mut settings = doc.settings().clone();
-        let mut other = package("b");
-        let mut value: serde_json::Value = serde_json::from_str(&other.text).unwrap();
-        value["standard"]["byLayer"] = serde_json::json!(!standard.by_layer);
-        other.text = value.to_string();
-        settings.standard_docs = vec![package("a"), other];
-        doc.set_settings(settings);
-        app.open_drawing_standard();
-        let _ = app.drawing_standard_event(Event::PickConflict(0));
-        assert_eq!(
-            app.drawing_standard.as_ref().unwrap().chosen_conflict,
-            Some(0)
-        );
-        let _ = app.drawing_standard_event(Event::Resolve);
-        assert!(
-            app.drawing_standard
-                .as_ref()
-                .unwrap()
-                .resolved_snapshot
-                .is_some()
-        );
-        assert!(app.drawing_standard.as_ref().unwrap().load_error.is_none());
-        let doc = &mut app.document.as_mut().unwrap().model;
-        let mut settings = doc.settings().clone();
-        settings.standard_docs.reverse();
-        doc.set_settings(settings);
-        app.refresh_standard();
-        assert_eq!(app.drawing_standard.as_ref().unwrap().chosen_conflict, None);
-        assert!(app.drawing_standard.as_ref().unwrap().load_error.is_some());
-        assert!(!app.apply_standard());
-        let _ = app.drawing_standard_event(Event::Resolve);
-        assert!(app.drawing_standard.as_ref().unwrap().load_error.is_none());
-    }
-
-    #[test]
-    fn project_standards_can_be_reordered_and_removed_only_after_confirmation() {
-        use super::Event;
-        use kentos_commands::{
-            ProjectStandardDocument, STANDARD_PACKAGE_FORMAT, STANDARD_PACKAGE_VERSION,
-            StandardPackage, built_in_standard,
-        };
-        let mut app = crate::selecting::tests::objects();
-        crate::files_testing::make_cad(&mut app);
-        let item = |id: &str| ProjectStandardDocument {
-            text: serde_json::to_string(&StandardPackage {
-                format: STANDARD_PACKAGE_FORMAT.into(),
-                version: STANDARD_PACKAGE_VERSION,
-                id: id.into(),
-                revision: "1".into(),
-                standard: built_in_standard("mimari-ofis").unwrap(),
-                resources: None,
-            })
-            .unwrap(),
-        };
-        let doc = &mut app.document.as_mut().unwrap().model;
-        let mut settings = doc.settings().clone();
-        settings.standard_docs = vec![item("a"), item("b")];
-        doc.set_settings(settings);
-        app.open_drawing_standard();
-        let doc = &mut app.document.as_mut().unwrap().model;
-        let layer = doc.layers().active().to_owned();
-        let line = serde_json::from_value(serde_json::json!({"kind":"line","id":0,"layerId":layer,
-            "attrs":{},"a":{"x":0,"y":0},"b":{"x":1,"y":0}}))
-        .unwrap();
-        doc.add(line).unwrap();
-        let changed = doc.to_snapshot_v2();
-        // A stale preview cannot reorder a document changed by another action.
-        let _ = app.drawing_standard_event(Event::Move(1));
-        assert_eq!(
-            app.document.as_ref().unwrap().model.to_snapshot_v2(),
-            changed
-        );
-        // The failed attempt refreshes the report; the explicit next request succeeds.
-        let _ = app.drawing_standard_event(Event::Move(1));
-        let docs = &app
-            .document
-            .as_ref()
-            .unwrap()
-            .model
-            .settings()
-            .standard_docs;
-        let ids: Vec<String> = docs
-            .iter()
-            .map(|d| {
-                serde_json::from_str::<serde_json::Value>(&d.text).unwrap()["id"]
-                    .as_str()
-                    .unwrap()
-                    .to_owned()
-            })
-            .collect();
-        assert_eq!(ids, ["b", "a"]);
-        let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
-        let _ = app.drawing_standard_event(Event::RemoveConfirm);
-        assert_eq!(
-            app.document.as_ref().unwrap().model.to_snapshot_v2(),
-            before
-        );
-        let _ = app.drawing_standard_event(Event::RemoveAsk);
-        let _ = app.drawing_standard_event(Event::RemoveCancel);
-        assert_eq!(
-            app.document.as_ref().unwrap().model.to_snapshot_v2(),
-            before
-        );
-        let _ = app.drawing_standard_event(Event::RemoveAsk);
-        let _ = app.drawing_standard_event(Event::RemoveConfirm);
-        let after = app.document.as_ref().unwrap().model.to_snapshot_v2();
-        assert_eq!(after.settings.standard_docs.len(), 1);
-        assert_eq!(after.entities, before.entities);
-        assert_eq!(after.layers, before.layers);
-        assert_eq!(
-            app.drawing_standard
-                .as_ref()
-                .unwrap()
-                .custom
-                .as_ref()
-                .unwrap()
-                .bound_id
-                .as_deref(),
-            Some("b")
-        );
-    }
-
-    #[test]
-    fn invalid_embedded_standard_can_be_removed_but_not_applied() {
-        use super::Event;
-        use kentos_commands::ProjectStandardDocument;
-        let mut app = crate::selecting::tests::objects();
-        crate::files_testing::make_cad(&mut app);
-        let document = &mut app.document.as_mut().unwrap().model;
-        let mut settings = document.settings().clone();
-        let invalid = ProjectStandardDocument {
-            text: serde_json::json!({"format":"kentos.drawing-standard", "version":1,
-                "id":"bad", "revision":"1", "standard":{"unsupported_rule":true}})
-            .to_string(),
-        };
-        let invalid_second = ProjectStandardDocument {
-            text: invalid.text.replace("\"bad\"", "\"bad-second\""),
-        };
-        settings.standard_docs = vec![invalid, invalid_second.clone()];
-        document.set_settings(settings);
-        app.open_drawing_standard();
-        let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
-        assert!(app.drawing_standard.as_ref().unwrap().load_error.is_some());
-        assert!(!app.apply_standard());
-        let _ = app.drawing_standard_event(Event::RemoveConfirm);
-        assert_eq!(
-            app.document.as_ref().unwrap().model.to_snapshot_v2(),
-            before
-        );
-        let _ = app.drawing_standard_event(Event::RemoveAsk);
-        let _ = app.drawing_standard_event(Event::RemoveConfirm);
-        let after = app.document.as_ref().unwrap().model.to_snapshot_v2();
-        assert_eq!(after.settings.standard_docs[0].text, invalid_second.text);
-        assert_eq!(after.entities, before.entities);
-        assert_eq!(after.layers, before.layers);
-        assert!(app.drawing_standard.as_ref().unwrap().load_error.is_some());
-        let _ = app.drawing_standard_event(Event::RemoveAsk);
-        let _ = app.drawing_standard_event(Event::RemoveConfirm);
-        assert!(
-            app.document
-                .as_ref()
-                .unwrap()
-                .model
-                .settings()
-                .standard_docs
-                .is_empty()
-        );
-    }
-
-    #[test]
-    fn versioned_standard_attaches_and_selects_without_applying_changes() {
-        use super::{Event, SelectedStandard};
-        use kentos_commands::{
-            STANDARD_PACKAGE_FORMAT, STANDARD_PACKAGE_VERSION, StandardPackage, built_in_standard,
-        };
-        let mut app = crate::selecting::tests::objects();
-        crate::files_testing::make_cad(&mut app);
-        app.open_drawing_standard();
-        let standard = built_in_standard("mimari-ofis").unwrap();
-        let package = StandardPackage {
-            format: STANDARD_PACKAGE_FORMAT.into(),
-            version: STANDARD_PACKAGE_VERSION,
-            id: "ofis".into(),
-            revision: "1".into(),
-            standard: standard.clone(),
-            resources: None,
-        };
-        let text = serde_json::to_string(&package).unwrap();
-        let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
-        let _ = app.drawing_standard_event(Event::Loaded(Ok(Some(SelectedStandard {
-            label: "ofis.json".into(),
-            standard,
-            resources: None,
-            document: Some(text.clone()),
-            bound_id: None,
-            provenance: None,
-            origin: None,
-        }))));
-        let _ = app.drawing_standard_event(Event::Attach);
-        let after = app.document.as_ref().unwrap().model.to_snapshot_v2();
-        assert_eq!(after.entities, before.entities);
-        assert_eq!(after.layers, before.layers);
-        assert_eq!(after.settings.standard_docs[0].text, text);
-        let _ = app.drawing_standard_event(Event::BuiltIn);
-        let _ = app.drawing_standard_event(Event::Loaded(Ok(Some(SelectedStandard {
-            label: "aynı.json".into(),
-            standard: package.standard.clone(),
-            resources: None,
-            document: Some(text),
-            bound_id: None,
-            provenance: None,
-            origin: None,
-        }))));
-        let _ = app.drawing_standard_event(Event::Attach);
-        assert_eq!(
-            app.document
-                .as_ref()
-                .unwrap()
-                .model
-                .settings()
-                .standard_docs
-                .len(),
-            1
-        );
-        let _ = app.drawing_standard_event(Event::Close);
-        app.open_drawing_standard();
-        assert_eq!(
-            app.drawing_standard
-                .as_ref()
-                .unwrap()
-                .custom
-                .as_ref()
-                .unwrap()
-                .bound_id
-                .as_deref(),
-            Some("ofis")
-        );
-        let _ = app.drawing_standard_event(Event::Project("ofis".into()));
-        assert_eq!(
-            app.drawing_standard
-                .as_ref()
-                .unwrap()
-                .custom
-                .as_ref()
-                .unwrap()
-                .bound_id
-                .as_deref(),
-            Some("ofis")
-        );
-        // A removed binding cannot remain silently selected and be applied.
-        let doc = &mut app.document.as_mut().unwrap().model;
-        let mut settings = doc.settings().clone();
-        settings.standard_docs.clear();
-        doc.set_settings(settings);
-        app.refresh_standard();
-        assert!(app.drawing_standard.as_ref().unwrap().load_error.is_some());
-        assert!(!app.apply_standard());
-    }
-
-    #[test]
-    fn stale_standard_preview_cannot_apply_to_changed_document() {
-        let mut app = crate::selecting::tests::objects();
-        crate::files_testing::make_cad(&mut app);
-        app.open_drawing_standard();
-        let revision = app
-            .drawing_standard
-            .as_ref()
-            .unwrap()
-            .report
-            .as_ref()
-            .unwrap()
-            .revision
-            .clone();
-        let model = &mut app.document.as_mut().unwrap().model;
-        let layer = model.layers().active().to_owned();
-        let line = serde_json::from_value(serde_json::json!({"kind":"line","id":0,"layerId":layer,
-            "attrs":{},"a":{"x":0,"y":0},"b":{"x":1,"y":0}}))
-        .unwrap();
-        model.add(line).unwrap();
-        assert_ne!(model.revision().to_string(), revision);
-        let changed = model.to_snapshot_v2();
-        assert!(!app.apply_standard());
-        assert_eq!(
-            app.document.as_ref().unwrap().model.to_snapshot_v2(),
-            changed
-        );
-        app.refresh_standard();
-        assert_eq!(
-            app.drawing_standard
-                .as_ref()
-                .unwrap()
-                .apply_input()
-                .expected_revision,
-            Some(app.document.as_ref().unwrap().model.revision().to_string())
-        );
-    }
-}
+mod tests;

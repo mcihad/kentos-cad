@@ -38,7 +38,11 @@ fn open(app: &mut App) {
 }
 
 fn ed(app: &mut App) -> &mut super::SvgEditor {
-    app.styles.svg_editor.as_mut().expect("the editor is open")
+    app.cad
+        .styles
+        .svg_editor
+        .as_mut()
+        .expect("the editor is open")
 }
 
 fn send(app: &mut App, e: Event) {
@@ -243,7 +247,7 @@ fn screens() {
             name: "altlik",
             setup: |app| {
                 open(app);
-                let images = app.styles.images.clone();
+                let images = app.cad.styles.images.clone();
                 files::reference::load(ed(app), "ornek.png", &sample_png(), &images);
                 let e = ed(app);
                 e.set_tool(ToolId::Pen);
@@ -254,7 +258,7 @@ fn screens() {
             name: "izle",
             setup: |app| {
                 open(app);
-                let images = app.styles.images.clone();
+                let images = app.cad.styles.images.clone();
                 files::reference::load(ed(app), "ornek.png", &sample_png(), &images);
                 send(app, Event::File(files::Event::Cmd(FileCmd::Trace)));
                 files::trace::run_now(ed(app));
@@ -265,6 +269,7 @@ fn screens() {
             name: "kitaplik",
             setup: |app| {
                 let id = app
+                    .cad
                     .styles
                     .library
                     .items(None)
@@ -330,7 +335,7 @@ fn screens() {
             };
             snapshot.settle(&mut app, App::view, &mut update);
             // The canvas told its size: the drawing is fitted to it.
-            if let Some(e) = app.styles.svg_editor.as_mut() {
+            if let Some(e) = app.cad.styles.svg_editor.as_mut() {
                 e.camera.fit(&e.doc, &e.options);
                 e.touch();
             }

@@ -165,13 +165,13 @@ impl App {
     }
     fn cad_inspection_current(&self) -> bool {
         self.document.as_ref().is_some_and(|d| {
-            d.session == self.cad_inspection.session
-                && d.model.generation() == self.cad_inspection.generation
+            d.session == self.cad.cad_inspection.session
+                && d.model.generation() == self.cad.cad_inspection.generation
         })
     }
     fn cad_inspection_input(&self) -> Option<DrawingInspect> {
         let doc = self.document.as_ref()?;
-        let p = &self.cad_inspection;
+        let p = &self.cad.cad_inspection;
         let uids = match p.scope {
             1 => Some(
                 self.selection
@@ -219,7 +219,7 @@ impl App {
                 return self.open_health_ready(token, session, generation, key, *answer);
             }
             Event::Run => {
-                let p = &self.cad_inspection;
+                let p = &self.cad.cad_inspection;
                 if !p.boundaries && !p.hatches && !p.annotations && !p.health {
                     return Task::none();
                 }
@@ -233,7 +233,7 @@ impl App {
                 let doc = self.document.as_ref().unwrap();
                 let model = doc.model.clone();
                 let (session, generation) = (doc.session, doc.model.generation());
-                let p = &mut self.cad_inspection;
+                let p = &mut self.cad.cad_inspection;
                 p.cancel.store(true, Ordering::Relaxed);
                 p.cancel = Arc::new(AtomicBool::new(false));
                 p.token = p.token.wrapping_add(1);
@@ -262,82 +262,86 @@ impl App {
                 ]);
             }
             Event::Ready(token, session, generation, answer) => {
-                if token != self.cad_inspection.token
+                if token != self.cad.cad_inspection.token
                     || self.document.as_ref().is_none_or(|d| d.session != session)
                 {
                     return Task::none();
                 }
-                self.cad_inspection.busy = false;
+                self.cad.cad_inspection.busy = false;
                 if self
                     .document
                     .as_ref()
                     .is_none_or(|d| d.model.generation() != generation)
                 {
-                    self.cad_inspection.message =
+                    self.cad.cad_inspection.message =
                         Some("Çizim denetim sırasında değişti; yeniden denetleyin.".into());
                     return Task::none();
                 }
                 match *answer {
                     CommandResult::Completed { output, .. } => {
-                        self.cad_inspection.output = Some(output)
+                        self.cad.cad_inspection.output = Some(output)
                     }
                     CommandResult::Cancelled => {
-                        self.cad_inspection.message =
+                        self.cad.cad_inspection.message =
                             Some("Denetim durduruldu; çizim değiştirilmedi.".into())
                     }
                     CommandResult::Failed { error }
                     | CommandResult::Conflict { error }
                     | CommandResult::NeedsInput { error } => {
-                        self.cad_inspection.message = Some(error.message)
+                        self.cad.cad_inspection.message = Some(error.message)
                     }
                     CommandResult::Queued { .. } => {
-                        self.cad_inspection.message =
+                        self.cad.cad_inspection.message =
                             Some("Denetim sonucu henüz hazır değil; yeniden deneyin.".into())
                     }
                 }
             }
             Event::Stop => {
-                self.cad_inspection.cancel.store(true, Ordering::Relaxed);
-                self.cad_inspection.token = self.cad_inspection.token.wrapping_add(1);
-                self.cad_inspection.busy = false;
-                self.cad_inspection.output = None;
-                self.cad_inspection.selected = None;
-                self.cad_inspection.message =
+                self.cad
+                    .cad_inspection
+                    .cancel
+                    .store(true, Ordering::Relaxed);
+                self.cad.cad_inspection.token = self.cad.cad_inspection.token.wrapping_add(1);
+                self.cad.cad_inspection.busy = false;
+                self.cad.cad_inspection.output = None;
+                self.cad.cad_inspection.selected = None;
+                self.cad.cad_inspection.message =
                     Some("Denetim durduruldu; çizim değiştirilmedi.".into());
             }
             Event::Scope(i) => {
-                self.cad_inspection.scope = i.min(2);
-                self.cad_inspection.invalidate();
+                self.cad.cad_inspection.scope = i.min(2);
+                self.cad.cad_inspection.invalidate();
             }
             Event::Gap(n) => {
-                self.cad_inspection.gap = n;
-                self.cad_inspection.invalidate();
+                self.cad.cad_inspection.gap = n;
+                self.cad.cad_inspection.invalidate();
             }
             Event::Boundaries(on) => {
-                self.cad_inspection.boundaries = on;
-                self.cad_inspection.invalidate();
+                self.cad.cad_inspection.boundaries = on;
+                self.cad.cad_inspection.invalidate();
             }
             Event::Hatches(on) => {
-                self.cad_inspection.hatches = on;
-                self.cad_inspection.invalidate();
+                self.cad.cad_inspection.hatches = on;
+                self.cad.cad_inspection.invalidate();
             }
             Event::Annotations(on) => {
-                self.cad_inspection.annotations = on;
-                self.cad_inspection.invalidate();
+                self.cad.cad_inspection.annotations = on;
+                self.cad.cad_inspection.invalidate();
             }
             Event::Health(on) => {
-                self.cad_inspection.health = on;
-                self.cad_inspection.invalidate();
+                self.cad.cad_inspection.health = on;
+                self.cad.cad_inspection.invalidate();
             }
             Event::Hidden(on) => {
-                self.cad_inspection.hidden = on;
-                self.cad_inspection.invalidate();
+                self.cad.cad_inspection.hidden = on;
+                self.cad.cad_inspection.invalidate();
             }
             Event::Show(i) => {
                 if !self.cad_inspection_current() {
                     return Task::none();
                 }
                 let Some(f) = self
+                    .cad
                     .cad_inspection
                     .output
                     .as_ref()
@@ -360,7 +364,7 @@ impl App {
                     .collect();
                 let ids: Vec<_> = slots.iter().map(|s| f64::from(s.0)).collect();
                 self.selection.set(slots);
-                self.cad_inspection.selected = Some(i);
+                self.cad.cad_inspection.selected = Some(i);
                 if !ids.is_empty() {
                     self.navigating(|app| app.zoom_to_objects(&ids));
                 }
@@ -370,15 +374,16 @@ impl App {
                     return Task::none();
                 }
                 let Some(points) = self
+                    .cad
                     .cad_inspection
                     .selected
-                    .and_then(|i| self.cad_inspection.output.as_ref()?.findings.get(i))
+                    .and_then(|i| self.cad.cad_inspection.output.as_ref()?.findings.get(i))
                     .map(|f| f.points.clone())
                 else {
                     return Task::none();
                 };
                 if let Some(first) = points.first() {
-                    let pad = self.cad_inspection.gap.max(0.02) * 4.;
+                    let pad = self.cad.cad_inspection.gap.max(0.02) * 4.;
                     let mut b = kentos_render_wgpu::Bounds {
                         min_x: first.x - pad,
                         min_y: first.y - pad,
@@ -399,9 +404,10 @@ impl App {
                     return Task::none();
                 }
                 let Some(f) = self
+                    .cad
                     .cad_inspection
                     .selected
-                    .and_then(|i| self.cad_inspection.output.as_ref()?.findings.get(i))
+                    .and_then(|i| self.cad.cad_inspection.output.as_ref()?.findings.get(i))
                 else {
                     return Task::none();
                 };
@@ -426,9 +432,10 @@ impl App {
                     return Task::none();
                 }
                 let Some(f) = self
+                    .cad
                     .cad_inspection
                     .selected
-                    .and_then(|i| self.cad_inspection.output.as_ref()?.findings.get(i))
+                    .and_then(|i| self.cad.cad_inspection.output.as_ref()?.findings.get(i))
                     .cloned()
                 else {
                     return Task::none();
@@ -501,7 +508,7 @@ impl App {
         Task::none()
     }
     pub(crate) fn cad_inspection_tab(&self) -> Element<'_, Message> {
-        let p = &self.cad_inspection;
+        let p = &self.cad.cad_inspection;
         let current = self.cad_inspection_current();
         let count = p.output.as_ref().map_or_else(
             || {
@@ -731,9 +738,10 @@ impl App {
             return None;
         }
         let f = self
+            .cad
             .cad_inspection
             .selected
-            .and_then(|i| self.cad_inspection.output.as_ref()?.findings.get(i))?;
+            .and_then(|i| self.cad.cad_inspection.output.as_ref()?.findings.get(i))?;
         let tone = if f.severity == kentos_commands::InspectionSeverity::Info {
             Tone::Accent
         } else {
@@ -844,7 +852,8 @@ impl App {
             blocks: Vec::new(),
             max_angle: None,
             max_gap: Some(
-                self.cad_inspection
+                self.cad
+                    .cad_inspection
                     .gap
                     .max(f.distance.unwrap_or(0.0) * (1.0 + 1e-9)),
             ),
@@ -943,15 +952,15 @@ mod tests {
         let mut app = crate::files_testing::app_with_drawing();
         crate::files_testing::make_cad(&mut app);
         let doc = app.document.as_ref().unwrap();
-        app.cad_inspection.session = doc.session;
-        app.cad_inspection.generation = doc.model.generation();
-        app.cad_inspection.output = Some(serde_json::from_value(serde_json::json!({
+        app.cad.cad_inspection.session = doc.session;
+        app.cad.cad_inspection.generation = doc.model.generation();
+        app.cad.cad_inspection.output = Some(serde_json::from_value(serde_json::json!({
             "findings":[{"group":"boundaries","severity":"warning","code":"boundary_open_end",
                 "uids":[],"points":[{"x":2.,"y":3.}],"message":"Long explanation","repair":"Inspect source"}],
             "hatches":[],"unsupported":[],"examined":1,"comparisons":1,"truncated":false,
             "revision":doc.model.revision().to_string()
         })).unwrap());
-        app.cad_inspection.selected = Some(0);
+        app.cad.cad_inspection.selected = Some(0);
         app.command_expanded = true;
         app.bottom_tab = BottomTab::CadInspection;
         app
@@ -975,12 +984,12 @@ mod tests {
     #[test]
     fn stale_diagnosis_is_hidden_and_cannot_change_selection() {
         let mut app = inspected();
-        app.cad_inspection.generation = app.cad_inspection.generation.wrapping_add(1);
+        app.cad.cad_inspection.generation = app.cad.cad_inspection.generation.wrapping_add(1);
         let selected = app.selection.ids().to_vec();
         let _ = app.cad_inspection_event(Event::Show(0));
         assert_eq!(app.selection.ids(), selected);
         assert!(app.cad_inspection_preview().is_none());
-        app.cad_inspection.generation = app.document.as_ref().unwrap().model.generation();
+        app.cad.cad_inspection.generation = app.document.as_ref().unwrap().model.generation();
         app.command_expanded = false;
         assert!(app.cad_inspection_preview().is_none());
     }

@@ -549,7 +549,7 @@ fn dropped<'a>(name: &str) -> Element<'a, Message> {
 impl App {
     /// The SVG editor over the window that opened it.
     pub(crate) fn svgedit_view(&self) -> Element<'_, Message> {
-        let Some(ed) = &self.styles.svg_editor else {
+        let Some(ed) = &self.cad.styles.svg_editor else {
             return space().into();
         };
         let mut layers: Vec<Element<'_, Message>> = Vec::new();
@@ -557,14 +557,14 @@ impl App {
             Some(u)
                 if u == Under::Own(crate::dialogs::Shown(
                     &crate::style::manager::STYLE_MANAGER,
-                )) && self.styles.manager.is_some() =>
+                )) && self.cad.styles.manager.is_some() =>
             {
                 layers.push(self.style_manager_view());
             }
             Some(u)
                 if u == Under::Own(crate::dialogs::Shown(
                     &crate::style::designer::SYMBOL_DESIGNER,
-                )) && self.styles.designer.is_some() =>
+                )) && self.cad.styles.designer.is_some() =>
             {
                 layers.push(self.designer_view());
             }

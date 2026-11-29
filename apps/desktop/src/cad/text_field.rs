@@ -69,7 +69,7 @@ impl App {
         let (along, up) = field.align.map_or((0.0, 0.0), |a| (a.along(), a.up()));
         let text = field.initial.unwrap_or_default();
         self.text_field_select = !text.is_empty();
-        self.text_field = Some(Open {
+        self.cad.text_field = Some(Open {
             at: field.at,
             height: field.height,
             along,
@@ -186,7 +186,7 @@ impl App {
             }
             _ => return,
         };
-        self.text_field = Some(open);
+        self.cad.text_field = Some(open);
         self.text_field_focus = true;
         self.text_field_select = true;
     }
@@ -195,10 +195,11 @@ impl App {
         match event {
             Event::Input(text) => {
                 let draft = self
+                    .cad
                     .text_field
                     .as_ref()
                     .is_some_and(|o| o.editing.is_none());
-                if let Some(open) = &mut self.text_field {
+                if let Some(open) = &mut self.cad.text_field {
                     open.text = text.clone();
                 }
                 // The tool that asked for the field sees what is typed (docs/adr/0770 §3).
@@ -219,7 +220,7 @@ impl App {
     /// `close_text_field`, `enter` when Enter closed it: an empty field's
     /// Enter answers a tool that takes it (Kılavuz) with an empty text.
     fn close_field(&mut self, keep: bool, enter: bool) {
-        let Some(open) = self.text_field.take() else {
+        let Some(open) = self.cad.text_field.take() else {
             return;
         };
         self.text_field_release = true;
@@ -273,7 +274,7 @@ impl App {
 
     /// The field over the drawing, at its text; `None` when closed.
     pub(crate) fn text_field_view(&self) -> Option<Element<'_, Message>> {
-        let open = self.text_field.as_ref()?;
+        let open = self.cad.text_field.as_ref()?;
         let camera = &self.viewport.camera;
         let [x, y] = camera.world_to_screen(open.at);
         // The web's size: the text's height on screen, 13 to 48 px.
@@ -330,7 +331,7 @@ impl App {
         if std::mem::take(&mut self.text_field_select) {
             tasks.push(iced::widget::operation::select_all(ID));
         }
-        if std::mem::take(&mut self.text_field_release) && self.text_field.is_none() {
+        if std::mem::take(&mut self.text_field_release) && self.cad.text_field.is_none() {
             tasks.push(crate::input::release_keyboard());
         }
         Task::batch(tasks)
@@ -370,7 +371,7 @@ mod tests {
             let mut app = app_with_drawing();
             let _ = app.update(Message::Run("tool.text"));
             press(&mut app, Point::new(300.0, 200.0));
-            let mut inline = app.text_field.clone().expect("a text field");
+            let mut inline = app.cad.text_field.clone().expect("a text field");
             let _ = app.update(Message::TextField(Event::Input("Kalır".into())));
             let _ = app.update(Message::TextField(Event::Keep));
             app.leave_tool();
@@ -395,14 +396,14 @@ mod tests {
             .expect("another document with the same object ids");
             if paragraph {
                 app.edit_paragraph(slot, &text);
-                app.paragraph.as_mut().unwrap().text = "Gitmez".into();
+                app.cad.paragraph.as_mut().unwrap().text = "Gitmez".into();
             } else {
                 inline.editing = Some(slot);
                 inline.text = "Gitmez".into();
-                app.text_field = Some(inline);
+                app.cad.text_field = Some(inline);
             }
             let _ = app.update(Message::Opened(Some(Ok(Box::new(next)))));
-            assert!(app.text_field.is_none() && app.paragraph.is_none());
+            assert!(app.cad.text_field.is_none() && app.cad.paragraph.is_none());
             let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
             let _ = app.update(Message::TextField(Event::Keep));
             let _ = app.update(Message::Paragraph(crate::paragraph_editor::Event::Keep));
@@ -419,12 +420,12 @@ mod tests {
         let mut app = app_with_drawing();
         let _ = app.update(Message::Run("tool.text"));
         press(&mut app, Point::new(300.0, 200.0));
-        let open = app.text_field.clone().expect("the field opened");
+        let open = app.cad.text_field.clone().expect("the field opened");
         assert!(open.editing.is_none() && open.text.is_empty());
         assert_eq!(open.placeholder, "Yazıyı yazın");
         let _ = app.update(Message::TextField(Event::Input("Çınar".into())));
         let _ = app.update(Message::TextField(Event::Keep));
-        assert!(app.text_field.is_none());
+        assert!(app.cad.text_field.is_none());
         assert!(texts(&app).contains(&"Çınar".to_owned()));
         assert!(app.session.is_running(), "the tool waits for the next text");
     }
@@ -443,7 +444,7 @@ mod tests {
         // Beside the parcel, as the report's text stood beside its lines.
         let area = app.viewport.bounds;
         press(&mut app, Point::new(area.width * 0.30, area.height * 0.45));
-        let open = app.text_field.clone().expect("the field opened");
+        let open = app.cad.text_field.clone().expect("the field opened");
         assert!(
             app.session
                 .preview(&app.format())
@@ -498,7 +499,7 @@ mod tests {
         // The web's blur: the press keeps this text, then opens a field there.
         press(&mut app, Point::new(400.0, 260.0));
         assert!(texts(&app).contains(&"Kalır".to_owned()));
-        assert!(app.text_field.is_some(), "the next field is open");
+        assert!(app.cad.text_field.is_some(), "the next field is open");
     }
 
     #[test]
@@ -526,6 +527,7 @@ mod tests {
         app.maybe_edit_text(at);
         app.maybe_edit_text(at);
         let open = app
+            .cad
             .text_field
             .clone()
             .expect("the field opened on the text");
@@ -541,7 +543,7 @@ mod tests {
             .sync(&app.document.as_ref().expect("open").model);
         app.maybe_edit_text(at);
         app.maybe_edit_text(at);
-        assert!(app.text_field.is_none());
+        assert!(app.cad.text_field.is_none());
         assert_eq!(
             crate::files_testing::last_said(&app),
             "Kilitli katmandaki yazı düzenlenemez."
@@ -607,6 +609,7 @@ mod tests {
         app.maybe_edit_text(inside);
         app.maybe_edit_text(inside);
         let open = app
+            .cad
             .text_field
             .clone()
             .expect("the field opened on the note");
@@ -636,6 +639,7 @@ mod tests {
         app.maybe_edit_text(on_line);
         app.maybe_edit_text(on_line);
         let open = app
+            .cad
             .text_field
             .clone()
             .expect("the field opened on the line");

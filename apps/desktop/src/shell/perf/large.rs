@@ -712,10 +712,10 @@ pub(super) fn shortcuts_from_env(app: &mut App) {
         "adr1064" => (true, true, true, false),
         _ => (true, true, true, true),
     };
-    app.styles.instancing = instancing;
-    app.styles.curve_lod = lod;
-    app.styles.line_lod = line;
-    app.styles.block_proxy = proxy;
+    app.cad.styles.instancing = instancing;
+    app.cad.styles.curve_lod = lod;
+    app.cad.styles.line_lod = line;
+    app.cad.styles.block_proxy = proxy;
     // A moving view's turned texts from their pictures kept for another quarter pixel (docs/adr/1064 §6): with the
     // long strokes' levels, off in the "önce" of ADR 1064.
     crate::label_picture::set_nearest_while_moving(!matches!(asked.as_str(), "off" | "adr1063"));

@@ -1568,7 +1568,7 @@ impl crate::app::App {
             _ if self.panning => None,
             Cursor::Grab => None,
             cursor => Some(Crosshair {
-                size: self.crosshair,
+                size: self.cad.crosshair,
                 pick: cursor == Cursor::Pick,
             }),
         }

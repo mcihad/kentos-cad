@@ -373,14 +373,14 @@ fn rectangle_command(app: &mut App) {
     make_cad(app);
     app.command_expanded = true;
     app.bottom_log = Some(300.0);
-    app.history = Default::default();
+    app.cad.history = Default::default();
     run(app, "tool.rectangle");
     typed(app, "Y");
     typed(app, "1.5");
     click(app, [0.0, 0.0]);
     click(app, [20.0, 12.5]);
     let _ = app.update(crate::app::Message::Run("tool.select"));
-    if let Some(entry) = app.history.entries.last() {
+    if let Some(entry) = app.cad.history.entries.last() {
         let id = entry.id;
         let _ = app.update(crate::app::Message::History(crate::history::Event::Toggle(
             id,

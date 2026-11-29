@@ -37,7 +37,7 @@ fn a_grade_previews_and_writes_one_step() {
     let _ = app.update(Message::Run("tool.grade"));
     assert_eq!(app.dialog, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)));
     let p = app
-        .terrain_work
+        .cad.terrain_work
         .grade
         .plan
         .clone()
@@ -56,7 +56,7 @@ fn a_grade_previews_and_writes_one_step() {
     ))));
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::End(851.0))));
     let p = app
-        .terrain_work
+        .cad.terrain_work
         .grade
         .plan
         .clone()
@@ -123,22 +123,22 @@ fn two_clicks_on_the_drawing_take_the_range() {
     let near = |i: usize| Some(kentos_interaction::Vec2 { x: pts[i].x + 0.01, y: pts[i].y - 0.01 });
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Pick)));
     assert_eq!(
-        (app.dialog, app.terrain_work.grade.picking),
+        (app.dialog, app.cad.terrain_work.grade.picking),
         (None, Some(crate::grade_window::Pick::Start))
     );
     assert!(app.grade_picked(near(1)));
     assert_eq!(
-        (app.terrain_work.grade.from, app.terrain_work.grade.picking),
+        (app.cad.terrain_work.grade.from, app.cad.terrain_work.grade.picking),
         (2.0, Some(crate::grade_window::Pick::End)),
         "the second click awaited"
     );
     assert!(app.grade_picked(near(3)));
     assert_eq!(
-        (app.terrain_work.grade.from, app.terrain_work.grade.to, app.dialog),
+        (app.cad.terrain_work.grade.from, app.cad.terrain_work.grade.to, app.dialog),
         (2.0, 4.0, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)))
     );
     let p = app
-        .terrain_work
+        .cad.terrain_work
         .grade
         .plan
         .clone()
@@ -152,13 +152,13 @@ fn two_clicks_on_the_drawing_take_the_range() {
         y: pts[0].y + 500.0
     })));
     assert_eq!(
-        (app.terrain_work.grade.from, app.dialog),
+        (app.cad.terrain_work.grade.from, app.dialog),
         (2.0, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)))
     );
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Pick)));
     assert!(app.grade_picked(None));
     assert_eq!(
-        (app.terrain_work.grade.from, app.terrain_work.grade.to, app.dialog),
+        (app.cad.terrain_work.grade.from, app.cad.terrain_work.grade.to, app.dialog),
         (2.0, 4.0, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)))
     );
     // Nothing awaited: another window's point.
@@ -309,7 +309,7 @@ fn a_high_point_previews_ringed_and_adds_a_vertex() {
         let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(e)));
     }
     let p = app
-        .terrain_work
+        .cad.terrain_work
         .grade
         .plan
         .clone()
@@ -336,7 +336,7 @@ fn a_high_point_previews_ringed_and_adds_a_vertex() {
     for e in [G::To(4.0), G::Target(Target::Peak), G::Ahead(2.0), G::Back(-2.0)] {
         let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(e)));
     }
-    let Some(Err(why)) = app.terrain_work.grade.plan.clone() else {
+    let Some(Err(why)) = app.cad.terrain_work.grade.plan.clone() else {
         panic!("refused")
     };
     assert!(why.contains("paralel"), "{why}");
@@ -408,7 +408,7 @@ fn on_a_hole() -> App {
     let _ = app.update(Message::Run("tool.grade"));
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Ring("1:1".into()))));
     assert_eq!(
-        (app.terrain_work.grade.ring, app.terrain_work.grade.from, app.terrain_work.grade.to),
+        (app.cad.terrain_work.grade.ring, app.cad.terrain_work.grade.from, app.cad.terrain_work.grade.to),
         ((1, 1), 1.0, 4.0),
         "the ring, its first and last vertex"
     );
@@ -427,7 +427,7 @@ fn on_a_hole() -> App {
 fn halka_puts_the_range_on_a_further_part_s_hole() {
     let mut app = on_a_hole();
     let plan = app
-        .terrain_work
+        .cad.terrain_work
         .grade
         .plan
         .clone()

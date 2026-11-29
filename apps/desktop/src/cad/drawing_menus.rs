@@ -181,9 +181,9 @@ impl App {
     pub(crate) fn right_pressed(&mut self, at: Point) {
         // The drawing takes the keyboard from the layer tree (web: its blur).
         self.layers_keyboard = false;
-        self.blocks_panel.keyboard = false;
-        self.template_work.templates_panel.keyboard = false;
-        self.drawing_menu = self.modifiers.shift().then_some(Open {
+        self.cad.blocks_panel.keyboard = false;
+        self.cad.template_work.templates_panel.keyboard = false;
+        self.cad.drawing_menu = self.modifiers.shift().then_some(Open {
             kind: Kind::Snap,
             at,
             grip: None,
@@ -193,7 +193,7 @@ impl App {
     /// The right button has been held (the drawing area times it, viewport.rs):
     /// the menu of what is going on.
     pub(crate) fn right_held(&mut self, at: Point) {
-        if self.drawing_menu.is_some() {
+        if self.cad.drawing_menu.is_some() {
             return;
         }
         self.open_drawing_menu(at);
@@ -203,7 +203,7 @@ impl App {
     /// going on; Enter only when the user chose it so, never for a grip
     /// (docs/adr/0622 §6).
     pub(crate) fn right_clicked(&mut self, at: Point) -> Task<Message> {
-        if self.drawing_menu.is_some() {
+        if self.cad.drawing_menu.is_some() {
             return Task::none();
         }
         if !self
@@ -235,17 +235,17 @@ impl App {
             Kind::Idle
         };
         let grip = self.grip_under(kind, at);
-        self.drawing_menu = Some(Open { kind, at, grip });
+        self.cad.drawing_menu = Some(Open { kind, at, grip });
     }
 
     pub(crate) fn drawing_menu_event(&mut self, event: Event) -> Task<Message> {
         match event {
-            Event::Closed => self.drawing_menu = None,
+            Event::Closed => self.cad.drawing_menu = None,
             Event::SnapOnce(kind) => {
                 self.snap_once = kind.map(|kind| (kind, self.session.tool_id()));
             }
             Event::Grip(action) => {
-                if let Some(grip) = self.drawing_menu.take().and_then(|open| open.grip) {
+                if let Some(grip) = self.cad.drawing_menu.take().and_then(|open| open.grip) {
                     return self.grip_action(grip, action);
                 }
             }
@@ -300,7 +300,7 @@ impl App {
 
     /// The open menu's items.
     pub(crate) fn drawing_menu_items(&self) -> Menu<Message> {
-        match self.drawing_menu.map(|open| open.kind) {
+        match self.cad.drawing_menu.map(|open| open.kind) {
             Some(Kind::Snap) => {
                 self.snap_menu(Menu::new().header("Tek seferlik kenet (sonraki tık)"))
             }
@@ -340,7 +340,7 @@ impl App {
     /// when the menu opened over one (the web's `gripItems`).
     fn idle_menu(&self) -> Menu<Message> {
         let mut menu = Menu::new();
-        if let Some(grip) = self.drawing_menu.and_then(|open| open.grip) {
+        if let Some(grip) = self.cad.drawing_menu.and_then(|open| open.grip) {
             menu = menu.header(grip.header());
             let own = grip.own_count();
             for (i, action) in grip.actions().into_iter().enumerate() {
@@ -920,14 +920,14 @@ mod tests {
         let at = Point::new(300.0, 200.0);
         view(&mut app, viewport::Event::RightPressed(at));
         view(&mut app, viewport::Event::RightClick(at));
-        assert_eq!(app.drawing_menu.map(|m| m.kind), Some(Kind::Idle));
+        assert_eq!(app.cad.drawing_menu.map(|m| m.kind), Some(Kind::Idle));
         let _ = app.update(Message::DrawingMenu(Event::Closed));
-        assert!(app.drawing_menu.is_none());
+        assert!(app.cad.drawing_menu.is_none());
         // A command running: its menu, the command goes on (docs/adr/0622 §6).
         let _ = app.update(Message::Run("tool.line"));
         view(&mut app, viewport::Event::RightPressed(at));
         view(&mut app, viewport::Event::RightClick(at));
-        assert_eq!(app.drawing_menu.map(|m| m.kind), Some(Kind::Command));
+        assert_eq!(app.cad.drawing_menu.map(|m| m.kind), Some(Kind::Command));
         assert!(app.session.is_running(), "a right click is no Enter");
         let menu = format!("{:?}", app.drawing_menu_items());
         assert!(
@@ -941,7 +941,7 @@ mod tests {
             .choose(&[(super::RIGHT_CLICK_ENTER, serde_json::Value::Bool(true))]);
         view(&mut app, viewport::Event::RightPressed(at));
         view(&mut app, viewport::Event::RightClick(at));
-        assert!(app.drawing_menu.is_none());
+        assert!(app.cad.drawing_menu.is_none());
         assert!(
             !app.session.is_running(),
             "Enter with no point leaves the line tool"
@@ -971,7 +971,7 @@ mod tests {
         }
         let lines = count(&app);
         snapshot.input(&mut app, App::view, &mut update, Input::RightClick(b));
-        assert_eq!(app.drawing_menu.map(|m| m.kind), Some(Kind::Command));
+        assert_eq!(app.cad.drawing_menu.map(|m| m.kind), Some(Kind::Command));
         crate::files_testing::evidence(&mut snapshot, &app, "ur2-001", "1-menu");
         // The menu's Bitir, beside the pointer (the command line's chip says Bitir too).
         let bitir = crate::files_testing::find_texts(&mut snapshot, &app, "Bitir")
@@ -988,7 +988,7 @@ mod tests {
             &mut update,
             Input::Click(bitir.center()),
         );
-        assert!(app.drawing_menu.is_none(), "one click closes the menu");
+        assert!(app.cad.drawing_menu.is_none(), "one click closes the menu");
         assert!(!app.session.is_running(), "Bitir leaves the tool");
         assert_eq!(count(&app), lines, "the menu's click drew nothing");
         let middle = Point::new((a.x + b.x) / 2.0, a.y);
@@ -1142,7 +1142,7 @@ mod tests {
             view(&mut app, viewport::Event::RightPressed(elsewhere));
             view(&mut app, viewport::Event::RightClick(elsewhere));
             assert_eq!(
-                app.drawing_menu.map(|m| m.kind),
+                app.cad.drawing_menu.map(|m| m.kind),
                 Some(Kind::Grip),
                 "{quick_enter}"
             );
@@ -1189,11 +1189,11 @@ mod tests {
         let before = corners(&app);
         view(&mut app, viewport::Event::RightPressed(at));
         view(&mut app, viewport::Event::RightClick(at));
-        let open = app.drawing_menu.expect("a menu");
+        let open = app.cad.drawing_menu.expect("a menu");
         assert_eq!(open.kind, Kind::Idle);
         assert_eq!(open.grip.map(|g| g.header()).as_deref(), Some("Köşe 1"));
         let _ = app.update(Message::DrawingMenu(Event::Grip(GripAction::RemoveVertex)));
-        assert!(app.drawing_menu.is_none());
+        assert!(app.cad.drawing_menu.is_none());
         assert_eq!(corners(&app), before - 1);
         assert_eq!(crate::files_testing::last_said(&app), "Köşe sil: tamam.");
         let doc = app.document.as_mut().expect("open");
@@ -1203,7 +1203,7 @@ mod tests {
         view(&mut app, viewport::Event::RightPressed(away));
         view(&mut app, viewport::Event::RightClick(away));
         assert_eq!(
-            app.drawing_menu.map(|m| (m.kind, m.grip)),
+            app.cad.drawing_menu.map(|m| (m.kind, m.grip)),
             Some((Kind::Idle, None))
         );
     }
@@ -1234,7 +1234,7 @@ mod tests {
         let at = Point::new(x as f32, y as f32);
         view(&mut app, viewport::Event::RightPressed(at));
         view(&mut app, viewport::Event::RightClick(at));
-        let grip = app.drawing_menu.and_then(|m| m.grip).expect("the grip");
+        let grip = app.cad.drawing_menu.and_then(|m| m.grip).expect("the grip");
         assert_eq!(grip.own_count(), 1);
         assert_eq!(
             grip.actions()[1..],
@@ -1278,17 +1278,17 @@ mod tests {
         let at = Point::new(300.0, 200.0);
         view(&mut app, viewport::Event::RightPressed(at));
         view(&mut app, viewport::Event::RightHeld(at));
-        assert_eq!(app.drawing_menu.map(|m| m.kind), Some(Kind::Idle));
+        assert_eq!(app.cad.drawing_menu.map(|m| m.kind), Some(Kind::Idle));
         let _ = app.update(Message::DrawingMenu(Event::Closed));
         let _ = app.update(Message::Run("tool.line"));
         view(&mut app, viewport::Event::RightPressed(at));
         view(&mut app, viewport::Event::RightHeld(at));
-        assert_eq!(app.drawing_menu.map(|m| m.kind), Some(Kind::Command));
+        assert_eq!(app.cad.drawing_menu.map(|m| m.kind), Some(Kind::Command));
         assert!(app.session.is_running(), "held, it is no Enter");
         let _ = app.update(Message::DrawingMenu(Event::Closed));
         app.modifiers = iced::keyboard::Modifiers::SHIFT;
         view(&mut app, viewport::Event::RightPressed(at));
-        assert_eq!(app.drawing_menu.map(|m| m.kind), Some(Kind::Snap));
+        assert_eq!(app.cad.drawing_menu.map(|m| m.kind), Some(Kind::Snap));
     }
 
     #[test]
@@ -1420,7 +1420,7 @@ fn screens() {
                         let screen = Point::new(area.x + x as f32, area.y + y as f32);
                         snapshot.input(&mut app, App::view, &mut update, Input::RightClick(screen));
                         assert!(
-                            app.drawing_menu.is_some_and(|m| m.grip.is_some()),
+                            app.cad.drawing_menu.is_some_and(|m| m.grip.is_some()),
                             "{name}: the grip menu opens"
                         );
                     }

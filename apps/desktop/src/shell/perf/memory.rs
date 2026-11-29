@@ -372,7 +372,7 @@ fn file_parts() {
     app.viewport.forget_built();
     let scene = split();
     said("sahne ve stilli katmanlar bırakıldı", scene, Some(open));
-    app.label_spots = Default::default();
+    app.cad.label_spots = Default::default();
     app.gpu_layers = Default::default();
     let labels = split();
     said("yazı ve katman resimleri bırakıldı", labels, Some(scene));

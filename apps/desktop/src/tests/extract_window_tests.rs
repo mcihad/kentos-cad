@@ -59,7 +59,7 @@ fn the_window_previews_the_shared_recipe_without_writing_and_places_its_table() 
         .to_string();
     parts(&mut app);
     assert!(app.shows(&crate::tables::extract::WINDOW));
-    let x = app.extract.as_ref().expect("open");
+    let x = app.cad.extract.as_ref().expect("open");
     let out = x
         .result
         .as_ref()
@@ -95,7 +95,7 @@ fn the_window_previews_the_shared_recipe_without_writing_and_places_its_table() 
         "a preview writes nothing"
     );
     // A recipe file reads back as the window wrote it.
-    let recipe = app.extract.as_ref().expect("open").recipe();
+    let recipe = app.cad.extract.as_ref().expect("open").recipe();
     let text = kentos_formats::extract::recipe_file(&recipe);
     let mut other = crate::tables::extract::Extract::default();
     other.take(&kentos_formats::extract::read_recipe_file(&text).expect("reads"));
@@ -122,24 +122,24 @@ fn a_large_drawing_previews_on_its_own_thread_and_durdur_stops_it() {
     open_edited(&mut app, o, |_| {});
     let _ = app.update(Message::Run("table.extract"));
     send(&mut app, X::Kind("line", true));
-    let x = app.extract.as_ref().expect("open");
+    let x = app.cad.extract.as_ref().expect("open");
     let (generation, watch) = x.running.clone().expect("on its own thread");
     assert!(x.result.is_none(), "nothing yet");
     send(&mut app, X::Stop);
-    let x = app.extract.as_ref().expect("open");
+    let x = app.cad.extract.as_ref().expect("open");
     assert!(x.running.is_none());
     assert!(watch.stop.load(std::sync::atomic::Ordering::Relaxed), "the thread is told to stop");
     assert!(x.result.as_ref().is_some_and(|r| r.as_ref().is_err_and(|e| e.contains("durduruldu"))));
     // Its answer, coming late, is not the window's any more; the next preview's is.
     send(&mut app, X::Total(true));
-    let newest = app.extract.as_ref().and_then(|x| x.running.clone()).expect("a new preview").0;
+    let newest = app.cad.extract.as_ref().and_then(|x| x.running.clone()).expect("a new preview").0;
     assert!(newest > generation);
     let late = Box::new(Some((kentos_commands::CommandResult::Cancelled, std::time::Duration::ZERO)));
     send(&mut app, X::Previewed(generation, late));
-    assert!(app.extract.as_ref().is_some_and(|x| x.running.is_some()), "an older answer is dropped");
+    assert!(app.cad.extract.as_ref().is_some_and(|x| x.running.is_some()), "an older answer is dropped");
     let doc = app.document.as_ref().expect("a drawing");
     let input = kentos_commands::ExtractRun {
-        recipe: Some(app.extract.as_ref().expect("open").recipe()),
+        recipe: Some(app.cad.extract.as_ref().expect("open").recipe()),
         table: None,
         base: None,
         drawing_path: None,
@@ -147,7 +147,7 @@ fn a_large_drawing_previews_on_its_own_thread_and_durdur_stops_it() {
     };
     let answer = kentos_native_application::extract_run::plan_in(&doc.model, &input);
     send(&mut app, X::Previewed(newest, Box::new(Some((answer, std::time::Duration::from_millis(5))))));
-    let x = app.extract.as_ref().expect("open");
+    let x = app.cad.extract.as_ref().expect("open");
     assert!(x.running.is_none());
     let out = x.result.clone().expect("an answer").expect("rows");
     assert_eq!(out.occurrences as usize, PREVIEW_INLINE + 1, "every line, once");
@@ -200,7 +200,7 @@ fn screens() {
         shot(&mut snapshot, &mut app, "pencere");
         send(&mut app, X::Close);
         let doc = app.document.as_mut().expect("a drawing");
-        let recipe = app.extract.as_ref().expect("the window's").recipe();
+        let recipe = app.cad.extract.as_ref().expect("the window's").recipe();
         let input = serde_json::json!({
             "recipe": recipe, "at": {"x": 26.0, "y": 6.0}, "height": 0.35,
             "breaks": {"height": 2.6, "gap": 1.0}, "base": folder().display().to_string(),
@@ -237,7 +237,7 @@ fn screens() {
             sort: false,
             ..Default::default()
         };
-        app.extract = Some(metraj);
+        app.cad.extract = Some(metraj);
         let _ = app.update(Message::Run("table.extract"));
         shot(&mut snapshot, &mut app, "metraj");
     }

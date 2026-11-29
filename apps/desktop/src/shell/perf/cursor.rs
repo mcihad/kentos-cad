@@ -52,19 +52,19 @@ fn cursor() {
         h.settle(&mut app);
         match std::env::var("KENTOS_PERF_BEFORE").as_deref() {
             Ok("heavy") => {
-                let (i, c, l) = (app.styles.instancing, app.styles.curve_lod, app.styles.line_lod);
-                app.styles.instancing = false;
-                app.styles.curve_lod = false;
-                app.styles.line_lod = false;
+                let (i, c, l) = (app.cad.styles.instancing, app.cad.styles.curve_lod, app.cad.styles.line_lod);
+                app.cad.styles.instancing = false;
+                app.cad.styles.curve_lod = false;
+                app.cad.styles.line_lod = false;
                 let c0 = app.viewport.camera;
                 for k in 0..40 {
                     app.viewport.camera.center.x = c0.center.x + f64::from(k % 2) / c0.scale;
                     h.frame(&mut app, &[]);
                 }
                 app.viewport.camera = c0;
-                app.styles.instancing = i;
-                app.styles.curve_lod = c;
-                app.styles.line_lod = l;
+                app.cad.styles.instancing = i;
+                app.cad.styles.curve_lod = c;
+                app.cad.styles.line_lod = l;
                 h.frame(&mut app, &[]);
                 h.settle(&mut app);
             }

@@ -43,8 +43,8 @@ impl App {
             && !self.sheets.is_active()
             && !self.window_over()
             && self.extensions.dialog.is_none()
-            && self.paragraph.is_none()
-            && self.text_field.is_none()
+            && self.cad.paragraph.is_none()
+            && self.cad.text_field.is_none()
             && self.field.is_none()
             && !self.session.is_running()
             && !self.session.grip_active()
@@ -67,7 +67,7 @@ impl App {
 
     /// Enter with the selected object where possible, otherwise with the drawing's first candidate.
     pub(crate) fn toggle_scene_browse(&mut self) -> Task<Message> {
-        if self.scene_browse.take().is_some() {
+        if self.cad.scene_browse.take().is_some() {
             return Task::none();
         }
         if !self.can_browse_scene() {
@@ -82,9 +82,9 @@ impl App {
         }
         self.line_focused = false;
         self.layers_keyboard = false;
-        self.blocks_panel.keyboard = false;
-        self.template_work.templates_panel.keyboard = false;
-        self.vertices.keyboard = false;
+        self.cad.blocks_panel.keyboard = false;
+        self.cad.template_work.templates_panel.keyboard = false;
+        self.cad.vertices.keyboard = false;
         crate::input::release_keyboard()
     }
 
@@ -104,7 +104,7 @@ impl App {
             .last()
             .and_then(|current| found.slots.iter().position(|slot| slot == current))
             .unwrap_or(0);
-        self.scene_browse = Some(Browse {
+        self.cad.scene_browse = Some(Browse {
             scope,
             slots: found.slots,
             index,
@@ -115,7 +115,7 @@ impl App {
     }
 
     pub(crate) fn scene_browse_key(&mut self, press: &KeyPress) -> bool {
-        if self.scene_browse.is_none()
+        if self.cad.scene_browse.is_none()
             || press.modifiers.control()
             || press.modifiers.logo()
             || press.modifiers.alt()
@@ -127,7 +127,7 @@ impl App {
             Some(Named::ArrowLeft) => true,
             Some(Named::ArrowRight) => false,
             Some(Named::Escape | Named::Enter) => {
-                self.scene_browse = None;
+                self.cad.scene_browse = None;
                 return true;
             }
             _ => return false,
@@ -137,7 +137,7 @@ impl App {
     }
 
     fn step_scene_browse(&mut self, backwards: bool) {
-        let Some(browse) = &self.scene_browse else {
+        let Some(browse) = &self.cad.scene_browse else {
             return;
         };
         let (index, target) = next_target(browse, backwards);
@@ -145,17 +145,17 @@ impl App {
         let index = if self.scene_browse_pickable(target) {
             index
         } else {
-            self.scene_browse = None;
+            self.cad.scene_browse = None;
             if !self.open_scene_browse() {
                 self.output("Görünen katmanlarda seçim kurallarına uyan nesne yok.");
                 return;
             }
-            let Some(browse) = &self.scene_browse else {
+            let Some(browse) = &self.cad.scene_browse else {
                 return;
             };
             next_target(browse, backwards).0
         };
-        if let Some(browse) = self.scene_browse.as_mut() {
+        if let Some(browse) = self.cad.scene_browse.as_mut() {
             browse.index = index;
         }
         self.select_scene_browse_target();
@@ -176,18 +176,18 @@ impl App {
 
     /// Clicks, editing, an incoming selection or a changed set of layers leave keyboard traversal.
     pub(crate) fn follow_scene_browse(&mut self) {
-        if let Some(browse) = &self.scene_browse
+        if let Some(browse) = &self.cad.scene_browse
             && (self.browse_scope().as_ref() != Some(&browse.scope)
                 || self.line_focused
                 || self.selection.version() != browse.selection_version
                 || !self.scene_browse_pickable(browse.slots[browse.index]))
         {
-            self.scene_browse = None;
+            self.cad.scene_browse = None;
         }
     }
 
     fn select_scene_browse_target(&mut self) {
-        let Some(browse) = self.scene_browse.as_mut() else {
+        let Some(browse) = self.cad.scene_browse.as_mut() else {
             return;
         };
         let target = browse.slots[browse.index];
@@ -234,7 +234,7 @@ impl App {
     }
 
     pub(crate) fn scene_browse_strip(&self) -> Option<Element<'_, Message>> {
-        let browse = self.scene_browse.as_ref()?;
+        let browse = self.cad.scene_browse.as_ref()?;
         let doc = &self.document.as_ref()?.model;
         let entity = doc.get(browse.slots[browse.index])?;
         let (kind, name) = match entity {
@@ -374,12 +374,12 @@ mod tests {
         assert_eq!(app.selection.ids(), &[Slot(5)]);
         app.draft.select_kinds = Some(selectable::bit("point"));
         let _ = app.update(Message::Run(COMMAND));
-        assert_eq!(app.scene_browse.as_ref().unwrap().slots, [Slot(5)]);
+        assert_eq!(app.cad.scene_browse.as_ref().unwrap().slots, [Slot(5)]);
         key(&mut app, Named::Tab, Code::Tab, Modifiers::empty());
         assert_eq!(app.selection.ids(), &[Slot(5)]);
 
         let _ = app.update(Message::Run("tool.line"));
-        assert!(app.scene_browse.is_none());
+        assert!(app.cad.scene_browse.is_none());
         assert!(app.session.is_running(), "a drawing tool can take over");
         key(&mut app, Named::Tab, Code::Tab, Modifiers::empty());
         assert_eq!(app.selection.ids(), &[Slot(5)]);

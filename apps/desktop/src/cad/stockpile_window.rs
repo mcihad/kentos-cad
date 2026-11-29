@@ -141,9 +141,9 @@ impl App {
         let Some(doc) = self.document.as_ref() else {
             return;
         };
-        self.terrain_work.stockpile.answer = Some(road_terrains_stockpile::preview(
+        self.cad.terrain_work.stockpile.answer = Some(road_terrains_stockpile::preview(
             &doc.model,
-            &self.terrain_work.stockpile.input(),
+            &self.cad.terrain_work.stockpile.input(),
         ));
     }
 
@@ -203,7 +203,7 @@ impl App {
         let boundary = selected
             .or_else(|| boundaries.first().map(|b| b.0.clone()))
             .unwrap_or_default();
-        self.terrain_work.stockpile = State {
+        self.cad.terrain_work.stockpile = State {
             surfaces,
             surface: first,
             boundaries,
@@ -220,7 +220,7 @@ impl App {
     }
 
     pub(crate) fn stockpile_event(&mut self, event: Event) -> Task<Message> {
-        let s = &mut self.terrain_work.stockpile;
+        let s = &mut self.cad.terrain_work.stockpile;
         match event {
             Event::Surface(v) => s.surface = v,
             Event::Boundary(v) => s.boundary = v,
@@ -237,7 +237,7 @@ impl App {
             }
             Event::Elevation(v) => s.elevation = v,
             Event::Close => {
-                self.terrain_work.stockpile = State::default();
+                self.cad.terrain_work.stockpile = State::default();
                 self.dialog = None;
                 return Task::none();
             }
@@ -325,7 +325,7 @@ impl App {
                 .and_then(|d| {
                     kentos_native_application::road_terrains_coverage::boundary_region(
                         &d.model,
-                        &self.terrain_work.stockpile.boundary,
+                        &self.cad.terrain_work.stockpile.boundary,
                     )
                 })
                 .and_then(|g| g.outer.first().copied());
@@ -345,7 +345,7 @@ impl App {
     /// The summary's lines as words (the tests read them).
     #[cfg(test)]
     pub(crate) fn stockpile_lines_text(&self) -> Vec<String> {
-        match &self.terrain_work.stockpile.answer {
+        match &self.cad.terrain_work.stockpile.answer {
             Some(Ok((r, warnings))) => self
                 .stockpile_said(r, warnings)
                 .into_iter()
@@ -357,7 +357,7 @@ impl App {
     }
 
     pub(crate) fn stockpile_view(&self) -> Element<'_, Message> {
-        let s = &self.terrain_work.stockpile;
+        let s = &self.cad.terrain_work.stockpile;
         let base: Element<'_, Message> = {
             let choice = Segmented::new(
                 [

@@ -76,7 +76,7 @@ fn three_details(app: &mut App) {
     let centre = |x: f64, y: f64| kentos_render_wgpu::Vec2::new(E + x, N + y);
     app.viewport.camera.zoom_to_screen_scale(150.0);
     app.viewport.camera.center_on(centre(3.5, 2.5));
-    if let Some(split) = app.split.as_mut() {
+    if let Some(split) = app.cad.split.as_mut() {
         for (i, scale, at) in [(0, 50.0, centre(4.2, 0.6)), (1, 15.0, centre(1.6, 0.3))] {
             let camera = &mut split.others[i].viewport.camera;
             camera.zoom_to_screen_scale(scale);

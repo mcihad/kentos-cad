@@ -123,7 +123,7 @@ impl App {
         self.cursor_input = s.bool("drafting.cursorInput");
         self.command_bar = s.bool("drafting.commandBar");
         self.hover_info = s.bool("drafting.hoverInfo");
-        self.crosshair = crate::marks::CrosshairSize::parse(&s.text("appearance.crosshair"));
+        self.cad.crosshair = crate::marks::CrosshairSize::parse(&s.text("appearance.crosshair"));
         self.viewport.grid_shown = s.bool("drafting.grid");
         // Nokta etiketleri and Nokta kodları: the label engine's texts of points (docs/adr/1540, 9316).
         let (labels, codes) = (
@@ -339,7 +339,7 @@ impl App {
         self.selected_layer = None;
         // A linked photo's key is its path from the drawing's folder (attachments.rs); Bilgi's card was
         // on an object of the drawing left.
-        self.photos.clear();
+        self.cad.photos.clear();
         self.info_card = None;
         self.gis.data_info = Default::default();
         // What the modules kept of the drawing left goes: CBS's networks built from it (networks/mod.rs).
@@ -360,7 +360,7 @@ impl App {
         self.viewport.opened(&doc, first);
         // The views left belong to the drawing they were left on (docs/adr/0141).
         self.view_history.clear();
-        self.styles.follow_project(Some(doc.model.styles()));
+        self.cad.styles.follow_project(Some(doc.model.styles()));
         self.selection = Selection::new();
         // İstatistik and Grafik start again on another drawing (docs/adr/0227 §8).
         self.gis.charts = Default::default();
@@ -371,7 +371,7 @@ impl App {
         // Servis bilgisi's point and answers are the last drawing's (GIS-044).
         self.leave_service_info();
         self.followed = Some((doc.session, doc.model.generation()));
-        self.xrefs = Default::default();
+        self.cad.xrefs = Default::default();
         self.document = Some(doc);
         // The time slider is the drawing's (UR2-042: the last project's range and position went on in a drawing with
         // no time): measured again on this one, closed when it has none.

@@ -20,6 +20,9 @@ pub(crate) mod blocks_library;
 pub(crate) mod blocks_panel;
 pub(crate) mod bound;
 pub(crate) mod cad_inspection;
+// The layer's part of the shell: its windows' and panels' state (plan/bakim.md BK-31).
+#[path = "state.rs"]
+pub mod cad;
 pub(crate) mod clip_frames;
 pub(crate) mod clipboard;
 pub(crate) mod constraint_relax;

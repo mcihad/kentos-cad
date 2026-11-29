@@ -231,7 +231,7 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         };
-        let mut w = self.plot_styles.take().unwrap_or_default();
+        let mut w = self.cad.plot_styles.take().unwrap_or_default();
         fn walk(nodes: &[kentos_commands::LayerNode], here: &str, out: &mut Vec<(String, String)>) {
             for n in nodes {
                 let path = if here.is_empty() {
@@ -264,14 +264,14 @@ impl App {
                 (s.id, s.name, chosen)
             })
             .collect();
-        self.plot_styles = Some(w);
+        self.cad.plot_styles = Some(w);
         self.plot_styles_preview();
         self.show(&WINDOW);
     }
 
     /// What `cad.plotstyles.import` makes of the chosen table (nothing written).
     pub(crate) fn plot_styles_preview(&mut self) {
-        let (Some(doc), Some(w)) = (self.document.as_mut(), self.plot_styles.as_mut()) else {
+        let (Some(doc), Some(w)) = (self.document.as_mut(), self.cad.plot_styles.as_mut()) else {
             return;
         };
         w.warnings.clear();
@@ -303,7 +303,7 @@ impl App {
     }
 
     pub(crate) fn plot_styles_event(&mut self, event: Event) -> Task<Message> {
-        let Some(w) = self.plot_styles.as_mut() else {
+        let Some(w) = self.cad.plot_styles.as_mut() else {
             return Task::none();
         };
         match event {
@@ -355,7 +355,7 @@ impl App {
     }
 
     fn plot_styles_import(&mut self) -> Task<Message> {
-        let (Some(doc), Some(w)) = (self.document.as_mut(), self.plot_styles.as_ref()) else {
+        let (Some(doc), Some(w)) = (self.document.as_mut(), self.cad.plot_styles.as_ref()) else {
             return Task::none();
         };
         let keys = w.keys();
@@ -375,7 +375,7 @@ impl App {
                     .unwrap_or_default()
                     .to_owned();
                 self.dialog = None;
-                self.plot_styles = Some(PlotStyles::default());
+                self.cad.plot_styles = Some(PlotStyles::default());
                 self.say_warnings(&warnings);
                 let applied = if output.applied.is_empty() {
                     "hiçbir paftaya uygulanmadı".to_owned()
@@ -401,7 +401,7 @@ impl App {
     }
 
     pub(crate) fn plot_styles_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.plot_styles else {
+        let Some(w) = &self.cad.plot_styles else {
             return label::body("").into();
         };
         let keys = w.keys();

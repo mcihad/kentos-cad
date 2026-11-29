@@ -868,7 +868,7 @@ fn sheet_step9_screens() {
         );
         assert!(doc.model.set_layer_style("yapi", style, "Desenli yapılar"));
     }
-    app.sheet_maps.sync(app.document.as_ref());
+    app.cad.sheet_maps.sync(app.document.as_ref());
     let ways = app.sheets.pdf_ways(&app.sheet_painter());
     println!("{ways:?}");
     assert!(

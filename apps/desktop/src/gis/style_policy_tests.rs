@@ -72,6 +72,7 @@ fn style(app: &mut App, event: Style) {
 /// The window's read of `field` from the source, run here and handed back as the window's thread would.
 fn hand_back(app: &mut App, field: &str, then: Then) {
     let data = app
+        .cad
         .styles
         .layer_style
         .as_ref()
@@ -85,7 +86,8 @@ fn hand_back(app: &mut App, field: &str, then: Then) {
 fn counted(app: &mut App, layer: &str) -> (Vec<usize>, usize) {
     style(app, Style::Open(Some(layer.to_owned())));
     hand_back(app, "durum", Then::Show);
-    app.styles
+    app.cad
+        .styles
         .layer_style
         .as_ref()
         .and_then(|w| w.source_category_tally())
@@ -135,7 +137,7 @@ fn legend(app: &App) -> Vec<String> {
     let window = crate::style::legend::LegendWindow::default();
     let node = node(app, "yollar").expect("the roads").id.clone();
     window
-        .groups(doc, &app.styles.library)
+        .groups(doc, &app.cad.styles.library)
         .iter()
         .filter(|g| g.layer_id == node)
         .flat_map(|g| g.entries.iter().map(|e| e.label.clone()))
@@ -162,7 +164,7 @@ fn a_road_turned_kontrol_is_counted_drawn_listed_and_in_the_legend_by_one_rule()
     );
     style(&mut app, Style::Classify);
     hand_back(&mut app, "durum", Then::Classify);
-    let w = app.styles.layer_style.as_ref().expect("the window");
+    let w = app.cad.styles.layer_style.as_ref().expect("the window");
     let values: Vec<&str> = w
         .categorized
         .categories
@@ -228,7 +230,8 @@ fn a_road_turned_kontrol_is_counted_drawn_listed_and_in_the_legend_by_one_rule()
     style(&mut app, Style::Done);
     assert_eq!(counted(&mut app, &layer), (vec![1], 1), "the same count");
     assert!(
-        app.styles
+        app.cad
+            .styles
             .layer_style
             .as_ref()
             .is_some_and(|w| w.categorized.other.is_some()),

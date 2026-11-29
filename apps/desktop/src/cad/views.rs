@@ -280,7 +280,7 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         }
-        self.views_window = Some(Window {
+        self.cad.views_window = Some(Window {
             chosen: None,
             name: next_view_name(self.named_views()),
             recipe: Default::default(),
@@ -290,8 +290,13 @@ impl App {
     }
 
     pub(crate) fn views_event(&mut self, event: Event) -> Task<Message> {
-        let chosen = self.views_window.as_ref().and_then(|w| w.chosen.clone());
+        let chosen = self
+            .cad
+            .views_window
+            .as_ref()
+            .and_then(|w| w.chosen.clone());
         let name = self
+            .cad
             .views_window
             .as_ref()
             .map(|w| w.name.clone())
@@ -302,7 +307,7 @@ impl App {
                     self.show_named_view(&id);
                 }
                 let recipe = self.recipe_draft(&id);
-                if let Some(w) = self.views_window.as_mut() {
+                if let Some(w) = self.cad.views_window.as_mut() {
                     w.name = id.clone();
                     w.chosen = Some(id);
                     w.recipe = recipe;
@@ -317,7 +322,7 @@ impl App {
             Event::Crop => {
                 if let Some(id) = chosen {
                     self.memory.view_crop = self.named_views().iter().position(|v| v.name == id);
-                    self.views_window = None;
+                    self.cad.views_window = None;
                     self.dialog = None;
                     return self.run("tool.viewCrop");
                 }
@@ -330,7 +335,7 @@ impl App {
                 {
                     self.say(Level::Success, format!("“{id}” görünümü silindi."));
                     let next = next_view_name(self.named_views());
-                    if let Some(w) = self.views_window.as_mut() {
+                    if let Some(w) = self.cad.views_window.as_mut() {
                         w.chosen = None;
                         w.name = next;
                     }
@@ -338,7 +343,7 @@ impl App {
             }
             Event::Save => {
                 if let Some(kept) = self.save_view(&name)
-                    && let Some(w) = self.views_window.as_mut()
+                    && let Some(w) = self.cad.views_window.as_mut()
                 {
                     w.chosen = Some(kept.name.clone());
                     w.name = kept.name;
@@ -359,37 +364,38 @@ impl App {
                             Level::Success,
                             format!("“{id}” görünümünün adı “{to}” oldu."),
                         );
-                        if let Some(w) = self.views_window.as_mut() {
+                        if let Some(w) = self.cad.views_window.as_mut() {
                             w.chosen = Some(to);
                         }
                     }
                 }
             }
             Event::Name(text) => {
-                if let Some(w) = self.views_window.as_mut() {
+                if let Some(w) = self.cad.views_window.as_mut() {
                     w.name = text;
                 }
             }
             Event::Close => {
-                self.views_window = None;
+                self.cad.views_window = None;
                 self.dialog = None;
             }
             recipe => self.recipe_event(recipe),
         }
         // A view the window had chosen and that is gone (removed elsewhere) is chosen no more.
         let gone = self
+            .cad
             .views_window
             .as_ref()
             .and_then(|w| w.chosen.clone())
             .is_some_and(|id| !self.named_views().iter().any(|v| v.name == id));
-        if gone && let Some(w) = self.views_window.as_mut() {
+        if gone && let Some(w) = self.cad.views_window.as_mut() {
             w.chosen = None;
         }
         Task::none()
     }
 
     pub(crate) fn views_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.views_window else {
+        let Some(w) = &self.cad.views_window else {
             return iced::widget::text("").into();
         };
         let locked = self.views_locked();
@@ -488,7 +494,7 @@ impl App {
 
     /// The window's controls by their words (a trace's `dialog` step): a view's row by its name, Ad and the buttons.
     pub(crate) fn views_control(&self, control: Control<'_>) -> Result<Option<Message>, String> {
-        let Some(w) = &self.views_window else {
+        let Some(w) = &self.cad.views_window else {
             return Err(format!("{VIEWS_TITLE} penceresi açık değil"));
         };
         let editable = self.views_locked().is_none();
@@ -542,7 +548,7 @@ mod tests {
     fn a_view_is_kept_shown_renamed_and_removed_and_showing_it_is_a_navigation() {
         let mut app = open();
         run(&mut app, "view.namedViews");
-        assert!(app.views_window.is_some());
+        assert!(app.cad.views_window.is_some());
         // The view as it is, turned 30°, under “Giriş”.
         app.twist_view(std::f64::consts::FRAC_PI_6);
         let kept = app.viewport.viewpoint();
@@ -589,7 +595,7 @@ mod tests {
         let _ = app.update(crate::views::msg(Event::Name("Giriş".into())));
         let _ = app.update(crate::views::msg(Event::Save));
         let _ = app.update(crate::views::msg(Event::Choose(String::new())));
-        if let Some(w) = app.views_window.as_mut() {
+        if let Some(w) = app.cad.views_window.as_mut() {
             w.chosen = None;
         }
         let mut snapshot = crate::files_testing::offscreen(iced::Size::new(1280.0, 800.0));

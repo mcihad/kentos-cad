@@ -537,7 +537,7 @@ fn view_parts() {
             &doc.model,
             doc.session,
             &app.spatial,
-            &app.label_spots,
+            &app.cad.label_spots,
             &app.viewport.camera,
             app.canvas(),
             &crate::viewport::palette(app.canvas()),
@@ -567,7 +567,7 @@ fn view_parts() {
             &app.selection,
             crate::viewport::highlight_color("", kentos_render_wgpu::Rgba8([0, 120, 215, 255])),
             app.session.cursor(),
-            Some(app.styles.styling(&app.spatial, &app.settings)),
+            Some(app.cad.styles.styling(&app.spatial, &app.settings)),
         );
         areas.push(ms(t));
         drop(area);
@@ -624,7 +624,7 @@ fn edit_parts() {
             &doc.model,
             doc.session,
             &app.spatial,
-            &app.label_spots,
+            &app.cad.label_spots,
             &app.viewport.camera,
             app.canvas(),
             &crate::viewport::palette(app.canvas()),
@@ -647,7 +647,7 @@ fn edit_parts() {
             &app.selection,
             crate::viewport::highlight_color("", kentos_render_wgpu::Rgba8([0, 120, 215, 255])),
             app.session.cursor(),
-            Some(app.styles.styling(&app.spatial, &app.settings)),
+            Some(app.cad.styles.styling(&app.spatial, &app.settings)),
         );
         let scene = ms(t);
         drop(area);

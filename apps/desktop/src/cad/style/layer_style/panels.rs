@@ -36,7 +36,7 @@ const DELETE: f32 = 30.0;
 impl App {
     /// The open layer style window, over the drawing.
     pub(crate) fn layer_style_view(&self) -> Element<'_, Message> {
-        let (Some(window), Some(doc)) = (&self.styles.layer_style, &self.document) else {
+        let (Some(window), Some(doc)) = (&self.cad.styles.layer_style, &self.document) else {
             return space().into();
         };
         let model = &doc.model;
@@ -52,15 +52,15 @@ impl App {
             })
             .unwrap_or_default();
         let palette = self.style_palette();
-        let library = &self.styles.library;
+        let library = &self.cad.styles.library;
         let name_of = |id: &str| library.get(id).map(|(item, _)| item.name().to_owned());
         let env = Env {
             look: Look {
                 palette: &palette,
                 library,
-                images: &self.styles.images,
+                images: &self.cad.styles.images,
             },
-            thumbs: &self.styles.thumbs,
+            thumbs: &self.cad.styles.thumbs,
             simple: &simple,
             classes: &window.classes,
             name_of: &name_of,

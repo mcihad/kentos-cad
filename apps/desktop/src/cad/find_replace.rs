@@ -121,7 +121,7 @@ impl DialogWindow for FindReplaceWindow {
     }
 
     fn closed(&self, app: &mut App) {
-        app.find_replace = None;
+        app.cad.find_replace = None;
     }
 }
 
@@ -146,7 +146,7 @@ impl Window {
 impl App {
     /// Bul ve değiştir (`text.findReplace`): Yalnız seçimde when something is selected.
     pub(crate) fn open_find_replace(&mut self) {
-        self.find_replace = Some(Window {
+        self.cad.find_replace = Some(Window {
             find: String::new(),
             replace: String::new(),
             wildcard: false,
@@ -163,7 +163,7 @@ impl App {
 
     /// The matches found again for the window's words and boxes.
     fn find_replace_refresh(&mut self) {
-        let (Some(w), Some(doc)) = (self.find_replace.as_mut(), self.document.as_ref()) else {
+        let (Some(w), Some(doc)) = (self.cad.find_replace.as_mut(), self.document.as_ref()) else {
             return;
         };
         let scope: Option<Vec<Slot>> = w.selection_only.then(|| self.selection.ids().to_vec());
@@ -173,7 +173,7 @@ impl App {
     }
 
     pub(crate) fn find_replace_event(&mut self, event: Event) -> Task<Message> {
-        let Some(w) = self.find_replace.as_mut() else {
+        let Some(w) = self.cad.find_replace.as_mut() else {
             return Task::none();
         };
         if matches!(
@@ -209,7 +209,7 @@ impl App {
             Event::Chosen => self.find_replace_write(true),
             Event::All => self.find_replace_write(false),
             Event::Close => {
-                self.find_replace = None;
+                self.cad.find_replace = None;
                 self.dialog = None;
                 return Task::none();
             }
@@ -220,7 +220,7 @@ impl App {
 
     /// Writes the checked rows (`chosen`) or every row, one step; says how many.
     fn find_replace_write(&mut self, chosen: bool) {
-        let (Some(w), Some(doc)) = (self.find_replace.as_mut(), self.document.as_mut()) else {
+        let (Some(w), Some(doc)) = (self.cad.find_replace.as_mut(), self.document.as_mut()) else {
             return;
         };
         let picked: Vec<Match> = w
@@ -256,7 +256,7 @@ impl App {
 
     /// The window opened: the keyboard to its find field.
     pub(crate) fn find_replace_tasks(&mut self) -> Task<Message> {
-        let Some(w) = self.find_replace.as_mut() else {
+        let Some(w) = self.cad.find_replace.as_mut() else {
             return Task::none();
         };
         if !std::mem::take(&mut w.focus) {
@@ -266,7 +266,7 @@ impl App {
     }
 
     pub(crate) fn find_replace_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.find_replace else {
+        let Some(w) = &self.cad.find_replace else {
             return text("").into();
         };
         let find = kentos_ui::widget::text_field(
@@ -483,7 +483,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        let Some(w) = &self.find_replace else {
+        let Some(w) = &self.cad.find_replace else {
             return Err(format!("{FIND_TITLE} penceresi açık değil"));
         };
         let set = |now: bool, on: bool, event: Event| (now != on).then(|| msg(event));

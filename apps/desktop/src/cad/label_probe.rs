@@ -41,7 +41,7 @@ fn at(app: &App, fx: f32, fy: f32) -> Point {
 
 /// The texts the last frame showed, by their objects.
 fn shown(app: &App) -> BTreeSet<u64> {
-    app.label_spots
+    app.cad.label_spots
         .last()
         .map(|spots| {
             spots

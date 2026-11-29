@@ -49,7 +49,7 @@ fn send(app: &mut App, e: P) {
 fn rebuild(app: &mut App, e: P) {
     send(app, e);
     let start = std::time::Instant::now();
-    while app.terrain_work.road_project.running() {
+    while app.cad.terrain_work.road_project.running() {
         assert!(
             start.elapsed() < std::time::Duration::from_secs(120),
             "the rebuild ends"
@@ -325,7 +325,7 @@ fn a_rebuild_runs_as_a_job_and_durdur_writes_nothing() {
     let steps = app.document.as_ref().map(|d| d.model.undo_labels().len());
     send(&mut app, P::Rebuild(None, false));
     assert!(
-        app.terrain_work.road_project.running(),
+        app.cad.terrain_work.road_project.running(),
         "a job, not the window's own thread"
     );
     send(&mut app, P::Stop);

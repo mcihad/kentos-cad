@@ -16,7 +16,7 @@ fn send(app: &mut App, e: P) {
 fn rebuild(app: &mut App, e: P) {
     send(app, e);
     let start = std::time::Instant::now();
-    while app.terrain_work.road_project.running() {
+    while app.cad.terrain_work.road_project.running() {
         assert!(
             start.elapsed() < std::time::Duration::from_secs(120),
             "the rebuild ends"

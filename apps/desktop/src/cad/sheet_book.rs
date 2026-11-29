@@ -49,7 +49,7 @@ impl App {
         let opened = session != self.sheet_session;
         self.sheet_session = session;
         if opened {
-            self.sheet_book = BookLink::default();
+            self.cad.sheet_book = BookLink::default();
             self.open_sheet_book();
             return;
         }
@@ -57,12 +57,14 @@ impl App {
             return;
         };
         let now = doc.model.sheets_shared().cloned();
-        if !same(now.as_ref(), self.sheet_book.seen.as_ref()) {
+        if !same(now.as_ref(), self.cad.sheet_book.seen.as_ref()) {
             // Changed by something else: the designer shows it.
             self.open_sheet_book();
             return;
         }
-        if self.sheets.book_revision() != self.sheet_book.written && !self.sheet_book.unreadable {
+        if self.sheets.book_revision() != self.cad.sheet_book.written
+            && !self.cad.sheet_book.unreadable
+        {
             self.write_sheet_book();
         }
         self.retire_moved_book();
@@ -72,25 +74,25 @@ impl App {
     fn open_sheet_book(&mut self) {
         let Some(doc) = self.document.as_ref() else {
             self.sheets.open_project(SheetBook::default(), Vec::new());
-            self.sheet_book.written = self.sheets.book_revision();
+            self.cad.sheet_book.written = self.sheets.book_revision();
             return;
         };
         let kept = doc.model.sheets_shared().cloned();
         let read = kept
             .as_deref()
             .map(kentos_sheet::project::read_project_sheets);
-        self.sheet_book.seen = kept;
-        self.sheet_book.unreadable = false;
+        self.cad.sheet_book.seen = kept;
+        self.cad.sheet_book.unreadable = false;
         match read {
             Some(Ok((book, pictures))) => {
                 self.sheets.open_project(book, pictures);
-                self.sheet_book.written = self.sheets.book_revision();
+                self.cad.sheet_book.written = self.sheets.book_revision();
                 self.set_aside_device_book();
             }
             Some(Err(e)) => {
                 self.sheets.open_project(SheetBook::default(), Vec::new());
-                self.sheet_book.written = self.sheets.book_revision();
-                self.sheet_book.unreadable = true;
+                self.cad.sheet_book.written = self.sheets.book_revision();
+                self.cad.sheet_book.unreadable = true;
                 self.warn(format!(
                     "Bu çizimin pafta kitabı okunamadı: {} Kitap çizimde olduğu gibi duruyor; \
                      paftalarda yapılan değişiklik ona yazılmaz.",
@@ -99,7 +101,7 @@ impl App {
             }
             None => {
                 self.sheets.open_project(SheetBook::default(), Vec::new());
-                self.sheet_book.written = self.sheets.book_revision();
+                self.cad.sheet_book.written = self.sheets.book_revision();
                 self.move_device_book();
             }
         }
@@ -107,7 +109,7 @@ impl App {
 
     /// The designer's book into the drawing: an edit, not an undo step.
     fn write_sheet_book(&mut self) {
-        self.sheet_book.written = self.sheets.book_revision();
+        self.cad.sheet_book.written = self.sheets.book_revision();
         let sheets = match self.sheets.project_sheets() {
             Ok(s) => s,
             Err(e) => {
@@ -122,7 +124,7 @@ impl App {
             self.error(format!("Pafta kitabı çizime yazılamadı: {e}"));
             return;
         }
-        self.sheet_book.seen = doc.model.sheets_shared().cloned();
+        self.cad.sheet_book.seen = doc.model.sheets_shared().cloned();
     }
 
     /// A project without a book takes the one this device kept for it (docs/adr/0251 §3).
@@ -149,10 +151,10 @@ impl App {
         let sheets = book.sheets.len();
         self.sheets.open_project(book, pictures);
         self.write_sheet_book();
-        if self.sheet_book.seen.is_none() {
+        if self.cad.sheet_book.seen.is_none() {
             return;
         }
-        self.sheet_book.moved = Some(key.id);
+        self.cad.sheet_book.moved = Some(key.id);
         let mut said = format!(
             "Bu projenin pafta kitabı ({sheets} pafta) bu bilgisayardan çizime alındı; \
              çizimi kaydedince dosyasında olur."
@@ -174,7 +176,7 @@ impl App {
         if !saved {
             return;
         }
-        let (Some(key), Some(store)) = (self.sheet_book.moved.take(), self.sheet_store.clone())
+        let (Some(key), Some(store)) = (self.cad.sheet_book.moved.take(), self.sheet_store.clone())
         else {
             return;
         };

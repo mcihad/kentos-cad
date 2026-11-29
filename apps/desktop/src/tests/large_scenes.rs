@@ -50,16 +50,16 @@ pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("buyuk-uzak", open),
         ("buyuk-uzak-duzeysiz", |app| {
-            app.styles.line_lod = false;
+            app.cad.styles.line_lod = false;
             open(app);
         }),
         ("buyuk-100k-uzak", |app| open_of(app, 100_000)),
         ("buyuk-100k-uzak-duzeysiz", |app| {
-            app.styles.line_lod = false;
+            app.cad.styles.line_lod = false;
             open_of(app, 100_000);
         }),
         ("buyuk-100k-uzak-vekilsiz", |app| {
-            app.styles.block_proxy = false;
+            app.cad.styles.block_proxy = false;
             open_of(app, 100_000);
         }),
         ("buyuk-100k-yakin", |app| {
@@ -69,7 +69,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
             app.viewport.camera.scale = 1.0 / (200.0 * 0.000_264_58);
         }),
         ("buyuk-100k-yakin-vekilsiz", |app| {
-            app.styles.block_proxy = false;
+            app.cad.styles.block_proxy = false;
             open_of(app, 100_000);
             let e = mixed::extent(100_000);
             app.viewport.camera.center = Vec2::new((e[0] + e[2]) / 2.0, (e[1] + e[3]) / 2.0);

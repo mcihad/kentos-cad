@@ -45,14 +45,14 @@ use crate::viewport::{Event as ViewEvent, Viewport};
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
     // Görünümü böl (split_view.rs, docs/adr/0285 §3).
-    command_row!("view.split", |app, _id| app.toggle_split()).checked(|app, _id| app.split.is_some()),
+    command_row!("view.split", |app, _id| app.toggle_split()).checked(|app, _id| app.cad.split.is_some()),
     // Görünümleri bağla, Kaydırmalı karşılaştır (split_view.rs, docs/adr/0523).
     command_row!("view.splitLink", |app, _id| app.toggle_split_link()).checked(|app, _id| app
-                .split
+                .cad.split
                 .as_ref()
                 .is_some_and(|s| s.link != kentos_geometry_core::tools::view_link::Link::Off)),
     command_row!("view.splitAdd", |app, _id| app.add_view()),
-    command_row!("view.swipe", |app, _id| app.toggle_swipe()).checked(|app, _id| app.split.as_ref().is_some_and(|s| s.swipe.is_some())).enabled(|app, _id| app.split.as_ref().is_none_or(|s| s.others.len() <= 1)).why(|app, _id| if !app.available("view.swipe") { Some(
+    command_row!("view.swipe", |app, _id| app.toggle_swipe()).checked(|app, _id| app.cad.split.as_ref().is_some_and(|s| s.swipe.is_some())).enabled(|app, _id| app.cad.split.as_ref().is_none_or(|s| s.others.len() <= 1)).why(|app, _id| if !app.available("view.swipe") { Some(
                 "Kaydırmalı karşılaştırma için iki görünüm kullanın: fazla görünümleri üstlerindeki × ile kapatın."
                     .to_owned(),
             ) } else { None }),
@@ -217,7 +217,7 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         }
-        if self.split.take().is_some() {
+        if self.cad.split.take().is_some() {
             self.viewport.theme = None;
             self.viewport.passive = false;
             self.say(Level::Info, "Çizim alanı tek görünüm.");
@@ -236,7 +236,7 @@ impl App {
             return;
         };
         let session = doc.session;
-        self.split = Some(Split {
+        self.cad.split = Some(Split {
             others: Vec::new(),
             active_at: 0,
             session,
@@ -253,7 +253,7 @@ impl App {
         let mut viewport = Viewport::new();
         viewport.camera = self.viewport.camera;
         viewport.grid_shown = self.viewport.grid_shown;
-        let Some(split) = self.split.as_mut() else {
+        let Some(split) = self.cad.split.as_mut() else {
             return;
         };
         let taken: Vec<usize> = std::iter::once(split.active_at)
@@ -275,11 +275,11 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         }
-        if self.split.is_none() {
+        if self.cad.split.is_none() {
             self.toggle_split();
             return;
         }
-        let views = self.split.as_ref().map_or(1, |s| s.others.len() + 1);
+        let views = self.cad.split.as_ref().map_or(1, |s| s.others.len() + 1);
         if views >= MOST_VIEWS {
             self.warn(format!(
                 "Çizim alanı en çok {MOST_VIEWS} görünüme bölünür. Bir görünümü üstündeki × ile kapatın."
@@ -287,7 +287,7 @@ impl App {
             return;
         }
         // Kaydırmalı karşılaştır is of two views: side by side again.
-        if let Some(split) = self.split.as_mut()
+        if let Some(split) = self.cad.split.as_mut()
             && split.swipe.take().is_some()
         {
             split.dragging = false;
@@ -309,7 +309,7 @@ impl App {
     pub(crate) fn close_view(&mut self, i: usize) {
         let asked = self.shows(&crate::split_revision::candidates::MATCHES)
             || self.shows(&crate::split_revision::take::TAKE);
-        let Some(split) = self.split.as_mut() else {
+        let Some(split) = self.cad.split.as_mut() else {
             return;
         };
         if i >= split.others.len() {
@@ -324,7 +324,7 @@ impl App {
             }
         }
         if split.others.is_empty() {
-            self.split = None;
+            self.cad.split = None;
             self.viewport.theme = None;
             self.viewport.passive = false;
             self.say(Level::Info, "Çizim alanı tek görünüm.");
@@ -353,11 +353,12 @@ impl App {
     pub(crate) fn follow_split(&mut self) {
         let session = self.document.as_ref().map(|d| d.session);
         if self
+            .cad
             .split
             .as_ref()
             .is_some_and(|s| Some(s.session) != session)
         {
-            self.split = None;
+            self.cad.split = None;
             self.viewport.theme = None;
             self.viewport.passive = false;
         }
@@ -371,7 +372,7 @@ impl App {
             if gone(&self.viewport.theme) {
                 self.viewport.theme = None;
             }
-            if let Some(split) = self.split.as_mut() {
+            if let Some(split) = self.cad.split.as_mut() {
                 for o in &mut split.others {
                     if gone(&o.viewport.theme) {
                         o.viewport.theme = None;
@@ -379,7 +380,7 @@ impl App {
                 }
             }
         }
-        if let Some(split) = self.split.as_mut() {
+        if let Some(split) = self.cad.split.as_mut() {
             let active = self.viewport.camera;
             let swipe = split.swipe.is_some();
             let link = split.link;
@@ -409,12 +410,12 @@ impl App {
         // A time of its own needs the slider: without it every view follows (the slider's window is none).
         if !self.gis.time.slider.open {
             self.viewport.time = ViewTime::Follow;
-            if let Some(split) = self.split.as_mut() {
+            if let Some(split) = self.cad.split.as_mut() {
                 for o in &mut split.others {
                     o.viewport.time = ViewTime::Follow;
                 }
             }
-        } else if self.split.is_none() {
+        } else if self.cad.split.is_none() {
             self.viewport.time = ViewTime::Follow;
         }
         // The marks of a revision follow the open drawing's edits (split_revision.rs).
@@ -434,10 +435,10 @@ impl App {
 
     /// Görünümleri bağla (`view.splitLink`): the other views follow the active one, or go their own way again.
     pub(crate) fn toggle_split_link(&mut self) {
-        if self.split.is_none() {
+        if self.cad.split.is_none() {
             self.toggle_split();
         }
-        let Some(split) = self.split.as_mut() else {
+        let Some(split) = self.cad.split.as_mut() else {
             return;
         };
         split.link = if split.link == Link::Off {
@@ -460,10 +461,10 @@ impl App {
     /// Kaydırmalı karşılaştır (`view.swipe`): the other view over the active one right of a divider, or side by
     /// side again; two views only.
     pub(crate) fn toggle_swipe(&mut self) {
-        if self.split.is_none() {
+        if self.cad.split.is_none() {
             self.toggle_split();
         }
-        let Some(split) = self.split.as_mut() else {
+        let Some(split) = self.cad.split.as_mut() else {
             return;
         };
         if split.swipe.take().is_some() {
@@ -495,6 +496,7 @@ impl App {
         match view {
             None => Some(&mut self.viewport),
             Some(i) => self
+                .cad
                 .split
                 .as_mut()
                 .and_then(|s| s.others.get_mut(i))
@@ -506,6 +508,7 @@ impl App {
         match view {
             None => Some(&self.viewport),
             Some(i) => self
+                .cad
                 .split
                 .as_ref()
                 .and_then(|s| s.others.get(i))
@@ -550,7 +553,7 @@ impl App {
                 self.follow_split();
             }
             Event::Link(link) => {
-                if let Some(split) = self.split.as_mut() {
+                if let Some(split) = self.cad.split.as_mut() {
                     split.link = link;
                 }
                 self.follow_split();
@@ -576,13 +579,13 @@ impl App {
             }
             Event::Close(i) => self.close_view(i),
             Event::Grab => {
-                if let Some(split) = self.split.as_mut() {
+                if let Some(split) = self.cad.split.as_mut() {
                     split.dragging = true;
                 }
             }
             Event::Drag(at) => {
                 let width = self.viewport.bounds.width;
-                if let Some(split) = self.split.as_mut()
+                if let Some(split) = self.cad.split.as_mut()
                     && split.dragging
                     && width > 0.0
                 {
@@ -590,7 +593,7 @@ impl App {
                 }
             }
             Event::Release => {
-                if let Some(split) = self.split.as_mut() {
+                if let Some(split) = self.cad.split.as_mut() {
                     split.dragging = false;
                 }
             }
@@ -701,6 +704,7 @@ impl App {
         use kentos_ui::widget::select::{Choice, Select};
         let links = [Link::Off, Link::Centre, Link::CentreScale];
         let at = self
+            .cad
             .split
             .as_ref()
             .and_then(|s| links.iter().position(|l| *l == s.link));
@@ -734,6 +738,7 @@ impl App {
         sources.push(Source::File);
         choices.push(Choice::new("Dosyadan…".to_owned()));
         let shown = self
+            .cad
             .split
             .as_ref()
             .and_then(|s| s.others.get(i))
@@ -778,6 +783,7 @@ impl App {
             return col.into();
         };
         let revision = self
+            .cad
             .split
             .as_ref()
             .and_then(|s| s.others.get(i))
@@ -872,7 +878,7 @@ impl App {
     /// Kaydırmalı karşılaştır's part of the active area (view.rs puts it over the active view's text, under its
     /// marks): the other view right of the divider, its text, the divider; nothing when not compared.
     pub(crate) fn swipe_layer(&self) -> Option<Element<'_, Message>> {
-        let split = self.split.as_ref()?;
+        let split = self.cad.split.as_ref()?;
         let share = split.swipe?;
         let doc = self.document.as_ref()?;
         let first = split.first()?;
@@ -955,7 +961,7 @@ impl App {
                 Cursor::Pick,
                 Some(crate::viewport::Styling {
                     labels: spots.as_deref(),
-                    ..self.styles.styling(spatial, &self.settings)
+                    ..self.cad.styles.styling(spatial, &self.settings)
                 }),
             );
             let tree = other.viewport.themed_tree(shown);
@@ -983,7 +989,7 @@ impl App {
     /// What a view that is not active reports: its size, and the wheel and middle button move it; a press makes it
     /// the active view and goes on to it.
     pub(crate) fn other_viewport(&mut self, i: usize, event: ViewEvent) -> Task<Message> {
-        let Some(other) = self.split.as_mut().and_then(|s| s.others.get_mut(i)) else {
+        let Some(other) = self.cad.split.as_mut().and_then(|s| s.others.get_mut(i)) else {
             return Task::none();
         };
         match event {
@@ -1010,7 +1016,7 @@ impl App {
     /// The view `i` becomes the active one: the two swap, each with its camera, its pictures and its text, and their
     /// places, so neither moves on the screen.
     pub(crate) fn activate_other(&mut self, i: usize) {
-        let Some(split) = self.split.as_mut() else {
+        let Some(split) = self.cad.split.as_mut() else {
             return;
         };
         let Some(other) = split.others.get_mut(i) else {
@@ -1020,7 +1026,7 @@ impl App {
             return;
         }
         std::mem::swap(&mut self.viewport, &mut other.viewport);
-        std::mem::swap(&mut self.label_spots, &mut other.spots);
+        std::mem::swap(&mut self.cad.label_spots, &mut other.spots);
         std::mem::swap(&mut split.active_at, &mut other.place);
         self.viewport.other = None;
         other.viewport.other = Some(i);
@@ -1037,7 +1043,7 @@ impl App {
     /// side, four in two rows; the active one alone when the area is not split. Compared (Kaydırmalı karşılaştır)
     /// the active area holds the other view itself (`swipe_layer`); each view's controls at its top.
     pub(crate) fn with_split<'a>(&'a self, active: Element<'a, Message>) -> Element<'a, Message> {
-        let (Some(split), Some(doc)) = (&self.split, &self.document) else {
+        let (Some(split), Some(doc)) = (&self.cad.split, &self.document) else {
             return active;
         };
         if split.swipe.is_some() {
@@ -1130,7 +1136,7 @@ mod tests {
     fn the_other_view_becomes_active_on_a_press_and_the_tool_runs_on_in_it() {
         let mut app = open();
         let _ = app.update(Message::Run("view.split"));
-        assert!(app.split.is_some());
+        assert!(app.cad.split.is_some());
         let _ = app.update(Message::OtherViewport(
             0,
             Event::Resized(Rectangle::new(
@@ -1148,7 +1154,9 @@ mod tests {
             },
         ));
         assert_eq!(app.viewport.camera, main, "the active view stays");
-        let other = app.split.as_ref().expect("split").others[0].viewport.camera;
+        let other = app.cad.split.as_ref().expect("split").others[0]
+            .viewport
+            .camera;
         assert!((other.scale / main.scale - 2.0).abs() < 1e-9);
         // A polyline with a corner in the active view, the second corner in the other.
         let _ = app.update(Message::Run("tool.polyline"));
@@ -1157,14 +1165,14 @@ mod tests {
         let _ = app.update(Message::Viewport(Event::Released(Point::new(100.0, 100.0))));
         assert_eq!(app.session.point_count(), 1);
         let at = Point::new(300.0, 300.0);
-        let world = app.split.as_ref().expect("split").others[0]
+        let world = app.cad.split.as_ref().expect("split").others[0]
             .viewport
             .world(at);
         let _ = app.update(Message::OtherViewport(0, Event::Pressed(at)));
         let _ = app.update(Message::Viewport(Event::Released(at)));
         // The other view is the active one now, with its own camera; the corner is where it was clicked in it.
         assert!((app.viewport.camera.scale / main.scale - 2.0).abs() < 1e-9);
-        assert!(app.split.as_ref().is_some_and(|s| s.active_at == 1));
+        assert!(app.cad.split.as_ref().is_some_and(|s| s.active_at == 1));
         assert_eq!(app.session.point_count(), 2, "the tool ran on");
         assert_eq!(app.session.tool_id(), "polyline");
         let preview = app.session.preview(&app.format()).expect("a preview");
@@ -1172,7 +1180,7 @@ mod tests {
         assert!((corner.x - world.x).abs() < 1e-6 && (corner.y - world.y).abs() < 1e-6);
         // One view again.
         let _ = app.update(Message::Run("view.split"));
-        assert!(app.split.is_none());
+        assert!(app.cad.split.is_none());
     }
 
     /// A theme is a look (docs/adr/0523 §1): the other view shows the drawing with its layer state, the drawing
@@ -1201,7 +1209,8 @@ mod tests {
         let revision = app.document.as_ref().expect("open").model.revision();
         let _ = app.update(Message::Run("view.splitLink"));
         assert!(
-            app.split
+            app.cad
+                .split
                 .as_ref()
                 .is_some_and(|s| s.link == Link::CentreScale),
             "Bağla splits first"
@@ -1211,7 +1220,7 @@ mod tests {
             state: Some(1),
         }));
         let doc = app.document.as_ref().expect("open");
-        let other = app.split.as_ref().expect("split").others[0]
+        let other = app.cad.split.as_ref().expect("split").others[0]
             .viewport
             .themed_tree(doc)
             .expect("themed");
@@ -1242,7 +1251,9 @@ mod tests {
         let _ = app.update(Message::DialogClosed);
         let (a, b) = (
             app.viewport.camera,
-            app.split.as_ref().expect("split").others[0].viewport.camera,
+            app.cad.split.as_ref().expect("split").others[0]
+                .viewport
+                .camera,
         );
         assert_eq!((a.center, a.scale), (b.center, b.scale));
         // One view again: no theme left behind.
@@ -1258,7 +1269,7 @@ mod tests {
     fn the_compared_view_stands_where_the_active_one_shows_the_same_place() {
         let mut app = open();
         let _ = app.update(Message::Run("view.swipe"));
-        let split = app.split.as_ref().expect("split");
+        let split = app.cad.split.as_ref().expect("split");
         assert!(split.others[0].viewport.passive && split.swipe == Some(0.5));
         // The other view right of the divider: x 252..500 of the active area's 0..500.
         let _ = app.update(Message::OtherViewport(
@@ -1268,7 +1279,7 @@ mod tests {
                 Size::new(248.0, 800.0),
             )),
         ));
-        let other = &app.split.as_ref().expect("split").others[0].viewport;
+        let other = &app.cad.split.as_ref().expect("split").others[0].viewport;
         let here = Point::new(400.0, 300.0);
         let mine = app.viewport.world(here);
         let theirs = other.world(Point::new(here.x - 252.0, here.y));
@@ -1276,10 +1287,11 @@ mod tests {
         let _ = app.update(Message::Split(super::Event::Grab));
         let _ = app.update(Message::Split(super::Event::Drag(Point::new(150.0, 10.0))));
         let _ = app.update(Message::Split(super::Event::Release));
-        assert_eq!(app.split.as_ref().and_then(|s| s.swipe), Some(0.3));
+        assert_eq!(app.cad.split.as_ref().and_then(|s| s.swipe), Some(0.3));
         let _ = app.update(Message::Run("view.swipe"));
         assert!(
-            app.split
+            app.cad
+                .split
                 .as_ref()
                 .is_some_and(|s| s.swipe.is_none() && !s.others[0].viewport.passive)
         );

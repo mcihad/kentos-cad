@@ -365,7 +365,7 @@ impl App {
     pub(crate) fn photo_tasks(&mut self) -> Task<Message> {
         let mut tasks = Vec::new();
         for key in self.wanted_photos() {
-            if !self.photos.ask(&key) {
+            if !self.cad.photos.ask(&key) {
                 continue;
             }
             match self.photo_source(&key) {
@@ -373,7 +373,7 @@ impl App {
                     move || photo_view::decode(&source),
                     move |picture| msg(Event::Decoded(key, picture)),
                 )),
-                None => self.photos.done(key, None),
+                None => self.cad.photos.done(key, None),
             }
         }
         Task::batch(tasks)
@@ -421,7 +421,7 @@ impl App {
 
     /// The photo `key` names, when it is decoded.
     pub(crate) fn photo_picture(&self, key: Option<&str>) -> Option<Arc<Picture>> {
-        key.and_then(|k| self.photos.ready(k))
+        key.and_then(|k| self.cad.photos.ready(k))
     }
 
     /// Whether the object takes edits: its layer is not locked.
@@ -605,7 +605,7 @@ impl App {
             }
             Event::Embed(slot, index) => self.embed_attachment(slot, index),
             Event::Open(slot, index) => self.open_attachment(slot, index),
-            Event::Decoded(key, picture) => self.photos.done(key, picture),
+            Event::Decoded(key, picture) => self.cad.photos.done(key, picture),
             Event::FormName(t) => {
                 if let Some(f) = &mut self.attachment_form {
                     f.name = t;
@@ -992,7 +992,7 @@ impl App {
         let shown = &photos[at];
         let picture = self.photo_picture(shown.key.as_deref());
         let missing = matches!(
-            shown.key.as_deref().and_then(|k| self.photos.get(k)),
+            shown.key.as_deref().and_then(|k| self.cad.photos.get(k)),
             Some(photo_view::Slot::Missing)
         );
         let frame: Element<'_, Message> = if missing {
@@ -1076,12 +1076,12 @@ impl App {
     /// asked for is still waiting for its task).
     pub(crate) fn photos_now(&mut self) {
         for key in self.wanted_photos() {
-            if self.photos.ready(&key).is_some() {
+            if self.cad.photos.ready(&key).is_some() {
                 continue;
             }
-            self.photos.ask(&key);
+            self.cad.photos.ask(&key);
             let picture = self.photo_source(&key).and_then(|s| photo_view::decode(&s));
-            self.photos.done(key, picture);
+            self.cad.photos.done(key, picture);
         }
     }
 }

@@ -49,7 +49,7 @@ impl App {
         let mut reference = None;
         let (doc, original, name, path) = match &o.id {
             Some(id) => {
-                let Some((item, source)) = self.styles.library.get(id) else {
+                let Some((item, source)) = self.cad.styles.library.get(id) else {
                     return;
                 };
                 if item.kind() != ItemKind::Asset || item.format() != Some("svg") {
@@ -117,28 +117,28 @@ impl App {
             self.dialog,
             (ink, paper),
         );
-        ed.images = self.styles.images.clone();
-        files::reference::restore(&mut ed, reference, &self.styles.images);
+        ed.images = self.cad.styles.images.clone();
+        files::reference::restore(&mut ed, reference, &self.cad.styles.images);
         if let Some((text, warn)) = note {
             ed.status(text, warn);
         }
-        self.styles.svg_editor = Some(ed);
+        self.cad.styles.svg_editor = Some(ed);
         self.show(&crate::style::svgedit::SVG_EDITOR);
     }
 
     /// The window goes; the one under it comes back when it is still there.
     fn close_svg_editor(&mut self) {
-        let under = self.styles.svg_editor.take().and_then(|e| e.under);
+        let under = self.cad.styles.svg_editor.take().and_then(|e| e.under);
         self.dialog = under.filter(|d| {
             let is = |w: &'static dyn crate::dialogs::DialogWindow| {
                 *d == Dialog::Own(crate::dialogs::Shown(w))
             };
             if is(&crate::style::manager::STYLE_MANAGER) {
-                self.styles.manager.is_some()
+                self.cad.styles.manager.is_some()
             } else if is(&crate::style::designer::SYMBOL_DESIGNER) {
-                self.styles.designer.is_some()
+                self.cad.styles.designer.is_some()
             } else if is(&crate::style::layer_style::LAYER_STYLE) {
-                self.styles.layer_style.is_some()
+                self.cad.styles.layer_style.is_some()
             } else {
                 true
             }
@@ -149,7 +149,7 @@ impl App {
     /// over the editor goes first; unsaved changes are asked about; else it
     /// closes. Sets the dialog itself (`close_dialog` has taken it).
     pub(crate) fn svgedit_close_request(&mut self) {
-        let Some(ed) = &mut self.styles.svg_editor else {
+        let Some(ed) = &mut self.cad.styles.svg_editor else {
             return;
         };
         if ed.question.take().is_some() || ed.files.dialog.take().is_some() {
@@ -166,7 +166,7 @@ impl App {
 
     /// Kaydet (`save`): false when it refused (an empty drawing) and said why.
     fn svgedit_save(&mut self) -> bool {
-        let Some(ed) = &mut self.styles.svg_editor else {
+        let Some(ed) = &mut self.cad.styles.svg_editor else {
             return false;
         };
         if !ed.savable() {
@@ -186,7 +186,8 @@ impl App {
                 patch.insert("data".into(), Value::from(svg));
                 patch.insert("width".into(), Value::from(width));
                 patch.insert("height".into(), Value::from(height));
-                self.styles
+                self.cad
+                    .styles
                     .library
                     .update(&o.id, &patch)
                     .map(|source| (o.id.clone(), source))
@@ -198,7 +199,8 @@ impl App {
                     &svg,
                     &kentos_native_style::library::new_item_id("a"),
                 );
-                self.styles
+                self.cad
+                    .styles
                     .library
                     .add(Source::User, asset)
                     .map(|item| (item.id().to_owned(), Source::User))
@@ -207,7 +209,7 @@ impl App {
         match result {
             Ok((id, source)) => {
                 self.library_changed(source);
-                if let Some(ed) = &mut self.styles.svg_editor {
+                if let Some(ed) = &mut self.cad.styles.svg_editor {
                     ed.original = Some(Original {
                         id: id.clone(),
                         source,
@@ -224,7 +226,7 @@ impl App {
                 true
             }
             Err(e) => {
-                if let Some(ed) = &mut self.styles.svg_editor {
+                if let Some(ed) = &mut self.cad.styles.svg_editor {
                     ed.warn(e);
                 }
                 false
@@ -235,6 +237,7 @@ impl App {
     /// Tells the window that opened the editor about a saved drawing (`onSaved`).
     pub(crate) fn svgedit_saved(&mut self, id: &str) {
         let after = self
+            .cad
             .styles
             .svg_editor
             .as_ref()
@@ -242,7 +245,7 @@ impl App {
         match after {
             After::Manager => self.reveal_in_manager(id),
             After::Designer(key) => {
-                if let Some(d) = &mut self.styles.designer {
+                if let Some(d) = &mut self.cad.styles.designer {
                     let at = d.selected;
                     d.edit(crate::style::designer::Edit {
                         at,
@@ -261,7 +264,7 @@ impl App {
     /// known whether a field holds the keyboard.
     pub(crate) fn svgedit_key(&mut self, press: &KeyPress) -> Option<Task<Message>> {
         use iced::keyboard::key::Named;
-        let ed = self.styles.svg_editor.as_mut()?;
+        let ed = self.cad.styles.svg_editor.as_mut()?;
         if ed.question.is_some() {
             return None;
         }
@@ -293,13 +296,13 @@ impl App {
                 Task::none()
             }
             KeyOutcome::Undo => {
-                if let Some(ed) = &mut self.styles.svg_editor {
+                if let Some(ed) = &mut self.cad.styles.svg_editor {
                     ed.undo();
                 }
                 Task::none()
             }
             KeyOutcome::Redo => {
-                if let Some(ed) = &mut self.styles.svg_editor {
+                if let Some(ed) = &mut self.cad.styles.svg_editor {
                     ed.redo();
                 }
                 Task::none()
@@ -312,7 +315,7 @@ impl App {
     pub(crate) fn svgedit_event(&mut self, e: Event) -> Task<Message> {
         let shift = self.modifiers.shift();
         let (ink, paper) = self.svgedit_theme();
-        let Some(ed) = self.styles.svg_editor.as_mut() else {
+        let Some(ed) = self.cad.styles.svg_editor.as_mut() else {
             return Task::none();
         };
         ed.shift_held = shift;
@@ -378,7 +381,7 @@ impl App {
             }
             Event::File(f) => task = self.svgedit_file(f),
         }
-        let Some(ed) = self.styles.svg_editor.as_mut() else {
+        let Some(ed) = self.cad.styles.svg_editor.as_mut() else {
             return task;
         };
         ed.follow_source();

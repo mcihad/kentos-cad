@@ -33,6 +33,7 @@ impl App {
         let at = Point::new(x as f32, y as f32);
         let revision = self.document.as_ref().map_or(0, |d| d.model.revision());
         let fresh = !self
+            .cad
             .snap_cycle
             .as_ref()
             .is_some_and(|c| c.at.distance(at) <= STILL && c.revision == revision);
@@ -53,14 +54,14 @@ impl App {
                 return false;
             }
             let revision = self.document.as_ref().map_or(0, |d| d.model.revision());
-            self.snap_cycle = Some(SnapCycle {
+            self.cad.snap_cycle = Some(SnapCycle {
                 at,
                 revision,
                 candidates,
                 pick: 0,
             });
         }
-        let Some(cycle) = self.snap_cycle.as_mut() else {
+        let Some(cycle) = self.cad.snap_cycle.as_mut() else {
             return false;
         };
         let n = cycle.candidates.len();
@@ -75,10 +76,10 @@ impl App {
 
     /// The snap the cycle holds for a pointer at `at`; the cycle goes once the pointer moved away.
     pub(crate) fn cycled_snap(&mut self, at: Point) -> Option<SnapHit> {
-        let cycle = self.snap_cycle.as_ref()?;
+        let cycle = self.cad.snap_cycle.as_ref()?;
         let revision = self.document.as_ref().map_or(0, |d| d.model.revision());
         if cycle.at.distance(at) > STILL || cycle.revision != revision {
-            self.snap_cycle = None;
+            self.cad.snap_cycle = None;
             return None;
         }
         cycle.candidates.get(cycle.pick).copied()
@@ -105,6 +106,7 @@ impl App {
             })
             .flatten();
         let step = self
+            .cad
             .snap_cycle
             .as_ref()
             .filter(|c| c.candidates.get(c.pick) == Some(&hit))

@@ -6,7 +6,7 @@ use super::*;
 fn the_labels_wait_for_the_view_to_settle() {
     let mut app = crate::files_testing::app_with_drawing();
     let _ = app.view();
-    let first = app.label_spots.key().expect("placed");
+    let first = app.cad.label_spots.key().expect("placed");
     app.viewport.update(
         crate::viewport::Event::Panned {
             by: iced::Vector::new(40.0, 0.0),
@@ -17,7 +17,7 @@ fn the_labels_wait_for_the_view_to_settle() {
     assert!(app.viewport.moving());
     let _ = app.view();
     assert_eq!(
-        app.label_spots.key(),
+        app.cad.label_spots.key(),
         Some(first),
         "placed again while moving"
     );
@@ -25,7 +25,7 @@ fn the_labels_wait_for_the_view_to_settle() {
     assert!(!app.viewport.moving());
     let _ = app.view();
     assert_ne!(
-        app.label_spots.key(),
+        app.cad.label_spots.key(),
         Some(first),
         "not placed once settled"
     );
@@ -40,7 +40,7 @@ fn the_labels_wait_for_the_view_to_settle() {
 fn a_settled_wheel_draws_the_placing_made_where_it_stopped() {
     let mut app = crate::files_testing::app_with_drawing();
     let _ = app.view();
-    let first = app.label_spots.placing().expect("placed");
+    let first = app.cad.label_spots.placing().expect("placed");
     app.viewport.update(
         crate::viewport::Event::Zoomed {
             factor: 1.1,
@@ -51,7 +51,7 @@ fn a_settled_wheel_draws_the_placing_made_where_it_stopped() {
     assert!(app.viewport.moving());
     let _ = app.view();
     assert_eq!(
-        app.label_spots.placing(),
+        app.cad.label_spots.placing(),
         Some(first),
         "the last placing serves while the wheel turns"
     );
@@ -60,7 +60,7 @@ fn a_settled_wheel_draws_the_placing_made_where_it_stopped() {
     let _ = app.view();
     assert_eq!(app.viewport.camera, camera, "the view did not move");
     assert_eq!(
-        app.label_spots.placing(),
+        app.cad.label_spots.placing(),
         Some(first + 1),
         "placed again where it stopped"
     );
@@ -73,7 +73,7 @@ fn a_settled_wheel_draws_the_placing_made_where_it_stopped() {
 fn a_zoom_out_while_moving_places_the_labels_again() {
     let mut app = crate::files_testing::app_with_drawing();
     let _ = app.view();
-    let first = app.label_spots.key().expect("placed");
+    let first = app.cad.label_spots.key().expect("placed");
     // A small pan: the last placing serves.
     app.viewport.update(
         crate::viewport::Event::Panned {
@@ -84,7 +84,7 @@ fn a_zoom_out_while_moving_places_the_labels_again() {
     );
     let _ = app.view();
     assert_eq!(
-        app.label_spots.key(),
+        app.cad.label_spots.key(),
         Some(first),
         "a small pan keeps the placing"
     );
@@ -99,7 +99,7 @@ fn a_zoom_out_while_moving_places_the_labels_again() {
     assert!(app.viewport.moving());
     let _ = app.view();
     assert_ne!(
-        app.label_spots.key(),
+        app.cad.label_spots.key(),
         Some(first),
         "placed again while moving"
     );

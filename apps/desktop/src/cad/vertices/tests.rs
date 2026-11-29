@@ -440,7 +440,7 @@ fn screens() {
                     _ => {}
                 }
                 snapshot.settle(&mut app, App::view, &mut update);
-                if app.vertices.editing() {
+                if app.cad.vertices.editing() {
                     // The field takes the keyboard with its text selected, as the app's task
                     // gives it when the edit opens.
                     let task = crate::points::focus_field();

@@ -42,7 +42,8 @@ impl App {
     /// through `cad.entities.set`; locked layers are skipped and counted (`assignSymbol`).
     pub(crate) fn assign_symbol(&mut self, id: Option<&str>) -> String {
         let name = id.map_or_else(String::new, |id| {
-            self.styles
+            self.cad
+                .styles
                 .library
                 .get(id)
                 .map_or_else(|| id.to_owned(), |(i, _)| i.name().to_owned())
@@ -173,10 +174,10 @@ impl App {
         if self.document.is_none() {
             return id.to_owned();
         }
-        let before = self.styles.library.version();
-        match self.styles.library.project_copy(id) {
+        let before = self.cad.styles.library.version();
+        match self.cad.styles.library.project_copy(id) {
             Ok(own) => {
-                if self.styles.library.version() != before {
+                if self.cad.styles.library.version() != before {
                     self.library_changed(Source::Project);
                 }
                 own
@@ -196,14 +197,14 @@ impl App {
             return;
         };
         let refs = kentos_native_application::library_refs::library_refs(&doc.model);
-        let taken = self.styles.library.take_along(refs);
+        let taken = self.cad.styles.library.take_along(refs);
         if taken.is_empty() {
             return;
         }
         self.library_changed(Source::Project);
         let names: Vec<String> = taken
             .iter()
-            .filter_map(|id| self.styles.library.get(id))
+            .filter_map(|id| self.cad.styles.library.get(id))
             .map(|(item, _)| format!("“{}”", item.name()))
             .collect();
         self.output(format!(
@@ -230,7 +231,7 @@ impl App {
             "path": ["Sembollerim"],
             "symbol": symbol,
         });
-        if let Err(e) = self.styles.library.add(Source::User, item) {
+        if let Err(e) = self.cad.styles.library.add(Source::User, item) {
             self.warn(e);
             return;
         }
@@ -238,7 +239,7 @@ impl App {
         let own = self.project_copy_of(&id);
         let _ = self.layer_style_event(LayerEvent::Symbol(at, class, Some(json!({ "ref": own }))));
         let text = format!("“{title}” Kitaplığım'a kaydedildi.");
-        if let Some(window) = &mut self.styles.layer_style {
+        if let Some(window) = &mut self.cad.styles.layer_style {
             window.say(text.clone(), false);
         }
         self.output(text);
@@ -246,20 +247,20 @@ impl App {
 
     /// Seç, or a double click in pick mode: the symbol goes where it was asked for.
     pub(super) fn choose(&mut self) {
-        let Some(m) = &self.styles.manager else {
+        let Some(m) = &self.cad.styles.manager else {
             return;
         };
         let (Some(id), Some(pick)) = (m.selected.clone(), m.pick.clone()) else {
             return;
         };
-        if !m.pickable(&self.styles.library, &id) {
+        if !m.pickable(&self.cad.styles.library, &id) {
             return;
         }
         self.commit_fields();
         match pick.target {
             // A symbol of Kitaplığım is given as the project's copy (docs/adr/9317).
             PickTarget::Selection => {
-                self.styles.manager = None;
+                self.cad.styles.manager = None;
                 self.dialog = None;
                 let id = self.project_copy_of(&id);
                 let text = self.assign_symbol(Some(&id));
@@ -275,7 +276,7 @@ impl App {
                 ));
             }
             PickTarget::Template => {
-                self.styles.manager = None;
+                self.cad.styles.manager = None;
                 self.template_symbol_picked(Some(id));
             }
         }

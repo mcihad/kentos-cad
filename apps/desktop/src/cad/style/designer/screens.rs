@@ -91,6 +91,7 @@ fn screens() {
             setup: |app| {
                 new(app, "line", &[]);
                 let at = app
+                    .cad
                     .styles
                     .designer
                     .as_ref()
@@ -159,6 +160,7 @@ fn screens() {
             setup: |app| {
                 new(app, "fill", &[]);
                 let at = app
+                    .cad
                     .styles
                     .designer
                     .as_ref()
@@ -254,6 +256,7 @@ fn screens() {
             setup: |app| {
                 new(app, "fill", &[]);
                 let at = app
+                    .cad
                     .styles
                     .designer
                     .as_ref()

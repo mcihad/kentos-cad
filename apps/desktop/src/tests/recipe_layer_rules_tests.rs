@@ -27,7 +27,7 @@ fn the_added_layer_takes_its_combination_rule_index_and_form() {
         recipe("tanimli-katmanli.json"),
     )))));
     let lines = plan_lines(
-        b.terrain_work
+        b.cad.terrain_work
             .project_graph
             .recipe
             .as_ref()
@@ -36,7 +36,7 @@ fn the_added_layer_takes_its_combination_rule_index_and_form() {
     let more = "1 değer bileşimi, 1 kayıt kuralı ve 1 dizin de tarifteki gibi. “Sınır formu” formu taslak olarak.";
     assert!(lines.iter().any(|(_, l)| l.contains(more)), "{lines:?}");
     let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm)));
-    let out = b.terrain_work.project_graph.produced.clone().expect("produced");
+    let out = b.cad.terrain_work.project_graph.produced.clone().expect("produced");
     let model = &b.document.as_ref().expect("a drawing").model;
     let layers = model.layers();
     let added = layers.get(&out.layers[0].to).expect("added");
@@ -58,7 +58,7 @@ fn add_fields_gives_the_found_layer_what_it_lacks() {
         recipe("tanimli-adli.json"),
     )))));
     let before = b
-        .terrain_work
+        .cad.terrain_work
         .project_graph
         .recipe
         .as_ref()
@@ -70,7 +70,7 @@ fn add_fields_gives_the_found_layer_what_it_lacks() {
         "{before:?}"
     );
     let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::AddFields(true))));
-    let r = b.terrain_work.project_graph.recipe.as_ref().expect("shown");
+    let r = b.cad.terrain_work.project_graph.recipe.as_ref().expect("shown");
     assert!(r.add_fields);
     assert!(
         r.warnings

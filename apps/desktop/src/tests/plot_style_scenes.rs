@@ -27,7 +27,7 @@ fn ctb(app: &mut App) {
     open(app);
     let _ = app.run("sheet.plotStyles");
     let _ = app.update(crate::plot_styles_window::msg(P::Picked(Some(table("kalemler.ctb")))));
-    let duvar = app.plot_styles.as_ref().and_then(|w| w.pens.iter().position(|p| p.0 == "duvar")).unwrap_or(0);
+    let duvar = app.cad.plot_styles.as_ref().and_then(|w| w.pens.iter().position(|p| p.0 == "duvar")).unwrap_or(0);
     let _ = app.update(crate::plot_styles_window::msg(P::Pen(duvar, 19)));
     let _ = app.update(crate::plot_styles_window::msg(P::Sheet(0, true)));
 }
@@ -36,7 +36,7 @@ fn stb(app: &mut App) {
     open(app);
     let _ = app.run("sheet.plotStyles");
     let _ = app.update(crate::plot_styles_window::msg(P::Picked(Some(table("stiller.stb")))));
-    let aks = app.plot_styles.as_ref().and_then(|w| w.pens.iter().position(|p| p.0 == "aks")).unwrap_or(0);
+    let aks = app.cad.plot_styles.as_ref().and_then(|w| w.pens.iter().position(|p| p.0 == "aks")).unwrap_or(0);
     let _ = app.update(crate::plot_styles_window::msg(P::Pen(aks, 2)));
     let _ = app.update(crate::plot_styles_window::msg(P::View(crate::plot_styles_window::View::Styles)));
 }

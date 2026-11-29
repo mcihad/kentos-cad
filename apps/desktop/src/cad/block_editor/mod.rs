@@ -213,7 +213,13 @@ impl App {
         match event {
             Event::Open(block) => self.block_editor_open(block),
             Event::Save => self.block_editor_save(),
-            Event::Discard if self.block_editor.as_ref().is_some_and(|e| e.test.is_some()) => {
+            Event::Discard
+                if self
+                    .cad
+                    .block_editor
+                    .as_ref()
+                    .is_some_and(|e| e.test.is_some()) =>
+            {
                 self.block_editor_back_from_test()
             }
             Event::Discard => self.block_editor_close(false),
@@ -249,7 +255,7 @@ impl App {
     }
 
     fn block_editor_open(&mut self, block: BlockId) {
-        if self.block_editor.is_some() {
+        if self.cad.block_editor.is_some() {
             self.warn(OPEN);
             return;
         }
@@ -279,7 +285,7 @@ impl App {
                 self.followed = Some((doc.session, doc.model.generation()));
                 let count = doc.entity_count();
                 self.document = Some(doc);
-                self.block_editor = Some(BlockEditor {
+                self.cad.block_editor = Some(BlockEditor {
                     original,
                     block,
                     name: name.clone(),
@@ -303,7 +309,7 @@ impl App {
     }
 
     fn block_editor_test(&mut self) {
-        let (Some(draft), Some(editor)) = (self.document.as_ref(), self.block_editor.as_ref())
+        let (Some(draft), Some(editor)) = (self.document.as_ref(), self.cad.block_editor.as_ref())
         else {
             return;
         };
@@ -330,7 +336,7 @@ impl App {
                 .map(|e| kentos_domain::Slot(e.base().id)),
         );
         let draft = self.document.replace(doc).expect("the editor draft");
-        self.block_editor.as_mut().expect("the editor").test = Some(TestPlacement {
+        self.cad.block_editor.as_mut().expect("the editor").test = Some(TestPlacement {
             draft,
             camera,
             selection,
@@ -339,7 +345,7 @@ impl App {
     }
 
     fn block_editor_back_from_test(&mut self) {
-        let Some(test) = self.block_editor.as_mut().and_then(|e| e.test.take()) else {
+        let Some(test) = self.cad.block_editor.as_mut().and_then(|e| e.test.take()) else {
             return;
         };
         self.cancel();
@@ -363,7 +369,7 @@ impl App {
         let Some(doc) = self.document.as_ref() else {
             return;
         };
-        let Some(editor) = self.block_editor.as_ref() else {
+        let Some(editor) = self.cad.block_editor.as_ref() else {
             return;
         };
         if editor.test.is_some() {
@@ -413,7 +419,7 @@ impl App {
 
     /// The drawing back where it was left (Vazgeç; Kaydet writes after).
     fn block_editor_close(&mut self, saving: bool) {
-        let Some(editor) = self.block_editor.take() else {
+        let Some(editor) = self.cad.block_editor.take() else {
             return;
         };
         self.cancel();
@@ -439,7 +445,7 @@ impl App {
 
     /// The bar under the drawing while the editor is open: the block, its objects, Kaydet and Vazgeç.
     pub(crate) fn block_editor_bar(&self) -> Option<Element<'_, Message>> {
-        let editor = self.block_editor.as_ref()?;
+        let editor = self.cad.block_editor.as_ref()?;
         if editor.test.is_some() {
             return Some(
                 row![
@@ -497,13 +503,13 @@ mod tests {
         let editor = app.document.as_ref().expect("the editor's drawing");
         // The definition's four objects are the editor's drawing; the doors and the table are not.
         assert_eq!(editor.entity_count(), 4);
-        assert!(app.block_editor.is_some());
+        assert!(app.cad.block_editor.is_some());
         // The drawing's file commands wait while it is open.
         let _ = app.update(Message::Run("file.save"));
-        assert!(app.block_editor.is_some());
+        assert!(app.cad.block_editor.is_some());
         handle(&mut app);
         let _ = app.update(Message::BlockEditor(Event::Save));
-        assert!(app.block_editor.is_none());
+        assert!(app.cad.block_editor.is_none());
         // The block has the handle; the drawing is back with its own objects and its store sees the new piece.
         assert_eq!(pieces(&app), 5);
         let doc = app.document.as_ref().expect("the drawing");
@@ -518,7 +524,7 @@ mod tests {
         editing(&mut app);
         handle(&mut app);
         let _ = app.update(Message::BlockEditor(Event::Discard));
-        assert!(app.block_editor.is_none());
+        assert!(app.cad.block_editor.is_none());
         assert_eq!(pieces(&app), 4);
     }
 
@@ -527,6 +533,7 @@ mod tests {
         let (mut app, _) = App::boot(None);
         editing(&mut app);
         let original = app
+            .cad
             .block_editor
             .as_ref()
             .unwrap()
@@ -557,7 +564,7 @@ mod tests {
             .collect();
         let camera = app.viewport.camera;
         let _ = app.update(Message::BlockEditor(Event::Test));
-        assert!(app.block_editor.as_ref().unwrap().test.is_some());
+        assert!(app.cad.block_editor.as_ref().unwrap().test.is_some());
         assert_eq!(app.document.as_ref().unwrap().entity_count(), 1);
         assert!(!app.document.as_ref().unwrap().model.can_undo());
         assert_eq!(
@@ -566,7 +573,8 @@ mod tests {
             "the unsaved handle is in the tested definition"
         );
         assert_eq!(
-            app.block_editor
+            app.cad
+                .block_editor
                 .as_ref()
                 .unwrap()
                 .original
@@ -584,7 +592,7 @@ mod tests {
         );
         let _ = app.update(Message::BlockEditor(Event::Save));
         assert!(
-            app.block_editor.as_ref().unwrap().test.is_some(),
+            app.cad.block_editor.as_ref().unwrap().test.is_some(),
             "test is never saved into the original"
         );
         let _ = app.update(Message::Run("file.save"));
@@ -613,7 +621,7 @@ mod tests {
         assert_eq!(app.selection.ids(), &[draft_slot]);
         // Saving after return applies just the draft, in the original drawing's single Undo step.
         let _ = app.update(Message::BlockEditor(Event::Save));
-        assert!(app.block_editor.is_none());
+        assert!(app.cad.block_editor.is_none());
         assert_eq!(pieces(&app), 5);
         let _ = app.update(Message::Run("edit.undo"));
         assert_eq!(
@@ -662,7 +670,8 @@ mod tests {
             assert_eq!(i.parameters["Genişlik"], ParamValue::Number(1.05));
             assert_eq!(i.parameters["Görünüş"], ParamValue::Text("Sade".into()));
             assert_eq!(
-                app.block_editor
+                app.cad
+                    .block_editor
                     .as_ref()
                     .unwrap()
                     .original
@@ -695,7 +704,7 @@ mod tests {
         assert_eq!(result["status"], "completed");
         let draft = app.document.as_ref().unwrap().model.to_snapshot_v2();
         let _ = app.update(Message::BlockEditor(Event::Test));
-        assert!(app.block_editor.as_ref().unwrap().test.is_none());
+        assert!(app.cad.block_editor.as_ref().unwrap().test.is_none());
         assert_eq!(app.document.as_ref().unwrap().model.to_snapshot_v2(), draft);
     }
 }

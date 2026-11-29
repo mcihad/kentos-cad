@@ -1649,7 +1649,7 @@ impl App {
                 // (docs/adr/9316).
                 window.thematic = self.shows_thematic_renderers();
                 window.labels = self.shows_layer_entry(crate::layer_entries::LayerEntry::Labels);
-                self.styles.layer_style = Some(window);
+                self.cad.styles.layer_style = Some(window);
                 self.show(&LAYER_STYLE);
             }
             Err(why) => self.warn(why),
@@ -1659,7 +1659,7 @@ impl App {
     /// Whether the window may close now (Esc, Vazgeç, the backdrop): with
     /// changes not applied it asks first; asked, Esc answers “stay”.
     pub(crate) fn layer_style_may_close(&mut self) -> bool {
-        let Some(window) = &mut self.styles.layer_style else {
+        let Some(window) = &mut self.cad.styles.layer_style else {
             return true;
         };
         if window.asking {
@@ -1670,13 +1670,14 @@ impl App {
             window.asking = true;
             return false;
         }
-        self.styles.layer_style = None;
+        self.cad.styles.layer_style = None;
         true
     }
 
     /// Whether the style window is a data layer's: its classes' values come from its source (docs/adr/9110 §1).
     fn layer_style_reads_source(&self) -> bool {
-        self.styles
+        self.cad
+            .styles
             .layer_style
             .as_ref()
             .is_some_and(|w| w.data.is_some())
@@ -1687,7 +1688,7 @@ impl App {
     /// the table: an expression is the language's, asked of rows the source does not hand over whole.
     fn read_layer_style_values(&mut self, then: source_values::Then) -> Task<Message> {
         use source_values::Then;
-        let Some(w) = self.styles.layer_style.as_mut() else {
+        let Some(w) = self.cad.styles.layer_style.as_mut() else {
             return Task::none();
         };
         let Some(data) = w.data.clone() else {
@@ -1752,13 +1753,14 @@ impl App {
             }
             other => other,
         };
-        let (Some(window), Some(doc)) = (&mut self.styles.layer_style, &mut self.document) else {
+        let (Some(window), Some(doc)) = (&mut self.cad.styles.layer_style, &mut self.document)
+        else {
             return Task::none();
         };
         match event {
             Event::Close => self.close_dialog(),
             Event::Discard => {
-                self.styles.layer_style = None;
+                self.cad.styles.layer_style = None;
                 self.dialog = None;
             }
             Event::Stay => window.asking = false,
@@ -1772,7 +1774,7 @@ impl App {
                 window.asking = false;
                 let path = doc.model.layers().path(&window.layer);
                 if window.apply(&mut doc.model) {
-                    self.styles.layer_style = None;
+                    self.cad.styles.layer_style = None;
                     self.dialog = None;
                     self.toast_saved(
                         "Katman stili uygulandı",

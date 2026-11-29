@@ -308,7 +308,7 @@ impl SvgEditor {
 impl App {
     /// The files' events (`SvgFiles`).
     pub(crate) fn svgedit_file(&mut self, e: Event) -> Task<Message> {
-        let Some(ed) = self.styles.svg_editor.as_mut() else {
+        let Some(ed) = self.cad.styles.svg_editor.as_mut() else {
             return Task::none();
         };
         match e {
@@ -364,7 +364,7 @@ impl App {
     }
 
     fn svgedit_cmd(&mut self, cmd: FileCmd) -> Task<Message> {
-        let Some(ed) = self.styles.svg_editor.as_mut() else {
+        let Some(ed) = self.cad.styles.svg_editor.as_mut() else {
             return Task::none();
         };
         match cmd {
@@ -417,7 +417,7 @@ impl App {
     }
 
     fn svgedit_picked(&mut self, purpose: Purpose, name: &str, bytes: Vec<u8>) -> Task<Message> {
-        let Some(ed) = self.styles.svg_editor.as_mut() else {
+        let Some(ed) = self.cad.styles.svg_editor.as_mut() else {
             return Task::none();
         };
         match purpose {
@@ -425,7 +425,7 @@ impl App {
                 let text = String::from_utf8_lossy(&bytes);
                 import::open(ed, &text, &base_name(name));
             }
-            Purpose::Reference => reference::load(ed, name, &bytes, &self.styles.images),
+            Purpose::Reference => reference::load(ed, name, &bytes, &self.cad.styles.images),
             Purpose::Trace => trace::open(ed, Some((name.to_owned(), bytes))),
         }
         ed.touch();
@@ -434,7 +434,7 @@ impl App {
 
     /// A dropped file: an SVG is imported, a picture asks whether it is a reference or traced.
     fn svgedit_dropped(&mut self, name: &str, bytes: Vec<u8>) -> Task<Message> {
-        let Some(ed) = self.styles.svg_editor.as_mut() else {
+        let Some(ed) = self.cad.styles.svg_editor.as_mut() else {
             return Task::none();
         };
         let lower = name.to_ascii_lowercase();
@@ -455,6 +455,7 @@ impl App {
     /// Opens a library drawing in the window (a system one as the user's copy).
     pub(crate) fn svgedit_open_asset(&mut self, id: &str) {
         let editable = self
+            .cad
             .styles
             .library
             .get(id)
@@ -462,7 +463,7 @@ impl App {
         let (mut asset_id, mut note) = (id.to_owned(), String::new());
         if !editable {
             // System drawings are read-only: the copy is opened.
-            let path = self.styles.library.get(id).map(|(item, _)| {
+            let path = self.cad.styles.library.get(id).map(|(item, _)| {
                 let mut p = vec!["Çizimlerim".to_owned()];
                 if let Some(last) = item.path().last() {
                     p.push((*last).to_owned());
@@ -470,6 +471,7 @@ impl App {
                 p
             });
             match self
+                .cad
                 .styles
                 .library
                 .copy(id, Source::User, None, path.as_deref())
@@ -480,14 +482,14 @@ impl App {
                     self.library_changed(Source::User);
                 }
                 Err(e) => {
-                    if let Some(ed) = self.styles.svg_editor.as_mut() {
+                    if let Some(ed) = self.cad.styles.svg_editor.as_mut() {
                         ed.warn(e);
                     }
                     return;
                 }
             }
         }
-        let Some((item, source)) = self.styles.library.get(&asset_id) else {
+        let Some((item, source)) = self.cad.styles.library.get(&asset_id) else {
             return;
         };
         let (name, path) = (
@@ -497,7 +499,7 @@ impl App {
                 .map(str::to_owned)
                 .collect::<Vec<_>>(),
         );
-        let Some(ed) = self.styles.svg_editor.as_mut() else {
+        let Some(ed) = self.cad.styles.svg_editor.as_mut() else {
             return;
         };
         if item.kind() != ItemKind::Asset || item.format() != Some("svg") {
@@ -518,7 +520,7 @@ impl App {
                     name.clone(),
                     Some(path),
                 );
-                reference::restore(ed, reference, &self.styles.images);
+                reference::restore(ed, reference, &self.cad.styles.images);
                 ed.say(format!("“{name}” açıldı.{note}"));
             }
             Err(e) => ed.warn(format!("“{name}” açılamadı: {e}")),
@@ -527,7 +529,7 @@ impl App {
 
     /// Farklı kaydet's Kaydet: a new library item, which the window now edits.
     fn svgedit_save_as(&mut self) {
-        let Some(ed) = self.styles.svg_editor.as_mut() else {
+        let Some(ed) = self.cad.styles.svg_editor.as_mut() else {
             return;
         };
         let Some(FileDialog::SaveAs(form)) = &ed.files.dialog else {
@@ -558,11 +560,11 @@ impl App {
             &svg,
             &kentos_native_style::library::new_item_id("a"),
         );
-        match self.styles.library.add(form.to, asset) {
+        match self.cad.styles.library.add(form.to, asset) {
             Ok(item) => {
                 let id = item.id().to_owned();
                 self.library_changed(form.to);
-                let Some(ed) = self.styles.svg_editor.as_mut() else {
+                let Some(ed) = self.cad.styles.svg_editor.as_mut() else {
                     return;
                 };
                 ed.files.dialog = None;
@@ -587,7 +589,7 @@ impl App {
                 );
             }
             Err(e) => {
-                if let Some(ed) = self.styles.svg_editor.as_mut() {
+                if let Some(ed) = self.cad.styles.svg_editor.as_mut() {
                     ed.warn(e);
                 }
             }
@@ -618,10 +620,10 @@ pub fn new_drawing(ed: &mut SvgEditor) {
 
 /// The drawing waiting for the question's answer, now opened.
 pub fn go_on(app: &mut App, pending: Pending) {
-    let images = app.styles.images.clone();
+    let images = app.cad.styles.images.clone();
     match pending {
         Pending::New => {
-            if let Some(ed) = app.styles.svg_editor.as_mut() {
+            if let Some(ed) = app.cad.styles.svg_editor.as_mut() {
                 new_drawing(ed);
             }
         }
@@ -632,7 +634,7 @@ pub fn go_on(app: &mut App, pending: Pending) {
             said,
             reference,
         } => {
-            if let Some(ed) = app.styles.svg_editor.as_mut() {
+            if let Some(ed) = app.cad.styles.svg_editor.as_mut() {
                 ed.open(*doc, None, name, None);
                 reference::restore(ed, reference, &images);
                 ed.status(said.0, said.1);

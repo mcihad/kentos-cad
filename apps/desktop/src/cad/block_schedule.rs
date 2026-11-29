@@ -108,7 +108,7 @@ impl App {
         let name = block
             .and_then(|id| doc.model.block(id))
             .map_or_else(|| "Bütün bloklar".to_owned(), |b| format!("“{}”", b.name));
-        self.block_schedule = Some(Window {
+        self.cad.block_schedule = Some(Window {
             block,
             name,
             tag: String::new(),
@@ -123,7 +123,7 @@ impl App {
 
     /// The counts and the table asked again of the command.
     fn block_schedule_run(&mut self) {
-        let (Some(w), Some(doc)) = (&self.block_schedule, &self.document) else {
+        let (Some(w), Some(doc)) = (&self.cad.block_schedule, &self.document) else {
             return;
         };
         let blocks = w.block.map(|b| vec![b]);
@@ -156,14 +156,14 @@ impl App {
         };
         let counts = ask(BlockReport::Count, None);
         let found = ask(BlockReport::Schedule, filters);
-        if let Some(w) = self.block_schedule.as_mut() {
+        if let Some(w) = self.cad.block_schedule.as_mut() {
             w.counts = counts;
             w.found = found;
         }
     }
 
     pub(crate) fn block_schedule_event(&mut self, event: Event) -> Task<Message> {
-        let Some(w) = self.block_schedule.as_mut() else {
+        let Some(w) = self.cad.block_schedule.as_mut() else {
             return Task::none();
         };
         match event {
@@ -189,7 +189,7 @@ impl App {
                     .collect();
                 let n = slots.len();
                 self.selection.set(slots);
-                self.block_schedule = None;
+                self.cad.block_schedule = None;
                 self.dialog = None;
                 self.say(Level::Success, format!("{n} yerleştirme seçildi."));
             }
@@ -249,7 +249,7 @@ impl App {
                 return crate::table_write::save(vec![sheet], format, "blok-cizelgesi".to_owned());
             }
             Event::Close => {
-                self.block_schedule = None;
+                self.cad.block_schedule = None;
                 self.dialog = None;
             }
         }
@@ -257,7 +257,7 @@ impl App {
     }
 
     pub(crate) fn block_schedule_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.block_schedule else {
+        let Some(w) = &self.cad.block_schedule else {
             return text("").into();
         };
         // The counts: each block's in the drawing, by layer, and through other blocks.

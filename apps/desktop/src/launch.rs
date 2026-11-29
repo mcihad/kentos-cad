@@ -177,7 +177,7 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
                 // Kaynaklar's folders, beside them (docs/adr/0199 §7).
                 app.gis.sources.folders = sources::SourceFolders::open(&folder);
                 // Bloklar's libraries, beside them (docs/adr/0726 §1).
-                app.blocks_panel.library = blocks_library::Library::open(&folder);
+                app.cad.blocks_panel.library = blocks_library::Library::open(&folder);
                 // What the modules keep beside them: Malzemeler's library folders (docs/adr/0791).
                 for parts in crate::module_parts::all() {
                     parts.device(&mut app, &folder);
@@ -192,14 +192,14 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
             }
             // Kitaplığım, the user's own symbols (kitaplik.kstil, docs/adr/0092).
             if let Some(folder) = style::user_library::default_folder()
-                && let Some(problem) = app.styles.open_user_library(&folder)
+                && let Some(problem) = app.cad.styles.open_user_library(&folder)
             {
                 app.warn(problem);
             }
             // The layout kept last time (yerlesim.json beside the settings, docs/adr/0115), each program's
             // own (docs/adr/0802).
             if let Some(dir) = settings::Settings::config_dir() {
-                if let Some(problem) = app.template_work.templates_panel.open_personal(&dir) {
+                if let Some(problem) = app.cad.template_work.templates_panel.open_personal(&dir) {
                     app.warn(problem);
                 }
                 // The user's tool palette (arac-paleti.json, docs/adr/1016).

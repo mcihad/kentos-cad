@@ -103,7 +103,7 @@ impl DialogWindow for LayerPurgeWindow {
     }
 
     fn closed(&self, app: &mut App) {
-        app.layer_purge = None;
+        app.cad.layer_purge = None;
     }
 }
 
@@ -135,7 +135,8 @@ impl App {
 
     /// The library's items as the rule reads them.
     fn purge_library(&self) -> Vec<PurgeItem> {
-        self.styles
+        self.cad
+            .styles
             .library
             .items(None)
             .into_iter()
@@ -177,7 +178,7 @@ impl App {
                     .map(|f| key(*k, &f.id))
             })
             .collect();
-        self.layer_purge = Some(Window { found, checked });
+        self.cad.layer_purge = Some(Window { found, checked });
         self.show(&WINDOW);
     }
 
@@ -215,9 +216,9 @@ impl App {
         }
         if !(removed.symbols.is_empty() && removed.assets.is_empty()) {
             for id in removed.symbols.iter().chain(&removed.assets) {
-                let _ = self.styles.library.remove(id);
+                let _ = self.cad.styles.library.remove(id);
             }
-            if let Some(problem) = self.styles.changed(
+            if let Some(problem) = self.cad.styles.changed(
                 Source::Project,
                 self.document.as_mut().map(|d| &mut d.model),
             ) {
@@ -248,7 +249,7 @@ impl App {
     pub(crate) fn layer_purge_event(&mut self, event: Event) -> Task<Message> {
         match event {
             Event::Check(k, on) => {
-                if let Some(w) = self.layer_purge.as_mut() {
+                if let Some(w) = self.cad.layer_purge.as_mut() {
                     if on {
                         w.checked.insert(k);
                     } else {
@@ -257,7 +258,7 @@ impl App {
                 }
             }
             Event::Purge => {
-                let Some(w) = &self.layer_purge else {
+                let Some(w) = &self.cad.layer_purge else {
                     return Task::none();
                 };
                 let mut ids = PurgeIds::default();
@@ -270,12 +271,12 @@ impl App {
                         .collect();
                 }
                 if self.purge_unused(&ids) {
-                    self.layer_purge = None;
+                    self.cad.layer_purge = None;
                     self.dialog = None;
                 }
             }
             Event::Cancel => {
-                self.layer_purge = None;
+                self.cad.layer_purge = None;
                 self.dialog = None;
             }
         }
@@ -283,7 +284,7 @@ impl App {
     }
 
     pub(crate) fn layer_purge_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.layer_purge else {
+        let Some(w) = &self.cad.layer_purge else {
             return text("").into();
         };
         let any = !w.found.is_empty();
@@ -390,7 +391,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        let Some(w) = &self.layer_purge else {
+        let Some(w) = &self.cad.layer_purge else {
             return Err(format!("{PURGE_TITLE} penceresi açık değil"));
         };
         Ok(match control {

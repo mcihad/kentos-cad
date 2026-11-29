@@ -79,7 +79,7 @@ impl DialogWindow for SheetSetWindow {
     }
 
     fn closed(&self, app: &mut App) {
-        app.sheet_set = None;
+        app.cad.sheet_set = None;
     }
 }
 
@@ -124,7 +124,7 @@ impl App {
         };
         match kentos_native_application::sheets_set::plan_in(&doc.model, &input) {
             kentos_commands::CommandResult::Completed { output, .. } => {
-                self.sheet_set = Some(Window {
+                self.cad.sheet_set = Some(Window {
                     set: output,
                     chosen,
                 });
@@ -138,13 +138,13 @@ impl App {
     pub(crate) fn sheet_set_event(&mut self, event: Event) -> Task<Message> {
         match event {
             Event::Go(k) => {
-                self.sheet_set = None;
+                self.cad.sheet_set = None;
                 self.dialog = None;
                 return self.update(Message::Sheet(kentos_sheet_ui::Message::Tab(k + 1)));
             }
             Event::RefreshDrawings => self.refresh_sheet_drawings(),
             Event::Close => {
-                self.sheet_set = None;
+                self.cad.sheet_set = None;
                 self.dialog = None;
             }
         }
@@ -152,7 +152,11 @@ impl App {
     }
 
     fn refresh_sheet_drawings(&mut self) {
-        let Some(doc) = self.document.as_mut().filter(|_| self.sheet_set.is_some()) else {
+        let Some(doc) = self
+            .document
+            .as_mut()
+            .filter(|_| self.cad.sheet_set.is_some())
+        else {
             return;
         };
         use kentos_domain::joinery_list::JOINERY_LIST_ID;
@@ -228,7 +232,7 @@ impl App {
     }
 
     pub(crate) fn sheet_set_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.sheet_set else {
+        let Some(w) = &self.cad.sheet_set else {
             return iced::widget::text("").into();
         };
         let affected = w.set.affected.as_deref().unwrap_or_default();
@@ -414,7 +418,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        if self.sheet_set.is_none() {
+        if self.cad.sheet_set.is_none() {
             return Err(format!("{TITLE} penceresi açık değil"));
         }
         Ok(match control {

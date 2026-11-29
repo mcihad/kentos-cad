@@ -29,7 +29,11 @@ fn sm(app: &mut App, e: ManagerEvent) {
 }
 
 fn designer(app: &App) -> &Designer {
-    app.styles.designer.as_ref().expect("the designer is open")
+    app.cad
+        .styles
+        .designer
+        .as_ref()
+        .expect("the designer is open")
 }
 
 fn layers(app: &App) -> Vec<Value> {
@@ -72,7 +76,7 @@ fn typed(app: &mut App, key: &str, text: &str, patch: Option<Patch>) {
 fn with_manager(name: &str) -> (App, std::path::PathBuf) {
     let mut app = app_with_drawing();
     let dir = scratch(name);
-    assert_eq!(app.styles.open_user_library(&dir), None);
+    assert_eq!(app.cad.styles.open_user_library(&dir), None);
     let _ = app.update(Message::Run("style.manager"));
     (app, dir)
 }
@@ -101,7 +105,7 @@ fn a_new_symbol_is_made_saved_and_shown_in_the_manager() {
             &crate::style::manager::STYLE_MANAGER
         )))
     );
-    assert!(app.styles.designer.is_none());
+    assert!(app.cad.styles.designer.is_none());
 
     sm(&mut app, ManagerEvent::NewSymbol("fill"));
     de(&mut app, Event::Add("hatchFill", None));
@@ -115,7 +119,10 @@ fn a_new_symbol_is_made_saved_and_shown_in_the_manager() {
     de(&mut app, Event::Path("Sembollerim / Alanlar".into()));
     // Kaydet writes the symbol, closes the window and says where it went.
     de(&mut app, Event::Save);
-    assert!(app.styles.designer.is_none(), "Kaydet closes the designer");
+    assert!(
+        app.cad.styles.designer.is_none(),
+        "Kaydet closes the designer"
+    );
     assert_eq!(
         app.dialog,
         Some(Dialog::Own(crate::dialogs::Shown(
@@ -129,12 +136,13 @@ fn a_new_symbol_is_made_saved_and_shown_in_the_manager() {
         .map(|(_, t, _)| t.title().to_owned());
     assert_eq!(notice.as_deref(), Some("“Bahçe alanı” kaydedildi"));
     let id = app
+        .cad
         .styles
         .manager
         .as_ref()
         .and_then(|m| m.selected.clone())
         .expect("the manager shows the saved symbol");
-    let (item, source) = app.styles.library.get(&id).expect("in the library");
+    let (item, source) = app.cad.styles.library.get(&id).expect("in the library");
     assert_eq!(source, Source::User);
     assert_eq!(item.name(), "Bahçe alanı");
     assert_eq!(item.path(), ["Sembollerim", "Alanlar"]);
@@ -147,7 +155,7 @@ fn a_new_symbol_is_made_saved_and_shown_in_the_manager() {
         .expect("Kitaplığım's file");
     assert!(text.contains("Bahçe alanı"));
     // The manager shows it where it now is.
-    let m = app.styles.manager.as_ref().expect("the manager stays");
+    let m = app.cad.styles.manager.as_ref().expect("the manager stays");
     assert_eq!(m.selected.as_deref(), Some(id.as_str()));
     assert_eq!(
         m.at,
@@ -160,8 +168,8 @@ fn a_new_symbol_is_made_saved_and_shown_in_the_manager() {
     sm(&mut app, ManagerEvent::Edit(id.clone()));
     de(&mut app, Event::Add("patternFill", None));
     de(&mut app, Event::Save);
-    assert!(app.styles.designer.is_none());
-    let (item, _) = app.styles.library.get(&id).expect("still there");
+    assert!(app.cad.styles.designer.is_none());
+    let (item, _) = app.cad.styles.library.get(&id).expect("still there");
     assert_eq!(
         item.symbol().expect("a symbol")["layers"]
             .as_array()
@@ -324,14 +332,14 @@ fn a_system_symbol_is_copied_and_the_copy_opens() {
         panic!("a copy in Kitaplığım");
     };
     assert_ne!(id, DOUBLE);
-    let (item, source) = app.styles.library.get(&id).expect("the copy");
+    let (item, source) = app.cad.styles.library.get(&id).expect("the copy");
     assert_eq!(source, Source::User);
     assert_eq!(item.path().first(), Some(&"Sembollerim"));
     assert_eq!(designer(&app).draft.name, item.name());
     assert_eq!(designer(&app).title(), "Çizgi sembolü tasarımcısı");
     assert!(!designer(&app).dirty());
     // The system symbol itself stays as it was.
-    assert!(!app.styles.library.can_edit(DOUBLE));
+    assert!(!app.cad.styles.library.can_edit(DOUBLE));
 }
 
 #[test]
@@ -359,22 +367,22 @@ fn closing_with_changes_asks_first() {
     // Kaydetmeden kapat.
     de(&mut app, Event::Close);
     de(&mut app, Event::Discard);
-    assert!(app.styles.designer.is_none());
+    assert!(app.cad.styles.designer.is_none());
     assert_eq!(
         app.dialog,
         Some(Dialog::Own(crate::dialogs::Shown(
             &crate::style::manager::STYLE_MANAGER
         )))
     );
-    let before = app.styles.library.items(Some(Source::User)).len();
+    let before = app.cad.styles.library.items(Some(Source::User)).len();
     // Kaydet ve kapat.
     sm(&mut app, ManagerEvent::NewSymbol("marker"));
     de(&mut app, Event::Add("text", None));
     de(&mut app, Event::Close);
     de(&mut app, Event::SaveAndClose);
-    assert!(app.styles.designer.is_none());
+    assert!(app.cad.styles.designer.is_none());
     assert_eq!(
-        app.styles.library.items(Some(Source::User)).len(),
+        app.cad.styles.library.items(Some(Source::User)).len(),
         before + 1
     );
 }
@@ -407,7 +415,7 @@ fn a_layer_style_s_symbol_is_handed_back_with_uygula() {
     let mut app = app_with_drawing();
     let _ = app.update(Message::LayerStyle(LayerEvent::Open(Some("parsel".into()))));
     let _ = app.update(Message::LayerStyle(LayerEvent::Kind(Kind::Single)));
-    let start = super::slot_symbol(&app.styles.library, None, None, GeometryClass::Fill)
+    let start = super::slot_symbol(&app.cad.styles.library, None, None, GeometryClass::Fill)
         .expect("the default");
     let _ = app.update(Message::LayerStyle(LayerEvent::Design(
         SetAt::Single,
@@ -424,27 +432,27 @@ fn a_layer_style_s_symbol_is_handed_back_with_uygula() {
     assert_eq!(designer(&app).title(), "Tek sembol (alan): alan sembolü");
     de(&mut app, Event::Add("hatchFill", None));
     de(&mut app, Event::Save);
-    assert!(app.styles.designer.is_none());
+    assert!(app.cad.styles.designer.is_none());
     assert_eq!(
         app.dialog,
         Some(Dialog::Own(crate::dialogs::Shown(
             &crate::style::layer_style::LAYER_STYLE
         )))
     );
-    let window = app.styles.layer_style.as_ref().expect("open");
+    let window = app.cad.styles.layer_style.as_ref().expect("open");
     let got = window
         .single
         .get(GeometryClass::Fill)
         .expect("the slot's symbol");
     assert_eq!(got["layers"][2]["type"], "hatchFill");
     // Nothing reached the library.
-    assert!(app.styles.library.items(Some(Source::User)).is_empty());
+    assert!(app.cad.styles.library.items(Some(Source::User)).is_empty());
 }
 
 #[test]
 fn a_slot_starts_from_what_it_shows() {
     let app = app_with_drawing();
-    let lib = &app.styles.library;
+    let lib = &app.cad.styles.library;
     let simple = json!({ "type": "line", "layers": [{ "id": "l", "type": "simpleLine", "color": "#FF0000", "width": 0.5 }] });
     // The plain look the slot shows, not a default.
     assert_eq!(
@@ -477,7 +485,12 @@ fn a_picture_comes_in_for_an_image_field() {
     );
     assert_eq!(said(&app), "“agac” Kitaplığım'a eklendi.");
     let asset = layers(&app)[1]["asset"].as_str().unwrap_or("").to_owned();
-    let item = app.styles.library.asset(&asset).expect("in the library");
+    let item = app
+        .cad
+        .styles
+        .library
+        .asset(&asset)
+        .expect("in the library");
     assert_eq!(item.path(), ["Çizimlerim"]);
     assert!(!item.data().unwrap_or("").contains("script"));
     // Text that is not a drawing is refused.

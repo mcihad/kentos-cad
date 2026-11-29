@@ -476,7 +476,7 @@ impl Open {
 impl App {
     /// Çok satırlı yazı asked for the editor at its box.
     pub(crate) fn open_paragraph(&mut self, field: ParagraphField) {
-        self.paragraph = Some(Open {
+        self.cad.paragraph = Some(Open {
             p: field.at,
             align: Some(TextAlign::TopLeft),
             height: field.height,
@@ -504,7 +504,7 @@ impl App {
 
     /// A double click on a multi-line text: its editor, the text in it.
     pub(crate) fn edit_paragraph(&mut self, slot: Slot, t: &TextEntity) {
-        self.paragraph = Some(Open {
+        self.cad.paragraph = Some(Open {
             p: Vec2::new(t.p.x, t.p.y),
             align: t.align,
             height: t.height,
@@ -540,7 +540,7 @@ impl App {
     }
 
     pub(crate) fn paragraph_event(&mut self, event: Event) {
-        let Some(open) = &mut self.paragraph else {
+        let Some(open) = &mut self.cad.paragraph else {
             return;
         };
         let changes_preview = match &event {
@@ -580,7 +580,7 @@ impl App {
                         "Biçim için harfleri seçin ya da imleci bir sözcüğe koyun.",
                     ),
                 }
-                if let Some(open) = &mut self.paragraph {
+                if let Some(open) = &mut self.cad.paragraph {
                     open.menu = None;
                 }
                 self.paragraph_focus = true;
@@ -633,7 +633,7 @@ impl App {
 
     fn paragraph_refused(&mut self, message: impl Into<String>) {
         let message = message.into();
-        if let Some(open) = &mut self.paragraph {
+        if let Some(open) = &mut self.cad.paragraph {
             open.apply_error = Some(message.clone());
         }
         self.warn(message);
@@ -642,7 +642,7 @@ impl App {
     /// Closes the editor: `keep`, the text goes where it belongs; otherwise
     /// nothing changes.
     pub(crate) fn close_paragraph(&mut self, keep: bool) {
-        if keep && let (Some(open), Some(doc)) = (&self.paragraph, &self.document) {
+        if keep && let (Some(open), Some(doc)) = (&self.cad.paragraph, &self.document) {
             if let Some(slot) = open.editing {
                 let current = doc.model.get(slot);
                 let source_matches =
@@ -701,7 +701,7 @@ impl App {
                 return;
             }
         }
-        let Some(open) = self.paragraph.take() else {
+        let Some(open) = self.cad.paragraph.take() else {
             return;
         };
         self.text_field_release = true;
@@ -764,7 +764,7 @@ impl App {
 
     /// The editor over the drawing at its box's top left; `None` when closed.
     pub(crate) fn paragraph_view(&self) -> Option<Element<'_, Message>> {
-        let open = self.paragraph.as_ref()?;
+        let open = self.cad.paragraph.as_ref()?;
         let doc = self.document.as_ref()?;
         let face = doc
             .model
@@ -1042,7 +1042,7 @@ impl App {
 
     /// The open editor's text as it will be drawn (labels.rs).
     pub(crate) fn paragraph_preview(&self) -> Option<crate::labels::Preview> {
-        let open = self.paragraph.as_ref()?;
+        let open = self.cad.paragraph.as_ref()?;
         let doc = self.document.as_ref()?;
         let face = doc
             .model
@@ -1054,7 +1054,7 @@ impl App {
 
     /// The keyboard to the editor when it opens or a button was pressed.
     pub(crate) fn paragraph_tasks(&mut self) -> Task<Message> {
-        if std::mem::take(&mut self.paragraph_focus) && self.paragraph.is_some() {
+        if std::mem::take(&mut self.paragraph_focus) && self.cad.paragraph.is_some() {
             return iced::widget::operation::focus(ID);
         }
         Task::none()
@@ -1092,6 +1092,7 @@ mod tests {
             kentos_geometry_core::text::paragraph::Engine::UnicodeV1,
         )));
         let preview = app
+            .cad
             .paragraph
             .as_ref()
             .unwrap()
@@ -1122,7 +1123,7 @@ mod tests {
             Some(kentos_geometry_core::text::paragraph::Engine::UnicodeV1),
         ));
         app.close_paragraph(true);
-        assert!(app.paragraph.is_none(), "supported profile must apply");
+        assert!(app.cad.paragraph.is_none(), "supported profile must apply");
         let model = &mut app.document.as_mut().unwrap().model;
         assert_eq!(model.get(slot), Some(&Entity::Text(expected)));
         assert_eq!(model.undo().as_deref(), Some("Değiştir"));
@@ -1137,12 +1138,14 @@ mod tests {
             kentos_geometry_core::text::paragraph::Engine::UnicodeV1,
         )));
         let first = app
+            .cad
             .paragraph
             .as_ref()
             .unwrap()
             .preview(kentos_commands::DrawingFont::Arimo);
         app.paragraph_event(Event::Select(0, 1));
         let cursor = app
+            .cad
             .paragraph
             .as_ref()
             .unwrap()
@@ -1154,6 +1157,7 @@ mod tests {
         assert_eq!(first.revision, cursor.revision);
         app.paragraph_event(Event::Symbol('A'));
         let changed = app
+            .cad
             .paragraph
             .as_ref()
             .unwrap()
@@ -1175,20 +1179,21 @@ mod tests {
             kentos_geometry_core::text::paragraph::Engine::UnicodeV1,
         )));
         assert!(
-            app.paragraph
+            app.cad
+                .paragraph
                 .as_ref()
                 .unwrap()
                 .layout_error(kentos_commands::DrawingFont::Arimo)
                 .is_some()
         );
         app.close_paragraph(true);
-        assert!(app.paragraph.as_ref().unwrap().apply_error.is_some());
+        assert!(app.cad.paragraph.as_ref().unwrap().apply_error.is_some());
         assert_eq!(
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
             before
         );
         app.paragraph_event(Event::Layout(None));
-        assert!(app.paragraph.as_ref().unwrap().apply_error.is_none());
+        assert!(app.cad.paragraph.as_ref().unwrap().apply_error.is_none());
         app.close_paragraph(false);
         assert_eq!(
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
@@ -1208,7 +1213,8 @@ mod tests {
         let current = model.to_snapshot_v2();
         app.close_paragraph(true);
         assert!(
-            app.paragraph
+            app.cad
+                .paragraph
                 .as_ref()
                 .unwrap()
                 .apply_error
@@ -1248,7 +1254,8 @@ mod tests {
         ));
         app.close_paragraph(true);
         assert!(
-            app.paragraph
+            app.cad
+                .paragraph
                 .as_ref()
                 .unwrap()
                 .apply_error
@@ -1270,7 +1277,7 @@ mod tests {
         let undo = app.document.as_ref().unwrap().model.undo_labels();
         app.properties_event(crate::properties::Event::TextLayoutPreview(slot, None));
         app.close_paragraph(true);
-        assert!(app.paragraph.is_none());
+        assert!(app.cad.paragraph.is_none());
         assert_eq!(
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
             before
@@ -1305,7 +1312,7 @@ mod tests {
             Some(kentos_geometry_core::text::paragraph::Engine::UnicodeV1),
         ));
         app.close_paragraph(true);
-        assert!(app.paragraph.is_none());
+        assert!(app.cad.paragraph.is_none());
         let mut expected = before.clone();
         let Entity::Text(text) = expected
             .entities

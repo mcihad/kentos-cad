@@ -64,7 +64,7 @@ fn the_turned_grid_is_the_shared_case_s() {
     let mut app = opened(file("sheet")["setup"].clone());
     turned(&mut app);
     let r = app
-        .terrain_work
+        .cad.terrain_work
         .sheet_contours
         .answer
         .clone()
@@ -82,7 +82,7 @@ fn the_turned_grid_is_the_shared_case_s() {
         "elli".into(),
     ))));
     let why = app
-        .terrain_work
+        .cad.terrain_work
         .sheet_contours
         .answer
         .clone()
@@ -112,10 +112,10 @@ fn the_section_from_the_selection_is_the_shared_case_s() {
         app.dialog,
         Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SectionCheck))
     );
-    assert_eq!(app.terrain_work.section_check.contours, "esyukselti");
-    assert_eq!(app.terrain_work.section_check.points.len(), 6);
+    assert_eq!(app.cad.terrain_work.section_check.contours, "esyukselti");
+    assert_eq!(app.cad.terrain_work.section_check.points.len(), 6);
     let (r, warnings) = app
-        .terrain_work
+        .cad.terrain_work
         .section_check
         .answer
         .clone()
@@ -138,7 +138,7 @@ fn a_corridor_puts_the_far_point_off_the_line() {
     section(&mut app, &[OFF]);
     let state = |app: &App| {
         let (r, _) = app
-            .terrain_work
+            .cad.terrain_work
             .section_check
             .answer
             .clone()
@@ -160,7 +160,7 @@ fn a_corridor_puts_the_far_point_off_the_line() {
         "iki".into(),
     ))));
     assert!(
-        app.terrain_work
+        app.cad.terrain_work
             .section_check
             .answer
             .clone()

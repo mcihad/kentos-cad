@@ -133,12 +133,12 @@ impl App {
             .map_or_else(|| layer.clone(), |n| n.name.clone());
         let name =
             kentos_commands::blocks::free_name(model.blocks().iter().map(|b| b.name.as_str()));
-        self.blocks.define = Some(Define {
+        self.cad.blocks.define = Some(Define {
             base,
             uids,
             name,
             description: String::new(),
-            replace: self.blocks.replace,
+            replace: self.cad.blocks.replace,
             layer,
             layer_name,
             units: kentos_commands::BlockUnits::of(
@@ -146,21 +146,21 @@ impl App {
             ),
             answer: Ok(Vec::new()),
         });
-        self.blocks.focus = true;
+        self.cad.blocks.focus = true;
         self.show(&BLOCK_DEFINE);
         self.block_define_check();
     }
 
     /// What the command answers for the window as it is now.
     fn block_define_check(&mut self) {
-        let (Some(d), Some(doc)) = (self.blocks.define.as_mut(), self.document.as_mut()) else {
+        let (Some(d), Some(doc)) = (self.cad.blocks.define.as_mut(), self.document.as_mut()) else {
             return;
         };
         d.answer = block_define::check(&mut doc.model, &d.input());
     }
 
     pub(crate) fn blocks_event(&mut self, event: Event) {
-        let Some(d) = self.blocks.define.as_mut() else {
+        let Some(d) = self.cad.blocks.define.as_mut() else {
             return;
         };
         match event {
@@ -178,12 +178,12 @@ impl App {
 
     /// The window went (Vazgeç, Esc, a click beside it): nothing is written.
     pub(crate) fn block_define_closed(&mut self) {
-        self.blocks.define = None;
+        self.cad.blocks.define = None;
     }
 
     /// Oluştur: the block through `cad.blocks.define`, when the command lets it.
     fn block_define_create(&mut self) {
-        let (Some(d), Some(doc)) = (self.blocks.define.as_mut(), self.document.as_mut()) else {
+        let (Some(d), Some(doc)) = (self.cad.blocks.define.as_mut(), self.document.as_mut()) else {
             return;
         };
         if d.answer.is_err() {
@@ -195,8 +195,8 @@ impl App {
             Err(why) => d.answer = Err(why),
             Ok((out, warnings)) => {
                 let (count, replace) = (d.uids.len(), d.replace);
-                self.blocks.replace = replace;
-                self.blocks.define = None;
+                self.cad.blocks.replace = replace;
+                self.cad.blocks.define = None;
                 self.dialog = None;
                 self.memory.block_insert = Some(out.block);
                 if let Some(id) = out.id {
@@ -220,7 +220,7 @@ impl App {
 
     /// The window opened: the keyboard to its name field, the name chosen.
     pub(crate) fn blocks_tasks(&mut self) -> Task<Message> {
-        if !std::mem::take(&mut self.blocks.focus) || self.blocks.define.is_none() {
+        if !std::mem::take(&mut self.cad.blocks.focus) || self.cad.blocks.define.is_none() {
             return Task::none();
         }
         let field = Id::new(NAME_FIELD);
@@ -232,7 +232,7 @@ impl App {
 
     /// Blok oluştur (the web's `openBlockDefineDialog`).
     pub(crate) fn block_define_view(&self) -> Element<'_, Message> {
-        let Some(d) = &self.blocks.define else {
+        let Some(d) = &self.cad.blocks.define else {
             return text("").into();
         };
         let base = self
@@ -293,7 +293,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        let Some(d) = &self.blocks.define else {
+        let Some(d) = &self.cad.blocks.define else {
             return Err("Blok oluştur penceresi açık değil".to_owned());
         };
         Ok(match control {
@@ -371,7 +371,7 @@ mod tests {
         let (mut app, slots) = opened();
         assert!(app.shows(&super::BLOCK_DEFINE));
         assert_eq!(app.dialog_title().as_deref(), Some(DEFINE_TITLE));
-        let window = app.blocks.define.as_ref().expect("open");
+        let window = app.cad.blocks.define.as_ref().expect("open");
         assert_eq!((window.name.as_str(), window.replace), ("Blok 1", true));
         assert_eq!(window.uids.len(), 2);
         let before = count(&app);
@@ -395,12 +395,12 @@ mod tests {
         );
         assert_eq!(app.selection.ids(), &slots[..], "the selection stays");
         assert!(
-            !app.blocks.replace,
+            !app.cad.blocks.replace,
             "the choice is kept for the next window"
         );
         // The next window offers the next name, with the box as it was left.
         app.open_block_define(Vec2::new(0.0, 0.0));
-        let window = app.blocks.define.as_ref().expect("open");
+        let window = app.cad.blocks.define.as_ref().expect("open");
         assert_eq!((window.name.as_str(), window.replace), ("Blok 2", false));
     }
 
@@ -410,7 +410,7 @@ mod tests {
         let blocks = |app: &App| app.document.as_ref().map_or(0, |d| d.model.blocks().len());
         let before = blocks(&app);
         send(&mut app, Event::Name(" \t".into()));
-        let answer = app.blocks.define.as_ref().map(|d| d.answer.clone());
+        let answer = app.cad.blocks.define.as_ref().map(|d| d.answer.clone());
         assert_eq!(
             answer,
             Some(Err("Blok adı boş olamaz; bir ad yazın.".to_owned()))
@@ -434,7 +434,7 @@ mod tests {
         // Esc (the app's close) takes the window away; nothing is written.
         app.close_dialog();
         assert_eq!((app.dialog, blocks(&app)), (None, before));
-        assert!(app.blocks.define.is_none());
+        assert!(app.cad.blocks.define.is_none());
         assert!(app.dialog_control(Control::Press("Oluştur")).is_err());
     }
 }

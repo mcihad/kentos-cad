@@ -31,7 +31,7 @@ fn tariften_uret_adds_the_layer_with_its_transparency_type_and_print() {
         recipe("saydam-katmanli.json"),
     )))));
     let lines = plan_lines(
-        b.terrain_work
+        b.cad.terrain_work
             .project_graph
             .recipe
             .as_ref()
@@ -46,10 +46,10 @@ fn tariften_uret_adds_the_layer_with_its_transparency_type_and_print() {
         "nothing written before Üret"
     );
     let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm)));
-    let out = b.terrain_work.project_graph.produced.clone().expect("produced");
+    let out = b.cad.terrain_work.project_graph.produced.clone().expect("produced");
     let done = "“Kazı sınırı” katmanı tarifteki stiliyle eklendi. Tarifteki gibi saydamlığı %40, karışım kipi Çoğalt, \
                 türü Çizgi ve yazdırılmaz.";
-    let said = produced_lines(&out, &b.terrain_work.project_graph.looks);
+    let said = produced_lines(&out, &b.cad.terrain_work.project_graph.looks);
     assert!(said.iter().any(|(_, l)| l == done), "{said:?}");
     let model = &b.document.as_ref().expect("a drawing").model;
     let layers = model.layers();
@@ -71,7 +71,7 @@ fn a_point_layer_for_lines_is_refused_in_the_plan() {
         recipe("nokta-katmanli.json"),
     )))));
     let r = b
-        .terrain_work
+        .cad.terrain_work
         .project_graph
         .recipe
         .as_ref()

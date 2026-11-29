@@ -718,7 +718,7 @@ impl<'a> Player<'a> {
     fn act(&mut self, step: &Step) -> Result<(), String> {
         self.keep_labels();
         let done = self.act_step(step);
-        let at = self.app.text_field.as_ref().map(|f| f.at);
+        let at = self.app.cad.text_field.as_ref().map(|f| f.at);
         if at.is_some() && at != self.field_at {
             self.field_fresh = true;
         }
@@ -827,13 +827,13 @@ impl<'a> Player<'a> {
         }
         if let Some(key) = &step.key {
             // Yazı's field over the drawing: Enter keeps what is typed (its text box's submit).
-            if key == "Enter" && self.app.text_field.is_some() {
+            if key == "Enter" && self.app.cad.text_field.is_some() {
                 return self.apply(Message::TextField(crate::text_field::Event::Keep));
             }
             // Backspace in it takes the chosen text away when it opened with one (Nokta's
             // Ad and Kod emptied, docs/adr/0152 §2), else the last character.
             if key == "Backspace"
-                && let Some(open) = &self.app.text_field
+                && let Some(open) = &self.app.cad.text_field
             {
                 let mut now = open.text.clone();
                 if std::mem::take(&mut self.field_fresh) {
@@ -847,7 +847,7 @@ impl<'a> Player<'a> {
         }
         if let Some(text) = &step.text {
             // Yazı's field takes what is typed; Artır's number, chosen as it opened, is typed over.
-            if let Some(open) = &self.app.text_field {
+            if let Some(open) = &self.app.cad.text_field {
                 let now = if std::mem::take(&mut self.field_fresh) {
                     text.clone()
                 } else {
@@ -941,7 +941,7 @@ impl<'a> Player<'a> {
         if let Some(p) = &step.paragraph {
             use crate::paragraph_editor::Event as P;
             use iced::widget::text_editor::{Action, Edit};
-            if self.app.paragraph.is_none() {
+            if self.app.cad.paragraph.is_none() {
                 return Err("çok satırlı yazı düzenleyicisi açık değil".to_owned());
             }
             if let Some(text) = &p.text {

@@ -45,10 +45,10 @@ fn case_step(name: &str) -> Value {
 fn yuzeyden_previews_and_writes_the_shared_case() {
     let mut app = on_surface(9);
     assert_eq!(app.dialog, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)));
-    assert_eq!(app.terrain_work.grade.surface, "t-1", "the project's first surface");
+    assert_eq!(app.cad.terrain_work.grade.surface, "t-1", "the project's first surface");
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Breaks(true))));
     let plan = app
-        .terrain_work
+        .cad.terrain_work
         .grade
         .draped
         .clone()
@@ -91,7 +91,7 @@ fn yuzeyden_previews_and_writes_the_shared_case() {
 fn without_break_points_only_the_heights_change() {
     let mut app = on_surface(8);
     let plan = app
-        .terrain_work
+        .cad.terrain_work
         .grade
         .draped
         .clone()
@@ -122,8 +122,8 @@ fn no_surface_is_said() {
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
         Target::Surface,
     ))));
-    assert!(app.terrain_work.grade.surface.is_empty());
-    assert!(app.terrain_work.grade.draped.is_none());
+    assert!(app.cad.terrain_work.grade.surface.is_empty());
+    assert!(app.cad.terrain_work.grade.draped.is_none());
 }
 
 /// The window on Yüzeyden with break points, light wide and dark narrow, `.run/gui-evidence/yuzeyden-kot-4180/`:

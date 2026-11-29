@@ -96,7 +96,7 @@ fn split(app: &mut App) {
             half,
         ),
     )));
-    if let Some(s) = app.split.as_mut() {
+    if let Some(s) = app.cad.split.as_mut() {
         s.others[0].viewport.camera.fit(
             &kentos_render_wgpu::Bounds {
                 min_x: E + 10.0,
@@ -109,7 +109,7 @@ fn split(app: &mut App) {
         s.others[0].viewport.camera.twist = std::f64::consts::FRAC_PI_6;
     }
     let at = app
-        .split
+        .cad.split
         .as_ref()
         .map(|s| {
             let [x, y] = s
@@ -205,7 +205,7 @@ fn swiped(app: &mut App) {
     };
     let _ = app.update(theme(true, 0));
     let _ = app.update(theme(false, 1));
-    if let Some(s) = app.split.as_mut() {
+    if let Some(s) = app.cad.split.as_mut() {
         s.swipe = Some(0.45);
     }
     hover(app, [12.0, 8.0]);

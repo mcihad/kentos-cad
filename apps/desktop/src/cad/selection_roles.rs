@@ -121,7 +121,7 @@ impl App {
             self.selection.version(),
             doc.model.generation(),
         );
-        if let Some((k, roles)) = self.selection_roles.0.borrow().as_ref()
+        if let Some((k, roles)) = self.cad.selection_roles.0.borrow().as_ref()
             && *k == key
         {
             return roles.clone();
@@ -142,7 +142,7 @@ impl App {
             })
             .collect();
         let roles = roles_of(&doc.model, &picked);
-        *self.selection_roles.0.borrow_mut() = Some((key, roles.clone()));
+        *self.cad.selection_roles.0.borrow_mut() = Some((key, roles.clone()));
         roles
     }
 

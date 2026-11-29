@@ -244,6 +244,7 @@ impl crate::app::App {
     /// objects are walked only while some picture is unread.
     pub(crate) fn missing_pictures(&self) -> Vec<[kentos_interaction::Vec2; 4]> {
         let unread: std::collections::HashSet<String> = self
+            .cad
             .styles
             .images
             .files()

@@ -88,11 +88,17 @@ fn revision_file(session: u64, i: usize) -> PathBuf {
 
 impl App {
     fn take_revision(&self, i: usize) -> Option<&Revision> {
-        self.split.as_ref()?.others.get(i)?.revision.as_ref()
+        self.cad.split.as_ref()?.others.get(i)?.revision.as_ref()
     }
 
     fn take_revision_mut(&mut self, i: usize) -> Option<&mut Revision> {
-        self.split.as_mut()?.others.get_mut(i)?.revision.as_mut()
+        self.cad
+            .split
+            .as_mut()?
+            .others
+            .get_mut(i)?
+            .revision
+            .as_mut()
     }
 
     pub(crate) fn revision_take_event(&mut self, event: Event) -> Task<Message> {
@@ -191,7 +197,7 @@ impl App {
 
     /// The window on the view it was opened for.
     fn revision_take_window(&self) -> Element<'_, Message> {
-        self.revision_take_view(self.split.as_ref().map_or(0, |s| s.asked))
+        self.revision_take_view(self.cad.split.as_ref().map_or(0, |s| s.asked))
     }
 
     pub(crate) fn revision_take_view(&self, i: usize) -> Element<'_, Message> {

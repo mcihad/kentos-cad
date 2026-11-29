@@ -29,17 +29,18 @@ const PICTURE: (f32, f32) = (72.0, 72.0);
 
 impl App {
     pub(crate) fn svgedit_library_view(&self, picker: &Picker, width: f32) -> Element<'_, Message> {
-        let lib = &self.styles.library;
+        let lib = &self.cad.styles.library;
         let palette = self.style_palette();
         let look = Look {
             palette: &palette,
             library: lib,
-            images: &self.styles.images,
+            images: &self.cad.styles.images,
         };
         let q = kentos_expression::js::text::lower_tr(kentos_processing::text::trim_white(
             &picker.query,
         ));
         let current = self
+            .cad
             .styles
             .svg_editor
             .as_ref()
@@ -75,8 +76,8 @@ impl App {
                     Source::Project => "Proje",
                 };
                 let card = column![
-                    self.styles.thumbs.picture(
-                        &symbol_of_item(item, &self.styles.library),
+                    self.cad.styles.thumbs.picture(
+                        &symbol_of_item(item, &self.cad.styles.library),
                         None,
                         PICTURE,
                         None,

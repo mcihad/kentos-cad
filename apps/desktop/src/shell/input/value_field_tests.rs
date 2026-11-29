@@ -257,9 +257,9 @@ fn escape_closes_the_real_menu_without_discarding_its_value_editor() {
     app.field = Some(field);
     app.refresh_value_preview();
     let _ = app.right_clicked(Point::new(700., 500.));
-    assert!(app.drawing_menu.is_some());
+    assert!(app.cad.drawing_menu.is_some());
     shot.input(&mut app, App::view, &mut update, Input::Key(Named::Escape));
-    assert!(app.drawing_menu.is_none());
+    assert!(app.cad.drawing_menu.is_none());
     // Runtime notifications follow the widget's close message. The
     // subscription in effect for this event belongs to the open menu.
     let event = iced::Event::Keyboard(iced::keyboard::Event::KeyPressed {

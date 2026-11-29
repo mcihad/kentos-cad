@@ -19,7 +19,7 @@ fn sized(app: &mut App) {
 
 /// The views' places: the active one's, then each other's by index.
 fn places(app: &App) -> (usize, Vec<usize>) {
-    let s = app.split.as_ref().expect("split");
+    let s = app.cad.split.as_ref().expect("split");
     (s.active_at, s.others.iter().map(|o| o.place).collect())
 }
 
@@ -35,12 +35,12 @@ fn up_to_four_views_stand_in_place_and_a_press_swaps_without_moving() {
     // A fifth is refused and said; four stay.
     let _ = app.update(Message::Run("view.splitAdd"));
     assert_eq!(
-        app.split.as_ref().expect("split").others.len(),
+        app.cad.split.as_ref().expect("split").others.len(),
         MOST_VIEWS - 1
     );
     assert!(crate::files_testing::last_said(&app).contains("en çok 4"));
     // Each view tells its index.
-    let others = &app.split.as_ref().expect("split").others;
+    let others = &app.cad.split.as_ref().expect("split").others;
     assert_eq!(
         others.iter().map(|o| o.viewport.other).collect::<Vec<_>>(),
         [Some(0), Some(1), Some(2)]
@@ -62,7 +62,7 @@ fn up_to_four_views_stand_in_place_and_a_press_swaps_without_moving() {
         },
     ));
     assert_eq!(app.viewport.camera, before, "the active view stays");
-    let zoomed = app.split.as_ref().expect("split").others[1].viewport.camera;
+    let zoomed = app.cad.split.as_ref().expect("split").others[1].viewport.camera;
     let _ = app.update(Message::OtherViewport(
         1,
         ViewEvent::Pressed(Point::new(10.0, 10.0)),
@@ -81,13 +81,13 @@ fn up_to_four_views_stand_in_place_and_a_press_swaps_without_moving() {
     );
     assert!(app.viewport.other.is_none());
     assert_eq!(
-        app.split.as_ref().expect("split").others[1].viewport.other,
+        app.cad.split.as_ref().expect("split").others[1].viewport.other,
         Some(1)
     );
     // × on the view at place 1 (index 0): the places after it close up, the indices follow.
     let _ = app.update(Message::Split(Event::Close(0)));
     assert_eq!(places(&app), (1, vec![0, 2]));
-    let others = &app.split.as_ref().expect("split").others;
+    let others = &app.cad.split.as_ref().expect("split").others;
     assert_eq!(
         others.iter().map(|o| o.viewport.other).collect::<Vec<_>>(),
         [Some(0), Some(1)]
@@ -95,7 +95,7 @@ fn up_to_four_views_stand_in_place_and_a_press_swaps_without_moving() {
     // The last ones closed: one view.
     let _ = app.update(Message::Split(Event::Close(1)));
     let _ = app.update(Message::Split(Event::Close(0)));
-    assert!(app.split.is_none());
+    assert!(app.cad.split.is_none());
     assert!(app.viewport.other.is_none());
 }
 
@@ -109,7 +109,7 @@ fn bagla_moves_every_view_and_swipe_is_of_two() {
     app.viewport.camera.zoom_at(3.0, 50.0, 50.0);
     let _ = app.update(Message::DialogClosed);
     let a = app.viewport.camera;
-    for o in &app.split.as_ref().expect("split").others {
+    for o in &app.cad.split.as_ref().expect("split").others {
         assert_eq!(
             (o.viewport.camera.center, o.viewport.camera.scale),
             (a.center, a.scale)
@@ -117,7 +117,7 @@ fn bagla_moves_every_view_and_swipe_is_of_two() {
     }
     // Three views: Kaydırmalı karşılaştır is refused and said.
     let _ = app.update(Message::Run("view.swipe"));
-    assert!(app.split.as_ref().is_some_and(|s| s.swipe.is_none()));
+    assert!(app.cad.split.as_ref().is_some_and(|s| s.swipe.is_none()));
     assert!(crate::files_testing::last_said(&app).contains("iki görünüm kullanın"));
     // Off on the ribbon with three views, and its tip says why (docs/adr/9337).
     assert!(!app.available("view.swipe"));
@@ -125,9 +125,9 @@ fn bagla_moves_every_view_and_swipe_is_of_two() {
     // Two views compared; a view added goes back to side by side.
     let _ = app.update(Message::Split(Event::Close(1)));
     let _ = app.update(Message::Run("view.swipe"));
-    assert!(app.split.as_ref().is_some_and(|s| s.swipe.is_some()));
+    assert!(app.cad.split.as_ref().is_some_and(|s| s.swipe.is_some()));
     let _ = app.update(Message::Run("view.splitAdd"));
-    let s = app.split.as_ref().expect("split");
+    let s = app.cad.split.as_ref().expect("split");
     assert!(s.swipe.is_none() && s.others.iter().all(|o| !o.viewport.passive));
 }
 
@@ -168,7 +168,7 @@ fn a_revision_s_view_has_a_time_of_its_own() {
     let Read::Moment(y2015) = time::read("2015-01-01") else {
         panic!("a date");
     };
-    let s = app.split.as_ref().expect("split");
+    let s = app.cad.split.as_ref().expect("split");
     let o = &s.others[1];
     let window = app.view_window(o.viewport.time);
     assert_eq!(window, Some(Window::Instant(y2015)));
@@ -215,7 +215,7 @@ fn a_selection_shows_the_same_records_in_a_revision() {
     let _ = app.update(Message::Run("view.split"));
     let _ = app.update(Message::Split(Event::Source(0, Source::History(1))));
     let chosen = |app: &App| {
-        app.split.as_ref().expect("split").others[0]
+        app.cad.split.as_ref().expect("split").others[0]
             .revision
             .as_ref()
             .expect("a revision")
@@ -226,7 +226,7 @@ fn a_selection_shows_the_same_records_in_a_revision() {
     assert!(chosen(&app).is_empty(), "nothing selected: the marks");
     app.selection.set([slot]);
     let _ = app.update(Message::DialogClosed);
-    let r = app.split.as_ref().expect("split").others[0]
+    let r = app.cad.split.as_ref().expect("split").others[0]
         .revision
         .as_ref()
         .expect("a revision");
@@ -273,7 +273,7 @@ fn marks_follow_edits_as_the_whole_comparison_would() {
     let _ = app.update(Message::Run("view.split"));
     let _ = app.update(Message::Split(Event::Source(0, Source::History(1))));
     let check = |app: &App, step: &str| {
-        let r = app.split.as_ref().expect("split").others[0]
+        let r = app.cad.split.as_ref().expect("split").others[0]
             .revision
             .as_ref()
             .expect("a revision");
@@ -344,7 +344,7 @@ fn a_view_waiting_to_settle_takes_a_new_size() {
         },
     ));
     snapshot.settle(&mut app, App::view, &mut update);
-    let other = &app.split.as_ref().expect("split").others[0].viewport;
+    let other = &app.cad.split.as_ref().expect("split").others[0].viewport;
     assert!(other.bounds.width > 0.0, "the view was told its size");
     assert_eq!(other.camera.width, f64::from(other.bounds.width));
     assert_eq!(other.camera.width, app.viewport.camera.width);

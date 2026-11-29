@@ -288,12 +288,12 @@ impl App {
         if !picked {
             let model = &doc.model;
             let slots = table::in_order(model, self.selection.ids());
-            self.table_insert.objects = slots
+            self.cad.table_insert.objects = slots
                 .into_iter()
                 .filter(|s| !matches!(model.get(*s), Some(kentos_commands::Entity::Table(_))))
                 .filter_map(|s| model.uid(s))
                 .collect();
-            self.table_insert.style = self.memory.text_style.map(|id| id.to_string());
+            self.cad.table_insert.style = self.memory.text_style.map(|id| id.to_string());
             // The cells' height: typed in this drawing, else the project's Tablo height (docs/adr/0205 §2).
             let mm = self
                 .memory
@@ -304,7 +304,7 @@ impl App {
                         .settings()
                         .annotation_mm(kentos_commands::AnnotationKind::Table)
                 });
-            self.table_insert.height_mm = kentos_processing::text::js_number(mm);
+            self.cad.table_insert.height_mm = kentos_processing::text::js_number(mm);
         }
         self.show(&WINDOW);
     }
@@ -314,7 +314,8 @@ impl App {
         let Some(doc) = &self.document else {
             return Vec::new();
         };
-        self.table_insert
+        self.cad
+            .table_insert
             .objects
             .iter()
             .filter_map(|u| doc.model.slot_of(*u))
@@ -322,7 +323,7 @@ impl App {
     }
 
     fn table_cells_now(&self) -> Now {
-        let w = &self.table_insert;
+        let w = &self.cad.table_insert;
         let Some(doc) = &self.document else {
             return Now::Why(Kind::Info, "Açık çizim yok.".to_owned());
         };
@@ -394,7 +395,7 @@ impl App {
     /// Tablo ekle's look: the chosen style's face and fixed height, else the
     /// paper height; lines and frame at the plot scale (the web's `lookOf`).
     fn table_look(&self) -> Option<Look> {
-        let w = &self.table_insert;
+        let w = &self.cad.table_insert;
         let doc = self.document.as_ref()?;
         let settings = doc.model.settings();
         let scale = settings.plot_scale;
@@ -427,7 +428,7 @@ impl App {
     }
 
     pub(crate) fn table_insert_event(&mut self, event: Event) -> Task<Message> {
-        let w = &mut self.table_insert;
+        let w = &mut self.cad.table_insert;
         match event {
             Event::Source(s) => w.source = s,
             Event::Rows(t) => w.rows = t,
@@ -440,7 +441,7 @@ impl App {
                         .heights
                         .set(kentos_commands::AnnotationKind::Table, Some(mm));
                 }
-                self.table_insert.height_mm = t;
+                self.cad.table_insert.height_mm = t;
             }
             Event::Lines(l) => w.lines = l,
             Event::Frame(on) => w.frame = on,
@@ -487,10 +488,10 @@ impl App {
         let Some(doc) = &self.document else {
             return;
         };
-        let kinds = self.table_insert.source.kinds();
+        let kinds = self.cad.table_insert.source.kinds();
         let now: Vec<Slot> = self.table_objects();
         let _ = doc;
-        self.table_insert.aside = Some(self.selection.ids().to_vec());
+        self.cad.table_insert.aside = Some(self.selection.ids().to_vec());
         self.selection.set(now);
         self.dialog = None;
         self.field = None;
@@ -505,12 +506,12 @@ impl App {
     /// The pick over: the objects kept (Enter) become the schedule's; the
     /// selection and the window come back. False when Tablo ekle was not picking.
     pub(crate) fn table_insert_picked(&mut self, keep: bool) -> bool {
-        let Some(before) = self.table_insert.aside.take() else {
+        let Some(before) = self.cad.table_insert.aside.take() else {
             return false;
         };
         if keep && let Some(doc) = &self.document {
             let slots = table::in_order(&doc.model, self.selection.ids());
-            self.table_insert.objects =
+            self.cad.table_insert.objects =
                 slots.into_iter().filter_map(|s| doc.model.uid(s)).collect();
         }
         self.selection.set(before);
@@ -535,6 +536,7 @@ impl App {
             source.map(|s| *s),
         );
         self.memory.text_style = self
+            .cad
             .table_insert
             .style
             .as_deref()
@@ -550,7 +552,7 @@ impl App {
     }
 
     pub(crate) fn table_insert_view(&self) -> Element<'_, Message> {
-        let w = &self.table_insert;
+        let w = &self.cad.table_insert;
         let Some(doc) = &self.document else {
             return label::body("").into();
         };
@@ -927,7 +929,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        let w = &self.table_insert;
+        let w = &self.cad.table_insert;
         Ok(match control {
             Control::Press(PLACE) => Some(msg(Event::Place)),
             Control::Press(CANCEL) => Some(msg(Event::Close)),

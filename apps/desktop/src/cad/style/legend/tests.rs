@@ -15,12 +15,12 @@ fn lg(app: &mut App, e: Event) {
 }
 
 fn window(app: &App) -> &super::LegendWindow {
-    app.styles.legend.as_ref().expect("the window is open")
+    app.cad.styles.legend.as_ref().expect("the window is open")
 }
 
 fn groups(app: &App) -> Vec<LegendGroup> {
     let doc = &app.document.as_ref().expect("open").model;
-    window(app).groups(doc, &app.styles.library).to_vec()
+    window(app).groups(doc, &app.cad.styles.library).to_vec()
 }
 
 #[test]
@@ -67,7 +67,7 @@ fn lists_the_drawing_s_layers_and_leaves_them_out() {
     // Esc closes it.
     app.close_dialog();
     assert_eq!(app.dialog, None);
-    assert!(app.styles.legend.is_none());
+    assert!(app.cad.styles.legend.is_none());
 }
 
 #[test]
@@ -125,8 +125,8 @@ fn the_picture_is_the_layout_s_on_white_paper() {
             .collect(),
         scales: vec![None; 2],
         layout,
-        library: app.styles.library.clone(),
-        images: app.styles.images.clone(),
+        library: app.cad.styles.library.clone(),
+        images: app.cad.styles.images.clone(),
     };
     let bytes = png(&sheet).expect("a picture");
     let decoder = png::Decoder::new(std::io::Cursor::new(bytes));

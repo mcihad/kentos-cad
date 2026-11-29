@@ -103,7 +103,7 @@ pub(crate) fn words(found: &DrawingInspected, again: bool) -> String {
 impl App {
     /// After a drawing opened: the check, when asked for and the drawing is a CAD one.
     pub(crate) fn open_health_check(&mut self) -> Task<Message> {
-        let opening = &mut self.cad_inspection.opening;
+        let opening = &mut self.cad.cad_inspection.opening;
         opening.cancel.store(true, Ordering::Relaxed);
         opening.token = opening.token.wrapping_add(1);
         if !self.settings.bool("appearance.openHealthCheck") || !self.cad_axes() {
@@ -117,16 +117,16 @@ impl App {
         let key = doc.path.as_deref().and_then(|p| key(p, revision.clone()));
         if let Some(found) = key
             .as_ref()
-            .and_then(|k| self.cad_inspection.opening.kept.get(k))
+            .and_then(|k| self.cad.cad_inspection.opening.kept.get(k))
             .cloned()
         {
             self.output(words(&found, true));
-            self.cad_inspection.adopt(session, generation, found);
+            self.cad.cad_inspection.adopt(session, generation, found);
             return Task::none();
         }
         let model = doc.model.clone();
         let input = input(revision);
-        let opening = &mut self.cad_inspection.opening;
+        let opening = &mut self.cad.cad_inspection.opening;
         opening.cancel = Arc::new(AtomicBool::new(false));
         let (token, cancel) = (opening.token, Arc::clone(&opening.cancel));
         crate::db_connections::off_thread(
@@ -164,20 +164,20 @@ impl App {
             .document
             .as_ref()
             .is_some_and(|d| d.session == session && d.model.generation() == generation);
-        if token != self.cad_inspection.opening.token || !current {
+        if token != self.cad.cad_inspection.opening.token || !current {
             return Task::none();
         }
         match answer {
             CommandResult::Completed { output, .. } => {
                 self.output(words(&output, false));
                 if let Some(key) = key {
-                    let kept = &mut self.cad_inspection.opening.kept;
+                    let kept = &mut self.cad.cad_inspection.opening.kept;
                     if kept.len() >= KEPT {
                         kept.clear();
                     }
                     kept.insert(key, output.clone());
                 }
-                self.cad_inspection.adopt(session, generation, output);
+                self.cad.cad_inspection.adopt(session, generation, output);
             }
             CommandResult::Failed { error } | CommandResult::Conflict { error } => {
                 self.output(format!(
@@ -355,6 +355,7 @@ mod tests {
             .to_string();
         drive(&mut app, task);
         let found = app
+            .cad
             .cad_inspection
             .result()
             .expect("the panel has the answer");
@@ -378,7 +379,7 @@ mod tests {
         // One line only, the kept answer's: a check that ran would have said a third.
         assert_eq!(said(&app).len(), 2, "{:?}", said(&app));
         assert_eq!(
-            app.cad_inspection.result().map(|r| r.findings.len()),
+            app.cad.cad_inspection.result().map(|r| r.findings.len()),
             Some(1)
         );
         assert!(
@@ -413,7 +414,7 @@ mod tests {
         ))))));
         drive(&mut app, task);
         assert!(said(&app).is_empty());
-        assert!(app.cad_inspection.result().is_none());
+        assert!(app.cad.cad_inspection.result().is_none());
     }
 
     #[test]

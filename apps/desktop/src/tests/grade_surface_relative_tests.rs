@@ -42,7 +42,7 @@ fn kot_farki_and_aralik_write_the_range_over_the_surface() {
     let mut app = ranged();
     assert_eq!(app.dialog, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)));
     let plan = app
-        .terrain_work
+        .cad.terrain_work
         .grade
         .draped
         .clone()
@@ -92,7 +92,7 @@ fn island() -> App {
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Pick)));
     assert!(app.grade_picked(near(85.0, 35.0)));
     assert_eq!(
-        (app.terrain_work.grade.ring, app.terrain_work.grade.from),
+        (app.cad.terrain_work.grade.ring, app.cad.terrain_work.grade.from),
         ((1, 1), 2.0),
         "the hole of the second part, its second vertex"
     );
@@ -106,11 +106,11 @@ fn island() -> App {
 fn the_range_lies_on_the_ring_its_first_click_is_nearest() {
     let mut app = island();
     assert_eq!(
-        (app.dialog, app.terrain_work.grade.to),
+        (app.dialog, app.cad.terrain_work.grade.to),
         (Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)), 4.0)
     );
     let plan = app
-        .terrain_work
+        .cad.terrain_work
         .grade
         .draped
         .clone()

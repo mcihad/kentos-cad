@@ -664,7 +664,7 @@ mod tests {
         let _ = app.update(Message::ActiveLevel(Some("zemin".into())));
         let _ = app.update(Message::Run("view.levels.all"));
         let _ = app.view();
-        let all = app.label_spots.key().expect("placed");
+        let all = app.cad.label_spots.key().expect("placed");
         assert!(!dashed(&app), "Bütün katlar: whole");
         let _ = app.update(Message::LevelView(LevelView::Active));
         assert!(dashed(&app), "Zemin kat alone: its eaves dashed");
@@ -678,7 +678,7 @@ mod tests {
         );
         let _ = app.view();
         assert_ne!(
-            app.label_spots.key(),
+            app.cad.label_spots.key(),
             Some(all),
             "the words placed again for the view"
         );

@@ -137,11 +137,11 @@ impl App {
     /// A picked file: a picture comes in as an image of Kitaplığım, a .kstil is offered for import.
     pub(super) fn take_file(&mut self, name: &str, bytes: &[u8]) {
         match raster_asset(name, bytes) {
-            Some(Ok(asset)) => match self.styles.library.add(Source::User, asset) {
+            Some(Ok(asset)) => match self.cad.styles.library.add(Source::User, asset) {
                 Ok(item) => {
                     self.library_changed(Source::User);
-                    let lib = &self.styles.library;
-                    if let Some(m) = &mut self.styles.manager {
+                    let lib = &self.cad.styles.library;
+                    if let Some(m) = &mut self.cad.styles.manager {
                         m.at = (
                             Source::User,
                             item.path().into_iter().map(str::to_owned).collect(),
@@ -166,7 +166,7 @@ impl App {
 
     /// A .kstil text read and checked: the import panel, or why it cannot be taken in.
     pub(crate) fn offer_import(&mut self, name: &str, text: &str, clipboard: bool) {
-        let Some(m) = &mut self.styles.manager else {
+        let Some(m) = &mut self.cad.styles.manager else {
             return;
         };
         match parse_style_file(text) {
@@ -207,7 +207,7 @@ impl App {
     pub(super) fn export_items(&mut self, ids: &[String], name: &str) -> Task<Message> {
         self.commit_fields();
         let refs: Vec<&str> = ids.iter().map(String::as_str).collect();
-        let file = export_styles(&self.styles.library, &refs);
+        let file = export_styles(&self.cad.styles.library, &refs);
         let n = file["items"].as_array().map_or(0, Vec::len);
         let text = serde_json::to_string_pretty(&file).unwrap_or_default();
         let suggested = format!("{}.kstil", file_slug(name));
@@ -242,7 +242,7 @@ impl App {
     pub(super) fn export_to_clipboard(&mut self, ids: &[String]) -> Task<Message> {
         self.commit_fields();
         let refs: Vec<&str> = ids.iter().map(String::as_str).collect();
-        let file = export_styles(&self.styles.library, &refs);
+        let file = export_styles(&self.cad.styles.library, &refs);
         let n = file["items"].as_array().map_or(0, Vec::len);
         self.manager_say(
             format!("{n} öğe panoya kopyalandı: bir iletiye yapıştırıp paylaşabilirsiniz; alan kişi “İçe aktar → Panodan yapıştır” der."),

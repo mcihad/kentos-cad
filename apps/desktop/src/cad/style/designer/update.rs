@@ -30,7 +30,7 @@ impl App {
     /// symbol of a kind, over the window that opened it (`openSymbolDesigner`).
     pub(crate) fn open_designer(&mut self, o: Opening) {
         let draft = match &o.id {
-            Some(id) => match self.styles.library.get(id) {
+            Some(id) => match self.cad.styles.library.get(id) {
                 Some((item, source)) if item.kind() == ItemKind::Symbol && source.editable() => {
                     Draft {
                         name: item.name().to_owned(),
@@ -47,6 +47,7 @@ impl App {
         };
         let source = match &o.id {
             Some(id) => self
+                .cad
                 .styles
                 .library
                 .get(id)
@@ -54,7 +55,7 @@ impl App {
             None => o.source,
         };
         let target = Target::Library { id: o.id, source };
-        self.styles.designer = Some(Designer::new(target, draft, self.dialog));
+        self.cad.styles.designer = Some(Designer::new(target, draft, self.dialog));
         self.show(&crate::style::designer::SYMBOL_DESIGNER);
     }
 
@@ -72,21 +73,21 @@ impl App {
             symbol,
         };
         let target = Target::Slot { at, class, title };
-        self.styles.designer = Some(Designer::new(target, draft, self.dialog));
+        self.cad.styles.designer = Some(Designer::new(target, draft, self.dialog));
         self.show(&crate::style::designer::SYMBOL_DESIGNER);
     }
 
     /// The window goes; the one under it comes back when it is still there.
     fn close_designer(&mut self) {
-        let under = self.styles.designer.take().and_then(|d| d.under);
+        let under = self.cad.styles.designer.take().and_then(|d| d.under);
         self.dialog = under.filter(|d| {
             let is = |w: &'static dyn crate::dialogs::DialogWindow| {
                 *d == Dialog::Own(crate::dialogs::Shown(w))
             };
             if is(&crate::style::manager::STYLE_MANAGER) {
-                self.styles.manager.is_some()
+                self.cad.styles.manager.is_some()
             } else if is(&crate::style::layer_style::LAYER_STYLE) {
-                self.styles.layer_style.is_some()
+                self.cad.styles.layer_style.is_some()
             } else {
                 true
             }
@@ -97,7 +98,7 @@ impl App {
     /// answered “stay”; changes are asked about; else the window closes.
     /// Sets the dialog itself (`close_dialog` has taken it).
     pub(crate) fn designer_close_request(&mut self) {
-        let Some(d) = &mut self.styles.designer else {
+        let Some(d) = &mut self.cad.styles.designer else {
             return;
         };
         if d.asking {
@@ -117,7 +118,7 @@ impl App {
     /// Ctrl+↑ and Ctrl+↓ move it, Ctrl+D copies it, Delete removes it.
     pub(crate) fn designer_key(&mut self, press: &crate::keys::KeyPress) -> Option<Task<Message>> {
         use iced::keyboard::key::Named;
-        let d = self.styles.designer.as_ref()?;
+        let d = self.cad.styles.designer.as_ref()?;
         if d.asking {
             return None;
         }
@@ -150,7 +151,7 @@ impl App {
     }
 
     pub(crate) fn designer_event(&mut self, event: Event) -> Task<Message> {
-        let Some(d) = &mut self.styles.designer else {
+        let Some(d) = &mut self.cad.styles.designer else {
             return Task::none();
         };
         match event {
@@ -336,7 +337,7 @@ impl App {
     /// project's part into the drawing), or handed back to its layer style.
     /// Whether it was.
     fn save_design(&mut self) -> bool {
-        let Some(d) = &mut self.styles.designer else {
+        let Some(d) = &mut self.cad.styles.designer else {
             return false;
         };
         let issues = validate_symbol(&d.draft.symbol, "sembol");
@@ -349,7 +350,7 @@ impl App {
         let (id, source) = match d.target.clone() {
             Target::Slot { at, class, .. } => {
                 d.saved = d.draft.clone();
-                if let Some(window) = &mut self.styles.layer_style {
+                if let Some(window) = &mut self.cad.styles.layer_style {
                     window.put_symbol(&at, class, Some(symbol));
                 }
                 self.toast_saved(
@@ -373,20 +374,24 @@ impl App {
                 patch.insert("name".into(), Value::from(name.clone()));
                 patch.insert("path".into(), json!(path));
                 patch.insert("symbol".into(), symbol);
-                self.styles.library.update(id, &patch).map(|_| id.clone())
+                self.cad
+                    .styles
+                    .library
+                    .update(id, &patch)
+                    .map(|_| id.clone())
             }
             None => {
                 let new = new_item_id(if source == Source::Project { "p" } else { "u" });
                 let item = json!({
                     "kind": "symbol", "id": new, "name": name, "path": path, "symbol": symbol,
                 });
-                self.styles.library.add(source, item).map(|_| new)
+                self.cad.styles.library.add(source, item).map(|_| new)
             }
         };
         match written {
             Ok(saved) => {
                 self.library_changed(source);
-                if let Some(d) = &mut self.styles.designer {
+                if let Some(d) = &mut self.cad.styles.designer {
                     d.target = Target::Library {
                         id: Some(saved.clone()),
                         source,
@@ -411,7 +416,7 @@ impl App {
 
     /// The designer's footer says it.
     fn designer_say(&mut self, text: impl Into<String>, warn: bool) {
-        if let Some(d) = &mut self.styles.designer {
+        if let Some(d) = &mut self.cad.styles.designer {
             d.say(text, warn);
         }
     }
@@ -439,10 +444,10 @@ impl App {
                 svg_asset(stem, &["Çizimlerim".to_owned()], &clean, &new_item_id("a"))
             }
         };
-        match self.styles.library.add(Source::User, asset) {
+        match self.cad.styles.library.add(Source::User, asset) {
             Ok(item) => {
                 self.library_changed(Source::User);
-                if let Some(d) = &mut self.styles.designer {
+                if let Some(d) = &mut self.cad.styles.designer {
                     d.say(format!("“{}” Kitaplığım'a eklendi.", item.name()), false);
                     let at = d.selected;
                     d.edit(Edit {

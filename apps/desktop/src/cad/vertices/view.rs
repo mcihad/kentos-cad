@@ -94,7 +94,7 @@ impl App {
         };
         let format = Format::of(doc.settings());
         let rows = self.vertex_rows(target.slot);
-        let panel = &self.vertices;
+        let panel = &self.cad.vertices;
         let selected = panel
             .selection_on(target.slot, rows.len())
             .cloned()

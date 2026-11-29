@@ -74,6 +74,7 @@ impl App {
             return Task::none();
         }
         let item = self
+            .cad
             .styles
             .library
             .get(id)
@@ -120,7 +121,7 @@ impl App {
         // A group template's members, from the library: what keeps one from
         // starting is said, and nothing changes.
         let (issue, members) = {
-            let lib = &self.styles.library;
+            let lib = &self.cad.styles.library;
             let find = |mid: &str| {
                 lib.get(mid)
                     .filter(|(item, _)| item.kind() == ItemKind::Template)
@@ -151,7 +152,7 @@ impl App {
         };
         // Another template's run gives way, its colour and weight kept as the
         // ones to give back; its tool's own options come back now.
-        let previous = self.template_work.template.take();
+        let previous = self.cad.template_work.template.take();
         let before = previous
             .as_ref()
             .map_or((self.draft.color, self.draft.line_weight), |run| run.before);
@@ -187,11 +188,11 @@ impl App {
             return Task::none();
         }
         run.runs = self.session.runs();
-        self.template_work.template = Some(run);
+        self.cad.template_work.template = Some(run);
         self.last_template = Some(id.to_owned());
         // The Şablonlar panel's first groups are personal to this device.
         if let Some(key) = self.personal_template_key(id)
-            && let Err(error) = self.template_work.templates_panel.used(&key)
+            && let Err(error) = self.cad.template_work.templates_panel.used(&key)
         {
             self.warn(format!("Şablon geçmişi kaydedilemedi: {error}"));
         }
@@ -223,6 +224,7 @@ impl App {
             return;
         };
         let item = self
+            .cad
             .styles
             .library
             .get(id)
@@ -403,6 +405,7 @@ impl App {
     /// command, the tool done) and gives back what it set.
     pub(crate) fn follow_template(&mut self) {
         if self
+            .cad
             .template_work
             .template
             .as_ref()
@@ -415,7 +418,7 @@ impl App {
     /// Ends a template's run, if one is: the colour, the weight and the
     /// tool's own options it found come back.
     pub(crate) fn release_template(&mut self) {
-        if let Some(run) = self.template_work.template.take() {
+        if let Some(run) = self.cad.template_work.template.take() {
             (self.draft.color, self.draft.line_weight) = run.before;
             self.give_tool_back(&run);
         }
@@ -500,6 +503,7 @@ impl App {
         let mut prompt = self.session.prompt();
         if !self.session.nested() {
             prompt.template = self
+                .cad
                 .template_work
                 .template
                 .as_ref()
@@ -511,7 +515,7 @@ impl App {
     /// The last template's name, for the drawing menu's Yinele.
     pub(crate) fn last_template_name(&self) -> Option<&str> {
         let id = self.last_template.as_deref()?;
-        self.styles.library.get(id).map(|(item, _)| item.name())
+        self.cad.styles.library.get(id).map(|(item, _)| item.name())
     }
 }
 
@@ -650,6 +654,6 @@ mod tests {
             last_said(&app),
             "“Bina” katmanı kilitli; “Kilitli bina” şablonu bu katmana çizer. Kilidi Katmanlar panelinden açın."
         );
-        assert!(app.template_work.template.is_none());
+        assert!(app.cad.template_work.template.is_none());
     }
 }

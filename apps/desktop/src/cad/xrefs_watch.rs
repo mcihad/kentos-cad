@@ -91,7 +91,7 @@ impl App {
                 .blocks()
                 .iter()
                 .any(|b| b.xref.as_ref().is_some_and(|x| !x.unloaded))
-                || self.styles.images.has_files()
+                || self.cad.styles.images.has_files()
         })
     }
 
@@ -107,6 +107,7 @@ impl App {
             .map(Path::to_path_buf);
         let search = doc.model.settings().xref_paths.clone();
         let seen: Vec<(String, Option<(u64, SystemTime)>)> = self
+            .cad
             .styles
             .images
             .files()
@@ -118,7 +119,7 @@ impl App {
             .collect();
         let mut again = Vec::new();
         for (file, now) in seen {
-            if let Some(before) = self.xref_watch.pictures.insert(file.clone(), now)
+            if let Some(before) = self.cad.xref_watch.pictures.insert(file.clone(), now)
                 && before != now
             {
                 again.push(file);
@@ -130,7 +131,7 @@ impl App {
                 let key = format!("file:{file}");
                 let bitmap = crate::pictures::fetch(&key, &doc.model, folder.as_deref());
                 let read = bitmap.is_some();
-                self.styles.images.put_bitmap(key, bitmap);
+                self.cad.styles.images.put_bitmap(key, bitmap);
                 let name = Path::new(&file)
                     .file_name()
                     .map_or_else(|| file.clone(), |n| n.to_string_lossy().into_owned());
@@ -161,7 +162,7 @@ impl App {
 
     /// The drawing just opened: its linked files' state said, its references' files seen.
     pub(crate) fn xrefs_check_opened(&mut self) {
-        self.xref_watch = Watch::default();
+        self.cad.xref_watch = Watch::default();
         let Some(doc) = self.document.as_ref() else {
             return;
         };
@@ -204,10 +205,10 @@ impl App {
             if let (Some(b), Some(found)) = (a.block, &a.found)
                 && let Some(s) = stamp(Path::new(found))
             {
-                self.xref_watch.stamps.insert(b, s);
+                self.cad.xref_watch.stamps.insert(b, s);
             }
             if let (Some(b), Some(now)) = (a.block, &a.current) {
-                self.xref_watch.told.insert(b, now.clone());
+                self.cad.xref_watch.told.insert(b, now.clone());
             }
         }
         if !changed.is_empty() {
@@ -256,7 +257,7 @@ impl App {
                 stamps.insert(b.id, s);
             }
         }
-        self.xref_watch.stamps = stamps;
+        self.cad.xref_watch.stamps = stamps;
     }
 
     /// The references' files looked at: a source that changed since it was told is told by the card.
@@ -279,12 +280,12 @@ impl App {
                 &search,
             );
             let now = found.at.as_deref().and_then(stamp);
-            let before = self.xref_watch.stamps.get(&b.id).copied();
+            let before = self.cad.xref_watch.stamps.get(&b.id).copied();
             if now != before {
                 moved = true;
                 match now {
-                    Some(s) => self.xref_watch.stamps.insert(b.id, s),
-                    None => self.xref_watch.stamps.remove(&b.id),
+                    Some(s) => self.cad.xref_watch.stamps.insert(b.id, s),
+                    None => self.cad.xref_watch.stamps.remove(&b.id),
                 };
             }
         }
@@ -296,7 +297,7 @@ impl App {
             .into_iter()
             .filter(|a| a.state == AssetState::Changed)
             .filter_map(|a| Some((a.block?, a.name, a.current?)))
-            .filter(|(b, _, now)| self.xref_watch.told.get(b) != Some(now))
+            .filter(|(b, _, now)| self.cad.xref_watch.told.get(b) != Some(now))
             .collect();
         if changed.is_empty() {
             return;
@@ -317,7 +318,7 @@ impl App {
         });
         let mut notice = Notice::default();
         for (b, name, now) in changed {
-            self.xref_watch.told.insert(b, now);
+            self.cad.xref_watch.told.insert(b, now);
             notice.names.push(name.clone());
             if let Some(x) = listed
                 .as_ref()
@@ -343,7 +344,7 @@ impl App {
         if self.shows(&crate::xrefs_window::XREFS) {
             self.open_xrefs();
         }
-        self.xref_watch.notice = Some(notice);
+        self.cad.xref_watch.notice = Some(notice);
     }
 
     pub(crate) fn xref_watch_event(&mut self, event: Event) -> Task<Message> {
@@ -351,6 +352,7 @@ impl App {
             Event::Tick => self.xrefs_tick(),
             Event::Reload => {
                 let names = self
+                    .cad
                     .xref_watch
                     .notice
                     .take()
@@ -371,11 +373,12 @@ impl App {
                 if let Some(name) = first {
                     self.open_xrefs();
                     let row = self
+                        .cad
                         .xrefs
                         .listed
                         .as_ref()
                         .and_then(|l| l.iter().position(|x| x.name == name));
-                    self.xrefs.chosen = row.or(self.xrefs.chosen);
+                    self.cad.xrefs.chosen = row.or(self.cad.xrefs.chosen);
                     self.xref_preview(
                         XrefsOperation::Reload { name: name.clone() },
                         format!("Yeniden yükle: {name}"),
@@ -383,10 +386,10 @@ impl App {
                 }
             }
             Event::Open => {
-                self.xref_watch.notice = None;
+                self.cad.xref_watch.notice = None;
                 self.open_xrefs();
             }
-            Event::Close => self.xref_watch.notice = None,
+            Event::Close => self.cad.xref_watch.notice = None,
         }
         Task::none()
     }
@@ -411,7 +414,7 @@ impl App {
     /// Yeniden yükle from the card: the same command as the window's.
     /// The card over the drawing, while a changed source is told.
     pub(crate) fn xref_notice_view(&self) -> Option<Element<'_, Message>> {
-        let n = self.xref_watch.notice.as_ref()?;
+        let n = self.cad.xref_watch.notice.as_ref()?;
         let what = if n.names.len() == 1 {
             format!("“{}” dış başvurusunun kaynağı değişti.", n.names[0])
         } else {

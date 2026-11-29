@@ -238,7 +238,7 @@ fn typed(text: &str) -> Result<Option<f64>, ()> {
 impl App {
     /// A tool of Düzenlemeler: the window steps aside for the pick on the drawing.
     pub(crate) fn start_terrain_edit(&mut self, tool: EditTool) -> Task<Message> {
-        let Some(w) = self.terrain_work.terrain_window.as_mut() else {
+        let Some(w) = self.cad.terrain_work.terrain_window.as_mut() else {
             return Task::none();
         };
         if w.chosen_def().is_none() {
@@ -259,6 +259,7 @@ impl App {
     /// definition and the window opens again; one that cannot be made is said.
     pub(crate) fn terrain_picked(&mut self, p: Option<kentos_interaction::Vec2>) -> bool {
         let Some(tool) = self
+            .cad
             .terrain_work
             .terrain_window
             .as_mut()
@@ -274,7 +275,7 @@ impl App {
         };
         let (Some(doc), Some(w)) = (
             self.document.as_ref(),
-            self.terrain_work.terrain_window.as_ref(),
+            self.cad.terrain_work.terrain_window.as_ref(),
         ) else {
             return true;
         };
@@ -298,7 +299,7 @@ impl App {
         };
         match edit_at(tool, &surface, [p.x, p.y], z) {
             Ok(edit) => {
-                if let Some(w) = self.terrain_work.terrain_window.as_mut() {
+                if let Some(w) = self.cad.terrain_work.terrain_window.as_mut() {
                     w.push_edit(edit);
                 }
                 self.refresh_edit_report();
@@ -317,13 +318,13 @@ impl App {
         let Some(doc) = self.document.as_ref() else {
             return;
         };
-        let Some(w) = self.terrain_work.terrain_window.as_ref() else {
+        let Some(w) = self.cad.terrain_work.terrain_window.as_ref() else {
             return;
         };
         let report = w
             .chosen_def()
             .map(|def| road_terrains::made_of(&doc.model, def).0);
-        if let Some(w) = self.terrain_work.terrain_window.as_mut() {
+        if let Some(w) = self.cad.terrain_work.terrain_window.as_mut() {
             w.edit_report = report;
         }
     }
@@ -357,6 +358,7 @@ impl App {
         });
         // Yüzey yapıştır (docs/adr/3920): a saved surface other than this one, by its name.
         let kept = self
+            .cad
             .terrain_work
             .terrain_window
             .as_ref()
@@ -364,6 +366,7 @@ impl App {
         let others: Vec<&TerrainSurfaceDef> = kept.iter().filter(|k| k.id != def.id).collect();
         let ids: Vec<String> = others.iter().map(|k| k.id.clone()).collect();
         let from = self
+            .cad
             .terrain_work
             .terrain_window
             .as_ref()

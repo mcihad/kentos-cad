@@ -24,7 +24,11 @@ fn renderer_of(app: &App, id: &str) -> Option<Value> {
 }
 
 fn window(app: &App) -> &super::LayerStyleWindow {
-    app.styles.layer_style.as_ref().expect("the window is open")
+    app.cad
+        .styles
+        .layer_style
+        .as_ref()
+        .expect("the window is open")
 }
 
 #[test]
@@ -61,7 +65,7 @@ fn opens_for_a_layer_and_not_for_a_group() {
     assert_eq!(w.status(), None);
     // Esc closes it with nothing written.
     app.close_dialog();
-    assert!(app.styles.layer_style.is_none());
+    assert!(app.cad.styles.layer_style.is_none());
     assert_eq!(renderer_of(&app, "parsel"), None);
 }
 
@@ -98,7 +102,7 @@ fn categories_from_values_are_applied_as_one_undo_step() {
     // Uygula again with nothing changed writes nothing.
     ls(&mut app, Event::Apply);
     ls(&mut app, Event::Done);
-    assert!(app.styles.layer_style.is_none());
+    assert!(app.cad.styles.layer_style.is_none());
     let model = &mut app.document.as_mut().expect("open").model;
     assert_eq!(model.undo().as_deref(), Some("Katman stili"));
     assert!(
@@ -306,7 +310,7 @@ fn closing_with_changes_not_applied_asks_first() {
     ls(&mut app, Event::Open(Some("parsel".into())));
     // Nothing changed: Esc closes at once.
     app.close_dialog();
-    assert!(app.styles.layer_style.is_none());
+    assert!(app.cad.styles.layer_style.is_none());
     assert_eq!(app.dialog, None);
 
     ls(&mut app, Event::Open(Some("parsel".into())));
@@ -333,7 +337,7 @@ fn closing_with_changes_not_applied_asks_first() {
     // Uygulamadan kapat drops the draft.
     ls(&mut app, Event::Close);
     ls(&mut app, Event::Discard);
-    assert!(app.styles.layer_style.is_none());
+    assert!(app.cad.styles.layer_style.is_none());
     assert_eq!(app.dialog, None);
     assert_eq!(renderer_of(&app, "parsel"), None);
 
@@ -342,7 +346,7 @@ fn closing_with_changes_not_applied_asks_first() {
     ls(&mut app, Event::Kind(Kind::Single));
     ls(&mut app, Event::Close);
     ls(&mut app, Event::Done);
-    assert!(app.styles.layer_style.is_none());
+    assert!(app.cad.styles.layer_style.is_none());
     assert_eq!(
         renderer_of(&app, "parsel").map(|r| r["type"].clone()),
         Some(json!("single"))
@@ -452,7 +456,12 @@ fn an_object_its_categorized_style_no_longer_draws_is_said() {
 fn a_line_layer_lists_the_kinds_that_draw_lines_first() {
     let mut app = app_with_drawing();
     ls(&mut app, Event::Open(Some("parsel".into())));
-    let w = app.styles.layer_style.as_mut().expect("the window is open");
+    let w = app
+        .cad
+        .styles
+        .layer_style
+        .as_mut()
+        .expect("the window is open");
     w.geometry = Some(kentos_commands::LayerGeometry::Line);
     let kinds = w.kinds();
     let first_misfit = kinds

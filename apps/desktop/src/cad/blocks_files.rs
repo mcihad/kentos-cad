@@ -285,10 +285,10 @@ impl App {
     /// KentOS's own among them; the drawing is not changed by looking.
     pub(crate) fn blocks_builtin(&mut self) {
         self.show_blocks_panel();
-        self.blocks_panel.library_shown = true;
-        self.blocks_panel.library.at = None;
-        self.blocks_panel.library.open = None;
-        self.blocks_panel.library.builtin = true;
+        self.cad.blocks_panel.library_shown = true;
+        self.cad.blocks_panel.library.at = None;
+        self.cad.blocks_panel.library.open = None;
+        self.cad.blocks_panel.library.builtin = true;
     }
 
     /// KentOS temel blokları › Tanımlarını çizime al: the built-in library's definitions in one undo step, those whose
@@ -397,6 +397,7 @@ impl App {
             _ => None,
         };
         let id = selected.or(self
+            .cad
             .blocks_panel
             .focused
             .filter(|b| doc.model.block(*b).is_some()));

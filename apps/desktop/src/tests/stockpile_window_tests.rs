@@ -32,7 +32,7 @@ fn output(name: &str) -> Value {
 }
 
 fn answer(app: &App) -> TerrainsStockpiled {
-    app.terrain_work
+    app.cad.terrain_work
         .stockpile
         .answer
         .clone()
@@ -70,10 +70,10 @@ fn the_volume_is_the_shared_case_s() {
         Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Stockpile))
     );
     assert_eq!(
-        app.terrain_work.stockpile.boundary,
+        app.cad.terrain_work.stockpile.boundary,
         cases()["setup"]["uids"][256].as_str().expect("a uid")
     );
-    assert_eq!(app.terrain_work.stockpile.base, Base::Fit);
+    assert_eq!(app.cad.terrain_work.stockpile.base, Base::Fit);
     same(
         &answer(&app),
         &output("Beşgen, köşelere oturan eğimli düzlem (en küçük kareler)"),
@@ -94,9 +94,9 @@ fn the_volume_is_the_shared_case_s() {
         Base::Elevation,
     ))));
     assert!(
-        (app.terrain_work.stockpile.elevation - (low * 100.0).round() / 100.0).abs() < 1e-12,
+        (app.cad.terrain_work.stockpile.elevation - (low * 100.0).round() / 100.0).abs() < 1e-12,
         "{}",
-        app.terrain_work.stockpile.elevation
+        app.cad.terrain_work.stockpile.elevation
     );
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Stockpile(E::Elevation(101.5))));
     same(&answer(&app), &output("Beşgen, verilen kot 101,5"));

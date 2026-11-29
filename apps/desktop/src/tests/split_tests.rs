@@ -52,7 +52,7 @@ fn each_view_shows_its_own_time_and_the_active_ones_is_what_is_picked() {
     let mut app = temporal();
     let latest = app.gis.time.slider.window();
     back(&mut app, false, 9);
-    let ViewTime::Own(m) = app.split.as_ref().expect("split").others[0].viewport.time else {
+    let ViewTime::Own(m) = app.cad.split.as_ref().expect("split").others[0].viewport.time else {
         panic!("the other view has a time of its own");
     };
     let Read::Moment(y2015) = time::read("2015-01-01") else {
@@ -92,7 +92,7 @@ fn each_view_shows_its_own_time_and_the_active_ones_is_what_is_picked() {
     assert!(!app.gis.time.slider.open);
     assert_eq!(app.viewport.time, ViewTime::Follow);
     assert_eq!(
-        app.split.as_ref().expect("split").others[0].viewport.time,
+        app.cad.split.as_ref().expect("split").others[0].viewport.time,
         ViewTime::Follow
     );
     assert_eq!(app.spatial.store().time_window(), None);
@@ -138,7 +138,7 @@ fn the_link_follows_the_centre_or_the_centre_and_the_scale() {
             at: Point::new(250.0, 400.0),
         },
     ));
-    let own_scale = app.split.as_ref().expect("split").others[0]
+    let own_scale = app.cad.split.as_ref().expect("split").others[0]
         .viewport
         .camera
         .scale;
@@ -147,7 +147,7 @@ fn the_link_follows_the_centre_or_the_centre_and_the_scale() {
     let _ = app.update(Message::DialogClosed);
     let (a, b) = (
         app.viewport.camera,
-        app.split.as_ref().expect("split").others[0].viewport.camera,
+        app.cad.split.as_ref().expect("split").others[0].viewport.camera,
     );
     assert_eq!(b.center, a.center, "the centre followed");
     assert_eq!(b.scale, own_scale, "the scale stayed its own");
@@ -155,16 +155,16 @@ fn the_link_follows_the_centre_or_the_centre_and_the_scale() {
     let _ = app.update(Message::Split(Event::Link(Link::CentreScale)));
     let (a, b) = (
         app.viewport.camera,
-        app.split.as_ref().expect("split").others[0].viewport.camera,
+        app.cad.split.as_ref().expect("split").others[0].viewport.camera,
     );
     assert_eq!((b.center, b.scale, b.twist), (a.center, a.scale, a.twist));
     // Nothing: the other view stays where it is.
     let _ = app.update(Message::Split(Event::Link(Link::Off)));
-    let before = app.split.as_ref().expect("split").others[0].viewport.camera;
+    let before = app.cad.split.as_ref().expect("split").others[0].viewport.camera;
     app.viewport.camera.zoom_at(1.5, 50.0, 50.0);
     let _ = app.update(Message::DialogClosed);
     assert_eq!(
-        app.split.as_ref().expect("split").others[0].viewport.camera,
+        app.cad.split.as_ref().expect("split").others[0].viewport.camera,
         before
     );
     // The scale each view says is the camera's.
@@ -226,7 +226,7 @@ fn the_other_view_shows_the_history_read_only_with_what_changed_marked() {
     // Two steps back: the parcel is there, the line not yet moved: the parcel is removed since, the line changed.
     let _ = app.update(Message::Split(Event::Source(0, Source::History(2))));
     let revision_view = app
-        .split
+        .cad.split
         .as_ref()
         .and_then(|s| s.others[0].revision.as_ref())
         .expect("a revision");
@@ -249,30 +249,30 @@ fn the_other_view_shows_the_history_read_only_with_what_changed_marked() {
     // One step back: the parcel is there, the line already moved: only the parcel differs.
     let _ = app.update(Message::Split(Event::Source(0, Source::History(1))));
     let c = app
-        .split
+        .cad.split
         .as_ref()
         .and_then(|s| s.others[0].revision.as_ref())
         .expect("a revision")
         .counts;
     assert_eq!((c.changed, c.removed, c.same), (0, 1, 1));
     // Read only: a press on the revision does not make it the active view.
-    let left = app.split.as_ref().expect("split").active_at == 1;
+    let left = app.cad.split.as_ref().expect("split").active_at == 1;
     let at = Point::new(300.0, 300.0);
     let _ = app.update(Message::OtherViewport(0, ViewEvent::Pressed(at)));
     let _ = app.update(Message::Viewport(ViewEvent::Released(at)));
-    assert_eq!(app.split.as_ref().expect("split").active_at == 1, left);
+    assert_eq!(app.cad.split.as_ref().expect("split").active_at == 1, left);
     assert!(app.viewport.other.is_none());
     // More steps than the history holds: said, the revision shown stays.
     let _ = app.update(Message::Split(Event::Source(0, Source::History(9))));
     assert!(
-        app.split
+        app.cad.split
             .as_ref()
             .is_some_and(|s| s.others[0].revision.is_some())
     );
     // The open drawing again.
     let _ = app.update(Message::Split(Event::Source(0, Source::Drawing)));
     assert!(
-        app.split
+        app.cad.split
             .as_ref()
             .is_some_and(|s| s.others[0].revision.is_none())
     );
@@ -384,7 +384,7 @@ fn a_file_and_a_downloaded_revision_are_shown_and_compared() {
     let _ = app.update(Message::Opened(Some(Ok(Box::new(open)))));
     app.revision_from_file(0, &revisions("tasindi.kcad"));
     let r = app
-        .split
+        .cad.split
         .as_ref()
         .and_then(|s| s.others[0].revision.as_ref())
         .expect("a revision");
@@ -405,7 +405,7 @@ fn a_file_and_a_downloaded_revision_are_shown_and_compared() {
     app.revision_from_download("Revizyon 3", &temp);
     assert!(!temp.exists(), "read, then removed");
     let r = app
-        .split
+        .cad.split
         .as_ref()
         .and_then(|s| s.others[0].revision.as_ref())
         .expect("a revision");
@@ -424,7 +424,7 @@ fn a_file_and_a_downloaded_revision_are_shown_and_compared() {
     );
     let _ = app.update(Message::DialogClosed);
     let after = app
-        .split
+        .cad.split
         .as_ref()
         .and_then(|s| s.others[0].revision.as_ref())
         .expect("a revision")

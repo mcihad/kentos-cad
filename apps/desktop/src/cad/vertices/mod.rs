@@ -344,13 +344,13 @@ impl App {
             return Rc::default();
         };
         let key = (doc.session, doc.model.generation(), slot);
-        if let Some((known, rows)) = self.vertices.cache.borrow().as_ref()
+        if let Some((known, rows)) = self.cad.vertices.cache.borrow().as_ref()
             && *known == key
         {
             return rows.clone();
         }
         let rows = Rc::new(doc.model.get(slot).map(rows_of).unwrap_or_default());
-        *self.vertices.cache.borrow_mut() = Some((key, rows.clone()));
+        *self.cad.vertices.cache.borrow_mut() = Some((key, rows.clone()));
         rows
     }
 
@@ -399,7 +399,7 @@ impl App {
             return Vec::new();
         };
         let rows = self.vertex_rows(target.slot);
-        let Some(selected) = self.vertices.selection_on(target.slot, rows.len()) else {
+        let Some(selected) = self.cad.vertices.selection_on(target.slot, rows.len()) else {
             return Vec::new();
         };
         rows.iter()
@@ -415,12 +415,12 @@ impl App {
 
     pub(crate) fn vertices_event(&mut self, event: Event) -> Task<Message> {
         let Some(target) = self.vertex_target() else {
-            self.vertices.editing = None;
-            self.vertices.draft = None;
+            self.cad.vertices.editing = None;
+            self.cad.vertices.draft = None;
             return Task::none();
         };
         let rows = self.vertex_rows(target.slot);
-        self.vertices.follow(target.slot, rows.len());
+        self.cad.vertices.follow(target.slot, rows.len());
         let at_of = |i: usize| {
             rows.get(i).map(|r| At {
                 path: r.path,
@@ -429,7 +429,7 @@ impl App {
         };
         match event {
             Event::Press(i) => {
-                let Shown::Row(i) = self.vertices.shown(&rows, i) else {
+                let Shown::Row(i) = self.cad.vertices.shown(&rows, i) else {
                     return Task::none();
                 };
                 let keys: Vec<At> = (0..rows.len()).filter_map(at_of).collect();
@@ -437,30 +437,30 @@ impl App {
                     return Task::none();
                 }
                 // The table takes the keyboard: Delete is its own then.
-                self.vertices.keyboard = true;
+                self.cad.vertices.keyboard = true;
                 self.layers_keyboard = false;
-                self.blocks_panel.keyboard = false;
-                self.template_work.templates_panel.keyboard = false;
+                self.cad.blocks_panel.keyboard = false;
+                self.cad.template_work.templates_panel.keyboard = false;
                 let (ctrl, shift) = (self.modifiers.control(), self.modifiers.shift());
-                let panel = &mut self.vertices;
+                let panel = &mut self.cad.vertices;
                 panel.selected = click_rows(&panel.selected, &keys, i, panel.anchor, ctrl, shift);
                 if !shift {
                     panel.anchor = Some(i);
                 }
             }
             Event::Zoom(i) => {
-                let Shown::Row(i) = self.vertices.shown(&rows, i) else {
+                let Shown::Row(i) = self.cad.vertices.shown(&rows, i) else {
                     return Task::none();
                 };
                 if let (Some(at), Some(row)) = (at_of(i), rows.get(i)) {
-                    self.vertices.selected = BTreeSet::from([at]);
-                    self.vertices.anchor = Some(i);
+                    self.cad.vertices.selected = BTreeSet::from([at]);
+                    self.cad.vertices.anchor = Some(i);
                     let p = row.p;
                     self.navigating(|app| app.viewport.camera.center_on(p));
                 }
             }
             Event::Show => {
-                let selected = &self.vertices.selected;
+                let selected = &self.cad.vertices.selected;
                 let row = rows
                     .iter()
                     .find(|r| {
@@ -478,7 +478,7 @@ impl App {
                 if !target.writes {
                     return Task::none();
                 }
-                return match self.vertices.shown(&rows, i) {
+                return match self.cad.vertices.shown(&rows, i) {
                     Shown::Draft if !matches!(col, Column::Radius | Column::M) => {
                         self.edit_draft(col)
                     }
@@ -499,19 +499,19 @@ impl App {
                     }
                 };
             }
-            Event::Input(text) => self.vertices.text = text,
+            Event::Input(text) => self.cad.vertices.text = text,
             Event::Finish(walk) => return self.finish_vertex(target.slot, &rows, walk),
             Event::Cancel => {
-                if matches!(self.vertices.editing, Some((Cell::Draft, _))) {
-                    self.vertices.draft = None;
+                if matches!(self.cad.vertices.editing, Some((Cell::Draft, _))) {
+                    self.cad.vertices.draft = None;
                 }
-                self.vertices.editing = None;
+                self.cad.vertices.editing = None;
             }
             Event::AddRow => {
                 if !target.writes {
                     return Task::none();
                 }
-                let selected = &self.vertices.selected;
+                let selected = &self.cad.vertices.selected;
                 let after = rows
                     .iter()
                     .rev()
@@ -528,7 +528,7 @@ impl App {
                 }) else {
                     return Task::none();
                 };
-                self.vertices.draft = Some((after, edit::Draft::default()));
+                self.cad.vertices.draft = Some((after, edit::Draft::default()));
                 return self.edit_draft(Column::East);
             }
             Event::Remove => {
@@ -538,7 +538,7 @@ impl App {
                         path: r.path,
                         index: r.index,
                     })
-                    .filter(|a| self.vertices.selected.contains(a))
+                    .filter(|a| self.cad.vertices.selected.contains(a))
                     .collect();
                 if !target.writes || at.is_empty() {
                     return Task::none();
@@ -590,7 +590,7 @@ impl App {
 
     /// The cell edited from now (none: no editor), its text the value's.
     fn edit_vertex(&mut self, to: Option<(At, Column)>, row: &TableRow) -> Task<Message> {
-        self.vertices.editing = to.map(|(at, col)| (Cell::Vertex(at), col));
+        self.cad.vertices.editing = to.map(|(at, col)| (Cell::Vertex(at), col));
         let Some((_, col)) = to else {
             return Task::none();
         };
@@ -599,22 +599,22 @@ impl App {
             .document
             .as_ref()
             .map_or(1.0, |d| d.settings().unit().per_metre());
-        self.vertices.text = cell_text(row, col, per_metre);
+        self.cad.vertices.text = cell_text(row, col, per_metre);
         focus_field()
     }
 
     /// The draft's cell `col` edited, its text as typed.
     fn edit_draft(&mut self, col: Column) -> Task<Message> {
-        let Some((_, d)) = &self.vertices.draft else {
+        let Some((_, d)) = &self.cad.vertices.draft else {
             return Task::none();
         };
-        self.vertices.text = match col {
+        self.cad.vertices.text = match col {
             Column::East => d.east.clone(),
             Column::North => d.north.clone(),
             Column::Z => d.z.clone(),
             Column::M | Column::Radius => return Task::none(),
         };
-        self.vertices.editing = Some((Cell::Draft, col));
+        self.cad.vertices.editing = Some((Cell::Draft, col));
         focus_field()
     }
 
@@ -627,10 +627,10 @@ impl App {
         rows: &[TableRow],
         walk: Option<Walk>,
     ) -> Task<Message> {
-        let Some((cell, col)) = self.vertices.editing else {
+        let Some((cell, col)) = self.cad.vertices.editing else {
             return Task::none();
         };
-        let text = std::mem::take(&mut self.vertices.text);
+        let text = std::mem::take(&mut self.cad.vertices.text);
         let at = match cell {
             Cell::Draft => return self.finish_draft(slot, col, text, walk),
             Cell::Vertex(at) => at,
@@ -641,7 +641,7 @@ impl App {
             .and_then(|d| d.model.get(slot))
             .and_then(kind_of)
         else {
-            self.vertices.editing = None;
+            self.cad.vertices.editing = None;
             return Task::none();
         };
         // Where to go next, by the rows before the write (a vertex's place does not change its row).
@@ -666,13 +666,13 @@ impl App {
         let stay = out.stay;
         self.say_vertex(out);
         if stay && walk.is_some() {
-            self.vertices.editing = Some((cell, col));
-            self.vertices.text = text;
+            self.cad.vertices.editing = Some((cell, col));
+            self.cad.vertices.text = text;
             return focus_field();
         }
         // The rows after the write: the next cell opens with its value as it is now.
         let after = self.vertex_rows(slot);
-        self.vertices.follow(slot, after.len());
+        self.cad.vertices.follow(slot, after.len());
         match next.and_then(|(i, c)| after.get(i).map(|r| (r.clone(), c))) {
             Some((row, c)) => {
                 let at = At {
@@ -682,7 +682,7 @@ impl App {
                 self.edit_vertex(Some((at, c)), &row)
             }
             None => {
-                self.vertices.editing = None;
+                self.cad.vertices.editing = None;
                 Task::none()
             }
         }
@@ -699,8 +699,8 @@ impl App {
         text: String,
         walk: Option<Walk>,
     ) -> Task<Message> {
-        let Some((after, mut d)) = self.vertices.draft.clone() else {
-            self.vertices.editing = None;
+        let Some((after, mut d)) = self.cad.vertices.draft.clone() else {
+            self.cad.vertices.editing = None;
             return Task::none();
         };
         match col {
@@ -709,12 +709,12 @@ impl App {
             Column::Z => d.z = text,
             Column::M | Column::Radius => {}
         }
-        self.vertices.draft = Some((after, d.clone()));
+        self.cad.vertices.draft = Some((after, d.clone()));
         let cells = [Column::East, Column::North, Column::Z];
         let c = cells.iter().position(|&x| x == col).unwrap_or(0);
         match walk {
             None => {
-                self.vertices.editing = None;
+                self.cad.vertices.editing = None;
                 Task::none()
             }
             Some(Walk::Right) => self.edit_draft(cells[(c + 1) % cells.len()]),
@@ -732,8 +732,8 @@ impl App {
                 match next {
                     Some(next) => {
                         let rows = self.vertex_rows(slot);
-                        self.vertices.follow(slot, rows.len());
-                        self.vertices.draft = Some((next, edit::Draft::default()));
+                        self.cad.vertices.follow(slot, rows.len());
+                        self.cad.vertices.draft = Some((next, edit::Draft::default()));
                         self.edit_draft(Column::East)
                     }
                     None => self.edit_draft(col),

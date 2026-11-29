@@ -23,16 +23,25 @@ fn send(app: &mut App, e: Event) {
 }
 
 fn ed(app: &App) -> &SvgEditor {
-    app.styles.svg_editor.as_ref().expect("the editor is open")
+    app.cad
+        .styles
+        .svg_editor
+        .as_ref()
+        .expect("the editor is open")
 }
 
 fn ed_mut(app: &mut App) -> &mut SvgEditor {
-    app.styles.svg_editor.as_mut().expect("the editor is open")
+    app.cad
+        .styles
+        .svg_editor
+        .as_mut()
+        .expect("the editor is open")
 }
 
 /// The user drawing in the library whose name `is`, once the editor that saved it is closed.
 fn user_drawing(app: &App, is: impl Fn(&str) -> bool) -> String {
-    app.styles
+    app.cad
+        .styles
         .library
         .items(Some(Source::User))
         .into_iter()
@@ -45,7 +54,7 @@ fn user_drawing(app: &App, is: impl Fn(&str) -> bool) -> String {
 fn open(name: &str) -> (App, std::path::PathBuf) {
     let mut app = app_with_drawing();
     let dir = scratch(name);
-    assert_eq!(app.styles.open_user_library(&dir), None);
+    assert_eq!(app.cad.styles.open_user_library(&dir), None);
     let _ = app.update(Message::Run("style.svgEditor"));
     assert_eq!(
         app.dialog,
@@ -466,7 +475,10 @@ fn kaydet_writes_the_drawing_to_kitapligim_and_a_system_drawing_as_a_copy() {
     send(&mut app, Event::Name("Daire".into()));
     // Kaydet writes the drawing, closes the editor and says where it went.
     send(&mut app, Event::Save);
-    assert!(app.styles.svg_editor.is_none(), "Kaydet closes the editor");
+    assert!(
+        app.cad.styles.svg_editor.is_none(),
+        "Kaydet closes the editor"
+    );
     let notice = app
         .toasts
         .iter()
@@ -474,7 +486,7 @@ fn kaydet_writes_the_drawing_to_kitapligim_and_a_system_drawing_as_a_copy() {
         .map(|(_, t, _)| t.title().to_owned());
     assert_eq!(notice.as_deref(), Some("“Daire” kaydedildi"));
     let id = user_drawing(&app, |name| name == "Daire");
-    let (item, source) = app.styles.library.get(&id).expect("in the library");
+    let (item, source) = app.cad.styles.library.get(&id).expect("in the library");
     assert_eq!(source, Source::User);
     assert_eq!(item.kind(), ItemKind::Asset);
     assert_eq!(item.name(), "Daire");
@@ -486,6 +498,7 @@ fn kaydet_writes_the_drawing_to_kitapligim_and_a_system_drawing_as_a_copy() {
     );
     // A system drawing opens as its copy and is saved as a new user drawing.
     let system = app
+        .cad
         .styles
         .library
         .items(Some(Source::System))
@@ -503,11 +516,11 @@ fn kaydet_writes_the_drawing_to_kitapligim_and_a_system_drawing_as_a_copy() {
     assert!(!e.original.as_ref().expect("the original").editable);
     ed_mut(&mut app).action(Action::FlipH);
     send(&mut app, Event::Save);
-    assert!(app.styles.svg_editor.is_none());
+    assert!(app.cad.styles.svg_editor.is_none());
     let saved = user_drawing(&app, |name| name.ends_with("(kopya)"));
     assert_ne!(saved, system);
     assert_eq!(
-        app.styles.library.get(&saved).map(|(_, s)| s),
+        app.cad.styles.library.get(&saved).map(|(_, s)| s),
         Some(Source::User)
     );
 }
@@ -529,9 +542,10 @@ fn closing_with_changes_asks_and_the_answer_is_kept() {
         )))
     );
     send(&mut app, Event::SaveAndClose);
-    assert!(app.styles.svg_editor.is_none());
+    assert!(app.cad.styles.svg_editor.is_none());
     assert_eq!(app.dialog, None);
     let saved = app
+        .cad
         .styles
         .library
         .items(Some(Source::User))
@@ -779,7 +793,7 @@ fn document_properties_crop_scale_and_carry_the_guides() {
 #[test]
 fn a_picture_is_traced_into_paths_in_one_step() {
     let (mut app, _dir) = open("izle");
-    let images = app.styles.images.clone();
+    let images = app.cad.styles.images.clone();
     files::reference::load(
         ed_mut(&mut app),
         "ornek.png",
@@ -808,7 +822,7 @@ fn a_picture_is_traced_into_paths_in_one_step() {
 fn stil_yoneticisi_and_the_designer_open_the_editor_and_get_its_drawing() {
     let mut app = app_with_drawing();
     let dir = scratch("acanlar");
-    assert_eq!(app.styles.open_user_library(&dir), None);
+    assert_eq!(app.cad.styles.open_user_library(&dir), None);
     let _ = app.update(Message::Run("style.manager"));
     let _ = app.update(Message::StyleManager(Box::new(
         crate::style::manager::Event::NewDrawing,
@@ -840,13 +854,14 @@ fn stil_yoneticisi_and_the_designer_open_the_editor_and_get_its_drawing() {
         "back to the manager"
     );
     let id = app
+        .cad
         .styles
         .manager
         .as_ref()
         .and_then(|m| m.selected.clone())
         .expect("the saved drawing is shown");
     assert_eq!(
-        app.styles.library.get(&id).map(|(i, _)| i.format()),
+        app.cad.styles.library.get(&id).map(|(i, _)| i.format()),
         Some(Some("svg"))
     );
     // The designer's image field: Yeni çizim… and Kaydet give the field the drawing.
@@ -877,13 +892,13 @@ fn stil_yoneticisi_and_the_designer_open_the_editor_and_get_its_drawing() {
             &crate::style::designer::SYMBOL_DESIGNER
         )))
     );
-    let d = app.styles.designer.as_ref().expect("the designer");
+    let d = app.cad.styles.designer.as_ref().expect("the designer");
     let layer =
         kentos_native_style::designer::layer_at(&d.draft.symbol, d.selected).expect("the layer");
     let drawing = layer["asset"].as_str().expect("the field took the drawing");
     assert_ne!(drawing, id);
     assert_eq!(
-        app.styles.library.get(drawing).map(|(i, _)| i.format()),
+        app.cad.styles.library.get(drawing).map(|(i, _)| i.format()),
         Some(Some("svg"))
     );
 }

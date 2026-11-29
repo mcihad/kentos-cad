@@ -180,7 +180,7 @@ impl DialogWindow for BlockAttributesWindow {
     }
 
     fn closed(&self, app: &mut App) {
-        app.block_attributes = None;
+        app.cad.block_attributes = None;
     }
 }
 
@@ -304,7 +304,7 @@ impl App {
             0.0,
             false,
         );
-        self.block_attributes = Some(Window {
+        self.cad.block_attributes = Some(Window {
             block: id,
             session: doc.session,
             revision: model.revision().to_string(),
@@ -359,7 +359,8 @@ impl App {
 
     /// What the command answers for the rows as they are now.
     fn block_attributes_check(&mut self) {
-        let (Some(w), Some(doc)) = (self.block_attributes.as_mut(), self.document.as_mut()) else {
+        let (Some(w), Some(doc)) = (self.cad.block_attributes.as_mut(), self.document.as_mut())
+        else {
             return;
         };
         w.preview = None;
@@ -413,7 +414,7 @@ impl App {
     }
 
     pub(crate) fn block_attributes_event(&mut self, event: Event) -> Task<Message> {
-        let Some(w) = self.block_attributes.as_mut() else {
+        let Some(w) = self.cad.block_attributes.as_mut() else {
             return Task::none();
         };
         let task = match event {
@@ -471,7 +472,7 @@ impl App {
             }
             Event::Close => {
                 self.dialog = None;
-                self.block_attributes = None;
+                self.cad.block_attributes = None;
                 return Task::none();
             }
         };
@@ -481,7 +482,7 @@ impl App {
 
     /// Sahneden seç: the window goes for a point on the insert, and comes back (blocks_panel.rs).
     fn block_attributes_pick(&mut self, row: usize) {
-        let Some(w) = &self.block_attributes else {
+        let Some(w) = &self.cad.block_attributes else {
             return;
         };
         let Ok(insert) = w.via.clone() else {
@@ -495,7 +496,7 @@ impl App {
     /// The point shown for a row's place, in the definition's coordinates
     /// (none when the pick was left); the window comes back either way.
     pub(crate) fn block_attributes_picked(&mut self, row: usize, local: Option<Vec2>) {
-        let Some(w) = self.block_attributes.as_mut() else {
+        let Some(w) = self.cad.block_attributes.as_mut() else {
             return;
         };
         if let (Some(p), Some(r)) = (local, w.rows.get(row)) {
@@ -507,7 +508,8 @@ impl App {
 
     /// Kaydet: the whole list through `cad.blocks.edit`, when the command lets it.
     fn block_attributes_save(&mut self) {
-        let (Some(w), Some(doc)) = (self.block_attributes.as_mut(), self.document.as_mut()) else {
+        let (Some(w), Some(doc)) = (self.cad.block_attributes.as_mut(), self.document.as_mut())
+        else {
             return;
         };
         if w.answer.is_err() {
@@ -532,7 +534,7 @@ impl App {
                 .unwrap_or_default());
             return;
         }
-        self.block_attributes = None;
+        self.cad.block_attributes = None;
         self.dialog = None;
         for (level, line) in said {
             self.announce(level, line);
@@ -541,7 +543,7 @@ impl App {
 
     /// Blok öznitelikleri (the web's `openBlockAttributesDialog`).
     pub(crate) fn block_attributes_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.block_attributes else {
+        let Some(w) = &self.cad.block_attributes else {
             return text("").into();
         };
         let summary = words::summary(vec![
@@ -636,7 +638,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        let Some(w) = &self.block_attributes else {
+        let Some(w) = &self.cad.block_attributes else {
             return Err("Blok öznitelikleri penceresi açık değil".to_owned());
         };
         /// `N. <rest>`: the row N−1 and the rest.
@@ -769,7 +771,7 @@ mod tests {
     }
 
     fn answer(app: &App) -> Option<Result<(), String>> {
-        app.block_attributes.as_ref().map(|w| w.answer.clone())
+        app.cad.block_attributes.as_ref().map(|w| w.answer.clone())
     }
 
     fn attributes(app: &App, id: BlockId) -> Vec<kentos_commands::AttributeDefinition> {
@@ -794,10 +796,11 @@ mod tests {
         let (mut app, id) = parametric();
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         app.open_block_attributes(id);
-        assert!(!app.block_attributes.as_ref().unwrap().rename_nested);
+        assert!(!app.cad.block_attributes.as_ref().unwrap().rename_nested);
         send(&mut app, Event::Cell(0, super::table::TAG, "ODA".into()));
         assert!(
-            app.block_attributes
+            app.cad
+                .block_attributes
                 .as_ref()
                 .unwrap()
                 .preview
@@ -810,7 +813,7 @@ mod tests {
             .unwrap()
             .unwrap();
         let _ = app.update(event);
-        let w = app.block_attributes.as_ref().unwrap();
+        let w = app.cad.block_attributes.as_ref().unwrap();
         assert!(w.rename_nested);
         assert!(w.preview.as_ref().unwrap().contains("1 tanım içi"));
         assert!(w.preview.as_ref().unwrap().contains("İç içe kapılı giriş"));
@@ -825,7 +828,7 @@ mod tests {
             before
         );
         app.open_block_attributes(id);
-        assert!(!app.block_attributes.as_ref().unwrap().rename_nested);
+        assert!(!app.cad.block_attributes.as_ref().unwrap().rename_nested);
     }
 
     #[test]
@@ -837,7 +840,7 @@ mod tests {
         send(&mut app, Event::Cell(0, super::table::TAG, "O".into()));
         send(&mut app, Event::Cell(0, super::table::TAG, "ODA".into()));
         send(&mut app, Event::Save);
-        assert!(app.block_attributes.is_none());
+        assert!(app.cad.block_attributes.is_none());
         let model = &mut app.document.as_mut().unwrap().model;
         let after = model.to_snapshot_v2();
         assert_eq!(after.entities[0].base().attrs["ODA"], "K-1");
@@ -888,7 +891,7 @@ mod tests {
         assert_eq!(app.dialog_title().as_deref(), Some(ATTRIBUTES_TITLE));
         // Öznitelik ekle: the first row right of the drawing, a Yazı's height (2.5 mm at 1:500).
         send(&mut app, Event::AddRow);
-        let w = app.block_attributes.as_ref().expect("open");
+        let w = app.cad.block_attributes.as_ref().expect("open");
         assert_eq!(w.rows.len(), 1);
         assert_eq!(w.rows[0].cells[super::table::HEIGHT], "1.25");
         // An empty tag is refused under the table; Kaydet does nothing.
@@ -918,7 +921,7 @@ mod tests {
                 .expect("on"),
         );
         assert_eq!(app.dialog, None);
-        assert!(app.block_attributes.is_none());
+        assert!(app.cad.block_attributes.is_none());
         let a = attributes(&app, id);
         assert_eq!(a.len(), 1);
         assert_eq!(
@@ -942,7 +945,7 @@ mod tests {
         assert_eq!(app.dialog, None);
         assert!(app.blocks_picked(Some(kentos_interaction::Vec2::new(487031.25, 4420008.0))));
         assert!(app.shows(&super::WINDOW));
-        let w = app.block_attributes.as_ref().expect("back");
+        let w = app.cad.block_attributes.as_ref().expect("back");
         let cells = &w.rows[0].cells;
         assert_eq!(
             (
@@ -985,16 +988,16 @@ mod tests {
             Event::Cell(0, super::table::VALUE, "new default".into()),
         );
         send(&mut app, Event::AddRow);
-        let w = app.block_attributes.as_ref().unwrap();
+        let w = app.cad.block_attributes.as_ref().unwrap();
         assert!(w.rows.last().unwrap().original_tag.is_none());
         send(&mut app, Event::RemoveRow(1));
         assert_eq!(
-            app.block_attributes.as_ref().unwrap().renames(),
+            app.cad.block_attributes.as_ref().unwrap().renames(),
             std::collections::BTreeMap::from([("NO".into(), "KOD".into())])
         );
         assert_eq!(answer(&app), Some(Ok(())));
         send(&mut app, Event::Save);
-        assert!(app.block_attributes.is_none());
+        assert!(app.cad.block_attributes.is_none());
         let model = &mut app.document.as_mut().unwrap().model;
         for (slot, value) in [(4, "R-1"), (5, "R-2"), (6, "R-3")] {
             let e = model.get(Slot(slot)).unwrap();

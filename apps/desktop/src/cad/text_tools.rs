@@ -322,7 +322,7 @@ impl App {
                 _ => None,
             })
             .is_some_and(|c| !c.is_whitespace());
-        self.text_tools.field = Some(FieldWindow {
+        self.cad.text_tools.field = Some(FieldWindow {
             text: slot,
             from: From::Object,
             object,
@@ -418,7 +418,7 @@ impl App {
             self.warn("Numarala: önce numaralanacak yazıları sırayla seçin.");
             return;
         }
-        self.text_tools.number = Some(NumberWindow {
+        self.cad.text_tools.number = Some(NumberWindow {
             texts,
             start: "1".into(),
             step: "1".into(),
@@ -431,7 +431,7 @@ impl App {
     }
 
     fn number_input(&self) -> Result<TextsEdit, String> {
-        let w = self.text_tools.number.as_ref().ok_or("")?;
+        let w = self.cad.text_tools.number.as_ref().ok_or("")?;
         let whole = |t: &str, what: &str| {
             t.trim()
                 .parse::<i64>()
@@ -465,7 +465,7 @@ impl App {
         };
         match texts_check::answer(&doc.model, &TextsCheck { uids }) {
             CommandResult::Completed { output, .. } => {
-                self.text_tools.check = Some(output);
+                self.cad.text_tools.check = Some(output);
                 self.show(&TEXT_CHECK);
             }
             CommandResult::Failed { error } => self.warn(error.message),
@@ -475,7 +475,7 @@ impl App {
 
     /// Alan ekle's object picked on the drawing (or none: Esc): the window comes back. False when it was not picking.
     pub(crate) fn text_tools_picked(&mut self, keep: bool) -> bool {
-        let Some(w) = self.text_tools.field.as_mut() else {
+        let Some(w) = self.cad.text_tools.field.as_mut() else {
             return false;
         };
         let Some(before) = w.picking.take() else {
@@ -490,7 +490,7 @@ impl App {
     }
 
     pub(crate) fn text_tools_event(&mut self, event: Event) -> Task<Message> {
-        if let Some(w) = self.text_tools.field.as_mut() {
+        if let Some(w) = self.cad.text_tools.field.as_mut() {
             match &event {
                 Event::From(f) => {
                     w.from = *f;
@@ -510,7 +510,7 @@ impl App {
                 _ => {}
             }
         }
-        if let Some(w) = self.text_tools.number.as_mut() {
+        if let Some(w) = self.cad.text_tools.number.as_mut() {
             match &event {
                 Event::Start(t) => w.start.clone_from(t),
                 Event::Step(t) => w.step.clone_from(t),
@@ -523,8 +523,14 @@ impl App {
         }
         match event {
             Event::Pick => {
-                let before = vec![self.text_tools.field.as_ref().map_or(Slot(0), |w| w.text)];
-                if let Some(w) = self.text_tools.field.as_mut() {
+                let before = vec![
+                    self.cad
+                        .text_tools
+                        .field
+                        .as_ref()
+                        .map_or(Slot(0), |w| w.text),
+                ];
+                if let Some(w) = self.cad.text_tools.field.as_mut() {
                     w.picking = Some(before);
                 }
                 self.dialog = None;
@@ -538,7 +544,7 @@ impl App {
                 self.with_tool(|s, cx| s.activate(cx));
             }
             Event::Insert => {
-                let input = self.text_tools.field.as_ref().map(|w| w.input(self));
+                let input = self.cad.text_tools.field.as_ref().map(|w| w.input(self));
                 match input {
                     Some(Ok(input)) => {
                         let Some(doc) = self.document.as_mut() else {
@@ -548,7 +554,7 @@ impl App {
                             fields_edit::execute(&mut ExecutionContext::new(&mut doc.model), input);
                         if answered(self, &result) {
                             self.say(Level::Success, "Alan eklendi.");
-                            self.text_tools.field = None;
+                            self.cad.text_tools.field = None;
                             self.dialog = None;
                         }
                     }
@@ -561,12 +567,17 @@ impl App {
                     let Some(doc) = self.document.as_mut() else {
                         return Task::none();
                     };
-                    let n = self.text_tools.number.as_ref().map_or(0, |w| w.texts.len());
+                    let n = self
+                        .cad
+                        .text_tools
+                        .number
+                        .as_ref()
+                        .map_or(0, |w| w.texts.len());
                     let result =
                         texts_edit::execute(&mut ExecutionContext::new(&mut doc.model), input);
                     if answered(self, &result) {
                         self.say(Level::Success, format!("{n} yazı numaralandı."));
-                        self.text_tools.number = None;
+                        self.cad.text_tools.number = None;
                         self.dialog = None;
                     }
                 }
@@ -592,7 +603,7 @@ impl App {
                 }
             }
             Event::Close => {
-                self.text_tools = TextTools::default();
+                self.cad.text_tools = TextTools::default();
                 self.dialog = None;
             }
             _ => {}
@@ -601,7 +612,7 @@ impl App {
     }
 
     pub(crate) fn field_insert_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.text_tools.field else {
+        let Some(w) = &self.cad.text_tools.field else {
             return label::caption("").into();
         };
         let input =
@@ -758,7 +769,7 @@ impl App {
     }
 
     pub(crate) fn text_number_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.text_tools.number else {
+        let Some(w) = &self.cad.text_tools.number else {
             return label::caption("").into();
         };
         let input =
@@ -855,7 +866,7 @@ impl App {
     }
 
     pub(crate) fn text_check_view(&self) -> Element<'_, Message> {
-        let Some(found) = &self.text_tools.check else {
+        let Some(found) = &self.cad.text_tools.check else {
             return label::caption("").into();
         };
         let doc = self.document.as_ref();

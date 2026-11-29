@@ -57,7 +57,7 @@ fn split_on_walls() -> App {
 }
 
 fn other(app: &mut App) -> &mut Viewport {
-    &mut app.split.as_mut().expect("split").others[0].viewport
+    &mut app.cad.split.as_mut().expect("split").others[0].viewport
 }
 
 /// What a view's styled scene fills its walls with: the body's solid fills (the schematic look) and the brick's
@@ -66,10 +66,10 @@ fn fills(app: &mut App, view: Option<usize>) -> (usize, usize) {
     let doc = app.document.as_ref().expect("a drawing");
     app.spatial.sync(&doc.model);
     let palette = crate::viewport::palette(app.canvas());
-    let styling = app.styles.styling(&app.spatial, &app.settings);
+    let styling = app.cad.styles.styling(&app.spatial, &app.settings);
     let viewport = match view {
         None => &app.viewport,
-        Some(i) => &app.split.as_ref().expect("split").others[i].viewport,
+        Some(i) => &app.cad.split.as_ref().expect("split").others[i].viewport,
     };
     let scene = viewport.styled_scene(doc, &palette, styling);
     let (mut solid, mut hatch) = (0, 0);
@@ -133,7 +133,7 @@ fn each_view_draws_the_walls_at_its_own_cameras_detail() {
 
     // One view again: it draws the store's.
     let _ = app.update(Message::Run("view.split"));
-    assert!(app.split.is_none());
+    assert!(app.cad.split.is_none());
     assert_eq!(app.viewport.wall_view, None);
     assert_eq!(app.spatial.store().wall_view().detail, Detail::Detailed);
 }
@@ -202,7 +202,7 @@ fn a_compared_view_draws_the_active_views_detail() {
         Some(Detail::Schematic)
     );
     let _ = app.update(Message::Run("view.swipe"));
-    assert!(app.split.as_ref().is_some_and(|s| s.swipe.is_some()));
+    assert!(app.cad.split.as_ref().is_some_and(|s| s.swipe.is_some()));
     // The other view now stands at the active one's scale: the active view's detail.
     let store = app.spatial.store().wall_view();
     assert_eq!(store.detail, Detail::Detailed);

@@ -276,7 +276,7 @@ impl App {
     /// Stable key for a template in its source. A project template is scoped
     /// to the persistent drawing id, even when the file moves on disk.
     pub(crate) fn personal_template_key(&self, id: &str) -> Option<String> {
-        let (item, source) = self.styles.library.get(id)?;
+        let (item, source) = self.cad.styles.library.get(id)?;
         if item.kind() != ItemKind::Template {
             return None;
         }
@@ -301,7 +301,7 @@ impl App {
         } else if let Some(rest) = key.strip_prefix("project:") {
             rest.split_once(':')?.1
         } else {
-            let (item, source) = self.styles.library.get(key)?;
+            let (item, source) = self.cad.styles.library.get(key)?;
             return (source != Source::Project && item.kind() == ItemKind::Template).then_some(key);
         };
         (self.personal_template_key(id).as_deref() == Some(key)).then_some(id)
@@ -311,8 +311,8 @@ impl App {
     /// searched, then the groups the library's list gives, each followed by
     /// its templates when it is open.
     fn template_lines(&self) -> Vec<Line> {
-        let lib = &self.styles.library;
-        let state = &self.template_work.templates_panel;
+        let lib = &self.cad.styles.library;
+        let state = &self.cad.template_work.templates_panel;
         let mut lines = Vec::new();
         let mut push = |key: String, label: String, ids: Vec<String>| {
             let open = !state.closed.contains(&key);
@@ -386,8 +386,8 @@ impl App {
     pub(crate) fn templates_panel_event(&mut self, event: Event) -> Task<Message> {
         match event {
             Event::Search(text) => {
-                self.template_work.templates_panel.query = text;
-                self.template_work.templates_panel.keyboard = false;
+                self.cad.template_work.templates_panel.query = text;
+                self.cad.template_work.templates_panel.keyboard = false;
             }
             Event::Down => {
                 let first = self.template_lines().into_iter().find_map(|l| match l {
@@ -395,17 +395,17 @@ impl App {
                     Line::Group { .. } => None,
                 });
                 if let Some(key) = first {
-                    self.template_work.templates_panel.focused = Some(key);
-                    self.template_work.templates_panel.keyboard = true;
+                    self.cad.template_work.templates_panel.focused = Some(key);
+                    self.cad.template_work.templates_panel.keyboard = true;
                     self.layers_keyboard = false;
-                    self.blocks_panel.keyboard = false;
-                    self.vertices.keyboard = false;
+                    self.cad.blocks_panel.keyboard = false;
+                    self.cad.vertices.keyboard = false;
                     return crate::input::release_keyboard();
                 }
             }
             Event::Toggle(key) => {
-                if !self.template_work.templates_panel.closed.remove(&key) {
-                    self.template_work.templates_panel.closed.insert(key);
+                if !self.cad.template_work.templates_panel.closed.remove(&key) {
+                    self.cad.template_work.templates_panel.closed.insert(key);
                 }
             }
             Event::Draw(id) => return self.template_pressed(&id),
@@ -418,7 +418,7 @@ impl App {
             Event::ToolFromLast => self.tool_from_last_call(),
             Event::Favorite(id) => {
                 if let Some(key) = self.personal_template_key(&id)
-                    && let Err(error) = self.template_work.templates_panel.personal.toggle(&key)
+                    && let Err(error) = self.cad.template_work.templates_panel.personal.toggle(&key)
                 {
                     self.warn(format!("Şablon favorileri kaydedilemedi: {error}"));
                 }
@@ -429,7 +429,7 @@ impl App {
 
     /// A template's row pressed, or Enter on it: the drawing takes the keys.
     fn template_pressed(&mut self, id: &str) -> Task<Message> {
-        self.template_work.templates_panel.keyboard = false;
+        self.cad.template_work.templates_panel.keyboard = false;
         let task = self.draw_template(id);
         if self.session.is_running() {
             return Task::batch([task, crate::input::release_keyboard()]);
@@ -443,11 +443,12 @@ impl App {
                 .warn("Açık çizim yok: proje kitaplığına ancak bir çizim açıkken kopyalanır.");
         }
         let name = self
+            .cad
             .styles
             .library
             .get(id)
             .map_or_else(String::new, |(i, _)| i.name().to_owned());
-        match self.styles.library.copy(id, to, None, None) {
+        match self.cad.styles.library.copy(id, to, None, None) {
             Ok(_) => {
                 self.library_changed(to);
                 let whose = if to == Source::User {
@@ -463,14 +464,15 @@ impl App {
 
     /// Sil (and Delete on a row): asked first, the library keeping no undo.
     fn ask_remove_template(&mut self, id: &str) {
-        let Some((item, source)) = self.styles.library.get(id) else {
+        let Some((item, source)) = self.cad.styles.library.get(id) else {
             return;
         };
         if !source.editable() {
             return self
                 .warn("Sistem şablonu silinmez; kopyasını Kitaplığım’a alıp onu düzenleyin.");
         }
-        self.template_work.templates_panel.deleting = Some((id.to_owned(), item.name().to_owned()));
+        self.cad.template_work.templates_panel.deleting =
+            Some((id.to_owned(), item.name().to_owned()));
         self.dialog = Some(Dialog::TemplateWork(
             crate::template_work::TemplateDialogKind::RemoveTemplate,
         ));
@@ -478,10 +480,10 @@ impl App {
 
     /// The question's Sil: the template goes from its library.
     pub(crate) fn remove_template(&mut self) {
-        let Some((id, name)) = self.template_work.templates_panel.deleting.take() else {
+        let Some((id, name)) = self.cad.template_work.templates_panel.deleting.take() else {
             return;
         };
-        match self.styles.library.remove(&id) {
+        match self.cad.styles.library.remove(&id) {
             Ok(source) => {
                 self.library_changed(source);
                 self.output(format!("“{name}” silindi."));
@@ -493,12 +495,13 @@ impl App {
     /// The question Sil asks.
     pub(crate) fn remove_template_question(&self) -> Element<'_, Message> {
         let (id, name) = self
+            .cad
             .template_work
             .templates_panel
             .deleting
             .clone()
             .unwrap_or_default();
-        let whose = match self.styles.library.get(&id).map(|(_, s)| s) {
+        let whose = match self.cad.styles.library.get(&id).map(|(_, s)| s) {
             Some(Source::Project) => "projenin kitaplığından",
             _ => "Kitaplığım’dan",
         };
@@ -529,13 +532,13 @@ impl App {
         if rows.is_empty() {
             return None;
         }
-        let at = rows
-            .iter()
-            .position(|(key, _)| Some(key) == self.template_work.templates_panel.focused.as_ref());
+        let at = rows.iter().position(|(key, _)| {
+            Some(key) == self.cad.template_work.templates_panel.focused.as_ref()
+        });
         let mut step = |d: isize| {
             let n = rows.len() as isize;
             let i = at.map_or(0, |i| i as isize + d).clamp(0, n - 1);
-            self.template_work.templates_panel.focused =
+            self.cad.template_work.templates_panel.focused =
                 rows.get(i as usize).map(|(key, _)| key.clone());
         };
         let id = at.map(|i| rows[i].1.clone());
@@ -548,7 +551,7 @@ impl App {
                     self.ask_remove_template(&id);
                 }
             }
-            Named::Escape => self.template_work.templates_panel.keyboard = false,
+            Named::Escape => self.cad.template_work.templates_panel.keyboard = false,
             _ => return None,
         }
         Some(Task::none())
@@ -557,6 +560,7 @@ impl App {
     /// The header's meta: how many templates the library has (the head holds the dock's tabs).
     pub(crate) fn templates_panel_actions(&self) -> Element<'_, Message> {
         let count = self
+            .cad
             .styles
             .library
             .items(None)
@@ -574,7 +578,7 @@ impl App {
     /// The panel's body: the search with Stil yöneticisi beside it, and the list.
     pub(crate) fn templates_panel_view(&self) -> Element<'_, Message> {
         let search = SearchBox::new(
-            self.template_work.templates_panel.query.clone(),
+            self.cad.template_work.templates_panel.query.clone(),
             "Şablon ara",
             |t| msg(Event::Search(t)),
         )
@@ -596,7 +600,14 @@ impl App {
         .width(Fill);
         let lines = self.template_lines();
         if lines.is_empty() {
-            let words = if self.template_work.templates_panel.query.trim().is_empty() {
+            let words = if self
+                .cad
+                .template_work
+                .templates_panel
+                .query
+                .trim()
+                .is_empty()
+            {
                 "Kitaplıkta nesne şablonu yok. Şablonlar Stil yöneticisinde ya da bir .kstil dosyasıyla gelir."
             } else {
                 "Aramayla eşleşen şablon yok. Başka bir ad deneyin."
@@ -609,12 +620,13 @@ impl App {
                 None => column![search, empty].into(),
             };
         }
-        let focused = self.template_work.templates_panel.focused.clone();
+        let focused = self.cad.template_work.templates_panel.focused.clone();
         let reveal = lines.iter().position(|l| match l {
             Line::Template { key, .. } => Some(key) == focused.as_ref(),
             Line::Group { .. } => false,
         });
         let drawing = self
+            .cad
             .template_work
             .template
             .as_ref()
@@ -633,8 +645,8 @@ impl App {
                 Line::Template { key, id } => {
                     let look = Look {
                         palette: &palette,
-                        library: &self.styles.library,
-                        images: &self.styles.images,
+                        library: &self.cad.styles.library,
+                        images: &self.cad.styles.images,
                     };
                     self.template_row(
                         id,
@@ -676,20 +688,21 @@ impl App {
         drawing: bool,
         focused: bool,
     ) -> Element<'a, Message> {
-        let lib = &self.styles.library;
+        let lib = &self.cad.styles.library;
         let Some((item, source)) = lib.get(id) else {
             return iced::widget::space().into();
         };
         let side = typography::scaled(THUMB);
         let symbol = symbol_of_item(item, lib);
-        let picture =
-            container(
-                self.styles
-                    .thumbs
-                    .picture(&symbol, None, (side, side), None, look),
-            )
-            .padding(1)
-            .style(move |theme: &Theme| thumb_tile(theme, drawing));
+        let picture = container(self.cad.styles.thumbs.picture(
+            &symbol,
+            None,
+            (side, side),
+            None,
+            look,
+        ))
+        .padding(1)
+        .style(move |theme: &Theme| thumb_tile(theme, drawing));
         let font = if drawing {
             typography::ui_strong()
         } else {
@@ -714,7 +727,8 @@ impl App {
                     }),
             );
         let favorite = self.personal_template_key(id).is_some_and(|key| {
-            self.template_work
+            self.cad
+                .template_work
                 .templates_panel
                 .favorites()
                 .contains(&key)
@@ -750,7 +764,7 @@ impl App {
 
     /// The row's menu (the web's `menuFor`).
     fn template_menu(&self, id: &str) -> Menu<Message> {
-        let editable = self.styles.library.can_edit(id);
+        let editable = self.cad.styles.library.can_edit(id);
         let project_open = self.document.is_some();
         let owned = id.to_owned();
         let selected = !self.selection.is_empty();
@@ -768,7 +782,8 @@ impl App {
             menu = menu.detail("Önce çizimde nesne seçin.");
         }
         let favorite = self.personal_template_key(id).is_some_and(|key| {
-            self.template_work
+            self.cad
+                .template_work
                 .templates_panel
                 .favorites()
                 .contains(&key)
@@ -982,7 +997,11 @@ mod tests {
         send(&mut app, Event::Draw("p-parsel".into()));
         assert_eq!(app.session.tool_id(), "polygon");
         assert_eq!(
-            app.template_work.template.as_ref().map(|r| r.id.as_str()),
+            app.cad
+                .template_work
+                .template
+                .as_ref()
+                .map(|r| r.id.as_str()),
             Some("p-parsel")
         );
         let _ = app.update(Message::Run("tool.cancel"));
@@ -1003,16 +1022,22 @@ mod tests {
         send(&mut app, Event::Favorite("p-parsel".into()));
         assert_eq!(rows(&app)[..2], ["» Favoriler (1)", "p-parsel"]);
         let key = app.personal_template_key("p-parsel").unwrap();
-        assert!(app.template_work.templates_panel.favorites().contains(&key));
+        assert!(
+            app.cad
+                .template_work
+                .templates_panel
+                .favorites()
+                .contains(&key)
+        );
         send(&mut app, Event::Search("poligon".into()));
         assert_eq!(rows(&app), ["» Kategorisiz (1)", "p-nokta"]);
         send(&mut app, Event::Search(String::new()));
         send(&mut app, Event::Favorite("p-parsel".into()));
-        assert!(app.template_work.templates_panel.favorites().is_empty());
+        assert!(app.cad.template_work.templates_panel.favorites().is_empty());
         assert_eq!(rows(&app)[0], "» Kadastro (2)");
         // An unknown id cannot be added through the UI event.
         send(&mut app, Event::Favorite("missing".into()));
-        assert!(app.template_work.templates_panel.favorites().is_empty());
+        assert!(app.cad.template_work.templates_panel.favorites().is_empty());
     }
 
     #[test]
@@ -1026,7 +1051,7 @@ mod tests {
                 .as_nanos()
         ));
         let mut app = app();
-        app.template_work.templates_panel.open_personal(&folder);
+        app.cad.template_work.templates_panel.open_personal(&folder);
         let before = app.document.as_ref().unwrap().model.revision();
         send(&mut app, Event::Favorite("p-ada".into()));
         send(&mut app, Event::Draw("p-parsel".into()));
@@ -1103,24 +1128,28 @@ mod tests {
     fn down_in_the_search_gives_the_keys_to_the_list_and_enter_draws() {
         let mut app = app();
         send(&mut app, Event::Down);
-        assert!(app.template_work.templates_panel.keyboard);
+        assert!(app.cad.template_work.templates_panel.keyboard);
         key(&mut app, Named::ArrowDown);
         key(&mut app, Named::Enter);
         // Ada sınırı was first, Parsel sınırı next.
         assert_eq!(
-            app.template_work.template.as_ref().map(|r| r.id.as_str()),
+            app.cad
+                .template_work
+                .template
+                .as_ref()
+                .map(|r| r.id.as_str()),
             Some("p-parsel")
         );
-        assert!(!app.template_work.templates_panel.keyboard);
+        assert!(!app.cad.template_work.templates_panel.keyboard);
     }
 
     #[test]
     fn a_copy_goes_to_kitapligim_and_sil_asks_first() {
         let mut app = app();
-        let user_before = app.styles.library.items(Some(Source::User)).len();
+        let user_before = app.cad.styles.library.items(Some(Source::User)).len();
         send(&mut app, Event::Copy("p-ada".into(), Source::User));
         assert_eq!(
-            app.styles.library.items(Some(Source::User)).len(),
+            app.cad.styles.library.items(Some(Source::User)).len(),
             user_before + 1
         );
         send(&mut app, Event::Remove("p-ada".into()));
@@ -1130,9 +1159,12 @@ mod tests {
                 crate::template_work::TemplateDialogKind::RemoveTemplate
             ))
         );
-        assert!(app.styles.library.get("p-ada").is_some(), "asked, not gone");
+        assert!(
+            app.cad.styles.library.get("p-ada").is_some(),
+            "asked, not gone"
+        );
         let _ = app.update(Message::DialogConfirmed);
-        assert!(app.styles.library.get("p-ada").is_none());
+        assert!(app.cad.styles.library.get("p-ada").is_none());
         // The drawing's own part follows: the template is gone from the project file too.
         let doc = &app.document.as_ref().expect("a drawing").model;
         assert!(!doc.styles().items.iter().any(|i| i["id"] == "p-ada"));

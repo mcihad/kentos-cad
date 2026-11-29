@@ -192,17 +192,17 @@ impl State {
 
 impl App {
     fn sheet_contours_run(&mut self) {
-        let input = match self.terrain_work.sheet_contours.input() {
+        let input = match self.cad.terrain_work.sheet_contours.input() {
             Ok(i) => i,
             Err(why) => {
-                self.terrain_work.sheet_contours.answer = Some(Err(why));
+                self.cad.terrain_work.sheet_contours.answer = Some(Err(why));
                 return;
             }
         };
         let Some(doc) = self.document.as_mut() else {
             return;
         };
-        self.terrain_work.sheet_contours.answer = Some(
+        self.cad.terrain_work.sheet_contours.answer = Some(
             match road_terrains_sheet::plan(&ExecutionContext::new(&mut doc.model), &input) {
                 CommandResult::Completed { output, .. } => Ok(output),
                 CommandResult::Failed { error }
@@ -310,7 +310,7 @@ impl App {
                     && *d != built_road
             })
             .collect();
-        self.terrain_work.sheet_contours = State {
+        self.cad.terrain_work.sheet_contours = State {
             surfaces,
             surface: first,
             layers,
@@ -342,7 +342,7 @@ impl App {
 
     /// Çiz: the lines and heights written, one undo step.
     pub(crate) fn sheet_contours_draw(&mut self) {
-        let input = match self.terrain_work.sheet_contours.input() {
+        let input = match self.cad.terrain_work.sheet_contours.input() {
             Ok(i) => i,
             Err(why) => return self.warn(why),
         };
@@ -361,13 +361,13 @@ impl App {
                     out.spots.len()
                 ),
             );
-            self.terrain_work.sheet_contours = State::default();
+            self.cad.terrain_work.sheet_contours = State::default();
             self.dialog = None;
         }
     }
 
     pub(crate) fn sheet_contours_event(&mut self, event: Event) -> Task<Message> {
-        let s = &mut self.terrain_work.sheet_contours;
+        let s = &mut self.cad.terrain_work.sheet_contours;
         match event {
             Event::Surface(v) => s.surface = v,
             Event::Layer(v) => s.layer = v,
@@ -396,7 +396,7 @@ impl App {
             Event::GridAngle(v) => {
                 let typed = v.trim().replace(',', ".").parse::<f64>().ok();
                 let turn = typed.map(|t| self.format().turn_from_typed(t));
-                let s = &mut self.terrain_work.sheet_contours;
+                let s = &mut self.cad.terrain_work.sheet_contours;
                 s.grid_turn = turn;
                 s.grid_angle = v;
             }
@@ -405,7 +405,7 @@ impl App {
                 return Task::none();
             }
             Event::Close => {
-                self.terrain_work.sheet_contours = State::default();
+                self.cad.terrain_work.sheet_contours = State::default();
                 self.dialog = None;
                 return Task::none();
             }
@@ -415,7 +415,7 @@ impl App {
     }
 
     pub(crate) fn sheet_contours_view(&self) -> Element<'_, Message> {
-        let s = &self.terrain_work.sheet_contours;
+        let s = &self.cad.terrain_work.sheet_contours;
         let package = contour_rules_default()
             .and_then(|r| {
                 r.intervals

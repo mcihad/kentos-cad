@@ -248,9 +248,9 @@ fn stability() {
         shot(&mut app, &mut h, c, s);
         app.viewport.hold_moving(true);
         shot(&mut app, &mut h, target, s);
-        app.styles.block_proxy = false;
+        app.cad.styles.block_proxy = false;
         h.frame(&mut app, &[]);
-        app.styles.block_proxy = true;
+        app.cad.styles.block_proxy = true;
         let whole = shot(&mut app, &mut h, target, s);
         app.viewport.hold_moving(false);
         shot(&mut app, &mut h, target, s);
@@ -423,10 +423,10 @@ fn stability() {
         for &(name, c, s) in &shortcut_views {
             let set = |app: &mut App, on: bool| {
                 let [i, l, line, proxy] = if on { with } else { without };
-                app.styles.instancing = i;
-                app.styles.curve_lod = l;
-                app.styles.line_lod = line;
-                app.styles.block_proxy = proxy;
+                app.cad.styles.instancing = i;
+                app.cad.styles.curve_lod = l;
+                app.cad.styles.line_lod = line;
+                app.cad.styles.block_proxy = proxy;
             };
             set(&mut app, true);
             let on = shot(&mut app, &mut h, c, s);
@@ -445,10 +445,10 @@ fn stability() {
             out.push(row);
         }
     }
-    app.styles.instancing = true;
-    app.styles.curve_lod = true;
-    app.styles.line_lod = true;
-    app.styles.block_proxy = true;
+    app.cad.styles.instancing = true;
+    app.cad.styles.curve_lod = true;
+    app.cad.styles.line_lod = true;
+    app.cad.styles.block_proxy = true;
     // Snaps at source points from each view, 10 px apart.
     let (_, circle) = middle(&app, 6);
     let (_, line) = middle(&app, 0);

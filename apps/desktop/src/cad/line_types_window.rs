@@ -148,7 +148,7 @@ impl App {
             return;
         };
         let scale = doc.model.settings().line_type_scale.unwrap_or(1.0);
-        self.line_types_window = Some(Window {
+        self.cad.line_types_window = Some(Window {
             chosen: None,
             scale: crate::properties::rows::plain_number(scale),
             said: None,
@@ -173,7 +173,7 @@ impl App {
             CommandResult::Failed { error }
             | CommandResult::Conflict { error }
             | CommandResult::NeedsInput { error } => {
-                if let Some(w) = self.line_types_window.as_mut() {
+                if let Some(w) = self.cad.line_types_window.as_mut() {
                     w.said = Some((Kind::Warn, error.message.clone()));
                 }
                 self.warn(error.message);
@@ -181,19 +181,19 @@ impl App {
             }
             _ => return None,
         };
-        if let Some(w) = self.line_types_window.as_mut() {
+        if let Some(w) = self.cad.line_types_window.as_mut() {
             w.previews = previews(doc.model.settings(), doc.model.styles());
         }
         Some(done)
     }
 
     pub(crate) fn line_types_event(&mut self, event: Event) -> Task<Message> {
-        if self.line_types_window.is_none() {
+        if self.cad.line_types_window.is_none() {
             return Task::none();
         }
         match event {
             Event::Choose(name) => {
-                if let Some(w) = self.line_types_window.as_mut() {
+                if let Some(w) = self.cad.line_types_window.as_mut() {
                     w.chosen = Some(name);
                 }
             }
@@ -270,14 +270,14 @@ impl App {
                         | CommandResult::NeedsInput { error } => return Err(error.message),
                         _ => return Err("SHX kaynağı eklenemedi.".into()),
                     }
-                    if let Some(w) = self.line_types_window.as_mut() {
+                    if let Some(w) = self.cad.line_types_window.as_mut() {
                         w.previews = previews(doc.model.settings(), doc.model.styles());
                     }
                     Ok(format!(
                         "“{file}” projeye eklendi. Kaynak çizimle birlikte saklanır."
                     ))
                 })();
-                if let Some(w) = self.line_types_window.as_mut() {
+                if let Some(w) = self.cad.line_types_window.as_mut() {
                     w.said = Some(match result {
                         Ok(s) => (Kind::Ok, s),
                         Err(s) => (Kind::Warn, s),
@@ -305,7 +305,7 @@ impl App {
                         Kind::Warn
                     };
                     self.say(Level::Info, words.clone());
-                    if let Some(w) = self.line_types_window.as_mut() {
+                    if let Some(w) = self.cad.line_types_window.as_mut() {
                         w.said = Some((kind, words));
                     }
                 }
@@ -355,6 +355,7 @@ impl App {
             }
             Event::Remove => {
                 let Some(name) = self
+                    .cad
                     .line_types_window
                     .as_ref()
                     .and_then(|w| w.chosen.clone())
@@ -373,25 +374,26 @@ impl App {
                     expected_revision: None,
                 };
                 if self.edit_line_types(input).is_some()
-                    && let Some(w) = self.line_types_window.as_mut()
+                    && let Some(w) = self.cad.line_types_window.as_mut()
                 {
                     w.chosen = None;
                     w.said = Some((Kind::Ok, format!("“{name}” silindi.")));
                 }
             }
             Event::Scale(t) => {
-                if let Some(w) = self.line_types_window.as_mut() {
+                if let Some(w) = self.cad.line_types_window.as_mut() {
                     w.scale = t;
                 }
             }
             Event::ScaleSubmit => {
                 let typed = self
+                    .cad
                     .line_types_window
                     .as_ref()
                     .map(|w| w.scale.trim().replace(',', "."))
                     .unwrap_or_default();
                 let Ok(scale) = typed.parse::<f64>() else {
-                    if let Some(w) = self.line_types_window.as_mut() {
+                    if let Some(w) = self.cad.line_types_window.as_mut() {
                         w.said = Some((
                             Kind::Warn,
                             format!(
@@ -413,7 +415,7 @@ impl App {
                     expected_revision: None,
                 };
                 if let Some(done) = self.edit_line_types(input)
-                    && let Some(w) = self.line_types_window.as_mut()
+                    && let Some(w) = self.cad.line_types_window.as_mut()
                 {
                     let now = done.scale.unwrap_or(1.0);
                     w.scale = crate::properties::rows::plain_number(now);
@@ -427,7 +429,7 @@ impl App {
                 }
             }
             Event::Close => {
-                self.line_types_window = None;
+                self.cad.line_types_window = None;
                 self.dialog = None;
             }
         }
@@ -435,14 +437,14 @@ impl App {
     }
 
     pub(crate) fn line_types_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.line_types_window else {
+        let Some(w) = &self.cad.line_types_window else {
             return text("").into();
         };
         let palette = self.style_palette();
         let look = Look {
             palette: &palette,
-            library: &self.styles.library,
-            images: &self.styles.images,
+            library: &self.cad.styles.library,
+            images: &self.cad.styles.images,
         };
         let types = self.line_types();
         let mut list = Column::new().spacing(1).padding(2);
@@ -474,7 +476,7 @@ impl App {
             let description = column_of(t.description.clone(), meta);
             let size = (typography::scaled(180.), typography::scaled(24.));
             let picture: Element<'_, Message> = match preview {
-                Some(p) if p.loss.is_none() => self.styles.thumbs.picture(
+                Some(p) if p.loss.is_none() => self.cad.styles.thumbs.picture(
                     &p.symbol,
                     Some(Geometry::Line),
                     size,
@@ -555,7 +557,7 @@ impl App {
         if let Some(preview) = w.chosen.as_ref().and_then(|name| w.previews.get(name)) {
             let size = (typography::scaled(536.), typography::scaled(64.));
             if preview.loss.is_none() {
-                body = body.push(self.styles.thumbs.picture(
+                body = body.push(self.cad.styles.thumbs.picture(
                     &preview.symbol,
                     Some(Geometry::Line),
                     size,
@@ -585,7 +587,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        if self.line_types_window.is_none() {
+        if self.cad.line_types_window.is_none() {
             return Err(format!("{LINE_TYPES_TITLE} penceresi açık değil"));
         }
         Ok(match control {

@@ -254,7 +254,7 @@ impl App {
         .id(LAYER_SEARCH)
         .fill()
         .on_down(Message::LayerSearchDown);
-        let p = self.layer_props;
+        let p = self.cad.layer_props;
         let on = p.any();
         let menu = kentos_ui::widget::MenuButton::new(
             container(
@@ -309,12 +309,12 @@ impl App {
 
     /// Whether Süzgeç ▾ keeps the layers by a property.
     pub(crate) fn layer_props_on(&self) -> bool {
-        self.layer_props.any()
+        self.cad.layer_props.any()
     }
 
     /// Süzgeç ▾: a property turned over, or all of them cleared.
     pub(crate) fn layer_props(&mut self, prop: Prop) {
-        let p = &mut self.layer_props;
+        let p = &mut self.cad.layer_props;
         match prop {
             Prop::Shown => p.shown = !p.shown,
             Prop::Hidden => p.hidden = !p.hidden,
@@ -331,11 +331,13 @@ impl App {
     /// Süzgeç ▾ keeps, by `cad.layers.find`'s rule.
     pub(crate) fn layer_search_state(&self) -> Search {
         let mut search = Search::text(&query(&self.layer_query));
-        if self.layer_props.any()
+        if self.cad.layer_props.any()
             && let Some(doc) = &self.document
         {
-            let found =
-                kentos_native_application::layers_find::find(&doc.model, &self.layer_props.find());
+            let found = kentos_native_application::layers_find::find(
+                &doc.model,
+                &self.cad.layer_props.find(),
+            );
             search.layers = Some(found.into_iter().map(|l| l.id).collect());
         }
         search
@@ -348,7 +350,7 @@ impl App {
             return Task::none();
         };
         self.layers_keyboard = true;
-        self.vertices.keyboard = false;
+        self.cad.vertices.keyboard = false;
         self.choose_row(first);
         crate::input::release_keyboard()
     }

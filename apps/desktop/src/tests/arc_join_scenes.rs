@@ -98,7 +98,7 @@ fn path(app: &App, slot: u32) -> (Vec<[f64; 2]>, Vec<f64>) {
 fn removing_the_vertex_between_two_arcs_of_one_circle_leaves_one_arc() {
     let mut app = App::boot(None).0;
     menu(&mut app);
-    let open = app.drawing_menu.as_ref().expect("a menu");
+    let open = app.cad.drawing_menu.as_ref().expect("a menu");
     assert_eq!(open.grip.map(|g| g.header()).as_deref(), Some("Köşe 4"));
     let _ = app.update(Message::DrawingMenu(Menu::Grip(GripAction::RemoveVertex)));
     let (pts, bulges) = path(&app, 1);

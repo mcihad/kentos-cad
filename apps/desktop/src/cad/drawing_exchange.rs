@@ -34,7 +34,7 @@ pub static TAKE_FROM: crate::dialogs::Plain =
         .titled(|_| crate::drawing_exchange::TAKE_TITLE.to_owned())
         .answered(App::take_from_control)
         .closing(|app| {
-            app.take_from = None;
+            app.cad.take_from = None;
         });
 
 /// The window's title, which a trace names it by.
@@ -485,7 +485,7 @@ impl App {
             Event::Picked(Purpose::Take, Some(path)) => self.open_take_from(&path),
             Event::Picked(Purpose::Block, Some(path)) => return self.insert_file_block(&path),
             Event::Check(k, on) => {
-                if let Some(w) = self.take_from.as_mut() {
+                if let Some(w) = self.cad.take_from.as_mut() {
                     if on {
                         w.checked.insert(k);
                     } else {
@@ -494,21 +494,21 @@ impl App {
                 }
             }
             Event::Same(same) => {
-                if let Some(w) = self.take_from.as_mut() {
+                if let Some(w) = self.cad.take_from.as_mut() {
                     w.same = same;
                 }
             }
             Event::Take => {
-                if let Some(w) = self.take_from.take() {
+                if let Some(w) = self.cad.take_from.take() {
                     if self.take_into(&w) {
                         self.dialog = None;
                     } else {
-                        self.take_from = Some(w);
+                        self.cad.take_from = Some(w);
                     }
                 }
             }
             Event::Cancel => {
-                self.take_from = None;
+                self.cad.take_from = None;
                 self.dialog = None;
             }
         }
@@ -528,7 +528,7 @@ impl App {
         // A module's program takes only what it works with (docs/adr/0802): no blocks or dimension styles in
         // KentOS GIS.
         rows.retain(|r| self.takes_section(r.section));
-        self.take_from = Some(Window {
+        self.cad.take_from = Some(Window {
             name: file_name(path),
             theirs: Box::new(theirs),
             checked: first_checked(&rows),
@@ -802,7 +802,7 @@ impl App {
                         error.message
                     ));
                 self.show_blocks_panel();
-                self.blocks_panel.library_shown = true;
+                self.cad.blocks_panel.library_shown = true;
                 return self
                     .blocks_library_event(crate::blocks_library::Event::Open(path.to_path_buf()));
             }
@@ -851,7 +851,7 @@ impl App {
     }
 
     pub(crate) fn take_from_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.take_from else {
+        let Some(w) = &self.cad.take_from else {
             return text("").into();
         };
         let n = w.checked.len();
@@ -949,7 +949,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        let Some(w) = &self.take_from else {
+        let Some(w) = &self.cad.take_from else {
             return Err(format!("{TAKE_TITLE} penceresi açık değil"));
         };
         Ok(match control {
@@ -1045,7 +1045,7 @@ mod tests {
         let mut app = app(crate::traces::folder().join("altyapi-projesi.kcad"));
         run(&mut app, "file.takeFrom");
         assert!(app.shows(&super::TAKE_FROM));
-        let w = app.take_from.as_ref().expect("the window");
+        let w = app.cad.take_from.as_ref().expect("the window");
         // In the rule's order (the window shows them by section).
         let rows: Vec<(&str, bool)> = w.rows.iter().map(|r| (r.words.as_str(), r.same)).collect();
         assert_eq!(
@@ -1076,7 +1076,7 @@ mod tests {
         assert_eq!(picks.blocks, ["Lamba", "Direk", "Rögar"]);
         // Vazgeç leaves the drawing as it was.
         let _ = app.update(msg(Event::Cancel));
-        assert!(app.take_from.is_none() && app.dialog.is_none());
+        assert!(app.cad.take_from.is_none() && app.dialog.is_none());
         assert!(!app.document.as_ref().expect("the drawing").model.is_dirty());
     }
 
@@ -1090,7 +1090,7 @@ mod tests {
             let mut app = app(crate::traces::folder().join("altyapi-projesi.kcad"));
             app.program = Some(module);
             app.open_take_from(&crate::traces::folder().join("altyapi-projesi.kcad"));
-            let w = app.take_from.as_ref().expect("the window");
+            let w = app.cad.take_from.as_ref().expect("the window");
             let sections: BTreeSet<&str> = w.rows.iter().map(|r| r.section.heading()).collect();
             assert_eq!(
                 sections.contains("Bloklar"),
@@ -1122,7 +1122,7 @@ mod tests {
             .clone();
         assert_eq!(settings.length_decimals, 2);
         assert_eq!(settings.plot_scale, 1000.0);
-        assert!(app.take_from.is_none());
+        assert!(app.cad.take_from.is_none());
     }
 }
 

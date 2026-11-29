@@ -111,7 +111,7 @@ fn plan_with_overrides(app: &mut App) -> Option<kentos_domain::Slot> {
 fn overrides_window(app: &mut App) {
     plan_with_overrides(app);
     let _ = app.run("xref.manager");
-    let k = app.xrefs.listed.as_ref().and_then(|l| l.iter().position(|x| x.name == "Plan"));
+    let k = app.cad.xrefs.listed.as_ref().and_then(|l| l.iter().position(|x| x.name == "Plan"));
     if let Some(k) = k {
         send(app, Event::Choose(k));
     }
@@ -175,12 +175,12 @@ fn detail_window(app: &mut App) {
     let at = |paper: f64, model: f64| ratios().iter().position(|r| *r == (paper, model)).unwrap_or(0);
     let add = |app: &mut App, slot: u32, ratio: usize| {
         crate::elevation_scenes::select(app, &[kentos_domain::Slot(slot)]);
-        if app.sheet_details.is_none() {
+        if app.cad.sheet_details.is_none() {
             let _ = app.run("sheet.details");
         } else {
             let _ = app.update(crate::sheet_details_window::msg(D::FromSelection));
         }
-        let k = app.sheet_details.as_ref().map_or(0, |s| s.details.len().saturating_sub(1));
+        let k = app.cad.sheet_details.as_ref().map_or(0, |s| s.details.len().saturating_sub(1));
         let _ = app.update(crate::sheet_details_window::msg(D::Ratio(k, ratio)));
     };
     add(app, 1, at(1.0, 1.0));

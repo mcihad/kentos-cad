@@ -249,7 +249,7 @@ fn level(t: Tone) -> Level {
 impl App {
     /// What the sheet mode is told of the library now.
     fn library_view(&self) -> Library {
-        let l = &self.sheet_library;
+        let l = &self.cad.sheet_library;
         let me = self.cloud.signed_in().and(self.cloud.me.as_ref());
         let viewer = match me {
             Some(me) => Some(me.user.id.clone()),
@@ -291,42 +291,43 @@ impl App {
         let online = self.cloud.link == Link::Online;
         let mut tasks = Vec::new();
         let current = self
+            .cad
             .sheet_library
             .account
             .as_ref()
             .map(|(a, _)| a.id.clone());
         match (current, signed) {
             (None, Some(a)) => {
-                self.sheet_library.signed_out = false;
+                self.cad.sheet_library.signed_out = false;
                 tasks.push(self.library_start(a));
             }
             (Some(old), Some(a)) if old != a.0.id => {
-                self.sheet_library.stop();
+                self.cad.sheet_library.stop();
                 tasks.push(self.library_start(a));
             }
             (Some(_), None) => {
-                self.sheet_library.stop();
-                self.sheet_library.signed_out = true;
+                self.cad.sheet_library.stop();
+                self.cad.sheet_library.signed_out = true;
                 // The lists hide that account's copies.
                 tasks.push(self.sheet_event(LibraryEvent::Changed));
             }
             _ => {}
         }
         // The connection came back: run now, and hear events again.
-        if online && !self.sheet_library.online && self.sheet_library.account.is_some() {
-            self.sheet_library.failures = 0;
-            self.sheet_library.retry_at = None;
+        if online && !self.cad.sheet_library.online && self.cad.sheet_library.account.is_some() {
+            self.cad.sheet_library.failures = 0;
+            self.cad.sheet_library.retry_at = None;
             tasks.push(self.library_run());
-            if self.sheet_library.cursor.is_none() {
+            if self.cad.sheet_library.cursor.is_none() {
                 tasks.push(self.library_read_cursor());
-            } else if self.sheet_library.listening.is_none() {
-                self.sheet_library.listen_at = Some(now);
+            } else if self.cad.sheet_library.listening.is_none() {
+                self.cad.sheet_library.listen_at = Some(now);
             }
         }
-        self.sheet_library.online = online;
+        self.cad.sheet_library.online = online;
         let view = self.library_view();
-        if self.sheet_library.told.as_ref() != Some(&view) {
-            self.sheet_library.told = Some(view.clone());
+        if self.cad.sheet_library.told.as_ref() != Some(&view) {
+            self.cad.sheet_library.told = Some(view.clone());
             tasks.push(self.sheet_event(LibraryEvent::State(view)));
         }
         Task::batch(tasks)
@@ -339,7 +340,7 @@ impl App {
     }
 
     fn library_start(&mut self, account: (Account, Option<Uuid>)) -> Task<Message> {
-        let l = &mut self.sheet_library;
+        let l = &mut self.cad.sheet_library;
         l.generation += 1;
         l.account = Some(account);
         l.status = SyncStatus::Syncing;
@@ -353,16 +354,16 @@ impl App {
         let Some(client) = self.cloud.signed_in().cloned() else {
             return Task::none();
         };
-        if self.sheet_library.reading.is_some() {
+        if self.cad.sheet_library.reading.is_some() {
             return Task::none();
         }
-        let generation = self.sheet_library.generation;
+        let generation = self.cad.sheet_library.generation;
         let (task, handle) = Task::perform(
             async move { lib::newest_cursor(&client).await },
             move |result| msg(LibraryMsg::Cursor { generation, result }),
         )
         .abortable();
-        self.sheet_library.reading = Some(handle.abort_on_drop());
+        self.cad.sheet_library.reading = Some(handle.abort_on_drop());
         task
     }
 
@@ -373,14 +374,14 @@ impl App {
         else {
             return Task::none();
         };
-        let Some((account, personal)) = self.sheet_library.account.clone() else {
+        let Some((account, personal)) = self.cad.sheet_library.account.clone() else {
             return Task::none();
         };
-        if self.sheet_library.running.is_some() {
-            self.sheet_library.again = true;
+        if self.cad.sheet_library.running.is_some() {
+            self.cad.sheet_library.again = true;
             return Task::none();
         }
-        let generation = self.sheet_library.generation;
+        let generation = self.cad.sheet_library.generation;
         let device: Arc<dyn DeviceLibrary> = Arc::new(StoreLibrary(store));
         let (tell, told) = mpsc::unbounded::<(String, bool)>();
         let run = async move {
@@ -396,8 +397,8 @@ impl App {
             })
         })
         .abortable();
-        self.sheet_library.running = Some(handle.abort_on_drop());
-        self.sheet_library.status = SyncStatus::Syncing;
+        self.cad.sheet_library.running = Some(handle.abort_on_drop());
+        self.cad.sheet_library.status = SyncStatus::Syncing;
         let busy = Task::run(told, move |(id, on)| {
             msg(LibraryMsg::Busy { generation, id, on })
         });
@@ -407,14 +408,14 @@ impl App {
     /// The library's messages.
     pub(crate) fn sheet_library_message(&mut self, m: LibraryMsg) -> Task<Message> {
         let now = Instant::now();
-        let current = self.sheet_library.generation;
+        let current = self.cad.sheet_library.generation;
         match m {
             LibraryMsg::Cursor { generation, result } if generation == current => {
-                self.sheet_library.reading = None;
+                self.cad.sheet_library.reading = None;
                 match result {
                     Ok(cursor) => {
-                        self.sheet_library.cursor = Some(cursor);
-                        self.sheet_library.listen_at = Some(now);
+                        self.cad.sheet_library.cursor = Some(cursor);
+                        self.cad.sheet_library.listen_at = Some(now);
                         self.library_run()
                     }
                     Err(e) => self.library_failed(&e, now),
@@ -422,9 +423,9 @@ impl App {
             }
             LibraryMsg::Busy { generation, id, on } if generation == current => {
                 if on {
-                    self.sheet_library.busy.insert(id);
+                    self.cad.sheet_library.busy.insert(id);
                 } else {
-                    self.sheet_library.busy.remove(&id);
+                    self.cad.sheet_library.busy.remove(&id);
                 }
                 Task::none()
             }
@@ -432,20 +433,20 @@ impl App {
                 self.library_synced(*report, now)
             }
             LibraryMsg::Heard { generation, result } if generation == current => {
-                self.sheet_library.listening = None;
+                self.cad.sheet_library.listening = None;
                 match result {
                     Ok(page) => {
-                        self.sheet_library.cursor = Some(page.next);
-                        if !page.events.is_empty() && self.sheet_library.settle_at.is_none() {
-                            self.sheet_library.settle_at = Some(now + SETTLE);
+                        self.cad.sheet_library.cursor = Some(page.next);
+                        if !page.events.is_empty() && self.cad.sheet_library.settle_at.is_none() {
+                            self.cad.sheet_library.settle_at = Some(now + SETTLE);
                         }
-                        self.sheet_library.listen_at = Some(now);
+                        self.cad.sheet_library.listen_at = Some(now);
                         Task::none()
                     }
                     Err(e) => {
                         // A cursor the server no longer knows: the newest one is read again at the retry.
                         if !e.transient() && e.status != 401 {
-                            self.sheet_library.cursor = None;
+                            self.cad.sheet_library.cursor = None;
                         }
                         self.library_failed(&e, now)
                     }
@@ -537,22 +538,22 @@ impl App {
     /// The timers: the next wait for events, a retry, a run after events.
     fn library_tick(&mut self, now: Instant) -> Task<Message> {
         let mut tasks = Vec::new();
-        let l = &mut self.sheet_library;
+        let l = &mut self.cad.sheet_library;
         if l.retry_at.is_some_and(|at| now >= at) {
             l.retry_at = None;
             if l.cursor.is_none() {
                 tasks.push(self.library_read_cursor());
             } else {
                 tasks.push(self.library_run());
-                self.sheet_library.listen_at.get_or_insert(now);
+                self.cad.sheet_library.listen_at.get_or_insert(now);
             }
         }
-        let l = &mut self.sheet_library;
+        let l = &mut self.cad.sheet_library;
         if l.settle_at.is_some_and(|at| now >= at) {
             l.settle_at = None;
             tasks.push(self.library_run());
         }
-        let l = &mut self.sheet_library;
+        let l = &mut self.cad.sheet_library;
         if l.listen_at.is_some_and(|at| now >= at) && l.listening.is_none() {
             l.listen_at = None;
             tasks.push(self.library_listen());
@@ -566,17 +567,17 @@ impl App {
             return Task::none();
         };
         let (Some(cursor), true) = (
-            self.sheet_library.cursor.clone(),
-            self.sheet_library.account.is_some(),
+            self.cad.sheet_library.cursor.clone(),
+            self.cad.sheet_library.account.is_some(),
         ) else {
             return Task::none();
         };
-        let generation = self.sheet_library.generation;
+        let generation = self.cad.sheet_library.generation;
         let (task, handle) = Task::perform(api::events(&client, &cursor, true), move |result| {
             msg(LibraryMsg::Heard { generation, result })
         })
         .abortable();
-        self.sheet_library.listening = Some(handle.abort_on_drop());
+        self.cad.sheet_library.listening = Some(handle.abort_on_drop());
         task
     }
 
@@ -587,11 +588,11 @@ impl App {
         }
         // The library's own state only: the connection's is the rest of the cloud's to judge.
         if e.transient() {
-            self.sheet_library.status = SyncStatus::Offline;
+            self.cad.sheet_library.status = SyncStatus::Offline;
         } else {
-            self.sheet_library.status = SyncStatus::Failed(e.message.clone());
+            self.cad.sheet_library.status = SyncStatus::Failed(e.message.clone());
         }
-        self.sheet_library.retry_later(now);
+        self.cad.sheet_library.retry_later(now);
         Task::none()
     }
 
@@ -606,10 +607,10 @@ impl App {
 
     /// A sync's end: what it said, what changed, how it ended, whether another follows.
     fn library_synced(&mut self, report: SyncReport, now: Instant) -> Task<Message> {
-        self.sheet_library.running = None;
-        self.sheet_library.busy.clear();
+        self.cad.sheet_library.running = None;
+        self.cad.sheet_library.busy.clear();
         if let Some(o) = &report.organizations {
-            self.sheet_library.organizations = o.clone();
+            self.cad.sheet_library.organizations = o.clone();
         }
         for (tone, text) in &report.said {
             self.say(level(*tone), text.clone());
@@ -621,7 +622,7 @@ impl App {
             tasks.push(self.sheet_event(LibraryEvent::Changed));
         }
         // “Buluta eşitle”: went up, or goes when the connection comes back.
-        for (id, name) in std::mem::take(&mut self.sheet_library.uploads) {
+        for (id, name) in std::mem::take(&mut self.cad.sheet_library.uploads) {
             let made = report.created.iter().any(|(old, _)| *old == id);
             if made {
                 self.say(Level::Success, texts::uploaded(&name));
@@ -632,28 +633,28 @@ impl App {
         }
         match &report.end {
             SyncEnd::Synced => {
-                self.sheet_library.failures = 0;
+                self.cad.sheet_library.failures = 0;
                 let at = crate::cloud::local_time::clock(
                     u64::try_from(crate::cloud::now_ms()).unwrap_or(0),
                     crate::cloud::local_time::Zone::system(),
                 );
-                self.sheet_library.status =
+                self.cad.sheet_library.status =
                     SyncStatus::Synced(at.get(..5).unwrap_or(&at).to_owned());
             }
             SyncEnd::Offline => {
-                self.sheet_library.status = SyncStatus::Offline;
-                self.sheet_library.retry_later(now);
+                self.cad.sheet_library.status = SyncStatus::Offline;
+                self.cad.sheet_library.retry_later(now);
             }
             SyncEnd::SignedOut => {
                 tasks.push(self.library_signed_out("401"));
                 return Task::batch(tasks);
             }
             SyncEnd::Failed(reason) => {
-                self.sheet_library.status = SyncStatus::Failed(reason.clone());
-                self.sheet_library.retry_later(now);
+                self.cad.sheet_library.status = SyncStatus::Failed(reason.clone());
+                self.cad.sheet_library.retry_later(now);
             }
         }
-        if std::mem::take(&mut self.sheet_library.again) || report.again {
+        if std::mem::take(&mut self.cad.sheet_library.again) || report.again {
             tasks.push(self.library_run());
         }
         Task::batch(tasks)
@@ -662,11 +663,16 @@ impl App {
     /// What the gallery and the share window ask of the cloud.
     pub(crate) fn library_request(&mut self, r: LibraryRequest) -> Task<Message> {
         let client = self.cloud.signed_in().cloned();
-        let personal = self.sheet_library.account.as_ref().and_then(|(_, p)| *p);
+        let personal = self
+            .cad
+            .sheet_library
+            .account
+            .as_ref()
+            .and_then(|(_, p)| *p);
         match r {
             LibraryRequest::Sync => self.library_run(),
             LibraryRequest::Upload { id, name } => {
-                self.sheet_library.uploads.push((id, name));
+                self.cad.sheet_library.uploads.push((id, name));
                 self.library_run()
             }
             LibraryRequest::Access { id } => {

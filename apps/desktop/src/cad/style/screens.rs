@@ -307,7 +307,7 @@ fn manager_screens() {
               "template": { "tool": "text", "layer": { "path": [], "name": "Yazılar" }, "text": { "height": 2.5, "align": "middleCenter", "mask": true } } }
         ]);
         for template in templates.as_array().into_iter().flatten() {
-            let _ = app.styles.library.add(Source::User, template.clone());
+            let _ = app.cad.styles.library.add(Source::User, template.clone());
         }
         open(app);
         sm(app, Event::Go(Source::User, vec!["Kadastro".into()], true));
@@ -383,6 +383,7 @@ fn manager_screens() {
             setup: |app| {
                 with_copy(app);
                 let id = app
+                    .cad
                     .styles
                     .manager
                     .as_ref()
@@ -413,7 +414,7 @@ fn manager_screens() {
             setup: |app| {
                 with_copy(app);
                 let text = kentos_native_style::file::export_styles(
-                    &app.styles.library,
+                    &app.cad.styles.library,
                     &["temel.cizgi.cift", "temel.alan.dolu"],
                 )
                 .to_string();
@@ -544,8 +545,8 @@ fn legend_screens() {
     std::fs::create_dir_all(&out).expect("a folder for the pictures");
     fn first_layer(app: &App) -> String {
         let model = &app.document.as_ref().expect("open").model;
-        let window = app.styles.legend.as_ref().expect("open");
-        window.groups(model, &app.styles.library)[0]
+        let window = app.cad.styles.legend.as_ref().expect("open");
+        window.groups(model, &app.cad.styles.library)[0]
             .layer_id
             .clone()
     }
@@ -602,9 +603,9 @@ fn legend_screens() {
     let _ = app.update(Message::Run("style.legend"));
     let showcase: Vec<String> = {
         let model = &app.document.as_ref().expect("open").model;
-        let window = app.styles.legend.as_ref().expect("open");
+        let window = app.cad.styles.legend.as_ref().expect("open");
         window
-            .groups(model, &app.styles.library)
+            .groups(model, &app.cad.styles.library)
             .iter()
             .filter(|g| g.layer_id.starts_with("vitrin"))
             .map(|g| g.layer_id.clone())
@@ -614,7 +615,7 @@ fn legend_screens() {
         let _ = app.update(Message::Legend(Event::Layer(id, false)));
     }
     for (headings, name) in [(true, "resim"), (false, "resim-basliksiz")] {
-        let window = app.styles.legend.as_mut().expect("open");
+        let window = app.cad.styles.legend.as_mut().expect("open");
         window.headings = headings;
         let file = out.join(format!("lejant-{name}.png"));
         match crate::style::legend::picture(&app) {

@@ -47,7 +47,7 @@ fn ticked(app: &mut App) {
     compared(app);
     let _ = app.update(Message::Split(Event::Take(crate::split_revision::TakeEvent::Open(0))));
     let rows: Vec<_> = {
-        let r = app.split.as_ref().and_then(|s| s.others[0].revision.as_ref()).expect("a revision");
+        let r = app.cad.split.as_ref().and_then(|s| s.others[0].revision.as_ref()).expect("a revision");
         r.take_rows(&app.document.as_ref().expect("open").model).into_iter().map(|row| row.uid).collect()
     };
     // The changed parcel and the line only the file has.
@@ -271,7 +271,7 @@ pub(crate) fn health_scenes() -> Vec<Scene> {
 fn choose(app: &mut App, code: &str) {
     health(app);
     let at = app
-        .cad_inspection
+        .cad.cad_inspection
         .result()
         .and_then(|r| r.findings.iter().position(|f| f.code == code))
         .expect("the finding");
@@ -284,7 +284,7 @@ fn repaired(app: &mut App, code: &str) {
     let task = app.update(Message::CadInspection(crate::cad_inspection::Event::Repair));
     crate::files_testing::drive(app, task);
     assert!(
-        app.cad_inspection.result().is_some_and(|r| !r.findings.iter().any(|f| f.code == code)),
+        app.cad.cad_inspection.result().is_some_and(|r| !r.findings.iter().any(|f| f.code == code)),
         "{code} is repaired"
     );
 }

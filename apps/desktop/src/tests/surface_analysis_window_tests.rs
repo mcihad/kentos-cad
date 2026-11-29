@@ -51,7 +51,7 @@ fn the_spikes_are_left_out_after_their_difference_and_taken_back() {
     assert_eq!(q.spike_count, Some(2), "{q:?}");
     send(&mut app, W::LeaveSpikes);
     let r = match &app
-        .terrain_work
+        .cad.terrain_work
         .surface_analysis_window
         .as_ref()
         .expect("open")
@@ -79,7 +79,7 @@ fn send(app: &mut App, e: W) {
 
 fn read(app: &App) -> Read {
     match &app
-        .terrain_work
+        .cad.terrain_work
         .surface_analysis_window
         .as_ref()
         .expect("open")
@@ -102,7 +102,7 @@ fn the_window_reads_ranges_a_difference_and_check_points() {
     // The breaks are the user's: none asked, none read.
     send(&mut app, W::Preview);
     assert!(
-        matches!(&app.terrain_work.surface_analysis_window.as_ref().expect("open").preview, Some(Err(why)) if why.ends_with("sınıflandırmak için Sınırlar alanına en az iki sınır yazın (ör. 0, 30, 70).") && !why.contains("slopes"))
+        matches!(&app.cad.terrain_work.surface_analysis_window.as_ref().expect("open").preview, Some(Err(why)) if why.ends_with("sınıflandırmak için Sınırlar alanına en az iki sınır yazın (ör. 0, 30, 70).") && !why.contains("slopes"))
     );
     send(&mut app, W::Surface("t-6".into()));
     send(&mut app, W::Preview);
@@ -142,7 +142,7 @@ fn the_window_reads_ranges_a_difference_and_check_points() {
     send(&mut app, W::Field(4, "1".into()));
     send(&mut app, W::Preview);
     assert!(
-        matches!(&app.terrain_work.surface_analysis_window.as_ref().expect("open").preview, Some(Err(why)) if why.contains("birlikte"))
+        matches!(&app.cad.terrain_work.surface_analysis_window.as_ref().expect("open").preview, Some(Err(why)) if why.contains("birlikte"))
     );
     send(&mut app, W::Close);
     assert_eq!(app.document.as_ref().expect("a drawing").model.revision().to_string(), before);
@@ -258,7 +258,7 @@ fn the_window_reads_a_surface_s_coverage_of_a_boundary() {
         (1, 6)
     );
     assert!(
-        app.terrain_work
+        app.cad.terrain_work
             .surface_analysis_window
             .as_ref()
             .expect("open")
@@ -352,7 +352,7 @@ fn the_window_counts_a_surface_s_points_in_cells_and_draws_the_sparse_ones() {
     send(&mut app, W::Surface("t-10".into()));
     send(&mut app, W::Preview);
     assert!(
-        matches!(&app.terrain_work.surface_analysis_window.as_ref().expect("open").preview, Some(Err(why)) if why.contains("hücre boyunu"))
+        matches!(&app.cad.terrain_work.surface_analysis_window.as_ref().expect("open").preview, Some(Err(why)) if why.contains("hücre boyunu"))
     );
     let case = density_case("density", "Proje sınırında");
     send(&mut app, W::Boundary(case["input"]["boundary"].as_str().map(str::to_owned)));
@@ -367,7 +367,7 @@ fn the_window_counts_a_surface_s_points_in_cells_and_draws_the_sparse_ones() {
     send(&mut app, W::Field(11, "0.9".into()));
     send(&mut app, W::Preview);
     assert!(
-        app.terrain_work
+        app.cad.terrain_work
             .surface_analysis_window
             .as_ref()
             .expect("open")
@@ -541,7 +541,7 @@ fn fark_measures_by_a_grid_beside_the_exact_tin_and_adjusts_by_the_factors() {
     send(&mut app, W::VolumeMethod(1));
     send(&mut app, W::Preview);
     assert!(
-        matches!(&app.terrain_work.surface_analysis_window.as_ref().expect("open").preview, Some(Err(why)) if why.contains("hücre"))
+        matches!(&app.cad.terrain_work.surface_analysis_window.as_ref().expect("open").preview, Some(Err(why)) if why.contains("hücre"))
     );
     send(&mut app, W::Field(13, "0,25".into()));
     send(&mut app, W::Field(14, "1,25".into()));
@@ -696,7 +696,7 @@ fn the_window_compares_no_heights_not_shown_one() {
     send(&mut app, W::Comparison("t-8".into()));
     send(&mut app, W::Preview);
     assert!(
-        matches!(&app.terrain_work.surface_analysis_window.as_ref().expect("open").preview, Some(Err(why)) if why.contains("gösterilemiyor"))
+        matches!(&app.cad.terrain_work.surface_analysis_window.as_ref().expect("open").preview, Some(Err(why)) if why.contains("gösterilemiyor"))
     );
     let m = app
         .surface_analysis_control(crate::traces::Control::Pick(crate::surface_analysis_window::SAME_HEIGHTS, "Var"))
@@ -706,7 +706,7 @@ fn the_window_compares_no_heights_not_shown_one() {
     send(&mut app, W::Preview);
     let Read::Compare(c) = read(&app) else { panic!("a difference") };
     assert!((c.cut - want["cut"].as_f64().unwrap()).abs() < 1e-6, "{c:?}");
-    let w = app.terrain_work.surface_analysis_window.as_ref().expect("open");
+    let w = app.cad.terrain_work.surface_analysis_window.as_ref().expect("open");
     assert!(w.warnings.first().is_some_and(|m| m.contains("varsayıma dayanan bir taslak")), "{:?}", w.warnings);
 }
 

@@ -100,11 +100,12 @@ impl App {
         }
         let session = self.document.as_ref().map_or(0, |d| d.session);
         if self
+            .cad
             .parameters_window
             .as_ref()
             .is_none_or(|w| w.session != session)
         {
-            self.parameters_window = Some(Window {
+            self.cad.parameters_window = Some(Window {
                 session,
                 ..Window::default()
             });
@@ -114,7 +115,7 @@ impl App {
 
     /// What a write said: done, or refused with the conflict's constraints kept to mark.
     fn parameters_said<T>(&mut self, result: CommandResult<T>, done: String) {
-        let Some(w) = self.parameters_window.as_mut() else {
+        let Some(w) = self.cad.parameters_window.as_mut() else {
             return;
         };
         match result {
@@ -178,7 +179,7 @@ impl App {
     }
 
     pub(crate) fn parameters_event(&mut self, event: Event) -> Task<Message> {
-        let Some(w) = self.parameters_window.as_mut() else {
+        let Some(w) = self.cad.parameters_window.as_mut() else {
             return Task::none();
         };
         match event {
@@ -222,7 +223,7 @@ impl App {
                     }],
                     format!("Parametrenin adı “{to}” oldu; bağlı ifadeler güncellendi."),
                 );
-                if let Some(w) = self.parameters_window.as_mut()
+                if let Some(w) = self.cad.parameters_window.as_mut()
                     && w.said.as_ref().is_some_and(|(k, _)| matches!(k, Kind::Ok))
                 {
                     w.inspected = Some(to);
@@ -298,7 +299,7 @@ impl App {
                     }],
                     done,
                 );
-                if let Some(w) = self.parameters_window.as_mut()
+                if let Some(w) = self.cad.parameters_window.as_mut()
                     && w.said.as_ref().is_some_and(|(k, _)| matches!(k, Kind::Ok))
                 {
                     w.new_name.clear();
@@ -326,7 +327,7 @@ impl App {
                 );
             }
             Event::Close => {
-                self.parameters_window = None;
+                self.cad.parameters_window = None;
                 self.dialog = None;
             }
         }
@@ -334,7 +335,10 @@ impl App {
     }
 
     fn parameters_analysis(&self) -> Option<Rc<Analysis>> {
-        let (w, doc) = (self.parameters_window.as_ref()?, self.document.as_ref()?);
+        let (w, doc) = (
+            self.cad.parameters_window.as_ref()?,
+            self.document.as_ref()?,
+        );
         let key = (doc.session, doc.model.revision(), doc.model.generation());
         if let Some((was, readout)) = w.analysis.borrow().as_ref()
             && *was == key
@@ -367,7 +371,7 @@ impl App {
     }
 
     pub(crate) fn parameters_view(&self) -> Element<'_, Message> {
-        let (Some(w), Some(doc)) = (&self.parameters_window, &self.document) else {
+        let (Some(w), Some(doc)) = (&self.cad.parameters_window, &self.document) else {
             return iced::widget::text("").into();
         };
         let model = &doc.model;
@@ -702,7 +706,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        if self.parameters_window.is_none() {
+        if self.cad.parameters_window.is_none() {
             return Err(format!("{PARAMETERS_TITLE} penceresi açık değil"));
         }
         Ok(match control {
@@ -791,7 +795,7 @@ mod tests {
         );
         app.open_parameters();
         assert_eq!(
-            app.parameters_window.as_ref().unwrap().typed["yarisi"],
+            app.cad.parameters_window.as_ref().unwrap().typed["yarisi"],
             "kat_yuksekligi / 3"
         );
     }
@@ -833,11 +837,12 @@ mod tests {
             before
         );
         assert_eq!(
-            app.parameters_window.as_ref().unwrap().typed["yukseklik"],
+            app.cad.parameters_window.as_ref().unwrap().typed["yukseklik"],
             "1 / 0"
         );
         assert!(matches!(
-            app.parameters_window
+            app.cad
+                .parameters_window
                 .as_ref()
                 .unwrap()
                 .said

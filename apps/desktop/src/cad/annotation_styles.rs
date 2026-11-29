@@ -39,11 +39,16 @@ pub static ANNOTATION_STYLES: crate::dialogs::Plain = crate::dialogs::Plain::sho
 .answered(App::annotation_styles_control)
 // Sil's question first, then the window.
 .closing(|app| {
-    if app.annotation_styles.as_ref().is_some_and(|w| w.asking()) {
+    if app
+        .cad
+        .annotation_styles
+        .as_ref()
+        .is_some_and(|w| w.asking())
+    {
         let _ = app.annotation_styles_event(Event::RemoveDropped);
         app.show(&ANNOTATION_STYLES);
     } else {
-        app.annotation_styles = None;
+        app.cad.annotation_styles = None;
     }
 });
 
@@ -324,7 +329,7 @@ impl App {
 
     /// The open window's title (a trace names it by it).
     pub(crate) fn annotation_styles_title(&self) -> &'static str {
-        match self.annotation_styles.as_ref().map(|w| w.kind) {
+        match self.cad.annotation_styles.as_ref().map(|w| w.kind) {
             Some(Kind::Dimension) => DIMENSION_TITLE,
             _ => TEXT_TITLE,
         }
@@ -353,12 +358,12 @@ impl App {
             asking: None,
         };
         w.fill();
-        self.annotation_styles = Some(w);
+        self.cad.annotation_styles = Some(w);
         self.show(&ANNOTATION_STYLES);
     }
 
     fn styles_changed(&self) -> bool {
-        self.annotation_styles.as_ref().is_some_and(|w| {
+        self.cad.annotation_styles.as_ref().is_some_and(|w| {
             let (text, dimension) = self.saved_styles(w.kind);
             w.text != text || w.dimension != dimension
         })
@@ -367,6 +372,7 @@ impl App {
     /// The file to give the styles to, or to take them from.
     fn styles_file_dialog(&self, open: bool) -> Task<Message> {
         let kind = self
+            .cad
             .annotation_styles
             .as_ref()
             .map_or(Kind::Text, |w| w.kind);
@@ -400,6 +406,7 @@ impl App {
 
     fn styles_kind(&self) -> kentos_commands::AnnotationStyleKind {
         match self
+            .cad
             .annotation_styles
             .as_ref()
             .map_or(Kind::Text, |w| w.kind)
@@ -485,6 +492,7 @@ impl App {
         let mut input = self.styles_input(kentos_commands::StyleEditOperation::Import);
         input.library = Some(text);
         let kind = self
+            .cad
             .annotation_styles
             .as_ref()
             .map_or(Kind::Text, |w| w.kind);
@@ -512,7 +520,7 @@ impl App {
 
     /// Kaydet: the table, then the objects that follow it, in one undo step.
     fn save_annotation_styles(&mut self) {
-        let Some(w) = self.annotation_styles.clone() else {
+        let Some(w) = self.cad.annotation_styles.clone() else {
             return;
         };
         if w.problem().is_some() {
@@ -557,7 +565,7 @@ impl App {
                 saved.locked
             ));
         }
-        self.annotation_styles = None;
+        self.cad.annotation_styles = None;
         self.dialog = None;
     }
 
@@ -573,7 +581,7 @@ impl App {
                 return Task::none();
             }
             Event::Cancel => {
-                self.annotation_styles = None;
+                self.cad.annotation_styles = None;
                 self.dialog = None;
                 return Task::none();
             }
@@ -594,7 +602,7 @@ impl App {
             }
             _ => {}
         }
-        let Some(w) = self.annotation_styles.as_mut() else {
+        let Some(w) = self.cad.annotation_styles.as_mut() else {
             return Task::none();
         };
         match event {
@@ -791,7 +799,7 @@ impl App {
     }
 
     pub(crate) fn annotation_styles_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.annotation_styles else {
+        let Some(w) = &self.cad.annotation_styles else {
             return iced::widget::text("").into();
         };
         let Some(doc) = self.document.as_ref() else {
@@ -1248,7 +1256,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        let Some(w) = &self.annotation_styles else {
+        let Some(w) = &self.cad.annotation_styles else {
             return Err(format!("{TEXT_TITLE} penceresi açık değil"));
         };
         let title = match w.kind {

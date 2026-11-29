@@ -240,7 +240,7 @@ impl App {
             .selection_roles()
             .surface
             .and_then(|id| kept.iter().position(|d| d.id == id));
-        self.terrain_work.terrain_window = Some(Window {
+        self.cad.terrain_work.terrain_window = Some(Window {
             chosen: picked.or((!kept.is_empty()).then_some(0)),
             rows: kept.iter().cloned().map(Row::of).collect(),
             reports: made.into_iter().map(|(_, r, _)| r).collect(),
@@ -279,7 +279,7 @@ impl App {
     /// Yeni yüzey from the ribbon: the window with a new surface chosen.
     pub(crate) fn new_terrain(&mut self) {
         self.open_terrains();
-        if self.terrain_work.terrain_window.is_some() {
+        if self.cad.terrain_work.terrain_window.is_some() {
             let _ = self.terrain_event(Event::New);
         }
     }
@@ -287,7 +287,7 @@ impl App {
     fn refresh_terrains(&mut self) {
         let Some(doc) = &self.document else { return };
         let made = road_terrains::made_surfaces(&doc.model);
-        if let Some(w) = self.terrain_work.terrain_window.as_mut() {
+        if let Some(w) = self.cad.terrain_work.terrain_window.as_mut() {
             w.kept = made.iter().map(|(d, _, _)| d.clone()).collect();
             w.reports = made.into_iter().map(|(_, r, _)| r).collect();
         }
@@ -298,7 +298,7 @@ impl App {
             Event::Boundary | Event::Voids => self.uids_of(self.selection.ids()),
             _ => Vec::new(),
         };
-        let Some(w) = self.terrain_work.terrain_window.as_mut() else {
+        let Some(w) = self.cad.terrain_work.terrain_window.as_mut() else {
             return Task::none();
         };
         if !matches!(event, Event::Save) {
@@ -431,7 +431,7 @@ impl App {
             Event::Major(text) => w.major = text,
             Event::ContourLayer(id) => w.layer = Some(id),
             Event::Cancel => {
-                self.terrain_work.terrain_window = None;
+                self.cad.terrain_work.terrain_window = None;
                 self.dialog = None;
             }
             Event::Contours => return self.draw_contours(),
@@ -462,7 +462,7 @@ impl App {
                         })
                         .unwrap_or_default();
                     if surfaces.len() > 1 {
-                        if let Some(w) = self.terrain_work.terrain_window.as_mut() {
+                        if let Some(w) = self.cad.terrain_work.terrain_window.as_mut() {
                             let n = surfaces.len();
                             w.landxml = Some((path, surfaces, vec![true; n]));
                         }
@@ -473,7 +473,7 @@ impl App {
                 return Task::none();
             }
             Event::LandXmlPick(k, on) => {
-                if let Some(w) = self.terrain_work.terrain_window.as_mut()
+                if let Some(w) = self.cad.terrain_work.terrain_window.as_mut()
                     && let Some((_, _, chosen)) = w.landxml.as_mut()
                     && let Some(c) = chosen.get_mut(k)
                 {
@@ -482,13 +482,14 @@ impl App {
                 return Task::none();
             }
             Event::LandXmlDrop => {
-                if let Some(w) = self.terrain_work.terrain_window.as_mut() {
+                if let Some(w) = self.cad.terrain_work.terrain_window.as_mut() {
                     w.landxml = None;
                 }
                 return Task::none();
             }
             Event::LandXmlTake => {
                 let Some((path, surfaces, chosen)) = self
+                    .cad
                     .terrain_work
                     .terrain_window
                     .as_mut()
@@ -532,7 +533,7 @@ impl App {
 
     /// Kabul et: the chosen saved surface accepted as its sources give it now.
     fn accept_terrain(&mut self) -> Task<Message> {
-        let Some(w) = &self.terrain_work.terrain_window else {
+        let Some(w) = &self.cad.terrain_work.terrain_window else {
             return Task::none();
         };
         let Some(r) = w.chosen.and_then(|i| w.rows.get(i)) else {
@@ -557,7 +558,7 @@ impl App {
         );
         if self.answered(result).is_some() {
             self.refresh_terrains();
-            if let Some(w) = self.terrain_work.terrain_window.as_mut() {
+            if let Some(w) = self.cad.terrain_work.terrain_window.as_mut() {
                 let kept = w.kept.clone();
                 for row in &mut w.rows {
                     if let Some(k) = kept.iter().find(|k| k.id == row.def.id) {
@@ -573,7 +574,7 @@ impl App {
     /// Eğrileri çiz: the chosen saved surface's contour lines on the chosen layer, one undo step
     /// (`road.terrains.contours`).
     fn draw_contours(&mut self) -> Task<Message> {
-        let Some(w) = &self.terrain_work.terrain_window else {
+        let Some(w) = &self.cad.terrain_work.terrain_window else {
             return Task::none();
         };
         let Some(r) = w.chosen.and_then(|i| w.rows.get(i)) else {
@@ -613,6 +614,7 @@ impl App {
     /// (`file.import.landxml`); the window then lists it.
     pub(crate) fn import_landxml(&mut self, path: &std::path::Path, surface: Option<String>) {
         let layer = self
+            .cad
             .terrain_work
             .terrain_window
             .as_ref()
@@ -634,7 +636,7 @@ impl App {
         );
         if let Some(out) = self.answered(result) {
             self.refresh_terrains();
-            if let Some(w) = self.terrain_work.terrain_window.as_mut() {
+            if let Some(w) = self.cad.terrain_work.terrain_window.as_mut() {
                 w.rows = w.kept.iter().cloned().map(Row::of).collect();
                 w.chosen = (!w.rows.is_empty()).then(|| w.rows.len() - 1);
             }
@@ -659,7 +661,7 @@ impl App {
 
     /// Kaydet: what changed, the removed first, then the changed, then the new.
     fn save_terrains(&mut self) -> Task<Message> {
-        let Some(w) = self.terrain_work.terrain_window.clone() else {
+        let Some(w) = self.cad.terrain_work.terrain_window.clone() else {
             return Task::none();
         };
         let mut defs = Vec::new();
@@ -733,7 +735,7 @@ impl App {
                 }
             }
         }
-        self.terrain_work.terrain_window = None;
+        self.cad.terrain_work.terrain_window = None;
         self.dialog = None;
         self.say(Level::Success, "Arazi yüzeyleri kaydedildi.");
         Task::none()
@@ -744,7 +746,7 @@ impl App {
     /// reason over them; the log has it too.
     fn terrain_refused(&mut self, row: usize, why: String) -> Task<Message> {
         self.warn(why.clone());
-        if let Some(w) = self.terrain_work.terrain_window.as_mut() {
+        if let Some(w) = self.cad.terrain_work.terrain_window.as_mut() {
             w.chosen = Some(row.min(w.rows.len().saturating_sub(1)));
             w.edits_pane = false;
             w.error = Some(why);
@@ -794,7 +796,7 @@ impl App {
     }
 
     pub(crate) fn terrain_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.terrain_work.terrain_window else {
+        let Some(w) = &self.cad.terrain_work.terrain_window else {
             return iced::widget::text("").into();
         };
         let report_of = |id: &str| w.reports.iter().find(|r| r.id == id);
@@ -1060,7 +1062,7 @@ impl App {
 
     /// The window's controls by their words (a trace's `dialog` step).
     pub(crate) fn terrain_control(&self, control: Control<'_>) -> Result<Option<Message>, String> {
-        let Some(w) = &self.terrain_work.terrain_window else {
+        let Some(w) = &self.cad.terrain_work.terrain_window else {
             return Err(format!("{TITLE} penceresi açık değil"));
         };
         Ok(match control {

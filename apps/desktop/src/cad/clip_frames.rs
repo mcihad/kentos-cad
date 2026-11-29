@@ -37,7 +37,7 @@ impl crate::app::App {
         };
         let model = &doc.model;
         let generation = model.generation();
-        let mut kept = self.clip_frames.0.borrow_mut();
+        let mut kept = self.cad.clip_frames.0.borrow_mut();
         if let Some(k) = kept.as_ref()
             && k.session == doc.session
             && k.generation == generation

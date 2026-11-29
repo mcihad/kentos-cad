@@ -178,8 +178,8 @@ fn width_of(app: &App, number: &str, form: &str) -> f64 {
 fn a_schedules_cell_is_drafted_and_kaydet_writes_its_objects() {
     let (mut app, slot) = schedule_app();
     let _ = app.open_table_editor(slot);
-    let draft = |app: &App| app.table_editor.as_ref().unwrap().draft.cells.clone();
-    let problem = |app: &App| app.table_editor.as_ref().unwrap().problem.clone();
+    let draft = |app: &App| app.cad.table_editor.as_ref().unwrap().draft.cells.clone();
+    let problem = |app: &App| app.cad.table_editor.as_ref().unwrap().problem.clone();
     assert_eq!(draft(&app)[3][3], "1.200");
     send(&mut app, Edit::Cell(3, 3));
     send(&mut app, Edit::Words("1.1".into()));
@@ -203,9 +203,12 @@ fn a_schedules_cell_is_drafted_and_kaydet_writes_its_objects() {
     assert_eq!(draft(&app)[2][3], "0.900");
     send(&mut app, Edit::Save);
     assert!(
-        app.table_editor.is_none(),
+        app.cad.table_editor.is_none(),
         "{:?}",
-        app.table_editor.as_ref().and_then(|e| e.problem.clone())
+        app.cad
+            .table_editor
+            .as_ref()
+            .and_then(|e| e.problem.clone())
     );
     assert!((width_of(&app, "P01", "window") - 1.1).abs() < 1e-12);
     assert_eq!(cells(&app, slot)[3][3], "1.100");

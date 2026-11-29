@@ -64,7 +64,7 @@ impl App {
     /// (template_editor.rs).
     pub(crate) fn template_dialog_closed(&mut self, kind: TemplateDialogKind) {
         if kind == TemplateDialogKind::TemplateEditor {
-            self.template_work.template_editor = None;
+            self.cad.template_work.template_editor = None;
         }
     }
 

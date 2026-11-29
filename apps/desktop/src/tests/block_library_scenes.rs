@@ -79,7 +79,7 @@ fn bedroom(app: &mut App, unit: &str, blocks: Option<Value>) {
     );
     run(app, "block.panel");
     let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Source(true)));
-    app.blocks_panel.library = blocks_library::Library::default();
+    app.cad.blocks_panel.library = blocks_library::Library::default();
     library(app, Event::RootChosen(Some(root())));
 }
 
@@ -250,8 +250,8 @@ mod tests {
         bedroom(&mut app, "m", None);
         let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Source(false)));
         let _ = app.insert_file_block(&path);
-        assert!(app.blocks_panel.library_shown);
-        assert_eq!(app.blocks_panel.library.open.as_deref(), Some(path.as_path()));
+        assert!(app.cad.blocks_panel.library_shown);
+        assert_eq!(app.cad.blocks_panel.library.open.as_deref(), Some(path.as_path()));
         assert!(block(&app, "klozet").is_none());
     }
 

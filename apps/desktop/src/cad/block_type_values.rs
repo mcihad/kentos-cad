@@ -136,7 +136,7 @@ impl App {
         let format = Format::of(doc.model.settings());
         let factor = kentos_native_application::blocks_insert::unit_factor(&doc.model, b);
         let current = kentos_native_application::block_params::current(d, &BTreeMap::new());
-        self.block_type_values = Some(Window {
+        self.cad.block_type_values = Some(Window {
             block: id,
             name: b.name.clone(),
             session: doc.session,
@@ -176,7 +176,7 @@ impl App {
         self.show(&TYPE_VALUES);
     }
     pub(crate) fn block_type_values_event(&mut self, event: Event) -> Task<Message> {
-        let Some(w) = self.block_type_values.as_mut() else {
+        let Some(w) = self.cad.block_type_values.as_mut() else {
             return Task::none();
         };
         match event {
@@ -212,7 +212,7 @@ impl App {
                 }
             }
             Event::Close => {
-                self.block_type_values = None;
+                self.cad.block_type_values = None;
                 self.dialog = None;
             }
             Event::Save => {
@@ -238,7 +238,7 @@ impl App {
                 };
                 match blocks_edit::execute(&mut ExecutionContext::new(&mut doc.model), input) {
                     CommandResult::Completed { .. } => {
-                        self.block_type_values = None;
+                        self.cad.block_type_values = None;
                         self.dialog = None;
                         self.say(Level::Success, "Tip değerleri kaydedildi.");
                     }
@@ -252,7 +252,7 @@ impl App {
         Task::none()
     }
     pub(crate) fn block_type_values_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.block_type_values else {
+        let Some(w) = &self.cad.block_type_values else {
             return text("").into();
         };
         let result = prepared(w);
@@ -413,13 +413,13 @@ mod tests {
         let (mut app, id) = app();
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         app.open_block_type_values(id);
-        let w = app.block_type_values.as_ref().unwrap();
+        let w = app.cad.block_type_values.as_ref().unwrap();
         assert_eq!(w.values[0], "1.1");
         assert_eq!(w.direct, 2);
         assert_eq!(w.nested, 1);
         let _ = app.block_type_values_event(Event::Value(0, "1.2".into()));
         let _ = app.block_type_values_event(Event::Save);
-        assert!(app.block_type_values.is_none());
+        assert!(app.cad.block_type_values.is_none());
         let doc = &mut app.document.as_mut().unwrap().model;
         let after = doc.to_snapshot_v2();
         assert_eq!(
@@ -449,7 +449,14 @@ mod tests {
         ));
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         let _ = app.block_type_values_event(Event::Save);
-        assert!(app.block_type_values.as_ref().unwrap().refused.is_some());
+        assert!(
+            app.cad
+                .block_type_values
+                .as_ref()
+                .unwrap()
+                .refused
+                .is_some()
+        );
         assert_eq!(
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
             before
@@ -476,11 +483,11 @@ mod lookup_tests {
         app.document = Some(crate::document::Document::from_v2(source, None).unwrap());
         app.open_block_type_values(id);
         let _ = app.block_type_values_event(Event::Lookup(3, 0));
-        let dynamic = prepared(app.block_type_values.as_ref().unwrap()).unwrap();
+        let dynamic = prepared(app.cad.block_type_values.as_ref().unwrap()).unwrap();
         assert_eq!(dynamic.type_values["Genişlik"], ParamValue::Number(0.7));
         assert!(!dynamic.type_values.contains_key("Tip"));
         let _ = app.block_type_values_event(Event::Save);
-        assert!(app.block_type_values.is_none());
+        assert!(app.cad.block_type_values.is_none());
         let doc = &app.document.as_ref().unwrap().model;
         let d = doc.blocks()[0].dynamic.as_ref().unwrap();
         assert_eq!(d.type_values["Genişlik"], ParamValue::Number(0.7));
@@ -508,7 +515,7 @@ mod units_tests {
         app.document = Some(crate::document::Document::from_v2(source, None).unwrap());
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         app.open_block_type_values(id);
-        let d = prepared(app.block_type_values.as_ref().unwrap()).unwrap();
+        let d = prepared(app.cad.block_type_values.as_ref().unwrap()).unwrap();
         assert_eq!(d, before.blocks[0].dynamic.clone().unwrap());
         let _ = app.block_type_values_event(Event::Save);
         assert_eq!(
@@ -518,7 +525,7 @@ mod units_tests {
         app.open_block_type_values(id);
         let _ = app.block_type_values_event(Event::Value(0, "1200 mm".into()));
         let _ = app.block_type_values_event(Event::Save);
-        assert!(app.block_type_values.is_none());
+        assert!(app.cad.block_type_values.is_none());
         let doc = &app.document.as_ref().unwrap().model;
         assert_eq!(
             doc.blocks()[0].dynamic.as_ref().unwrap().type_values["Genişlik"],
@@ -539,7 +546,7 @@ mod validation_tests {
         app.open_block_type_values(id);
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         let _ = app.block_type_values_event(Event::Value(0, "1300".into()));
-        let w = app.block_type_values.as_ref().unwrap();
+        let w = app.cad.block_type_values.as_ref().unwrap();
         let why = prepared(w).unwrap_err();
         assert!(
             why.contains("Genişlik") && why.contains("1200 mm") && why.contains("50 mm"),
@@ -556,7 +563,7 @@ mod validation_tests {
         );
         let _ = app.block_type_values_event(Event::Lookup(3, 0));
         assert_eq!(
-            prepared(app.block_type_values.as_ref().unwrap())
+            prepared(app.cad.block_type_values.as_ref().unwrap())
                 .unwrap()
                 .type_values["Genişlik"],
             ParamValue::Number(0.7)

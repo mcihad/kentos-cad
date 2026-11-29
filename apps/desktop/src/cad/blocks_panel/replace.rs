@@ -147,7 +147,7 @@ impl App {
         } else {
             return Task::none();
         };
-        self.blocks_panel.replacement = Some(Window {
+        self.cad.blocks_panel.replacement = Some(Window {
             from,
             to,
             library,
@@ -175,7 +175,7 @@ impl App {
     fn block_replace_plan(&mut self) -> Task<Message> {
         let (Some(doc), Some(w)) = (
             self.document.as_ref(),
-            self.blocks_panel.replacement.as_mut(),
+            self.cad.blocks_panel.replacement.as_mut(),
         ) else {
             return Task::none();
         };
@@ -213,7 +213,7 @@ impl App {
         )
     }
     pub(crate) fn block_replace_close(&mut self) {
-        self.blocks_panel.replacement = None;
+        self.cad.blocks_panel.replacement = None;
         self.dialog = None;
     }
     pub(super) fn block_replace_event(&mut self, e: Event) -> Task<Message> {
@@ -227,13 +227,14 @@ impl App {
         match e {
             Event::Close => self.block_replace_close(),
             Event::Scope(selected) => {
-                if let Some(w) = self.blocks_panel.replacement.as_mut() {
+                if let Some(w) = self.cad.blocks_panel.replacement.as_mut() {
                     w.only_selected = selected;
                 }
                 return self.block_replace_plan();
             }
             Event::Ready(token, answer) => {
                 if let Some(w) = self
+                    .cad
                     .blocks_panel
                     .replacement
                     .as_mut()
@@ -251,7 +252,7 @@ impl App {
             Event::Apply => {
                 let (Some(doc), Some(w)) = (
                     self.document.as_mut(),
-                    self.blocks_panel.replacement.as_mut(),
+                    self.cad.blocks_panel.replacement.as_mut(),
                 ) else {
                     return Task::none();
                 };
@@ -290,7 +291,7 @@ impl App {
         Task::none()
     }
     pub(crate) fn block_replace_view(&self) -> Element<'_, Message> {
-        let Some(w) = self.blocks_panel.replacement.as_ref() else {
+        let Some(w) = self.cad.blocks_panel.replacement.as_ref() else {
             return text("").into();
         };
         let mut body=Column::new().spacing(12)
@@ -395,7 +396,7 @@ mod tests {
         (app, from, to)
     }
     fn ready(app: &mut App) {
-        let w = app.blocks_panel.replacement.as_ref().unwrap();
+        let w = app.cad.blocks_panel.replacement.as_ref().unwrap();
         let answer = kentos_native_application::call::call(
             &mut app.document.as_ref().unwrap().model.clone(),
             None,
@@ -437,7 +438,7 @@ mod tests {
             "Kapı · Standart tek kanat · Yayın 3".into(),
         );
         ready(&mut a);
-        let w = a.blocks_panel.replacement.as_ref().unwrap();
+        let w = a.cad.blocks_panel.replacement.as_ref().unwrap();
         assert_eq!(w.library.as_deref(), Some(library.as_str()));
         assert!(w.names.0.contains("Yayın 2"));
         assert!(w.names.1.contains("Yayın 3"));
@@ -463,14 +464,15 @@ mod tests {
         let (mut a, from, to) = app();
         let before = bytes(&a);
         let _ = a.blocks_replace(from, to);
-        let w = a.blocks_panel.replacement.as_ref().unwrap();
+        let w = a.cad.blocks_panel.replacement.as_ref().unwrap();
         assert!(w.only_selected);
         assert_eq!(w.selected.len(), 1);
         assert_eq!(w.all.len(), 3);
         ready(&mut a);
         assert_eq!(bytes(&a), before);
         assert_eq!(
-            a.blocks_panel
+            a.cad
+                .blocks_panel
                 .replacement
                 .as_ref()
                 .unwrap()
@@ -485,7 +487,7 @@ mod tests {
             1
         );
         let _ = a.block_replace_event(Event::Apply);
-        assert!(a.blocks_panel.replacement.is_none());
+        assert!(a.cad.blocks_panel.replacement.is_none());
         assert_eq!(
             a.document
                 .as_ref()
@@ -507,7 +509,8 @@ mod tests {
         let _ = a.block_replace_event(Event::Scope(false));
         ready(&mut a);
         assert_eq!(
-            a.blocks_panel
+            a.cad
+                .blocks_panel
                 .replacement
                 .as_ref()
                 .unwrap()
@@ -518,13 +521,20 @@ mod tests {
                 .len(),
             3
         );
-        let cancel = Arc::clone(&a.blocks_panel.replacement.as_ref().unwrap().cancel);
+        let cancel = Arc::clone(&a.cad.blocks_panel.replacement.as_ref().unwrap().cancel);
         a.block_replace_close();
         assert!(cancel.load(Ordering::Relaxed));
         assert_eq!(bytes(&a), before);
         a.selection.clear();
         let _ = a.blocks_replace(from, to);
-        assert!(!a.blocks_panel.replacement.as_ref().unwrap().only_selected);
+        assert!(
+            !a.cad
+                .blocks_panel
+                .replacement
+                .as_ref()
+                .unwrap()
+                .only_selected
+        );
         ready(&mut a);
         let _ = a.block_replace_event(Event::Apply);
         assert_eq!(
@@ -558,13 +568,14 @@ mod tests {
         );
         let before = bytes(&a);
         let _ = a.blocks_replace(from, to);
-        let old = a.blocks_panel.replacement.as_ref().unwrap().token;
+        let old = a.cad.blocks_panel.replacement.as_ref().unwrap().token;
         let _ = a.block_replace_event(Event::Scope(false));
-        let current = a.blocks_panel.replacement.as_ref().unwrap().token;
+        let current = a.cad.blocks_panel.replacement.as_ref().unwrap().token;
         assert_ne!(old, current);
         let _ = a.block_replace_event(Event::Ready(old, None));
         assert!(
-            a.blocks_panel
+            a.cad
+                .blocks_panel
                 .replacement
                 .as_ref()
                 .unwrap()
@@ -574,7 +585,8 @@ mod tests {
         ready(&mut a);
         assert!(
             refusal(
-                a.blocks_panel
+                a.cad
+                    .blocks_panel
                     .replacement
                     .as_ref()
                     .unwrap()
@@ -586,7 +598,7 @@ mod tests {
         );
         let _ = a.block_replace_event(Event::Apply);
         assert_eq!(bytes(&a), before);
-        assert!(a.blocks_panel.replacement.is_some());
+        assert!(a.cad.blocks_panel.replacement.is_some());
     }
     #[test]
     fn document_changes_and_another_document_session_refuse_old_preview_without_mutation() {
@@ -598,7 +610,8 @@ mod tests {
         let _ = a.block_replace_event(Event::Apply);
         assert_eq!(bytes(&a), before);
         assert!(
-            a.blocks_panel
+            a.cad
+                .blocks_panel
                 .replacement
                 .as_ref()
                 .unwrap()
@@ -614,7 +627,8 @@ mod tests {
         let _ = a.block_replace_event(Event::Apply);
         assert_eq!(bytes(&a), before);
         assert!(
-            a.blocks_panel
+            a.cad
+                .blocks_panel
                 .replacement
                 .as_ref()
                 .unwrap()

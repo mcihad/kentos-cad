@@ -97,7 +97,7 @@ impl DocTabs {
 impl App {
     /// Why the drawing on screen cannot be set aside now; none when it can.
     pub(crate) fn tabs_held(&self) -> Option<String> {
-        if self.block_editor.is_some() {
+        if self.cad.block_editor.is_some() {
             return Some(crate::block_editor::OPEN.to_owned());
         }
         if self.python.running.is_some() {
@@ -867,13 +867,13 @@ mod tests {
         let mut app = app_with_drawing();
         sized(&mut app, 14.0, 500.0, 786.0);
         let _ = app.update(Message::Run("view.split"));
-        assert!(app.split.is_some());
+        assert!(app.cad.split.is_some());
         assert!(app.park_active());
         let _ = app.update(Message::Opened(Some(Ok(Box::new(drawing(2))))));
         sized(&mut app, 14.0, 1000.0, 786.0);
         let _ = app.update(Message::DocTabs(Event::Show(0)));
         assert!(
-            app.split.is_none(),
+            app.cad.split.is_none(),
             "the split stays with the drawing it was made on"
         );
         let c = app.viewport.camera;

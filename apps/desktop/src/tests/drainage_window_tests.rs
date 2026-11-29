@@ -38,7 +38,7 @@ fn the_window_previews_the_catchment_against_the_culvert_and_draws_it() {
     );
     valley(&mut app);
     send(&mut app, W::Preview);
-    let w = app.terrain_work.drainage_window.as_ref().expect("open");
+    let w = app.cad.terrain_work.drainage_window.as_ref().expect("open");
     let q = match &w.preview {
         Some(Ok(q)) => q.clone(),
         other => panic!("previewed: {other:?}"),
@@ -50,7 +50,7 @@ fn the_window_previews_the_catchment_against_the_culvert_and_draws_it() {
     // A change says the preview is old; a culvert's inlet is a discharge point too.
     send(&mut app, W::Field(0, String::new()));
     assert!(
-        app.terrain_work
+        app.cad.terrain_work
             .drainage_window
             .as_ref()
             .expect("open")
@@ -68,7 +68,7 @@ fn the_window_previews_the_catchment_against_the_culvert_and_draws_it() {
         .count();
     send(&mut app, W::Layer("drenaj".into()));
     send(&mut app, W::Draw);
-    assert!(app.terrain_work.drainage_window.is_none());
+    assert!(app.cad.terrain_work.drainage_window.is_none());
     assert_eq!(
         app.document
             .as_ref()
@@ -99,7 +99,7 @@ fn a_comma_runoff_reads_as_a_point_and_its_range_is_said() {
         valley(&mut app);
         send(&mut app, W::Field(3, runoff.into()));
         send(&mut app, W::Preview);
-        match &app.terrain_work.drainage_window.as_ref().expect("open").preview {
+        match &app.cad.terrain_work.drainage_window.as_ref().expect("open").preview {
             Some(Ok(q)) => Ok(q.catchment.as_ref().and_then(|c| c.peak).map(f64::to_bits)),
             Some(Err(why)) => Err(why.clone()),
             None => Err("no preview".into()),
@@ -119,7 +119,7 @@ fn the_ponds_of_the_pit() {
     send(&mut app, W::Surface("t-4".into()));
     send(&mut app, W::Field(5, "0".into()));
     send(&mut app, W::Preview);
-    let q = match &app.terrain_work.drainage_window.as_ref().expect("open").preview {
+    let q = match &app.cad.terrain_work.drainage_window.as_ref().expect("open").preview {
         Some(Ok(q)) => q.clone(),
         other => panic!("previewed: {other:?}"),
     };
@@ -128,7 +128,7 @@ fn the_ponds_of_the_pit() {
     send(&mut app, W::Field(1, "x".into()));
     send(&mut app, W::Field(0, "4004,1".into()));
     send(&mut app, W::Preview);
-    let why = match &app.terrain_work.drainage_window.as_ref().expect("open").preview {
+    let why = match &app.cad.terrain_work.drainage_window.as_ref().expect("open").preview {
         Some(Err(why)) => why.clone(),
         other => panic!("refused: {other:?}"),
     };

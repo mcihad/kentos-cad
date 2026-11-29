@@ -353,7 +353,7 @@ impl App {
         if self.document.is_none() {
             return;
         }
-        if self.split.is_none() {
+        if self.cad.split.is_none() {
             self.toggle_split();
         }
         let mut revision = Revision::new(name.clone(), doc, source);
@@ -361,7 +361,7 @@ impl App {
             revision.mark(now);
         }
         let c = revision.counts;
-        let Some(other) = self.split.as_mut().and_then(|s| s.others.get_mut(i)) else {
+        let Some(other) = self.cad.split.as_mut().and_then(|s| s.others.get_mut(i)) else {
             return;
         };
         other.revision = Some(revision);
@@ -380,7 +380,7 @@ impl App {
 
     /// The view `i` shows the open drawing again.
     pub(crate) fn hide_revision(&mut self, i: usize) {
-        let Some(other) = self.split.as_mut().and_then(|s| s.others.get_mut(i)) else {
+        let Some(other) = self.cad.split.as_mut().and_then(|s| s.others.get_mut(i)) else {
             return;
         };
         if other.revision.take().is_some() {
@@ -452,7 +452,7 @@ impl App {
 
     /// The marks follow the open drawing (after every message).
     pub(crate) fn follow_revision(&mut self) {
-        let (Some(split), Some(doc)) = (self.split.as_mut(), self.document.as_ref()) else {
+        let (Some(split), Some(doc)) = (self.cad.split.as_mut(), self.document.as_ref()) else {
             return;
         };
         for o in &mut split.others {
@@ -471,7 +471,7 @@ impl App {
         i: usize,
         window: &'static dyn crate::dialogs::DialogWindow,
     ) {
-        if let Some(split) = self.split.as_mut() {
+        if let Some(split) = self.cad.split.as_mut() {
             split.asked = i;
         }
         self.show(window);

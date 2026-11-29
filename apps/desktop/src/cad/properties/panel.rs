@@ -10,12 +10,13 @@ impl App {
             doc.session,
             doc.model.generation(),
             self.selection.version(),
-            self.properties_scope.epoch,
+            self.cad.properties_scope.epoch,
         )
     }
 
     pub(super) fn properties_kind(&self, doc: &Document) -> Option<&str> {
-        self.properties_scope
+        self.cad
+            .properties_scope
             .kind
             .as_ref()
             .and_then(|(session, selection, kind)| {
@@ -32,7 +33,7 @@ impl App {
             return self.work_out_panel(doc);
         }
         let key = self.properties_key(doc);
-        let mut cache = self.properties_cache.0.borrow_mut();
+        let mut cache = self.cad.properties_cache.0.borrow_mut();
         if let Some((known, panel)) = cache.as_ref()
             && *known == key
         {
@@ -154,6 +155,7 @@ impl App {
                 .all(|s| matches!(doc.model.get(*s), Some(Entity::Point(_))))
         {
             let active = self
+                .cad
                 .properties_scope
                 .survey_point
                 .filter(|(session, selection, _)| {
@@ -882,11 +884,11 @@ impl App {
             return;
         }
         if let Event::Kind(kind) = event {
-            self.properties_scope.kind = self
+            self.cad.properties_scope.kind = self
                 .document
                 .as_ref()
                 .and_then(|doc| kind.map(|kind| (doc.session, self.selection.version(), kind)));
-            self.properties_scope.epoch = self.properties_scope.epoch.wrapping_add(1);
+            self.cad.properties_scope.epoch = self.cad.properties_scope.epoch.wrapping_add(1);
             return;
         }
         if let Event::SurveyPoint(slot) = event {
@@ -895,9 +897,9 @@ impl App {
                 && self.selection.contains(slot)
                 && matches!(doc.model.get(slot), Some(Entity::Point(_)))
             {
-                self.properties_scope.survey_point =
+                self.cad.properties_scope.survey_point =
                     Some((doc.session, self.selection.version(), slot));
-                self.properties_scope.epoch = self.properties_scope.epoch.wrapping_add(1);
+                self.cad.properties_scope.epoch = self.cad.properties_scope.epoch.wrapping_add(1);
             }
             return;
         }
@@ -918,7 +920,10 @@ impl App {
             return;
         }
         if let Event::TextLayoutPreview(slot, engine) = event {
-            if self.session.is_running() || self.paragraph.is_some() || self.text_field.is_some() {
+            if self.session.is_running()
+                || self.cad.paragraph.is_some()
+                || self.cad.text_field.is_some()
+            {
                 self.warn("Önce açık işlemi tamamlayın veya Esc ile vazgeçin.");
                 return;
             }

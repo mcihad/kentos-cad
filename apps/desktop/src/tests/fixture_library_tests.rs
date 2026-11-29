@@ -22,7 +22,7 @@ fn looking_at_the_library_changes_nothing_and_a_block_comes_in_alone() {
     let _ = app.update(Message::Run("block.library"));
     assert_eq!(blocks(&app), before, "no definition taken by looking");
     assert_eq!(app.document.as_ref().expect("a drawing").model.revision(), revision, "nothing written");
-    assert!(app.blocks_panel.library_shown && app.blocks_panel.library.builtin, "the library shown");
+    assert!(app.cad.blocks_panel.library_shown && app.cad.blocks_panel.library.builtin, "the library shown");
 
     let first = crate::fixture_search::fixtures().first().expect("a fixture").name.clone();
     library(&mut app, Event::PlaceBuiltin(first.clone()));

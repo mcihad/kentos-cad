@@ -34,7 +34,7 @@ fn the_plan_is_the_shared_case_s_and_draw_writes_in_one_step() {
         app.dialog,
         Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SheetContours))
     );
-    let s = &app.terrain_work.sheet_contours;
+    let s = &app.cad.terrain_work.sheet_contours;
     assert_eq!(s.layer, "esyukselti");
     assert_eq!(s.details, vec!["bina".to_owned(), "yol".to_owned(), "sev".to_owned()]);
     let r = s.answer.clone().expect("an answer").expect("planned");
@@ -47,7 +47,7 @@ fn the_plan_is_the_shared_case_s_and_draw_writes_in_one_step() {
         false,
     ))));
     let off = app
-        .terrain_work
+        .cad.terrain_work
         .sheet_contours
         .answer
         .clone()
@@ -77,7 +77,7 @@ fn the_auxiliary_lines_take_the_package_s_pattern() {
     let mut app = opened(Some(Module::Map));
     let _ = app.update(Message::Run("terrain.sheetContours"));
     let r = app
-        .terrain_work
+        .cad.terrain_work
         .sheet_contours
         .answer
         .clone()
@@ -121,7 +121,7 @@ fn pattern_screens() {
         let _ = app.update(Message::WindowResized(size));
         let _ = app.update(Message::Run("terrain.sheetContours"));
         let r = app
-            .terrain_work
+            .cad.terrain_work
             .sheet_contours
             .answer
             .clone()
@@ -156,7 +156,7 @@ fn the_summit_height_is_the_shared_case_s() {
     let _ = app.update(Message::Run("terrain.sheetContours"));
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::SheetContours(E::Spots(true))));
     let r = app
-        .terrain_work
+        .cad.terrain_work
         .sheet_contours
         .answer
         .clone()
@@ -184,13 +184,13 @@ fn the_summit_height_is_the_shared_case_s() {
 fn the_slope_heights_are_the_shared_case_s() {
     let mut app = opened(Some(Module::Map));
     let _ = app.update(Message::Run("terrain.sheetContours"));
-    let s = &app.terrain_work.sheet_contours;
+    let s = &app.cad.terrain_work.sheet_contours;
     assert_eq!((s.slope_top.as_str(), s.slope_bottom.as_str()), ("sev-ust", "sev-dip"));
     assert_eq!(s.details, vec!["bina".to_owned(), "yol".to_owned(), "sev".to_owned()]);
     assert!(s.answer.clone().expect("an answer").expect("planned").spots.is_empty(), "not ticked: none");
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::SheetContours(E::Slopes(true))));
     let r = app
-        .terrain_work
+        .cad.terrain_work
         .sheet_contours
         .answer
         .clone()
@@ -225,7 +225,7 @@ fn the_slope_heights_are_the_shared_case_s() {
         String::new(),
     ))));
     let top = app
-        .terrain_work
+        .cad.terrain_work
         .sheet_contours
         .answer
         .clone()
@@ -256,10 +256,10 @@ fn the_slope_heights_are_the_shared_case_s() {
 fn the_chosen_points_heights_are_the_shared_case_s() {
     let mut app = opened(Some(Module::Map));
     let _ = app.update(Message::Run("terrain.sheetContours"));
-    assert_eq!(app.terrain_work.sheet_contours.chosen_layer, "secilen");
+    assert_eq!(app.cad.terrain_work.sheet_contours.chosen_layer, "secilen");
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::SheetContours(E::Chosen(true))));
     let r = app
-        .terrain_work
+        .cad.terrain_work
         .sheet_contours
         .answer
         .clone()
@@ -304,7 +304,7 @@ fn case_output(start: &str) -> Value {
 fn the_built_up_heights_are_the_shared_case_s() {
     let mut app = opened(Some(Module::Map));
     let _ = app.update(Message::Run("terrain.sheetContours"));
-    let s = &app.terrain_work.sheet_contours;
+    let s = &app.cad.terrain_work.sheet_contours;
     assert_eq!((s.built_area.as_str(), s.built_road.as_str()), ("yerlesik", "yol-ekseni"));
     assert!(!s.details.contains(&"yol-ekseni".to_owned()));
     for d in ["yol", "sev"] {
@@ -315,7 +315,7 @@ fn the_built_up_heights_are_the_shared_case_s() {
     }
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::SheetContours(E::Built(true))));
     let r = app
-        .terrain_work
+        .cad.terrain_work
         .sheet_contours
         .answer
         .clone()
@@ -349,7 +349,7 @@ fn the_section_check_is_the_shared_case_s() {
     ))));
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::SheetContours(E::Chosen(true))));
     let r = app
-        .terrain_work
+        .cad.terrain_work
         .sheet_contours
         .answer
         .clone()
@@ -555,7 +555,7 @@ fn spot_screens() {
         snapshot.render(app.view(), &app.theme()).save(&file).expect("writes");
         println!("{}", file.display());
         let spot = app
-            .terrain_work
+            .cad.terrain_work
             .sheet_contours
             .answer
             .clone()
@@ -652,7 +652,7 @@ fn the_steep_rule_dropping_every_line_is_said_as_such() {
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     let _ = app.update(Message::Run("terrain.sheetContours"));
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::SheetContours(E::Interval("1".into()))));
-    let why = app.terrain_work.sheet_contours.answer.clone().expect("an answer").expect_err("no line with the rule");
+    let why = app.cad.terrain_work.sheet_contours.answer.clone().expect("an answer").expect_err("no line with the rule");
     assert!(why.contains("ara eğri dik yer kuralıyla elendi"), "{why}");
     assert!(!why.contains("aralığı ya da taban kotunu"), "{why}");
     if std::env::var_os("KENTOS_SHOTS").is_some() {
@@ -664,6 +664,6 @@ fn the_steep_rule_dropping_every_line_is_said_as_such() {
         crate::files_testing::evidence(&mut snapshot, &app, "ur2-010", "dik-yer");
     }
     let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::SheetContours(E::Steep(false))));
-    let plan = app.terrain_work.sheet_contours.answer.clone().expect("an answer").expect("lines without the rule");
+    let plan = app.cad.terrain_work.sheet_contours.answer.clone().expect("an answer").expect("lines without the rule");
     assert_eq!(plan.lines.iter().filter(|l| l.kind == "minor").count(), 2, "{:?}", plan.lines);
 }

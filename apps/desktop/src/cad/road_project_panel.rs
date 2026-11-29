@@ -219,8 +219,8 @@ impl App {
     pub fn road_project_read(&self) -> Option<Result<RoadProjectTree, String>> {
         let doc = self.document.as_ref()?;
         let revision = doc.model.revision().to_string();
-        let deep = self.terrain_work.road_project.deep;
-        let mut kept = self.terrain_work.road_project.read.borrow_mut();
+        let deep = self.cad.terrain_work.road_project.deep;
+        let mut kept = self.cad.terrain_work.road_project.read.borrow_mut();
         if let Some((r, d, answer)) = kept.as_ref()
             && *r == revision
             && *d == deep
@@ -248,7 +248,7 @@ impl App {
                 }
             }
             Event::Rebuild(id, edited) => {
-                if self.terrain_work.road_project.running.is_some() {
+                if self.cad.terrain_work.road_project.running.is_some() {
                     return Task::none();
                 }
                 let Some(doc) = self.document.as_ref() else {
@@ -271,7 +271,7 @@ impl App {
                     expected: None,
                     relax_constraints: false,
                 };
-                self.terrain_work.road_project.running = Some(Running {
+                self.cad.terrain_work.road_project.running = Some(Running {
                     job: Job::start(
                         format!("yeniden-uret-{}", doc.model.revision()),
                         &doc.model,
@@ -284,7 +284,7 @@ impl App {
             }
             Event::Tick => self.road_project_tick(),
             Event::Stop => {
-                if let Some(r) = self.terrain_work.road_project.running.as_mut() {
+                if let Some(r) = self.cad.terrain_work.road_project.running.as_mut() {
                     r.job.cancel();
                     r.stopping = true;
                 }
@@ -330,13 +330,13 @@ impl App {
                     self.say(Level::Info, words.to_owned());
                 }
             }
-            Event::Deep(on) => self.terrain_work.road_project.deep = on,
+            Event::Deep(on) => self.cad.terrain_work.road_project.deep = on,
             Event::Fold(key) => {
-                if !self.terrain_work.road_project.toggled.remove(&key) {
-                    self.terrain_work.road_project.toggled.insert(key);
+                if !self.cad.terrain_work.road_project.toggled.remove(&key) {
+                    self.cad.terrain_work.road_project.toggled.insert(key);
                 }
             }
-            Event::Filter(f) => self.terrain_work.road_project.filter = f,
+            Event::Filter(f) => self.cad.terrain_work.road_project.filter = f,
         }
         Task::none()
     }
@@ -345,14 +345,14 @@ impl App {
     pub(crate) fn road_project_tick(&mut self) {
         let (Some(doc), Some(r)) = (
             self.document.as_mut(),
-            self.terrain_work.road_project.running.as_mut(),
+            self.cad.terrain_work.road_project.running.as_mut(),
         ) else {
             return;
         };
         if doc.session != r.session {
             // The drawing it was started on is gone: nothing to write to.
             r.job.cancel();
-            self.terrain_work.road_project.running = None;
+            self.cad.terrain_work.road_project.running = None;
             return;
         }
         let status = r.job.status(&mut doc.model);
@@ -360,7 +360,7 @@ impl App {
             r.share = status.progress;
             return;
         }
-        self.terrain_work.road_project.running = None;
+        self.cad.terrain_work.road_project.running = None;
         if status.phase == JobPhase::Cancelled {
             self.say(
                 Level::Info,
@@ -487,9 +487,9 @@ impl App {
         let on = |b: bool| if b { Check::Checked } else { Check::Unchecked };
         let options = column![
             crate::style::fields::check(
-                on(self.terrain_work.road_project.deep),
+                on(self.cad.terrain_work.road_project.deep),
                 "Kurarak denetle".to_owned(),
-                Some(msg(Event::Deep(!self.terrain_work.road_project.deep))),
+                Some(msg(Event::Deep(!self.cad.terrain_work.road_project.deep))),
             ),
             crate::style::fields::check(
                 on(tree.auto_rebuild),
@@ -515,14 +515,14 @@ impl App {
         ]
         .spacing(4)
         .padding([2, 12]);
-        let running = self.terrain_work.road_project.running.as_ref();
+        let running = self.cad.terrain_work.road_project.running.as_ref();
         let rebuild =
             (tree.rebuildable > 0 && running.is_none()).then(|| msg(Event::Rebuild(None, false)));
         let body = StatusTree::new(items)
-            .toggled(&self.terrain_work.road_project.toggled, |key| {
+            .toggled(&self.cad.terrain_work.road_project.toggled, |key| {
                 msg(Event::Fold(key))
             })
-            .filter(self.terrain_work.road_project.filter, |f| {
+            .filter(self.cad.terrain_work.road_project.filter, |f| {
                 msg(Event::Filter(f))
             })
             .bulk(

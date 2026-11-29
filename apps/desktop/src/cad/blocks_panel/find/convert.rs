@@ -62,7 +62,7 @@ fn msg(e: Event) -> Message {
 }
 impl App {
     pub(in crate::cad_layer::blocks_panel) fn block_convert_open(&mut self) -> Task<Message> {
-        let (Some(doc), Some(w)) = (&self.document, self.blocks_panel.find.as_mut()) else {
+        let (Some(doc), Some(w)) = (&self.document, self.cad.blocks_panel.find.as_mut()) else {
             return Task::none();
         };
         if doc.session != w.session || doc.model.generation() != w.generation || w.busy {
@@ -108,6 +108,7 @@ impl App {
     }
     pub(crate) fn block_convert_subscription(&self) -> Subscription<Message> {
         if self
+            .cad
             .blocks_panel
             .find
             .as_ref()
@@ -123,7 +124,8 @@ impl App {
         &mut self,
         event: Event,
     ) -> Task<Message> {
-        let (Some(doc), Some(parent)) = (self.document.as_mut(), self.blocks_panel.find.as_mut())
+        let (Some(doc), Some(parent)) =
+            (self.document.as_mut(), self.cad.blocks_panel.find.as_mut())
         else {
             return Task::none();
         };
@@ -254,7 +256,7 @@ impl App {
         Task::none()
     }
     pub(in crate::cad_layer::blocks_panel) fn block_convert_view(&self) -> Element<'_, Message> {
-        let Some(parent) = self.blocks_panel.find.as_ref() else {
+        let Some(parent) = self.cad.blocks_panel.find.as_ref() else {
             return text("").into();
         };
         let Some(w) = parent.conversion.as_ref() else {
@@ -447,6 +449,7 @@ mod tests {
     }
     fn finish_review(app: &mut App) {
         let w = app
+            .cad
             .blocks_panel
             .find
             .as_ref()
@@ -468,6 +471,7 @@ mod tests {
         let mut app = ready();
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         let w = app
+            .cad
             .blocks_panel
             .find
             .as_ref()
@@ -479,7 +483,8 @@ mod tests {
         assert!(!w.details);
         let _ = app.block_convert_event(Event::Details);
         assert!(
-            app.blocks_panel
+            app.cad
+                .blocks_panel
                 .find
                 .as_ref()
                 .unwrap()
@@ -490,6 +495,7 @@ mod tests {
         );
         let _ = app.block_convert_event(Event::TextAttributes(true));
         let w = app
+            .cad
             .blocks_panel
             .find
             .as_ref()
@@ -501,7 +507,8 @@ mod tests {
         assert_eq!(w.input.text_to_attributes, Some(true));
         let _ = app.block_convert_event(Event::Apply);
         assert!(
-            app.blocks_panel
+            app.cad
+                .blocks_panel
                 .find
                 .as_ref()
                 .unwrap()
@@ -514,6 +521,7 @@ mod tests {
         let _ = app.block_convert_event(Event::Name("Başka ad".into()));
         let _ = app.block_convert_event(Event::Apply);
         let w = app
+            .cad
             .blocks_panel
             .find
             .as_ref()
@@ -533,6 +541,7 @@ mod tests {
         let mut app = ready();
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         let w = app
+            .cad
             .blocks_panel
             .find
             .as_ref()
@@ -549,7 +558,8 @@ mod tests {
         );
         let _ = app.block_convert_event(Event::Apply);
         assert!(
-            app.blocks_panel
+            app.cad
+                .blocks_panel
                 .find
                 .as_ref()
                 .unwrap()
@@ -562,7 +572,15 @@ mod tests {
         app.block_find_close_options();
         assert!(cancel.load(Ordering::Relaxed));
         let _ = app.block_convert_event(Event::Ready(token, Box::new(result)));
-        assert!(app.blocks_panel.find.as_ref().unwrap().conversion.is_none());
+        assert!(
+            app.cad
+                .blocks_panel
+                .find
+                .as_ref()
+                .unwrap()
+                .conversion
+                .is_none()
+        );
         assert_eq!(app.dialog, None);
         assert_eq!(
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
@@ -581,6 +599,7 @@ mod tests {
         let before = doc.to_snapshot_v2();
         let _ = app.block_convert_event(Event::Apply);
         let w = app
+            .cad
             .blocks_panel
             .find
             .as_ref()
@@ -602,11 +621,11 @@ mod tests {
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         let _ = app.block_convert_event(Event::Apply);
         let deadline = std::time::Instant::now() + std::time::Duration::from_secs(3);
-        while app.blocks_panel.find.is_some() && std::time::Instant::now() < deadline {
+        while app.cad.blocks_panel.find.is_some() && std::time::Instant::now() < deadline {
             let _ = app.block_convert_event(Event::Tick);
             std::thread::sleep(std::time::Duration::from_millis(1));
         }
-        assert!(app.blocks_panel.find.is_none());
+        assert!(app.cad.blocks_panel.find.is_none());
         assert_eq!(app.dialog, None);
         assert_eq!(
             app.selection.ids(),

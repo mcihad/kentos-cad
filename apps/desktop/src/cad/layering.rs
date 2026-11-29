@@ -236,9 +236,9 @@ impl App {
         // A click in the tree chooses its rows until the selection changes again.
         self.layers_follow = false;
         self.layers_keyboard = true;
-        self.vertices.keyboard = false;
-        self.blocks_panel.keyboard = false;
-        self.template_work.templates_panel.keyboard = false;
+        self.cad.vertices.keyboard = false;
+        self.cad.blocks_panel.keyboard = false;
+        self.cad.template_work.templates_panel.keyboard = false;
         // The pressed row is in view already.
         self.layer_reveal = None;
     }

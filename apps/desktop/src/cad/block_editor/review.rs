@@ -172,7 +172,7 @@ pub(super) fn compute(
 
 impl App {
     pub(super) fn block_editor_review(&mut self) -> Task<Message> {
-        let (Some(draft), Some(editor)) = (self.document.as_ref(), self.block_editor.as_mut())
+        let (Some(draft), Some(editor)) = (self.document.as_ref(), self.cad.block_editor.as_mut())
         else {
             return Task::none();
         };
@@ -225,7 +225,12 @@ impl App {
             return;
         }
         let current_generation = self.document.as_ref().map(|d| d.model.generation());
-        let Some(review) = self.block_editor.as_mut().and_then(|e| e.review.as_mut()) else {
+        let Some(review) = self
+            .cad
+            .block_editor
+            .as_mut()
+            .and_then(|e| e.review.as_mut())
+        else {
             return;
         };
         if review.token == token
@@ -242,7 +247,7 @@ impl App {
     }
 
     pub(crate) fn block_editor_review_close(&mut self) {
-        if let Some(review) = self.block_editor.as_mut().and_then(|e| e.review.take()) {
+        if let Some(review) = self.cad.block_editor.as_mut().and_then(|e| e.review.take()) {
             review.cancel.store(true, Ordering::Relaxed);
         }
         self.dialog = None;
@@ -250,6 +255,7 @@ impl App {
 
     pub(crate) fn block_editor_review_view(&self) -> Element<'_, Message> {
         let result = self
+            .cad
             .block_editor
             .as_ref()
             .and_then(|e| e.review.as_ref())
@@ -501,6 +507,7 @@ mod tests {
         let (mut app, _) = App::boot(None);
         editing(&mut app);
         let original = app
+            .cad
             .block_editor
             .as_ref()
             .unwrap()
@@ -510,7 +517,14 @@ mod tests {
         handle(&mut app);
         let draft = app.document.as_ref().unwrap().model.to_snapshot_v2();
         let _ = app.block_editor_review();
-        let pending = app.block_editor.as_ref().unwrap().review.as_ref().unwrap();
+        let pending = app
+            .cad
+            .block_editor
+            .as_ref()
+            .unwrap()
+            .review
+            .as_ref()
+            .unwrap();
         let (token, session, generation, cancel) = (
             pending.token,
             pending.session,
@@ -520,11 +534,12 @@ mod tests {
         app.block_editor_review_close();
         assert!(cancel.load(Ordering::Relaxed));
         app.block_editor_review_ready(token, session, generation, Err("old".into()));
-        assert!(app.block_editor.as_ref().unwrap().review.is_none());
+        assert!(app.cad.block_editor.as_ref().unwrap().review.is_none());
         let _ = app.block_editor_review();
         app.block_editor_review_ready(token, session, generation, Err("old".into()));
         assert!(
-            app.block_editor
+            app.cad
+                .block_editor
                 .as_ref()
                 .unwrap()
                 .review
@@ -534,6 +549,7 @@ mod tests {
                 .is_none()
         );
         let new_token = app
+            .cad
             .block_editor
             .as_ref()
             .unwrap()
@@ -550,7 +566,14 @@ mod tests {
             generation,
             Err("obsolete failure".into()),
         );
-        let pending = app.block_editor.as_ref().unwrap().review.as_ref().unwrap();
+        let pending = app
+            .cad
+            .block_editor
+            .as_ref()
+            .unwrap()
+            .review
+            .as_ref()
+            .unwrap();
         assert!(
             pending
                 .result
@@ -562,7 +585,8 @@ mod tests {
         );
         app.block_editor_review_close();
         assert_eq!(
-            app.block_editor
+            app.cad
+                .block_editor
                 .as_ref()
                 .unwrap()
                 .original

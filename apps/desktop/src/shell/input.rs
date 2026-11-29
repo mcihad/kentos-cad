@@ -240,9 +240,9 @@ impl App {
         self.modifiers = Default::default();
         self.alt_armed = false;
         self.key_tips = None;
-        self.drawing_menu = None;
+        self.cad.drawing_menu = None;
         self.snap = None;
-        self.snap_cycle = None;
+        self.cad.snap_cycle = None;
         self.cursor_point = None;
         self.tracking.clear();
         self.viewport.cursor = None;
@@ -253,25 +253,25 @@ impl App {
     /// The drawing boundary is stronger than Esc: discard every unfinished
     /// command and drawing aid, without committing or resuming a parent.
     pub(crate) fn leave_document_interaction(&mut self) {
-        self.scene_browse = None;
+        self.cad.scene_browse = None;
         self.session.leave_document();
         self.gis.points.leave_document();
         self.field = None;
         // These editors hold object slots from the drawing being left. Do
         // not blur/commit them against the next drawing, even if ids match.
-        let inline = self.text_field.take().is_some();
-        let paragraph = self.paragraph.take().is_some();
+        let inline = self.cad.text_field.take().is_some();
+        let paragraph = self.cad.paragraph.take().is_some();
         self.text_field_release |= inline || paragraph;
         self.text_field_focus = false;
         self.text_field_select = false;
         self.paragraph_focus = false;
         self.last_click = None;
         self.snap = None;
-        self.snap_cycle = None;
+        self.cad.snap_cycle = None;
         self.cursor_point = None;
         self.tracking.clear();
         self.locks.reset();
-        self.drawing_menu = None;
+        self.cad.drawing_menu = None;
         self.snap_once = None;
         self.hover_card = None;
         self.bonds_refused = None;
@@ -312,6 +312,7 @@ impl App {
         // A group template's members are written with every object the tool
         // writes, in its undo step (docs/adr/0176 §5, template_members.rs).
         let group = self
+            .cad
             .template_work
             .template
             .as_ref()
@@ -340,7 +341,12 @@ impl App {
                 shift: self.modifiers.shift(),
                 overlap_layers: &self.overlap_layers,
                 locks: &mut self.locks,
-                template: self.template_work.template.as_ref().map(|run| &run.stamp),
+                template: self
+                    .cad
+                    .template_work
+                    .template
+                    .as_ref()
+                    .map(|run| &run.stamp),
                 level: level.as_deref(),
                 refused: &mut self.bonds_refused,
                 measured: &mut self.measured,
@@ -737,10 +743,10 @@ impl App {
             _ => {}
         }
         // Where the pointer is, for the constraints' marks (constraint_view.rs).
-        self.constraint_view.pointer = match event {
+        self.cad.constraint_view.pointer = match event {
             viewport::Event::Moved(at) => Some(at),
             viewport::Event::Left => None,
-            _ => self.constraint_view.pointer,
+            _ => self.cad.constraint_view.pointer,
         };
         match event {
             viewport::Event::Moved(at) => {
@@ -765,9 +771,9 @@ impl App {
                 self.field = None;
                 self.line_focused = false;
                 self.layers_keyboard = false;
-                self.blocks_panel.keyboard = false;
-                self.template_work.templates_panel.keyboard = false;
-                self.vertices.keyboard = false;
+                self.cad.blocks_panel.keyboard = false;
+                self.cad.template_work.templates_panel.keyboard = false;
+                self.cad.vertices.keyboard = false;
                 // The snap is taken again here, never from the last move (CLAUDE.md §4.7).
                 let p = self.pointer_at(at);
                 let running = self.session.is_running();
@@ -786,7 +792,7 @@ impl App {
                 let p = self.pointer_at(at);
                 self.with_tool(|s, cx| s.pointer_up(&p, cx));
                 // The candidate Tab chose was for this click (docs/adr/0271).
-                self.snap_cycle = None;
+                self.cad.snap_cycle = None;
             }
             viewport::Event::Left => {
                 self.snap = None;
@@ -918,7 +924,7 @@ impl App {
             return self.features_event(crate::features::Event::Finish(Some(walk)));
         }
         // Köşe tablosu's cell editor, the same way (vertices/).
-        if self.vertices.editing() && press.named() == Some(Named::Tab) {
+        if self.cad.vertices.editing() && press.named() == Some(Named::Tab) {
             let walk = if press.modifiers.shift() {
                 crate::vertices::Walk::Left
             } else {
@@ -1131,12 +1137,12 @@ impl App {
             return Task::none();
         }
         // 1. The paragraph editor has its own keys (Esc, Ctrl+Enter); nothing reaches the app.
-        if self.paragraph.is_some() {
+        if self.cad.paragraph.is_some() {
             return Task::none();
         }
         // 1. The text field over the drawing takes the keys: Esc drops what
         // was typed, nothing reaches the app (the web's InlineTextEditor).
-        if self.text_field.is_some() {
+        if self.cad.text_field.is_some() {
             if press.named() == Some(Named::Escape) {
                 self.close_text_field(false);
             }
@@ -1169,20 +1175,20 @@ impl App {
             return task;
         }
         // 1. So has the Bloklar list, once a row was pressed (blocks_panel.rs).
-        if self.blocks_panel.keyboard
+        if self.cad.blocks_panel.keyboard
             && let Some(task) = self.blocks_key(&press)
         {
             return task;
         }
         // 1. So has the Şablonlar list, after ↓ in its search (templates_panel.rs).
-        if self.template_work.templates_panel.keyboard
+        if self.cad.template_work.templates_panel.keyboard
             && let Some(task) = self.templates_key(&press)
         {
             return task;
         }
         // 1. So has Köşe tablosu, once a row was pressed: Delete removes the
         // selected rows' vertices, not the object (vertices/).
-        if self.vertices.keyboard && press.named() == Some(Named::Delete) {
+        if self.cad.vertices.keyboard && press.named() == Some(Named::Delete) {
             return self.vertices_event(crate::vertices::Event::Remove);
         }
         // 3. Tab over the drawing while a point is taken: the next snap candidate (docs/adr/0271).

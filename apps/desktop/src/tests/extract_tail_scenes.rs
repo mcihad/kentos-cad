@@ -51,7 +51,7 @@ fn hidden(app: &mut App) {
     let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     crate::files_testing::make_cad(app);
-    app.extract = None;
+    app.cad.extract = None;
     let _ = app.update(Message::Run("table.extract"));
     let _ = app.update(crate::tables::extract::msg(crate::tables::extract::Event::Name("Sıralar".into())));
 }
@@ -64,7 +64,7 @@ fn large(app: &mut App) {
         o.push("cizim", json!({ "kind": "line", "a": { "x": x, "y": y }, "b": { "x": x + 2.5, "y": y } }));
     }
     open_edited(app, o, |_| {});
-    app.extract = None;
+    app.cad.extract = None;
     let _ = app.update(Message::Run("table.extract"));
     let _ = app.update(crate::tables::extract::msg(crate::tables::extract::Event::Kind("line", true)));
     // Let the thread get on before the picture; it is a picture of a preview still running.

@@ -145,7 +145,7 @@ impl DialogWindow for LayerStatesWindow {
     }
 
     fn closed(&self, app: &mut App) {
-        app.layer_states_window = None;
+        app.cad.layer_states_window = None;
     }
 }
 
@@ -421,7 +421,7 @@ impl App {
             self.output("Açık çizim yok.");
             return;
         }
-        self.layer_states_window = Some(Window {
+        self.cad.layer_states_window = Some(Window {
             chosen: None,
             name: next_state_name(self.layer_states()),
             locks: false,
@@ -436,7 +436,7 @@ impl App {
             .as_deref()
             .and_then(|id| self.layer_states().iter().find(|s| s.id == id))
             .cloned();
-        let Some(w) = self.layer_states_window.as_mut() else {
+        let Some(w) = self.cad.layer_states_window.as_mut() else {
             return;
         };
         if let Some(state) = state {
@@ -449,11 +449,16 @@ impl App {
     }
 
     pub(crate) fn layer_states_event(&mut self, event: Event) -> Task<Message> {
-        let parts = self.layer_states_window.as_ref().map(|w| LayerStateParts {
-            locks: w.locks,
-            styles: w.styles,
-        });
+        let parts = self
+            .cad
+            .layer_states_window
+            .as_ref()
+            .map(|w| LayerStateParts {
+                locks: w.locks,
+                styles: w.styles,
+            });
         let chosen = self
+            .cad
             .layer_states_window
             .as_ref()
             .and_then(|w| w.chosen.clone());
@@ -470,7 +475,7 @@ impl App {
                     && self.remove_layer_state(&id)
                 {
                     let name = next_state_name(self.layer_states());
-                    if let Some(w) = self.layer_states_window.as_mut() {
+                    if let Some(w) = self.cad.layer_states_window.as_mut() {
                         w.chosen = None;
                         w.name = name;
                     }
@@ -478,6 +483,7 @@ impl App {
             }
             Event::Save => {
                 let name = self
+                    .cad
                     .layer_states_window
                     .as_ref()
                     .map(|w| w.name.clone())
@@ -490,6 +496,7 @@ impl App {
             }
             Event::Rename => {
                 let name = self
+                    .cad
                     .layer_states_window
                     .as_ref()
                     .map(|w| w.name.clone())
@@ -499,17 +506,17 @@ impl App {
                 }
             }
             Event::Name(name) => {
-                if let Some(w) = self.layer_states_window.as_mut() {
+                if let Some(w) = self.cad.layer_states_window.as_mut() {
                     w.name = name;
                 }
             }
             Event::Locks(on) => {
-                if let Some(w) = self.layer_states_window.as_mut() {
+                if let Some(w) = self.cad.layer_states_window.as_mut() {
                     w.locks = on;
                 }
             }
             Event::Styles(on) => {
-                if let Some(w) = self.layer_states_window.as_mut() {
+                if let Some(w) = self.cad.layer_states_window.as_mut() {
                     w.styles = on;
                 }
             }
@@ -548,24 +555,25 @@ impl App {
             }
             Event::Imported(Some(path)) => self.import_layer_states(&path),
             Event::Close => {
-                self.layer_states_window = None;
+                self.cad.layer_states_window = None;
                 self.dialog = None;
             }
         }
         // A state the window had chosen and that is gone (removed elsewhere) is chosen no more.
         let gone = self
+            .cad
             .layer_states_window
             .as_ref()
             .and_then(|w| w.chosen.clone())
             .is_some_and(|id| !self.layer_states().iter().any(|s| s.id == id));
-        if gone && let Some(w) = self.layer_states_window.as_mut() {
+        if gone && let Some(w) = self.cad.layer_states_window.as_mut() {
             w.chosen = None;
         }
         Task::none()
     }
 
     pub(crate) fn layer_states_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.layer_states_window else {
+        let Some(w) = &self.cad.layer_states_window else {
             return iced::widget::text("").into();
         };
         let locked = self.states_locked();
@@ -670,7 +678,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        let Some(w) = &self.layer_states_window else {
+        let Some(w) = &self.cad.layer_states_window else {
             return Err(format!("{STATES_TITLE} penceresi açık değil"));
         };
         let editable = self.states_locked().is_none();

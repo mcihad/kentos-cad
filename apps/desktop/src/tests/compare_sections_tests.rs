@@ -32,7 +32,7 @@ fn send(app: &mut App, e: W) {
 
 fn read(app: &App) -> Read {
     match &app
-        .terrain_work
+        .cad.terrain_work
         .surface_analysis_window
         .as_ref()
         .expect("open")
@@ -93,7 +93,7 @@ fn fark_by_sections_is_the_shared_case_s() {
     send(&mut app, W::Field(18, "400".into()));
     send(&mut app, W::Preview);
     assert!(
-        matches!(&app.terrain_work.surface_analysis_window.as_ref().expect("open").preview, Some(Err(why)) if why.contains("semt"))
+        matches!(&app.cad.terrain_work.surface_analysis_window.as_ref().expect("open").preview, Some(Err(why)) if why.contains("semt"))
     );
 }
 

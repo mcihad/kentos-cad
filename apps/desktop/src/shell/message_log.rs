@@ -220,7 +220,7 @@ impl App {
                 .map_or(0, |l| l.id)
                 // A new call in Komut geçmişi is a new row too (history/).
                 + if listing == Listing::History {
-                    self.history.given()
+                    self.cad.history.given()
                 } else {
                     0
                 }

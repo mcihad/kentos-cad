@@ -201,7 +201,7 @@ impl App {
             + 1;
         let layer = self.relation_layers().into_iter().next().map(|(id, _)| id);
         let area = chosen_area(self);
-        self.terrain_work.terrain_cloud_window = Some(Box::new(Window {
+        self.cad.terrain_work.terrain_cloud_window = Some(Box::new(Window {
             cloud: Some(cloud),
             classes: Vec::new(),
             returns: CloudReturns::All,
@@ -227,7 +227,7 @@ impl App {
     fn preview_terrain_cloud(&mut self) {
         let drawing = self.drawing_path();
         let Some(doc) = &self.document else { return };
-        let Some(w) = self.terrain_work.terrain_cloud_window.as_mut() else {
+        let Some(w) = self.cad.terrain_work.terrain_cloud_window.as_mut() else {
             return;
         };
         let (preview, warnings) = match w.input(drawing) {
@@ -252,7 +252,7 @@ impl App {
 
     pub(crate) fn terrain_cloud_event(&mut self, event: Event) -> Task<Message> {
         let picked = chosen_area(self);
-        let Some(w) = self.terrain_work.terrain_cloud_window.as_mut() else {
+        let Some(w) = self.cad.terrain_work.terrain_cloud_window.as_mut() else {
             return Task::none();
         };
         match event {
@@ -285,13 +285,13 @@ impl App {
             }
             Event::Apply => return self.apply_terrain_cloud(),
             Event::Close => {
-                self.terrain_work.terrain_cloud_window = None;
+                self.cad.terrain_work.terrain_cloud_window = None;
                 self.dialog = None;
                 return Task::none();
             }
         }
         // What was previewed was for the values then.
-        if let Some(w) = self.terrain_work.terrain_cloud_window.as_mut() {
+        if let Some(w) = self.cad.terrain_work.terrain_cloud_window.as_mut() {
             w.preview = None;
             w.warnings.clear();
         }
@@ -300,7 +300,7 @@ impl App {
 
     fn apply_terrain_cloud(&mut self) -> Task<Message> {
         let drawing = self.drawing_path();
-        let Some(w) = self.terrain_work.terrain_cloud_window.as_ref() else {
+        let Some(w) = self.cad.terrain_work.terrain_cloud_window.as_ref() else {
             return Task::none();
         };
         let input = match w.input(drawing) {
@@ -325,14 +325,14 @@ impl App {
                     out.cloud.coverage * 100.0
                 ),
             );
-            self.terrain_work.terrain_cloud_window = None;
+            self.cad.terrain_work.terrain_cloud_window = None;
             self.dialog = None;
         }
         Task::none()
     }
 
     pub(crate) fn terrain_cloud_view(&self) -> Element<'_, Message> {
-        let Some(w) = &self.terrain_work.terrain_cloud_window else {
+        let Some(w) = &self.cad.terrain_work.terrain_cloud_window else {
             return iced::widget::text("").into();
         };
         let muted = |t: &Theme| iced::widget::text::Style {
@@ -555,7 +555,7 @@ impl App {
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {
-        if self.terrain_work.terrain_cloud_window.is_none() {
+        if self.cad.terrain_work.terrain_cloud_window.is_none() {
             return Err(format!("{TITLE} penceresi açık değil"));
         }
         Ok(match control {

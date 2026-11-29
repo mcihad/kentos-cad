@@ -31,7 +31,7 @@ const PICTURE: (f32, f32) = (56.0, 32.0);
 impl App {
     /// Lejant over the drawing.
     pub(crate) fn legend_view(&self) -> Element<'_, Message> {
-        if self.styles.legend.is_none() {
+        if self.cad.styles.legend.is_none() {
             return space().into();
         }
         responsive(move |room| {
@@ -43,10 +43,10 @@ impl App {
     }
 
     fn legend_window(&self, width: f32, height: f32) -> Element<'_, Message> {
-        let (Some(window), Some(doc)) = (&self.styles.legend, &self.document) else {
+        let (Some(window), Some(doc)) = (&self.cad.styles.legend, &self.document) else {
             return space().into();
         };
-        let lib = &self.styles.library;
+        let lib = &self.cad.styles.library;
         let groups = window.groups(&doc.model, lib);
         let options = row![
             check(
@@ -69,8 +69,8 @@ impl App {
         } else {
             let all = lines(&groups);
             let palette = self.style_palette();
-            let images = self.styles.images.clone();
-            let thumbs = &self.styles.thumbs;
+            let images = self.cad.styles.images.clone();
+            let thumbs = &self.cad.styles.thumbs;
             let left = window.left.clone();
             let groups = groups.clone();
             let line_h = typography::from_default(LINE).max(PICTURE.1 + 8.0);

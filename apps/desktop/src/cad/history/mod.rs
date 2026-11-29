@@ -117,7 +117,7 @@ impl App {
             return;
         };
         let session = doc.session;
-        let (mut row_seen, mut refused_seen) = match self.history.seen {
+        let (mut row_seen, mut refused_seen) = match self.cad.history.seen {
             Some((s, rows, refused)) if s == session => (rows, refused),
             _ => (0, 0),
         };
@@ -137,15 +137,17 @@ impl App {
             .collect();
         for row in rows {
             row_seen = row.seq;
-            self.history
+            self.cad
+                .history
                 .push(after, at, session, Call::Row(Box::new(row)));
         }
         for r in refused {
             refused_seen = r.seq;
-            self.history
+            self.cad
+                .history
                 .push(after, at, session, Call::Refused(Box::new(r)));
         }
-        self.history.seen = Some((session, row_seen, refused_seen));
+        self.cad.history.seen = Some((session, row_seen, refused_seen));
     }
 
     /// A row as the open drawing has it now (undone, done again), or as it was seen.
@@ -196,6 +198,7 @@ impl App {
     pub(crate) fn python_script_of_history(&self) -> Option<String> {
         let doc = self.document.as_ref()?;
         let calls: Vec<(String, u32, Option<String>, serde_json::Value, bool)> = self
+            .cad
             .history
             .entries
             .iter()
@@ -290,10 +293,10 @@ impl App {
     pub(crate) fn calls_event(&mut self, event: Event) -> Task<Message> {
         match event {
             Event::Toggle(id) => {
-                self.history.open = (self.history.open != Some(id)).then_some(id);
+                self.cad.history.open = (self.cad.history.open != Some(id)).then_some(id);
             }
             Event::CopyPython(id) => {
-                if let Some(code) = self.history.get(id).and_then(|e| self.python_of(e)) {
+                if let Some(code) = self.cad.history.get(id).and_then(|e| self.python_of(e)) {
                     self.output(
                         "Python kodu panoya kopyalandı; Python konsolunda doc açık çizimdir.",
                     );
@@ -301,7 +304,7 @@ impl App {
                 }
             }
             Event::CopyReplay(id) => {
-                if let Some(json) = self.history.get(id).and_then(|e| self.replay_of(e)) {
+                if let Some(json) = self.cad.history.get(id).and_then(|e| self.replay_of(e)) {
                     self.output(
                         "Tekrar oynatma girdisi (kentos.replay/1) panoya kopyalandı; Python'da doc.replay(...) ile oynatılır.",
                     );
@@ -309,7 +312,7 @@ impl App {
                 }
             }
             Event::SaveReplay(id) => {
-                let Some(entry) = self.history.get(id) else {
+                let Some(entry) = self.cad.history.get(id) else {
                     return Task::none();
                 };
                 if let Picker::File(path) = &self.picker {
@@ -343,7 +346,7 @@ impl App {
             }
             Event::SaveTo(_, None) => {}
             Event::SaveTo(id, Some(path)) => {
-                let Some(json) = self.history.get(id).and_then(|e| self.replay_of(e)) else {
+                let Some(json) = self.cad.history.get(id).and_then(|e| self.replay_of(e)) else {
                     return Task::none();
                 };
                 match std::fs::write(&path, json) {
