@@ -382,7 +382,7 @@ düzenlenir.
     raporu). Taşıma betikle yapılır (`Dialog` ve `Message` kolları, güncelleme, görünüm, iz ve komut kolları
     kalkar; pencerenin dosyası `WINDOW`'unu alır); pencerenin durumu `App`'te kalabilir (`state()` yok der).
   - [x] Üçüncü öbek: altı pencere (Çizim standardı, Çizgi tipleri, Tarama desenleri, Stil etkisi, Görünümler,
-    Boy kesit önerisi). Betik depoda: `scripts/dev/dialog_move.py` (taşıma bitince silinir).
+    Boy kesit önerisi). Betik `scripts/dev/dialog_move.py` taşıma bitince silindi (29 Kasım 2026).
   - [x] Dördüncü öbek: yedi pencere (Katmanları temizle, Katman listesi, Pafta seti, Bul ve değiştir, Blok
     öznitelikleri, Katman durumları, IFC modeli); kapanışta yaptıkları da pencereye taşındı (`closed`). Arayüzde
     18 pencere var.
