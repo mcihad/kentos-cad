@@ -814,10 +814,7 @@ pub fn hex_color(text: &str) -> Color {
 /// A module program's own ribbon tab: kept in sight on a narrow strip (docs/adr/8005), and the one a new project opens
 /// on (docs/adr/8007). KentOS Mimari's Mimari.
 pub(crate) fn program_tab(module: kentos_launch::Module) -> Option<&'static str> {
-    match module {
-        kentos_launch::Module::Architecture => Some("arch"),
-        _ => None,
-    }
+    crate::module_profile::profile(module).program_tab()
 }
 
 #[path = "view/ribbon.rs"]

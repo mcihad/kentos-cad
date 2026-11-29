@@ -459,7 +459,16 @@ düzenlenir.
     (`module_features`) modülleri yeni yerinden okur ve hiç okuyamazsa geçmez; tek modüllü 17 derleme yeşil.
     Commit `aa7fe364c`: iletisi yalnız madde tarifinin temizliğini söyler (BK-87), bu taşıma da o commit'tedir (iki
     işin ayrı commit'lenmesi sırasında birleşti; geçmiş yeniden yazılmadı).
-- [ ] **BK-35** (C5) Kabuktaki modül dalları profile taşınır; `module_deps.baseline.json` azalır.
+- [x] **BK-35** (C5) Kabuktaki modül dalları profile taşınır; `module_deps.baseline.json` azalır.
+  - Ölçüm: tabandaki 36 kabuk ve 7 CAD dalının 12'si ve 7'si dosya içi sınama modülündeydi (modülün programı gibi
+    davranan sınama); bekçi artık `#[cfg(test)]` bloklarını saymaz. Gerçek dal: kabukta 24, CAD'de 0.
+  - Yapılan: modülün kendi programının sözleri (başlangıç ekranında Yeni ve Aç'ın altı, uygulama menüsünde Yeni'nin
+    notu, yeni proje penceresinin başlığı), projeleri veri kaynağında tutup tutmadığı ve programın şerit sekmesi
+    modülün profilinden okunur (`ModuleProfile::program`, `stores_projects`, `program_tab`). “Yeni hiçbir şey
+    sormaz” modülün ortak tanımındadır (`kentos_launch::Module::new_at_once`): çekirdeğin 52 sınaması Mimari'nin
+    paketi olmadan ona dayanıyor. Kabuk dalları 24 → 7 (taban 36 → 7), CAD 7 → 0.
+  - Kalan 7 dal: katalogdan modülün komut kümesinin kurulması (2), yeni proje sihirbazının CBS ile CAD işi ayrımı (4),
+    Mimari'nin ad tablosu (1).
 
 ### Aşama 4 — Dev işlevler ve dosyalar
 

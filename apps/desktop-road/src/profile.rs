@@ -11,7 +11,7 @@ use kentos_interaction::point_calc::CalcKind;
 use crate::app::Panel;
 use crate::bottom::BottomTab;
 use crate::layer_entries::LayerEntry;
-use crate::module_profile::ModuleProfile;
+use crate::module_profile::{ModuleProfile, ProgramWords};
 use crate::module_surfaces::{AppSetting, Cell, Formats, PropertyRows, SourceSection};
 use crate::project::settings::Section as ProjectSection;
 
@@ -192,5 +192,22 @@ impl ModuleProfile for Road {
             "Yol projesi",
             "Projede yol kaynağı yok: Arazi sekmesinden yüzey, Güzergâh'tan aks oluşturun.",
         )
+    }
+
+    fn program(&self) -> ProgramWords {
+        ProgramWords {
+            makes: "Yol projesi, ilin koordinat sisteminde",
+            opens: "KentOS Yol projesi, DWG, DXF veya NCZ çizimi",
+            asks: "Yol projesi: il, dilim ve proje adı",
+            new_title: "Yeni yol projesi",
+        }
+    }
+
+    fn stores_projects(&self) -> bool {
+        false
+    }
+
+    fn program_tab(&self) -> Option<&'static str> {
+        None
     }
 }

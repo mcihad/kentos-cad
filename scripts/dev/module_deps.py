@@ -54,6 +54,7 @@ TRACKED = (
     + [(m, t) for m in MODULES for t in MODULES if m != t]
 )
 
+TEST_MOD = re.compile(r"#\[cfg\(test\)\]\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+[a-z_][a-z0-9_]*\s*\{")
 CORE_LAYERS = ("shell", "cad", "gis")
 MOD = re.compile(r"^(?:pub(?:\([^)]*\))?\s+)?mod\s+([a-z_][a-z0-9_]*)\s*;", re.M)
 DECL = re.compile(r'#\[path\s*=\s*"([^"]+)"\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+([a-z_][a-z0-9_]*)\s*;')
@@ -132,6 +133,23 @@ def references(text: str) -> set[str]:
     return names
 
 
+def without_tests(text: str) -> str:
+    """The text without its `#[cfg(test)] mod … { … }` blocks: a test that names a module to pretend to be its program
+    is not a branch of the program."""
+    out, at = [], 0
+    for m in TEST_MOD.finditer(text):
+        if m.start() < at:
+            continue
+        depth, i = 1, m.end()
+        while depth and i < len(text):
+            depth += {"{": 1, "}": -1}.get(text[i], 0)
+            i += 1
+        out.append(text[at : m.start()])
+        at = i
+    out.append(text[at:])
+    return "".join(out)
+
+
 def survey() -> tuple[dict[str, list[str]], dict[str, int]]:
     """Each tracked direction's files, and the branches by module name in the shell and the CAD core."""
     owner = declared()
@@ -153,7 +171,7 @@ def survey() -> tuple[dict[str, list[str]], dict[str, int]]:
                 if key in edges:
                     edges[key].append(rel)
             if folder in branches and rel != REGISTRY:
-                stripped = BLOCK_COMMENT.sub("", LINE_COMMENT.sub("", text))
+                stripped = without_tests(BLOCK_COMMENT.sub("", LINE_COMMENT.sub("", text)))
                 branches[folder] += len(BRANCH.findall(stripped))
     return edges, branches
 

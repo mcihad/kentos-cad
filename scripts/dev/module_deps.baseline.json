@@ -238,8 +238,8 @@
     "road->map": []
   },
   "branches": {
-    "shell": 36,
-    "cad": 7,
+    "shell": 7,
+    "cad": 0,
     "gis": 0
   }
 }

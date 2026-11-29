@@ -17,8 +17,6 @@ use kentos_ui::widget::{Dialog, Switch};
 use kentos_ui::{label, style};
 use serde_json::Value;
 
-use kentos_launch::Module;
-
 use crate::app::{App, Dialog as Asking, Message, Then};
 use crate::catalog::catalog;
 use crate::command_rows::{CommandRow, command_row};
@@ -168,28 +166,8 @@ impl App {
             },
         };
         // A module's program says what it makes and opens (docs/adr/0801).
-        let (new_sub, open_sub) = match self.program {
-            Some(Module::Architecture) => (
-                "Bina projesi; metre, 1:100 ve yerel koordinatlarla hemen açılır",
-                "KentOS Mimari projesi, DWG, DXF veya NCZ çizimi",
-            ),
-            Some(Module::Map) => (
-                "Harita ya da imar planı, ilin koordinat sisteminde",
-                "KentOS Harita projesi, DWG, DXF, NCZ çizimi ya da GeoPackage",
-            ),
-            Some(Module::Road) => (
-                "Yol projesi, ilin koordinat sisteminde",
-                "KentOS Yol projesi, DWG, DXF veya NCZ çizimi",
-            ),
-            Some(Module::Gis) => (
-                "Koordinat sistemi ve ölçekle CBS projesi",
-                "KentOS GIS projesi ya da GeoPackage; CAD çizimleri kendi programında açılır",
-            ),
-            None => (
-                "Proje türü, koordinat sistemi ve ölçekle boş çizim",
-                "KCAD, DWG, DXF, NCZ çizimi ya da GeoPackage",
-            ),
-        };
+        let words = crate::module_profile::program_profile(self.program).program();
+        let (new_sub, open_sub) = (words.makes, words.opens);
         let mut actions = Column::new()
             .spacing(4)
             .push(action(

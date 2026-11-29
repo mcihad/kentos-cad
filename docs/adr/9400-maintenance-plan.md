@@ -447,6 +447,30 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     arındırılmasını (BK-87) söyler. İki iş ayrı commit'lenecekken, hazırlanan ilk commit geri çevrilince (hazırlanmamış
     değişiklik kalmıştı) ikincisi ikisini birden aldı ve itildi. İçerik doğrulandığı gibidir; geçmiş, sahibe sorulmadan
     yeniden yazılmaz, o yüzden düzeltme bu kayıttır.
+- **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
+  (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
+  modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık
+  `#[cfg(test)] mod … { }` bloklarını saymaz.
+  - **Karar.** Gerçek dalların 17'si modülün kendi programının sözleri ve iki bayrağıydı; modülün profiline taşındı
+    (`shell/module_profile.rs`; dört modül paketinin `profile.rs`'i ve hepsi bir arada programın `NoProject`'i):
+    `program()` (başlangıç ekranında Yeni'nin ve Aç'ın altındaki satır, uygulama menüsünde Yeni'nin notu, yeni proje
+    penceresinin başlığı), `stores_projects()` (projeleri veri kaynağında tutar mı), `program_tab()` (programın şeritte
+    görünür tuttuğu sekme). Kabuk `program_profile(self.program)`'a sorar, modülün adını anmaz.
+  - **Profile gitmeyen.** “Yeni hiçbir şey sormaz, projeyi hemen açar” (KentOS Mimari) önce profile yazıldı; çekirdeğin
+    52 sınaması kırıldı: bina sınamaları çekirdekte, Mimari'nin paketi olmadan koşar ve profili bulamaz. Bu bir
+    arayüz yerleşimi değil, modülün programının davranışıdır; modülün ortak tanımına yazıldı
+    (`kentos_launch::Module::new_at_once`, `note` ve `title`'ın yanına). Kabuk yine ad anmaz.
+  - **Sonuç.** Kabukta 7 dal kaldı (taban 36 → 7), CAD'de 0 (7 → 0): katalogdan modülün komut kümesinin kurulması
+    (2; açılışta, profiller kaydolmadan önce çalışabilir), yeni proje sihirbazında CBS ile CAD işinin ayrımı (4) ve
+    Mimari'nin ad tablosu (1).
+  - **Sınama.** Programların sınaması (`a_module_s_start_page_says_its_own_words`; dört modülün parçaları kayıtlıyken)
+    her modülün başlangıç ekranında kendi iki satırını arar ve dördünün birbirinden farklı olduğunu denetler.
+    Masaüstünün tamamı (2 621), dört modül paketi, programların sınamaları ve `kentos-launch` yeşil. Harita'nın ve
+    Mimari'nin başlangıç ekranlarının resmi çekildi ve bakıldı (sözler modülün kendi sözleri, Mimari'de Mimari sekmesi
+    görünür).
+  - **Yan düzeltme (ayrı commit).** Tam takımda bir kez kırmızı olan form taslağı sınaması bir yarıştı: yazan iş
+    parçacığı görev yapılırken başlar, sınama ise düzenlemeden hemen sonra dosyanın henüz yazılmadığını savlıyordu.
+    Sınama artık kesin olanı sorar (yazma dışarıda mı).
 - **BK-31 ertelendi; karar sahibindir (29 Kasım 2026).** Plan CAD katmanının durumunu CBS'ninki gibi gruplamayı
   öngörüyordu (`App.cad`, `Message::Cad`, `Dialog::Cad`). BK-30, 32 ve 33'ten sonra kodda ölçüldü: `App` 230 alan (59'u
   CAD katmanının türünü tutar, bunların 33'ü pencere durumu), `Message` 160 kol (40'ı CAD), `Dialog` 35 kol (2'si CAD).

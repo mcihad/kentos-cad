@@ -11,7 +11,7 @@ use kentos_interaction::point_calc::CalcKind;
 use crate::app::Panel;
 use crate::bottom::BottomTab;
 use crate::layer_entries::LayerEntry;
-use crate::module_profile::ModuleProfile;
+use crate::module_profile::{ModuleProfile, ProgramWords};
 use crate::module_surfaces::{AppSetting, Cell, Formats, PropertyRows, SourceSection};
 use crate::project::settings::Section as ProjectSection;
 
@@ -200,5 +200,22 @@ impl ModuleProfile for Map {
             "Proje ağacı",
             "Projede yüzey yok: Arazi sekmesinden yüzey oluşturun; ondan çizilen eş yükselti, platform ve sıfır hattı burada görünür.",
         )
+    }
+
+    fn program(&self) -> ProgramWords {
+        ProgramWords {
+            makes: "Harita ya da imar planı, ilin koordinat sisteminde",
+            opens: "KentOS Harita projesi, DWG, DXF, NCZ çizimi ya da GeoPackage",
+            asks: "Harita projesi: il, dilim ve proje adı",
+            new_title: "Yeni harita projesi",
+        }
+    }
+
+    fn stores_projects(&self) -> bool {
+        true
+    }
+
+    fn program_tab(&self) -> Option<&'static str> {
+        None
     }
 }

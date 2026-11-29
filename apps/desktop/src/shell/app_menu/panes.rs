@@ -118,21 +118,10 @@ impl App {
         }
         match nav.label {
             // What the program's new project asks (docs/adr/0802 §3): KentOS Mimari nothing.
-            "Yeni" => match self.program {
-                Some(kentos_launch::Module::Architecture) => {
-                    "Bina projesi: metre, 1:100, yerel koordinatlar".to_owned()
-                }
-                Some(kentos_launch::Module::Map) => {
-                    "Harita projesi: il, dilim ve proje adı".to_owned()
-                }
-                Some(kentos_launch::Module::Gis) => {
-                    "CBS projesi: il, dilim ve proje adı".to_owned()
-                }
-                Some(kentos_launch::Module::Road) => {
-                    "Yol projesi: il, dilim ve proje adı".to_owned()
-                }
-                None => "Mod, koordinat sistemi ve ölçek".to_owned(),
-            },
+            "Yeni" => crate::module_profile::program_profile(self.program)
+                .program()
+                .asks
+                .to_owned(),
             "Aç" => ".kcad çizim dosyası".to_owned(),
             "Kaydet" => self.save_where(),
             "Farklı kaydet" => "Yeni bir .kcad dosyasına".to_owned(),

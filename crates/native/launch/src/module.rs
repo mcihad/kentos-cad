@@ -116,6 +116,12 @@ impl Module {
         Module::ALL.into_iter().find(|m| m.program() == stem)
     }
 
+    /// Whether its program makes a new project at once, asking nothing (docs/adr/0802 §3): KentOS Mimari's building
+    /// starts in metres at 1:100 with local coordinates; Proje ayarları changes them later.
+    pub const fn new_at_once(self) -> bool {
+        matches!(self, Module::Architecture)
+    }
+
     /// One line on what it is for.
     pub const fn note(self) -> &'static str {
         match self {

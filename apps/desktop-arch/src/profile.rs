@@ -12,7 +12,7 @@ use kentos_interaction::point_calc::CalcKind;
 use crate::app::Panel;
 use crate::bottom::BottomTab;
 use crate::layer_entries::LayerEntry;
-use crate::module_profile::ModuleProfile;
+use crate::module_profile::{ModuleProfile, ProgramWords};
 use crate::module_surfaces::{AppSetting, Cell, Formats, PropertyRows, SourceSection};
 use crate::project::settings::Section as ProjectSection;
 
@@ -202,5 +202,22 @@ impl ModuleProfile for Architecture {
             "Yol projesi",
             "Projede yol kaynağı yok: Arazi sekmesinden yüzey, Güzergâh'tan aks oluşturun.",
         )
+    }
+
+    fn program(&self) -> ProgramWords {
+        ProgramWords {
+            makes: "Bina projesi; metre, 1:100 ve yerel koordinatlarla hemen açılır",
+            opens: "KentOS Mimari projesi, DWG, DXF veya NCZ çizimi",
+            asks: "Bina projesi: metre, 1:100, yerel koordinatlar",
+            new_title: "Yeni mimari proje",
+        }
+    }
+
+    fn stores_projects(&self) -> bool {
+        false
+    }
+
+    fn program_tab(&self) -> Option<&'static str> {
+        Some("arch")
     }
 }

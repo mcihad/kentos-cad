@@ -28,5 +28,6 @@ mod point_names_screens;
 mod program_tests;
 mod scenes;
 mod space_separator_tests;
+mod start_words_tests;
 mod tool_modules_screens;
 mod wizard_tests;

@@ -441,10 +441,7 @@ impl App {
 
     /// Whether the program keeps projects in data sources (docs/adr/9107): one with data layers (CBS, Harita).
     pub(crate) fn stores_projects(&self) -> bool {
-        matches!(
-            self.program,
-            None | Some(kentos_launch::Module::Gis) | Some(kentos_launch::Module::Map)
-        )
+        crate::module_profile::program_profile(self.program).stores_projects()
     }
 
     /// Whether a command runs from the menu: on the desktop, possible now,

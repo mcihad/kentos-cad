@@ -16,6 +16,18 @@ use crate::layer_entries::LayerEntry;
 use crate::module_surfaces::{AppSetting, Cell, Formats, PropertyRows, SourceSection};
 use crate::project::settings::Section as ProjectSection;
 
+/// A module's own program in words (docs/adr/0801, 0802).
+pub struct ProgramWords {
+    /// Under Yeni on the start page: what the program makes.
+    pub makes: &'static str,
+    /// Under Aç on the start page: what it opens.
+    pub opens: &'static str,
+    /// What the application menu says of Yeni: what a new project asks.
+    pub asks: &'static str,
+    /// The new project window's title.
+    pub new_title: &'static str,
+}
+
 /// What a module shows of the window: each surface yes or no, and the values its windows start with.
 pub trait ModuleProfile: Sync {
     /// Whether the bottom panel has `tab`.
@@ -55,6 +67,18 @@ pub trait ModuleProfile: Sync {
     /// The project tree's title and its words while it is empty (road_project_panel.rs, docs/adr/1720): Harita's tree of
     /// its surfaces, Yol's of its sources; a module without the panel says Yol's.
     fn project_tree(&self) -> (&'static str, &'static str);
+    /// Its own program in words: the start page, the application menu and the new project window say them.
+    fn program(&self) -> ProgramWords;
+    /// Whether its program keeps projects in data sources (docs/adr/9107): one with data layers.
+    fn stores_projects(&self) -> bool;
+    /// The ribbon tab its program keeps in sight on a narrow strip and opens a new project on (docs/adr/8005, 8007);
+    /// none: the first.
+    fn program_tab(&self) -> Option<&'static str>;
+}
+
+/// The profile of the program `module` makes its own; the shell's own ([`NoProject`]) for every module at once.
+pub fn program_profile(module: Option<Module>) -> &'static dyn ModuleProfile {
+    module.map_or(&NoProject as &dyn ModuleProfile, profile)
 }
 
 /// `module`'s profile, from its own folder; a module that is a package of its own gives it with its parts
@@ -203,6 +227,23 @@ impl ModuleProfile for NoProject {
             "Yol projesi",
             "Projede yol kaynağı yok: Arazi sekmesinden yüzey, Güzergâh'tan aks oluşturun.",
         )
+    }
+
+    fn program(&self) -> ProgramWords {
+        ProgramWords {
+            makes: "Proje türü, koordinat sistemi ve ölçekle boş çizim",
+            opens: "KCAD, DWG, DXF, NCZ çizimi ya da GeoPackage",
+            asks: "Mod, koordinat sistemi ve ölçek",
+            new_title: "Yeni proje",
+        }
+    }
+
+    fn stores_projects(&self) -> bool {
+        true
+    }
+
+    fn program_tab(&self) -> Option<&'static str> {
+        None
     }
 }
 

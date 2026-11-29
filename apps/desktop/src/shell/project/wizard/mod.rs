@@ -479,7 +479,7 @@ impl App {
         if let Some(Window::New(s)) = &mut self.project {
             s.pending = None;
             // KentOS Mimari opened no wizard (docs/adr/0802): there is nothing to come back to.
-            if s.limit == Some(kentos_launch::Module::Architecture) {
+            if s.limit.is_some_and(kentos_launch::Module::new_at_once) {
                 self.close_project_window();
             } else {
                 self.dialog = Some(Asking::Project);
@@ -549,13 +549,9 @@ impl App {
         // project's page.
         let first = s.first_step();
         let steps = &s.draft.steps()[first..];
-        let title = match s.limit {
-            Some(kentos_launch::Module::Map) => "Yeni harita projesi",
-            Some(kentos_launch::Module::Gis) => "Yeni CBS projesi",
-            Some(kentos_launch::Module::Road) => "Yeni yol projesi",
-            Some(kentos_launch::Module::Architecture) => "Yeni mimari proje",
-            None => "Yeni proje",
-        };
+        let title = crate::module_profile::program_profile(s.limit)
+            .program()
+            .new_title;
         let mut wizard = Wizard::new(title, steps.iter().map(|step| step.name(s.draft.kind)))
             .rail(steps.iter().map(|step| s.draft.note(*step)))
             .current(s.at().saturating_sub(first))
