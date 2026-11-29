@@ -18,9 +18,16 @@ use kentos_ui::widget::{
 use kentos_ui::{label, style};
 
 use super::Revision;
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::exchange::words;
 use crate::split_view;
+
+/// The window as the shell knows it (dialogs.rs).
+pub static MATCHES: crate::dialogs::Plain = crate::dialogs::Plain::shown(
+    "revision_matches",
+    "RevisionMatches",
+    App::revision_matches_window,
+);
 
 type Token = (u64, u64, u64, u64);
 
@@ -91,7 +98,7 @@ impl App {
         match event {
             Event::Open(i) => {
                 if self.candidate_revision(i).is_some() {
-                    self.dialog = Some(Dialog::RevisionMatches(i));
+                    self.ask_revision(i, &MATCHES);
                 }
             }
             Event::Radius(i, at) => {
@@ -195,6 +202,11 @@ impl App {
             }
         }
         Task::none()
+    }
+
+    /// The window on the view it was opened for.
+    fn revision_matches_window(&self) -> Element<'_, Message> {
+        self.revision_candidates_view(self.split.as_ref().map_or(0, |s| s.asked))
     }
 
     pub(crate) fn revision_candidates_view(&self, i: usize) -> Element<'_, Message> {
@@ -393,9 +405,10 @@ mod tests {
         let baseline = Document::of_model(app.document.as_ref().unwrap().model.clone());
         app.show_revision(1, "second".into(), baseline, Source::Drawing);
         let token = app.candidate_revision(1).unwrap().token().unwrap();
-        app.dialog = Some(Dialog::RevisionMatches(1));
+        app.ask_revision(1, &MATCHES);
         app.close_view(0);
-        assert!(matches!(app.dialog, Some(Dialog::RevisionMatches(0))));
+        assert!(app.shows(&MATCHES));
+        assert_eq!(app.split.as_ref().map(|s| s.asked), Some(0));
         let _ = app.revision_candidates_event(Event::Ready(
             token,
             Ok(MatchSuggestions {

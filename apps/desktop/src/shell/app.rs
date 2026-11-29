@@ -155,10 +155,6 @@ impl Panel {
 /// What waits for an answer in the middle of the window.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Dialog {
-    /// Read-only candidate identity review for one split revision.
-    RevisionMatches(usize),
-    /// Farkları al for one split revision (docs/adr/1000 §6).
-    RevisionTake(usize),
     /// The drawing has unsaved changes; asked before `then` throws them away.
     Unsaved(Then),
     /// Uygulama ayarları (`tools.options`); its draft is `App::settings_draft`.

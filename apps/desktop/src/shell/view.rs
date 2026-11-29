@@ -250,8 +250,6 @@ impl App {
             Asking::TemplateWork(inner) => self.template_work_dialog_view(inner),
             Asking::Module(inner) => self.module_dialog_view(inner),
             Asking::Own(inner) => inner.0.view(self),
-            Asking::RevisionMatches(i) => self.revision_candidates_view(i),
-            Asking::RevisionTake(i) => self.revision_take_view(i),
         }
     }
 }

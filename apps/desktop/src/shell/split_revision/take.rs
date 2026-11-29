@@ -18,9 +18,13 @@ use kentos_ui::widget::{
 use kentos_ui::{label, style};
 
 use super::{Kind, Revision};
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::exchange::words;
 use crate::split_view;
+
+/// The window as the shell knows it (dialogs.rs).
+pub static TAKE: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("revision_take", "RevisionTake", App::revision_take_window);
 
 #[derive(Debug, Clone)]
 pub enum Event {
@@ -96,7 +100,7 @@ impl App {
             Event::Open(i) => {
                 if let Some(r) = self.take_revision_mut(i) {
                     r.take_chosen.clear();
-                    self.dialog = Some(Dialog::RevisionTake(i));
+                    self.ask_revision(i, &TAKE);
                 }
             }
             Event::Toggle(i, uid) => {
@@ -183,6 +187,11 @@ impl App {
             r.take_chosen.clear();
         }
         self.dialog = None;
+    }
+
+    /// The window on the view it was opened for.
+    fn revision_take_window(&self) -> Element<'_, Message> {
+        self.revision_take_view(self.split.as_ref().map_or(0, |s| s.asked))
     }
 
     pub(crate) fn revision_take_view(&self, i: usize) -> Element<'_, Message> {

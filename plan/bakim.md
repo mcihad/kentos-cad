@@ -409,11 +409,14 @@ düzenlenir.
     pencerenin `confirming`'inde; `Plain`'e eklendi), Yazı ve Ölçü stilleri (Sil sorusu `closing`'de). Mimari paketi
     kabuğun penceresini adıyla sorar (`w.0.id() == "shortcuts"`). Dokunulan iki arayüz metnindeki web atfı kalktı.
     Arayüzde 64 pencere var.
-  - Durum (29 Kasım 2026): özellik pencerelerinin 64'ü arayüzde; `Dialog` 88 → 25, `Message` 188 → 160 kol. Yeni
+  - [x] On ikinci öbek: sayı taşıyan iki kol (Eşleme adayları, Farkları al): pencerenin hangi görünümün revizyonu
+    için açık olduğu bölünmüş görünümün durumundadır (`Split::asked`); görünüm kapanınca sırası düzelir ya da pencere
+    kapanır. Arayüzde 66 pencere var.
+  - Durum (29 Kasım 2026): özellik pencerelerinin 66'sı arayüzde; `Dialog` 88 → 23, `Message` 188 → 160 kol. Yeni
     pencere merkezî dosyalara yazılmıyor (C2'nin şikâyeti kapandı).
-  - [ ] Kalan 25 kol: kabuğun kendi pencereleri (bulut 11, ayarlar, eklentiler, başlangıç, proje, kurtarma,
+  - [ ] Kalan 23 kol: kabuğun kendi pencereleri (bulut 11, ayarlar, eklentiler, başlangıç, proje, kurtarma,
     kaydedilmemiş değişiklik sorusu; kapanışları koşulludur ve kabuğun birçok yeri
-    onlara adıyla bakar), sayı taşıyan iki kol, iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
+    onlara adıyla bakar), iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
     `Module`. Modül pencereleri de aynı arayüze geçince `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar.
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
   - **Ertelendi; karar sahibin (29 Kasım 2026, ADR 9400).** BK-30, 32 ve 33'ten sonra ölçüm: `App` 230 alan (59'u CAD

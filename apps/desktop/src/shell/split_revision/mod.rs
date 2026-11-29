@@ -25,8 +25,8 @@ use crate::app::{App, Message};
 use crate::document::Document;
 use crate::split_view::Source;
 
-mod candidates;
-mod take;
+pub(crate) mod candidates;
+pub(crate) mod take;
 pub use candidates::Event as CandidateEvent;
 pub use take::Event as TakeEvent;
 
@@ -461,5 +461,19 @@ impl App {
                 revision.choose(doc, &self.selection);
             }
         }
+    }
+}
+
+impl App {
+    /// A revision's window on the view `i`.
+    pub(crate) fn ask_revision(
+        &mut self,
+        i: usize,
+        window: &'static dyn crate::dialogs::DialogWindow,
+    ) {
+        if let Some(split) = self.split.as_mut() {
+            split.asked = i;
+        }
+        self.show(window);
     }
 }

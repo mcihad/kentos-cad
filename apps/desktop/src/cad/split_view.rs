@@ -163,6 +163,8 @@ pub(crate) struct Split {
     pub(crate) swipe: Option<f32>,
     /// The divider is being dragged.
     pub(crate) dragging: bool,
+    /// The view a revision's window (Eşleme adayları, Farkları al) is about, while one is on screen.
+    pub(crate) asked: usize,
 }
 
 impl Split {
@@ -241,6 +243,7 @@ impl App {
             link: Link::Off,
             swipe: None,
             dragging: false,
+            asked: 0,
         });
         self.push_view();
     }
@@ -304,6 +307,8 @@ impl App {
 
     /// × on the view `i` that is not active: it closes; the last one closed leaves one view.
     pub(crate) fn close_view(&mut self, i: usize) {
+        let asked = self.shows(&crate::split_revision::candidates::MATCHES)
+            || self.shows(&crate::split_revision::take::TAKE);
         let Some(split) = self.split.as_mut() else {
             return;
         };
@@ -311,14 +316,11 @@ impl App {
             return;
         }
         let gone = split.others.remove(i);
-        if let Some(
-            crate::app::Dialog::RevisionMatches(at) | crate::app::Dialog::RevisionTake(at),
-        ) = self.dialog.as_mut()
-        {
-            if *at == i {
+        if asked {
+            if split.asked == i {
                 self.dialog = None;
-            } else if *at > i {
-                *at -= 1;
+            } else if split.asked > i {
+                split.asked -= 1;
             }
         }
         if split.others.is_empty() {

@@ -69,4 +69,6 @@ pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::layering::REMOVE_LAYER,
     &crate::bound::SOURCE_DISCARD,
     &crate::annotation_styles::ANNOTATION_STYLES,
+    &crate::split_revision::candidates::MATCHES,
+    &crate::split_revision::take::TAKE,
 ];
