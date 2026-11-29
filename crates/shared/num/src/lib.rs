@@ -30,7 +30,7 @@ pub use given::{given, given_or};
 pub use hypot::hypot;
 pub use order::{maximum, maximum_of, minimum, minimum_of, sign};
 pub use port::hypot_n;
-pub use rounding::round_half_up;
+pub use rounding::{round_half_away, round_half_up};
 
 /// π and 2π: the doubles nearest to them.
 pub use std::f64::consts::{PI, TAU};

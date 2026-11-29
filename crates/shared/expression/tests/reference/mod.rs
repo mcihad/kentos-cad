@@ -540,7 +540,10 @@ pub fn call<'a>(f: Func, args: &mut [Value<'a>]) -> Result<Value<'a>, Thrown> {
                 return Ok(null);
             };
             let f = POW10[digits(d)];
-            Value::Num(round_half_up((v + sign(v) * f64::EPSILON * v.abs()) * f) / f)
+            // The one change since the freeze: a half away from zero, the value's rule (docs/adr/9403 §1); the
+            // nudge already took most halves there, an exact half the nudge cannot move (twelve digits of a
+            // thousands value) went up before.
+            Value::Num(kentos_num::round_half_away((v + sign(v) * f64::EPSILON * v.abs()) * f) / f)
         }
         Func::Text => {
             if args.len() < 2 {

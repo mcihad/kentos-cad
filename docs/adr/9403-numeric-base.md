@@ -332,6 +332,19 @@ Kullanımların dökümü (159 çağrı yeri):
 
 Değer yuvarlayan yerlerin geçişi sonuçları eksi yarımlarda değiştirir; her biri kendi durumlarıyla gelir (açık).
 
+**Değer kuralı: `kentos_num::round_half_away` (30 Kasım 2026).** En yakın tam sayı, yarım sıfırdan uzağa (2,5 → 3;
+−2,5 → −3); kesin IEEE işlemi (`f64::round`), −0'ı korur. Geçiş yer yer, her biri kendi durumlarıyla:
+
+- **İfade dilinin `yuvarla`'sı.** Dil, yarımı yuvarlamadan önce sayıyı bir epsilon kadar sıfırdan uzağa iter (1,005 →
+  1,01); bu itme eksi yarımların çoğunu zaten sıfırdan uzağa götürüyordu, ama itmenin oynatamadığı tam yarımlar
+  vardır: on iki basamakta binler mertebesindeki bir sayı, adımı ½ olan bir çift duyarlıklı sayıya ölçeklenir
+  (`yuvarla(-3912.7322606237167, 12)`: eski kural −3912,732260623717, yazılı kural −3912,732260623718). Başvuru
+  `scripts/fixtures/expression_language.py`'nin `yuvarla`'sıdır: aynı float adımları, yarımın kararı çarpımın kesin
+  değerinde (`fractions`; Python'un `round`'u yarımı çifte götürür, kullanılmadı). On durum eklendi (`language.json`
+  128 → 138 durum); yeni durum eski kuralla kırmızıydı. Dondurulmuş eski değerlendirici (`tests/reference`) aynı
+  kurala geçti, değişikliği yanında yazılı; TypeScript'ten kaydedilmiş 40 000 yanıtın (`v1/cases.json`) hiçbiri
+  oynamadı.
+
 **`jsmath` silindi (28 Kasım 2026).** 446 dosya adları doğrudan `kentos_num`'dan alıyor; `log` adı `ln` oldu, π ve
 2π de temelden gelir. Taşımadan kalan beş yardımcı (`js_cmp`: NaN'ı eşit sayan karşılaştırma; `truthy` ve `or`:
 sıfır ve NaN'ı “verilmemiş” sayan sınama; `stable_sort`: böyle bir karşılaştırmayı taşıyan sıralama; `js_hypot_n`:

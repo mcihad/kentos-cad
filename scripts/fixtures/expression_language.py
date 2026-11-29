@@ -149,6 +149,18 @@ SOURCES = [
     "tavan(-0.5)",
     "tavan('x')",
     "yuvarla(pi(), 4)",
+    # A half away from zero, the value's rule (docs/adr/9403 §1): −2,5 → −3 as 2,5 → 3.
+    "yuvarla(2.5)",
+    "yuvarla(-2.5)",
+    "yuvarla(-0.5)",
+    "yuvarla(-0.125, 2)",
+    "yuvarla(0.125, 2)",
+    "yuvarla(-1.005, 2)",
+    "yuvarla(-1234.5)",
+    # At twelve digits a value near 4·10³ scales to a double whose step is ½: an exact half, which the nudge cannot
+    # move. A half away from zero gives −…718, a half up gave −…717 (the old rule).
+    "yuvarla(-3912.7322606237167, 12)",
+    "yuvarla(3912.7322606237167, 12)",
     "pi() * 10 ^ 2",
     # Map algebra's (docs/adr/0233 §3).
     "ln(Oran)",
@@ -656,12 +668,24 @@ for english, turkish in [("SQRT", "KOK"), ("CEIL", "TAVAN"), ("FLOOR", "TABAN"),
 
 
 def yuvarla(args):
-    """yuvarla(x, d) for the fixture's π only: the rounded decimal, exactly."""
+    """yuvarla(x, d): the nearest at 10^d, a half away from zero (docs/adr/9403 §1), after the language's nudge of one
+    epsilon of |x| away from zero (1.005 → 1.01). In float64 as written: x + sign(x)·ε·|x|, times 10^d, rounded,
+    divided by 10^d. The half is decided on the product's exact value (fractions; Python's round takes a half to
+    even); d is a whole from 0 to 12, its own half up."""
     x = to_number(args[0])
     d = to_number(args[1]) if len(args) > 1 else 0.0
     if x is None or d is None:
         return None
-    return float(round(Fraction(x) * 10 ** int(d)) / Fraction(10) ** int(d))
+    if math.isnan(x) or math.isinf(x):
+        return x
+    k = float(10 ** max(0, min(12, math.floor(Fraction(d) + Fraction(1, 2)))))
+    nudged = x + math.copysign(sys.float_info.epsilon, x) * abs(x) if x != 0 else x
+    scaled = nudged * k
+    exact = Fraction(abs(scaled))
+    whole = math.floor(exact)
+    if exact - whole >= Fraction(1, 2):
+        whole += 1
+    return math.copysign(float(whole), scaled) / k
 
 
 # ── The grammar ──────────────────────────────────────────────────────────

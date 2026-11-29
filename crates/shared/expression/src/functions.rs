@@ -5,7 +5,7 @@
 
 use kentos_num::{
     PI, acos, asin, atan, atan2, cos, exp, ln, log2, log10, maximum, maximum_of, minimum,
-    minimum_of, round_half_up, sign, sin, tan,
+    minimum_of, round_half_away, round_half_up, sign, sin, tan,
 };
 
 use crate::compound::shown;
@@ -30,11 +30,11 @@ pub fn scale(d: f64) -> f64 {
     POW10[digits(d)]
 }
 
-/// `yuvarla`: `Math.round` at a power of ten (the epsilon nudges 1.005 to
-/// 1.01, as the TypeScript did).
+/// `yuvarla`: the nearest at a power of ten, a half away from zero, the value's rule (docs/adr/9403 §1: −2,5 → −3,
+/// as 2,5 → 3); the epsilon nudges 1.005 to 1.01 and −1.005 to −1.01.
 #[inline]
 pub fn round(v: f64, k: f64) -> f64 {
-    round_half_up((v + sign(v) * f64::EPSILON * v.abs()) * k) / k
+    round_half_away((v + sign(v) * f64::EPSILON * v.abs()) * k) / k
 }
 
 /// A number function of finite numbers (`xs`, as many as it takes), directly:
