@@ -703,7 +703,8 @@ düzenlenir.
     sunucu açılıyor, ilk başarısız girişte `apps/api/src/http/auth.rs:301`'in `expect`'i çöküyordu.
   - **H2, yapı:** eşzamansız işlevde engelleyen dosya işi: `crates/native/cloud/src/range.rs:250` (indirilen dosya
     parça parça eşzamanlı yazılır), `crates/server/application/src/backup.rs:265–275, 554–584` (yedek işi; istek yolunda
-    değil). Öneri: `tokio::fs` ya da `spawn_blocking`.
+    değil). Öneri: `tokio::fs` ya da `spawn_blocking`. Önem düşük: parça başına yazım kısa, çalışma alanının tokio'sunda
+    `fs` özelliği yok (açmak bütün crate'lere dokunur); ölçülmeden değiştirilmedi.
   - **H3, ölçüm düzeltmesi:** sunucunun üretim kodunda 25 `expect` (+5 örnek programda) var, hepsi değişmez koşul (kendi
     türünü JSON'a yazmak, `uuid` sütunu, yayımlı formu seçen süzgeç `form_guard.rs:447`). Bulut, eklenti konağı ve imzada
     sıfır. İlk sayım (186) `*_tests/` klasörlerini ve `testing.rs`'i sayıyordu.
@@ -815,6 +816,12 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
   - [x] `jsmath` silindi: 446 dosya adları doğrudan `kentos_num`'dan alıyor (`log` → `ln`; π ve 2π de oradan).
   - [ ] Taşımadan kalan beş yardımcı `kentos_num::port`'ta bekliyor (`js_cmp`, `truthy`/`or`, `stable_sort`,
     `js_hypot_n`; bekçide sayılıyor): her biri kendi kuralıyla ya da açık koşulla değişecek (tek tek karar).
+  - [x] `truthy`/`or` kuralının adını aldı (29 Kasım 2026): `kentos_num::given` (“ne 0, ne −0, ne NaN”) ve `given_or`;
+    24 dosyada 48 çağrı, davranış aynı. Aynı adı taşıyan başka işlevler (ifade dilinin ve SVG çekirdeğinin JSON
+    doğruluğu) onların değildir, dokunulmadı. Bekçinin `js_` sayısı 1 318 → 1 265 (taban yazıldı). Kalan üçü
+    (`js_cmp`, `stable_sort`, `js_hypot_n`) davranış kararı ister: `js_cmp` NaN'ı her şeye eşit sayar, bu bir tam
+    sıralama değildir; Rust'ın `sort_by`'ı böyle bir karşılaştırıcıyla paniğe gidebilir, `total_cmp` ise −0 ile +0'ı
+    ve NaN'ı ayırır.
   - [~] Yuvarlama: `js_round` kuralının adıyla tek tanım oldu (`kentos_num::round_half_up`: yarım +∞'a, kafesin
     kuralı; 201 kullanım, davranış aynı; `style`'daki ikinci kopya kalktı). Kalan: değer yuvarlayan yerlerin (döküm
     ADR 9403 §6: 46'sı ondalık basamağa yuvarlıyor) yarımı sıfırdan uzağa yuvarlayan kurala tek tek geçişi; her biri

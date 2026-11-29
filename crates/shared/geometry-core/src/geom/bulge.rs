@@ -8,7 +8,7 @@ use crate::geom::intersect::Edge;
 use crate::geometry::{path_length, signed_area};
 use crate::op;
 use crate::vec2::Vec2;
-use kentos_num::{PI, atan, atan2, cos, hypot, maximum, or, sin, tan};
+use kentos_num::{PI, atan, atan2, cos, given_or, hypot, maximum, sin, tan};
 
 const EPS: f64 = 1e-12;
 
@@ -148,7 +148,7 @@ pub fn tangent_bulge(a: Vec2, dir: Vec2, b: Vec2) -> Option<f64> {
 pub fn segment_tangent(a: Vec2, b: Vec2, bulge: f64, at_end: bool) -> Vec2 {
     let dx = b.x - a.x;
     let dy = b.y - a.y;
-    let l = or(hypot(dx, dy), 1.0);
+    let l = given_or(hypot(dx, dy), 1.0);
     let half = 2.0 * atan(bulge); // θ/2
     let rot = if at_end { half } else { -half };
     let c = cos(rot);

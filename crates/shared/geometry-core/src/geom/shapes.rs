@@ -8,7 +8,9 @@ use crate::geometry::{dist, signed_area};
 use crate::op;
 use crate::vec2::Vec2;
 use crate::vec2::sub;
-use kentos_num::{PI, asin, atan2, cos, hypot, maximum, minimum, or, round_half_up, sin, tan};
+use kentos_num::{
+    PI, asin, atan2, cos, given_or, hypot, maximum, minimum, round_half_up, sin, tan,
+};
 
 fn len(v: Vec2) -> f64 {
     hypot(v.x, v.y)
@@ -39,7 +41,7 @@ pub fn rect_from_edge(p1: Vec2, p2: Vec2, width: f64) -> Option<Vec<Vec2>> {
 /// Signed distance of p from the line p1→p2 (positive on the left).
 pub fn side_distance(p1: Vec2, p2: Vec2, p: Vec2) -> f64 {
     let d = sub(p2, p1);
-    let l = or(len(d), 1.0);
+    let l = given_or(len(d), 1.0);
     (d.x * (p.y - p1.y) - d.y * (p.x - p1.x)) / l
 }
 

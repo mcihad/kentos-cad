@@ -7,7 +7,7 @@ use crate::geom::bulge::{bulge_arc, bulge_of_sweep, clean_bulge_path};
 use crate::geom::intersect::{circle_circle, line_circle_params, line_line};
 use crate::op;
 use crate::vec2::Vec2;
-use kentos_num::{atan2, hypot, js_cmp, maximum, minimum, or, stable_sort};
+use kentos_num::{atan2, given_or, hypot, js_cmp, maximum, minimum, stable_sort};
 
 /// Beyond this multiple of the offset distance a corner is bevelled, not mitred.
 const MITER_LIMIT: f64 = 4.0;
@@ -85,7 +85,7 @@ pub fn side_of(pts: &[Vec2], closed: bool, p: Vec2) -> i32 {
         let b = pts[(i + 1) % n];
         let dx = b.x - a.x;
         let dy = b.y - a.y;
-        let l2 = or(dx * dx + dy * dy, 1.0);
+        let l2 = given_or(dx * dx + dy * dy, 1.0);
         let t = maximum(
             0.0,
             minimum(1.0, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2),

@@ -15,7 +15,7 @@ use crate::geom::intersect::{
 };
 use crate::vec2::Vec2;
 use kentos_num::{
-    TAU, atan2, hypot, js_cmp, maximum, maximum_of, minimum, minimum_of, or, stable_sort,
+    TAU, atan2, given_or, hypot, js_cmp, maximum, maximum_of, minimum, minimum_of, stable_sort,
 };
 
 /// Pieces of a cut object, or why it could not be cut.
@@ -261,7 +261,7 @@ pub fn offset_ellipse(e: &EllipseGeom, d: f64, through: Vec2) -> Geometry {
         let u = e.t0 + (sw * i) / n;
         let p = ellipse_point(e, u);
         let dp = ellipse_derivative(e, u);
-        let l = or(hypot(dp.x, dp.y), 1.0);
+        let l = given_or(hypot(dp.x, dp.y), 1.0);
         let s = if outward { d } else { -d };
         pts.push(Vec2::new(p.x + (dp.y / l) * s, p.y - (dp.x / l) * s));
         i += 1.0;
@@ -304,7 +304,7 @@ fn line_piece(e: &Construction, lo: f64, hi: f64) -> Entity {
         // `|| 0` turns −0 into 0 so reversed axis directions stay clean.
         Shape::Ray {
             p: at(hi),
-            dir: Vec2::new(or(-e.dir.x, 0.0), or(-e.dir.y, 0.0)),
+            dir: Vec2::new(given_or(-e.dir.x, 0.0), given_or(-e.dir.y, 0.0)),
         }
     } else if hi == f64::INFINITY {
         Shape::Ray {

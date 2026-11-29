@@ -4,7 +4,7 @@
 //! nearest points. A straight segment is a cubic whose controls sit on its
 //! ends, so every segment has one form.
 
-use kentos_num::{hypot, maximum, minimum, or};
+use kentos_num::{given_or, hypot, maximum, minimum};
 
 use crate::shape::{PathNode, Pt, SubPath};
 
@@ -101,7 +101,7 @@ pub fn bez_tangent(c: &Cubic, t: f64) -> Pt {
             [p[0] - q[0], p[1] - q[1]]
         };
     }
-    let l = or(hypot(d[0], d[1]), 1.0);
+    let l = given_or(hypot(d[0], d[1]), 1.0);
     [d[0] / l, d[1] / l]
 }
 

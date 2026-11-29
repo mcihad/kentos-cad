@@ -15,7 +15,7 @@ use crate::geom::intersect::{Edge, closest_on_edge, intersect_edges, point_at};
 use crate::op;
 use crate::ops::edges::{edge_length, entity_edges};
 use crate::vec2::Vec2;
-use kentos_num::{atan2, hypot, js_cmp, maximum, minimum, or, sign, stable_sort};
+use kentos_num::{atan2, given_or, hypot, js_cmp, maximum, minimum, sign, stable_sort};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Path {
@@ -93,7 +93,7 @@ fn edge_index_at(path: &Path, q: f64) -> usize {
 pub fn point_at_s(path: &Path, s: f64) -> Vec2 {
     let q = norm_s(path, s);
     let i = edge_index_at(path, q);
-    let len = or(edge_length(&path.edges[i]), 1.0);
+    let len = given_or(edge_length(&path.edges[i]), 1.0);
     point_at(&path.edges[i], minimum(1.0, (q - path.cum[i]) / len))
 }
 
@@ -102,12 +102,12 @@ pub fn tangent_at_s(path: &Path, s: f64) -> Vec2 {
     let q = norm_s(path, s);
     match path.edges[edge_index_at(path, q)] {
         Edge::Seg { a, b } => {
-            let l = or(hypot(b.x - a.x, b.y - a.y), 1.0);
+            let l = given_or(hypot(b.x - a.x, b.y - a.y), 1.0);
             Vec2::new((b.x - a.x) / l, (b.y - a.y) / l)
         }
         Edge::Arc { c, r, sweep, .. } => {
             let p = point_at_s(path, s);
-            let dir = or(sign(sweep), 1.0);
+            let dir = given_or(sign(sweep), 1.0);
             Vec2::new((-(p.y - c.y) / r) * dir, ((p.x - c.x) / r) * dir)
         }
     }
@@ -181,8 +181,8 @@ pub fn sub_path(path: &Path, s0: f64, s1: f64, source: &Shape) -> Entity {
             if hi - lo <= 1e-9 * maximum(1.0, l) {
                 continue;
             }
-            let t1 = (hi - g0) / or(len, 1.0);
-            let t0 = (lo - g0) / or(len, 1.0);
+            let t1 = (hi - g0) / given_or(len, 1.0);
+            let t0 = (lo - g0) / given_or(len, 1.0);
             bulges.push(match *ed {
                 Edge::Arc { sweep, .. } => bulge_of_sweep(sweep * (t1 - t0)),
                 Edge::Seg { .. } => 0.0,

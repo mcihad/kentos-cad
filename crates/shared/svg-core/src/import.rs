@@ -19,7 +19,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use kentos_geometry_core::api::json::{FromJson, Json};
-use kentos_num::{hypot, maximum, minimum, or, round_half_up, stable_sort, truthy};
+use kentos_num::{given, given_or, hypot, maximum, minimum, round_half_up, stable_sort};
 use kentos_style_core::js::number;
 use kentos_style_core::js::text::{is_space, slice, trim, utf16_len};
 
@@ -575,7 +575,7 @@ impl<'a> Importer<'a> {
             c.font_weight = match weight {
                 "bold" | "bolder" => 700.0,
                 "normal" | "lighter" => 400.0,
-                w => or(js_number(w), p.font_weight),
+                w => given_or(js_number(w), p.font_weight),
             };
         }
         match val("text-anchor") {
@@ -1096,7 +1096,7 @@ impl<'a> Importer<'a> {
                         field("y", Json::Num(y)),
                         field("w", Json::Num(w)),
                         field("h", Json::Num(h)),
-                        ("r".to_string(), truthy(rx).then_some(Json::Num(rx))),
+                        ("r".to_string(), given(rx).then_some(Json::Num(rx))),
                     ]);
                     self.put(Obj(f), &c, &next, n, &a)?;
                 } else {
@@ -1494,12 +1494,12 @@ pub fn doc_from_svg_tree(tree: &XmlTree, opts: &ImportOptions) -> Result<Importe
         }
     }
     let mut doc_size: Option<f64> = size_mm
-        .filter(|s| truthy(*s) && s.is_finite() && *s > 0.0)
+        .filter(|s| given(*s) && s.is_finite() && *s > 0.0)
         .map(|s| round_half_up(s * 1000.0) / 1000.0);
-    let no_size = vb.is_none() && !truthy(width) && !truthy(height);
+    let no_size = vb.is_none() && !given(width) && !given(height);
     if root.attr("data-size-mm").is_some_and(|v| !v.is_empty()) {
         let v = num(root.attr("data-size-mm"), 0.0);
-        if truthy(v) {
+        if given(v) {
             doc_size = Some(v);
         }
     }
@@ -1540,8 +1540,8 @@ pub fn doc_from_svg_tree(tree: &XmlTree, opts: &ImportOptions) -> Result<Importe
             s.set_undefined("group");
         }
     }
-    let mut doc_width = or(width, 100.0);
-    let mut doc_height = or(height, 100.0);
+    let mut doc_width = given_or(width, 100.0);
+    let mut doc_height = given_or(height, 100.0);
     // No size at all: the canvas takes the drawing's extent.
     if no_size && !shapes.is_empty() {
         let mut max_x = 0.0;
@@ -1551,8 +1551,8 @@ pub fn doc_from_svg_tree(tree: &XmlTree, opts: &ImportOptions) -> Result<Importe
             max_x = maximum(max_x, b.max_x);
             max_y = maximum(max_y, b.max_y);
         }
-        doc_width = or(max_x.ceil(), 100.0);
-        doc_height = or(max_y.ceil(), 100.0);
+        doc_width = given_or(max_x.ceil(), 100.0);
+        doc_height = given_or(max_y.ceil(), 100.0);
     }
 
     let mut report = std::mem::take(&mut im.report);

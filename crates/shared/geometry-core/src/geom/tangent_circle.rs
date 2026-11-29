@@ -9,7 +9,7 @@ use crate::geom::arc::Circle;
 use crate::geom::intersect::{Edge, circle_circle, line_circle_params, line_line};
 use crate::op;
 use crate::vec2::Vec2;
-use kentos_num::{hypot, js_hypot_n, maximum, maximum_of, or};
+use kentos_num::{given_or, hypot, js_hypot_n, maximum, maximum_of};
 
 enum Support {
     Line { a: Vec2, b: Vec2 },
@@ -191,7 +191,7 @@ fn residual(k: &Constraint, c: Vec2, r: f64) -> [f64; 4] {
         Constraint::Circle { c: kc, big_r, s } => {
             let dx = c.x - kc.x;
             let dy = c.y - kc.y;
-            let d = or(hypot(dx, dy), 1e-12);
+            let d = given_or(hypot(dx, dy), 1e-12);
             let target = if s == 0.0 { r - big_r } else { big_r + s * r };
             [d - target, dx / d, dy / d, if s == 0.0 { -1.0 } else { -s }]
         }
@@ -263,7 +263,7 @@ pub fn tangent_tangent_tangent(edges: &[Edge; 3], picks: &[Vec2; 3]) -> Option<C
                 .collect(),
         })
         .collect();
-    let r0 = or(lp.iter().fold(0.0, |m, p| m + hypot(p.x, p.y)) / 3.0, 1.0);
+    let r0 = given_or(lp.iter().fold(0.0, |m, p| m + hypot(p.x, p.y)) / 3.0, 1.0);
     let mut best: Option<(Circle, f64)> = None;
     for &c1 in &options[0] {
         for &c2 in &options[1] {

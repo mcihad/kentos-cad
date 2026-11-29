@@ -6,7 +6,7 @@
 //! and distributing nodes. A node is addressed by its sub-path and index;
 //! every function returns new sub-paths and leaves its input alone.
 
-use kentos_num::{PI, acos, hypot, js_cmp, maximum, minimum, or, sin, stable_sort, tan};
+use kentos_num::{PI, acos, given_or, hypot, js_cmp, maximum, minimum, sin, stable_sort, tan};
 
 use crate::bezier::{
     Cubic, bez, bez_tangent, param_at_distance, segment_count, segment_cubic, segment_is_line,
@@ -203,7 +203,7 @@ pub fn set_node_type(subs: &[SubPath], refs: &[NodeRef], ty: &str) -> Vec<SubPat
             dx = next.map_or(node.x, |q| q[0]) - prev.map_or(node.x, |p| p[0]);
             dy = next.map_or(node.y, |q| q[1]) - prev.map_or(node.y, |p| p[1]);
         }
-        let d = or(len(dx, dy), 1.0);
+        let d = given_or(len(dx, dy), 1.0);
         let ux = dx / d;
         let uy = dy / d;
         if ty == "symmetric" {

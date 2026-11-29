@@ -21,7 +21,9 @@ use crate::text::Font;
 use crate::tools::point_input::midpoint;
 use crate::vec2::Vec2;
 use crate::vec2::dot;
-use kentos_num::{PI, TAU, acos, atan2, cos, maximum, minimum, or, pow, round_half_up, sin, tan};
+use kentos_num::{
+    PI, TAU, acos, atan2, cos, given_or, maximum, minimum, pow, round_half_up, sin, tan,
+};
 
 /// Rotation by the direction from `base` to p, less a reference angle (radians).
 pub fn rotation_angle(base: Vec2, p: Vec2, reference: f64) -> f64 {
@@ -340,7 +342,7 @@ crate::json_struct!(CornerGeom {
 });
 
 fn unit(a: Vec2, b: Vec2) -> Vec2 {
-    let l = or(dist(a, b), 1.0);
+    let l = given_or(dist(a, b), 1.0);
     Vec2::new((b.x - a.x) / l, (b.y - a.y) / l)
 }
 

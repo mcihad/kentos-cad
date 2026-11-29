@@ -28,7 +28,7 @@ use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::geom::overlay::{face_rings, overlay};
 use kentos_geometry_core::geom::region::{area_source, inside_area};
 use kentos_geometry_core::vec2::Vec2;
-use kentos_num::{PI, cos, js_cmp, maximum, minimum, sin, stable_sort, tan, truthy};
+use kentos_num::{PI, cos, given, js_cmp, maximum, minimum, sin, stable_sort, tan};
 
 use crate::bezier::{
     Cubic, bez, flatten_cubic, ring_signed_area, segment_count, segment_cubic, segment_is_line,
@@ -504,7 +504,7 @@ struct REdge {
 }
 
 fn follows(a: &REdge, b: &REdge) -> bool {
-    if truthy(a.bulge) || truthy(b.bulge) {
+    if given(a.bulge) || given(b.bulge) {
         return false;
     }
     let (ao, bo) = match (a.own, b.own) {
@@ -643,7 +643,7 @@ pub fn ring_to_sub_path(ring: &Ring, tr: Option<&Tracer>, fit_tol: f64) -> SubPa
                 .and_then(|b| b.get(i).copied())
                 .unwrap_or(0.0);
             let own = match tr {
-                Some(tr) if !truthy(bulge) => tr.find(p, q),
+                Some(tr) if !given(bulge) => tr.find(p, q),
                 _ => None,
             };
             REdge { p, q, bulge, own }
@@ -653,7 +653,7 @@ pub fn ring_to_sub_path(ring: &Ring, tr: Option<&Tracer>, fit_tol: f64) -> SubPa
         return plain(&pts);
     }
     // A ring that is one free run all round is fitted as a smooth loop.
-    if edges.iter().all(|e| e.own.is_none() && !truthy(e.bulge)) {
+    if edges.iter().all(|e| e.own.is_none() && !given(e.bulge)) {
         return if fit_tol > 0.0 {
             fit_polyline(
                 &pts,
@@ -690,7 +690,7 @@ pub fn ring_to_sub_path(ring: &Ring, tr: Option<&Tracer>, fit_tol: f64) -> SubPa
         let first = &edges[run[0]];
         let last = &edges[run[run.len() - 1]];
         let end = last.q;
-        if truthy(first.bulge) {
+        if given(first.bulge) {
             for c in arc_cubics(first.p, first.q, first.bulge) {
                 b.curve_to(c[1], c[2], c[3]);
             }

@@ -1,6 +1,6 @@
 //! What is left of the helpers the geometry core was ported from TypeScript with (docs/adr/9403 §1): each still
 //! waits for a rule of its own. A comparison that calls a NaN equal, a number taken as "given" when it is neither
-//! zero nor NaN, a sort that bears such a comparison, and a length of many parts by a scaled sum. They are here so
+//! zero nor NaN (now [`crate::given`]), a sort that bears such a comparison, and a length of many parts by a scaled sum. They are here so
 //! that one crate holds every number rule; a new use is not written (`make guard` counts them).
 
 use std::cmp::Ordering;
@@ -43,16 +43,6 @@ pub fn js_hypot_n(xs: &[f64]) -> f64 {
 /// equal, so a stable sort keeps such items in place.
 pub fn js_cmp(a: f64, b: f64) -> Ordering {
     a.partial_cmp(&b).unwrap_or(Ordering::Equal)
-}
-
-/// A JavaScript truthiness test on a number (`x || fallback` falls back on 0, −0 and NaN).
-pub fn truthy(x: f64) -> bool {
-    !(x == 0.0 || x.is_nan())
-}
-
-/// `x || fallback` for numbers.
-pub fn or(x: f64, fallback: f64) -> f64 {
-    if truthy(x) { x } else { fallback }
 }
 
 /// A stable sort, as JavaScript's `Array.prototype.sort` is: merge sort

@@ -5,7 +5,7 @@ use crate::api::Op;
 use crate::geometry::dist;
 use crate::op;
 use crate::vec2::Vec2;
-use kentos_num::{atan2, cos, or, sin};
+use kentos_num::{atan2, cos, given_or, sin};
 
 pub type Affine = [f64; 6];
 
@@ -39,7 +39,7 @@ pub fn scaling(s: f64, o: Vec2) -> Affine {
 pub fn mirror(p: Vec2, q: Vec2) -> Affine {
     let dx = q.x - p.x;
     let dy = q.y - p.y;
-    let l2 = or(dx * dx + dy * dy, 1.0);
+    let l2 = given_or(dx * dx + dy * dy, 1.0);
     let a = (dx * dx - dy * dy) / l2;
     let b = (2.0 * dx * dy) / l2;
     [

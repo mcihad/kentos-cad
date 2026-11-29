@@ -18,7 +18,7 @@ use crate::geom::region::{orient_ring, ring_area, ring_edges};
 use crate::geometry::Bounds;
 use crate::predicates::orientation;
 use crate::vec2::Vec2;
-use kentos_num::{PI, TAU, atan2, hypot, js_cmp, maximum, minimum, or, sin, stable_sort};
+use kentos_num::{PI, TAU, atan2, given_or, hypot, js_cmp, maximum, minimum, sin, stable_sort};
 
 // ── Rings ─────────────────────────────────────────────────────────────
 
@@ -381,7 +381,7 @@ fn to_ring(edges: Vec<Edge>, cycle_from: &[usize], verts: &Vertices, origin: Vec
     let e = edges[best];
     let m = point_at(&e, 0.5);
     let q = point_at(&e, 0.5 + 1e-6);
-    let l = or(hypot(q.x - m.x, q.y - m.y), 1.0);
+    let l = given_or(hypot(q.x - m.x, q.y - m.y), 1.0);
     let eps = minimum(edge_len(&e) * 1e-4, 1e-4);
     let probe = Vec2::new(m.x - ((q.y - m.y) / l) * eps, m.y + ((q.x - m.x) / l) * eps);
     LocalRing {
@@ -784,7 +784,7 @@ fn box_holds(b: &Bounds, p: Vec2) -> bool {
 fn hair_left(e: &Edge) -> Vec2 {
     let m = point_at(e, 0.5);
     let q = point_at(e, 0.5 + 1e-6);
-    let l = or(hypot(q.x - m.x, q.y - m.y), 1.0);
+    let l = given_or(hypot(q.x - m.x, q.y - m.y), 1.0);
     let eps = minimum(edge_len(e) * 1e-4, 1e-4);
     Vec2::new(m.x - ((q.y - m.y) / l) * eps, m.y + ((q.x - m.x) / l) * eps)
 }

@@ -10,7 +10,7 @@ use crate::geom::intersect::Edge;
 use crate::op;
 use crate::vec2::Vec2;
 use crate::vec2::dot;
-use kentos_num::{PI, atan2, cos, hypot, maximum, maximum_of, minimum, or, sin};
+use kentos_num::{PI, atan2, cos, given_or, hypot, maximum, maximum_of, minimum, sin};
 
 mod kinds;
 pub mod look;
@@ -544,7 +544,7 @@ fn radial(d: &DimensionGeom, diameter: bool) -> Option<DimensionLayout> {
 pub fn signed_offset(a: Vec2, b: Vec2, p: Vec2) -> f64 {
     let dx = b.x - a.x;
     let dy = b.y - a.y;
-    let l = or(hypot(dx, dy), 1.0);
+    let l = given_or(hypot(dx, dy), 1.0);
     (dx * (p.y - a.y) - dy * (p.x - a.x)) / l
 }
 
@@ -577,7 +577,7 @@ pub fn dimension_offset_at(d: &DimensionGeom, p: Vec2) -> f64 {
             hypot(p.x - d.a.x, p.y - d.a.y) - hypot(d.b.x - d.a.x, d.b.y - d.a.y),
         ),
         "centerLine" => {
-            let l = or(hypot(d.b.x - d.a.x, d.b.y - d.a.y), 1.0);
+            let l = given_or(hypot(d.b.x - d.a.x, d.b.y - d.a.y), 1.0);
             maximum(
                 0.0,
                 ((p.x - d.b.x) * (d.b.x - d.a.x) + (p.y - d.b.y) * (d.b.y - d.a.y)) / l,

@@ -12,7 +12,7 @@ use std::collections::HashMap;
 
 use kentos_geometry_core::api::json::{FromJson, Json, read_field};
 use kentos_geometry_core::geometry::Bounds;
-use kentos_num::{PI, cos, hypot, maximum, minimum, or, sin};
+use kentos_num::{PI, cos, given_or, hypot, maximum, minimum, sin};
 
 use crate::bezier::{
     Cubic, bez, bez_deriv, flatten_cubic, flatten_sub_path_tol, nearest_on_cubic, ring_signed_area,
@@ -705,7 +705,7 @@ fn perpendicular_foot(seg: &Seg, from: Pt, p: Pt) -> Option<Pt> {
     let f = |u: f64| {
         let q = bez(c, u);
         let d = bez_deriv(c, u);
-        let l = or(hypot(d[0], d[1]), 1.0);
+        let l = given_or(hypot(d[0], d[1]), 1.0);
         ((q[0] - from[0]) * d[0] + (q[1] - from[1]) * d[1]) / l
     };
     solve(&f, t0).map(|t| bez(c, t))
@@ -717,7 +717,7 @@ fn tangent_point(c: &Cubic, from: Pt, p: Pt) -> Option<Pt> {
     let f = |u: f64| {
         let q = bez(c, u);
         let d = bez_deriv(c, u);
-        let l = or(hypot(d[0], d[1]), 1.0);
+        let l = given_or(hypot(d[0], d[1]), 1.0);
         ((q[0] - from[0]) * d[1] - (q[1] - from[1]) * d[0]) / l
     };
     solve(&f, t0).map(|t| bez(c, t))

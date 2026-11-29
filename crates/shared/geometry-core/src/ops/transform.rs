@@ -16,7 +16,7 @@ use crate::geom::hatch_pattern::carried;
 use crate::op;
 use crate::text::{Font, TextAlign};
 use crate::vec2::Vec2;
-use kentos_num::{PI, atan2, cos, hypot, or, sin};
+use kentos_num::{PI, atan2, cos, given_or, hypot, sin};
 
 /// How a reflection treats texts (docs/adr/0292): AutoCAD's MIRRTEXT.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -283,7 +283,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
         }
         Shape::Xline { p, dir } | Shape::Ray { p, dir } => {
             let d = apply_linear(m, *dir);
-            let l = or(hypot(d.x, d.y), 1.0);
+            let l = given_or(hypot(d.x, d.y), 1.0);
             let (p, dir) = (apply(m, *p), Vec2::new(d.x / l, d.y / l));
             if matches!(shape, Shape::Ray { .. }) {
                 Shape::Ray { p, dir }

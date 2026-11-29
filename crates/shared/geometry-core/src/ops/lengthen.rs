@@ -18,7 +18,7 @@ use crate::op;
 use crate::ops::curve_cuts::Geometry;
 use crate::ops::path::{nearest_s, path_of, sub_path};
 use crate::vec2::Vec2;
-use kentos_num::{PI, TAU, atan2, cos, hypot, maximum, or, sign, sin};
+use kentos_num::{PI, TAU, atan2, cos, given_or, hypot, maximum, sign, sin};
 
 /// A closed polyline has no end to move (docs/adr/0258 §1), nor a whole ellipse.
 fn can_lengthen(e: &Shape) -> bool {
@@ -448,7 +448,7 @@ pub fn length_toward(e: &Shape, at_end: bool, p: Vec2) -> Option<f64> {
         }
         Edge::Arc { c, r, a0, sweep } => {
             // Arc: angle travelled from the fixed end of the segment, in its direction.
-            let dir = or(sign(sweep), 1.0);
+            let dir = given_or(sign(sweep), 1.0);
             let fixed_angle = if at_end { a0 } else { a0 + sweep };
             let walk = if at_end { dir } else { -dir };
             let theta = norm_angle((atan2(p.y - c.y, p.x - c.x) - fixed_angle) * walk);

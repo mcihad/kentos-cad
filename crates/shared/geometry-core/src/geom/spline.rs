@@ -5,7 +5,7 @@ use crate::api::Op;
 use crate::geom::quadrature::integrate;
 use crate::op;
 use crate::vec2::Vec2;
-use kentos_num::{hypot, maximum, minimum, or};
+use kentos_num::{given_or, hypot, maximum, minimum};
 
 pub fn catmull_rom(pts: &[Vec2], closed: bool, per_span: f64) -> Vec<Vec2> {
     let n = pts.len();
@@ -156,11 +156,11 @@ fn reflect(a: Vec2, b: Vec2) -> Vec2 {
 
 /// Centripetal knot spacing; a tiny epsilon keeps coincident points finite.
 fn knot(a: Vec2, b: Vec2) -> f64 {
-    or(hypot(b.x - a.x, b.y - a.y).sqrt(), 1e-6)
+    given_or(hypot(b.x - a.x, b.y - a.y).sqrt(), 1e-6)
 }
 
 fn lerp(a: Vec2, b: Vec2, ta: f64, tb: f64, t: f64) -> Vec2 {
-    let d = or(tb - ta, 1e-12);
+    let d = given_or(tb - ta, 1e-12);
     let u = (tb - t) / d;
     let v = (t - ta) / d;
     Vec2::new(a.x * u + b.x * v, a.y * u + b.y * v)

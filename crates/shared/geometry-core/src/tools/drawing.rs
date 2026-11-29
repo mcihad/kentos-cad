@@ -14,7 +14,7 @@ use crate::geom::shapes::regular_polygon;
 use crate::geometry::dist;
 use crate::op;
 use crate::vec2::Vec2;
-use kentos_num::{PI, asin, atan2, cos, hypot, or, sign, sin, tan};
+use kentos_num::{PI, asin, atan2, cos, given_or, hypot, sign, sin, tan};
 
 const DEG: f64 = PI / 180.0;
 
@@ -249,7 +249,7 @@ pub fn radius_bulge(last: Vec2, p: Vec2, r: f64, tangent: Option<Vec2>) -> Optio
         return None;
     }
     let side = match tangent {
-        Some(t) => or(sign(t.x * (p.y - last.y) - t.y * (p.x - last.x)), 1.0),
+        Some(t) => given_or(sign(t.x * (p.y - last.y) - t.y * (p.x - last.x)), 1.0),
         None => 1.0,
     };
     Some(side * tan(asin(c / (2.0 * r)) / 2.0))

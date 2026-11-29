@@ -6,7 +6,7 @@
 //! curve is not enough. Straight runs stay lines and sharp turns stay
 //! corners. Simplify, stroke to path and offsets use it.
 
-use kentos_num::{PI, cos, hypot, maximum, minimum, or};
+use kentos_num::{PI, cos, given_or, hypot, maximum, minimum};
 
 use crate::bezier::{Cubic, bez, bez_deriv, bez_deriv2};
 use crate::shape::{PathNode, Pt, SubPath};
@@ -57,7 +57,7 @@ fn chord_params(d: &[Pt], first: usize, last: usize) -> Vec<f64> {
         let prev = u[u.len() - 1];
         u.push(prev + len(sub(d[i], d[i - 1])));
     }
-    let total = or(u[u.len() - 1], 1.0);
+    let total = given_or(u[u.len() - 1], 1.0);
     u.iter().map(|v| v / total).collect()
 }
 

@@ -13,7 +13,7 @@ use crate::geometry::signed_area;
 use crate::op;
 use crate::text::{Font, width_em};
 use crate::vec2::Vec2;
-use kentos_num::{hypot, js_cmp, maximum, or, stable_sort};
+use kentos_num::{given_or, hypot, js_cmp, maximum, stable_sort};
 
 /// Where a ring's numbering starts (`StartCorner`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -201,7 +201,7 @@ fn outward(pts: &[Vec2], i: usize, closed: bool, ccw: bool) -> Vec2 {
     // Right of travel is outside a counter-clockwise ring.
     let s = if !closed || ccw { 1.0 } else { -1.0 };
     let normal = |a: Vec2, b: Vec2| {
-        let l = or(hypot(b.x - a.x, b.y - a.y), 1.0);
+        let l = given_or(hypot(b.x - a.x, b.y - a.y), 1.0);
         Vec2::new(((b.y - a.y) / l) * s, (-(b.x - a.x) / l) * s)
     };
     let prev = if i > 0 {

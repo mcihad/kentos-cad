@@ -12,7 +12,7 @@ use std::collections::HashMap;
 
 use kentos_geometry_core::api::json::{FromJson, Json, read_field};
 use kentos_num::{
-    PI, atan2, cos, hypot, js_cmp, maximum, minimum, or, round_half_up, sin, stable_sort,
+    PI, atan2, cos, given_or, hypot, js_cmp, maximum, minimum, round_half_up, sin, stable_sort,
 };
 
 use crate::fit::fit_run;
@@ -501,7 +501,7 @@ fn round_node(n: &PathNode) -> PathNode {
 }
 
 fn unit(x: f64, y: f64) -> Point {
-    let l = or(hypot(x, y), 1.0);
+    let l = given_or(hypot(x, y), 1.0);
     [x / l, y / l]
 }
 

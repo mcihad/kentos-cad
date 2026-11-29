@@ -6,7 +6,7 @@
 
 use kentos_geometry_core::api::json::Json;
 use kentos_geometry_core::geometry::Bounds;
-use kentos_num::{PI, atan2, cos, hypot, maximum, minimum, round_half_up, sin, truthy};
+use kentos_num::{PI, atan2, cos, given, hypot, maximum, minimum, round_half_up, sin};
 use kentos_style_core::js::number;
 
 use crate::path::{
@@ -334,7 +334,7 @@ pub fn to_path(s: &Obj) -> Obj {
         );
         let k = 0.5523 * r;
         let (x, y, w, h) = (s.num("x"), s.num("y"), s.num("w"), s.num("h"));
-        let nodes = if truthy(r) {
+        let nodes = if given(r) {
             vec![
                 node(x + r, y, Some([x + r - k, y]), None),
                 node(x + w - r, y, None, Some([x + w - r + k, y])),
@@ -587,7 +587,7 @@ pub fn box_to_box(a: &Bounds, b: &Bounds) -> Matrix {
 
 /// A regular polygon (or star with an inner radius) as a closed path, first corner up.
 pub fn regular_polygon(cx: f64, cy: f64, r: f64, sides: f64, inner: Option<f64>) -> SubPath {
-    let star = inner.is_some_and(truthy);
+    let star = inner.is_some_and(given);
     let pts = if star { sides * 2.0 } else { sides };
     // `Array.from({ length })`: a whole, non-negative count.
     let count = if pts > 0.0 && pts.is_finite() {

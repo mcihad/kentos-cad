@@ -14,6 +14,7 @@
 )]
 
 mod elementary;
+mod given;
 mod hypot;
 mod order;
 mod port;
@@ -24,9 +25,10 @@ pub use elementary::{
     acos, asin, asinh, atan, atan2, atanh, cbrt, cos, cosh, erfc, exp, exp2, lgamma, ln, log2,
     log10, pow, powi, sin, sin_cos, sinh, tan, tanh,
 };
+pub use given::{given, given_or};
 pub use hypot::hypot;
 pub use order::{maximum, maximum_of, minimum, minimum_of, sign};
-pub use port::{js_cmp, js_hypot_n, or, stable_sort, truthy};
+pub use port::{js_cmp, js_hypot_n, stable_sort};
 pub use rounding::round_half_up;
 
 /// π and 2π: the doubles nearest to them.
