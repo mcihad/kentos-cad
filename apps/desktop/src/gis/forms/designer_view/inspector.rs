@@ -107,136 +107,7 @@ impl App {
                     ));
                 }
             }
-            FormItem::Related {
-                label: text,
-                layer,
-                field,
-                visible_when,
-                view,
-                columns,
-                min,
-                max,
-                actions,
-                ..
-            } => {
-                let layers = self.form_layers();
-                let at = layers.iter().position(|(id, _)| id == layer);
-                let picks = layers.clone();
-                let pick_layer = Select::new(
-                    layers.iter().map(|(_, name)| Choice::new(name.clone())),
-                    at,
-                    move |i| msg(Event::RelatedLayer(picks[i].0.clone())),
-                )
-                .placeholder("Katman");
-                let their = self.layer_fields_of(layer);
-                let at_field = their.iter().position(|f| f.key() == field);
-                let keys: Vec<String> = their.iter().map(|f| f.key().to_owned()).collect();
-                let pick_field = Select::new(
-                    their.iter().map(|f| Choice::new(f.label().to_owned())),
-                    at_field,
-                    move |i| msg(Event::RelatedField(keys[i].clone())),
-                )
-                .placeholder("Bu kaydın kimliğini tutan alan");
-                col = col
-                    .push(label::strong("İlişkili kayıtlar"))
-                    .push(words::field(
-                        "Başlık",
-                        input("İlişkili kayıtlar", text.as_deref().unwrap_or(""), Text::Label),
-                        None,
-                    ))
-                    .push(self.relation_pick(layer, field))
-                    .push(words::field("Katman", pick_layer, error_of("related")))
-                    .push(words::field("Alan", pick_field, None))
-                    .push(
-                        label::caption(
-                            "Seçilen alanında bu kaydın kalıcı kimliğini tutan nesneler listelenir; her biri kendi formuyla açılır.",
-                        )
-                        .style(muted),
-                    );
-                // Liste | Tablo, and the table's columns (docs/adr/0425).
-                use kentos_commands::RelatedView as RV;
-                let views = [RV::List, RV::Table, RV::Cards];
-                col = col.push(words::field(
-                    "Görünüm",
-                    Select::new(
-                        ["Liste", "Tablo", "Kartlar"].map(Choice::new),
-                        views.iter().position(|v| v == view),
-                        move |i| msg(Event::RelatedView(views[i])),
-                    ),
-                    None,
-                ));
-                if *view != RV::List {
-                    let mut chips = Row::new().spacing(4);
-                    for f in their.iter().filter(|f| f.key() != field) {
-                        let on = columns.iter().any(|c| c == f.key());
-                        chips = chips.push(
-                            button(label::caption(f.label().to_owned()))
-                                .on_press(msg(Event::RelatedColumn(f.key().to_owned())))
-                                .padding([2, 8])
-                                .style(style::button::chip(on)),
-                        );
-                    }
-                    col = col.push(words::field(
-                        "Sütunlar",
-                        chips.wrap(),
-                        Some(
-                            "Seçilmezse katmanın ilk dört alanı; ondalık sayı sütunlarının toplamı tablonun altında."
-                                .into(),
-                        ),
-                    ));
-                }
-                // How many related objects the record holds (docs/adr/0444 §1): 1 one to one, at least 1 a child it
-                // must have.
-                let count = |n: &Option<u32>| n.map(|n| n.to_string()).unwrap_or_default();
-                col = col
-                    .push(
-                        row![
-                            container(words::field(
-                                "En az",
-                                input("Sınırsız", &count(min), Text::AttachMin),
-                                None,
-                            ))
-                            .width(Fill),
-                            container(words::field(
-                                "En çok",
-                                input("Sınırsız", &count(max), Text::AttachMax),
-                                None,
-                            ))
-                            .width(Fill),
-                        ]
-                        .spacing(12),
-                    )
-                    .push(
-                        label::caption(
-                            "En çok 1 bire bir, en az 1 zorunlu alt kayıttır; kayıt formla yazılırken, gönderimin alt kayıtlarıyla sayılır.",
-                        )
-                        .style(muted),
-                    );
-                // What the item lets do with the children (docs/adr/0762 §1).
-                let offered = kentos_commands::related_offers(actions.as_deref());
-                let mut chips = Row::new().spacing(4);
-                for a in kentos_commands::RelatedAction::ALL {
-                    chips = chips.push(
-                        button(label::caption(a.label()))
-                            .on_press(msg(Event::RelatedAction(a)))
-                            .padding([2, 8])
-                            .style(style::button::chip(offered.contains(&a))),
-                    );
-                }
-                col = col.push(words::field(
-                    "Eylemler",
-                    chips.wrap(),
-                    Some(
-                        "Seçilenler formda görünür; Sil yalnız seçilince. Kullanıcının izni ayrıca sorulur: kilitli katman ve rol düğmeyi soluk gösterir."
-                            .into(),
-                    ),
-                ));
-                col = col.push(rule_row(
-                    "Görünürlük",
-                    Rule::Visible(id.clone()),
-                    visible_when.as_deref().unwrap_or(""),
-                ));
-            }
+            FormItem::Related { .. } => col = self.forms_inspector_related(item, issues, col),
             FormItem::Location {
                 label: text,
                 visible_when,
@@ -289,131 +160,7 @@ impl App {
                         .style(muted),
                     );
             }
-            FormItem::Action {
-                label: text,
-                kind,
-                tool,
-                step,
-                runs,
-                pin,
-                visible_when,
-                ..
-            } => {
-                use kentos_commands::{ActionKind as K, ActionRuns as R};
-                let kinds = [K::Tool, K::Recompute, K::Step, K::Show];
-                let kind_pick = Select::new(
-                    [
-                        "İşlem aracı",
-                        "Hesapları yenile",
-                        "İş akışı adımı",
-                        "Çizimde göster",
-                    ]
-                    .map(Choice::new),
-                    kinds.iter().position(|k| k == kind),
-                    move |i| msg(Event::ActionKind(kinds[i])),
-                );
-                col = col
-                    .push(label::strong("Eylem"))
-                    .push(words::field(
-                        "Düğme",
-                        input("Düğmenin adı", text, Text::Label),
-                        None,
-                    ))
-                    .push(words::field("Tür", kind_pick, None));
-                match kind {
-                    // Only a registered tool is offered (docs/adr/0441 §6): no address, query or script.
-                    K::Tool => {
-                        let tools: Vec<(String, String)> = self
-                            .gis
-                            .processing
-                            .registry
-                            .tools()
-                            .iter()
-                            .map(|t| (t.id.clone(), t.label.clone()))
-                            .collect();
-                        let current = tool.clone().unwrap_or_default();
-                        let at = tools.iter().position(|(i, _)| *i == current);
-                        let ids: Vec<String> = tools.iter().map(|(i, _)| i.clone()).collect();
-                        let pick = Select::new(
-                            tools
-                                .iter()
-                                .map(|(i, l)| Choice::new(l.clone()).detail(i.clone())),
-                            at,
-                            move |i| msg(Event::PinnedTool(ids[i].clone())),
-                        )
-                        .placeholder("İşlem aracı");
-                        let missing = at.is_none().then(|| {
-                            format!("“{current}” kayıtlı bir işlem aracı değil; listeden seçin.")
-                        });
-                        // An extension's tool says the extension it is pinned to (docs/adr/8057 §12).
-                        let pinned = pin.as_ref().map(|p| {
-                            format!(
-                                "{} {} ile sabitlendi.",
-                                self.extension_name(&p.extension),
-                                p.version
-                            )
-                        });
-                        let places = [R::Auto, R::Here, R::Background];
-                        let runs_pick = Select::new(
-                            ["Otomatik", "Bu bilgisayarda", "Arka planda"].map(Choice::new),
-                            places.iter().position(|r| r == runs),
-                            move |i| msg(Event::ActionRuns(places[i])),
-                        );
-                        col = col
-                            .push(words::field("Araç", pick, missing.or(pinned)))
-                            .push(words::field("Nerede çalışır", runs_pick, None));
-                    }
-                    K::Step => {
-                        let steps: Vec<String> = self
-                            .gis
-                            .forms_window
-                            .as_ref()
-                            .and_then(|w| w.body.as_ref())
-                            .and_then(|b| b.workflow.as_ref())
-                            .map(|f| f.steps.iter().map(|s| s.label.clone()).collect())
-                            .unwrap_or_default();
-                        let at = step
-                            .as_ref()
-                            .and_then(|s| steps.iter().position(|x| x == s));
-                        let names = steps.clone();
-                        let pick = Select::new(
-                            steps.iter().map(|s| Choice::new(s.clone())),
-                            at,
-                            move |i| msg(Event::ActionStep(names[i].clone())),
-                        )
-                        .placeholder("Adım");
-                        let missing = (at.is_none()).then(|| {
-                            if steps.is_empty() {
-                                "Formun iş akışı yok; önce İş akışı'ndan adımlar ekleyin."
-                                    .to_owned()
-                            } else {
-                                "İş akışının bir adımını seçin.".to_owned()
-                            }
-                        });
-                        col = col.push(words::field("Adım", pick, missing));
-                    }
-                    K::Recompute | K::Show => {}
-                }
-                let says = match kind {
-                    K::Tool => {
-                        "Kayıt seçili olarak İşlemler'in aracını açar; araç kendi kurallarıyla yazar. Yalnız kayıtlı araçlar seçilir."
-                    }
-                    K::Recompute => {
-                        "Formun hesaplarını kayıtta yeniden çalıştırır (Hesapları yenile); değiştirilebilir hesaplara dokunmaz."
-                    }
-                    K::Step => {
-                        "İş akışının adımını kayıtta atar; adımın kuralları ve gerekçesi geçerlidir."
-                    }
-                    K::Show => "Kaydı çizimde gösterir ve seçer; hiçbir şey yazmaz.",
-                };
-                col = col
-                    .push(rule_row(
-                        "Görünürlük",
-                        Rule::Visible(id.clone()),
-                        visible_when.as_deref().unwrap_or(""),
-                    ))
-                    .push(label::caption(says).style(muted));
-            }
+            FormItem::Action { .. } => col = self.forms_inspector_action(item, issues, col),
             FormItem::Attachments {
                 label: text,
                 accept,
@@ -480,397 +227,7 @@ impl App {
                             .style(muted),
                     );
             }
-            FormItem::Field(f) => {
-                let layer = fields.iter().find(|l| l.key() == f.field);
-                let fits: Vec<FormWidget> = layer.map_or_else(Vec::new, |l| {
-                    FormWidget::ALL
-                        .into_iter()
-                        .filter(|w| kentos_forms::widget_fits(*w, l).is_ok())
-                        .collect()
-                });
-                // Each with its widget's icon, the field's kind's first (docs/adr/0751).
-                let own = layer.map(|l| {
-                    let by_kind = kentos_commands::FormField {
-                        widget: None,
-                        ..f.clone()
-                    };
-                    widget_glyph(kentos_forms::widget_of(&by_kind, l), l.kind)
-                });
-                let mut choices = vec![match own {
-                    Some(glyph) => Choice::new("Alanın türüne göre").icon(glyph),
-                    None => Choice::new("Alanın türüne göre"),
-                }];
-                choices.extend(fits.iter().map(|w| {
-                    let kind = layer.map_or(kentos_commands::LayerFieldKind::Text, |l| l.kind);
-                    Choice::new(w.label()).icon(widget_glyph(*w, kind))
-                }));
-                let at = match f.widget {
-                    None => Some(0),
-                    Some(w) => fits.iter().position(|x| *x == w).map(|i| i + 1),
-                };
-                let picks = fits.clone();
-                // A widget the field's kind does not take shows as such, until another is chosen.
-                let unfit = match (at, f.widget) {
-                    (None, Some(w)) => format!("{} (alana uymuyor)", w.label()),
-                    _ => "Seçin".to_owned(),
-                };
-                let widget = Select::new(choices, at, move |i| {
-                    msg(Event::Widget(if i == 0 {
-                        None
-                    } else {
-                        picks.get(i - 1).copied()
-                    }))
-                })
-                .placeholder(unfit);
-                let layer_required = layer.is_some_and(|l| l.required);
-                // The field's name, its kind under it (DESIGN.md §13: no “A · B” title).
-                let head = column![
-                    label::strong(layer.map_or(f.field.clone(), |l| l.label().to_owned())),
-                    label::caption(match layer {
-                        Some(l) => format!("{} alanı", l.kind.label()),
-                        None => "Katmanda yok".to_owned(),
-                    })
-                    .style(muted),
-                ]
-                .spacing(1);
-                let label_field = words::field(
-                    "Etiket",
-                    input(
-                        layer.map_or("", |l| l.label()),
-                        f.label.as_deref().unwrap_or(""),
-                        Text::Label,
-                    ),
-                    None,
-                );
-                let help_field = words::field(
-                    "Yardım",
-                    input(
-                        "Alanın altında",
-                        f.help.as_deref().unwrap_or(""),
-                        Text::Help,
-                    ),
-                    None,
-                );
-                // A mirror has only its label, help, widget and visibility (docs/adr/0437).
-                if f.mirror {
-                    return col
-                        .push(head)
-                        .push(label_field)
-                        .push(words::field("Öğe türü", widget, None))
-                        .push(label::caption(
-                            "Yansıma: alanın değeri burada salt okunur görünür; alanın kendi öğesi yazar.",
-                        ).style(muted))
-                        .push(help_field)
-                        .push(rule_row(
-                            "Görünürlük",
-                            Rule::Visible(id.clone()),
-                            f.visible_when.as_deref().unwrap_or(""),
-                        ))
-                        .padding(iced::Padding {
-                            top: 0.0,
-                            right: 16.0,
-                            bottom: 0.0,
-                            left: 4.0,
-                        })
-                        .into();
-                }
-                // Five sections, Genel open and the rest folded until opened (twenty-odd controls one under another
-                // before): a folded one says how many of its settings are in use, and one with an error opens.
-                let toggled = self.gis.forms_window.as_ref().map(|w| &w.toggled_sections);
-                let errs = |paths: &[String]| paths.iter().any(|p| error_of(p).is_some());
-                let open = |name: &'static str, default: bool, error: bool| {
-                    error || (default != toggled.is_some_and(|t| t.contains(name)))
-                };
-                let heading =
-                    |name: &'static str, used: usize, open: bool| -> Element<'_, Message> {
-                        let title = if used > 0 && !open {
-                            format!("{name} ({used})")
-                        } else {
-                            name.to_owned()
-                        };
-                        kentos_ui::widget::Form::new()
-                            .foldable_section(title, open, msg(Event::InspectorSection(name)))
-                            .into()
-                    };
-                let values_used = [
-                    f.default.is_some(),
-                    f.default_expr.is_some(),
-                    f.calculate.is_some(),
-                    f.overridable,
-                    f.reuse_last,
-                    f.suggest,
-                    f.unique,
-                ]
-                .iter()
-                .filter(|b| **b)
-                .count();
-                let rules_used = [
-                    f.required || layer_required,
-                    f.read_only,
-                    f.visible_when.is_some(),
-                    f.required_when.is_some(),
-                    f.read_only_when.is_some(),
-                    f.choice_filter.is_some(),
-                ]
-                .iter()
-                .filter(|b| **b)
-                .count();
-                let general_open = open(SECTION_GENERAL, true, error_of("lookup").is_some());
-                let value_open = open(
-                    SECTION_VALUE,
-                    false,
-                    error_of("default").is_some()
-                        || errs(&[
-                            Rule::Default(id.clone()).path(),
-                            Rule::Calculate(id.clone()).path(),
-                        ]),
-                );
-                let rules_open = open(
-                    SECTION_RULES,
-                    false,
-                    errs(&[
-                        Rule::Visible(id.clone()).path(),
-                        Rule::Required(id.clone()).path(),
-                        Rule::ReadOnly(id.clone()).path(),
-                        Rule::ChoiceFilter(id.clone()).path(),
-                    ]),
-                );
-                let check_paths: Vec<String> = (0..f.checks.len())
-                    .map(|i| Rule::Check(id.clone(), i).path())
-                    .collect();
-                let checks_open = open(SECTION_CHECKS, false, errs(&check_paths));
-                let more_open = open(SECTION_MORE, false, false);
-
-                col = col
-                    .push(head)
-                    .push(heading(SECTION_GENERAL, 0, general_open));
-                if general_open {
-                    col = col
-                        .push(label_field)
-                        .push(words::field("Öğe türü", widget, None))
-                        .push(self.lookup_rows(&id, f, error_of("lookup")));
-                    // A searched list starts after a few letters (docs/adr/0439 §6).
-                    if f.widget == Some(FormWidget::Search) {
-                        col = col.push(words::field(
-                            "Aramaya başlama",
-                            row![
-                                kentos_ui::widget::text_field(
-                                    "1",
-                                    &f.min_search.map(|n| n.to_string()).unwrap_or_default()
-                                )
-                                .on_input(|t| msg(Event::MinSearch(t)))
-                                .width(70),
-                                label::caption("harften sonra").style(muted),
-                            ]
-                            .spacing(6)
-                            .align_y(Center),
-                            None,
-                        ));
-                    }
-                    col = col.push(help_field).push(words::field(
-                        "Yer tutucu",
-                        input(
-                            "Boşken",
-                            f.placeholder.as_deref().unwrap_or(""),
-                            Text::Placeholder,
-                        ),
-                        None,
-                    ));
-                }
-
-                col = col.push(heading(SECTION_VALUE, values_used, value_open));
-                if value_open {
-                    col = col
-                        .push(words::field(
-                            "Varsayılan",
-                            input(
-                                "Yeni kayıtta",
-                                f.default.as_deref().unwrap_or(""),
-                                Text::Default,
-                            ),
-                            error_of("default"),
-                        ))
-                        .push(rule_in(
-                            "Varsayılan ifade",
-                            Rule::Default(id.clone()),
-                            f.default_expr.as_deref().unwrap_or(""),
-                            "Yok: @kullanici, @tarih, $alan …",
-                        ))
-                        .push(rule_in(
-                            "Hesap",
-                            Rule::Calculate(id.clone()),
-                            f.calculate.as_deref().unwrap_or(""),
-                            "Yok: değeri elle yazılır",
-                        ))
-                        .push(words::check(
-                            f.overridable,
-                            "Değiştirilebilir: hesap boş alanı doldurur, yazılan değer kalır",
-                            (f.calculate.is_some() || f.overridable)
-                                .then(|| msg(Event::Overridable(!f.overridable))),
-                        ))
-                        .push(words::check(
-                            f.reuse_last,
-                            "Son değeri kullan: yeni kayıt bir öncekinin değeriyle başlar",
-                            (f.calculate.is_none() || f.reuse_last)
-                                .then(|| msg(Event::ReuseLast(!f.reuse_last))),
-                        ))
-                        .push(words::check(
-                            f.suggest,
-                            "Öneri: yazarken katmandaki değerler önerilir",
-                            (layer.is_some_and(|l| {
-                                l.kind == kentos_commands::LayerFieldKind::Text
-                                    && l.values.as_ref().is_none_or(|v| v.is_empty())
-                            }) && f.lookup.is_none()
-                                || f.suggest)
-                                .then(|| msg(Event::Suggest(!f.suggest))),
-                        ))
-                        .push(words::check(
-                            f.unique,
-                            "Tekil: aynı değer iki kayıtta olamaz",
-                            Some(msg(Event::Unique(!f.unique))),
-                        ));
-                }
-
-                col = col.push(heading(SECTION_RULES, rules_used, rules_open));
-                if rules_open {
-                    col = col
-                        .push(
-                            row![
-                                words::check(
-                                    f.required || layer_required,
-                                    "Zorunlu",
-                                    (!layer_required).then(|| msg(Event::Required(!f.required))),
-                                ),
-                                words::check(
-                                    f.read_only,
-                                    "Salt okunur",
-                                    Some(msg(Event::ReadOnly(!f.read_only)))
-                                ),
-                            ]
-                            .spacing(16),
-                        )
-                        .extend(
-                            required_scope_words(f.required, layer_required)
-                                .map(|w| label::caption(w).style(muted).into()),
-                        )
-                        .push(rule_row(
-                            "Görünürlük",
-                            Rule::Visible(id.clone()),
-                            f.visible_when.as_deref().unwrap_or(""),
-                        ))
-                        .push(rule_row(
-                            "Zorunluluk",
-                            Rule::Required(id.clone()),
-                            f.required_when.as_deref().unwrap_or(""),
-                        ))
-                        .push(rule_row(
-                            "Salt okunurluk",
-                            Rule::ReadOnly(id.clone()),
-                            f.read_only_when.as_deref().unwrap_or(""),
-                        ));
-                    if layer.is_some_and(|l| l.values.as_ref().is_some_and(|v| !v.is_empty())) {
-                        col = col.push(rule_in(
-                            "Seçenek süzgeci",
-                            Rule::ChoiceFilter(id.clone()),
-                            f.choice_filter.as_deref().unwrap_or(""),
-                            "Yok: bütün değerler (@secenek her biri)",
-                        ));
-                    }
-                    // Alt türlerde göster (docs/adr/0426): the visibility rule by the layer's subtypes.
-                    if let Some(row) = self.kinds_row(item) {
-                        col = col.push(row);
-                    }
-                }
-
-                col = col.push(heading(SECTION_CHECKS, f.checks.len(), checks_open));
-                if checks_open {
-                    if f.checks.is_empty() {
-                        col = col.push(
-                            label::caption("Denetim yok. Bir denetim, değer kurala uymazsa ne söyleneceğini yazar.")
-                                .style(muted),
-                        );
-                    }
-                    for (i, c) in f.checks.iter().enumerate() {
-                        // When it is asked (docs/adr/0438 §2, docs/adr/0760 §1).
-                        use kentos_commands::CheckMoment;
-                        let moments = [
-                            None,
-                            Some(CheckMoment::Leave),
-                            Some(CheckMoment::Save),
-                            Some(CheckMoment::Submit),
-                        ];
-                        let at = moments.iter().position(|m| *m == c.on);
-                        let when = Select::new(
-                            [
-                                Choice::new("Değer değişince"),
-                                Choice::new("Alandan çıkınca"),
-                                Choice::new("Kaydederken"),
-                                Choice::new("İş akışında ilerlerken"),
-                            ],
-                            at,
-                            move |k| msg(Event::CheckMoment(i, moments[k])),
-                        );
-                        col = col
-                            .push(rule_row("Kural", Rule::Check(id.clone(), i), &c.rule))
-                            .push(words::field("Ne zaman", when, None))
-                            .push(
-                                row![
-                                    container(input(
-                                        "Tutmazsa söylenen",
-                                        &c.message,
-                                        Text::CheckMessage(i)
-                                    ))
-                                    .width(Fill),
-                                    words::check(
-                                        c.warning,
-                                        "Uyarı",
-                                        Some(msg(Event::CheckWarning(i, !c.warning)))
-                                    ),
-                                    button(icon(Icon::Close).size(12.0))
-                                        .on_press(msg(Event::RemoveCheck(i)))
-                                        .padding(kentos_ui::theme::metrics::icon(12.0))
-                                        .style(style::button::tool(false)),
-                                ]
-                                .spacing(4)
-                                .align_y(Center),
-                            );
-                    }
-                    col = col.push(words::secondary("Denetim ekle", Some(msg(Event::AddCheck))));
-                }
-
-                col = col.push(heading(SECTION_MORE, usize::from(f.redact), more_open));
-                if more_open {
-                    col = col
-                        // Kept out of the recorder's examples (docs/adr/0443 §2).
-                        .push(words::check(
-                            f.redact,
-                            "Örneklerde gizle: komut geçmişinde değeri ‹gizli› yazılır",
-                            Some(msg(Event::Redact(!f.redact))),
-                        ))
-                        .push(
-                            column![
-                                words::secondary("Yansımasını ekle", Some(msg(Event::AddMirror))),
-                                label::caption("Alanı formun başka bir yerinde bir kez daha, salt okunur gösterir.")
-                                    .style(muted),
-                            ]
-                            .spacing(4),
-                        )
-                        // The item into the section library and its review comments (docs/adr/0441 §1, §5).
-                        .push(self.section_save_row())
-                        .push(self.comments_box(Some(&id)))
-                        .push(self.field_links(f, fields));
-                }
-                return scrollable(col.padding(iced::Padding {
-                    top: 0.0,
-                    right: 16.0,
-                    bottom: 0.0,
-                    left: 4.0,
-                }))
-                .id(PROPERTIES_SCROLL)
-                .on_scroll(|v| msg(Event::PropertiesScrolled(v.absolute_offset().y)))
-                .height(Fill)
-                .into();
-            }
+            FormItem::Field(_) => return self.forms_inspector_field(item, fields, issues),
         }
         // Alt türlerde göster (docs/adr/0426): the visibility rule by the layer's subtypes.
         if !matches!(item, FormItem::Note { .. })
@@ -892,6 +249,790 @@ impl App {
         .on_scroll(|v| msg(Event::PropertiesScrolled(v.absolute_offset().y)))
         .height(Fill)
         .into()
+    }
+
+    /// A field's properties: its kind, widget, label, help, rules, links and mirror. It answers with the whole pane.
+    fn forms_inspector_field(
+        &self,
+        item: &FormItem,
+        fields: &[LayerField],
+        issues: &[FormIssue],
+    ) -> Element<'_, Message> {
+        let id = item.id().to_owned();
+        let error_of = |rule: &str| {
+            issues
+                .iter()
+                .find(|i| i.item.as_deref() == Some(id.as_str()) && i.rule.as_deref() == Some(rule))
+                .map(|i| i.message.clone())
+        };
+        let input = |placeholder: &str, value: &str, which: Text| {
+            let which = which.clone();
+            kentos_ui::widget::text_field(placeholder, value)
+                .on_input(move |t| msg(Event::Text(which.clone(), t)))
+        };
+        let rule_in = |words: &'static str,
+                       rule: Rule,
+                       value: &str,
+                       placeholder: &'static str|
+         -> Element<'_, Message> {
+            let r = rule.clone();
+            let field = kentos_ui::widget::text_field(placeholder, value)
+                .on_input(move |t| msg(Event::RuleText(r.clone(), t)))
+                .font(typography::mono());
+            let builder = button(label::body("ε"))
+                .on_press(msg(Event::Builder(rule.clone())))
+                .padding([4, 8])
+                .style(style::button::tool(false));
+            words::field(
+                words,
+                row![field, builder].spacing(4).align_y(Center),
+                error_of(&rule.path()),
+            )
+        };
+        let rule_row = |words: &'static str, rule: Rule, value: &str| {
+            rule_in(words, rule, value, "Kural yok: her zaman")
+        };
+        let mut col = Column::new().spacing(10);
+        let FormItem::Field(f) = item else {
+            return col.into();
+        };
+        let layer = fields.iter().find(|l| l.key() == f.field);
+        let fits: Vec<FormWidget> = layer.map_or_else(Vec::new, |l| {
+            FormWidget::ALL
+                .into_iter()
+                .filter(|w| kentos_forms::widget_fits(*w, l).is_ok())
+                .collect()
+        });
+        // Each with its widget's icon, the field's kind's first (docs/adr/0751).
+        let own = layer.map(|l| {
+            let by_kind = kentos_commands::FormField {
+                widget: None,
+                ..f.clone()
+            };
+            widget_glyph(kentos_forms::widget_of(&by_kind, l), l.kind)
+        });
+        let mut choices = vec![match own {
+            Some(glyph) => Choice::new("Alanın türüne göre").icon(glyph),
+            None => Choice::new("Alanın türüne göre"),
+        }];
+        choices.extend(fits.iter().map(|w| {
+            let kind = layer.map_or(kentos_commands::LayerFieldKind::Text, |l| l.kind);
+            Choice::new(w.label()).icon(widget_glyph(*w, kind))
+        }));
+        let at = match f.widget {
+            None => Some(0),
+            Some(w) => fits.iter().position(|x| *x == w).map(|i| i + 1),
+        };
+        let picks = fits.clone();
+        // A widget the field's kind does not take shows as such, until another is chosen.
+        let unfit = match (at, f.widget) {
+            (None, Some(w)) => format!("{} (alana uymuyor)", w.label()),
+            _ => "Seçin".to_owned(),
+        };
+        let widget = Select::new(choices, at, move |i| {
+            msg(Event::Widget(if i == 0 {
+                None
+            } else {
+                picks.get(i - 1).copied()
+            }))
+        })
+        .placeholder(unfit);
+        let layer_required = layer.is_some_and(|l| l.required);
+        // The field's name, its kind under it (DESIGN.md §13: no “A · B” title).
+        let head = column![
+            label::strong(layer.map_or(f.field.clone(), |l| l.label().to_owned())),
+            label::caption(match layer {
+                Some(l) => format!("{} alanı", l.kind.label()),
+                None => "Katmanda yok".to_owned(),
+            })
+            .style(muted),
+        ]
+        .spacing(1);
+        let label_field = words::field(
+            "Etiket",
+            input(
+                layer.map_or("", |l| l.label()),
+                f.label.as_deref().unwrap_or(""),
+                Text::Label,
+            ),
+            None,
+        );
+        let help_field = words::field(
+            "Yardım",
+            input(
+                "Alanın altında",
+                f.help.as_deref().unwrap_or(""),
+                Text::Help,
+            ),
+            None,
+        );
+        // A mirror has only its label, help, widget and visibility (docs/adr/0437).
+        if f.mirror {
+            return col
+                .push(head)
+                .push(label_field)
+                .push(words::field("Öğe türü", widget, None))
+                .push(label::caption(
+                    "Yansıma: alanın değeri burada salt okunur görünür; alanın kendi öğesi yazar.",
+                ).style(muted))
+                .push(help_field)
+                .push(rule_row(
+                    "Görünürlük",
+                    Rule::Visible(id.clone()),
+                    f.visible_when.as_deref().unwrap_or(""),
+                ))
+                .padding(iced::Padding {
+                    top: 0.0,
+                    right: 16.0,
+                    bottom: 0.0,
+                    left: 4.0,
+                })
+                .into();
+        }
+        // Five sections, Genel open and the rest folded until opened (twenty-odd controls one under another
+        // before): a folded one says how many of its settings are in use, and one with an error opens.
+        let toggled = self.gis.forms_window.as_ref().map(|w| &w.toggled_sections);
+        let errs = |paths: &[String]| paths.iter().any(|p| error_of(p).is_some());
+        let open = |name: &'static str, default: bool, error: bool| {
+            error || (default != toggled.is_some_and(|t| t.contains(name)))
+        };
+        let heading = |name: &'static str, used: usize, open: bool| -> Element<'_, Message> {
+            let title = if used > 0 && !open {
+                format!("{name} ({used})")
+            } else {
+                name.to_owned()
+            };
+            kentos_ui::widget::Form::new()
+                .foldable_section(title, open, msg(Event::InspectorSection(name)))
+                .into()
+        };
+        let values_used = [
+            f.default.is_some(),
+            f.default_expr.is_some(),
+            f.calculate.is_some(),
+            f.overridable,
+            f.reuse_last,
+            f.suggest,
+            f.unique,
+        ]
+        .iter()
+        .filter(|b| **b)
+        .count();
+        let rules_used = [
+            f.required || layer_required,
+            f.read_only,
+            f.visible_when.is_some(),
+            f.required_when.is_some(),
+            f.read_only_when.is_some(),
+            f.choice_filter.is_some(),
+        ]
+        .iter()
+        .filter(|b| **b)
+        .count();
+        let general_open = open(SECTION_GENERAL, true, error_of("lookup").is_some());
+        let value_open = open(
+            SECTION_VALUE,
+            false,
+            error_of("default").is_some()
+                || errs(&[
+                    Rule::Default(id.clone()).path(),
+                    Rule::Calculate(id.clone()).path(),
+                ]),
+        );
+        let rules_open = open(
+            SECTION_RULES,
+            false,
+            errs(&[
+                Rule::Visible(id.clone()).path(),
+                Rule::Required(id.clone()).path(),
+                Rule::ReadOnly(id.clone()).path(),
+                Rule::ChoiceFilter(id.clone()).path(),
+            ]),
+        );
+        let check_paths: Vec<String> = (0..f.checks.len())
+            .map(|i| Rule::Check(id.clone(), i).path())
+            .collect();
+        let checks_open = open(SECTION_CHECKS, false, errs(&check_paths));
+        let more_open = open(SECTION_MORE, false, false);
+
+        col = col
+            .push(head)
+            .push(heading(SECTION_GENERAL, 0, general_open));
+        if general_open {
+            col = col
+                .push(label_field)
+                .push(words::field("Öğe türü", widget, None))
+                .push(self.lookup_rows(&id, f, error_of("lookup")));
+            // A searched list starts after a few letters (docs/adr/0439 §6).
+            if f.widget == Some(FormWidget::Search) {
+                col = col.push(words::field(
+                    "Aramaya başlama",
+                    row![
+                        kentos_ui::widget::text_field(
+                            "1",
+                            &f.min_search.map(|n| n.to_string()).unwrap_or_default()
+                        )
+                        .on_input(|t| msg(Event::MinSearch(t)))
+                        .width(70),
+                        label::caption("harften sonra").style(muted),
+                    ]
+                    .spacing(6)
+                    .align_y(Center),
+                    None,
+                ));
+            }
+            col = col.push(help_field).push(words::field(
+                "Yer tutucu",
+                input(
+                    "Boşken",
+                    f.placeholder.as_deref().unwrap_or(""),
+                    Text::Placeholder,
+                ),
+                None,
+            ));
+        }
+
+        col = col.push(heading(SECTION_VALUE, values_used, value_open));
+        if value_open {
+            col = col
+                .push(words::field(
+                    "Varsayılan",
+                    input(
+                        "Yeni kayıtta",
+                        f.default.as_deref().unwrap_or(""),
+                        Text::Default,
+                    ),
+                    error_of("default"),
+                ))
+                .push(rule_in(
+                    "Varsayılan ifade",
+                    Rule::Default(id.clone()),
+                    f.default_expr.as_deref().unwrap_or(""),
+                    "Yok: @kullanici, @tarih, $alan …",
+                ))
+                .push(rule_in(
+                    "Hesap",
+                    Rule::Calculate(id.clone()),
+                    f.calculate.as_deref().unwrap_or(""),
+                    "Yok: değeri elle yazılır",
+                ))
+                .push(words::check(
+                    f.overridable,
+                    "Değiştirilebilir: hesap boş alanı doldurur, yazılan değer kalır",
+                    (f.calculate.is_some() || f.overridable)
+                        .then(|| msg(Event::Overridable(!f.overridable))),
+                ))
+                .push(words::check(
+                    f.reuse_last,
+                    "Son değeri kullan: yeni kayıt bir öncekinin değeriyle başlar",
+                    (f.calculate.is_none() || f.reuse_last)
+                        .then(|| msg(Event::ReuseLast(!f.reuse_last))),
+                ))
+                .push(words::check(
+                    f.suggest,
+                    "Öneri: yazarken katmandaki değerler önerilir",
+                    (layer.is_some_and(|l| {
+                        l.kind == kentos_commands::LayerFieldKind::Text
+                            && l.values.as_ref().is_none_or(|v| v.is_empty())
+                    }) && f.lookup.is_none()
+                        || f.suggest)
+                        .then(|| msg(Event::Suggest(!f.suggest))),
+                ))
+                .push(words::check(
+                    f.unique,
+                    "Tekil: aynı değer iki kayıtta olamaz",
+                    Some(msg(Event::Unique(!f.unique))),
+                ));
+        }
+
+        col = col.push(heading(SECTION_RULES, rules_used, rules_open));
+        if rules_open {
+            col = col
+                .push(
+                    row![
+                        words::check(
+                            f.required || layer_required,
+                            "Zorunlu",
+                            (!layer_required).then(|| msg(Event::Required(!f.required))),
+                        ),
+                        words::check(
+                            f.read_only,
+                            "Salt okunur",
+                            Some(msg(Event::ReadOnly(!f.read_only)))
+                        ),
+                    ]
+                    .spacing(16),
+                )
+                .extend(
+                    required_scope_words(f.required, layer_required)
+                        .map(|w| label::caption(w).style(muted).into()),
+                )
+                .push(rule_row(
+                    "Görünürlük",
+                    Rule::Visible(id.clone()),
+                    f.visible_when.as_deref().unwrap_or(""),
+                ))
+                .push(rule_row(
+                    "Zorunluluk",
+                    Rule::Required(id.clone()),
+                    f.required_when.as_deref().unwrap_or(""),
+                ))
+                .push(rule_row(
+                    "Salt okunurluk",
+                    Rule::ReadOnly(id.clone()),
+                    f.read_only_when.as_deref().unwrap_or(""),
+                ));
+            if layer.is_some_and(|l| l.values.as_ref().is_some_and(|v| !v.is_empty())) {
+                col = col.push(rule_in(
+                    "Seçenek süzgeci",
+                    Rule::ChoiceFilter(id.clone()),
+                    f.choice_filter.as_deref().unwrap_or(""),
+                    "Yok: bütün değerler (@secenek her biri)",
+                ));
+            }
+            // Alt türlerde göster (docs/adr/0426): the visibility rule by the layer's subtypes.
+            if let Some(row) = self.kinds_row(item) {
+                col = col.push(row);
+            }
+        }
+
+        col = col.push(heading(SECTION_CHECKS, f.checks.len(), checks_open));
+        if checks_open {
+            if f.checks.is_empty() {
+                col = col.push(
+                    label::caption(
+                        "Denetim yok. Bir denetim, değer kurala uymazsa ne söyleneceğini yazar.",
+                    )
+                    .style(muted),
+                );
+            }
+            for (i, c) in f.checks.iter().enumerate() {
+                // When it is asked (docs/adr/0438 §2, docs/adr/0760 §1).
+                use kentos_commands::CheckMoment;
+                let moments = [
+                    None,
+                    Some(CheckMoment::Leave),
+                    Some(CheckMoment::Save),
+                    Some(CheckMoment::Submit),
+                ];
+                let at = moments.iter().position(|m| *m == c.on);
+                let when = Select::new(
+                    [
+                        Choice::new("Değer değişince"),
+                        Choice::new("Alandan çıkınca"),
+                        Choice::new("Kaydederken"),
+                        Choice::new("İş akışında ilerlerken"),
+                    ],
+                    at,
+                    move |k| msg(Event::CheckMoment(i, moments[k])),
+                );
+                col = col
+                    .push(rule_row("Kural", Rule::Check(id.clone(), i), &c.rule))
+                    .push(words::field("Ne zaman", when, None))
+                    .push(
+                        row![
+                            container(input(
+                                "Tutmazsa söylenen",
+                                &c.message,
+                                Text::CheckMessage(i)
+                            ))
+                            .width(Fill),
+                            words::check(
+                                c.warning,
+                                "Uyarı",
+                                Some(msg(Event::CheckWarning(i, !c.warning)))
+                            ),
+                            button(icon(Icon::Close).size(12.0))
+                                .on_press(msg(Event::RemoveCheck(i)))
+                                .padding(kentos_ui::theme::metrics::icon(12.0))
+                                .style(style::button::tool(false)),
+                        ]
+                        .spacing(4)
+                        .align_y(Center),
+                    );
+            }
+            col = col.push(words::secondary("Denetim ekle", Some(msg(Event::AddCheck))));
+        }
+
+        col = col.push(heading(SECTION_MORE, usize::from(f.redact), more_open));
+        if more_open {
+            col = col
+                // Kept out of the recorder's examples (docs/adr/0443 §2).
+                .push(words::check(
+                    f.redact,
+                    "Örneklerde gizle: komut geçmişinde değeri ‹gizli› yazılır",
+                    Some(msg(Event::Redact(!f.redact))),
+                ))
+                .push(
+                    column![
+                        words::secondary("Yansımasını ekle", Some(msg(Event::AddMirror))),
+                        label::caption(
+                            "Alanı formun başka bir yerinde bir kez daha, salt okunur gösterir."
+                        )
+                        .style(muted),
+                    ]
+                    .spacing(4),
+                )
+                // The item into the section library and its review comments (docs/adr/0441 §1, §5).
+                .push(self.section_save_row())
+                .push(self.comments_box(Some(&id)))
+                .push(self.field_links(f, fields));
+        }
+        return scrollable(col.padding(iced::Padding {
+            top: 0.0,
+            right: 16.0,
+            bottom: 0.0,
+            left: 4.0,
+        }))
+        .id(PROPERTIES_SCROLL)
+        .on_scroll(|v| msg(Event::PropertiesScrolled(v.absolute_offset().y)))
+        .height(Fill)
+        .into();
+    }
+
+    /// A related list's properties: its layer, key, view, columns, counts and actions.
+    fn forms_inspector_related<'a>(
+        &'a self,
+        item: &FormItem,
+        issues: &[FormIssue],
+        mut col: Column<'a, Message>,
+    ) -> Column<'a, Message> {
+        let id = item.id().to_owned();
+        let error_of = |rule: &str| {
+            issues
+                .iter()
+                .find(|i| i.item.as_deref() == Some(id.as_str()) && i.rule.as_deref() == Some(rule))
+                .map(|i| i.message.clone())
+        };
+        let input = |placeholder: &str, value: &str, which: Text| {
+            let which = which.clone();
+            kentos_ui::widget::text_field(placeholder, value)
+                .on_input(move |t| msg(Event::Text(which.clone(), t)))
+        };
+        let rule_in = |words: &'static str,
+                       rule: Rule,
+                       value: &str,
+                       placeholder: &'static str|
+         -> Element<'_, Message> {
+            let r = rule.clone();
+            let field = kentos_ui::widget::text_field(placeholder, value)
+                .on_input(move |t| msg(Event::RuleText(r.clone(), t)))
+                .font(typography::mono());
+            let builder = button(label::body("ε"))
+                .on_press(msg(Event::Builder(rule.clone())))
+                .padding([4, 8])
+                .style(style::button::tool(false));
+            words::field(
+                words,
+                row![field, builder].spacing(4).align_y(Center),
+                error_of(&rule.path()),
+            )
+        };
+        let rule_row = |words: &'static str, rule: Rule, value: &str| {
+            rule_in(words, rule, value, "Kural yok: her zaman")
+        };
+        let FormItem::Related {
+            label: text,
+            layer,
+            field,
+            visible_when,
+            view,
+            columns,
+            min,
+            max,
+            actions,
+            ..
+        } = item
+        else {
+            return col;
+        };
+        let layers = self.form_layers();
+        let at = layers.iter().position(|(id, _)| id == layer);
+        let picks = layers.clone();
+        let pick_layer = Select::new(
+            layers.iter().map(|(_, name)| Choice::new(name.clone())),
+            at,
+            move |i| msg(Event::RelatedLayer(picks[i].0.clone())),
+        )
+        .placeholder("Katman");
+        let their = self.layer_fields_of(layer);
+        let at_field = their.iter().position(|f| f.key() == field);
+        let keys: Vec<String> = their.iter().map(|f| f.key().to_owned()).collect();
+        let pick_field = Select::new(
+            their.iter().map(|f| Choice::new(f.label().to_owned())),
+            at_field,
+            move |i| msg(Event::RelatedField(keys[i].clone())),
+        )
+        .placeholder("Bu kaydın kimliğini tutan alan");
+        col = col
+            .push(label::strong("İlişkili kayıtlar"))
+            .push(words::field(
+                "Başlık",
+                input("İlişkili kayıtlar", text.as_deref().unwrap_or(""), Text::Label),
+                None,
+            ))
+            .push(self.relation_pick(layer, field))
+            .push(words::field("Katman", pick_layer, error_of("related")))
+            .push(words::field("Alan", pick_field, None))
+            .push(
+                label::caption(
+                    "Seçilen alanında bu kaydın kalıcı kimliğini tutan nesneler listelenir; her biri kendi formuyla açılır.",
+                )
+                .style(muted),
+            );
+        // Liste | Tablo, and the table's columns (docs/adr/0425).
+        use kentos_commands::RelatedView as RV;
+        let views = [RV::List, RV::Table, RV::Cards];
+        col = col.push(words::field(
+            "Görünüm",
+            Select::new(
+                ["Liste", "Tablo", "Kartlar"].map(Choice::new),
+                views.iter().position(|v| v == view),
+                move |i| msg(Event::RelatedView(views[i])),
+            ),
+            None,
+        ));
+        if *view != RV::List {
+            let mut chips = Row::new().spacing(4);
+            for f in their.iter().filter(|f| f.key() != field) {
+                let on = columns.iter().any(|c| c == f.key());
+                chips = chips.push(
+                    button(label::caption(f.label().to_owned()))
+                        .on_press(msg(Event::RelatedColumn(f.key().to_owned())))
+                        .padding([2, 8])
+                        .style(style::button::chip(on)),
+                );
+            }
+            col = col.push(words::field(
+                "Sütunlar",
+                chips.wrap(),
+                Some(
+                    "Seçilmezse katmanın ilk dört alanı; ondalık sayı sütunlarının toplamı tablonun altında."
+                        .into(),
+                ),
+            ));
+        }
+        // How many related objects the record holds (docs/adr/0444 §1): 1 one to one, at least 1 a child it
+        // must have.
+        let count = |n: &Option<u32>| n.map(|n| n.to_string()).unwrap_or_default();
+        col = col
+            .push(
+                row![
+                    container(words::field(
+                        "En az",
+                        input("Sınırsız", &count(min), Text::AttachMin),
+                        None,
+                    ))
+                    .width(Fill),
+                    container(words::field(
+                        "En çok",
+                        input("Sınırsız", &count(max), Text::AttachMax),
+                        None,
+                    ))
+                    .width(Fill),
+                ]
+                .spacing(12),
+            )
+            .push(
+                label::caption(
+                    "En çok 1 bire bir, en az 1 zorunlu alt kayıttır; kayıt formla yazılırken, gönderimin alt kayıtlarıyla sayılır.",
+                )
+                .style(muted),
+            );
+        // What the item lets do with the children (docs/adr/0762 §1).
+        let offered = kentos_commands::related_offers(actions.as_deref());
+        let mut chips = Row::new().spacing(4);
+        for a in kentos_commands::RelatedAction::ALL {
+            chips = chips.push(
+                button(label::caption(a.label()))
+                    .on_press(msg(Event::RelatedAction(a)))
+                    .padding([2, 8])
+                    .style(style::button::chip(offered.contains(&a))),
+            );
+        }
+        col = col.push(words::field(
+            "Eylemler",
+            chips.wrap(),
+            Some(
+                "Seçilenler formda görünür; Sil yalnız seçilince. Kullanıcının izni ayrıca sorulur: kilitli katman ve rol düğmeyi soluk gösterir."
+                    .into(),
+            ),
+        ));
+        col = col.push(rule_row(
+            "Görünürlük",
+            Rule::Visible(id.clone()),
+            visible_when.as_deref().unwrap_or(""),
+        ));
+        col
+    }
+
+    /// An action's properties: its kind, tool or step, when it runs and where it is pinned.
+    fn forms_inspector_action<'a>(
+        &'a self,
+        item: &FormItem,
+        issues: &[FormIssue],
+        mut col: Column<'a, Message>,
+    ) -> Column<'a, Message> {
+        let id = item.id().to_owned();
+        let input = |placeholder: &str, value: &str, which: Text| {
+            let which = which.clone();
+            kentos_ui::widget::text_field(placeholder, value)
+                .on_input(move |t| msg(Event::Text(which.clone(), t)))
+        };
+        let error_of = |rule: &str| {
+            issues
+                .iter()
+                .find(|i| i.item.as_deref() == Some(id.as_str()) && i.rule.as_deref() == Some(rule))
+                .map(|i| i.message.clone())
+        };
+        let rule_in = |words: &'static str,
+                       rule: Rule,
+                       value: &str,
+                       placeholder: &'static str|
+         -> Element<'_, Message> {
+            let r = rule.clone();
+            let field = kentos_ui::widget::text_field(placeholder, value)
+                .on_input(move |t| msg(Event::RuleText(r.clone(), t)))
+                .font(typography::mono());
+            let builder = button(label::body("ε"))
+                .on_press(msg(Event::Builder(rule.clone())))
+                .padding([4, 8])
+                .style(style::button::tool(false));
+            words::field(
+                words,
+                row![field, builder].spacing(4).align_y(Center),
+                error_of(&rule.path()),
+            )
+        };
+        let rule_row = |words: &'static str, rule: Rule, value: &str| {
+            rule_in(words, rule, value, "Kural yok: her zaman")
+        };
+        let FormItem::Action {
+            label: text,
+            kind,
+            tool,
+            step,
+            runs,
+            pin,
+            visible_when,
+            ..
+        } = item
+        else {
+            return col;
+        };
+        use kentos_commands::{ActionKind as K, ActionRuns as R};
+        let kinds = [K::Tool, K::Recompute, K::Step, K::Show];
+        let kind_pick = Select::new(
+            [
+                "İşlem aracı",
+                "Hesapları yenile",
+                "İş akışı adımı",
+                "Çizimde göster",
+            ]
+            .map(Choice::new),
+            kinds.iter().position(|k| k == kind),
+            move |i| msg(Event::ActionKind(kinds[i])),
+        );
+        col = col
+            .push(label::strong("Eylem"))
+            .push(words::field(
+                "Düğme",
+                input("Düğmenin adı", text, Text::Label),
+                None,
+            ))
+            .push(words::field("Tür", kind_pick, None));
+        match kind {
+            // Only a registered tool is offered (docs/adr/0441 §6): no address, query or script.
+            K::Tool => {
+                let tools: Vec<(String, String)> = self
+                    .gis
+                    .processing
+                    .registry
+                    .tools()
+                    .iter()
+                    .map(|t| (t.id.clone(), t.label.clone()))
+                    .collect();
+                let current = tool.clone().unwrap_or_default();
+                let at = tools.iter().position(|(i, _)| *i == current);
+                let ids: Vec<String> = tools.iter().map(|(i, _)| i.clone()).collect();
+                let pick = Select::new(
+                    tools
+                        .iter()
+                        .map(|(i, l)| Choice::new(l.clone()).detail(i.clone())),
+                    at,
+                    move |i| msg(Event::PinnedTool(ids[i].clone())),
+                )
+                .placeholder("İşlem aracı");
+                let missing = at
+                    .is_none()
+                    .then(|| format!("“{current}” kayıtlı bir işlem aracı değil; listeden seçin."));
+                // An extension's tool says the extension it is pinned to (docs/adr/8057 §12).
+                let pinned = pin.as_ref().map(|p| {
+                    format!(
+                        "{} {} ile sabitlendi.",
+                        self.extension_name(&p.extension),
+                        p.version
+                    )
+                });
+                let places = [R::Auto, R::Here, R::Background];
+                let runs_pick = Select::new(
+                    ["Otomatik", "Bu bilgisayarda", "Arka planda"].map(Choice::new),
+                    places.iter().position(|r| r == runs),
+                    move |i| msg(Event::ActionRuns(places[i])),
+                );
+                col = col
+                    .push(words::field("Araç", pick, missing.or(pinned)))
+                    .push(words::field("Nerede çalışır", runs_pick, None));
+            }
+            K::Step => {
+                let steps: Vec<String> = self
+                    .gis
+                    .forms_window
+                    .as_ref()
+                    .and_then(|w| w.body.as_ref())
+                    .and_then(|b| b.workflow.as_ref())
+                    .map(|f| f.steps.iter().map(|s| s.label.clone()).collect())
+                    .unwrap_or_default();
+                let at = step
+                    .as_ref()
+                    .and_then(|s| steps.iter().position(|x| x == s));
+                let names = steps.clone();
+                let pick =
+                    Select::new(steps.iter().map(|s| Choice::new(s.clone())), at, move |i| {
+                        msg(Event::ActionStep(names[i].clone()))
+                    })
+                    .placeholder("Adım");
+                let missing = (at.is_none()).then(|| {
+                    if steps.is_empty() {
+                        "Formun iş akışı yok; önce İş akışı'ndan adımlar ekleyin.".to_owned()
+                    } else {
+                        "İş akışının bir adımını seçin.".to_owned()
+                    }
+                });
+                col = col.push(words::field("Adım", pick, missing));
+            }
+            K::Recompute | K::Show => {}
+        }
+        let says = match kind {
+            K::Tool => {
+                "Kayıt seçili olarak İşlemler'in aracını açar; araç kendi kurallarıyla yazar. Yalnız kayıtlı araçlar seçilir."
+            }
+            K::Recompute => {
+                "Formun hesaplarını kayıtta yeniden çalıştırır (Hesapları yenile); değiştirilebilir hesaplara dokunmaz."
+            }
+            K::Step => {
+                "İş akışının adımını kayıtta atar; adımın kuralları ve gerekçesi geçerlidir."
+            }
+            K::Show => "Kaydı çizimde gösterir ve seçer; hiçbir şey yazmaz.",
+        };
+        col = col
+            .push(rule_row(
+                "Görünürlük",
+                Rule::Visible(id.clone()),
+                visible_when.as_deref().unwrap_or(""),
+            ))
+            .push(label::caption(says).style(muted));
+        col
     }
 
     /// Alt türlerde göster (docs/adr/0426): a chip for each of the layer's subtypes; the chosen ones are

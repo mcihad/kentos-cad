@@ -485,7 +485,13 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     o ana dek kurulan satırları döndürür; eşleşmeden sonra yalnız `out` geldiği için kendi işlevinde de aynı sonucu
     verir. Masaüstünün tamamı, dört modül paketi ve programların sınamaları yeşil; bir kolonun Öznitelikler'inin
     resmi çekildi ve bakıldı.
-  - **Kalan 12 işlev** planda adlarıyla yazılıdır.
+  - **Form denetçisi (aynı gün).** `gis/forms/designer_view/inspector.rs::forms_inspector` 888 satırdı (öğenin
+    türüne göre dokuz kol). Alanın kolu (391) bütün bölmeyi kendisi döndürüyordu; aynı imzalı kendi yöntemi oldu
+    (`forms_inspector_field`). İlişkili listenin (130) ve eylemin (125) kolları sütunu alıp geri veren yöntemler oldu.
+    Kolların kullandığı kapanışlar (`input`, `rule_in`, `rule_row`, `error_of`) yöntemin başında aynı tanımla kurulur.
+    `forms_inspector` 245 satırdır. Masaüstünün tamamı, dört modül paketi ve programların sınamaları yeşil;
+    tasarımcının resmi çekildi ve bakıldı.
+  - **Kalan 11 işlev** planda adlarıyla yazılıdır.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık
