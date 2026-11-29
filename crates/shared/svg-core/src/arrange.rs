@@ -8,7 +8,7 @@
 
 use kentos_geometry_core::api::json::{FromJson, Json, read_field};
 use kentos_geometry_core::geometry::Bounds;
-use kentos_num::{PI, cmp_nan_equal, cos, maximum, minimum, round_half_up, sin, sort_stable, tan};
+use kentos_num::{PI, cos, maximum, minimum, round_half_up, sin, tan};
 
 use crate::model::{rotate_about as rotation, shape_box, transform_shape};
 use crate::ops::Ids;
@@ -174,9 +174,7 @@ pub fn distribute_moves(units: &[Unit], how: &str) -> Vec<Matrix> {
         _ => (lo(b) + hi(b)) / 2.0,
     };
     let mut order: Vec<usize> = (0..units.len()).collect();
-    sort_stable(&mut order, &mut |&a, &b| {
-        cmp_nan_equal(key(&units[a].bx) - key(&units[b].bx), 0.0)
-    });
+    order.sort_by(|&a, &b| key(&units[a].bx).total_cmp(&key(&units[b].bx)));
     let mv = |d: f64| {
         if horizontal {
             translate(d, 0.0)

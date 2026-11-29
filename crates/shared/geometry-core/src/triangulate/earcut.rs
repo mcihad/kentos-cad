@@ -27,7 +27,6 @@
 use std::ops::Range;
 
 use crate::vec2::Vec2;
-use kentos_num::{cmp_nan_equal, sort_stable};
 
 #[derive(Clone, Copy)]
 struct Node {
@@ -348,9 +347,7 @@ impl List {
                 queue.push(self.leftmost(list));
             }
         }
-        sort_stable(&mut queue, &mut |&a, &b| {
-            cmp_nan_equal(self.compare_xy_slope(a, b), 0.0)
-        });
+        queue.sort_by(|&a, &b| self.compare_xy_slope(a, b));
         let mut outer = outer;
         for &h in &queue {
             outer = self.eliminate_hole(h, outer);
@@ -360,19 +357,16 @@ impl List {
 
     /// Left to right; holes whose leftmost points meet, counter-clockwise, so that each is joined at the point
     /// they meet at.
-    fn compare_xy_slope(&self, a: usize, b: usize) -> f64 {
+    fn compare_xy_slope(&self, a: usize, b: usize) -> std::cmp::Ordering {
         let (na, nb) = (self.n[a], self.n[b]);
-        let mut result = na.x - nb.x;
-        if result == 0.0 {
-            result = na.y - nb.y;
-            if result == 0.0 {
+        na.x.total_cmp(&nb.x)
+            .then(na.y.total_cmp(&nb.y))
+            .then_with(|| {
                 let (an, bn) = (self.n[na.next], self.n[nb.next]);
                 let a_slope = (an.y - na.y) / (an.x - na.x);
                 let b_slope = (bn.y - nb.y) / (bn.x - nb.x);
-                result = a_slope - b_slope;
-            }
-        }
-        result
+                a_slope.total_cmp(&b_slope)
+            })
     }
 
     fn eliminate_hole(&mut self, hole: usize, outer: usize) -> usize {

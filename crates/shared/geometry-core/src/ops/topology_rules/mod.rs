@@ -26,7 +26,7 @@ use crate::ops::geoprocess::{Class, class_of};
 use crate::store::rtree::PackedTree;
 use crate::vec2::Vec2;
 use crate::vec2::dist;
-use kentos_num::{PI, hypot, maximum, minimum, sort_stable};
+use kentos_num::{PI, hypot, maximum, minimum};
 
 /// The thirteen kinds (the contract's `TopologyRuleKind`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -699,7 +699,7 @@ fn near(e: &Edge, f: &Edge, t: f64) -> Vec<(f64, f64)> {
             }
         }
     }
-    sort_stable(&mut cuts, &mut |a, b| a.total_cmp(b));
+    cuts.sort_by(f64::total_cmp);
     let mut out: Vec<(f64, f64)> = Vec::new();
     for w in cuts.windows(2) {
         let (s0, s1) = (w[0], w[1]);
@@ -731,7 +731,7 @@ fn near_all<'a>(e: &Edge, edges: impl IntoIterator<Item = &'a Edge>, t: f64) -> 
         }
         all.extend(near(e, f, t));
     }
-    sort_stable(&mut all, &mut |a, b| a.0.total_cmp(&b.0));
+    all.sort_by(|a, b| a.0.total_cmp(&b.0));
     let mut out: Vec<(f64, f64)> = Vec::new();
     for (s0, s1) in all {
         match out.last_mut() {

@@ -15,7 +15,7 @@ use crate::ops::geoprocess::validity::{Kind as Problem, problems, repair};
 use crate::ops::geoprocess::{Class, boundary_edges};
 use crate::store::rtree::{Nearer, NearestQueue, PackedTree};
 use crate::vec2::Vec2;
-use kentos_num::{atan2, cos, maximum, sign, sin, sort_stable};
+use kentos_num::{atan2, cos, maximum, sign, sin};
 
 fn paths_of(taken: &[Taken], i: usize) -> &[Vec<Edge>] {
     match &taken[i].class {
@@ -316,7 +316,7 @@ fn walk_connectors(
     p: Vec2,
 ) -> Option<(f64, usize, Vec2)> {
     let mut order: Vec<usize> = (0..all.len()).collect();
-    sort_stable(&mut order, &mut |&a, &b| {
+    order.sort_by(|&a, &b| {
         box_dist(&taken[all[a]].bounds, p)
             .total_cmp(&box_dist(&taken[all[b]].bounds, p))
             .then(a.cmp(&b))

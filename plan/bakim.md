@@ -473,6 +473,7 @@ düzenlenir.
     `Portal` (masaüstünün portal dosyaları penceresi; sahip portalı yeniden yazarken dokunulmadı, 29 Kasım 2026).
     Modül pencereleri de arayüze geçerse `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar (ayrı iş).
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
+  - **Sahibin kararı (29 Kasım 2026, gece): yapılsın.** Aşağıdaki ölçüm ve “yapılmasın” önerisi o karardan önceydi.
   - **Ertelendi; karar sahibin (29 Kasım 2026, ADR 9400).** BK-30, 32 ve 33'ten sonra ölçüm: `App` 230 alan (59'u CAD
     katmanının türü, 33'ü pencere durumu), `Message` 160 kol (40'ı CAD), `Dialog` 35 kol (2'si CAD). Yeni pencere,
     komut ve kanca artık kabuğun merkezî dosyalarına yazılmıyor; gruplama bu yüzden yazılan yer sayısını azaltmaz,
@@ -702,7 +703,7 @@ düzenlenir.
     verinin rengini (onaltılık metin, piksel, katman rengi) çeviriyor. Gerçek kopya kenet rengiydi: SVG düzenleyicisi
     çizim alanının işaret renklerinden (`viewport::mark_colors`) alır. Kalanlar zemine göre seçilen çizim işaretleri
     (etiket, tablo, paftanın vurgusu); her biri kendi zemininin rengi, tema jetonu değil.
-  - [ ] Kullanılmayan yedi kit bileşeni: sahibin kararı.
+  - [x] Kullanılmayan yedi kit bileşeni: sahibin kararı (29 Kasım 2026) “kalsın”. Kitte ve vitrinde kalır.
 - [~] **BK-54** (F5) Sınır hatalarına tür, önce dosya biçimleri; eksik üç kod tabloya.
   - [x] Eksik kodlar (ADR 9401 §14): değişiklik kümesinin `scope_mismatch` ve `model_scope_command` retleri kod
     tablosunda yoktu (ajan anlamlarını bulamıyordu); tabloya ve kümenin ret listesine girdi, komut onları sabitlerden
@@ -893,6 +894,9 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
     sıralaması tam sıralama olmayan karşılaştırıcıda paniğe gidebildiği için kendi kararlı birleştirme sıralaması),
     `hypot_n`; 73 ad. Bekçi yeni adları da sayar, sayı yalnız azalır; CLAUDE.md §14'ün satırı yeni adlarla. NaN'ın ve
     −0'ın sıradaki yeri bir gün `total_cmp`'ye geçerse o ayrı bir davranış kararıdır.
+  - [x] Sıralama `total_cmp` (sahibin kararı, 29 Kasım 2026 gece; ADR 9403 §8): 49 karşılaştırma tam sıralamaya,
+    kararlı sıralamalar Rust'ın `sort_by`'ına geçti; `cmp_nan_equal` ve `sort_stable` silindi. Fark yalnız NaN ve −0
+    taşıyan girdide; bütün sınamalar ve ortak durumlar değişmeden geçti. Bekçinin taşıma sayısı 364 → 248.
   - [~] Yuvarlama: `js_round` kuralının adıyla tek tanım oldu (`kentos_num::round_half_up`: yarım +∞'a, kafesin
     kuralı; 201 kullanım, davranış aynı; `style`'daki ikinci kopya kalktı). Kalan: değer yuvarlayan yerlerin (döküm
     ADR 9403 §6: 46'sı ondalık basamağa yuvarlıyor) yarımı sıfırdan uzağa yuvarlayan kurala tek tek geçişi; her biri

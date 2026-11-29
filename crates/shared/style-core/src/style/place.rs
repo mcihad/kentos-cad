@@ -6,7 +6,7 @@
 
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::geometry::centroid;
-use kentos_num::{PI, atan2, cmp_nan_equal, cos, hypot, maximum, minimum, sin, sort_stable};
+use kentos_num::{PI, atan2, cos, hypot, maximum, minimum, sin};
 
 /// A marker place: where, and the path's direction there (radians).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -533,7 +533,7 @@ pub fn interior_point(rings: &[Vec<Vec2>]) -> Option<Vec2> {
             }
         }
         // `(p, q) => p - q`, as JavaScript sorts: equal crossings keep their order.
-        sort_stable(&mut xs, &mut |p, q| cmp_nan_equal(*p - *q, 0.0));
+        xs.sort_by(f64::total_cmp);
         let mut k = 0;
         while k + 1 < xs.len() {
             let w = xs[k + 1] - xs[k];

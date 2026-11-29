@@ -13,7 +13,7 @@ use crate::entity::HatchPattern;
 use crate::geom::hatch::MAX_HATCH_LINES;
 use crate::op;
 use crate::vec2::Vec2;
-use kentos_num::{PI, atan2, cmp_nan_equal, cos, hypot, maximum, minimum, sin, sort_stable};
+use kentos_num::{PI, atan2, cos, hypot, maximum, minimum, sin};
 
 /// One family of a pattern's lines: lines at `angle` (degrees) through
 /// `origin`, each the next `offset` on (`[along, across]` the line), drawn
@@ -642,7 +642,7 @@ fn family_pieces(rings: &[&[Vec2]], f: &FamilyPaint, budget: usize, out: &mut Ha
                 j = i;
             }
         }
-        sort_stable(&mut xs, &mut |p, q| cmp_nan_equal(*p - *q, 0.0));
+        xs.sort_by(f64::total_cmp);
         let mut i = 0;
         while i + 1 < xs.len() {
             let (u0, u1) = (xs[i], xs[i + 1]);

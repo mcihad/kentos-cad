@@ -19,8 +19,7 @@ use crate::predicates::{orient2d, orientation};
 use crate::store::IdHasher;
 use crate::vec2::Vec2;
 use kentos_num::{
-    PI, TAU, atan2, cmp_nan_equal, cos, hypot, maximum, maximum_of, minimum, minimum_of,
-    round_half_up, sign, sin, sort_stable,
+    PI, TAU, atan2, cos, hypot, maximum, maximum_of, minimum, minimum_of, round_half_up, sign, sin,
 };
 
 /// A map on the store's fast hash: the overlay's grids and indexes are never walked in their order.
@@ -720,7 +719,7 @@ fn build_with<D: Counts, L: Limits>(
         let mut ts = Vec::with_capacity(cuts[i].len() + 2);
         ts.push(0.0);
         let mut sorted = std::mem::take(&mut cuts[i]);
-        sort_stable(&mut sorted, &mut |a, b| cmp_nan_equal(*a - *b, 0.0));
+        sorted.sort_by(f64::total_cmp);
         ts.extend(sorted);
         ts.push(1.0);
         let mut last = 0.0;

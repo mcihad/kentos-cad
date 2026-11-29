@@ -385,6 +385,20 @@ son basamak değil, seçimin kendisiydi.
   4,881 m, aynı). Sınaması: `walks_as_long_are_chosen_by_their_order_not_by_their_last_places`. Ortak durumların hiçbiri
   değişmedi.
 
+### 8. Sıralama tam sıralamadır: `f64::total_cmp` (sahibin kararı, 29 Kasım 2026)
+
+- **Önce:** taşınan sıralamalar JavaScript'in `(a, b) => a − b` karşılaştırmasını taşıyordu (`cmp_nan_equal`: NaN
+  her şeye eşit; −0 ile +0 eşit) ve bu tam sıralama olmadığı için kendi kararlı birleştirme sıralamasını
+  (`sort_stable`) istiyordu: Rust'ın sıralaması tam olmayan karşılaştırıcıda paniğe gidebilir.
+- **Karar:** sayılar `f64::total_cmp` ile sıralanır (IEEE 754'ün `totalOrder`'ı): −0 +0'dan önce, NaN sonsuzların
+  dışında, yeri her girdide belli. Sıralama Rust'ın kararlı `sort_by`'ıdır. 49 karşılaştırma (geometri, SVG ve stil
+  çekirdekleri) çevrildi; `a − b` biçimi `a.total_cmp(&b)`, zincirli olanlar `then` ile (earcut'ın deliklerini
+  x, y ve eğimle sıralayan karşılaştırma dahil). Seçimin elle yazılmış NaN-eşit karşılaştırması da aynı kurala
+  geçti. `cmp_nan_equal` ve `sort_stable` silindi.
+- **Fark:** yalnız NaN ve işaretli sıfır taşıyan girdide. Sonlu sayılarda `a − b` sıfırsa `a = b`'dir (kademeli
+  taşma), bu yüzden başka hiçbir sonuç değişmez: uygulama katmanının 711 sınaması ve bütün ortak durumlar,
+  geometri (796), SVG (378), etkileşim (1 028) sınamaları değişmeden geçti.
+
 ## Modül ve kanal tablosu
 
 | İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |

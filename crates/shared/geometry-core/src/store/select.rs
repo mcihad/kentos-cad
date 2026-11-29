@@ -25,7 +25,7 @@ use crate::ops::edges::{entity_edges, entity_edges_in};
 use crate::ops::holes::{HoleAt, hole_at, hole_ring};
 use crate::text::Font;
 use crate::vec2::Vec2;
-use kentos_num::{PI, cmp_nan_equal, hypot, maximum, minimum, sort_stable};
+use kentos_num::{PI, hypot, maximum, minimum};
 
 /// Kapsam denetimi's reach, in sides of the drawing's core box (the box
 /// of the middle half of the objects' centres, per axis).
@@ -71,7 +71,7 @@ impl Store {
                 out.push((it.id, a));
             }
         }
-        sort_stable(&mut out, &mut |a, b| cmp_nan_equal(a.1, b.1));
+        out.sort_by(|a, b| a.1.total_cmp(&b.1));
         out
     }
 
@@ -86,7 +86,7 @@ impl Store {
             };
             out.push((it.id, at, ring_area(&ring).abs()));
         }
-        sort_stable(&mut out, &mut |a, b| cmp_nan_equal(a.2, b.2));
+        out.sort_by(|a, b| a.2.total_cmp(&b.2));
         out.into_iter().map(|(id, at, _)| (id, at)).collect()
     }
 

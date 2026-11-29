@@ -28,7 +28,7 @@ pub use elementary::{
 pub use given::{given, given_or};
 pub use hypot::hypot;
 pub use order::{maximum, maximum_of, minimum, minimum_of, sign};
-pub use port::{cmp_nan_equal, hypot_n, sort_stable};
+pub use port::hypot_n;
 pub use rounding::round_half_up;
 
 /// π and 2π: the doubles nearest to them.

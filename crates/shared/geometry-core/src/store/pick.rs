@@ -17,7 +17,7 @@ use crate::geometry::{Bounds, point_in_polygon, signed_area};
 use crate::ops::edges::entity_edges;
 use crate::text::Font;
 use crate::vec2::Vec2;
-use kentos_num::{PI, cmp_nan_equal, hypot, maximum, minimum};
+use kentos_num::{PI, hypot, maximum, minimum};
 
 fn infinite(s: &Shape) -> bool {
     matches!(s, Shape::Xline { .. } | Shape::Ray { .. })
@@ -164,18 +164,10 @@ impl Store {
             edges.append(&mut rooms);
         }
         // As `hit`'s strict `<`: a later equal never goes first, a NaN area never moves.
-        let order = |a: &(f64, f64), b: &(f64, f64)| {
-            if b.1 < a.1 {
-                std::cmp::Ordering::Greater
-            } else if a.1 < b.1 {
-                std::cmp::Ordering::Less
-            } else {
-                std::cmp::Ordering::Equal
-            }
-        };
-        kentos_num::sort_stable(&mut edges, &mut |a, b| order(a, b));
-        kentos_num::sort_stable(&mut areas, &mut |a, b| order(a, b));
-        kentos_num::sort_stable(&mut rooms, &mut |a, b| order(a, b));
+        let order = |a: &(f64, f64), b: &(f64, f64)| a.1.total_cmp(&b.1);
+        edges.sort_by(order);
+        areas.sort_by(order);
+        rooms.sort_by(order);
         edges
             .into_iter()
             .chain(areas)
@@ -318,7 +310,7 @@ impl Store {
             .filter(|&(_, d)| d <= tol)
             .collect();
         // Stable, and −0 equals 0 as in `d < best.d`: equal distances keep the document's order.
-        kentos_num::sort_stable(&mut out, &mut |a, b| cmp_nan_equal(a.1, b.1));
+        out.sort_by(|a, b| a.1.total_cmp(&b.1));
         out
     }
 
