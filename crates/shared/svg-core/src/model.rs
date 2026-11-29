@@ -6,7 +6,7 @@
 
 use kentos_geometry_core::api::json::Json;
 use kentos_geometry_core::geometry::Bounds;
-use kentos_num::{PI, atan2, cos, given, hypot, maximum, minimum, round_half_up, sin};
+use kentos_num::{PI, atan2, cos, given, hypot, maximum, minimum, round_half_away, sin};
 use kentos_style_core::js::number;
 
 use crate::path::{
@@ -14,9 +14,9 @@ use crate::path::{
 };
 use crate::shape::{Obj, PathNode, SubPath};
 
-/// A number as the SVG file writes it: three decimals at most.
+/// A number as the SVG file writes it: three decimals at most, a half away from zero (docs/adr/9403 §1).
 pub fn n(v: f64) -> String {
-    let s = number::to_string(round_half_up(v * 1000.0) / 1000.0);
+    let s = number::to_string(round_half_away(v * 1000.0) / 1000.0);
     if s == "-0" { "0".to_string() } else { s }
 }
 
@@ -607,5 +607,21 @@ pub fn regular_polygon(cx: f64, cy: f64, r: f64, sides: f64, inner: Option<f64>)
                 PathNode::at(cx + cos(a) * rr, cy + sin(a) * rr)
             })
             .collect(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    /// Written numbers round a half away from zero, the same on either side of it (worked by hand: −62,5 and −2 500,5
+    /// thousandths are exact halves).
+    #[test]
+    fn written_numbers_round_a_half_away_from_zero() {
+        assert_eq!(super::n(-0.0625), "-0.063");
+        assert_eq!(super::n(0.0625), "0.063");
+        assert_eq!(super::n(-2.5005), "-2.501");
+        assert_eq!(super::n(-0.0004), "0");
+        assert_eq!(crate::path::fixed(-0.0625, 3.0), "-0.063");
+        assert_eq!(crate::path::fixed(-2.5, 0.0), "-3");
+        assert_eq!(crate::path::fixed(2.5, 0.0), "3");
     }
 }

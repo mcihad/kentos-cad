@@ -360,6 +360,10 @@ Değer yuvarlayan yerlerin geçişi sonuçları eksi yarımlarda değiştirir; h
   ve Mimari'nin tanıma komutunda). Elle hesaplanan durumlar: −0,125 m'nin kotu “-0.13” (eski “-0.12”), −1,375 m'nin
   “-1.38”, %−32,25 eğimin yazısı “%-32,3”; eski kuralla kırmızıydı. Tanıma komutunun ortak durumları ve masaüstünün
   çatı satırları değişmeden geçti.
+- **SVG çekirdeğinin yazdığı sayılar:** yolun koordinatları (`path::fixed`), modelin sayıları (`model::n`, üç
+  basamak), iz sürmenin noktaları, içe almanın çizgi kalınlığı, kesikleri, saydamlığı ve sayfa boyu. Eksi koordinat
+  SVG'de olağandır: −0,0625 eskiden “-0.062”, şimdi “-0.063” (elle hesaplanan sınama eski kuralla kırmızıydı);
+  dondurulmuş yanıtların (`fixtures/svg/v1/cases.json`) hiçbiri oynamadı.
 
 **`jsmath` silindi (28 Kasım 2026).** 446 dosya adları doğrudan `kentos_num`'dan alıyor; `log` adı `ln` oldu, π ve
 2π de temelden gelir. Taşımadan kalan beş yardımcı (`js_cmp`: NaN'ı eşit sayan karşılaştırma; `truthy` ve `or`:

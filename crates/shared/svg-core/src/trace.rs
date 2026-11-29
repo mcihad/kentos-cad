@@ -8,7 +8,7 @@
 use std::collections::HashMap;
 
 use kentos_geometry_core::api::json::{FromJson, Json, read_field};
-use kentos_num::{PI, atan2, cos, given_or, hypot, maximum, minimum, round_half_up, sin};
+use kentos_num::{PI, atan2, cos, given_or, hypot, maximum, minimum, round_half_away, sin};
 
 use crate::fit::fit_run;
 use crate::shape::{PathNode, SubPath};
@@ -482,7 +482,7 @@ fn smooth_ring(r: &Ring, fixed: &[bool], passes: usize) -> Ring {
 }
 
 fn round(v: f64) -> f64 {
-    round_half_up(v * 1000.0) / 1000.0
+    round_half_away(v * 1000.0) / 1000.0
 }
 
 fn round_node(n: &PathNode) -> PathNode {
