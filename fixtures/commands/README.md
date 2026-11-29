@@ -2,7 +2,7 @@
 
 TODOS.md `CMD-04..07`, [ADR 0013](../../docs/adr/0013-product-command-contract.md), [ADR 0022](../../docs/adr/0022-first-product-command.md), [ADR 0027](../../docs/adr/0027-line-and-polyline-commands.md), [ADR 0029](../../docs/adr/0029-desktop-selection-and-snap.md), [ADR 0032](../../docs/adr/0032-desktop-drawing-tools.md), [ADR 0037](../../docs/adr/0037-desktop-modify-tools.md), [ADR 0047](../../docs/adr/0047-desktop-edit-tools.md), [ADR 0057](../../docs/adr/0057-desktop-drawing-tools-3.md). Bir ürün komutunun doğrulama (`validate`), plan (`plan`) ve yürütme (`execute`) davranışını durum durum yazar: sonucun durumu, hata kodu, alan yolu, ileti ve uyarılar; yürütmeden sonra da belgenin hâli.
 
-Aynı dosyaları iki uygulama koşar: web `apps/web/src/product/fixtures.test.ts` (`CadDocument`), masaüstü `crates/native/application/tests/all/fixtures.rs` (`kentos_domain::Document`, `cargo test -p kentos-native-application`). İkisi de bütün durumları geçmelidir. Kayıttaki her komutun bir dosyası vardır; her dosyada en az 20 durum bulunur.
+Durumları uygulama katmanının koşucusu koşar: `crates/native/application/tests/all/fixtures/` (`kentos_domain::Document`, `cargo test -p kentos-native-application`); Python SDK'sının sınamaları aynı dosyaları kendi yolundan koşar (`pnpm py:test`). İkisi de bütün durumları geçmelidir. Kayıttaki her komutun bir dosyası vardır; her dosyada en az 20 durum bulunur.
 
 | Dosya | Komut | Durum |
 |---|---|---|
@@ -70,7 +70,7 @@ Aynı dosyaları iki uygulama koşar: web `apps/web/src/product/fixtures.test.ts
 
 Masaüstüne özgü dosyaların durumlarını KentOS kodu olmadan sözleşmenin ve işlemlerin tanımından şu betikler yazar (`--check` farkı arar): `edge_command_cases.py` (Buda, Uzat, Köşe yuvarla, Pah), `offset_command_cases.py`, `reshape_command_cases.py` (Esnet, Kır, Birleştir, Böl), `region_command_cases.py` (Alan oluştur, Tarama), `dimension_create_cases.py` (Ölçü ekle), `units_change_cases.py` (Birimi değiştir), `changeset_command_cases.py` (değişiklik kümesi) ve öbürlerinin kendi betikleri (`scripts/fixtures/`).
 
-**Yalnız masaüstünün durumları** `v1/desktop/`'tadır ([ADR 0207](../../docs/adr/0207-point-clouds-and-large-data.md) §10): nokta bulutunu şimdilik yalnız masaüstü ekler, çizer ve işler (sahibin kararı, 8 Ekim 2026), web'in koşucusu bu klasörü okumaz (`v1/*.json`). Biçim aynıdır; masaüstünün koşucusu (`the_desktops_own_cases_match_its_handlers`) dosya başına 20 durum aramaz. Durumları KentOS kodu olmadan sözleşmenin kurallarından `scripts/fixtures/pointcloud_command_cases.py` yazar (`--check` farkı arar). Web nokta bulutunu alınca durumlar yukarıdaki dosyalara taşınır.
+**Yalnız masaüstünün durumları** `v1/desktop/`'tadır ([ADR 0207](../../docs/adr/0207-point-clouds-and-large-data.md) §10): nokta bulutunu masaüstü ekler, çizer ve işler (sahibin kararı, 8 Ekim 2026). Biçim aynıdır; masaüstünün koşucusu (`the_desktops_own_cases_match_its_handlers`) dosya başına 20 durum aramaz. Durumları KentOS kodu olmadan sözleşmenin kurallarından `scripts/fixtures/pointcloud_command_cases.py` yazar (`--check` farkı arar).
 
 | Dosya | Komut | Durum |
 |---|---|---|
@@ -95,8 +95,8 @@ Masaüstüne özgü dosyaların durumlarını KentOS kodu olmadan sözleşmenin 
 }
 ```
 
-- `command` ve `commandVersion`, koşucunun kendi kaydında (web `WEB_COMMANDS`, masaüstü `DESKTOP_COMMANDS`) bulduğu işleyiciyi seçer. Kayıtta olmayan komut koşucuyu durdurur.
-- `setup` bir `.kcad` v1 çizimidir. Her durum onu uygulamanın çizim açtığı yoldan açar: web `readSnapshot` + `replaceWith`, masaüstü `DocumentSnapshotV1::from_json` + `Document::from_snapshot`. Durum kendi `setup`'ını verebilir. Açılan çizim temizdir, geçmişi boştur; yeni nesne dosyadaki en büyük kimliğin ardından numaralanır.
+- `command` ve `commandVersion`, koşucunun kaydında (`DESKTOP_COMMANDS`, komut tablosundan) bulduğu işleyiciyi seçer. Kayıtta olmayan komut koşucuyu durdurur.
+- `setup` bir `.kcad` v1 çizimidir. Her durum onu uygulamanın çizim açtığı yoldan açar: `DocumentSnapshotV1::from_json` + `Document::from_snapshot`. Durum kendi `setup`'ını verebilir. Açılan çizim temizdir, geçmişi boştur; yeni nesne dosyadaki en büyük kimliğin ardından numaralanır.
 - `note` alanları yalnız okuyana yöneliktir.
 
 ## Adım
@@ -135,7 +135,7 @@ Sürüm ve kalıcı kimlik iki uygulamada aynı sayı değildir; dosya onları a
 | `$fixture:yol` (bir metnin içinde de, boşluğa kadar) | `fixtures/yol`'un mutlak yolu: komutun okuyacağı ortak dosya (`file.import.dxf`, ADR 0257 §3) | aynı; bir iletinin içinde de (`$fixture:formats/v1/dxf-units/yok.dxf yok; …`) |
 | `"$any"` | — | değeri ne olursa olsun alan: okuyucunun raporu, okuyucunun okuyamama nedeni gibi bu durumların bilmediği değerler (ADR 0257 §3) |
 
-**Sürüm neden yalnız karşılaştırılır?** Sürüm bir sayaçtır; sözleşmesi eşitliktir. Web açılışı bir kez sayar, masaüstü saymaz (ADR 0020). Kimlik yeni nesnede rastgeledir (UUIDv7, ADR 0014).
+**Sürüm neden yalnız karşılaştırılır?** Sürüm bir sayaçtır; sözleşmesi eşitliktir (ADR 0020). Kimlik yeni nesnede rastgeledir (UUIDv7, ADR 0014).
 
 ## Beklenti (`expect`)
 
@@ -175,10 +175,10 @@ Yalnız yazılan alanlar denetlenir.
 - Hesap pencerelerinin “Çizime ekle”si (Poligon hesabı, Kutupsal alım, Önden ve Geriden kestirme) noktaları `cad.entities.create`'le yazar: adı etiket ve öznitelik (Ad, Tür, kot bulunduysa Z (m)), adım pencerenin adı.
 - Kapalı alanın halkası (dış halka ya da delik) en az 3 köşelidir; iki kenarından biri yaysa (yay değeri 0 değil; verilmeyen 0 sayılır) 2 köşeli olabilir: alana çevrilen daire, mercek ve dairesel kesit böyledir. Taramanın halkası en az 3 köşelidir. `cad.polygon.create` en az 3 köşe ister.
 - Bir özellik değişikliğinin (`cad.entities.set`) beklenen nesnesini sözleşmenin kuralı kurar: verilen katman, renk, sembol ve etiket nesnenin kendisinin yerine geçer, null onu kaldırır; öznitelik adıyla yazılır, null ile silinir, adı geçmeyenler kalır; başka hiçbir alanı değişmez. Zaten istendiği gibi olan nesne çıktıda yoktur; hiçbiri değişmezse adım yazılmaz. Dosyayı `scripts/fixtures/set_command_cases.py` yazar; `--check` onu yeniden kurup karşılaştırır.
-- Katman ağacının, stillerin ve ayarların komutları (ADR 0248) web dururken yalnız masaüstünde ve Python'da koşar; durumları KentOS
+- Katman ağacının, stillerin ve ayarların komutlarının (ADR 0248) durumlarını KentOS
   kodu olmadan `scripts/fixtures/layer_tree_command_cases.py` (üç dosya), `style_edit_command_cases.py` ve
-  `settings_set_command_cases.py` yazar (`--check` farkı arar). Web dönüşte işleyicilerini ve üç yeni beklentiyi alır (TODOS.md §0.2).
+  `settings_set_command_cases.py` yazar (`--check` farkı arar).
 - DXF içe alma (`file.import.dxf`, ADR 0257) ortak DXF dosyalarını okur (`fixtures/formats/v1/dxf-units`, `dxf-import`); durumları
   KentOS kodu olmadan `scripts/fixtures/dxf_import_command_cases.py` yazar (birim kuralı `dxf_units_cases.py`'den; `--check` farkı
   arar). Nesnelerin yalnız bu durumların bildiği alanları (`fields`) ve açılan katmanların yerleri (`nodes`) denetlenir.
-- −0 dosyada yazılmaz: JavaScript'in yazdığı JSON onu 0 yapar. −0'ın korunduğu iki koşucunun kendi testlerindedir (`apps/web/src/wasm/transform.wasm.test.ts`, `crates/native/application/tests/all/transform.rs`).
+- −0 dosyada yazılmaz: JSON yazıcıları onu 0 yapabilir. −0'ın korunduğu koşucunun kendi testindedir (`crates/native/application/tests/all/transform.rs`).

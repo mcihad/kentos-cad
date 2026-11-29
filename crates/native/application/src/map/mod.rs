@@ -1,0 +1,102 @@
+//! The modules of this folder (plan/bakim.md BK-34): Harita's commands (feature `mod-map`) and the few of them every program reaches. Each is named from the crate's root as
+//! before (`crate::registry`, not this module's path): lib.rs re-exports what is declared here.
+//!
+//! A new file of the folder is declared here, in its place by name, behind the discipline's feature unless every
+//! program reaches it (tests/all/module_features.rs lists those).
+
+// Parsel alan çizelgesi and its table (docs/adr/9306).
+#[cfg(feature = "mod-map")]
+pub mod asbuilt_check;
+#[cfg(feature = "mod-map")]
+pub(crate) mod asbuilt_package;
+#[cfg(feature = "mod-map")]
+pub mod asbuilt_review;
+#[cfg(feature = "mod-map")]
+pub(crate) mod asbuilt_series;
+#[cfg(feature = "mod-map")]
+pub mod crs_factors;
+#[cfg(feature = "mod-map")]
+pub mod field_package;
+pub(crate) mod grid_refs;
+// Harita bağı: sınır kenarının referansa kalıcı uzaklığı (docs/adr/2580).
+pub(crate) mod map_bonds;
+#[path = "dispatch.rs"]
+pub(crate) mod map_dispatch;
+#[cfg(feature = "mod-map")]
+pub mod map_features;
+#[cfg(feature = "mod-map")]
+pub mod map_features_reconcile;
+pub mod map_survey;
+#[cfg(feature = "mod-map")]
+pub mod map_survey_edit;
+pub mod map_survey_network;
+pub mod map_survey_places;
+pub(crate) mod map_survey_sessions;
+pub mod map_work;
+#[cfg(feature = "mod-map")]
+pub mod map_work_edit;
+pub mod map_work_profile;
+pub mod map_work_restore;
+#[cfg(feature = "mod-map")]
+pub mod orthophoto_check;
+#[cfg(feature = "mod-map")]
+pub mod orthophoto_compare;
+#[cfg(feature = "mod-map")]
+pub(crate) mod orthophoto_mosaic;
+#[cfg(feature = "mod-map")]
+pub mod orthophoto_network;
+#[cfg(feature = "mod-map")]
+pub mod orthophoto_seamlines;
+#[cfg(feature = "mod-map")]
+pub(crate) mod orthophoto_seams;
+#[cfg(feature = "mod-map")]
+pub mod parcel_drafts;
+#[cfg(feature = "mod-map")]
+pub mod parcel_register;
+#[cfg(feature = "mod-map")]
+pub mod parcels;
+#[cfg(feature = "mod-map")]
+pub mod parcels_boundaries;
+#[cfg(feature = "mod-map")]
+pub mod parcels_check;
+#[cfg(feature = "mod-map")]
+pub mod parcels_report;
+#[cfg(feature = "mod-map")]
+pub mod pipes_check;
+#[cfg(feature = "mod-map")]
+pub(crate) mod pipes_clearance;
+#[cfg(feature = "mod-map")]
+pub mod pipes_profile;
+#[cfg(feature = "mod-map")]
+pub(crate) mod pipes_rules;
+pub mod pointcloud_areas;
+#[cfg(feature = "mod-map")]
+pub mod pointcloud_network;
+#[cfg(feature = "mod-map")]
+pub mod pointcloud_overlap;
+#[cfg(feature = "mod-map")]
+pub mod pointcloud_place;
+#[cfg(feature = "mod-map")]
+pub mod pointcloud_register;
+pub mod pointclouds;
+/// The grids a project names found beside its file (docs/adr/3580).
+pub mod project_grids;
+#[cfg(feature = "mod-map")]
+pub mod readjustment;
+#[cfg(feature = "mod-map")]
+pub mod readjustment_scope;
+#[cfg(feature = "mod-map")]
+pub mod readjustment_sheets;
+#[cfg(feature = "mod-map")]
+pub mod separation_number_clear;
+#[cfg(feature = "mod-map")]
+pub mod survey_adjust;
+#[cfg(feature = "mod-map")]
+pub mod survey_baselines;
+#[cfg(feature = "mod-map")]
+pub mod survey_heights;
+#[cfg(feature = "mod-map")]
+pub mod survey_points;
+pub mod zoning_check;
+pub mod zoning_draft;
+pub mod zoning_symbolize;

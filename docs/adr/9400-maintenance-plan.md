@@ -431,7 +431,18 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     okur.
   - **Sınama.** Davranış değişmez (yalnız bildirimlerin yeri değişti); bütün çalışma alanı derlenir, masaüstünün
     tamamı (2 621), dört modül paketi ve programların sınamaları yeşil. Resim çekilmedi: çalışan kodda değişiklik yok.
-  - **Kalan.** `native/application` (630 modül, 625 `#[path]`, 367 `cfg`).
+  - **İkinci adım (aynı gün): uygulama katmanı.** `crates/native/application/src/lib.rs` (1 785 satır; son 30 günde
+    en çok değişen ikinci Rust dosyası) 625 modülü `#[path]` ile kökte bildiriyordu, 353'ü bir disiplinin özelliğinin
+    arkasında. Beş klasör kendi modüllerini bildirir: `core/mod.rs` 187, `arch/mod.rs` 103, `gis/mod.rs` 145,
+    `map/mod.rs` 54, `road/mod.rs` 136; her bildirim özellik koşuluyla birlikte taşındı. Klasörün modülü her zaman
+    derlenir (`core_layer`, `arch_layer`…; `core` adı standart kitaplığın crate'idir), koşul modülün kendi satırındadır:
+    bir disiplinin, her programın ulaştığı birkaç dosyası koşulsuz kalır. `lib.rs` 160 satırdır ve bildirilenleri
+    kökten yeniden dışa aktarır; dağıtım satırlarındaki ve öbür crate'lerdeki yollar (`crate::registry`,
+    `kentos_native_application::…`) değişmedi. Kökün belge yorumundaki kaldırılmış web atfı düzeltildi.
+  - **Sınama.** Özellik sınaması (`tests/all/module_features.rs`) modülleri ve koşullarını beş `mod.rs`'ten okur ve
+    600'den az modül bulursa durur. Bütün çalışma alanı derlenir; tek modüllü 17 derleme (`make check-modules`:
+    modülsüz ve her modülle tek tek; hata da uyarı da kırmızı) yeşildir: koşullar yerinde. Uygulama katmanının (983),
+    başsız konağın (194) ve MCP'nin (313) sınamaları yeşil.
 - **BK-31 ertelendi; karar sahibindir (29 Kasım 2026).** Plan CAD katmanının durumunu CBS'ninki gibi gruplamayı
   öngörüyordu (`App.cad`, `Message::Cad`, `Dialog::Cad`). BK-30, 32 ve 33'ten sonra kodda ölçüldü: `App` 230 alan (59'u
   CAD katmanının türünü tutar, bunların 33'ü pencere durumu), `Message` 160 kol (40'ı CAD), `Dialog` 35 kol (2'si CAD).

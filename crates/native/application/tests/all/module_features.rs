@@ -112,46 +112,39 @@ const ALWAYS: &[(&str, &[&str])] = &[
     ),
 ];
 
-/// Each `#[path = "…"] mod …;` of lib.rs: its folder, its name and the feature its `#[cfg(feature = "…")]` names.
+/// Each module a folder's mod.rs declares (plan/bakim.md BK-34): its folder, its name and the feature its
+/// `#[cfg(feature = "…")]` names.
 fn modules() -> Vec<(String, String, Option<String>)> {
-    let lib = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/src/lib.rs"))
-        .expect("lib.rs");
-    let lines: Vec<&str> = lib.lines().collect();
     let mut out = Vec::new();
-    for (i, line) in lines.iter().enumerate() {
-        let Some(path) = line
-            .strip_prefix("#[path = \"")
-            .and_then(|p| p.strip_suffix("\"]"))
-        else {
-            continue;
-        };
-        let Some((folder, _)) = path.split_once('/') else {
-            continue;
-        };
+    for folder in ["core", "arch", "gis", "map", "road"] {
+        let path = format!("{}/src/{folder}/mod.rs", env!("CARGO_MANIFEST_DIR"));
+        let text = std::fs::read_to_string(&path).expect("the folder's mod.rs");
         let mut feature = None;
-        for above in lines[..i]
-            .iter()
-            .rev()
-            .take_while(|l| l.starts_with("#[") || l.starts_with("//"))
-        {
-            if let Some(f) = above
+        for line in text.lines() {
+            if let Some(f) = line
                 .strip_prefix("#[cfg(feature = \"")
                 .and_then(|f| f.strip_suffix("\")]"))
             {
                 feature = Some(f.to_owned());
+            } else if line.starts_with("#[") || line.starts_with("//") {
+                continue;
+            } else {
+                let name = line
+                    .trim_start_matches("pub(crate) ")
+                    .trim_start_matches("pub ");
+                if let Some(name) = name.strip_prefix("mod ").and_then(|n| n.strip_suffix(';')) {
+                    out.push((folder.to_owned(), name.to_owned(), feature.take()));
+                }
+                feature = None;
             }
         }
-        let Some(decl) = lines[i + 1..].iter().find(|l| !l.starts_with("#[")) else {
-            continue;
-        };
-        let name = decl
-            .trim_start_matches("pub(crate) ")
-            .trim_start_matches("pub ");
-        let Some(name) = name.strip_prefix("mod ").and_then(|n| n.strip_suffix(';')) else {
-            continue;
-        };
-        out.push((folder.to_owned(), name.to_owned(), feature));
     }
+    // A read that finds no module would pass every rule below.
+    assert!(
+        out.len() > 600,
+        "the folders' modules are found: {}",
+        out.len()
+    );
     out
 }
 

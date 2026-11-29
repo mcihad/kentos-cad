@@ -448,13 +448,15 @@ düzenlenir.
   - [x] Ölçüm (C4'ün maliyeti): fare hareketinde 62 kancanın toplamı geliştirme derlemesinde 13 µs, en pahalısı 2 µs;
     çizimin büyüklüğüyle değişmiyor (ADR 9400). Kancaları iletiye göre seçmek bugün gerekmiyor; ölçüm depoda
     (`after_list::tests::cost`).
-- [~] **BK-34** (C5) Gerçek modül ağacı: `shell/mod.rs`, `cad/mod.rs`, `gis/mod.rs`; `native/application`'da beş
+- [x] **BK-34** (C5) Gerçek modül ağacı: `shell/mod.rs`, `cad/mod.rs`, `gis/mod.rs`; `native/application`'da beş
   klasör modülü.
   - [x] Masaüstü çekirdeği: 294 modül bildirimi `lib.rs`'ten üç katmanın `mod.rs`'ine geçti (kabuk 111, CAD 112,
     CBS 71); `lib.rs` 623 satırdan 37'ye indi ve üçünü kökten yeniden dışa aktarır, çağıran hiçbir yol değişmedi.
     Bağımlılık denetimi modüllerin katmanını yeni yerinden okur; hiç modül okuyamazsa geçmez (eski okuyucu boş
     `lib.rs`'te her bağı “yok” sayıyordu).
-  - [ ] `native/application`: 630 modül, 625 `#[path]`, 367 `cfg`; beş klasör modülü.
+  - [x] `native/application`: 625 modül bildirimi beş klasörün `mod.rs`'ine geçti (çekirdek 187, Mimari 103, CBS 145,
+    Harita 54, Yol 136), özellik koşullarıyla birlikte; `lib.rs` 1 785 satırdan 160'a indi. Özellik sınaması
+    (`module_features`) modülleri yeni yerinden okur ve hiç okuyamazsa geçmez; tek modüllü 17 derleme yeşil.
 - [ ] **BK-35** (C5) Kabuktaki modül dalları profile taşınır; `module_deps.baseline.json` azalır.
 
 ### Aşama 4 — Dev işlevler ve dosyalar
@@ -540,6 +542,11 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
   - Kalan: kaynakta `apps/web` anan 484 ve `wasm` anan 319 satır (çoğu yorum: “the web's is `apps/web/src/…`”,
     “native and WASM”). Bekçi (`scripts/dev/removed_paths.py`) sayıyı tutar, yalnız azalır; dokunulan dosyada
     temizlenir.
+  - Yapılan (29 Kasım 2026): madde tarifi (`docs/MADDE-TARIFI.md`) ve ortak durumların belgesi
+    (`fixtures/commands/README.md`) web adımlarından arındı: “web dururken atlanır” notları, WASM ve TS sarmalayıcı
+    adımları, iki sütunlu arayüz tablosu ve `pnpm typecheck`/`inventory` satırları gitti; tarifin arayüz tablosu
+    bugünkü yerleri söylüyor (komut satırı, pencere listesi, kanca listesi, katmanın `mod.rs`'i), saflık kuralı
+    `kentos-num`'u.
   - Kalan: `TODOS.md`, `DESIGN.md` ve kılavuzun öbür bölümlerindeki web sözleri (BK-70 ile birlikte).
 - Aşamanın sonunda bir kez koşulan geniş doğrulama: çalışma alanı bütün hedefleriyle derlendi; masaüstü çekirdeği
   (2 616 sınama), dört modül paketi, birleşik program, başsız konak ve MCP (313 sınama) sınamaları yeşil; portalın

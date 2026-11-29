@@ -6,35 +6,30 @@ Bu belge bir TODOS.md maddesinin hangi sırayla ve nasıl yapıldığını anlat
 Kuralların kaynağı CLAUDE.md'dir. Bu belge onları iş sırasına koyar ve sık atlanan ayrıntıları yineler. Çelişki olursa CLAUDE.md ve
 sahibin son kararı geçerlidir.
 
-> **Web'e ara (sahibin kesin kararı, 12 Ekim 2026; [ADR 0228](adr/0228-web-pause-desktop-and-cloud-first.md)).**
->
-> - Web'in son hâli `1aad00d0`'dır. Maddeler yalnız masaüstünde ve gerektiğinde bulutta, Python'da ve MCP'de yapılır.
-> - Aşağıda web'e ait her adım (**Web** diye işaretli) web dururken atlanır. Onun yerine maddenin web'de neler gerektirdiği TODOS.md
->   §0.2 “Web'e ertelenenler”e bir satırla yazılır.
-> - Ortak çekirdek, sözleşmeler, bağımsız başvurular, ortak fixture'lar ve izler aynen sürer.
-> - Web'e dönüşte bu belgenin iki platform kuralları geri gelir.
+> **Masaüstü ve bulut (sahibin sözü, 28 Kasım 2026; [ADR 9402](adr/9402-web-and-wasm-removed.md)).** Web uygulaması ve
+> WASM desteği sistemden kaldırıldı. Maddeler masaüstünde ve gerektiğinde bulutta, Python'da ve MCP'de yapılır; web'e ya
+> da WASM'a ait adım yazılmaz. Tarayıcıda çalışan tek program bulut portalıdır (`apps/portal`).
 
 ## 0. Değişmeyen ilkeler
 
 - **Bir madde tek parçadır:** bir ADR, bir commit (ADR içinde), bir tam takım, bir push ve bir rapor. Madde alt adımlara bölünüp ayrı
   ayrı commit'lenmez.
-- **Masaüstü önce (ADR 0228):** madde masaüstünde (Rust/Iced, `apps/desktop`, `crates/native/*`) yapılır. Gerekiyorsa bulut (`kentosd`)
-  ve otomasyon (Python, MCP) da eklenir. Web (TS/DOM, `apps/web`) dururken yazılmaz; web'de gerekenler TODOS.md §0.2'ye yazılır. Sahip
-  aksini söylemedikçe platform sorulmaz. (12 Ekim'e dek madde iki platformda birlikte yapılıyordu; web'e dönüşte bu kural geri gelir.)
-- **Modüler düzen (mobil ve web için):** kod, mobil (önce görüntüleme) ve web yarın eklenecekmiş gibi yazılır.
+- **Masaüstü (ADR 9402):** madde masaüstünde (Rust/Iced, `apps/desktop` ve modül paketleri, `crates/native/*`) yapılır.
+  Gerekiyorsa bulut (`kentosd`, portal) ve otomasyon (Python, MCP) da eklenir. Sahip aksini söylemedikçe platform sorulmaz.
+- **Modüler düzen (başka istemciler için):** kod, mobil (önce görüntüleme) yarın eklenecekmiş gibi yazılır (CLAUDE.md §25).
   - Hesap ve kurallar `crates/shared/*`'tadır.
-  - Belge, komutlar, araç oturumu, işlemler, proje ve stil `crates/native/*`'tadır; bunlar Iced, wgpu ve pencere bilmez (`pnpm arch:deps`).
+  - Belge, komutlar, araç oturumu, işlemler, proje ve stil `crates/native/*`'tadır; bunlar Iced, wgpu ve pencere bilmez (`make guard`).
   - Çizim hattı `crates/render/wgpu`'dadır.
   - Iced yalnız `crates/ui`'da ve kabuklardadır. `apps/desktop/src`'ye yalnız sunum yazılır; kural, hesap, durum makinesi ve
     biçimlendirme alttaki crate'lere yazılır.
-- **Hesap tek yerdedir:** ortak Rust çekirdeği (`crates/shared/*`). Masaüstü onu doğrudan çağırır, web (dönüşte) WASM'la. TS'te
-  geometri ya da sayı algoritması yazılmaz.
+- **Hesap tek yerdedir:** ortak Rust çekirdeği (`crates/shared/*`). Masaüstü ve sunucu onu doğrudan çağırır; portalda
+  (TypeScript) geometri ya da sayı algoritması yazılmaz.
 - **Bağımsız doğrulama:** her kural ve hesap, KentOS kodu kullanmadan yazılmış bir Python başvurusuyla denetlenir (`--check`).
   - Beklenen değer KentOS'un kendi çıktısından üretilmez.
   - Tolerans büyütülmez.
   - Fixture hataya göre yenilenmez.
 - **Önce performans** (sahibin önceliği):
-  - Ağır iş arayüz iş parçacığında yapılmaz: masaüstünde ayrı iş parçacığı, web'de işçi (Web Worker).
+  - Ağır iş arayüz iş parçacığında yapılmaz: ayrı iş parçacığında koşar.
   - Toplu veri tipli dizilerle taşınır, JSON'la değil.
   - Karede bellek ayrılmaz.
   - Her ADR'de bütçe yazılır, release derlemesinde ölçülür.
@@ -78,7 +73,6 @@ hangisinin seçildiği, birimler, sınırlar, ret kodları ve iletileri.
 
 - **Durum:** kabul edildi (YYYY-AA-GG). Kapsam: sahibin sözleri ya da kararları (alıntıyla); ilke “Performance First”; madde tek parçada biter.
 - **Bağlam belgesi:** TODOS.md `ID`, ilgili ADR'ler.
-- **Web:** ertelendi (ADR 0228); geri dönüşte gerekenler TODOS.md §0.2'de.
 
 ## Bağlam
 Kullanıcının sorunu, profesyonel araçların karşılığı, KentOS'ta bugün ne olmadığı.
@@ -134,8 +128,7 @@ Projede ya da nesnede kalıcı yeni bir alan varsa yeni bir şema numarası gere
     - `schema_of`'a ekle. Kural: yalnız yeni alan varken yeni şema yazılır, öbür çizimler bayt bayt eskisi gibi kalır.
   - `decode.rs`, `decode/objects.rs`: `Features` bayrağını ekle.
   - Konu için ayrı modüller aç: `encode/<konu>.rs`, `decode/<konu>.rs`. Yazıcı da okuyucu da sözleşmenin kurallarıyla bütünü denetler.
-- **Sürüm:** `FORMATS_VERSION`'ı `crates/shared/contracts/src/formats.rs`'te artır. Web'in kopyası (`apps/web/src/io/version.ts`) web
-  dururken değiştirilmez, §0.2'ye yazılır.
+- **Sürüm:** `FORMATS_VERSION`'ı `crates/shared/contracts/src/formats.rs`'te artır.
 - **Spesifikasyon:** `docs/specs/kcad-v2.md`'ye yeni bölümü yaz.
 - **Bağımsız Python:**
   - Okuyucu `tools/kcad/kcad.py`: sabitler, alanların tablosu ve kuralların bağımsız kopyası.
@@ -143,16 +136,15 @@ Projede ya da nesnede kalıcı yeni bir alan varsa yeni bir şema numarası gere
     (`fixtures/kcad/v2/broken/`), `expected.json`.
   - Gelecek sürümü temsil eden bozuk dosyayı bir ileri taşı: `broken/schema-version-N.kcad` → `N+1`.
   - Denetim: `python3 scripts/fixtures/kcad_v2_reference.py --check` ve `python3 tools/kcad/kcad.py validate DOSYA`.
-- **Web** (dururken atlanır; şema ve `FORMATS_VERSION` §0.2'ye yazılır): `apps/web/src/io/kcad.ts`, `model/snapshot.ts`; nesne türüyse
-  tipli sütunlar `io/columns.ts` ↔ `crates/shared/kcad/src/columns.rs`.
 - **Başka biçimler:** DXF, GeoJSON ve Shapefile alanı taşıyamıyorsa bunu söylemeleri gerekir (kayıp raporu).
 
 ## 5. Çekirdek hesap ve bağımsız başvuru
 
 - **Yer:** `crates/shared/geometry-core/src/ops/<konu>.rs` (çoğu zaman), büyükse kendi crate'i (`crates/shared/<konu>`).
-- **Saflık:** DOM, Iced, ağ ve SQL bilmez. `jsmath` ve `libm` kurallarına uyulur (yasak `f64::max` yerine `js_max` gibi). Kullanıcı
-  girdisinde `unwrap` ve `expect` ile panik üretilmez.
-- **Girdi ve çıktı:** web ile masaüstü için JSON çağrıları (`ops::<konu>::calls`), sıcak yolda tipli tamponlar. Geometri deposunda
+- **Saflık:** DOM, Iced, ağ ve SQL bilmez. Hesap sayısal temelden (`kentos-num`, ADR 9403) ya da, işlevi oraya geçene kadar,
+  `libm`'den yapılır; platformun matematik yöntemleri (`x.sin()`, `x.hypot(y)`, `powi`…) yazılmaz, taşımadan kalan yardımcılara
+  yeni kullanım eklenmez (CLAUDE.md §14; `make guard` sayar). Kullanıcı girdisinde `unwrap` ve `expect` ile panik üretilmez.
+- **Girdi ve çıktı:** JSON çağrıları (`ops::<konu>::calls`), sıcak yolda tipli tamponlar. Geometri deposunda
   (`store/`) olan şekiller oradan okunur.
 - **Bağımsız başvuru:** `scripts/fixtures/<konu>_cases.py`. KentOS kodu kullanmadan ADR'den yazılır. mpmath (50 basamak), kesirler,
   pyproj/PROJ, GDAL, OWSLib, shapely ya da laspy gibi kütüphaneler kullanılabilir.
@@ -160,10 +152,7 @@ Projede ya da nesnede kalıcı yeni bir alan varsa yeni bir şema numarası gere
   - `--check` bayrağı dosyanın betiğin yazdığıyla aynı olduğunu denetler.
   - Kural: betik beklentiyi KentOS'tan almaz. Fixture değişirse farkı oku.
 - **Testler:** çekirdeğin testleri aynı dosyayı okur (`crates/shared/<crate>/tests/all/<konu>.rs`). Yeni test dosyası `tests/all/`'a
-  modül olarak eklenir. Web için WASM testi `*.wasm.test.ts`.
-- **WASM** (Web; dururken yeni bağlayıcı yazılmaz, var olanlar yalnız derlenir): bağlayıcı `crates/wasm/<paket>/src/`; derleme
-  `pnpm wasm`. `pkg/` elle düzenlenmez. Ağır ve seyrek kullanılan modül tembel yüklenir (`io/<konu>/module.ts` gibi).
-- **TS sarmalayıcıları** (Web; dururken atlanır): `apps/web/src/model/ops/<konu>.ts` (`op<…>('ad')`). Hesap yeniden yazılmaz.
+  modül olarak eklenir.
 
 ## 6. Ürün komutu
 
@@ -173,8 +162,9 @@ kullanıcının verdiğidir, sonucu komut hesaplar; araç önizlemeyi komutun pl
 manifestte `semantic` düzeyindedir.
 
 - **Sözleşme:** `crates/shared/contracts/src/cad_<konu>.rs`. Girdi, çıktı, plan, ret kodları ve sıraları doc yorumunda yazılır.
-- **İşleyici:** `crates/native/application/src/<komut>.rs` (`validate`, `plan`, `execute`), `codes.rs`, `checks.rs`,
-  `lib.rs`; disiplinin `dispatch.rs`'inde bir satır (`KİMLİK => modül;`, işleyicinin crate kökünden yolu). Kayıt
+- **İşleyici:** `crates/native/application/src/<disiplin>/<komut>.rs` (`validate`, `plan`, `execute`), `codes.rs`,
+  `checks.rs`; dosya disiplinin klasöründeki `mod.rs`'e bildirilir (`lib.rs`'e değil; disiplinin özelliğinin
+  arkasında); disiplinin `dispatch.rs`'inde bir satır (`KİMLİK => modül;`, işleyicinin crate kökünden yolu). Kayıt
   (`core/registry.rs`) ve ortak durumların koşucusu o satırı okur; girdi türü komut tablosundan gelir. Ortak
   parçalar `checks`'tedir, yeniden yazılmaz: ret `checks::fail(kod, ileti, alan)`, `validate`'in yanıtı
   `checks::passed(denetim)`, `plan`'ınki `checks::completed(denetim)` (uyarılıları `passed_with`, `completed_with`).
@@ -191,10 +181,9 @@ manifestte `semantic` düzeyindedir.
   kodu bir durumda ya da gerekçesiyle; nesne türü alan komutun tür denemesi).
 - **Araç:** aracın önizlemesi komutun planından, yazması komutun `execute`'undan; ortak iz ve kullanım resmi.
 
-## 7. Masaüstü ve web arayüzü
+## 7. Masaüstü arayüzü
 
-İki platform aynı davranışı ve aynı adları taşır. Davranış ortak fixture'larla eşit tutulur. Web dururken (ADR 0228) yalnız masaüstü
-sütunu yapılır.
+Davranış ortak fixture'larla ve izlerle tutulur; her modülün programı kendi profilinden kurulur (CLAUDE.md §25).
 
 - **Yeni komutun arayüz kaydı:** komutun adı, kısa adı, ikonu, açıklaması, takma adları, kısayolları, kategorisi ve durumu
   (`implemented` ya da notuyla `pending`) arayüz kataloğuna yazılır (`catalog/v1/desktop.json`, `commands`; yeni ikon aynı
@@ -205,16 +194,18 @@ sütunu yapılır.
   de değişir. Çizimi değiştiren yeni araç `semantic` düzeyinde gelir (CLAUDE.md §9.2). `scripts/cad/manifest.py` manifesti yeniden
   yazar, `--check` eşlenmemiş öğede düşer (ADR 0244).
 
-| İş | Web | Masaüstü |
-|---|---|---|
-| Araç (çizimde tıklanan) | `apps/web/src/tools/<ad>.ts`, `tools/catalog.ts` (kimlik, grup, yöntem, `steps`) | `crates/native/interaction/src/<ad>.rs`; oturumun araç tablosunda bir satır (`core/tool_table.rs`: `kimlik => yeni araç,`) |
-| Komut kaydı | `apps/web/src/app/commands.ts` ya da `app/<konu>Commands.ts`; `isEnabled` için `watch` | `apps/desktop/src/app.rs` (yönlendirme ve `enabled`), `apps/desktop/src/catalog.rs` |
-| Menü ve şerit | `apps/web/src/app/menus.ts`, `app/ribbon.ts` (CAD ve CBS şeritleri ayrı) | şerit envanterden gelir |
-| İkon | `apps/web/src/ui/icons.ts` ya da `ui/<konu>Icons.ts` | ikonlar envanterden gelir |
-| Pencere ve panel | `apps/web/src/ui/<konu>/` (DOM `h()`, `confirmDialog`), CSS jetonları `styles/` | `apps/desktop/src/<konu>/` (KentOS UI bileşenleri) |
-| Öznitelikler | `ui/properties/` | `apps/desktop/src/properties/` |
-| Alt panelin sekmesi | `ui/bottom/`, `app/layoutPlan.ts`, `ui/bottom/logPlan.ts` | `bottom.rs`, `layout_plan.rs`, `log_plan.rs`; ortak `fixtures/shell/v1/layout.json`, `log.json` (`scripts/fixtures/layout_cases.py`, `log_cases.py`) |
-| İşlemler aracı | `apps/web/src/processing/builtin/` | `crates/native/processing/src/builtin/` |
+| İş | Yeri |
+|---|---|
+| Araç (çizimde tıklanan) | `crates/native/interaction/src/<ad>.rs`; oturumun araç tablosunda bir satır (`core/tool_table.rs`: `kimlik => yeni araç,`) |
+| Arayüz komutunun işleyicisi | özelliğin kendi dosyasında bir satır: `command_row!("kimlik", …)`, durumu `.enabled`, `.checked`, `.why`; programın listesi `apps/desktop/src/command_list.rs` (kılavuz §9.7b) |
+| Menü, şerit ve ikon | `catalog/v1/desktop.json` ve `catalog/v1/ribbon.json` |
+| Pencere | kendi dosyası, bir `DialogWindow`; liste `apps/desktop/src/dialog_list.rs` (kılavuz §9.7a) |
+| Panel | `apps/desktop/src/<katman>/<konu>/` (KentOS UI bileşenleri); dosya katmanının `mod.rs`'ine bildirilir |
+| İletiden sonra yapılan iş | `apps/desktop/src/after_list.rs`'te bir satır (kılavuz §9.7c) |
+| Öznitelikler | `apps/desktop/src/cad/properties/` |
+| Alt panelin sekmesi | `shell/bottom.rs`, `layout_plan.rs`, `log_plan.rs`; ortak `fixtures/shell/v1/layout.json`, `log.json` (`scripts/fixtures/layout_cases.py`, `log_cases.py`) |
+| İşlemler aracı | `crates/native/processing/src/builtin/` |
+| Modülün kendi işi | modülün paketi (`apps/desktop-arch`, `-cbs`, `-map`, `-road`), parçaları ve profiliyle (kılavuz §9.9) |
 
 - **Masaüstünde araç:** araç kamerayı kendisi değiştirmez; `ViewChange` ister, kabuk uygular. Uzun iş için kabuktan sonuç bekler
   (soru ve cevap biçimi), kendi iş parçacığını açmaz.
@@ -231,10 +222,8 @@ sütunu yapılır.
 - **Sahne:** gerekiyorsa `fixtures/interaction/v1/<ad>.kcad`. Mümkünse bağımsız bir Python betiğiyle üretilir
   (`scripts/fixtures/<ad>_scene.py --check`).
 - **Oynatıcılar:**
-  - web `pnpm e2e:interaction` (tarayıcıda, üç varyant; Web: dururken koşmaz, yeni izler §0.2'ye yazılır),
-  - masaüstü `cargo test -p kentos-desktop traces` (pencere açmadan).
-  - Yeni bir eylem ya da beklenti türü iki oynatıcıya birlikte eklenir; web dururken yalnız masaüstüne, web'inki §0.2'ye yazılır.
-- **Kullanım senaryosu** (isteğe bağlı): `./target/debug/kentos-cad kullan <ad>` ve `pnpm -C apps/web e2e:use <ad>`.
+  - masaüstü `cargo test -p kentos-desktop traces` (pencere açmadan); programlar arası izler `cargo test -p kentos-cad`'dedir.
+- **Kullanım senaryosu** (isteğe bağlı): `./target/debug/kentos-cad kullan <ad>`.
 
 ## 9. Bulut, Python ve MCP, gerekiyorsa
 
@@ -265,8 +254,6 @@ sütunu yapılır.
 
 ## 11. Resimler ve görsel inceleme
 
-- **Web** (dururken çekilmez): `(cd apps/web && node scripts/e2e/shots.mjs <grup>)`; sahneler `shots.mjs`'te `SCENES.<grup>` altında
-  tanımlanır. Resimler `apps/web/scripts/e2e/out/shots/<grup>/`'a düşer.
 - **Masaüstü:** `KENTOS_SHOTS_ONLY=a,b cargo test -p kentos-desktop tools_screens -- --ignored --nocapture` (ya da modülün kendi
   `screens` testi). Resimler `.run/shots/`'a düşer. GPU gerektiren sahnelerde `KENTOS_SNAPSHOT_BACKEND=wgpu` verilir.
 - **Ölçüler:** her sahne 1440×900 ve 1100×650'de, açık ve koyu temada çekilir.
@@ -279,9 +266,7 @@ sütunu yapılır.
 
 - **Arayüz kataloğu:** `catalog/v1/desktop.json` elle düzenlenir (ADR 9400); web'in envanteri ve onu üreten betik kaldırıldı.
   Değişiklikten sonra `python3 scripts/cad/manifest.py` CAD manifestini yeniden yazar.
-- **Web'e ertelenenler** (web dururken her maddede): TODOS.md §0.2'ye maddenin satırı yazılır: WASM bağlayıcısı ve TS sarmalayıcısı,
-  arayüz, oynatılacak izler, resimler, envanter ve bilinen bozulmalar.
-- **ADR'nin Uygulama'sı:** dosyalar ve modüller, katman katman (sözleşme, çekirdek, masaüstü, web, sunucu, otomasyon). Seçilen
+- **ADR'nin Uygulama'sı:** dosyalar ve modüller, katman katman (sözleşme, çekirdek, masaüstü, sunucu, otomasyon). Seçilen
   ikonlar adlarıyla, ayrılan ya da sonraya kalanlar nedenleriyle.
 - **ADR'nin Doğrulama'sı:**
   - bağımsız başvurular ve kapsamları,
@@ -329,8 +314,8 @@ sütunu yapılır.
    python3 scripts/cad/manifest.py --check   # komut, araç, yöntem ya da ürün komutu değiştiyse (ADR 0244)
    ```
 
-   Web dururken (ADR 0228) web'in komutları koşmaz: `pnpm typecheck`, `pnpm test`, `pnpm e2e:interaction`, `pnpm build`,
-   `pnpm inventory`. Web'e dönüşte yukarıdaki listenin başına geri eklenir.
+   Commit'ten önce `make guard` yeşildir (bağımlılık yönü, kaynak boyu, modül bağları, CAD manifesti, kaldırılanlar, platform
+   matematiği, biçim). Portala dokunulduysa `pnpm portal:test` ve `pnpm portal:build`.
 
    - Denetim komutu `&&` zincirinde `| tail`'e verilmez (çıkış kodu kaybolur): önce çıkış koduna bakılır, sonra commit'lenir.
    - Düşen test düzeltilir; atlanan ya da koşmayan denetim raporda söylenir.
@@ -394,8 +379,7 @@ Birden çok ajan aynı makinede çalışırken:
     - dalın güncel `main` üstünde olduğuna;
     - diff'te büyük ve ikili dosyalara, kılavuz ve yol haritası değişikliklerine.
   - Sonra dalın son commit'inde hızlı denetimleri koşar:
-    - WASM'dan sonra `pnpm typecheck`,
-    - `pnpm inventory`,
+    - `make guard`,
     - bağımsız başvurular,
     - masaüstü derlemesi.
   - Ardından `gh pr merge N --merge` ile birleştirir.
@@ -411,11 +395,10 @@ Birden çok ajan aynı makinede çalışırken:
 - [ ] Sözleşme ve kuralları; TS türleri ve katalog üretildi
 - [ ] `.kcad` (gerekiyorsa): kodek, spesifikasyon, Python okuyucusu ve yazıcısı, örnek ve bozuk dosyalar, `FORMATS_VERSION`
 - [ ] Çekirdek hesap ve testleri; bağımsız başvuru (`--check`) ve `fixtures/<konu>/v1`
-- [ ] (Web; dururken §0.2'ye) WASM bağlayıcısı ve TS sarmalayıcıları
-- [ ] Ürün komutu (gerekiyorsa): masaüstü işleyicisi, ortak durumlar, masaüstü ve Python oynatıcıları, SDK, MCP (web'inki §0.2'ye)
+- [ ] Ürün komutu (gerekiyorsa): masaüstü işleyicisi, ortak durumlar, masaüstü ve Python oynatıcıları, SDK, MCP
 - [ ] Masaüstü arayüzü: araçlar, pencereler, şerit, menü, ikonlar, Öznitelikler, alt panel, İşlemler; yeni komutların kaydı
       `catalog/v1/desktop.json`'da, yerleri `ribbon.json`'da
-- [ ] Sunum olmayan iş `crates/native`'te ya da `crates/shared`'te (mobil ve web için modüler düzen)
+- [ ] Sunum olmayan iş `crates/native`'te ya da `crates/shared`'te (başka istemciler için modüler düzen)
 - [ ] Ortak etkileşim izleri, masaüstü oynatıcısında
 - [ ] Bulut, Python, MCP (gerekiyorsa)
 - [ ] Release süreleri, ADR'de bütçeyle
