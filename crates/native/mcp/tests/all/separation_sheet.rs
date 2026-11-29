@@ -1,12 +1,9 @@
 //! The separation sheet's parts through a real AI host (plan/map-cad.md MAP-11, docs/adr/2280): the shared cases'
 //! drawings opened as .kcad files over MCP. `cad.readjustment.scope` gives each partial parcel's parts as the cases
 //! do: their sides, areas and rings (the L of two cells, the ring with a hole, the parcel with two parts outside).
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"separation-sheet-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const CASES: [&str; 3] = [
     "köşesi sınırın dışında kalan parsel: girmeyen kısım L biçiminde tek parça",

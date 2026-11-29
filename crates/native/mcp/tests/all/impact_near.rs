@@ -2,12 +2,9 @@
 //! case's drawing (a sewer line, the base and the scenario's areas) opened as a .kcad file over MCP; `cad.scenarios.impact`
 //! with the infrastructure layer at 40 m answers the case's `near`: each side's areas near and beyond, by persistent id,
 //! and the layer's objects.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"impact-near-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_nearness_over_mcp_is_the_case_s() {

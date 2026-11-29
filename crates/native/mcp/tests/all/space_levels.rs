@@ -1,19 +1,7 @@
 //! Real MCP host: explicit semantic levels, plan/execute, quantities and undo.
-use kentos_mcp::{MODERN, Server};
+use crate::called as call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-fn call(server: &mut Server, name: &str, args: Value) -> Value {
-    let result = server
-        .handle(
-            &json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
-        "name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,
-        "io.modelcontextprotocol/clientInfo":{"name":"space-level-test","version":"1"},
-        "io.modelcontextprotocol/clientCapabilities":{}}}}),
-        )
-        .unwrap()["result"]
-        .clone();
-    assert_eq!(result["resultType"], "complete", "{result}");
-    result
-}
 #[test]
 fn room_levels_isolate_overlapping_rooms_plan_and_persist_one_history_step() {
     let mut setup: Value = serde_json::from_str(include_str!(

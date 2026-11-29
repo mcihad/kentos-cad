@@ -1,19 +1,8 @@
 //! Real MCP host (docs/adr/0732): an agent audits the shared cases' flat, makes one finding an exception with a note,
 //! sees it hidden and counted, saves and reopens the drawing with the exception kept, then takes it back.
-use kentos_mcp::{MODERN, Server};
+use crate::called as call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(server: &mut Server, name: &str, args: Value) -> Value {
-    let result = server
-        .handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
-            "name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,
-            "io.modelcontextprotocol/clientInfo":{"name":"arch-audit-exceptions-test","version":"1"},
-            "io.modelcontextprotocol/clientCapabilities":{}}}}))
-        .unwrap()["result"]
-        .clone();
-    assert_eq!(result["resultType"], "complete", "{result}");
-    result
-}
 
 const TAG: &str = "tag_target_gone:0192f5a1-7030-7000-8000-000000000013";
 

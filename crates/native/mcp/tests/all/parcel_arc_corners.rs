@@ -2,12 +2,9 @@
 //! case's drawing opened as a .kcad file over MCP. `cad.parcels.boundaries` on the arc and the two parcels above it
 //! gives the case's problem: the corner at the arc's top, its parcels, its place. The corner across the chord on the
 //! arc's circle gives none, as the case says.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"parcel-arc-corners-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const ON_ARC: &str =
     "yaylı sınırda eksik köşe: üstteki iki parselin köşesi alttakinin yayının tepesinde";

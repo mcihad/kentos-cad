@@ -3,12 +3,9 @@
 //! `cad.orthophoto.seamlines` gives each case's seam, ends, overlap and two polygons (and, by radiometry, its
 //! differences) as the cases' plans do; written, each polygon has its object; crossed footprints are refused at
 //! `footprints`.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"orthophoto-seamlines-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 /// A text with its `$fixture:` paths made absolute, as the shared runners make them.
 fn fixtures(v: &Value) -> Value {

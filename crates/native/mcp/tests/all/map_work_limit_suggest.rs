@@ -3,12 +3,9 @@
 //! is offered the zoning profile; then approved again and its line moved 0.3 m east and 0.4 m north (both ends 0.5 m):
 //! beyond the table's sayısal 1/1000 (0.09 m), both ends; within the drawing's ±0.2 mm at 1/5000 (1 m). A cell the
 //! table leaves empty is refused at its path.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"map-work-limit-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const LINE: &str = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e13";
 

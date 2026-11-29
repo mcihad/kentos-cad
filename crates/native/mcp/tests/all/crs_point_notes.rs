@@ -2,12 +2,9 @@
 //! shared cases' project of `cad.crs.transform` opened as a .kcad file over MCP. The case whose three points go from
 //! TUREF / TM30 to WGS 84 / UTM 35N gives the case's notes (one within every area, one beyond the target's, one beyond
 //! the source's and the target's) and the warning that counts them; every point is converted.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"crs-point-notes-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn each_point_s_areas_of_use_are_said_over_mcp() {

@@ -2,12 +2,9 @@
 //! cases' drawing (its clouds' files from the fixtures) opened as a .kcad file over MCP. `cad.pointclouds.register` of
 //! the scan with the raised patch gives each case's transform and weights' report, plain, with Huber's weights and
 //! trimmed; a trimmed fit without its share is refused with the case's words.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"register-weights-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const CASES: [&str; 3] = [
     "kaba hatalı eşleşmeler: 0,5 m yüksekteki yama düz ICP'yi aşağı çeker",

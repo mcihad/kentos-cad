@@ -3,12 +3,9 @@
 //! `@konum_dogrulugu` and `@olcme_kalitesi`. The print check (`file.preflight.sheets`) finds both values there; the
 //! same project without its GNSS archive leaves both empty, and the check says so for each text
 //! (`survey_quality_missing`).
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"sheet-survey-quality-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn text(id: &str, top: i64, content: &str) -> Value {
     json!({"id": id, "name": id, "frame": {"left": 20000, "top": top, "width": 380000, "height": 12000},

@@ -2,12 +2,9 @@
 //! shared case's drawing opened as a .kcad file over MCP; `cad.readjustment.sheets` with the three parcels' outside
 //! pieces numbered answers the case's labels, and the saved file has each piece as an area with its number and a
 //! point inside it labelled with the number, on the parcel's layer of numbered pieces.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"separation-labels-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_numbered_pieces_over_mcp_are_the_case_s() {

@@ -1,12 +1,9 @@
 //! Birleşme çizgisi ağı and Ayak izi through a real AI host (plan/map-cad.md MAP-12, docs/adr/5260): the shared cases'
 //! drawings opened as .kcad files over MCP. Three orthophotos' network has the case's junction and elements' areas; a
 //! raster's footprint from its NoData has the case's parts and area; a single image is refused with the case's words.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"orthophoto-network-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn opened(server: &mut Server, setup: &Value, tag: &str) -> Value {
     let fixtures = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures");

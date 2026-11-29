@@ -2,12 +2,9 @@
 //! (plan/map-cad.md MAP-02, docs/adr/5300): a drawing opened over MCP. A leap-frog setup gives N1 R1's height plus its
 //! difference; geometric levelling refuses it. Burgas written in WGS 84 / UTM 35N is in the datum operations' box but
 //! out of extent 1237's polygon: noted out of the operation's area, the record naming the extent.
-use kentos_mcp::{MODERN, Server};
-use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"leapfrog-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
+use crate::call;
+use kentos_mcp::Server;
+use serde_json::json;
 
 #[test]
 fn a_leapfrog_setup_and_burgas_over_mcp() {

@@ -688,8 +688,11 @@ düzenlenir.
     yazılmış yeşili, turuncusu ve moru (14 yer) aynı tonun serisine geçti. Kübaj penceresinin resmine bakıldı.
   - [x] Komut sonucu: `App::answered`'ın çıktısını almayan eşi `App::said`; birebir aynı iki yerel kopya ona bağlı.
     Öbür eşlemeler pencereye özgü ileti yazar, kopya değildir.
-  - [ ] Yazı boyu jetonu ve kalan sabit renkler (programlarda 113 `Color::from_rgb*`); MCP sınamalarının `call`'ları
-    (159 kopya, istemci adları ve döndürdükleri farklı); kullanılmayan yedi kit bileşeni sahibin kararı.
+  - [x] MCP sınamalarının `call`'ları (29 Kasım 2026): 159 kopyanın 151'i yalnız istemci adıyla ayrılıyordu (ad hiçbir
+    sınamada geri okunmuyor); sınama programının kökünde tek `meta`, `call` ve tamamlanmayı da bekleyen `called`
+    (14 dosya onu `call` adıyla alır). Kalan 8'i kendi isteğini kurar ya da görevi bekler, ayrı kalır. 314 sınama geçti.
+  - [ ] Yazı boyu jetonu ve kalan sabit renkler (programlarda 113 `Color::from_rgb*`); kullanılmayan yedi kit bileşeni
+    sahibin kararı.
 - [~] **BK-54** (F5) Sınır hatalarına tür, önce dosya biçimleri; eksik üç kod tabloya.
   - [x] Eksik kodlar (ADR 9401 §14): değişiklik kümesinin `scope_mismatch` ve `model_scope_command` retleri kod
     tablosunda yoktu (ajan anlamlarını bulamıyordu); tabloya ve kümenin ret listesine girdi, komut onları sabitlerden

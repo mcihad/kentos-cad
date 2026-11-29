@@ -3,22 +3,9 @@
 //! classes and the permit set made, no answer given), publishes and is stopped by the questions left to the author,
 //! answers them with `cad.form.answer`, and publishes the package whole: the model beside the sheets, the form's record
 //! with the drawing's answers.
-use kentos_mcp::{MODERN, Server};
+use crate::called as call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(server: &mut Server, name: &str, args: Value) -> Value {
-    let result = server
-        .handle(
-            &json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
-            "name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,
-            "io.modelcontextprotocol/clientInfo":{"name":"bim-package-test","version":"1"},
-            "io.modelcontextprotocol/clientCapabilities":{}}}}),
-        )
-        .unwrap()["result"]
-        .clone();
-    assert_eq!(result["resultType"], "complete", "{result}");
-    result
-}
 
 #[test]
 fn an_agent_answers_the_form_and_publishes_the_bim_package() {

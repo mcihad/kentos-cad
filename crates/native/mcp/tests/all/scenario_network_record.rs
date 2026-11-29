@@ -3,12 +3,9 @@
 //! “ağ üzerinden erişim …”; cad.scenarios.record.json) opened as .kcad files over MCP. The routes along the road network
 //! are the case's; Ölçüleri çizime yaz writes the table with the case's cells and the next comparison reads it back as
 //! current; a compared layer is refused at its path.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"scenario-network-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn opened(setup: &Value, tag: &str) -> (Server, Value) {
     let snapshot: kentos_commands::DocumentSnapshotV2 =

@@ -3,12 +3,9 @@
 //! .kcad file over MCP. The point inside takes its plane's height (worked out here from ABC's corners), the polyline
 //! with break points gets its vertex on AC; the tool is destructive (it writes over elevations) and one undo puts the
 //! heights back.
+use crate::call;
 use kentos_mcp::{MODERN, Server};
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"drape-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn drape_over_mcp() {

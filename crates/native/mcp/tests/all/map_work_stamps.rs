@@ -3,12 +3,9 @@
 //! from the design) opened over MCP reads both approvals and the record up to date, since the stamps are the content
 //! revisions of what the file holds; taken back to review the design loses its stamp, approved again it gets the same
 //! one.
-use kentos_mcp::{MODERN, Server};
-use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"map-work-stamps-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
+use crate::call;
+use kentos_mcp::Server;
+use serde_json::json;
 
 #[test]
 fn the_schema_206_sample_reads_its_stamps_up_to_date_over_mcp() {

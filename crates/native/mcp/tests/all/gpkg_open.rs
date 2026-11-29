@@ -4,20 +4,9 @@
 //! several projects is refused with their names until `project` names one. Its tile tables open as a raster layer under
 //! the tables, and drawing.save gives a changed look to its table's default style, once (docs/adr/9117). The files are
 //! fixtures/data/v1/gpkg-open's.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(server: &mut Server, name: &str, args: Value) -> Value {
-    server
-        .handle(
-            &json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
-            "name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,
-            "io.modelcontextprotocol/clientInfo":{"name":"gpkg-open-test","version":"1"},
-            "io.modelcontextprotocol/clientCapabilities":{}}}}),
-        )
-        .unwrap()["result"]
-        .clone()
-}
 
 fn copy(file: &str, tag: &str) -> std::path::PathBuf {
     let dir = std::env::temp_dir().join(format!("kentos-mcp-gpkg-{}-{tag}", std::process::id()));

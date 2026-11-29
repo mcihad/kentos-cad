@@ -3,12 +3,9 @@
 //! records 101/7 and 101/8, which share one boundary by its number; 2026/145 ifraz closes 101/7 and makes 101/13 and
 //! 101/14 from its halves. The register read back (with its history) names the parcels before and after through the
 //! documents, worked out here; one undo takes the ifraz back.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"parcel-register-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn parcel_register_over_mcp() {

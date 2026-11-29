@@ -1,12 +1,9 @@
 //! Which areas the access reached through a real AI host (plan/map-cad.md MAP-10, docs/adr/2260): the shared case's
 //! drawing opened as a .kcad file over MCP. `cad.scenarios.impact` with the case's access question names the same
 //! reached, unreached and target areas on both sides as the case; without the question there is no `reach`.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"scenario-reach-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_reached_areas_over_mcp_are_the_case_s() {

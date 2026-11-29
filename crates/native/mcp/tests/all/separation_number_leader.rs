@@ -2,12 +2,9 @@
 //! docs/adr/4680): the shared case's drawing opened as a .kcad file over MCP; `cad.readjustment.sheets` with the numbers,
 //! 6 mm and Kılavuz answers the case's labels (the 4 m pieces' numbers outside at the full height, each with its
 //! leader's tip) and writes those numbers as leaders, not texts; a leader without a height is refused at its path.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"separation-number-leader-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_numbers_on_leaders_over_mcp_are_the_case_s() {

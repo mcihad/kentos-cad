@@ -2,12 +2,9 @@
 //! docs/adr/3860): the processing case's drawing (cad.scenarios.impact's case with the sewer line 40 m) opened as a
 //! .kcad file over MCP. `cad.processing.run` of Altyapı bağlarını çiz answers the case's summary and step, one new
 //! layer and eleven lines with the case's fields and ends; one undo step takes them away.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"scenario-links-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn count(v: &Value) -> usize {
     v.as_array().map_or(0, Vec::len)

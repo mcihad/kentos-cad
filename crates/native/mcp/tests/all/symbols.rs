@@ -1,22 +1,9 @@
 //! Real MCP host (docs/adr/0721 §3–§5): an agent places the north arrow, marks a revision with its date and
 //! description, and writes the material legend of the walls; the library's blocks come with them, a local project's
 //! true north is refused; and draws the colour plan's legend (docs/adr/8176 §3.3).
-use kentos_mcp::{MODERN, Server};
-use serde_json::{Value, json};
-
-fn call(server: &mut Server, name: &str, args: Value) -> Value {
-    let result = server
-        .handle(
-            &json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
-            "name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,
-            "io.modelcontextprotocol/clientInfo":{"name":"symbols-test","version":"1"},
-            "io.modelcontextprotocol/clientCapabilities":{}}}}),
-        )
-        .unwrap()["result"]
-        .clone();
-    assert_eq!(result["resultType"], "complete", "{result}");
-    result
-}
+use crate::called as call;
+use kentos_mcp::Server;
+use serde_json::json;
 
 #[test]
 fn an_agent_places_the_north_a_revision_and_the_material_legend() {

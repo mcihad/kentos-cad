@@ -1,12 +1,9 @@
 //! Area candidates reconciled through a real AI host (plan/map-cad.md MAP-04, docs/adr/2140): the shared case's drawing
 //! of building footprints and green areas opened as a .kcad file over MCP gives the case's groups (statuses, overlap
 //! ratios, centroids) on a plan, and an overlap ratio outside 0–1 is refused with the case's code, place and words.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"reconcile-areas-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const PLAN: &str = "Alanlar (plan): bina izi iki kaynakta örtüşür (yineleneniyle), 0,25 örtüşen iki iz ayrı tekler, var \
                     olan binanın üstündeki aday, yeşil alan/bina çelişkisi, nokta çizilmiş bina, alan çizilmiş direk";

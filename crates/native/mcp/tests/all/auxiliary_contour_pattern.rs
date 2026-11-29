@@ -2,12 +2,9 @@
 //! drawing opened as a .kcad file over MCP. `road.terrains.sheetcontours` draws the lines; the auxiliary ones name the
 //! package's line type, which the project's types now hold (BÖHHBÜY Ek-3 0003: 5 mm dash, 1 mm gap, on paper). The
 //! drawing saved and read back as a .kcad file keeps the type and every auxiliary line's pattern.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"auxiliary-contour-pattern-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_auxiliary_lines_keep_the_package_s_pattern_in_the_file() {

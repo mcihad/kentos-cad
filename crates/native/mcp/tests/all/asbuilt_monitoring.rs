@@ -2,12 +2,9 @@
 //! `cad.asbuilt.check` opened as a .kcad file over MCP. The second epoch checked against the first gives the shared
 //! case's movements, statuses and control points (K2 moved, M5 not measured, M6 new); the job's kind is said back; a
 //! surface in a monitoring job is refused at `surface`.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"asbuilt-monitoring-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn a_monitoring_job_over_mcp() {

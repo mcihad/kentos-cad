@@ -2,12 +2,9 @@
 //! drawing opened as a .kcad file over MCP. `road.terrains.compare` by sections north–south, prismoidal, and across a
 //! slanted axis answers the volumes, the exact TIN beside and every section's areas as the cases do; an azimuth of 360°
 //! is refused with the case's words.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"compare-sections-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 /// Every number in `got` within 1e-6 of `want`'s, the words the same.
 fn same(got: &Value, want: &Value, at: &str) {

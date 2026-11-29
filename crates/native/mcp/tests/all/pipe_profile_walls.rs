@@ -2,12 +2,9 @@
 //! the walls case's drawing opened as a .kcad file over MCP. `cad.pipes.profile` with the water network's wall asked
 //! answers the case's crossings (each wall as read) and draws as many objects (the outer walls and their filled rings
 //! with them); asked without walls in the drawing, no wall is answered.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"pipe-profile-walls-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn run_case(name: &str) {
     let cases: Value = serde_json::from_str(include_str!(

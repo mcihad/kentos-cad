@@ -1,12 +1,9 @@
 //! Pafta eğrileri through a real AI host (plan/map-cad.md MAP-14, docs/adr/4740): the shared cases' drawing opened as a
 //! .kcad file over MCP. `road.terrains.sheetcontours` gives the cases' m. 63(2) heights and their m. 93(1)(c) check with
 //! its warning; drawn, the drawing is kept and `road.project.edit` chooses drawing again whole.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"sheet-contour-drawing-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 /// Two numbers' lists or numbers alike within the cases' 10⁻⁶.
 fn near(got: &Value, want: &Value, at: &str) {

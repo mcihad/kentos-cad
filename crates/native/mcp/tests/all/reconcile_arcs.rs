@@ -1,12 +1,9 @@
 //! Kerbs with arcs reconciled through a real AI host (plan/map-cad.md MAP-04, docs/adr/3340): the shared case's drawing
 //! opened as a .kcad file over MCP gives the case's groups on a plan (the arc and its chord apart, the arc and its copy
 //! drawn by its vertices agreed, their spread), and execute writes the kerb with its arc.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"reconcile-arcs-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_arcs_plan_over_mcp_is_the_case_s() {

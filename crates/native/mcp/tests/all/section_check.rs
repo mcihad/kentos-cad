@@ -1,12 +1,9 @@
 //! Kesit kontrolü through a real AI host (plan/map-cad.md MAP-14, docs/adr/5120; BÖHHBÜY m. 93(1)): the shared cases'
 //! drawing (fixtures/commands/v1/road.terrains.sectioncheck.json) opened as a .kcad file over MCP. The first case's
 //! section answers as the case says; one point too few leaves gaps past 20 m, said as a warning.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"section-check-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn a_section_is_checked_over_mcp() {

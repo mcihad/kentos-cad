@@ -2,12 +2,9 @@
 //! shared cases of `road.project.graph` (which the desktop's handlers and the Python SDK pass) made over MCP — the zero
 //! line of Tümsek over Düz drawn, one of Tümsek's heights set, the graph read, the drawing drawn again, the graph read
 //! again — gives the cases' graphs: the same nodes, recipes, sources' stamps, sheets and counts.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"project-graph-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 /// `want` with its `$any` and `$current` places taken from `got`, and a revision a step captured (`$r1`, docs/adr/2840)
 /// where `got` has a revision's text; the rest as it is.

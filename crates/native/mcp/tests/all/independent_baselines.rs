@@ -2,14 +2,11 @@
 //! `.kcad` schema 248 sample with its baseline sessions opened over MCP. Every baseline in a session and not excluded is
 //! marked independent or dependent, no session has more independent ones than its marks less one, and the edit sets the
 //! adjustment choice to them (or there is nothing to set).
+use crate::call;
 use std::collections::BTreeSet;
 
-use kentos_mcp::{MODERN, Server};
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"independent-baselines-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn independent_baselines_over_mcp() {

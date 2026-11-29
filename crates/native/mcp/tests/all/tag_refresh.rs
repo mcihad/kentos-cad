@@ -1,9 +1,7 @@
 //! Real AI host: a combined create/refresh has one history step and persistent ids.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"tag-refresh-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 // A document stamp is a host token, not a semantic entity field. Compare full
 // UUID/entity models independently of those tokens, including after reopening.
 fn model(mut value: Value) -> Value {

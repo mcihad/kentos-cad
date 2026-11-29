@@ -2,12 +2,9 @@
 //! shared cases' drawing of `cad.survey.points` (fixtures/commands/v1/cad.survey.points.json) opened as a .kcad file over
 //! MCP. The closed traverse with a 12 mm height error writes its points with the cases' heights and says the
 //! misclosure; the one whose start point carries its own height takes it; a traverse without a start height is refused.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"traverse-heights-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn case(cases: &Value, name: &str) -> Value {
     cases["cases"]

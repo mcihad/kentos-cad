@@ -2,12 +2,9 @@
 //! MAP-09, docs/adr/4640). `cad.zoning.check` on the shared case's drawing (a trade area drawn with the park's symbol)
 //! finds that one area; `cad.processing.run` of İmar planını denetle with Bulguları hata katmanına yaz and a sink writes
 //! the seven regions to a GeoPackage table and leaves the drawing as it was.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"zoning-symbol-gpkg-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn open(server: &mut Server, snapshot: &kentos_commands::DocumentSnapshotV2, name: &str) -> Value {
     let path = std::env::temp_dir().join(format!("kentos-{name}-{}.kcad", std::process::id()));

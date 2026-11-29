@@ -1,12 +1,9 @@
 //! The area near an infrastructure layer through a real AI host (plan/map-cad.md MAP-10, docs/adr/2660): the shared
 //! case's scenario with a sewer line opened as a .kcad file over MCP; `cad.scenarios.impact` with the line's layer and
 //! 40 m gives the case's measures on both sides.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"scenario-infrastructure-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_area_near_the_sewer_over_mcp_is_the_case_s() {

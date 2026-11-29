@@ -2,12 +2,9 @@
 //! shared cases' drawing (fixtures/commands/v1/map.features.reconcile.json, with its own note 3) opened as a .kcad file
 //! over MCP. The four decisions are the notes 4–7 that `cad.review.notes.list` gives back, resolved, by the reviewer,
 //! each with its decision; the asset written carries no `İnceleme`; a time that is no short label is refused.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"reconcile-notes-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_decisions_are_review_notes_over_mcp() {

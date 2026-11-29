@@ -1,12 +1,9 @@
 //! A parcel inside a road's planned width through a real AI host (plan/map-cad.md MAP-09, docs/adr/2640): the shared
 //! case's plan with three parcels opened as a .kcad file over MCP; `cad.zoning.check` names the three parcels Y1's
 //! 12 m reach into, with the areas and words of the case.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"zoning-road-parcel-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_parcels_inside_a_road_s_width_over_mcp_are_the_case_s() {

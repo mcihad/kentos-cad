@@ -4,6 +4,34 @@
 //! Three tests stay programs of their own beside this folder (`package_grids.rs`, `package_grids_found.rs`,
 //! `gnss_sessions.rs`): each sets `KENTOS_GRID_DIR` for its whole process.
 
+use kentos_mcp::{MODERN, Server};
+use serde_json::{Value, json};
+
+/// What every test's request says of its client: the protocol version, a test client, no capabilities.
+pub(crate) fn meta() -> Value {
+    json!({"io.modelcontextprotocol/protocolVersion":MODERN,
+        "io.modelcontextprotocol/clientInfo":{"name":"kentos-mcp-test","version":"1"},
+        "io.modelcontextprotocol/clientCapabilities":{}})
+}
+
+/// A tool called as a test client calls it: the JSON-RPC result as it comes.
+pub(crate) fn call(server: &mut Server, name: &str, args: Value) -> Value {
+    server
+        .handle(
+            &json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
+            "name":name,"arguments":args,"_meta":meta()}}),
+        )
+        .unwrap()["result"]
+        .clone()
+}
+
+/// [`call`] whose result must be complete (not a task the server keeps).
+pub(crate) fn called(server: &mut Server, name: &str, args: Value) -> Value {
+    let result = call(server, name, args);
+    assert_eq!(result["resultType"], "complete", "{result}");
+    result
+}
+
 mod acceptance;
 mod acceptance_detail;
 mod acceptance_flat;

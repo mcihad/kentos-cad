@@ -2,12 +2,9 @@
 //! drawing (fixtures/commands/v1/cad.entities.vertex.inner.json) opened as a .kcad file over MCP. Removing the road R's
 //! middle vertex joins its two edges (40 m and 20 m); the branch T2's end, 20 m along them, goes to 20/60 of the joined
 //! edge (worked out here); without Topolojik düzenleme it stays.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"vertex-delete-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn opened(server: &mut Server, tag: &str) -> (Value, Vec<String>) {
     let cases: Value = serde_json::from_str(include_str!(

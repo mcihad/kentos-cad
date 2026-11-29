@@ -4,12 +4,9 @@
 //! was the package's, and with the drawing's own surface nothing changed). The fixture package that carries the plane
 //! 5 cm lower over the south half gives the shared case's surface differences and off-surface points, and says the
 //! drawing's surface changed since; its copy with a changed `yuzey.xml` is refused at `package`.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"asbuilt-package-surface-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn fixture(rel: &str) -> String {
     std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))

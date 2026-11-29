@@ -3,12 +3,9 @@
 //! pipes whose two do not agree; with `rules` (KentOS's sewer system) each pipe's class and findings are the shared
 //! case's; a system the package does not have is refused at `rules.system`; `cad.pipes.profile` draws the run's own
 //! outer walls, as many objects as the case.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"pipe-rules-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn open(server: &mut Server, setup: &Value, name: &str) -> (Value, std::path::PathBuf) {
     let snapshot: kentos_commands::DocumentSnapshotV2 =

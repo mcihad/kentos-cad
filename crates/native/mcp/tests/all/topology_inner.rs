@@ -3,12 +3,9 @@
 //! stretches A and B2 (both have the corner); with Topolojik düzenleme the T junction B1 and B2 share on A's north edge
 //! goes to the same fraction of the turned edge in both (the cases' answer: stretched A and B2, followed B1 and the
 //! line J), and the saved file has the junction and J's end on A's new edge.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"topology-inner-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn a_t_junction_two_stretched_objects_share_goes_with_the_edge_over_mcp() {

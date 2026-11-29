@@ -2,12 +2,9 @@
 //! docs/adr/3460): the shared case with the roads as the infrastructure (the scenario has two roads) opened as a .kcad
 //! file over MCP; each side's links are the case's: the area, the nearest road (the first by the drawing's order when
 //! two are equally near), the centroid, the road's nearest place and the distance.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"impact-links-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_links_over_mcp_are_the_case_s() {

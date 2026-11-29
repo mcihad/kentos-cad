@@ -2,12 +2,9 @@
 //! catalog's layers made over MCP (cad.profiles.apply), a control point on its layer, then carried to an institution's
 //! catalog whose GNSS points' class takes the KN code: the point goes to the new class's layer, made with its fields; the
 //! same catalog on both sides has nothing to carry.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"catalog-carry-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn a_control_point_carried_to_the_new_catalog_over_mcp() {

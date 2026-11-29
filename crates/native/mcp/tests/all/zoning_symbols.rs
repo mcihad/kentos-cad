@@ -3,12 +3,9 @@
 //! MCP. The park area takes the UİP park symbol, the area whose symbol said Park but whose decision is ticaret takes the
 //! ticaret symbol, the konut area is left open; the user's pick fills it; the decisions (attributes) never change; one
 //! undo takes a step back.
+use crate::call;
 use kentos_mcp::{MODERN, Server};
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"zoning-symbols-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn symbols_from_decisions_over_mcp() {

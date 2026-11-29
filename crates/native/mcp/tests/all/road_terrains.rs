@@ -1,21 +1,8 @@
 //! KentOS Yol's terrain surfaces through MCP (plan/road.md Y2.3): a road project's sample drawing, a surface made of
 //! its points, its heights and its section asked, and a map project refused.
+use crate::called as call;
 use kentos_mcp::{MODERN, Server};
 use serde_json::{Value, json};
-
-fn call(server: &mut Server, name: &str, args: Value) -> Value {
-    let result = server
-        .handle(
-            &json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
-        "name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,
-        "io.modelcontextprotocol/clientInfo":{"name":"road-terrain-test","version":"1"},
-        "io.modelcontextprotocol/clientCapabilities":{}}}}),
-        )
-        .unwrap()["result"]
-        .clone();
-    assert_eq!(result["resultType"], "complete", "{result}");
-    result
-}
 
 fn opened(server: &mut Server) -> Value {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))

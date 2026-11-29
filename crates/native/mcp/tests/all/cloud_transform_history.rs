@@ -3,14 +3,11 @@
 //! whose history is the case's (Kaynak koy.laz, Dönüşümler the matrix); the same matrix with Tersini uygula on that
 //! cloud writes a third one whose history keeps the first file and both matrices, the inverse last (its numbers the
 //! shared case's, which checks the inverse's points bit for bit).
+use crate::call;
 use std::path::PathBuf;
 
-use kentos_mcp::{MODERN, Server};
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"cloud-transform-history-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn fixtures() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures/processing/v1")

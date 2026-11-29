@@ -2,12 +2,9 @@
 //! block whose attribute definition is named “Kol boyu”, inserted with its value, written by `file.export.dxf`. The
 //! ATTDEF and the ATTRIB go out as “Kol_boyu”, the ATTDEF holding the name in KentOS's data, and the report says the
 //! name comes back; the file opened again has the definition's tag and the insert's value under “Kol boyu”.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"dxf-defined-names-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn ok(s: &mut Server, name: &str, args: Value) -> Value {
     let r = call(s, name, args);

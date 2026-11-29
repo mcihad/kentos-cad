@@ -1,6 +1,7 @@
 //! KentOS Yol's profiles through MCP (plan/road.md Y4, docs/adr/0902): the road project's sample drawing holds a
 //! profile on its alignment; another is made, the red elevations asked, the alignment's removal refused while a profile
 //! lies on it.
+use crate::called as call;
 use kentos_mcp::{MODERN, Server};
 use serde_json::{Value, json};
 
@@ -8,18 +9,6 @@ fn meta() -> Value {
     json!({"io.modelcontextprotocol/protocolVersion":MODERN,
         "io.modelcontextprotocol/clientInfo":{"name":"road-profile-test","version":"1"},
         "io.modelcontextprotocol/clientCapabilities":{}})
-}
-
-fn call(server: &mut Server, name: &str, args: Value) -> Value {
-    let result = server
-        .handle(
-            &json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
-            "name":name,"arguments":args,"_meta":meta()}}),
-        )
-        .unwrap()["result"]
-        .clone();
-    assert_eq!(result["resultType"], "complete", "{result}");
-    result
 }
 
 #[test]

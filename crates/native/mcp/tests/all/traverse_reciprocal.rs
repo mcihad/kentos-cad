@@ -2,12 +2,9 @@
 //! cases' drawing of `cad.survey.points` opened as a .kcad file over MCP. The case whose legs are all sighted back (the
 //! air's k 0.2, the project's 0.13) gives the case's answer: no height misclosure and each pair's refraction
 //! coefficient; a back sight list one short is refused.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"traverse-reciprocal-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn opened(server: &mut Server, setup: &Value) -> Value {
     let mut setup = setup.clone();

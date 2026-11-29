@@ -5,12 +5,9 @@
 //! docs/adr/3260: along a line with an arc, and with the peak refined by the second image resampled (bicubic);
 //! docs/adr/3660: a second image of 0.08 m pixels and a turned one resampled onto the first's grid, along a line too;
 //! docs/adr/4060: the turned image first, the grid itself (its places, the shift and `turned`).
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"orthophoto-seam-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 /// A text with its `$fixture:` paths made absolute, as the shared runners make them.
 fn fixtures(v: &Value) -> Value {

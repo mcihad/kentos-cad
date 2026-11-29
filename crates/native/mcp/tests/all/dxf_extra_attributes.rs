@@ -2,12 +2,9 @@
 //! without attribute definitions inserted with attributes of its own, written by `file.export.dxf`. The attribute whose
 //! name is a DXF tag as it is goes out as an invisible ATTRIB of the INSERT; the one with a space too, its tag with “_”
 //! and its name in KentOS's data, and the export's report says so; the file opened again has every attribute as it was.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"dxf-extra-attributes-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn ok(s: &mut Server, name: &str, args: Value) -> Value {
     let r = call(s, name, args);

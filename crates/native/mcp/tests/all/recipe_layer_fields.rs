@@ -3,12 +3,9 @@
 //! recipe whose layer “Kazı sınırı” holds three fields, one linked to the list “Sınır türü”, adds the layer with them and
 //! the list, and says it; the graph's recipes then keep them, so a recipe saved here carries them. A recipe whose
 //! field keeps a bound table's column is refused.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"recipe-layer-fields-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn fixture(rel: &str) -> String {
     std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))

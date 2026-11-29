@@ -1,12 +1,9 @@
 //! Düzenleme kapsamı through a real AI host (plan/map-cad.md MAP-11, docs/adr/2060): the shared cases' drawing of
 //! `cad.readjustment.scope` opened as a .kcad file over MCP gives the main case's statuses, bases and counts, and a
 //! boundary that is no uid is refused with the case's code, place and words.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"readjustment-scope-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_scope_over_mcp_is_the_case_s() {

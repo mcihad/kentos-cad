@@ -2,12 +2,9 @@
 //! docs/adr/2820): the shared cases' drawing of `cad.asbuilt.check` opened as a .kcad file over MCP. With the older
 //! design's package and `packageDesign`, the answer is the shared case's (the package's digest, the drawing's change
 //! said, P5 and P6 not measured); the package whose design files are not its digest's is refused at `package`.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"asbuilt-package-design-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn fixture(rel: &str) -> String {
     std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))

@@ -3,12 +3,9 @@
 //! by two arcs of one circle, of bulges 1/2 and 1/4; with `joinArcs` its middle vertex goes and one arc of both sweeps
 //! remains, tan((4·atan ½ + 4·atan ¼)/4) worked out here; the neighbour 23 along the same arcs the other way takes its
 //! negative. The polyline 20's second arc is of another circle: the edge is straight, with `arcs_not_joined`.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"vertex-join-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn opened(server: &mut Server, tag: &str) -> (Value, Vec<String>) {
     let cases: Value = serde_json::from_str(include_str!(

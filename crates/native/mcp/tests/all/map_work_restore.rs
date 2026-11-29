@@ -3,12 +3,9 @@
 //! value) opened over MCP. The line given a height is set back to its value; deleted, it is made again with its
 //! persistent id, `map.work.query` then says the design is up to date; a second restore finds nothing to put back; the
 //! approved delivery package without objects is refused.
-use kentos_mcp::{MODERN, Server};
-use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"map-work-restore-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
+use crate::call;
+use kentos_mcp::Server;
+use serde_json::json;
 
 const LINE: &str = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e13";
 

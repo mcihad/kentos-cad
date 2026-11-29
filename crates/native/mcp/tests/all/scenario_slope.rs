@@ -2,12 +2,9 @@
 //! drawing (fixtures/commands/v1/cad.scenarios.impact.json, “eğim: Zemin yüzeyinde …”) opened as a .kcad file over MCP.
 //! The answer carries the four slope measures as the case does; Alternatif A's konut east of x = 125 is half off the
 //! surface (50 m²), a gap of the scenario only; nothing is written.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"scenario-slope-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn slope_over_mcp() {

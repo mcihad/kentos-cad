@@ -3,12 +3,9 @@
 //! record; an attribute of parcel 2 changes; `file.export.atlas` with `changedOnly` writes the update's PDF of the
 //! pages the shared case names (`written`), its record the whole atlas's with them; with nothing changed since, it is
 //! refused (`atlas_unchanged`).
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"atlas-update-pdf-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_update_pdf_over_mcp_holds_the_case_s_pages() {

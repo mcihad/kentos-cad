@@ -1,12 +1,9 @@
 //! Yüzeye en yakın uzaklık through a real AI host (plan/map-cad.md MAP-19, docs/adr/4020): the shared cases' drawing of
 //! `cad.asbuilt.check` opened as a .kcad file over MCP. Held to the nearest distance with the case's limit, every point's
 //! nearest distance and place and P3's flags are the shared case's.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"asbuilt-nearest-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_nearest_distances_over_mcp_are_the_case_s() {

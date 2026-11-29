@@ -3,15 +3,12 @@
 //! decision areas) opened as a .kcad file over MCP. The tool is listed as destructive; a draft turning the park into
 //! trade keeps the park as it is in force, says the park's area under m. 26(3), and the zoning check is clean; a kept
 //! symbol choice is read on the next run; one undo takes the draft out.
+use crate::call;
 use kentos_mcp::{MODERN, Server};
 use serde_json::{Value, json};
 
 fn meta() -> Value {
     json!({"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"zoning-draft-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}})
-}
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":meta()}})).unwrap()["result"].clone()
 }
 
 #[test]

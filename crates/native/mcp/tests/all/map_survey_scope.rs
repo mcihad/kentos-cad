@@ -2,12 +2,9 @@
 //! fixtures/sheet/v1/survey-scope.json (scripts/fixtures/sheet_survey_scope_cases.py, no KentOS code) opened as a .kcad
 //! file over MCP, its sheet of three maps added with `cad.sheets.edit`. The print check (`file.preflight.sheets`) says
 //! only the text tied to the map over no accepted point, naming the placeholder it would print.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"map-survey-scope-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_print_check_over_mcp_says_the_map_over_no_point() {

@@ -1,12 +1,9 @@
 //! An arc against its chord in the boundary graph through a real AI host (plan/map-cad.md MAP-08, docs/adr/2620): the
 //! shared case's three mismatches opened as a .kcad file over MCP; `cad.parcels.boundaries` names each with its two
 //! boundaries, the sliver's area and the gap at the middles, as the case does.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"arc-chord-mismatch-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_mismatches_over_mcp_are_the_case_s() {

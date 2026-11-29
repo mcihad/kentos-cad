@@ -2,12 +2,9 @@
 //! as a .kcad file over MCP. `road.terrains.stockpile` answers each case's volumes, base plane and corner heights (the
 //! pentagon with the fitted plane and with a typed height, the holed area), warns where the surface does not reach,
 //! and refuses a corner off the surface; nothing is written.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"stockpile-volume-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const READS: [&str; 4] = [
     "Beşgen, köşelere oturan eğimli düzlem (en küçük kareler)",

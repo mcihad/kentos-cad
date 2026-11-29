@@ -2,12 +2,9 @@
 //! cases' drawing whose baselines carry their GPS times and whose campaign has the velocity grid, opened as a .kcad
 //! file over MCP, gives the case's measurement epoch, where it comes from, the known points moved to it from 2005.0 and
 //! how far; a given epoch wins, as its case says.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"survey-epoch-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const MOVED: &str = "Ölçme epoku bazların gözlem zamanlarından (2 Kasım 2026); 2005,0'daki bilinen noktalar hız ızgarasıyla \
                      oraya taşınır, yeni noktalar karara (2005,0) döner";

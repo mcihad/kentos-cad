@@ -3,12 +3,9 @@
 //! lacks adds it with the recipe's look (the warning says so) and both zero lines go on it; the graph's recipes then
 //! keep that layer's definition; a second call finds it by its name and leaves both. The recipe whose layer “Sıfır
 //! hattı” the project has under another id draws on that layer; given in `layers`, on the one given.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"recipe-layers-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn fixture(rel: &str) -> String {
     std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))

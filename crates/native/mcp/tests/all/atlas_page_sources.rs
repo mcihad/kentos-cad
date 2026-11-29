@@ -2,12 +2,9 @@
 //! drawing with the atlas map alone (`plain`), opened as a .kcad file over MCP, its sheets added as a script adds them.
 //! `file.export.atlas`'s plan lists on every page its own parcel first and as many objects as the case's ground test
 //! finds, and gives a digest for every object a page lists.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"atlas-page-sources-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn every_atlas_page_lists_its_sources_over_mcp() {

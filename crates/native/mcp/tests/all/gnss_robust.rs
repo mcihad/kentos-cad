@@ -2,12 +2,9 @@
 //! of stations 1 km apart with a 9 cm blunder on one baseline, given to `cad.survey.baselines` over MCP with Huber's
 //! weight function: the rounds settle, the blunder's factor is the only one far below 1 and the smallest, no baseline
 //! is removed; a constant c of 0 is refused at its path.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"gnss-robust-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const W: usize = 8;
 const BLUNDER: usize = 40;

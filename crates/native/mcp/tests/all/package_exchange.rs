@@ -2,12 +2,9 @@
 //! (fixtures/exchange/v1/devir-blok.json) opened as a .kcad file over MCP and packed with GeoPackage and DXF. The
 //! package holds both files and the report under `devir/`; its matrix keeps the block and the table in DXF alone and the
 //! relation in GeoPackage alone (ADR 2380's table), as `paket.json` says too.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"package-exchange-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_package_carries_the_open_files_and_their_matrix_over_mcp() {

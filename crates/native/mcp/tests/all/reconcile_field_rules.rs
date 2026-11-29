@@ -2,12 +2,9 @@
 //! whose class layers carry the profile's fields, opened as a .kcad file over MCP. The plan says the accepted manhole's
 //! network is not on the list, as the case does; executed with the network chosen from the list and the door's number,
 //! both are written, the network as the list's code.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"reconcile-field-rules-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_field_rules_over_mcp_are_the_cases() {

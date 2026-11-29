@@ -2,12 +2,9 @@
 //! the shared cases' network with N6 15 m east of N1 (fixtures/commands/v1/map.survey.edit.json) opened as a .kcad file
 //! over MCP. Accepted with labels, the answer says one label moved and none crowded; N1's label stands at the top right
 //! of its ellipse (its bottom left (a + h)/√2 up and right of the point), the others east.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"label-places-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn a_crowded_label_moves_over_mcp() {

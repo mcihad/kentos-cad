@@ -2,14 +2,11 @@
 //! processing cases' drawing and clouds in a scratch folder over MCP. `pointcloud.transform` with Eksen ve açı (Z, 0.5°,
 //! the cloud's middle, a move) writes the case's cloud: the count and the summary are the case's and the history keeps
 //! the matrix the case's reference made; the axis of no length is refused with the case's words.
+use crate::call;
 use std::path::PathBuf;
 
-use kentos_mcp::{MODERN, Server};
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"cloud-transform-axis-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn fixtures() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures/processing/v1")

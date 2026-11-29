@@ -2,12 +2,9 @@
 //! cases' drawings opened as .kcad files over MCP. `cad.asbuilt.check` with a trend answers each mark's line (its
 //! velocities, their σ, the components that move) as the shared case does; with four epochs and both levels each mark's
 //! state and the limits it goes beyond are the case's; a warning not below its alarm is refused with the case's words.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"asbuilt-trend-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 /// Every number in `got` within the case's `within` of `want`'s, the rest the same. The case's reference moves the
 /// marks by their small local numbers and the drawing holds them on large coordinates: a line through three nearly

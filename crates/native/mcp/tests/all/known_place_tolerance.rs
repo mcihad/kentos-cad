@@ -2,12 +2,9 @@
 //! (plan/map-cad.md MAP-03, docs/adr/4520): the shared case's drawing of `map.survey.query` (N1 both known and
 //! accepted) opened as a .kcad file over MCP. With a 5 mm horizontal limit N1 is beyond, with 1 cm within; BN1 and BN2
 //! are not judged; a limit of 0 is refused at its path.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"known-place-tolerance-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn a_known_point_s_place_against_the_user_s_limits_over_mcp() {

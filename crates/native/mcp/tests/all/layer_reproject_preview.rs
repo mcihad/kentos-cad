@@ -3,12 +3,9 @@
 //! of Türkiye gives the case's shifts (that point first, with its three notes), the shifts summed up, the chain's
 //! verdict and the warnings, and writes nothing; executed, it moves the objects as the plan said. The layer of a point,
 //! a text and a circle read as WGS 84 is refused with each reason counted, as the case says.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"layer-reproject-preview-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 /// The same JSON, numbers within a millimetre (the cases' `within`), persistent ids and `$any` taking anything.
 fn close(got: &Value, want: &Value, at: &str) {

@@ -3,12 +3,9 @@
 //! recipe whose layer “Kazı sınırı” is 40 % transparent in the multiply mode, a line layer not printed, adds the layer
 //! so and says it; the graph's recipes then keep them, so a recipe saved here carries them. A recipe whose point layer
 //! would take the zero line's lines is refused (the plan too), and so is one whose composition keeps a mask.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"recipe-layer-look-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn fixture(rel: &str) -> String {
     std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))

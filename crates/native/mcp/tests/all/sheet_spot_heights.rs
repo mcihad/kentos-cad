@@ -4,12 +4,9 @@
 //! corners of the slopes' top and bottom lines with the surface's heights, the summit first (docs/adr/3120); with
 //! `points`, the surveyor's chosen points, a measured one with its own height and the surface's beside it, after the
 //! slopes (docs/adr/3520).
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"sheet-spot-heights-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const CASES: [&str; 7] = [
     "Tepe kotu planı yazmaz",

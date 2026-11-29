@@ -3,12 +3,9 @@
 //! map.features.reconcile.json, “Yeniden çıkarım”) opened as a .kcad file over MCP. Without `reapply` nothing is taken;
 //! with it the four new candidates near decided ones take the notes 2, 4, 3 and 1, the far one none; the notes Eşleştir
 //! writes name them.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"reapply-decisions-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_recorded_decisions_are_taken_again_over_mcp() {

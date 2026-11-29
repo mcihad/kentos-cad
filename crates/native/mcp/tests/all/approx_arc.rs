@@ -2,12 +2,9 @@
 //! (A1's arc; the neighbour A3 draws it with three corners rounded to the centimetre) opened as a .kcad file over MCP.
 //! Without a distance the graph has only the corner at the arc's top as a missing corner; with `arcTolerance` 0.01 it
 //! has the case's one `approxArc` problem: its boundaries, strip and widest place.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"approx-arc-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn an_arc_drawn_with_chords_over_mcp_is_the_case_s() {

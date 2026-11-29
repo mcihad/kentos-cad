@@ -2,12 +2,9 @@
 //! case's drawing (fixtures/commands/v1/cad.parcels.record.json, “İfraz: …”: Kadastro 1985's 101/7, 101/8 and 101/9)
 //! opened as a .kcad file over MCP. The subdivision of 101/7 splits the boundary 101/9 shares with it at the new corner
 //! (10, 10); 101/9's neighbours are then the two new parcels.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"subdivision-split-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn a_subdivision_splits_the_neighbour_s_boundary_over_mcp() {

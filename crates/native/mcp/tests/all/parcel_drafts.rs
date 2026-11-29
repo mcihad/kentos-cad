@@ -2,12 +2,9 @@
 //! (fixtures/commands/v1/cad.parcels.record.json, “Taslak, kenar ölçüsüz: …”: Kadastro 1985's 101/7, 101/8 and 101/9)
 //! opened as a .kcad file over MCP. The ifraz is written as a draft (nothing current changes), its approval as given
 //! writes it as document 2, and the register then lists the approval; a second draft is withdrawn.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"parcel-drafts-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn a_draft_is_approved_and_another_withdrawn_over_mcp() {

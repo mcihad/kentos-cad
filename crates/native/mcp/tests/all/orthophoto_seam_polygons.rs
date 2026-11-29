@@ -3,12 +3,9 @@
 //! paths made absolute, and the two polygons) opened as .kcad files over MCP. `cad.orthophoto.compare` with
 //! `seam.polygons` gives each case's shared boundary (its parts and length) and places (each with its part and its
 //! distance along it); the polygons 2 mm apart are refused at `seam.polygons`.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"orthophoto-seam-polygons-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 /// A text with its `$fixture:` paths made absolute, as the shared runners make them.
 fn fixtures(v: &Value) -> Value {

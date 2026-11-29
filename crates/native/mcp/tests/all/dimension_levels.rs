@@ -1,21 +1,8 @@
 //! Real MCP host (docs/adr/0721 §2): an agent binds a Kot to a level; its value is the level's elevation plus its
 //! offset, it follows the level the project's settings raise, and the level it names stays.
-use kentos_mcp::{MODERN, Server};
-use serde_json::{Value, json};
-
-fn call(server: &mut Server, name: &str, args: Value) -> Value {
-    let result = server
-        .handle(
-            &json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{
-            "name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,
-            "io.modelcontextprotocol/clientInfo":{"name":"dimension-levels-test","version":"1"},
-            "io.modelcontextprotocol/clientCapabilities":{}}}}),
-        )
-        .unwrap()["result"]
-        .clone();
-    assert_eq!(result["resultType"], "complete", "{result}");
-    result
-}
+use crate::called as call;
+use kentos_mcp::Server;
+use serde_json::json;
 
 #[test]
 fn a_kot_bound_to_a_level_follows_it_and_keeps_it() {

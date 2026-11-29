@@ -5,12 +5,9 @@
 //! for two objects is refused at its path. Docs/adr/4980: the two-part area's second part's hole takes its range 1–3
 //! 0.15 m over the surface, with the break point where AC crosses it; the first part is left; a part it has not is
 //! refused at `range.part`.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"drape-relative-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn drape_over_and_within_a_range_over_mcp() {

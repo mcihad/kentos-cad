@@ -2,12 +2,9 @@
 //! edge kept 5 m from a road's edge) opened as a .kcad file over MCP; the road moved 2 m south, the bonded edge follows
 //! and the saved file still holds the bond. Then Paralel kaydır with a kept reference writes a second bond, the
 //! setback's distance, as the shared cases do.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"map-bond-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const PARCEL: &str = "0192f5a6-2580-7000-8000-000000000001";
 const ROAD: &str = "0192f5a6-2580-7000-8000-000000000002";

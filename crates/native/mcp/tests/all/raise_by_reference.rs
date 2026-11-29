@@ -3,15 +3,12 @@
 //! by the typed reference gives the case's answer and writes nothing; execute moves the area whole, and the saved file
 //! holds the outer ring's, the hole's and the other part's elevations as the case leaves them.
 //! Docs/adr/4980: the first part's hole's vertex as the one the reference gives, every elevation moved as the case's.
+use crate::call;
 use kentos_mcp::{MODERN, Server};
 use serde_json::{Value, json};
 
 fn meta() -> Value {
     json!({"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"raise-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}})
-}
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":meta()}})).unwrap()["result"].clone()
 }
 
 fn close(a: &Value, b: &Value, within: f64) -> bool {

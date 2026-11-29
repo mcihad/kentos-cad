@@ -2,12 +2,9 @@
 //! shared case's drawing (fixtures/commands/v1/cad.scenarios.impact.json, “eğim sınıfları ve bakı …”) opened as a .kcad
 //! file over MCP. Its measures by class and by aspect are the case's (the triangle falling south, the one falling
 //! south-west); breaks that do not rise are refused at their path.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"slope-classes-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_slope_classes_and_aspects_over_mcp_are_the_case_s() {

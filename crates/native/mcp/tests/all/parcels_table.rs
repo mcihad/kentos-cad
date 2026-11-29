@@ -2,12 +2,9 @@
 //! MCP. `cad.parcels.report` gives the case's table words and counts and writes nothing; `cad.parcels.table` is
 //! planned, then written as planned in one undo step, and undone; a line given as a parcel is refused with the case's
 //! words.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"parcels-table-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn objects(s: &mut Server, drawing: &Value) -> usize {
     call(s, "drawing.entities", json!({ "drawing": drawing }))["structuredContent"]["items"]

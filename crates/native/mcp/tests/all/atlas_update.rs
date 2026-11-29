@@ -3,12 +3,9 @@
 //! beside the PDF; an attribute of parcel 2 changes (`cad.entities.set`; its owner is hidden from agents); the plan
 //! against the record says each page as the shared case does (the pages listing parcel 2 changed, the others the
 //! same); a missing record is refused.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"atlas-update-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_pages_against_the_previous_atlas_over_mcp_are_the_case_s() {

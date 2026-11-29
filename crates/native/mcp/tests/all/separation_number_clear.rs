@@ -3,12 +3,9 @@
 //! road's edge all round 101/10 answers the case's labels (each number where it touches the fewest, `clear` false, the
 //! road in `clashes`) and says `number_crowded`; `cad.readjustment.distribute` by value answers the case's nets, the
 //! values' shares and `value_basis_not_a_rule`, and without the values' source is refused at its path.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"separation-number-clear-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn case(cases: &Value, starts: &str) -> Value {
     cases["cases"]

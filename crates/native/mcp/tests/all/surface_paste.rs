@@ -2,12 +2,9 @@
 //! drawing (`fixtures/kcad/v2/surface-pastes.kcad`) over MCP. Son zemin with Mevcut zemin pasted alone is Mevcut
 //! zemin's triangles: the same heights inside them and its taken-out triangle made again from the pasted corners;
 //! Mevcut zemin pasting it back is said (`cycle`) and pastes nothing; a surface pasting itself is refused.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"surface-paste-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn a_pasted_surface_is_the_ground_where_it_lies_and_a_paste_back_is_said() {

@@ -2,12 +2,9 @@
 //! MAP-01, docs/adr/4880): the `.kcad` schema 211 sample (fixtures/kcad/v2/map-work-approved-parts.kcad) opened over
 //! MCP. The design takes the map assets profile's control points: the class's layer is added and joins the item, the
 //! query names the profile; then approved again and its line moved 0.3 m east and 0.4 m north: both ends moved 0.5 m.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"map-work-profile-shift-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const LINE: &str = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e13";
 

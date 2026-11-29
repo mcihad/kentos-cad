@@ -2,14 +2,11 @@
 //! cases' drawing and clouds in a scratch folder over MCP. `pointcloud.transform` with the case's rotated matrix writes
 //! a cloud with one step of history; Son dönüşümü geri al on it writes a cloud with the first file and no history left,
 //! as the shared case of the one-step history says; on a cloud without a history it is refused with the case's words.
+use crate::call;
 use std::path::PathBuf;
 
-use kentos_mcp::{MODERN, Server};
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"cloud-transform-undo-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn fixtures() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../fixtures/processing/v1")

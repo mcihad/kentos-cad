@@ -2,12 +2,9 @@
 //! (plan/map-cad.md MAP-20, docs/adr/2840): the graph cases' map project opened as a .kcad file over MCP, its zero line
 //! drawn. İş grafiği's recipe says version 1 and the revision the command answered; the drawing saved and read back
 //! is schema 209 and its record keeps both.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"drawing-provenance-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_zero_line_s_record_keeps_its_version_and_revision_in_the_file() {

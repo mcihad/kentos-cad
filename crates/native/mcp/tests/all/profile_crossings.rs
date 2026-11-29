@@ -2,12 +2,9 @@
 //! shared case's drawing (the sewer and the water network) opened as a .kcad file over MCP. `cad.pipes.profile` with
 //! the water network as `crossing` lists the water pipes crossing the run as the case does and draws an ellipse for
 //! each one with an invert there; the drawing saved and read back as a .kcad file keeps them on the profile's layer.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"profile-crossings-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_water_pipes_crossing_the_sewer_are_drawn_in_its_profile() {

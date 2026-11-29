@@ -3,12 +3,9 @@
 //! scales, centres, the tables' rows, the points' count), and asked again it says the first sheet is there already.
 //! The parts outside take the parcel numbers they are registered with (m. 13/3, docs/adr/3080): with them the table of
 //! parts is the case's, one short it is refused and nothing is written.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"separation-sheets-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn cases() -> Value {
     serde_json::from_str(include_str!(

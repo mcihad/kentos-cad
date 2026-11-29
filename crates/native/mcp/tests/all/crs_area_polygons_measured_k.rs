@@ -2,12 +2,9 @@
 //! docs/adr/4900): a TUREF / TM30 drawing opened over MCP. A point in the Sea of Marmara (in TM30's box, out of its
 //! polygon) is noted out of the source's area, one on Kütahya's plain is not; `cad.settings.set` writes a measured k
 //! and refuses one outside [−1, 1].
-use kentos_mcp::{MODERN, Server};
-use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"crs-area-polygons-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
+use crate::call;
+use kentos_mcp::Server;
+use serde_json::json;
 
 #[test]
 fn a_marmara_point_and_a_measured_k_over_mcp() {

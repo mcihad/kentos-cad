@@ -2,12 +2,9 @@
 //! docs/adr/2600): the shared cases' drawing opened as a .kcad file over MCP. A's east edge 3 m east with Topolojik
 //! düzenleme carries B1's and B2's shared corner on it (one place) and the saved file has it at the moved edge; the
 //! shortened trapeze's edge that would leave a shared vertex off it is refused, as the cases say.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"shared-edge-junction-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 #[test]
 fn the_vertices_inside_a_shared_edge_go_with_it_over_mcp() {

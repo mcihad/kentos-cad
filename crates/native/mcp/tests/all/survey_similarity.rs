@@ -1,12 +1,9 @@
 //! BÖHHBÜY Madde 15(1)(c)'s similarity through a real AI host (plan/map-cad.md MAP-05, docs/adr/2160): the shared case's
 //! network with three known points opened as a .kcad file over MCP gives the case's similarity (scale, its σ, the
 //! test, the translation, rotations and residuals) and C1's rule outcome.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"survey-similarity-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const CASE: &str = "Üç bilinen nokta: 15(1)(c) benzerlik dönüşümü; ölçek C1'in ±3 ppm'i içinde, istatistikle uyumlu";
 

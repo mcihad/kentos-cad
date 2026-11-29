@@ -1,12 +1,9 @@
 //! Decisions inside a road's planned width through a real AI host (plan/map-cad.md MAP-09, docs/adr/2240): the shared
 //! cases' drawings opened as .kcad files over MCP. `cad.zoning.check` gives each case's findings: their kinds, objects,
 //! areas and words, for the road wider than drawn and for the road that turns; the clean plan gives none.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"zoning-road-width-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const CASES: [&str; 3] = [
     "yollar planda yazılan genişlikte: yol kararları ve nazım planın kararı sayılmaz",

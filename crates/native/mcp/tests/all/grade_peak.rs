@@ -3,12 +3,9 @@
 //! (on the arc, added, high) and writes nothing; execute adds the vertex, and the saved file holds it with the case's
 //! place, elevations and the arc's two halves.
 //! Docs/adr/4980: the range on a further part's hole.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"grade-peak-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 fn close(a: &Value, b: &Value, within: f64) -> bool {
     match (a, b) {

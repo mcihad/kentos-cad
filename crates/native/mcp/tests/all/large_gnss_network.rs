@@ -2,12 +2,9 @@
 //! grid of stations 1 km apart (676 stations, 2 025 unknowns with the first fixed; the dense solve took at most 1 500)
 //! given to `cad.survey.baselines` over MCP is adjusted (n, u, f; the χ² test passes); a station named twice is still
 //! refused at its path.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"large-gnss-network-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const W: usize = 26;
 

@@ -2,12 +2,9 @@
 //! shared cases' drawing opened as a .kcad file over MCP. `cad.pipes.check` with `clearance` gives each case's
 //! crossings (inverts, clearance, the pipe above), near passes and findings: the sewer under the water network with
 //! the least vertical clearance and the water above, with the least horizontal one, and the storm network's arc.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"pipe-clearance-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 const CASES: [&str; 3] = [
     "açıklık: en az düşey açıklık ve suyun üstte olması",

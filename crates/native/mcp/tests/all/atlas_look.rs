@@ -3,12 +3,9 @@
 //! with each page's look; an attribute no page prints (`Sır`) changes: against the record, the pages listing the parcel
 //! changed and look the same; its `Ada`, which its own page prints, changes: that page looks other, its neighbours the
 //! same.
-use kentos_mcp::{MODERN, Server};
+use crate::call;
+use kentos_mcp::Server;
 use serde_json::{Value, json};
-
-fn call(s: &mut Server, name: &str, args: Value) -> Value {
-    s.handle(&json!({"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":name,"arguments":args,"_meta":{"io.modelcontextprotocol/protocolVersion":MODERN,"io.modelcontextprotocol/clientInfo":{"name":"atlas-look-test","version":"1"},"io.modelcontextprotocol/clientCapabilities":{}}}})).unwrap()["result"].clone()
-}
 
 /// The changed pages' looks: (is it the parcel's own page, its look).
 fn looks(answer: &Value, parcel: &Value) -> Vec<(bool, String)> {
