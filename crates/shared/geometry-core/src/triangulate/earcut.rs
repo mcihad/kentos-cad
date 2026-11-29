@@ -27,7 +27,7 @@
 use std::ops::Range;
 
 use crate::vec2::Vec2;
-use kentos_num::{js_cmp, stable_sort};
+use kentos_num::{cmp_nan_equal, sort_stable};
 
 #[derive(Clone, Copy)]
 struct Node {
@@ -348,8 +348,8 @@ impl List {
                 queue.push(self.leftmost(list));
             }
         }
-        stable_sort(&mut queue, &mut |&a, &b| {
-            js_cmp(self.compare_xy_slope(a, b), 0.0)
+        sort_stable(&mut queue, &mut |&a, &b| {
+            cmp_nan_equal(self.compare_xy_slope(a, b), 0.0)
         });
         let mut outer = outer;
         for &h in &queue {

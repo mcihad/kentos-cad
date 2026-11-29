@@ -9,7 +9,7 @@ use crate::geom::arc::Circle;
 use crate::geom::intersect::{Edge, circle_circle, line_circle_params, line_line};
 use crate::op;
 use crate::vec2::Vec2;
-use kentos_num::{given_or, hypot, js_hypot_n, maximum, maximum_of};
+use kentos_num::{given_or, hypot, hypot_n, maximum, maximum_of};
 
 enum Support {
     Line { a: Vec2, b: Vec2 },
@@ -226,7 +226,7 @@ fn solve3(ks: &[Constraint; 3], c0: Vec2, r0: f64, scale: f64) -> Option<Circle>
         let step = [det3(&col(0)) / d, det3(&col(1)) / d, det3(&col(2)) / d];
         c = Vec2::new(c.x + step[0], c.y + step[1]);
         r += step[2];
-        if js_hypot_n(&step) <= 1e-13 * scale {
+        if hypot_n(&step) <= 1e-13 * scale {
             break;
         }
     }

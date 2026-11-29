@@ -38,7 +38,7 @@ METHODS = (
 )
 METHOD = re.compile(r"\.\s*(" + "|".join(METHODS) + r")\(")
 # The port's leftover helpers by their names; `or` only as a free call (`x.or(…)` is an Option's own method).
-PORT = re.compile(r"\b(js_[a-z0-9_]+|jsmath|truthy|stable_sort)\b|(?<![.\w])or\(")
+PORT = re.compile(r"\b(js_[a-z0-9_]+|jsmath|truthy|stable_sort|cmp_nan_equal|sort_stable|hypot_n)\b|(?<![.\w])or\(")
 
 # Not computing crates: the interface works in pixels; the vendored code is its authors'; the base holds the rule.
 LEFT_OUT = (

@@ -701,7 +701,7 @@ fn zigzags(first: &[Stroke], second: &[Stroke], least: f64) -> Vec<Shape> {
             .iter()
             .filter_map(|o| nearest_on(o, p))
             .min_by(|a, b| {
-                kentos_num::js_cmp(hypot(a.x - p.x, a.y - p.y), hypot(b.x - p.x, b.y - p.y))
+                kentos_num::cmp_nan_equal(hypot(a.x - p.x, a.y - p.y), hypot(b.x - p.x, b.y - p.y))
             })
     };
     let mut out = Vec::new();

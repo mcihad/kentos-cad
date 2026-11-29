@@ -19,7 +19,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use kentos_geometry_core::api::json::{FromJson, Json};
-use kentos_num::{given, given_or, hypot, maximum, minimum, round_half_up, stable_sort};
+use kentos_num::{given, given_or, hypot, maximum, minimum, round_half_up, sort_stable};
 use kentos_style_core::js::number;
 use kentos_style_core::js::text::{is_space, slice, trim, utf16_len};
 
@@ -463,7 +463,7 @@ impl<'a> Importer<'a> {
                 hits.push((best, r.order, i));
             }
         }
-        stable_sort(&mut hits, &mut |a, b| {
+        sort_stable(&mut hits, &mut |a, b| {
             let d = a.0 - b.0;
             let v = if d != 0.0 && !d.is_nan() {
                 d
@@ -1642,7 +1642,7 @@ pub fn color_usage(shapes: &[Obj]) -> Result<Vec<ColorUse>, String> {
             add(s.get("stroke"), 2.0 * (w + h) * s.num("strokeWidth"));
         }
     }
-    stable_sort(&mut uses, &mut |a, b| {
+    sort_stable(&mut uses, &mut |a, b| {
         let d = b.weight - a.weight;
         let v = if d != 0.0 && !d.is_nan() {
             d

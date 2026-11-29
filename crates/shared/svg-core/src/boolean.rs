@@ -28,7 +28,7 @@ use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::geom::overlay::{face_rings, overlay};
 use kentos_geometry_core::geom::region::{area_source, inside_area};
 use kentos_geometry_core::vec2::Vec2;
-use kentos_num::{PI, cos, given, js_cmp, maximum, minimum, sin, stable_sort, tan};
+use kentos_num::{PI, cmp_nan_equal, cos, given, maximum, minimum, sin, sort_stable, tan};
 
 use crate::bezier::{
     Cubic, bez, flatten_cubic, ring_signed_area, segment_count, segment_cubic, segment_is_line,
@@ -362,7 +362,7 @@ pub fn rings_cross(rings: &[Vec<Pt>]) -> bool {
             });
         }
     }
-    stable_sort(&mut segs, &mut |s, t| js_cmp(s.min_x - t.min_x, 0.0));
+    sort_stable(&mut segs, &mut |s, t| cmp_nan_equal(s.min_x - t.min_x, 0.0));
     let eps = 1e-9;
     for x in 0..segs.len() {
         let s = &segs[x];
@@ -455,8 +455,8 @@ pub fn region_source(input: &RegionInput, tr: &mut Tracer) -> Source {
         p.x >= r.bx.min_x && p.x <= r.bx.max_x && p.y >= r.bx.min_y && p.y <= r.bx.max_y
     };
     let mut faces: Vec<usize> = (0..rs.len()).filter(|&i| rs[i].area > 0.0).collect();
-    stable_sort(&mut faces, &mut |&a, &b| {
-        js_cmp(rs[a].area - rs[b].area, 0.0)
+    sort_stable(&mut faces, &mut |&a, &b| {
+        cmp_nan_equal(rs[a].area - rs[b].area, 0.0)
     });
     let groups: Vec<usize> = (0..rs.len()).filter(|&i| rs[i].area < 0.0).collect();
     let host: Vec<Option<usize>> = groups
@@ -1005,8 +1005,8 @@ pub fn split_at(sp: &SubPath, cuts_in: &[Cut]) -> Vec<SubPath> {
         })
         .filter(|c| sp.closed || c.seg < n)
         .collect();
-    stable_sort(&mut norm, &mut |a, b| {
-        a.seg.cmp(&b.seg).then(js_cmp(a.t - b.t, 0.0))
+    sort_stable(&mut norm, &mut |a, b| {
+        a.seg.cmp(&b.seg).then(cmp_nan_equal(a.t - b.t, 0.0))
     });
     let mut cuts: Vec<Cut> = Vec::new();
     for c in norm {

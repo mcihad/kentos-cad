@@ -18,7 +18,7 @@ use crate::ops::geoprocess::clip::within;
 use crate::ops::geoprocess::{Class, Place, Region, boundary_edges, intersect_all, subtract_all};
 use crate::store::rtree::{Nearer, NearestQueue, PackedTree};
 use crate::vec2::Vec2;
-use kentos_num::{js_cmp, stable_sort};
+use kentos_num::{cmp_nan_equal, sort_stable};
 
 /// A region the rules measure: its area, perimeter and centroid.
 #[derive(Clone)]
@@ -152,7 +152,7 @@ pub(super) fn shared_length(boundary: &[Edge], other: &[Edge], vertices: &[Vec2]
                 cuts.push(q.t);
             }
         }
-        stable_sort(&mut cuts, &mut |a, b| a.total_cmp(b));
+        sort_stable(&mut cuts, &mut |a, b| a.total_cmp(b));
         let l = edge_len(e);
         for w in cuts.windows(2) {
             if w[1] - w[0] <= 1e-15 {
@@ -215,7 +215,7 @@ fn neighbours(
             found.push((k, shared));
         }
     }
-    stable_sort(&mut found, &mut |a, b| js_cmp(b.1 - a.1, 0.0));
+    sort_stable(&mut found, &mut |a, b| cmp_nan_equal(b.1 - a.1, 0.0));
     found.into_iter().map(|(k, _)| k).collect()
 }
 
@@ -266,12 +266,12 @@ pub(super) fn gap_pieces(taken: &[Taken], idx: &[usize], t: f64) -> Vec<Piece> {
             .collect(),
         t,
     );
-    stable_sort(&mut pieces, &mut |p, q| {
-        let by_y = js_cmp(q.c.y - p.c.y, 0.0);
+    sort_stable(&mut pieces, &mut |p, q| {
+        let by_y = cmp_nan_equal(q.c.y - p.c.y, 0.0);
         if by_y != std::cmp::Ordering::Equal {
             by_y
         } else {
-            js_cmp(p.c.x - q.c.x, 0.0)
+            cmp_nan_equal(p.c.x - q.c.x, 0.0)
         }
     });
     pieces

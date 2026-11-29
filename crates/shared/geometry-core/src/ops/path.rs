@@ -15,7 +15,7 @@ use crate::geom::intersect::{Edge, closest_on_edge, intersect_edges, point_at};
 use crate::op;
 use crate::ops::edges::{edge_length, entity_edges};
 use crate::vec2::Vec2;
-use kentos_num::{atan2, given_or, hypot, js_cmp, maximum, minimum, sign, stable_sort};
+use kentos_num::{atan2, cmp_nan_equal, given_or, hypot, maximum, minimum, sign, sort_stable};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Path {
@@ -143,7 +143,7 @@ pub fn cuts_on(path: &Path, boundaries: &[Edge]) -> Vec<f64> {
         .map(|s| if path.closed { norm_s(path, s) } else { s })
         .filter(|&s| path.closed || (s > eps && s < path.length - eps))
         .collect();
-    stable_sort(&mut sorted, &mut |a, b| js_cmp(*a - *b, 0.0));
+    sort_stable(&mut sorted, &mut |a, b| cmp_nan_equal(*a - *b, 0.0));
     let mut kept = Vec::with_capacity(sorted.len());
     for (i, &s) in sorted.iter().enumerate() {
         if i == 0 || s - sorted[i - 1] > eps {

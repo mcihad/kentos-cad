@@ -7,7 +7,7 @@ use crate::geom::intersect::{circle_circle, line_line};
 use crate::op;
 use crate::vec2::Vec2;
 use crate::vec2::sub;
-use kentos_num::{PI, atan2, cos, hypot, js_cmp, sin, stable_sort};
+use kentos_num::{PI, atan2, cmp_nan_equal, cos, hypot, sin, sort_stable};
 
 fn unit(a: Vec2, b: Vec2) -> Option<Vec2> {
     let d = sub(b, a);
@@ -54,7 +54,7 @@ pub fn distance_intersection(a: Vec2, b: Vec2, d1: f64, d2: f64) -> Vec<Vec2> {
     }
     let mut pts = circle_circle(a, d1, b, d2);
     let ord = |p: &Vec2| side_offsets(a, b, *p).map_or(0.0, |o| o.ordinat);
-    stable_sort(&mut pts, &mut |p, q| js_cmp(ord(q) - ord(p), 0.0));
+    sort_stable(&mut pts, &mut |p, q| cmp_nan_equal(ord(q) - ord(p), 0.0));
     pts
 }
 

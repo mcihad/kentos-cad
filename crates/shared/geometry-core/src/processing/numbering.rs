@@ -13,7 +13,7 @@ use crate::geometry::signed_area;
 use crate::op;
 use crate::text::{Font, width_em};
 use crate::vec2::Vec2;
-use kentos_num::{given_or, hypot, js_cmp, maximum, stable_sort};
+use kentos_num::{cmp_nan_equal, given_or, hypot, maximum, sort_stable};
 
 /// Where a ring's numbering starts (`StartCorner`).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -259,11 +259,11 @@ pub fn number_corners(
             (i, score)
         })
         .collect();
-    stable_sort(&mut ordered, &mut |a, b| {
+    sort_stable(&mut ordered, &mut |a, b| {
         if first {
             a.0.cmp(&b.0)
         } else {
-            js_cmp(b.1, a.1)
+            cmp_nan_equal(b.1, a.1)
         }
     });
     let mut out = Vec::new();

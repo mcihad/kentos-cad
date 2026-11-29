@@ -1,5 +1,7 @@
-//! What is left of the helpers the geometry core was ported from TypeScript with (docs/adr/9403 §1): each still
-//! waits for a rule of its own. A comparison that calls a NaN equal, a number taken as "given" when it is neither
+//! The rules the geometry core was ported from TypeScript with (docs/adr/9403 §1), under their own names now
+//! (plan/bakim.md BK-88): a comparison that calls a NaN equal ([`cmp_nan_equal`]), a stable sort that bears such a
+//! comparison ([`sort_stable`]; Rust's own sort may panic on a comparison that is no total order), and a length of
+//! many parts by a scaled sum ([`hypot_n`]). Their behaviour is the port's. A comparison that calls a NaN equal, a number taken as "given" when it is neither
 //! zero nor NaN (now [`crate::given`]), a sort that bears such a comparison, and a length of many parts by a scaled sum. They are here so
 //! that one crate holds every number rule; a new use is not written (`make guard` counts them).
 
@@ -7,7 +9,7 @@ use std::cmp::Ordering;
 
 /// The length of a vector of any number of parts: every part divided by the largest, the squares summed with
 /// Kahan compensation, then scaled back (the port's form; two parts go to [`crate::hypot`], which is correctly rounded).
-pub fn js_hypot_n(xs: &[f64]) -> f64 {
+pub fn hypot_n(xs: &[f64]) -> f64 {
     let mut max = 0.0_f64;
     let mut nan = false;
     for &x in xs {
@@ -41,13 +43,13 @@ pub fn js_hypot_n(xs: &[f64]) -> f64 {
 
 /// The ordering a JavaScript comparator `(a, b) => a − b` gives: NaN compares
 /// equal, so a stable sort keeps such items in place.
-pub fn js_cmp(a: f64, b: f64) -> Ordering {
+pub fn cmp_nan_equal(a: f64, b: f64) -> Ordering {
     a.partial_cmp(&b).unwrap_or(Ordering::Equal)
 }
 
 /// A stable sort, as JavaScript's `Array.prototype.sort` is: merge sort
 /// with a buffer. One copy of the code per element type, not per comparator.
-pub fn stable_sort<T: Clone>(v: &mut [T], cmp: &mut dyn FnMut(&T, &T) -> Ordering) {
+pub fn sort_stable<T: Clone>(v: &mut [T], cmp: &mut dyn FnMut(&T, &T) -> Ordering) {
     if v.len() < 2 {
         return;
     }
@@ -109,21 +111,21 @@ mod tests {
         let mut v: Vec<(i32, usize)> = (0..200).map(|i: i32| (i * 7919 % 13, i as usize)).collect();
         let mut want = v.clone();
         want.sort_by_key(|p| p.0); // std's stable sort
-        stable_sort(&mut v, &mut |a, b| a.0.cmp(&b.0));
+        sort_stable(&mut v, &mut |a, b| a.0.cmp(&b.0));
         assert_eq!(v, want);
         let mut f = vec![3.0, f64::NAN, 1.0, 2.0];
-        stable_sort(&mut f, &mut |a, b| js_cmp(*a, *b));
+        sort_stable(&mut f, &mut |a, b| cmp_nan_equal(*a, *b));
         assert_eq!(f.len(), 4);
     }
 
     #[test]
     fn the_sum_of_many_squares_is_scaled_and_compensated() {
-        assert_eq!(js_hypot_n(&[3.0, 4.0]), 5.0);
-        assert_eq!(js_hypot_n(&[2.0, 3.0, 6.0]), 7.0);
-        assert_eq!(js_hypot_n(&[0.0, -0.0]), 0.0);
-        assert_eq!(js_hypot_n(&[f64::NAN, f64::INFINITY]), f64::INFINITY);
-        assert!(js_hypot_n(&[f64::NAN, 1.0]).is_nan());
+        assert_eq!(hypot_n(&[3.0, 4.0]), 5.0);
+        assert_eq!(hypot_n(&[2.0, 3.0, 6.0]), 7.0);
+        assert_eq!(hypot_n(&[0.0, -0.0]), 0.0);
+        assert_eq!(hypot_n(&[f64::NAN, f64::INFINITY]), f64::INFINITY);
+        assert!(hypot_n(&[f64::NAN, 1.0]).is_nan());
         // Large coordinates do not overflow.
-        assert_eq!(js_hypot_n(&[1e300, 1e300]), 1e300 * 2f64.sqrt());
+        assert_eq!(hypot_n(&[1e300, 1e300]), 1e300 * 2f64.sqrt());
     }
 }

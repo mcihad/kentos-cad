@@ -7,7 +7,7 @@ use crate::geom::bulge::{bulge_arc, bulge_of_sweep, clean_bulge_path};
 use crate::geom::intersect::{circle_circle, line_circle_params, line_line};
 use crate::op;
 use crate::vec2::Vec2;
-use kentos_num::{atan2, given_or, hypot, js_cmp, maximum, minimum, stable_sort};
+use kentos_num::{atan2, cmp_nan_equal, given_or, hypot, maximum, minimum, sort_stable};
 
 /// Beyond this multiple of the offset distance a corner is bevelled, not mitred.
 const MITER_LIMIT: f64 = 4.0;
@@ -203,7 +203,7 @@ pub fn offset_bulge_path(pts: &[Vec2], bulges: &[f64], d: f64, closed: bool) -> 
         let corner = corners[k];
         let mut hits = support_hits(&p1, &p2);
         let dist = |u: &Vec2| hypot(u.x - corner.x, u.y - corner.y);
-        stable_sort(&mut hits, &mut |u, v| js_cmp(dist(u) - dist(v), 0.0));
+        sort_stable(&mut hits, &mut |u, v| cmp_nan_equal(dist(u) - dist(v), 0.0));
         match hits.first() {
             Some(&hit) if dist(&hit) <= MITER_LIMIT * d.abs() => {
                 pieces[k].b = hit;

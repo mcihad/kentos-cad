@@ -814,7 +814,7 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
     → `minimum_of`/`maximum_of`, `js_sign` → `sign` (tanımları `kentos-num`'da), `js_floor` → `f64::floor`
     (1 969 kullanım, 279 dosya).
   - [x] `jsmath` silindi: 446 dosya adları doğrudan `kentos_num`'dan alıyor (`log` → `ln`; π ve 2π de oradan).
-  - [ ] Taşımadan kalan beş yardımcı `kentos_num::port`'ta bekliyor (`js_cmp`, `truthy`/`or`, `stable_sort`,
+  - [x] Taşımadan kalan beş yardımcı `kentos_num::port`'ta bekliyor (`js_cmp`, `truthy`/`or`, `stable_sort`,
     `js_hypot_n`; bekçide sayılıyor): her biri kendi kuralıyla ya da açık koşulla değişecek (tek tek karar).
   - [x] `truthy`/`or` kuralının adını aldı (29 Kasım 2026): `kentos_num::given` (“ne 0, ne −0, ne NaN”) ve `given_or`;
     24 dosyada 48 çağrı, davranış aynı. Aynı adı taşıyan başka işlevler (ifade dilinin ve SVG çekirdeğinin JSON
@@ -822,6 +822,10 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
     (`js_cmp`, `stable_sort`, `js_hypot_n`) davranış kararı ister: `js_cmp` NaN'ı her şeye eşit sayar, bu bir tam
     sıralama değildir; Rust'ın `sort_by`'ı böyle bir karşılaştırıcıyla paniğe gidebilir, `total_cmp` ise −0 ile +0'ı
     ve NaN'ı ayırır.
+  - [x] Kalan üçü de kuralının adını aldı, davranış aynı (29 Kasım 2026): `cmp_nan_equal`, `sort_stable` (Rust'ın
+    sıralaması tam sıralama olmayan karşılaştırıcıda paniğe gidebildiği için kendi kararlı birleştirme sıralaması),
+    `hypot_n`; 73 ad. Bekçi yeni adları da sayar, sayı yalnız azalır; CLAUDE.md §14'ün satırı yeni adlarla. NaN'ın ve
+    −0'ın sıradaki yeri bir gün `total_cmp`'ye geçerse o ayrı bir davranış kararıdır.
   - [~] Yuvarlama: `js_round` kuralının adıyla tek tanım oldu (`kentos_num::round_half_up`: yarım +∞'a, kafesin
     kuralı; 201 kullanım, davranış aynı; `style`'daki ikinci kopya kalktı). Kalan: değer yuvarlayan yerlerin (döküm
     ADR 9403 §6: 46'sı ondalık basamağa yuvarlıyor) yarımı sıfırdan uzağa yuvarlayan kurala tek tek geçişi; her biri

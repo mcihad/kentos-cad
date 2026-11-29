@@ -12,7 +12,8 @@ use std::collections::HashMap;
 
 use kentos_geometry_core::api::json::{FromJson, Json, read_field};
 use kentos_num::{
-    PI, atan2, cos, given_or, hypot, js_cmp, maximum, minimum, round_half_up, sin, stable_sort,
+    PI, atan2, cmp_nan_equal, cos, given_or, hypot, maximum, minimum, round_half_up, sin,
+    sort_stable,
 };
 
 use crate::fit::fit_run;
@@ -276,7 +277,7 @@ pub fn nest_rings(rings: Vec<Ring>, min_area: f64) -> Nested {
             holes.push((r, -a));
         }
     }
-    stable_sort(&mut outers, &mut |p, q| js_cmp(p.a - q.a, 0.0));
+    sort_stable(&mut outers, &mut |p, q| cmp_nan_equal(p.a - q.a, 0.0));
     for (hr, ha) in holes {
         let p = hr[0];
         let owner = outers.iter_mut().find(|o| {
@@ -292,7 +293,7 @@ pub fn nest_rings(rings: Vec<Ring>, min_area: f64) -> Nested {
             None => removed += 1,
         }
     }
-    stable_sort(&mut outers, &mut |p, q| js_cmp(q.a - p.a, 0.0));
+    sort_stable(&mut outers, &mut |p, q| cmp_nan_equal(q.a - p.a, 0.0));
     Nested {
         shapes: outers.into_iter().map(|o| (o.r, o.holes)).collect(),
         removed,

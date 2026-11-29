@@ -24,7 +24,7 @@ use crate::geometry::signed_area;
 use crate::op;
 use crate::predicates::orient2d;
 use crate::vec2::Vec2;
-use kentos_num::{atan2, hypot, js_cmp, stable_sort};
+use kentos_num::{atan2, cmp_nan_equal, hypot, sort_stable};
 
 mod earcut;
 
@@ -70,8 +70,8 @@ fn clip_into(pts: &[Vec2], rings: &[Range<usize>], out: &mut Vec<u32>) {
             (h, m)
         })
         .collect();
-    stable_sort(&mut hs, &mut |a, b| {
-        js_cmp(pts[b.0[b.1]].x - pts[a.0[a.1]].x, 0.0)
+    sort_stable(&mut hs, &mut |a, b| {
+        cmp_nan_equal(pts[b.0[b.1]].x - pts[a.0[a.1]].x, 0.0)
     });
     for (h, m) in &hs {
         ring = bridge(pts, ring, h, *m);

@@ -15,7 +15,8 @@ use crate::geom::intersect::{
 };
 use crate::vec2::Vec2;
 use kentos_num::{
-    TAU, atan2, given_or, hypot, js_cmp, maximum, maximum_of, minimum, minimum_of, stable_sort,
+    TAU, atan2, cmp_nan_equal, given_or, hypot, maximum, maximum_of, minimum, minimum_of,
+    sort_stable,
 };
 
 /// Pieces of a cut object, or why it could not be cut.
@@ -123,7 +124,7 @@ fn offsets(e: &EllipseGeom, ts: Vec<f64>) -> Vec<f64> {
         .map(|t| norm_angle(t - e.t0))
         .filter(|&x| closed || (x > 1e-9 && x < sw - 1e-9))
         .collect();
-    stable_sort(&mut d, &mut |a, b| js_cmp(*a - *b, 0.0));
+    sort_stable(&mut d, &mut |a, b| cmp_nan_equal(*a - *b, 0.0));
     let mut out = Vec::with_capacity(d.len());
     for (i, &x) in d.iter().enumerate() {
         if i == 0 || x - d[i - 1] > 1e-9 {
@@ -350,7 +351,7 @@ fn line_cuts(e: &Construction, boundaries: &[Edge]) -> Vec<f64> {
     }
     let min = if e.ray { 1e-9 } else { f64::NEG_INFINITY };
     let mut out: Vec<f64> = out.into_iter().filter(|&t| t > min).collect();
-    stable_sort(&mut out, &mut |a, b| js_cmp(*a - *b, 0.0));
+    sort_stable(&mut out, &mut |a, b| cmp_nan_equal(*a - *b, 0.0));
     out
 }
 

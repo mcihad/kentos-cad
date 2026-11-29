@@ -5,7 +5,7 @@
 use crate::api::Op;
 use crate::op;
 use crate::vec2::Vec2;
-use kentos_num::{PI, cos, js_cmp, maximum, minimum, sin, stable_sort};
+use kentos_num::{PI, cmp_nan_equal, cos, maximum, minimum, sin, sort_stable};
 
 /// Upper bound on generated hatch lines; beyond this the spacing is unusable anyway.
 pub const MAX_HATCH_LINES: f64 = 20_000.0;
@@ -80,7 +80,7 @@ pub fn hatch_lines(ring: &[Vec2], angle_deg: f64, spacing: f64, holes: &[Vec<Vec
                 j = i;
             }
         }
-        stable_sort(&mut xs, &mut |p, q| js_cmp(*p - *q, 0.0));
+        sort_stable(&mut xs, &mut |p, q| cmp_nan_equal(*p - *q, 0.0));
         let mut i = 0;
         while i + 1 < xs.len() {
             if xs[i + 1] - xs[i] > 1e-9 {

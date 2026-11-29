@@ -20,7 +20,7 @@ use std::sync::Arc;
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::geometry::signed_area;
 use kentos_geometry_core::triangulate::fill_into;
-use kentos_num::{atan2, cos, hypot, js_cmp, maximum, round_half_up, sin, stable_sort};
+use kentos_num::{atan2, cmp_nan_equal, cos, hypot, maximum, round_half_up, sin, sort_stable};
 
 use super::prim::{EffectSpec, FillPaint, Look, MarkerStyle, Sink, StrokeStyle, group_key, num};
 use super::resolve::Scale;
@@ -680,12 +680,12 @@ impl BatchSink {
     pub fn finish(mut self) -> Batches {
         self.triangulate();
         let mut order: Vec<usize> = (0..self.entries.len()).collect();
-        stable_sort(&mut order, &mut |&a, &b| {
+        sort_stable(&mut order, &mut |&a, &b| {
             let (a, b) = (&self.entries[a], &self.entries[b]);
             // An effect group's batches stay together (docs/adr/0226 §2); 0 is none.
             a.band
                 .cmp(&b.band)
-                .then(js_cmp(a.level, b.level))
+                .then(cmp_nan_equal(a.level, b.level))
                 .then(a.group.cmp(&b.group))
                 .then(a.kind.cmp(&b.kind))
                 .then(a.order.cmp(&b.order))

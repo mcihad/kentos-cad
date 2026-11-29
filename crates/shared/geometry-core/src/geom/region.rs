@@ -9,7 +9,7 @@ use crate::geom::intersect::{Edge, closest_on_edge};
 use crate::geom::overlay::{FaceRing, face_rings, overlay};
 use crate::op;
 use crate::vec2::Vec2;
-use kentos_num::{js_cmp, stable_sort};
+use kentos_num::{cmp_nan_equal, sort_stable};
 
 pub fn ring_area(r: &Ring) -> f64 {
     bulge_ring_area(&r.pts, r.bulges.as_deref())
@@ -148,8 +148,8 @@ impl FaceIndex {
     pub fn new(lines: &[Source]) -> FaceIndex {
         let rings = face_rings(lines);
         let mut outers: Vec<usize> = (0..rings.len()).filter(|&i| rings[i].area > 0.0).collect();
-        stable_sort(&mut outers, &mut |&a, &b| {
-            js_cmp(rings[a].area - rings[b].area, 0.0)
+        sort_stable(&mut outers, &mut |&a, &b| {
+            cmp_nan_equal(rings[a].area - rings[b].area, 0.0)
         });
         let groups: Vec<usize> = (0..rings.len()).filter(|&i| rings[i].area < 0.0).collect();
         let hosts = groups

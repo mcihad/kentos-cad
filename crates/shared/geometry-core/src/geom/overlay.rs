@@ -18,7 +18,9 @@ use crate::geom::region::{orient_ring, ring_area, ring_edges};
 use crate::geometry::Bounds;
 use crate::predicates::orientation;
 use crate::vec2::Vec2;
-use kentos_num::{PI, TAU, atan2, given_or, hypot, js_cmp, maximum, minimum, sin, stable_sort};
+use kentos_num::{
+    PI, TAU, atan2, cmp_nan_equal, given_or, hypot, maximum, minimum, sin, sort_stable,
+};
 
 // ── Rings ─────────────────────────────────────────────────────────────
 
@@ -424,7 +426,7 @@ fn assemble(local: Vec<LocalRing>) -> Vec<Area> {
         .into_iter()
         .filter(|r| r.area != 0.0)
         .partition(|r| r.area > 0.0);
-    stable_sort(&mut outers, &mut |a, b| js_cmp(a.area - b.area, 0.0));
+    sort_stable(&mut outers, &mut |a, b| cmp_nan_equal(a.area - b.area, 0.0));
     let mut parts: Vec<Area> = outers
         .iter()
         .map(|o| Area {
@@ -868,7 +870,9 @@ pub fn adjoin_faces(neighbours: &[Source], path: &Source) -> Vec<Area> {
     };
     let probes: Vec<Vec2> = (0..walks.len()).map(probe).collect();
     let mut faces: Vec<usize> = (0..walks.len()).filter(|&w| is_face[w]).collect();
-    stable_sort(&mut faces, &mut |&a, &b| js_cmp(sizes[a] - sizes[b], 0.0));
+    sort_stable(&mut faces, &mut |&a, &b| {
+        cmp_nan_equal(sizes[a] - sizes[b], 0.0)
+    });
     let boxes: Vec<Bounds> = edges.iter().map(|list| edges_box(list)).collect();
     let face_of: Vec<Option<usize>> = (0..walks.len())
         .map(|w| {

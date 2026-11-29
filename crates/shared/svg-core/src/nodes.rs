@@ -6,7 +6,9 @@
 //! and distributing nodes. A node is addressed by its sub-path and index;
 //! every function returns new sub-paths and leaves its input alone.
 
-use kentos_num::{PI, acos, given_or, hypot, js_cmp, maximum, minimum, sin, stable_sort, tan};
+use kentos_num::{
+    PI, acos, cmp_nan_equal, given_or, hypot, maximum, minimum, sin, sort_stable, tan,
+};
 
 use crate::bezier::{
     Cubic, bez, bez_tangent, param_at_distance, segment_count, segment_cubic, segment_is_line,
@@ -264,7 +266,7 @@ pub fn insert_mid_nodes(subs: &[SubPath], refs: &[NodeRef]) -> (Vec<SubPath>, Ve
     let mut out = subs.to_vec();
     let mut added: Vec<(usize, Vec<usize>)> = Vec::new();
     // From the last segment back, so earlier indices stay valid.
-    stable_sort(&mut segs, &mut |a, b| b.0.cmp(&a.0).then(b.1.cmp(&a.1)));
+    sort_stable(&mut segs, &mut |a, b| b.0.cmp(&a.0).then(b.1.cmp(&a.1)));
     for (s, i) in segs {
         let sp = &mut out[s];
         let b_idx = (i + 1) % sp.nodes.len();
@@ -606,7 +608,7 @@ fn split_open(sp: &SubPath, points: &[f64]) -> Vec<SubPath> {
         }
     }
     cuts.retain(|&i| i > 0.0 && i < last);
-    stable_sort(&mut cuts, &mut |a, b| js_cmp(*a - *b, 0.0));
+    sort_stable(&mut cuts, &mut |a, b| cmp_nan_equal(*a - *b, 0.0));
     if cuts.is_empty() {
         return vec![sp.clone()];
     }
@@ -793,7 +795,7 @@ pub fn corner_nodes(subs: &[SubPath], refs: &[NodeRef], fillet: bool, size: f64)
             }
         }
         // From the last node back, so earlier indices stay valid.
-        stable_sort(&mut unique, &mut |a, b| js_cmp(*b - *a, 0.0));
+        sort_stable(&mut unique, &mut |a, b| cmp_nan_equal(*b - *a, 0.0));
         for i in unique {
             let Some(sp) = at(s).and_then(|k| out.get_mut(k)) else {
                 continue;
@@ -1027,8 +1029,8 @@ pub fn distribute_nodes(subs: &[SubPath], refs: &[NodeRef], axis: &str) -> Vec<S
     let value = |out: &[SubPath], (s, i): (usize, usize)| axis_of(&out[s].nodes[i], axis);
     {
         let snapshot = out.clone();
-        stable_sort(&mut list, &mut |a, b| {
-            js_cmp(value(&snapshot, *a) - value(&snapshot, *b), 0.0)
+        sort_stable(&mut list, &mut |a, b| {
+            cmp_nan_equal(value(&snapshot, *a) - value(&snapshot, *b), 0.0)
         });
     }
     let lo = value(&out, list[0]);
