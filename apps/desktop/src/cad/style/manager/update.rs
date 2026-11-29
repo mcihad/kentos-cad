@@ -35,7 +35,7 @@ impl App {
         // The program's own library: KentOS Mimari's without MPYY (module_surfaces.rs).
         self.styles.manager =
             Some(Manager::new(&self.styles.library, pick, select).hiding(self.library_hidden()));
-        self.dialog = Some(Dialog::StyleManager);
+        self.show(&crate::style::manager::STYLE_MANAGER);
         iced::widget::operation::focus(SEARCH)
     }
 
@@ -48,9 +48,9 @@ impl App {
             .and_then(|m| m.pick.as_ref().map(|p| p.target.clone()));
         self.styles.manager = None;
         self.dialog = match target {
-            Some(PickTarget::Slot(..)) if self.styles.layer_style.is_some() => {
-                Some(Dialog::LayerStyle)
-            }
+            Some(PickTarget::Slot(..)) if self.styles.layer_style.is_some() => Some(Dialog::Own(
+                crate::dialogs::Shown(&crate::style::layer_style::LAYER_STYLE),
+            )),
             // Şablon düzenleyici comes back as it was (template_editor.rs).
             Some(PickTarget::Template) if self.template_work.template_editor.is_some() => Some(
                 Dialog::TemplateWork(crate::template_work::TemplateDialogKind::TemplateEditor),
@@ -69,7 +69,7 @@ impl App {
             return;
         };
         if m.deleting.take().is_some() || m.renaming.take().is_some() {
-            self.dialog = Some(Dialog::StyleManager);
+            self.show(&crate::style::manager::STYLE_MANAGER);
             return;
         }
         self.commit_fields();

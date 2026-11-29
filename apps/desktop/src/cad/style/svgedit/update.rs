@@ -123,17 +123,25 @@ impl App {
             ed.status(text, warn);
         }
         self.styles.svg_editor = Some(ed);
-        self.dialog = Some(Dialog::SvgEditor);
+        self.show(&crate::style::svgedit::SVG_EDITOR);
     }
 
     /// The window goes; the one under it comes back when it is still there.
     fn close_svg_editor(&mut self) {
         let under = self.styles.svg_editor.take().and_then(|e| e.under);
-        self.dialog = under.filter(|d| match d {
-            Dialog::StyleManager => self.styles.manager.is_some(),
-            Dialog::SymbolDesigner => self.styles.designer.is_some(),
-            Dialog::LayerStyle => self.styles.layer_style.is_some(),
-            _ => true,
+        self.dialog = under.filter(|d| {
+            let is = |w: &'static dyn crate::dialogs::DialogWindow| {
+                *d == Dialog::Own(crate::dialogs::Shown(w))
+            };
+            if is(&crate::style::manager::STYLE_MANAGER) {
+                self.styles.manager.is_some()
+            } else if is(&crate::style::designer::SYMBOL_DESIGNER) {
+                self.styles.designer.is_some()
+            } else if is(&crate::style::layer_style::LAYER_STYLE) {
+                self.styles.layer_style.is_some()
+            } else {
+                true
+            }
         });
     }
 
@@ -145,12 +153,12 @@ impl App {
             return;
         };
         if ed.question.take().is_some() || ed.files.dialog.take().is_some() {
-            self.dialog = Some(Dialog::SvgEditor);
+            self.show(&crate::style::svgedit::SVG_EDITOR);
             return;
         }
         if ed.dirty() && ed.savable() {
             ed.question = Some(Question::Close);
-            self.dialog = Some(Dialog::SvgEditor);
+            self.show(&crate::style::svgedit::SVG_EDITOR);
             return;
         }
         self.close_svg_editor();

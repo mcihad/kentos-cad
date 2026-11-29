@@ -22,8 +22,14 @@ use kentos_native_style::legend::{
 use kentos_native_style::library::StyleLibrary;
 use serde_json::Value;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::command_rows::{CommandRow, command_row};
+
+/// The window as the shell knows it (dialogs.rs).
+pub static LEGEND: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("legend", "Legend", App::legend_view).closing(|app| {
+        app.styles.legend = None;
+    });
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[command_row!("style.legend", |app, _id| app
@@ -196,7 +202,7 @@ impl App {
             return;
         }
         self.styles.legend = Some(LegendWindow::default());
-        self.dialog = Some(Dialog::Legend);
+        self.show(&LEGEND);
     }
 
     pub(crate) fn legend_event(&mut self, event: Event) -> Task<Message> {

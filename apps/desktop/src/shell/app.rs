@@ -193,16 +193,6 @@ pub enum Dialog {
     Project,
     /// Başlangıç (start.rs).
     Start,
-    /// Katman stili (style/layer_style/); the window is `App::styles.layer_style`.
-    LayerStyle,
-    /// Stil yöneticisi (style/manager/); the window is `App::styles.manager`.
-    StyleManager,
-    /// Lejant (style/legend/); the window is `App::styles.legend`.
-    Legend,
-    /// Sembol tasarımcısı (style/designer/); the window is `App::styles.designer`.
-    SymbolDesigner,
-    /// SVG çizim düzenleyicisi (style/svgedit/); the window is `App::styles.svg_editor`.
-    SvgEditor,
     /// Katmanlar → Sil on a layer or group with objects (layering.rs); the
     /// node is `App::removing_layer`.
     RemoveLayer,

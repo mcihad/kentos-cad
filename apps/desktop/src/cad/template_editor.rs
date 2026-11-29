@@ -1234,7 +1234,12 @@ mod tests {
         let mut app = app();
         let _ = app.update(Message::Run("template.new"));
         send(&mut app, Event::PickSymbol);
-        assert_eq!(app.dialog, Some(Dialog::StyleManager));
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(
+                &crate::style::manager::STYLE_MANAGER
+            )))
+        );
         app.template_symbol_picked(Some("temel.alan.kenar-ici".into()));
         assert_eq!(
             app.dialog,

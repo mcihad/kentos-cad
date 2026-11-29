@@ -41,6 +41,14 @@ use crate::app::{Dialog, Message};
 use crate::style::layer_style::SetAt;
 use crate::style::thumbs::Thumbs;
 
+/// The window as the shell knows it (dialogs.rs).
+pub static SYMBOL_DESIGNER: crate::dialogs::Plain = crate::dialogs::Plain::shown(
+    "symbol_designer",
+    "SymbolDesigner",
+    crate::app::App::designer_view,
+)
+.closing(|app| app.designer_close_request());
+
 pub(crate) use update::{Opening, focused};
 
 /// Steps the designer's undo keeps.

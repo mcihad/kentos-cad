@@ -50,8 +50,20 @@ use kentos_native_style::simple::symbols_of_layer_style;
 use kentos_native_style::tally::{RuleCount, drawable, rule_counts};
 use serde_json::Value;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::command_rows::{CommandRow, command_row};
+
+/// The window as the shell knows it (dialogs.rs).
+pub static LAYER_STYLE: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("layer_style", "LayerStyle", App::layer_style_view)
+        .titled(|app| app.layer_style_title())
+        .answered(App::layer_style_control)
+        // With changes not applied, Katman stili asks first; the window stays.
+        .closing(|app| {
+            if !app.layer_style_may_close() {
+                app.show(&LAYER_STYLE);
+            }
+        });
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[command_row!("style.layerStyle", |app, _id| app
@@ -1638,7 +1650,7 @@ impl App {
                 window.thematic = self.shows_thematic_renderers();
                 window.labels = self.shows_layer_entry(crate::layer_entries::LayerEntry::Labels);
                 self.styles.layer_style = Some(window);
-                self.dialog = Some(Dialog::LayerStyle);
+                self.show(&LAYER_STYLE);
             }
             Err(why) => self.warn(why),
         }

@@ -38,7 +38,12 @@ fn opens_for_a_layer_and_not_for_a_group() {
         last_said(&app)
     );
     ls(&mut app, Event::Open(Some("parsel".into())));
-    assert_eq!(app.dialog, Some(Dialog::LayerStyle));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::layer_style::LAYER_STYLE
+        )))
+    );
     let w = window(&app);
     assert_eq!(w.kind, Kind::Simple);
     // The attribute most objects have is the first guess for categories.
@@ -278,7 +283,12 @@ fn the_command_opens_the_active_layer_s_window() {
     let mut app = app_with_drawing();
     assert!(app.available("style.layerStyle"));
     let _ = app.update(Message::Run("style.layerStyle"));
-    assert_eq!(app.dialog, Some(Dialog::LayerStyle));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::layer_style::LAYER_STYLE
+        )))
+    );
     let active = app
         .document
         .as_ref()
@@ -303,13 +313,23 @@ fn closing_with_changes_not_applied_asks_first() {
     ls(&mut app, Event::Kind(Kind::Single));
     ls(&mut app, Event::Close);
     assert!(window(&app).asking, "Vazgeç asks");
-    assert_eq!(app.dialog, Some(Dialog::LayerStyle));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::layer_style::LAYER_STYLE
+        )))
+    );
     // Asked, the kinds stay, and Esc answers “stay”.
     ls(&mut app, Event::Step(true));
     assert_eq!(window(&app).kind, Kind::Single);
     app.close_dialog();
     assert!(!window(&app).asking);
-    assert_eq!(app.dialog, Some(Dialog::LayerStyle));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::layer_style::LAYER_STYLE
+        )))
+    );
     // Uygulamadan kapat drops the draft.
     ls(&mut app, Event::Close);
     ls(&mut app, Event::Discard);
@@ -367,7 +387,12 @@ fn an_expression_is_written_with_the_builder() {
     )));
     assert!(app.gis.builder.is_none());
     assert_eq!(window(&app).categorized.expr, "büyük(Ada)");
-    assert_eq!(app.dialog, Some(Dialog::LayerStyle));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::layer_style::LAYER_STYLE
+        )))
+    );
     // A rule's condition, behind its ƒ.
     ls(&mut app, Event::Kind(Kind::Rules));
     ls(&mut app, Event::OpenBuilder(Field::Rule(vec![0])));

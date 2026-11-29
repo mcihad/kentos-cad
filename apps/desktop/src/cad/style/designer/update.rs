@@ -55,7 +55,7 @@ impl App {
         };
         let target = Target::Library { id: o.id, source };
         self.styles.designer = Some(Designer::new(target, draft, self.dialog));
-        self.dialog = Some(Dialog::SymbolDesigner);
+        self.show(&crate::style::designer::SYMBOL_DESIGNER);
     }
 
     /// The designer on a symbol of a layer style's slot: Uygula hands it back.
@@ -73,16 +73,23 @@ impl App {
         };
         let target = Target::Slot { at, class, title };
         self.styles.designer = Some(Designer::new(target, draft, self.dialog));
-        self.dialog = Some(Dialog::SymbolDesigner);
+        self.show(&crate::style::designer::SYMBOL_DESIGNER);
     }
 
     /// The window goes; the one under it comes back when it is still there.
     fn close_designer(&mut self) {
         let under = self.styles.designer.take().and_then(|d| d.under);
-        self.dialog = under.filter(|d| match d {
-            Dialog::StyleManager => self.styles.manager.is_some(),
-            Dialog::LayerStyle => self.styles.layer_style.is_some(),
-            _ => true,
+        self.dialog = under.filter(|d| {
+            let is = |w: &'static dyn crate::dialogs::DialogWindow| {
+                *d == Dialog::Own(crate::dialogs::Shown(w))
+            };
+            if is(&crate::style::manager::STYLE_MANAGER) {
+                self.styles.manager.is_some()
+            } else if is(&crate::style::layer_style::LAYER_STYLE) {
+                self.styles.layer_style.is_some()
+            } else {
+                true
+            }
         });
     }
 
@@ -95,12 +102,12 @@ impl App {
         };
         if d.asking {
             d.asking = false;
-            self.dialog = Some(Dialog::SymbolDesigner);
+            self.show(&crate::style::designer::SYMBOL_DESIGNER);
             return;
         }
         if d.dirty() {
             d.asking = true;
-            self.dialog = Some(Dialog::SymbolDesigner);
+            self.show(&crate::style::designer::SYMBOL_DESIGNER);
             return;
         }
         self.close_designer();

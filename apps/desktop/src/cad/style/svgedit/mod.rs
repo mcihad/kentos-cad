@@ -55,6 +55,11 @@ use std::sync::Arc;
 
 use crate::app::Message;
 
+/// The window as the shell knows it (dialogs.rs).
+pub static SVG_EDITOR: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("svg_editor", "SvgEditor", crate::app::App::svgedit_view)
+        .closing(|app| app.svgedit_close_request());
+
 pub use doc::Drawing;
 #[cfg(test)]
 pub(crate) use icons::known as known_icon;

@@ -47,7 +47,12 @@ fn open(name: &str) -> (App, std::path::PathBuf) {
     let dir = scratch(name);
     assert_eq!(app.styles.open_user_library(&dir), None);
     let _ = app.update(Message::Run("style.svgEditor"));
-    assert_eq!(app.dialog, Some(Dialog::SvgEditor));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::svgedit::SVG_EDITOR
+        )))
+    );
     send(&mut app, Event::Stage(Input::Resized(600.0, 500.0)));
     (app, dir)
 }
@@ -227,7 +232,12 @@ fn shapes_are_picked_moved_scaled_and_turned_with_the_pointer() {
         None,
     );
     assert!(!ed(&app).doc.shape(&id).expect("the shape").is("rotate"));
-    assert_eq!(app.dialog, Some(Dialog::SvgEditor));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::svgedit::SVG_EDITOR
+        )))
+    );
 }
 
 #[test]
@@ -512,7 +522,12 @@ fn closing_with_changes_asks_and_the_answer_is_kept() {
     }
     send(&mut app, Event::Close);
     assert!(matches!(ed(&app).question, Some(Question::Close)));
-    assert_eq!(app.dialog, Some(Dialog::SvgEditor));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::svgedit::SVG_EDITOR
+        )))
+    );
     send(&mut app, Event::SaveAndClose);
     assert!(app.styles.svg_editor.is_none());
     assert_eq!(app.dialog, None);
@@ -798,8 +813,18 @@ fn stil_yoneticisi_and_the_designer_open_the_editor_and_get_its_drawing() {
     let _ = app.update(Message::StyleManager(Box::new(
         crate::style::manager::Event::NewDrawing,
     )));
-    assert_eq!(app.dialog, Some(Dialog::SvgEditor));
-    assert_eq!(ed(&app).under, Some(Dialog::StyleManager));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::svgedit::SVG_EDITOR
+        )))
+    );
+    assert_eq!(
+        ed(&app).under,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::manager::STYLE_MANAGER
+        )))
+    );
     {
         let e = ed_mut(&mut app);
         e.set_tool(ToolId::Rect);
@@ -809,7 +834,9 @@ fn stil_yoneticisi_and_the_designer_open_the_editor_and_get_its_drawing() {
     send(&mut app, Event::Save);
     assert_eq!(
         app.dialog,
-        Some(Dialog::StyleManager),
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::manager::STYLE_MANAGER
+        ))),
         "back to the manager"
     );
     let id = app
@@ -832,14 +859,24 @@ fn stil_yoneticisi_and_the_designer_open_the_editor_and_get_its_drawing() {
     let _ = app.update(Message::Designer(Box::new(
         crate::style::designer::Event::DrawSvg("asset".into(), None),
     )));
-    assert_eq!(app.dialog, Some(Dialog::SvgEditor));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::svgedit::SVG_EDITOR
+        )))
+    );
     {
         let e = ed_mut(&mut app);
         e.set_tool(ToolId::Ellipse);
         e.place([20.0, 20.0], [80.0, 80.0], false);
     }
     send(&mut app, Event::Save);
-    assert_eq!(app.dialog, Some(Dialog::SymbolDesigner));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::designer::SYMBOL_DESIGNER
+        )))
+    );
     let d = app.styles.designer.as_ref().expect("the designer");
     let layer =
         kentos_native_style::designer::layer_at(&d.draft.symbol, d.selected).expect("the layer");

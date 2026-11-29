@@ -81,7 +81,12 @@ fn with_manager(name: &str) -> (App, std::path::PathBuf) {
 fn a_new_symbol_is_made_saved_and_shown_in_the_manager() {
     let (mut app, dir) = with_manager("yeni");
     sm(&mut app, ManagerEvent::NewSymbol("fill"));
-    assert_eq!(app.dialog, Some(Dialog::SymbolDesigner));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::designer::SYMBOL_DESIGNER
+        )))
+    );
     let d = designer(&app);
     assert_eq!(d.draft.name, "Yeni alan sembolü");
     assert_eq!(d.draft.path, vec!["Sembollerim".to_owned()]);
@@ -90,7 +95,12 @@ fn a_new_symbol_is_made_saved_and_shown_in_the_manager() {
     assert_eq!(d.sample, Geometry::Area);
     // Unchanged, Vazgeç closes without a question, back to the manager.
     de(&mut app, Event::Close);
-    assert_eq!(app.dialog, Some(Dialog::StyleManager));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::manager::STYLE_MANAGER
+        )))
+    );
     assert!(app.styles.designer.is_none());
 
     sm(&mut app, ManagerEvent::NewSymbol("fill"));
@@ -106,7 +116,12 @@ fn a_new_symbol_is_made_saved_and_shown_in_the_manager() {
     // Kaydet writes the symbol, closes the window and says where it went.
     de(&mut app, Event::Save);
     assert!(app.styles.designer.is_none(), "Kaydet closes the designer");
-    assert_eq!(app.dialog, Some(Dialog::StyleManager));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::manager::STYLE_MANAGER
+        )))
+    );
     let notice = app
         .toasts
         .iter()
@@ -153,7 +168,12 @@ fn a_new_symbol_is_made_saved_and_shown_in_the_manager() {
             .map(Vec::len),
         Some(4)
     );
-    assert_eq!(app.dialog, Some(Dialog::StyleManager));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::manager::STYLE_MANAGER
+        )))
+    );
 }
 
 #[test]
@@ -290,7 +310,12 @@ fn a_system_symbol_is_copied_and_the_copy_opens() {
     let (mut app, _dir) = with_manager("kopya");
     sm(&mut app, ManagerEvent::Press(DOUBLE.into()));
     sm(&mut app, ManagerEvent::Edit(DOUBLE.into()));
-    assert_eq!(app.dialog, Some(Dialog::SymbolDesigner));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::designer::SYMBOL_DESIGNER
+        )))
+    );
     let Target::Library {
         id: Some(id),
         source: Source::User,
@@ -316,16 +341,31 @@ fn closing_with_changes_asks_first() {
     de(&mut app, Event::Add("text", None));
     // Esc asks; Esc again answers “stay”.
     app.close_dialog();
-    assert_eq!(app.dialog, Some(Dialog::SymbolDesigner));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::designer::SYMBOL_DESIGNER
+        )))
+    );
     assert!(designer(&app).asking);
     app.close_dialog();
     assert!(!designer(&app).asking);
-    assert_eq!(app.dialog, Some(Dialog::SymbolDesigner));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::designer::SYMBOL_DESIGNER
+        )))
+    );
     // Kaydetmeden kapat.
     de(&mut app, Event::Close);
     de(&mut app, Event::Discard);
     assert!(app.styles.designer.is_none());
-    assert_eq!(app.dialog, Some(Dialog::StyleManager));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::manager::STYLE_MANAGER
+        )))
+    );
     let before = app.styles.library.items(Some(Source::User)).len();
     // Kaydet ve kapat.
     sm(&mut app, ManagerEvent::NewSymbol("marker"));
@@ -375,12 +415,22 @@ fn a_layer_style_s_symbol_is_handed_back_with_uygula() {
         "Tek sembol (alan)".into(),
         start,
     )));
-    assert_eq!(app.dialog, Some(Dialog::SymbolDesigner));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::designer::SYMBOL_DESIGNER
+        )))
+    );
     assert_eq!(designer(&app).title(), "Tek sembol (alan): alan sembolü");
     de(&mut app, Event::Add("hatchFill", None));
     de(&mut app, Event::Save);
     assert!(app.styles.designer.is_none());
-    assert_eq!(app.dialog, Some(Dialog::LayerStyle));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::layer_style::LAYER_STYLE
+        )))
+    );
     let window = app.styles.layer_style.as_ref().expect("open");
     let got = window
         .single
@@ -578,7 +628,12 @@ fn ctrl_z_and_ctrl_y_undo_and_redo_in_the_designer() {
         "nothing more to redo"
     );
     // The drawing's own undo is not reached.
-    assert_eq!(app.dialog, Some(Dialog::SymbolDesigner));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::designer::SYMBOL_DESIGNER
+        )))
+    );
     // Esc asks about the changes rather than closing.
     press(
         &mut app,

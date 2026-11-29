@@ -156,7 +156,6 @@ impl App {
             },
             Dialog::Own(w) => w.0.title(self),
             Dialog::Project if self.asking_type() => crate::project::TYPE_TITLE.to_owned(),
-            Dialog::LayerStyle => self.layer_style_title(),
             other => format!("{other:?}"),
         })
     }
@@ -272,7 +271,6 @@ impl App {
                 )),
             },
             Some(Dialog::Project) if self.asking_type() => self.project_type_control(control),
-            Some(Dialog::LayerStyle) => self.layer_style_control(control),
             Some(other) => Err(format!("{other:?} penceresi izden yanıtlanamıyor")),
             None => self
                 .apart_trace_control(control)

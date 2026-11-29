@@ -59,4 +59,9 @@ pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::blocks::BLOCK_DEFINE,
     &crate::block_editor::BLOCK_REVIEW,
     &crate::blocks_panel::BLOCK_REPLACE,
+    &crate::style::layer_style::LAYER_STYLE,
+    &crate::style::manager::STYLE_MANAGER,
+    &crate::style::legend::LEGEND,
+    &crate::style::designer::SYMBOL_DESIGNER,
+    &crate::style::svgedit::SVG_EDITOR,
 ];

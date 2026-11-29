@@ -62,7 +62,12 @@ fn user_file(dir: &std::path::Path) -> serde_json::Value {
 fn opens_on_the_system_symbols_and_searches_across_the_library() {
     let (mut app, _dir) = app_with_library("ara");
     let _ = app.update(Message::Run("style.manager"));
-    assert_eq!(app.dialog, Some(Dialog::StyleManager));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::manager::STYLE_MANAGER
+        )))
+    );
     let m = manager(&app);
     assert_eq!(m.at, (Source::System, Vec::new()));
     assert!(m.pick.is_none());
@@ -267,7 +272,12 @@ fn deleting_asks_first_and_the_answer_decides() {
     let _ = app.style_manager_key(Named::Delete);
     assert_eq!(manager(&app).deleting.as_deref(), Some(copy.as_str()));
     app.close_dialog();
-    assert_eq!(app.dialog, Some(Dialog::StyleManager));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::manager::STYLE_MANAGER
+        )))
+    );
     assert!(manager(&app).deleting.is_none());
     assert!(app.styles.library.get(&copy).is_some());
 
@@ -298,7 +308,12 @@ fn style_assign_gives_the_selection_its_symbol_in_one_undo_step() {
     assert!(!app.available("style.clearSymbol"));
 
     let _ = app.update(Message::Run("style.assign"));
-    assert_eq!(app.dialog, Some(Dialog::StyleManager));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::manager::STYLE_MANAGER
+        )))
+    );
     let m = manager(&app);
     let pick = m.pick.as_ref().expect("pick mode");
     assert_eq!(pick.target, PickTarget::Selection);
@@ -365,7 +380,12 @@ fn katman_stili_picks_from_the_library_and_keeps_its_own_symbols() {
         "Tek sembol (alan)".into(),
         None,
     )));
-    assert_eq!(app.dialog, Some(Dialog::StyleManager));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::manager::STYLE_MANAGER
+        )))
+    );
     let m = manager(&app);
     let pick = m.pick.as_ref().expect("pick mode");
     assert_eq!(pick.title, "Tek sembol (alan): sembol seçin");
@@ -377,7 +397,12 @@ fn katman_stili_picks_from_the_library_and_keeps_its_own_symbols() {
 
     // Esc goes back to Katman stili, which stays open.
     app.close_dialog();
-    assert_eq!(app.dialog, Some(Dialog::LayerStyle));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::layer_style::LAYER_STYLE
+        )))
+    );
     assert!(app.styles.layer_style.is_some());
 
     // A double press picks.
@@ -389,7 +414,12 @@ fn katman_stili_picks_from_the_library_and_keeps_its_own_symbols() {
     )));
     sm(&mut app, Event::Press(FILL.into()));
     sm(&mut app, Event::Press(FILL.into()));
-    assert_eq!(app.dialog, Some(Dialog::LayerStyle));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::layer_style::LAYER_STYLE
+        )))
+    );
     let window = app.styles.layer_style.as_ref().expect("open");
     assert_eq!(
         window.single.get(GeometryClass::Fill),
@@ -694,7 +724,12 @@ fn categories_are_made_and_renamed_in_the_tree() {
     let _ = app.style_manager_key(Named::F2);
     app.close_dialog();
     assert!(manager(&app).renaming.is_none());
-    assert_eq!(app.dialog, Some(Dialog::StyleManager));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::manager::STYLE_MANAGER
+        )))
+    );
     // System categories are not renamed.
     sm(
         &mut app,

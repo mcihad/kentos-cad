@@ -1085,22 +1085,14 @@ impl App {
                 self.gis.processing.dialog = None;
                 self.gis.processing.batch = None;
             }
-            // With changes not applied, Katman stili asks first (style/layer_style/).
-            Some(Dialog::LayerStyle) if !self.layer_style_may_close() => {
-                self.dialog = Some(Dialog::LayerStyle);
-            }
             // A question or a rename closes first; picking for Katman stili goes back to it.
-            Some(Dialog::StyleManager) => self.style_manager_close_request(),
-            Some(Dialog::Legend) => self.styles.legend = None,
             // Changes are asked about first; the window under it comes back (style/designer/).
-            Some(Dialog::SymbolDesigner) => self.designer_close_request(),
             // A menu, a carried tool and a question go first; changes are asked about (processing/designer/).
             Some(Dialog::Gis(gis::GisDialogKind::ModelDesigner)) => {
                 self.dialog = Some(Dialog::Gis(gis::GisDialogKind::ModelDesigner));
                 self.designer_close();
             }
             // A window over it, a question, then unsaved changes are asked about (style/svgedit/).
-            Some(Dialog::SvgEditor) => self.svgedit_close_request(),
             // Blok ekle's point is dropped; the tool waits for the next.
             Some(Dialog::Gis(gis::GisDialogKind::AttributeValues)) => {
                 self.attribute_values_closed()

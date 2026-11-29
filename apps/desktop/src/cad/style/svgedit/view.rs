@@ -554,10 +554,18 @@ impl App {
         };
         let mut layers: Vec<Element<'_, Message>> = Vec::new();
         match ed.under {
-            Some(Under::StyleManager) if self.styles.manager.is_some() => {
+            Some(u)
+                if u == Under::Own(crate::dialogs::Shown(
+                    &crate::style::manager::STYLE_MANAGER,
+                )) && self.styles.manager.is_some() =>
+            {
                 layers.push(self.style_manager_view());
             }
-            Some(Under::SymbolDesigner) if self.styles.designer.is_some() => {
+            Some(u)
+                if u == Under::Own(crate::dialogs::Shown(
+                    &crate::style::designer::SYMBOL_DESIGNER,
+                )) && self.styles.designer.is_some() =>
+            {
                 layers.push(self.designer_view());
             }
             _ => {}

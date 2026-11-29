@@ -996,12 +996,12 @@ impl App {
             }
             // Sembol tasarımcısı's undo and ↑ ↓ (style/designer/).
             // SVG çizim düzenleyicisi takes every key, Esc too: it gives up what is half done first (style/svgedit/).
-            if self.dialog == Some(crate::app::Dialog::SvgEditor)
+            if self.shows(&crate::style::svgedit::SVG_EDITOR)
                 && let Some(task) = self.svgedit_key(&press)
             {
                 return task;
             }
-            if self.dialog == Some(crate::app::Dialog::SymbolDesigner)
+            if self.shows(&crate::style::designer::SYMBOL_DESIGNER)
                 && press.named() != Some(Named::Escape)
                 && let Some(task) = self.designer_key(&press)
             {
@@ -1101,7 +1101,7 @@ impl App {
                 }
                 // ← → change Katman stili's kind when no field has the keyboard (style/layer_style/).
                 Some(key @ (Named::ArrowLeft | Named::ArrowRight))
-                    if self.dialog == Some(crate::app::Dialog::LayerStyle) =>
+                    if self.shows(&crate::style::layer_style::LAYER_STYLE) =>
                 {
                     return self.layer_style_event(crate::style::layer_style::Event::Step(
                         key == Named::ArrowRight,
@@ -1110,7 +1110,7 @@ impl App {
                 // Stil yöneticisi: F2 renames the category, Delete asks to delete
                 // the item, Enter answers the question or picks (style/manager/).
                 Some(key @ (Named::F2 | Named::Delete | Named::Enter))
-                    if self.dialog == Some(crate::app::Dialog::StyleManager) =>
+                    if self.shows(&crate::style::manager::STYLE_MANAGER) =>
                 {
                     return self.style_manager_key(key);
                 }

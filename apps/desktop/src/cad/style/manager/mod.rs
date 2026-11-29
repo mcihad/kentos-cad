@@ -41,6 +41,14 @@ use serde_json::Value;
 use crate::app::Message;
 use crate::style::layer_style::SetAt;
 
+/// The window as the shell knows it (dialogs.rs).
+pub static STYLE_MANAGER: crate::dialogs::Plain = crate::dialogs::Plain::shown(
+    "style_manager",
+    "StyleManager",
+    crate::app::App::style_manager_view,
+)
+.closing(|app| app.style_manager_close_request());
+
 /// Two presses on one card closer than this are a double click.
 const DOUBLE_CLICK: Duration = Duration::from_millis(400);
 

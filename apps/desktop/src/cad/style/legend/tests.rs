@@ -33,7 +33,12 @@ fn lists_the_drawing_s_layers_and_leaves_them_out() {
     let mut app = app_with_drawing();
     assert!(app.available("style.legend"));
     let _ = app.update(Message::Run("style.legend"));
-    assert_eq!(app.dialog, Some(Dialog::Legend));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::style::legend::LEGEND
+        )))
+    );
     let all = groups(&app);
     assert!(!all.is_empty());
     let rows: usize = all.iter().map(|g| g.entries.len()).sum();
