@@ -25,7 +25,7 @@ use kentos_cloud::{
 use kentos_commands::ProjectStorage;
 use kentos_domain::Uuid;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::cloud::copy::{Held, Link};
 use crate::cloud::{Event, Live, Once, words};
 use crate::document::{CloudSource, Document};
@@ -266,8 +266,9 @@ impl App {
 
     fn open_failed(&mut self, name: &str, why: String) {
         let text = format!("“{name}” açılamadı: {why}");
+        let shown = self.shows(&crate::cloud::catalog::CATALOG);
         match self.cloud.catalog.as_mut() {
-            Some(c) if self.dialog == Some(Dialog::Catalog) => {
+            Some(c) if shown => {
                 c.status = Some(crate::cloud::catalog::Said::error(text));
             }
             _ => self.say(kentos_interaction::Level::Error, text),
@@ -509,7 +510,7 @@ impl App {
             ));
         }
         if !o.keep_catalog {
-            if self.dialog == Some(Dialog::Catalog) {
+            if self.shows(&crate::cloud::catalog::CATALOG) {
                 self.dialog = None;
             }
             self.cloud.catalog = None;

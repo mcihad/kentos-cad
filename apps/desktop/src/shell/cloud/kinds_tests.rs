@@ -281,7 +281,12 @@ fn another_modules_project_is_refused_with_the_program_it_belongs_to() {
     // Over the catalog the refusal is the window's line.
     let mut app = signed_in_as(Some(Module::Map));
     let _ = app.open_catalog();
-    assert_eq!(app.dialog, Some(Dialog::Catalog));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        )))
+    );
     ask(&mut app, "Bina", ProjectType::Architecture);
     let status = catalog(&app).status.as_ref().expect("said in the window");
     assert!(status.error);

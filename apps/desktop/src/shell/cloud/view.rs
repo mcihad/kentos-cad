@@ -53,7 +53,9 @@ pub static REMOVE_COPY: crate::dialogs::Plain =
         .closing(|app| {
             app.cloud.removing = None;
             if app.cloud.catalog.is_some() {
-                app.dialog = Some(crate::app::Dialog::Catalog);
+                app.dialog = Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+                    &crate::cloud::catalog::CATALOG,
+                )));
             }
         });
 
@@ -182,7 +184,7 @@ impl App {
 
     pub(crate) fn cloud_opening_view(&self) -> Option<Element<'_, Message>> {
         let o = self.cloud.opening.as_ref()?;
-        if self.dialog == Some(crate::app::Dialog::Catalog)
+        if self.shows(&crate::cloud::catalog::CATALOG)
             || o.started.elapsed() < std::time::Duration::from_millis(250)
         {
             return None;

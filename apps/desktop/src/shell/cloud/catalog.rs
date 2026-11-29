@@ -21,11 +21,16 @@ use kentos_commands::{
     ProjectSummary, ProjectType, TenantKind,
 };
 
-use crate::app::{App, Dialog, Message, Then};
+use crate::app::{App, Message, Then};
 use crate::cloud::catalog_actions::{Act, Acting};
 use crate::cloud::catalog_history::History;
 use crate::cloud::catalog_jobs::Jobs;
 use crate::cloud::{Event, plan, uuid, words};
+
+/// The window as the shell knows it (dialogs.rs).
+pub static CATALOG: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("cloud_catalog", "Catalog", App::catalog_view)
+        .closing(App::catalog_closed);
 
 /// Projects asked for at once (the web's page).
 pub const PAGE: u32 = 50;
@@ -352,7 +357,7 @@ impl App {
             form: None,
             form_asked: None,
         });
-        self.dialog = Some(Dialog::Catalog);
+        self.show(&CATALOG);
         self.catalog_load(false)
     }
 
@@ -649,7 +654,7 @@ impl App {
             }
             Event::RemoveConfirmed => {
                 if let Some(r) = self.cloud.removing.take() {
-                    self.dialog = Some(Dialog::Catalog);
+                    self.show(&CATALOG);
                     self.remove_copy(r.tenant, r.project, &r.name, true);
                     return self.catalog_load(false);
                 }
@@ -841,5 +846,53 @@ pub(crate) fn empty_text(c: &Catalog, orgs: usize) -> String {
             m.title()
         ),
         None => text.to_owned(),
+    }
+}
+
+impl App {
+    /// The catalog closed by the shell: what is over it goes first and the window stays (the share window, its
+    /// question before it; a project form unless its request is on its way; a question; an open under way, stopped
+    /// by its own Vazgeç); else the catalog goes.
+    pub(crate) fn catalog_closed(&mut self) {
+        if self.cloud.share.is_some() {
+            if let Some(s) = self.cloud.share.as_mut().filter(|s| s.asking.is_some()) {
+                s.asking = None;
+            } else {
+                self.cloud.share = None;
+            }
+            self.show(&CATALOG);
+            return;
+        }
+        if self
+            .cloud
+            .catalog
+            .as_ref()
+            .is_some_and(|c| c.form.is_some())
+        {
+            self.project_form_close();
+            self.show(&CATALOG);
+            return;
+        }
+        let asking = self.cloud.catalog.as_mut().is_some_and(|c| {
+            let h = &mut c.history;
+            if h.removing.take().is_some() {
+                return true;
+            }
+            // A form closes unless its request is on its way.
+            if let Some(f) = &h.form {
+                if !matches!(f, super::catalog_history::Form::Checkpoint(f) if f.busy)
+                    && !matches!(f, super::catalog_history::Form::Restore(f) if f.busy)
+                {
+                    h.form = None;
+                }
+                return true;
+            }
+            c.asking.take().is_some()
+        });
+        if asking || self.cloud.opening.is_some() {
+            self.show(&CATALOG);
+            return;
+        }
+        self.cloud.catalog = None;
     }
 }

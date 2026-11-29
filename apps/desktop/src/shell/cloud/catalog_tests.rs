@@ -259,7 +259,12 @@ fn archive_trash_and_purge_ask_first_and_say_what_they_did() {
     cloud(&mut app, Event::CatalogAct(Act::Archive));
     // Esc closes the question, not the window.
     app.close_dialog();
-    assert_eq!(app.dialog, Some(Dialog::Catalog));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        )))
+    );
     assert!(catalog(&app).asking.is_none());
     cloud(&mut app, Event::CatalogAct(Act::Archive));
     cloud(&mut app, Event::CatalogAnswer(true));
@@ -377,7 +382,13 @@ fn the_trash_restores_with_its_main_button_when_the_account_may() {
         catalog(&app).status.as_ref().map(|s| s.text.as_str()),
         Some("“Ada 101” geri yüklendi; listelerinde yeniden görünür.")
     );
-    assert_eq!(app.dialog, Some(Dialog::Catalog), "the window stays");
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        ))),
+        "the window stays"
+    );
 }
 
 #[test]

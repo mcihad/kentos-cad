@@ -139,7 +139,9 @@ fn paylas_on_the_catalog_lists_the_people_over_the_catalog() {
     opened(&mut app);
     assert_eq!(
         app.dialog,
-        Some(Dialog::Catalog),
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        ))),
         "the catalog stays under it"
     );
     let s = window(&app);
@@ -591,7 +593,13 @@ fn esc_takes_the_question_then_the_window_and_the_catalog_stays() {
     assert!(window(&app).asking.is_none(), "the question first");
     let _ = app.update(Message::Key(esc.clone()));
     assert!(app.cloud.share.is_none(), "then the window");
-    assert_eq!(app.dialog, Some(Dialog::Catalog), "the catalog stays");
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        ))),
+        "the catalog stays"
+    );
     assert!(app.cloud.catalog.is_some());
     let _ = app.update(Message::Key(esc));
     assert!(app.cloud.catalog.is_none(), "then the catalog");

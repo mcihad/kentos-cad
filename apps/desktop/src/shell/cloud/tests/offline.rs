@@ -45,7 +45,12 @@ fn a_project_opens_from_this_device_s_copy_without_a_connection_and_its_work_wai
     // Again, without a session: the catalog shows this device's copies.
     let mut app = restarted(&dir);
     let _ = app.run("cloud.open");
-    assert_eq!(app.dialog, Some(Dialog::Catalog));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        )))
+    );
     let c = app.cloud.catalog.as_ref().expect("the window");
     assert_eq!(c.list, List::Device);
     assert_eq!(c.device.len(), 1);
@@ -247,11 +252,21 @@ fn removing_a_copy_asks_about_its_unsent_work_first() {
     assert_eq!(app.cloud.removing.as_ref().map(|r| r.unsent), Some(1));
     // Vazgeç: back to the list, nothing removed.
     app.close_dialog();
-    assert_eq!(app.dialog, Some(Dialog::Catalog));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        )))
+    );
     assert_eq!(app.cloud.catalog.as_ref().map(|c| c.device.len()), Some(1));
     cloud(&mut app, Event::CatalogRemove);
     cloud(&mut app, Event::RemoveConfirmed);
-    assert_eq!(app.dialog, Some(Dialog::Catalog));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        )))
+    );
     assert_eq!(app.cloud.catalog.as_ref().map(|c| c.device.len()), Some(0));
     assert!(walk(&dir.join("taslak")).is_empty(), "its draft went too");
     let _ = std::fs::remove_dir_all(dir);

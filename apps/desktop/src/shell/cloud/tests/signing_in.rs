@@ -134,7 +134,9 @@ fn a_command_that_needs_an_account_signs_in_first_and_goes_on() {
     );
     assert_eq!(
         app.dialog,
-        Some(Dialog::Catalog),
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        ))),
         "the catalog opens by itself"
     );
     assert!(app.cloud.catalog.as_ref().is_some_and(|c| c.loading()));
@@ -156,7 +158,12 @@ fn esc_closes_the_sign_in_window_and_its_password_goes_with_it() {
 fn the_catalog_pages_its_lists_and_drops_late_answers() {
     let mut app = signed_in();
     let _ = app.run("cloud.open");
-    assert_eq!(app.dialog, Some(Dialog::Catalog));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        )))
+    );
     let first = app
         .cloud
         .catalog
@@ -406,7 +413,12 @@ fn opening_asks_first_about_the_drawing_on_screen() {
     assert!(app.cloud.opening.is_none(), "not before the answer");
     // Vazgeç goes back to the catalog.
     app.close_dialog();
-    assert_eq!(app.dialog, Some(Dialog::Catalog));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        )))
+    );
     cloud(&mut app, Event::CatalogOpen);
     let _ = app.update(Message::DialogConfirmed);
     assert!(app.cloud.opening.is_some(), "Kaydetmeden aç opens it");

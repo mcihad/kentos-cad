@@ -86,4 +86,5 @@ pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::cloud::file_follow::REVISION,
     &crate::exchange::EXCHANGE,
     &crate::project::PROJECT,
+    &crate::cloud::catalog::CATALOG,
 ];

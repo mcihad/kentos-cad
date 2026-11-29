@@ -154,7 +154,7 @@ impl App {
         self.open_after_leave = None;
         match then {
             Then::OpenCloud { .. } if self.cloud.catalog.is_some() => {
-                self.dialog = Some(Dialog::Catalog);
+                self.show(&crate::cloud::catalog::CATALOG);
             }
             // A project a dossier's file became (portal/steps.rs): Portal dosyaları comes back, offering it again.
             Then::OpenCloud { .. } if self.cloud.portal.is_some() => {

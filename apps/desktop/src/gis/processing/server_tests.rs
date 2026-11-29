@@ -381,7 +381,12 @@ fn chosen_the_run_asks_the_server_for_a_job_with_the_windows_values() {
     // Sunucu işleri: the catalog on the project's jobs.
     event(&mut app, Event::ServerJobs);
     assert!(app.gis.processing.dialog.is_none());
-    assert_eq!(app.dialog, Some(Dialog::Catalog));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        )))
+    );
     let catalog = app.cloud.catalog.as_ref().expect("the catalog");
     assert_eq!(catalog.tab, Tab::Jobs);
 }

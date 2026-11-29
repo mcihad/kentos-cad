@@ -157,8 +157,6 @@ impl Panel {
 pub enum Dialog {
     /// The drawing has unsaved changes; asked before `then` throws them away.
     Unsaved(Then),
-    /// “Bulut projeleri” (cloud/catalog.rs).
-    Catalog,
     /// Portal dosyaları (cloud/portal/, docs/adr/9001); its state is `App::cloud.portal`.
     Portal,
     /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).

@@ -426,7 +426,12 @@ fn the_history_command_opens_the_open_projects_history_in_the_catalog() {
         .push(ProjectPermission::History);
     assert!(app.cloud_available("cloud.history"));
     let _ = app.run("cloud.history");
-    assert_eq!(app.dialog, Some(Dialog::Catalog));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        )))
+    );
     let c = catalog(&app);
     assert_eq!(
         (c.list.clone(), c.tab),

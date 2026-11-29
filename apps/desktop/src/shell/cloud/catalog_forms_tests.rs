@@ -306,7 +306,12 @@ fn esc_and_vazgec_close_a_form_but_not_while_it_waits() {
     assert!(catalog(&app).form.is_some(), "its request is on its way");
     app.close_dialog();
     assert!(catalog(&app).form.is_some(), "Esc waits too");
-    assert_eq!(app.dialog, Some(crate::app::Dialog::Catalog));
+    assert_eq!(
+        app.dialog,
+        Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        )))
+    );
 }
 
 /// The forms as the web's reference pictures show them (form-* in

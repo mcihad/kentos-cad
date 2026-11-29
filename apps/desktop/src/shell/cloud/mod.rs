@@ -993,51 +993,6 @@ impl App {
         match self.dialog.take() {
             // Its question first, then the window, keeping where it was (portal/).
             Some(Dialog::Portal) => self.close_portal(),
-            Some(Dialog::Catalog) if self.cloud.share.is_some() => {
-                // The share window over the catalog goes first, its question before it.
-                if let Some(s) = self.cloud.share.as_mut().filter(|s| s.asking.is_some()) {
-                    s.asking = None;
-                } else {
-                    self.cloud.share = None;
-                }
-                self.dialog = Some(Dialog::Catalog);
-            }
-            Some(Dialog::Catalog)
-                if self
-                    .cloud
-                    .catalog
-                    .as_ref()
-                    .is_some_and(|c| c.form.is_some()) =>
-            {
-                // A project form goes first, unless its request is on its way.
-                self.project_form_close();
-                self.dialog = Some(Dialog::Catalog);
-            }
-            Some(Dialog::Catalog) => {
-                // A question over the window goes first (its Vazgeç); an open
-                // under way is stopped by its own Vazgeç, the window stays until then.
-                let asking = self.cloud.catalog.as_mut().is_some_and(|c| {
-                    let h = &mut c.history;
-                    if h.removing.take().is_some() {
-                        return true;
-                    }
-                    // A form closes unless its request is on its way.
-                    if let Some(f) = &h.form {
-                        if !matches!(f, catalog_history::Form::Checkpoint(f) if f.busy)
-                            && !matches!(f, catalog_history::Form::Restore(f) if f.busy)
-                        {
-                            h.form = None;
-                        }
-                        return true;
-                    }
-                    c.asking.take().is_some()
-                });
-                if asking || self.cloud.opening.is_some() {
-                    self.dialog = Some(Dialog::Catalog);
-                    return;
-                }
-                self.cloud.catalog = None;
-            }
             Some(Dialog::Unsaved(then)) => self.unsaved_declined(then),
             Some(Dialog::Gis(kind)) => self.gis_dialog_closed(kind),
             // A module's window keeps what it opened apart from the dialog (Kayıtlı ölçüleri denetle, cogo.rs).

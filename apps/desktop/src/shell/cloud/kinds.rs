@@ -13,7 +13,7 @@ use kentos_commands::{ProjectInfo, ProjectStorage, ProjectType};
 use kentos_domain::Uuid;
 use kentos_launch::Module;
 
-use crate::app::{App, Dialog, Message, Then};
+use crate::app::{App, Message, Then};
 use crate::cloud::{Event, plan};
 use crate::program::{in_program, module_of, of_program};
 pub(crate) use crate::program::{
@@ -194,8 +194,9 @@ impl App {
 
     /// A cloud project not opened here: said in the catalog when it is on screen, else in the log.
     fn refuse_cloud_open(&mut self, why: String) {
+        let shown = self.shows(&crate::cloud::catalog::CATALOG);
         match self.cloud.catalog.as_mut() {
-            Some(c) if self.dialog == Some(Dialog::Catalog) => {
+            Some(c) if shown => {
                 c.status = Some(crate::cloud::catalog::Said::error(why));
             }
             _ => self.error(why),

@@ -400,7 +400,12 @@ fn the_window_asks_the_server_once_keeps_the_request_id_for_a_retry_and_takes_th
     // Sunucu işleri: the catalog on the project's jobs.
     send(&mut app, Event::ServerWork(W::Jobs));
     assert!(app.exchange.is_none());
-    assert_eq!(app.dialog, Some(Dialog::Catalog));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        )))
+    );
     assert_eq!(
         app.cloud.catalog.as_ref().expect("the catalog").tab,
         Tab::Jobs

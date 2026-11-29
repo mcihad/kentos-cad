@@ -663,7 +663,12 @@ fn cloud_live() {
         .choose(&[("cloud.account", serde_json::Value::from(ayse.as_str()))]);
     let mut r = Runner::new(offline);
     r.send(Message::Run("cloud.open"));
-    assert_eq!(r.app.dialog, Some(Dialog::Catalog));
+    assert_eq!(
+        r.app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::catalog::CATALOG
+        )))
+    );
     r.cloud(Event::CatalogPick(project.clone()));
     r.shot("15-bu-cihazdaki-projeler");
     r.cloud(Event::CatalogOpen);

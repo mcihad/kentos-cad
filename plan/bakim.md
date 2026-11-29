@@ -428,9 +428,12 @@ düzenlenir.
   - [x] Arazi işinin on penceresinin izlerdeki 20 kolu `terrain_work.rs`'e (`terrain_dialog_title`,
     `terrain_dialog_control`; eşleşme jokersiz, yeni tür kolsuz derlenmez), şablon işinin kapanış ve Tamam kolları
     `template_work.rs`'e taşındı. Kabuk → CAD bağı 77 → 75 dosya.
-  - Durum (29 Kasım 2026): özellik pencerelerinin 81'i arayüzde; `Dialog` 88 → 8, `Message` 188 → 160 kol. Yeni
+  - [x] Bulut projeleri (katalog): `close_dialog`'daki üç koşullu kolu kataloğun `catalog_closed`'ında, sırasıyla
+    (üstündeki paylaşım penceresi, proje formu, soru ya da süren açılış önce gider, pencere kalır). Arayüzde 82
+    pencere var.
+  - Durum (29 Kasım 2026): özellik pencerelerinin 82'si arayüzde; `Dialog` 88 → 7, `Message` 188 → 160 kol. Yeni
     pencere merkezî dosyalara yazılmıyor (C2'nin şikâyeti kapandı).
-  - [ ] Kalan 8 kol (biri arayüzün kendisi, `Own`): bulutun kataloğu, masaüstünün portal dosyaları penceresi,
+  - [ ] Kalan 7 kol (biri arayüzün kendisi, `Own`): masaüstünün portal dosyaları penceresi,
     kaydedilmemiş değişiklik sorusu (`Unsaved(Then)`, ne yapılacağını taşır); iç içe türler artık kabukta türü
     başına kol tutmuyor (görünüm, başlık, iz yanıtı, kapanış kendi katmanlarında), iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
     `Module`. Modül pencereleri de aynı arayüze geçince `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar.

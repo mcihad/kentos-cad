@@ -1080,7 +1080,7 @@ impl App {
                 // The catalog's list keys (the web's): ↑ ↓ Home End move the
                 // selection, Enter does the main action; not under its question.
                 Some(key @ (Named::ArrowUp | Named::ArrowDown | Named::Home | Named::End))
-                    if self.dialog == Some(crate::app::Dialog::Catalog)
+                    if self.shows(&crate::cloud::catalog::CATALOG)
                         && self.cloud.share.is_none() =>
                 {
                     use crate::cloud::catalog::Step;
@@ -1093,7 +1093,7 @@ impl App {
                     return self.cloud_event(crate::cloud::Event::CatalogStep(step));
                 }
                 Some(Named::Enter)
-                    if self.dialog == Some(crate::app::Dialog::Catalog)
+                    if self.shows(&crate::cloud::catalog::CATALOG)
                         && self.cloud.share.is_none()
                         && !self.cloud.catalog.as_ref().is_some_and(|c| c.busy()) =>
                 {
