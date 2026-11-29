@@ -87,7 +87,7 @@ pub fn settings_message(e: SettingsEvent) -> Message {
 /// ayarları on its coordinate system page (the web's `openProjectSettings('crs')`).
 pub const COMMANDS: [&str; 4] = ["file.new", "file.settings", "crs.set", "arch.settings"];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
-pub(crate) static ROWS: [crate::command_rows::Row; COMMANDS.len()] =
+pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
     crate::command_rows::all(&COMMANDS, |app, id| app.project_command(id));
 
 impl App {

@@ -63,7 +63,7 @@ pub enum Event {
 
 pub const COMMANDS: [&str; 3] = ["file.openTab", "file.closeTab", "file.nextTab"];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
-pub(crate) static ROWS: [crate::command_rows::Row; COMMANDS.len()] =
+pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
     crate::command_rows::all(&COMMANDS, |app, id| app.doc_tabs_command(id));
 
 fn msg(e: Event) -> Message {

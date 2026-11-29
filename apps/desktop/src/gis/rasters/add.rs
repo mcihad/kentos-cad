@@ -35,7 +35,14 @@ use kentos_ui::widget::{Dialog, overlay};
 
 use super::Event as Rasters;
 use crate::app::{App, Dialog as Asking, Message, Picker};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind as Line};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Raster ekle and Raster stili (rasters/, docs/adr/0204 §8); Raster oturt is a Hesap window.
+    command_row!("raster.add", |app, _id| app.raster_add_command()),
+];
 
 pub const TITLE: &str = "Raster ekle";
 

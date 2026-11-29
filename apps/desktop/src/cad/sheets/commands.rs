@@ -100,10 +100,11 @@ const NUDGE: &str =
     "Paftada seçili öğeleri ok tuşları kaydırır: 1 mm, Shift ile 10 mm, Alt ile 0.1 mm.";
 
 /// The sheet mode's own commands, run from the drawing too (docs/adr/0164).
-pub(crate) static MODE_ROWS: &[crate::command_rows::Row] = crate::command_rows::rows![
-    "sheet.drawingSet" => |app, _id| app.open_drawing_set(),
-    "sheet.model" => |app, _id| app.sheet_to_model(),
-    "sheet.fitDrawing" | "sheet.fitSelection" => |app, id| app.sheet_fit(id),
+pub(crate) static MODE_ROWS: &[crate::command_rows::CommandRow] = &[
+    crate::command_rows::command_row!("sheet.drawingSet", |app, _id| app.open_drawing_set()),
+    crate::command_rows::command_row!("sheet.model", |app, _id| app.sheet_to_model()),
+    crate::command_rows::command_row!("sheet.fitDrawing", |app, id| app.sheet_fit(id)),
+    crate::command_rows::command_row!("sheet.fitSelection", |app, id| app.sheet_fit(id)),
 ];
 
 impl App {

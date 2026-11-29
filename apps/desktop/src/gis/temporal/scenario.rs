@@ -26,8 +26,15 @@ use kentos_ui::{label, style};
 
 use super::{Event as TimeEvent, msg as time_msg, pairs_of, scenario_of};
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    command_row!("scenario.create", |app, _id| app.open_scenario_create()),
+    command_row!("scenario.apply", |app, _id| app.ask_scenario_apply(None)),
+];
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Senaryo oluştur";

@@ -54,10 +54,17 @@ use kentos_services::geocode::score::pick;
 
 use crate::app::{App, Message};
 use crate::bottom::BottomTab;
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::Kind as Say;
 use crate::traces::Control;
 use engine::{Answer, Asked, Built, Engine, Job, Reply};
 use online::online;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Adres arama (address/, docs/adr/0229 §13).
+    command_row!("address.search", |app, _id| app.open_address_search()),
+];
 
 /// The search box's id: the keyboard goes to it when the tab opens.
 pub(crate) const ADDRESS_FIELD: &str = "address-box";

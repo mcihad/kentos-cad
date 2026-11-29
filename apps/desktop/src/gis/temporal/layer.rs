@@ -23,8 +23,13 @@ use kentos_ui::widget::select::{Choice, Select};
 
 use super::{Event as TimeEvent, msg as time_msg};
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("time.layer", |app, _id| app.open_time_layer(None))];
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Zaman ayarları";

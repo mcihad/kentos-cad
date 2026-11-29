@@ -369,6 +369,15 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   - **Sınama.** Satırların tekliği ve katalogda oluşu; ailelerin adlarının tekliği; “çalışan her komutun işleyicisi
     var” (1 030 komut, çizimsiz ve çizimli); masaüstünün tamamı (2 621), dört modül paketi ve hepsi bir arada program
     yeşil.
+  - **Kolların taşınması (aynı gün).** Büyük eşleşmenin kolu, çağırdığı `App` yönteminin tanımlandığı dosyaya satır
+    olarak taşınır: `command_row!("kimlik", |app, id| …)`; metni olduğu gibi gider (`self` → `app`). Türün ve
+    makronun adı `CommandRow` ve `command_row!`'dur: arayüz kodunun çoğu dosyası kitin `Row` ve `row!`'unu kullanır.
+    Satırlar düz bir dizidir, biçimi `cargo fmt` verir. Taşımayı `scripts/dev/command_move.py` yapar (taşıma
+    süresince depodadır): korumalı kolları, kimliksiz kuralları ve adı birkaç dosyada tanımlı yöntem çağıran kolları
+    elle taşınmak üzere bırakır. Kolun andığı başka katman da gözetilir: “İşareti kaldır” ilk çağırdığı yöntemin
+    (adres) değil döndürdüğü işin (arama) dosyasına yazıldı; yoksa CBS katmanı CAD'e yeni bir bağ kurardı
+    (`module_deps.py` yakaladı).
+    - İlk öbek: CBS katmanının 46 kolu, 36 dosyaya.
 - **BK-33, ilk adım (29 Kasım 2026): ertelenen işlerin tek kuyruğu.** Bir araç, güncelleme bitince yapılacak işi
   kabuktan ister (dosya penceresi açmak, iş parçacığında değer okumak, ağa soru sormak, komut çalıştırmak). Bunlar
   `App`'in altı ayrı alanındaydı (`text_file_wanted`, `image_file_wanted`, `raster_values_wanted`,

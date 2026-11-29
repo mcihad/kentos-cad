@@ -70,7 +70,7 @@ pub const COMMANDS: &[&str] = &[
     "raster.georef",
 ];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
-pub(crate) static ROWS: [crate::command_rows::Row; COMMANDS.len()] =
+pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
     crate::command_rows::all(COMMANDS, |app, id| app.calc_command(id));
 
 /// The windows' greatest height: the web's body of at most 760 px with the

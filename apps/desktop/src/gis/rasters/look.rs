@@ -28,8 +28,13 @@ use kentos_ui::widget::{Dialog, overlay};
 
 use super::Event as Rasters;
 use crate::app::{App, Dialog as Asking, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind as Line};
 use crate::properties::rows::raster::{render_name, stretch_name};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("raster.style", |app, _id| app.raster_look_command())];
 
 pub const TITLE: &str = "Raster stili";
 

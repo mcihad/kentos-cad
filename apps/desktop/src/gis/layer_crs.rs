@@ -12,6 +12,14 @@ use kentos_native_application::layers_crs::assign;
 use kentos_ui::widget::Menu;
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // docs/adr/0583: a layer's source system and the map's.
+    command_row!("layer.crs", |app, _id| app.layer_crs_run(false)),
+    command_row!("layer.reproject", |app, _id| app.layer_crs_run(true)),
+];
 
 /// What Koordinat sistemi ▸ asks for.
 #[derive(Debug, Clone, PartialEq, Eq)]

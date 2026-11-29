@@ -34,8 +34,23 @@ use kentos_interaction::data_search::{Index, attribute_names, in_scope, index, t
 
 use crate::app::{App, Message};
 use crate::bottom::BottomTab;
+use crate::command_rows::{CommandRow, command_row};
 use crate::document::Document;
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // İşareti kaldır: every mark on the map goes, whichever feature made it.
+    command_row!("data.unmark", |app, _id| {
+        app.address_unmark();
+        app.gis.sources.extent_mark = None;
+        app.gis.impact_reach = None;
+        for parts in crate::module_parts::all() {
+            parts.unmark(app);
+        }
+        app.data_event(Event::Unmark)
+    }),
+];
 
 mod view;
 

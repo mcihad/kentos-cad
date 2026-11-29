@@ -33,9 +33,20 @@ use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::icons::from_web;
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Katman süzgeci (layer_filters.rs, docs/adr/0211 §4): the active layer's; Katmanlar's menu names its
+    // layer (layering.rs).
+    command_row!("layer.filter", |app, _id| app.open_layer_filter(None)),
+    command_row!("layer.filterFromSelection", |app, _id| app
+        .filter_from_selection(None)),
+    command_row!("layer.filterClear", |app, _id| app.clear_layer_filter(None)),
+];
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Katman süzgeci";

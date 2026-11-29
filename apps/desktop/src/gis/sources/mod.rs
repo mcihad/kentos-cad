@@ -57,7 +57,14 @@ use kentos_services::connect::Connecting;
 use serde::{Deserialize, Serialize};
 
 use crate::app::{App, Message, Panel};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::{Event as ExchangeEvent, Kind, Picked};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Veri kaynakları: the dock's Kaynaklar tab (sources/, docs/adr/0199 §7).
+    command_row!("data.sources", |app, _id| app.show_sources()),
+];
 
 /// The lists of projects the panel shows: their views and names.
 pub(crate) const LISTS: [(CatalogView, &str, &str); 2] = [

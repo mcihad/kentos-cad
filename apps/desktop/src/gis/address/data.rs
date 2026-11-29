@@ -32,9 +32,14 @@ use kentos_ui::{label, style};
 use super::Event as Address;
 use super::engine::{Answer, Built, Job, Reply};
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind as Say};
 use crate::icons::from_web;
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("address.data", |app, _id| app.open_address_data())];
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Adres verisi";

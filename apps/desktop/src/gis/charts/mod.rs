@@ -34,7 +34,15 @@ pub(crate) mod palette;
 mod tests;
 mod view;
 
+use crate::command_rows::{CommandRow, command_row};
 use data::{LayerData, layer_at_hand};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Alan istatistikleri and Grafik: the bottom panel's İstatistik and Grafik tabs (docs/adr/0227 §8).
+    command_row!("data.statistics", |app, _id| app.open_statistics(None)),
+    command_row!("data.chart", |app, _id| app.open_chart(None, None, None)),
+];
 
 /// The tab's words (the web's `CHART_TEXTS`).
 pub mod texts {

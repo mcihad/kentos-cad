@@ -280,8 +280,6 @@ impl App {
             "edit.previousSelection" => self.previous_selection(),
             "edit.cycleSelection" => self.cycle_selection(),
             "edit.selectFilter" => self.toggle_select_filter(),
-            // Otomatik seçim (layer_types.rs, docs/adr/0622 §5).
-            "edit.autoSelect" => self.toggle_auto_select(),
             "edit.selectFilterAll" => self.select_all_kinds(true),
             "edit.selectFilterNone" => self.select_all_kinds(false),
             id if id.starts_with("edit.selectFilter.") => {
@@ -298,62 +296,22 @@ impl App {
             "view.coords" => self.show_bottom(crate::bottom::BottomTab::Coords),
             // Nokta editörü: the bottom panel's Noktalar tab (points/, docs/adr/0153).
             "point.editor" => self.show_bottom(crate::bottom::BottomTab::Points),
-            // Öznitelik tablosu: the bottom panel's Tablo tab (features/, docs/adr/0199 §4).
-            "data.featureTable" => self.open_feature_table_active(),
-            // Alan istatistikleri and Grafik: the bottom panel's İstatistik and Grafik tabs (docs/adr/0227 §8).
-            "data.statistics" => self.open_statistics(None),
-            "data.chart" => self.open_chart(None, None, None),
             id if id.starts_with("chart.") => {
                 if let Some(k) = crate::charts::KINDS.iter().find(|k| k.command == id) {
                     self.open_chart(None, Some(k.kind), None);
                 }
             }
-            // Veri kaynakları: the dock's Kaynaklar tab (sources/, docs/adr/0199 §7).
-            "data.sources" => self.show_sources(),
-            // Alanlar: the active layer's fields (layer_fields.rs; the layer tree's menu gives its layer).
-            "layer.fields" => {
-                let layer = self
-                    .document
-                    .as_ref()
-                    .map(|d| d.model.layers().active().to_owned());
-                if let Some(layer) = layer {
-                    return Some(self.open_layer_fields(&layer));
-                }
-            }
             // Veride ara: the bottom panel's Arama tab, its box taking the keyboard (search/, docs/adr/0178).
             "data.search" => return Some(self.open_data_search()),
-            "data.unmark" => {
-                self.address_unmark();
-                self.gis.sources.extent_mark = None;
-                self.gis.impact_reach = None;
-                for parts in crate::module_parts::all() {
-                    parts.unmark(self);
-                }
-                return Some(self.data_event(crate::search::Event::Unmark));
-            }
-            // Topoloji kuralları (topology/, docs/adr/0202 §5, §6).
-            "topology.check" => return Some(self.open_topology_check()),
             "cad.inspect" => return Some(self.open_cad_inspection()),
-            "map.featuresCode" => return Some(self.open_features_code()),
             "tool.grade" => return Some(self.open_grade()),
             "file.openReport" => self.show_open_report(),
-            "map.featuresReconcile" => return Some(self.open_features_reconcile()),
-            "scenario.impact" => return Some(self.open_impact()),
             "terrain.sheetContours" => return Some(self.open_sheet_contours()),
             "terrain.stockpile" => return Some(self.open_stockpile()),
-            "topology.rules" => return Some(self.open_topology_rules()),
-            // Adres arama (address/, docs/adr/0229 §13).
-            "address.search" => return Some(self.open_address_search()),
             "address.reverse" => {
                 return Some(self.start_tool(kentos_interaction::address_reverse::ID));
             }
-            "address.data" => return Some(self.open_address_data()),
-            "address.compare" => return Some(self.open_address_compare()),
-            // docs/adr/0583: a layer's source system and the map's.
-            "layer.crs" => return Some(self.layer_crs_run(false)),
-            "layer.reproject" => return Some(self.layer_crs_run(true)),
             "view.mapCrs" => self.map_crs_run(),
-            "address.providers" => return Some(self.open_address_providers()),
             // Gevşeterek düzenle: the next write relaxes the constraints (docs/adr/0337 §1); again, it does not.
             "constraint.relaxNext" => self.relax_next(),
             // Parametreler and the constraints' marks (docs/adr/0338 §1).
@@ -385,20 +343,6 @@ impl App {
                 kentos_commands::OrderTo::Back,
                 "Taramaları arkaya gönder",
             ),
-            // Zaman and Senaryo (temporal/, docs/adr/0210 §10).
-            "time.slider" => self.time_toggle(),
-            "time.layer" => self.open_time_layer(None),
-            "time.sensors" => self.open_sensors(),
-            "time.compare" => self.open_time_compare(),
-            "scenario.create" => self.open_scenario_create(),
-            "scenario.show" => {
-                if let Some(id) = self.scenario_at_hand() {
-                    self.show_scenario(&id);
-                }
-            }
-            "scenario.base" => self.show_base(),
-            "scenario.compare" => self.open_scenario_compare(None),
-            "scenario.apply" => self.ask_scenario_apply(None),
             crate::catalog::PYTHON_CONSOLE => self.toggle_python(),
             // The navigation commands keep the view they leave (navigation.rs, docs/adr/0141).
             "view.zoomIn" => self.navigating(Self::zoom_in),
@@ -425,10 +369,6 @@ impl App {
                 Some(_) => self.show_all_layers(),
                 None => self.output("Açık çizim yok."),
             },
-            // Kopyasını oluştur and Katmanları birleştir (docs/adr/0177 §3): the active layer's;
-            // Katmanlar's menu names its layer (layering.rs).
-            "layer.duplicate" => self.duplicate_layer(None),
-            "layer.merge" => self.open_layer_merge(None),
             // Katman durumları, Kullanılmayanları temizle and Katman listesi (docs/adr/0177 §4–§6).
             "layer.states" => self.open_layer_states(),
             "layer.stateSave" => {
@@ -441,20 +381,9 @@ impl App {
             id if self.text_tools_run(id) => {}
             // Çok kollu kılavuz (leader_tools.rs, docs/adr/0326 §5).
             id if self.leader_tools_run(id) => {}
-            // Katman süzgeci (layer_filters.rs, docs/adr/0211 §4): the active layer's; Katmanlar's menu names its
-            // layer (layering.rs).
-            "layer.filter" => return Some(self.open_layer_filter(None)),
-            "layer.filterFromSelection" => self.filter_from_selection(None),
-            "layer.filterClear" => self.clear_layer_filter(None),
-            // Nesne ekleri (attachments.rs, layer_info.rs; docs/adr/0225 §2, §5).
-            "layer.info" => return Some(self.open_layer_info(None)),
-            // Veri kümesi bilgisi (dataset_window.rs, docs/adr/0633).
-            "layer.dataset" => return Some(self.open_dataset_info(None)),
             "attachment.add" | "attachment.addLink" => return Some(self.attachment_command(id)),
             // Etiketler (labelling/, docs/adr/0212 §4): the active layer's; Katmanlar's menu names its layer.
             "layer.labels" => return Some(self.open_labelling(None)),
-            // Veri karşılaştır (docs/adr/0179).
-            "data.compare" => self.open_data_compare(),
             // Harita servisleri (services/, docs/adr/0208 §14).
             "basemap.remove" => self.remove_basemap(),
             "service.connections" => self.open_connections(None),
@@ -473,22 +402,9 @@ impl App {
             "service.add" => self.open_service_window(None),
             "service.feed" => self.open_feed_window(),
             "service.info" => self.start_service_info(),
-            // Raster ekle and Raster stili (rasters/, docs/adr/0204 §8); Raster oturt is a Hesap window.
-            "raster.add" => return Some(self.raster_add_command()),
-            // Sanal mozaik (rasters/mosaic.rs, docs/adr/0517 §5).
-            "raster.mosaic" => return Some(self.raster_mosaic_command()),
-            // STAC'ta ara (rasters/stac.rs, docs/adr/0528 §7).
-            "raster.stac" => return Some(self.raster_stac_command()),
-            "raster.style" => return Some(self.raster_look_command()),
-            // Mesh ekle (rasters/multidim.rs, docs/adr/0243 §11).
-            "mesh.add" => return Some(self.mesh_add_command()),
-            // Nokta bulutu (pointclouds/, docs/adr/0207 §9).
-            "pointcloud.add" => return Some(self.cloud_add_command()),
-            "pointcloud.style" => return Some(self.cloud_look_command()),
             "pointcloud.query" => {
                 return Some(self.start_tool(kentos_interaction::cloud_query::ID));
             }
-            "pointcloud.vpcSave" => return Some(self.cloud_vpc_command()),
             // Genel bakış and Büyüteç over the drawing (docs/adr/0181).
             "view.overview" => self.toggle_overview(),
             "view.magnifier" => self.toggle_magnifier(),
@@ -504,13 +420,9 @@ impl App {
             },
             // Bütün katmanları çöz and Katmanları çevir (docs/adr/0311).
             "layer.thawAll" => self.thaw_all_layers(),
-            "layer.translate" => self.open_layer_translate(),
             // Standardı denetle and Standardı uygula: one window (docs/adr/0312 §7).
             "standards.check" | "standards.apply" => self.open_drawing_standard(),
             "review.notes" => self.open_review_notes(),
-            "profile.window" => self.open_data_profile(),
-            // Olay bağları (event_links_window.rs, docs/adr/0569 §5).
-            "linearRef.eventLinks" => self.open_event_links(),
             // Arazi yüzeyleri and Yüzey oluştur (terrain_window.rs, plan/road.md Y2.4).
             "terrain.surfaces" => self.open_terrains(),
             "terrain.new" => self.new_terrain(),

@@ -34,9 +34,14 @@ use kentos_ui::widget::{
 use kentos_ui::{label, style};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::data_profile_names::{self as name_page, NameForm, Names, Page};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("profile.window", |app, _id| app.open_data_profile())];
 
 /// The window's title, which a trace names it by.
 pub const PROFILE_TITLE: &str = "Veri profili";

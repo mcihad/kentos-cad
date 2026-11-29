@@ -33,7 +33,7 @@ use crate::viewport;
 /// The web command ids this module runs.
 pub const COMMANDS: [&str; 3] = ["view.previous", "view.next", "view.extentCheck"];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
-pub(crate) static ROWS: [crate::command_rows::Row; COMMANDS.len()] =
+pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
     crate::command_rows::all(&COMMANDS, |app, id| app.navigation_command(id));
 
 /// The monotonic time the wheel's passes are told by: since the first ask.

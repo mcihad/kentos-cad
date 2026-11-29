@@ -38,7 +38,14 @@ use kentos_ui::widget::{Dialog, overlay};
 use super::Event as Rasters;
 use super::add::Keep;
 use crate::app::{App, Dialog as Asking, Message, Picker};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind as Line};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Mesh ekle (rasters/multidim.rs, docs/adr/0243 §11).
+    command_row!("mesh.add", |app, _id| app.mesh_add_command()),
+];
 
 pub const MESH_TITLE: &str = "Mesh ekle";
 pub const GRID_TITLE: &str = "Raster ekle";

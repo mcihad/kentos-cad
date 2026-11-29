@@ -23,9 +23,16 @@ use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::icons::from_web;
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Nesne ekleri (attachments.rs, layer_info.rs; docs/adr/0225 §2, §5).
+    command_row!("layer.info", |app, _id| app.open_layer_info(None)),
+];
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Bilgi kartı ve eylemler";

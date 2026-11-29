@@ -2,7 +2,7 @@
 //! the program's list (command_list.rs at the crate's root) names the features. The shell's runner looks the id up
 //! and names no command.
 //!
-//! Two shapes. A [`Row`] is one command by its id. A [`Family`] answers by looking at the id itself (the tools, a
+//! Two shapes. A [`CommandRow`] is one command by its id. A [`Family`] answers by looking at the id itself (the tools, a
 //! module's own commands, the ready basemaps, a window's command): the families are asked in the list's order, the
 //! first that answers runs. A command has its row or its family, never both: the programs' test runs every row's id
 //! through every family and holds them apart, so the rows need no order.
@@ -16,12 +16,12 @@ use crate::app::{App, Message};
 
 /// One command and what runs it. The id is handed back, for the rows that share a handler.
 #[derive(Clone, Copy)]
-pub struct Row {
+pub struct CommandRow {
     pub id: &'static str,
     pub run: fn(&mut App, &'static str) -> Task<Message>,
 }
 
-impl Row {
+impl CommandRow {
     pub const fn new(id: &'static str, run: fn(&mut App, &'static str) -> Task<Message>) -> Self {
         Self { id, run }
     }
@@ -37,34 +37,33 @@ pub struct Family {
 pub const fn all<const N: usize>(
     ids: &[&'static str],
     run: fn(&mut App, &'static str) -> Task<Message>,
-) -> [Row; N] {
+) -> [CommandRow; N] {
     assert!(ids.len() == N, "one row for each id");
-    let mut rows = [Row::new("", run); N];
+    let mut rows = [CommandRow::new("", run); N];
     let mut i = 0;
     while i < N {
-        rows[i] = Row::new(ids[i], run);
+        rows[i] = CommandRow::new(ids[i], run);
         i += 1;
     }
     rows
 }
 
-/// Rows written out: `"id" | "other" => |app, id| …`, a comma between rows. What the handler comes to is a task or
-/// nothing more.
-macro_rules! rows {
-    ($( $($id:literal)|+ => |$app:ident, $command:pat_param| $body:expr ),* $(,)?) => {
-        &[$($(
-            $crate::command_rows::Row::new(
-                $id,
-                |$app: &mut $crate::app::App, $command: &'static str| -> ::iced::Task<$crate::app::Message> {
-                    $crate::after::Followed::into_task($body)
-                },
-            )
-        ),+),*]
+/// A row written out: `command_row!("id", |app, id| …)`. What the handler comes to is a task or nothing more.
+macro_rules! command_row {
+    ($id:literal, |$app:ident, $command:pat_param| $body:expr) => {
+        $crate::command_rows::CommandRow::new(
+            $id,
+            |$app: &mut $crate::app::App,
+             $command: &'static str|
+             -> ::iced::Task<$crate::app::Message> {
+                $crate::after::Followed::into_task($body)
+            },
+        )
     };
 }
-pub(crate) use rows;
+pub(crate) use command_row;
 
-static INDEX: LazyLock<HashMap<&'static str, &'static Row>> = LazyLock::new(|| {
+static INDEX: LazyLock<HashMap<&'static str, &'static CommandRow>> = LazyLock::new(|| {
     crate::command_list::ROWS
         .iter()
         .flat_map(|rows| rows.iter())
@@ -73,12 +72,12 @@ static INDEX: LazyLock<HashMap<&'static str, &'static Row>> = LazyLock::new(|| {
 });
 
 /// The row of a command; none when a family answers it, or nothing does.
-pub fn row(id: &str) -> Option<&'static Row> {
+pub fn row(id: &str) -> Option<&'static CommandRow> {
     INDEX.get(id).copied()
 }
 
 /// Every row of the program, feature after feature.
-pub fn listed() -> impl Iterator<Item = &'static Row> {
+pub fn listed() -> impl Iterator<Item = &'static CommandRow> {
     crate::command_list::ROWS
         .iter()
         .flat_map(|rows| rows.iter())

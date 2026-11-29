@@ -14,8 +14,13 @@ use kentos_ui::label;
 use kentos_ui::widget::{Dialog as Frame, Form};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("map.featuresCode", |app, _id| app.open_features_code())];
 
 pub const TITLE: &str = "Kodla çiz";
 const APPLY: &str = "Uygula";

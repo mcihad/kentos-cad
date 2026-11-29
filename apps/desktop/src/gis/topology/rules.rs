@@ -26,9 +26,14 @@ use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind as Say};
 use crate::icons::from_web;
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("topology.rules", |app, _id| app.open_topology_rules())];
 
 /// The window's title, which a trace names it by.
 pub const RULES_TITLE: &str = "Topoloji kuralları";

@@ -32,8 +32,16 @@ use kentos_geometry_core::ops::feature_table::{Query, feature_table};
 use kentos_interaction::feature_table::{FeatureTable, feature_table_of};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::document::Document;
 use crate::points::{click_pick, focus_field};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Öznitelik tablosu: the bottom panel's Tablo tab (features/, docs/adr/0199 §4).
+    command_row!("data.featureTable", |app, _id| app
+        .open_feature_table_active()),
+];
 
 #[cfg(test)]
 mod chain_tests;

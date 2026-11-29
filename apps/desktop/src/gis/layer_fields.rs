@@ -26,9 +26,24 @@ use kentos_ui::theme::typography;
 use kentos_ui::{label, style};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::icons::from_web;
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Alanlar: the active layer's fields (layer_fields.rs; the layer tree's menu gives its layer).
+    command_row!("layer.fields", |app, _id| {
+        let layer = app
+            .document
+            .as_ref()
+            .map(|d| d.model.layers().active().to_owned());
+        if let Some(layer) = layer {
+            return app.open_layer_fields(&layer);
+        }
+    }),
+];
 
 /// The window's title, which a trace names it by.
 pub const FIELDS_TITLE: &str = "Alanlar";

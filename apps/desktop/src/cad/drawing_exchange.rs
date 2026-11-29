@@ -46,7 +46,7 @@ const CANCEL: &str = "Vazgeç";
 /// The commands this module runs.
 pub const COMMANDS: [&str; 3] = ["file.saveSelection", "file.takeFrom", "block.insertFile"];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
-pub(crate) static ROWS: [crate::command_rows::Row; COMMANDS.len()] =
+pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
     crate::command_rows::all(&COMMANDS, |app, id| app.drawing_exchange_command(id));
 
 /// What a chosen drawing file is for.

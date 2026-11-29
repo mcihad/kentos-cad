@@ -21,7 +21,14 @@ use kentos_ui::widget::{Dialog, overlay};
 
 use super::{Event as Rasters, off_thread};
 use crate::app::{App, Dialog as Asking, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind as Line};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // STAC'ta ara (rasters/stac.rs, docs/adr/0528 §7).
+    command_row!("raster.stac", |app, _id| app.raster_stac_command()),
+];
 
 pub const TITLE: &str = "STAC'ta ara";
 

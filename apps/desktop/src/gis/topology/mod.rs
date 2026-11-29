@@ -59,8 +59,15 @@ use kentos_native_application::{ExecutionContext, edit};
 
 use crate::app::{App, Message};
 use crate::bottom::BottomTab;
+use crate::command_rows::{CommandRow, command_row};
 use crate::traces::Control;
 use running::{Ran, Reply, Running, Work};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Topoloji kuralları (topology/, docs/adr/0202 §5, §6).
+    command_row!("topology.check", |app, _id| app.open_topology_check()),
+];
 
 /// A finding shown over the drawing: its regions filled, its edges bold, its
 /// place marked with the problem's name (marks.rs).

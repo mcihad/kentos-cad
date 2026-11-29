@@ -13,7 +13,14 @@ use kentos_ui::icon::Icon;
 use kentos_ui::widget::{Menu, Toast};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use kentos_interaction::Level;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Otomatik seçim (layer_types.rs, docs/adr/0622 §5).
+    command_row!("edit.autoSelect", |app, _id| app.toggle_auto_select()),
+];
 
 /// What a drawing tool writes on the active layer, as object kinds (`Entity::kind`); none for a tool that writes
 /// nothing new there, or writes to a layer of its own (Parsel oluştur's parcel layer, a standard text layer), or

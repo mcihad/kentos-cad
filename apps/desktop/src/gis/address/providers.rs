@@ -35,9 +35,14 @@ use kentos_processing::address::AddressHost;
 use super::Event as Address;
 use super::online::online;
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind as Say};
 use crate::icons::from_web;
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("address.providers", |app, _id| app.open_address_providers())];
 
 /// The window's title.
 pub const TITLE: &str = "Adres sağlayıcıları";

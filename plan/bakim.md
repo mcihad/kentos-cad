@@ -419,8 +419,10 @@ düzenlenir.
     aileler. Sıraya bağlı 25 adımlı zincir açık bir listedir (10 aile). İlk satırlar: on özelliğin kendi listesi
     (98 komut) ve pafta kipinin dört komutu. Programların sınaması her satırın kimliğini her aileye sorar: ikisi
     birden yanıtlamaz, bu yüzden satırların sırası yoktur.
-  - [ ] Büyük eşleşmenin 246 kolu (`run_arm`) özelliklerinin satırlarına; ölçüm: 114 kol tek çağrı, 66'sı parametreli
-    tek çağrı, 48'i gövde; çağrılan yöntemler 131 dosyada.
+  - [~] Büyük eşleşmenin 246 kolu (`run_arm`) özelliklerinin satırlarına; ölçüm: 114 kol tek çağrı, 66'sı parametreli
+    tek çağrı, 48'i gövde; çağrılan yöntemler 131 dosyada. Taşıma betikle (`scripts/dev/command_move.py`, taşıma
+    süresince depoda): kol, çağırdığı yöntemin tanımlandığı dosyada `command_row!` olur.
+    - [x] İlk öbek: CBS katmanının 46 kolu, 36 dosyaya.
   - [ ] `checked` ve `available`'daki 46 + 36 metin kolu satırın yanına (açık mı, işaretli mi).
 - [x] **BK-33** (C4) İleti sonrası kancalar açık bir listede; altı `*_wanted` alanı tek kuyruk.
   - [x] Tek kuyruk (`shell/asked.rs`, `App::asked`): aracın güncellemeden sonra yapılmasını istediği altı iş (metin

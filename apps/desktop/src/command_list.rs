@@ -7,9 +7,9 @@
 use iced::Task;
 use kentos_interaction::Session;
 
-use crate::command_rows::{Family, Row};
+use crate::command_rows::{CommandRow, Family};
 
-pub(crate) static ROWS: &[&[Row]] = &[
+pub(crate) static ROWS: &[&[CommandRow]] = &[
     // Yeni sekmede aç, Çizimi kapat, Sonraki çizim (doc_tabs.rs, docs/adr/0351 §3).
     &crate::doc_tabs::ROWS,
     // The sheet mode's own: Pafta seti, Modele dön, the fixed view's fits (sheets/commands.rs, docs/adr/0164).
@@ -27,6 +27,42 @@ pub(crate) static ROWS: &[&[Row]] = &[
     &crate::forms::ROWS,
     // Çizimler arası alışveriş (drawing_exchange.rs, docs/adr/0193).
     &crate::drawing_exchange::ROWS,
+    crate::address::compare::ROWS,
+    crate::address::data::ROWS,
+    crate::address::ROWS,
+    crate::address::providers::ROWS,
+    crate::charts::ROWS,
+    crate::data_compare::ROWS,
+    crate::data_profile::ROWS,
+    crate::dataset_window::ROWS,
+    crate::event_links_window::ROWS,
+    crate::features::ROWS,
+    crate::features_reconcile_window::ROWS,
+    crate::features_window::ROWS,
+    crate::impact_window::ROWS,
+    crate::layer_crs::ROWS,
+    crate::layer_fields::ROWS,
+    crate::layer_filters::ROWS,
+    crate::layer_info::ROWS,
+    crate::layer_merge::ROWS,
+    crate::layer_translate::ROWS,
+    crate::layer_types::ROWS,
+    crate::pointclouds::add::ROWS,
+    crate::pointclouds::look::ROWS,
+    crate::pointclouds::vpc::ROWS,
+    crate::rasters::add::ROWS,
+    crate::rasters::look::ROWS,
+    crate::rasters::mosaic::ROWS,
+    crate::rasters::multidim::ROWS,
+    crate::rasters::stac::ROWS,
+    crate::sources::ROWS,
+    crate::temporal::layer::ROWS,
+    crate::temporal::ROWS,
+    crate::temporal::scenario::ROWS,
+    crate::temporal::sensors::ROWS,
+    crate::topology::ROWS,
+    crate::topology::rules::ROWS,
+    crate::search::ROWS,
 ];
 
 pub(crate) static FAMILIES: &[Family] = &[

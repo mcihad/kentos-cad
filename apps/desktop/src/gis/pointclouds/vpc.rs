@@ -14,6 +14,11 @@ use kentos_pointcloud::vpc::{Item, write};
 
 use super::Event as Clouds;
 use crate::app::{App, Message, Picker};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("pointcloud.vpcSave", |app, _id| app.cloud_vpc_command())];
 
 /// A member's href from the `.vpc` at `vpc`: a path beside or under its folder relative (`./a.laz`), else absolute.
 fn href(file: &Path, vpc: &Path) -> String {

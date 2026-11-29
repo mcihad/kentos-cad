@@ -36,7 +36,14 @@ use kentos_ui::widget::{Dialog, overlay};
 use super::Event as Clouds;
 use super::bytes::{Bytes, Origin, Remote};
 use crate::app::{App, Dialog as Asking, Message, Picker};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind as Line};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Nokta bulutu (pointclouds/, docs/adr/0207 §9).
+    command_row!("pointcloud.add", |app, _id| app.cloud_add_command()),
+];
 
 pub const TITLE: &str = "Nokta bulutu ekle";
 

@@ -60,7 +60,7 @@ pub const COMMANDS: [&str; 13] = [
     "data.duplicate",
 ];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
-pub(crate) static ROWS: [crate::command_rows::Row; COMMANDS.len()] =
+pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
     crate::command_rows::all(&COMMANDS, |app, id| app.forms_command(id));
 
 /// The drawing tools whose one new object opens its layer's form (docs/adr/0403 §4); a copy, an

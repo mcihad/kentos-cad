@@ -27,8 +27,15 @@ use kentos_ui::widget::{Dialog as Frame, Segmented};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Veri karşılaştır (docs/adr/0179).
+    command_row!("data.compare", |app, _id| app.open_data_compare()),
+];
 
 /// The window's title, which a trace names it by.
 pub const COMPARE_TITLE: &str = "Veri karşılaştır";

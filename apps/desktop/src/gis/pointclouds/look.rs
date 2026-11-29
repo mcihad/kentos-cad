@@ -30,9 +30,14 @@ use kentos_ui::widget::{Dialog, overlay};
 use super::Event as Clouds;
 use super::service::{State as Opened, service};
 use crate::app::{App, Dialog as Asking, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind as Line};
 use crate::properties::rows::cloud::render_name;
 use crate::rasters::look::ramp_bar;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("pointcloud.style", |app, _id| app.cloud_look_command())];
 
 pub const TITLE: &str = "Nokta bulutu stili";
 

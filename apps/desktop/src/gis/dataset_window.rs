@@ -34,9 +34,16 @@ use kentos_ui::widget::tabs::{Tab, Tabs};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::icons::from_web;
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Veri kümesi bilgisi (dataset_window.rs, docs/adr/0633).
+    command_row!("layer.dataset", |app, _id| app.open_dataset_info(None)),
+];
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Veri kümesi bilgisi";

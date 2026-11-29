@@ -24,9 +24,14 @@ use kentos_native_application::{ExecutionContext, scenarios_impact};
 use kentos_ui::widget::{Dialog as Frame, Form, Segmented};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::road_dialog::{col, num, sheet};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("scenario.impact", |app, _id| app.open_impact())];
 
 pub const TITLE: &str = "Senaryo ölçüleri";
 /// The window's first line: what it does, in a sentence (the owner's wording, 2026-11-07).

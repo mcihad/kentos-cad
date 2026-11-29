@@ -31,6 +31,22 @@ use kentos_geometry_core::time::{self, Step, Unit, Window};
 use kentos_interaction::Level;
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Zaman and Senaryo (temporal/, docs/adr/0210 §10).
+    command_row!("time.slider", |app, _id| app.time_toggle()),
+    command_row!("time.compare", |app, _id| app.open_time_compare()),
+    command_row!("scenario.show", |app, _id| {
+        if let Some(id) = app.scenario_at_hand() {
+            app.show_scenario(&id);
+        }
+    }),
+    command_row!("scenario.base", |app, _id| app.show_base()),
+    command_row!("scenario.compare", |app, _id| app
+        .open_scenario_compare(None)),
+];
 
 /// The speeds of playback, in steps a second.
 pub const SPEEDS: [f64; 4] = [0.5, 1.0, 2.0, 4.0];

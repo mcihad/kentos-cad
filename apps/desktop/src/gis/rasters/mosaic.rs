@@ -22,7 +22,14 @@ use kentos_ui::widget::{Dialog, overlay};
 
 use super::Event as Rasters;
 use crate::app::{App, Dialog as Asking, Message, Picker};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind as Line};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Sanal mozaik (rasters/mosaic.rs, docs/adr/0517 §5).
+    command_row!("raster.mosaic", |app, _id| app.raster_mosaic_command()),
+];
 
 pub const TITLE: &str = "Sanal mozaik";
 

@@ -35,8 +35,17 @@ use kentos_ui::widget::{Dialog as Frame, Elided, VirtualList};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Kopyasını oluştur and Katmanları birleştir (docs/adr/0177 §3): the active layer's;
+    // Katmanlar's menu names its layer (layering.rs).
+    command_row!("layer.duplicate", |app, _id| app.duplicate_layer(None)),
+    command_row!("layer.merge", |app, _id| app.open_layer_merge(None)),
+];
 
 /// The window's title, which a trace names it by.
 pub const MERGE_TITLE: &str = "Katmanları birleştir";

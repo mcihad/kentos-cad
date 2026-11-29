@@ -49,7 +49,7 @@ const CLOSE: &str = "Kapat";
 /// The commands this module runs.
 pub const COMMANDS: [&str; 3] = ["view.namedViews", "view.twistUcs", "view.northUp"];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
-pub(crate) static ROWS: [crate::command_rows::Row; COMMANDS.len()] =
+pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
     crate::command_rows::all(&COMMANDS, |app, id| app.views_command(id));
 
 /// The first “Görünüm n” no view is named.
