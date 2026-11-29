@@ -653,6 +653,17 @@ fn end_moved(
     }
 }
 
+/// Whether `length` is one an edge can be made: finite and longer than the join tolerance; why not.
+pub fn length_ok(length: f64) -> Result<(), String> {
+    if length.is_finite() && length > JOIN_TOLERANCE {
+        Ok(())
+    } else {
+        Err(format!(
+            "Boy {length}; {JOIN_TOLERANCE} m'den uzun, sonlu bir uzunluk olmalı."
+        ))
+    }
+}
+
 /// Wall `w`'s straight edge `k` made `length` long, `anchor` staying, and what is joined to its moving ends following
 /// (docs/adr/0728 §3); each wall that changed once, `w` first. Why not: the edge, a moving end that is not its path's
 /// end, a tee or a crowded end, a join that cannot follow, or an edge lost.
@@ -663,11 +674,7 @@ pub fn lengthen(
     length: f64,
     anchor: Anchor,
 ) -> Result<Vec<Moved>, String> {
-    if !(length.is_finite() && length > JOIN_TOLERANCE) {
-        return Err(format!(
-            "Boy {length}; {JOIN_TOLERANCE} m'den uzun, sonlu bir uzunluk olmalı."
-        ));
-    }
+    length_ok(length)?;
     let (_, u, _, l) = frame(walls, w, k)?;
     let me = &walls[w];
     let np = me.pts.len();

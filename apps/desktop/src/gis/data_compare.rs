@@ -1044,15 +1044,16 @@ impl App {
             Event::Compare => match self.run_compare() {
                 Ok(outcome) => {
                     let said = counts_text(&outcome.rows);
-                    if let Some(w) = self.gis.data_compare.as_mut() {
-                        w.outcome = Some(outcome);
-                        w.stale = false;
-                    }
-                    let level = if said.starts_with("karşılaştırılacak nesne yok") {
+                    // Nothing on either side to compare: a warning, not a success.
+                    let level = if outcome.rows.is_empty() {
                         Level::Warn
                     } else {
                         Level::Success
                     };
+                    if let Some(w) = self.gis.data_compare.as_mut() {
+                        w.outcome = Some(outcome);
+                        w.stale = false;
+                    }
                     self.say(level, format!("Karşılaştırıldı: {said}."));
                 }
                 Err(why) => self.warn(why),

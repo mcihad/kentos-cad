@@ -140,15 +140,28 @@ fn tags_of(text: &str) -> Vec<String> {
         .collect()
 }
 
-fn publication_of(w: &Window) -> Result<Option<BlockPublication>, String> {
+/// Why a publication is not saved: its words, and whether the identity's fields (the family's and the type's id) are
+/// at fault, so that their section opens.
+struct Unpublished {
+    why: &'static str,
+    identity: bool,
+}
+
+fn publication_of(w: &Window) -> Result<Option<BlockPublication>, Unpublished> {
     if !w.publication {
         return Ok(None);
     }
+    let identity = |why| Unpublished {
+        why,
+        identity: true,
+    };
     Ok(Some(BlockPublication {
-        family_id: BlockId::parse(w.family.trim())
-            .ok_or("Aile kimliği küçük harfli, tireli bir UUID olmalı.")?,
-        type_id: BlockId::parse(w.type_id.trim())
-            .ok_or("Tip kimliği küçük harfli, tireli bir UUID olmalı.")?,
+        family_id: BlockId::parse(w.family.trim()).ok_or(identity(
+            "Aile kimliği küçük harfli, tireli bir UUID olmalı.",
+        ))?,
+        type_id: BlockId::parse(w.type_id.trim()).ok_or(identity(
+            "Tip kimliği küçük harfli, tireli bir UUID olmalı.",
+        ))?,
         type_name: w.type_name.trim().to_owned(),
         release: w
             .release
@@ -156,7 +169,10 @@ fn publication_of(w: &Window) -> Result<Option<BlockPublication>, String> {
             .parse::<u32>()
             .ok()
             .filter(|n| *n > 0)
-            .ok_or("Yayın numarası için 1, 2, 3 gibi geçerli bir tam sayı girin.")?,
+            .ok_or(Unpublished {
+                why: "Yayın numarası için 1, 2, 3 gibi geçerli bir tam sayı girin.",
+                identity: false,
+            })?,
     }))
 }
 
@@ -255,11 +271,11 @@ impl App {
             Event::Save => {
                 let publication = match publication_of(w) {
                     Ok(p) => p,
-                    Err(why) => {
-                        if why.contains("kimliği") {
+                    Err(wrong) => {
+                        if wrong.identity {
                             w.identity_details = true;
                         }
-                        w.refused = Some(why);
+                        w.refused = Some(wrong.why.to_owned());
                         return Task::none();
                     }
                 };
@@ -435,6 +451,45 @@ impl App {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A publication refused for its family's or type's id opens the identity's section; one refused for its release
+    /// number does not (the refusal says which field, not words to read).
+    #[test]
+    fn a_wrong_identity_opens_its_section_and_a_wrong_release_does_not() {
+        let mut app = crate::files_testing::app_with_drawing();
+        let source = kentos_kcad::decode(include_bytes!(
+            "../../../../fixtures/kcad/v2/block-publication.kcad"
+        ))
+        .unwrap();
+        let id = source.blocks[0].id;
+        app.document = Some(crate::document::Document::from_v2(source, None).unwrap());
+        let fresh = |app: &mut crate::app::App| {
+            app.open_block_card(id);
+            let w = app.block_card.as_mut().unwrap();
+            w.publication = true;
+            w.identity_details = false;
+            w.family = "0192f5a1-7000-7000-8000-000000000001".into();
+            w.type_id = "0192f5a1-7000-7000-8000-000000000002".into();
+            w.release = "1".into();
+        };
+        fresh(&mut app);
+        let _ = app.block_card_event(Event::Release("sıfır".into()));
+        let _ = app.block_card_event(Event::Save);
+        let w = app.block_card.as_ref().unwrap();
+        assert!(
+            w.refused
+                .as_deref()
+                .unwrap_or("")
+                .contains("Yayın numarası")
+        );
+        assert!(!w.identity_details, "the release is not the identity's");
+        fresh(&mut app);
+        let _ = app.block_card_event(Event::TypeId("TİP-1".into()));
+        let _ = app.block_card_event(Event::Save);
+        let w = app.block_card.as_ref().unwrap();
+        assert!(w.refused.as_deref().unwrap_or("").contains("Tip kimliği"));
+        assert!(w.identity_details, "the identity's section opens");
+    }
 
     /// Yapı elemanı (docs/adr/8070 §5): a block given a class, a type and a height is written so; a type of another
     /// class is dropped when the class changes; a height that is no number is refused before the command; "Yok" takes

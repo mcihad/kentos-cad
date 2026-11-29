@@ -991,14 +991,10 @@ fn lengthened(
         kentos_commands::WallAnchor::End => wall_shift::Anchor::End,
         kentos_commands::WallAnchor::Middle => wall_shift::Anchor::Middle,
     };
-    let moved = wall_shift::lengthen(&ins, 0, k, length, anchor).map_err(|why| {
-        let path = if why.starts_with("Boy ") {
-            "operation.length"
-        } else {
-            "operation"
-        };
-        fail(codes::INVALID_WALL, why, path)
-    })?;
+    wall_shift::length_ok(length)
+        .map_err(|why| fail(codes::INVALID_WALL, why, "operation.length"))?;
+    let moved = wall_shift::lengthen(&ins, 0, k, length, anchor)
+        .map_err(|why| fail(codes::INVALID_WALL, why, "operation"))?;
     for m in moved {
         let s = walls.slots[m.wall];
         let Some(Entity::Wall(w)) = doc.get(s) else {

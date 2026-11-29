@@ -425,8 +425,14 @@ fn check(doc: &Document, input: &RastersGpkgRead) -> Result<Planned, Stop> {
 /// The window's tiles read through the reader and written as a tiled, Deflate-coded GeoTIFF, strip by strip,
 /// beside its place, read back, then moved there; its size. A tile that does not read: its words (`unsupported`
 /// when its format is one the table does not hold).
-fn write_file(w: &Writing) -> Result<u64, (bool, String)> {
-    let plain = |e: String| (false, e);
+/// Why the GeoTIFF was not written: a tile not read (its format not held, or its bytes), or the file not written.
+enum Unwritten {
+    Tile { unsupported: bool, why: String },
+    File(String),
+}
+
+fn write_file(w: &Writing) -> Result<u64, Unwritten> {
+    let plain = Unwritten::File;
     let gp = GeoPackage::open(&w.source, false).map_err(|e| plain(e.0))?;
     let source = TileSource {
         gp,
@@ -465,7 +471,7 @@ fn write_file(w: &Writing) -> Result<u64, (bool, String)> {
     };
     let (mut writer, head) = Writer::new(vec![image], LEVEL).map_err(|e| plain(e.0))?;
     let tmp = beside(&w.target);
-    let done = (|| -> Result<u64, (bool, String)> {
+    let done = (|| -> Result<u64, Unwritten> {
         let mut f =
             File::create(&tmp).map_err(|e| plain(format!("{} yazılamadı: {e}", tmp.display())))?;
         let io = |e: std::io::Error| plain(format!("{} yazılamadı: {e}", tmp.display()));
@@ -479,10 +485,16 @@ fn write_file(w: &Writing) -> Result<u64, (bool, String)> {
                 let ch = TILE.min(height - ty * TILE);
                 source
                     .fill(&mut reader, 0, x, y, cw, ch)
-                    .map_err(|f| (f.unsupported, f.why))?;
+                    .map_err(|f| Unwritten::Tile {
+                        unsupported: f.unsupported,
+                        why: f.why,
+                    })?;
                 let region = reader
                     .region(0, x, y, cw, ch)
-                    .ok_or_else(|| plain("karolar okunamadı".into()))?;
+                    .ok_or_else(|| Unwritten::Tile {
+                        unsupported: false,
+                        why: "karolar okunamadı".into(),
+                    })?;
                 let mut samples = Samples::filled(w.content.sample(), side * side * b, 0.0);
                 for v in 0..ch as usize {
                     samples.copy_run(
@@ -575,7 +587,7 @@ fn write_execute(
     if let Some(w) = &writing {
         match write_file(w) {
             Ok(bytes) => out.bytes = Some(bytes),
-            Err((unsupported, why)) if why.contains("karosu") || unsupported => {
+            Err(Unwritten::Tile { unsupported, why }) => {
                 return refuse(
                     if unsupported {
                         codes::TILE_FORMAT_UNSUPPORTED
@@ -587,7 +599,7 @@ fn write_execute(
                 )
                 .into();
             }
-            Err((_, why)) => {
+            Err(Unwritten::File(why)) => {
                 return refuse(
                     codes::FILE_UNWRITABLE,
                     format!("GeoTIFF yazılamadı: {why}. Hiçbir şey değişmedi."),

@@ -705,7 +705,20 @@ düzenlenir.
     tablosunda yoktu (ajan anlamlarını bulamıyordu); tabloya ve kümenin ret listesine girdi, komut onları sabitlerden
     alır. Önce kırmızı olan sınama `viewport_identity`'dedir. Planın saydığı üçüncüsü (`hatch_*`) hata değil, denetimin
     bulgu kodudur; masaüstü onları kendi ad tablosunda tutar.
-  - [ ] Sınır hatalarına tür (önce dosya biçimleri).
+  - [x] Hata sözcüğüne göre dallanan yerler (29 Kasım 2026, ölçüldü: sınama dışında altı yer). Dördü alanı ya da türü
+    taşır oldu: blok kartı kimlik bölümünü “kimliği” sözcüğüne bakarak açıyordu (ret artık alanını söyler; sınaması
+    yeni); duvar boyunun yolu “Boy ” ile başlayan iletiden seçiliyordu (`wall_shift::length_ok` ayrı denetim); veri
+    karşılaştırmasının uyarı düzeyi sayım metninin başından okunuyordu (satır yok); GeoPackage karosunun GeoTIFF'e
+    yazımı karo hatasını “karosu” sözcüğünden ayırıyordu (`Unwritten::{Tile, File}`). Sonuncusunda iki uç durum
+    düzeldi: karoyu okuyamayan ama iletisinde “karosu” geçmeyen hata (“karolar okunamadı”, çözücünün kendi iletisi)
+    `file_unwritable` (“GeoTIFF yazılamadı”) diye söyleniyordu, şimdi `tile_unreadable`; bunu kıran karo kurulamadı,
+    sınaması yok. Ortak durumlar (`cad.walls.edit*`, `cad.rasters.gpkgread`) değişmeden geçer.
+  - [ ] İşlem aracının çıktısı GeoPackage'da aynı adlı karo ya da eklenti tablosuna rastlayınca da `table_exists`
+    döner; masaüstü değiştirilebilir olanı iletideki `replaceTables` sözcüğünden ayırır (`gis/processing/sink.rs`).
+    Ayrı kod (`table_not_replaceable`) ve onu kuran GeoPackage'lı bir durum ister.
+  - [ ] Sınır hatalarına tür (önce dosya biçimleri): `kentos-formats`'ın 105 dışa açık işlevi hatayı metinle verir;
+    çağıranlar onları tek koda (`import_unreadable`) çevirir. Tür, ancak yeni kodlarla (bozuk, desteklenmeyen,
+    çok büyük) anlam kazanır.
 
 ### Aşama 6 — `.kcad` şema zinciri
 
