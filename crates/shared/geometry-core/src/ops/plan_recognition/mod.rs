@@ -31,7 +31,9 @@ use crate::Vec2;
 use crate::vec2::cross;
 use crate::vec2::dot;
 use crate::vec2::sub;
-use kentos_num::{atan2, cos, hypot, maximum, maximum_of, minimum, round_half_up, sin};
+use kentos_num::{
+    atan2, cos, hypot, maximum, maximum_of, minimum, round_half_away, round_half_up, sin,
+};
 
 #[cfg(test)]
 mod tests;
@@ -185,9 +187,10 @@ fn length(v: Vec2) -> f64 {
     hypot(v.x, v.y)
 }
 
-/// A number to the nanometre: a plan's coordinates are drawn to the millimetre and their sums carry nothing finer.
+/// A number to the nanometre, a half away from zero (the value's rule, docs/adr/9403 §1): a plan's coordinates are
+/// drawn to the millimetre and their sums carry nothing finer.
 fn clean(x: f64) -> f64 {
-    let r = round_half_up(x * 1e9) / 1e9;
+    let r = round_half_away(x * 1e9) / 1e9;
     if r == 0.0 { 0.0 } else { r }
 }
 

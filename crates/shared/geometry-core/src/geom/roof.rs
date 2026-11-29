@@ -680,7 +680,7 @@ fn segment(a: Vec2, b: Vec2) -> Shape {
 
 /// A slope as a plan writes it: "%33", "%32,5".
 pub fn slope_words(s: f64) -> String {
-    let r = kentos_num::round_half_up(s * 10.0) / 10.0;
+    let r = kentos_num::round_half_away(s * 10.0) / 10.0;
     if r.fract() == 0.0 {
         format!("%{r:.0}")
     } else {
@@ -688,9 +688,10 @@ pub fn slope_words(s: f64) -> String {
     }
 }
 
-/// A height as a level mark writes it (EK-4 4.27): "+8.45", "±0.00".
+/// A height as a level mark writes it (EK-4 4.27): "+8.45", "±0.00"; to the centimetre, a half away from zero (the
+/// value's rule, docs/adr/9403 §1: −0,125 → "-0.13" as 0,125 → "+0.13").
 pub fn level_words(z: f64) -> String {
-    let r = kentos_num::round_half_up(z * 100.0) / 100.0;
+    let r = kentos_num::round_half_away(z * 100.0) / 100.0;
     if r == 0.0 {
         "±0.00".into()
     } else {
@@ -1097,7 +1098,7 @@ fn part_pieces(pts: &[Vec2], spec: &RoofSpec, h: f64) -> Vec<Piece> {
             out.push(piece(Shape::Circle { c: part.at, r }));
             out.push(piece(text(
                 Vec2::new(part.at.x + r + h * 0.5, part.at.y),
-                format!("Ø{}", kentos_num::round_half_up(part.width * 1000.0)),
+                format!("Ø{}", kentos_num::round_half_away(part.width * 1000.0)),
                 h,
                 0.0,
                 TextAlign::MiddleLeft,
@@ -1677,6 +1678,12 @@ mod tests {
         assert_eq!(slope_words(32.5), "%32,5");
         assert_eq!(level_words(0.0), "±0.00");
         assert_eq!(level_words(-2.754), "-2.75");
+        // Exact halves, worked by hand: −12.5 and −137.5 centimetres go away from zero as their positives do.
+        assert_eq!(level_words(-0.125), "-0.13");
+        assert_eq!(level_words(0.125), "+0.13");
+        assert_eq!(level_words(-1.375), "-1.38");
+        assert_eq!(level_words(-0.004), "±0.00");
+        assert_eq!(slope_words(-32.25), "%-32,3");
     }
 
     /// On a convex eaves line the straight skeleton (docs/adr/8071 §10) is the planes' lower envelope, worked out the

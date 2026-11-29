@@ -3,8 +3,8 @@
 //! length style (decimal, architectural, engineering, fractional).
 //!
 //! A length typed with a mark is in inches here, whatever the drawing's
-//! unit: `5'6-1/2"` is 66.5 inches, `3/4"` 0.75, `5'` 60. The grammar, as
-//! AutoCAD takes architectural input:
+//! unit: `5'6-1/2"` is 66.5 inches, `3/4"` 0.75, `5'` 60. The grammar of
+//! architectural input:
 //!
 //! ```text
 //! [-+] [FEET '] [-] [INCHES] [[-] WHOLE/DENOM] ["]
@@ -19,7 +19,7 @@
 //! Exact: 1 inch is 0.0254 m, 1 foot 0.3048 m (the international foot).
 
 use crate::display::fixed;
-use kentos_num::round_half_up;
+use kentos_num::{round_half_away, round_half_up};
 
 /// Metres in an inch, exactly.
 pub const METRES_PER_INCH: f64 = 0.0254;
@@ -145,7 +145,7 @@ fn inches_text(whole: f64, num: u32, den: u32) -> String {
 
 /// A length of `inches` in `style`: `decimals` are the decimal styles'
 /// places, the fractional ones' denominator `2^decimals` (0 whole inches, 4
-/// sixteenths), as AutoCAD's precision.
+/// sixteenths).
 pub fn format_inches(inches: f64, style: Style, decimals: u32) -> String {
     let neg = inches < 0.0;
     let a = inches.abs();
@@ -161,7 +161,7 @@ pub fn format_inches(inches: f64, style: Style, decimals: u32) -> String {
             // Whole inches past a foot carry into feet.
             let feet = (w / INCHES_PER_FOOT).floor();
             let rest = w - feet * INCHES_PER_FOOT;
-            // AutoCAD's way: the inches always written, `0 3/8` when only a fraction.
+            // The inches always written, `0 3/8` when only a fraction.
             let inches = if n == 0 {
                 format!("{rest}")
             } else {
@@ -171,7 +171,7 @@ pub fn format_inches(inches: f64, style: Style, decimals: u32) -> String {
         }
         Style::Engineering => {
             let scale = (0..decimals.min(8)).fold(1.0, |s, _| s * 10.0);
-            let rounded = round_half_up(a * scale) / scale;
+            let rounded = round_half_away(a * scale) / scale;
             let feet = (rounded / INCHES_PER_FOOT).floor();
             let rest = rounded - feet * INCHES_PER_FOOT;
             format!("{feet}'-{}\"", fixed(rest, decimals as usize))

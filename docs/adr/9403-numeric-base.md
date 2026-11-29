@@ -355,6 +355,11 @@ Değer yuvarlayan yerlerin geçişi sonuçları eksi yarımlarda değiştirir; h
   (0,49999999999999994'ü 1'e götürür). Saniye, dakika ve piksel kafestir (`round_half_up`), yükleme yüzdesi değerdir
   (`round_half_away`); üreteçler (`cells_cases.py`, `layout_cases.py`) aynı kuralları kesin değer üstünde yazar,
   `--check` farksız.
+- **Çekirdeğin yazdığı değerler:** çatının kot ve eğim yazısı (`level_words`, `slope_words`), iniş borusunun çapı,
+  kirişin ölçüsü, mühendislik ayak-inç yazımı, nesne izlemenin açıları, plan tanımanın nanometre temizliği (çekirdekte
+  ve Mimari'nin tanıma komutunda). Elle hesaplanan durumlar: −0,125 m'nin kotu “-0.13” (eski “-0.12”), −1,375 m'nin
+  “-1.38”, %−32,25 eğimin yazısı “%-32,3”; eski kuralla kırmızıydı. Tanıma komutunun ortak durumları ve masaüstünün
+  çatı satırları değişmeden geçti.
 
 **`jsmath` silindi (28 Kasım 2026).** 446 dosya adları doğrudan `kentos_num`'dan alıyor; `log` adı `ln` oldu, π ve
 2π de temelden gelir. Taşımadan kalan beş yardımcı (`js_cmp`: NaN'ı eşit sayan karşılaştırma; `truthy` ve `or`:

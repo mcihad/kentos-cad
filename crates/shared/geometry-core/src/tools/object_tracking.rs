@@ -9,7 +9,7 @@ use crate::api::Op;
 use crate::op;
 use crate::store::snap::Extension;
 use crate::vec2::Vec2;
-use kentos_num::{PI, cos, given, hypot, round_half_up, sin};
+use kentos_num::{PI, cos, given, hypot, round_half_away, sin};
 
 /// An alignment line: its origin and direction in degrees, counter-clockwise from east.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -38,7 +38,7 @@ pub fn track_angles(polar_step: Option<f64>) -> Vec<f64> {
     {
         let mut a = 0.0;
         while a < 360.0 - 1e-9 {
-            let v = round_half_up(a * 1e6) / 1e6;
+            let v = round_half_away(a * 1e6) / 1e6;
             if !out.contains(&v) {
                 out.push(v);
             }
