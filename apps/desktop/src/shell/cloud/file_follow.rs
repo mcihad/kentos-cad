@@ -24,7 +24,7 @@ use kentos_cloud::follow;
 use kentos_commands::{EventPage, FileRevisions, ProjectInfo, ProjectState, ProjectStorage};
 use kentos_domain::Uuid;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::cloud::Event;
 use crate::cloud::cells_plan::FileState;
 use crate::cloud::file::FileConflict;
@@ -34,6 +34,12 @@ use crate::cloud::revisions::{
     RevisionInput, RevisionState, SaveStage, Tone, Via,
 };
 use crate::saving::{Stage, Target};
+
+/// The window as the shell knows it (dialogs.rs).
+pub static REVISION: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("cloud_revision", "Revision", App::revision_view).closing(|app| {
+        app.cloud.question = None;
+    });
 
 /// An open file project followed.
 pub struct FileFollow {
@@ -598,7 +604,7 @@ impl App {
         match revisions::offer(&name, &state, busy, via, Zone::system()) {
             Offer::Ask(question) => {
                 self.cloud.question = Some(question);
-                self.dialog = Some(Dialog::Revision);
+                self.show(&REVISION);
             }
             Offer::Say(Tone::Info, line) => self.output(line),
             Offer::Say(Tone::Warn, line) => self.warn(line),
@@ -611,7 +617,7 @@ impl App {
         let Some(question) = self.cloud.question.take() else {
             return Task::none();
         };
-        if self.dialog == Some(Dialog::Revision) {
+        if self.shows(&REVISION) {
             self.dialog = None;
         }
         let Some(a) = question.answers.iter().find(|a| a.value == answer) else {

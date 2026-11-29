@@ -203,7 +203,12 @@ fn short_large_text_menu_keeps_footer_visible_and_wheel_reaches_project_settings
         let mut shot = offscreen(size);
         let footer = layout(&mut shot, &app).text("Uygulama ayarları");
         input(&mut shot, &mut app, Input::Click(footer.center()));
-        assert_eq!(app.dialog, Some(Dialog::Settings));
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(
+                &crate::settings_view::SETTINGS
+            )))
+        );
         assert!(app.app_menu.is_none());
     }
 }

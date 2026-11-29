@@ -310,8 +310,7 @@ impl App {
     /// Whether the work question is the window on top.
     #[cfg(test)]
     pub(crate) fn asking_work(&self) -> bool {
-        self.dialog == Some(crate::app::Dialog::Project)
-            && matches!(self.project, Some(Window::Work(_)))
+        self.shows(&crate::project::PROJECT) && matches!(self.project, Some(Window::Work(_)))
     }
 
     pub(super) fn project_work_view<'a>(&'a self, s: &'a State) -> Element<'a, Message> {

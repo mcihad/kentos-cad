@@ -363,7 +363,10 @@ impl App {
     /// A key pressed while Kısayollar waits for one: it goes to the chosen command, whatever it is; Esc stops
     /// waiting, a modifier alone waits on. None when nothing waits.
     pub(crate) fn record_key(&mut self, press: &KeyPress) -> Option<Task<Message>> {
-        if self.dialog != Some(crate::app::Dialog::Settings)
+        if self.dialog
+            != Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+                &crate::settings_view::SETTINGS,
+            )))
             || !self
                 .settings_draft
                 .as_ref()

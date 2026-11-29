@@ -349,7 +349,12 @@ fn without_an_agent_the_chat_says_where_to_add_one() {
     );
     // Ajan ekle opens Uygulama ayarları on Yapay zekâ with the form.
     let _ = app.update(msg(Event::Settings));
-    assert_eq!(app.dialog, Some(crate::app::Dialog::Settings));
+    assert_eq!(
+        app.dialog,
+        Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+            &crate::settings_view::SETTINGS
+        )))
+    );
     assert!(app.assistant.agents.editor.is_some());
 }
 
@@ -417,7 +422,12 @@ fn the_settings_keep_the_agents_and_their_default() {
     assert!(app.agent_window().is_some());
     let _ = app.update(Message::DialogClosed);
     assert!(app.assistant.agents.editor.is_none());
-    assert_eq!(app.dialog, Some(crate::app::Dialog::Settings));
+    assert_eq!(
+        app.dialog,
+        Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+            &crate::settings_view::SETTINGS
+        )))
+    );
     let _ = app.update(Message::DialogClosed);
     assert_eq!(app.dialog, None);
 }
@@ -601,7 +611,12 @@ fn the_assistants_workshop_opens_its_package_for_review() {
     .unwrap();
     assert_eq!(review["review"]["opened"], true, "{review:#}");
     assert_eq!(review["review"]["installable"], true, "{review:#}");
-    assert_eq!(app.dialog, Some(crate::app::Dialog::Extensions));
+    assert_eq!(
+        app.dialog,
+        Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+            &crate::extensions::EXTENSIONS
+        )))
+    );
     assert!(
         app.extension_review_window().is_some(),
         "the review is shown"

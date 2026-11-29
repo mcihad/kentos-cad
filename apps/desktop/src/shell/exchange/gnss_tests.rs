@@ -50,7 +50,12 @@ fn a_gpx_goes_in_as_named_points_on_the_drawing_in_one_undo_step() {
     app.picker = Picker::File(sample("sample.gpx"));
     let before = count(&app);
     run(&mut app, "file.import.gnss");
-    assert_eq!(app.dialog, Some(Dialog::Exchange));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::exchange::EXCHANGE
+        )))
+    );
     let s = window(&app);
     let plan = s.plan().expect("the project has a system");
     // Four waypoints and five track points; the waypoint without a fix and
@@ -208,7 +213,9 @@ fn a_project_without_a_system_takes_none() {
     assert_eq!(count(&app), before);
     assert_eq!(
         app.dialog,
-        Some(Dialog::Exchange),
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::exchange::EXCHANGE
+        ))),
         "the window stays, saying why"
     );
 }

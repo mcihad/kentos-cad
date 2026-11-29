@@ -13,7 +13,7 @@
 //! import is one undo step; what a reader or writer converted or left out is
 //! said.
 //!
-//! One window at a time ([`Window`]), shown as `Dialog::Exchange`; its
+//! One window at a time ([`Window`]), shown as `Dialog::Own(crate::dialogs::Shown(&EXCHANGE))`; its
 //! messages are [`Event`]s. A late answer to an older read, or to a window
 //! closed since, carries a generation and is dropped.
 
@@ -129,7 +129,16 @@ use kentos_domain::Slot;
 use kentos_interaction::Format;
 use kentos_render_wgpu::Bounds;
 
-use crate::app::{App, Dialog, Message, Picker};
+use crate::app::{App, Message, Picker};
+
+/// The window as the shell knows it (dialogs.rs).
+pub static EXCHANGE: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("exchange", "Exchange", App::exchange_view)
+        .titled(|app| app.exchange_trace_title())
+        .answered(App::exchange_trace_control)
+        .closing(|app| {
+            app.exchange = None;
+        });
 
 /// The file an import reads: its name and bytes, and where it was when
 /// known (what a command's journal row names, docs/adr/0257 §4).
@@ -508,7 +517,7 @@ impl App {
     fn open_window(&mut self, window: Window) {
         self.exchange_runs.fresh();
         self.exchange = Some(window);
-        self.dialog = Some(Dialog::Exchange);
+        self.show(&EXCHANGE);
     }
 
     /// What a window's event started comes back as that window's (docs/adr/9401 §5): every message the task yields
@@ -743,7 +752,7 @@ impl App {
             _ => None,
         };
         self.exchange = None;
-        if self.dialog == Some(Dialog::Exchange) {
+        if self.shows(&EXCHANGE) {
             self.dialog = back;
         }
     }

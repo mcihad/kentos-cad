@@ -70,7 +70,7 @@ mod cells_plan_tests;
 mod cells_tests;
 pub mod copy;
 mod file;
-mod file_follow;
+pub(crate) mod file_follow;
 #[cfg(test)]
 mod file_follow_tests;
 mod follow;
@@ -992,11 +992,6 @@ impl App {
     pub fn close_dialog(&mut self) {
         use crate::app::Dialog;
         match self.dialog.take() {
-            // A Yapay zekâ ajanı window over Uygulama ayarları goes first (assistant/settings.rs).
-            Some(Dialog::Settings) if self.assistant.agents.editor.is_some() => {
-                self.assistant.agents.editor = None;
-                self.dialog = Some(Dialog::Settings);
-            }
             // Its question first, then the window, keeping where it was (portal/).
             Some(Dialog::Portal) => self.close_portal(),
             Some(Dialog::Catalog) if self.cloud.share.is_some() => {
@@ -1044,22 +1039,8 @@ impl App {
                 }
                 self.cloud.catalog = None;
             }
-            Some(Dialog::Settings) => self.settings_draft = None,
-            // A package's review over Eklentiler goes first, Sorunlu eklentiyi bul's window too (a bisection going on
-            // goes on: the manager's line goes back to its question).
-            Some(Dialog::Extensions) if self.extensions.review.is_some() => {
-                self.extensions.review = None;
-                self.dialog = Some(Dialog::Extensions);
-            }
-            Some(Dialog::Extensions) if self.extensions.bisect.is_some() => {
-                self.extensions.bisect = None;
-                self.dialog = Some(Dialog::Extensions);
-            }
             Some(Dialog::Unsaved(then)) => self.unsaved_declined(then),
             // The answer that changes nothing (revisions.rs `cancel`).
-            Some(Dialog::Revision) => self.cloud.question = None,
-            Some(Dialog::Exchange) => self.exchange = None,
-            Some(Dialog::Project) => self.project_dismissed(),
             Some(Dialog::Gis(gis::GisDialogKind::Processing)) => {
                 self.gis.processing.dialog = None;
                 self.gis.processing.batch = None;

@@ -516,7 +516,10 @@ impl App {
                     Some(Window::MeshQuery(s)) if s.mode == MeshMode::Place => "Yer (nokta)",
                     _ => "Alan",
                 };
-                self.pick_for_window(crate::app::Dialog::Exchange, what);
+                self.pick_for_window(
+                    crate::app::Dialog::Own(crate::dialogs::Shown(&crate::exchange::EXCHANGE)),
+                    what,
+                );
                 Task::none()
             }
             Event::Cloud(i) => {

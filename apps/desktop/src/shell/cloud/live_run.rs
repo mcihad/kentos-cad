@@ -752,7 +752,12 @@ fn cloud_live() {
     r.send(Message::Run("file.save"));
     assert!(r.app.saving.is_none(), "nothing encoded or uploaded");
     assert!(r.app.cloud.file_conflict.is_some());
-    assert_eq!(r.app.dialog, Some(Dialog::Revision));
+    assert_eq!(
+        r.app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::file_follow::REVISION
+        )))
+    );
     r.shot("19-dosya-cakismasi");
 
     // 13. The conflict's Son revizyonu aç: the other editor's revision 3, the move dropped.

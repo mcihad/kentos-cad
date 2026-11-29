@@ -154,7 +154,7 @@ fn the_keys_kentos_and_the_system_keep_are_refused_with_why() {
     keys(&mut app, KeysEdit::Record);
     press(&mut app, Key::Named(Named::Escape), Modifiers::default());
     assert!(!app.settings_draft.as_ref().is_some_and(|d| d.keys.recording));
-    assert_eq!(app.dialog, Some(Dialog::Settings), "Esc while waiting leaves the window open");
+    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::settings_view::SETTINGS))), "Esc while waiting leaves the window open");
     assert_eq!(draft_value(&app, SHORTCUTS_SETTING), json!({}));
     // The sheet designer's and Esc and Enter's commands take no key of the user's.
     let sheet = catalog().commands().iter().find(|c| c.id.starts_with("sheet.")).expect("a sheet command");
@@ -325,7 +325,7 @@ fn the_section_draws_and_klavye_kisayollari_leads_to_it() {
     let mut app = app_with_drawing();
     let _ = app.run("help.shortcuts");
     keys(&mut app, KeysEdit::Open);
-    assert_eq!(app.dialog, Some(Dialog::Settings));
+    assert_eq!(app.dialog, Some(Dialog::Own(crate::dialogs::Shown(&crate::settings_view::SETTINGS))));
     assert_eq!(app.settings_draft.as_ref().map(|d| d.section), Some(Section::Shortcuts));
     keys(&mut app, KeysEdit::Search("dikdört".into()));
     let (listed, _) = app.keys_listed(&crate::settings_keys::draft_keymap(app.settings_draft.as_ref().expect("open")), "dikdört");

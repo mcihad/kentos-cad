@@ -46,9 +46,29 @@ use kentos_ui::{label, style};
 pub(crate) use ask_type::Event as TypeEvent;
 pub(crate) use ask_type::TYPE_TITLE;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::catalog::catalog;
 use crate::crs::grouped;
+
+/// The window as the shell knows it (dialogs.rs).
+pub static PROJECT: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("project", "Project", App::project_view)
+        .closing(|app| app.project_dismissed())
+        // Yeni proje's first question (the project's type) has a title and an answer of its own.
+        .titled(|app| {
+            if app.asking_type() {
+                TYPE_TITLE.to_owned()
+            } else {
+                "Project".to_owned()
+            }
+        })
+        .answered(|app, control| {
+            if app.asking_type() {
+                app.project_type_control(control)
+            } else {
+                Err("Project penceresi izden yanıtlanamıyor".to_owned())
+            }
+        });
 
 /// The open project window.
 #[derive(Debug)]
@@ -125,7 +145,7 @@ impl App {
 
     fn open_project_window(&mut self, window: Window) {
         self.project = Some(window);
-        self.dialog = Some(Dialog::Project);
+        self.show(&PROJECT);
     }
 
     pub(crate) fn project_event(&mut self, event: Event) -> Task<Message> {
@@ -150,7 +170,7 @@ impl App {
 
     pub(crate) fn close_project_window(&mut self) {
         self.project = None;
-        if self.dialog == Some(Dialog::Project) {
+        if self.shows(&PROJECT) {
             self.dialog = None;
         }
     }
@@ -162,7 +182,7 @@ impl App {
         if let Some(Window::Settings(s)) = &mut self.project
             && s.dismiss_inner()
         {
-            self.dialog = Some(Dialog::Project);
+            self.show(&PROJECT);
             return;
         }
         match self.project.take() {
@@ -170,7 +190,7 @@ impl App {
             // Sonra: the drawing as it is (docs/adr/0801); what placing it asks of the next frame waits for no one.
             Some(window @ Window::Work(_)) => {
                 self.project = Some(window);
-                self.dialog = Some(Dialog::Project);
+                self.show(&PROJECT);
                 let _ = self.work_left_unasked();
             }
             Some(Window::Hand(s)) => self.output(format!(
@@ -435,7 +455,11 @@ mod tests {
         send(&mut app, Event::New(New::Next));
         assert!(matches!(app.dialog, Some(Dialog::Unsaved(_))));
         let _ = app.update(Message::DialogClosed);
-        assert_eq!(app.dialog, Some(Dialog::Project), "Vazgeç comes back here");
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&super::PROJECT))),
+            "Vazgeç comes back here"
+        );
         assert_eq!(
             app.document.as_ref().expect("open").name(),
             "Örnek pafta.kcad"

@@ -230,7 +230,12 @@ mod tests {
         assert_eq!(app.draft.snap_grid, [0.25, 0.25]);
         assert!(on(&app, SnapKind::Grid));
         let _ = app.update(Message::Snap(Event::Settings));
-        assert_eq!(app.dialog, Some(Dialog::Settings));
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(
+                &crate::settings_view::SETTINGS
+            )))
+        );
         assert_eq!(
             app.settings_draft.as_ref().map(|d| d.section),
             Some(Section::Snap)

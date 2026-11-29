@@ -24,6 +24,19 @@ use crate::command_rows::{CommandRow, command_row};
 use crate::settings::schema;
 use crate::settings_sections::Section;
 
+/// The window as the shell knows it (dialogs.rs).
+pub static SETTINGS: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("settings", "Settings", App::settings_dialog)
+        // A Yapay zekâ ajanı window over it goes first (assistant/settings.rs).
+        .closing(|app| {
+            if app.assistant.agents.editor.is_some() {
+                app.assistant.agents.editor = None;
+                app.show(&SETTINGS);
+            } else {
+                app.settings_draft = None;
+            }
+        });
+
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] =
     &[command_row!("tools.options", |app, _id| app.open_settings())];
@@ -178,10 +191,15 @@ impl App {
         let Some(under) = self.dialog_under.take() else {
             return;
         };
-        let alive = match under {
-            crate::app::Dialog::Settings => self.settings_draft.is_some(),
-            crate::app::Dialog::Project => self.project.is_some(),
-            _ => false,
+        let shown = |w: &'static dyn crate::dialogs::DialogWindow| {
+            under == crate::app::Dialog::Own(crate::dialogs::Shown(w))
+        };
+        let alive = if shown(&SETTINGS) {
+            self.settings_draft.is_some()
+        } else if shown(&crate::project::PROJECT) {
+            self.project.is_some()
+        } else {
+            false
         };
         if alive {
             self.dialog = Some(under);
@@ -208,7 +226,7 @@ impl App {
             section,
             keys: Default::default(),
         });
-        self.dialog = Some(crate::app::Dialog::Settings);
+        self.show(&SETTINGS);
     }
 
     pub(crate) fn settings_edit(&mut self, edit: Edit) -> Task<Message> {
@@ -313,8 +331,9 @@ impl App {
             Edit::OpenProject => {
                 // This window waits under Proje ayarları, its draft as it is (`dialog_back`).
                 let task = self.project_command("file.settings");
-                if self.dialog == Some(crate::app::Dialog::Project) {
-                    self.dialog_under = Some(crate::app::Dialog::Settings);
+                if self.shows(&crate::project::PROJECT) {
+                    self.dialog_under =
+                        Some(crate::app::Dialog::Own(crate::dialogs::Shown(&SETTINGS)));
                 }
                 return task;
             }
@@ -719,7 +738,10 @@ mod tests {
     fn the_window_works_on_a_draft_and_kaydet_reaches_the_tool_session() {
         let (mut app, _) = App::boot(None);
         let _ = app.run("tools.options");
-        assert_eq!(app.dialog, Some(Dialog::Settings));
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&SETTINGS)))
+        );
         edit(
             &mut app,
             Edit::Value("drafting.snapAperture", Value::from(18)),
@@ -857,9 +879,16 @@ mod tests {
         );
         edit(&mut app, Edit::Section(Section::NewProjects));
         edit(&mut app, Edit::OpenProject);
-        assert_eq!(app.dialog, Some(Dialog::Project));
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&crate::project::PROJECT)))
+        );
         let _ = app.update(Message::Project(Box::new(ProjectEvent::Close)));
-        assert_eq!(app.dialog, Some(Dialog::Settings), "back as it was");
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&SETTINGS))),
+            "back as it was"
+        );
         let draft = app.settings_draft.as_ref().expect("the draft kept");
         assert_eq!(
             draft.values.get("drafting.snapAperture"),
@@ -873,13 +902,20 @@ mod tests {
         let _ = app.update(Message::Project(Box::new(ProjectEvent::Settings(
             crate::project::settings::Event::OpenApp,
         ))));
-        assert_eq!(app.dialog, Some(Dialog::Settings));
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&SETTINGS)))
+        );
         assert_eq!(
             app.settings_draft.as_ref().map(|d| d.section),
             Some(Section::NewProjects)
         );
         let _ = app.update(Message::DialogClosed);
-        assert_eq!(app.dialog, Some(Dialog::Project), "Proje ayarları again");
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&crate::project::PROJECT))),
+            "Proje ayarları again"
+        );
     }
 
     /// New projects' defaults: saving says the open project stays as it is

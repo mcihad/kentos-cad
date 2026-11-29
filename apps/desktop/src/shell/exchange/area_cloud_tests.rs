@@ -116,7 +116,12 @@ fn sahneden_sec_picks_the_area_and_the_window_comes_back_as_it_was() {
     assert_eq!(app.dialog, None, "the window steps aside");
     select(&mut app, 100);
     assert!(app.window_picked(true));
-    assert_eq!(app.dialog, Some(Dialog::Exchange));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::exchange::EXCHANGE
+        )))
+    );
     assert!(region(&app).shape.is_ok(), "the picked area is read");
     // The profile: its width kept across the pick.
     app.selection.clear();

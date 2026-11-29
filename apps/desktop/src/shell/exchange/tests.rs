@@ -53,7 +53,7 @@ fn a_late_answer_does_not_close_another_window() {
     drive(&mut app, writing);
     assert!(path.exists(), "the file is written");
     assert!(
-        matches!(app.exchange, Some(Window::DxfExport(_))) && app.dialog == Some(Dialog::Exchange),
+        matches!(app.exchange, Some(Window::DxfExport(_))) && app.shows(&crate::exchange::EXCHANGE),
         "the other window stays open"
     );
     assert!(
@@ -90,7 +90,12 @@ fn a_dxf_goes_in_as_one_undo_step_with_its_layers_in_a_group_named_after_the_fil
     app.picker = Picker::File(fixture("entities.dxf"));
     let before = count(&app);
     run(&mut app, "file.import.dxf");
-    assert_eq!(app.dialog, Some(Dialog::Exchange));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::exchange::EXCHANGE
+        )))
+    );
     let Some(Window::DrawingImport(state)) = &app.exchange else {
         panic!("the DXF window");
     };
@@ -149,7 +154,13 @@ fn another_coordinate_system_blocks_the_import_and_nothing_changes() {
         Event::DrawingImport(drawing_import::Event::Crs(2322)),
     );
     send(&mut app, Event::DrawingImport(drawing_import::Event::Run));
-    assert_eq!(app.dialog, Some(Dialog::Exchange), "the window stays");
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::exchange::EXCHANGE
+        ))),
+        "the window stays"
+    );
     assert_eq!(count(&app), before);
     // Back to the project's system, and it goes in.
     send(
@@ -172,7 +183,12 @@ fn layers_left_out_bring_nothing_and_none_chosen_imports_nothing() {
     );
     send(&mut app, Event::DrawingImport(drawing_import::Event::Run));
     assert_eq!(count(&app), before, "every layer left out");
-    assert_eq!(app.dialog, Some(Dialog::Exchange));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::exchange::EXCHANGE
+        )))
+    );
 }
 
 #[test]
@@ -1246,7 +1262,12 @@ fn an_ncz_goes_in_with_its_smart_objects_drawn_as_symbols() {
     app.picker = Picker::File(fixture("ncz/07-akilli-nesneler.ncz"));
     let before = count(&app);
     run(&mut app, "file.import.ncz");
-    assert_eq!(app.dialog, Some(Dialog::Exchange));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::exchange::EXCHANGE
+        )))
+    );
     send(&mut app, Event::DrawingImport(drawing_import::Event::Run));
     assert_eq!(app.dialog, None, "{:?}", app.exchange);
     let model = &app.document.as_ref().expect("open").model;
@@ -1299,7 +1320,12 @@ fn an_ncz_in_another_zone_waits_for_the_user_to_say_its_system() {
     // The file says ITRF, 3°, meridian 39: TUREF / TM39, while the project is TM36.
     send(&mut app, Event::DrawingImport(drawing_import::Event::Run));
     assert_eq!(count(&app), before, "nothing goes in");
-    assert_eq!(app.dialog, Some(Dialog::Exchange));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::exchange::EXCHANGE
+        )))
+    );
     let project = app.document.as_ref().expect("open").settings().srid;
     send(
         &mut app,

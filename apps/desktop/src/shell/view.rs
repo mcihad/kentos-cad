@@ -229,13 +229,8 @@ impl App {
                 overlay::modal(ask, Message::DialogClosed)
             }
             Asking::Gis(inner) => self.gis_dialog_view(inner),
-            Asking::Settings => self.settings_dialog(),
-            Asking::Extensions => self.extensions_view(),
             Asking::Catalog => self.catalog_view(),
             Asking::Portal => self.portal_view(),
-            Asking::Revision => self.revision_view(),
-            Asking::Exchange => self.exchange_view(),
-            Asking::Project => self.project_view(),
             Asking::TerrainWork(inner) => self.terrain_work_dialog_view(inner),
             Asking::TemplateWork(inner) => self.template_work_dialog_view(inner),
             Asking::Module(inner) => self.module_dialog_view(inner),

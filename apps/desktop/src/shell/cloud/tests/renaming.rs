@@ -222,7 +222,12 @@ fn son_revizyonu_ac_asks_first() {
     file_project(&mut app);
     assert!(app.cloud_available("cloud.openNewest"));
     let _ = app.run("cloud.openNewest");
-    assert_eq!(app.dialog, Some(Dialog::Revision));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::file_follow::REVISION
+        )))
+    );
     assert_eq!(
         app.cloud.question.as_ref().map(|q| q.id),
         Some(QuestionId::Newest)

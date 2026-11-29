@@ -650,7 +650,11 @@ impl App {
 
     /// The review of a package over the window: nothing is installed until Kur.
     pub(crate) fn extension_review_window(&self) -> Option<Element<'_, Message>> {
-        if self.dialog != Some(Dialog::Extensions) {
+        if self.dialog
+            != Some(Dialog::Own(crate::dialogs::Shown(
+                &crate::extensions::EXTENSIONS,
+            )))
+        {
             return None;
         }
         let p = self.extensions.review.as_ref()?;

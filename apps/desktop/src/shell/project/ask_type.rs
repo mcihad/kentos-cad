@@ -85,7 +85,11 @@ impl App {
 
     /// Whether the type question is the window on top.
     pub(crate) fn asking_type(&self) -> bool {
-        self.dialog == Some(AppDialog::Project) && matches!(self.project, Some(Window::Type(_)))
+        self.dialog
+            == Some(AppDialog::Own(crate::dialogs::Shown(
+                &crate::project::PROJECT,
+            )))
+            && matches!(self.project, Some(Window::Type(_)))
     }
 
     /// The message a control of the question sends (traces/answers.rs):
@@ -136,7 +140,7 @@ mod tests {
     use kentos_commands::Workspace;
 
     use super::Event;
-    use crate::app::{App, Dialog, Message};
+    use crate::app::{App, Message};
     use crate::files_testing::{app_with_drawing, drive, last_said, saved, scratch};
     use crate::opening::Purpose;
     use crate::project::{Event as ProjectEvent, Window};
@@ -152,7 +156,7 @@ mod tests {
     }
 
     fn asked(app: &App) -> bool {
-        app.dialog == Some(Dialog::Project) && matches!(app.project, Some(Window::Type(_)))
+        app.shows(&crate::project::PROJECT) && matches!(app.project, Some(Window::Type(_)))
     }
 
     #[test]

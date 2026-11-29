@@ -10,6 +10,7 @@ use kentos_launch::Module;
 
 use super::ribbon::Action;
 use super::*;
+use crate::app::Dialog;
 
 mod add_to;
 mod audit_picker;
@@ -389,7 +390,7 @@ fn a_broken_package_is_reviewed_not_installed_and_the_windows_draw() {
         .expect("the problems are shown");
     // Esc closes the review first, then the manager.
     gis.close_dialog();
-    assert!(gis.extensions.review.is_none() && gis.dialog == Some(Dialog::Extensions));
+    assert!(gis.extensions.review.is_none() && gis.shows(&crate::extensions::EXTENSIONS));
     gis.close_dialog();
     assert_eq!(gis.dialog, None);
     // Without a registry the window says why.
@@ -506,7 +507,12 @@ fn a_failing_extension_is_said_with_its_name_and_kept_in_its_log() {
     assert!(gis.extension_trouble_cell().is_some());
     gis.extensions.chosen = None;
     let _ = gis.extensions_event(Event::ShowTrouble);
-    assert_eq!(gis.dialog, Some(Dialog::Extensions));
+    assert_eq!(
+        gis.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::extensions::EXTENSIONS
+        )))
+    );
     assert_eq!(gis.extensions.chosen.as_deref(), Some(KENT));
 
     // The manager: the problem first, the log by level, the report.
@@ -971,7 +977,12 @@ fn a_kek_file_opened_is_reviewed_not_installed() {
     std::fs::write(&file, package("ornek-kent", |_| {})).unwrap();
     let mut gis = app(&root, Some(Module::Gis));
     gis.review_kek_file(&file);
-    assert_eq!(gis.dialog, Some(Dialog::Extensions));
+    assert_eq!(
+        gis.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::extensions::EXTENSIONS
+        )))
+    );
     let pending = gis.extensions.review.as_ref().expect("its review");
     assert_eq!(pending.source.kind, SourceKind::File);
     assert!(pending.review.installable);

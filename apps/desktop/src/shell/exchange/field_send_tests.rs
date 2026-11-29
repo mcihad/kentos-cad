@@ -48,7 +48,12 @@ fn the_selected_points_go_out_as_the_writer_writes_them() {
     let slots = points_of(&app);
     app.selection.set(slots.clone());
     run(&mut app, "field.send");
-    assert_eq!(app.dialog, Some(Dialog::Exchange));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::exchange::EXCHANGE
+        )))
+    );
     let doc = app.document.as_ref().expect("open");
     let points: Vec<_> = slots
         .iter()

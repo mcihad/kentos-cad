@@ -60,7 +60,12 @@ fn a_geojson_in_the_projects_system_goes_in_as_one_undo_step() {
     app.picker = Picker::File(gis("tm.geojson"));
     let before = count(&app);
     run(&mut app, "file.import.geojson");
-    assert_eq!(app.dialog, Some(Dialog::Exchange));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::exchange::EXCHANGE
+        )))
+    );
     let s = window(&app);
     assert!(!s.reading && s.result.is_some(), "{:?}", s.failed);
     // The file's crs member names the project's system: that is the answer.
@@ -155,7 +160,12 @@ fn a_wgs84_geojson_is_refused_until_the_user_says_it_is_the_projects() {
     assert_eq!(window(&app).crs.srid, Some(4326));
     import(&mut app);
     assert_eq!(count(&app), before, "another system: nothing goes in");
-    assert_eq!(app.dialog, Some(Dialog::Exchange));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::exchange::EXCHANGE
+        )))
+    );
     // The user says the coordinates are TM36 after all: allowed, and the
     // window says the file says otherwise and that they look like degrees.
     send(&mut app, Event::GisImport(gis_import::Event::Crs(5256)));

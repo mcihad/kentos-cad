@@ -386,7 +386,11 @@ mod tests {
             "Dosya → Başlangıç ekranı"
         );
         start(&mut app, Event::Run("file.new"));
-        assert_eq!(app.dialog, Some(Dialog::Project), "Yeni proje's window");
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&crate::project::PROJECT))),
+            "Yeni proje's window"
+        );
         app.open_start();
         start(&mut app, Event::Keep);
         assert_eq!(app.dialog, None, "Çizime devam et");

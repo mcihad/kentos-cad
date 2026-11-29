@@ -40,7 +40,12 @@ fn a_kml_goes_in_moved_into_the_projects_system_when_asked() {
     app.picker = Picker::File(kml("parsel.kml"));
     let before = count(&app);
     run(&mut app, "file.import.kml");
-    assert_eq!(app.dialog, Some(Dialog::Exchange));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::exchange::EXCHANGE
+        )))
+    );
     let s = window(&app);
     assert!(matches!(s.source, Source::Kml(_)));
     assert_eq!(s.crs.srid, Some(4326), "KML is WGS 84");

@@ -157,7 +157,9 @@ impl App {
             },
             writing: false,
             status: None,
-            back: self.dialog.filter(|d| *d != crate::app::Dialog::Exchange),
+            back: self.dialog.filter(|d| {
+                *d != crate::app::Dialog::Own(crate::dialogs::Shown(&crate::exchange::EXCHANGE))
+            }),
         };
         state.write();
         self.open_window(Window::FieldSend(Box::new(state)));

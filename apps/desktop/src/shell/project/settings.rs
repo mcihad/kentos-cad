@@ -479,7 +479,9 @@ impl App {
             } else {
                 crate::settings_sections::Section::Appearance
             });
-            self.dialog_under = Some(crate::app::Dialog::Project);
+            self.dialog_under = Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+                &crate::project::PROJECT,
+            )));
             return Task::none();
         }
         if let Event::Custom(e) = e {

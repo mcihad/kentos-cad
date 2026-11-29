@@ -157,22 +157,10 @@ impl Panel {
 pub enum Dialog {
     /// The drawing has unsaved changes; asked before `then` throws them away.
     Unsaved(Then),
-    /// Uygulama ayarları (`tools.options`); its draft is `App::settings_draft`.
-    Settings,
-    /// Eklentiler (`extensions.manage`, docs/adr/8057 §3); its state is `App::extensions`.
-    Extensions,
     /// “Bulut projeleri” (cloud/catalog.rs).
     Catalog,
     /// Portal dosyaları (cloud/portal/, docs/adr/9001); its state is `App::cloud.portal`.
     Portal,
-    /// A question about the open file project's revisions (cloud/file_follow.rs):
-    /// a refused or known-to-be-refused Kaydet, the newest revision offered
-    /// over unsaved work or a clean drawing; the question is `App::cloud.question`.
-    Revision,
-    /// A file exchange window (exchange/): DXF or a coordinate list, in or out.
-    Exchange,
-    /// Yeni proje or Proje ayarları (project/).
-    Project,
     /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).
     TerrainWork(crate::terrain_work::TerrainDialogKind),
     /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).

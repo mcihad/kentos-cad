@@ -1008,7 +1008,7 @@ impl App {
                 return task;
             }
             // Yeni proje's wizard: Enter goes on, ← → choose the type (project/wizard/).
-            if self.dialog == Some(crate::app::Dialog::Project)
+            if self.shows(&crate::project::PROJECT)
                 && let Some(key) = press.named()
                 && let Some(task) = self.new_project_key(key)
             {
@@ -1058,7 +1058,7 @@ impl App {
                 Some(Named::Escape) => self.close_dialog(),
                 // A question about the file project's revisions: Enter is its
                 // amber answer, or, without one, the answer that changes nothing.
-                Some(Named::Enter) if self.dialog == Some(crate::app::Dialog::Revision) => {
+                Some(Named::Enter) if self.shows(&crate::cloud::file_follow::REVISION) => {
                     let answer = self.cloud.question.as_ref().map(|q| {
                         q.answers
                             .iter()

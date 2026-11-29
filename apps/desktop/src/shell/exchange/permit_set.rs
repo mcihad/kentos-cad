@@ -204,7 +204,7 @@ impl App {
             buildings,
             building,
         })));
-        self.dialog = Some(crate::app::Dialog::Exchange);
+        self.show(&crate::exchange::EXCHANGE);
         self.permit_scope_ask()
     }
 

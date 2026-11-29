@@ -163,7 +163,12 @@ fn another_s_revision_is_heard_said_once_and_offered() {
     let action = app.save_cell().and_then(|c| c.action);
     assert_eq!(action, Some("cloud.openNewest"));
     let _ = app.run("cloud.openNewest");
-    assert_eq!(app.dialog, Some(Dialog::Revision));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::file_follow::REVISION
+        )))
+    );
     assert_eq!(question_id(&app), Some(QuestionId::Newest));
     // Enter is its amber answer: the newest revision, from the server only.
     key(&mut app, Named::Enter);
@@ -227,7 +232,12 @@ fn kaydet_over_a_known_newer_revision_uploads_nothing_and_asks() {
     edit(&mut app, 1.0);
     let _ = app.run("file.save");
     assert!(app.saving.is_none(), "nothing encoded or uploaded");
-    assert_eq!(app.dialog, Some(Dialog::Revision));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::file_follow::REVISION
+        )))
+    );
     assert_eq!(question_id(&app), Some(QuestionId::Conflict));
     let c = app.cloud.file_conflict.clone().expect("a conflict");
     assert_eq!((c.server, c.based_on), (5, 3));
@@ -269,7 +279,12 @@ fn a_refused_kaydet_offers_a_copy_a_local_file_or_the_newest_revision() {
             result: Err(failure),
         },
     );
-    assert_eq!(app.dialog, Some(Dialog::Revision));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::file_follow::REVISION
+        )))
+    );
     let q = app.cloud.question.clone().expect("the question");
     assert_eq!(q.title, "Dosya başka biri tarafından kaydedildi");
     assert_eq!(

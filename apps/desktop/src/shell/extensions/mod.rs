@@ -75,8 +75,23 @@ use kentos_extensions::version::Version;
 use kentos_extensions::{Host, Limits};
 use kentos_interaction::Level;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::command_rows::{CommandRow, command_row};
+
+/// The window as the shell knows it (dialogs.rs).
+pub static EXTENSIONS: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("extensions", "Extensions", App::extensions_view)
+        // A package's review over it goes first, Sorunlu eklentiyi bul's window too (a bisection going on goes on: the
+        // manager's line goes back to its question).
+        .closing(|app| {
+            if app.extensions.review.is_some() {
+                app.extensions.review = None;
+                app.show(&EXTENSIONS);
+            } else if app.extensions.bisect.is_some() {
+                app.extensions.bisect = None;
+                app.show(&EXTENSIONS);
+            }
+        });
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
@@ -592,7 +607,7 @@ impl App {
                 .and_then(|r| r.extensions().first().map(|e| e.id.clone()));
         }
         self.extensions.look_wanted = self.extensions.chosen.clone();
-        self.dialog = Some(Dialog::Extensions);
+        self.show(&EXTENSIONS);
     }
 
     /// A `.kek` the program was started with, a double click on it (PY-KEK-15): its review over the manager. Opening a
@@ -1015,7 +1030,7 @@ impl App {
             }
             Event::Close => {
                 self.extensions.review = None;
-                if self.dialog == Some(Dialog::Extensions) {
+                if self.shows(&EXTENSIONS) {
                     self.dialog = None;
                 }
             }

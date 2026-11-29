@@ -25,7 +25,7 @@ fn open(app: &mut App) {
     // A CBS project's tables are made with the data drivers, as the program registers them at start (launch.rs).
     crate::data_layers::register();
     let _ = app.update(Message::Run("file.new"));
-    assert_eq!(app.dialog, Some(Dialog::Project));
+    assert!(matches!(app.dialog, Some(Dialog::Own(w)) if w.0.id() == "project"));
     assert_eq!(state(app).step, Step::Type);
 }
 

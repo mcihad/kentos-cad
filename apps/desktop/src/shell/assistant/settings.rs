@@ -519,7 +519,11 @@ impl App {
 
     /// The agent being added or changed, in a window over Uygulama ayarları with its own Vazgeç and Kaydet.
     pub(crate) fn agent_window(&self) -> Option<Element<'_, Message>> {
-        if self.dialog != Some(crate::app::Dialog::Settings) {
+        if self.dialog
+            != Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+                &crate::settings_view::SETTINGS,
+            )))
+        {
             return None;
         }
         let e = self.assistant.agents.editor.as_ref()?;

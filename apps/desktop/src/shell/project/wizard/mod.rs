@@ -32,7 +32,7 @@ use kentos_ui::widget::{Wizard, overlay};
 
 use super::content::{self, NewProject};
 use super::{Event as ProjectEvent, Window, message};
-use crate::app::{App, Dialog as Asking, Message, Then};
+use crate::app::{App, Message, Then};
 use crate::crs;
 use crate::document::Document;
 
@@ -482,7 +482,7 @@ impl App {
             if s.limit.is_some_and(kentos_launch::Module::new_at_once) {
                 self.close_project_window();
             } else {
-                self.dialog = Some(Asking::Project);
+                self.show(&crate::project::PROJECT);
             }
         }
     }

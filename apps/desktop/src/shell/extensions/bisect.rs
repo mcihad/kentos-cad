@@ -132,7 +132,11 @@ impl App {
 
     /// The window over the manager while it is open.
     pub(crate) fn extension_bisect_window(&self) -> Option<Element<'_, Message>> {
-        if self.dialog != Some(Dialog::Extensions) {
+        if self.dialog
+            != Some(Dialog::Own(crate::dialogs::Shown(
+                &crate::extensions::EXTENSIONS,
+            )))
+        {
             return None;
         }
         let step = self.extensions.bisect.as_ref()?;

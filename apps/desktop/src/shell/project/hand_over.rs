@@ -102,9 +102,7 @@ impl App {
     #[cfg(test)]
     pub(crate) fn asking_hand_over(&self) -> Option<&[Module]> {
         match &self.project {
-            Some(Window::Hand(s)) if self.dialog == Some(crate::app::Dialog::Project) => {
-                Some(&s.targets)
-            }
+            Some(Window::Hand(s)) if self.shows(&crate::project::PROJECT) => Some(&s.targets),
             _ => None,
         }
     }

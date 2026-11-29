@@ -41,7 +41,10 @@ fn open(app: &mut App) {
     // A CBS project's tables are made with the data drivers, as the program registers them at start (launch.rs).
     crate::data_layers::register();
     let _ = app.update(Message::Run("file.new"));
-    assert_eq!(app.dialog, Some(Dialog::Project));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(&crate::project::PROJECT)))
+    );
     assert_eq!(state(app).step, Step::Type);
 }
 
@@ -218,7 +221,10 @@ fn the_rail_goes_back_and_forth_and_a_step_that_cannot_be_left_stops_the_way() {
     // An empty name: Oluştur says so and nothing changes.
     send(&mut app, Event::Name("   ".into()));
     send(&mut app, Event::Next);
-    assert_eq!(app.dialog, Some(Dialog::Project));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(&crate::project::PROJECT)))
+    );
     assert_eq!(state(&app).status.as_deref(), Some("Proje adı boş olamaz."));
     assert_eq!(
         app.document.as_ref().expect("open").name(),

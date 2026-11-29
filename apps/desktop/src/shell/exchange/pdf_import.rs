@@ -24,7 +24,7 @@ use serde_json::{Value, json};
 
 use super::words::{self, Kind as Line};
 use super::{Event as Exchange, Picker, Window, message};
-use crate::app::{App, Dialog as Shown, Message};
+use crate::app::{App, Message};
 
 #[derive(Debug)]
 pub struct State {
@@ -316,7 +316,7 @@ impl App {
         if let Some(p) = p {
             s.at = Some([p.x, p.y]);
         }
-        self.dialog = Some(Shown::Exchange);
+        self.show(&crate::exchange::EXCHANGE);
         self.pdf_plan();
         true
     }

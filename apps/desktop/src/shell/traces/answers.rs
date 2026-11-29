@@ -53,7 +53,6 @@ impl App {
             return Some(title);
         }
         self.dialog.map(|d| match d {
-            Dialog::Exchange => self.exchange_trace_title(),
             Dialog::Gis(gis::GisDialogKind::AttributeValues) => {
                 crate::attribute_values::VALUES_TITLE.to_owned()
             }
@@ -154,7 +153,6 @@ impl App {
                 None => format!("{other:?}", other = Dialog::Module(d)),
             },
             Dialog::Own(w) => w.0.title(self),
-            Dialog::Project if self.asking_type() => crate::project::TYPE_TITLE.to_owned(),
             other => format!("{other:?}"),
         })
     }
@@ -167,7 +165,6 @@ impl App {
             return Ok(Some(moved));
         }
         match self.dialog {
-            Some(Dialog::Exchange) => self.exchange_trace_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::AttributeValues)) => {
                 self.attribute_values_control(control)
             }
@@ -268,7 +265,6 @@ impl App {
                     Dialog::Module(d)
                 )),
             },
-            Some(Dialog::Project) if self.asking_type() => self.project_type_control(control),
             Some(other) => Err(format!("{other:?} penceresi izden yanıtlanamıyor")),
             None => self
                 .apart_trace_control(control)

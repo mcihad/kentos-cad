@@ -378,7 +378,10 @@ mod tests {
     fn koordinat_sistemi_opens_the_project_settings() {
         let mut app = app_with_drawing();
         run(&mut app, "crs.set");
-        assert_eq!(app.dialog, Some(Dialog::Project));
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&crate::project::PROJECT)))
+        );
     }
 
     #[test]

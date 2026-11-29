@@ -577,7 +577,12 @@ fn the_preflight_s_coordinate_system_fix_opens_the_project_s_settings() {
     new_sheet(&mut app);
     let task = app.sheet_effects(vec![Effect::HostAction("project.crs".into())]);
     crate::files_testing::drive(&mut app, task);
-    assert_eq!(app.dialog, Some(crate::app::Dialog::Project));
+    assert_eq!(
+        app.dialog,
+        Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+            &crate::project::PROJECT
+        )))
+    );
     assert!(matches!(
         &app.project,
         Some(crate::project::Window::Settings(_))

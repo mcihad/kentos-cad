@@ -174,7 +174,12 @@ fn a_kept_save_that_meets_a_newer_revision_keeps_both_until_the_choice() {
             result: Err(clash),
         },
     );
-    assert_eq!(app.dialog, Some(Dialog::Revision));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::file_follow::REVISION
+        )))
+    );
     assert_eq!(
         app.cloud.question.as_ref().map(|q| q.id),
         Some(crate::cloud::revisions::QuestionId::Conflict)

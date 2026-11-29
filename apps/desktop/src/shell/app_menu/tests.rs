@@ -59,13 +59,19 @@ fn rows_run_their_commands_once_the_menu_closes() {
     let _ = menu(&mut app, Event::Toggle);
     let _ = menu(&mut app, Event::Run("file.new"));
     assert!(app.app_menu.is_none());
-    assert_eq!(app.dialog, Some(Dialog::Project), "Yeni proje's window");
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(&crate::project::PROJECT))),
+        "Yeni proje's window"
+    );
     key(&mut app, Named::Escape);
     let _ = menu(&mut app, Event::Toggle);
     let _ = menu(&mut app, Event::Run("tools.options"));
     assert_eq!(
         app.dialog,
-        Some(Dialog::Settings),
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::settings_view::SETTINGS
+        ))),
         "the footer's Uygulama ayarları"
     );
     key(&mut app, Named::Escape);
@@ -170,7 +176,10 @@ fn the_keyboard_walks_the_rows_and_enter_runs_one() {
     assert_eq!(state(&app).focus, Some(Focus::Nav(0)));
     key(&mut app, Named::Enter);
     assert!(app.app_menu.is_none());
-    assert_eq!(app.dialog, Some(Dialog::Project));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(&crate::project::PROJECT)))
+    );
 }
 
 #[test]

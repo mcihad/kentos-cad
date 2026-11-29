@@ -39,7 +39,7 @@ impl App {
         if !keep {
             self.selection.set(before);
         }
-        let exchange = matches!(dialog, Dialog::Exchange);
+        let exchange = dialog == Dialog::Own(crate::dialogs::Shown(&crate::exchange::EXCHANGE));
         self.dialog = Some(dialog);
         // An exchange window's area or line is read from what was picked (GIS-036).
         if exchange {

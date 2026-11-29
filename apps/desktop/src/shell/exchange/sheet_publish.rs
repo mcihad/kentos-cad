@@ -216,7 +216,7 @@ impl App {
             asking: false,
             permit: None,
         })));
-        self.dialog = Some(crate::app::Dialog::Exchange);
+        self.show(&crate::exchange::EXCHANGE);
         Task::none()
     }
     pub(crate) fn sheet_preflight_open(&mut self) -> Task<Message> {
