@@ -30497,6 +30497,166 @@
       ]
     },
     {
+      "id": "cad.arch.escapes",
+      "version": 1,
+      "title": "Kaçış yolları",
+      "summary": "Mimari denetimin yangın kurallarının ölçtüğü kaçış yollarını plana çizer; tek geri alma adımı “Kaçış yolları”. level katın kimliğidir (yok: bütün katlar). Her yol mahalin en uzak noktasından (duvarlardan 40 cm içeride, BYKHY 32/6) kat çıkışına uzanan çizgi, çıkışta ok başı (iki çizgi, son kola 25° açıyla, 1,4H boyunda) ve başında, 0,5H yukarıda ölçtüğü ile sınırı (“tek yön 28,07 m > 15,00 m”; yönetmeliğin aramadığı yol yalnız uzunluğunu yazar); yazı yol batıya gidiyorsa sağ altından, değilse sol altından yerleşir. H yazının yüksekliğidir: kâğıtta 2,5 mm × ölçek paydası / 1000. Sınırı aşan kırmızı (#d32f2f), uyan yeşil (#2e7d32), aranmayan gri (#757575). İşaretler düz nesnelerdir ve “Kaçış” özniteliğini taşır (değeri yolun türü: tek yön, tek yönlü kısım, iki yön, çıkmaz koridor, daire içi). Çizimdeki eski işaretler, bütün katlarınki, önce kaldırılır (removed); yolu olmayan katta hiçbir şey çizilmez. walks her yolun türünü, yazısını, uzunluğunu, sınırla karşılaştırılan ölçüsünü, sınırını ve aşıp aşmadığını verir. Ret sırası: invalid_revision, revision_conflict, level_not_found, katman (layer_not_found, not_a_layer, layer_locked), eski işaretin kilitli katmandaki nesnesi (layer_locked: hiçbir şey kaldırılmaz, çizilmez); gizli katmana layer_hidden uyarısı. Plan yolları, çizilecek nesneleri ve kaldırılacak eski işaretleri verir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "aliases": [],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.arch.escapes` v1 (“Kaçış yolları”, docs/adr/8035 §2): the escape walks Mimari denetim's fire rules\nmeasure (`fire_audit`: BYKHY 32/4, 32/6, 4/i, 48/2, 48/4) on `level` (absent: every storey's), drawn on `layerId`\nas plain marks that carry the attribute “Kaçış”. The marks the drawing has, every storey's, are taken away first:\nthe plan shows one storey's walks at a time. One undo step “Kaçış yolları”.\n\nEach walk, in the text's height `H` (2.5 mm on paper at the drawing's scale): its path from the room's farthest\npoint (40 cm in from its walls) to its exit, an arrowhead at the exit (two strokes `1.4H` long, 25° off the last\nleg) and over its start, `0.5H` up, what it measured against its limit (“tek yön 28,07 m > 15,00 m”; a walk the\nregulation does not ask, its length alone), its bottom right when the walk leaves to the west, else its bottom\nleft; red (`#d32f2f`) when it breaks its limit, green (`#2e7d32`) when it keeps it, grey (`#757575`) when none is\nasked. A storey without a walk draws nothing (its old marks still go).\n\nRefusals, in this order: `invalid_revision`, `revision_conflict` (status `conflict`), `level_not_found`, the\nlayer's as every create command's (`layer_not_found`, `not_a_layer`, `layer_locked`), then `layer_locked` for an\nold mark on a locked layer (nothing taken away nor drawn). Warnings: `layer_hidden`.",
+        "properties": {
+          "expectedRevision": {
+            "description": "The document revision the input was prepared against, as decimal text.",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "layerId": {
+            "description": "The layer the marks go on, a layer's id.",
+            "type": "string"
+          },
+          "level": {
+            "description": "The storey whose walks are drawn, a level's id; absent: every storey's.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "layerId"
+        ],
+        "title": "ArchEscapes",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.arch.escapes` v1.",
+        "properties": {
+          "created": {
+            "description": "The marks, by their persistent ids, in the order they were drawn.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "description": "The old marks taken away.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "walks": {
+            "items": {
+              "$ref": "#/$defs/EscapeWalk"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "walks",
+          "revision"
+        ],
+        "title": "EscapesDrawn",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Plan of `cad.arch.escapes` v1: the walks, the marks execute would draw and the old marks it would take away.",
+        "properties": {
+          "objects": {
+            "items": {
+              "$ref": "#/$defs/NewObject"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "description": "The old marks, by their persistent ids.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "walks": {
+            "items": {
+              "$ref": "#/$defs/EscapeWalk"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "walks",
+          "objects",
+          "revision"
+        ],
+        "title": "EscapesPlan",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "level_not_found",
+          "invalid_revision",
+          "revision_conflict",
+          "layer_not_found",
+          "not_a_layer",
+          "layer_locked"
+        ],
+        "warnings": [
+          "layer_hidden"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Zemin katın kaçış yolları",
+          "input": {
+            "layerId": "kacis",
+            "level": "zemin"
+          },
+          "output": {
+            "created": [
+              "0192f5a1-7040-7000-8000-000000000021",
+              "0192f5a1-7040-7000-8000-000000000022",
+              "0192f5a1-7040-7000-8000-000000000023"
+            ],
+            "revision": "7",
+            "walks": [
+              {
+                "kind": "tek yön",
+                "length": 18.07,
+                "level": "zemin",
+                "limit": 15.0,
+                "measure": 18.07,
+                "over": true,
+                "text": "tek yön 18,07 m > 15,00 m"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.casework.run",
       "version": 1,
       "title": "Mutfak dizisi",
@@ -153823,6 +153983,58 @@
         "major",
         "minor",
         "up"
+      ],
+      "type": "object"
+    },
+    "EscapeWalk": {
+      "description": "One escape walk as drawn.",
+      "properties": {
+        "kind": {
+          "description": "What it measures: “tek yön”, “tek yönlü kısım”, “iki yön”, “çıkmaz koridor”, “daire içi”.",
+          "type": "string"
+        },
+        "length": {
+          "description": "Its length, m.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "length"
+        },
+        "level": {
+          "description": "The storey it is on, a level's id; absent: a drawing without storeys.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limit": {
+          "description": "Its limit, m; absent: the regulation does not ask it (BYKHY 48/1).",
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ],
+          "x-unit": "length"
+        },
+        "measure": {
+          "description": "What is held against its limit, m (the one-way part, or the whole).",
+          "format": "double",
+          "type": "number",
+          "x-unit": "length"
+        },
+        "over": {
+          "description": "It breaks its limit.",
+          "type": "boolean"
+        },
+        "text": {
+          "description": "Its words on the plan.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "length",
+        "measure"
       ],
       "type": "object"
     },

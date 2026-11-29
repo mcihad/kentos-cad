@@ -626,7 +626,22 @@ ve ajan aynı işlemi katalogdan alır; eklenti `run` ve `document.write` izniyl
   Rust koşucusu ve Python'un tipli katmanı (KCAD v2 kurulumuyla) geçer. Bir beklenti bilerek bozulunca koşucu düşer.
 - **Sınama:** MCP'de ajan lejandı çizer, ikincisinde eskisi `removed`'dadır, olmayan kat `level_not_found`; etkileşim
   sınamaları (araç tek adımda, MM-XXXX-LEJANT'a); masaüstü sahneleri `renk-lejant-arac`, `renk-lejant`.
-- **Kalan (BK-19):** Kaçış yolları, Gölge ve parselin vaziyet ölçüleri ile imar takımının kendi komutu.
+- **Kalan (BK-19):** Gölge ve parselin vaziyet ölçüleri ile imar takımının kendi komutu (Kaçış yolları §10.6).
+
+#### 10.6 Kaçış yolları kendi komutuyla: `cad.arch.escapes`
+
+- **Önce:** araç yolları belgeye kendisi çiziyordu (`fire_marks::draw`); kanallar yolları ancak denetimin bulgularından
+  kendi çizgileriyle çizebilirdi.
+- **Şimdi:** `cad.arch.escapes` v1: girdi `layerId`, `level` (yok: bütün katlar), `expectedRevision`. Yollar Mevzuat
+  grubunun ölçtüğü yollardır (`fire_audit::walks`); çıktı her yolun türünü, yazısını, uzunluğunu, ölçüsünü, sınırını
+  ve aşıp aşmadığını verir. Eski işaretler (bütün katlarınki) ve yenileri tek adım; eski işaret kilitli katmandaysa
+  `layer_locked`, hiçbir şey yazılmaz. Yolu olmayan kat bir şey çizmez, eski işaretleri yine kaldırır.
+- **Ortak durumlar:** `fixtures/commands/v1/cad.arch.escapes.json`, 22 durum; üreteci `escape_marks_cases.py`
+  yürüyüşü ADR 8035'in kurallarıyla (en uzak köşe 40 cm içeride, dışarı açılan kapının mahal tarafı, Ek-5/B'nin büro
+  satırı, yağmurlamalı 30 m) düz çizgili çizimlerde KentOS kodu olmadan hesaplar; ok başının uçları 10⁻⁹ m içinde
+  karşılaştırılır. Rust koşucusu ve Python'un tipli katmanı geçer; bozulan beklentiyi koşucu yakalar.
+- **Sınama:** MCP'de ajan duvarı ve kapıyı komutla kurar, yolu çizer (“tek yön 18,44 m > 15,00 m”), ikincisinde eski
+  işaretler `removed`'dadır; masaüstünün yangın sınamaları ve `kacis-yollari` sahnesinin resmi.
 
 ### 11. Yazılan dosya platformun matematik kitaplığına bağlı olmaz (IFC ve BCF)
 
@@ -852,7 +867,8 @@ ediyordu. API'nin 148 sınaması yeşil.
 | Kütle (`tool.mass`) ve kütlenin düzenlenmesi (BK-16) | var | yok: Mimari'nin işi | yok | yok | var: `cad.masses.create`, `cad.arch.edit` | var: `kentos.cad.masses.create` | var: `run`, `document.write` izniyle | var: aynı komut |
 | Çizime yazılan sayılar ve nokta-alan kararı (BK-17) | var | var | var | var | var: aynı çekirdek işlevi | var: aynı | var: aynı | var: aynı |
 | Renk planı lejandı (BK-19, §10.5) | var | yok: mahal ve program Mimari'nin | yok: aynı | yok: aynı | var: `cad.legends.colors` | var: `kentos.cad.legends.colors` | var: `run`, `document.write` izniyle | var: aynı komut (var olanı kaldırır: `destructiveHint`) |
-| Kaçış yolları, Gölge, Parsel'in ölçüleri (BK-19, §10.1) | var | yok: Mimari'nin araçları | yok | yok | yok: araçların komutu yok (BK-19'un kalanı) | yok: aynı | yok: aynı | yok: aynı |
+| Kaçış yolları (BK-19, §10.6) | var | yok: yangın kuralları Mimari'nin | yok: aynı | yok: aynı | var: `cad.arch.escapes` | var: `kentos.cad.arch.escapes` | var: `run`, `document.write` izniyle | var: aynı komut (eski işaretleri kaldırır: `destructiveHint`) |
+| Gölge, Parsel'in ölçüleri (BK-19, §10.1) | var | yok: Mimari'nin araçları | yok | yok | yok: araçların komutu yok (BK-19'un kalanı) | yok: aynı | yok: aynı | yok: aynı |
 | Dış başvuruyu kaldır (BK-19, §10.2) | var | var | var | yok: profilinde yok (CAD dış başvurusu) | var: `cad.xrefs.edit` | var: `kentos.cad.xrefs.edit` | var: `run`, `document.write` izniyle | var: aynı komut |
 | Yol çizimlerini yeniden üret (BK-19, §10.3) | yok: Yol'un işi | yok | var | yok | var: `road.project.rebuild` | var: `kentos.cad.road.project.rebuild` | var: `run`, `document.write` izniyle | var: aynı komut |
 | IFC yazımı ve BCF sorunları (§11) | var | yok: Mimari'nin işi | yok | yok | var: `file.export.ifc`, `cad.bcf.write` | var: aynı komutlar | yok: dosya işleri eklentiye kapalı | var: aynı komut |

@@ -297,7 +297,7 @@ fn an_office_storey_s_distances_people_exits_and_corridor_are_said() {
 /// a common corridor with one exit (15 m one way, 48/4 and Ek-5/B); one stair where two are asked (48/5-b); a high
 /// building's corridor narrower than 1.20 m (33/2). With a sprinkler system the walks may be 30 m.
 /// The tall dwelling building of `a_tall_dwelling_building_s_walks_and_stairs_are_said`.
-fn tall_dwelling() -> App {
+pub(crate) fn tall_dwelling() -> App {
     let mut app = blank();
     let levels: Vec<Value> = (0..8)
         .map(|i| {

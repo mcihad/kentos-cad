@@ -2611,10 +2611,9 @@
     "tool.escapeRoutes": {
       "level": "semantic",
       "via": [
-        "cad.entities.create",
-        "cad.entities.delete"
+        "cad.arch.escapes"
       ],
-      "note": "Kaçış yolları: Mevzuat grubunun yangın kurallarının ölçtüğü yollar (BYKHY 32/6, 4/i, 48/2, 48/4, Ek-5/B) etkin katta çizgi, ok başı ve sınırıyla yazı olarak çizime; Kaçış özniteliği taşıyan eski yollar silinir (ADR 8035 §2)."
+      "note": "Etkin kat ve etkin katman komuta verilir; komut eski işaretleri kaldırır ve yolları tek adımda çizer (ADR 8035 §2)."
     },
     "tool.walkRoute": {
       "level": "semantic",

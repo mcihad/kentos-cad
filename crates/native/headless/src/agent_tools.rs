@@ -316,6 +316,8 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.legends.materials",
     // A colour plan legend takes the drawing's old one away (docs/adr/8176 §3.3).
     "cad.legends.colors",
+    // Kaçış yolları takes the drawing's old escape marks away (docs/adr/8035 §2).
+    "cad.arch.escapes",
     // A tag's template and frame changed (docs/adr/0344 §4); a schedule's cell written to its objects.
     "cad.tags.edit",
     "cad.schedules.edit",

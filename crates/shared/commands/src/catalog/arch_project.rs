@@ -37,6 +37,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_revisions_mark(),
         cad_legends_materials(),
         cad_legends_colors(),
+        cad_arch_escapes(),
         cad_casework_run(),
         cad_casework_edit(),
         cad_casework_query(),
@@ -1133,6 +1134,38 @@ fn cad_legends_colors() -> CommandDescriptor {
             })),
         }],
         ..types::of(crate::CAD_LEGENDS_COLORS)
+    }
+}
+
+fn cad_arch_escapes() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Kaçış yolları".into(),
+        summary: "Mimari denetimin yangın kurallarının ölçtüğü kaçış yollarını plana çizer; tek geri alma adımı “Kaçış yolları”. level katın kimliğidir (yok: bütün katlar). Her yol mahalin en uzak noktasından (duvarlardan 40 cm içeride, BYKHY 32/6) kat çıkışına uzanan çizgi, çıkışta ok başı (iki çizgi, son kola 25° açıyla, 1,4H boyunda) ve başında, 0,5H yukarıda ölçtüğü ile sınırı (“tek yön 28,07 m > 15,00 m”; yönetmeliğin aramadığı yol yalnız uzunluğunu yazar); yazı yol batıya gidiyorsa sağ altından, değilse sol altından yerleşir. H yazının yüksekliğidir: kâğıtta 2,5 mm × ölçek paydası / 1000. Sınırı aşan kırmızı (#d32f2f), uyan yeşil (#2e7d32), aranmayan gri (#757575). İşaretler düz nesnelerdir ve “Kaçış” özniteliğini taşır (değeri yolun türü: tek yön, tek yönlü kısım, iki yön, çıkmaz koridor, daire içi). Çizimdeki eski işaretler, bütün katlarınki, önce kaldırılır (removed); yolu olmayan katta hiçbir şey çizilmez. walks her yolun türünü, yazısını, uzunluğunu, sınırla karşılaştırılan ölçüsünü, sınırını ve aşıp aşmadığını verir. Ret sırası: invalid_revision, revision_conflict, level_not_found, katman (layer_not_found, not_a_layer, layer_locked), eski işaretin kilitli katmandaki nesnesi (layer_locked: hiçbir şey kaldırılmaz, çizilmez); gizli katmana layer_hidden uyarısı. Plan yolları, çizilecek nesneleri ve kaldırılacak eski işaretleri verir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
+            .into(),
+        aliases: vec![],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "Zemin katın kaçış yolları".into(),
+            input: json!({ "layerId": "kacis", "level": "zemin" }),
+            output: Some(json!({
+                "walks": [
+                    { "level": "zemin", "kind": "tek yön", "text": "tek yön 18,07 m > 15,00 m", "length": 18.07,
+                      "measure": 18.07, "limit": 15.0, "over": true }
+                ],
+                "created": [
+                    "0192f5a1-7040-7000-8000-000000000021", "0192f5a1-7040-7000-8000-000000000022",
+                    "0192f5a1-7040-7000-8000-000000000023"
+                ],
+                "revision": "7"
+            })),
+        }],
+        ..types::of(crate::CAD_ARCH_ESCAPES)
     }
 }
 

@@ -1011,6 +1011,12 @@ pub(super) const ENTRIES: &[Entry] = &[
         targets: none,
     },
     Entry {
+        id: "cad.arch.escapes",
+        refusals: &[&["level_not_found"], REVISION, LAYER],
+        warnings: &["layer_hidden"],
+        targets: none,
+    },
+    Entry {
         id: "cad.casework.run",
         refusals: &[
             &["not_finite", "invalid_casework", "invalid_line_weight"],

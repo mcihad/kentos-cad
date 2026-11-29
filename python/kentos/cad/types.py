@@ -17763,6 +17763,50 @@ class ArchEdited(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ArchEscapes(_Model):
+    """Input of `cad.arch.escapes` v1 (“Kaçış yolları”, docs/adr/8035 §2): the escape walks Mimari denetim's fire rules
+    measure (`fire_audit`: BYKHY 32/4, 32/6, 4/i, 48/2, 48/4) on `level` (absent: every storey's), drawn on `layerId`
+    as plain marks that carry the attribute “Kaçış”. The marks the drawing has, every storey's, are taken away first:
+    the plan shows one storey's walks at a time. One undo step “Kaçış yolları”.
+
+    Each walk, in the text's height `H` (2.5 mm on paper at the drawing's scale): its path from the room's farthest
+    point (40 cm in from its walls) to its exit, an arrowhead at the exit (two strokes `1.4H` long, 25° off the last
+    leg) and over its start, `0.5H` up, what it measured against its limit (“tek yön 28,07 m > 15,00 m”; a walk the
+    regulation does not ask, its length alone), its bottom right when the walk leaves to the west, else its bottom
+    left; red (`#d32f2f`) when it breaks its limit, green (`#2e7d32`) when it keeps it, grey (`#757575`) when none is
+    asked. A storey without a walk draws nothing (its old marks still go).
+
+    Refusals, in this order: `invalid_revision`, `revision_conflict` (status `conflict`), `level_not_found`, the
+    layer's as every create command's (`layer_not_found`, `not_a_layer`, `layer_locked`), then `layer_locked` for an
+    old mark on a locked layer (nothing taken away nor drawn). Warnings: `layer_hidden`.
+    Attributes:
+        layer_id: The layer the marks go on, a layer's id.
+        expected_revision: The document revision the input was prepared against, as decimal text.
+        level: The storey whose walks are drawn, a level's id; absent: every storey's.
+    """
+    layer_id: str
+    expected_revision: str | None | Unset = UNSET
+    level: str | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["layerId"] = self.layer_id
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.level is not UNSET:
+            out["level"] = self.level
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ArchEscapes:
+        return cls(
+            layer_id=data["layerId"],
+            expected_revision=data.get("expectedRevision", UNSET),
+            level=data.get("level", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ArchExceptions(_Model):
     """Input of `cad.arch.exceptions` v1: Mimari denetim's findings marked as left on purpose, or the marks taken away, as
     one undo step (“İstisna”, “İstisnayı kaldır”, “İstisnaları temizle”). The findings are found by `audit` (absent: every
@@ -40802,6 +40846,115 @@ class ErrorEllipse(_Model):
             minor=float(data["minor"]),
             up=float(data["up"]),
             azimuth=UNSET if "azimuth" not in data else None if data["azimuth"] is None else float(data["azimuth"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class EscapeWalk(_Model):
+    """One escape walk as drawn.
+    Attributes:
+        kind: What it measures: “tek yön”, “tek yönlü kısım”, “iki yön”, “çıkmaz koridor”, “daire içi”.
+        text: Its words on the plan.
+        length: Its length, m. Unit: length.
+        measure: What is held against its limit, m (the one-way part, or the whole). Unit: length.
+        level: The storey it is on, a level's id; absent: a drawing without storeys.
+        limit: Its limit, m; absent: the regulation does not ask it (BYKHY 48/1). Unit: length.
+        over: It breaks its limit.
+    """
+    kind: str
+    text: str
+    length: float
+    measure: float
+    level: str | None | Unset = UNSET
+    limit: float | None | Unset = UNSET
+    over: bool | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["kind"] = self.kind
+        out["text"] = self.text
+        out["length"] = float(self.length)
+        out["measure"] = float(self.measure)
+        if self.level is not UNSET:
+            out["level"] = self.level
+        if self.limit is not UNSET:
+            out["limit"] = None if self.limit is None else float(self.limit)
+        if self.over is not UNSET:
+            out["over"] = self.over
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> EscapeWalk:
+        return cls(
+            kind=data["kind"],
+            text=data["text"],
+            length=float(data["length"]),
+            measure=float(data["measure"]),
+            level=data.get("level", UNSET),
+            limit=UNSET if "limit" not in data else None if data["limit"] is None else float(data["limit"]),
+            over=data.get("over", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class EscapesDrawn(_Model):
+    """Output of `cad.arch.escapes` v1.
+    Attributes:
+        created: The marks, by their persistent ids, in the order they were drawn.
+        removed: The old marks taken away.
+    """
+    walks: list[EscapeWalk]
+    revision: str
+    created: list[str] | Unset = UNSET
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["walks"] = [e0.to_json() for e0 in self.walks]
+        out["revision"] = self.revision
+        if self.created is not UNSET:
+            out["created"] = list(self.created)
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> EscapesDrawn:
+        return cls(
+            walks=[EscapeWalk.from_json(e0) for e0 in data["walks"]],
+            revision=data["revision"],
+            created=list(data["created"]) if "created" in data else UNSET,
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class EscapesPlan(_Model):
+    """Plan of `cad.arch.escapes` v1: the walks, the marks execute would draw and the old marks it would take away.
+    Attributes:
+        removed: The old marks, by their persistent ids.
+    """
+    walks: list[EscapeWalk]
+    objects: list[NewObject]
+    revision: str
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["walks"] = [e0.to_json() for e0 in self.walks]
+        out["objects"] = [e0.to_json() for e0 in self.objects]
+        out["revision"] = self.revision
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> EscapesPlan:
+        return cls(
+            walks=[EscapeWalk.from_json(e0) for e0 in data["walks"]],
+            objects=[NewObject.from_json(e0) for e0 in data["objects"]],
+            revision=data["revision"],
+            removed=list(data["removed"]) if "removed" in data else UNSET,
         )
 
 
@@ -149386,6 +149539,7 @@ __all__ = [
     "ArchDisciplineName",
     "ArchEdit",
     "ArchEdited",
+    "ArchEscapes",
     "ArchExceptionOperation",
     "ArchExceptionOperationName",
     "ArchExceptions",
@@ -150415,6 +150569,9 @@ __all__ = [
     "EpochSourceName",
     "EqualConstraintRule",
     "ErrorEllipse",
+    "EscapeWalk",
+    "EscapesDrawn",
+    "EscapesPlan",
     "EulerCloudPlaceBy",
     "EventLink",
     "EventLinkKind",

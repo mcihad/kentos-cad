@@ -1,5 +1,5 @@
-//! Kaçış yolları çizimi (docs/adr/8035 §2; M35): the walks the fire rules measure (`fire_audit::walks`) drawn on the
-//! plan of a storey, each from its farthest point to its exit: a line, an arrowhead at the exit and what it measured
+//! `cad.arch.escapes` v1, Kaçış yolları çizimi (docs/adr/8035 §2; M35): the walks the fire rules measure
+//! (`fire_audit::walks`) drawn on the plan of a storey, each from its farthest point to its exit: a line, an arrowhead at the exit and what it measured
 //! against its limit (“tek yön 28,07 m > 15,00 m”).
 //!
 //! - A walk that breaks its limit is red, one that keeps it green; one the regulation does not ask (a dwelling
@@ -7,17 +7,23 @@
 //! - Each mark carries the attribute `Kaçış` (its walk's words); drawn again, the old marks are taken away first, every
 //!   storey's: the plan shows one storey's walks at a time.
 //! - The marks are plain lines and texts: they do not follow the drawing; the tool is run again after a change.
+//! - Kaçış yolları writes through the command; the headless host, Python and MCP run it from the catalog. The shared
+//!   cases are `fixtures/commands/v1/cad.arch.escapes.json` (`scripts/fixtures/escape_marks_cases.py`).
 
 use kentos_commands::{
-    CommandResult, EntitiesCreate, EntityGeometry, NewObject, TextAlign, TextFace,
+    ArchEscapes, CommandResult, CommandWarning, ESCAPE_MARK_ATTR, EntitiesCreate, EntitiesDelete,
+    EntityGeometry, EscapeWalk, EscapesDrawn, EscapesPlan, NewObject, TextAlign, TextFace,
 };
 use kentos_domain::Document;
 use kentos_geometry_core::Vec2 as V;
 
-use crate::{ExecutionContext, create};
+use crate::checks::{self, Stop, error};
+use crate::{ExecutionContext, codes, create, delete};
 
 /// The attribute the marks carry: what a new drawing takes away.
-pub const MARK_ATTR: &str = "Kaçış";
+pub const MARK_ATTR: &str = ESCAPE_MARK_ATTR;
+/// The undo step's name.
+pub const STEP: &str = "Kaçış yolları";
 /// A walk that keeps its limit.
 pub const KEPT_COLOR: &str = "#2e7d32";
 /// A walk that breaks it.
@@ -51,18 +57,44 @@ pub fn words(w: &crate::fire_audit::Walk) -> String {
     }
 }
 
-/// Draws `level`'s walks (every storey's when none) on the active layer, the old marks taken away first; one undo step
-/// when the caller holds a group.
-pub fn draw(doc: &mut Document, level: Option<&str>) -> Result<Drawn, String> {
-    crate::marks::take_away(doc, MARK_ATTR, "Eski kaçış yolları")?;
+/// What may be written: the walks, the marks and the old marks.
+struct Checked {
+    walks: Vec<crate::fire_audit::Walk>,
+    objects: Vec<NewObject>,
+    removed: Vec<String>,
+    warnings: Vec<CommandWarning>,
+}
+
+fn check(doc: &Document, input: &ArchEscapes) -> Result<Checked, Stop> {
+    checks::revision(doc, input.expected_revision.as_deref())?;
+    let level = input.level.as_deref();
+    if let Some(id) = level {
+        let known = doc
+            .settings()
+            .arch
+            .as_ref()
+            .is_some_and(|a| a.levels.iter().any(|l| l.id == id));
+        if !known {
+            return Err(checks::fail(
+                codes::LEVEL_NOT_FOUND,
+                format!("Projede “{id}” kimlikli kat yok; projenin katlarından birini verin."),
+                "level",
+            ));
+        }
+    }
+    let warnings = checks::layer(doc, &input.layer_id)?;
+    let removed = crate::marks::marked(doc, MARK_ATTR).map_err(|name| {
+        Stop::failed(error(
+            codes::LAYER_LOCKED,
+            crate::marks::locked_words("Eski kaçış yolları", &name),
+            None,
+        ))
+    })?;
     let walks: Vec<crate::fire_audit::Walk> = crate::fire_audit::walks(doc)
         .into_iter()
         .filter(|w| level.is_none() || w.level.as_deref() == level)
         .filter(|w| w.path.len() >= 2)
         .collect();
-    if walks.is_empty() {
-        return Ok(Drawn::default());
-    }
     let height = 2.5 / 1000.0 * doc.settings().plot_scale;
     let point = |v: V| kentos_commands::Vec2 { x: v.x, y: v.y };
     let mut objects = Vec::new();
@@ -140,19 +172,123 @@ pub fn draw(doc: &mut Document, level: Option<&str>) -> Result<Drawn, String> {
             path: None,
         }));
     }
-    let input = EntitiesCreate {
-        layer_id: doc.layers().active().to_owned(),
+    Ok(Checked {
+        walks,
         objects,
-        operation: None,
+        removed,
+        warnings,
+    })
+}
+
+fn walks_of(walks: &[crate::fire_audit::Walk]) -> Vec<EscapeWalk> {
+    walks
+        .iter()
+        .map(|w| EscapeWalk {
+            level: w.level.clone(),
+            kind: w.words.to_owned(),
+            text: words(w),
+            length: w.length,
+            measure: w.measure,
+            limit: w.limit,
+            over: w.over,
+        })
+        .collect()
+}
+
+/// Checks `input` against the document, writing nothing.
+pub fn validate(cx: &ExecutionContext<'_>, input: &ArchEscapes) -> CommandResult<()> {
+    checks::passed(check(cx.doc, input))
+}
+
+/// What execute would write now; writes nothing.
+pub fn plan(cx: &ExecutionContext<'_>, input: &ArchEscapes) -> CommandResult<EscapesPlan> {
+    match check(cx.doc, input) {
+        Ok(c) => CommandResult::Completed {
+            output: EscapesPlan {
+                walks: walks_of(&c.walks),
+                objects: c.objects,
+                removed: c.removed,
+                revision: cx.doc.revision().to_string(),
+            },
+            warnings: c.warnings,
+        },
+        Err(stop) => stop.into(),
+    }
+}
+
+/// Checks `input` again, takes the old marks away and draws the walks as one undo step.
+pub fn execute(cx: &mut ExecutionContext<'_>, input: ArchEscapes) -> CommandResult<EscapesDrawn> {
+    crate::call::recorded(
+        cx,
+        kentos_commands::CAD_ARCH_ESCAPES,
+        kentos_commands::CAD_ARCH_ESCAPES_VERSION,
+        input,
+        write_execute,
+    )
+}
+
+fn write_execute(cx: &mut ExecutionContext<'_>, input: ArchEscapes) -> CommandResult<EscapesDrawn> {
+    let c = match check(cx.doc, &input) {
+        Ok(c) => c,
+        Err(stop) => return stop.into(),
+    };
+    cx.doc.name_step(STEP);
+    if !c.removed.is_empty() {
+        let gone = delete::execute(
+            &mut ExecutionContext::new(cx.doc),
+            EntitiesDelete {
+                uids: c.removed.clone(),
+                expected_revision: None,
+            },
+        );
+        if !matches!(gone, CommandResult::Completed { .. }) {
+            return crate::trim::relay(gone);
+        }
+    }
+    let created = if c.objects.is_empty() {
+        Vec::new()
+    } else {
+        match create::execute(
+            &mut ExecutionContext::new(cx.doc),
+            EntitiesCreate {
+                layer_id: input.layer_id,
+                objects: c.objects,
+                operation: None,
+                expected_revision: None,
+            },
+        ) {
+            CommandResult::Completed { output, .. } => output.created,
+            other => return crate::trim::relay(other),
+        }
+    };
+    CommandResult::Completed {
+        output: EscapesDrawn {
+            walks: walks_of(&c.walks),
+            created,
+            removed: c.removed,
+            revision: cx.doc.revision().to_string(),
+        },
+        warnings: c.warnings,
+    }
+}
+
+/// Draws `level`'s walks (every storey's when none) on the active layer through the command; what was drawn, or why
+/// not.
+pub fn draw(doc: &mut Document, level: Option<&str>) -> Result<Drawn, String> {
+    let input = ArchEscapes {
+        layer_id: doc.layers().active().to_owned(),
+        level: level.map(str::to_owned),
         expected_revision: None,
     };
-    match create::execute(&mut ExecutionContext::new(doc), input) {
-        CommandResult::Completed { .. } => Ok(Drawn {
-            walks: walks.len(),
-            over: walks.iter().filter(|w| w.over).count(),
+    match execute(&mut ExecutionContext::new(doc), input) {
+        CommandResult::Completed { output, .. } => Ok(Drawn {
+            walks: output.walks.len(),
+            over: output.walks.iter().filter(|w| w.over).count(),
         }),
-        CommandResult::Failed { error } | CommandResult::NeedsInput { error } => Err(error.message),
-        _ => Err("Kaçış yolları yazılamadı.".into()),
+        other => Err(crate::said_of(other)
+            .into_iter()
+            .next()
+            .unwrap_or_else(|| "Kaçış yolları yazılamadı.".into())),
     }
 }
 

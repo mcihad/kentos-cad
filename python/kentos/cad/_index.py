@@ -19,6 +19,7 @@ COMMANDS: dict[str, Any] = {
     "cad.arc.create": arc.create,
     "cad.arch.audit": arch.audit,
     "cad.arch.edit": arch.edit,
+    "cad.arch.escapes": arch.escapes,
     "cad.arch.exceptions": arch.exceptions,
     "cad.arch.ifc": arch.ifc,
     "cad.arch.performance": arch.performance,

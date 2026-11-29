@@ -1,0 +1,4287 @@
+{
+  "format": "kentos.command-cases",
+  "version": 1,
+  "command": "cad.arch.escapes",
+  "commandVersion": 1,
+  "title": "Kaçış yolları",
+  "note": "Written by scripts/fixtures/escape_marks_cases.py from docs/adr/8035 §2; do not edit by hand.",
+  "setup": {
+    "format": "kentos.document",
+    "version": 2,
+    "name": "Kaçış yolları",
+    "settings": {
+      "srid": 0,
+      "lengthDecimals": 3,
+      "areaDecimals": 2,
+      "areaUnit": "m2",
+      "angleUnit": "deg",
+      "plotScale": 100,
+      "workspace": "cad",
+      "cadWork": "architecture",
+      "arch": {
+        "levels": [
+          {
+            "id": "zemin",
+            "name": "Zemin kat",
+            "elevation": 0.0,
+            "height": 3.0
+          },
+          {
+            "id": "k1",
+            "name": "1. kat",
+            "elevation": 3.0,
+            "height": 3.0
+          }
+        ]
+      }
+    },
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "layers": [
+      {
+        "id": "duvar",
+        "name": "Duvar",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "mimari",
+        "name": "Mimari",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "kacis",
+        "name": "Kaçış",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "kilitli",
+        "name": "Kilitli",
+        "type": "layer",
+        "visible": true,
+        "locked": true,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "gizli",
+        "name": "Gizli",
+        "type": "layer",
+        "visible": false,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "grup",
+        "name": "Grup",
+        "type": "group",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": [
+          {
+            "id": "alt",
+            "name": "Alt",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "activeLayer": "kacis",
+    "entities": [
+      {
+        "id": 1,
+        "kind": "space",
+        "layerId": "mimari",
+        "attrs": {},
+        "name": "Ofis",
+        "arch": {
+          "level": "zemin"
+        },
+        "parts": [
+          {
+            "outer": {
+              "pts": [
+                {
+                  "x": 0.0,
+                  "y": 0.0
+                },
+                {
+                  "x": 20.0,
+                  "y": 0.0
+                },
+                {
+                  "x": 20.0,
+                  "y": 6.0
+                },
+                {
+                  "x": 0.0,
+                  "y": 6.0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "kind": "wall",
+        "layerId": "duvar",
+        "attrs": {},
+        "pts": [
+          {
+            "x": -0.2,
+            "y": -0.1
+          },
+          {
+            "x": 20.2,
+            "y": -0.1
+          }
+        ],
+        "width": 0.2,
+        "justify": "center",
+        "arch": {
+          "level": "zemin"
+        }
+      },
+      {
+        "id": 3,
+        "kind": "opening",
+        "layerId": "duvar",
+        "attrs": {},
+        "host": "0192f5a1-8035-7000-8000-000000000002",
+        "at": 2.2,
+        "width": 1.0,
+        "form": "door",
+        "head": 2.1,
+        "place": [
+          {
+            "x": 1.5,
+            "y": 0.0
+          },
+          {
+            "x": 1.5,
+            "y": -0.2
+          },
+          {
+            "x": 2.5,
+            "y": 0.0
+          },
+          {
+            "x": 2.5,
+            "y": -0.2
+          }
+        ]
+      }
+    ],
+    "uids": [
+      "0192f5a1-8035-7000-8000-000000000001",
+      "0192f5a1-8035-7000-8000-000000000002",
+      "0192f5a1-8035-7000-8000-000000000003"
+    ],
+    "styles": {
+      "items": [],
+      "categories": []
+    }
+  },
+  "cases": [
+    {
+      "name": "Zemin katın yolu: 20 m'lik büro, tek yön sınırını aşar, kırmızı; adım “Kaçış yolları”",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "level": "zemin"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [
+                {
+                  "level": "zemin",
+                  "kind": "tek yön",
+                  "text": "tek yön 18,44 m > 15,00 m",
+                  "length": 18.439360075664233,
+                  "measure": 18.439360075664233,
+                  "limit": 15.0,
+                  "over": true
+                }
+              ],
+              "created": [
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "entities": {
+              "4": {
+                "kind": "polyline",
+                "id": 4,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 19.6,
+                    "y": 5.6
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  }
+                ]
+              },
+              "5": {
+                "kind": "polyline",
+                "id": 5,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 2.25864866214036,
+                    "y": 0.33579836634930693
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  },
+                  {
+                    "x": 2.3468881835242428,
+                    "y": 0.05343189792088134
+                  }
+                ]
+              },
+              "6": {
+                "kind": "text",
+                "id": 6,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "p": {
+                  "x": 19.6,
+                  "y": 5.725
+                },
+                "text": "tek yön 18,44 m > 15,00 m",
+                "height": 0.25,
+                "rotation": 0.0,
+                "align": "bottomRight",
+                "mask": true
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kaçış yolları",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kat verilmezse bütün katların yolları",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [
+                {
+                  "level": "zemin",
+                  "kind": "tek yön",
+                  "text": "tek yön 18,44 m > 15,00 m",
+                  "length": 18.439360075664233,
+                  "measure": 18.439360075664233,
+                  "limit": 15.0,
+                  "over": true
+                }
+              ],
+              "created": [
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "entities": {
+              "4": {
+                "kind": "polyline",
+                "id": 4,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 19.6,
+                    "y": 5.6
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  }
+                ]
+              },
+              "5": {
+                "kind": "polyline",
+                "id": 5,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 2.25864866214036,
+                    "y": 0.33579836634930693
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  },
+                  {
+                    "x": 2.3468881835242428,
+                    "y": 0.05343189792088134
+                  }
+                ]
+              },
+              "6": {
+                "kind": "text",
+                "id": 6,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "p": {
+                  "x": 19.6,
+                  "y": 5.725
+                },
+                "text": "tek yön 18,44 m > 15,00 m",
+                "height": 0.25,
+                "rotation": 0.0,
+                "align": "bottomRight",
+                "mask": true
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kaçış yolları",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 m'lik büro sınırın içinde, yeşil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "level": "zemin"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [
+                {
+                  "level": "zemin",
+                  "kind": "tek yön",
+                  "text": "tek yön 9,38 m ≤ 15,00 m",
+                  "length": 9.381364506296512,
+                  "measure": 9.381364506296512,
+                  "limit": 15.0
+                }
+              ],
+              "created": [
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "entities": {
+              "4": {
+                "kind": "polyline",
+                "id": 4,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#2e7d32",
+                "pts": [
+                  {
+                    "x": 9.6,
+                    "y": 5.6
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  }
+                ]
+              },
+              "5": {
+                "kind": "polyline",
+                "id": 5,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#2e7d32",
+                "pts": [
+                  {
+                    "x": 2.1702565291642406,
+                    "y": 0.4057984863875983
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  },
+                  {
+                    "x": 2.343694018626423,
+                    "y": 0.16613941003985538
+                  }
+                ]
+              },
+              "6": {
+                "kind": "text",
+                "id": 6,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#2e7d32",
+                "p": {
+                  "x": 9.6,
+                  "y": 5.725
+                },
+                "text": "tek yön 9,38 m ≤ 15,00 m",
+                "height": 0.25,
+                "rotation": 0.0,
+                "align": "bottomRight",
+                "mask": true
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kaçış yolları",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Kısa büro",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "k1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kacis",
+            "name": "Kaçış",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "kacis",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Ofis",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 0.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 10.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 10.0,
+                      "y": 6.0
+                    },
+                    {
+                      "x": 0.0,
+                      "y": 6.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "duvar",
+            "attrs": {},
+            "pts": [
+              {
+                "x": -0.2,
+                "y": -0.1
+              },
+              {
+                "x": 10.2,
+                "y": -0.1
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "opening",
+            "layerId": "duvar",
+            "attrs": {},
+            "host": "0192f5a1-8035-7000-8000-000000000002",
+            "at": 2.2,
+            "width": 1.0,
+            "form": "door",
+            "head": 2.1,
+            "place": [
+              {
+                "x": 1.5,
+                "y": 0.0
+              },
+              {
+                "x": 1.5,
+                "y": -0.2
+              },
+              {
+                "x": 2.5,
+                "y": 0.0
+              },
+              {
+                "x": 2.5,
+                "y": -0.2
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8035-7000-8000-000000000001",
+          "0192f5a1-8035-7000-8000-000000000002",
+          "0192f5a1-8035-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Yağmurlamalı binada tek yön 30 m",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "level": "zemin"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [
+                {
+                  "level": "zemin",
+                  "kind": "tek yön",
+                  "text": "tek yön 18,44 m ≤ 30,00 m",
+                  "length": 18.439360075664233,
+                  "measure": 18.439360075664233,
+                  "limit": 30.0
+                }
+              ],
+              "created": [
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "entities": {
+              "4": {
+                "kind": "polyline",
+                "id": 4,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#2e7d32",
+                "pts": [
+                  {
+                    "x": 19.6,
+                    "y": 5.6
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  }
+                ]
+              },
+              "5": {
+                "kind": "polyline",
+                "id": 5,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#2e7d32",
+                "pts": [
+                  {
+                    "x": 2.25864866214036,
+                    "y": 0.33579836634930693
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  },
+                  {
+                    "x": 2.3468881835242428,
+                    "y": 0.05343189792088134
+                  }
+                ]
+              },
+              "6": {
+                "kind": "text",
+                "id": 6,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#2e7d32",
+                "p": {
+                  "x": 19.6,
+                  "y": 5.725
+                },
+                "text": "tek yön 18,44 m ≤ 30,00 m",
+                "height": 0.25,
+                "rotation": 0.0,
+                "align": "bottomRight",
+                "mask": true
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kaçış yolları",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Yağmurlamalı",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "k1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ],
+            "sprinklers": true
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kacis",
+            "name": "Kaçış",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "kacis",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Ofis",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 0.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 6.0
+                    },
+                    {
+                      "x": 0.0,
+                      "y": 6.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "duvar",
+            "attrs": {},
+            "pts": [
+              {
+                "x": -0.2,
+                "y": -0.1
+              },
+              {
+                "x": 20.2,
+                "y": -0.1
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "opening",
+            "layerId": "duvar",
+            "attrs": {},
+            "host": "0192f5a1-8035-7000-8000-000000000002",
+            "at": 2.2,
+            "width": 1.0,
+            "form": "door",
+            "head": 2.1,
+            "place": [
+              {
+                "x": 1.5,
+                "y": 0.0
+              },
+              {
+                "x": 1.5,
+                "y": -0.2
+              },
+              {
+                "x": 2.5,
+                "y": 0.0
+              },
+              {
+                "x": 2.5,
+                "y": -0.2
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8035-7000-8000-000000000001",
+          "0192f5a1-8035-7000-8000-000000000002",
+          "0192f5a1-8035-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "İki büro, iki yol, çizimin sırasıyla",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "level": "zemin"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [
+                {
+                  "level": "zemin",
+                  "kind": "tek yön",
+                  "text": "tek yön 18,44 m > 15,00 m",
+                  "length": 18.439360075664233,
+                  "measure": 18.439360075664233,
+                  "limit": 15.0,
+                  "over": true
+                },
+                {
+                  "level": "zemin",
+                  "kind": "tek yön",
+                  "text": "tek yön 9,38 m ≤ 15,00 m",
+                  "length": 9.381364506296514,
+                  "measure": 9.381364506296514,
+                  "limit": 15.0
+                }
+              ],
+              "created": [
+                "$uidOf:7",
+                "$uidOf:8",
+                "$uidOf:9",
+                "$uidOf:10",
+                "$uidOf:11",
+                "$uidOf:12"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ],
+            "entities": {
+              "7": {
+                "kind": "polyline",
+                "id": 7,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 19.6,
+                    "y": 5.6
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  }
+                ]
+              },
+              "8": {
+                "kind": "polyline",
+                "id": 8,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 2.25864866214036,
+                    "y": 0.33579836634930693
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  },
+                  {
+                    "x": 2.3468881835242428,
+                    "y": 0.05343189792088134
+                  }
+                ]
+              },
+              "9": {
+                "kind": "text",
+                "id": 9,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "p": {
+                  "x": 19.6,
+                  "y": 5.725
+                },
+                "text": "tek yön 18,44 m > 15,00 m",
+                "height": 0.25,
+                "rotation": 0.0,
+                "align": "bottomRight",
+                "mask": true
+              },
+              "10": {
+                "kind": "polyline",
+                "id": 10,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#2e7d32",
+                "pts": [
+                  {
+                    "x": 39.6,
+                    "y": 5.6
+                  },
+                  {
+                    "x": 32.0,
+                    "y": 0.1
+                  }
+                ]
+              },
+              "11": {
+                "kind": "polyline",
+                "id": 11,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#2e7d32",
+                "pts": [
+                  {
+                    "x": 32.17025652916424,
+                    "y": 0.4057984863875982
+                  },
+                  {
+                    "x": 32.0,
+                    "y": 0.1
+                  },
+                  {
+                    "x": 32.34369401862642,
+                    "y": 0.16613941003985533
+                  }
+                ]
+              },
+              "12": {
+                "kind": "text",
+                "id": 12,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#2e7d32",
+                "p": {
+                  "x": 39.6,
+                  "y": 5.725
+                },
+                "text": "tek yön 9,38 m ≤ 15,00 m",
+                "height": 0.25,
+                "rotation": 0.0,
+                "align": "bottomRight",
+                "mask": true
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kaçış yolları",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "İki büro",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "k1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kacis",
+            "name": "Kaçış",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "kacis",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Ofis",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 0.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 6.0
+                    },
+                    {
+                      "x": 0.0,
+                      "y": 6.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "duvar",
+            "attrs": {},
+            "pts": [
+              {
+                "x": -0.2,
+                "y": -0.1
+              },
+              {
+                "x": 20.2,
+                "y": -0.1
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "opening",
+            "layerId": "duvar",
+            "attrs": {},
+            "host": "0192f5a1-8035-7000-8000-000000000002",
+            "at": 2.2,
+            "width": 1.0,
+            "form": "door",
+            "head": 2.1,
+            "place": [
+              {
+                "x": 1.5,
+                "y": 0.0
+              },
+              {
+                "x": 1.5,
+                "y": -0.2
+              },
+              {
+                "x": 2.5,
+                "y": 0.0
+              },
+              {
+                "x": 2.5,
+                "y": -0.2
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Ofis",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 30.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 40.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 40.0,
+                      "y": 6.0
+                    },
+                    {
+                      "x": 30.0,
+                      "y": 6.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "kind": "wall",
+            "layerId": "duvar",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 29.8,
+                "y": -0.1
+              },
+              {
+                "x": 40.2,
+                "y": -0.1
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 6,
+            "kind": "opening",
+            "layerId": "duvar",
+            "attrs": {},
+            "host": "0192f5a1-8035-7000-8000-000000000005",
+            "at": 2.2,
+            "width": 1.0,
+            "form": "door",
+            "head": 2.1,
+            "place": [
+              {
+                "x": 31.5,
+                "y": 0.0
+              },
+              {
+                "x": 31.5,
+                "y": -0.2
+              },
+              {
+                "x": 32.5,
+                "y": 0.0
+              },
+              {
+                "x": 32.5,
+                "y": -0.2
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8035-7000-8000-000000000001",
+          "0192f5a1-8035-7000-8000-000000000002",
+          "0192f5a1-8035-7000-8000-000000000003",
+          "0192f5a1-8035-7000-8000-000000000004",
+          "0192f5a1-8035-7000-8000-000000000005",
+          "0192f5a1-8035-7000-8000-000000000006"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Gizli katmana uyarıyla",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "gizli",
+            "level": "zemin"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [
+                {
+                  "level": "zemin",
+                  "kind": "tek yön",
+                  "text": "tek yön 18,44 m > 15,00 m",
+                  "length": 18.439360075664233,
+                  "measure": 18.439360075664233,
+                  "limit": 15.0,
+                  "over": true
+                }
+              ],
+              "created": [
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6"
+              ],
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "layer_hidden",
+                "message": "“Gizli” katmanı gizli; çizilen nesne görünmeyecek.",
+                "path": "layerId"
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "entities": {
+              "4": {
+                "kind": "polyline",
+                "id": 4,
+                "layerId": "gizli",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 19.6,
+                    "y": 5.6
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  }
+                ]
+              },
+              "5": {
+                "kind": "polyline",
+                "id": 5,
+                "layerId": "gizli",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 2.25864866214036,
+                    "y": 0.33579836634930693
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  },
+                  {
+                    "x": 2.3468881835242428,
+                    "y": 0.05343189792088134
+                  }
+                ]
+              },
+              "6": {
+                "kind": "text",
+                "id": 6,
+                "layerId": "gizli",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "p": {
+                  "x": 19.6,
+                  "y": 5.725
+                },
+                "text": "tek yön 18,44 m > 15,00 m",
+                "height": 0.25,
+                "rotation": 0.0,
+                "align": "bottomRight",
+                "mask": true
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kaçış yolları",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grubun içindeki katmana",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "alt",
+            "level": "zemin"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [
+                {
+                  "level": "zemin",
+                  "kind": "tek yön",
+                  "text": "tek yön 18,44 m > 15,00 m",
+                  "length": 18.439360075664233,
+                  "measure": 18.439360075664233,
+                  "limit": 15.0,
+                  "over": true
+                }
+              ],
+              "created": [
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "entities": {
+              "4": {
+                "kind": "polyline",
+                "id": 4,
+                "layerId": "alt",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 19.6,
+                    "y": 5.6
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  }
+                ]
+              },
+              "5": {
+                "kind": "polyline",
+                "id": 5,
+                "layerId": "alt",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 2.25864866214036,
+                    "y": 0.33579836634930693
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  },
+                  {
+                    "x": 2.3468881835242428,
+                    "y": 0.05343189792088134
+                  }
+                ]
+              },
+              "6": {
+                "kind": "text",
+                "id": 6,
+                "layerId": "alt",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "p": {
+                  "x": 19.6,
+                  "y": 5.725
+                },
+                "text": "tek yön 18,44 m > 15,00 m",
+                "height": 0.25,
+                "rotation": 0.0,
+                "align": "bottomRight",
+                "mask": true
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kaçış yolları",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eski işaretler önce kaldırılır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "level": "zemin"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [
+                {
+                  "level": "zemin",
+                  "kind": "tek yön",
+                  "text": "tek yön 18,44 m > 15,00 m",
+                  "length": 18.439360075664233,
+                  "measure": 18.439360075664233,
+                  "limit": 15.0,
+                  "over": true
+                }
+              ],
+              "created": [
+                "$uidOf:6",
+                "$uidOf:7",
+                "$uidOf:8"
+              ],
+              "removed": [
+                "0192f5a1-8035-7000-8000-000000000004",
+                "0192f5a1-8035-7000-8000-000000000005"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              6,
+              7,
+              8
+            ],
+            "entities": {
+              "6": {
+                "kind": "polyline",
+                "id": 6,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 19.6,
+                    "y": 5.6
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  }
+                ]
+              },
+              "7": {
+                "kind": "polyline",
+                "id": 7,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 2.25864866214036,
+                    "y": 0.33579836634930693
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  },
+                  {
+                    "x": 2.3468881835242428,
+                    "y": 0.05343189792088134
+                  }
+                ]
+              },
+              "8": {
+                "kind": "text",
+                "id": 8,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "p": {
+                  "x": 19.6,
+                  "y": 5.725
+                },
+                "text": "tek yön 18,44 m > 15,00 m",
+                "height": 0.25,
+                "rotation": 0.0,
+                "align": "bottomRight",
+                "mask": true
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kaçış yolları",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Eski işaretli",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "k1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kacis",
+            "name": "Kaçış",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "kacis",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Ofis",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 0.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 6.0
+                    },
+                    {
+                      "x": 0.0,
+                      "y": 6.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "duvar",
+            "attrs": {},
+            "pts": [
+              {
+                "x": -0.2,
+                "y": -0.1
+              },
+              {
+                "x": 20.2,
+                "y": -0.1
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "opening",
+            "layerId": "duvar",
+            "attrs": {},
+            "host": "0192f5a1-8035-7000-8000-000000000002",
+            "at": 2.2,
+            "width": 1.0,
+            "form": "door",
+            "head": 2.1,
+            "place": [
+              {
+                "x": 1.5,
+                "y": 0.0
+              },
+              {
+                "x": 1.5,
+                "y": -0.2
+              },
+              {
+                "x": 2.5,
+                "y": 0.0
+              },
+              {
+                "x": 2.5,
+                "y": -0.2
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "kind": "polyline",
+            "layerId": "kacis",
+            "attrs": {
+              "Kaçış": "tek yön"
+            },
+            "pts": [
+              {
+                "x": 30.0,
+                "y": 5.0
+              },
+              {
+                "x": 31.0,
+                "y": 0.0
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "kind": "text",
+            "layerId": "kacis",
+            "attrs": {
+              "Kaçış": "tek yön"
+            },
+            "p": {
+              "x": 30.0,
+              "y": 5.2
+            },
+            "text": "tek yön 5,10 m ≤ 15,00 m",
+            "height": 0.25,
+            "rotation": 0.0,
+            "align": "bottomLeft"
+          }
+        ],
+        "uids": [
+          "0192f5a1-8035-7000-8000-000000000001",
+          "0192f5a1-8035-7000-8000-000000000002",
+          "0192f5a1-8035-7000-8000-000000000003",
+          "0192f5a1-8035-7000-8000-000000000004",
+          "0192f5a1-8035-7000-8000-000000000005"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Yolu olmayan katta bir şey çizilmez",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "level": "k1"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "entities": {},
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Üst katın dışarı açılan kapısı çıkış değildir: yol yok",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "entities": {},
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Üst katta dış kapı",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "k1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kacis",
+            "name": "Kaçış",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "kacis",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Ofis",
+            "arch": {
+              "level": "k1"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 0.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 6.0
+                    },
+                    {
+                      "x": 0.0,
+                      "y": 6.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "duvar",
+            "attrs": {},
+            "pts": [
+              {
+                "x": -0.2,
+                "y": -0.1
+              },
+              {
+                "x": 20.2,
+                "y": -0.1
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "arch": {
+              "level": "k1"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "opening",
+            "layerId": "duvar",
+            "attrs": {},
+            "host": "0192f5a1-8035-7000-8000-000000000002",
+            "at": 2.2,
+            "width": 1.0,
+            "form": "door",
+            "head": 2.1,
+            "place": [
+              {
+                "x": 1.5,
+                "y": 0.0
+              },
+              {
+                "x": 1.5,
+                "y": -0.2
+              },
+              {
+                "x": 2.5,
+                "y": 0.0
+              },
+              {
+                "x": 2.5,
+                "y": -0.2
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8035-7000-8000-000000000001",
+          "0192f5a1-8035-7000-8000-000000000002",
+          "0192f5a1-8035-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Kapısız mahalin yolu yoktur",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "entities": {},
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Kapısız mahal",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "k1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kacis",
+            "name": "Kaçış",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "kacis",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Ofis",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 0.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 6.0
+                    },
+                    {
+                      "x": 0.0,
+                      "y": 6.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "duvar",
+            "attrs": {},
+            "pts": [
+              {
+                "x": -0.2,
+                "y": -0.1
+              },
+              {
+                "x": 20.2,
+                "y": -0.1
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "arch": {
+              "level": "zemin"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8035-7000-8000-000000000001",
+          "0192f5a1-8035-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Yolu olmayan katta da eski işaretler kaldırılır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "level": "k1"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [],
+              "removed": [
+                "0192f5a1-8035-7000-8000-000000000004",
+                "0192f5a1-8035-7000-8000-000000000005"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "entities": {},
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kaçış yolları",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Eski işaretli",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "k1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kacis",
+            "name": "Kaçış",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "kacis",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Ofis",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 0.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 6.0
+                    },
+                    {
+                      "x": 0.0,
+                      "y": 6.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "duvar",
+            "attrs": {},
+            "pts": [
+              {
+                "x": -0.2,
+                "y": -0.1
+              },
+              {
+                "x": 20.2,
+                "y": -0.1
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "opening",
+            "layerId": "duvar",
+            "attrs": {},
+            "host": "0192f5a1-8035-7000-8000-000000000002",
+            "at": 2.2,
+            "width": 1.0,
+            "form": "door",
+            "head": 2.1,
+            "place": [
+              {
+                "x": 1.5,
+                "y": 0.0
+              },
+              {
+                "x": 1.5,
+                "y": -0.2
+              },
+              {
+                "x": 2.5,
+                "y": 0.0
+              },
+              {
+                "x": 2.5,
+                "y": -0.2
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "kind": "polyline",
+            "layerId": "kacis",
+            "attrs": {
+              "Kaçış": "tek yön"
+            },
+            "pts": [
+              {
+                "x": 30.0,
+                "y": 5.0
+              },
+              {
+                "x": 31.0,
+                "y": 0.0
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "kind": "text",
+            "layerId": "kacis",
+            "attrs": {
+              "Kaçış": "tek yön"
+            },
+            "p": {
+              "x": 30.0,
+              "y": 5.2
+            },
+            "text": "tek yön 5,10 m ≤ 15,00 m",
+            "height": 0.25,
+            "rotation": 0.0,
+            "align": "bottomLeft"
+          }
+        ],
+        "uids": [
+          "0192f5a1-8035-7000-8000-000000000001",
+          "0192f5a1-8035-7000-8000-000000000002",
+          "0192f5a1-8035-7000-8000-000000000003",
+          "0192f5a1-8035-7000-8000-000000000004",
+          "0192f5a1-8035-7000-8000-000000000005"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Yeniden çizilince eskisinin yerini alır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "level": "zemin"
+          },
+          "result": "$any"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "level": "zemin"
+          },
+          "within": 1e-09,
+          "result": "$any",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              7,
+              8,
+              9
+            ],
+            "entities": {
+              "7": {
+                "kind": "polyline",
+                "id": 7,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 19.6,
+                    "y": 5.6
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  }
+                ]
+              },
+              "8": {
+                "kind": "polyline",
+                "id": 8,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "pts": [
+                  {
+                    "x": 2.25864866214036,
+                    "y": 0.33579836634930693
+                  },
+                  {
+                    "x": 2.0,
+                    "y": 0.1
+                  },
+                  {
+                    "x": 2.3468881835242428,
+                    "y": 0.05343189792088134
+                  }
+                ]
+              },
+              "9": {
+                "kind": "text",
+                "id": 9,
+                "layerId": "kacis",
+                "attrs": {
+                  "Kaçış": "tek yön"
+                },
+                "color": "#d32f2f",
+                "p": {
+                  "x": 19.6,
+                  "y": 5.725
+                },
+                "text": "tek yön 18,44 m > 15,00 m",
+                "height": 0.25,
+                "rotation": 0.0,
+                "align": "bottomRight",
+                "mask": true
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kaçış yolları",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plan: yollar, çizilecek işaretler, kaldırılacak eski işaretler; hiçbir şey yazılmaz",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Eski işaretli",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "k1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kacis",
+            "name": "Kaçış",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "kacis",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Ofis",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 0.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 6.0
+                    },
+                    {
+                      "x": 0.0,
+                      "y": 6.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "duvar",
+            "attrs": {},
+            "pts": [
+              {
+                "x": -0.2,
+                "y": -0.1
+              },
+              {
+                "x": 20.2,
+                "y": -0.1
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "opening",
+            "layerId": "duvar",
+            "attrs": {},
+            "host": "0192f5a1-8035-7000-8000-000000000002",
+            "at": 2.2,
+            "width": 1.0,
+            "form": "door",
+            "head": 2.1,
+            "place": [
+              {
+                "x": 1.5,
+                "y": 0.0
+              },
+              {
+                "x": 1.5,
+                "y": -0.2
+              },
+              {
+                "x": 2.5,
+                "y": 0.0
+              },
+              {
+                "x": 2.5,
+                "y": -0.2
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "kind": "polyline",
+            "layerId": "kacis",
+            "attrs": {
+              "Kaçış": "tek yön"
+            },
+            "pts": [
+              {
+                "x": 30.0,
+                "y": 5.0
+              },
+              {
+                "x": 31.0,
+                "y": 0.0
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "kind": "text",
+            "layerId": "kacis",
+            "attrs": {
+              "Kaçış": "tek yön"
+            },
+            "p": {
+              "x": 30.0,
+              "y": 5.2
+            },
+            "text": "tek yön 5,10 m ≤ 15,00 m",
+            "height": 0.25,
+            "rotation": 0.0,
+            "align": "bottomLeft"
+          }
+        ],
+        "uids": [
+          "0192f5a1-8035-7000-8000-000000000001",
+          "0192f5a1-8035-7000-8000-000000000002",
+          "0192f5a1-8035-7000-8000-000000000003",
+          "0192f5a1-8035-7000-8000-000000000004",
+          "0192f5a1-8035-7000-8000-000000000005"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "layerId": "kacis",
+            "level": "zemin"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [
+                {
+                  "level": "zemin",
+                  "kind": "tek yön",
+                  "text": "tek yön 18,44 m > 15,00 m",
+                  "length": 18.439360075664233,
+                  "measure": 18.439360075664233,
+                  "limit": 15.0,
+                  "over": true
+                }
+              ],
+              "objects": [
+                {
+                  "geometry": {
+                    "kind": "polyline",
+                    "pts": [
+                      {
+                        "x": 19.6,
+                        "y": 5.6
+                      },
+                      {
+                        "x": 2.0,
+                        "y": 0.1
+                      }
+                    ]
+                  },
+                  "color": "#d32f2f",
+                  "attrs": {
+                    "Kaçış": "tek yön"
+                  }
+                },
+                {
+                  "geometry": {
+                    "kind": "polyline",
+                    "pts": [
+                      {
+                        "x": 2.25864866214036,
+                        "y": 0.33579836634930693
+                      },
+                      {
+                        "x": 2.0,
+                        "y": 0.1
+                      },
+                      {
+                        "x": 2.3468881835242428,
+                        "y": 0.05343189792088134
+                      }
+                    ]
+                  },
+                  "color": "#d32f2f",
+                  "attrs": {
+                    "Kaçış": "tek yön"
+                  }
+                },
+                {
+                  "geometry": {
+                    "kind": "text",
+                    "p": {
+                      "x": 19.6,
+                      "y": 5.725
+                    },
+                    "text": "tek yön 18,44 m > 15,00 m",
+                    "height": 0.25,
+                    "rotation": 0.0,
+                    "align": "bottomRight",
+                    "mask": true
+                  },
+                  "color": "#d32f2f",
+                  "attrs": {
+                    "Kaçış": "tek yön"
+                  }
+                }
+              ],
+              "removed": [
+                "0192f5a1-8035-7000-8000-000000000004",
+                "0192f5a1-8035-7000-8000-000000000005"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plan: eski işaret yoksa kaldırılacak yok",
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "layerId": "kacis",
+            "level": "zemin"
+          },
+          "within": 1e-09,
+          "result": {
+            "status": "completed",
+            "output": {
+              "walks": [
+                {
+                  "level": "zemin",
+                  "kind": "tek yön",
+                  "text": "tek yön 18,44 m > 15,00 m",
+                  "length": 18.439360075664233,
+                  "measure": 18.439360075664233,
+                  "limit": 15.0,
+                  "over": true
+                }
+              ],
+              "objects": [
+                {
+                  "geometry": {
+                    "kind": "polyline",
+                    "pts": [
+                      {
+                        "x": 19.6,
+                        "y": 5.6
+                      },
+                      {
+                        "x": 2.0,
+                        "y": 0.1
+                      }
+                    ]
+                  },
+                  "color": "#d32f2f",
+                  "attrs": {
+                    "Kaçış": "tek yön"
+                  }
+                },
+                {
+                  "geometry": {
+                    "kind": "polyline",
+                    "pts": [
+                      {
+                        "x": 2.25864866214036,
+                        "y": 0.33579836634930693
+                      },
+                      {
+                        "x": 2.0,
+                        "y": 0.1
+                      },
+                      {
+                        "x": 2.3468881835242428,
+                        "y": 0.05343189792088134
+                      }
+                    ]
+                  },
+                  "color": "#d32f2f",
+                  "attrs": {
+                    "Kaçış": "tek yön"
+                  }
+                },
+                {
+                  "geometry": {
+                    "kind": "text",
+                    "p": {
+                      "x": 19.6,
+                      "y": 5.725
+                    },
+                    "text": "tek yön 18,44 m > 15,00 m",
+                    "height": 0.25,
+                    "rotation": 0.0,
+                    "align": "bottomRight",
+                    "mask": true
+                  },
+                  "color": "#d32f2f",
+                  "attrs": {
+                    "Kaçış": "tek yön"
+                  }
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Olmayan kat",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "level": "k9"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "level_not_found",
+              "message": "Projede “k9” kimlikli kat yok; projenin katlarından birini verin.",
+              "path": "level"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eski işaret kilitli katmanda: hiçbir şey kaldırılmaz, çizilmez",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "level": "zemin"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "Eski kaçış yolları kilitli “Kilitli” katmanında; yerine yenisi çizilemez. Kilidi Katmanlar panelinden açın."
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Eski işaret kilitli katmanda",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "k1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kacis",
+            "name": "Kaçış",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "kacis",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Ofis",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 0.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 0.0
+                    },
+                    {
+                      "x": 20.0,
+                      "y": 6.0
+                    },
+                    {
+                      "x": 0.0,
+                      "y": 6.0
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "duvar",
+            "attrs": {},
+            "pts": [
+              {
+                "x": -0.2,
+                "y": -0.1
+              },
+              {
+                "x": 20.2,
+                "y": -0.1
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "opening",
+            "layerId": "duvar",
+            "attrs": {},
+            "host": "0192f5a1-8035-7000-8000-000000000002",
+            "at": 2.2,
+            "width": 1.0,
+            "form": "door",
+            "head": 2.1,
+            "place": [
+              {
+                "x": 1.5,
+                "y": 0.0
+              },
+              {
+                "x": 1.5,
+                "y": -0.2
+              },
+              {
+                "x": 2.5,
+                "y": 0.0
+              },
+              {
+                "x": 2.5,
+                "y": -0.2
+              }
+            ]
+          },
+          {
+            "id": 4,
+            "kind": "polyline",
+            "layerId": "kilitli",
+            "attrs": {
+              "Kaçış": "tek yön"
+            },
+            "pts": [
+              {
+                "x": 30.0,
+                "y": 5.0
+              },
+              {
+                "x": 31.0,
+                "y": 0.0
+              }
+            ]
+          },
+          {
+            "id": 5,
+            "kind": "text",
+            "layerId": "kilitli",
+            "attrs": {
+              "Kaçış": "tek yön"
+            },
+            "p": {
+              "x": 30.0,
+              "y": 5.2
+            },
+            "text": "tek yön 5,10 m ≤ 15,00 m",
+            "height": 0.25,
+            "rotation": 0.0,
+            "align": "bottomLeft"
+          }
+        ],
+        "uids": [
+          "0192f5a1-8035-7000-8000-000000000001",
+          "0192f5a1-8035-7000-8000-000000000002",
+          "0192f5a1-8035-7000-8000-000000000003",
+          "0192f5a1-8035-7000-8000-000000000004",
+          "0192f5a1-8035-7000-8000-000000000005"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Beklenen sürüm sayı değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "expectedRevision": "on iki"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_revision",
+              "message": "Beklenen sürüm “on iki” geçerli bir sürüm değil; sürüm “12” gibi bir tamsayı yazısıdır. Sürümü belgeden ya da komutun planından alın.",
+              "path": "expectedRevision"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Olmayan katman",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "yok"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_not_found",
+              "message": "“yok” kimlikli katman çizimde yok. Var olan bir katmanın kimliğini verin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grup katman değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "grup"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_a_layer",
+              "message": "“Grup” bir katman grubu; nesne yalnız katmana eklenir. Grubun içinden bir katman seçin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kilitli katman",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kilitli"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "“Kilitli” katmanı kilitli. Kilidi Katmanlar panelinden açın ya da başka bir katmanı etkinleştirin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Beklenen sürüm geçmişte kaldıysa conflict, hiçbir şey yazılmaz",
+      "steps": [
+        {
+          "op": "captureRevision",
+          "as": "old"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "level": "zemin"
+          },
+          "result": "$any"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kacis",
+            "level": "zemin",
+            "expectedRevision": "$old"
+          },
+          "result": {
+            "status": "conflict",
+            "error": {
+              "code": "revision_conflict",
+              "message": "Çizim bu komut hazırlandıktan sonra değişti; hiçbir şey yazılmadı. Komutu çizimin şimdiki hâline göre yeniden hazırlayın.",
+              "path": "expectedRevision",
+              "revision": "$current"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

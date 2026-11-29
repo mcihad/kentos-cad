@@ -296,7 +296,10 @@ düzenlenir.
   - [x] Renk planı lejandı'nın kendi komutu (§10.5, 29 Kasım 2026): `cad.legends.colors` v1; araç önizlemesini
     planından alır, eski lejandı kaldırma ve yenisi tek adım. Ortak durumlar 24 (bağımsız üreteç); Python, MCP, ajan
     (`DESTRUCTIVE`), eklenti aynı komutla.
-  - [ ] Kalan: Kaçış yolları, Gölge, vaziyet ölçüleri ve imar takımının kendi komutu. Sona bırakıldı (29 Kasım 2026):
+  - [x] Kaçış yolları'nın kendi komutu (§10.6, 29 Kasım 2026): `cad.arch.escapes` v1; 22 bağımsız durum (yürüyüş ADR
+    8035'in kurallarıyla düz çizgili çizimlerde elle), MCP, ajan (`DESTRUCTIVE`), Python, eklenti; `kacis-yollari`
+    sahnesi.
+  - [ ] Kalan: Gölge, vaziyet ölçüleri ve imar takımının kendi komutu. Sona bırakıldı (29 Kasım 2026):
     her biri ≥20 bağımsız durum ister. Kaçış yürüyüşlerinin (ADR 8035, `fire_audit::walks`) ve gölgenin (güneş
     konumu, izdüşüm) bağımsız başvurusu depoda yok; önce onlar yazılır. Kilitli katman kuralı bugün de tutuyor (§10.1).
   - Stil tablolarını yazan pencereler (`style_tables::save_*`) kilide kendi bakıyor ve `cad.styles.edit` ile aynı

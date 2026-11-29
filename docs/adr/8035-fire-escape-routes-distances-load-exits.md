@@ -159,6 +159,10 @@ Maddeler:
   yalnız etkin katınki çizilir; plan bir anda tek katın yollarını gösterir. İşaretler çizgi ve yazıdır, çizimi izlemez:
   değişiklikten sonra araç yeniden çalıştırılır.
 - **Yeni ikon `escapeRoutes`:** kapısı açık bir oda, içinden kesikli yol ve kapıdan çıkan ok.
+- **Komut** (29 Kasım 2026, [ADR 9401 §10.6](9401-correctness-fixes-from-the-review.md)): araç `cad.arch.escapes` ile
+  yazar (girdi kat, katman, beklenen sürüm; plan yolları, işaretleri ve kaldırılacak eski işaretleri verir). Python,
+  MCP, eklenti ve ajan aynı komutu çalıştırır. Bağımsız durumların okuduğu ayrıntı: dışarı açılan kapıda yol, kapının
+  mahal tarafındaki yan noktasında biter (kapı ekseni + duvarın yarı kalınlığı + 10 cm).
 
 ## Ölçüm
 

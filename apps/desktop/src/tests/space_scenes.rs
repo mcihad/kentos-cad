@@ -246,8 +246,18 @@ fn colour_legend(app: &mut App) {
     hover(app, [11.0, 3.8]);
 }
 
+/// Kaçış yolları on the tall dwelling building's ground storey (docs/adr/8035 §2): each walk drawn by `cad.arch.escapes`,
+/// red over its limit, green within.
+fn escape_routes(app: &mut App) {
+    *app = crate::fire_escape_tests::tall_dwelling();
+    let _ = app.update(Message::ActiveLevel(Some("zemin".into())));
+    run(app, "tool.escapeRoutes");
+    run(app, "view.zoomExtents");
+}
+
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
+        ("kacis-yollari", escape_routes),
         ("renk-lejant-arac", colour_legend_tool),
         ("renk-lejant", colour_legend),
         ("saft-arac", shaft_tool),

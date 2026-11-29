@@ -2,6 +2,12 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Mimari modülünün kararları: yapı öğeleri, mahaller, ileri mimari (ADV), BIM ve IFC, 3B görünüm ve kesit (MB). Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Kaçış yolları kendi komutuyla: `cad.arch.escapes` (29 Kasım 2026, BK-19;
+  [ADR 9401 §10.6](../adr/9401-correctness-fixes-from-the-review.md), [ADR 8035](../adr/8035-fire-escape-routes-distances-load-exits.md) §2).**
+  - Girdi katman, kat (yok: bütün katlar). Yollar denetimin ölçtükleridir; çıktı türlerini, yazılarını ve sınırlarını
+    verir. Eski işaretleri kaldırma ve yenileri tek adım; eski işaret kilitli katmandaysa `layer_locked`.
+  - Dışarı açılan kapıda yol kapının mahal tarafındaki yan noktasında biter. Python, MCP, eklenti ve ajan aynı komutla.
+
 - **Renk planı lejandı kendi komutuyla: `cad.legends.colors` (29 Kasım 2026, BK-19;
   [ADR 9401 §10.5](../adr/9401-correctness-fixes-from-the-review.md), [ADR 8176](../adr/8176-room-colour-plan.md) §3.3).**
   - Girdi yer, katman, kat (yok: bütün mahaller), yazı yüksekliği (2,5 mm, en çok 50). Plan satırları, çizilecek

@@ -145,3 +145,69 @@ fn an_agent_draws_the_colour_plan_legend_and_draws_it_again() {
     );
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// Kaçış yolları (docs/adr/8035 §2) from an agent: a 20 m office on the ground storey with its door to the outside,
+/// its one walk over Ek-5/B's 15 m, red; drawn again, the old marks go.
+#[test]
+fn an_agent_draws_the_escape_walks() {
+    let p = |x: f64, y: f64| json!({"x": x, "y": y});
+    let doc = json!({"format":"kentos.document","version":1,"name":"Kaçış",
+    "settings":{"srid":0,"lengthDecimals":3,"areaDecimals":2,"areaUnit":"m2","angleUnit":"deg","plotScale":100.0,
+                "workspace":"cad","arch":{"levels":[{"id":"zemin","name":"Zemin kat","elevation":0.0,"height":3.0}]}},
+    "origin":{"x":0.0,"y":0.0},
+    "layers":[{"id":"plan","name":"Plan","type":"layer","visible":true,"locked":false,"expanded":true,
+               "style":{"color":"fg","lineType":"continuous","lineWeight":0.25},"children":[]}],
+    "activeLayer":"plan","styles":{"items":[],"categories":[]},
+    "entities":[
+        {"kind":"space","id":1,"layerId":"plan","attrs":{},"name":"Ofis","arch":{"level":"zemin"},
+         "parts":[{"outer":{"pts":[p(0.0,0.0),p(20.0,0.0),p(20.0,6.0),p(0.0,6.0)]}}]}
+    ]});
+    let dir = std::env::temp_dir().join(format!("kentos-mcp-escapes-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let source = dir.join("kacis.json");
+    std::fs::write(&source, doc.to_string()).unwrap();
+    let mut server = Server::new();
+    let opened = call(&mut server, "drawing.open", json!({"path":source}));
+    assert_eq!(opened["isError"], false, "{opened}");
+    let drawing = opened["structuredContent"]["drawing"].clone();
+    // The room's south wall, its inner face on the room's edge, and a door to the outside 2 m from its west end.
+    let walls = call(
+        &mut server,
+        "cad.walls.create",
+        json!({"drawing":drawing,"layerId":"plan",
+        "walls":[{"pts":[p(-0.2,-0.1),p(20.2,-0.1)],"width":0.2,"arch":{"level":"zemin"}}]}),
+    );
+    let wall = walls["structuredContent"]["output"]["uids"][0].clone();
+    let door = call(
+        &mut server,
+        "cad.openings.create",
+        json!({"drawing":drawing,"layerId":"plan",
+        "openings":[{"host":wall,"at":2.2,"form":"door","width":1.0,"head":2.1}]}),
+    );
+    assert_eq!(door["isError"], false, "{door}");
+    let drawn = call(
+        &mut server,
+        "cad.arch.escapes",
+        json!({"drawing":drawing,"layerId":"plan","level":"zemin"}),
+    );
+    assert_eq!(drawn["isError"], false, "{drawn}");
+    let output = &drawn["structuredContent"]["output"];
+    assert_eq!(
+        output["walks"][0]["text"], "tek yön 18,44 m > 15,00 m",
+        "{output}"
+    );
+    assert_eq!(output["walks"][0]["over"], true);
+    let first = output["created"].clone();
+    assert_eq!(
+        first.as_array().map(Vec::len),
+        Some(3),
+        "line, arrowhead, words"
+    );
+    let again = call(
+        &mut server,
+        "cad.arch.escapes",
+        json!({"drawing":drawing,"layerId":"plan","level":"zemin"}),
+    );
+    assert_eq!(again["structuredContent"]["output"]["removed"], first);
+    let _ = std::fs::remove_dir_all(dir);
+}

@@ -2,7 +2,8 @@
 //! plan's, the true or a given north; `cad.revisions.mark` (Revizyon işaretle), a revision cloud and its delta with
 //! the revision's number in one step; `cad.legends.materials` (Malzeme lejandı), a legend of the materials the walls
 //! are drawn with, each one's hatch beside its name, made again in its place when the walls change;
-//! `cad.legends.colors` (Renk planı lejandı, docs/adr/8176 §3.3), the colour plan's legend of a storey's rooms.
+//! `cad.legends.colors` (Renk planı lejandı, docs/adr/8176 §3.3), the colour plan's legend of a storey's rooms;
+//! `cad.arch.escapes` (Kaçış yolları, docs/adr/8035 §2), the escape walks the fire rules measure, drawn.
 
 use serde::{Deserialize, Serialize};
 
@@ -26,6 +27,12 @@ pub const CAD_LEGENDS_MATERIALS_VERSION: u32 = 1;
 pub const CAD_LEGENDS_COLORS: &str = "cad.legends.colors";
 /// Its version.
 pub const CAD_LEGENDS_COLORS_VERSION: u32 = 1;
+/// The command's name.
+pub const CAD_ARCH_ESCAPES: &str = "cad.arch.escapes";
+/// Its version.
+pub const CAD_ARCH_ESCAPES_VERSION: u32 = 1;
+/// The attribute the escape walks' marks carry (its value the walk's measure words): what a new drawing takes away.
+pub const ESCAPE_MARK_ATTR: &str = "Kaçış";
 /// The attribute a colour plan legend's objects carry (its value the part: `başlık`, a row's words, `toplam`): what a
 /// new legend takes away.
 pub const COLOR_LEGEND_ATTR: &str = "Renk planı";
@@ -407,6 +414,91 @@ pub struct ColorLegendMade {
     /// The legend's objects, by their persistent ids, in the order they were drawn.
     pub created: Vec<String>,
     /// The old legend's objects taken away.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub removed: Vec<String>,
+    pub revision: String,
+}
+
+/// Input of `cad.arch.escapes` v1 (“Kaçış yolları”, docs/adr/8035 §2): the escape walks Mimari denetim's fire rules
+/// measure (`fire_audit`: BYKHY 32/4, 32/6, 4/i, 48/2, 48/4) on `level` (absent: every storey's), drawn on `layerId`
+/// as plain marks that carry the attribute “Kaçış”. The marks the drawing has, every storey's, are taken away first:
+/// the plan shows one storey's walks at a time. One undo step “Kaçış yolları”.
+///
+/// Each walk, in the text's height `H` (2.5 mm on paper at the drawing's scale): its path from the room's farthest
+/// point (40 cm in from its walls) to its exit, an arrowhead at the exit (two strokes `1.4H` long, 25° off the last
+/// leg) and over its start, `0.5H` up, what it measured against its limit (“tek yön 28,07 m > 15,00 m”; a walk the
+/// regulation does not ask, its length alone), its bottom right when the walk leaves to the west, else its bottom
+/// left; red (`#d32f2f`) when it breaks its limit, green (`#2e7d32`) when it keeps it, grey (`#757575`) when none is
+/// asked. A storey without a walk draws nothing (its old marks still go).
+///
+/// Refusals, in this order: `invalid_revision`, `revision_conflict` (status `conflict`), `level_not_found`, the
+/// layer's as every create command's (`layer_not_found`, `not_a_layer`, `layer_locked`), then `layer_locked` for an
+/// old mark on a locked layer (nothing taken away nor drawn). Warnings: `layer_hidden`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ArchEscapes {
+    /// The layer the marks go on, a layer's id.
+    pub layer_id: String,
+    /// The storey whose walks are drawn, a level's id; absent: every storey's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<String>,
+    /// The document revision the input was prepared against, as decimal text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub expected_revision: Option<String>,
+}
+
+/// One escape walk as drawn.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct EscapeWalk {
+    /// The storey it is on, a level's id; absent: a drawing without storeys.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<String>,
+    /// What it measures: “tek yön”, “tek yönlü kısım”, “iki yön”, “çıkmaz koridor”, “daire içi”.
+    pub kind: String,
+    /// Its words on the plan.
+    pub text: String,
+    /// Its length, m.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub length: f64,
+    /// What is held against its limit, m (the one-way part, or the whole).
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub measure: f64,
+    /// Its limit, m; absent: the regulation does not ask it (BYKHY 48/1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub limit: Option<f64>,
+    /// It breaks its limit.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub over: bool,
+}
+
+/// Plan of `cad.arch.escapes` v1: the walks, the marks execute would draw and the old marks it would take away.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct EscapesPlan {
+    pub walks: Vec<EscapeWalk>,
+    pub objects: Vec<NewObject>,
+    /// The old marks, by their persistent ids.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub removed: Vec<String>,
+    pub revision: String,
+}
+
+/// Output of `cad.arch.escapes` v1.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct EscapesDrawn {
+    pub walks: Vec<EscapeWalk>,
+    /// The marks, by their persistent ids, in the order they were drawn.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub created: Vec<String>,
+    /// The old marks taken away.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub removed: Vec<String>,
     pub revision: String,
