@@ -58,3 +58,20 @@ impl App {
         }
     }
 }
+
+impl App {
+    /// A template window closed by the shell (plan/bakim.md BK-30): Şablon düzenleyici's typing is not kept
+    /// (template_editor.rs).
+    pub(crate) fn template_dialog_closed(&mut self, kind: TemplateDialogKind) {
+        if kind == TemplateDialogKind::TemplateEditor {
+            self.template_work.template_editor = None;
+        }
+    }
+
+    /// Tamam on a template window's question: Şablonu sil removes the template.
+    pub(crate) fn template_dialog_confirmed(&mut self, kind: TemplateDialogKind) {
+        if kind == TemplateDialogKind::RemoveTemplate {
+            self.remove_template();
+        }
+    }
+}

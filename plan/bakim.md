@@ -425,10 +425,14 @@ düzenlenir.
     tuttuğu pencere başına kollar (izlerin başlığında 32, iz yanıtında 32, `close_dialog`'da 18) CBS katmanının
     kendi işlevlerine taşındı (`gis/gis_windows.rs`: `gis_dialog_title`, `gis_dialog_control`, `gis_dialog_closed`);
     kabuk `Dialog::Gis` için birer kol tutar. Kabuk → CBS bağı 40 → 38 dosya.
+  - [x] Arazi işinin on penceresinin izlerdeki 20 kolu `terrain_work.rs`'e (`terrain_dialog_title`,
+    `terrain_dialog_control`; eşleşme jokersiz, yeni tür kolsuz derlenmez), şablon işinin kapanış ve Tamam kolları
+    `template_work.rs`'e taşındı. Kabuk → CAD bağı 77 → 75 dosya.
   - Durum (29 Kasım 2026): özellik pencerelerinin 81'i arayüzde; `Dialog` 88 → 8, `Message` 188 → 160 kol. Yeni
     pencere merkezî dosyalara yazılmıyor (C2'nin şikâyeti kapandı).
   - [ ] Kalan 8 kol (biri arayüzün kendisi, `Own`): bulutun kataloğu, masaüstünün portal dosyaları penceresi,
-    kaydedilmemiş değişiklik sorusu (`Unsaved(Then)`, ne yapılacağını taşır), iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
+    kaydedilmemiş değişiklik sorusu (`Unsaved(Then)`, ne yapılacağını taşır); iç içe türler artık kabukta türü
+    başına kol tutmuyor (görünüm, başlık, iz yanıtı, kapanış kendi katmanlarında), iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
     `Module`. Modül pencereleri de aynı arayüze geçince `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar.
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
   - **Ertelendi; karar sahibin (29 Kasım 2026, ADR 9400).** BK-30, 32 ve 33'ten sonra ölçüm: `App` 230 alan (59'u CAD

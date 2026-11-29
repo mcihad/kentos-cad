@@ -53,36 +53,7 @@ impl App {
         }
         self.dialog.map(|d| match d {
             Dialog::Gis(kind) => self.gis_dialog_title(kind),
-            Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains) => {
-                crate::terrain_window::TITLE.to_owned()
-            }
-            Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Platforms) => {
-                crate::platform_window::TITLE.to_owned()
-            }
-            Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::TerrainCloud) => {
-                crate::terrain_cloud_window::TITLE.to_owned()
-            }
-            Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Drainage) => {
-                crate::drainage_window::TITLE.to_owned()
-            }
-            Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SurfaceAnalysis) => {
-                crate::surface_analysis_window::TITLE.to_owned()
-            }
-            Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade) => {
-                crate::grade_window::TITLE.to_owned()
-            }
-            Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::ProjectGraph) => {
-                crate::project_graph_window::TITLE.to_owned()
-            }
-            Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SheetContours) => {
-                crate::sheet_contours_window::TITLE.to_owned()
-            }
-            Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SectionCheck) => {
-                crate::section_check_window::TITLE.to_owned()
-            }
-            Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Stockpile) => {
-                crate::stockpile_window::TITLE.to_owned()
-            }
+            Dialog::TerrainWork(kind) => self.terrain_dialog_title(kind),
             // A module's window: its title is the module's (docs/adr/9199 §3.3).
             Dialog::Module(d) => match crate::module_parts::parts(d.module) {
                 Some(parts) => parts.dialog_title(d.kind),
@@ -102,36 +73,7 @@ impl App {
         }
         match self.dialog {
             Some(Dialog::Gis(kind)) => self.gis_dialog_control(kind, control),
-            Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains)) => {
-                self.terrain_control(control)
-            }
-            Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Platforms)) => {
-                self.platform_control(control)
-            }
-            Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::TerrainCloud)) => {
-                self.terrain_cloud_control(control)
-            }
-            Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Drainage)) => {
-                self.drainage_control(control)
-            }
-            Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SurfaceAnalysis)) => {
-                self.surface_analysis_control(control)
-            }
-            Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)) => {
-                self.grade_control(control)
-            }
-            Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::ProjectGraph)) => {
-                self.project_graph_control(control)
-            }
-            Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SheetContours)) => {
-                self.sheet_contours_control(control)
-            }
-            Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SectionCheck)) => {
-                self.section_check_control(control)
-            }
-            Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Stockpile)) => {
-                self.stockpile_control(control)
-            }
+            Some(Dialog::TerrainWork(kind)) => self.terrain_dialog_control(kind, control),
             Some(Dialog::Own(w)) => w.0.control(self, control),
             Some(Dialog::Module(d)) => match crate::module_parts::parts(d.module) {
                 Some(parts) => parts.dialog_control(self, d.kind, control),

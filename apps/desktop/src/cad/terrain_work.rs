@@ -108,3 +108,41 @@ impl App {
         }
     }
 }
+
+impl App {
+    /// A terrain window's title, as a usage trace names it (the shell asks; plan/bakim.md BK-30).
+    pub(crate) fn terrain_dialog_title(&self, kind: TerrainDialogKind) -> String {
+        match kind {
+            TerrainDialogKind::Terrains => crate::terrain_window::TITLE.to_owned(),
+            TerrainDialogKind::Platforms => crate::platform_window::TITLE.to_owned(),
+            TerrainDialogKind::TerrainCloud => crate::terrain_cloud_window::TITLE.to_owned(),
+            TerrainDialogKind::Drainage => crate::drainage_window::TITLE.to_owned(),
+            TerrainDialogKind::SurfaceAnalysis => crate::surface_analysis_window::TITLE.to_owned(),
+            TerrainDialogKind::Grade => crate::grade_window::TITLE.to_owned(),
+            TerrainDialogKind::ProjectGraph => crate::project_graph_window::TITLE.to_owned(),
+            TerrainDialogKind::SheetContours => crate::sheet_contours_window::TITLE.to_owned(),
+            TerrainDialogKind::SectionCheck => crate::section_check_window::TITLE.to_owned(),
+            TerrainDialogKind::Stockpile => crate::stockpile_window::TITLE.to_owned(),
+        }
+    }
+
+    /// The message a usage trace's `control` on a terrain window sends.
+    pub(crate) fn terrain_dialog_control(
+        &self,
+        kind: TerrainDialogKind,
+        control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        match kind {
+            TerrainDialogKind::Terrains => self.terrain_control(control),
+            TerrainDialogKind::Platforms => self.platform_control(control),
+            TerrainDialogKind::TerrainCloud => self.terrain_cloud_control(control),
+            TerrainDialogKind::Drainage => self.drainage_control(control),
+            TerrainDialogKind::SurfaceAnalysis => self.surface_analysis_control(control),
+            TerrainDialogKind::Grade => self.grade_control(control),
+            TerrainDialogKind::ProjectGraph => self.project_graph_control(control),
+            TerrainDialogKind::SheetContours => self.sheet_contours_control(control),
+            TerrainDialogKind::SectionCheck => self.section_check_control(control),
+            TerrainDialogKind::Stockpile => self.stockpile_control(control),
+        }
+    }
+}

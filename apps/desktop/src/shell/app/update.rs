@@ -839,9 +839,7 @@ impl App {
                     self.cloud.leave_failure = None;
                     return self.proceed(then);
                 }
-                Some(Dialog::TemplateWork(
-                    crate::template_work::TemplateDialogKind::RemoveTemplate,
-                )) => self.remove_template(),
+                Some(Dialog::TemplateWork(kind)) => self.template_dialog_confirmed(kind),
                 // A module's question (Mahalleri birleştir, quantities.rs).
                 Some(Dialog::Module(d)) => {
                     if let Some(parts) = crate::module_parts::parts(d.module) {
