@@ -622,7 +622,8 @@ düzenlenir.
   - Açık, sahibin kararı: TODOS.md'nin web'e ait bölümleri (§5, §6'nın bir kısmı) ADR 9402'den sonra eskidi.
 - [~] **BK-71** (G3) Proje skill'leri ve ajan tanımları. Yazıldı: `.claude/skills/dilim-kapat`, `sunucu-db-sinamasi`,
   `kod-incelemesi`; `.claude/agents/inceleyici.md` (salt okunur, Fable değil). Kalan: yeni komut skill'i (BK-21 tarifi
-  değiştirince), resim çekme skill'i, kökteki inceleme dosyalarının `docs/devir/`'e taşınması.
+  değiştirince), resim çekme skill'i. Kökteki iki inceleme kaydı (`claude-test.md`, `gis-finish.md`; hiçbir yerden
+  anılmıyorlardı) `docs/devir/`'e taşındı (29 Kasım 2026); `todos-new.md` kodda ve ADR'lerde anıldığı için yerinde.
 - [ ] **BK-72** Sunucu, bulut istemcisi, eklenti konağı ve imza için aynı inceleme.
 
 ### Aşama 8 — Web ve WASM'ın kaldırılması; sayısal temel
