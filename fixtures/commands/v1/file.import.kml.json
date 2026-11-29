@@ -3386,8 +3386,34 @@
      "result": {
       "status": "failed",
       "error": {
-       "code": "import_unreadable",
+       "code": "import_wrong_format",
        "message": "kok.kml KML olarak okunamadı: KML değil: kök öğe “gpx” (kml bekleniyordu); hiçbir şey alınmadı.",
+       "path": "path"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "256 düzeyden derin KML",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:formats/v1/kml/derin.kml"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "import_unsupported",
+       "message": "derin.kml KML olarak okunamadı: KML okunamadı: XML öğeleri 256 düzeyden derin iç içe; hiçbir şey alınmadı.",
        "path": "path"
       }
      },
@@ -3412,7 +3438,7 @@
      "result": {
       "status": "failed",
       "error": {
-       "code": "import_unreadable",
+       "code": "import_wrong_format",
        "message": "kml-yok.kmz KML olarak okunamadı: KMZ arşivinde .kml dosyası yok; hiçbir şey alınmadı.",
        "path": "path"
       }

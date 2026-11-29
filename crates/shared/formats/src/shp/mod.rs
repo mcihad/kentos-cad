@@ -16,6 +16,7 @@ pub mod shape;
 pub mod stream;
 pub mod write;
 
+use crate::Fault;
 use std::collections::BTreeMap;
 
 use kentos_contracts::{CrsSource, DeclaredCrs, ImportResult, ShapefileReadOptions};
@@ -27,17 +28,17 @@ use shape::{Found, Records};
 /// The Shapefile layers of a zip archive: the paths of its .shp files
 /// without extension (`katmanlar/yollar`), in the archive's order. A
 /// layer's parts are the files beside its .shp with its name.
-pub fn zip_layers(bytes: &[u8]) -> Result<Vec<String>, String> {
+pub fn zip_layers(bytes: &[u8]) -> Result<Vec<String>, Fault> {
     let listed = crate::zip::list(bytes, &crate::zip::Limits::default())?;
     let layers: Vec<String> = listed
         .iter()
         .filter_map(|l| stem_of(&l.name, "shp").map(str::to_owned))
         .collect();
     if layers.is_empty() {
-        return Err(
+        return Err(Fault::NotThisFormat(
             "Zip arşivinde Shapefile (.shp) yok. Arşivde .shp, .shx ve .dbf dosyaları olmalı."
                 .to_owned(),
-        );
+        ));
     }
     Ok(layers)
 }
@@ -55,7 +56,7 @@ pub fn read_zip(
     bytes: &[u8],
     layer: &str,
     opts: &ShapefileReadOptions,
-) -> Result<ImportResult, String> {
+) -> Result<ImportResult, Fault> {
     const PARTS: [&str; 5] = ["shp", "shx", "dbf", "prj", "cpg"];
     let limits = crate::zip::Limits::default();
     let listed = crate::zip::list(bytes, &limits)?;
@@ -112,7 +113,7 @@ pub struct Files<'a> {
 
 /// Reads a Shapefile layer. A .shp that is not a Shapefile is refused with
 /// the reason; a broken .dbf is reported and the shapes are read without it.
-pub fn read(files: &Files, opts: &ShapefileReadOptions) -> Result<ImportResult, String> {
+pub fn read(files: &Files, opts: &ShapefileReadOptions) -> Result<ImportResult, Fault> {
     let head = shape::header(files.shp, ".shp")?;
     let layer = if opts.layer.is_empty() {
         "Shapefile".to_string()

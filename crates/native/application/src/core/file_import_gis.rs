@@ -18,6 +18,9 @@
 //! command with the file already read (and, when asked, already moved: [`Premoved`]), so a window and a script write
 //! alike. The shared cases are `fixtures/commands/v1/file.import.{shp,geojson,kml}.json`
 //! (`scripts/fixtures/gis_import_cases.py`).
+//!
+//! A file the reader refuses is answered by the refusal's kind ([`fault_code`], plan/bakim.md BK-54): not of the format
+//! `import_wrong_format`, in a form the reader does not take `import_unsupported`, broken `import_unreadable`.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -38,6 +41,16 @@ use crate::checks::{self, Stop, error};
 use crate::codes;
 use crate::file_import::{self, Routing, group_of, nothing_to_import, route_layers};
 use crate::import_apply::{self, ImportPlan};
+use kentos_formats::Fault;
+
+/// The code a reader's refusal is answered with: its kind's.
+pub fn fault_code(fault: &Fault) -> &'static str {
+    match fault {
+        Fault::NotThisFormat(_) => codes::IMPORT_WRONG_FORMAT,
+        Fault::Unsupported(_) => codes::IMPORT_UNSUPPORTED,
+        Fault::Broken(_) => codes::IMPORT_UNREADABLE,
+    }
+}
 
 /// What a file is, to its command.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -381,9 +394,9 @@ fn zip_selection(layers: &[String], entry: Option<&str>) -> Result<Vec<String>, 
 }
 
 fn read_shp(path: &Path, name: &str, opts: &Opts) -> Result<ReadGis, Stop> {
-    let unreadable = |why: String| {
+    let unreadable = |why: Fault| {
         refuse(
-            codes::IMPORT_UNREADABLE,
+            fault_code(&why),
             format!("{name} Shapefile olarak okunamadı: {why}"),
             "path",
         )
@@ -431,7 +444,7 @@ fn read_shp(path: &Path, name: &str, opts: &Opts) -> Result<ReadGis, Stop> {
         };
         return Ok(ReadGis::of(name, &bytes, result));
     }
-    let parts = sidecars(path).map_err(unreadable)?;
+    let parts = sidecars(path).map_err(|why| unreadable(Fault::from(why)))?;
     let part = |p: &str| {
         parts
             .iter()
@@ -502,7 +515,7 @@ fn read_file(format: Format, opts: &Opts) -> Result<ReadGis, Stop> {
             }
             .map_err(|e| {
                 refuse(
-                    codes::IMPORT_UNREADABLE,
+                    fault_code(&e),
                     format!("{name} {} olarak okunamadı: {e}", format.word()),
                     "path",
                 )

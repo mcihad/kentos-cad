@@ -4991,7 +4991,7 @@
      "result": {
       "status": "failed",
       "error": {
-       "code": "import_unreadable",
+       "code": "import_wrong_format",
        "message": "bos.zip Shapefile olarak okunamadı: Zip arşivinde Shapefile (.shp) yok. Arşivde .shp, .shx ve .dbf dosyaları olmalı.",
        "path": "path"
       }

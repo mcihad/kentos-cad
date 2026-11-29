@@ -17,6 +17,7 @@
 //! Overlays, models, network links and tours are not objects: counted and
 //! said. Nothing here panics on any input.
 
+use crate::Fault;
 use std::collections::{BTreeMap, HashMap};
 
 use kentos_contracts::{CrsSource, DeclaredCrs, Entity, ImportResult, Vec2};
@@ -35,7 +36,7 @@ pub const DEFAULT_LAYER: &str = "KML";
 type Position = (f64, f64, Option<f64>);
 
 /// The text of a KML file or a KMZ archive's KML; what the file is.
-fn kml_text(bytes: &[u8]) -> Result<(String, String), String> {
+fn kml_text(bytes: &[u8]) -> Result<(String, String), Fault> {
     if !zip::sniff(bytes) {
         let (enc, bom) = text::sniff(bytes);
         return Ok((text::decode(&bytes[bom..], enc), "KML".into()));
@@ -49,7 +50,9 @@ fn kml_text(bytes: &[u8]) -> Result<(String, String), String> {
         .find(|l| l.name.eq_ignore_ascii_case("doc.kml"))
         .or_else(|| listed.iter().find(|l| at_root(l) && is_kml(l)))
         .or_else(|| listed.iter().find(|l| is_kml(l)))
-        .ok_or("KMZ arşivinde .kml dosyası yok; hiçbir şey alınmadı.")?;
+        .ok_or(Fault::NotThisFormat(
+            "KMZ arşivinde .kml dosyası yok; hiçbir şey alınmadı.".into(),
+        ))?;
     let name = chosen.name.clone();
     let mut entries = zip::unpack(bytes, &listed, &limits, |l| l.name == name)
         .map_err(|e| format!("KMZ okunamadı: {e}"))?;
@@ -480,25 +483,28 @@ impl Walk<'_> {
 
 /// Reads a KML file or a KMZ archive: its objects in WGS 84 longitude and
 /// latitude, at most `max` (0: the readers' limit).
-pub fn read(bytes: &[u8], max: u32) -> Result<ImportResult, String> {
+pub fn read(bytes: &[u8], max: u32) -> Result<ImportResult, Fault> {
     let (body, what) = kml_text(bytes)?;
     let doc = match document(&body) {
         Ok(doc) => doc,
         Err(Unparsed::NotXml) => {
-            return Err("KML okunamadı: dosya XML değil; hiçbir şey alınmadı.".into());
+            // The XML reader's refusal: not XML at all and broken XML read alike, so a broken file's.
+            return Err(Fault::Broken(
+                "KML okunamadı: dosya XML değil; hiçbir şey alınmadı.".into(),
+            ));
         }
         Err(Unparsed::TooDeep) => {
-            return Err(format!(
+            return Err(Fault::Unsupported(format!(
                 "KML okunamadı: XML öğeleri {DEPTH} düzeyden derin iç içe; hiçbir şey alınmadı."
-            ));
+            )));
         }
     };
     let root = doc.root_element();
     if root.tag_name().name() != "kml" {
-        return Err(format!(
+        return Err(Fault::NotThisFormat(format!(
             "KML değil: kök öğe “{}” (kml bekleniyordu); hiçbir şey alınmadı.",
             root.tag_name().name()
-        ));
+        )));
     }
     let styles = Styles::of(root);
     let document_node = child(root, "Document");

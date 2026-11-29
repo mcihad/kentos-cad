@@ -137,4 +137,7 @@ pub mod xml_scan;
 // Zip archives (docs/adr/0053): their own crate since docs/adr/8057 §1, here by the name they always had.
 pub use kentos_zip as zip;
 
+pub mod fault;
+pub use fault::Fault;
+
 pub use kentos_contracts as contracts;

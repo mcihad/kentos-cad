@@ -80,6 +80,8 @@ def write_files():
     (DIR / "bozuk.shp").write_bytes(b"Bu bir Shapefile degil.\n")
     (DIR / "bozuk.zip").write_bytes(b"PK\x03\x04 bu bir zip degil")
     (DIR / "bos.zip").write_bytes(zip_of([("not.txt", b"Shapefile yok")]))
+    # A GeoJSON written in UTF-16 (RFC 7946 §1 asks UTF-8): a form the reader does not take.
+    (DIR / "utf16.geojson").write_bytes(b"\xff\xfe" + '{"type": "FeatureCollection", "features": []}\n'.encode("utf-16-le"))
     # GeoJSON: RFC 7946 (WGS 84, moved by OGR) and the `crs` member (TM36).
     gdal.VectorTranslate(str(DIR / "parsel-rfc7946.geojson"), src, format="GeoJSON", layers=["parsel"],
                          layerCreationOptions=["RFC7946=YES"])

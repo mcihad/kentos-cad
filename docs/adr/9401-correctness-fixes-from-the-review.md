@@ -907,6 +907,48 @@ ediyordu. API'nin 148 sınaması yeşil.
 
 **Modül ve kanal:** sunucu yapılandırmasıdır; istemciler değişmez.
 
+### 19. Dosya okuyucusunun reddi türüyle: `kentos_formats::Fault` (BK-54)
+
+**Bulgu.** `kentos-formats`'ın dışa açık işlevlerinin 124'ü hatayı metinle verir. Çağıranlar okuyucunun her reddini tek
+koda çevirir (`import_unreadable`, “dosya okunamadı ya da biçimi bozuk”). Dosyanın başka bir biçimde olması ve okuyucunun
+almadığı bir kodlama bozuk dosyayla aynı kodu alıyordu. Ajan ve betik, iletiyi okumadan neyi düzelteceğini bilemiyordu.
+
+**Karar.**
+- `kentos_formats::Fault` reddi türüyle tutar:
+  - `NotThisFormat`: dosya okunduğu biçimde değil (ilk baytları, kökü, içinde biçimin dosyası olmayan arşiv);
+  - `Unsupported`: bu biçimde ama okuyucunun almadığı biçimde (bir kodlama, okuyucunun derinliğini aşan iç içelik);
+  - `Broken`: bozuk, yarım ya da boş.
+- Okuyucunun yardımcılarının metin hatası bozuk dosyanındır (`From<String>`). Metne ihtiyacı olan çağıran
+  `String::from` ile iletiyi olduğu gibi alır.
+- Komut kodu türden alır, iletiden değil (`file_import_gis::fault_code`). Yeni kodlar: `import_wrong_format`,
+  `import_unsupported`; bozuk dosya `import_unreadable`'da kalır. İletiler değişmedi.
+
+**İlk adım.** GeoJSON, KML ve Shapefile okuyucuları (`geojson::read`, `kml::read`, `shp::read`, `read_zip`,
+`zip_layers`, `.shp`'nin başlığı) ve onları okuyan üç komut (`file.import.geojson`, `.kml`, `.shp`):
+- GeoJSON: “GeoJSON değil” (nesneyle başlamayan, türü tanınmayan, türü olmayan) yanlış biçim; UTF-16 ya da UTF-8
+  olmayan dosya desteklenmeyen; çözülemeyen JSON bozuk.
+- KML: kökü `kml` olmayan ve içinde `.kml` olmayan KMZ yanlış biçim; 256 düzeyden derin XML desteklenmeyen.
+  Çözülemeyen XML bozuk kalır: XML okuyucusu hiç XML olmayanı bozuk XML'den ayırmıyor. İlk denemede “dosya XML
+  değil” yanlış biçim diye sınıflanmıştı; örnek dosya etiketi kapanmamış bir KML'di, düzeltildi.
+- Shapefile: 9994 dosya kodu olmayan `.shp` ve içinde `.shp` olmayan zip yanlış biçim; başlıktan kısa dosya bozuk.
+- Zip okuyucusunun kendi retleri (Zip64, şifreli, bölünmüş arşiv, açılınca çok büyük, zip bombası) metindir ve bozuk
+  sayılır, bugünkü gibi. Zip kendi türünü verince desteklenmeyen ve çok büyük ayrılır. Sözcükten tür okunmaz.
+- Masaüstü penceresi ve servislerin (WFS) GeoJSON okuması iletiyi olduğu gibi gösterir.
+
+**Sınama.**
+- Biçim crate'inde her ret türünün örneği türüyle sınanır: GeoJSON'un dokuz reddi, KML'in dört örnek dosyası.
+- Ortak durumlar: dört durumun kodu değişti (Shapefile'sız zip, kml olmayan kök, KML'siz KMZ yanlış biçim; XML olmayan
+  dosya `import_unreadable`'da kaldı). Üç yeni durum: GeoJSON olmayan dosya, UTF-16 GeoJSON, 256 düzeyden derin KML.
+  UTF-16 girdisi üretecin dosya listesine yazıldı (`gis_import_ogr.py`). Rust koşucusu, yetenek sınaması ve Python'un
+  tipli katmanı geçer; bütün ortak durumlar yeniden koşuldu.
+- **Ortam notu:** saklı durumları QGIS 4.2.3'ün GDAL ve PROJ'u yazmıştı; o kurulum bu Mac'te yok. `uv`'nin çözdüğü
+  pyproj yeniden izdüşürülen koordinatların son basamaklarını (10⁻⁹ m) başka verir; bu fark, durumların ±10⁻⁶ m
+  toleransı içindedir. Saklı değerler korundu, yalnız değişen ve eklenen durumlar dosyalara yazıldı. Üretecin
+  `--check`'i bu ortamda o farkı gösterir; QGIS'in Python'uyla yeniden denenmeli.
+
+**Kalan.** Öbür biçimler (GML, GPX, DXF, Parquet, çok boyutlu dosyalar, PDF'in kendi türü) ve zip'in türü, her biri
+kendi durumlarıyla.
+
 ## Modül ve kanal tablosu
 
 | İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |

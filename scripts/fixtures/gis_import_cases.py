@@ -673,7 +673,7 @@ def shp_cases():
             "shp", d("bozuk.zip"), "import_unreadable", "bozuk.zip Shapefile olarak okunamadı: Zip arşivi bozuk: sonundaki dizin kaydı bulunamadı. "
             "Arşivi yeniden oluşturup deneyin.", "path")),
         case("Shapefile'sız zip", refusal(
-            "shp", d("bos.zip"), "import_unreadable",
+            "shp", d("bos.zip"), "import_wrong_format",
             "bos.zip Shapefile olarak okunamadı: Zip arşivinde Shapefile (.shp) yok. Arşivde .shp, .shx ve .dbf "
             "dosyaları olmalı.", "path")),
         case("Beklenen sürüm bir tamsayı değilse", {
@@ -774,6 +774,13 @@ def geojson_cases():
         case("Bozuk JSON", refusal("geojson", d("bozuk.geojson"), "import_unreadable",
                                    "bozuk.geojson GeoJSON olarak okunamadı: GeoJSON okunamadı: satır 2: dosya bir değerin yerinde bitiyor. Dosya "
                                    "bozuk ya da yarım kalmış olabilir; hiçbir şey alınmadı.", "path")),
+        case("GeoJSON olmayan dosya", refusal(
+            "geojson", d("bos.prj"), "import_wrong_format",
+            "bos.prj GeoJSON olarak okunamadı: GeoJSON değil: dosya bir JSON nesnesiyle ({) başlamıyor.", "path")),
+        case("UTF-16 ile yazılmış GeoJSON", refusal(
+            "geojson", d("utf16.geojson"), "import_unsupported",
+            "utf16.geojson GeoJSON olarak okunamadı: Dosya UTF-16 ile yazılmış; GeoJSON UTF-8 olmalıdır (RFC 7946 §1). "
+            "Dosyayı UTF-8 olarak kaydedip yeniden deneyin.", "path")),
         case("Olmayan dosya", refusal("geojson", d("yok.geojson"), "file_not_found",
                                       f"$fixture:{d('yok.geojson')} yok; dosyanın yolunu denetleyin.", "path")),
         case("Göreli yol", {"op": "execute", "input": {"path": "veri/parsel.geojson"},
@@ -842,10 +849,13 @@ def kml_cases():
         case("XML olmayan dosya", refusal("kml", k("bozuk.kml"), "import_unreadable",
                                           "bozuk.kml KML olarak okunamadı: KML okunamadı: dosya XML değil; hiçbir şey "
                                           "alınmadı.", "path")),
-        case("kml olmayan kök", refusal("kml", k("kok.kml"), "import_unreadable",
+        case("kml olmayan kök", refusal("kml", k("kok.kml"), "import_wrong_format",
                                         "kok.kml KML olarak okunamadı: KML değil: kök öğe “gpx” (kml bekleniyordu); "
                                         "hiçbir şey alınmadı.", "path")),
-        case("İçinde KML olmayan KMZ", refusal("kml", k("kml-yok.kmz"), "import_unreadable",
+        case("256 düzeyden derin KML", refusal("kml", k("derin.kml"), "import_unsupported",
+                                               "derin.kml KML olarak okunamadı: KML okunamadı: XML öğeleri 256 düzeyden "
+                                               "derin iç içe; hiçbir şey alınmadı.", "path")),
+        case("İçinde KML olmayan KMZ", refusal("kml", k("kml-yok.kmz"), "import_wrong_format",
                                                "kml-yok.kmz KML olarak okunamadı: KMZ arşivinde .kml dosyası yok; "
                                                "hiçbir şey alınmadı.", "path")),
         case("Hedef katman yok", refusal("kml", k("parsel.kml"), "layer_not_found",
@@ -923,7 +933,7 @@ def check_files():
     rels = [f"gis-import/v1/{p.name}" for p in sorted(DIR.iterdir())
             if ext_of(p.name) in ("shp", "zip", "geojson", "kml", "kmz")
             and p.name not in ("bozuk.shp", "bozuk.zip", "bos.zip", "bozuk.geojson", "bos.shp", "bos.geojson",
-                               "bos.kml")]
+                               "bos.kml", "utf16.geojson")]
     rels += [f"{GIS}/{n}" for n in ("noktalar.shp", "parseller.shp", "yollar.shp", "alanlarz.shp", "yollarz.shp")]
     rels += [f"{KML}/{n}" for n in ("parsel.kml", "gezi.kml", "alanlar.kmz")]
     found = ogr_json("vertices", *rels)

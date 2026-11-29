@@ -374,9 +374,15 @@ fn read_source(source: &Source) -> (Result<ImportResult, String>, Option<Vec<Str
                 layer: words::base_name(&f.name),
                 max_entities: 0,
             };
-            (kentos_formats::geojson::read(&f.bytes, &opts), None)
+            (
+                kentos_formats::geojson::read(&f.bytes, &opts).map_err(String::from),
+                None,
+            )
         }
-        Source::Kml(f) => (kentos_formats::kml::read(&f.bytes, 0), None),
+        Source::Kml(f) => (
+            kentos_formats::kml::read(&f.bytes, 0).map_err(String::from),
+            None,
+        ),
         Source::Shapefile(files) => {
             let result = shapefile_set(files).and_then(|set| {
                 let part = |p: usize| set.parts_at[p].map(|i| &*files[i].bytes);
@@ -391,12 +397,12 @@ fn read_source(source: &Source) -> (Result<ImportResult, String>, Option<Vec<Str
                     layer: set.name.clone(),
                     max_entities: 0,
                 };
-                shp::read(&parts, &opts)
+                shp::read(&parts, &opts).map_err(String::from)
             });
             (result, None)
         }
         Source::Zip { file, layer, .. } => match shp::zip_layers(&file.bytes) {
-            Err(e) => (Err(e), None),
+            Err(e) => (Err(e.into()), None),
             Ok(layers) if one_at_a_time(&layers, &zip_systems(&file.bytes, &layers)) => {
                 let path = layers
                     .get(*layer)
@@ -407,7 +413,10 @@ fn read_source(source: &Source) -> (Result<ImportResult, String>, Option<Vec<Str
                     layer: shp::zip_layer_name(&path).to_owned(),
                     max_entities: 0,
                 };
-                (shp::read_zip(&file.bytes, &path, &opts), Some(layers))
+                (
+                    shp::read_zip(&file.bytes, &path, &opts).map_err(String::from),
+                    Some(layers),
+                )
             }
             // Every layer of the archive at once (GIS-042): one that cannot be read is said by name and left out,
             // the others come in together.

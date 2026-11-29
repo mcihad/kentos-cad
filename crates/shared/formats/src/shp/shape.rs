@@ -18,6 +18,7 @@
 //! and the points of a MultiPoint one object's (docs/adr/0174), in the
 //! record's order.
 
+use crate::Fault;
 use kentos_contracts::Vec2;
 
 use crate::gis::{Ring, Shape, open_ring, shoelace};
@@ -88,17 +89,17 @@ fn f64_le(b: &[u8], at: usize) -> Option<f64> {
 }
 
 /// Reads the header of a .shp (or .shx) file.
-pub fn header(b: &[u8], what: &str) -> Result<Header, String> {
+pub fn header(b: &[u8], what: &str) -> Result<Header, Fault> {
     if b.len() < 100 {
-        return Err(format!(
+        return Err(Fault::Broken(format!(
             "“{what}” dosyası 100 baytlık başlıktan kısa ({} bayt): Shapefile değil ya da yarım kalmış.",
             b.len()
-        ));
+        )));
     }
     if i32_be(b, 0) != Some(9994) {
-        return Err(format!(
+        return Err(Fault::NotThisFormat(format!(
             "“{what}” bir Shapefile dosyası değil (dosya kodu 9994 değil). Katmanın .shp, .shx ve .dbf dosyalarını seçin."
-        ));
+        )));
     }
     Ok(Header {
         shape_type: i32_le(b, 32).unwrap_or(0),

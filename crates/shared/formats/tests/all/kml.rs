@@ -204,7 +204,29 @@ fn diff(got: &Value, want: &Value, path: &str, tol: f64) -> Option<String> {
 
 fn read_sample(file: &str) -> Result<ImportResult, String> {
     let bytes = std::fs::read(dir().join(file)).unwrap_or_else(|e| panic!("{file}: {e}"));
-    kml::read(&bytes, 0)
+    kml::read(&bytes, 0).map_err(String::from)
+}
+
+/// A refusal's kind (plan/bakim.md BK-54): XML that does not read is a broken file (the XML reader tells no foreign
+/// file from a broken one), a root other than `kml` and a KMZ without a KML a file of another format, XML deeper than
+/// the reader's 256 levels one the reader does not take.
+#[test]
+fn a_refused_file_says_its_kind() {
+    use kentos_formats::Fault;
+    let kind = |file: &str| {
+        let bytes = std::fs::read(dir().join(file)).unwrap_or_else(|e| panic!("{file}: {e}"));
+        match kml::read(&bytes, 0) {
+            Err(Fault::Broken(_)) => "broken",
+            Err(Fault::NotThisFormat(_)) => "foreign",
+            Err(Fault::Unsupported(_)) => "unsupported",
+            Ok(_) => "read",
+        }
+    };
+    assert_eq!(kind("bozuk.kml"), "broken");
+    assert_eq!(kind("kok.kml"), "foreign");
+    assert_eq!(kind("kml-yok.kmz"), "foreign");
+    assert_eq!(kind("derin.kml"), "unsupported");
+    assert_eq!(kind("parsel.kml"), "read");
 }
 
 fn system_of(v: &Value) -> System {

@@ -3792,6 +3792,58 @@
    ]
   },
   {
+   "name": "GeoJSON olmayan dosya",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:gis-import/v1/bos.prj"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "import_wrong_format",
+       "message": "bos.prj GeoJSON olarak okunamadı: GeoJSON değil: dosya bir JSON nesnesiyle ({) başlamıyor.",
+       "path": "path"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "UTF-16 ile yazılmış GeoJSON",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:gis-import/v1/utf16.geojson"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "import_unsupported",
+       "message": "utf16.geojson GeoJSON olarak okunamadı: Dosya UTF-16 ile yazılmış; GeoJSON UTF-8 olmalıdır (RFC 7946 §1). Dosyayı UTF-8 olarak kaydedip yeniden deneyin.",
+       "path": "path"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
    "name": "Olmayan dosya",
    "steps": [
     {

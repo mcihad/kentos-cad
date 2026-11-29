@@ -725,7 +725,17 @@ düzenlenir.
     modülü; eski sürücü onu kullanır, bağımlılık yönü kuralı (`scripts/arch/deps.mjs`) bu yönde açıldı, tersi
     kapalı. Kalan: bağlantı ve tablo okumasının da yeni sürücüye geçmesi (bağlı katman Harita'nın teslim yoludur;
     ayrı iş, ölçümüyle).
-- [~] **BK-53** (F4) Grafik paleti ve yazı boyu tema jetonu; komut sonucu tek yardımcı; kullanılmayan yedi kit
+    - Okundu (29 Kasım 2026): iki bağlantı aynı işi yapmıyor, eskiyi yeninin bağlantısına bağlamak davranış değiştirir.
+      (1) Parola iki ayrı cihaz deposundan gelir: eski `connections::password_for` (bağlı katmanlar, ADR 0623,
+      `postgis/src/lib.rs:94`), yeni `kentos_data::secrets::password` (veri katmanları, ADR 9101,
+      `data-postgis/src/connect.rs:103`). Birleşmeleri kayıtlı parolaların bir depodan öbürüne taşınmasını ister:
+      kullanıcı verisi, **sahibin kararı**. (2) Yeni sürücü her bağlantıda `DateStyle 'ISO, YMD'`,
+      `standard_conforming_strings`, `extra_float_digits 3` ayarlar; eski hiçbirini. Eski sürücü metin sütunlarını
+      `::text`, ondalıkları `::float8` (ikili) okur (`lib.rs:182`): ISO tarih çıktısı sıradan etkilenmez, tablonun
+      revizyon özeti (satırların SHA-256'sı) büyük olasılıkla değişmez; canlı veritabanında ölçülmeden geçilmez.
+      (3) Ulaşılamayan bağlantının dili ayrı (`probe::Diagnosis` ile `DataError::Unreachable`): bağlantı formunun
+      iletileri değişir. Sıra: depo kararı, sonra bağlantı, sonra tablo okuması; her biri PostGIS sınamalarıyla.
+- [x] **BK-53** (F4) Grafik paleti ve yazı boyu tema jetonu; komut sonucu tek yardımcı; kullanılmayan yedi kit
   bileşeni için sahibin kararı. MCP sınamalarının ortak `call` yardımcısı (133 kopya).
   - [x] Grafik paleti (29 Kasım 2026): DESIGN.md §7.17'nin seri renkleri (`--chart-1` … `--chart-8`, Diğer) kitin
     jetonlarında (`Tokens::series`, `series_other`); CBS grafiklerinin paleti onu kullanır, Yol grafiklerinin elle
@@ -762,9 +772,16 @@ düzenlenir.
     olanı artık iletideki `replaceTables` sözcüğünden değil koddan ayırır. Sınama `processing_sink.rs`
     (`a_table_of_another_kind_is_not_replaced`, önce `table_exists` döndüğü için kırmızıydı); ortak durumda kurulmaz,
     gerekçesi `capabilities/unreached.rs`'te. Katalog ve Python SDK'sı yeniden üretildi.
-  - [ ] Sınır hatalarına tür (önce dosya biçimleri): `kentos-formats`'ın 105 dışa açık işlevi hatayı metinle verir;
+  - [~] Sınır hatalarına tür (önce dosya biçimleri): `kentos-formats`'ın 124 dışa açık işlevi hatayı metinle verir;
     çağıranlar onları tek koda (`import_unreadable`) çevirir. Tür, ancak yeni kodlarla (bozuk, desteklenmeyen,
     çok büyük) anlam kazanır.
+    - [x] İlk adım (29 Kasım 2026, ADR 9401 §19): `kentos_formats::Fault` (yanlış biçim, desteklenmeyen, bozuk); GeoJSON,
+      KML ve Shapefile okuyucuları ve üç içe aktarma komutu. Yeni kodlar `import_wrong_format`, `import_unsupported`.
+      Dört durumun kodu değişti, üç durum eklendi; her türün örneği biçim crate'inde sınanır. Üretecin ortamı (QGIS
+      4.2.3) bu Mac'te yok: `--check` izdüşümün son basamaklarında (10⁻⁹ m, tolerans 10⁻⁶ m) fark gösterir; saklı
+      değerler korundu.
+    - [ ] Kalan: öbür biçimler (GML, GPX, DXF, Parquet, çok boyutlu dosyalar, PDF'in kendi türü) ve zip'in türü (Zip64,
+      şifreli, çok büyük); her biri kendi durumlarıyla.
 
 ### Aşama 6 — `.kcad` şema zinciri
 

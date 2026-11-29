@@ -207,6 +207,10 @@ codes! {
     /// An irreversible polyline conversion needs explicit acceptance.
     POLYLINE_GEOMETRY_LOSS = "polyline_geometry_loss", Failed, false, "Çoklu çizginin genişliği, yayı veya kotu kayıpsız aktarılamıyor; seçenekleri düzeltin veya önce plan üzerinde allowPolylineLoss=true ile ayrıntılı kayıp raporunu inceleyin.";
     IMPORT_UNREADABLE = "import_unreadable", Failed, false, "Dosya okunamadı ya da biçimi bozuk; hiçbir şey alınmadı.";
+    /// A file that is not of the format it was read as (its first bytes, its root, an archive without the format's file).
+    IMPORT_WRONG_FORMAT = "import_wrong_format", Failed, false, "Dosya seçilen biçimde değil; hiçbir şey alınmadı. Dosyanın biçimine uyan içe aktarma komutunu seçin.";
+    /// A file of the format in a form the reader does not take (an encoding, a depth past the reader's).
+    IMPORT_UNSUPPORTED = "import_unsupported", Failed, false, "Dosya bu biçimde ama KentOS'un okumadığı bir kodlamada ya da yapıda; hiçbir şey alınmadı. Dosyayı desteklenen biçimde kaydedip yeniden deneyin.";
     UNSUPPORTED_CAD_FORMAT = "unsupported_cad_format", Failed, false, "Dosya seçilen CAD biçiminde değil; doğru içe aktarma komutunu kullanın.";
     UNSUPPORTED_CAD_ENCODING = "unsupported_cad_encoding", Failed, false, "CAD dosyasının ikili/metin kodlaması desteklenmiyor; desteklenen ASCII DXF biçiminde kaydedin.";
     UNSUPPORTED_CAD_VERSION = "unsupported_cad_version", Failed, false, "CAD dosyasının binary biçim sürümü desteklenmiyor; kaynak yazılımda desteklenen biçimde kaydedin.";

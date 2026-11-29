@@ -571,6 +571,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             &[
                 "file_not_found",
                 "import_unreadable",
+                "import_wrong_format",
                 "entry_not_found",
                 "crs_unknown",
             ],
@@ -599,7 +600,13 @@ pub(super) const ENTRIES: &[Entry] = &[
         refusals: &[
             &["invalid_file_path"],
             REVISION,
-            &["file_not_found", "import_unreadable", "crs_unknown"],
+            &[
+                "file_not_found",
+                "import_unreadable",
+                "import_wrong_format",
+                "import_unsupported",
+                "crs_unknown",
+            ],
             LAYER,
             &[
                 "crs_mismatch",
@@ -624,7 +631,12 @@ pub(super) const ENTRIES: &[Entry] = &[
         refusals: &[
             &["invalid_file_path"],
             REVISION,
-            &["file_not_found", "import_unreadable"],
+            &[
+                "file_not_found",
+                "import_unreadable",
+                "import_wrong_format",
+                "import_unsupported",
+            ],
             LAYER,
             &[
                 "crs_mismatch",

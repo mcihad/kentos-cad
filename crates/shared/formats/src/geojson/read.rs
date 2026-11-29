@@ -22,6 +22,7 @@
 //! - A part whose coordinates are not positions of finite numbers gives
 //!   nothing and is reported with its line; the rest of the file is read.
 
+use crate::Fault;
 use std::collections::BTreeMap;
 
 use kentos_contracts::{
@@ -682,15 +683,15 @@ fn srid_of_name(name: &str) -> Option<u32> {
     name.contains("CRS84").then_some(4326)
 }
 
-fn utf8(bytes: &[u8]) -> Result<&str, String> {
+fn utf8(bytes: &[u8]) -> Result<&str, Fault> {
     if bytes.starts_with(&[0xFF, 0xFE]) || bytes.starts_with(&[0xFE, 0xFF]) {
-        return Err("Dosya UTF-16 ile yazılmış; GeoJSON UTF-8 olmalıdır (RFC 7946 §1). Dosyayı UTF-8 olarak kaydedip yeniden deneyin.".into());
+        return Err(Fault::Unsupported("Dosya UTF-16 ile yazılmış; GeoJSON UTF-8 olmalıdır (RFC 7946 §1). Dosyayı UTF-8 olarak kaydedip yeniden deneyin.".into()));
     }
     std::str::from_utf8(bytes).map_err(|e| {
-        format!(
+        Fault::Unsupported(format!(
             "Dosya UTF-8 değil ({}. bayt geçersiz); GeoJSON UTF-8 olmalıdır (RFC 7946 §1). Dosyayı UTF-8 olarak kaydedip yeniden deneyin.",
             e.valid_up_to() + 1
-        )
+        ))
     })
 }
 
@@ -702,14 +703,16 @@ fn broken(e: JsonError) -> String {
 }
 
 /// Reads a GeoJSON file (a FeatureCollection, a Feature or a bare geometry).
-pub fn read(bytes: &[u8], opts: &GeoJsonReadOptions) -> Result<ImportResult, String> {
+pub fn read(bytes: &[u8], opts: &GeoJsonReadOptions) -> Result<ImportResult, Fault> {
     let src = utf8(bytes)?;
     let mut r = Reader::new(src);
     match r.peek() {
         Some(b'{') => {}
         None => return Err("Dosya boş.".into()),
         Some(_) => {
-            return Err("GeoJSON değil: dosya bir JSON nesnesiyle ({) başlamıyor.".into());
+            return Err(Fault::NotThisFormat(
+                "GeoJSON değil: dosya bir JSON nesnesiyle ({) başlamıyor.".into(),
+            ));
         }
     }
     let mut c = Collect::new(opts.max_entities);
@@ -822,12 +825,14 @@ pub fn read(bytes: &[u8], opts: &GeoJsonReadOptions) -> Result<ImportResult, Str
             format!("GeoJSON geometri ({g})")
         }
         Some(other) => {
-            return Err(format!(
+            return Err(Fault::NotThisFormat(format!(
                 "GeoJSON değil: type “{other}” tanınmıyor (FeatureCollection, Feature ya da bir geometri türü bekleniyordu)."
-            ));
+            )));
         }
         None => {
-            return Err("GeoJSON değil: en dıştaki nesnenin type üyesi yok.".into());
+            return Err(Fault::NotThisFormat(
+                "GeoJSON değil: en dıştaki nesnenin type üyesi yok.".into(),
+            ));
         }
     };
     c.report.fact("Biçim", what);
@@ -1054,32 +1059,43 @@ mod tests {
     }
 
     #[test]
-    fn broken_or_foreign_files_are_refused_with_the_reason() {
-        for (bytes, why) in [
-            (&b""[..], "boş"),
-            (b"[1,2]", "başlamıyor"),
-            (b"{\"type\":\"Topology\"}", "Topology"),
-            (b"{\"features\":[]}", "type üyesi yok"),
+    fn broken_or_foreign_files_are_refused_with_the_reason_and_its_kind() {
+        use crate::Fault::{Broken, NotThisFormat, Unsupported};
+        let (broken, foreign, unsupported): (
+            fn(String) -> Fault,
+            fn(String) -> Fault,
+            fn(String) -> Fault,
+        ) = (Broken, NotThisFormat, Unsupported);
+        for (bytes, why, kind) in [
+            (&b""[..], "boş", broken),
+            (b"[1,2]", "başlamıyor", foreign),
+            (b"{\"type\":\"Topology\"}", "Topology", foreign),
+            (b"{\"features\":[]}", "type üyesi yok", foreign),
             (
                 b"{\"type\":\"FeatureCollection\",\"features\":{}}",
                 "bir dizi değil",
+                broken,
             ),
             (
                 b"{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\"",
                 "satır 1",
+                broken,
             ),
             (
                 b"{\"type\":\"FeatureCollection\",\"features\":[],\"features\":[]}",
                 "iki kez",
+                broken,
             ),
-            (b"\xFF\xFE{\0}\0", "UTF-16"),
+            (b"\xFF\xFE{\0}\0", "UTF-16", unsupported),
             (
                 b"{\"type\":\"Point\",\"coordinates\":[1,2],\"x\":\"\xC3\x28\"}",
                 "UTF-8 değil",
+                unsupported,
             ),
         ] {
             let e = read(bytes, &opts()).expect_err(why);
-            assert!(e.contains(why), "{why}: {e}");
+            assert!(e.message().contains(why), "{why}: {e}");
+            assert_eq!(e, kind(e.message().to_owned()), "{why}: kind");
         }
     }
 

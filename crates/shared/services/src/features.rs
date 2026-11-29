@@ -18,6 +18,7 @@ pub fn read_geojson(text: &str, layer: &str, max: u32) -> Result<ImportResult, S
             max_entities: max,
         },
     )
+    .map_err(String::from)
 }
 
 /// Every vertex of an object moved by `f`; false when one has no place.
