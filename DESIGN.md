@@ -200,7 +200,7 @@ Bütün boyutlar `--ui-scale` ile çarpılır. **Uygulama ayarları → Görün�
 | `--status-h` | 28 | Durum çubuğu |
 | `--cmd-h` | 36 | Komut satırı |
 | `--row-h` | 28 | Tablo, ağaç, özellik ızgarası, liste ve menü satırı |
-| `--ctl-h` | 28 (web 30, dönüşte TODOS.md §0.2) | **Bütün girdiler ve eylem düğmeleri:** metin, açılır liste, sayı, tarih, renk, arama, parçalı seçim |
+| `--ctl-h` | 28 | **Bütün girdiler ve eylem düğmeleri:** metin, açılır liste, sayı, tarih, renk, arama, parçalı seçim |
 
 Masaüstünde satır ile kontrol aynı modüldür ([ADR 0804](docs/adr/0804-one-control-height-cells-and-frames.md)): bir panelde her şey 28'lik kareli kâğıda oturur. Yoğunluk bileşen başına seçilmez, girdilerin ikinci bir boyu yoktur. 22 px yalnız bir satırın içinde duran küçük düğmelerindir (`metrics::action_small`, `metrics::icon_small`). Uygulamalar iced'in `text_input`'unu kendi iç boşluğuyla kurmaz: `text_field`, kendi çerçevesi olan satırda `bare_field`; düğmeler `metrics::action`, yalnız ikonlular `metrics::icon`. `crates/ui/tests/control_heights.rs` bunu 11–18 px'te ölçer.
 

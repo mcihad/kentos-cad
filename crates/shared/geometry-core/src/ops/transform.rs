@@ -27,8 +27,8 @@ pub enum TextPolicy {
     /// MIRRTEXT = 1 as far as a text without reversed letters goes: it turns with the drawing, its baseline's
     /// image read backwards, upside down when that points west.
     Mirrored,
-    /// The web's frozen rule (docs/adr/0228, 0292): half a turn more, the alignment kept. Only its call table
-    /// (`transformEntity`) uses it until the web comes back (TODOS.md §0.2).
+    /// The frozen rule of the shared record (docs/adr/0292): half a turn more, the alignment kept. Only its call
+    /// table (`transformEntity`) uses it.
     Web,
 }
 

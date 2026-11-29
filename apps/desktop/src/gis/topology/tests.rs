@@ -74,7 +74,7 @@ fn topology(app: &App) -> TopologySettings {
 fn the_words_are_the_webs() {
     assert_eq!(
         plan::COLUMNS,
-        // Durum (docs/adr/1260 §1) is the desktop's ahead of the web (TODOS.md §0.2).
+        // Durum (docs/adr/1260 §1).
         [
             "Sıra", "Katman", "Kural", "Sorun", "Durum", "Nesneler", "Ölçü"
         ]

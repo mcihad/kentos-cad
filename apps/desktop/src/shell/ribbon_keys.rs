@@ -524,7 +524,7 @@ mod tests {
 
     #[test]
     /// Each type's tabs and the selection's are the shared fixture's (docs/adr/0622 §3: the desktop's
-    /// ribbon leads; the web takes it when it comes back, TODOS.md §0.2).
+    /// ribbon leads).
     fn the_tabs_are_the_shared_fixture_s_in_every_mode() {
         let fixture: Value = serde_json::from_str(FIXTURE).expect("ribbon.json reads");
         for (mode, workspace) in [("cad", Workspace::Cad), ("gis", Workspace::Gis)] {

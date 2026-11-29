@@ -21,8 +21,8 @@ fn newest(b: &Bench) -> (Vec<[f64; 2]>, Option<Vec<f64>>) {
     )
 }
 
-/// The web's text and options, and the desktop's Genişlik (E) and Kapat (K)
-/// since docs/adr/0258 (the web's are in TODOS.md §0.2).
+/// The shared record's text and options, and Genişlik (E) and Kapat (K)
+/// since docs/adr/0258.
 #[test]
 fn prompts_are_the_web_s_text_and_options() {
     let mut b = Bench::new("polyline");

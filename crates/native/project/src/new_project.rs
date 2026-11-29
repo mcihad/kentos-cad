@@ -693,8 +693,8 @@ mod tests {
             };
             let mut want: DocumentSnapshotV1 =
                 serde_json::from_value(case["snapshot"].clone()).expect("the web's drawing reads");
-            // The one thing the desktop adds to the web's record (usage review UR-003): a CAD project's
-            // dimensions, texts and hatches go to its named layers. The web is paused; TODOS.md §0.2 keeps it.
+            // The one thing the desktop adds to the shared record (usage review UR-003): a CAD project's
+            // dimensions, texts and hatches go to its named layers.
             if workspace == Workspace::Cad {
                 want.settings.tool_layers = cad_tool_layers();
             }

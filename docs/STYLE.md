@@ -319,7 +319,7 @@ Pencereler ilk açılışta yüklenir (`ui/style/`); komutlar Araçlar menüsün
 6. **Genel kitaplık (yapıldı, [ADR 9118](adr/9118-general-symbol-library.md)):** her türden harita için 197 sembol ve
    56 piktogram. Noktalar 87, çizgiler 59, alanlar 51; 25 tematik kategoride, Türkçe etiketlerle. Kaynağı
    `scripts/style/general_library.py`, dosyası `crates/native/style/assets/general-library.kstil`. Masaüstü iki sistem
-   dosyasını birlikte okur; web'e eklenmesi TODOS.md §0.2'de.
+   dosyasını birlikte okur.
 7. **Kent sembolleri (yapıldı, [ADR 9119](adr/9119-city-symbol-library.md)):** Genel'in yanında Kent dalı, 143 sembol ve
    64 piktogram. Ağaçlar, çalı ve bitkiler, park ve bahçe donatıları, oyun ve spor elemanları, kent mobilyaları, trafik
    işaretleri ve ışıkları, yol çizgileri ve kenarları, kaplamalar ve altyapı ayrıntıları vardır. Ağaç ve çalılar,

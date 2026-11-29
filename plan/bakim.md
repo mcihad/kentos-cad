@@ -628,7 +628,11 @@ düzenlenir.
     mimari ADR'leri Mimari'ye, 075x–076x formları CBS'ye…); maddeler yazıldıkları gibi ve sıralarıyla taşındı, satır
     kaybı yok. Dosyalar aynı klasörde: göreli bağlantılar bozulmadı. CLAUDE.md'nin harita satırı ve dilim kapatma
     skill'i yeni yeri söyler.
-  - Açık, sahibin kararı: TODOS.md'nin web'e ait bölümleri (§5, §6'nın bir kısmı) ADR 9402'den sonra eskidi.
+  - [x] Web'e ait bölümler kaldırıldı (sahibin sözü, 29 Kasım 2026): §0.2 “Web'e ertelenenler” (2 635 satır), §14.4
+    (Web Python), baştaki web sınırı ve “Web'e ara” paragrafları; §5 “Masaüstü etkileşimi” oldu, maddeleri (araç
+    oturumu, dinamik giriş, klavye) masaüstünün işi olarak kaldı. TODOS.md 4 150 → 1 488 satır; numaralar korunur.
+    Kaldırılan bölüme işaret eden kod yorumları ve belge satırları temizlendi (karar kayıtları ve baseline'lar tarih).
+    Öbür bölümlere dağılmış karma satırlar (§1'in durum tablosu, §2'nin mimarisi; 190 kadar) ayrı bir geçiştir.
 - [~] **BK-71** (G3) Proje skill'leri ve ajan tanımları. Yazıldı: `.claude/skills/dilim-kapat`, `sunucu-db-sinamasi`,
   `kod-incelemesi`; `.claude/agents/inceleyici.md` (salt okunur, Fable değil). Kalan: yeni komut skill'i (BK-21 tarifi
   değiştirince), resim çekme skill'i. Kökteki iki inceleme kaydı (`claude-test.md`, `gis-finish.md`; hiçbir yerden
