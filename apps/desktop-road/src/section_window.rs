@@ -37,6 +37,7 @@ use kentos_interaction::Level;
 use kentos_native_application::{
     ExecutionContext, road_sections, road_sections_draw, road_sections_edit, road_templates_edit,
 };
+use kentos_num::text::comma;
 use kentos_road::section::GroundPoint;
 use kentos_road::section::template::{self as tpl, Kind};
 use kentos_ui::theme::{Tokens, typography};
@@ -72,10 +73,6 @@ const KINDS: [&str; 2] = ["Şerit", "Banket"];
 const METHODS: [&str; 4] = ["Aralık", "Km'ler", "Çizgiler", "Arazi kırıkları"];
 /// Kesişen kolları kırp (docs/adr/0933 §3).
 pub(crate) const CLIP: &str = "Kesişen kolları kırp";
-
-fn comma(v: f64, digits: usize) -> String {
-    format!("{v:.digits$}").replace('.', ",")
-}
 
 fn trimmed(v: f64) -> String {
     let s = format!("{v:.6}");

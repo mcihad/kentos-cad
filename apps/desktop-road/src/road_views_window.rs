@@ -28,6 +28,7 @@ use iced::{Element, Fill, Pixels, Point, Rectangle, Renderer, Size, Task, Theme,
 use kentos_commands::{ProfileDef, SectionRow};
 use kentos_native_application::road_corridors::CorridorSections;
 use kentos_native_application::{road_alignments, road_sections};
+use kentos_num::text::comma;
 use kentos_road::alignment::km_text;
 use kentos_road::alignment::stationing::Stationing;
 use kentos_ui::theme::{Tokens, typography};
@@ -630,10 +631,6 @@ fn choices_on(doc: &kentos_domain::Document, alignment: &str) -> (Option<String>
         })
         .unwrap_or(Source::None);
     (profile, source)
-}
-
-fn comma(v: f64, digits: usize) -> String {
-    format!("{v:.digits$}").replace('.', ",")
 }
 
 /// The alignment in plan, north up: its line, the km's sample line (the shown section's, else a short tick across the

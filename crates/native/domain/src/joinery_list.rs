@@ -154,10 +154,7 @@ fn cm(v: f64) -> String {
 
 /// A U value as the list writes it: “1,6”.
 fn u_text(v: f64) -> String {
-    let t = format!("{v:.2}");
-    t.trim_end_matches('0')
-        .trim_end_matches('.')
-        .replace('.', ",")
+    kentos_num::text::comma_trimmed(v, 2)
 }
 
 /// `words` in lines no wider than `width` metres at `height`.

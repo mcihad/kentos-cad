@@ -19,6 +19,7 @@
 //! shows none says so in the note; its values are empty.
 
 use kentos_contracts::{MapSurvey, ProjectSettings, SurveyPoint};
+use kentos_num::text::comma;
 
 /// The facts' variable names and what each holds. Not reserved: a project's or a sheet's own variable of a name comes
 /// first.
@@ -57,10 +58,6 @@ pub struct SurveyFacts {
 /// A length in centimetres to a millimetre with a decimal comma, “±0,5 cm” (what a sheet shows).
 fn centimetres(metres: f64) -> String {
     format!("±{:.1} cm", metres * 100.0).replace('.', ",")
-}
-
-fn comma(v: f64, decimals: usize) -> String {
-    format!("{v:.decimals$}").replace('.', ",")
 }
 
 /// The note of a map that shows none of the accepted points (docs/adr/2800).

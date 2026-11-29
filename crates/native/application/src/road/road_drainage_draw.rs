@@ -8,6 +8,7 @@ use kentos_commands::{
     EntityGeometry, NewObject, TextAlign, TextFace, Vec2,
 };
 use kentos_domain::Document;
+use kentos_num::text::comma;
 
 use crate::ExecutionContext;
 use crate::checks::{self, Stop};
@@ -32,10 +33,6 @@ fn object(geometry: EntityGeometry) -> NewObject {
         order: None,
         transparency: None,
     }
-}
-
-fn comma(v: f64, digits: usize) -> String {
-    format!("{v:.digits$}").replace('.', ",")
 }
 
 fn text(doc: &Document, at: [f64; 2], words: String) -> NewObject {

@@ -1248,7 +1248,7 @@ pub(crate) fn epoch_text(e: f64) -> String {
 
 /// Two epochs written with as many decimals as tell them apart (two at least, eight at most), comma decimal.
 fn epochs_apart(a: f64, b: f64) -> (String, String) {
-    let at = |d: usize, v: f64| format!("{v:.d$}").replace('.', ",");
+    let at = |d: usize, v: f64| kentos_num::text::comma(v, d);
     let d = (2..=8).find(|&d| at(d, a) != at(d, b)).unwrap_or(8);
     (at(d, a), at(d, b))
 }

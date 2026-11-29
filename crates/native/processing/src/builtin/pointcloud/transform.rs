@@ -18,6 +18,7 @@
 //! where the drawing shows it: its place first, then the map; the history keeps both. Son dönüşümü geri al refuses a
 //! placed cloud.
 
+use kentos_num::text::comma;
 use kentos_pointcloud::ops::transform::Affine;
 use serde_json::json;
 
@@ -313,11 +314,6 @@ fn run(r: &Resolved<'_>, _cx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         Ok(result) => result,
         Err(why) => broke(why),
     }
-}
-
-/// A number with `d` decimals, a comma for the point.
-fn comma(v: f64, d: usize) -> String {
-    format!("{v:.d$}").replace('.', ",")
 }
 
 /// Half of each scale, the most a coordinate is rounded: one number when the three are the same.

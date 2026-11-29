@@ -113,9 +113,7 @@ fn unit_label(u: FileUnit) -> &'static str {
 
 /// A factor as the window writes it: at most seven decimals, a comma.
 fn factor_text(f: f64) -> String {
-    let text = format!("{f:.7}");
-    let text = text.trim_end_matches('0').trim_end_matches('.');
-    text.replace('.', ",")
+    kentos_num::text::comma_trimmed(f, 7)
 }
 
 /// What the window says of the unit the values were read in (docs/adr/0257

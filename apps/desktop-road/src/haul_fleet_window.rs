@@ -20,6 +20,7 @@ use crate::road::RoadState;
 use iced::widget::canvas::{self, Path, Stroke};
 use iced::{Element, Fill, Point, Rectangle, Renderer, Theme, mouse};
 use kentos_commands::{HaulObjective, HaulTrack, HaulTruckDef, HaulTrucked, HaulsTrucks};
+use kentos_num::text::comma;
 use kentos_ui::theme::Tokens;
 use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::{Banner, Form, Segmented};
@@ -113,10 +114,6 @@ pub enum Event {
 
 fn msg(e: Event) -> Message {
     Message::from(road::Event::HaulPlan(Plan::Fleet(e)))
-}
-
-fn comma(v: f64, digits: usize) -> String {
-    format!("{v:.digits$}").replace('.', ",")
 }
 
 impl Fleet {

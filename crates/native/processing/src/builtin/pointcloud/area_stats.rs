@@ -79,7 +79,7 @@ fn name_of(e: &Entity) -> String {
 
 /// A number with `d` decimals, a comma for the point.
 fn fixed(v: Option<f64>, d: usize) -> String {
-    v.map_or_else(String::new, |v| format!("{v:.d$}").replace('.', ","))
+    v.map_or_else(String::new, |v| kentos_num::text::comma(v, d))
 }
 
 fn run(r: &Resolved<'_>, _cx: &RunContext<'_>, feedback: &mut dyn Feedback) -> RunResult {

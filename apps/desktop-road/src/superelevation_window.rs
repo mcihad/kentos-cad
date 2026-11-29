@@ -38,6 +38,7 @@ use kentos_interaction::Level;
 use kentos_native_application::{
     ExecutionContext, road_superelevations, road_superelevations_edit,
 };
+use kentos_num::text::comma;
 use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::{Banner, Elided, Form};
@@ -101,16 +102,9 @@ pub(crate) fn comma_text(v: f64, digits: usize) -> String {
     comma(v, digits)
 }
 
-fn comma(v: f64, digits: usize) -> String {
-    format!("{v:.digits$}").replace('.', ",")
-}
-
 /// A stored number as the field shows it: the comma Turkish writes, no trailing zeros.
 fn trimmed(v: f64) -> String {
-    let s = format!("{v:.6}");
-    s.trim_end_matches('0')
-        .trim_end_matches('.')
-        .replace('.', ",")
+    kentos_num::text::comma_trimmed(v, 6)
 }
 
 /// A percent field's grade (docs/adr/0977).

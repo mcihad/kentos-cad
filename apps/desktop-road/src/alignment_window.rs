@@ -104,9 +104,7 @@ fn text(v: f64) -> String {
 }
 
 fn trimmed(v: f64) -> String {
-    let s = format!("{v:.3}");
-    let s = s.trim_end_matches('0').trim_end_matches('.');
-    s.replace('.', ",")
+    kentos_num::text::comma_trimmed(v, 3)
 }
 
 impl Row {

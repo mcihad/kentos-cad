@@ -27,6 +27,7 @@ use iced::{Center, Element, Fill, Task};
 use kentos_commands::{CloudPlaceBy, CommandResult, Entity, PointCloudsPlace, PointCloudsPlaced};
 use kentos_interaction::Level;
 use kentos_native_application::{ExecutionContext, pointcloud_place};
+use kentos_num::text::comma;
 use kentos_ui::label;
 use kentos_ui::widget::grow::Grows;
 use kentos_ui::widget::{Dialog as Frame, Form, NumberInput, Segmented};
@@ -125,11 +126,6 @@ fn triple(text: &str, what: &str) -> Result<Option<[f64; 3]>, String> {
     }
     let v = numbers(text, what, 3)?;
     Ok(Some([v[0], v[1], v[2]]))
-}
-
-/// A number with `d` decimals, a comma for the point.
-fn comma(v: f64, d: usize) -> String {
-    format!("{v:.d$}").replace('.', ",")
 }
 
 /// The rotation angle (degrees) of a place and how far it moves the middle of `box_` (metres).

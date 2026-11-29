@@ -21,9 +21,7 @@ pub const TS825_ARTICLE: Article = Article {
 
 /// A U value as a finding writes it: “2,4”.
 fn u_text(v: f64) -> String {
-    let t = format!("{v:.2}");
-    let t = t.trim_end_matches('0').trim_end_matches('.');
-    t.replace('.', ",")
+    kentos_num::text::comma_trimmed(v, 2)
 }
 
 /// The windows' findings (docs/adr/8038), each said through `push(said, slots, at)`.

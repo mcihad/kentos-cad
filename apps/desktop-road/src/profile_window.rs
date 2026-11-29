@@ -39,6 +39,7 @@ use kentos_interaction::Level;
 use kentos_native_application::{
     ExecutionContext, road_alignments, road_profiles_create, road_profiles_edit, road_terrains,
 };
+use kentos_num::text::comma;
 use kentos_road::alignment::km_text;
 use kentos_road::profile::{
     self as core, CurveReport, ProfilePoint, VCurve, Vertical, VerticalError,
@@ -114,15 +115,8 @@ pub struct Row {
     crossings: Vec<CrossingRow>,
 }
 
-fn comma(v: f64, digits: usize) -> String {
-    format!("{v:.digits$}").replace('.', ",")
-}
-
 fn trimmed(v: f64) -> String {
-    let s = format!("{v:.3}");
-    s.trim_end_matches('0')
-        .trim_end_matches('.')
-        .replace('.', ",")
+    kentos_num::text::comma_trimmed(v, 3)
 }
 
 impl Row {

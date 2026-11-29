@@ -394,10 +394,7 @@ fn say_unit(report: &mut kentos_commands::ImportReport, reason: String) {
 
 /// A number with two decimals at most, a comma before them (a note's Turkish).
 fn decimal(v: f64) -> String {
-    let t = format!("{v:.2}");
-    t.trim_end_matches('0')
-        .trim_end_matches('.')
-        .replace('.', ",")
+    kentos_num::text::comma_trimmed(v, 2)
 }
 
 /// The middle height of a drawing's texts when its letters are too small to be letters in the unit they were read

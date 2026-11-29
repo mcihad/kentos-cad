@@ -20,6 +20,7 @@ use crate::road::RoadState;
 use iced::widget::canvas::{self, Path, Stroke, Text};
 use iced::{Color, Element, Fill, Pixels, Point, Rectangle, Renderer, Theme, mouse};
 use kentos_commands::{RoadProfileLengths, RoadProfilesLengths};
+use kentos_num::text::comma;
 use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::{Banner, Form, Switch};
 
@@ -68,10 +69,6 @@ pub enum Event {
 
 fn msg(e: Event) -> Message {
     Message::from(road::Event::Profiles(Profile::Lengths(e)))
-}
-
-fn comma(v: f64, digits: usize) -> String {
-    format!("{v:.digits$}").replace('.', ",")
 }
 
 impl Lengths {

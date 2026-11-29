@@ -1691,12 +1691,9 @@ fn fill(w: &mut Window, t: &OpeningType, f: &Format) {
     w.nominal = f.length_bare(t.fields().sizes().nominal);
     w.operation = t.operation;
     w.material = t.material.clone().unwrap_or_default();
-    w.u_value = t.u_value.map_or_else(String::new, |u| {
-        let s = format!("{u:.2}");
-        s.trim_end_matches('0')
-            .trim_end_matches('.')
-            .replace('.', ",")
-    });
+    w.u_value = t
+        .u_value
+        .map_or_else(String::new, |u| kentos_num::text::comma_trimmed(u, 2));
     w.fire = t
         .fire_rating
         .as_ref()

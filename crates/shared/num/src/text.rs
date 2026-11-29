@@ -29,6 +29,19 @@ pub fn comma<V: std::borrow::Borrow<f64>>(v: V, places: usize) -> String {
     format!("{v:.places$}").replace('.', ",")
 }
 
+/// `v` with at most `places` decimals, the trailing zeros and a bare point dropped, and a decimal comma: `1.250` with
+/// three → `1,25`, `2.0` → `2`. Rounded as Rust's formatting rounds it; with no decimals asked nothing is dropped.
+pub fn comma_trimmed<V: std::borrow::Borrow<f64>>(v: V, places: usize) -> String {
+    let v = *v.borrow();
+    let text = format!("{v:.places$}");
+    if !text.contains('.') {
+        return text;
+    }
+    text.trim_end_matches('0')
+        .trim_end_matches('.')
+        .replace('.', ",")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -57,5 +70,14 @@ mod tests {
         assert_eq!(comma(-0.004, 2), "-0,00");
         assert_eq!(comma(12.0, 0), "12");
         assert_eq!(comma(f64::NAN, 1), "NaN");
+    }
+
+    #[test]
+    fn a_decimal_comma_without_trailing_zeros() {
+        assert_eq!(comma_trimmed(1.25, 3), "1,25");
+        assert_eq!(comma_trimmed(2.0, 2), "2");
+        assert_eq!(comma_trimmed(100.0, 0), "100");
+        assert_eq!(comma_trimmed(0.1234567, 3), "0,123");
+        assert_eq!(comma_trimmed(-0.0004, 3), "-0");
     }
 }

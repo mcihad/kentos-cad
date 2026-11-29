@@ -38,6 +38,7 @@ use kentos_interaction::Level;
 use kentos_native_application::{
     ExecutionContext, road_corridors, road_corridors_draw, road_corridors_edit,
 };
+use kentos_num::text::comma;
 use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::{Dialog as Frame, Elided};
@@ -96,10 +97,6 @@ pub(crate) fn superelevation_words(
     })
     .collect();
     (!parts.is_empty()).then(|| format!("Dever km'leri: {}", parts.join(" · ")))
-}
-
-fn comma(v: f64, digits: usize) -> String {
-    format!("{v:.digits$}").replace('.', ",")
 }
 
 fn need(text: &str, what: &str) -> Result<f64, String> {

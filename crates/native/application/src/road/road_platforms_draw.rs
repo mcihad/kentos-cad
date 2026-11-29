@@ -8,6 +8,7 @@ use kentos_commands::{
     PlatformsDraw, PlatformsDrawn, TextAlign, TextFace, Vec2,
 };
 use kentos_domain::Document;
+use kentos_num::text::comma;
 
 use crate::ExecutionContext;
 use crate::checks::{self, Stop};
@@ -146,10 +147,6 @@ fn ring(pts: &[[f64; 3]]) -> NewObject {
         closed: true,
         widths: None,
     })
-}
-
-fn comma(v: f64, digits: usize) -> String {
-    format!("{v:.digits$}").replace('.', ",")
 }
 
 fn check(

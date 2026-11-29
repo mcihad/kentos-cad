@@ -1223,12 +1223,7 @@ fn changes_text(c: &kentos_commands::SheetSourceChanges) -> String {
 
 /// A viewport's scale as the sheet reads it: 1:20, 1:37,5, 2:1.
 fn scale_text(d: f64) -> String {
-    let n = |v: f64| {
-        let t = format!("{v:.3}");
-        t.trim_end_matches('0')
-            .trim_end_matches('.')
-            .replace('.', ",")
-    };
+    let n = |v: f64| kentos_num::text::comma_trimmed(v, 3);
     if d > 0.0 && d < 1.0 {
         format!("{}:1", n(1.0 / d))
     } else {

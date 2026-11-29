@@ -201,7 +201,7 @@ fn state_words(state: TerrainState) -> &'static str {
 
 /// A report's one line: its figures, or why no surface is made.
 fn figures_line(r: &TerrainReport) -> String {
-    let fmt = |v: f64, d: usize| format!("{v:.d$}").replace('.', ",");
+    let fmt = |v: f64, d: usize| kentos_num::text::comma(v, d);
     let mut parts = Vec::new();
     match (&r.figures, &r.problem) {
         (Some(f), _) => {

@@ -296,7 +296,9 @@ düzenlenir.
   - [x] Renk planı lejandı'nın kendi komutu (§10.5, 29 Kasım 2026): `cad.legends.colors` v1; araç önizlemesini
     planından alır, eski lejandı kaldırma ve yenisi tek adım. Ortak durumlar 24 (bağımsız üreteç); Python, MCP, ajan
     (`DESTRUCTIVE`), eklenti aynı komutla.
-  - Kalan: Kaçış yolları, Gölge, vaziyet ölçüleri ve imar takımının kendi komutu.
+  - [ ] Kalan: Kaçış yolları, Gölge, vaziyet ölçüleri ve imar takımının kendi komutu. Sona bırakıldı (29 Kasım 2026):
+    her biri ≥20 bağımsız durum ister. Kaçış yürüyüşlerinin (ADR 8035, `fire_audit::walks`) ve gölgenin (güneş
+    konumu, izdüşüm) bağımsız başvurusu depoda yok; önce onlar yazılır. Kilitli katman kuralı bugün de tutuyor (§10.1).
   - Stil tablolarını yazan pencereler (`style_tables::save_*`) kilide kendi bakıyor ve `cad.styles.edit` ile aynı
     kodu kullanıyor; plan ölçüleri aracı da kilide bakıyor. Onlar bulgu değil.
 
@@ -634,7 +636,12 @@ düzenlenir.
     aynı); 53 yer (34 dosya, 10 crate) ona bağlandı: `format!("{v:.N}")`, `format!("{:.N}", v)` ve sonu birim metni
     olan biçimler. 156 `.replace('.', ",")`'ten 104'ü kaldı: birkaç satıra yayılan, birimi nokta taşıyan ya da sayı
     olmayan metni çeviren yazımlar; her biri okunarak geçer.
-  - [ ] Kalan 104 virgül yazımı; çekirdekteki okuyucular (uygulama, etkileşim, biçimler; her biri kendi kuralıyla).
+  - [x] Sondaki sıfırları atan yazım (29 Kasım 2026): `kentos_num::text::comma_trimmed(v, N)` (en çok N basamak,
+    sondaki sıfırlar ve çıplak nokta atılır; 0 basamakta hiçbir şey atılmaz: kopyalar orada `100`'ü `1` yapardı). On iki
+    yerel `fn comma` silindi (ortak `comma` içe alındı), dokuz kopya ortak işleve bağlandı; 24 yer, davranış aynı.
+  - [ ] Kalan 73 virgül yazımı (birim, işaret, bilimsel biçim ya da hazır metin taşıyanlar; her biri okunarak);
+    `kentos-commands` ve `kentos-extension-tools` kendi iki kopyasını tutar (`kentos-num`'a bağımlı değiller).
+    Çekirdekteki okuyucular (uygulama, etkileşim, biçimler; her biri kendi kuralıyla).
 - [~] **BK-51** (F2) `Vec2` işlemleri ve adlı tolerans türü çekirdekte.
   - [x] Düzlemin aritmetiği (29 Kasım 2026): `geometry-core`'un `vec2` modülünde `sub`, `add`, `dot`, `cross`, `dist`
     (`kentos_num::hypot`; yanıtı sıraya bağlı değil). Metni bunlarla birebir aynı 68 yerel kopya (35 dosya;
