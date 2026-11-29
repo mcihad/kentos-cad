@@ -96,11 +96,13 @@ impl Palette {
             muted: t.muted,
             accent: t.accent,
             danger: t.danger,
-            snap: if dark {
-                Color::from_rgb8(0x6f, 0xd0, 0x8c)
+            // The drawing area's snap colour, on a dark or a paper ground.
+            snap: crate::viewport::mark_colors(if dark {
+                crate::viewport::Canvas::Night
             } else {
-                Color::from_rgb8(0x1a, 0x9a, 0x48)
-            },
+                crate::viewport::Canvas::Paper
+            })
+            .snap,
             info: if dark {
                 Color::from_rgb8(0x6d, 0xb3, 0xf2)
             } else {

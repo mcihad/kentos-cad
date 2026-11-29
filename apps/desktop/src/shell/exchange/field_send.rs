@@ -11,6 +11,7 @@ use iced::{Center, Element, Fill, Length, Task};
 use kentos_commands::{Entity, FieldPoint, FieldWrite, FieldWriteFormat, FieldWriteOptions};
 use kentos_interaction::Level;
 use kentos_ui::icon::{Tone, icon};
+use kentos_ui::theme::typography;
 use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::{Dialog, overlay};
 use kentos_ui::{label, style};
@@ -310,7 +311,7 @@ impl App {
                 scrollable(
                     container(
                         label::mono(shown)
-                            .size(12.0)
+                            .size(typography::caption())
                             .wrapping(iced::widget::text::Wrapping::None),
                     )
                     .padding([8, 10]),

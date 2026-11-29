@@ -5,6 +5,7 @@ use iced::{Element, Fill, FillPortion, Task};
 use kentos_commands::{BlockId, BlockParameterGroup, BlocksEdit, CommandResult, DynamicBlock};
 use kentos_interaction::Level;
 use kentos_native_application::{ExecutionContext, blocks_edit};
+use kentos_ui::theme::typography;
 use kentos_ui::widget::Dialog as Frame;
 
 use crate::app::{App, Message};
@@ -254,7 +255,7 @@ impl App {
             );
             body = body.push(
                 row![
-                    container(text(p.name()).size(14)).width(FillPortion(1)),
+                    container(text(p.name()).size(typography::heading())).width(FillPortion(1)),
                     container(
                         row![
                             kentos_ui::widget::text_field("Otomatik grup", &w.assignments[i])
@@ -288,7 +289,8 @@ impl App {
                 body = body.push(
                     row![
                         container(
-                            text(format!("{} · {} parametre", g.name, g.parameters.len())).size(14)
+                            text(format!("{} · {} parametre", g.name, g.parameters.len()))
+                                .size(typography::heading())
                         )
                         .width(Fill),
                         up,

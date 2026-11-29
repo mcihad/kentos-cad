@@ -691,8 +691,15 @@ düzenlenir.
   - [x] MCP sınamalarının `call`'ları (29 Kasım 2026): 159 kopyanın 151'i yalnız istemci adıyla ayrılıyordu (ad hiçbir
     sınamada geri okunmuyor); sınama programının kökünde tek `meta`, `call` ve tamamlanmayı da bekleyen `called`
     (14 dosya onu `call` adıyla alır). Kalan 8'i kendi isteğini kurar ya da görevi bekler, ayrı kalır. 314 sınama geçti.
-  - [ ] Yazı boyu jetonu ve kalan sabit renkler (programlarda 113 `Color::from_rgb*`); kullanılmayan yedi kit bileşeni
-    sahibin kararı.
+  - [x] Yazı boyu (29 Kasım 2026): programlardaki 620 sabit `.size(N)`'in 577'si simge boyu, 28'i kitin vitrinindeki ya
+    da anahtar/onay kutusu ölçüsü; yazının boyu 15 yerde sabitti (blok pencereleri, başlatıcı, saha gönderimi). Onlar
+    kitin jetonlarına bağlandı (12 `caption`, 13 `body`, 14 `heading`, başkası `from_default`): varsayılan boyda aynı,
+    yazı boyu ayarıyla büyür. Jeton zaten vardı (`typography`), eksik olan kullanımıydı.
+  - [x] Sabit renkler (29 Kasım 2026, ölçüldü): 114 `Color::from_rgb*`'nin 47'si kitin vitrininde, yarıdan çoğu
+    verinin rengini (onaltılık metin, piksel, katman rengi) çeviriyor. Gerçek kopya kenet rengiydi: SVG düzenleyicisi
+    çizim alanının işaret renklerinden (`viewport::mark_colors`) alır. Kalanlar zemine göre seçilen çizim işaretleri
+    (etiket, tablo, paftanın vurgusu); her biri kendi zemininin rengi, tema jetonu değil.
+  - [ ] Kullanılmayan yedi kit bileşeni: sahibin kararı.
 - [~] **BK-54** (F5) Sınır hatalarına tür, önce dosya biçimleri; eksik üç kod tabloya.
   - [x] Eksik kodlar (ADR 9401 §14): değişiklik kümesinin `scope_mismatch` ve `model_scope_command` retleri kod
     tablosunda yoktu (ajan anlamlarını bulamıyordu); tabloya ve kümenin ret listesine girdi, komut onları sabitlerden

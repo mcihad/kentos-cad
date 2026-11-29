@@ -328,7 +328,7 @@ fn icon_sheet<'a>() -> Element<'a, Message> {
         let theme = kentos_ui::theme::theme(mode, Accent::default());
         let title = if mode == Mode::Dark { "Koyu" } else { "Açık" };
         let mut rows = Column::new().spacing(10);
-        let label = |s: &'a str, w: f32| container(text(s).size(12)).center_x(w);
+        let label = |s: &'a str, w: f32| container(text(s).size(typography::caption())).center_x(w);
         let header = row![
             text("").width(130),
             label("16", 28.0),
@@ -360,7 +360,7 @@ fn icon_sheet<'a>() -> Element<'a, Message> {
         ];
         for (glyph, tone, name) in modules {
             let mut line = Row::new().spacing(12).align_y(Alignment::Center);
-            line = line.push(text(name).size(12).width(130));
+            line = line.push(text(name).size(typography::caption()).width(130));
             for size in [16.0, 20.0, 32.0, 48.0] {
                 line = line
                     .push(container(icon(Icon::Svg(glyph.svg())).size(size)).center_x(size + 12.0));
@@ -377,7 +377,7 @@ fn icon_sheet<'a>() -> Element<'a, Message> {
             (glyphs::EXTERNAL, "dışarıda aç · web"),
         ] {
             let mut line = Row::new().spacing(12).align_y(Alignment::Center);
-            line = line.push(text(name).size(12).width(130));
+            line = line.push(text(name).size(typography::caption()).width(130));
             for size in [16.0, 20.0, 32.0, 48.0] {
                 line =
                     line.push(container(icon(Icon::Svg(markup)).size(size)).center_x(size + 12.0));
@@ -385,7 +385,13 @@ fn icon_sheet<'a>() -> Element<'a, Message> {
             rows = rows.push(line);
         }
         let panel = container(
-            column![text(title).size(16).font(typography::ui_strong()), rows].spacing(16),
+            column![
+                text(title)
+                    .size(typography::from_default(16.0))
+                    .font(typography::ui_strong()),
+                rows
+            ]
+            .spacing(16),
         )
         .padding(24)
         .width(Fill)

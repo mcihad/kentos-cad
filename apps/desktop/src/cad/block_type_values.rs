@@ -9,6 +9,7 @@ use kentos_commands::{
 };
 use kentos_interaction::{Format, Level};
 use kentos_native_application::{ExecutionContext, blocks_edit};
+use kentos_ui::theme::typography;
 use kentos_ui::widget::{Dialog as Frame, Select, select::Choice};
 use std::collections::BTreeMap;
 
@@ -267,7 +268,7 @@ impl App {
                     Some(false) => "Örnek · hedeflerinden",
                     None => "Karma · kapsamları eşitleyin",
                 })
-                .size(13)
+                .size(typography::body())
                 .into()
             } else {
                 Select::new(
@@ -283,7 +284,7 @@ impl App {
                 } else {
                     "Her örnekte hesaplanır"
                 })
-                .size(14)
+                .size(typography::heading())
                 .into()
             } else if let BlockParameter::Lookup { name, rows } = p {
                 if lookup_scope(w, rows) == Some(true) {
@@ -309,10 +310,14 @@ impl App {
                     .placeholder("Özel ortak değer")
                     .into()
                 } else {
-                    text("Her örnekte seçilir").size(14).into()
+                    text("Her örnekte seçilir")
+                        .size(typography::heading())
+                        .into()
                 }
             } else if !w.scoped[i] {
-                text(format!("Varsayılan: {}", w.values[i])).size(14).into()
+                text(format!("Varsayılan: {}", w.values[i]))
+                    .size(typography::heading())
+                    .into()
             } else {
                 match p {
                     BlockParameter::Flip { .. } => Select::new(
@@ -345,15 +350,18 @@ impl App {
                 _ => "",
             };
             body = body.push(
-                Column::new().spacing(5).push(text(p.name()).size(14)).push(
-                    row![
-                        container(scope).width(FillPortion(1)),
-                        container(value).width(FillPortion(1)),
-                        text(unit).size(12)
-                    ]
-                    .spacing(12)
-                    .align_y(iced::Center),
-                ),
+                Column::new()
+                    .spacing(5)
+                    .push(text(p.name()).size(typography::heading()))
+                    .push(
+                        row![
+                            container(scope).width(FillPortion(1)),
+                            container(value).width(FillPortion(1)),
+                            text(unit).size(typography::caption())
+                        ]
+                        .spacing(12)
+                        .align_y(iced::Center),
+                    ),
             );
             let limits = bounds(p, w.format, w.factor);
             if !limits.is_empty() {

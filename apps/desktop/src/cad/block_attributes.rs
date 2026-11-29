@@ -19,6 +19,7 @@ use kentos_interaction::blocks as actions;
 use kentos_native_application::{ExecutionContext, blocks_edit};
 use kentos_ui::icon::{Icon, icon};
 use kentos_ui::style;
+use kentos_ui::theme::typography;
 use kentos_ui::widget::{Dialog as Frame, Select, Tip, select::Choice, tip};
 
 use crate::app::{App, Message};
@@ -696,7 +697,7 @@ fn options_view(w: &Window) -> Element<'_, Message> {
         } else {
             tag.to_owned()
         };
-        let mut line = row![text(name).size(13).width(110)]
+        let mut line = row![text(name).size(typography::body()).width(110)]
             .spacing(10)
             .align_y(iced::Center);
         for opt in Opt::ALL {
@@ -707,7 +708,7 @@ fn options_view(w: &Window) -> Element<'_, Message> {
                         if on { Check::Checked } else { Check::Unchecked },
                         Some(msg(Event::Toggle(r, opt))),
                     ),
-                    text(opt.word()).size(12),
+                    text(opt.word()).size(typography::caption()),
                 ]
                 .spacing(4)
                 .align_y(iced::Center),
