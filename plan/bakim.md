@@ -905,7 +905,13 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
     Düzelen: yeni projenin yazımı 1e19'un üstündeki tamsayıyı `as i64` ile 9223372036854775807 yazıyordu; uzatma
     aracının şablonu `-0` yazıyordu. Gerçek `String(n)` (üslü) işlem araçlarında `kentos_expression::js` ile kalır;
     stil kitaplığının ve SVG çekirdeğinin `js_number`'ı okuyucudur, ayrı. Bekçinin `js_` sayısı 489 → 364.
-  - [ ] Metin: tek katı sayı okuyucu (`parse_number` dört tanım, 93 kullanım), kuralının adıyla.
+  - [x] Düz ondalık okuyucu (29 Kasım 2026): `kentos_num::text::plain_decimal` (rakamlar, en çok bir nokta ya da
+    virgül, rakamlar; işaret, üs, gruplama yok). Birebir aynı iki kopya (parsel denetiminin kayıtlı alanı, stil
+    şablonunun alanları) ona bağlandı.
+  - Sayı okuyucuları tek okuyucuya indirilmedi, gerekçesiyle: her biri belgelenmiş ayrı bir dilbilgisidir (nokta
+    girdisi işaretli ve üssüz, toplam ve birim alır; pencere alanı üs okur ve sonsuzu reddeder; işlem aracının
+    numaralandırması kendi biçimini okur). Birleştirmek her alanın kabul ettiğini değiştirir; her biri kendi adıyla
+    ve sınamasıyla kalır.
   - [x] Aşkın işlevler (sahibin kararı 28 Kasım 2026: `pxfm`): `kentos-num` 21 işlevi doğru yuvarlanmış verir;
     `pow` ve `atan2`'nin özel değerleri ve tam orta noktaya düşen kuvvetler temelin kendi kodudur (kitaplık
     standarttan sapıyordu); başvuru `fixtures/numeric/v1/elementary.json` (8 176 durum, bit bit). `jsmath`'in dışa

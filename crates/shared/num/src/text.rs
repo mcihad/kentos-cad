@@ -53,6 +53,17 @@ pub fn shortest(v: f64) -> String {
     format!("{v}")
 }
 
+/// A plain decimal as written by hand: digits, at most one point or comma, digits (`118,5`, `723.525`, `12`); none for
+/// any other text (a sign, an exponent, grouping as `1.250,50`, words, white space). Read exactly as the decimal says.
+pub fn plain_decimal(text: &str) -> Option<f64> {
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    let plain = match text.split_once(['.', ',']) {
+        Some((whole, fraction)) => digits(whole) && digits(fraction),
+        None => digits(text),
+    };
+    plain.then(|| text.replace(',', ".").parse().ok()).flatten()
+}
+
 /// White space as a typed value is trimmed of (ECMAScript's WhiteSpace and LineTerminator): Unicode's white space
 /// without NEL (U+0085), with the byte order mark (U+FEFF). Written out, so that it does not move with the Unicode
 /// version of the standard library.
@@ -119,6 +130,16 @@ mod tests {
         assert_eq!(shortest(0.1 + 0.2), "0.30000000000000004");
         for v in [1.5, 1e-300, 123456.789, -7.25e18] {
             assert_eq!(shortest(v).parse::<f64>(), Ok(v), "{v} reads back");
+        }
+    }
+
+    #[test]
+    fn a_plain_decimal() {
+        assert_eq!(plain_decimal("118,5"), Some(118.5));
+        assert_eq!(plain_decimal("723.525"), Some(723.525));
+        assert_eq!(plain_decimal("12"), Some(12.0));
+        for no in ["1.250,50", "tapuda yok", "-1", "1e3", " 1", "1.", ",5", ""] {
+            assert_eq!(plain_decimal(no), None, "{no:?}");
         }
     }
 

@@ -103,16 +103,7 @@ fn parts(text: &str) -> Vec<String> {
 
 /// A non-negative number with a point or a comma; none for anything else.
 fn parse_number(text: &str) -> Option<f64> {
-    let t = text.trim();
-    let (whole, fraction) = match t.split_once(['.', ',']) {
-        Some((w, f)) => (w, Some(f)),
-        None => (t, None),
-    };
-    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-    if !digits(whole) || fraction.is_some_and(|f| !digits(f)) {
-        return None;
-    }
-    t.replace(',', ".").parse().ok()
+    kentos_num::text::plain_decimal(text.trim())
 }
 
 /// The library item's fields and the template the form makes, or what is

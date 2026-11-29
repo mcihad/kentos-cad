@@ -48,12 +48,7 @@ pub fn tolerance(area: f64) -> f64 {
 /// A recorded area that is a plain decimal (digits, at most one point or comma, digits: “118,5”, “723.525”), read;
 /// none for any other text (“tapuda yok”, “1.250,50”).
 pub fn recorded_value(text: &str) -> Option<f64> {
-    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-    let plain = match text.split_once(['.', ',']) {
-        Some((whole, fraction)) => digits(whole) && digits(fraction),
-        None => digits(text),
-    };
-    plain.then(|| text.replace(',', ".").parse().ok()).flatten()
+    kentos_num::text::plain_decimal(text)
 }
 
 fn fail(code: &str, message: String, path: String) -> Stop {
