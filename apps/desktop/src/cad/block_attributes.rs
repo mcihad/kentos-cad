@@ -31,7 +31,11 @@ use crate::traces::Control;
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[command_row!("block.attributes", |app, _id| app
-    .open_selected_block_attributes())];
+    .open_selected_block_attributes())
+.enabled(|app, _id| {
+    let doc = app.document.as_ref().map(|doc| &doc.model);
+    doc.is_some_and(|d| kentos_interaction::blocks::selected_block(d, &app.selection).is_some())
+})];
 
 /// The window's title, which a trace names it by.
 pub const ATTRIBUTES_TITLE: &str = "Blok öznitelikleri";

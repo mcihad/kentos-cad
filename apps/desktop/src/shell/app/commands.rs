@@ -37,8 +37,15 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("help.about", |app, _id| {
         app.dialog = Some(Dialog::About);
     }),
-    command_row!("edit.undo", |app, _id| app.undo()),
-    command_row!("edit.redo", |app, _id| app.step_history(false)),
+    command_row!("edit.undo", |app, _id| app.undo()).enabled(|app, _id| {
+        let doc = app.document.as_ref().map(|doc| &doc.model);
+        doc.is_some_and(kentos_domain::Document::can_undo)
+            || (app.session.is_running() && app.session.point_count() > 0)
+    }),
+    command_row!("edit.redo", |app, _id| app.step_history(false)).enabled(|app, _id| {
+        let doc = app.document.as_ref().map(|doc| &doc.model);
+        doc.is_some_and(kentos_domain::Document::can_redo)
+    }),
     // Esc with nothing to cancel leaves full screen (view_commands.rs).
     command_row!("tool.cancel", |app, _id| {
         if app.fullscreen && !app.cancellable() {
@@ -157,297 +164,52 @@ impl App {
         });
     }
 
-    /// Whether a ported command can run now: undo with a step to take, in
-    /// the drawing or in the running command's draft, redo with one to take
-    /// (web: `isEnabled`, `watch: [doc.canUndo, tools.prompt]`). Buttons of
-    /// commands that cannot run are drawn dimmed.
-    /// A command's on or off state where it has one (the ribbon and its menus show it).
+    /// Whether a command shows as on; none for one that is not a toggle. Its row says (command_rows.rs), or the family
+    /// that answers it.
     pub fn checked(&self, id: &str) -> Option<bool> {
-        // A module's own toggles (Tadilat görünümü's phases, docs/adr/9199 §4.9).
-        for parts in crate::module_parts::all() {
-            if let Some(on) = parts.checked(self, id) {
-                return Some(on);
-            }
+        match crate::command_rows::row(id) {
+            Some(row) => row.checked.of(self, id),
+            None => crate::command_rows::families()
+                .iter()
+                .find_map(|family| family.checked.and_then(|asks| asks(self, id))),
         }
-        // Düzenlemeyi başlat lit while the active layer is being edited (edit_commands.rs, docs/adr/9301).
-        if let Some(on) = self.edit_checked(id) {
-            return Some(on);
-        }
-        // The paper's Seç and El (sheets/commands.rs).
-        if let Some(on) = self.sheet_checked(id) {
-            return Some(on);
-        }
-        Some(match id {
-            "draft.ortho" => self.draft.ortho,
-            "view.split" => self.split.is_some(),
-            "view.splitLink" => self
-                .split
-                .as_ref()
-                .is_some_and(|s| s.link != kentos_geometry_core::tools::view_link::Link::Off),
-            "view.swipe" => self.split.as_ref().is_some_and(|s| s.swipe.is_some()),
-            "draft.rightAngle" => self.draft.right_angle,
-            "draft.polar" => self.draft.polar.is_some(),
-            "draft.snap" => self.draft.snap,
-            id if crate::snap_menu::setting(id).is_some() => {
-                crate::snap_menu::setting(id).is_some_and(|key| self.settings.bool(key))
-            }
-            "draft.tracking" => self.draft.tracking,
-            "draft.topology" => self.draft.topology,
-            "draft.topologyPoints" => self.draft.topology_points,
-            "draft.topologyStopOnLocked" => self.draft.topology_stop_on_locked,
-            "draft.overlap" => self.draft.overlap != kentos_interaction::Overlap::Allow,
-            "edit.selectFilter" => self.draft.select_kinds.is_some(),
-            "edit.autoSelect" => self.auto_select_on(),
-            id if id.starts_with("edit.selectFilter.") => {
-                self.select_kind_checked(&id["edit.selectFilter.".len()..])
-            }
-            // Üst kat and Alt kat move, they are not checked (docs/adr/0720 §5).
-            "view.levels.up" | "view.levels.down" => return None,
-            id if id.starts_with("view.levels.") => {
-                crate::active_level::level_view_named(&id["view.levels.".len()..])
-                    == Some(self.level_view)
-            }
-            "draft.lock.keep" => self.locks.keep,
-            "draft.lock.construction" => self.session.construction(),
-            "draft.overlap.allow" => self.draft.overlap == kentos_interaction::Overlap::Allow,
-            "draft.overlap.layer" => self.draft.overlap == kentos_interaction::Overlap::Layer,
-            "draft.overlap.layers" => self.draft.overlap == kentos_interaction::Overlap::Layers,
-            "draft.grid" => self.settings.bool("drafting.grid"),
-            "view.lineWeights" => self.settings.bool("graphics.lineWeights"),
-            "view.colorMode.color" => self.settings.text("graphics.colorMode") == "color",
-            "view.colorMode.mono" => self.settings.text("graphics.colorMode") == "mono",
-            "view.colorMode.gray" => self.settings.text("graphics.colorMode") == "gray",
-            // The rule the drawing is drawn by: Türe göre's too (docs/adr/0626 §6).
-            "view.annotationSize.legible" => {
-                matches!(
-                    self.label_size(),
-                    kentos_interaction::spatial::LabelSize::Legible
-                )
-            }
-            "view.annotationSize.true" => {
-                matches!(
-                    self.label_size(),
-                    kentos_interaction::spatial::LabelSize::Print
-                )
-            }
-            "view.annotationSize.screen" => matches!(
-                self.label_size(),
-                kentos_interaction::spatial::LabelSize::Screen { .. }
-            ),
-            "view.fills" => self.settings.bool("graphics.fills"),
-            "view.areaEdges" => self.settings.bool("graphics.areaEdges"),
-            "view.pointLabels" => self.settings.bool("graphics.pointLabels"),
-            "view.pointCodes" => self.settings.bool("graphics.pointCodes"),
-            "view.pinnedLabels" => self.settings.bool("graphics.pinnedLabels"),
-            "view.unplacedLabels" => self.settings.bool("graphics.unplacedLabels"),
-            "view.transparency" => self.settings.bool("graphics.transparency"),
-            "view.symbols.plot" => self.settings.text("graphics.symbolSize") != "screen",
-            "view.symbols.screen" => self.settings.text("graphics.symbolSize") == "screen",
-            "view.theme.dark" => self.mode == Mode::Dark,
-            "view.theme.light" => self.mode == Mode::Light,
-            "view.bottomPanel" => self.command_expanded,
-            crate::catalog::PYTHON_CONSOLE => {
-                self.command_expanded && self.bottom_tab == crate::bottom::BottomTab::Python
-            }
-            "view.rightPanel" => self.right_panel_shown(),
-            "view.overview" => self.overview_shown(),
-            "view.magnifier" => self.magnifier_shown(),
-            "view.fullscreen" => self.fullscreen,
-            // Zaman sürgüsü and Mevcut durum (docs/adr/0210 §10).
-            "time.slider" => self.gis.time.slider.open,
-            "scenario.base" => {
-                self.has_scenarios()
-                    && self.document.as_ref().is_some_and(|d| {
-                        crate::temporal::shown_scenario(d.model.layers())
-                            == crate::temporal::Shown::Base
-                    })
-            }
-            id if id.starts_with("workspace.") => {
-                crate::catalog::mode_command(self.work_mode()) == id
-            }
-            _ => return None,
-        })
     }
 
+    /// Whether a command can run now. Its row or its family says; a command neither says anything of can, but for
+    /// the rules of every command.
     pub fn available(&self, id: &str) -> bool {
         // A command a module's program does not offer is off wherever it shows (docs/adr/0802).
         if !self.offers(id) {
             return false;
         }
-        // A module's own commands (docs/adr/9199 §3.3).
-        for parts in crate::module_parts::all() {
-            if let Some(on) = parts.enabled(self, id) {
-                return on;
-            }
-        }
-        // Düzenleme's (edit_commands.rs, docs/adr/9301).
-        if let Some(on) = self.edit_available(id) {
-            return on;
-        }
-        // The sheet designer's: a sheet in front and the chosen items each needs (sheets/commands.rs).
-        if let Some(on) = self.sheet_available(id) {
-            return on;
-        }
-        let doc = self.document.as_ref().map(|doc| &doc.model);
-        match id {
-            "edit.undo" => {
-                doc.is_some_and(kentos_domain::Document::can_undo)
-                    || (self.session.is_running() && self.session.point_count() > 0)
-            }
-            "edit.redo" => doc.is_some_and(kentos_domain::Document::can_redo),
-            // The locks work while a point is expected after another (docs/adr/0166 §6).
-            "draft.lock.length"
-            | "draft.lock.angle"
-            | "draft.lock.east"
-            | "draft.lock.north"
-            | "draft.lock.parallel"
-            | "draft.lock.perpendicular"
-            | "draft.lock.keep" => self.session.lock_reference().is_some(),
-            "draft.lock.reference" | "draft.lock.construction" | "draft.trackPoint" => {
-                self.session.takes_points()
-            }
-            "draft.lock.deflection" => {
-                self.session.lock_reference().is_some() && self.session.travel().is_some()
-            }
-            "draft.lock.clear" => self.session.lock_reference().is_some() && self.locks.any(),
-            // Kaydırmalı karşılaştır takes two views (CBS review, docs/adr/9337): off with three or four; with one it
-            // splits the area in two first.
-            "view.swipe" => self.split.as_ref().is_none_or(|s| s.others.len() <= 1),
-            "view.isolateObjects" => {
-                doc.is_some() && !self.selection.is_empty() && !self.session.is_running()
-            }
-            "view.endObjectIsolation" => {
-                doc.is_some_and(kentos_domain::Document::objects_isolated)
-                    && !self.session.is_running()
-            }
-            "edit.deselect" => {
-                !self.selection.is_empty() || !self.gis.features.data.selected.is_empty()
-            }
-            // A data layer's selected rows are framed too (docs/adr/9133).
-            "view.zoomSelection" => !self.selection.is_empty() || self.data_rows_outlined(),
-            "view.zoomLayer" => self.zoom_layer_target().is_some(),
-            // An attachment goes on one object (attachments.rs, docs/adr/0225 §2), as the web's.
-            "attachment.add" | "attachment.addLink" => doc.is_some() && self.selection.len() == 1,
-            "edit.previousSelection" => !self.previous_selection_ids().is_empty(),
-            "edit.cycleSelection" => self.selection.cycle().is_some(),
-            crate::scene_browse::COMMAND => self.can_browse_scene(),
-            // Only while a place is marked (search/, docs/adr/0178 §6).
-            "data.unmark" => {
-                self.data_mark().is_some()
-                    || self.extent_mark().is_some()
-                    || self.impact_reach_marks().is_some()
-                    || !self.module_marks().is_empty()
-            }
-            // Only where there is a view to go to (docs/adr/0141).
-            "view.previous" => self.view_history.can_back(),
-            "view.next" => self.view_history.can_forward(),
-            "view.extentCheck" => doc.is_some(),
-            // Only while a ready basemap is at the bottom (docs/adr/0208 §14).
-            "basemap.remove" => doc.is_some_and(|d| {
-                crate::services::basemaps::bottom_basemap(d.layers().nodes()).is_some()
-            }),
-            "service.connections" | "service.add" | "service.feed" | "service.info" => {
-                doc.is_some()
-            }
-            // The scenarios' commands while the project has one (docs/adr/0210 §10).
-            "scenario.show" | "scenario.base" | "scenario.compare" | "scenario.apply" => {
-                self.has_scenarios()
-            }
-            id if crate::clipboard::COMMANDS.contains(&id) => self.clipboard_available(id),
-            "server.check" => !self.server_checking,
-            id if id.starts_with("cloud.") => self.cloud_available(id),
-            "layer.new" | "layer.newGroup" => self.tree_locked().is_none(),
-            id if crate::layer_types::NEW_TYPED.iter().any(|(c, _)| *c == id) => {
-                self.tree_locked().is_none()
-            }
-            "edit.autoSelect" => doc.is_some(),
-            "file.openReport" => self.open_report().is_some(),
-            // Seçilenleri kaydet writes the selection: off without one, its tip saying why (docs/adr/9342).
-            // A data layer's rows chosen in its table are a selection too (docs/adr/9344).
-            "file.saveSelection" => {
-                !self.selection.is_empty() || self.gis.features.data.selected_layer().is_some()
-            }
-            // A drawing tool that writes another kind than the typed active layer holds (docs/adr/0622 §5).
-            id if self.layer_misfit(id).is_some() => false,
-            // A selection tool that takes none of the selected kinds (UR-007).
-            id if self.selection_misfit(id).is_some() => false,
-            "block.purge" | "block.export" => doc.is_some_and(|d| !d.blocks().is_empty()),
-            "block.find" | "array.find" => doc.is_some() && !self.session.is_running(),
-            "block.import" | "layer.impact" => doc.is_some(),
-            "block.attributes" => doc.is_some_and(|d| {
-                kentos_interaction::blocks::selected_block(d, &self.selection).is_some()
-            }),
-            // Katman stili opens for the active layer: not for a group.
-            "style.layerStyle" => doc.is_some_and(|d| {
-                d.layers()
-                    .get(d.layers().active())
-                    .is_some_and(|n| n.kind == kentos_commands::LayerNodeType::Layer)
-            }),
-            // Symbols for the selected objects; taking them away when one has its own.
-            "style.assign" => doc.is_some() && !self.selection.is_empty(),
-            "template.fromSelection" => doc.is_some() && !self.selection.is_empty(),
-            "style.legend" => doc.is_some(),
-            "style.clearSymbol" => doc.is_some_and(|d| {
-                self.selection
-                    .ids()
-                    .iter()
-                    .any(|&s| d.get(s).is_some_and(|e| e.base().symbol.is_some()))
-            }),
-            // A project keeps its type (docs/adr/0622 §1): only one not asked its type yet takes one.
-            id if id.starts_with("workspace.") => {
-                doc.is_some_and(|d| d.settings().project_type().is_none())
-            }
-            _ => true,
-        }
+        let said = match crate::command_rows::row(id) {
+            Some(row) => row.enabled.of(self, id),
+            None => crate::command_rows::families()
+                .iter()
+                .find_map(|family| family.enabled.and_then(|asks| asks(self, id))),
+        };
+        // A drawing tool that writes another kind than the typed active layer holds (docs/adr/0622 §5); a selection
+        // tool that takes none of the selected kinds (UR-007).
+        said.unwrap_or_else(|| {
+            self.layer_misfit(id).is_none() && self.selection_misfit(id).is_none()
+        })
     }
 
-    /// Why a command is off, when it says (the web's `whyDisabled`): its tip
-    /// shows it.
+    /// Why a command is off, when it says: its tip shows it.
     pub fn why_disabled(&self, id: &str) -> Option<String> {
         // Another module's command says which program has it (docs/adr/0802).
         let title = catalog().get(id).map_or(id, |c| c.title);
         if let Some(why) = self.not_offered(id, title) {
             return Some(why);
         }
-        if crate::edit_commands::COMMANDS.contains(&id) {
-            return self.edit_why(id);
-        }
-        if crate::sheets::COMMANDS.contains(&id) {
-            return self.sheet_why(id);
-        }
-        match id {
-            "layer.new" | "layer.newGroup" => self.tree_locked().map(str::to_owned),
-            id if crate::layer_types::NEW_TYPED.iter().any(|(c, _)| *c == id) => {
-                self.tree_locked().map(str::to_owned)
-            }
-            id if id.starts_with("workspace.") && !self.available(id) => Some(
-                "Proje türü projeyle başlar ve değişmez; CAD ile CBS arasında geçiş ileride dönüştürmeyle olacak."
-                    .to_owned(),
-            ),
-            "view.zoomLayer" if self.zoom_layer_target().is_none() => Some(
-                "Katmanlar'da nesnesi olan bir katman seçin ya da onu etkin yapın; boş katman sığdırılmaz.".to_owned(),
-            ),
-            "file.saveSelection" if !self.available("file.saveSelection") => Some(
-                "Önce kaydedilecek nesneleri seçin: çizimde nesneler ya da bir veri katmanının tablosunda satırlar. Seçilenler yeni bir projeye yazılır."
-                    .to_owned(),
-            ),
-            "file.openReport" if self.open_report().is_none() => Some(
-                "Açılış raporu yalnız DWG, DXF ya da NCZ'den açılan çizimde vardır; bu çizim öyle açılmadı.".to_owned(),
-            ),
-            id if id.starts_with("cloud.") && self.cloud_why(id).is_some() => self.cloud_why(id),
-            "view.swipe" if !self.available("view.swipe") => Some(
-                "Kaydırmalı karşılaştırma için iki görünüm kullanın: fazla görünümleri üstlerindeki × ile kapatın."
-                    .to_owned(),
-            ),
-            "scenario.show" | "scenario.base" | "scenario.compare" | "scenario.apply"
-                if !self.has_scenarios() =>
-            {
-                Some("Projede senaryo yok; önce Senaryo oluştur ile bir senaryo yapın.".to_owned())
-            }
-            // The typed active layer does not hold what the tool draws (docs/adr/0622 §5); a selection tool
-            // that takes none of the selected kinds (UR-007).
-            id => self.layer_misfit(id).or_else(|| self.selection_misfit(id)),
-        }
+        let said = match crate::command_rows::row(id) {
+            Some(row) => row.why.and_then(|why| why(self, id)),
+            None => crate::command_rows::families()
+                .iter()
+                .find_map(|family| family.why.and_then(|why| why(self, id))),
+        };
+        said.or_else(|| self.layer_misfit(id))
+            .or_else(|| self.selection_misfit(id))
     }
 
     /// A name typed in the command line: an alias, the command's name or its

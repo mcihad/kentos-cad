@@ -54,8 +54,16 @@ use crate::app::{App, Dialog, Message};
 use crate::command_rows::{CommandRow, command_row};
 
 /// The commands this file runs (command_rows.rs).
-pub(crate) static ROWS: &[CommandRow] =
-    &[command_row!("style.layerStyle", |app, _id| app.open_layer_style(None))];
+pub(crate) static ROWS: &[CommandRow] = &[command_row!("style.layerStyle", |app, _id| app
+    .open_layer_style(None))
+.enabled(|app, _id| {
+    let doc = app.document.as_ref().map(|doc| &doc.model);
+    doc.is_some_and(|d| {
+        d.layers()
+            .get(d.layers().active())
+            .is_some_and(|n| n.kind == kentos_commands::LayerNodeType::Layer)
+    })
+})];
 
 /// The renderer kinds the window offers, as its list names them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

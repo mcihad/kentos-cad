@@ -17,7 +17,8 @@ use crate::exchange::words::{self, Kind};
 pub(crate) static ROWS: &[CommandRow] = &[
     // GIS-050: the layers asked at once when none is chosen.
     command_row!("draft.overlap.layers", |app, _id| app
-        .choose_overlap_layers()),
+        .choose_overlap_layers())
+    .checked(|app, _id| app.draft.overlap == kentos_interaction::Overlap::Layers),
 ];
 
 /// The window as the shell knows it (dialogs.rs).

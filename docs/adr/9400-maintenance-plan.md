@@ -392,7 +392,26 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     kabuğun çalıştırıcısına dokunmaz. Taşıma betiği silindi. Masaüstünün tamamı (2 621), dört modül paketi ve
     programların sınamaları yeşil; bölünmüş görünüm sahnesinin resmi çekildi ve bakıldı (üç görünüm, kendi
     ölçekleriyle).
-  - **Kalan.** `checked` ve `available`'daki 46 + 36 metin kolu satırın yanına taşınacak (açık mı, işaretli mi).
+  - **Komutun durumu satırın yanında (aynı gün).** Bir komutun çalışıp çalışamayacağı (`available`), açık görünüp
+    görünmediği (`checked`) ve neden kapalı olduğu (`why_disabled`) kabuğun aynı dosyasında üç ayrı eşleşmedeydi
+    (52, 44 ve 10 kol): bir aç-kapa komutu üç yere yazılırdı. Şimdi satır kendi durumunu söyler:
+    `command_row!("draft.ortho", |app, _id| …).checked(|app, _id| app.draft.ortho)`; aile de aynı adlı alanlarla
+    (`Family::new(ad, işleyici).checked(…).enabled(…).why(…)`). Bir özelliğin listesinden gelen satırlar durumu
+    liste için tek işleyiciyle söyler (`all_saying`, `Says::Asks`: söyleyecek bir şeyi olmayan kimlik için “yok”).
+    Üç işlev birkaç satırdır: satır varsa o söyler, yoksa aileler sırayla; hiçbiri söylemezse her komutun genel
+    kuralı kalır (tipli etkin katmana yazamayan çizim aracı, seçilenlerin türünü almayan seçim aracı).
+  - **Davranışın kanıtı.** Eski üç eşleşme silinmeden önce yenisiyle yan yana duruyordu; programların sınaması
+    kataloğun 1 039 komutunu on iki program durumunda (çizimsiz, çizimli, CAD ve CBS projesi, hepsi ve tek nesne
+    seçili, çizgi çizilirken, kilitlerle, aç-kapaların hepsi çevrilmiş, bölünmüş görünüm, geride bırakılmış görünüm,
+    geri alınmış adım) iki yoldan sorup karşılaştırdı: fark yok. Karşılaştırmanın gördüğü, iki satır bilerek
+    bozularak denendi (13 fark bildirdi). Eski işlevler ve geçici sınama aynı işte silindi. Kalıcı sınama
+    (`no_family_answers_a_command_that_has_a_row`) artık durumu da sorar: satırı olan komut için hiçbir aile ne
+    çalıştırır ne durum söyler.
+  - **BK-32'nin sonucu.** `shell/app/commands.rs` 1 087 satırdan 309'a indi; içinde komut adı taşıyan tek yer kabuğun
+    kendi dokuz satırıdır. Yeni bir komut (işleyicisi, açık mı, işaretli mi, neden kapalı) özelliğin kendi dosyasında
+    tek satırda yazılır. Masaüstünün tamamı (2 621), dört modül paketi ve programların sınamaları yeşil; kenet
+    menüsünün resmi çekildi ve bakıldı (işaretler, kapalı gezinme düğmeleri ve durum çubuğundaki aç-kapalar yerinde).
+    Kabuktan CBS katmanına bağ sayısı 41'den 40'a indi.
 - **BK-33, ilk adım (29 Kasım 2026): ertelenen işlerin tek kuyruğu.** Bir araç, güncelleme bitince yapılacak işi
   kabuktan ister (dosya penceresi açmak, iş parçacığında değer okumak, ağa soru sormak, komut çalıştırmak). Bunlar
   `App`'in altı ayrı alanındaydı (`text_file_wanted`, `image_file_wanted`, `raster_values_wanted`,

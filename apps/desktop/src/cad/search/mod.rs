@@ -49,6 +49,12 @@ pub(crate) static ROWS: &[CommandRow] = &[
             parts.unmark(app);
         }
         app.data_event(Event::Unmark)
+    })
+    .enabled(|app, _id| {
+        app.data_mark().is_some()
+            || app.extent_mark().is_some()
+            || app.impact_reach_marks().is_some()
+            || !app.module_marks().is_empty()
     }),
     // Veride ara: the bottom panel's Arama tab, its box taking the keyboard (search/, docs/adr/0178).
     command_row!("data.search", |app, _id| app.open_data_search()),

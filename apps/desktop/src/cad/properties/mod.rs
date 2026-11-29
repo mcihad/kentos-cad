@@ -828,7 +828,15 @@ use commit::*;
 pub(crate) static ROWS: &[CommandRow] = &[
     // Yalıtımı kaldır (docs/adr/0177 §1): what Katmanı yalıt hid, shown again.
     command_row!("view.isolateObjects", |app, _id| app
-        .object_isolation(false)),
+        .object_isolation(false))
+    .enabled(|app, _id| {
+        let doc = app.document.as_ref().map(|doc| &doc.model);
+        doc.is_some() && !app.selection.is_empty() && !app.session.is_running()
+    }),
     command_row!("view.endObjectIsolation", |app, _id| app
-        .object_isolation(true)),
+        .object_isolation(true))
+    .enabled(|app, _id| {
+        let doc = app.document.as_ref().map(|doc| &doc.model);
+        doc.is_some_and(kentos_domain::Document::objects_isolated) && !app.session.is_running()
+    }),
 ];

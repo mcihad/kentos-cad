@@ -23,7 +23,21 @@ pub const COMMANDS: [&str; 6] = [
 ];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
 pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
-    crate::command_rows::all(&COMMANDS, |app, id| app.view_command(id));
+    crate::command_rows::all_saying(
+        &COMMANDS,
+        |app, id| app.view_command(id),
+        crate::command_rows::ListSays {
+            enabled: crate::command_rows::Says::Asks(|app, id| {
+                (id == "server.check").then(|| !app.server_checking)
+            }),
+            checked: crate::command_rows::Says::Asks(|app, id| match id {
+                "view.rightPanel" => Some(app.right_panel_shown()),
+                "view.fullscreen" => Some(app.fullscreen),
+                _ => None,
+            }),
+            why: None,
+        },
+    );
 
 /// The side panels F4 hides and shows together (the web's right panel): the program's own of them
 /// (module_surfaces.rs). Kaynaklar shares Katmanlar' slot and goes with them too.

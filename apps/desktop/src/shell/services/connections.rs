@@ -24,8 +24,9 @@ use crate::exchange::words::{self, Kind};
 use crate::icons::from_web;
 
 /// The commands this file runs (command_rows.rs).
-pub(crate) static ROWS: &[CommandRow] =
-    &[command_row!("service.connections", |app, _id| app.open_connections(None))];
+pub(crate) static ROWS: &[CommandRow] = &[command_row!("service.connections", |app, _id| app
+    .open_connections(None))
+.enabled(|app, _id| app.document.is_some())];
 
 /// The window as the shell knows it (dialogs.rs).
 pub static CONNECTIONS: crate::dialogs::Plain =

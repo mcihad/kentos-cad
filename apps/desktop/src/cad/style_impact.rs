@@ -32,7 +32,8 @@ pub(crate) static ROWS: &[CommandRow] = &[
                 active,
             ));
         }
-    }),
+    })
+    .enabled(|app, _id| app.document.is_some()),
 ];
 
 /// The window's title, which a trace names it by.

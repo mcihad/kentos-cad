@@ -17,7 +17,9 @@ use crate::traces::Control;
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] =
-    &[command_row!("file.openReport", |app, _id| app.show_open_report())];
+    &[command_row!("file.openReport", |app, _id| app.show_open_report()).enabled(|app, _id| app.open_report().is_some()).why(|app, _id| if app.open_report().is_none() { Some(
+                "Açılış raporu yalnız DWG, DXF ya da NCZ'den açılan çizimde vardır; bu çizim öyle açılmadı.".to_owned(),
+            ) } else { None })];
 
 pub const TITLE: &str = "Açılış raporu";
 const CLOSE: &str = "Kapat";

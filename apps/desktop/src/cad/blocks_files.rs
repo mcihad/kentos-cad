@@ -72,8 +72,12 @@ pub(crate) static ROWS: &[CommandRow] = &[
         }
     }),
     // Blokları dışa aktar and Blokları al (blocks_files.rs, docs/adr/0314 §3).
-    command_row!("block.export", |app, _id| app.blocks_export(None)),
-    command_row!("block.import", |app, _id| app.blocks_import()),
+    command_row!("block.export", |app, _id| app.blocks_export(None)).enabled(|app, _id| {
+        let doc = app.document.as_ref().map(|doc| &doc.model);
+        doc.is_some_and(|d| !d.blocks().is_empty())
+    }),
+    command_row!("block.import", |app, _id| app.blocks_import())
+        .enabled(|app, _id| app.document.is_some()),
 ];
 
 pub(crate) fn input(operation: BlockEditOperation) -> BlocksEdit {

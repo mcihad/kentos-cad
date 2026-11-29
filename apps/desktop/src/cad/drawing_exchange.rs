@@ -47,7 +47,24 @@ const CANCEL: &str = "Vazgeç";
 pub const COMMANDS: [&str; 3] = ["file.saveSelection", "file.takeFrom", "block.insertFile"];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
 pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
-    crate::command_rows::all(&COMMANDS, |app, id| app.drawing_exchange_command(id));
+    crate::command_rows::all_saying(
+        &COMMANDS,
+        |app, id| app.drawing_exchange_command(id),
+        crate::command_rows::ListSays {
+            // Seçilenleri kaydet writes the selection: off without one, its tip saying why (docs/adr/9342). A data
+            // layer's rows chosen in its table are a selection too (docs/adr/9344).
+            enabled: crate::command_rows::Says::Asks(|app, id| {
+                (id == "file.saveSelection").then(|| app.has_selection_to_save())
+            }),
+            checked: crate::command_rows::Says::Nothing,
+            why: Some(|app, id| {
+                (id == "file.saveSelection" && !app.has_selection_to_save()).then(|| {
+                    "Önce kaydedilecek nesneleri seçin: çizimde nesneler ya da bir veri katmanının tablosunda satırlar. Seçilenler yeni bir projeye yazılır."
+                        .to_owned()
+                })
+            }),
+        },
+    );
 
 /// What a chosen drawing file is for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -309,6 +326,12 @@ fn file_name(path: &Path) -> String {
 }
 
 impl App {
+    /// Whether there is something chosen for Seçilenleri kaydet: objects of the drawing, or rows of a data layer's
+    /// table.
+    fn has_selection_to_save(&self) -> bool {
+        !self.selection.is_empty() || self.gis.features.data.selected_layer().is_some()
+    }
+
     pub(crate) fn drawing_exchange_command(&mut self, id: &str) -> Task<Message> {
         if self.document.is_none() {
             self.output("Açık çizim yok. Önce bir çizim açın (Ctrl+O).");

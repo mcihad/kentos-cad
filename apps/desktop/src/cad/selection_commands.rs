@@ -18,9 +18,12 @@ use crate::selecting::kind_title;
 pub(crate) static ROWS: &[CommandRow] = &[
     // Seçim ekleri (docs/adr/0187, selection_commands.rs).
     command_row!("edit.previousSelection", |app, _id| app
-        .previous_selection()),
-    command_row!("edit.cycleSelection", |app, _id| app.cycle_selection()),
-    command_row!("edit.selectFilter", |app, _id| app.toggle_select_filter()),
+        .previous_selection())
+    .enabled(|app, _id| !app.previous_selection_ids().is_empty()),
+    command_row!("edit.cycleSelection", |app, _id| app.cycle_selection())
+        .enabled(|app, _id| app.selection.cycle().is_some()),
+    command_row!("edit.selectFilter", |app, _id| app.toggle_select_filter())
+        .checked(|app, _id| app.draft.select_kinds.is_some()),
     command_row!("edit.selectFilterAll", |app, _id| app
         .select_all_kinds(true)),
     command_row!("edit.selectFilterNone", |app, _id| app

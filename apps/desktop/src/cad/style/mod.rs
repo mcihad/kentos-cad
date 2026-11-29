@@ -49,22 +49,45 @@ pub(crate) static ROWS: &[CommandRow] = &[
     // Görünüm kipleri (docs/adr/0195).
     command_row!("view.colorMode.color", |app, id| {
         app.choose_color_mode(id);
-    }),
+    })
+    .checked(|app, _id| app.settings.text("graphics.colorMode") == "color"),
     command_row!("view.colorMode.mono", |app, id| {
         app.choose_color_mode(id);
-    }),
+    })
+    .checked(|app, _id| app.settings.text("graphics.colorMode") == "mono"),
     command_row!("view.colorMode.gray", |app, id| {
         app.choose_color_mode(id);
-    }),
+    })
+    .checked(|app, _id| app.settings.text("graphics.colorMode") == "gray"),
     // Yazıların boyu (docs/adr/0205 §5).
     command_row!("view.annotationSize.legible", |app, id| app
-        .choose_annotation_size(id)),
+        .choose_annotation_size(id))
+    .checked(|app, _id| {
+        matches!(
+            app.label_size(),
+            kentos_interaction::spatial::LabelSize::Legible
+        )
+    }),
     command_row!("view.annotationSize.true", |app, id| app
-        .choose_annotation_size(id)),
+        .choose_annotation_size(id))
+    .checked(|app, _id| {
+        matches!(
+            app.label_size(),
+            kentos_interaction::spatial::LabelSize::Print
+        )
+    }),
     command_row!("view.annotationSize.screen", |app, id| app
-        .choose_annotation_size(id)),
-    command_row!("view.symbols.plot", |app, id| app.choose_symbol_size(id)),
-    command_row!("view.symbols.screen", |app, id| app.choose_symbol_size(id)),
+        .choose_annotation_size(id))
+    .checked(|app, _id| {
+        matches!(
+            app.label_size(),
+            kentos_interaction::spatial::LabelSize::Screen { .. }
+        )
+    }),
+    command_row!("view.symbols.plot", |app, id| app.choose_symbol_size(id))
+        .checked(|app, _id| app.settings.text("graphics.symbolSize") != "screen"),
+    command_row!("view.symbols.screen", |app, id| app.choose_symbol_size(id))
+        .checked(|app, _id| app.settings.text("graphics.symbolSize") == "screen"),
 ];
 
 /// The style library and what drawing with it needs.

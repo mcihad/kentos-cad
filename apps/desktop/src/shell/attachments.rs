@@ -36,8 +36,14 @@ use crate::photo_view::{self, Fit, Picture, Source};
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
-    command_row!("attachment.add", |app, id| app.attachment_command(id)),
-    command_row!("attachment.addLink", |app, id| app.attachment_command(id)),
+    command_row!("attachment.add", |app, id| app.attachment_command(id)).enabled(|app, _id| {
+        let doc = app.document.as_ref().map(|doc| &doc.model);
+        doc.is_some() && app.selection.len() == 1
+    }),
+    command_row!("attachment.addLink", |app, id| app.attachment_command(id)).enabled(|app, _id| {
+        let doc = app.document.as_ref().map(|doc| &doc.model);
+        doc.is_some() && app.selection.len() == 1
+    }),
 ];
 
 /// The window as the shell knows it (dialogs.rs).

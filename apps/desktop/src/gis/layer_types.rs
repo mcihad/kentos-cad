@@ -19,7 +19,9 @@ use kentos_interaction::Level;
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
     // Otomatik seçim (layer_types.rs, docs/adr/0622 §5).
-    command_row!("edit.autoSelect", |app, _id| app.toggle_auto_select()),
+    command_row!("edit.autoSelect", |app, _id| app.toggle_auto_select())
+        .checked(|app, _id| app.auto_select_on())
+        .enabled(|app, _id| app.document.is_some()),
 ];
 
 /// What a drawing tool writes on the active layer, as object kinds (`Entity::kind`); none for a tool that writes

@@ -38,7 +38,11 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("template.new", |app, _id| app
         .open_template_editor(None, None)),
     command_row!("template.fromSelection", |app, _id| app
-        .template_from_selection()),
+        .template_from_selection())
+    .enabled(|app, _id| {
+        let doc = app.document.as_ref().map(|doc| &doc.model);
+        doc.is_some() && !app.selection.is_empty()
+    }),
 ];
 
 /// The name field's id: the window gives it the keyboard as it opens.

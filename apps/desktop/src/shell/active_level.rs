@@ -23,9 +23,12 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("view.levels.up", |app, _id| app.step_level(true)),
     command_row!("view.levels.down", |app, _id| app.step_level(false)),
     // Kat görünümü (docs/adr/0715): the view its command's id ends with.
-    command_row!("view.levels.all", |app, id| app.level_view_command(id)),
-    command_row!("view.levels.active", |app, id| app.level_view_command(id)),
-    command_row!("view.levels.below", |app, id| app.level_view_command(id)),
+    command_row!("view.levels.all", |app, id| app.level_view_command(id))
+        .checked(|app, id| app.level_view_on(id)),
+    command_row!("view.levels.active", |app, id| app.level_view_command(id))
+        .checked(|app, id| app.level_view_on(id)),
+    command_row!("view.levels.below", |app, id| app.level_view_command(id))
+        .checked(|app, id| app.level_view_on(id)),
 ];
 
 /// Kat görünümü by the end of its command's id (`view.levels.all` …).
@@ -226,6 +229,11 @@ impl App {
             .and_then(|doc| doc.model.settings().arch.as_ref())
             .and_then(|a| a.levels.iter().find(|l| l.id == id))
             .map_or_else(|| id.to_owned(), |l| l.name.clone())
+    }
+
+    /// Whether Kat görünümü shows the view its command's id ends with.
+    fn level_view_on(&self, id: &str) -> bool {
+        level_view_named(&id["view.levels.".len()..]) == Some(self.level_view)
     }
 
     /// Kat görünümü's command: the view named by the end of its id.

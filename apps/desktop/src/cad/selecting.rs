@@ -18,7 +18,8 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("edit.deselect", |app, _id| {
         app.selection.clear();
         app.gis.features.data.clear_selection();
-    }),
+    })
+    .enabled(|app, _id| !app.selection.is_empty() || !app.gis.features.data.selected.is_empty()),
     command_row!("edit.selectAll", |app, _id| app.select_all()),
     command_row!("edit.invertSelection", |app, _id| app.invert_selection()),
 ];

@@ -26,8 +26,9 @@ use crate::app::{App, Dialog, Message};
 use crate::command_rows::{CommandRow, command_row};
 
 /// The commands this file runs (command_rows.rs).
-pub(crate) static ROWS: &[CommandRow] =
-    &[command_row!("style.legend", |app, _id| app.open_legend())];
+pub(crate) static ROWS: &[CommandRow] = &[command_row!("style.legend", |app, _id| app
+    .open_legend())
+.enabled(|app, _id| app.document.is_some())];
 
 /// What the window asks for.
 #[derive(Clone, Debug)]

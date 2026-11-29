@@ -56,10 +56,12 @@ pub(crate) static ROWS: &[CommandRow] = &[
         if let Some(id) = app.zoom_layer_target() {
             app.navigating(|app| app.zoom_to_layer(&id));
         }
-    }),
+    }).enabled(|app, _id| app.zoom_layer_target().is_some()).why(|app, _id| if app.zoom_layer_target().is_none() { Some(
+                "Katmanlar'da nesnesi olan bir katman seçin ya da onu etkin yapın; boş katman sığdırılmaz.".to_owned(),
+            ) } else { None }),
     // Edits, not undo steps (layering.rs).
-    command_row!("layer.new", |app, _id| app.new_layer()),
-    command_row!("layer.newGroup", |app, _id| app.new_group()),
+    command_row!("layer.new", |app, _id| app.new_layer()).enabled(|app, _id| app.tree_locked().is_none()).why(|app, _id| app.tree_locked().map(str::to_owned)),
+    command_row!("layer.newGroup", |app, _id| app.new_group()).enabled(|app, _id| app.tree_locked().is_none()).why(|app, _id| app.tree_locked().map(str::to_owned)),
 ];
 
 /// What the layer tree's rows and their menu ask (the web's LayersPanel).

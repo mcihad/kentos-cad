@@ -34,7 +34,20 @@ use crate::viewport;
 pub const COMMANDS: [&str; 3] = ["view.previous", "view.next", "view.extentCheck"];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
 pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
-    crate::command_rows::all(&COMMANDS, |app, id| app.navigation_command(id));
+    crate::command_rows::all_saying(
+        &COMMANDS,
+        |app, id| app.navigation_command(id),
+        crate::command_rows::ListSays {
+            // Only where there is a view to go to.
+            enabled: crate::command_rows::Says::Asks(|app, id| match id {
+                "view.previous" => Some(app.view_history.can_back()),
+                "view.next" => Some(app.view_history.can_forward()),
+                "view.extentCheck" => Some(app.document.is_some()),
+                _ => None,
+            }),
+            ..crate::command_rows::ListSays::NOTHING
+        },
+    );
 /// The zooms keep the view they leave (docs/adr/0141).
 pub(crate) static ZOOM_ROWS: &[crate::command_rows::CommandRow] = &[
     crate::command_rows::command_row!("view.zoomIn", |app, _id| app
@@ -44,7 +57,8 @@ pub(crate) static ZOOM_ROWS: &[crate::command_rows::CommandRow] = &[
     crate::command_rows::command_row!("view.zoomExtents", |app, _id| app
         .navigating(crate::app::App::zoom_extents)),
     crate::command_rows::command_row!("view.zoomSelection", |app, _id| app
-        .navigating(crate::app::App::zoom_selection)),
+        .navigating(crate::app::App::zoom_selection))
+    .enabled(|app, _id| !app.selection.is_empty() || app.data_rows_outlined()),
 ];
 
 /// The monotonic time the wheel's passes are told by: since the first ask.

@@ -30,8 +30,9 @@ use crate::exchange::words::{self, Kind};
 use crate::icons::from_web;
 
 /// The commands this file runs (command_rows.rs).
-pub(crate) static ROWS: &[CommandRow] =
-    &[command_row!("service.add", |app, _id| app.open_service_window(None))];
+pub(crate) static ROWS: &[CommandRow] = &[command_row!("service.add", |app, _id| app
+    .open_service_window(None))
+.enabled(|app, _id| app.document.is_some())];
 
 /// The window as the shell knows it (dialogs.rs).
 pub static SERVICE_ADD: crate::dialogs::Plain =

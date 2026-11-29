@@ -33,7 +33,20 @@ use crate::traces::Control;
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("scenario.create", |app, _id| app.open_scenario_create()),
-    command_row!("scenario.apply", |app, _id| app.ask_scenario_apply(None)),
+    command_row!("scenario.apply", |app, _id| app.ask_scenario_apply(None))
+        .enabled(|app, _id| app.has_scenarios())
+        .why(|app, _id| {
+            if !app.has_scenarios() {
+                {
+                    Some(
+                        "Projede senaryo yok; önce Senaryo oluştur ile bir senaryo yapın."
+                            .to_owned(),
+                    )
+                }
+            } else {
+                None
+            }
+        }),
 ];
 
 /// The window's title, which a trace names it by.

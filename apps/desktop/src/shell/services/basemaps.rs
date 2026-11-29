@@ -18,7 +18,10 @@ use crate::command_rows::{CommandRow, command_row};
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
     // Harita servisleri (services/, docs/adr/0208 §14).
-    command_row!("basemap.remove", |app, _id| app.remove_basemap()),
+    command_row!("basemap.remove", |app, _id| app.remove_basemap()).enabled(|app, _id| {
+        let doc = app.document.as_ref().map(|doc| &doc.model);
+        doc.is_some_and(|d| crate::services::basemaps::bottom_basemap(d.layers().nodes()).is_some())
+    }),
 ];
 
 /// The ready basemap at the bottom of the tree: the last top-level node, when a preset draws it.

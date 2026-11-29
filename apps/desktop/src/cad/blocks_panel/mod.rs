@@ -41,7 +41,10 @@ use crate::keys::KeyPress;
 pub(crate) static ROWS: &[CommandRow] = &[
     // The blocks (blocks_panel.rs, docs/adr/0144).
     command_row!("block.panel", |app, _id| app.show_blocks_panel()),
-    command_row!("block.purge", |app, _id| app.purge_blocks()),
+    command_row!("block.purge", |app, _id| app.purge_blocks()).enabled(|app, _id| {
+        let doc = app.document.as_ref().map(|doc| &doc.model);
+        doc.is_some_and(|d| !d.blocks().is_empty())
+    }),
 ];
 
 /// The window as the shell knows it (dialogs.rs).

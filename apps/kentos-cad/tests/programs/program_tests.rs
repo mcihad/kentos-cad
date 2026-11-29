@@ -38,9 +38,9 @@ fn every_running_command_has_a_handler() {
     );
 }
 
-/// A command has its row or its family, never both (the shell's command_rows.rs): no family answers a row's id, so
-/// the rows are looked up first and need no order among themselves or with the families. Every module's parts are
-/// registered here, so the modules' family is whole.
+/// A command has its row or its family, never both (the shell's command_rows.rs): no family answers a row's id or
+/// says anything of its state, so the rows are looked up first and need no order among themselves or with the
+/// families. Every module's parts are registered here, so the modules' family is whole.
 #[test]
 fn no_family_answers_a_command_that_has_a_row() {
     let mut both = Vec::new();
@@ -52,7 +52,15 @@ fn no_family_answers_a_command_that_has_a_row() {
                 App::boot(None).0
             };
             for family in crate::command_rows::families() {
-                if (family.run)(&mut app, row.id).is_some() {
+                // Its state is the row's to say as well: whether it can run, whether it is on, why it is off.
+                let says = family
+                    .enabled
+                    .is_some_and(|asks| asks(&app, row.id).is_some())
+                    || family
+                        .checked
+                        .is_some_and(|asks| asks(&app, row.id).is_some())
+                    || family.why.is_some_and(|why| why(&app, row.id).is_some());
+                if says || (family.run)(&mut app, row.id).is_some() {
                     both.push((row.id, family.name));
                 }
             }

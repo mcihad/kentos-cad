@@ -407,7 +407,7 @@ düzenlenir.
     düzenleyici), Ölçü stilleri, sayı taşıyan iki kol, iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
     `Module`. Modül pencereleri de aynı arayüze geçince `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar.
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
-- [~] **BK-32** (C3) Komut tablosu: `(kimlik, işleyici, açık mı, işaretli mi)`; `App::run`'ın zinciri ve 328 kolu
+- [x] **BK-32** (C3) Komut tablosu: `(kimlik, işleyici, açık mı, işaretli mi)`; `App::run`'ın zinciri ve 328 kolu
   tabloya döner.
   - [x] Sessiz düşen kol kalmadı (ADR 9401 §13): on bir özelliğin dağıtıcısı kolu olmayan komutu `_ => {}` ile
     geçiriyordu; şimdi “işleyicisi eksik” der (`App::no_handler`). Programların sınaması çalışan 1 030 komutu çizimsiz
@@ -428,7 +428,10 @@ düzenlenir.
     - [x] Üçüncü öbek: kabuğun 69 kolu betikle, kalan 31 kol elle: korumalı iki çift tek satır oldu (Kaydet: bulut
       projesi sunucuya; Esc: iptal edilecek iş yoksa tam ekrandan çıkar), kimliği kuralla bulunanlar aile oldu
       (proje türleri, seçim filtresinin türleri, grafik türleri, yazı araçları, kılavuz araçları, tipli katmanlar).
-  - [ ] `checked` ve `available`'daki 46 + 36 metin kolu satırın yanına (açık mı, işaretli mi).
+  - [x] Komutun durumu satırın yanında: `checked`, `available` ve `why_disabled`'daki 52 + 44 + 10 kol satırların
+    `.checked(…)`, `.enabled(…)`, `.why(…)` eklerine ve ailelerin aynı adlı alanlarına taşındı; üç işlev birkaç
+    satırdır. Eski eşleşmelerle yenisi, silinmeden önce kataloğun 1 039 komutu için on iki program durumunda
+    karşılaştırıldı: fark yok. `shell/app/commands.rs` 309 satır (BK-32'den önce 1 087).
 - [x] **BK-33** (C4) İleti sonrası kancalar açık bir listede; altı `*_wanted` alanı tek kuyruk.
   - [x] Tek kuyruk (`shell/asked.rs`, `App::asked`): aracın güncellemeden sonra yapılmasını istediği altı iş (metin
     dosyası, resim dosyası, raster değerleri, nokta bulutu sorgusu, ağ sorusu, komut) `Ask`'ın altı koludur; her kanca

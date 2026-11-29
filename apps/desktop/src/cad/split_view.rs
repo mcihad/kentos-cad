@@ -45,11 +45,17 @@ use crate::viewport::{Event as ViewEvent, Viewport};
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
     // Görünümü böl (split_view.rs, docs/adr/0285 §3).
-    command_row!("view.split", |app, _id| app.toggle_split()),
+    command_row!("view.split", |app, _id| app.toggle_split()).checked(|app, _id| app.split.is_some()),
     // Görünümleri bağla, Kaydırmalı karşılaştır (split_view.rs, docs/adr/0523).
-    command_row!("view.splitLink", |app, _id| app.toggle_split_link()),
+    command_row!("view.splitLink", |app, _id| app.toggle_split_link()).checked(|app, _id| app
+                .split
+                .as_ref()
+                .is_some_and(|s| s.link != kentos_geometry_core::tools::view_link::Link::Off)),
     command_row!("view.splitAdd", |app, _id| app.add_view()),
-    command_row!("view.swipe", |app, _id| app.toggle_swipe()),
+    command_row!("view.swipe", |app, _id| app.toggle_swipe()).checked(|app, _id| app.split.as_ref().is_some_and(|s| s.swipe.is_some())).enabled(|app, _id| app.split.as_ref().is_none_or(|s| s.others.len() <= 1)).why(|app, _id| if !app.available("view.swipe") { Some(
+                "Kaydırmalı karşılaştırma için iki görünüm kullanın: fazla görünümleri üstlerindeki × ile kapatın."
+                    .to_owned(),
+            ) } else { None }),
 ];
 
 /// The time a view shows (docs/adr/0576 §1): the time slider's window, or a moment of its own: the slider's grid

@@ -45,28 +45,37 @@ pub(crate) static ROWS: &[CommandRow] = &[
         .start_tool(kentos_interaction::coordinate::ID)),
     command_row!("draft.lock.parallel", |app, _id| {
         app.with_tool(|s, cx| s.pick_lock_edge(kentos_interaction::LockPick::Parallel, cx));
-    }),
+    })
+    .enabled(|app, _id| app.session.lock_reference().is_some()),
     command_row!("draft.lock.perpendicular", |app, _id| {
         app.with_tool(|s, cx| s.pick_lock_edge(kentos_interaction::LockPick::Perpendicular, cx));
-    }),
+    })
+    .enabled(|app, _id| app.session.lock_reference().is_some()),
     command_row!("draft.lock.reference", |app, _id| {
         app.with_tool(|s, cx| s.ask_reference(cx));
-    }),
+    })
+    .enabled(|app, _id| app.session.takes_points()),
     // Geçici izleme noktası (docs/adr/0270 §3).
     command_row!("draft.trackPoint", |app, _id| {
         app.with_tool(|s, cx| s.ask_track_point(cx));
-    }),
+    })
+    .enabled(|app, _id| app.session.takes_points()),
     command_row!("draft.lock.construction", |app, _id| {
         let on = !app.session.construction();
         app.with_tool(|s, cx| s.set_construction(on, cx));
-    }),
+    })
+    .checked(|app, _id| app.session.construction())
+    .enabled(|app, _id| app.session.takes_points()),
     command_row!("draft.lock.keep", |app, _id| {
         let keep = !app.locks.keep;
         app.with_tool(|s, cx| s.keep_locks(keep, cx));
-    }),
+    })
+    .checked(|app, _id| app.locks.keep)
+    .enabled(|app, _id| app.session.lock_reference().is_some()),
     command_row!("draft.lock.clear", |app, _id| {
         app.with_tool(|s, cx| s.clear_locks(cx));
-    }),
+    })
+    .enabled(|app, _id| app.session.lock_reference().is_some() && app.locks.any()),
     // Selecting (docs/adr/0029): the pointer selects while no command runs.
     command_row!("tool.select", |app, _id| app.leave_tool()),
     command_row!("address.reverse", |app, _id| app

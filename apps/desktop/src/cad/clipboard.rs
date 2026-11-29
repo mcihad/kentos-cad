@@ -28,7 +28,14 @@ pub const COMMANDS: &[&str] = &[
 ];
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
 pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
-    crate::command_rows::all(COMMANDS, |app, id| app.clipboard_command(id));
+    crate::command_rows::all_saying(
+        COMMANDS,
+        |app, id| app.clipboard_command(id),
+        crate::command_rows::ListSays {
+            enabled: crate::command_rows::Says::Is(|app, id| app.clipboard_available(id)),
+            ..crate::command_rows::ListSays::NOTHING
+        },
+    );
 
 impl App {
     /// Runs one of [`COMMANDS`].

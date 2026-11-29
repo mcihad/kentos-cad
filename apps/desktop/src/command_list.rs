@@ -156,103 +156,136 @@ pub(crate) static ROWS: &[&[CommandRow]] = &[
 
 pub(crate) static FAMILIES: &[Family] = &[
     // Düzenleme: the data layers' edit session (edit_commands.rs, docs/adr/9301).
-    Family {
-        name: "edit session",
-        run: |app, id| app.edit_command(id),
-    },
+    Family::new("edit session", |app, id| app.edit_command(id))
+    .checked(|app, id| app.edit_checked(id))
+    .enabled(|app, id| app.edit_available(id))
+    .why(|app, id| {
+        crate::edit_commands::COMMANDS
+            .contains(&id)
+            .then(|| app.edit_why(id))
+            .flatten()
+    }),
     // A tool of the session by its name.
-    Family {
-        name: "tools",
-        run: |app, id| {
-            let tool = id.strip_prefix("tool.")?;
-            Session::tools()
-                .contains(&tool)
-                .then(|| app.start_tool(tool))
-        },
-    },
+    Family::new("tools", |app, id| {
+        let tool = id.strip_prefix("tool.")?;
+        Session::tools()
+            .contains(&tool)
+            .then(|| app.start_tool(tool))
+    }),
     // A module's own commands (docs/adr/9199 §3.3): its parts run them.
-    Family {
-        name: "modules",
-        run: |app, id| {
-            crate::module_parts::all()
-                .iter()
-                .find_map(|parts| parts.command(app, id))
-        },
-    },
+    Family::new("modules", |app, id| {
+        crate::module_parts::all()
+            .iter()
+            .find_map(|parts| parts.command(app, id))
+    })
+    .checked(|app, id| {
+        crate::module_parts::all()
+            .iter()
+            .find_map(|parts| parts.checked(app, id))
+    })
+    .enabled(|app, id| {
+        crate::module_parts::all()
+            .iter()
+            .find_map(|parts| parts.enabled(app, id))
+    }),
     // The sheet designer's work from Komut ara and the command line (sheets/commands.rs).
-    Family {
-        name: "sheet designer",
-        run: |app, id| app.sheet_command(id),
-    },
-    Family {
-        name: "cloud",
-        run: |app, id| id.starts_with("cloud.").then(|| app.cloud_command(id)),
-    },
+    Family::new("sheet designer", |app, id| app.sheet_command(id))
+    .checked(|app, id| app.sheet_checked(id))
+    .enabled(|app, id| app.sheet_available(id))
+    .why(|app, id| {
+        crate::sheets::COMMANDS
+            .contains(&id)
+            .then(|| app.sheet_why(id))
+            .flatten()
+    }),
+    Family::new("cloud", |app, id| {
+        id.starts_with("cloud.").then(|| app.cloud_command(id))
+    })
+    .enabled(|app, id| id.starts_with("cloud.").then(|| app.cloud_available(id)))
+    .why(|app, id| id.starts_with("cloud.").then(|| app.cloud_why(id)).flatten()),
     // A ready basemap (services/basemaps.rs, docs/adr/0208 §14).
-    Family {
-        name: "basemaps",
-        run: |app, id| {
-            (id.starts_with("basemap.") && id != "basemap.remove").then(|| app.basemap_command(id))
-        },
-    },
-    Family {
-        name: "processing",
-        run: |app, id| crate::processing::answers(id).then(|| app.processing_command(id)),
-    },
+    Family::new("basemaps", |app, id| {
+        (id.starts_with("basemap.") && id != "basemap.remove").then(|| app.basemap_command(id))
+    }),
+    Family::new("processing", |app, id| {
+        crate::processing::answers(id).then(|| app.processing_command(id))
+    }),
     // The snap kinds one by one and Çizilmekte olan nesneye (snap_menu.rs, docs/adr/0163 §6).
-    Family {
-        name: "snap settings",
-        run: |app, id| app.toggle_snap_setting(id).then(Task::none),
-    },
+    Family::new("snap settings", |app, id| {
+        app.toggle_snap_setting(id).then(Task::none)
+    })
+    .checked(|app, id| crate::snap_menu::setting(id).map(|key| app.settings.bool(key))),
     // The project's kind (modes.rs): the kinds are the catalog's.
-    Family {
-        name: "work modes",
-        run: |app, id| {
-            id.starts_with("workspace.").then(|| {
-                app.choose_mode(id);
-                Task::none()
-            })
-        },
-    },
+    Family::new("work modes", |app, id| {
+        id.starts_with("workspace.").then(|| {
+            app.choose_mode(id);
+            Task::none()
+        })
+    })
+    .checked(|app, id| {
+        id.starts_with("workspace.")
+            .then(|| crate::catalog::mode_command(app.work_mode()) == id)
+    })
+    // A project keeps its type (docs/adr/0622 §1): only one not asked its type yet takes one.
+    .enabled(|app, id| {
+        id.starts_with("workspace.").then(|| {
+            app.document
+                .as_ref()
+                .is_some_and(|d| d.model.settings().project_type().is_none())
+        })
+    })
+    .why(|app, id| {
+        (id.starts_with("workspace.") && !app.available(id)).then(|| {
+            "Proje türü projeyle başlar ve değişmez; CAD ile CBS arasında geçiş ileride dönüştürmeyle olacak."
+                .to_owned()
+        })
+    }),
     // Seçim filtresi's kinds, one command each (selection_commands.rs).
-    Family {
-        name: "selection kinds",
-        run: |app, id| {
-            let kind = id.strip_prefix("edit.selectFilter.")?;
-            app.toggle_select_kind(kind);
-            Some(Task::none())
-        },
-    },
+    Family::new("selection kinds", |app, id| {
+        let kind = id.strip_prefix("edit.selectFilter.")?;
+        app.toggle_select_kind(kind);
+        Some(Task::none())
+    })
+    .checked(|app, id| {
+        id.strip_prefix("edit.selectFilter.")
+            .map(|kind| app.select_kind_checked(kind))
+    }),
     // Grafik's kinds, one command each (charts/).
-    Family {
-        name: "charts",
-        run: |app, id| {
-            id.starts_with("chart.").then(|| {
-                if let Some(kind) = crate::charts::KINDS.iter().find(|k| k.command == id) {
-                    app.open_chart(None, Some(kind.kind), None);
-                }
-                Task::none()
-            })
-        },
-    },
+    Family::new("charts", |app, id| {
+        id.starts_with("chart.").then(|| {
+            if let Some(kind) = crate::charts::KINDS.iter().find(|k| k.command == id) {
+                app.open_chart(None, Some(kind.kind), None);
+            }
+            Task::none()
+        })
+    }),
     // Alanlar and the text commands (text_tools.rs, docs/adr/0325 §4).
-    Family {
-        name: "text tools",
-        run: |app, id| app.text_tools_run(id).then(Task::none),
-    },
+    Family::new("text tools", |app, id| {
+        app.text_tools_run(id).then(Task::none)
+    }),
     // Çok kollu kılavuz (leader_tools.rs, docs/adr/0326 §5).
-    Family {
-        name: "leader tools",
-        run: |app, id| app.leader_tools_run(id).then(Task::none),
-    },
+    Family::new("leader tools", |app, id| {
+        app.leader_tools_run(id).then(Task::none)
+    }),
     // A typed layer (layer_types.rs, docs/adr/0622 §5).
-    Family {
-        name: "typed layers",
-        run: |app, id| app.typed_layer_command(id).then(Task::none),
-    },
+    Family::new("typed layers", |app, id| {
+        app.typed_layer_command(id).then(Task::none)
+    })
+    .enabled(|app, id| {
+        crate::layer_types::NEW_TYPED
+            .iter()
+            .any(|(command, _)| *command == id)
+            .then(|| app.tree_locked().is_none())
+    })
+    .why(|app, id| {
+        crate::layer_types::NEW_TYPED
+            .iter()
+            .any(|(command, _)| *command == id)
+            .then(|| app.tree_locked().map(str::to_owned))
+            .flatten()
+    }),
     // A window that is a `DialogWindow` names its own command (dialogs.rs).
-    Family {
-        name: "windows",
-        run: |app, id| crate::dialogs::by_command(id).map(|window| window.open(app)),
-    },
+    Family::new("windows", |app, id| {
+        crate::dialogs::by_command(id).map(|window| window.open(app))
+    }),
 ];

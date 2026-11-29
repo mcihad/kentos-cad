@@ -36,16 +36,57 @@ use crate::command_rows::{CommandRow, command_row};
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
     // Zaman and Senaryo (temporal/, docs/adr/0210 §10).
-    command_row!("time.slider", |app, _id| app.time_toggle()),
+    command_row!("time.slider", |app, _id| app.time_toggle())
+        .checked(|app, _id| app.gis.time.slider.open),
     command_row!("time.compare", |app, _id| app.open_time_compare()),
     command_row!("scenario.show", |app, _id| {
         if let Some(id) = app.scenario_at_hand() {
             app.show_scenario(&id);
         }
+    })
+    .enabled(|app, _id| app.has_scenarios())
+    .why(|app, _id| {
+        if !app.has_scenarios() {
+            {
+                Some("Projede senaryo yok; önce Senaryo oluştur ile bir senaryo yapın.".to_owned())
+            }
+        } else {
+            None
+        }
     }),
-    command_row!("scenario.base", |app, _id| app.show_base()),
+    command_row!("scenario.base", |app, _id| app.show_base())
+        .checked(|app, _id| {
+            app.has_scenarios()
+                && app.document.as_ref().is_some_and(|d| {
+                    crate::temporal::shown_scenario(d.model.layers())
+                        == crate::temporal::Shown::Base
+                })
+        })
+        .enabled(|app, _id| app.has_scenarios())
+        .why(|app, _id| {
+            if !app.has_scenarios() {
+                {
+                    Some(
+                        "Projede senaryo yok; önce Senaryo oluştur ile bir senaryo yapın."
+                            .to_owned(),
+                    )
+                }
+            } else {
+                None
+            }
+        }),
     command_row!("scenario.compare", |app, _id| app
-        .open_scenario_compare(None)),
+        .open_scenario_compare(None))
+    .enabled(|app, _id| app.has_scenarios())
+    .why(|app, _id| {
+        if !app.has_scenarios() {
+            {
+                Some("Projede senaryo yok; önce Senaryo oluştur ile bir senaryo yapın.".to_owned())
+            }
+        } else {
+            None
+        }
+    }),
 ];
 
 /// The speeds of playback, in steps a second.

@@ -15,7 +15,10 @@ pub(crate) const COMMAND: &str = "edit.browseScene";
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[crate::command_rows::CommandRow] =
-    &[crate::command_rows::command_row!(COMMAND, |app, _id| app.toggle_scene_browse())];
+    &[
+        crate::command_rows::command_row!(COMMAND, |app, _id| app.toggle_scene_browse())
+            .enabled(|app, _id| app.can_browse_scene()),
+    ];
 const REVEAL_MARGIN: f64 = 48.0;
 
 #[derive(PartialEq, Eq)]

@@ -18,10 +18,22 @@ use crate::style::layer_style::{Event as LayerEvent, SetAt};
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
-    command_row!("style.assign", |app, _id| app.pick_for_selection()),
+    command_row!("style.assign", |app, _id| app.pick_for_selection()).enabled(|app, _id| {
+        let doc = app.document.as_ref().map(|doc| &doc.model);
+        doc.is_some() && !app.selection.is_empty()
+    }),
     command_row!("style.clearSymbol", |app, _id| {
         let said = app.assign_symbol(None);
         app.output(said);
+    })
+    .enabled(|app, _id| {
+        let doc = app.document.as_ref().map(|doc| &doc.model);
+        doc.is_some_and(|d| {
+            app.selection
+                .ids()
+                .iter()
+                .any(|&s| d.get(s).is_some_and(|e| e.base().symbol.is_some()))
+        })
     }),
 ];
 

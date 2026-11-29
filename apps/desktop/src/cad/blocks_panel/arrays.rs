@@ -32,8 +32,12 @@ use std::{
 };
 
 /// The commands this file runs (command_rows.rs).
-pub(crate) static ROWS: &[CommandRow] =
-    &[command_row!("array.find", |app, _id| app.open_array_find())];
+pub(crate) static ROWS: &[CommandRow] = &[command_row!("array.find", |app, _id| app
+    .open_array_find())
+.enabled(|app, _id| {
+    let doc = app.document.as_ref().map(|doc| &doc.model);
+    doc.is_some() && !app.session.is_running()
+})];
 
 pub(crate) const TITLE: &str = "Dizi örüntülerini bul";
 static NEXT: AtomicU64 = AtomicU64::new(1);

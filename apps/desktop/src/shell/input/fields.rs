@@ -8,15 +8,20 @@ use crate::command_rows::{CommandRow, command_row};
 pub(crate) static ROWS: &[CommandRow] = &[
     // The digitizing locks (docs/adr/0166 §6), on the running command.
     command_row!("draft.lock.length", |app, _id| app
-        .ask_lock(kentos_interaction::LockAsk::Length)),
+        .ask_lock(kentos_interaction::LockAsk::Length))
+    .enabled(|app, _id| app.session.lock_reference().is_some()),
     command_row!("draft.lock.angle", |app, _id| app
-        .ask_lock(kentos_interaction::LockAsk::Angle)),
+        .ask_lock(kentos_interaction::LockAsk::Angle))
+    .enabled(|app, _id| app.session.lock_reference().is_some()),
     command_row!("draft.lock.deflection", |app, _id| app
-        .ask_lock(kentos_interaction::LockAsk::Deflection)),
+        .ask_lock(kentos_interaction::LockAsk::Deflection))
+    .enabled(|app, _id| app.session.lock_reference().is_some() && app.session.travel().is_some()),
     command_row!("draft.lock.east", |app, _id| app
-        .ask_lock(kentos_interaction::LockAsk::East)),
+        .ask_lock(kentos_interaction::LockAsk::East))
+    .enabled(|app, _id| app.session.lock_reference().is_some()),
     command_row!("draft.lock.north", |app, _id| app
-        .ask_lock(kentos_interaction::LockAsk::North)),
+        .ask_lock(kentos_interaction::LockAsk::North))
+    .enabled(|app, _id| app.session.lock_reference().is_some()),
 ];
 
 impl App {
