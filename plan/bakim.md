@@ -612,7 +612,11 @@ düzenlenir.
     değişimi) ona bağlandı; çıktıları bayt bayt aynıydı. Sınama RFC 4648 §10'un vektörleri. Yabancı dosya okuyan
     gevşek çözücüler (SVG'deki resim: URL-güvenli ve dolgusuz; NCZ: bozukta boş; stil değişimi ve ifade dili:
     dolgusuz) bilerek ayrı kalır.
-  - [ ] CRC-32 (kodda kopya bulunmadı), bayt okuyucu; PostGIS'in eski sürücüsü.
+  - [x] CRC-32: iki kopya vardı (ZIP ve PNG); PNG'ninki tabloyu her parçada yeniden kuruyordu. Tek CRC `kentos-zip`'te,
+    parçalı biçimiyle (`crc32_parts`); PNG onu kullanır, `IEND`'in belirtimdeki CRC'si (0xAE426082) sınanır.
+  - Bayt okuyucuları birleştirilmedi, gerekçesiyle: her biçimin imleci kendi hata türünü (`Option`, `String`, `Fault`,
+    kendi `R`'si) ve kendi bayt sırası kuralını taşır; ortak bir imleç her birine hata eşlemesi ister, kazancı küçüktür.
+  - [ ] PostGIS'in eski sürücüsü (`native/postgis`) yenisinin (`native/data-postgis`) arkasına.
 - [ ] **BK-53** (F4) Grafik paleti ve yazı boyu tema jetonu; komut sonucu tek yardımcı; kullanılmayan yedi kit
   bileşeni için sahibin kararı. MCP sınamalarının ortak `call` yardımcısı (133 kopya).
 - [~] **BK-54** (F5) Sınır hatalarına tür, önce dosya biçimleri; eksik üç kod tabloya.

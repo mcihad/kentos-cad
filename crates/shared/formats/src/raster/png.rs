@@ -350,34 +350,12 @@ pub fn sample_of(p: &Png) -> RasterSample {
     p.samples.kind()
 }
 
-/// The CRC-32 of a PNG chunk (the type and the data).
-fn crc32(parts: &[&[u8]]) -> u32 {
-    let mut table = [0u32; 256];
-    for (n, slot) in table.iter_mut().enumerate() {
-        let mut c = n as u32;
-        for _ in 0..8 {
-            c = if c & 1 == 1 {
-                0xEDB8_8320 ^ (c >> 1)
-            } else {
-                c >> 1
-            };
-        }
-        *slot = c;
-    }
-    let mut crc = 0xFFFF_FFFFu32;
-    for part in parts {
-        for &b in *part {
-            crc = table[((crc ^ u32::from(b)) & 0xFF) as usize] ^ (crc >> 8);
-        }
-    }
-    crc ^ 0xFFFF_FFFF
-}
-
 fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
     out.extend_from_slice(&(data.len() as u32).to_be_bytes());
     out.extend_from_slice(kind);
     out.extend_from_slice(data);
-    out.extend_from_slice(&crc32(&[kind, data]).to_be_bytes());
+    // A chunk's CRC-32 covers its type and its data.
+    out.extend_from_slice(&crate::zip::crc32_parts(&[kind, data]).to_be_bytes());
 }
 
 /// A PNG of 8-bit samples (docs/adr/0556): `bands` 1 is grey, 2 grey with alpha, 3 RGB, 4 RGBA; `samples` are the
@@ -496,6 +474,6 @@ mod tests {
 
     #[test]
     fn the_crc_of_an_empty_iend_is_the_known_one() {
-        assert_eq!(crc32(&[b"IEND"]), 0xAE42_6082);
+        assert_eq!(crate::zip::crc32_parts(&[b"IEND"]), 0xAE42_6082);
     }
 }

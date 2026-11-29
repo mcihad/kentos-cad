@@ -352,6 +352,12 @@ pub fn layout_problem(bytes: &[u8], listed: &[Listed]) -> Option<String> {
 
 /// CRC-32 (IEEE 802.3, the zip format's), bit by bit over a table built once.
 pub fn crc32(data: &[u8]) -> u32 {
+    crc32_parts(&[data])
+}
+
+/// CRC-32 of the parts one after another, as of their bytes joined (a PNG chunk: its type, then its data); the one
+/// CRC-32 of the formats (plan/bakim.md BK-52).
+pub fn crc32_parts(parts: &[&[u8]]) -> u32 {
     const fn table() -> [u32; 256] {
         let mut t = [0u32; 256];
         let mut i = 0;
@@ -372,9 +378,10 @@ pub fn crc32(data: &[u8]) -> u32 {
         t
     }
     const TABLE: [u32; 256] = table();
-    !data
-        .iter()
-        .fold(!0u32, |c, &b| TABLE[usize::from((c as u8) ^ b)] ^ (c >> 8))
+    !parts.iter().fold(!0u32, |c, part| {
+        part.iter()
+            .fold(c, |c, &b| TABLE[usize::from((c as u8) ^ b)] ^ (c >> 8))
+    })
 }
 
 /// How an entry is packed.
