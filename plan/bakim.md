@@ -472,8 +472,21 @@ düzenlenir.
 
 ### Aşama 4 — Dev işlevler ve dosyalar
 
-- [ ] **BK-40** (D3) 800 satırı geçen 25 işlev doğal dikişlerinden bölünür, sonra tabandaki dosyalar. Sıra: `kcad`,
+- [~] **BK-40** (D3) 800 satırı geçen 25 işlev doğal dikişlerinden bölünür, sonra tabandaki dosyalar. Sıra: `kcad`,
   `properties/commit.rs`, `forms/designer`, `ifc/arch.rs`, `regulation_audit.rs`, arayüz kiti.
+  - Ölçüm (29 Kasım 2026; metinleri, çok satırlı ve ham metinleri, karakterleri ve yorumları ayıklayan tarayıcıyla;
+    sınama dosyaları ve dosya içi sınama modülleri dışında 56 439 işlev): 800 satırı geçen **16** işlev kaldı. Planın
+    25'inden dokuzu Aşama 2 ve 3'te kalktı (kataloğun üç işlevi, `App::run`, `update`…).
+  - [x] `cad/properties/commit.rs::commit` 1 640 → 665 satır: yapının hücreleri (açıklık, mahal, döşeme, giydirme
+    cephe, duvar: `element`, 543 satır; mimari alanlar: `arch_field`, 517 satır) `commit_building.rs`'e ayrıldı.
+    Kollar olduğu gibi taşındı (76 `return` `Some(…)` oldu); yapıya ait olmayan alan “yok” verir, `commit` sürer.
+  - [ ] Kalan 15: `kcad` (`schema_of` 2 174, `columns/unpack::geometry` 1 601, `decode/objects::object` 1 459,
+    `encode/objects::object` 1 345, `columns/pack::geometry` 1 242), `ifc/arch.rs::building` 2 051,
+    `forms/designer/step.rs::forms_step` 1 616, `map_survey_edit.rs::check` 1 338,
+    `properties/rows/entity.rs::entity_sections` 1 236, `regulation_audit.rs::findings` 1 178,
+    `server/application/changes.rs::commit_in` 980, `domain/casework.rs::lay_casework` 895,
+    `forms/designer_view/inspector.rs::forms_inspector` 888, `properties/rows/arch.rs::rows` 847,
+    `ui/icon/draw.rs::draw` 809.
 
 ### Aşama 5 — Ortak alt düzey yardımcılar
 

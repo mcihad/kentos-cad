@@ -821,6 +821,7 @@ fn map_work_section(doc: &Document, slot: Slot) -> Option<rows::Section> {
 mod panel;
 
 mod commit;
+mod commit_building;
 use crate::command_rows::{CommandRow, command_row};
 use commit::*;
 

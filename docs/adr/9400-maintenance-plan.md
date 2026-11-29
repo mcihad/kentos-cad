@@ -447,6 +447,19 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     arındırılmasını (BK-87) söyler. İki iş ayrı commit'lenecekken, hazırlanan ilk commit geri çevrilince (hazırlanmamış
     değişiklik kalmıştı) ikincisi ikisini birden aldı ve itildi. İçerik doğrulandığı gibidir; geçmiş, sahibe sorulmadan
     yeniden yazılmaz, o yüzden düzeltme bu kayıttır.
+- **BK-40, ilk adım (29 Kasım 2026): dev işlevler.** Ölçüm yeniden yapıldı. İşlev boyu, metinleri (çok satırlı ve ham
+  olanlar dahil), karakterleri ve yorumları ayıklayan bir tarayıcıyla sayılır; ilk hızlı sayım çok satırlı metinlerde
+  ayraçları yanlış eşliyordu (yeni ayrılan iki işlevi hiç görmedi), o yüzden atıldı. Sınama dosyaları ve dosya içi
+  sınama modülleri dışında 56 439 işlevden 800 satırı geçen 16'ydı; planın 25'inden dokuzu Aşama 2 ve 3'te kalkmıştı.
+  - **Öznitelikler'in hücre yazımı.** `cad/properties/commit.rs::commit` 1 640 satırdı: bir hücrenin metnini çizime
+    yazan tek işlev, alan türüne göre 35 kollu bir eşleşme. Yapının hücreleri ardışık 975 satırdı ve ayrı dosyaya
+    (`commit_building.rs`) iki işlev olarak taşındı: `element` (açıklık, mahal, döşeme, giydirme cephe, duvar; 543
+    satır) ve `arch_field` (mimari alanlar, işaret ve etiketler; 517 satır). Kollar metniyle taşındı; 76 `return`
+    `Some(…)` oldu, yapıya ait olmayan alan “yok” verir ve `commit` sürer (665 satır). Uzunluk okuyan kapanış ortak
+    işlev oldu (`length_in`). Kollar ayrı alan türleri olduğu için sıra değişmedi.
+  - **Sınama.** Çalışma alanı derlenir; masaüstünün tamamı (2 621), dört modül paketi (Mimari 211) ve programların
+    sınamaları yeşil.
+  - **Kalan 15 işlev** planda adlarıyla yazılıdır.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık
