@@ -23,9 +23,16 @@ use kentos_ui::widget::ribbon::{Group, fit};
 
 use crate::app::{App, Message};
 use crate::catalog::{Item, Panel as RibbonPanel, Standing, Tab, catalog};
+use crate::command_rows::{CommandRow, command_row};
 use crate::keys::KeyPress;
 use crate::keytips::{Level, Step, assign_key_tips, first_level_tips, key_tip_step};
 use crate::ribbon_plan::texts;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Şerit harf ipuçları (F6; Alt tapped alone too, ribbon_keys.rs).
+    command_row!("view.keyTips", |app, _id| app.toggle_key_tips()),
+];
 
 /// What a key tip is on.
 #[derive(Clone, Debug, PartialEq, Eq)]

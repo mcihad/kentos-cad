@@ -2,6 +2,22 @@
 //! locks and their settings, a field or a line submitted, a prompt's options, a method and a shortcut.
 
 use super::*;
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // The digitizing locks (docs/adr/0166 §6), on the running command.
+    command_row!("draft.lock.length", |app, _id| app
+        .ask_lock(kentos_interaction::LockAsk::Length)),
+    command_row!("draft.lock.angle", |app, _id| app
+        .ask_lock(kentos_interaction::LockAsk::Angle)),
+    command_row!("draft.lock.deflection", |app, _id| app
+        .ask_lock(kentos_interaction::LockAsk::Deflection)),
+    command_row!("draft.lock.east", |app, _id| app
+        .ask_lock(kentos_interaction::LockAsk::East)),
+    command_row!("draft.lock.north", |app, _id| app
+        .ask_lock(kentos_interaction::LockAsk::North)),
+];
 
 impl App {
     /// Where the value field opens: beside the pointer, when it is on the

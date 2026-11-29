@@ -10,6 +10,18 @@ use kentos_interaction::selectable;
 use kentos_native_application::entities_select::Selected;
 
 use crate::app::App;
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // A data layer's rows chosen in its table go too (docs/adr/9170): Seçimi kaldır clears every selection.
+    command_row!("edit.deselect", |app, _id| {
+        app.selection.clear();
+        app.gis.features.data.clear_selection();
+    }),
+    command_row!("edit.selectAll", |app, _id| app.select_all()),
+    command_row!("edit.invertSelection", |app, _id| app.invert_selection()),
+];
 
 /// Seçime yakınlaştır's margin, logical pixels (the web's `camera.fit(b, 96)`).
 const SELECTION_PADDING: f64 = 96.0;

@@ -10,7 +10,15 @@ use kentos_ui::widget::Dialog as Frame;
 use kentos_ui::widget::tree_view::{Check, check_box};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // GIS-050: the layers asked at once when none is chosen.
+    command_row!("draft.overlap.layers", |app, _id| app
+        .choose_overlap_layers()),
+];
 
 /// The window as the shell knows it (dialogs.rs).
 pub static OVERLAP_LAYERS: crate::dialogs::Plain =

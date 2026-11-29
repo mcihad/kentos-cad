@@ -9,10 +9,15 @@ use kentos_commands::{ImportReport, ReportItem, ReportSeverity};
 use kentos_ui::widget::Dialog as Frame;
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::road_dialog::{Col, col, num, sheet_chosen};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("file.openReport", |app, _id| app.show_open_report())];
 
 pub const TITLE: &str = "Açılış raporu";
 const CLOSE: &str = "Kapat";

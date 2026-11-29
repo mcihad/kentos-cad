@@ -35,6 +35,17 @@ pub const COMMANDS: [&str; 3] = ["view.previous", "view.next", "view.extentCheck
 /// Their rows: this file's dispatcher takes each (command_rows.rs).
 pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
     crate::command_rows::all(&COMMANDS, |app, id| app.navigation_command(id));
+/// The zooms keep the view they leave (docs/adr/0141).
+pub(crate) static ZOOM_ROWS: &[crate::command_rows::CommandRow] = &[
+    crate::command_rows::command_row!("view.zoomIn", |app, _id| app
+        .navigating(crate::app::App::zoom_in)),
+    crate::command_rows::command_row!("view.zoomOut", |app, _id| app
+        .navigating(crate::app::App::zoom_out)),
+    crate::command_rows::command_row!("view.zoomExtents", |app, _id| app
+        .navigating(crate::app::App::zoom_extents)),
+    crate::command_rows::command_row!("view.zoomSelection", |app, _id| app
+        .navigating(crate::app::App::zoom_selection)),
+];
 
 /// The monotonic time the wheel's passes are told by: since the first ask.
 fn clock() -> Duration {

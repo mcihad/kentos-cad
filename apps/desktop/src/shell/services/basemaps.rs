@@ -13,6 +13,13 @@ use kentos_native_application::{ExecutionContext, layers_service};
 use kentos_services::presets::{self, Preset};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Harita servisleri (services/, docs/adr/0208 §14).
+    command_row!("basemap.remove", |app, _id| app.remove_basemap()),
+];
 
 /// The ready basemap at the bottom of the tree: the last top-level node, when a preset draws it.
 pub fn bottom_basemap(nodes: &[LayerNode]) -> Option<&LayerNode> {

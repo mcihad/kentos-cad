@@ -8,11 +8,18 @@
 //! every sheet and in every file name.
 use super::{Event as Exchange, Window, message};
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use iced::widget::{button, column, container, row};
 use iced::{Center, Element, Fill, Task};
 use kentos_sheet::permit::{self, Phase};
 use kentos_ui::widget::{Choice, Dialog, Select};
 use kentos_ui::{label, style};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Ruhsat takımı (docs/adr/8037): the particulars, the set and its publication.
+    command_row!("arch.permitSet", |app, _id| app.permit_set_open()),
+];
 
 /// One particular in the window.
 #[derive(Clone, Debug)]

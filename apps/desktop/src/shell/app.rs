@@ -1275,7 +1275,7 @@ mod start;
 mod update;
 
 #[path = "app/settings.rs"]
-mod settings;
+pub(crate) mod settings;
 
 #[path = "app/commands.rs"]
-mod commands;
+pub(crate) mod commands;

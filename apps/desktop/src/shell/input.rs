@@ -34,8 +34,48 @@ use kentos_render_wgpu::Camera;
 use crate::app::{App, COMMAND_INPUT, Message};
 use crate::asked::Ask;
 use crate::catalog::{Standing, catalog};
+use crate::command_rows::{CommandRow, command_row};
 use crate::keys::{self, KeyPress};
 use crate::viewport;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Koordinat oku: a tool that reads the clicked point into the log (docs/adr/0140).
+    command_row!("crs.query", |app, _id| app
+        .start_tool(kentos_interaction::coordinate::ID)),
+    command_row!("draft.lock.parallel", |app, _id| {
+        app.with_tool(|s, cx| s.pick_lock_edge(kentos_interaction::LockPick::Parallel, cx));
+    }),
+    command_row!("draft.lock.perpendicular", |app, _id| {
+        app.with_tool(|s, cx| s.pick_lock_edge(kentos_interaction::LockPick::Perpendicular, cx));
+    }),
+    command_row!("draft.lock.reference", |app, _id| {
+        app.with_tool(|s, cx| s.ask_reference(cx));
+    }),
+    // Geçici izleme noktası (docs/adr/0270 §3).
+    command_row!("draft.trackPoint", |app, _id| {
+        app.with_tool(|s, cx| s.ask_track_point(cx));
+    }),
+    command_row!("draft.lock.construction", |app, _id| {
+        let on = !app.session.construction();
+        app.with_tool(|s, cx| s.set_construction(on, cx));
+    }),
+    command_row!("draft.lock.keep", |app, _id| {
+        let keep = !app.locks.keep;
+        app.with_tool(|s, cx| s.keep_locks(keep, cx));
+    }),
+    command_row!("draft.lock.clear", |app, _id| {
+        app.with_tool(|s, cx| s.clear_locks(cx));
+    }),
+    // Selecting (docs/adr/0029): the pointer selects while no command runs.
+    command_row!("tool.select", |app, _id| app.leave_tool()),
+    command_row!("address.reverse", |app, _id| app
+        .start_tool(kentos_interaction::address_reverse::ID)),
+    command_row!("pointcloud.query", |app, _id| app
+        .start_tool(kentos_interaction::cloud_query::ID)),
+    command_row!("tool.confirm", |app, _id| app.confirm()),
+    command_row!("tool.repeat", |app, _id| app.repeat_last()),
+];
 
 /// Zoom step of the + and − keys and the ribbon's buttons (the web's `zoomBy(1.5)`).
 const ZOOM_STEP: f64 = 1.5;
@@ -1273,4 +1313,4 @@ mod cursor_settings_tests;
 mod words_step_tests;
 
 #[path = "input/fields.rs"]
-mod fields;
+pub(crate) mod fields;

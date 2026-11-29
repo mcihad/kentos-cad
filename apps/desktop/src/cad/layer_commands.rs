@@ -17,13 +17,20 @@ use crate::command_rows::{CommandRow, command_row};
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
-    // An edit, not an undo step (web: LayerStore.showAll).
+    // An edit, not an undo step.
     command_row!("layer.showAll", |app, _id| match &app.document {
         Some(_) => app.show_all_layers(),
         None => app.output("Açık çizim yok."),
     }),
     // Bütün katmanları çöz and Katmanları çevir (docs/adr/0311).
     command_row!("layer.thawAll", |app, _id| app.thaw_all_layers()),
+    command_row!("layer.unisolate", |app, _id| match &mut app.document {
+        Some(doc) => {
+            let (level, text) = kentos_interaction::layer_tools::unisolate(&mut doc.model);
+            app.say(level, text);
+        }
+        None => app.output("Açık çizim yok."),
+    }),
 ];
 
 /// A command's answer without its output: what [`App::answered`] says of it is all a Kaydet needs.

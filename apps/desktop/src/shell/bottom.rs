@@ -40,8 +40,22 @@ use kentos_ui::widget::tabs::{self, Tab, Tabs};
 use kentos_ui::widget::{Tip, horizontal_divider, tip};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::icons::from_web;
 use crate::log_plan::{self as plan, Listing as LogListing};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // The bottom panel (bottom.rs): F2, and the coordinate list.
+    command_row!("view.bottomPanel", |app, _id| app.toggle_bottom()),
+    command_row!("view.coords", |app, _id| app
+        .show_bottom(crate::bottom::BottomTab::Coords)),
+    // Nokta editörü: the bottom panel's Noktalar tab (points/, docs/adr/0153).
+    command_row!("point.editor", |app, _id| app
+        .show_bottom(crate::bottom::BottomTab::Points)),
+    command_row!(crate::catalog::PYTHON_CONSOLE, |app, _id| app
+        .toggle_python()),
+];
 
 /// The panel's tabs, in the web's order.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

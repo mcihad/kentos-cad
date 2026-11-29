@@ -15,7 +15,12 @@ use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
 use crate::catalog::catalog;
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::apply::fold_turkish;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("help.shortcuts", |app, _id| app.open_shortcuts())];
 
 /// The search field, focused when the window opens.
 pub const SEARCH: &str = "shortcuts-search";

@@ -76,6 +76,14 @@ use kentos_extensions::{Host, Limits};
 use kentos_interaction::Level;
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Eklentiler (docs/adr/8057 §3): the manager, and a package straight to its review.
+    command_row!("extensions.manage", |app, _id| app.open_extensions()),
+    command_row!("extensions.install", |app, _id| app.install_extension()),
+];
 
 /// The flag file that makes the next start one without extensions; removed by that start.
 const SAFE_NEXT: &str = "eklentisiz-baslat";

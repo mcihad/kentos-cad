@@ -120,6 +120,38 @@ pub(crate) static ROWS: &[&[CommandRow]] = &[
     crate::terrain_window::ROWS,
     crate::ucs::ROWS,
     crate::xrefs_window::ROWS,
+    crate::active_level::ROWS,
+    crate::app::settings::ROWS,
+    crate::attachments::ROWS,
+    crate::bottom::ROWS,
+    crate::exchange::permit_set::ROWS,
+    crate::extensions::ROWS,
+    crate::ifc_viewer::ROWS,
+    crate::input::fields::ROWS,
+    crate::input::ROWS,
+    crate::navigation_cards::ROWS,
+    crate::navigator::ROWS,
+    crate::open_report_window::ROWS,
+    crate::overlap_layers_window::ROWS,
+    crate::propose_window::ROWS,
+    crate::recover_file::ROWS,
+    crate::review_window::ROWS,
+    crate::ribbon_keys::ROWS,
+    crate::scene3d_window::ROWS,
+    crate::services::basemaps::ROWS,
+    crate::services::connections::ROWS,
+    crate::services::feed_window::ROWS,
+    crate::services::info::ROWS,
+    crate::services::window::ROWS,
+    crate::settings_view::ROWS,
+    crate::shortcuts::ROWS,
+    crate::start::ROWS,
+    crate::selecting::ROWS,
+    crate::constraint_view::ROWS,
+    crate::app::commands::ROWS,
+    crate::scene_browse::ROWS,
+    crate::navigation::ZOOM_ROWS,
+    crate::labelling::ROWS,
 ];
 
 pub(crate) static FAMILIES: &[Family] = &[
@@ -172,10 +204,51 @@ pub(crate) static FAMILIES: &[Family] = &[
         name: "snap settings",
         run: |app, id| app.toggle_snap_setting(id).then(Task::none),
     },
-    // The commands still written as arms of the runner's match (app/commands.rs): each moves to its feature's rows.
+    // The project's kind (modes.rs): the kinds are the catalog's.
     Family {
-        name: "runner's arms",
-        run: |app, id| app.run_arm(id),
+        name: "work modes",
+        run: |app, id| {
+            id.starts_with("workspace.").then(|| {
+                app.choose_mode(id);
+                Task::none()
+            })
+        },
+    },
+    // Seçim filtresi's kinds, one command each (selection_commands.rs).
+    Family {
+        name: "selection kinds",
+        run: |app, id| {
+            let kind = id.strip_prefix("edit.selectFilter.")?;
+            app.toggle_select_kind(kind);
+            Some(Task::none())
+        },
+    },
+    // Grafik's kinds, one command each (charts/).
+    Family {
+        name: "charts",
+        run: |app, id| {
+            id.starts_with("chart.").then(|| {
+                if let Some(kind) = crate::charts::KINDS.iter().find(|k| k.command == id) {
+                    app.open_chart(None, Some(kind.kind), None);
+                }
+                Task::none()
+            })
+        },
+    },
+    // Alanlar and the text commands (text_tools.rs, docs/adr/0325 §4).
+    Family {
+        name: "text tools",
+        run: |app, id| app.text_tools_run(id).then(Task::none),
+    },
+    // Çok kollu kılavuz (leader_tools.rs, docs/adr/0326 §5).
+    Family {
+        name: "leader tools",
+        run: |app, id| app.leader_tools_run(id).then(Task::none),
+    },
+    // A typed layer (layer_types.rs, docs/adr/0622 §5).
+    Family {
+        name: "typed layers",
+        run: |app, id| app.typed_layer_command(id).then(Task::none),
     },
     // A window that is a `DialogWindow` names its own command (dialogs.rs).
     Family {

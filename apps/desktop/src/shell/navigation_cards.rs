@@ -49,6 +49,14 @@ use kentos_ui::{label, style};
 use serde_json::Value;
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Genel bakış and Büyüteç over the drawing (docs/adr/0181).
+    command_row!("view.overview", |app, _id| app.toggle_overview()),
+    command_row!("view.magnifier", |app, _id| app.toggle_magnifier()),
+];
 
 /// How long after a change the overview's picture is drawn again.
 const REDRAW: Duration = Duration::from_millis(250);

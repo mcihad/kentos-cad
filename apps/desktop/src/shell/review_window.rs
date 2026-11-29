@@ -23,8 +23,13 @@ use kentos_ui::widget::{
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("review.notes", |app, _id| app.open_review_notes())];
 
 /// Which notes the table shows.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

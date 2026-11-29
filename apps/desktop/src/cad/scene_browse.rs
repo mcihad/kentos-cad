@@ -12,6 +12,10 @@ use crate::app::{App, Message};
 use crate::keys::KeyPress;
 
 pub(crate) const COMMAND: &str = "edit.browseScene";
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[crate::command_rows::CommandRow] =
+    &[crate::command_rows::command_row!(COMMAND, |app, _id| app.toggle_scene_browse())];
 const REVEAL_MARGIN: f64 = 48.0;
 
 #[derive(PartialEq, Eq)]

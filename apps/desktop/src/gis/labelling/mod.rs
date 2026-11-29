@@ -128,6 +128,12 @@ pub struct Window {
     sample: Option<String>,
 }
 
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[crate::command_rows::CommandRow] = &[
+    // Etiketler (docs/adr/0212 §4): the active layer's; Katmanlar's menu names its layer.
+    crate::command_rows::command_row!("layer.labels", |app, _id| app.open_labelling(None)),
+];
+
 /// The data layers' row reads asked, one number each.
 static ROWS_ASKED: AtomicU64 = AtomicU64::new(1);
 

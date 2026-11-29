@@ -14,7 +14,19 @@ use kentos_ui::widget::Menu;
 use kentos_ui::widget::status_bar::Readout;
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use kentos_interaction::Level;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Üst kat, Alt kat (docs/adr/0720 §5).
+    command_row!("view.levels.up", |app, _id| app.step_level(true)),
+    command_row!("view.levels.down", |app, _id| app.step_level(false)),
+    // Kat görünümü (docs/adr/0715): the view its command's id ends with.
+    command_row!("view.levels.all", |app, id| app.level_view_command(id)),
+    command_row!("view.levels.active", |app, id| app.level_view_command(id)),
+    command_row!("view.levels.below", |app, id| app.level_view_command(id)),
+];
 
 /// Kat görünümü by the end of its command's id (`view.levels.all` …).
 pub(crate) fn level_view_named(name: &str) -> Option<LevelView> {
@@ -214,6 +226,13 @@ impl App {
             .and_then(|doc| doc.model.settings().arch.as_ref())
             .and_then(|a| a.levels.iter().find(|l| l.id == id))
             .map_or_else(|| id.to_owned(), |l| l.name.clone())
+    }
+
+    /// Kat görünümü's command: the view named by the end of its id.
+    fn level_view_command(&mut self, id: &str) {
+        if let Some(view) = level_view_named(&id["view.levels.".len()..]) {
+            self.choose_level_view(view);
+        }
     }
 
     /// Kat görünümü chosen (docs/adr/0715): the plan shows it at once; what it hides or draws faint leaves the

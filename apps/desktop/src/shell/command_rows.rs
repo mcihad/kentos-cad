@@ -48,9 +48,10 @@ pub const fn all<const N: usize>(
     rows
 }
 
-/// A row written out: `command_row!("id", |app, id| …)`. What the handler comes to is a task or nothing more.
+/// A row written out: `command_row!("id", |app, id| …)`; the id may be a constant's name. What the handler comes to
+/// is a task or nothing more.
 macro_rules! command_row {
-    ($id:literal, |$app:ident, $command:pat_param| $body:expr) => {
+    ($id:expr, |$app:ident, $command:pat_param| $body:expr) => {
         $crate::command_rows::CommandRow::new(
             $id,
             |$app: &mut $crate::app::App,

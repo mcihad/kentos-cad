@@ -21,8 +21,12 @@ use kentos_launch::Module;
 
 use crate::app::{App, Dialog as Asking, Message, Then};
 use crate::catalog::catalog;
+use crate::command_rows::{CommandRow, command_row};
 use crate::opening::Purpose;
 use crate::recent::Recent;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[command_row!("file.start", |app, _id| app.open_start())];
 
 #[derive(Debug, Clone)]
 pub enum Event {

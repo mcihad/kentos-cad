@@ -15,6 +15,11 @@ use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("arch.navigator", |app, _id| app.show_navigator())];
 
 /// The tree's sections, each folded or open.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

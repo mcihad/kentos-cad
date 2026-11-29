@@ -2,6 +2,65 @@
 //! choices, and a drawing put on screen.
 
 use super::*;
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    command_row!("view.theme.dark", |app, _id| app
+        .choose_theme(kentos_ui::theme::Mode::Dark)),
+    command_row!("view.theme.light", |app, _id| app
+        .choose_theme(kentos_ui::theme::Mode::Light)),
+    command_row!("view.theme.toggle", |app, _id| app
+        .choose_theme(app.mode.toggled())),
+    command_row!("draft.ortho", |app, _id| app
+        .toggle_session("drafting.ortho", "Orto")),
+    command_row!("draft.rightAngle", |app, _id| app
+        .toggle_session("drafting.rightAngle", "Dik açı")),
+    command_row!("draft.polar", |app, _id| app
+        .toggle_session("drafting.polar", "Kutupsal izleme")),
+    command_row!("draft.tracking", |app, _id| app
+        .toggle_session("drafting.tracking", "Nesne izleme")),
+    command_row!("draft.topology", |app, _id| app
+        .toggle_session("drafting.topology", "Topolojik düzenleme")),
+    command_row!("draft.topologyPoints", |app, _id| app.toggle_session(
+        "drafting.topologyPoints",
+        "Topolojik düzenlemede noktalar da",
+    )),
+    command_row!("draft.topologyStopOnLocked", |app, _id| app.toggle_session(
+        "drafting.topologyStopOnLocked",
+        "Topolojik düzenlemede kilitli komşuda durdur",
+    )),
+    command_row!("draft.overlap", |app, _id| app.toggle_overlap()),
+    command_row!("draft.overlap.allow", |app, _id| app
+        .choose_overlap(kentos_interaction::Overlap::Allow)),
+    command_row!("draft.overlap.layer", |app, _id| app
+        .choose_overlap(kentos_interaction::Overlap::Layer)),
+    command_row!("draft.snap", |app, _id| app
+        .toggle_session("drafting.snap", "Kenetleme")),
+    command_row!("draft.grid", |app, _id| app
+        .toggle_session("drafting.grid", "Izgara")),
+    // The styled drawing's view choices (style/, docs/adr/0090).
+    command_row!("view.lineWeights", |app, _id| app
+        .toggle_session("graphics.lineWeights", "Çizgi kalınlığı")),
+    command_row!("view.fills", |app, _id| app
+        .toggle_session("graphics.fills", "Dolgular ve taramalar")),
+    command_row!("view.areaEdges", |app, _id| app
+        .toggle_session("graphics.areaEdges", "Alan sınırları")),
+    // Labels are a CBS's (docs/adr/9316): every point labelled with its name, and its code.
+    command_row!("view.pointLabels", |app, _id| app
+        .toggle_session("graphics.pointLabels", "Nokta etiketleri")),
+    command_row!("view.pointCodes", |app, _id| app
+        .toggle_session("graphics.pointCodes", "Nokta kodları")),
+    command_row!("view.transparency", |app, _id| app
+        .toggle_session("graphics.transparency", "Saydamlık")),
+    // Sabit ve yerleşmeyen etiketler (docs/adr/0212 §4): the user's view, the drawing unchanged.
+    command_row!("view.pinnedLabels", |app, _id| {
+        app.toggle_session("graphics.pinnedLabels", "Sabit etiketleri vurgula");
+    }),
+    command_row!("view.unplacedLabels", |app, _id| {
+        app.toggle_session("graphics.unplacedLabels", "Yerleşmeyen etiketleri göster");
+    }),
+];
 
 impl App {
     /// Puts the settings in use (docs/adr/0023): the tool session's drafting

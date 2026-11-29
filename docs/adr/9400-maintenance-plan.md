@@ -379,6 +379,20 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     (`module_deps.py` yakaladı).
     - İlk öbek: CBS katmanının 46 kolu, 36 dosyaya.
     - İkinci öbek: CAD katmanının 108 kolu, 58 dosyaya.
+    - Üçüncü öbek: kabuğun 69 kolu betikle, kalan 31 kol elle. Korumalı iki çift tek satır oldu (Kaydet bulut
+      projesinde sunucuya kaydeder; Esc, iptal edilecek iş yoksa tam ekrandan çıkar). Kimliği kuralla bulunan kollar
+      aile oldu: proje türleri (`workspace.*`, türler katalogdan), seçim filtresinin türleri, grafik türleri, yazı
+      araçları, kılavuz araçları, tipli katmanlar. Kat görünümünün üç komutu yazılı satırdır; sınama, eşleşmede kalan
+      önek kuralının Üst kat ve Alt kat satırlarını da yanıtladığını yakaladı.
+  - **Sonuç.** Büyük eşleşme (`run_arm`) kalktı; `shell/app/commands.rs` 1 087 satırdan 547'ye indi. 358 komut
+    satırla çalışır (260'ı yazılı `command_row!`, 126 dosyada; 98'i on özelliğin kendi listesinden), kalanı 15
+    aileyle: düzenleme oturumu, araçlar, modüller, pafta tasarımcısı, bulut, hazır altlıklar, işlem araçları,
+    kenetleme ayarları, proje türleri, seçim türleri, grafikler, yazı araçları, kılavuz araçları, tipli katmanlar,
+    pencereler. Yeni bir komut kendi dosyasına bir satır yazar (dosyanın satırları yoksa listeye bir satır daha);
+    kabuğun çalıştırıcısına dokunmaz. Taşıma betiği silindi. Masaüstünün tamamı (2 621), dört modül paketi ve
+    programların sınamaları yeşil; bölünmüş görünüm sahnesinin resmi çekildi ve bakıldı (üç görünüm, kendi
+    ölçekleriyle).
+  - **Kalan.** `checked` ve `available`'daki 46 + 36 metin kolu satırın yanına taşınacak (açık mı, işaretli mi).
 - **BK-33, ilk adım (29 Kasım 2026): ertelenen işlerin tek kuyruğu.** Bir araç, güncelleme bitince yapılacak işi
   kabuktan ister (dosya penceresi açmak, iş parçacığında değer okumak, ağa soru sormak, komut çalıştırmak). Bunlar
   `App`'in altı ayrı alanındaydı (`text_file_wanted`, `image_file_wanted`, `raster_values_wanted`,

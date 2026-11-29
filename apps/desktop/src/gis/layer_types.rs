@@ -286,6 +286,25 @@ impl App {
         }
     }
 
+    /// Yeni nokta, çizgi, alan ya da açıklama katmanı; false for any other command.
+    ///
+    /// In a CBS project a point, line or area layer is a new table of a data source (docs/adr/9107 §7): its objects
+    /// never go into the project file. An annotation layer stays the drawing's.
+    pub(crate) fn typed_layer_command(&mut self, id: &str) -> bool {
+        let Some((_, geometry)) = NEW_TYPED.iter().find(|(command, _)| *command == id) else {
+            return false;
+        };
+        let gis = self.document.as_ref().is_some_and(|d| {
+            d.model.settings().project_type() == Some(kentos_commands::Workspace::Gis)
+        });
+        if gis && *geometry != kentos_commands::LayerGeometry::Annotation {
+            self.open_layer_create(*geometry);
+        } else {
+            self.new_typed_layer(*geometry);
+        }
+        true
+    }
+
     /// `layer.newPoint` … `layer.newAnnotation`: a layer of that type next to the active one, made active.
     pub(crate) fn new_typed_layer(&mut self, geometry: LayerGeometry) {
         if let Some(why) = self.tree_locked() {

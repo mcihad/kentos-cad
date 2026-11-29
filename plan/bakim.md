@@ -419,11 +419,15 @@ düzenlenir.
     aileler. Sıraya bağlı 25 adımlı zincir açık bir listedir (10 aile). İlk satırlar: on özelliğin kendi listesi
     (98 komut) ve pafta kipinin dört komutu. Programların sınaması her satırın kimliğini her aileye sorar: ikisi
     birden yanıtlamaz, bu yüzden satırların sırası yoktur.
-  - [~] Büyük eşleşmenin 246 kolu (`run_arm`) özelliklerinin satırlarına; ölçüm: 114 kol tek çağrı, 66'sı parametreli
-    tek çağrı, 48'i gövde; çağrılan yöntemler 131 dosyada. Taşıma betikle (`scripts/dev/command_move.py`, taşıma
-    süresince depoda): kol, çağırdığı yöntemin tanımlandığı dosyada `command_row!` olur.
+  - [x] Büyük eşleşmenin 246 kolu özelliklerinin satırlarına taşındı; eşleşme (`run_arm`) kalktı. Kol, çağırdığı
+    yöntemin tanımlandığı dosyada `command_row!` oldu (betikle; betik iş bitince silindi). Bugün 358 komut satırla
+    (260'ı yazılı satır, 126 dosyada; 98'i on özelliğin listesinden), kalanı 15 aileyle çalışır.
+    `shell/app/commands.rs` 1 087 satırdan 547'ye indi.
     - [x] İlk öbek: CBS katmanının 46 kolu, 36 dosyaya.
     - [x] İkinci öbek: CAD katmanının 108 kolu, 58 dosyaya.
+    - [x] Üçüncü öbek: kabuğun 69 kolu betikle, kalan 31 kol elle: korumalı iki çift tek satır oldu (Kaydet: bulut
+      projesi sunucuya; Esc: iptal edilecek iş yoksa tam ekrandan çıkar), kimliği kuralla bulunanlar aile oldu
+      (proje türleri, seçim filtresinin türleri, grafik türleri, yazı araçları, kılavuz araçları, tipli katmanlar).
   - [ ] `checked` ve `available`'daki 46 + 36 metin kolu satırın yanına (açık mı, işaretli mi).
 - [x] **BK-33** (C4) İleti sonrası kancalar açık bir listede; altı `*_wanted` alanı tek kuyruk.
   - [x] Tek kuyruk (`shell/asked.rs`, `App::asked`): aracın güncellemeden sonra yapılmasını istediği altı iş (metin

@@ -46,8 +46,13 @@ use kentos_render_wgpu::scene3d::Style;
 use kentos_scene3d::{Camera, Exaggeration, Viewport};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::scene3d_building::{Building3d, Made};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("scene3d.view", |app, _id| app.open_scene3d())];
 
 /// The window as the shell knows it (dialogs.rs).
 pub static SCENE3D: crate::dialogs::Plain =

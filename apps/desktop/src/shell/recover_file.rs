@@ -9,6 +9,11 @@ use kentos_commands::{CallOp, CommandResult, KcadRecovered, RecoverKcad};
 use kentos_interaction::Level;
 
 use crate::app::{App, Message, Picker};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("file.recover", |app, _id| app.recover_file())];
 
 /// How many lost parts Komut geçmişi lists.
 const SHOWN: usize = 12;

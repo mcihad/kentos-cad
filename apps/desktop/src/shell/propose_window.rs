@@ -31,10 +31,15 @@ use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::{Banner, Form};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words;
 use crate::road_dialog::{self, RoadDialog, num};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("profile.propose", |app, _id| app.open_propose())];
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Kırmızı kot önerisi";

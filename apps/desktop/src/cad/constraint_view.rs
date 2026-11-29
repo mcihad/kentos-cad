@@ -15,7 +15,13 @@ use kentos_render_wgpu::Camera;
 use kentos_ui::theme::{Tokens, typography};
 
 use crate::app::App;
+use crate::command_rows::{CommandRow, command_row};
 use crate::viewport::MarkColors;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[command_row!("constraint.show", |app, _id| app
+    .constraint_view
+    .toggle())];
 
 /// The marks and, by constraint, the parts each names.
 #[derive(Debug, Default)]

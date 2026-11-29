@@ -19,8 +19,13 @@ use kentos_ui::widget::tree_view::{Check, check_box};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::icons::from_web;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("service.connections", |app, _id| app.open_connections(None))];
 
 /// The window as the shell knows it (dialogs.rs).
 pub static CONNECTIONS: crate::dialogs::Plain =

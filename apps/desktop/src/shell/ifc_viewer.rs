@@ -25,9 +25,14 @@ use kentos_model_view_ui::{Host, Out, Stage, Viewer};
 use kentos_ui::widget::Dialog as Frame;
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::traces::Control;
 use crate::windows::{OwnWindow, Surface};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("ifc.view", |app, _id| app.pick_ifc_model())];
 
 /// The window's title, which a trace names it by.
 pub(crate) const TITLE: &str = "IFC modeli";

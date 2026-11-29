@@ -2,6 +2,51 @@
 //! whether it can run, a name typed in the command line.
 
 use super::*;
+use crate::command_rows::{CommandRow, command_row};
+
+/// The shell's own commands: the file on screen, the history's steps, the ribbon, the command line, Esc.
+pub(crate) static ROWS: &[CommandRow] = &[
+    // The drawing on screen is left first: its unsent cloud work to its draft, or the question.
+    // The file chosen first; the drawing on screen asked about only once there is one to open in its place
+    // (the second round's T10, docs/adr/9347).
+    command_row!("file.open", |app, _id| {
+        // A file chosen for an earlier Aç whose leaving was not answered is not opened by this one.
+        app.open_after_leave = None;
+        app.open()
+    }),
+    // A cloud project saves to the server (cloud/file.rs); Farklı kaydet writes a local file.
+    command_row!("file.save", |app, _id| {
+        let cloud = app
+            .document
+            .as_ref()
+            .is_some_and(|d| d.cloud_source().is_some());
+        if cloud {
+            app.save_cloud()
+        } else {
+            app.save(false)
+        }
+    }),
+    command_row!("file.saveAs", |app, _id| app.save(true)),
+    command_row!("view.ribbonCollapse", |app, _id| {
+        app.ribbon_collapsed = !app.ribbon_collapsed;
+        app.ribbon_peek = false;
+    }),
+    command_row!("commandline.focus", |_app, _id| operation::focus(
+        COMMAND_INPUT
+    )),
+    command_row!("help.about", |app, _id| {
+        app.dialog = Some(Dialog::About);
+    }),
+    command_row!("edit.undo", |app, _id| app.undo()),
+    command_row!("edit.redo", |app, _id| app.step_history(false)),
+    // Esc with nothing to cancel leaves full screen (view_commands.rs).
+    command_row!("tool.cancel", |app, _id| {
+        if app.fullscreen && !app.cancellable() {
+            return app.toggle_fullscreen();
+        }
+        app.cancel()
+    }),
+];
 
 impl App {
     /// The commands the tools asked for, run after the update.
@@ -57,226 +102,6 @@ impl App {
         }
         self.no_handler(id);
         Task::none()
-    }
-
-    /// The commands still written as arms of one match (plan/bakim.md BK-32): each moves to its feature's rows
-    /// (command_rows.rs). None when no arm answers.
-    pub(crate) fn run_arm(&mut self, id: &'static str) -> Option<Task<Message>> {
-        match id {
-            // The drawing on screen is left first: its unsent cloud work to its draft, or the question.
-            // The file chosen first; the drawing on screen asked about only once there is one to open in its place
-            // (the second round's T10, docs/adr/9347).
-            "file.open" => {
-                // A file chosen for an earlier Aç whose leaving was not answered is not opened by this one.
-                self.open_after_leave = None;
-                return Some(self.open());
-            }
-            "file.recover" => return Some(self.recover_file()),
-            "file.start" => self.open_start(),
-            // A cloud project saves to the server (cloud/file.rs); Farklı kaydet writes a local file.
-            "file.save"
-                if self
-                    .document
-                    .as_ref()
-                    .is_some_and(|d| d.cloud_source().is_some()) =>
-            {
-                return Some(self.save_cloud());
-            }
-            "file.save" => return Some(self.save(false)),
-            "file.saveAs" => return Some(self.save(true)),
-            "view.theme.dark" => self.choose_theme(Mode::Dark),
-            "view.theme.light" => self.choose_theme(Mode::Light),
-            "view.theme.toggle" => self.choose_theme(self.mode.toggled()),
-            id if id.starts_with("workspace.") => self.choose_mode(id),
-            "tools.options" => self.open_settings(),
-            // Eklentiler (docs/adr/8057 §3): the manager, and a package straight to its review.
-            "extensions.manage" => self.open_extensions(),
-            "extensions.install" => return Some(self.install_extension()),
-            // Koordinat oku: a tool that reads the clicked point into the log (docs/adr/0140).
-            "crs.query" => return Some(self.start_tool(kentos_interaction::coordinate::ID)),
-            "draft.ortho" => self.toggle_session("drafting.ortho", "Orto"),
-            "draft.rightAngle" => self.toggle_session("drafting.rightAngle", "Dik açı"),
-            "draft.polar" => self.toggle_session("drafting.polar", "Kutupsal izleme"),
-            "draft.tracking" => self.toggle_session("drafting.tracking", "Nesne izleme"),
-            "draft.topology" => self.toggle_session("drafting.topology", "Topolojik düzenleme"),
-            "draft.topologyPoints" => self.toggle_session(
-                "drafting.topologyPoints",
-                "Topolojik düzenlemede noktalar da",
-            ),
-            "draft.topologyStopOnLocked" => self.toggle_session(
-                "drafting.topologyStopOnLocked",
-                "Topolojik düzenlemede kilitli komşuda durdur",
-            ),
-            "draft.overlap" => self.toggle_overlap(),
-            // The digitizing locks (docs/adr/0166 §6), on the running command.
-            "draft.lock.length" => self.ask_lock(kentos_interaction::LockAsk::Length),
-            "draft.lock.angle" => self.ask_lock(kentos_interaction::LockAsk::Angle),
-            "draft.lock.deflection" => self.ask_lock(kentos_interaction::LockAsk::Deflection),
-            "draft.lock.east" => self.ask_lock(kentos_interaction::LockAsk::East),
-            "draft.lock.north" => self.ask_lock(kentos_interaction::LockAsk::North),
-            "draft.lock.parallel" => {
-                self.with_tool(|s, cx| {
-                    s.pick_lock_edge(kentos_interaction::LockPick::Parallel, cx)
-                });
-            }
-            "draft.lock.perpendicular" => {
-                self.with_tool(|s, cx| {
-                    s.pick_lock_edge(kentos_interaction::LockPick::Perpendicular, cx)
-                });
-            }
-            "draft.lock.reference" => {
-                self.with_tool(|s, cx| s.ask_reference(cx));
-            }
-            // Geçici izleme noktası (docs/adr/0270 §3).
-            "draft.trackPoint" => {
-                self.with_tool(|s, cx| s.ask_track_point(cx));
-            }
-            "draft.lock.construction" => {
-                let on = !self.session.construction();
-                self.with_tool(|s, cx| s.set_construction(on, cx));
-            }
-            "draft.lock.keep" => {
-                let keep = !self.locks.keep;
-                self.with_tool(|s, cx| s.keep_locks(keep, cx));
-            }
-            "draft.lock.clear" => {
-                self.with_tool(|s, cx| s.clear_locks(cx));
-            }
-            "draft.overlap.allow" => self.choose_overlap(kentos_interaction::Overlap::Allow),
-            "draft.overlap.layer" => self.choose_overlap(kentos_interaction::Overlap::Layer),
-            // GIS-050: the layers asked at once when none is chosen.
-            "draft.overlap.layers" => self.choose_overlap_layers(),
-            "draft.snap" => self.toggle_session("drafting.snap", "Kenetleme"),
-            "draft.grid" => self.toggle_session("drafting.grid", "Izgara"),
-            // The styled drawing's view choices (style/, docs/adr/0090).
-            "view.lineWeights" => self.toggle_session("graphics.lineWeights", "Çizgi kalınlığı"),
-            "view.fills" => self.toggle_session("graphics.fills", "Dolgular ve taramalar"),
-            "view.areaEdges" => self.toggle_session("graphics.areaEdges", "Alan sınırları"),
-            // Labels are a CBS's (docs/adr/9316): every point labelled with its name, and its code.
-            "view.pointLabels" => self.toggle_session("graphics.pointLabels", "Nokta etiketleri"),
-            "view.pointCodes" => self.toggle_session("graphics.pointCodes", "Nokta kodları"),
-            "view.transparency" => self.toggle_session("graphics.transparency", "Saydamlık"),
-            // Sabit ve yerleşmeyen etiketler (docs/adr/0212 §4): the user's view, the drawing unchanged.
-            "view.pinnedLabels" => {
-                self.toggle_session("graphics.pinnedLabels", "Sabit etiketleri vurgula");
-            }
-            "view.unplacedLabels" => {
-                self.toggle_session("graphics.unplacedLabels", "Yerleşmeyen etiketleri göster");
-            }
-            "arch.navigator" => return Some(self.show_navigator()),
-            // Üst kat, Alt kat (docs/adr/0720 §5).
-            "view.levels.up" => self.step_level(true),
-            "view.levels.down" => self.step_level(false),
-            // Kat görünümü (docs/adr/0715).
-            id if id.starts_with("view.levels.") => {
-                if let Some(view) =
-                    crate::active_level::level_view_named(&id["view.levels.".len()..])
-                {
-                    self.choose_level_view(view);
-                }
-            }
-            // Ruhsat takımı (docs/adr/8037): the particulars, the set and its publication.
-            "arch.permitSet" => return Some(self.permit_set_open()),
-            // Selecting (docs/adr/0029): the pointer selects while no command runs.
-            "tool.select" => self.leave_tool(),
-            // A data layer's rows chosen in its table go too (docs/adr/9170): Seçimi kaldır clears every selection.
-            "edit.deselect" => {
-                self.selection.clear();
-                self.gis.features.data.clear_selection();
-            }
-            "edit.selectAll" => self.select_all(),
-            crate::scene_browse::COMMAND => return Some(self.toggle_scene_browse()),
-            "edit.invertSelection" => self.invert_selection(),
-            id if id.starts_with("edit.selectFilter.") => {
-                self.toggle_select_kind(&id["edit.selectFilter.".len()..]);
-            }
-            "view.ribbonCollapse" => {
-                self.ribbon_collapsed = !self.ribbon_collapsed;
-                self.ribbon_peek = false;
-            }
-            // Şerit harf ipuçları (F6; Alt tapped alone too, ribbon_keys.rs).
-            "view.keyTips" => return Some(self.toggle_key_tips()),
-            // The bottom panel (bottom.rs): F2, and the coordinate list.
-            "view.bottomPanel" => self.toggle_bottom(),
-            "view.coords" => self.show_bottom(crate::bottom::BottomTab::Coords),
-            // Nokta editörü: the bottom panel's Noktalar tab (points/, docs/adr/0153).
-            "point.editor" => self.show_bottom(crate::bottom::BottomTab::Points),
-            id if id.starts_with("chart.") => {
-                if let Some(k) = crate::charts::KINDS.iter().find(|k| k.command == id) {
-                    self.open_chart(None, Some(k.kind), None);
-                }
-            }
-            "file.openReport" => self.show_open_report(),
-            "address.reverse" => {
-                return Some(self.start_tool(kentos_interaction::address_reverse::ID));
-            }
-            "constraint.show" => self.constraint_view.toggle(),
-            crate::catalog::PYTHON_CONSOLE => self.toggle_python(),
-            // The navigation commands keep the view they leave (navigation.rs, docs/adr/0141).
-            "view.zoomIn" => self.navigating(Self::zoom_in),
-            "view.zoomOut" => self.navigating(Self::zoom_out),
-            "view.zoomExtents" => self.navigating(Self::zoom_extents),
-            "view.zoomSelection" => self.navigating(Self::zoom_selection),
-            "commandline.focus" => return Some(operation::focus(COMMAND_INPUT)),
-            "help.about" => self.dialog = Some(Dialog::About),
-            "help.shortcuts" => return Some(self.open_shortcuts()),
-            // Alanlar and the text commands (text_tools.rs, docs/adr/0325 §4).
-            id if self.text_tools_run(id) => {}
-            // Çok kollu kılavuz (leader_tools.rs, docs/adr/0326 §5).
-            id if self.leader_tools_run(id) => {}
-            "attachment.add" | "attachment.addLink" => return Some(self.attachment_command(id)),
-            // Etiketler (labelling/, docs/adr/0212 §4): the active layer's; Katmanlar's menu names its layer.
-            "layer.labels" => return Some(self.open_labelling(None)),
-            // Harita servisleri (services/, docs/adr/0208 §14).
-            "basemap.remove" => self.remove_basemap(),
-            "service.connections" => self.open_connections(None),
-            "service.add" => self.open_service_window(None),
-            "service.feed" => self.open_feed_window(),
-            "service.info" => self.start_service_info(),
-            "pointcloud.query" => {
-                return Some(self.start_tool(kentos_interaction::cloud_query::ID));
-            }
-            // Genel bakış and Büyüteç over the drawing (docs/adr/0181).
-            "view.overview" => self.toggle_overview(),
-            "view.magnifier" => self.toggle_magnifier(),
-            "layer.unisolate" => match &mut self.document {
-                Some(doc) => {
-                    let (level, text) = kentos_interaction::layer_tools::unisolate(&mut doc.model);
-                    self.say(level, text);
-                }
-                None => self.output("Açık çizim yok."),
-            },
-            "review.notes" => self.open_review_notes(),
-            "profile.propose" => self.open_propose(),
-            "scene3d.view" => return Some(self.open_scene3d()),
-            "ifc.view" => return Some(self.pick_ifc_model()),
-            // A typed layer (layer_types.rs, docs/adr/0622 §5).
-            id if crate::layer_types::NEW_TYPED.iter().any(|(c, _)| *c == id) => {
-                if let Some((_, g)) = crate::layer_types::NEW_TYPED.iter().find(|(c, _)| *c == id) {
-                    // In a CBS project a point, line or area layer is a new table of a data source (docs/adr/9107
-                    // §7): its objects never go into the project file. An annotation layer stays the drawing's.
-                    let gis = self.document.as_ref().is_some_and(|d| {
-                        d.model.settings().project_type() == Some(kentos_commands::Workspace::Gis)
-                    });
-                    if gis && *g != kentos_commands::LayerGeometry::Annotation {
-                        self.open_layer_create(*g);
-                    } else {
-                        self.new_typed_layer(*g);
-                    }
-                }
-            }
-            "edit.undo" => self.undo(),
-            "edit.redo" => self.step_history(false),
-            "tool.confirm" => return Some(self.confirm()),
-            // Esc with nothing to cancel leaves full screen (view_commands.rs).
-            "tool.cancel" if self.fullscreen && !self.cancellable() => {
-                return Some(self.toggle_fullscreen());
-            }
-            "tool.cancel" => self.cancel(),
-            "tool.repeat" => return Some(self.repeat_last()),
-            _ => return None,
-        }
-        Some(Task::none())
     }
 
     /// A command the catalog says runs (catalog/v1/desktop.json) reached a dispatcher that has no arm for it: the

@@ -20,8 +20,13 @@ use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::{Banner, Segmented};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::settings::schema;
 use crate::settings_sections::Section;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("tools.options", |app, _id| app.open_settings())];
 
 /// The settings the window shows, in its order.
 pub const KEYS: [&str; 65] = [

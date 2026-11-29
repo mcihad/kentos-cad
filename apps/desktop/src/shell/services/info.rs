@@ -15,6 +15,11 @@ use kentos_services::info::{InfoRow, read, requests};
 use kentos_ui::label;
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("service.info", |app, _id| app.start_service_info())];
 
 /// What the tab shows: the point asked about and each service's answer.
 #[derive(Clone, Debug, Default)]
