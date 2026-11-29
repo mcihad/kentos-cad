@@ -1,7 +1,8 @@
 //! The terrain work Harita and Yol share (docs/adr/9199 §4.4): Arazi yüzeyleri and their edits, pafta eğrileri, yığın
 //! hacmi, bulut, yüzey analizi, Eğimle kot ver, platforms, drainage, and the project tree with its work graph and Kesit
 //! kontrolü. Both modules' command sets offer them (catalog/v1/modules.json), so they are the core's, not a module's:
-//! their state is `App::terrain_work`, their messages `Message::TerrainWork`, their windows `Dialog::TerrainWork`.
+//! their state is `App::cad.terrain_work`, their messages `Message::Cad(Event::TerrainWork)`, their windows
+//! `Dialog::Cad(CadDialogKind::TerrainWork)`.
 
 use iced::{Element, Task};
 
@@ -28,7 +29,7 @@ pub struct TerrainWorkState {
     pub(crate) stockpile: crate::stockpile_window::State,
 }
 
-/// The shared terrain work's messages, `Message::TerrainWork`.
+/// The shared terrain work's messages, `Message::Cad(Event::TerrainWork)`.
 #[derive(Debug, Clone)]
 pub enum Event {
     RoadProject(crate::road_project_panel::Event),
@@ -49,7 +50,7 @@ pub enum Event {
     Stockpile(crate::stockpile_window::Event),
 }
 
-/// The shared terrain work's windows, `Dialog::TerrainWork`.
+/// The shared terrain work's windows, `Dialog::Cad(CadDialogKind::TerrainWork)`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TerrainDialogKind {
     /// Arazi yüzeyleri (terrain_window.rs, plan/road.md Y2.4); the window is `RoadUiState::terrain_window`.

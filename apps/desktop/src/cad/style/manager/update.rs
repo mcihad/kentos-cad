@@ -56,9 +56,11 @@ impl App {
                 )))
             }
             // Şablon düzenleyici comes back as it was (template_editor.rs).
-            Some(PickTarget::Template) if self.cad.template_work.template_editor.is_some() => Some(
-                Dialog::TemplateWork(crate::template_work::TemplateDialogKind::TemplateEditor),
-            ),
+            Some(PickTarget::Template) if self.cad.template_work.template_editor.is_some() => {
+                Some(Dialog::Cad(crate::cad::CadDialogKind::TemplateWork(
+                    crate::template_work::TemplateDialogKind::TemplateEditor,
+                )))
+            }
             _ => None,
         };
     }

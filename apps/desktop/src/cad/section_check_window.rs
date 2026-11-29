@@ -170,9 +170,9 @@ impl App {
             ..State::default()
         };
         self.section_check_run();
-        self.dialog = Some(Dialog::TerrainWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(
             crate::terrain_work::TerrainDialogKind::SectionCheck,
-        ));
+        )));
         Task::none()
     }
 

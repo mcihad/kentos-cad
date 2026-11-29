@@ -472,19 +472,24 @@ düzenlenir.
     `Unsaved(Then)` (Tamam'ı ve Kaydet'i bir görev döndürür, arayüzün `confirmed`'ı döndürmez; ne yapılacağını taşır);
     `Portal` (masaüstünün portal dosyaları penceresi; sahip portalı yeniden yazarken dokunulmadı, 29 Kasım 2026).
     Modül pencereleri de arayüze geçerse `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar (ayrı iş).
-- [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
+- [x] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
   - **Sahibin kararı (29 Kasım 2026, gece): yapılsın.** Aşağıdaki ölçüm ve “yapılmasın” önerisi o karardan önceydi.
   - [x] `App.cad` (29 Kasım 2026): CAD katmanının türündeki 59 alan `crate::cad::CadState`'e taşındı
-    (`apps/desktop/src/cad/state.rs`, CBS'nin `gis/state.rs`'i gibi); `App` 207 → 149 alan. Kullanımlar derleyicinin
+    (`apps/desktop/src/cad/state.rs`, CBS'nin `gis/state.rs`'i gibi); `App` 232 → 174 alan. Kullanımlar derleyicinin
     “`App`'te bu alan yok” hatalarının konumundan `cad.` eklenerek düzeltildi (2 181 yer, ~230 dosya; aynı adlı başka
     yapıların alanlarına dokunulmadı). CBS → CAD bağı 54 → 52. Masaüstü çekirdeği (2 623), dört modül paketi, birleşik
     program, tek modüllü 17 derleme yeşil; Blok kartı'nın resmine bakıldı. `drawing_standard.rs` biçimle sınırı
     geçtiği için sınamaları kendi dosyasına ayrıldı.
   - [x] `Message::Cad` (29 Kasım 2026): CAD katmanının türünü taşıyan 40 ileti kolu `crate::cad::Event`'e, kolları
-    `App::cad_event`'e taşındı (CBS'nin `gis_event`'i gibi); `Message` 161 → 122 kol. Kullanımlar (927 yer)
+    `App::cad_event`'e taşındı (CBS'nin `gis_event`'i gibi); `Message` 160 → 121 kol. Kullanımlar (927 yer)
     derleyicinin konumlarından `Message::Cad(crate::cad::Event::X(…))` diye yazıldı. Python konsolu düzenleyen
     iletileri artık CAD katmanına sorar (`Event::edits_drawing`); kabuk CAD'in kollarını anmaz. Katman menüsünün
     sınaması iletinin `Debug` metnini okuyordu, yeni biçimine göre.
+  - [x] `Dialog::Cad` (29 Kasım 2026): `TerrainWork` ve `TemplateWork` `crate::cad::CadDialogKind`'ın kolları; kabuğun
+    beş yeri (başlık, izin denetimi, çizim, kapanış, onay) CAD katmanının birer yöntemine sorar (`cad_dialog_*`).
+    `Dialog` 7 kol (CAD'in kendi kolu yok). Arazi yüzeyleri'nin resmine bakıldı. Sonuç: `App` 232 → 174 alan,
+    `Message` 160 → 121 kol; yeni CAD penceresi, iletisi ve sorusu `cad/state.rs`'e yazılır (CBS'nin `gis/state.rs`'i
+    gibi).
   - **Ertelendi; karar sahibin (29 Kasım 2026, ADR 9400).** BK-30, 32 ve 33'ten sonra ölçüm: `App` 230 alan (59'u CAD
     katmanının türü, 33'ü pencere durumu), `Message` 160 kol (40'ı CAD), `Dialog` 35 kol (2'si CAD). Yeni pencere,
     komut ve kanca artık kabuğun merkezî dosyalarına yazılmıyor; gruplama bu yüzden yazılan yer sayısını azaltmaz,

@@ -70,7 +70,7 @@ fn referanstan_previews_the_case_and_writes_one_step() {
     assert_eq!(
         (app.dialog, app.cad.terrain_work.grade.target),
         (
-            Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)),
+            Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade))),
             Target::Reference
         )
     );
@@ -152,7 +152,7 @@ fn two_clicks_take_the_reference_and_the_vertex() {
     })));
     assert_eq!(
         (app.cad.terrain_work.grade.at, app.dialog),
-        (3.0, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)))
+        (3.0, Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade))))
     );
     let r = app
         .cad.terrain_work

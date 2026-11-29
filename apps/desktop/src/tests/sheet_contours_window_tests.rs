@@ -32,7 +32,7 @@ fn the_plan_is_the_shared_case_s_and_draw_writes_in_one_step() {
     let _ = app.update(Message::Run("terrain.sheetContours"));
     assert_eq!(
         app.dialog,
-        Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SheetContours))
+        Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::SheetContours)))
     );
     let s = &app.cad.terrain_work.sheet_contours;
     assert_eq!(s.layer, "esyukselti");

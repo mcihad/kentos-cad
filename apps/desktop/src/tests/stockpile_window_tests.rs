@@ -67,7 +67,7 @@ fn the_volume_is_the_shared_case_s() {
     let _ = app.update(Message::Run("terrain.stockpile"));
     assert_eq!(
         app.dialog,
-        Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Stockpile))
+        Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Stockpile)))
     );
     assert_eq!(
         app.cad.terrain_work.stockpile.boundary,

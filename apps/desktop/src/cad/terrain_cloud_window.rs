@@ -221,9 +221,9 @@ impl App {
             preview: None,
             warnings: Vec::new(),
         }));
-        self.dialog = Some(Dialog::TerrainWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(
             crate::terrain_work::TerrainDialogKind::TerrainCloud,
-        ));
+        )));
     }
 
     fn preview_terrain_cloud(&mut self) {

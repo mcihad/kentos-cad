@@ -1,7 +1,7 @@
 //! Şablonlar, the object templates every module draws with (docs/adr/0176; docs/adr/9195 §5: CBS keeps them too, as
 //! its feature templates): the panel, drawing with a template, the editor and Şablonu kaldır. They are the core's, not a
-//! module's (docs/adr/9199 §4.8): their state is `App::template_work`, their messages `Message::TemplateWork`, their
-//! windows `Dialog::TemplateWork`.
+//! module's (docs/adr/9199 §4.8): their state is `App::cad.template_work`, their messages
+//! `Message::Cad(Event::TemplateWork)`, their windows `Dialog::Cad(CadDialogKind::TemplateWork)`.
 
 use iced::{Element, Task};
 
@@ -20,7 +20,7 @@ pub struct TemplateWorkState {
     pub template: Option<crate::templates::TemplateRun>,
 }
 
-/// The templates' messages, `Message::TemplateWork`.
+/// The templates' messages, `Message::Cad(Event::TemplateWork)`.
 #[derive(Debug, Clone)]
 pub enum Event {
     /// Şablonlar panel (templates_panel.rs).
@@ -29,7 +29,7 @@ pub enum Event {
     TemplateEditor(crate::template_editor::Event),
 }
 
-/// The templates' windows, `Dialog::TemplateWork`.
+/// The templates' windows, `Dialog::Cad(CadDialogKind::TemplateWork)`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TemplateDialogKind {
     /// Şablonlar → Sil (templates_panel.rs); the template is the panel's `deleting`.

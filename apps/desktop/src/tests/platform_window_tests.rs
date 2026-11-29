@@ -33,7 +33,7 @@ fn the_window_grades_balances_saves_and_draws_the_pad() {
     let _ = app.update(Message::Run("platform.editor"));
     assert_eq!(
         app.dialog,
-        Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Platforms))
+        Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Platforms)))
     );
     let w = app.cad.terrain_work.platform_window.as_ref().expect("open");
     assert_eq!(w.chosen.as_deref(), Some("p-1"));
@@ -254,7 +254,7 @@ fn a_map_project_grades_its_pads() {
     let _ = app.update(Message::Run("platform.editor"));
     assert_eq!(
         app.dialog,
-        Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Platforms))
+        Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Platforms)))
     );
     let w = app.cad.terrain_work.platform_window.as_ref().expect("open");
     let r = w
@@ -274,7 +274,7 @@ fn a_map_project_grades_its_pads() {
     let _ = app.update(Message::Run("drainage.editor"));
     assert_eq!(
         app.dialog,
-        Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Drainage))
+        Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Drainage)))
     );
 }
 

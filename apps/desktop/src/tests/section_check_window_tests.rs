@@ -110,7 +110,7 @@ fn the_section_from_the_selection_is_the_shared_case_s() {
     section(&mut app, &[]);
     assert_eq!(
         app.dialog,
-        Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SectionCheck))
+        Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::SectionCheck)))
     );
     assert_eq!(app.cad.terrain_work.section_check.contours, "esyukselti");
     assert_eq!(app.cad.terrain_work.section_check.points.len(), 6);

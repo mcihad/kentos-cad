@@ -44,7 +44,7 @@ fn case_step(name: &str) -> Value {
 #[test]
 fn yuzeyden_previews_and_writes_the_shared_case() {
     let mut app = on_surface(9);
-    assert_eq!(app.dialog, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)));
+    assert_eq!(app.dialog, Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade))));
     assert_eq!(app.cad.terrain_work.grade.surface, "t-1", "the project's first surface");
     let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Breaks(true)))));
     let plan = app

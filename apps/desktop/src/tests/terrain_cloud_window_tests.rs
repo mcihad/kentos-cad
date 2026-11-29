@@ -32,7 +32,7 @@ fn the_window_previews_then_writes_the_ground_points() {
     let _ = app.update(Message::Run("terrain.cloud"));
     assert_eq!(
         app.dialog,
-        Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::TerrainCloud))
+        Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::TerrainCloud)))
     );
     send(&mut app, W::Preview);
     let why = match &app

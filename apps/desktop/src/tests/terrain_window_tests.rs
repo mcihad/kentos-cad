@@ -31,7 +31,7 @@ fn made(app: &mut App) {
     let _ = app.update(Message::Run("terrain.new"));
     assert_eq!(
         app.dialog,
-        Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains))
+        Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains)))
     );
     send(app, W::PointLayer("zemin".into()));
     send(app, W::BreaklineLayer("kirik".into()));
@@ -110,7 +110,7 @@ fn an_architecture_project_has_no_surfaces() {
     assert!(app.cad.terrain_work.terrain_window.is_none());
     assert_ne!(
         app.dialog,
-        Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains))
+        Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains)))
     );
 }
 
@@ -272,7 +272,7 @@ fn the_surface_is_edited_by_picks_and_kaydet_writes_the_edits() {
     assert!(app.terrain_picked(at(25.0, 25.0)));
     assert_eq!(
         app.dialog,
-        Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains)),
+        Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains))),
         "and comes back"
     );
     send(&mut app, W::EditZ("103,5".into()));
@@ -382,7 +382,7 @@ fn screens_edits() {
         pick(&mut app, 25.0, 25.0);
         assert_eq!(
             app.dialog,
-            Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains)),
+            Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains))),
             "the pick came back through the tool"
         );
         send(&mut app, W::EditZ("103,5".into()));
@@ -643,7 +643,7 @@ fn a_work_without_a_surface_leads_to_yuzey_olustur() {
             crate::files_testing::evidence(&mut snapshot, &app, "ur2-007", "uyari");
         }
         let _ = app.update(message);
-        assert_eq!(app.dialog, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains)), "{work}");
+        assert_eq!(app.dialog, Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains))), "{work}");
     }
 }
 
@@ -654,7 +654,7 @@ fn a_refused_save_is_said_in_the_window_and_the_draft_stays() {
     let mut app = app("road");
     let _ = app.update(Message::Run("terrain.new"));
     send(&mut app, W::Save);
-    assert_eq!(app.dialog, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains)), "the window stays");
+    assert_eq!(app.dialog, Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains))), "the window stays");
     let w = app.cad.terrain_work.terrain_window.as_ref().expect("the draft stays");
     let why = w.error.clone().expect("the reason in the window");
     assert!(why.contains("noktası ya da kırık hattı olmalı"), "{why}");

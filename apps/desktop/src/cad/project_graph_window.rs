@@ -554,9 +554,9 @@ impl App {
         }
         self.cad.terrain_work.project_graph = State::default();
         self.project_graph_read();
-        self.dialog = Some(Dialog::TerrainWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(
             crate::terrain_work::TerrainDialogKind::ProjectGraph,
-        ));
+        )));
         Task::none()
     }
 

@@ -202,9 +202,9 @@ impl App {
             preview: None,
             warnings: Vec::new(),
         }));
-        self.dialog = Some(Dialog::TerrainWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(
             crate::terrain_work::TerrainDialogKind::Drainage,
-        ));
+        )));
     }
 
     fn preview_drainage(&mut self) {

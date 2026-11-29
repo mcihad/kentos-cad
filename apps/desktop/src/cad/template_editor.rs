@@ -240,9 +240,9 @@ impl App {
             to,
             focus: true,
         });
-        self.dialog = Some(Dialog::TemplateWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TemplateWork(
             crate::template_work::TemplateDialogKind::TemplateEditor,
-        ));
+        )));
         Task::none()
     }
 
@@ -409,18 +409,18 @@ impl App {
             editor.form.symbol = id;
         }
         if self.cad.template_work.template_editor.is_some() {
-            self.dialog = Some(Dialog::TemplateWork(
+            self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TemplateWork(
                 crate::template_work::TemplateDialogKind::TemplateEditor,
-            ));
+            )));
         }
     }
 
     pub(crate) fn close_template_editor(&mut self) {
         self.cad.template_work.template_editor = None;
         if self.dialog
-            == Some(Dialog::TemplateWork(
+            == Some(Dialog::Cad(crate::cad::CadDialogKind::TemplateWork(
                 crate::template_work::TemplateDialogKind::TemplateEditor,
-            ))
+            )))
         {
             self.dialog = None;
         }
@@ -1133,9 +1133,9 @@ mod tests {
         let _ = app.update(Message::Run("template.new"));
         assert_eq!(
             app.dialog,
-            Some(Dialog::TemplateWork(
+            Some(Dialog::Cad(crate::cad::CadDialogKind::TemplateWork(
                 crate::template_work::TemplateDialogKind::TemplateEditor
-            ))
+            )))
         );
         let form = &app
             .cad
@@ -1178,9 +1178,9 @@ mod tests {
         send(&mut app, Event::Save);
         assert_eq!(
             app.dialog,
-            Some(Dialog::TemplateWork(
+            Some(Dialog::Cad(crate::cad::CadDialogKind::TemplateWork(
                 crate::template_work::TemplateDialogKind::TemplateEditor
-            )),
+            ))),
             "not saved"
         );
         // Esc closes it, nothing kept.
@@ -1232,9 +1232,9 @@ mod tests {
         let _ = app.update(Message::Run("template.fromSelection"));
         assert_eq!(
             app.dialog,
-            Some(Dialog::TemplateWork(
+            Some(Dialog::Cad(crate::cad::CadDialogKind::TemplateWork(
                 crate::template_work::TemplateDialogKind::TemplateEditor
-            ))
+            )))
         );
         let form = &app
             .cad
@@ -1261,9 +1261,9 @@ mod tests {
         app.template_symbol_picked(Some("temel.alan.kenar-ici".into()));
         assert_eq!(
             app.dialog,
-            Some(Dialog::TemplateWork(
+            Some(Dialog::Cad(crate::cad::CadDialogKind::TemplateWork(
                 crate::template_work::TemplateDialogKind::TemplateEditor
-            ))
+            )))
         );
         assert_eq!(
             app.cad

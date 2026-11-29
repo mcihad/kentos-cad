@@ -34,7 +34,7 @@ fn the_window_previews_the_catchment_against_the_culvert_and_draws_it() {
     let _ = app.update(Message::Run("drainage.editor"));
     assert_eq!(
         app.dialog,
-        Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Drainage))
+        Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Drainage)))
     );
     valley(&mut app);
     send(&mut app, W::Preview);

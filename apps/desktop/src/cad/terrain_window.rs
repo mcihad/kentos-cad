@@ -258,9 +258,9 @@ impl App {
             error: None,
             landxml: None,
         });
-        self.dialog = Some(Dialog::TerrainWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(
             crate::terrain_work::TerrainDialogKind::Terrains,
-        ));
+        )));
         self.refresh_edit_report();
     }
 

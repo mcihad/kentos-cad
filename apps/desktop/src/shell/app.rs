@@ -159,16 +159,14 @@ pub enum Dialog {
     Unsaved(Then),
     /// Portal dosyaları (cloud/portal/, docs/adr/9001); its state is `App::cloud.portal`.
     Portal,
-    /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).
-    TerrainWork(crate::terrain_work::TerrainDialogKind),
-    /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).
-    TemplateWork(crate::template_work::TemplateDialogKind),
     /// A discipline's own windows (docs/adr/8054 §6), drawn by its `state.rs`.
     /// A module's own window (docs/adr/9199 §3.4), drawn by its parts.
     Module(crate::module_parts::ModuleDialog),
     /// A window of the shell's own that is a `DialogWindow` (dialogs.rs): the shell names none of its types.
     Own(crate::dialogs::Shown),
     Gis(crate::gis::GisDialogKind),
+    /// The CAD layer's windows that wait for an answer (cad/state.rs, plan/bakim.md BK-31).
+    Cad(crate::cad::CadDialogKind),
 }
 
 /// Where the app goes once the drawing on screen is left (cloud/leaving.rs).

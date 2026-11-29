@@ -40,7 +40,7 @@ fn the_stale_zero_line_and_the_sheet_that_shows_it() {
     let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open))));
     assert_eq!(
         app.dialog,
-        Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::ProjectGraph))
+        Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::ProjectGraph)))
     );
     let g = app
         .cad.terrain_work

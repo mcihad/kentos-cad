@@ -230,8 +230,7 @@ impl App {
             }
             Asking::Gis(inner) => self.gis_dialog_view(inner),
             Asking::Portal => self.portal_view(),
-            Asking::TerrainWork(inner) => self.terrain_work_dialog_view(inner),
-            Asking::TemplateWork(inner) => self.template_work_dialog_view(inner),
+            Asking::Cad(inner) => self.cad_dialog_view(inner),
             Asking::Module(inner) => self.module_dialog_view(inner),
             Asking::Own(inner) => inner.0.view(self),
         }

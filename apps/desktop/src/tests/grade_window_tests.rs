@@ -35,7 +35,7 @@ fn a_grade_previews_and_writes_one_step() {
     let mut app = opened(Some(Module::Map));
     app.selection.set([Slot(1)]);
     let _ = app.update(Message::Run("tool.grade"));
-    assert_eq!(app.dialog, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)));
+    assert_eq!(app.dialog, Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade))));
     let p = app
         .cad.terrain_work
         .grade
@@ -67,7 +67,7 @@ fn a_grade_previews_and_writes_one_step() {
     let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Close))));
     app.selection.set([Slot(5)]);
     let _ = app.update(Message::Run("tool.grade"));
-    assert_ne!(app.dialog, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)));
+    assert_ne!(app.dialog, Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade))));
 }
 
 #[test]
@@ -135,7 +135,7 @@ fn two_clicks_on_the_drawing_take_the_range() {
     assert!(app.grade_picked(near(3)));
     assert_eq!(
         (app.cad.terrain_work.grade.from, app.cad.terrain_work.grade.to, app.dialog),
-        (2.0, 4.0, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)))
+        (2.0, 4.0, Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade))))
     );
     let p = app
         .cad.terrain_work
@@ -153,13 +153,13 @@ fn two_clicks_on_the_drawing_take_the_range() {
     })));
     assert_eq!(
         (app.cad.terrain_work.grade.from, app.dialog),
-        (2.0, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)))
+        (2.0, Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade))))
     );
     let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Pick))));
     assert!(app.grade_picked(None));
     assert_eq!(
         (app.cad.terrain_work.grade.from, app.cad.terrain_work.grade.to, app.dialog),
-        (2.0, 4.0, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)))
+        (2.0, 4.0, Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade))))
     );
     // Nothing awaited: another window's point.
     assert!(!app.grade_picked(near(0)));

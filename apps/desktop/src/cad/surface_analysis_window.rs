@@ -575,9 +575,9 @@ impl App {
         }));
         // The result follows the form (DESIGN.md §7.19): read at once.
         self.preview_surface_analysis();
-        self.dialog = Some(Dialog::TerrainWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(
             crate::terrain_work::TerrainDialogKind::SurfaceAnalysis,
-        ));
+        )));
     }
 
     /// The sections' axis the selection gives (docs/adr/4760): its one object when it is a line or a single-part open

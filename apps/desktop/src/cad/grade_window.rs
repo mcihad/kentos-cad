@@ -274,9 +274,9 @@ impl App {
             draped: None,
         };
         self.grade_plan();
-        self.dialog = Some(Dialog::TerrainWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(
             crate::terrain_work::TerrainDialogKind::Grade,
-        ));
+        )));
         Task::none()
     }
 
@@ -425,9 +425,9 @@ impl App {
     /// Eğimle kot ver is not open or the range does not hold.
     pub(crate) fn grade_marks(&self) -> (Vec<kentos_commands::Vec2>, Vec<kentos_commands::Vec2>) {
         let open = self.dialog
-            == Some(Dialog::TerrainWork(
+            == Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(
                 crate::terrain_work::TerrainDialogKind::Grade,
-            ))
+            )))
             || self.cad.terrain_work.grade.picking.is_some();
         if open && self.cad.terrain_work.grade.target == Target::Reference {
             return self.reference_marks();
@@ -509,9 +509,9 @@ impl App {
         let Some(end) = self.cad.terrain_work.grade.picking.take() else {
             return false;
         };
-        self.dialog = Some(Dialog::TerrainWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(
             crate::terrain_work::TerrainDialogKind::Grade,
-        ));
+        )));
         let Some(p) = p else {
             return true;
         };

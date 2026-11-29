@@ -124,6 +124,15 @@ pub struct CadState {
     pub template_work: crate::template_work::TemplateWorkState,
 }
 
+/// The CAD layer's windows that wait for an answer in the middle of the window: `Dialog::Cad`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CadDialogKind {
+    /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).
+    TerrainWork(crate::terrain_work::TerrainDialogKind),
+    /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).
+    TemplateWork(crate::template_work::TemplateDialogKind),
+}
+
 /// The CAD layer's messages, each its window's or panel's own.
 #[derive(Debug, Clone)]
 #[allow(clippy::large_enum_variant)]
@@ -199,6 +208,52 @@ pub enum Event {
     TerrainWork(crate::terrain_work::Event),
     /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).
     TemplateWork(crate::template_work::Event),
+}
+
+impl App {
+    /// A CAD window's title, as a usage trace names it.
+    pub(crate) fn cad_dialog_title(&self, kind: CadDialogKind) -> String {
+        match kind {
+            CadDialogKind::TerrainWork(kind) => self.terrain_dialog_title(kind),
+            CadDialogKind::TemplateWork(kind) => format!("TemplateWork({kind:?})"),
+        }
+    }
+
+    /// The message a control of a CAD window sends, for a usage trace.
+    pub(crate) fn cad_dialog_control(
+        &self,
+        kind: CadDialogKind,
+        control: crate::traces::Control<'_>,
+    ) -> Result<Option<Message>, String> {
+        match kind {
+            CadDialogKind::TerrainWork(kind) => self.terrain_dialog_control(kind, control),
+            CadDialogKind::TemplateWork(kind) => Err(format!(
+                "TemplateWork({kind:?}) penceresi izden yanıtlanamıyor"
+            )),
+        }
+    }
+
+    /// A CAD window, drawn.
+    pub(crate) fn cad_dialog_view(&self, kind: CadDialogKind) -> iced::Element<'_, Message> {
+        match kind {
+            CadDialogKind::TerrainWork(kind) => self.terrain_work_dialog_view(kind),
+            CadDialogKind::TemplateWork(kind) => self.template_work_dialog_view(kind),
+        }
+    }
+
+    /// A CAD window closed without its answer.
+    pub(crate) fn cad_dialog_closed(&mut self, kind: CadDialogKind) {
+        if let CadDialogKind::TemplateWork(kind) = kind {
+            self.template_dialog_closed(kind);
+        }
+    }
+
+    /// A CAD window's question answered yes.
+    pub(crate) fn cad_dialog_confirmed(&mut self, kind: CadDialogKind) {
+        if let CadDialogKind::TemplateWork(kind) = kind {
+            self.template_dialog_confirmed(kind);
+        }
+    }
 }
 
 impl Event {

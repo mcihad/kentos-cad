@@ -1002,7 +1002,7 @@ impl App {
                 }
             }
             Some(Dialog::Own(w)) => w.0.closed(self),
-            Some(Dialog::TemplateWork(kind)) => self.template_dialog_closed(kind),
+            Some(Dialog::Cad(kind)) => self.cad_dialog_closed(kind),
             _ => {}
         }
     }

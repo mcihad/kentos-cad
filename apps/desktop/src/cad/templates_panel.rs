@@ -475,9 +475,9 @@ impl App {
         }
         self.cad.template_work.templates_panel.deleting =
             Some((id.to_owned(), item.name().to_owned()));
-        self.dialog = Some(Dialog::TemplateWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TemplateWork(
             crate::template_work::TemplateDialogKind::RemoveTemplate,
-        ));
+        )));
     }
 
     /// The question's Sil: the template goes from its library.
@@ -1157,9 +1157,9 @@ mod tests {
         send(&mut app, Event::Remove("p-ada".into()));
         assert_eq!(
             app.dialog,
-            Some(Dialog::TemplateWork(
+            Some(Dialog::Cad(crate::cad::CadDialogKind::TemplateWork(
                 crate::template_work::TemplateDialogKind::RemoveTemplate
-            ))
+            )))
         );
         assert!(
             app.cad.styles.library.get("p-ada").is_some(),

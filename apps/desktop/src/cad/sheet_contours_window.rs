@@ -336,9 +336,9 @@ impl App {
             ..State::default()
         };
         self.sheet_contours_run();
-        self.dialog = Some(Dialog::TerrainWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(
             crate::terrain_work::TerrainDialogKind::SheetContours,
-        ));
+        )));
         Task::none()
     }
 

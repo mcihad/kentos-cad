@@ -215,9 +215,9 @@ impl App {
             answer: None,
         };
         self.stockpile_run();
-        self.dialog = Some(Dialog::TerrainWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(
             crate::terrain_work::TerrainDialogKind::Stockpile,
-        ));
+        )));
         Task::none()
     }
 

@@ -40,7 +40,7 @@ fn ranged() -> App {
 #[test]
 fn kot_farki_and_aralik_write_the_range_over_the_surface() {
     let mut app = ranged();
-    assert_eq!(app.dialog, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)));
+    assert_eq!(app.dialog, Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade))));
     let plan = app
         .cad.terrain_work
         .grade
@@ -107,7 +107,7 @@ fn the_range_lies_on_the_ring_its_first_click_is_nearest() {
     let mut app = island();
     assert_eq!(
         (app.dialog, app.cad.terrain_work.grade.to),
-        (Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)), 4.0)
+        (Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade))), 4.0)
     );
     let plan = app
         .cad.terrain_work

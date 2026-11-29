@@ -267,9 +267,9 @@ impl App {
         else {
             return false;
         };
-        self.dialog = Some(Dialog::TerrainWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(
             crate::terrain_work::TerrainDialogKind::Terrains,
-        ));
+        )));
         let Some(p) = p else {
             return true;
         };

@@ -239,9 +239,9 @@ impl App {
             layer,
             preview: Preview::default(),
         }));
-        self.dialog = Some(Dialog::TerrainWork(
+        self.dialog = Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(
             crate::terrain_work::TerrainDialogKind::Platforms,
-        ));
+        )));
         let _ = self.platform_event(Event::Choose(chosen));
         // A closed boundary selected when the window opens is a new pad's.
         if chosen_boundary(self).is_some()

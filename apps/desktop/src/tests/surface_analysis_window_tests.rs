@@ -97,7 +97,7 @@ fn the_window_reads_ranges_a_difference_and_check_points() {
     let _ = app.update(Message::Run("terrain.analysis"));
     assert_eq!(
         app.dialog,
-        Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SurfaceAnalysis))
+        Some(Dialog::Cad(crate::cad::CadDialogKind::TerrainWork(crate::terrain_work::TerrainDialogKind::SurfaceAnalysis)))
     );
     // The breaks are the user's: none asked, none read.
     send(&mut app, W::Preview);
