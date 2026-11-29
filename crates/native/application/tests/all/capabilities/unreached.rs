@@ -3,6 +3,11 @@
 /// The listed codes no shared case reaches, and why.
 pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
     (
+        "file.import.parquet",
+        "import_unsupported",
+        "Okuyucunun almadığı GeoParquet (şifreli PARE dosyası, WKB ya da GeoArrow olmayan geometri kodlaması) örnek dosyalar arasında yok; dosyaları geopandas ve pyarrow yazar, ikisi de böyle dosya yazmaz. Türü kentos-formats'ın Parquet okuyucusu verir, kod file_import_gis::fault_code'dan gelir (ADR 9401 §19).",
+    ),
+    (
         "cad.survey.baselines",
         "network_too_large",
         "Zarfı 30 milyon girdiyi aşan ağ (180 × 180 istasyonluk ızgara 35 milyon) bir ortak durumda taşınmaz; sınır geometry-core'un gnss::adjust'ında MAX_ENVELOPE ile denetlenir, gnss::tests::large_grids ölçer (ADR 4560).",

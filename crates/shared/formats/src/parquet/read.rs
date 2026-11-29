@@ -2,6 +2,7 @@
 //! chunk's pages — the dictionary, data pages v1 and v2 — decompressed and decoded into its levels and its values.
 //! The bytes come from a [`Source`]: the file in memory or read piece by piece, so a large file is never read whole.
 
+use crate::Fault;
 use std::borrow::Cow;
 
 use super::encoding::{self, Bytes, Values};
@@ -98,35 +99,41 @@ pub struct File<S: Source> {
 const META_MAX: usize = 256 << 20;
 
 impl<S: Source> File<S> {
-    pub fn open(source: S) -> Result<File<S>, String> {
+    /// The file opened: refused by its kind (plan/bakim.md BK-54), not a Parquet file (too short, no `PAR1`),
+    /// encrypted (`PARE`), or broken (a footer that does not fit, a schema that does not read).
+    pub fn open(source: S) -> Result<File<S>, Fault> {
         let size = source.size();
         if size < 12 {
-            return Err("Parquet dosyası değil: çok kısa".into());
+            return Err(Fault::NotThisFormat(
+                "Parquet dosyası değil: çok kısa".into(),
+            ));
         }
         let head = source.read_at(0, 4)?;
         let tail = source.read_at(size - 8, 8)?;
         if &tail[4..] == b"PARE" || &head[..] == b"PARE" {
-            return Err("şifreli Parquet dosyası açılmaz".into());
+            return Err(Fault::Unsupported("şifreli Parquet dosyası açılmaz".into()));
         }
         if &head[..] != b"PAR1" || &tail[4..] != b"PAR1" {
-            return Err("Parquet dosyası değil: PAR1 imzası yok".into());
+            return Err(Fault::NotThisFormat(
+                "Parquet dosyası değil: PAR1 imzası yok".into(),
+            ));
         }
         let len = u32::from_le_bytes([tail[0], tail[1], tail[2], tail[3]]) as usize;
         if len > META_MAX || len as u64 > size - 12 {
-            return Err(format!(
+            return Err(Fault::Broken(format!(
                 "Parquet altbilgisinin boyu ({len} bayt) dosyaya sığmıyor"
-            ));
+            )));
         }
         let footer = source.read_at(size - 8 - len as u64, len)?;
         let meta = meta::read_file_meta(&footer)?;
         let schema = Schema::of(&meta.schema)?;
         for (g, group) in meta.row_groups.iter().enumerate() {
             if group.columns.len() != schema.columns.len() {
-                return Err(format!(
+                return Err(Fault::Broken(format!(
                     "Parquet satır grubu {g}: {} sütun parçası var, şemada {} sütun",
                     group.columns.len(),
                     schema.columns.len()
-                ));
+                )));
             }
         }
         drop(footer);

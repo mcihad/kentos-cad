@@ -551,7 +551,13 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry {
         id: "file.import.parquet",
         refusals: &[
-            &["invalid_file_path", "file_not_found", "import_unreadable"],
+            &[
+                "invalid_file_path",
+                "file_not_found",
+                "import_unreadable",
+                "import_wrong_format",
+                "import_unsupported",
+            ],
             LAYER,
             &[
                 "crs_mismatch",

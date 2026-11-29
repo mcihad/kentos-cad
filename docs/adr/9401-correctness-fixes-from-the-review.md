@@ -962,8 +962,18 @@ andığı ama dosyada olmayan tabloyu reddin iletisini `format!("“{t}” tablo
 buluyordu (üç tüketici, dört üretici). Artık `TableFault` (`Missing(tablo)`, `Unreadable(neden)`) türü taşır; ileti
 aynı. `table_not_found` türden ve adın yerinden verilir. Üç yolun her biri bir ortak durumla sınanıyordu, hepsi geçer.
 
-**Kalan.** Öbür biçimler (GPX, DXF, Parquet, FlatGeobuf, çok boyutlu dosyalar) ve zip'in türü, her biri kendi
-durumlarıyla.
+**GeoParquet** (dördüncü adım). Parquet'in açılışı türü verir: kısa ya da `PAR1` imzası olmayan dosya yanlış biçim,
+şifreli (`PARE`) dosya desteklenmeyen, sığmayan altbilgi ve sütun sayısı tutmayan satır grubu bozuk. GeoParquet
+okuyucusunda WKB ya da GeoArrow olmayan geometri kodlaması desteklenmeyen. `file.import.parquet` kodu türden alır. Bir
+durumun kodu değişti (Parquet olmayan dosya `import_wrong_format`). `import_unsupported`'a ulaşan örnek dosya yok
+(geopandas ve pyarrow şifreli ya da başka kodlamalı dosya yazmaz); gerekçesi `capabilities/unreached.rs`'te.
+Sıkıştırmanın reddi (Brotli) bugünkü gibi `import_unreadable`'dır: birden çok biçimin ortak açıcısından (`compress`)
+metinle gelir; o açıcı türünü verince desteklenmeyen olur.
+
+Önceki adımda (PDF) yetenek listesi değişmiş, katalog yeniden üretilmemişti; bu adımda yazıldı (iki satır).
+
+**Kalan.** Öbür biçimler (GPX, DXF, FlatGeobuf, çok boyutlu dosyalar), ortak sıkıştırma açıcısı ve zip'in türü, her
+biri kendi durumlarıyla.
 
 ## Modül ve kanal tablosu
 

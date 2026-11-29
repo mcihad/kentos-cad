@@ -786,8 +786,10 @@ düzenlenir.
       durum eklendi.
     - [x] Eksik tablo (29 Kasım 2026): GeoPackage ve GML içe aktarması ve veri kaynakları eksik tabloyu iletinin
       metniyle karşılaştırarak buluyordu (üç tüketici); şimdi `TableFault::Missing`. İleti ve kod aynı.
-    - [ ] Kalan: öbür biçimler (GPX, DXF, Parquet, FlatGeobuf, çok boyutlu dosyalar) ve zip'in türü (Zip64, şifreli,
-      çok büyük); her biri kendi durumlarıyla.
+    - [x] GeoParquet (29 Kasım 2026): açılış ve geometri kodlaması türü verir; `file.import.parquet` kodu türden alır.
+      Bir durumun kodu değişti; `import_unsupported`'a ulaşan örnek yok (gerekçesi yazılı).
+    - [ ] Kalan: öbür biçimler (GPX, DXF, FlatGeobuf, çok boyutlu dosyalar), ortak sıkıştırma açıcısı (`compress`:
+      Brotli gibi okunmayan yöntem) ve zip'in türü (Zip64, şifreli, çok büyük); her biri kendi durumlarıyla.
 
 ### Aşama 6 — `.kcad` şema zinciri
 

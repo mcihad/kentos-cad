@@ -36,7 +36,9 @@ fn every_file_arrow_wrote_reads_as_its_table() {
     for case in cases() {
         let name = case["file"].as_str().unwrap();
         let bytes = std::fs::read(dir().join(name)).unwrap();
-        let got = File::open(bytes).and_then(|f| columns(&f));
+        let got = File::open(bytes)
+            .map_err(String::from)
+            .and_then(|f| columns(&f));
         match (case.get("error"), got) {
             (Some(_), Ok(_)) => failures.push(format!("{name}: okundu, reddedilmeliydi")),
             (Some(_), Err(_)) => {}

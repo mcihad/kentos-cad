@@ -476,7 +476,7 @@ def cases():
                       {"ids": [1, 2], "revision": "changed", "canUndo": True})),
         refused("boş dosya: alınacak satır yok", {"path": fx("bos.parquet")}, "nothing_to_import",
                 "bos.parquet dosyasının seçilen tablolarında alınacak kayıt yok.", "path"),
-        refused("Parquet olmayan dosya", {"path": fx("bozuk.parquet")}, "import_unreadable",
+        refused("Parquet olmayan dosya", {"path": fx("bozuk.parquet")}, "import_wrong_format",
                 f"{fx('bozuk.parquet')} GeoParquet olarak okunamadı: Parquet dosyası değil: PAR1 imzası yok", "path"),
         refused("Brotli sıkıştırması açılmaz", {"path": fx("brotli.parquet")}, "import_unreadable",
                 f"{fx('brotli.parquet')} GeoParquet olarak okunamadı: BROTLI sıkıştırması açılmaz; dosyayı Snappy, ZSTD, "

@@ -1764,7 +1764,7 @@
      "result": {
       "status": "failed",
       "error": {
-       "code": "import_unreadable",
+       "code": "import_wrong_format",
        "message": "$fixture:geoparquet/v1/bozuk.parquet GeoParquet olarak okunamadı: Parquet dosyası değil: PAR1 imzası yok",
        "path": "path"
       }

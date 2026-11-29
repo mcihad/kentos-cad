@@ -389,7 +389,11 @@ fn logical_system(
 }
 
 /// The file's table as the GeoPackage import reads one.
-pub fn read(path: &std::path::Path, bytes: Vec<u8>, input: &ImportParquet) -> Result<Read, String> {
+pub fn read(
+    path: &std::path::Path,
+    bytes: Vec<u8>,
+    input: &ImportParquet,
+) -> Result<Read, kentos_formats::Fault> {
     let file = path.file_name().map_or_else(
         || "katman.parquet".to_owned(),
         |n| n.to_string_lossy().into_owned(),
@@ -429,10 +433,10 @@ pub fn read(path: &std::path::Path, bytes: Vec<u8>, input: &ImportParquet) -> Re
                     | "multipolygon"
             )
         {
-            return Err(format!(
+            return Err(kentos_formats::Fault::Unsupported(format!(
                 "geometri kodlaması “{}” okunmaz; WKB ya da GeoArrow okunur",
                 c.encoding
-            ));
+            )));
         }
         geometry = Some((top, encoding));
         srid = system_of(&c.crs, &mut losses);
@@ -615,9 +619,9 @@ pub fn read(path: &std::path::Path, bytes: Vec<u8>, input: &ImportParquet) -> Re
                     .collect(),
             };
             if col.len() != n {
-                return Err(format!(
+                return Err(kentos_formats::Fault::Broken(format!(
                     "“{name}” sütununun satırları satır grubunun satırlarıyla tutmuyor"
-                ));
+                )));
             }
             cells.push(col);
         }

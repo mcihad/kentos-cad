@@ -43,7 +43,7 @@ fn run(
     })?;
     let read = crate::parquet_table::read(path, bytes, input).map_err(|why| {
         refuse(
-            codes::IMPORT_UNREADABLE,
+            crate::file_import_gis::fault_code(&why),
             format!("{} GeoParquet olarak okunamadı: {why}", input.path),
             "path",
         )
