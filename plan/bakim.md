@@ -472,7 +472,7 @@ düzenlenir.
 
 ### Aşama 4 — Dev işlevler ve dosyalar
 
-- [~] **BK-40** (D3) 800 satırı geçen 25 işlev doğal dikişlerinden bölünür, sonra tabandaki dosyalar. Sıra: `kcad`,
+- [x] **BK-40** (D3) 800 satırı geçen 25 işlev doğal dikişlerinden bölünür, sonra tabandaki dosyalar. Sıra: `kcad`,
   `properties/commit.rs`, `forms/designer`, `ifc/arch.rs`, `regulation_audit.rs`, arayüz kiti.
   - Ölçüm (29 Kasım 2026; metinleri, çok satırlı ve ham metinleri, karakterleri ve yorumları ayıklayan tarayıcıyla;
     sınama dosyaları ve dosya içi sınama modülleri dışında 56 439 işlev): 800 satırı geçen **16** işlev kaldı. Planın
@@ -512,8 +512,10 @@ düzenlenir.
     duvarlar, açıklıklar, bacalar, mahaller, kat yükseklikleri, beyanlar, emsal bölgeleri ve gruplar, katman setleri
     ve tipler, kaplamalar) `arch/stages.rs`'te birer işlev; her biri okuduğunu alır, sonrakilerin okuduğunu verir.
     `arch.rs` 3 050 satırdan 1 757'ye indi, boy tabanından çıktı.
-  - [ ] Kalan 1:
-    `server/application/changes.rs::commit_in` 980.
+  - [x] `server/application/changes.rs::commit_in` 980 → 788 satır: projenin yamasının denetimleri (`check_patch`) ve
+    yazma adımı (`write_changes`) kendi `async` işlevlerinde (`changes/commit_steps.rs`); dosya 2 343 satırdan
+    2 154'e indi. 800 satırı geçen üretim işlevi kalmadı (56 497 işlev).
+  - [ ] Tabandaki dosyalar (BK-40'ın ikinci yarısı): boy tabanında bugün 70 dosya var; bu aşamada 8'i tabandan çıktı.
 
 ### Aşama 5 — Ortak alt düzey yardımcılar
 

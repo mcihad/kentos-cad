@@ -553,7 +553,16 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     `building` 757 satırdır; `arch.rs` 3 050 satırdan 1 757'ye indi ve boy tabanından çıktı.
   - **Sınama.** `kentos-ifc` (`--features view`, 112), uygulama katmanı (983; Mimari'nin IFC komutlarının ortak
     durumları dahil), Mimari paketi (211) ve masaüstünün IFC sınamaları yeşil.
-  - **Kalan 1 işlev:** sunucunun `commit_in`'i (980).
+  - **Sunucunun değişiklik işlemi (aynı gün).** `crates/server/application/src/changes.rs::commit_in` 980 satırdı.
+    Projenin yamasının denetimleri (servisler, ayarlar, ağlar, pafta kitabı, diziler, ölçü setleri, mutfak dizileri,
+    kısıtlar, koordinat sistemi; 88 satır) `check_patch`'e, yazma adımı (nesneler ve blok tanımları, sürümler, silinenler,
+    olaylar; 115 satır) `write_changes`'e taşındı; ikisi de işlemi (`tx`) alan `async` işlevlerdir ve aynı sırada,
+    aynı işlemin içinde koşar; `changes/commit_steps.rs`'tedir. `commit_in` 788 satırdır, dosya 2 343 satırdan 2 154'e indi. Sınamalar
+    işlevler alt dosyaya alınmadan önce koşuldu; alt dosyaya taşıma yalnız yerlerini değiştirdi ve derlendi. Sunucunun sınamaları geçici bir PostGIS üstünde
+    (`KENTOS_TEST_DB=required`, atlanmadan) yeşil: 93 + 167.
+  - **BK-40'ın sonucu.** 800 satırı geçen üretim işlevi kalmadı (56 497 işlevden; plan 25 saymıştı, Aşama 2 ve 3
+    dokuzunu kaldırmıştı). Bölmeler kolları ve aşamaları metinleriyle taşıdı; joker kolsuz eşleşmeler joker kolsuz kaldı.
+    Boy tabanından 8 dosya çıktı. Maddenin ikinci yarısı (tabandaki dosyaların bölünmesi) sürüyor.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık
