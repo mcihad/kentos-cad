@@ -1777,8 +1777,10 @@ impl ProfileWindowApp for App {
                         margins.get(j).copied().flatten().map_or_else(
                             || "—".to_owned(),
                             |m| {
-                                format!("{:+.3}", if m.abs() < 5e-4 { 0.0 } else { m })
-                                    .replace('.', ",")
+                                kentos_num::text::comma_signed(
+                                    if m.abs() < 5e-4 { 0.0 } else { m },
+                                    3,
+                                )
                             },
                         ),
                     )

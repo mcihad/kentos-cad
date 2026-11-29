@@ -57,7 +57,7 @@ pub struct SurveyFacts {
 
 /// A length in centimetres to a millimetre with a decimal comma, “±0,5 cm” (what a sheet shows).
 fn centimetres(metres: f64) -> String {
-    format!("±{:.1} cm", metres * 100.0).replace('.', ",")
+    format!("±{} cm", kentos_num::text::comma(metres * 100.0, 1))
 }
 
 /// The note of a map that shows none of the accepted points (docs/adr/2800).

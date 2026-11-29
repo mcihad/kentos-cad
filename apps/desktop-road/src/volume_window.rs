@@ -175,7 +175,7 @@ pub(crate) fn method_words(rep: &VolumeReport) -> String {
         Some(b) => format!("{name} ({})", b.algorithm),
         None => name.to_owned(),
     };
-    let comma = |v: f64| trimmed(v).replace('.', ",");
+    let comma = |v: f64| kentos_num::text::comma_trimmed(v, 6);
     match (rep.method, rep.step) {
         (VolumeMethod::Grid, Some(c)) => format!("Yöntem: {name}, hücre {} m.", comma(c)),
         (_, Some(h)) => format!("Yöntem: {name}, en büyük kesit aralığı {} m.", comma(h)),

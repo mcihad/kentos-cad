@@ -61,10 +61,9 @@ impl App {
         let said = format!(
             "Güneş: {name} {}, yüksekliği {}°, azimut {}°",
             shadows::clock(at.hour),
-            (s.elevation * 10.0).round() / 10.0,
-            s.azimuth.round()
-        )
-        .replace('.', ",");
+            kentos_num::text::comma_shortest((s.elevation * 10.0).round() / 10.0),
+            kentos_num::text::comma_shortest(s.azimuth.round())
+        );
         Ok((s, towards, said))
     }
 

@@ -363,7 +363,7 @@ impl ArchSettings {
                         "Planın kesme yüksekliği {} ile {} m arasında olmalı; {} verildi.",
                         kentos_num::text::comma(low, 2),
                         kentos_num::text::comma(high, 2),
-                        h.to_string().replace('.', ",")
+                        kentos_num::text::comma_shortest(h)
                     ),
                 ));
             }

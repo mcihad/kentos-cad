@@ -680,13 +680,8 @@ pub fn drop_cell<'a>(on_press: Message) -> Element<'a, Message> {
 /// A grade (rise over run, as the sources hold it) as a percent field shows it (docs/adr/0977): −0.025 is “-2,5”, no
 /// trailing zeros, the conversion's last bit rounded off at six places.
 pub fn percent_text(grade: f64) -> String {
-    let s = format!("{:.6}", 100.0 * grade);
-    let s = s.trim_end_matches('0').trim_end_matches('.');
-    if s == "-0" {
-        "0".into()
-    } else {
-        s.replace('.', ",")
-    }
+    let s = kentos_num::text::comma_trimmed(100.0 * grade, 6);
+    if s == "-0" { "0".into() } else { s }
 }
 
 /// A percent field's text as the grade the sources hold (docs/adr/0977): “-2,5” is −0.025; empty is none.

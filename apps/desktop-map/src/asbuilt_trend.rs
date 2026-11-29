@@ -257,16 +257,15 @@ pub fn table(tracks: &[AsbuiltTrack]) -> Element<'_, Message> {
 
 /// A mark's row of [`table`].
 pub fn cells(t: &AsbuiltTrack) -> Vec<String> {
-    let comma = |s: String| s.replace('.', ",");
     // Signed as the movements are, a velocity under half the last digit unsigned (no “−0,0000”).
     let signed = |v: f64| {
         if v.abs() < 0.00005 {
             "0,0000".to_owned()
         } else {
-            comma(format!("{v:+.4}"))
+            kentos_num::text::comma_signed(v, 4)
         }
     };
-    let pm = |v: f64, s: f64| format!("{} ±{}", signed(v), comma(format!("{s:.4}")));
+    let pm = |v: f64, s: f64| format!("{} ±{}", signed(v), kentos_num::text::comma(s, 4));
     let speed = t.fit.as_ref().map(|f| f.speed).or(t.rate_horizontal);
     let mut row = vec![t.name.clone()];
     match &t.fit {
@@ -287,7 +286,9 @@ pub fn cells(t: &AsbuiltTrack) -> Vec<String> {
                 f.up.zip(f.sigma_up)
                     .map(|(v, s)| pm(v, s))
                     .unwrap_or_default(),
-                speed.map(|v| comma(format!("{v:.4}"))).unwrap_or_default(),
+                speed
+                    .map(|v| kentos_num::text::comma(v, 4))
+                    .unwrap_or_default(),
                 if moving.is_empty() {
                     "yok".into()
                 } else {
@@ -300,7 +301,9 @@ pub fn cells(t: &AsbuiltTrack) -> Vec<String> {
             String::new(),
             String::new(),
             String::new(),
-            speed.map(|v| comma(format!("{v:.4}"))).unwrap_or_default(),
+            speed
+                .map(|v| kentos_num::text::comma(v, 4))
+                .unwrap_or_default(),
             String::new(),
         ]),
     }

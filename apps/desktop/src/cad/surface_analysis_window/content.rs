@@ -161,8 +161,8 @@ pub(super) fn content<'a>(
                 // Docs/adr/4340: the sections' spacing, the axis and the formula.
                 (None, Some(interval)) => format!(
                     "Kesit, {} m arayla, eksenin semti {}° ({})",
-                    format!("{interval}").replace('.', ","),
-                    format!("{}", c.azimuth.unwrap_or(0.0)).replace('.', ","),
+                    kentos_num::text::comma_shortest(interval),
+                    kentos_num::text::comma_shortest(c.azimuth.unwrap_or(0.0)),
                     match c.formula {
                         Some(kentos_commands::SectionFormula::Prismoidal) => "prizmoidal",
                         Some(kentos_commands::SectionFormula::Frustum) => "kesik koni",
@@ -180,7 +180,11 @@ pub(super) fn content<'a>(
             if let (Some(l), Some(h)) = (&c.least, &c.largest) {
                 rows.push((
                     "Fark".into(),
-                    format!("{:+.3} … {:+.3} m", l.difference, h.difference).replace('.', ","),
+                    format!(
+                        "{} … {} m",
+                        kentos_num::text::comma_signed(l.difference, 3),
+                        kentos_num::text::comma_signed(h.difference, 3)
+                    ),
                 ));
             }
             // The grid beside the exact TIN: their difference is the method's.
@@ -204,7 +208,11 @@ pub(super) fn content<'a>(
             }
             if let Some(a) = &c.adjusted {
                 rows.push((
-                    format!("Katsayılı (×{} / ×{})", a.cut_factor, a.fill_factor).replace('.', ","),
+                    format!(
+                        "Katsayılı (×{} / ×{})",
+                        kentos_num::text::comma_shortest(a.cut_factor),
+                        kentos_num::text::comma_shortest(a.fill_factor)
+                    ),
                     format!(
                         "kazı {} · dolgu {} m³",
                         grouped(a.cut, 2),
@@ -219,7 +227,11 @@ pub(super) fn content<'a>(
                     .iter()
                     .map(|b| {
                         vec![
-                            format!("{:+.2} … {:+.2}", b.from, b.to).replace('.', ","),
+                            format!(
+                                "{} … {}",
+                                kentos_num::text::comma_signed(b.from, 2),
+                                kentos_num::text::comma_signed(b.to, 2)
+                            ),
                             grouped(b.area, 2),
                         ]
                     })
@@ -276,7 +288,11 @@ pub(super) fn content<'a>(
             // adjusted net), then the quantity by material.
             if let (false, Some(r), Some(t)) = (c.zones.is_empty(), &c.rest, &c.zoned) {
                 let factors = |a: &kentos_commands::TerrainAdjusted| {
-                    format!("{} / {}", a.cut_factor, a.fill_factor).replace('.', ",")
+                    format!(
+                        "{} / {}",
+                        kentos_num::text::comma_shortest(a.cut_factor),
+                        kentos_num::text::comma_shortest(a.fill_factor)
+                    )
                 };
                 let mut rows: Vec<Vec<String>> = c
                     .zones

@@ -141,10 +141,7 @@ fn cell_mut(s: &mut TableStyleDef, c: Cell) -> &mut TableCellStyleDef {
 /// A field's value as the style holds it, as the form shows it.
 fn shown(cell: Option<&TableCellStyleDef>, f: Field) -> String {
     let Some(c) = cell else { return String::new() };
-    let n = |v: Option<f64>| {
-        v.map(|v| format!("{v}").replace('.', ","))
-            .unwrap_or_default()
-    };
+    let n = |v: Option<f64>| v.map(kentos_num::text::comma_shortest).unwrap_or_default();
     match f {
         Field::Height => n(c.height),
         Field::Horizontal => n(c.horizontal_margin),

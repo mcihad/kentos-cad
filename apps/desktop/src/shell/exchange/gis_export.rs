@@ -126,10 +126,7 @@ fn event(e: Event) -> Message {
 
 /// Millimetres as the window says them: four decimals at most, none that are zeros.
 fn mm(metres: f64) -> String {
-    let text = format!("{:.4}", metres * 1000.0);
-    text.trim_end_matches('0')
-        .trim_end_matches('.')
-        .replace('.', ",")
+    kentos_num::text::comma_trimmed(metres * 1000.0, 4)
 }
 
 fn geometry_name(t: &str) -> &'static str {

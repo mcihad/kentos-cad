@@ -156,8 +156,11 @@ pub const REPORT_HEADER: [&str; 7] = [
 fn item_words(row: &CogoRow, i: usize, comma: bool) -> Vec<String> {
     let item = &row.finding.items[i];
     let n = |v: f64, d: usize| {
-        let t = fixed(v, d);
-        if comma { t.replace('.', ",") } else { t }
+        if comma {
+            kentos_geometry_core::display::fixed_comma(v, d)
+        } else {
+            fixed(v, d)
+        }
     };
     let semt = item.field == Field::Semt;
     vec![

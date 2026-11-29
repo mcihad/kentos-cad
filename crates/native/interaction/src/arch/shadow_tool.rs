@@ -125,15 +125,15 @@ impl ShadowTool {
             [h] => format!(
                 "{name} {}, güneş yüksekliği {}°, azimut {}°",
                 h.time,
-                (h.elevation * 10.0).round() / 10.0,
-                h.azimuth.round()
+                kentos_num::text::comma_shortest((h.elevation * 10.0).round() / 10.0),
+                kentos_num::text::comma_shortest(h.azimuth.round())
             ),
             _ => format!("{name} {}, {} saat", HOURS[self.kept.hours].1, drawn.len()),
         };
         if !notes.is_empty() {
             said.push_str(&format!(" ({})", notes.join("; ")));
         }
-        said.replace('.', ",")
+        said
     }
 
     /// The preview made again from the command's plan: the shadows' outlines, or why none.
@@ -269,7 +269,10 @@ impl Tool for ShadowTool {
         }
         // A letter reaches the tool only as the prompt's option.
         let degrees = |v: Option<f64>| {
-            v.map_or_else(|| "—".to_owned(), |v| format!("{v}°").replace('.', ","))
+            v.map_or_else(
+                || "—".to_owned(),
+                |v| format!("{}°", kentos_num::text::comma_shortest(v)),
+            )
         };
         prompt
             .option_with("Enlem", "E", degrees(k.lat))
@@ -334,7 +337,7 @@ impl Tool for ShadowTool {
     fn settings(&self, _f: &Format) -> Vec<Setting> {
         let k = &self.kept;
         let number =
-            |v: Option<f64>| v.map_or_else(|| "—".to_owned(), |v| v.to_string().replace('.', ","));
+            |v: Option<f64>| v.map_or_else(|| "—".to_owned(), kentos_num::text::comma_shortest);
         vec![
             Setting::choice(
                 "T",
@@ -347,7 +350,7 @@ impl Tool for ShadowTool {
             Setting::text(
                 "Z",
                 "Saat dilimi (UTC+)",
-                k.zone.to_string().replace('.', ","),
+                kentos_num::text::comma_shortest(k.zone),
             ),
             Setting::hint(
                 "P",

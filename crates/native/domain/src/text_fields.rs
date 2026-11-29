@@ -157,8 +157,11 @@ pub fn fields_through_edit(before: &TextEntity, after: &str) -> Vec<TextField> {
 
 /// A number in metres (or square metres) written by `format`, the project's decimals and unit given.
 pub fn number_text(metres: f64, unit_metres: f64, decimals: usize, comma: bool) -> String {
-    let t = fixed(metres / unit_metres, decimals);
-    if comma { t.replace('.', ",") } else { t }
+    if comma {
+        kentos_geometry_core::display::fixed_comma(metres / unit_metres, decimals)
+    } else {
+        fixed(metres / unit_metres, decimals)
+    }
 }
 
 /// The drawing unit's written name.

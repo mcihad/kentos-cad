@@ -251,9 +251,7 @@ impl canvas::Program<Message> for Chart<'_> {
                 &Path::line(Point::new(left - 4.0, at), Point::new(left, at)),
                 solid(1.0, tk.border),
             );
-            let words = format!("{:.*}", decimals, v * 1000.0)
-                .replace('.', ",")
-                .replace("-0,0", "0,0");
+            let words = kentos_num::text::comma(v * 1000.0, decimals).replace("-0,0", "0,0");
             text(
                 &mut frame,
                 if words == "-0" { "0".into() } else { words },
@@ -272,7 +270,7 @@ impl canvas::Program<Message> for Chart<'_> {
             }
             text(
                 &mut frame,
-                format!("{words} {:.1} mm", l * 1000.0).replace('.', ","),
+                format!("{words} {} mm", kentos_num::text::comma(l * 1000.0, 1)),
                 Point::new(right - 96.0, y(l) - size - 2.0),
                 color,
             );

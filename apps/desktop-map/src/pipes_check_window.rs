@@ -303,15 +303,12 @@ fn unit_of(text: &str) -> PipeUnit {
 }
 
 fn per_mille(v: f64) -> String {
-    let s = format!("{:.2}", v * 1000.0);
-    s.replace('.', ",")
+    kentos_num::text::comma(v * 1000.0, 2)
 }
 
 /// A diameter in millimetres, as written: no trailing zeros (0.0002 m is “0,2”).
 fn millimetres(metres: f64) -> String {
-    let s = format!("{:.4}", metres * 1000.0);
-    let s = s.trim_end_matches('0').trim_end_matches('.');
-    s.replace('.', ",")
+    kentos_num::text::comma_trimmed(metres * 1000.0, 4)
 }
 
 /// The pipe's name: its Ad, else the uid's first part.

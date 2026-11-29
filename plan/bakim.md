@@ -645,7 +645,7 @@ düzenlenir.
 
 ### Aşama 5 — Ortak alt düzey yardımcılar
 
-- [~] **BK-50** (F1) Sayı yazımı ve okuması tek yerden.
+- [x] **BK-50** (F1) Sayı yazımı ve okuması tek yerden.
   - [x] Pencerelerin sayı alanı (29 Kasım 2026, ADR 9401 §17): 25 kopya dört türdü; tek okuyucu `shell/numbers.rs`
     (`field_number`, `field_number_named`, `typed_number`; `road_dialog::decimal_of` ona bağlı). Boş alan değer yok,
     virgül ondalık ayırıcı, yalnız sonlu sayı: yedi pencere `inf`'i ve `NaN`'ı sayı diye alıyordu, iki pencere virgülü
@@ -666,9 +666,20 @@ düzenlenir.
   - [x] Gösterim kuralı ve virgül (29 Kasım 2026): `display::fixed_comma(v, N)`; on iki yer ona bağlandı (renk
     planı ve kaçış yolu yazıları, blok değerleri, profil, kenet bulma, dönüşüm, katman listesi, veri karşılaştırma,
     nokta bulutu ve raster ekleme). Davranış aynı.
-  - [ ] Kalan 61 virgül yazımı (birim, işaret, bilimsel biçim ya da hazır metin taşıyanlar; her biri okunarak);
-    `kentos-commands` ve `kentos-extension-tools` kendi iki kopyasını tutar (`kentos-num`'a bağımlı değiller).
-    Çekirdekteki okuyucular (uygulama, etkileşim, biçimler; her biri kendi kuralıyla).
+  - [x] Kalan virgül yazımları (29 Kasım 2026): sınama dışında 64 `.replace('.', ",")` vardı, 18 kaldı. İki yeni ortak
+    işlev: `kentos_num::text::comma_shortest` (en kısa yazım, virgül; 21 yer: `format!("{v}")` ya da `to_string()`
+    ardından virgül) ve `comma_signed` (işaretli, sabit basamak; 7 yer). Öbürleri var olan `comma` (birimli ve
+    çok sayılı biçimler, sayı başına) ve `comma_trimmed`'e (sondaki sıfırı atan sekiz yerel kopya) bağlandı. Tek
+    davranış farkı: −0 artık “-0” değil “0” yazılır. Gölge aracının cümlesi bütün metni değil sayıları çevirir
+    (notlarında nokta yoktu, yazım aynı).
+    - Kalan 18'in 5'i ortak işlevlerin kendisi (`comma`, `comma_trimmed`, `comma_shortest`, `comma_signed`,
+      `display::fixed_comma`). 13'ü gerekçesiyle kalır: kullanıcının yazdığı kayıtlı değer metni (COGO, kendi
+      basamaklarıyla); Yol çekirdeğinin hazır metinleri (km, eğim: `km_text`, `grade_text`; yedi yer, virgüllü
+      biçimleri yazıcının kendisinde olmalı); ağ formunun kendi yuvarlaması (11 anlamlı basamak, iki yer);
+      `kentos-num`'a bağımlı olmayan üç crate (`kentos-commands`, `kentos-extension-tools`, arayüz kiti).
+    - Çekirdeğin metinden sayı okuyan beş yerel okuyucusu birleştirilmedi: kuralları farklı (bloğun özniteliği
+      yalnız noktayı okur, imar denetimi boşluğu kırpmaz, imar taslağı kırpar, adres karşılaştırması ve ağ formu sıkı
+      dilbilgilidir). Birleşmeleri girdinin anlamını değiştirir; her biri kendi kuralıyla kalır.
 - [~] **BK-51** (F2) `Vec2` işlemleri ve adlı tolerans türü çekirdekte.
   - [x] Düzlemin aritmetiği (29 Kasım 2026): `geometry-core`'un `vec2` modülünde `sub`, `add`, `dot`, `cross`, `dist`
     (`kentos_num::hypot`; yanıtı sıraya bağlı değil). Metni bunlarla birebir aynı 68 yerel kopya (35 dosya;

@@ -140,9 +140,9 @@ pub(super) fn sheet_table(rep: &VolumeReport) -> Element<'_, Message> {
             }
             cells.extend([
                 r.cut_factor
-                    .map_or_else(|| "—".into(), |x| trimmed(x).replace('.', ",")),
+                    .map_or_else(|| "—".into(), |x| kentos_num::text::comma_trimmed(x, 6)),
                 r.fill_factor
-                    .map_or_else(|| "—".into(), |x| trimmed(x).replace('.', ",")),
+                    .map_or_else(|| "—".into(), |x| kentos_num::text::comma_trimmed(x, 6)),
                 grouped(r.total_cut, 1),
                 grouped(r.total_fill, 1),
                 grouped(r.mass, 1),

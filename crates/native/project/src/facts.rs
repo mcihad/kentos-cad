@@ -49,9 +49,7 @@ pub struct CoordinateFacts {
 
 /// A number as a sheet writes it: no trailing zeros, a decimal comma (36 → “36”, 0.9996 → “0,9996”).
 fn plain(v: f64) -> String {
-    let t = format!("{v:.10}");
-    let t = t.trim_end_matches('0').trim_end_matches('.');
-    t.replace('.', ",")
+    kentos_num::text::comma_trimmed(v, 10)
 }
 
 /// The project's coordinate facts.

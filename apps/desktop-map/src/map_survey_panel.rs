@@ -780,9 +780,8 @@ impl MapSurveyPanelApp for App {
             let kept = tree.tolerance.as_ref().map_or_else(
                 || "Projede sınır yok.".to_owned(),
                 |t| {
-                    let m = |v: Option<f64>| {
-                        v.map_or("—".to_owned(), |v| format!("{v}").replace('.', ","))
-                    };
+                    let m =
+                        |v: Option<f64>| v.map_or("—".to_owned(), kentos_num::text::comma_shortest);
                     format!(
                         "Projede: yatay {}, düşey {} m · {}",
                         m(t.horizontal),

@@ -545,7 +545,7 @@ pub fn size_text(bytes: f64) -> String {
     if unit == 0 {
         return format!("{value:.0} {}", UNITS[0]);
     }
-    format!("{value:.1} {}", UNITS[unit]).replace('.', ",")
+    format!("{} {}", kentos_num::text::comma(value, 1), UNITS[unit])
 }
 
 #[cfg(test)]

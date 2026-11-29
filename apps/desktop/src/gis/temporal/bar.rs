@@ -100,7 +100,7 @@ impl std::fmt::Display for Kind {
 
 /// A speed as the bar writes it (“0,5×”).
 fn speed_words(v: f64) -> String {
-    format!("{}×", v.to_string().replace('.', ","))
+    format!("{}×", kentos_num::text::comma_shortest(v))
 }
 
 impl App {

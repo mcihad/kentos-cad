@@ -173,7 +173,7 @@ pub fn override_words(o: &XrefViewportOverride) -> String {
     if let Some(w) = o.line_weight {
         out.push(format!(
             "kalınlık {} mm",
-            (f64::from(w) / 1000.0).to_string().replace('.', ",")
+            kentos_num::text::comma_shortest(f64::from(w) / 1000.0)
         ));
     }
     if out.is_empty() {

@@ -571,25 +571,21 @@ impl UnderlaysWindowApp for App {
                             || "—".to_owned(),
                             |b| {
                                 format!(
-                                    "{:.2} × {:.2} × {:.2} m",
-                                    b[3] - b[0],
-                                    b[4] - b[1],
-                                    b[5] - b[2]
+                                    "{} × {} × {} m",
+                                    kentos_num::text::comma(b[3] - b[0], 2),
+                                    kentos_num::text::comma(b[4] - b[1], 2),
+                                    kentos_num::text::comma(b[5] - b[2], 2)
                                 )
-                                .replace('.', ",")
                             },
                         )),
                     )
                     .field(
                         "Süre ve bellek",
-                        label::body(
-                            format!(
-                                "{:.2} s · yaklaşık {}",
-                                l.took.as_secs_f64(),
-                                size_words(l.memory() as u64)
-                            )
-                            .replace('.', ","),
-                        ),
+                        label::body(format!(
+                            "{} s · yaklaşık {}",
+                            kentos_num::text::comma(l.took.as_secs_f64(), 2),
+                            size_words(l.memory() as u64)
+                        )),
                     )
             }
             Some(State::Failed(why)) => {

@@ -684,7 +684,7 @@ pub fn slope_words(s: f64) -> String {
     if r.fract() == 0.0 {
         format!("%{r:.0}")
     } else {
-        format!("%{r:.1}").replace('.', ",")
+        format!("%{}", kentos_num::text::comma(r, 1))
     }
 }
 

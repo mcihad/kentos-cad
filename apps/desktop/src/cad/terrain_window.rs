@@ -76,10 +76,7 @@ impl Row {
     }
 
     fn of(def: TerrainSurfaceDef) -> Self {
-        let text = |v: Option<f64>| {
-            v.map(|t| t.to_string().replace('.', ","))
-                .unwrap_or_default()
-        };
+        let text = |v: Option<f64>| v.map(kentos_num::text::comma_shortest).unwrap_or_default();
         Self {
             max_edge: text(def.max_edge),
             tolerance: text(def.tolerance),

@@ -60,7 +60,7 @@ pub(crate) fn ratio_words(paper: f64, model: f64) -> String {
         if v.fract() == 0.0 {
             format!("{v:.0}")
         } else {
-            v.to_string().replace('.', ",")
+            kentos_num::text::comma_shortest(v)
         }
     };
     format!("{}:{}", n(paper), n(model))

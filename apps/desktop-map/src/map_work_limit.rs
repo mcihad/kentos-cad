@@ -111,7 +111,7 @@ fn msg(e: LimitEvent) -> Message {
 
 /// A metre value as Turkish writes it.
 pub fn metres_words(m: f64) -> String {
-    format!("{m}").replace('.', ",")
+    kentos_num::text::comma_shortest(m)
 }
 
 /// The row: the basis, then what it takes (the value, the method, the scale), the value and its source under it.

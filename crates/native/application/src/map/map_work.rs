@@ -714,7 +714,7 @@ pub(crate) fn tree(doc: &Document, input: &MapWorkQuery) -> Result<MapWorkTree, 
                 ) {
                     why.push(format!(
                         "{k} nesne seçilen sınırın dışına kaydı: {} m ({}).",
-                        format!("{}", l.metres).replace('.', ","),
+                        kentos_num::text::comma_shortest(l.metres),
                         l.source
                     ));
                 }

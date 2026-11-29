@@ -305,8 +305,7 @@ fn mm(v: f64) -> String {
     if v.abs() < 0.0005 {
         return "0,000".into();
     }
-    let t = format!("{v:+.3}");
-    t.replace('.', ",")
+    kentos_num::text::comma_signed(v, 3)
 }
 
 fn limit(text: &str, words: &str) -> Result<Option<f64>, String> {

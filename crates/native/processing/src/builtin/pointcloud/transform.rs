@@ -319,7 +319,7 @@ fn run(r: &Resolved<'_>, _cx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
 /// Half of each scale, the most a coordinate is rounded: one number when the three are the same.
 fn half_scales(scale: [f64; 3]) -> String {
     let h = scale.map(|s| s / 2.0);
-    let t = |v: f64| format!("{v}").replace('.', ",");
+    let t = |v: f64| kentos_num::text::comma_shortest(v);
     if h[0] == h[1] && h[1] == h[2] {
         format!("{} m", t(h[0]))
     } else {

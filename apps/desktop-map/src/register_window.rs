@@ -540,7 +540,7 @@ impl RegisterWindowApp for App {
             let said = match (w.kind.as_str(), w.k, w.ratio) {
                 ("huber", Some(k), _) => format!(
                     "Ağırlıklar Huber (k {}, artıkların ölçeği {} cm): son adımda {} eşleşme hafifletildi; RMS bütün eşleşmelerden.",
-                    format!("{k}").replace('.', ","),
+                    kentos_num::text::comma_shortest(k),
                     cm(w.scale.unwrap_or(0.0)),
                     w.lighter
                 ),

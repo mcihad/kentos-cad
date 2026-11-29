@@ -277,16 +277,13 @@ impl App {
             ),
             label::caption(format!(
                 "Eşleşme toleransı: {} mm. Proje birimi ve çizim ölçeği korunur.",
-                format!(
-                    "{:.6}",
+                kentos_num::text::comma_trimmed(
                     w.input
                         .tolerance
                         .unwrap_or(kentos_commands::RECOGNITION_TOLERANCE)
-                        * 1000.
+                        * 1000.,
+                    6
                 )
-                .trim_end_matches('0')
-                .trim_end_matches('.')
-                .replace('.', ",")
             ))
         ]
         .spacing(12);
@@ -344,8 +341,10 @@ impl App {
                 body = body.push(label::caption(if max == 0. {
                     "Ölçü noktaları yer değiştirmeyecek.".to_owned()
                 } else {
-                    format!("En büyük ölçü noktası sapması: {:.6} mm", max * 1000.)
-                        .replace('.', ",")
+                    format!(
+                        "En büyük ölçü noktası sapması: {} mm",
+                        kentos_num::text::comma(max * 1000., 6)
+                    )
                 }));
             }
             body = body.push(words::secondary(

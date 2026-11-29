@@ -452,9 +452,7 @@ pub(crate) fn inputs_for(
             kentos_commands::ArrayLayout::Polar { .. } => "Kutupsal",
             kentos_commands::ArrayLayout::Path { .. } => "Yol boyunca",
         };
-        let mm = (i.tolerance.unwrap_or(1e-6) * 1000.)
-            .to_string()
-            .replace('.', ",");
+        let mm = kentos_num::text::comma_shortest(i.tolerance.unwrap_or(1e-6) * 1000.);
         return format!(
             "{kind} · {} yer · {} mevcut blok · {missing} eksik · {kept} korunan · Tolerans: {mm} mm",
             i.items.len(),
@@ -466,12 +464,11 @@ pub(crate) fn inputs_for(
     {
         // This command's tolerance is metres, independent of the project's display unit.
         // Keep significant digits: the generic four-decimal summary made 0.001 mm say 0.
-        let mm = (i
-            .tolerance
-            .unwrap_or(kentos_commands::RECOGNITION_TOLERANCE)
-            * 1000.)
-            .to_string()
-            .replace('.', ",");
+        let mm = kentos_num::text::comma_shortest(
+            i.tolerance
+                .unwrap_or(kentos_commands::RECOGNITION_TOLERANCE)
+                * 1000.,
+        );
         let name = value("name", &Value::String(i.name), layer, false);
         let on = |b| if b { "evet" } else { "hayır" };
         return format!(

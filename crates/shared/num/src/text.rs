@@ -53,6 +53,18 @@ pub fn shortest(v: f64) -> String {
     format!("{v}")
 }
 
+/// [`shortest`] with a decimal comma (`0,9996`, `27`, no sign on zero): a stored value as a window or a message shows
+/// it.
+pub fn comma_shortest(v: f64) -> String {
+    shortest(v).replace('.', ",")
+}
+
+/// `v` with its sign (`+` or `-`), `places` decimals and a decimal comma, as Rust's formatting rounds it: `+1,250`,
+/// `-0,50`. A change or a difference as a table shows it.
+pub fn comma_signed(v: f64, places: usize) -> String {
+    format!("{v:+.places$}").replace('.', ",")
+}
+
 /// A plain decimal as written by hand: digits, at most one point or comma, digits (`118,5`, `723.525`, `12`); none for
 /// any other text (a sign, an exponent, grouping as `1.250,50`, words, white space). Read exactly as the decimal says.
 pub fn plain_decimal(text: &str) -> Option<f64> {
@@ -92,6 +104,17 @@ pub fn trim_white(text: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_shortest_and_the_signed_with_a_comma() {
+        assert_eq!(comma_shortest(0.9996), "0,9996");
+        assert_eq!(comma_shortest(27.0), "27");
+        assert_eq!(comma_shortest(-0.0), "0");
+        assert_eq!(comma_shortest(1e21), "1000000000000000000000");
+        assert_eq!(comma_signed(1.25, 3), "+1,250");
+        assert_eq!(comma_signed(-0.5, 2), "-0,50");
+        assert_eq!(comma_signed(0.0, 1), "+0,0");
+    }
 
     #[test]
     fn counts_in_threes() {

@@ -1051,7 +1051,7 @@ pub(super) fn number_words(n: f64) -> String {
     if n.fract() == 0.0 && n.abs() < 1e15 {
         format!("{n:.0}")
     } else {
-        n.to_string().replace('.', ",")
+        kentos_num::text::comma_shortest(n)
     }
 }
 

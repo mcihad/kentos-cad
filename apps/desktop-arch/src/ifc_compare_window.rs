@@ -151,7 +151,7 @@ pub(crate) fn value_words(v: Option<&IfcValue>) -> String {
     let Some(v) = v else { return "—".into() };
     match v {
         IfcValue::Text { text } => text.clone(),
-        IfcValue::Number { number, .. } => format!("{number}").replace('.', ","),
+        IfcValue::Number { number, .. } => kentos_num::text::comma_shortest(*number),
         IfcValue::Integer { integer, .. } => integer.to_string(),
         IfcValue::Logical { logical } => match logical {
             Some(true) => "doğru".into(),
