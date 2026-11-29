@@ -17,6 +17,7 @@ the same file.
 import json
 import math
 import sys
+from fractions import Fraction
 
 OUT = 'fixtures/shell/v1/layout.json'
 
@@ -74,8 +75,10 @@ MISSING = object()
 
 
 def js_round(x):
-    """JavaScript's Math.round: half up."""
-    return math.floor(x + 0.5)
+    """A half up, the lattice's rule, for pixels. Decided on the exact value: math.floor(x + 0.5) takes
+    0.49999999999999994 to 1."""
+    w = math.floor(x)
+    return w + 1 if Fraction(x) - w >= Fraction(1, 2) else w
 
 
 def is_number(v):

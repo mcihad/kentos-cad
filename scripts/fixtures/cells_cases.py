@@ -15,13 +15,24 @@ same file.
 import json
 import math
 import sys
+from fractions import Fraction
 
 OUT = 'fixtures/cloud/v1/cells.json'
 
 
 def js_round(x):
-    """JavaScript's Math.round: halves go up (Python's round goes to even)."""
-    return math.floor(x + 0.5)
+    """A half up, the lattice's rule, for seconds and minutes (Python's round goes to even). Decided on the exact
+    value: math.floor(x + 0.5) takes 0.49999999999999994 to 1."""
+    w = math.floor(x)
+    return w + 1 if Fraction(x) - w >= Fraction(1, 2) else w
+
+
+def round_half_away(x):
+    """A half away from zero, the value's rule, for the upload's percent (docs/adr/9403 §1)."""
+    w = math.floor(abs(x))
+    if Fraction(abs(x)) - w >= Fraction(1, 2):
+        w += 1
+    return math.copysign(w, x)
 
 
 SAVE = {
@@ -45,7 +56,7 @@ def file_text(f):
         'saved': 'Henüz revizyon yok' if base == '0' else f'Buluta kaydedildi · r{base}',
         'pending': 'Kaydedilmedi' if base == '0' else f'Kaydedilmedi · r{base} üstüne',
         'encoding': 'Dosya hazırlanıyor…',
-        'uploading': f'Yükleniyor %{js_round(f["progress"] * 100)}',
+        'uploading': f'Yükleniyor %{int(round_half_away(f["progress"] * 100))}',
         'verifying': 'Sunucu doğruluyor…',
         'conflict': f'Çakışma: r{f["conflictActual"] or "?"} kaydedilmiş',
         # Over unsaved work too (file-revisions.json holds those cases; these have no `dirty`).

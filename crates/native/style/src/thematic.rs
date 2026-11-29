@@ -22,9 +22,10 @@ pub fn js_text(x: f64) -> String {
     number::to_string(x)
 }
 
-/// `String(Math.round(x * 100) / 100)`: a number on the legend.
+/// A number on the legend: to two decimals, a half away from zero (the value's rule, docs/adr/9403 §1), then its
+/// shortest text.
 pub fn legend_number(x: f64) -> String {
-    number::to_string(kentos_num::round_half_up(x * 100.0) / 100.0)
+    number::to_string(kentos_num::round_half_away(x * 100.0) / 100.0)
 }
 
 /// A class of breaks: `< b₀`, `b₀ – b₁`, `≥ bₙ`.

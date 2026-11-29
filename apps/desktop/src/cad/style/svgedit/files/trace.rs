@@ -507,10 +507,7 @@ pub fn view<'a>(
             o.smooth * 100.0,
             (0.0, 100.0, 5.0),
             if o.smooth > 0.0 {
-                format!(
-                    "%{}",
-                    kentos_native_style::classify::round_half_up(o.smooth * 100.0)
-                )
+                format!("%{}", kentos_num::round_half_away(o.smooth * 100.0))
             } else {
                 "kapalı".to_owned()
             },

@@ -344,6 +344,17 @@ Değer yuvarlayan yerlerin geçişi sonuçları eksi yarımlarda değiştirir; h
   128 → 138 durum); yeni durum eski kuralla kırmızıydı. Dondurulmuş eski değerlendirici (`tests/reference`) aynı
   kurala geçti, değişikliği yanında yazılı; TypeScript'ten kaydedilmiş 40 000 yanıtın (`v1/cases.json`) hiçbiri
   oynamadı.
+- **Stilin etiket ve lejant sayıları** (`classify::rounded`, `thematic::legend_number`). Kayıttaki tek eksi yarım
+  oynadı: −0,125 ile 0,125 arasındaki sınıfın etiketi “-0.12 – 0.13” idi (eski kuralın asimetrisi), şimdi
+  “-0.13 – 0.13” (`fixtures/style/v1/classify.json`, notunda yazılı). Elle hesaplanan sınama eski kuralla kırmızıydı.
+  `rounded` aynı zamanda stil pencerelerinin alanlarını yazar; onlar da değer kuralıyla.
+- **Stil pencerelerinin değerleri:** saydamlık, yüzde alanları, yakınlaştırma yüzdesi, kesik uzunlukları, adımla
+  değişen alan (milyonda bire temizlik). Artı değerlerde iki kural aynıdır; milyonda birde tam yarım çift duyarlıklı
+  sayıyla pek çıkmaz, bunlar için ayrı durum yazılmadı.
+- **Bulut hücresinin ve yerleşimin yerel kopyaları:** iki dosya kuralı `(x + 0,5).floor()` diye kendisi yazıyordu
+  (0,49999999999999994'ü 1'e götürür). Saniye, dakika ve piksel kafestir (`round_half_up`), yükleme yüzdesi değerdir
+  (`round_half_away`); üreteçler (`cells_cases.py`, `layout_cases.py`) aynı kuralları kesin değer üstünde yazar,
+  `--check` farksız.
 
 **`jsmath` silindi (28 Kasım 2026).** 446 dosya adları doğrudan `kentos_num`'dan alıyor; `log` adı `ln` oldu, π ve
 2π de temelden gelir. Taşımadan kalan beş yardımcı (`js_cmp`: NaN'ı eşit sayan karşılaştırma; `truthy` ve `or`:

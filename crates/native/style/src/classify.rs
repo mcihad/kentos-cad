@@ -588,10 +588,11 @@ pub fn class_label(c: NumericClass, digits: u32) -> String {
     format!("{} – {}", rounded(c.min, digits), rounded(c.max, digits))
 }
 
-/// A number to `digits` decimals as a label writes it (`Math.round`, then its shortest text).
+/// A number to `digits` decimals as a label or a field writes it: a half away from zero, the value's rule
+/// (docs/adr/9403 §1: −0,125 → −0,13 as 0,125 → 0,13), then its shortest text.
 pub fn rounded(v: f64, digits: u32) -> String {
     let p = kentos_num::powi(10f64, digits as i32);
-    number::to_string(round_half_up(v * p) / p)
+    number::to_string(kentos_num::round_half_away(v * p) / p)
 }
 
 // ── What the layer style window makes of them ─────────────────────────
@@ -726,6 +727,22 @@ pub fn graduated_of(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_label_rounds_a_half_away_from_zero() {
+        // Worked by hand: −12.5 and 12.5 are exact, so are −0.125 · 100 and −2.5.
+        assert_eq!(rounded(-0.125, 2), "-0.13");
+        assert_eq!(rounded(0.125, 2), "0.13");
+        assert_eq!(rounded(-2.5, 0), "-3");
+        assert_eq!(rounded(2.5, 0), "3");
+        assert_eq!(rounded(-1250.5, 0), "-1251");
+        assert_eq!(rounded(-0.4, 0), "0");
+        assert_eq!(rounded(-12.345, 1), "-12.3");
+        // The legend's classes write their bounds by the same rule.
+        assert_eq!(crate::thematic::legend_number(-0.125), "-0.13");
+        assert_eq!(crate::thematic::legend_number(-2.5), "-2.5");
+        assert_eq!(crate::thematic::legend_number(-1.375), "-1.38");
+    }
 
     #[test]
     fn javascript_rounding_and_numbers() {

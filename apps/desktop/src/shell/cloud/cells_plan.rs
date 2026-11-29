@@ -127,11 +127,6 @@ pub(crate) enum SaveInput {
     File(FileSave),
 }
 
-/// JavaScript's `Math.round`: halves up.
-fn round_half_up(x: f64) -> f64 {
-    (x + 0.5).floor()
-}
-
 /// A file project's Kaydet as the cell says it.
 pub(crate) fn file_save_text(f: &FileSave) -> String {
     let unknown = |r: &Option<String>| r.clone().unwrap_or_else(|| "?".to_owned());
@@ -141,7 +136,10 @@ pub(crate) fn file_save_text(f: &FileSave) -> String {
         FileState::Pending if f.base == "0" => "Kaydedilmedi".to_owned(),
         FileState::Pending => format!("Kaydedilmedi · r{} üstüne", f.base),
         FileState::Encoding => "Dosya hazırlanıyor…".to_owned(),
-        FileState::Uploading => format!("Yükleniyor %{}", round_half_up(f.progress * 100.0)),
+        FileState::Uploading => format!(
+            "Yükleniyor %{}",
+            kentos_num::round_half_away(f.progress * 100.0)
+        ),
         FileState::Verifying => "Sunucu doğruluyor…".to_owned(),
         FileState::Conflict => format!("Çakışma: r{} kaydedilmiş", unknown(&f.conflict_actual)),
         // Over unsaved work too: Kaydet cannot write over it (docs/specs/file-revisions.md).
@@ -225,11 +223,11 @@ pub(crate) fn ago(at: Option<i64>, now: i64) -> String {
         return "henüz yok".to_owned();
     };
     #[allow(clippy::cast_precision_loss)]
-    let s = round_half_up((now - at) as f64 / 1000.0);
+    let s = kentos_num::round_half_up((now - at) as f64 / 1000.0);
     if s < 60.0 {
         format!("{s} sn önce")
     } else {
-        format!("{} dk önce", round_half_up(s / 60.0))
+        format!("{} dk önce", kentos_num::round_half_up(s / 60.0))
     }
 }
 

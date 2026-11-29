@@ -100,11 +100,7 @@ pub(super) fn stroke_style<'a>(ed: &SvgEditor, sel: &[Obj]) -> Element<'a, Messa
                         Json::Arr(
                             k.iter()
                                 .map(|x| {
-                                    Json::Num(
-                                        kentos_native_style::classify::round_half_up(
-                                            x * w * 1000.0,
-                                        ) / 1000.0,
-                                    )
+                                    Json::Num(kentos_num::round_half_away(x * w * 1000.0) / 1000.0)
                                 })
                                 .collect(),
                         ),

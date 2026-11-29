@@ -83,9 +83,6 @@ impl Camera {
 
     /// The zoom as the bar writes it: `%580`.
     pub fn percent(&self) -> String {
-        format!(
-            "%{}",
-            kentos_native_style::classify::round_half_up(self.zoom * 100.0)
-        )
+        format!("%{}", kentos_num::round_half_away(self.zoom * 100.0))
     }
 }

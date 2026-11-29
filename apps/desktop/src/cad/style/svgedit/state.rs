@@ -105,8 +105,7 @@ impl Options {
 
 /// The panels' starting distance (offset, corner, array gaps): a fiftieth of the width, at least 0.1 (`panelUnit`).
 pub fn panel_unit(width: f64) -> f64 {
-    use kentos_native_style::classify::round_half_up;
-    (round_half_up(width / 50.0 * 100.0) / 100.0).max(0.1)
+    (kentos_num::round_half_away(width / 50.0 * 100.0) / 100.0).max(0.1)
 }
 
 /// `Math.max(1, Math.round(width / 20))`.

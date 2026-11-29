@@ -1,7 +1,7 @@
 {
  "format": "kentos.style-classify",
  "version": 1,
- "note": "Katman stili penceresinin sınıfları (style/classify.ts): bir ifadenin farklı değerleri (sayılar değerine, yazılar Türkçe sırasına göre) ve onlardan yapılan kategoriler (QUALITATIVE renkleri sırayla; var olan kategori etiketini ve sembollerini korur), eşit aralık ya da eşit sayıyla sayısal sınıflar (eşit sınırlar birleşir) ve renk rampası boyunca renkleri, her sınıfın aldığı nesne (alt sınır dahil, üst sınır hariç; son sınıf üstü de alır), rampaların renkleri (iki renk arası doğrusal, kanal başına Math.round), bir sınıfın başladığı düz semboller (katmanda olan geometri sınıfları; hiçbiri yoksa üçü de), sınıf etiketleri (Math.round: yarım +∞ yönüne; sayı en kısa yazılışıyla), sınıf sayısı alanı (1–20, geçersizse 5) ve pencerenin sözleri. $alan geometri deposundan gelir. Yanıtlar web’indir ve kaydedilirken okunmuştur.",
+ "note": "Katman stili penceresinin sınıfları (style/classify.ts): bir ifadenin farklı değerleri (sayılar değerine, yazılar Türkçe sırasına göre) ve onlardan yapılan kategoriler (QUALITATIVE renkleri sırayla; var olan kategori etiketini ve sembollerini korur), eşit aralık ya da eşit sayıyla sayısal sınıflar (eşit sınırlar birleşir) ve renk rampası boyunca renkleri, her sınıfın aldığı nesne (alt sınır dahil, üst sınır hariç; son sınıf üstü de alır), rampaların renkleri (iki renk arası doğrusal, kanal başına Math.round), bir sınıfın başladığı düz semboller (katmanda olan geometri sınıfları; hiçbiri yoksa üçü de), sınıf etiketleri (Math.round: yarım +∞ yönüne; sayı en kısa yazılışıyla), sınıf sayısı alanı (1–20, geçersizse 5) ve pencerenin sözleri. $alan geometri deposundan gelir. Yanıtlar web’indir ve kaydedilirken okunmuştur. Etiketin sayıları iki basamağa, yarım sıfırdan uzağa yuvarlanır (ADR 9403 §1; 30 Kasım 2026'da −0,125'in etiketi “-0.12”den “-0.13”e geçti, kayıttaki tek eksi yarım).",
  "layerName": "Kadastro",
  "origin": {
   "x": 487000,
@@ -2709,7 +2709,7 @@
   {
    "min": -0.125,
    "max": 0.125,
-   "label": "-0.12 – 0.13"
+   "label": "-0.13 – 0.13"
   },
   {
    "min": 1234567.891,
