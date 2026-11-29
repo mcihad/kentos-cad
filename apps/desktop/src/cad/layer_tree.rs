@@ -628,7 +628,12 @@ mod tests {
         let _ = app.update(Message::LayerLocked("bina".into()));
         key(&mut app, Named::Delete);
         assert_eq!(app.removing_layer.as_deref(), Some("bina"));
-        assert_eq!(app.dialog, Some(crate::app::Dialog::RemoveLayer));
+        assert_eq!(
+            app.dialog,
+            Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+                &crate::layering::REMOVE_LAYER
+            )))
+        );
     }
 
     /// The keys start from the rows the drawing's selection shows; with no

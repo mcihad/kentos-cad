@@ -152,7 +152,8 @@ fn kaydet_ve_kapat_writes_then_closes() {
 fn esc_closes_f1_over_its_search_box() {
     let mut app = app();
     let _ = app.open_shortcuts();
-    assert_eq!(app.dialog, Some(Dialog::Shortcuts));
+    // The shortcuts window is the shell's own: this package asks it by its name.
+    assert!(matches!(app.dialog, Some(Dialog::Own(w)) if w.0.id() == "shortcuts"));
     let _ = app.update(Message::CapturedEscape);
     assert_eq!(
         app.dialog, None,

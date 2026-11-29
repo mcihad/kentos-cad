@@ -123,7 +123,6 @@ impl App {
             }
             Dialog::Gis(gis::GisDialogKind::Domains) => crate::forms::domains::TITLE.to_owned(),
             Dialog::Gis(gis::GisDialogKind::FormAudit) => crate::forms::audit::TITLE.to_owned(),
-            Dialog::AnnotationStyles => self.annotation_styles_title().to_owned(),
             Dialog::Gis(gis::GisDialogKind::FeaturesCode) => {
                 crate::features_window::TITLE.to_owned()
             }
@@ -235,7 +234,6 @@ impl App {
             }
             Some(Dialog::Gis(gis::GisDialogKind::Domains)) => self.domains_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::FormAudit)) => self.form_audit_control(control),
-            Some(Dialog::AnnotationStyles) => self.annotation_styles_control(control),
             Some(Dialog::Gis(gis::GisDialogKind::FeaturesCode)) => {
                 self.features_code_control(control)
             }

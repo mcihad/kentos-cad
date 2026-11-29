@@ -325,7 +325,7 @@ impl App {
             if module_closes
                 || matches!(
                     self.dialog,
-                    Some(Dialog::Gis(gis::GisDialogKind::AttributeValues) | Dialog::Shortcuts)
+                    Some(Dialog::Gis(gis::GisDialogKind::AttributeValues))
                 )
             {
                 self.close_dialog();
@@ -839,11 +839,6 @@ impl App {
                     self.cloud.leave_failure = None;
                     return self.proceed(then);
                 }
-                Some(Dialog::RemoveLayer) => {
-                    if let Some(id) = self.removing_layer.take() {
-                        self.remove_layer(&id);
-                    }
-                }
                 Some(Dialog::TemplateWork(
                     crate::template_work::TemplateDialogKind::RemoveTemplate,
                 )) => self.remove_template(),
@@ -854,7 +849,6 @@ impl App {
                     }
                 }
                 Some(crate::app::Dialog::Own(w)) => w.0.confirmed(self),
-                Some(Dialog::SourceDiscard) => self.bound_discard(),
                 _ => {}
             },
             Message::DialogSave => {

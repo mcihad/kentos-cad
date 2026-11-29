@@ -49,6 +49,15 @@ pub(crate) const DOUBLE_CLICK: Duration = Duration::from_millis(400);
 use crate::command_rows::{CommandRow, command_row};
 use crate::ribbon_panels::{DRAW_COLORS as COLORS, LINE_TYPES, LINE_WEIGHTS, weight_text};
 
+/// The window as the shell knows it (dialogs.rs).
+pub static REMOVE_LAYER: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("remove_layer", "RemoveLayer", App::remove_layer_question)
+        .confirming(|app| {
+            if let Some(id) = app.removing_layer.take() {
+                app.remove_layer(&id);
+            }
+        });
+
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
     // Katmana sığdır (docs/adr/9343): the layer chosen in Katmanlar, else the active one.
@@ -550,7 +559,7 @@ impl App {
 
     /// Sil (the web's `LayersPanel.remove`): what the drawing refuses (the
     /// last or the active layer, a lock) is said in its words; a layer or
-    /// group with objects on it is asked about first (`Dialog::RemoveLayer`).
+    /// group with objects on it is asked about first (`Dialog::Own(crate::dialogs::Shown(&REMOVE_LAYER))`).
     fn ask_remove_layer(&mut self, id: String) {
         let Some(doc) = &self.document else {
             return;
@@ -562,7 +571,7 @@ impl App {
         }
         if removal_counts(model, &id).1 > 0 {
             self.removing_layer = Some(id);
-            self.dialog = Some(crate::app::Dialog::RemoveLayer);
+            self.show(&REMOVE_LAYER);
         } else {
             self.remove_layer(&id);
         }

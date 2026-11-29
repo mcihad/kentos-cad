@@ -282,7 +282,12 @@ fn a_table_bound_to_a_layer_is_written_back_and_read_again() {
     let _ = app.update(Message::Bound(crate::bound::Event::Read(Some(
         "import-parsel".into(),
     ))));
-    assert_eq!(app.dialog, Some(crate::app::Dialog::SourceDiscard));
+    assert_eq!(
+        app.dialog,
+        Some(crate::app::Dialog::Own(crate::dialogs::Shown(
+            &crate::bound::SOURCE_DISCARD
+        )))
+    );
     let _ = app.update(Message::DialogConfirmed);
     assert!(
         says(&app, "tablosundan okundu: 1 eklendi"),

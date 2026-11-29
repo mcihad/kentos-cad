@@ -12,6 +12,7 @@ use crate::command_rows::{CommandRow, Family};
 pub(crate) static ROWS: &[&[CommandRow]] = &[
     // Yeni sekmede aç, Çizimi kapat, Sonraki çizim (doc_tabs.rs, docs/adr/0351 §3).
     &crate::doc_tabs::ROWS,
+    crate::about::ROWS,
     // The sheet mode's own: Pafta seti, Modele dön, the fixed view's fits (sheets/commands.rs, docs/adr/0164).
     crate::sheets::MODE_ROWS,
     &crate::exchange::ROWS,

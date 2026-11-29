@@ -18,6 +18,12 @@ use crate::catalog::catalog;
 use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::apply::fold_turkish;
 
+/// The window as the shell knows it (dialogs.rs).
+pub static SHORTCUTS: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("shortcuts", "Shortcuts", App::shortcuts_view)
+        // Esc in its search box closes it too.
+        .escapes();
+
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] =
     &[command_row!("help.shortcuts", |app, _id| app.open_shortcuts())];
@@ -267,7 +273,7 @@ impl App {
     /// Opens the window with an empty search, its field focused.
     pub fn open_shortcuts(&mut self) -> Task<Message> {
         self.shortcuts_query.clear();
-        self.dialog = Some(crate::app::Dialog::Shortcuts);
+        self.show(&SHORTCUTS);
         iced::widget::operation::focus(SEARCH)
     }
 
@@ -521,7 +527,10 @@ mod tests {
         let (mut app, _) = App::boot(None);
         app.shortcuts_query = "eski".into();
         let _ = app.run("help.shortcuts");
-        assert_eq!(app.dialog, Some(crate::app::Dialog::Shortcuts));
+        assert_eq!(
+            app.dialog,
+            Some(crate::app::Dialog::Own(crate::dialogs::Shown(&SHORTCUTS)))
+        );
         assert!(app.shortcuts_query.is_empty());
         let _ = app.update(Message::ShortcutsSearch("kayd".into()));
         assert_eq!(app.shortcuts_query, "kayd");

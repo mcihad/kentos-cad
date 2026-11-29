@@ -72,6 +72,7 @@ pub struct Plain {
     title: Option<fn(&App) -> String>,
     control: Option<fn(&App, Control<'_>) -> Result<Option<Message>, String>>,
     closed: Option<fn(&mut App)>,
+    confirmed: Option<fn(&mut App)>,
     escape_closes: bool,
 }
 
@@ -103,6 +104,7 @@ impl Plain {
             title: None,
             control: None,
             closed: None,
+            confirmed: None,
             escape_closes: false,
         }
     }
@@ -125,6 +127,12 @@ impl Plain {
     /// With what goes when the shell closes the window.
     pub const fn closing(mut self, closed: fn(&mut App)) -> Self {
         self.closed = Some(closed);
+        self
+    }
+
+    /// With what Tamam on the window's question does.
+    pub const fn confirming(mut self, confirmed: fn(&mut App)) -> Self {
+        self.confirmed = Some(confirmed);
         self
     }
 
@@ -173,6 +181,12 @@ impl DialogWindow for Plain {
 
     fn escape_closes(&self) -> bool {
         self.escape_closes
+    }
+
+    fn confirmed(&self, app: &mut App) {
+        if let Some(confirmed) = self.confirmed {
+            confirmed(app);
+        }
     }
 }
 

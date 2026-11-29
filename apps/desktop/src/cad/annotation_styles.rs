@@ -23,10 +23,28 @@ use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::{Choice, Confirm, Dialog as Frame_, Elided, Select, overlay};
 use kentos_ui::{label, style};
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind as Line};
 use crate::traces::Control;
+
+/// The window as the shell knows it (dialogs.rs).
+pub static ANNOTATION_STYLES: crate::dialogs::Plain = crate::dialogs::Plain::shown(
+    "annotation_styles",
+    "AnnotationStyles",
+    App::annotation_styles_view,
+)
+.titled(|app| app.annotation_styles_title().to_owned())
+.answered(App::annotation_styles_control)
+// Sil's question first, then the window.
+.closing(|app| {
+    if app.annotation_styles.as_ref().is_some_and(|w| w.asking()) {
+        let _ = app.annotation_styles_event(Event::RemoveDropped);
+        app.show(&ANNOTATION_STYLES);
+    } else {
+        app.annotation_styles = None;
+    }
+});
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
@@ -348,7 +366,7 @@ impl App {
         };
         w.fill();
         self.annotation_styles = Some(w);
-        self.dialog = Some(Dialog::AnnotationStyles);
+        self.show(&ANNOTATION_STYLES);
     }
 
     fn styles_changed(&self) -> bool {

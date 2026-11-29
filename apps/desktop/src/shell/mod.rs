@@ -38,6 +38,7 @@ pub mod document;
 pub mod exchange;
 pub(crate) mod exchange_check_window;
 // Eklentiler: the user's extension registry, its manager and what the extensions add (docs/adr/8057 §3).
+pub(crate) mod about;
 pub(crate) mod extensions;
 pub(crate) mod fixture_search;
 pub(crate) mod give_back;

@@ -159,8 +159,6 @@ pub enum Dialog {
     RevisionMatches(usize),
     /// Farkları al for one split revision (docs/adr/1000 §6).
     RevisionTake(usize),
-    About,
-    Shortcuts,
     /// The drawing has unsaved changes; asked before `then` throws them away.
     Unsaved(Then),
     /// Uygulama ayarları (`tools.options`); its draft is `App::settings_draft`.
@@ -193,11 +191,6 @@ pub enum Dialog {
     Project,
     /// Başlangıç (start.rs).
     Start,
-    /// Katmanlar → Sil on a layer or group with objects (layering.rs); the
-    /// node is `App::removing_layer`.
-    RemoveLayer,
-    /// Kaynaktan oku over the layer's own edits (bound.rs); the layer is `App::bound_pending`.
-    SourceDiscard,
     /// The open cloud project's actions (cloud/actions.rs): Yeniden adlandır,
     /// Çöp kutusuna taşı.
     CloudRename,
@@ -205,9 +198,6 @@ pub enum Dialog {
     /// Projeyi paylaş for the open project (cloud/share.rs); over the
     /// catalog the window is the catalog's.
     Share,
-    /// Yazı stilleri and Ölçü stilleri (annotation_styles.rs, docs/adr/0183 §5); the window is
-    /// `App::annotation_styles`.
-    AnnotationStyles,
     /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).
     TerrainWork(crate::terrain_work::TerrainDialogKind),
     /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).
@@ -953,9 +943,9 @@ pub struct App {
     pub(crate) alt_armed: bool,
     /// The folded ribbon's tab open over the drawing.
     pub(crate) ribbon_peek: bool,
-    /// The layer or group Katmanlar → Sil asks about (`Dialog::RemoveLayer`).
+    /// The layer or group Katmanlar → Sil asks about (`Dialog::Own(crate::dialogs::Shown(&crate::layering::REMOVE_LAYER))`).
     pub removing_layer: Option<String>,
-    /// The bound layer Kaynaktan oku asks about (bound.rs, `Dialog::SourceDiscard`).
+    /// The bound layer Kaynaktan oku asks about (bound.rs, `Dialog::Own(crate::dialogs::Shown(&crate::bound::SOURCE_DISCARD))`).
     pub bound_pending: Option<String>,
     /// The typed settings (docs/adr/0023): kept in `ayarlar.json` when opened by `main`.
     pub settings: Settings,

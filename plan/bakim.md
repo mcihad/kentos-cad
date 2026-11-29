@@ -404,11 +404,16 @@ düzenlenir.
     (Katman stili uygulanmamış değişiklikte sorar, pencere kalır). Altındaki pencereye dönen Sembol tasarımcısı ve SVG
     düzenleyici altındakini pencerenin kendisiyle karşılaştırır (`Dialog::Own(Shown(&STYLE_MANAGER))`); statik bir
     desen olamaz. Arayüzde 59 pencere var.
-  - Durum (29 Kasım 2026): özellik pencerelerinin 59'u arayüzde; `Dialog` 88 → 30, `Message` 188 → 160 kol. Yeni
+  - [x] On birinci öbek: Hakkında (kendi dosyası ve komut satırı; görünümü `view.rs`'te kaldı, koordinat sisteminin
+    başlığı CAD katmanınındır), Kısayollar (`.escapes()`), Katman silme ve Kaynaktan oku soruları (Tamam'ları
+    pencerenin `confirming`'inde; `Plain`'e eklendi), Yazı ve Ölçü stilleri (Sil sorusu `closing`'de). Mimari paketi
+    kabuğun penceresini adıyla sorar (`w.0.id() == "shortcuts"`). Dokunulan iki arayüz metnindeki web atfı kalktı.
+    Arayüzde 64 pencere var.
+  - Durum (29 Kasım 2026): özellik pencerelerinin 64'ü arayüzde; `Dialog` 88 → 25, `Message` 188 → 160 kol. Yeni
     pencere merkezî dosyalara yazılmıyor (C2'nin şikâyeti kapandı).
-  - [ ] Kalan 30 kol: kabuğun kendi pencereleri (bulut 11, ayarlar, eklentiler, başlangıç, proje, kurtarma,
-    kaydedilmemiş değişiklik sorusu, katman silme ve kaynak soruları; kapanışları koşulludur ve kabuğun birçok yeri
-    onlara adıyla bakar), Yazı ve Ölçü stilleri, sayı taşıyan iki kol, iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
+  - [ ] Kalan 25 kol: kabuğun kendi pencereleri (bulut 11, ayarlar, eklentiler, başlangıç, proje, kurtarma,
+    kaydedilmemiş değişiklik sorusu; kapanışları koşulludur ve kabuğun birçok yeri
+    onlara adıyla bakar), sayı taşıyan iki kol, iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
     `Module`. Modül pencereleri de aynı arayüze geçince `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar.
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
   - **Ertelendi; karar sahibin (29 Kasım 2026, ADR 9400).** BK-30, 32 ve 33'ten sonra ölçüm: `App` 230 alan (59'u CAD

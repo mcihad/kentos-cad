@@ -13,8 +13,16 @@ use kentos_interaction::Level;
 use kentos_native_application::ExecutionContext;
 use kentos_native_application::sources::{edit, sync};
 
-use crate::app::{App, Dialog, Message, Picker};
+use crate::app::{App, Message, Picker};
 use crate::command_rows::{CommandRow, command_row};
+
+/// The window as the shell knows it (dialogs.rs).
+pub static SOURCE_DISCARD: crate::dialogs::Plain = crate::dialogs::Plain::shown(
+    "source_discard",
+    "SourceDiscard",
+    App::bound_discard_question,
+)
+.confirming(App::bound_discard);
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
@@ -461,7 +469,7 @@ impl App {
             }
             CommandResult::Conflict { error } if error.code == "pending_changes" => {
                 self.bound_pending = Some(link.layer.clone());
-                self.dialog = Some(Dialog::SourceDiscard);
+                self.show(&SOURCE_DISCARD);
             }
             CommandResult::Failed { error }
             | CommandResult::Conflict { error }

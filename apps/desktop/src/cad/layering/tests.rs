@@ -64,7 +64,12 @@ fn a_layer_goes_with_its_objects_after_the_question() {
     let objects = app.document.as_ref().expect("open").model.count("cizim");
     assert!(objects > 0);
     let _ = app.update(Message::Layer(Event::Remove("cizim".into())));
-    assert_eq!(app.dialog, Some(Dialog::RemoveLayer));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::layering::REMOVE_LAYER
+        )))
+    );
     assert_eq!(app.removing_layer.as_deref(), Some("cizim"));
     // Vazgeç leaves it.
     let _ = app.update(Message::DialogClosed);

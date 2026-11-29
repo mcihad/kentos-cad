@@ -34,9 +34,6 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("commandline.focus", |_app, _id| operation::focus(
         COMMAND_INPUT
     )),
-    command_row!("help.about", |app, _id| {
-        app.dialog = Some(Dialog::About);
-    }),
     command_row!("edit.undo", |app, _id| app.undo()).enabled(|app, _id| {
         let doc = app.document.as_ref().map(|doc| &doc.model);
         doc.is_some_and(kentos_domain::Document::can_undo)

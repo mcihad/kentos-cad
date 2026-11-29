@@ -1119,15 +1119,6 @@ impl App {
             }
             Some(Dialog::Gis(gis::GisDialogKind::LayerFields)) => self.gis.layer_fields = None,
             Some(Dialog::Gis(gis::GisDialogKind::TopologyRules)) => self.gis.topology_rules = None,
-            // Sil's question first, then the window.
-            Some(Dialog::AnnotationStyles)
-                if self.annotation_styles.as_ref().is_some_and(|w| w.asking()) =>
-            {
-                let _ =
-                    self.annotation_styles_event(crate::annotation_styles::Event::RemoveDropped);
-                self.dialog = Some(Dialog::AnnotationStyles);
-            }
-            Some(Dialog::AnnotationStyles) => self.annotation_styles = None,
             Some(Dialog::Gis(gis::GisDialogKind::DataCompare)) => self.gis.data_compare = None,
             // A module's window keeps what it opened apart from the dialog (Kayıtlı ölçüleri denetle, cogo.rs).
             Some(Dialog::Module(d)) => {

@@ -29,7 +29,7 @@ use kentos_ui::widget::status_bar::{Readout, StatusBar};
 use kentos_ui::widget::table::Column as TreeColumn;
 use kentos_ui::widget::tree_view::{self, Node, Toggle, TreeView};
 use kentos_ui::widget::{
-    CommandLine, Confirm, Dialog, DockSpace, EmptyState, Menu, Pane, Tip, overlay, swatch,
+    CommandLine, Confirm, DockSpace, EmptyState, Menu, Pane, Tip, overlay, swatch,
 };
 
 use crate::app::{App, COMMAND_INPUT, Dialog as Asking, Message, Panel};
@@ -211,59 +211,8 @@ impl App {
     }
 
     pub(crate) fn dialog_view(&self, dialog: Asking) -> Element<'_, Message> {
-        let close = || {
-            button(text("Kapat"))
-                .padding(kentos_ui::theme::metrics::action())
-                .on_press(Message::DialogClosed)
-                .style(style::button::secondary)
-        };
         match dialog {
-            // Application identity and details of the current drawing/connection.
-            Asking::About => {
-                let crs = self.document.as_ref().map_or_else(
-                    || "Açık çizim yok".to_owned(),
-                    |doc| crate::crs::project_title(doc.settings()),
-                );
-                let rows = kentos_ui::widget::PropertySheet::new()
-                    .row("Sürüm", label::body(env!("CARGO_PKG_VERSION")))
-                    .row(
-                        "Platform",
-                        label::body(format!(
-                            "{} · {}",
-                            std::env::consts::OS,
-                            std::env::consts::ARCH
-                        )),
-                    )
-                    .row(
-                        "Çizim",
-                        label::body(
-                            self.document
-                                .as_ref()
-                                .map_or("Açık çizim yok", |d| d.model.name()),
-                        ),
-                    )
-                    .row("Çizim motoru", label::body("GPU destekli 2B çizim"))
-                    .row("Koordinat sistemi", label::body(crs))
-                    .row("Sunucu", label::body(self.server_text()));
-                // Keep the selected module's own name and description.
-                let about = self.program.map_or(
-                    "Harita, kadastro ve imar için CAD/CBS masaüstü uygulaması.",
-                    kentos_launch::Module::note,
-                );
-                Dialog::new(self.program_title())
-                    .push(kentos_ui::widget::brand_logo(260.0))
-                    .push(label::body(about))
-                    .push(label::strong("Uygulama bilgileri"))
-                    .push(rows)
-                    .push(label::strong("Çizim, veri ve otomasyon"))
-                    .push(label::body("Ölçülü CAD çizimleri, CBS verileri ve pafta üretimi. Python API ve MCP bağlantısıyla komutları betiklerden veya yapay zekâ araçlarından kullanın."))
-                    .push(label::caption("Model ölçüleri, çizim birimi ve pafta ölçeği ayrı tutulur. Proje bilgilerini ve birim ayarlarını Proje ayarları bölümünde inceleyebilirsiniz."))
-                    .action(close())
-                    .width(560.0)
-                    .modal(Message::DialogClosed)
-            }
             // The web's “Fare ve klavye kısayolları” (shortcuts.rs).
-            Asking::Shortcuts => self.shortcuts_view(),
             Asking::Unsaved(then) => {
                 // What would be lost, with the count (cloud/leaving.rs).
                 let q = self.unsaved_question(then);
@@ -279,8 +228,6 @@ impl App {
                 }
                 overlay::modal(ask, Message::DialogClosed)
             }
-            Asking::RemoveLayer => self.remove_layer_question(),
-            Asking::SourceDiscard => self.bound_discard_question(),
             Asking::Gis(inner) => self.gis_dialog_view(inner),
             Asking::CloudRename => self.rename_view(),
             Asking::CloudTrash => self.trash_view(),
@@ -301,7 +248,6 @@ impl App {
             Asking::Start => self.start_view(),
             Asking::TerrainWork(inner) => self.terrain_work_dialog_view(inner),
             Asking::TemplateWork(inner) => self.template_work_dialog_view(inner),
-            Asking::AnnotationStyles => self.annotation_styles_view(),
             Asking::Module(inner) => self.module_dialog_view(inner),
             Asking::Own(inner) => inner.0.view(self),
             Asking::RevisionMatches(i) => self.revision_candidates_view(i),
@@ -341,12 +287,9 @@ fn with_family(
         return button.menu(menu);
     }
     let names: Vec<&str> = members.iter().map(|c| c.title).collect();
-    button
-        .on_press_maybe(None)
-        .tip(Tip::new(title.to_owned()).body(format!(
-            "{}.\n\nWeb'de var; masaüstüne henüz taşınmadı.",
-            names.join(", ")
-        )))
+    button.on_press_maybe(None).tip(
+        Tip::new(title.to_owned()).body(format!("{}.\n\nHenüz kullanılamıyor.", names.join(", "))),
+    )
 }
 
 /// Whether a command is a choice among several (work mode, symbol size,
@@ -820,3 +763,55 @@ mod area;
 
 #[path = "view/status.rs"]
 mod status;
+
+impl App {
+    /// Application identity and details of the current drawing and connection.
+    pub(crate) fn about_view(&self) -> Element<'_, Message> {
+        let crs = self.document.as_ref().map_or_else(
+            || "Açık çizim yok".to_owned(),
+            |doc| crate::crs::project_title(doc.settings()),
+        );
+        let rows = kentos_ui::widget::PropertySheet::new()
+            .row("Sürüm", label::body(env!("CARGO_PKG_VERSION")))
+            .row(
+                "Platform",
+                label::body(format!(
+                    "{} · {}",
+                    std::env::consts::OS,
+                    std::env::consts::ARCH
+                )),
+            )
+            .row(
+                "Çizim",
+                label::body(
+                    self.document
+                        .as_ref()
+                        .map_or("Açık çizim yok", |d| d.model.name()),
+                ),
+            )
+            .row("Çizim motoru", label::body("GPU destekli 2B çizim"))
+            .row("Koordinat sistemi", label::body(crs))
+            .row("Sunucu", label::body(self.server_text()));
+        // Keep the selected module's own name and description.
+        let about = self.program.map_or(
+            "Harita, kadastro ve imar için CAD/CBS masaüstü uygulaması.",
+            kentos_launch::Module::note,
+        );
+        kentos_ui::widget::Dialog::new(self.program_title())
+            .push(kentos_ui::widget::brand_logo(260.0))
+            .push(label::body(about))
+            .push(label::strong("Uygulama bilgileri"))
+            .push(rows)
+            .push(label::strong("Çizim, veri ve otomasyon"))
+            .push(label::body("Ölçülü CAD çizimleri, CBS verileri ve pafta üretimi. Python API ve MCP bağlantısıyla komutları betiklerden veya yapay zekâ araçlarından kullanın."))
+            .push(label::caption("Model ölçüleri, çizim birimi ve pafta ölçeği ayrı tutulur. Proje bilgilerini ve birim ayarlarını Proje ayarları bölümünde inceleyebilirsiniz."))
+            .action(
+            button(text("Kapat"))
+                .padding(kentos_ui::theme::metrics::action())
+                .on_press(Message::DialogClosed)
+                .style(style::button::secondary),
+        )
+            .width(560.0)
+            .modal(Message::DialogClosed)
+    }
+}
