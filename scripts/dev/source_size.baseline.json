@@ -32,7 +32,6 @@
   "crates/shared/contracts/src/gis/fields.rs": 2206,
   "crates/shared/contracts/src/gis/forms.rs": 2423,
   "crates/shared/extensions/src/manifest.rs": 2687,
-  "crates/shared/formats/src/dxf/emit.rs": 4241,
   "crates/shared/formats/src/dxf/writer/entities.rs": 2834,
   "crates/shared/forms/src/session.rs": 2087,
   "crates/shared/geometry-core/src/entity.rs": 2734,
