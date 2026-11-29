@@ -102,6 +102,10 @@ class CarriageTests(unittest.TestCase):
         # Save writes where a bound file is from the drawing's folder (`relative`, docs/adr/0506): not carried, made.
         for source in settings.get("sources", []):
             source.pop("relative", None)
+        # So it writes where a map work's file is (docs/adr/0506): not carried, made.
+        for item in (settings.get("mapWork") or {}).get("items", []):
+            if isinstance(item.get("file"), dict):
+                item["file"].pop("relative", None)
         layers = [json.loads(dumps(n.to_json())) for n in doc.layers()]
 
         # So it writes a data layer's file (docs/adr/9117 §3).

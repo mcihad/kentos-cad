@@ -94,7 +94,7 @@ class BuilderTests(unittest.TestCase):
                 with self.subTest(panel=path.name, component=component.get("id") or component["type"]):
                     self.assertEqual(rebuilt(component), without_defaults(component))
             self.assertEqual(
-                ui.panel(panel["title"], [rebuilt(c) for c in panel["body"]]),
+                ui.panel(panel["title"], [rebuilt(c) for c in panel["body"]], split=panel.get("split", False)),
                 {**panel, "body": [without_defaults(c) for c in panel["body"]]},
             )
         self.assertGreaterEqual(len(seen), 8, seen)

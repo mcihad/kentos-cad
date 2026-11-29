@@ -303,6 +303,21 @@ düzenlenir.
   IFC'nin olduğu yerde, paketin form adı okuyanın yanında). Kalıcı denetim `make check-modules`: 17 derleme, hata da
   uyarı da kırmızı.
 
+- [~] **BK-90** (29 Kasım 2026'da BK-19'un Python koşusunda bulundu) Python takımı kırmızıydı (10 sınama).
+  - [x] Üçü sınamanın kendisindeydi: Harita işinin dosyasına kaydın yazdığı göreli yol (ADR 0506) karşılaştırmaya
+    giriyordu (`test_carriage`); panelin `split`'i yeniden kurulmuyordu (`test_ui_panel`); kurulumla gelen iki sistem
+    profili beklenmiyordu (`test_profile_files`). Ürünün davranışı belgelenmiş ve doğru; sınamalar düzeltildi.
+  - [x] `cad.arch.performance`'ın kurulumundaki düz çatı `0` eğimle yazılmıştı; sözleşme `0`'ı reddeder, düz çatı
+    eğimsiz (her kenarı `null`) yazılır (`roof.rs` “Düz çatı”). Üreteç düzeltildi; fark yalnız 252 eğim değeri. Rust
+    koşucusu kurulumu JSON'dan denetimsiz okuduğu için geçiyordu. Tipli katmanın düşen durumları 253 → 187.
+  - [ ] Kalan 187 durum, tanısıyla: tipli katman sürüm 2 kurulumları bağımsız Python KCAD yazıcısıyla
+    (`scripts/fixtures/kcad_v2_reference.py`) dosyaya çevirir; o yazıcı Mimari verisinin yeni alanları için modül
+    sürümünü (`modules.arch`, 1–35) yükseltmez ve Rust'ın okuyucusu dosyayı haklı olarak reddeder (“… mimari verisi
+    sürüm N'den önce yok”). Masaüstünün kaydı etkilenmez (Rust yazıcısı sürümü veriden seçer). Ayrıca tipli katman duvarın
+    `curtain` alanını tanımıyor; IFC'nin bölme sayısı KCAD'den geçince tutmuyor. İş: Mimari'nin veri sürümleri
+    tablosunun bağımsız yazıcıya taşınması (`cad.arch.ifc`, `cad.arch.performance`, `cad.delivery.edit`,
+    `cad.elementtypes.edit`, `cad.form.answer`, `cad.zoning.parcel`).
+
 ### Aşama 2 — Tek kaynak: kopyayı türetmeye çevir
 
 - [x] **BK-20** (B1) `history/text.rs` `TITLES` silindi; başlık kataloğun ürettiği `catalog/v1/command-titles.json`'dan

@@ -111,9 +111,10 @@ def drawing():
         LOCKED: {"kind": "wall", **base(LOCKED, "kilitli"), "pts": [P(0, 10), P(5, 10)], "width": 0.25,
                  "justify": "center", "style": "dis-duvar"},
         BARE: {"kind": "wall", **base(BARE, "duvar"), "pts": [P(0, 20), P(5, 20)], "width": 0.2, "justify": "center"},
-        # A flat roof (ADR 8090): it takes an escape route role.
+        # A flat roof (ADR 8090): no sloped edge (each a gable, `null`; the contract refuses a slope of 0); it takes
+        # an escape route role.
         ROOF: {"kind": "roof", **base(ROOF, "mimari"), "pts": [P(40, 0), P(46, 0), P(46, 4), P(40, 4)],
-               "slopes": [0.0, 0.0, 0.0, 0.0]},
+               "slopes": [None, None, None, None]},
     }
     return {
         "format": "kentos.document", "version": 2, "name": "Yangın ve performans",

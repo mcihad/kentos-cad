@@ -38,9 +38,14 @@ class ProfileFilesTests(unittest.TestCase):
             self.assertEqual(Path(done.path), Path(tmp) / "profiller" / "park-bahce.profil.json")
             self.assertFalse(doc.info().can_undo, "importing a file changes no drawing")
             listed = cad.profiles.list(doc, drawing=drawing)
-            self.assertEqual([i.name for i in listed.items], ["tucbs-temel", "park-bahce"])
-            self.assertEqual(listed.items[1].source.value, "project")
-            self.assertEqual(listed.items[1].release, 3)
+            # The built-in profiles first (the catalog's, as many as it carries), then the project's.
+            names = [i.name for i in listed.items]
+            self.assertEqual(names[0], "tucbs-temel")
+            self.assertEqual(names[-1], "park-bahce")
+            mine = listed.items[-1]
+            self.assertEqual(mine.source.value, "project")
+            self.assertEqual(mine.release, 3)
+            self.assertTrue(all(i.source.value == "builtin" for i in listed.items[:-1]), names)
             # The data moves from release 1 to 3 by the profile's steps; a plan says what it will do.
             planned = cad.profiles.migrate.plan(doc, name="park-bahce", from_=1, drawing=drawing)
             self.assertFalse(doc.info().can_undo)
