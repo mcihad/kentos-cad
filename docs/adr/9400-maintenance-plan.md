@@ -348,6 +348,27 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   - **Sonra:** `Dialog`'un kalan kolları ve modül pencereleri öbek öbek taşınır; tür silinmiş durum yerine `App.cad`
     gruplaması (BK-31) bu arayüzle birlikte yeniden değerlendirilir: pencere kabuğa hiç yazılmıyorsa gruplamaya
     gerek kalmayabilir.
+- **BK-32, ikinci adım (29 Kasım 2026): komut satırları ve aileler.** Kabuğun komut çalıştırıcısı (`App::run`, 717
+  satır) ön denetimlerden sonra sırası anlam taşıyan 25 adımlık bir zinciri, ardından 246 metin kollu bir eşleşmeyi
+  yürütüyordu. Zincirin on adımı “kimlik bu özelliğin listesinde mi” sorusuydu, altısı kimliğe bakarak yanıtlayan
+  kurallardı (araçlar, modüller, pafta tasarımcısı, bulut, hazır altlıklar, işlem araçları, kenetleme ayarları).
+  - **Karar.** İki biçim (`shell/command_rows.rs`): **satır** (`Row`: kimlik ve işleyici) tek bir komuttur ve
+    özelliğin kendi dosyasında durur; **aile** (`Family`) kimliğe bakarak yanıtlayan kuraldır. Programın listesi
+    kökte `command_list.rs`'tedir (pencere ve kanca listeleri gibi; kabuk hiçbir komutu adıyla anmaz).
+    `App::run` 46 satırdır: ön denetimler, satırın aranması (bir kez kurulan dizin), sonra aileler listedeki sırayla.
+    Hiçbiri yanıtlamazsa “işleyicisi eksik”.
+  - **Sıra neden gerekmez.** Bir komutun ya satırı ya ailesi vardır. Programların sınaması
+    (`no_family_answers_a_command_that_has_a_row`; dört modülün parçaları kayıtlıyken) her satırın kimliğini çizimsiz
+    ve çizimli programda her aileye sorar: hiçbiri yanıtlamaz. Satırlar bu yüzden önce aranır ve aralarında sıra yoktur;
+    sıra yalnız ailelerin listesindedir ve zincirdeki sırayla aynıdır.
+  - **İlk satırlar (102).** On özelliğin kendi listesi (sekmeler, alışveriş, proje, hesap, pano, görünüm komutları,
+    gezinme, görünümler, formlar, çizimler arası alışveriş: 98 komut) tek satırla bağlandı
+    (`command_rows::all(COMMANDS, |app, id| app.x_command(id))`); pafta kipinin zincire satır içi yazılmış dört komutu
+    kendi dosyasında yöntem ve satır oldu (`rows!`). Büyük eşleşme `run_arm`'dadır ve son ailelerden biridir; kolları
+    özelliklerine taşındıkça küçülür.
+  - **Sınama.** Satırların tekliği ve katalogda oluşu; ailelerin adlarının tekliği; “çalışan her komutun işleyicisi
+    var” (1 030 komut, çizimsiz ve çizimli); masaüstünün tamamı (2 621), dört modül paketi ve hepsi bir arada program
+    yeşil.
 - **BK-33, ilk adım (29 Kasım 2026): ertelenen işlerin tek kuyruğu.** Bir araç, güncelleme bitince yapılacak işi
   kabuktan ister (dosya penceresi açmak, iş parçacığında değer okumak, ağa soru sormak, komut çalıştırmak). Bunlar
   `App`'in altı ayrı alanındaydı (`text_file_wanted`, `image_file_wanted`, `raster_values_wanted`,

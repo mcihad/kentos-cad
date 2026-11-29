@@ -13,9 +13,10 @@ impl App {
         Task::batch(ids.into_iter().map(|id| self.run(id)).collect::<Vec<_>>())
     }
 
-    /// Runs a web command id: the desktop's handler, or a note that it is not here yet.
+    /// Runs a command of the catalog: its row, or the first family that answers it (command_rows.rs; the program's
+    /// list is command_list.rs). A command neither has is the program's fault, said aloud.
     pub fn run(&mut self, id: &'static str) -> Task<Message> {
-        // Whatever runs a command closes the application menu (the web's `executed`).
+        // Whatever runs a command closes the application menu.
         self.app_menu = None;
         let Some(command) = catalog().get(id) else {
             self.error(format!("Komut bulunamadı: {id}"));
@@ -46,108 +47,21 @@ impl App {
             self.warn(crate::block_editor::OPEN);
             return Task::none();
         }
-        // Yeni sekmede aç, Çizimi kapat, Sonraki çizim (doc_tabs.rs, docs/adr/0351 §3).
-        if crate::doc_tabs::COMMANDS.contains(&id) {
-            return self.doc_tabs_command(id);
+        if let Some(row) = crate::command_rows::row(id) {
+            return (row.run)(self, id);
         }
-        // Düzenleme: the data layers' edit session (edit_commands.rs, docs/adr/9301).
-        if let Some(task) = self.edit_command(id) {
-            return task;
-        }
-        if let Some(tool) = id.strip_prefix("tool.")
-            && Session::tools().contains(&tool)
-        {
-            return self.start_tool(tool);
-        }
-        // A module's own commands (docs/adr/9199 §3.3): its parts run them.
-        for parts in crate::module_parts::all() {
-            if let Some(task) = parts.command(self, id) {
+        for family in crate::command_rows::families() {
+            if let Some(task) = (family.run)(self, id) {
                 return task;
             }
         }
-        // Modele dön (MODEL), as the web's: the sheet mode's own message (docs/adr/0164).
-        if id == "sheet.drawingSet" {
-            if self.sheets.book().sheets.is_empty() {
-                self.warn("Önce bir pafta oluşturun.");
-                return Task::none();
-            }
-            let show = if self.sheets.is_active() {
-                Task::none()
-            } else {
-                self.update(Message::Sheet(kentos_sheet_ui::Message::Tab(1)))
-            };
-            let open = self.update(Message::Sheet(kentos_sheet_ui::Message::DrawingSet(
-                kentos_sheet_ui::drawing_set::SetMessage::Open,
-            )));
-            return Task::batch([show, open]);
-        }
-        if id == "sheet.model" {
-            if !self.sheets.is_active() {
-                self.output("Model zaten önde.");
-                return Task::none();
-            }
-            return self.update(Message::Sheet(kentos_sheet_ui::Message::Model));
-        }
-        if matches!(id, "sheet.fitDrawing" | "sheet.fitSelection") {
-            if !self.sheets.is_active() || self.sheets.selection().is_empty() {
-                self.warn("Paftada bir sabit görünüm penceresi seçin.");
-                return Task::none();
-            }
-            return self.update(Message::Sheet(if id == "sheet.fitDrawing" {
-                kentos_sheet_ui::Message::MapFitDrawing
-            } else {
-                kentos_sheet_ui::Message::MapFitSelection
-            }));
-        }
-        // The sheet designer's work from Komut ara and the command line (sheets/commands.rs).
-        if let Some(task) = self.sheet_command(id) {
-            return task;
-        }
-        if id.starts_with("cloud.") {
-            return self.cloud_command(id);
-        }
-        // A ready basemap (services/basemaps.rs, docs/adr/0208 §14).
-        if id.starts_with("basemap.") && id != "basemap.remove" {
-            return self.basemap_command(id);
-        }
-        if crate::exchange::COMMANDS.contains(&id) {
-            return self.exchange_command(id);
-        }
-        if crate::project::COMMANDS.contains(&id) {
-            return self.project_command(id);
-        }
-        if crate::calc::COMMANDS.contains(&id) {
-            return self.calc_command(id);
-        }
-        if crate::processing::answers(id) {
-            return self.processing_command(id);
-        }
-        if crate::clipboard::COMMANDS.contains(&id) {
-            return self.clipboard_command(id);
-        }
-        if crate::view_commands::COMMANDS.contains(&id) {
-            return self.view_command(id);
-        }
-        // The snap kinds one by one and Çizilmekte olan nesneye (snap_menu.rs, docs/adr/0163 §6).
-        if self.toggle_snap_setting(id) {
-            return Task::none();
-        }
-        // Önceki and Sonraki görünüm, Kapsam denetimi (navigation.rs, docs/adr/0141).
-        if crate::navigation::COMMANDS.contains(&id) {
-            return self.navigation_command(id);
-        }
-        // Görünümler and the view's twist (views.rs, docs/adr/0285).
-        if crate::views::COMMANDS.contains(&id) {
-            return self.views_command(id);
-        }
-        // Formlar and Formla düzenle (forms/, docs/adr/0401).
-        if crate::forms::COMMANDS.contains(&id) {
-            return self.forms_command(id);
-        }
-        // Çizimler arası alışveriş (drawing_exchange.rs, docs/adr/0193).
-        if crate::drawing_exchange::COMMANDS.contains(&id) {
-            return self.drawing_exchange_command(id);
-        }
+        self.no_handler(id);
+        Task::none()
+    }
+
+    /// The commands still written as arms of one match (plan/bakim.md BK-32): each moves to its feature's rows
+    /// (command_rows.rs). None when no arm answers.
+    pub(crate) fn run_arm(&mut self, id: &'static str) -> Option<Task<Message>> {
         match id {
             // The drawing on screen is left first: its unsent cloud work to its draft, or the question.
             // The file chosen first; the drawing on screen asked about only once there is one to open in its place
@@ -155,9 +69,9 @@ impl App {
             "file.open" => {
                 // A file chosen for an earlier Aç whose leaving was not answered is not opened by this one.
                 self.open_after_leave = None;
-                return self.open();
+                return Some(self.open());
             }
-            "file.recover" => return self.recover_file(),
+            "file.recover" => return Some(self.recover_file()),
             "file.start" => self.open_start(),
             // A cloud project saves to the server (cloud/file.rs); Farklı kaydet writes a local file.
             "file.save"
@@ -166,10 +80,10 @@ impl App {
                     .as_ref()
                     .is_some_and(|d| d.cloud_source().is_some()) =>
             {
-                return self.save_cloud();
+                return Some(self.save_cloud());
             }
-            "file.save" => return self.save(false),
-            "file.saveAs" => return self.save(true),
+            "file.save" => return Some(self.save(false)),
+            "file.saveAs" => return Some(self.save(true)),
             "view.theme.dark" => self.choose_theme(Mode::Dark),
             "view.theme.light" => self.choose_theme(Mode::Light),
             "view.theme.toggle" => self.choose_theme(self.mode.toggled()),
@@ -177,18 +91,20 @@ impl App {
             "tools.options" => self.open_settings(),
             // Eklentiler (docs/adr/8057 §3): the manager, and a package straight to its review.
             "extensions.manage" => self.open_extensions(),
-            "extensions.install" => return self.install_extension(),
+            "extensions.install" => return Some(self.install_extension()),
             // Yeni pafta and Şablondan pafta (docs/adr/0622 §3): the sheet mode's own, from the ribbon.
-            "sheet.new" => return self.sheet_message(kentos_sheet_ui::Message::NewSheet),
+            "sheet.new" => return Some(self.sheet_message(kentos_sheet_ui::Message::NewSheet)),
             // Kat planı paftaları (docs/adr/0718): the sheet mode's own, from the drawing too.
-            "sheet.levels" => return self.sheet_message(kentos_sheet_ui::Message::LevelSheets),
+            "sheet.levels" => {
+                return Some(self.sheet_message(kentos_sheet_ui::Message::LevelSheets));
+            }
             "sheet.fromTemplate" => {
-                return self.sheet_message(kentos_sheet_ui::Message::Gallery(
+                return Some(self.sheet_message(kentos_sheet_ui::Message::Gallery(
                     kentos_sheet_ui::gallery::GalleryMessage::Open,
-                ));
+                )));
             }
             // Koordinat oku: a tool that reads the clicked point into the log (docs/adr/0140).
-            "crs.query" => return self.start_tool(kentos_interaction::coordinate::ID),
+            "crs.query" => return Some(self.start_tool(kentos_interaction::coordinate::ID)),
             "draft.ortho" => self.toggle_session("drafting.ortho", "Orto"),
             "draft.rightAngle" => self.toggle_session("drafting.rightAngle", "Dik açı"),
             "draft.polar" => self.toggle_session("drafting.polar", "Kutupsal izleme"),
@@ -268,7 +184,7 @@ impl App {
             }
             "style.layerStyle" => self.open_layer_style(None),
             // The style library (style/manager/, docs/adr/0092).
-            "style.manager" => return self.open_style_manager(None, None),
+            "style.manager" => return Some(self.open_style_manager(None, None)),
             // Tablo (tables/, docs/adr/0184).
             "table.insert" => self.open_table_insert(false),
             "table.edit" => {
@@ -279,29 +195,29 @@ impl App {
                     )
                 {
                     let slot = *slot;
-                    return self.open_table_editor(slot);
+                    return Some(self.open_table_editor(slot));
                 } else {
                     self.output("Bir tablo seçin (ya da tabloya çift tıklayın).");
                 }
             }
-            "table.update" => return self.update_tables(),
-            "table.export" => return self.export_selected_table(),
+            "table.update" => return Some(self.update_tables()),
+            "table.export" => return Some(self.export_selected_table()),
             // Veri çıkarımı (docs/adr/1030 §8).
             "sheet.details" => self.open_sheet_details(),
             "sheet.plotStyles" => self.open_plot_styles(),
             // Tablonun dosyası ve blok çizelgesi (docs/adr/0327 §4–§5).
-            "table.link" => return self.link_table(),
+            "table.link" => return Some(self.link_table()),
             "table.blockSchedule" => self.place_block_schedule(),
             // Yazı ve ölçü stilleri (docs/adr/0183 §5).
             "style.textStyles" => self.open_annotation_styles(crate::annotation_styles::Kind::Text),
             // Tablo stilleri (docs/adr/1127 §4).
             "style.tableStyles" => {
-                return self.table_style_window_event(crate::table_style_window::Event::Open);
+                return Some(self.table_style_window_event(crate::table_style_window::Event::Open));
             }
             "arch.sheetSet" => self.open_sheet_set(),
-            "arch.navigator" => return self.show_navigator(),
+            "arch.navigator" => return Some(self.show_navigator()),
             "xref.manager" => self.open_xrefs(),
-            "xref.attach" => return self.start_xref_attach(),
+            "xref.attach" => return Some(self.start_xref_attach()),
             // Üst kat, Alt kat (docs/adr/0720 §5).
             "view.levels.up" => self.step_level(true),
             "view.levels.down" => self.step_level(false),
@@ -318,13 +234,13 @@ impl App {
             // Emsal ve TAKS tablosu (docs/adr/8030).
             "arch.zoningTable" => self.place_zoning_table(),
             // Model kalite kontrol formu (EK-9, docs/adr/8047 §10).
-            "arch.qualityForm" => return self.place_quality_form(),
+            "arch.qualityForm" => return Some(self.place_quality_form()),
             // Otopark and Sığınak hesabı (docs/adr/8036).
             "arch.parkingTable" => {
                 self.place_provision_table(kentos_commands::TableSource::Parking {})
             }
             // Ruhsat takımı (docs/adr/8037): the particulars, the set and its publication.
-            "arch.permitSet" => return self.permit_set_open(),
+            "arch.permitSet" => return Some(self.permit_set_open()),
             "arch.shelterTable" => {
                 self.place_provision_table(kentos_commands::TableSource::Shelter {})
             }
@@ -333,18 +249,18 @@ impl App {
             }
             // Şablonla çiz without a template: the Şablonlar panel, to choose one (templates_panel.rs).
             "template.draw" | "template.panel" | "template.apply" => {
-                return self.show_templates_panel();
+                return Some(self.show_templates_panel());
             }
             // Şablon düzenleyici, new or from the selection (template_editor.rs, docs/adr/0176 §4).
-            "template.new" => return self.open_template_editor(None, None),
-            "template.fromSelection" => return self.template_from_selection(),
+            "template.new" => return Some(self.open_template_editor(None, None)),
+            "template.fromSelection" => return Some(self.template_from_selection()),
             "style.legend" => self.open_legend(),
             "style.svgEditor" => self.open_svg_editor(crate::style::svgedit::Opening {
                 id: None,
                 path: None,
                 after: crate::style::svgedit::After::Nothing,
             }),
-            "style.assign" => return self.pick_for_selection(),
+            "style.assign" => return Some(self.pick_for_selection()),
             "style.clearSymbol" => {
                 let said = self.assign_symbol(None);
                 self.output(said);
@@ -358,7 +274,7 @@ impl App {
                 self.gis.features.data.clear_selection();
             }
             "edit.selectAll" => self.select_all(),
-            crate::scene_browse::COMMAND => return self.toggle_scene_browse(),
+            crate::scene_browse::COMMAND => return Some(self.toggle_scene_browse()),
             "edit.invertSelection" => self.invert_selection(),
             // Seçim ekleri (docs/adr/0187, selection_commands.rs).
             "edit.previousSelection" => self.previous_selection(),
@@ -376,7 +292,7 @@ impl App {
                 self.ribbon_peek = false;
             }
             // Şerit harf ipuçları (F6; Alt tapped alone too, ribbon_keys.rs).
-            "view.keyTips" => return self.toggle_key_tips(),
+            "view.keyTips" => return Some(self.toggle_key_tips()),
             // The bottom panel (bottom.rs): F2, and the coordinate list.
             "view.bottomPanel" => self.toggle_bottom(),
             "view.coords" => self.show_bottom(crate::bottom::BottomTab::Coords),
@@ -401,11 +317,11 @@ impl App {
                     .as_ref()
                     .map(|d| d.model.layers().active().to_owned());
                 if let Some(layer) = layer {
-                    return self.open_layer_fields(&layer);
+                    return Some(self.open_layer_fields(&layer));
                 }
             }
             // Veride ara: the bottom panel's Arama tab, its box taking the keyboard (search/, docs/adr/0178).
-            "data.search" => return self.open_data_search(),
+            "data.search" => return Some(self.open_data_search()),
             "data.unmark" => {
                 self.address_unmark();
                 self.gis.sources.extent_mark = None;
@@ -413,29 +329,31 @@ impl App {
                 for parts in crate::module_parts::all() {
                     parts.unmark(self);
                 }
-                return self.data_event(crate::search::Event::Unmark);
+                return Some(self.data_event(crate::search::Event::Unmark));
             }
             // Topoloji kuralları (topology/, docs/adr/0202 §5, §6).
-            "topology.check" => return self.open_topology_check(),
-            "cad.inspect" => return self.open_cad_inspection(),
-            "map.featuresCode" => return self.open_features_code(),
-            "tool.grade" => return self.open_grade(),
+            "topology.check" => return Some(self.open_topology_check()),
+            "cad.inspect" => return Some(self.open_cad_inspection()),
+            "map.featuresCode" => return Some(self.open_features_code()),
+            "tool.grade" => return Some(self.open_grade()),
             "file.openReport" => self.show_open_report(),
-            "map.featuresReconcile" => return self.open_features_reconcile(),
-            "scenario.impact" => return self.open_impact(),
-            "terrain.sheetContours" => return self.open_sheet_contours(),
-            "terrain.stockpile" => return self.open_stockpile(),
-            "topology.rules" => return self.open_topology_rules(),
+            "map.featuresReconcile" => return Some(self.open_features_reconcile()),
+            "scenario.impact" => return Some(self.open_impact()),
+            "terrain.sheetContours" => return Some(self.open_sheet_contours()),
+            "terrain.stockpile" => return Some(self.open_stockpile()),
+            "topology.rules" => return Some(self.open_topology_rules()),
             // Adres arama (address/, docs/adr/0229 §13).
-            "address.search" => return self.open_address_search(),
-            "address.reverse" => return self.start_tool(kentos_interaction::address_reverse::ID),
-            "address.data" => return self.open_address_data(),
-            "address.compare" => return self.open_address_compare(),
+            "address.search" => return Some(self.open_address_search()),
+            "address.reverse" => {
+                return Some(self.start_tool(kentos_interaction::address_reverse::ID));
+            }
+            "address.data" => return Some(self.open_address_data()),
+            "address.compare" => return Some(self.open_address_compare()),
             // docs/adr/0583: a layer's source system and the map's.
-            "layer.crs" => return self.layer_crs_run(false),
-            "layer.reproject" => return self.layer_crs_run(true),
+            "layer.crs" => return Some(self.layer_crs_run(false)),
+            "layer.reproject" => return Some(self.layer_crs_run(true)),
             "view.mapCrs" => self.map_crs_run(),
-            "address.providers" => return self.open_address_providers(),
+            "address.providers" => return Some(self.open_address_providers()),
             // Gevşeterek düzenle: the next write relaxes the constraints (docs/adr/0337 §1); again, it does not.
             "constraint.relaxNext" => self.relax_next(),
             // Parametreler and the constraints' marks (docs/adr/0338 §1).
@@ -499,9 +417,9 @@ impl App {
                     self.navigating(|app| app.zoom_to_layer(&id));
                 }
             }
-            "commandline.focus" => return operation::focus(COMMAND_INPUT),
+            "commandline.focus" => return Some(operation::focus(COMMAND_INPUT)),
             "help.about" => self.dialog = Some(Dialog::About),
-            "help.shortcuts" => return self.open_shortcuts(),
+            "help.shortcuts" => return Some(self.open_shortcuts()),
             // An edit, not an undo step (web: LayerStore.showAll).
             "layer.showAll" => match &self.document {
                 Some(_) => self.show_all_layers(),
@@ -525,48 +443,52 @@ impl App {
             id if self.leader_tools_run(id) => {}
             // Katman süzgeci (layer_filters.rs, docs/adr/0211 §4): the active layer's; Katmanlar's menu names its
             // layer (layering.rs).
-            "layer.filter" => return self.open_layer_filter(None),
+            "layer.filter" => return Some(self.open_layer_filter(None)),
             "layer.filterFromSelection" => self.filter_from_selection(None),
             "layer.filterClear" => self.clear_layer_filter(None),
             // Nesne ekleri (attachments.rs, layer_info.rs; docs/adr/0225 §2, §5).
-            "layer.info" => return self.open_layer_info(None),
+            "layer.info" => return Some(self.open_layer_info(None)),
             // Veri kümesi bilgisi (dataset_window.rs, docs/adr/0633).
-            "layer.dataset" => return self.open_dataset_info(None),
-            "attachment.add" | "attachment.addLink" => return self.attachment_command(id),
+            "layer.dataset" => return Some(self.open_dataset_info(None)),
+            "attachment.add" | "attachment.addLink" => return Some(self.attachment_command(id)),
             // Etiketler (labelling/, docs/adr/0212 §4): the active layer's; Katmanlar's menu names its layer.
-            "layer.labels" => return self.open_labelling(None),
+            "layer.labels" => return Some(self.open_labelling(None)),
             // Veri karşılaştır (docs/adr/0179).
             "data.compare" => self.open_data_compare(),
             // Harita servisleri (services/, docs/adr/0208 §14).
             "basemap.remove" => self.remove_basemap(),
             "service.connections" => self.open_connections(None),
             // Bağlı katmanlar (bound.rs, docs/adr/0503): the layer selected in the tree, else the active one.
-            "source.write" => return self.bound_event(crate::bound::Event::Write(None)),
+            "source.write" => return Some(self.bound_event(crate::bound::Event::Write(None))),
             "source.writeTogether" => {
-                return self.bound_event(crate::bound::Event::WriteTogether(None));
+                return Some(self.bound_event(crate::bound::Event::WriteTogether(None)));
             }
-            "source.read" => return self.bound_event(crate::bound::Event::Read(None)),
-            "source.reconcile" => return self.bound_event(crate::bound::Event::Reconcile(None)),
-            "source.status" => return self.bound_event(crate::bound::Event::Status),
-            "source.unlink" => return self.bound_event(crate::bound::Event::Unlink(None)),
-            "source.relink" => return self.bound_event(crate::bound::Event::Relink(None)),
+            "source.read" => return Some(self.bound_event(crate::bound::Event::Read(None))),
+            "source.reconcile" => {
+                return Some(self.bound_event(crate::bound::Event::Reconcile(None)));
+            }
+            "source.status" => return Some(self.bound_event(crate::bound::Event::Status)),
+            "source.unlink" => return Some(self.bound_event(crate::bound::Event::Unlink(None))),
+            "source.relink" => return Some(self.bound_event(crate::bound::Event::Relink(None))),
             "service.add" => self.open_service_window(None),
             "service.feed" => self.open_feed_window(),
             "service.info" => self.start_service_info(),
             // Raster ekle and Raster stili (rasters/, docs/adr/0204 §8); Raster oturt is a Hesap window.
-            "raster.add" => return self.raster_add_command(),
+            "raster.add" => return Some(self.raster_add_command()),
             // Sanal mozaik (rasters/mosaic.rs, docs/adr/0517 §5).
-            "raster.mosaic" => return self.raster_mosaic_command(),
+            "raster.mosaic" => return Some(self.raster_mosaic_command()),
             // STAC'ta ara (rasters/stac.rs, docs/adr/0528 §7).
-            "raster.stac" => return self.raster_stac_command(),
-            "raster.style" => return self.raster_look_command(),
+            "raster.stac" => return Some(self.raster_stac_command()),
+            "raster.style" => return Some(self.raster_look_command()),
             // Mesh ekle (rasters/multidim.rs, docs/adr/0243 §11).
-            "mesh.add" => return self.mesh_add_command(),
+            "mesh.add" => return Some(self.mesh_add_command()),
             // Nokta bulutu (pointclouds/, docs/adr/0207 §9).
-            "pointcloud.add" => return self.cloud_add_command(),
-            "pointcloud.style" => return self.cloud_look_command(),
-            "pointcloud.query" => return self.start_tool(kentos_interaction::cloud_query::ID),
-            "pointcloud.vpcSave" => return self.cloud_vpc_command(),
+            "pointcloud.add" => return Some(self.cloud_add_command()),
+            "pointcloud.style" => return Some(self.cloud_look_command()),
+            "pointcloud.query" => {
+                return Some(self.start_tool(kentos_interaction::cloud_query::ID));
+            }
+            "pointcloud.vpcSave" => return Some(self.cloud_vpc_command()),
             // Genel bakış and Büyüteç over the drawing (docs/adr/0181).
             "view.overview" => self.toggle_overview(),
             "view.magnifier" => self.toggle_magnifier(),
@@ -605,8 +527,8 @@ impl App {
             "drainage.editor" => self.open_drainage(),
             "terrain.analysis" => self.open_surface_analysis(),
             "profile.propose" => self.open_propose(),
-            "scene3d.view" => return self.open_scene3d(),
-            "ifc.view" => return self.pick_ifc_model(),
+            "scene3d.view" => return Some(self.open_scene3d()),
+            "ifc.view" => return Some(self.pick_ifc_model()),
             // LandXML ver (road_exchange.rs, plan/road.md Y10.2).
             // Çizgi tipleri (docs/adr/0313 §7).
             "lineTypes.manage" => self.open_line_types(),
@@ -639,12 +561,12 @@ impl App {
             // Bloğu dosyaya yaz and Başka çizimden yeniden tanımla (blocks_files.rs, docs/adr/0316 §3).
             "block.writeFile" => {
                 if let Some(id) = self.block_at_hand() {
-                    return self.blocks_write_file(id);
+                    return Some(self.blocks_write_file(id));
                 }
             }
             "block.redefineFromFile" => {
                 if let Some(id) = self.block_at_hand() {
-                    return self.blocks_redefine_from(id);
+                    return Some(self.blocks_redefine_from(id));
                 }
             }
             // Blok çizelgesi, Öznitelikleri eşitle and Blok kartı (docs/adr/0317).
@@ -690,7 +612,7 @@ impl App {
                 }
             }
             // Blokları dışa aktar and Blokları al (blocks_files.rs, docs/adr/0314 §3).
-            "block.export" => return self.blocks_export(None),
+            "block.export" => return Some(self.blocks_export(None)),
             // Değişikliğin etkisi for the active layer (style_impact.rs, docs/adr/0314 §4).
             "layer.impact" => {
                 if let Some(active) = self
@@ -698,34 +620,28 @@ impl App {
                     .as_ref()
                     .map(|d| d.model.layers().active().to_owned())
                 {
-                    return self.style_impact_event(crate::style_impact::Event::Open(
+                    return Some(self.style_impact_event(crate::style_impact::Event::Open(
                         kentos_commands::ImpactTarget::Layer,
                         active,
-                    ));
+                    )));
                 }
             }
-            "block.import" => return self.blocks_import(),
+            "block.import" => return Some(self.blocks_import()),
             "block.attributes" => self.open_selected_block_attributes(),
             // Bul ve değiştir (find_replace.rs, docs/adr/0145 §6).
             "text.findReplace" => self.open_find_replace(),
             "edit.undo" => self.undo(),
             "edit.redo" => self.step_history(false),
-            "tool.confirm" => return self.confirm(),
+            "tool.confirm" => return Some(self.confirm()),
             // Esc with nothing to cancel leaves full screen (view_commands.rs).
             "tool.cancel" if self.fullscreen && !self.cancellable() => {
-                return self.toggle_fullscreen();
+                return Some(self.toggle_fullscreen());
             }
             "tool.cancel" => self.cancel(),
-            "tool.repeat" => return self.repeat_last(),
-            // A window that is a `DialogWindow` names its own command (dialogs.rs).
-            _ if crate::dialogs::by_command(id).is_some() => {
-                if let Some(window) = crate::dialogs::by_command(id) {
-                    return window.open(self);
-                }
-            }
-            _ => self.no_handler(id),
+            "tool.repeat" => return Some(self.repeat_last()),
+            _ => return None,
         }
-        Task::none()
+        Some(Task::none())
     }
 
     /// A command the catalog says runs (catalog/v1/desktop.json) reached a dispatcher that has no arm for it: the

@@ -38,6 +38,32 @@ fn every_running_command_has_a_handler() {
     );
 }
 
+/// A command has its row or its family, never both (the shell's command_rows.rs): no family answers a row's id, so
+/// the rows are looked up first and need no order among themselves or with the families. Every module's parts are
+/// registered here, so the modules' family is whole.
+#[test]
+fn no_family_answers_a_command_that_has_a_row() {
+    let mut both = Vec::new();
+    for row in crate::command_rows::listed() {
+        for with_drawing in [false, true] {
+            let mut app = if with_drawing {
+                crate::files_testing::app_with_drawing()
+            } else {
+                App::boot(None).0
+            };
+            for family in crate::command_rows::families() {
+                if (family.run)(&mut app, row.id).is_some() {
+                    both.push((row.id, family.name));
+                }
+            }
+        }
+    }
+    assert!(
+        both.is_empty(),
+        "these commands have a row and a family that answers too: {both:?}"
+    );
+}
+
 /// A panic's message, as the payload carries it.
 fn said(payload: &(dyn std::any::Any + Send)) -> &str {
     payload

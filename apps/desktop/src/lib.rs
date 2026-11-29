@@ -370,6 +370,10 @@ mod message_log;
 mod modes;
 #[path = "shell/module_parts.rs"]
 pub mod module_parts;
+// What runs a command (plan/bakim.md BK-32): the row and the family as the shell knows them, and the program's list.
+mod command_list;
+#[path = "shell/command_rows.rs"]
+pub mod command_rows;
 // What follows every message (plan/bakim.md BK-33): the hook as the shell knows it, and the program's list of them.
 #[path = "shell/after.rs"]
 mod after;

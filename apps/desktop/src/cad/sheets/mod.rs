@@ -1460,7 +1460,7 @@ mod mode;
 
 /// The designer's work as catalog commands (docs/adr/9305).
 mod commands;
-pub(crate) use commands::COMMANDS;
+pub(crate) use commands::{COMMANDS, MODE_ROWS};
 #[cfg(test)]
 #[path = "command_tests.rs"]
 mod command_tests;

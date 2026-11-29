@@ -323,6 +323,9 @@ pub const COMMANDS: [&str; 45] = [
     "file.export.maplibre",
     "file.import.maplibre",
 ];
+/// Their rows: this file's dispatcher takes each (command_rows.rs).
+pub(crate) static ROWS: [crate::command_rows::Row; COMMANDS.len()] =
+    crate::command_rows::all(&COMMANDS, |app, id| app.exchange_command(id));
 
 fn message(event: Event) -> Message {
     Message::Exchange(Box::new(event))

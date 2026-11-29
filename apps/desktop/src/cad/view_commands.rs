@@ -21,6 +21,9 @@ pub const COMMANDS: [&str; 6] = [
     "view.commandSearch",
     "server.check",
 ];
+/// Their rows: this file's dispatcher takes each (command_rows.rs).
+pub(crate) static ROWS: [crate::command_rows::Row; COMMANDS.len()] =
+    crate::command_rows::all(&COMMANDS, |app, id| app.view_command(id));
 
 /// The side panels F4 hides and shows together (the web's right panel): the program's own of them
 /// (module_surfaces.rs). Kaynaklar shares Katmanlar' slot and goes with them too.

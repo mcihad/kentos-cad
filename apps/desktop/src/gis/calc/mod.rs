@@ -69,6 +69,9 @@ pub const COMMANDS: &[&str] = &[
     // docs/adr/0204 §6: Raster oturt (raster_fit.rs).
     "raster.georef",
 ];
+/// Their rows: this file's dispatcher takes each (command_rows.rs).
+pub(crate) static ROWS: [crate::command_rows::Row; COMMANDS.len()] =
+    crate::command_rows::all(COMMANDS, |app, id| app.calc_command(id));
 
 /// The windows' greatest height: the web's body of at most 760 px with the
 /// heading and the buttons; in a lower window the body scrolls.

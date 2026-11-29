@@ -413,9 +413,15 @@ düzenlenir.
     geçiriyordu; şimdi “işleyicisi eksik” der (`App::no_handler`). Programların sınaması çalışan 1 030 komutu çizimsiz
     ve çizimli koşar (önce yalnız çizimsiz: çizim soran dağıtıcının kolları hiç denenmiyordu); hepsi geçti.
   - [x] Pencere açan komut penceresinde bildirilir (`DialogWindow::command`, BK-30); `App::run`'ın son kolu ona sorar.
-  - [ ] Özelliğin komutları kendi dosyasında satır satır (kimlik, işleyici, açık mı, işaretli mi); `run`, `checked`
-    ve `available`'daki 246 + 46 + 36 metin kolu ve sıraya bağlı zincir ona döner. Ölçüm: `run`'ın büyük eşleşmesinde
-    114 kol tek çağrı, 66'sı parametreli tek çağrı, 48'i gövde.
+  - [x] Düzenek (`shell/command_rows.rs`, programın listesi kökte `command_list.rs`): komutun işleyicisi bir satırdır
+    (`Row`: kimlik, işleyici), kimliğe bakarak yanıtlayan kural bir ailedir (`Family`: araçlar, modüllerin komutları,
+    hazır altlıklar, pencereler…). `App::run` 717 satırdan 46'ya indi: ön denetimler, satırın aranması, sırayla
+    aileler. Sıraya bağlı 25 adımlı zincir açık bir listedir (10 aile). İlk satırlar: on özelliğin kendi listesi
+    (98 komut) ve pafta kipinin dört komutu. Programların sınaması her satırın kimliğini her aileye sorar: ikisi
+    birden yanıtlamaz, bu yüzden satırların sırası yoktur.
+  - [ ] Büyük eşleşmenin 246 kolu (`run_arm`) özelliklerinin satırlarına; ölçüm: 114 kol tek çağrı, 66'sı parametreli
+    tek çağrı, 48'i gövde; çağrılan yöntemler 131 dosyada.
+  - [ ] `checked` ve `available`'daki 46 + 36 metin kolu satırın yanına (açık mı, işaretli mi).
 - [x] **BK-33** (C4) İleti sonrası kancalar açık bir listede; altı `*_wanted` alanı tek kuyruk.
   - [x] Tek kuyruk (`shell/asked.rs`, `App::asked`): aracın güncellemeden sonra yapılmasını istediği altı iş (metin
     dosyası, resim dosyası, raster değerleri, nokta bulutu sorgusu, ağ sorusu, komut) `Ask`'ın altı koludur; her kanca

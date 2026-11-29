@@ -99,7 +99,53 @@ const THREE: &str = "En az üç öğe seçin.";
 const NUDGE: &str =
     "Paftada seçili öğeleri ok tuşları kaydırır: 1 mm, Shift ile 10 mm, Alt ile 0.1 mm.";
 
+/// The sheet mode's own commands, run from the drawing too (docs/adr/0164).
+pub(crate) static MODE_ROWS: &[crate::command_rows::Row] = crate::command_rows::rows![
+    "sheet.drawingSet" => |app, _id| app.open_drawing_set(),
+    "sheet.model" => |app, _id| app.sheet_to_model(),
+    "sheet.fitDrawing" | "sheet.fitSelection" => |app, id| app.sheet_fit(id),
+];
+
 impl App {
+    /// Pafta seti: the sheets' tab comes forward first.
+    fn open_drawing_set(&mut self) -> Task<Message> {
+        if self.sheets.book().sheets.is_empty() {
+            self.warn("Önce bir pafta oluşturun.");
+            return Task::none();
+        }
+        let show = if self.sheets.is_active() {
+            Task::none()
+        } else {
+            self.update(Message::Sheet(kentos_sheet_ui::Message::Tab(1)))
+        };
+        let open = self.update(Message::Sheet(kentos_sheet_ui::Message::DrawingSet(
+            kentos_sheet_ui::drawing_set::SetMessage::Open,
+        )));
+        Task::batch([show, open])
+    }
+
+    /// Modele dön: the sheet mode's own message.
+    fn sheet_to_model(&mut self) -> Task<Message> {
+        if !self.sheets.is_active() {
+            self.output("Model zaten önde.");
+            return Task::none();
+        }
+        self.update(Message::Sheet(kentos_sheet_ui::Message::Model))
+    }
+
+    /// Çizime sığdır and Seçime sığdır, of the chosen fixed view.
+    fn sheet_fit(&mut self, id: &str) -> Task<Message> {
+        if !self.sheets.is_active() || self.sheets.selection().is_empty() {
+            self.warn("Paftada bir sabit görünüm penceresi seçin.");
+            return Task::none();
+        }
+        self.update(Message::Sheet(if id == "sheet.fitDrawing" {
+            kentos_sheet_ui::Message::MapFitDrawing
+        } else {
+            kentos_sheet_ui::Message::MapFitSelection
+        }))
+    }
+
     /// A sheet command of the catalog run by the designer; none for any other command. One that cannot run now says
     /// why, as its tip does.
     pub(crate) fn sheet_command(&mut self, id: &str) -> Option<Task<Message>> {
