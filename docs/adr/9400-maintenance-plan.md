@@ -572,6 +572,12 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     sınırın altına indi ve tabandan çıktı. Sınamalar koşuldu: IFC yapısı (12), `geometry-core` (796), `kentos-ncz`
     (26), tablo düzenleme (5); taşınan her modülün sınamaları koşanlar arasında. `geographiclib-rs`'in sınamaları bu
     işten önce de derlenmiyordu (`approx` geliştirme bağımlılığı yazılı değil); yeni bağımlılık sahibin onayını ister.
+    Ardından bölüm başlığı taşıyan dosyalar aynı yolla bölündü (`maplibre`, `qml`, eklenti paneli, mimari araçlar,
+    profil dosyaları, mimari denetim, pafta işlemleri, stil kurucusu, stil yığınları). Alt dosyaya geçen kalıtsal
+    yöntemler de `pub(super)` olur; `#[path]` ile yüklenen bir dosyanın çocukları kendi yollarını yazar; alt dosyada
+    üst dosyaya göreli `super::` yolları bir düzey derinleşir; adı zaten kullanılan bir alt modül adı seçilmez
+    (`thematic` → `renderers`). Taban 71 dosyadan 54'e indi; her adımda ilgili crate'in sınamaları ve çalışma alanı
+    yeşil.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık

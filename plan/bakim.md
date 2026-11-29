@@ -523,6 +523,11 @@ düzenlenir.
       sınırın altına indi: `ifc/building.rs`, `geographiclib-rs/geodesic.rs`, `geometry-core/store/pack.rs`,
       `geometry-core/block.rs`, `geometry-core/geom/wall_join.rs`, `ncz/emit.rs`, `ncz/format.rs`,
       `application/core/tables_edit.rs`.
+    - [x] Bölüm başlıkları ve konuları boyunca: `maplibre/lib.rs` (4 107 → 1 450), `qml/lib.rs` (3 342 → 155),
+      `extensions/ui_panel.rs` (beş sınama modülü), `interaction/arch/arch_tools.rs`, `application/core/profile_files.rs`,
+      `application/arch/arch_audit.rs`, `sheet/ops.rs`, `style-core/style/build.rs`, `native/style/batches.rs`.
+    - Durum: taban 71 dosyadan 54'e indi. Kalanlarda bölüm başlığı yok; konuları okunarak bölünecek (en büyükleri
+      MCP ve DXF sınama dosyaları, `ui/widget/docking.rs`, `formats/dxf/emit.rs`, `raster/ops.rs`).
     - Önceden kırmızı, dokunulmadı: `geographiclib-rs`'in sınamaları derlenmiyor (`approx` crate'i geliştirme
       bağımlılığı olarak yazılı değil; `geomath.rs` ve `polygon_area.rs` de aynı); yeni bağımlılık sahibin onayını
       ister.
