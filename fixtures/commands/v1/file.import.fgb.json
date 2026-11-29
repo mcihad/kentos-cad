@@ -1352,7 +1352,7 @@
      "result": {
       "status": "failed",
       "error": {
-       "code": "import_unreadable",
+       "code": "import_wrong_format",
        "message": "$fixture:fgb/v1/bozuk.fgb FlatGeobuf olarak okunamadı: FlatGeobuf dosyası değil (başı “fgb\\x03fgb” değil)",
        "path": "path"
       }

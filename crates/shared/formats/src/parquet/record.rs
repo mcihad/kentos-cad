@@ -316,7 +316,11 @@ pub struct Assembled {
 }
 
 /// Reads every column under top-level node `top` of row group `group`.
-pub fn assemble<S: Source>(file: &File<S>, group: usize, top: usize) -> Result<Assembled, String> {
+pub fn assemble<S: Source>(
+    file: &File<S>,
+    group: usize,
+    top: usize,
+) -> Result<Assembled, crate::Fault> {
     let mut leaves = HashMap::new();
     let mut records = None;
     for c in file.schema.columns_under(top) {

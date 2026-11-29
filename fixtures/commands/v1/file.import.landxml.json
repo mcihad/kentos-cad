@@ -2230,7 +2230,7 @@
           "result": {
             "status": "failed",
             "error": {
-              "code": "import_unreadable",
+              "code": "import_wrong_format",
               "message": "$fixture:landxml/v1/kok.xml LandXML olarak okunamadı: kökü LandXML değil.",
               "path": "path"
             }

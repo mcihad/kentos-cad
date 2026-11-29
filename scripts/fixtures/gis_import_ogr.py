@@ -13,6 +13,7 @@ import io
 import json
 import os
 import sys
+import struct
 import zipfile
 from pathlib import Path
 
@@ -36,6 +37,17 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[2]
 DIR = ROOT / "fixtures/gis-import/v1"
 QGIS_GPKG = ROOT / "fixtures/geopackage/v1/qgis.gpkg"
+
+
+def encrypted(data):
+    """Every entry's general purpose flag says it is encrypted (bit 0), local and central records alike."""
+    b = bytearray(data)
+    for sig, at in ((b"PK\x03\x04", 6), (b"PK\x01\x02", 8)):
+        i = 0
+        while (i := b.find(sig, i)) >= 0:
+            struct.pack_into("<H", b, i + at, struct.unpack_from("<H", b, i + at)[0] | 1)
+            i += 4
+    return bytes(b)
 
 
 def zip_of(entries):
@@ -80,6 +92,11 @@ def write_files():
     (DIR / "bozuk.shp").write_bytes(b"Bu bir Shapefile degil.\n")
     (DIR / "bozuk.zip").write_bytes(b"PK\x03\x04 bu bir zip degil")
     (DIR / "bos.zip").write_bytes(zip_of([("not.txt", b"Shapefile yok")]))
+    # A zip whose entries say they are encrypted (bit 0 of the general purpose flag, local and central records) and a
+    # zip bomb (20 MiB of zeros deflated past the reader's 1:1000).
+    (DIR / "sifreli.zip").write_bytes(encrypted(zip_of(parts("parsel")[:3])))
+    (DIR / "bomba.zip").write_bytes(zip_of([("parsel.shp", bytes(20 * 1024 * 1024)), ("parsel.shx", b""),
+                                            ("parsel.dbf", b"")]))
     # A GeoJSON written in UTF-16 (RFC 7946 §1 asks UTF-8): a form the reader does not take.
     (DIR / "utf16.geojson").write_bytes(b"\xff\xfe" + '{"type": "FeatureCollection", "features": []}\n'.encode("utf-16-le"))
     # GeoJSON: RFC 7946 (WGS 84, moved by OGR) and the `crs` member (TM36).

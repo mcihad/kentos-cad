@@ -219,6 +219,7 @@ fn a_refused_file_says_its_kind() {
             Err(Fault::Broken(_)) => "broken",
             Err(Fault::NotThisFormat(_)) => "foreign",
             Err(Fault::Unsupported(_)) => "unsupported",
+            Err(Fault::TooLarge(_)) => "too large",
             Ok(_) => "read",
         }
     };

@@ -203,7 +203,7 @@ fn check(doc: &Document, input: &AlignmentsImport) -> Result<Checked, Stop> {
     })?;
     let file = landxml::read(&bytes).map_err(|e| {
         fail(
-            codes::IMPORT_UNREADABLE,
+            crate::file_import_gis::fault_code(&e.fault()),
             format!("{} LandXML olarak okunamadı: {}.", input.path, e.words()),
             "path",
         )

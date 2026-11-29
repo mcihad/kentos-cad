@@ -826,6 +826,7 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "not_a_road_project",
                 "file_not_found",
                 "import_unreadable",
+                "import_wrong_format",
                 "landxml_no_alignment",
                 "invalid_alignment",
             ],

@@ -42,7 +42,7 @@ fn kml_text(bytes: &[u8]) -> Result<(String, String), Fault> {
         return Ok((text::decode(&bytes[bom..], enc), "KML".into()));
     }
     let limits = zip::Limits::default();
-    let listed = zip::list(bytes, &limits).map_err(|e| format!("KMZ okunamadı: {e}"))?;
+    let listed = zip::list(bytes, &limits).map_err(|e| e.map(|m| format!("KMZ okunamadı: {m}")))?;
     let at_root = |l: &zip::Listed| !l.name.contains('/');
     let is_kml = |l: &zip::Listed| l.name.to_lowercase().ends_with(".kml");
     let chosen = listed
@@ -55,7 +55,7 @@ fn kml_text(bytes: &[u8]) -> Result<(String, String), Fault> {
         ))?;
     let name = chosen.name.clone();
     let mut entries = zip::unpack(bytes, &listed, &limits, |l| l.name == name)
-        .map_err(|e| format!("KMZ okunamadı: {e}"))?;
+        .map_err(|e| e.map(|m| format!("KMZ okunamadı: {m}")))?;
     let entry = entries.pop().ok_or("KMZ arşivindeki KML açılamadı.")?;
     let (enc, bom) = text::sniff(&entry.data);
     Ok((

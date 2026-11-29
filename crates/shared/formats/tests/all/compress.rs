@@ -77,7 +77,23 @@ fn refusals_say_why() {
             compress::decompress(codec(case["codec"].as_str().unwrap()), &raw, size).unwrap_err();
         let codec_name = codec(case["codec"].as_str().unwrap()).name().to_lowercase();
         let family = codec_name.split('_').next().unwrap();
-        assert!(e.to_lowercase().contains(family), "{}: {e}", case["file"]);
+        assert!(
+            e.message().to_lowercase().contains(family),
+            "{}: {e}",
+            case["file"]
+        );
+        // A method the reader does not open is a form it does not take, broken data of one it opens a broken file's
+        // (plan/bakim.md BK-54).
+        let unopened = matches!(case["codec"].as_str(), Some("BROTLI" | "LZO"));
+        assert!(
+            if unopened {
+                matches!(e, kentos_formats::Fault::Unsupported(_))
+            } else {
+                matches!(e, kentos_formats::Fault::Broken(_))
+            },
+            "{}: {e:?}",
+            case["file"]
+        );
     }
     let brotli = cases()
         .into_iter()
@@ -85,7 +101,12 @@ fn refusals_say_why() {
         .unwrap();
     let raw = std::fs::read(dir().join(brotli["file"].as_str().unwrap())).unwrap();
     let e = compress::decompress(Codec::Brotli, &raw, 10).unwrap_err();
-    assert!(e.contains("açılmaz") && e.contains("ZSTD"), "{e}");
+    assert!(
+        e.message().contains("açılmaz") && e.message().contains("ZSTD"),
+        "{e}"
+    );
+    // A method the reader does not open: a form it does not take.
+    assert!(matches!(e, kentos_formats::Fault::Unsupported(_)), "{e:?}");
 }
 
 #[test]

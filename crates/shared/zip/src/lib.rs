@@ -7,6 +7,8 @@
 //! and the inflater stops at the size the directory declares. Nothing here
 //! panics on any input.
 
+pub use kentos_codec::fault::Fault;
+
 /// How much an archive may hold.
 #[derive(Clone, Copy, Debug)]
 pub struct Limits {
@@ -122,7 +124,7 @@ pub fn sniff(bytes: &[u8]) -> bool {
 
 /// The archive's entries, folders and macOS resource forks left out,
 /// without unpacking anything.
-pub fn list(bytes: &[u8], limits: &Limits) -> Result<Vec<Listed>, String> {
+pub fn list(bytes: &[u8], limits: &Limits) -> Result<Vec<Listed>, Fault> {
     Ok(list_every(bytes, limits)?
         .into_iter()
         .filter(|l| !l.is_folder() && !l.is_mac_junk())
@@ -131,8 +133,12 @@ pub fn list(bytes: &[u8], limits: &Limits) -> Result<Vec<Listed>, String> {
 
 /// Every entry of the central directory as the archive names it, folders and a Mac's resource forks too: a `.kek`
 /// package refuses what the Shapefile reader skips (docs/adr/8057 §1).
-pub fn list_every(bytes: &[u8], limits: &Limits) -> Result<Vec<Listed>, String> {
-    let broken = |why: &str| format!("Zip arşivi bozuk: {why}. Arşivi yeniden oluşturup deneyin.");
+pub fn list_every(bytes: &[u8], limits: &Limits) -> Result<Vec<Listed>, Fault> {
+    let broken = |why: &str| {
+        Fault::Broken(format!(
+            "Zip arşivi bozuk: {why}. Arşivi yeniden oluşturup deneyin."
+        ))
+    };
     // The end of central directory record: the last 22 bytes plus a comment of up to 64 KiB.
     let lowest = bytes.len().saturating_sub(22 + 0xffff);
     let end = (lowest..=bytes.len().saturating_sub(22))
@@ -146,22 +152,22 @@ pub fn list_every(bytes: &[u8], limits: &Limits) -> Result<Vec<Listed>, String> 
     let size = u32_at(bytes, end + 12).unwrap_or(0);
     let offset = u32_at(bytes, end + 16).unwrap_or(0);
     if count == 0xffff || size == 0xffff_ffff || offset == 0xffff_ffff {
-        return Err(
+        return Err(Fault::Unsupported(
             "Zip64 arşivi okunmuyor (4 GB'tan büyük ya da 65535'ten çok dosyalı arşiv). Dosyaları sıkıştırmadan birlikte seçin."
                 .to_owned(),
-        );
+        ));
     }
     if disk != 0 || cd_disk != 0 || here != count {
-        return Err(
+        return Err(Fault::Unsupported(
             "Birden çok parçaya bölünmüş zip arşivi okunmuyor. Arşivi tek parça olarak yeniden oluşturun."
                 .to_owned(),
-        );
+        ));
     }
     if usize::from(count) > limits.entries {
-        return Err(format!(
+        return Err(Fault::TooLarge(format!(
             "Zip arşivinde {count} dosya var; en çok {} dosya okunur.",
             limits.entries
-        ));
+        )));
     }
     let start = offset as usize;
     if start.checked_add(size as usize).is_none_or(|e| e > end) {
@@ -194,10 +200,10 @@ pub fn list_every(bytes: &[u8], limits: &Limits) -> Result<Vec<Listed>, String> 
         let name = String::from_utf8_lossy(name_bytes).replace('\\', "/");
         at += 46 + name_len + extra_len + comment_len;
         if packed == 0xffff_ffff || unpacked == 0xffff_ffff || local == 0xffff_ffff {
-            return Err(
+            return Err(Fault::Unsupported(
                 "Zip64 arşivi okunmuyor (4 GB'tan büyük dosya). Dosyaları sıkıştırmadan birlikte seçin."
                     .to_owned(),
-            );
+            ));
         }
         out.push(Listed {
             name,
@@ -221,31 +227,33 @@ pub fn unpack(
     listed: &[Listed],
     limits: &Limits,
     want: impl Fn(&Listed) -> bool,
-) -> Result<Vec<Entry>, String> {
+) -> Result<Vec<Entry>, Fault> {
     let mut total: u64 = 0;
     let mut out = Vec::new();
     for l in listed.iter().filter(|l| want(l)) {
         let name = l.file_name();
         if l.encrypted {
-            return Err(format!(
+            return Err(Fault::Unsupported(format!(
                 "“{name}” zip içinde şifreli; şifreli arşiv okunmuyor. Şifresiz arşivleyin ya da dosyaları sıkıştırmadan seçin."
-            ));
+            )));
         }
         total = total.saturating_add(l.unpacked);
         if total > limits.total {
-            return Err(format!(
+            return Err(Fault::TooLarge(format!(
                 "Zip arşivindeki dosyalar açılınca {} MB'ı geçiyor; bu kadar büyük arşiv okunmuyor.",
                 limits.total / (1024 * 1024)
-            ));
+            )));
         }
         if l.method == 8 && l.unpacked > l.packed.saturating_mul(limits.ratio).max(1024) {
-            return Err(format!(
+            return Err(Fault::TooLarge(format!(
                 "“{name}” zip içinde olağan dışı sıkıştırılmış ({} bayttan {} bayta); zip bombası olabileceği için açılmadı.",
                 l.packed, l.unpacked
-            ));
+            )));
         }
         let broken = |why: &str| {
-            format!("“{name}” zip içinde bozuk: {why}. Arşivi yeniden oluşturup deneyin.")
+            Fault::Broken(format!(
+                "“{name}” zip içinde bozuk: {why}. Arşivi yeniden oluşturup deneyin."
+            ))
         };
         let at = usize::try_from(l.local).map_err(|_| broken("yerel kayıt dosyanın dışında"))?;
         if u32_at(bytes, at) != Some(LOCAL) {
@@ -267,9 +275,9 @@ pub fn unpack(
             8 => miniz_oxide::inflate::decompress_to_vec_with_limit(data, unpacked)
                 .map_err(|_| broken("açılamadı ya da bildirdiğinden büyük"))?,
             other => {
-                return Err(format!(
+                return Err(Fault::Unsupported(format!(
                     "“{name}” zip içinde desteklenmeyen yöntemle sıkıştırılmış ({other}); yalnız “deflate” ve sıkıştırmasız okunur."
-                ));
+                )));
             }
         };
         if data.len() != unpacked {
@@ -533,7 +541,7 @@ mod tests {
     fn all(bytes: &[u8]) -> Result<Vec<Entry>, String> {
         let limits = Limits::default();
         let listed = list(bytes, &limits)?;
-        unpack(bytes, &listed, &limits, |_| true)
+        unpack(bytes, &listed, &limits, |_| true).map_err(String::from)
     }
 
     #[test]
@@ -710,6 +718,9 @@ mod tests {
             entries: 10,
             ..Limits::default()
         };
-        assert!(list(&z, &limits).unwrap_err().contains("12 dosya"));
+        // More entries than the reader reads: a file too large, by its kind (plan/bakim.md BK-54).
+        let refused = list(&z, &limits).unwrap_err();
+        assert!(refused.message().contains("12 dosya"), "{refused}");
+        assert!(matches!(refused, Fault::TooLarge(_)), "{refused:?}");
     }
 }

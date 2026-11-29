@@ -85,10 +85,10 @@ pub(crate) fn read(text: &str) -> Result<Package, Stop> {
         )
     };
     let limits = zip::Limits::default();
-    let listed = zip::list(&bytes, &limits).map_err(not_a_package)?;
+    let listed = zip::list(&bytes, &limits).map_err(|e| not_a_package(e.into()))?;
     let manifest = kentos_commands::FIELD_PACKAGE_FILES[0];
     let entries = zip::unpack(&bytes, &listed, &limits, |l| l.file_name() == manifest)
-        .map_err(not_a_package)?;
+        .map_err(|e| not_a_package(e.into()))?;
     let Some(entry) = entries.first() else {
         return Err(not_a_package(format!("içinde {manifest} yok")));
     };
@@ -150,9 +150,9 @@ pub(crate) fn ground(text: &str, file: &str, sha256: &str) -> Result<Ground, Sto
     };
     let bytes = std::fs::read(text).map_err(|e| unread(e.to_string()))?;
     let limits = zip::Limits::default();
-    let listed = zip::list(&bytes, &limits).map_err(unread)?;
-    let entries =
-        zip::unpack(&bytes, &listed, &limits, |l| l.file_name() == file).map_err(unread)?;
+    let listed = zip::list(&bytes, &limits).map_err(|e| unread(e.into()))?;
+    let entries = zip::unpack(&bytes, &listed, &limits, |l| l.file_name() == file)
+        .map_err(|e| unread(e.into()))?;
     let Some(entry) = entries.iter().find(|e| e.name == file) else {
         return Err(unread(format!("pakette {file} yok")));
     };
@@ -209,12 +209,12 @@ pub(crate) fn design(
     };
     let bytes = std::fs::read(text).map_err(|e| unread(e.to_string()))?;
     let limits = zip::Limits::default();
-    let listed = zip::list(&bytes, &limits).map_err(unread)?;
+    let listed = zip::list(&bytes, &limits).map_err(|e| unread(e.into()))?;
     let wanted = [FIELD_PACKAGE_FILES[1], FIELD_PACKAGE_FILES[2]];
     let entries = zip::unpack(&bytes, &listed, &limits, |l| {
         wanted.contains(&l.file_name())
     })
-    .map_err(unread)?;
+    .map_err(|e| unread(e.into()))?;
     let file = |n: &str| -> Result<String, Stop> {
         let e = entries
             .iter()

@@ -57,7 +57,7 @@ fn check(doc: &kentos_domain::Document, input: &ImportLandxml) -> Result<Read, S
     })?;
     let file = landxml::read(&bytes).map_err(|e| {
         fail(
-            codes::IMPORT_UNREADABLE,
+            crate::file_import_gis::fault_code(&e.fault()),
             format!("{} LandXML olarak okunamadı: {}.", input.path, e.words()),
             "path",
         )

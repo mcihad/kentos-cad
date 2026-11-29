@@ -43784,6 +43784,7 @@
           "not_a_road_project",
           "file_not_found",
           "import_unreadable",
+          "import_wrong_format",
           "landxml_no_surface",
           "layer_not_found",
           "not_a_layer",
@@ -75365,6 +75366,7 @@
           "not_a_road_project",
           "file_not_found",
           "import_unreadable",
+          "import_wrong_format",
           "landxml_no_alignment",
           "invalid_alignment",
           "invalid_revision",
@@ -107661,6 +107663,7 @@
           "invalid_file_path",
           "file_not_found",
           "import_unreadable",
+          "import_wrong_format",
           "layer_not_found",
           "not_a_layer",
           "layer_locked",
@@ -109249,6 +109252,8 @@
           "file_not_found",
           "import_unreadable",
           "import_wrong_format",
+          "import_unsupported",
+          "import_too_large",
           "entry_not_found",
           "crs_unknown",
           "layer_not_found",
@@ -120541,6 +120546,12 @@
       "kind": "failed",
       "retryable": false,
       "meaning": "Dosya seçilen biçimde değil; hiçbir şey alınmadı. Dosyanın biçimine uyan içe aktarma komutunu seçin."
+    },
+    {
+      "code": "import_too_large",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Dosya okuyucunun okuduğundan büyük; hiçbir şey alınmadı. Dosyayı bölüp parça parça alın."
     },
     {
       "code": "import_unsupported",

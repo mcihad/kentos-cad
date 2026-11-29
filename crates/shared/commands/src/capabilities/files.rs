@@ -522,7 +522,12 @@ pub(super) const ENTRIES: &[Entry] = &[
     Entry {
         id: "file.import.fgb",
         refusals: &[
-            &["invalid_file_path", "file_not_found", "import_unreadable"],
+            &[
+                "invalid_file_path",
+                "file_not_found",
+                "import_unreadable",
+                "import_wrong_format",
+            ],
             LAYER,
             &[
                 "crs_mismatch",
@@ -580,6 +585,8 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "file_not_found",
                 "import_unreadable",
                 "import_wrong_format",
+                "import_unsupported",
+                "import_too_large",
                 "entry_not_found",
                 "crs_unknown",
             ],

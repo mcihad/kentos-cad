@@ -972,8 +972,38 @@ metinle gelir; o açıcı türünü verince desteklenmeyen olur.
 
 Önceki adımda (PDF) yetenek listesi değişmiş, katalog yeniden üretilmemişti; bu adımda yazıldı (iki satır).
 
-**Kalan.** Öbür biçimler (GPX, DXF, FlatGeobuf, çok boyutlu dosyalar), ortak sıkıştırma açıcısı ve zip'in türü, her
-biri kendi durumlarıyla.
+**Zip, sıkıştırma, FlatGeobuf, LandXML** (beşinci adım).
+- `Fault` her okuyucunun altındaki bağımlılıksız `kentos-codec`'e taşındı (`kentos-formats` aynı adla yeniden dışa
+  aktarır) ve dördüncü türünü aldı: `TooLarge`, kodu `import_too_large`.
+- Zip okuyucusu türünü verir:
+  - Zip64, bölünmüş arşiv, şifreli girdi ve okunmayan sıkıştırma yöntemi desteklenmeyen;
+  - dosya sayısı, açılınca boyut ve sıkıştırma oranı sınırı (zip bombası) çok büyük;
+  - öbürleri bozuk.
+  KMZ'nin ve Shapefile arşivinin yolu türü korur. Saha paketi her zip retini kendi koduyla söylemeye devam eder.
+- Ortak sıkıştırma açıcısında okunmayan yöntem (LZO, Brotli) desteklenmeyen. Tür Parquet'in sayfa, sütun ve satır
+  kurma halkalarından GeoParquet okuyucusuna kadar taşınır. GeoArrow'un tanınmayan kodlaması desteklenmeyen.
+- FlatGeobuf (`kentos-geopackage`): başı `fgb\x03fgb` olmayan dosya yanlış biçim, gerisi bozuk.
+  Okuyucunun kendi küçük türü vardır (`fgb::ReadError`): crate yalnız veri sözleşmesine bağlıdır (bağımlılık kuralı);
+  uygulama katmanı onu `Fault`'a çevirir.
+- LandXML'in türü vardı (`LxError`); `fault()` onu `Fault`'a çevirir. `file.import.landxml` ve
+  `road.alignments.import` kodu ondan alır: kökü LandXML olmayan yanlış biçim; çözülemeyen XML ve sayı bozuk; çok derin
+  XML desteklenmeyen.
+- Durumlar:
+  - Shapefile'a şifreli zip (`import_unsupported`) ve zip bombası (`import_too_large`; 20 MiB sıfır, oran 1028)
+    eklendi. Dosyaları üretecin listesinde; iletideki baytları üreteç Python'un `zipfile`'ıyla okur.
+  - GeoParquet'e altbilgisi sığmayan dosya eklendi (`import_unreadable`); Brotli `import_unsupported` oldu.
+  - FlatGeobuf'un ve iki LandXML komutunun “bu biçim değil” durumu `import_wrong_format` oldu; aks içe aktarmasına bozuk
+    XML durumu eklendi.
+  - Saklı dosyalar korunup yalnız değişen ve yeni durumlar yazıldı. Ortak açıcının sınaması her yöntemin türünü sınar.
+
+**Bilerek tek kodda kalan.**
+- **Raster komutları:** çizimde zaten duran bir rasterin dosyasını açar. Okunmayan dosya eklendikten sonra değişmiş
+  ya da bozulmuştur; `import_unreadable` doğru tek koddur.
+- **Çok boyutlu ağ kaynakları ve GNSS dosyaları:** kendi kodlarıyla söylenir (`mesh_source_unreadable`, ölçü
+  arşivinin kodları).
+- **CSV:** “başka biçim” durumu yok; ayrılmış metin her zaman okunur ya da bozuktur.
+- **DXF, DWG ve blok kitaplığı:** CAD'in kendi kodlarını zaten verir (`unsupported_cad_format`, `_version`,
+  `cad_file_too_large`).
 
 ## Modül ve kanal tablosu
 

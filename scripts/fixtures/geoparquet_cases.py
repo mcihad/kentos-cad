@@ -161,6 +161,8 @@ def write_files():
     # No rows; not a Parquet; Brotli.
     write_arrow("bos.parquet", pa.table({"geometry": wkb_column([])}), geo_meta())
     (DIR / "bozuk.parquet").write_bytes(b"PK\x03\x04 bir zip, Parquet degil, PAR1 ile bitmiyor")
+    # PAR1 at both ends, a footer said to be 65 535 bytes long in a 20-byte file: a broken Parquet.
+    (DIR / "kirik.parquet").write_bytes(b"PAR1" + b"\x00" * 8 + (0xFFFF).to_bytes(4, "little") + b"PAR1")
     write_arrow("brotli.parquet", t, geo_meta(types=["Point"]), compression="brotli")
     print(f"GeoParquet'ler yazıldı: {DIR}")
 
@@ -478,7 +480,10 @@ def cases():
                 "bos.parquet dosyasının seçilen tablolarında alınacak kayıt yok.", "path"),
         refused("Parquet olmayan dosya", {"path": fx("bozuk.parquet")}, "import_wrong_format",
                 f"{fx('bozuk.parquet')} GeoParquet olarak okunamadı: Parquet dosyası değil: PAR1 imzası yok", "path"),
-        refused("Brotli sıkıştırması açılmaz", {"path": fx("brotli.parquet")}, "import_unreadable",
+        refused("Altbilgisi dosyaya sığmayan Parquet", {"path": fx("kirik.parquet")}, "import_unreadable",
+                f"{fx('kirik.parquet')} GeoParquet olarak okunamadı: Parquet altbilgisinin boyu (65535 bayt) dosyaya "
+                "sığmıyor", "path"),
+        refused("Brotli sıkıştırması açılmaz", {"path": fx("brotli.parquet")}, "import_unsupported",
                 f"{fx('brotli.parquet')} GeoParquet olarak okunamadı: BROTLI sıkıştırması açılmaz; dosyayı Snappy, ZSTD, "
                 "GZIP ya da LZ4 ile yeniden yazın", "path"),
         refused("yönlendirilen katman yok", {"path": fx("nokta.parquet"), "layer": "yok"}, "layer_not_found",

@@ -641,8 +641,10 @@ def import_cases():
        import_setup(work="map"))
     no("Dosya yok", {"path": "$tmp:yok.xml"}, failed("file_not_found", "$tmp:yok.xml yok; dosyanın yolunu denetleyin.", "path"))
     no("LandXML değil", {"path": "$fixture:road/v1/landxml/LandXML-1.2.xsd"},
-       failed("import_unreadable", "$fixture:road/v1/landxml/LandXML-1.2.xsd LandXML olarak okunamadı: kökü LandXML değil.",
+       failed("import_wrong_format", "$fixture:road/v1/landxml/LandXML-1.2.xsd LandXML olarak okunamadı: kökü LandXML değil.",
               "path"))
+    no("XML olmayan dosya", {"path": "$fixture:landxml/v1/bozuk.xml"},
+       failed("import_unreadable", "$fixture:landxml/v1/bozuk.xml LandXML olarak okunamadı: XML olarak okunamadı.", "path"))
     no("Akssız dosya", {"path": "$fixture:road/v1/landxml/var.xml"}, failed("landxml_no_alignment", "Dosyada aks yok.", "path"))
     no("Dosyada olmayan ad", {"path": path, "alignments": ["Ana aks", "Yok"]},
        failed("landxml_no_alignment", "“Yok” adlı aks dosyada yok; dosyanın aksları: "

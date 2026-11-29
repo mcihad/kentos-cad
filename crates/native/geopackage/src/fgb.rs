@@ -1306,9 +1306,39 @@ fn prefixed(file: &[u8], at: usize, what: &str) -> R<(usize, usize)> {
 
 /// The file's layer, or why it cannot be read. A feature whose geometry is not read keeps its values (its geometry
 /// says why).
-pub fn read(file: &[u8]) -> R<Read> {
+/// Why a file was not read, by its kind (plan/bakim.md BK-54): not a FlatGeobuf (its first bytes), or broken.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ReadError {
+    NotFgb(String),
+    Broken(String),
+}
+
+impl std::fmt::Display for ReadError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ReadError::NotFgb(m) | ReadError::Broken(m) => f.write_str(m),
+        }
+    }
+}
+
+impl From<String> for ReadError {
+    fn from(message: String) -> Self {
+        ReadError::Broken(message)
+    }
+}
+
+impl From<ReadError> for String {
+    fn from(e: ReadError) -> Self {
+        e.to_string()
+    }
+}
+
+/// The file read: a file without FlatGeobuf's first bytes is another format's, any other refusal a broken file's.
+pub fn read(file: &[u8]) -> Result<Read, ReadError> {
     if file.len() < 12 || &file[..3] != b"fgb" || file[3] != 3 || &file[4..7] != b"fgb" {
-        return Err("FlatGeobuf dosyası değil (başı “fgb\\x03fgb” değil)".into());
+        return Err(ReadError::NotFgb(
+            "FlatGeobuf dosyası değil (başı “fgb\\x03fgb” değil)".into(),
+        ));
     }
     let (h_at, h_len) = prefixed(file, 8, "başlık")?;
     let header = root(&file[h_at..h_at + h_len])?;
@@ -1360,10 +1390,10 @@ pub fn read(file: &[u8]) -> R<Read> {
         at = f_at + f_len;
     }
     if count != 0 && features.len() as u64 != count {
-        return Err(format!(
+        return Err(ReadError::Broken(format!(
             "başlık {count} nesne söylüyor, dosyada {} nesne var",
             features.len()
-        ));
+        )));
     }
     let columns = declared
         .iter()

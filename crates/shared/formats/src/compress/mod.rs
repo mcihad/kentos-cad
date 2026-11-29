@@ -62,7 +62,9 @@ impl Codec {
 }
 
 /// `input` opened by `codec` to exactly `size` bytes.
-pub fn decompress(codec: Codec, input: &[u8], size: usize) -> Result<Vec<u8>, String> {
+/// A method the reader does not open (LZO, Brotli) is a form it does not take (plan/bakim.md BK-54); the others' failures
+/// are a broken file's.
+pub fn decompress(codec: Codec, input: &[u8], size: usize) -> Result<Vec<u8>, crate::Fault> {
     let out = match codec {
         Codec::None => input.to_vec(),
         Codec::Snappy => snappy::decompress(input, size)?,
@@ -71,18 +73,18 @@ pub fn decompress(codec: Codec, input: &[u8], size: usize) -> Result<Vec<u8>, St
         Codec::Lz4Raw => lz4::decompress_block(input, size)?,
         Codec::Lz4 => lz4::decompress_legacy(input, size)?,
         Codec::Lzo | Codec::Brotli => {
-            return Err(format!(
+            return Err(crate::Fault::Unsupported(format!(
                 "{} sıkıştırması açılmaz; dosyayı Snappy, ZSTD, GZIP ya da LZ4 ile yeniden yazın",
                 codec.name()
-            ));
+            )));
         }
     };
     if out.len() != size {
-        return Err(format!(
+        return Err(crate::Fault::Broken(format!(
             "{} sayfası {} bayt açıldı, beklenen {size}",
             codec.name(),
             out.len()
-        ));
+        )));
     }
     Ok(out)
 }

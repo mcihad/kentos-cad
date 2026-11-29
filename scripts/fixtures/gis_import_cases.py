@@ -44,6 +44,8 @@ import gis  # noqa: E402  (tools/formats/gis.py: the independent Shapefile and G
 import kml_cases as K  # noqa: E402  (the independent KML reader and PROJ's moves)
 
 DIR = ROOT / "fixtures/gis-import/v1"
+# The zip bomb's entry as Python's zipfile reads its central record: its sizes are the message's.
+BOMB = __import__("zipfile").ZipFile(DIR / "bomba.zip").getinfo("parsel.shp")
 GIS = "formats/v1/gis"
 KML = "formats/v1/kml"
 QGIS_GPKG = ROOT / "fixtures/geopackage/v1/qgis.gpkg"
@@ -672,6 +674,14 @@ def shp_cases():
         case("Zip olmayan .zip", refusal(
             "shp", d("bozuk.zip"), "import_unreadable", "bozuk.zip Shapefile olarak okunamadı: Zip arşivi bozuk: sonundaki dizin kaydı bulunamadı. "
             "Arşivi yeniden oluşturup deneyin.", "path")),
+        case("Şifreli zip", refusal(
+            "shp", d("sifreli.zip"), "import_unsupported",
+            "sifreli.zip Shapefile olarak okunamadı: “parsel.shp” zip içinde şifreli; şifreli arşiv okunmuyor. "
+            "Şifresiz arşivleyin ya da dosyaları sıkıştırmadan seçin.", "path")),
+        case("Zip bombası", refusal(
+            "shp", d("bomba.zip"), "import_too_large",
+            f"bomba.zip Shapefile olarak okunamadı: “parsel.shp” zip içinde olağan dışı sıkıştırılmış "
+            f"({BOMB.compress_size} bayttan {BOMB.file_size} bayta); zip bombası olabileceği için açılmadı.", "path")),
         case("Shapefile'sız zip", refusal(
             "shp", d("bos.zip"), "import_wrong_format",
             "bos.zip Shapefile olarak okunamadı: Zip arşivinde Shapefile (.shp) yok. Arşivde .shp, .shx ve .dbf "
@@ -933,7 +943,7 @@ def check_files():
     rels = [f"gis-import/v1/{p.name}" for p in sorted(DIR.iterdir())
             if ext_of(p.name) in ("shp", "zip", "geojson", "kml", "kmz")
             and p.name not in ("bozuk.shp", "bozuk.zip", "bos.zip", "bozuk.geojson", "bos.shp", "bos.geojson",
-                               "bos.kml", "utf16.geojson")]
+                               "bos.kml", "utf16.geojson", "sifreli.zip", "bomba.zip")]
     rels += [f"{GIS}/{n}" for n in ("noktalar.shp", "parseller.shp", "yollar.shp", "alanlarz.shp", "yollarz.shp")]
     rels += [f"{KML}/{n}" for n in ("parsel.kml", "gezi.kml", "alanlar.kmz")]
     found = ogr_json("vertices", *rels)

@@ -259,7 +259,11 @@ fn export_all(doc: &Document, input: &ExportFgb) -> Result<Made, (String, String
 }
 
 /// The file's layer as the GeoPackage import reads a table.
-pub fn read(path: &std::path::Path, bytes: &[u8], input: &ImportFgb) -> Result<Read, String> {
+pub fn read(
+    path: &std::path::Path,
+    bytes: &[u8],
+    input: &ImportFgb,
+) -> Result<Read, kentos_formats::Fault> {
     let file = path.file_name().map_or_else(
         || "katman.fgb".to_owned(),
         |n| n.to_string_lossy().into_owned(),
@@ -267,7 +271,10 @@ pub fn read(path: &std::path::Path, bytes: &[u8], input: &ImportFgb) -> Result<R
     let stem = path
         .file_stem()
         .map_or_else(|| "katman".to_owned(), |n| n.to_string_lossy().into_owned());
-    let r = fgb::read(bytes)?;
+    let r = fgb::read(bytes).map_err(|e| match e {
+        fgb::ReadError::NotFgb(m) => kentos_formats::Fault::NotThisFormat(m),
+        fgb::ReadError::Broken(m) => kentos_formats::Fault::Broken(m),
+    })?;
     let mut losses: Vec<String> = Vec::new();
     if let Some(other) = &r.other_crs {
         losses.push(format!(

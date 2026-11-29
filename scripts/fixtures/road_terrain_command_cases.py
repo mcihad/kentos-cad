@@ -1519,8 +1519,10 @@ def landxml_cases():
             failed("file_not_found", f("yok.xml") + " yok; dosyanın yolunu denetleyin.", "path"))
     for name, words in [("bozuk.xml", "XML olarak okunamadı"), ("kok.xml", "kökü LandXML değil"),
                         ("bozuk-sayi.xml", "bir koordinat sayı olarak okunamadı")]:
+        # A root other than LandXML is another format's file (plan/bakim.md BK-54); unreadable XML and numbers broken.
+        code = "import_wrong_format" if name == "kok.xml" else "import_unreadable"
         refused(f"Okunamayan dosya: {words}", {"path": f(name)},
-                failed("import_unreadable", f"{f(name)} LandXML olarak okunamadı: {words}.", "path"))
+                failed(code, f"{f(name)} LandXML olarak okunamadı: {words}.", "path"))
     refused("Yüzeysiz dosya", {"path": f("bos.xml")}, failed("landxml_no_surface", "Dosyada yüzey yok.", "path"))
     refused("Dosyada olmayan yüzey adı", {"path": f("iki-yuzey.xml"), "surface": "XG"},
             failed("landxml_no_surface", "“XG” adlı yüzey dosyada yok; dosyanın yüzeyleri: “EG”, “FG”.", "surface"))

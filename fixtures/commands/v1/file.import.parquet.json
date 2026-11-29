@@ -1781,6 +1781,33 @@
    ]
   },
   {
+   "name": "Altbilgisi dosyaya sığmayan Parquet",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:geoparquet/v1/kirik.parquet"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "import_unreadable",
+       "message": "$fixture:geoparquet/v1/kirik.parquet GeoParquet olarak okunamadı: Parquet altbilgisinin boyu (65535 bayt) dosyaya sığmıyor",
+       "path": "path"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "canUndo": false,
+      "dirty": false,
+      "revision": "same"
+     }
+    }
+   ]
+  },
+  {
    "name": "Brotli sıkıştırması açılmaz",
    "steps": [
     {
@@ -1791,7 +1818,7 @@
      "result": {
       "status": "failed",
       "error": {
-       "code": "import_unreadable",
+       "code": "import_unsupported",
        "message": "$fixture:geoparquet/v1/brotli.parquet GeoParquet olarak okunamadı: BROTLI sıkıştırması açılmaz; dosyayı Snappy, ZSTD, GZIP ya da LZ4 ile yeniden yazın",
        "path": "path"
       }

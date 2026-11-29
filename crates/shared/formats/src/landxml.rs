@@ -164,6 +164,18 @@ impl LxError {
             LxError::BadNumber => "bir koordinat sayı olarak okunamadı",
         }
     }
+
+    /// Its kind (plan/bakim.md BK-54): XML that does not read is a broken file's (the XML reader tells no foreign file
+    /// from broken XML), a root other than `LandXML` another format's, XML deeper than the reader's a form it does not
+    /// take, a number that does not read a broken file's.
+    pub fn fault(self) -> crate::Fault {
+        let words = self.words().to_owned();
+        match self {
+            LxError::NotXml | LxError::BadNumber => crate::Fault::Broken(words),
+            LxError::TooDeep => crate::Fault::Unsupported(words),
+            LxError::NotLandXml => crate::Fault::NotThisFormat(words),
+        }
+    }
 }
 
 fn named<'a, 'b>(n: Node<'a, 'b>, name: &str) -> impl Iterator<Item = Node<'a, 'b>> {

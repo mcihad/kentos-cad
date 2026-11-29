@@ -263,7 +263,7 @@ fn geoarrow(
     group: usize,
     top: usize,
     encoding: &str,
-) -> Result<Vec<Option<Geometry>>, String> {
+) -> Result<Vec<Option<Geometry>>, kentos_formats::Fault> {
     let s = &f.schema;
     let a = record::assemble(f, group, top)?;
     let cols = s.columns_under(top);
@@ -281,12 +281,16 @@ fn geoarrow(
         "linestring" | "multipoint" => 1,
         "polygon" | "multilinestring" => 2,
         "multipolygon" => 3,
-        e => return Err(format!("GeoArrow kodlaması “{e}” tanınmıyor")),
+        e => {
+            return Err(kentos_formats::Fault::Unsupported(format!(
+                "GeoArrow kodlaması “{e}” tanınmıyor"
+            )));
+        }
     };
     if n.offsets.len() != levels {
-        return Err(format!(
+        return Err(kentos_formats::Fault::Broken(format!(
             "GeoArrow “{encoding}” sütununun iç içeliği beklenenden başka"
-        ));
+        )));
     }
     let pt = |e: usize| coord(&a, &axes, e).ok_or_else(|| "GeoArrow koordinatı eksik".to_owned());
     let line = |level: usize, i: usize| -> Result<Vec<Coord>, String> {
@@ -338,7 +342,7 @@ fn wkb(
     f: &File<Vec<u8>>,
     group: usize,
     column: usize,
-) -> Result<Vec<Option<Result<Geometry, BlobError>>>, String> {
+) -> Result<Vec<Option<Result<Geometry, BlobError>>>, kentos_formats::Fault> {
     let a = record::assemble(f, group, f.schema.top(column))?;
     let (leaf, n) = &a.leaves[&column];
     let Values::Bytes(b) = &leaf.values else {

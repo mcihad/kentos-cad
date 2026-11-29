@@ -209,6 +209,8 @@ codes! {
     IMPORT_UNREADABLE = "import_unreadable", Failed, false, "Dosya okunamadı ya da biçimi bozuk; hiçbir şey alınmadı.";
     /// A file that is not of the format it was read as (its first bytes, its root, an archive without the format's file).
     IMPORT_WRONG_FORMAT = "import_wrong_format", Failed, false, "Dosya seçilen biçimde değil; hiçbir şey alınmadı. Dosyanın biçimine uyan içe aktarma komutunu seçin.";
+    /// A file larger than the reader reads (more entries or bytes than its limit, a compression ratio no file has).
+    IMPORT_TOO_LARGE = "import_too_large", Failed, false, "Dosya okuyucunun okuduğundan büyük; hiçbir şey alınmadı. Dosyayı bölüp parça parça alın.";
     /// A file of the format in a form the reader does not take (an encoding, a depth past the reader's).
     IMPORT_UNSUPPORTED = "import_unsupported", Failed, false, "Dosya bu biçimde ama KentOS'un okumadığı bir kodlamada ya da yapıda; hiçbir şey alınmadı. Dosyayı desteklenen biçimde kaydedip yeniden deneyin.";
     UNSUPPORTED_CAD_FORMAT = "unsupported_cad_format", Failed, false, "Dosya seçilen CAD biçiminde değil; doğru içe aktarma komutunu kullanın.";

@@ -4238,8 +4238,34 @@
      "result": {
       "status": "failed",
       "error": {
-       "code": "import_unreadable",
+       "code": "import_wrong_format",
        "message": "$fixture:road/v1/landxml/LandXML-1.2.xsd LandXML olarak okunamadı: kökü LandXML değil.",
+       "path": "path"
+      }
+     },
+     "expect": {
+      "canUndo": false,
+      "canRedo": false,
+      "dirty": false,
+      "revision": "same"
+     },
+     "within": 1e-06
+    }
+   ]
+  },
+  {
+   "name": "XML olmayan dosya",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:landxml/v1/bozuk.xml"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "import_unreadable",
+       "message": "$fixture:landxml/v1/bozuk.xml LandXML olarak okunamadı: XML olarak okunamadı.",
        "path": "path"
       }
      },

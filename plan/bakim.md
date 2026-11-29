@@ -754,7 +754,7 @@ düzenlenir.
     çizim alanının işaret renklerinden (`viewport::mark_colors`) alır. Kalanlar zemine göre seçilen çizim işaretleri
     (etiket, tablo, paftanın vurgusu); her biri kendi zemininin rengi, tema jetonu değil.
   - [x] Kullanılmayan yedi kit bileşeni: sahibin kararı (29 Kasım 2026) “kalsın”. Kitte ve vitrinde kalır.
-- [~] **BK-54** (F5) Sınır hatalarına tür, önce dosya biçimleri; eksik üç kod tabloya.
+- [x] **BK-54** (F5) Sınır hatalarına tür, önce dosya biçimleri; eksik üç kod tabloya.
   - [x] Eksik kodlar (ADR 9401 §14): değişiklik kümesinin `scope_mismatch` ve `model_scope_command` retleri kod
     tablosunda yoktu (ajan anlamlarını bulamıyordu); tabloya ve kümenin ret listesine girdi, komut onları sabitlerden
     alır. Önce kırmızı olan sınama `viewport_identity`'dedir. Planın saydığı üçüncüsü (`hatch_*`) hata değil, denetimin
@@ -772,7 +772,7 @@ düzenlenir.
     olanı artık iletideki `replaceTables` sözcüğünden değil koddan ayırır. Sınama `processing_sink.rs`
     (`a_table_of_another_kind_is_not_replaced`, önce `table_exists` döndüğü için kırmızıydı); ortak durumda kurulmaz,
     gerekçesi `capabilities/unreached.rs`'te. Katalog ve Python SDK'sı yeniden üretildi.
-  - [~] Sınır hatalarına tür (önce dosya biçimleri): `kentos-formats`'ın 124 dışa açık işlevi hatayı metinle verir;
+  - [x] Sınır hatalarına tür (önce dosya biçimleri): `kentos-formats`'ın 124 dışa açık işlevi hatayı metinle verir;
     çağıranlar onları tek koda (`import_unreadable`) çevirir. Tür, ancak yeni kodlarla (bozuk, desteklenmeyen,
     çok büyük) anlam kazanır.
     - [x] İlk adım (29 Kasım 2026, ADR 9401 §19): `kentos_formats::Fault` (yanlış biçim, desteklenmeyen, bozuk); GeoJSON,
@@ -788,8 +788,11 @@ düzenlenir.
       metniyle karşılaştırarak buluyordu (üç tüketici); şimdi `TableFault::Missing`. İleti ve kod aynı.
     - [x] GeoParquet (29 Kasım 2026): açılış ve geometri kodlaması türü verir; `file.import.parquet` kodu türden alır.
       Bir durumun kodu değişti; `import_unsupported`'a ulaşan örnek yok (gerekçesi yazılı).
-    - [ ] Kalan: öbür biçimler (GPX, DXF, FlatGeobuf, çok boyutlu dosyalar), ortak sıkıştırma açıcısı (`compress`:
-      Brotli gibi okunmayan yöntem) ve zip'in türü (Zip64, şifreli, çok büyük); her biri kendi durumlarıyla.
+    - [x] Zip, ortak sıkıştırma açıcısı, FlatGeobuf, LandXML (29 Kasım 2026): `Fault` `kentos-codec`'e taşındı ve
+      `TooLarge`'ı aldı (`import_too_large`); zip'in, açıcının, FlatGeobuf'un ve LandXML'in retleri türlü. Yeni durumlar:
+      şifreli zip, zip bombası, bozuk Parquet altbilgisi, aks içe aktarmasında bozuk XML; Brotli `import_unsupported`.
+      Raster komutları, çok boyutlu kaynaklar, GNSS, CSV ve CAD dosyaları gerekçesiyle kendi kodlarında kalır
+      (ADR 9401 §19).
 
 ### Aşama 6 — `.kcad` şema zinciri
 

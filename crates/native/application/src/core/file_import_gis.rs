@@ -48,6 +48,7 @@ pub fn fault_code(fault: &Fault) -> &'static str {
     match fault {
         Fault::NotThisFormat(_) => codes::IMPORT_WRONG_FORMAT,
         Fault::Unsupported(_) => codes::IMPORT_UNSUPPORTED,
+        Fault::TooLarge(_) => codes::IMPORT_TOO_LARGE,
         Fault::Broken(_) => codes::IMPORT_UNREADABLE,
     }
 }

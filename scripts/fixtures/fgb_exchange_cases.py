@@ -182,9 +182,9 @@ def take(title, name, extra=None, routes=None, op="execute"):
     return G.case(title, G.step(inp, G.done(output, warnings), expect))
 
 
-def unreadable(name, why):
+def unreadable(name, why, code="import_unreadable"):
     return G.case(f"Okunamayan dosya: {name}", G.step({"path": fx(name)}, G.failed(
-        "import_unreadable", f"{fx(name)} FlatGeobuf olarak okunamadı: {why}", "path")))
+        code, f"{fx(name)} FlatGeobuf olarak okunamadı: {why}", "path")))
 
 
 def cases():
@@ -243,7 +243,7 @@ def cases():
             "invalid_file_path",
             "“parsel.fgb” bir dosyanın mutlak yolu değil; okunacak FlatGeobuf'un tam yolunu verin (/klasör/ad.fgb).",
             "path"))),
-        unreadable("bozuk.fgb", "FlatGeobuf dosyası değil (başı “fgb\\x03fgb” değil)"),
+        unreadable("bozuk.fgb", "FlatGeobuf dosyası değil (başı “fgb\\x03fgb” değil)", "import_wrong_format"),
         unreadable("kesik.fgb", "nesne dosyanın dışına taşıyor"),
         G.case("Olmayan katman", G.step({"path": fx("yol.fgb"), "layer": "yok"}, G.failed(
             "layer_not_found",

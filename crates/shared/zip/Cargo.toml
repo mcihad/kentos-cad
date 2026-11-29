@@ -11,4 +11,5 @@ publish.workspace = true
 # and never touches the file system. kentos-formats gives it on as `kentos_formats::zip`.
 
 [dependencies]
+kentos-codec = { path = "../codec" }
 miniz_oxide = { workspace = true }

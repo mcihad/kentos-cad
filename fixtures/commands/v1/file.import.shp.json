@@ -4981,6 +4981,58 @@
    ]
   },
   {
+   "name": "Şifreli zip",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:gis-import/v1/sifreli.zip"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "import_unsupported",
+       "message": "sifreli.zip Shapefile olarak okunamadı: “parsel.shp” zip içinde şifreli; şifreli arşiv okunmuyor. Şifresiz arşivleyin ya da dosyaları sıkıştırmadan seçin.",
+       "path": "path"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "Zip bombası",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "path": "$fixture:gis-import/v1/bomba.zip"
+     },
+     "result": {
+      "status": "failed",
+      "error": {
+       "code": "import_too_large",
+       "message": "bomba.zip Shapefile olarak okunamadı: “parsel.shp” zip içinde olağan dışı sıkıştırılmış (20387 bayttan 20971520 bayta); zip bombası olabileceği için açılmadı.",
+       "path": "path"
+      }
+     },
+     "expect": {
+      "ids": [
+       1
+      ],
+      "revision": "same",
+      "canUndo": false
+     }
+    }
+   ]
+  },
+  {
    "name": "Shapefile'sız zip",
    "steps": [
     {

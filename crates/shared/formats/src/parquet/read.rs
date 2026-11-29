@@ -145,17 +145,17 @@ impl<S: Source> File<S> {
     }
 
     /// Column `column` of row group `group`.
-    pub fn read(&self, group: usize, column: usize) -> Result<Leaf, String> {
+    pub fn read(&self, group: usize, column: usize) -> Result<Leaf, Fault> {
         let chunk = &self.meta.row_groups[group].columns[column];
         let node = &self.schema.nodes[self.schema.columns[column]];
         let physical = node.physical.ok_or("Parquet sütunu türsüz")?;
         if chunk.physical != physical {
-            return Err(format!(
+            return Err(Fault::Broken(format!(
                 "Parquet sütunu “{}”: parçanın türü {}, şemanınki {}",
                 node.name,
                 chunk.physical.name(),
                 physical.name()
-            ));
+            )));
         }
         read_chunk(
             &self.source,
@@ -169,7 +169,7 @@ impl<S: Source> File<S> {
 }
 
 /// The bytes a codec makes of a page.
-fn open_page(codec: Codec, body: &[u8], size: usize) -> Result<Cow<'_, [u8]>, String> {
+fn open_page(codec: Codec, body: &[u8], size: usize) -> Result<Cow<'_, [u8]>, Fault> {
     if codec == Codec::None {
         if body.len() != size {
             return Err("Parquet sayfasının boyu başlığıyla tutmuyor".into());
@@ -284,7 +284,7 @@ pub fn read_chunk<S: Source + ?Sized>(
     type_length: usize,
     max_def: u16,
     max_rep: u16,
-) -> Result<Leaf, String> {
+) -> Result<Leaf, Fault> {
     let codec = Codec::from_parquet(chunk.codec)
         .ok_or_else(|| format!("Parquet sıkıştırması {} tanınmıyor", chunk.codec))?;
     let data = u64::try_from(chunk.data_page_offset).map_err(|_| "Parquet sütununun yeri eksi")?;
@@ -324,10 +324,10 @@ pub fn read_chunk<S: Source + ?Sized>(
             PageKind::Dictionary => {
                 let page = open_page(codec, body, h.uncompressed as usize)?;
                 if !matches!(h.encoding, 0 | 2) {
-                    return Err(format!(
+                    return Err(Fault::Broken(format!(
                         "Parquet sözlük sayfasının kodlaması {} tanınmıyor",
                         h.encoding
-                    ));
+                    )));
                 }
                 let mut d = Values::empty(physical);
                 encoding::plain(physical, type_length, &page, n, &mut d)?;
@@ -392,10 +392,10 @@ pub fn read_chunk<S: Source + ?Sized>(
         }
     }
     if leaf.slots != slots_wanted {
-        return Err(format!(
+        return Err(Fault::Broken(format!(
             "Parquet sütununda {} değer okundu, üst verisi {slots_wanted} diyor",
             leaf.slots
-        ));
+        )));
     }
     if (max_def > 0 && leaf.def.len() != leaf.slots)
         || (max_rep > 0 && leaf.rep.len() != leaf.slots)
