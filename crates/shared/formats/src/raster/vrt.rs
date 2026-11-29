@@ -429,20 +429,9 @@ pub fn open_mosaic(
     Ok((super::source::Reader::mosaic(&v, files, budget)?, paths))
 }
 
-/// XML's text with `&`, `<`, `>`, `"` and `'` escaped.
+/// XML's text (kentos-xml's one rule).
 fn escaped(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    for c in text.chars() {
-        match c {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&quot;"),
-            '\'' => out.push_str("&apos;"),
-            c => out.push(c),
-        }
-    }
-    out
+    kentos_xml::escape(text)
 }
 
 /// A number as the VRT holds it: the shortest text that reads back the same.

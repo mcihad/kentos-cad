@@ -22,10 +22,7 @@ use crate::values::parse_hex;
 
 /// `esc`: the text as an attribute value or element text.
 fn esc(v: &str) -> String {
-    v.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
+    kentos_xml::escape(v)
 }
 
 /// The canvas an export covers.

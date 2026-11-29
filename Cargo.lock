@@ -2887,6 +2887,7 @@ dependencies = [
  "kentos-postgres",
  "kentos-project",
  "kentos-sheet",
+ "kentos-xml",
  "kentos-zip",
  "serde",
  "serde_json",
@@ -3288,6 +3289,7 @@ dependencies = [
  "kentos-contracts",
  "kentos-geometry-core",
  "kentos-num",
+ "kentos-xml",
  "kentos-zip",
  "libm",
  "miniz_oxide 0.9.1",
@@ -3314,6 +3316,7 @@ version = "0.1.0"
 dependencies = [
  "geographiclib-rs",
  "kentos-num",
+ "kentos-xml",
  "libm",
  "rust_decimal",
  "rustybuzz",
@@ -3375,6 +3378,7 @@ dependencies = [
  "kentos-model-view",
  "kentos-num",
  "kentos-road",
+ "kentos-xml",
  "kentos-zip",
  "libm",
  "roxmltree 0.21.2",
@@ -3747,6 +3751,7 @@ dependencies = [
  "kentos-project",
  "kentos-scene-query",
  "kentos-sheet",
+ "kentos-xml",
  "miniz_oxide 0.9.1",
  "png 0.18.1",
  "resvg",
@@ -3980,6 +3985,7 @@ dependencies = [
  "kentos-formats",
  "kentos-geometry-core",
  "kentos-num",
+ "kentos-xml",
  "libm",
  "miniz_oxide 0.9.1",
  "pdf-writer",
@@ -4045,6 +4051,7 @@ dependencies = [
  "kentos-geometry-core",
  "kentos-num",
  "kentos-style-core",
+ "kentos-xml",
  "serde_json",
 ]
 
@@ -4069,6 +4076,10 @@ dependencies = [
  "kentos-model-view-ui",
  "kentos-ui",
 ]
+
+[[package]]
+name = "kentos-xml"
+version = "0.1.0"
 
 [[package]]
 name = "kentos-zip"

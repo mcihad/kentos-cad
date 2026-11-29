@@ -600,7 +600,13 @@ düzenlenir.
     (5 462 durum, Python `Fraction`; üreteci `scripts/fixtures/css_colour_cases.py`); eski hesap 33'ünde yanlıştı.
     SVG çekirdeğinin işlev okuyucusu (JavaScript'ten taşınan gevşek sayı okuması, simge çıktılarının dayanağı) ayrı
     kalır.
-  - [ ] XML kaçışı (17 kopya, davranışları farklı), base64, CRC, bayt okuyucu; PostGIS'in eski sürücüsü.
+  - [x] XML kaçışı (29 Kasım 2026, ADR 9401 §16): yeni `kentos-xml` crate'i (bağımlılıksız) tek kuralı tutar: `& < > " '`
+    varlık, XML 1.0'ın sahip olmadığı karakter atılır. On dört kopya ona bağlandı (biçimler: WGS 84, LandXML, SLD, saha
+    dosyası, VRT, raster üst verisi; IFC: BCF, IDS; SVG çekirdeği: dışa aktarma, model; pafta SVG'si; grafik SVG'si;
+    çıktı önizlemesi; sunucunun önizlemesi). Kendi kuralı olan beşi kalır: GML (atılanı sayar, `\r` → `&#13;`), ODS
+    ve XLSX (kendi kodları), PDF/A üst verisi (boşluk koyar), çalışma kitabının bayt kaçışı. Önce kırmızı olan sınama
+    IDS yazıcısında; saklı çıktılardan yalnız dört pafta SVG'si değişti (`&#39;` → `&apos;`, aynı karakter).
+  - [ ] base64, CRC, bayt okuyucu; PostGIS'in eski sürücüsü.
 - [ ] **BK-53** (F4) Grafik paleti ve yazı boyu tema jetonu; komut sonucu tek yardımcı; kullanılmayan yedi kit
   bileşeni için sahibin kararı. MCP sınamalarının ortak `call` yardımcısı (133 kopya).
 - [~] **BK-54** (F5) Sınır hatalarına tür, önce dosya biçimleri; eksik üç kod tabloya.

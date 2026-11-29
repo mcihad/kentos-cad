@@ -54,10 +54,7 @@ fn n(v: f32) -> String {
 }
 
 fn escape(t: &str) -> String {
-    t.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
+    kentos_xml::escape(t)
 }
 
 fn opacity(a: f32) -> String {

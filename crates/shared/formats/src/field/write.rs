@@ -206,10 +206,7 @@ fn problem(index: usize, p: &FieldPoint, format: FieldWriteFormat) -> Option<Str
 
 /// Text or an attribute in XML.
 fn escape(s: &str) -> String {
-    s.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
+    kentos_xml::escape(s)
 }
 
 /// A GSI word: its index, information, sign and data right justified and

@@ -212,10 +212,7 @@ impl NumOrNan for f64 {
 }
 
 fn esc(v: &str) -> String {
-    v.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
+    kentos_xml::escape(v)
 }
 
 /// A paint as an SVG attribute value (the symbol's colours as KentOS parameters).

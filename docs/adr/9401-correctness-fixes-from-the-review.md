@@ -737,6 +737,26 @@ taşınan gevşek sayı okumasıyla simgelerin saklı çıktılarına dayanak ol
 **Modül ve kanal:** renk okuyucuları CBS'nin stil ve harita servisi yollarındadır; MCP, Python ve ajan stili aynı
 okuyucuyla okur. Davranış değişikliği yalnız yarıya düşen HSL kanallarında, bir birim.
 
+### 16. XML yazıcıları denetim karakterini olduğu gibi yazıyordu (BK-52)
+
+**Bulgu.** XML yazan on dokuz yer metni kendi kopyasıyla kaçırıyordu ve davranışları farklıydı. Kimi `'`'yu kaçırmıyordu
+(tek tırnaklı öznitelikte bozulur), kimi denetim karakterlerini olduğu gibi yazıyordu. XML 1.0'da U+0001 gibi bir
+karakter yoktur: okuyucu bütün dosyayı reddeder. Bir katman ya da nesne adındaki görünmez bir karakter IDS, BCF,
+LandXML, SLD, VRT ya da SVG dosyasını okunmaz yapıyordu.
+
+**Düzeltme.** `kentos-xml` (bağımlılıksız yeni crate, yazıcıların altında): `escape`/`escape_into`; `& < > " '` varlık
+olur, XML 1.0'ın `Char`'ında olmayan karakter (sekme, satır sonu ve satır başı dışındaki denetim karakterleri, U+FFFE,
+U+FFFF) atılır. On dört kopya ona bağlandı. Kendi kuralı olan beş yazıcı kalır: GML atılanı sayar ve satır başını
+`&#13;` yazar; ODS ve XLSX denetim karakterine kendi kodlarını yazar; PDF/A üst verisi yerine boşluk koyar; çalışma
+kitabının bayt kaçışı kendi akışındadır.
+
+**Sınama.** `kentos-xml`'in kendi sınamaları; IDS yazıcısında `a_control_character_is_left_out_of_the_xml` eski
+gövdeyle düştü (`"Kat\u{1}1 …"`). Saklı çıktılardan yalnız dört pafta şablonunun SVG'si değişti: `&#39;` yerine
+`&apos;` (aynı karakter); fark satır satır okundu.
+
+**Modül ve kanal:** dosya yazıcıları bütün modüllerin ve kanalların ortak yoludur; davranış değişikliği yalnız
+denetim karakterinde ve `'`'nun yazımında.
+
 ## Modül ve kanal tablosu
 
 | İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |

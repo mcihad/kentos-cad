@@ -169,18 +169,7 @@ pub fn camera_for(b: [f64; 6]) -> Camera {
 
 /// Text as XML writes it between tags and in attributes.
 fn escaped(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    for c in s.chars() {
-        match c {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&quot;"),
-            '\'' => out.push_str("&apos;"),
-            c => out.push(c),
-        }
-    }
-    out
+    kentos_xml::escape(s)
 }
 
 /// A number as XML writes it: the shortest decimal that reads back to it.

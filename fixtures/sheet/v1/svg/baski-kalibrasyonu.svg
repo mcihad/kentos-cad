@@ -55,7 +55,7 @@
 <text x="100000" y="117222" font-family="Barlow, sans-serif" font-size="6666" fill="#a0a0a0" text-anchor="middle">harita</text>
 <clipPath id="k1"><rect x="30000" y="75000" width="140000" height="80000"/></clipPath><g clip-path="url(#k1)">
 </g>
-<text x="30000" y="165700" font-family="Barlow, sans-serif" font-size="2700" font-weight="400" fill="#000000" xml:space="preserve">5000 mm kaynak çizgi, 1:50&#39;de 100 mm</text>
+<text x="30000" y="165700" font-family="Barlow, sans-serif" font-size="2700" font-weight="400" fill="#000000" xml:space="preserve">5000 mm kaynak çizgi, 1:50&apos;de 100 mm</text>
 <text x="30000" y="175400" font-family="Barlow, sans-serif" font-size="2400" font-weight="400" fill="#000000" xml:space="preserve">PDF ölçüm toleransı ±0,002 mm. Ekran görünümü ölçü değildir.</text>
 <text x="30000" y="182300" font-family="Barlow, sans-serif" font-size="2300" font-weight="400" fill="#000000" xml:space="preserve">Yazıcı: Gerçek boyut / %100. Sığdır kapalı; fiziksel sapmayı cetvelle ölçün.</text>
 </svg>

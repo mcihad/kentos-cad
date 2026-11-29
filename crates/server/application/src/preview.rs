@@ -492,16 +492,7 @@ impl Walk<'_> {
 }
 
 fn escape(text: &str) -> String {
-    text.chars()
-        .filter(|c| !c.is_control())
-        .map(|c| match c {
-            '&' => "&amp;".to_owned(),
-            '<' => "&lt;".to_owned(),
-            '>' => "&gt;".to_owned(),
-            '"' => "&quot;".to_owned(),
-            c => c.to_string(),
-        })
-        .collect()
+    kentos_xml::escape(text)
 }
 
 /// The document as one SVG, `width` pixels wide at most (its height follows the drawing's extent).

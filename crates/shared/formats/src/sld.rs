@@ -78,11 +78,9 @@ pub struct Read {
 
 // ─── Expressions ──────────────────────────────────────────────────────────────────────────────────────
 
+/// Text in XML (kentos-xml's one rule).
 pub fn esc(s: &str) -> String {
-    s.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
+    kentos_xml::escape(s)
 }
 
 /// A number as the shortest text that reads back to it.

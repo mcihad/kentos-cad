@@ -346,16 +346,18 @@ fn subtypes(class: &str) -> Vec<String> {
 
 /// Text as XML writes it in an element or an attribute.
 fn esc(s: &str) -> String {
-    s.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-        .replace('\'', "&apos;")
+    kentos_xml::escape(s)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A control character of a name or a description is no XML 1.0 character: left out, the file stays readable.
+    #[test]
+    fn a_control_character_is_left_out_of_the_xml() {
+        assert_eq!(esc("Kat\u{1}1 'A' & B"), "Kat1 &apos;A&apos; &amp; B");
+    }
 
     /// data/temel-2026.ids is what the catalog writes: `KENTOS_WRITE_IDS=1` writes it, else it is compared.
     #[test]
