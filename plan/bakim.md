@@ -457,6 +457,8 @@ düzenlenir.
   - [x] `native/application`: 625 modül bildirimi beş klasörün `mod.rs`'ine geçti (çekirdek 187, Mimari 103, CBS 145,
     Harita 54, Yol 136), özellik koşullarıyla birlikte; `lib.rs` 1 785 satırdan 160'a indi. Özellik sınaması
     (`module_features`) modülleri yeni yerinden okur ve hiç okuyamazsa geçmez; tek modüllü 17 derleme yeşil.
+    Commit `aa7fe364c`: iletisi yalnız madde tarifinin temizliğini söyler (BK-87), bu taşıma da o commit'tedir (iki
+    işin ayrı commit'lenmesi sırasında birleşti; geçmiş yeniden yazılmadı).
 - [ ] **BK-35** (C5) Kabuktaki modül dalları profile taşınır; `module_deps.baseline.json` azalır.
 
 ### Aşama 4 — Dev işlevler ve dosyalar

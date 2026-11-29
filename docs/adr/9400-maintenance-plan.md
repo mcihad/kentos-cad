@@ -443,6 +443,10 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     600'den az modül bulursa durur. Bütün çalışma alanı derlenir; tek modüllü 17 derleme (`make check-modules`:
     modülsüz ve her modülle tek tek; hata da uyarı da kırmızı) yeşildir: koşullar yerinde. Uygulama katmanının (983),
     başsız konağın (194) ve MCP'nin (313) sınamaları yeşil.
+  - **Commit'in iletisi eksik.** Bu adım `aa7fe364c` commit'indedir; iletisi yalnız madde tarifinin web adımlarından
+    arındırılmasını (BK-87) söyler. İki iş ayrı commit'lenecekken, hazırlanan ilk commit geri çevrilince (hazırlanmamış
+    değişiklik kalmıştı) ikincisi ikisini birden aldı ve itildi. İçerik doğrulandığı gibidir; geçmiş, sahibe sorulmadan
+    yeniden yazılmaz, o yüzden düzeltme bu kayıttır.
 - **BK-31 ertelendi; karar sahibindir (29 Kasım 2026).** Plan CAD katmanının durumunu CBS'ninki gibi gruplamayı
   öngörüyordu (`App.cad`, `Message::Cad`, `Dialog::Cad`). BK-30, 32 ve 33'ten sonra kodda ölçüldü: `App` 230 alan (59'u
   CAD katmanının türünü tutar, bunların 33'ü pencere durumu), `Message` 160 kol (40'ı CAD), `Dialog` 35 kol (2'si CAD).
