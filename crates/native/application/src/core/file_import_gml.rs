@@ -41,11 +41,10 @@ fn run(
         )
     })?;
     let read = crate::gml_table::read(path, &bytes, input).map_err(|why| {
-        match input
-            .tables
-            .iter()
-            .position(|t| why == format!("“{t}” tablosu dosyada yok"))
-        {
+        match match &why {
+            crate::table_fault::TableFault::Missing(t) => input.tables.iter().position(|w| w == t),
+            crate::table_fault::TableFault::Unreadable(_) => None,
+        } {
             Some(i) => refuse(
                 codes::TABLE_NOT_FOUND,
                 format!("{why}; dosyanın nesne türlerinden birinin adını verin."),

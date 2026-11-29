@@ -784,8 +784,10 @@ düzenlenir.
       `PdfFile::open` türü kaynağında verir. `file.import.pdf`: PDF değil `import_wrong_format`, şifreli
       `import_unsupported`, bozuk `import_unreadable`. Yeni örnek `katalogsuz.pdf`; iki durumun kodu değişti, bir
       durum eklendi.
-    - [ ] Kalan: öbür biçimler (GML, GPX, DXF, Parquet, çok boyutlu dosyalar) ve zip'in türü (Zip64, şifreli, çok
-      büyük); her biri kendi durumlarıyla.
+    - [x] Eksik tablo (29 Kasım 2026): GeoPackage ve GML içe aktarması ve veri kaynakları eksik tabloyu iletinin
+      metniyle karşılaştırarak buluyordu (üç tüketici); şimdi `TableFault::Missing`. İleti ve kod aynı.
+    - [ ] Kalan: öbür biçimler (GPX, DXF, Parquet, FlatGeobuf, çok boyutlu dosyalar) ve zip'in türü (Zip64, şifreli,
+      çok büyük); her biri kendi durumlarıyla.
 
 ### Aşama 6 — `.kcad` şema zinciri
 

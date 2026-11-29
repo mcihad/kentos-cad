@@ -831,7 +831,7 @@ pub(crate) fn same_cell_as(
 
 /// Reads the tables `wanted` names (every feature and attribute table when none).
 pub fn read(path: &Path, wanted: Option<&[String]>) -> Result<Read, String> {
-    read_in(path, wanted, None)
+    read_in(path, wanted, None).map_err(String::from)
 }
 
 /// [`read`], only the rows whose box meets `area` (in the tables' own system; docs/adr/0510) when one is given.
@@ -839,7 +839,7 @@ pub fn read_in(
     path: &Path,
     wanted: Option<&[String]>,
     area: Option<[f64; 4]>,
-) -> Result<Read, String> {
+) -> Result<Read, crate::table_fault::TableFault> {
     // The file's digest read a piece at a time: a large file is not held whole beside its rows (plan/gis.md CBS-42),
     // and known again while the file is the same (docs/adr/0597).
     let (size, sha256) = crate::file_digest::sha256(path)
@@ -849,7 +849,7 @@ pub fn read_in(
     if let Some(w) = wanted
         && let Some(missing) = w.iter().find(|t| !layers.iter().any(|l| &l.name == *t))
     {
-        return Err(format!("“{missing}” tablosu dosyada yok"));
+        return Err(crate::table_fault::TableFault::Missing(missing.clone()));
     }
     // The `layer_styles` table and the related tables' mappings are no data of their own: their content comes in as the layers'
     // looks and reference fields (docs/adr/0627 §6, §7); such a table is read only when it is named.

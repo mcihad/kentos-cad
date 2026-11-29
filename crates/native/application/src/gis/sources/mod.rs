@@ -448,10 +448,14 @@ impl Stored {
 
 /// A file's table with its rows; with `area` (in the table's system, docs/adr/0510) only the rows whose box meets it,
 /// the others' lasting ids kept apart.
-fn load(path: &Path, table: &str, area: Option<[f64; 4]>) -> Result<Stored, String> {
+fn load(
+    path: &Path,
+    table: &str,
+    area: Option<[f64; 4]>,
+) -> Result<Stored, crate::table_fault::TableFault> {
     let read = gp::read_in(path, Some(&[table.to_owned()]), area)?;
     let Some(t) = read.tables.into_iter().next() else {
-        return Err(format!("“{table}” tablosu dosyada yok"));
+        return Err(crate::table_fault::TableFault::Missing(table.to_owned()));
     };
     let file = GeoPackage::open(path, false).map_err(|e| e.0)?;
     let Some(layer) = file
@@ -460,7 +464,7 @@ fn load(path: &Path, table: &str, area: Option<[f64; 4]>) -> Result<Stored, Stri
         .into_iter()
         .find(|l| l.name == table)
     else {
-        return Err(format!("“{table}” tablosu dosyada yok"));
+        return Err(crate::table_fault::TableFault::Missing(table.to_owned()));
     };
     let mut raw: HashMap<i64, gpkg::Row> = file
         .rows(
@@ -819,7 +823,7 @@ fn database_area(
 
 /// A file's table without its rows (plan/gis.md CBS-42): linking it onto a new layer reads the rows once, through
 /// the import; the table, its system, whether it is writable and the file's SHA-256 are all the link needs.
-fn load_meta(path: &Path, table: &str) -> Result<Stored, String> {
+fn load_meta(path: &Path, table: &str) -> Result<Stored, crate::table_fault::TableFault> {
     let file = GeoPackage::open(path, false).map_err(|e| e.0)?;
     let Some(layer) = file
         .layers()
@@ -827,7 +831,7 @@ fn load_meta(path: &Path, table: &str) -> Result<Stored, String> {
         .into_iter()
         .find(|l| l.name == table)
     else {
-        return Err(format!("“{table}” tablosu dosyada yok"));
+        return Err(crate::table_fault::TableFault::Missing(table.to_owned()));
     };
     let srid = match layer.srs_id {
         Some(id) if id > 0 => file
@@ -895,10 +899,10 @@ fn refused_load(
     path: &Path,
     table: &str,
     at: &str,
-    loaded: Result<Stored, String>,
+    loaded: Result<Stored, crate::table_fault::TableFault>,
 ) -> Result<Stored, Stop> {
     loaded.map_err(|why| {
-        if why == format!("“{table}” tablosu dosyada yok") {
+        if why == crate::table_fault::TableFault::Missing(table.to_owned()) {
             refuse(
                 codes::TABLE_NOT_FOUND,
                 format!("{why}; dosyanın tablolarından birinin adını verin."),

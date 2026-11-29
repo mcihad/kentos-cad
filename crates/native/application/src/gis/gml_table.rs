@@ -263,7 +263,11 @@ fn export_all(doc: &Document, input: &ExportGml) -> Result<Made, (String, String
 
 /// The file's feature types as the GeoPackage import reads tables; the schema and `.gfs` beside `path` are read when
 /// they are there.
-pub fn read(path: &Path, bytes: &[u8], input: &ImportGml) -> Result<Read, String> {
+pub fn read(
+    path: &Path,
+    bytes: &[u8],
+    input: &ImportGml,
+) -> Result<Read, crate::table_fault::TableFault> {
     let file = path.file_name().map_or_else(
         || "katman.gml".to_owned(),
         |n| n.to_string_lossy().into_owned(),
@@ -272,7 +276,8 @@ pub fn read(path: &Path, bytes: &[u8], input: &ImportGml) -> Result<Read, String
         return Err(format!(
             "dosya {} MiB'tan büyük; GML bu sınırın altındaki dosyalar okunur",
             gml_read::MAX_BYTES >> 20
-        ));
+        )
+        .into());
     }
     let text = std::str::from_utf8(bytes).map_err(|_| "UTF-8 olarak okunamadı".to_owned())?;
     let side = |ext: &str| std::fs::read_to_string(path.with_extension(ext)).ok();
@@ -290,7 +295,7 @@ pub fn read(path: &Path, bytes: &[u8], input: &ImportGml) -> Result<Read, String
     let wanted: Vec<&String> = input.tables.iter().collect();
     for t in &wanted {
         if !parsed.tables.iter().any(|p| &p.name == *t) {
-            return Err(format!("“{t}” tablosu dosyada yok"));
+            return Err(crate::table_fault::TableFault::Missing((*t).clone()));
         }
     }
     parsed

@@ -100,11 +100,10 @@ fn read_file(input: &ImportGpkg, area: Option<[f64; 4]>) -> Result<Read, Stop> {
     }
     let wanted = (!input.tables.is_empty()).then_some(&input.tables[..]);
     geopackage::read_in(path, wanted, area).map_err(|why| {
-        if let Some(i) = input
-            .tables
-            .iter()
-            .position(|t| why == format!("“{t}” tablosu dosyada yok"))
-        {
+        if let Some(i) = match &why {
+            crate::table_fault::TableFault::Missing(t) => input.tables.iter().position(|w| w == t),
+            crate::table_fault::TableFault::Unreadable(_) => None,
+        } {
             refuse(
                 codes::TABLE_NOT_FOUND,
                 format!("{why}; dosyanın tablolarından birinin adını verin."),

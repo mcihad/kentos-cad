@@ -140,7 +140,7 @@ pub(super) fn state_of(doc: &Document, link: &SourceLink, ties: &[relations::Tie
             state.found = path.is_file();
             if state.found {
                 load(path, &link.table, area)
-                    .map_err(|why| state.error = Some(why))
+                    .map_err(|why| state.error = Some(why.to_string()))
                     .ok()
             } else {
                 state.error = Some(format!(

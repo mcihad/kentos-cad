@@ -957,7 +957,13 @@ almadığı bir kodlama bozuk dosyayla aynı kodu alıyordu. Ajan ve betik, ilet
 Örneklere kataloğu olmayan bir PDF eklendi (`katalogsuz.pdf`: başlık var, nesne yok; `pdf_cases.py`). Öbür 13 dosya
 bayt bayt aynı. İki durumun kodu değişti, bir durum eklendi. Okuyucunun sınaması bozuk türü de sınar.
 
-**Kalan.** Öbür biçimler (GML, GPX, DXF, Parquet, çok boyutlu dosyalar) ve zip'in türü, her biri kendi durumlarıyla.
+**Eksik tablo** (üçüncü adım). GeoPackage ve GML içe aktarması ve veri kaynakları (`load`, `load_meta`), girdinin
+andığı ama dosyada olmayan tabloyu reddin iletisini `format!("“{t}” tablosu dosyada yok")` ile karşılaştırarak
+buluyordu (üç tüketici, dört üretici). Artık `TableFault` (`Missing(tablo)`, `Unreadable(neden)`) türü taşır; ileti
+aynı. `table_not_found` türden ve adın yerinden verilir. Üç yolun her biri bir ortak durumla sınanıyordu, hepsi geçer.
+
+**Kalan.** Öbür biçimler (GPX, DXF, Parquet, FlatGeobuf, çok boyutlu dosyalar) ve zip'in türü, her biri kendi
+durumlarıyla.
 
 ## Modül ve kanal tablosu
 
