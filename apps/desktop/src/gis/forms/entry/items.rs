@@ -679,9 +679,12 @@ pub(super) fn facts_line(f: &kentos_commands::AttachmentFacts) -> String {
         parts.push(if n < 1024 {
             format!("{n} B")
         } else if n < 1024 * 1024 {
-            format!("{:.1} KB", n as f64 / 1024.0).replace('.', ",")
+            format!("{} KB", kentos_num::text::comma(n as f64 / 1024.0, 1))
         } else {
-            format!("{:.1} MB", n as f64 / (1024.0 * 1024.0)).replace('.', ",")
+            format!(
+                "{} MB",
+                kentos_num::text::comma(n as f64 / (1024.0 * 1024.0), 1)
+            )
         });
     }
     if let Some(at) = &f.taken {

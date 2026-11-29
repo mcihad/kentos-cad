@@ -333,7 +333,7 @@ fn impact_words(imp: &kentos_commands::AlignmentImpact) -> String {
     if imp.clear {
         return "Aks ve ona bağlı km'ler 1 mm'den çok değişmiyor.".into();
     }
-    let comma = |v: f64| format!("{v:.3}").replace('.', ",");
+    let comma = |v: f64| kentos_num::text::comma(v, 3);
     let mut parts: Vec<String> = Vec::new();
     for r in &imp.removed {
         parts.push(match r.most {
@@ -453,7 +453,7 @@ fn status(rows: &[Row], r: &Row) -> (String, bool) {
             );
         }
     };
-    let comma = |v: f64| format!("{v:.3}").replace('.', ",");
+    let comma = |v: f64| kentos_num::text::comma(v, 3);
     // The command's own words, with the fix in numbers (docs/adr/0970).
     if let Some(o) = &def.offset_of
         && let Err(e) = core::offset::check(&al, o.offset)
@@ -534,7 +534,7 @@ fn chain_words(e: &core::ChainError) -> String {
         E::SpiralsLong { pi, .. } => format!("{pi} noktasında klotoidler sapmadan uzun"),
         E::CurvesOverlap { a, b, excess } => format!(
             "{a}–{b} aliymanına kurplar sığmıyor, {} m taşıyor",
-            format!("{excess:.3}").replace('.', ",")
+            kentos_num::text::comma(excess, 3)
         ),
         E::BadOve { pi, why } => format!(
             "{pi} noktasında ove olamaz: {}",
@@ -542,7 +542,7 @@ fn chain_words(e: &core::ChainError) -> String {
         ),
         E::OveTooLong { a, b, excess } => format!(
             "{a}–{b} arasına ove sığmıyor, ortadaki aliyman {} m uzun",
-            format!("{excess:.3}").replace('.', ",")
+            kentos_num::text::comma(excess, 3)
         ),
         E::OveAmbiguous { a, b, .. } => {
             format!("{a}–{b} arasında birden çok ove var; PI'ları oynatın")
@@ -966,7 +966,7 @@ impl AlignmentWindowApp for App {
                         "km {} · {} {} m{}",
                         f.at.km_text.replace('.', ","),
                         if f.offset >= 0.0 { "sağ" } else { "sol" },
-                        format!("{:.3}", f.offset.abs()).replace('.', ","),
+                        kentos_num::text::comma(f.offset.abs(), 3),
                         if p.feet.len() > 1 {
                             format!(" · {} ayak", p.feet.len())
                         } else {

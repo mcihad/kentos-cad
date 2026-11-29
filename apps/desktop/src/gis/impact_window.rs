@@ -896,7 +896,7 @@ impl App {
                 let fmt = |unit: &str, v: f64| match unit {
                     "m2" => f.area(v),
                     "m" => f.length(v),
-                    "%" => format!("{:.1} %", v).replace('.', ","),
+                    "%" => format!("{} %", kentos_num::text::comma(v, 1)),
                     _ => format!("{v}"),
                 };
                 let signed = |unit: &str, v: f64| {

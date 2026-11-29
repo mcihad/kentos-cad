@@ -12,6 +12,8 @@ publish.workspace = true
 # Nothing here is new to the lockfile: reqwest and tokio were in the workspace
 # for the server, and the contracts, the codec and the document are ours.
 [dependencies]
+# The numeric base (docs/adr/9403): its Turkish number text too (plan/bakim.md BK-50).
+kentos-num = { path = "../../shared/num" }
 kentos-contracts = { path = "../../shared/contracts", default-features = false }
 # The signed result the desktop delivers after e-signing (docs/adr/9002 §7): the signing service's wire type.
 kentos-imza-domain = { path = "../../imza/domain" }

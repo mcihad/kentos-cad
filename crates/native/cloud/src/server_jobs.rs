@@ -479,7 +479,7 @@ fn processing_text(job: &ServerJob) -> Option<String> {
     if result.usage.cpu_seconds > 0.0 || result.usage.peak_memory_mb > 0.0 {
         parts.push(format!(
             "işlemci {} sn, bellek {} MB",
-            format!("{:.1}", result.usage.cpu_seconds).replace('.', ","),
+            kentos_num::text::comma(result.usage.cpu_seconds, 1),
             result.usage.peak_memory_mb.round()
         ));
     }
@@ -504,7 +504,7 @@ fn import_text(job: &ServerJob) -> Option<String> {
     if result.usage.cpu_seconds > 0.0 || result.usage.peak_memory_mb > 0.0 {
         parts.push(format!(
             "işlemci {} sn, bellek {} MB",
-            format!("{:.1}", result.usage.cpu_seconds).replace('.', ","),
+            kentos_num::text::comma(result.usage.cpu_seconds, 1),
             result.usage.peak_memory_mb.round()
         ));
     }
@@ -526,7 +526,7 @@ fn atlas_text(job: &ServerJob) -> Option<String> {
     if result.usage.cpu_seconds > 0.0 || result.usage.peak_memory_mb > 0.0 {
         parts.push(format!(
             "işlemci {} sn, bellek {} MB",
-            format!("{:.1}", result.usage.cpu_seconds).replace('.', ","),
+            kentos_num::text::comma(result.usage.cpu_seconds, 1),
             result.usage.peak_memory_mb.round()
         ));
     }

@@ -63,7 +63,7 @@ fn triangles(s: &Surface) -> Vec<Triangle> {
 
 /// A quantity as the warnings write it: one decimal, a comma.
 fn decimal(v: f64) -> String {
-    format!("{v:.1}").replace('.', ",")
+    kentos_num::text::comma(v, 1)
 }
 
 /// The survey of `name` (field `path`): its definition.

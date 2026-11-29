@@ -30,7 +30,7 @@ pub struct GroundTool {
 
 /// Metres as a plan writes heights: 1185,42.
 fn m2(v: f64) -> String {
-    format!("{v:.2}").replace('.', ",")
+    kentos_num::text::comma(v, 2)
 }
 
 impl GroundTool {

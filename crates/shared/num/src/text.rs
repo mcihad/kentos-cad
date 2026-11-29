@@ -22,6 +22,13 @@ pub fn thousands_signed(v: f64) -> String {
     if n < 0 { format!("-{text}") } else { text }
 }
 
+/// `v` with `places` decimals and a decimal comma, as Rust's formatting rounds it (`2.5` with none → `2`): `1,250`.
+/// The text Turkish writes where a window shows a fixed number of decimals.
+pub fn comma<V: std::borrow::Borrow<f64>>(v: V, places: usize) -> String {
+    let v = *v.borrow();
+    format!("{v:.places$}").replace('.', ",")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -42,5 +49,13 @@ mod tests {
         assert_eq!(thousands_signed(-500_000.4), "-500.000");
         assert_eq!(thousands_signed(0.4), "0");
         assert_eq!(thousands_signed(-0.4), "0");
+    }
+
+    #[test]
+    fn a_decimal_comma() {
+        assert_eq!(comma(1.25, 3), "1,250");
+        assert_eq!(comma(-0.004, 2), "-0,00");
+        assert_eq!(comma(12.0, 0), "12");
+        assert_eq!(comma(f64::NAN, 1), "NaN");
     }
 }

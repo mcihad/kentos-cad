@@ -362,7 +362,7 @@ pub(super) fn content<'a>(
                         k.class.as_str()
                     }
                 };
-                let d = |v: f64| format!("{v:.3}").replace('.', ",");
+                let d = |v: f64| kentos_num::text::comma(v, 3);
                 let rows = c
                     .classes
                     .iter()
@@ -442,15 +442,12 @@ pub(super) fn content<'a>(
             if let Some(share) = c.share {
                 figures.push((
                     "Örtülen".into(),
-                    format!("%{}", format!("{:.1}", 100.0 * share).replace('.', ",")),
+                    format!("%{}", kentos_num::text::comma(100.0 * share, 1)),
                 ));
             }
             figures.push((
                 "Tahmin edilen".into(),
-                format!(
-                    "%{}",
-                    format!("{:.1}", 100.0 * c.estimated_share).replace('.', ",")
-                ),
+                format!("%{}", kentos_num::text::comma(100.0 * c.estimated_share, 1)),
             ));
             figures.push((
                 "En uzun kenar".into(),
@@ -475,7 +472,7 @@ pub(super) fn content<'a>(
                 "Noktalı".into(),
                 format!(
                     "%{}",
-                    format!("{:.1}", 100.0 * d.share.unwrap_or(0.0)).replace('.', ",")
+                    kentos_num::text::comma(100.0 * d.share.unwrap_or(0.0), 1)
                 ),
             ));
             figures.push(("Boş".into(), d.empty.to_string()));
@@ -496,7 +493,7 @@ pub(super) fn content<'a>(
                 (
                     "Ortalama yoğunluk".to_owned(),
                     d.mean.map_or("—".into(), |m| {
-                        format!("{m:.3} nokta/m²").replace('.', ",")
+                        format!("{} nokta/m²", kentos_num::text::comma(m, 3))
                     }),
                 ),
             ];
@@ -544,11 +541,8 @@ fn band_table<'a>(b: &TerrainBands, unit: &str, whole: f64) -> Element<'a, Messa
                 .into(),
                 kentos_ui::widget::table::number(d(band.area)).into(),
                 kentos_ui::widget::table::number(d(band.surface_area)).into(),
-                kentos_ui::widget::table::number(format!(
-                    "%{}",
-                    format!("{share:.1}").replace('.', ",")
-                ))
-                .into(),
+                kentos_ui::widget::table::number(format!("%{}", kentos_num::text::comma(share, 1)))
+                    .into(),
             ]
         })
         .collect();

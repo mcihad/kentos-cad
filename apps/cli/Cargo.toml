@@ -13,6 +13,8 @@ path = "src/main.rs"
 # Native only (scripts/arch/deps.mjs, group `cli`): the extension crate's inspector and packer over the file system and
 # the user's extension registry; no argument-parsing dependency for a few subcommands.
 [dependencies]
+# The numeric base (docs/adr/9403): its Turkish number text too (plan/bakim.md BK-50).
+kentos-num = { path = "../../crates/shared/num" }
 kentos-extensions = { path = "../../crates/shared/extensions" }
 # `kentos kek dump`: the user's registry, read without activating anything.
 kentos-extension-host = { path = "../../crates/native/extension-host" }

@@ -96,7 +96,7 @@ fn msg(e: Event) -> Message {
 
 /// A length as the tables say it: three decimals, a comma.
 fn metres(v: f64) -> String {
-    format!("{v:.3}").replace('.', ",")
+    kentos_num::text::comma(v, 3)
 }
 
 /// A difference with its sign.
@@ -390,9 +390,10 @@ fn axes_table(c: &UnderlayChecked) -> Element<'_, Message> {
     .empty("Ne projede ne dosyada aks var.");
     let yes = |b: bool| if b { "var" } else { "yok" };
     for a in &c.axes {
-        let turn = a
-            .turn
-            .map_or_else(|| "—".to_owned(), |d| format!("{d:.3}°").replace('.', ","));
+        let turn = a.turn.map_or_else(
+            || "—".to_owned(),
+            |d| format!("{}°", kentos_num::text::comma(d, 3)),
+        );
         // An axis turned is off along its length even where its middle is on the line.
         let off = a.offset.is_some_and(|o| o > c.tolerance) || a.turn.is_some_and(|d| d > 0.0005);
         let state = match a.offset {

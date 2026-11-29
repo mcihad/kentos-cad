@@ -616,7 +616,7 @@ impl RoadSheetsWindowApp for App {
                             vec![
                                 s.number.clone(),
                                 s.title.clone(),
-                                format!("{}°", format!("{:.1}", s.rotation).replace('.', ",")),
+                                format!("{}°", kentos_num::text::comma(s.rotation, 1)),
                                 if s.outside { "taşıyor" } else { "" }.to_owned(),
                             ]
                         })

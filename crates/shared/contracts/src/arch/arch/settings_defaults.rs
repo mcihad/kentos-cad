@@ -361,8 +361,8 @@ impl ArchSettings {
                     "cutHeight".into(),
                     format!(
                         "Planın kesme yüksekliği {} ile {} m arasında olmalı; {} verildi.",
-                        format!("{low:.2}").replace('.', ","),
-                        format!("{high:.2}").replace('.', ","),
+                        kentos_num::text::comma(low, 2),
+                        kentos_num::text::comma(high, 2),
                         h.to_string().replace('.', ",")
                     ),
                 ));

@@ -23,7 +23,7 @@ fn system(id: &str) -> Option<PipeRuleSystem> {
 
 /// A slope 1:A in per mille, two decimals and a comma.
 fn per_mille(a: f64) -> String {
-    format!("{:.2}", 1000.0 / a).replace('.', ",")
+    kentos_num::text::comma(1000.0 / a, 2)
 }
 
 /// What the chosen system gives, in words: its source, how each limit is taken, and that the user's own go first and

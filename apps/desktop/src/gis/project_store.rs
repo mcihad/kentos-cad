@@ -174,7 +174,10 @@ impl StoreWindow {
 /// A size in Turkish units, rounded (at least 1 KB).
 fn size_words(bytes: u64) -> String {
     if bytes >= 1 << 20 {
-        format!("{:.1} MB", bytes as f64 / (1 << 20) as f64).replace('.', ",")
+        format!(
+            "{} MB",
+            kentos_num::text::comma(bytes as f64 / (1 << 20) as f64, 1)
+        )
     } else {
         format!("{} KB", (bytes as f64 / 1024.0).round().max(1.0) as u64)
     }

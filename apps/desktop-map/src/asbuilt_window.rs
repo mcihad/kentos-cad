@@ -1414,7 +1414,7 @@ impl AsbuiltWindowApp for App {
                     num("Hız m/yıl", 80.0),
                     num("Düşey m/yıl", 80.0),
                 ]);
-                let comma = |v: f64| format!("{v:.3}").replace('.', ",");
+                let comma = |v: f64| kentos_num::text::comma(v, 3);
                 let rows: Vec<Vec<String>> = r
                     .tracks
                     .iter()
@@ -1526,7 +1526,7 @@ fn watch_row(p: &AsbuiltPoint) -> Vec<String> {
         o(p.dh),
         // A length, never negative: no sign.
         p.horizontal
-            .map(|v| format!("{v:.3}").replace('.', ","))
+            .map(|v| kentos_num::text::comma(v, 3))
             .unwrap_or_default(),
         watch_status_word(&p.status).to_owned(),
         p.flags

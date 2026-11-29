@@ -884,8 +884,8 @@ pub(super) fn view<'a>(
                 "Kat döşemesinden metre; boş: 1,10. Bu yüksekliği geçen pencere, boşluk ve niş planda kesilir; bütünüyle \
                  üstünde kalan yüksek pencere duvarı kesmez, kesikli çizilir. İTÜ'nün teknik çizim notu 1,20–1,50 m \
                  der; yeni Mimari projesi 1,20 ile açılır. {}–{} m arası.",
-                format!("{low:.2}").replace('.', ","),
-                format!("{high:.2}").replace('.', ",")
+                kentos_num::text::comma(low, 2),
+                kentos_num::text::comma(high, 2)
             ))),
     );
     let line_choice = Select::new(

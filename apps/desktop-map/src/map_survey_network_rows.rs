@@ -187,7 +187,7 @@ fn known_item<'a>(tree: &MapSurveyTree, k: &SurveyKnown) -> StatusItem<'a, Messa
 
 /// An epoch as a sentence writes it: two decimals, a decimal comma (2026,84).
 fn epoch_words(e: f64) -> String {
-    format!("{e:.2}").replace('.', ",")
+    kentos_num::text::comma(e, 2)
 }
 
 /// Docs/adr/4120: a known point's own place in the project, its epoch's move and its mark's accepted point's distance;

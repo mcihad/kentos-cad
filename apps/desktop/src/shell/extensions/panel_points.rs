@@ -114,7 +114,7 @@ pub(crate) fn shape_words(shape: &serde_json::Value) -> String {
     let xy = |p: &serde_json::Value| -> Option<(f64, f64)> {
         Some((p.get(0)?.as_f64()?, p.get(1)?.as_f64()?))
     };
-    let decimal = |v: f64| format!("{v:.1}").replace('.', ",");
+    let decimal = |v: f64| kentos_num::text::comma(v, 1);
     let points: Vec<(f64, f64)> = match shape["type"].as_str() {
         Some("LineString") => shape["coordinates"]
             .as_array()

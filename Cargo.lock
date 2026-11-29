@@ -2930,6 +2930,7 @@ dependencies = [
  "kentos-extension-tools",
  "kentos-extensions",
  "kentos-headless",
+ "kentos-num",
  "kentos-processing",
  "kentos-python-env",
  "serde_json",

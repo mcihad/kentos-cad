@@ -387,7 +387,7 @@ pub fn draw_view(doc: &Document, m: &Model, frame: &Frame, view: &View) -> Drawn
                 FAINT,
             );
         }
-        let words = format!("{:.2}", b - a).replace('.', ",");
+        let words = kentos_num::text::comma(b - a, 2);
         // Read from the right, turned a quarter (a text's turn is in degrees: given π/2 it lay almost flat, M42–M43).
         out.put(
             "MM-XXXX-OLCU",

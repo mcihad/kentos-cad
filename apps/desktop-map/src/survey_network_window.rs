@@ -1147,7 +1147,7 @@ impl SurveyNetworkWindowApp for App {
                                             let three = |k: usize| {
                                                 b.r[k * 3..k * 3 + 3]
                                                     .iter()
-                                                    .map(|v| format!("{v:.3}").replace('.', ","))
+                                                    .map(|v| kentos_num::text::comma(v, 3))
                                                     .collect::<Vec<_>>()
                                                     .join("  ")
                                             };
@@ -1161,7 +1161,7 @@ impl SurveyNetworkWindowApp for App {
                                                 three(0),
                                                 three(1),
                                                 three(2),
-                                                format!("{most:.3}").replace('.', ","),
+                                                kentos_num::text::comma(most, 3),
                                             ]
                                         })
                                     })

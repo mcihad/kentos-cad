@@ -143,7 +143,7 @@ fn msg(e: Event) -> Message {
 }
 
 fn metres(v: f64) -> String {
-    format!("{v:.3}").replace('.', ",")
+    kentos_num::text::comma(v, 3)
 }
 
 /// A value as a change says it.

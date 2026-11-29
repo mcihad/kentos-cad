@@ -1243,7 +1243,7 @@ pub(crate) fn velocity_of(campaign: Option<&SurveyCampaign>) -> Option<VelocityM
 
 /// An epoch as a sentence writes it: two decimals, a decimal comma (2026,84).
 pub(crate) fn epoch_text(e: f64) -> String {
-    format!("{e:.2}").replace('.', ",")
+    kentos_num::text::comma(e, 2)
 }
 
 /// Two epochs written with as many decimals as tell them apart (two at least, eight at most), comma decimal.
@@ -1256,7 +1256,7 @@ fn epochs_apart(a: f64, b: f64) -> (String, String) {
 /// Days as a reader takes them: a tenth below ten days, whole above; comma decimal.
 fn days_text(days: f64) -> String {
     if days < 10.0 {
-        format!("{days:.1}").replace('.', ",")
+        kentos_num::text::comma(days, 1)
     } else {
         format!("{days:.0}")
     }

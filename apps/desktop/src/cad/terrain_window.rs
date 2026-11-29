@@ -641,7 +641,7 @@ impl App {
             let differs = out.differs.map_or(String::new(), |d| {
                 format!(
                     "; dosyanın üçgenleriyle en büyük kot farkı {} m",
-                    format!("{d:.3}").replace('.', ",")
+                    kentos_num::text::comma(d, 3)
                 )
             });
             self.say(

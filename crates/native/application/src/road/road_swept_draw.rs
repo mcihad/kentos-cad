@@ -47,7 +47,7 @@ fn polyline(pts: &[[f64; 2]], closed: bool) -> NewObject {
 }
 
 fn comma(v: f64) -> String {
-    format!("{v:.2}").replace('.', ",")
+    kentos_num::text::comma(v, 2)
 }
 
 struct Checked {

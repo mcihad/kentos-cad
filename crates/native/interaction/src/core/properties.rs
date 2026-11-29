@@ -1308,7 +1308,7 @@ pub fn effects_words(
     keep: kentos_commands::WallReference,
 ) -> Vec<String> {
     let mut out = Vec::new();
-    let n = |x: f64| format!("{x:.2}").replace('.', ",");
+    let n = |x: f64| kentos_num::text::comma(x, 2);
     if e.spaces.is_empty() {
         out.push(format!(
             "{} sabit: hiçbir mahalin alanı değişmedi.",

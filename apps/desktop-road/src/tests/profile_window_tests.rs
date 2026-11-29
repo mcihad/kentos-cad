@@ -408,7 +408,7 @@ fn the_status_says_the_length_in_space_apart_from_the_km_s() {
     assert!(!bad, "{said}");
     let want = format!(
         "yatay 669,000 m · 3B {} m",
-        format!("{asked:.3}").replace('.', ",")
+        kentos_num::text::comma(asked, 3)
     );
     assert!(said.contains(&want), "{said} / {want}");
     assert!(

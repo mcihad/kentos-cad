@@ -276,7 +276,7 @@ impl OrthoNetworkSectionApp for App {
                                         .map(|p| p.holes.len())
                                         .sum::<usize>()
                                         .to_string(),
-                                    format!("{:.2}", e.area).replace('.', ","),
+                                    kentos_num::text::comma(e.area, 2),
                                 ]
                             })
                             .collect();

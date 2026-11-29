@@ -123,7 +123,10 @@ fn size_words(bytes: u64) -> String {
     if bytes < 1024 * 1024 {
         format!("{} KB", bytes.div_ceil(1024))
     } else {
-        format!("{:.1} MB", bytes as f64 / (1024.0 * 1024.0)).replace('.', ",")
+        format!(
+            "{} MB",
+            kentos_num::text::comma(bytes as f64 / (1024.0 * 1024.0), 1)
+        )
     }
 }
 

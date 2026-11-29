@@ -356,7 +356,7 @@ fn report(doc: &Document) -> Option<kentos_domain::zoning::ZoningReport> {
 fn n2(v: f64) -> String {
     // An empty sum is −0 (IEEE): said as 0.
     let v = if v == 0.0 { 0.0 } else { v };
-    format!("{v:.2}").replace('.', ",")
+    kentos_num::text::comma(v, 2)
 }
 
 /// The badge's words: the ratios with their limits when `full`, else the ratios alone (the limits in its tip); and

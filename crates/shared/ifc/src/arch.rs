@@ -736,7 +736,7 @@ fn section(e: Option<&Entity>, el: &Element) -> Option<crate::building::ProfileS
         if (c - c.round()).abs() < 1e-9 {
             format!("{}", c.round() as i64)
         } else {
-            format!("{c:.1}").replace('.', ",")
+            kentos_num::text::comma(c, 1)
         }
     };
     let (section, profile, bearing) = match (e?, el.class) {

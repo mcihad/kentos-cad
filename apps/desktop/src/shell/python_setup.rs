@@ -171,7 +171,7 @@ pub(crate) fn size_words(bytes: u64) -> String {
     if mb >= 10.0 {
         format!("{} MB", mb.round() as u64)
     } else if mb >= 0.1 {
-        format!("{mb:.1} MB").replace('.', ",")
+        format!("{} MB", kentos_num::text::comma(mb, 1))
     } else {
         format!("{} KB", (bytes as f64 / 1024.0).ceil() as u64)
     }
@@ -179,7 +179,10 @@ pub(crate) fn size_words(bytes: u64) -> String {
 
 /// A size to a tenth, for a download under way: `12,4 MB`.
 fn size_tenths(bytes: u64) -> String {
-    format!("{:.1} MB", bytes as f64 / (1024.0 * 1024.0)).replace('.', ",")
+    format!(
+        "{} MB",
+        kentos_num::text::comma(bytes as f64 / (1024.0 * 1024.0), 1)
+    )
 }
 
 /// How far installing is, as the bar's caption says it.

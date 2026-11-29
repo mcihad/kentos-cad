@@ -94,7 +94,7 @@ fn msg(e: Event) -> Message {
 
 /// A number with two decimals and a decimal comma, a sign when asked.
 fn num(v: f64, signed: bool) -> String {
-    let t = format!("{:.2}", v.abs()).replace('.', ",");
+    let t = kentos_num::text::comma(v.abs(), 2);
     if signed && v > 0.0005 {
         format!("+{t}")
     } else if v < -0.0005 {

@@ -64,7 +64,7 @@ impl Drop for Temp {
 
 /// Seconds as the report says them: `1,61 sn`.
 fn seconds(ms: u64) -> String {
-    format!("{:.2} sn", ms as f64 / 1000.0).replace('.', ",")
+    format!("{} sn", kentos_num::text::comma(ms as f64 / 1000.0, 2))
 }
 
 /// The test of the working folder `folder`; `install` lets it install KentOS's Python.

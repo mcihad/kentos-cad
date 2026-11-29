@@ -622,11 +622,7 @@ pub(super) fn rows(doc: &Document, slot: Slot, e: &Entity, locked: bool, f: &For
                 .sum();
             out.push(Row::figure("Oturum alanı", f.area_bare(footprint)).unit(f.area_unit_label()));
             out.push(
-                Row::figure(
-                    "Hacim",
-                    format!("{:.2}", footprint * x.height).replace('.', ","),
-                )
-                .unit("m³"),
+                Row::figure("Hacim", kentos_num::text::comma(footprint * x.height, 2)).unit("m³"),
             );
             let levels = doc
                 .model

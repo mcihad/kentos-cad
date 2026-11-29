@@ -102,7 +102,7 @@ pub(crate) fn outlined(
                 layout: None,
                 annotative: None,
                 p: Vec2 { x: c[0], y: c[1] },
-                text: format!("{label} · {} m²", format!("{a:.1}").replace('.', ",")),
+                text: format!("{label} · {} m²", kentos_num::text::comma(a, 1)),
                 height,
                 rotation: 0.0,
                 align: Some(TextAlign::MiddleCenter),

@@ -54,7 +54,7 @@ fn near(p: Vec2, a: Vec2, b: Vec2) -> f64 {
 }
 
 fn m2(v: f64) -> String {
-    format!("{v:.2}").replace('.', ",")
+    kentos_num::text::comma(v, 2)
 }
 
 pub struct ParcelTool {

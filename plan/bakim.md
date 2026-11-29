@@ -598,8 +598,11 @@ düzenlenir.
     İkisi binlikleri boşlukla yazıyordu (`250 000`, `2 199 464`); arayüz tek yazımla, noktayla yazar. Yol paftasının
     koordinat yazımı (`4 349 283.1234`) belirtimin kuralıdır, kalır; bulutun sayı metni (`&str`, baştaki sıfırla)
     kendi biçiminde kalır.
-  - [ ] Çekirdekteki okuyucular (uygulama, etkileşim, biçimler; her biri kendi kuralıyla) ve `.replace('.', ",")`
-    yazımları (156 yer).
+  - [x] Ondalık virgül (29 Kasım 2026): `kentos_num::text::comma(v, N)` (`format!("{v:.N}")` ve virgül, davranışı
+    aynı); 53 yer (34 dosya, 10 crate) ona bağlandı: `format!("{v:.N}")`, `format!("{:.N}", v)` ve sonu birim metni
+    olan biçimler. 156 `.replace('.', ",")`'ten 104'ü kaldı: birkaç satıra yayılan, birimi nokta taşıyan ya da sayı
+    olmayan metni çeviren yazımlar; her biri okunarak geçer.
+  - [ ] Kalan 104 virgül yazımı; çekirdekteki okuyucular (uygulama, etkileşim, biçimler; her biri kendi kuralıyla).
 - [ ] **BK-51** (F2) `Vec2` işlemleri ve adlı tolerans türü çekirdekte.
 - [~] **BK-52** (F3) XML kaçışı, renk, base64, CRC, bayt okuyucu birer tane; PostGIS'in eski sürücüsü yenisinin
   arkasına. Renk: CSS rengini üç kod okuyor (`svg-core/src/values/color.rs`, `services/src/style/color.rs`,
