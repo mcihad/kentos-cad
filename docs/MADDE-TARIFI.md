@@ -118,7 +118,17 @@ Kullanıcının sorunu, profesyonel araçların karşılığı, KentOS'ta bugün
 
 ## 4. Dosya biçimi (`.kcad`), gerekiyorsa
 
-Projede ya da nesnede kalıcı yeni bir alan varsa yeni bir şema numarası gerekir.
+Belge şeması 257'de dondu ([ADR 9404](adr/9404-kcad-schema-frozen.md), `make guard` denetler): yeni şema numarası
+yazılmaz.
+
+- **Bir modülün ya da eklentinin yeni verisi** kendi modül sürümünü yükseltir (belirtim §6.1, `modules`).
+- **Paylaşılan belgenin yeni alanı ya da yeni nesne türü** adlı bir zorunlu uzantıyla gelir (belirtim §3.6.1): ad,
+  yazıcının onu yazma koşulu, okuyucunun denetimi, iki okuyucunun listesi (`kentos_kcad::header::EXTENSIONS`, Python
+  `KNOWN_EXTENSIONS`), geçerli ve bozuk örnek dosya.
+
+Aşağıdaki adımlar şema 2–257'nin nasıl yazıldığını anlatır; uzantının kodu da aynı yerlere (kodek, belirtim, bağımsız
+Python) yazılır, şema sabiti yerine uzantının adıyla.
+
 
 - **Kodek** (`crates/shared/kcad`):
   - `lib.rs`: `SCHEMA_WITH_*` sabitini ve `SCHEMAS` listesini ekle.

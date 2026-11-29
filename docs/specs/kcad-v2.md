@@ -95,6 +95,28 @@ dosya sonu
 - Listedeki her ad **zorunludur**: okuyucu o uzantıyı bilmiyorsa dosyayı **açmaz** ve adını söyler (`unknown_extension`). Salt okunur açılış yapılmaz: zorunlu uzantı içeriğin anlamını değiştirir (yeni nesne türü, şifreleme); bilmeden açmak çizimi eksik ya da yanlış gösterir (TODOS.md `DOM-06`: sessiz düşürme yok). Kararın gerekçesi ADR 0025'tedir.
 - 2.0'da tanımlı uzantı yoktur; 2.0 yazıcısı liste yazmaz.
 
+#### 3.6.1 Tanımlı uzantılar ve şemanın donması
+
+Belge şeması 257'de dondu ([ADR 9404](../adr/9404-kcad-schema-frozen.md)). Paylaşılan belgenin yeni bir alanı ya da yeni
+bir nesne türü yeni şema numarası almaz, **adlı bir zorunlu uzantıyla** gelir; bir modülün (Mimari, CBS, Harita, Yol)
+ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1). Bir uzantı şunlarla tanımlanır:
+
+- **Ad:** `kentos.<konu>` (`a–z 0–9 . _ -`); bir kez verilen ad başka bir anlama verilmez, kaldırılan uzantının adı da
+  yeniden kullanılmaz.
+- **Koşul:** yazıcı adı yalnız belge o uzantının içeriğini gerçekten taşıdığında listeye yazar; başka her çizim
+  uzantısız ve eskisiyle bayt bayt aynıdır (`minReaderMinor` gibi, §3.2).
+- **Okuyucu denetimi:** uzantının alanları yalnız ad listedeyken geçerlidir; ad listede değilken o alanlar bilinmeyen
+  alandır (`unknown_field`), ad listedeyken alanların kuralları bu bölümün altına yazılır.
+- **Örnekler:** `fixtures/kcad/v2`'de uzantılı geçerli bir dosya ve uzantının adı olmadan alanını taşıyan bozuk bir
+  dosya; iki okuyucu (Rust `kentos_kcad::header::EXTENSIONS`, Python `KNOWN_EXTENSIONS`) adı birlikte öğrenir.
+
+| Ad | Ne getirir | Hangi sürümle |
+|---|---|---|
+| — | henüz tanımlı uzantı yok | — |
+
+`scripts/dev/kcad_frozen.py` (`make guard`) Rust kodlayıcısında ya da bağımsız okuyucuda 257'den yeni bir şema
+sabitini reddeder.
+
 ### 3.7 Bütünlük
 
 - Dosyanın son 32 baytı, kendisinden önceki **bütün baytların** (başlık ve yük) SHA-256 özetidir (FIPS 180-4).
@@ -115,7 +137,7 @@ Okuyucu şu sırayla denetler ve ilk tutmayan denetimin hata kodunu (§9) verir:
 9. SHA-256 tutmuyorsa `hash_mismatch`.
 10. `minor < minReaderMinor`, `flags ≠ 0`, `extensionCount > 64` ya da uzantı listesi bozuksa `bad_header`.
 11. `encoding ≠ 1` ise `unknown_encoding`; `codec ≠ 0` ise `unknown_codec`; `decodedLength ≠ payloadLength` ise `bad_header`.
-12. Uzantı listesi boş değilse `unknown_extension` (2.0 hiçbir uzantıyı bilmez).
+12. Listede okuyucunun bilmediği bir ad varsa `unknown_extension`; ileti bilinmeyen adları söyler (§3.6.1; bugün tanımlı uzantı yoktur).
 13. Yük §5'e göre çözülür ve §6'ya göre denetlenir.
 
 - Özet (9) başlığın alanları yorumlanmadan önce denetlenir; bozuk bir başlık yanıltıcı bir hataya yol açmaz.
@@ -2411,7 +2433,7 @@ Anahtar sırasına dikkat: `name` (4) < `layers` (6) < `origin` < `styles` < `en
 
 - **Ana sürüm** yalnız kap düzeni uyumsuz değişince artar (başlık alanlarının yeri, bütünlük yöntemi).
 - **Küçük sürüm** yeni bir kodek, bayrak, uzantı ya da isteğe bağlı başlık alanı getirir. Yazıcı `minReaderMinor`'ı yalnız o yeni şeyi gerçekten kullandığında yükseltir.
-- **Belge şeması sürümü** şema uyumsuz değişince artar (alan anlamı, zorunluluk). Yeni bir nesne türü ya da alan da şema sürümünü ya da bir zorunlu uzantıyı gerektirir: 2.0 okuyucusu bilmediği alanı ve türü reddeder.
+- **Belge şeması sürümü 257'de dondu** (§3.6.1, ADR 9404). Yeni bir nesne türü ya da paylaşılan belgenin yeni alanı adlı bir zorunlu uzantıyla gelir: 2.0 okuyucusu bilmediği alanı, türü ve uzantıyı reddeder. Şema 2–257'nin kuralları olduğu gibi kalır; eski dosyalar okunmaya devam eder.
 - **Modül sürümü** (şema 254'ten beri, §6.1) yalnız bir modülün ya da bir eklentinin kendi verisine yeni bir alan geldiğinde artar; belge şeması o zaman değişmez. Okuyucu bildiğinden yeni bir modül sürümünü belge şemasındaki gibi reddeder.
   - Yazıcı şema sürümünü, `minReaderMinor` gibi, dosyada **gerçekten kullandığı** en yeni alana göre yazar: köşe kotu, nesne kalınlığı ve parçalı alanı olmayan çizim şema 2'dir, yalnız nesne kalınlığı olan 3, köşe kotu olan 4, çok parçalı alanı olan 5 (§6.1).
 - **Profil** değişirse (etiket kullanımı gibi) yeni bir `encoding` kimliği alır.

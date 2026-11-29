@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **`.kcad` belge şeması 257'de dondu (29 Kasım 2026; [ADR 9404](../adr/9404-kcad-schema-frozen.md), BK-60).**
+  - Yeni şema numarası yazılmaz (`make guard`, `scripts/dev/kcad_frozen.py`). Bir modülün ya da eklentinin yeni verisi
+    kendi modül sürümünü yükseltir (belirtim §6.1); paylaşılan belgenin yeni alanı ya da nesne türü adlı bir zorunlu
+    uzantıyla gelir (§3.6.1: ad, yazma koşulu, okuyucu denetimi, iki okuyucunun listesi, örnek dosyalar).
+
 - **Web uygulaması ve WASM kaldırıldı; TypeScript yalnız Bulut için (28 Kasım 2026;
   [ADR 9402](../adr/9402-web-and-wasm-removed.md), plan/bakim.md Aşama 8).**
   - `apps/web` ve `crates/wasm` yoktur, geri gelemez (`make guard`, `scripts/dev/removed_paths.py`). Son hâlleri

@@ -47,6 +47,8 @@ HASH_SIZE = 32
 MAX_PAYLOAD = 1 << 30
 MAX_EXTENSIONS = 64
 MAX_EXTENSION_NAME = 64
+# The required extensions this reader knows (spec §3.6.1); the document schema stopped at 257 (ADR 9404). None yet.
+KNOWN_EXTENSIONS = ()
 EXTENSION_CHARS = set(b"abcdefghijklmnopqrstuvwxyz0123456789._-")
 
 # ── CBOR profile 1 (spec §5) ────────────────────────────────────────────
@@ -3335,8 +3337,9 @@ def read_header(data):
         raise KcadError("unknown_codec", f"Sıkıştırma kodeki {codec} tanımsız.")
     if decoded_length != payload_length:
         raise KcadError("bad_header", "Sıkıştırmasız yükte çözülmüş uzunluk yük uzunluğuna eşit olmalı.")
-    if extensions:
-        raise KcadError("unknown_extension", f"Tanınmayan zorunlu uzantı: {', '.join(extensions)}.")
+    unknown = [name for name in extensions if name not in KNOWN_EXTENSIONS]
+    if unknown:
+        raise KcadError("unknown_extension", f"Tanınmayan zorunlu uzantı: {', '.join(unknown)}.")
     header = {
         "major": major,
         "minor": minor,

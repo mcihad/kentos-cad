@@ -653,8 +653,15 @@ düzenlenir.
 
 ### Aşama 6 — `.kcad` şema zinciri
 
-- [ ] **BK-60** (B6) Araştırma, ADR, belirtim §3.6 ve §11 değişikliği. Yeni belge alanı adlı zorunlu uzantıyla, modül
+- [x] **BK-60** (B6) Araştırma, ADR, belirtim §3.6 ve §11 değişikliği. Yeni belge alanı adlı zorunlu uzantıyla, modül
   verisi modül sürümüyle gelir. Mevcut 2–257 dokunulmadan kalır; sabit sayısı bekçiye girer ve artamaz.
+  - Yapıldı (29 Kasım 2026, [ADR 9404](../docs/adr/9404-kcad-schema-frozen.md)): araştırma (PNG'nin zorunlu parçaları,
+    GeoPackage'ın `gpkg_extensions`'ı, Protobuf'un `reserved` alan numaraları); belirtimin §3.6.1'i (uzantının adı,
+    yazma koşulu, okuyucu denetimi, örnekleri; tanımlı uzantılar tablosu, bugün boş), §4'ün 12. adımı ve §11'i;
+    iki okuyucu tanınan uzantıların listesini tutar (Rust `kentos_kcad::header::EXTENSIONS`, Python
+    `KNOWN_EXTENSIONS`, ikisi boş; ret yalnız tanınmayan adları söyler); bekçi `scripts/dev/kcad_frozen.py`
+    (`make guard`) 257'den yeni şema sabitini reddeder (258 ile denendi); madde tarifinin dosya biçimi bölümü yeni
+    yolu anlatır. `kentos-kcad` (292 + 7) ve bağımsız okuyucunun `--check`'i (1 896 dosya) değişmeden geçer.
 
 ### Aşama 7 — Harness, belgeler ve kalan inceleme
 

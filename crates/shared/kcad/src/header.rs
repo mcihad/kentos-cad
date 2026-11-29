@@ -8,6 +8,11 @@ use sha2::{Digest, Sha256};
 use crate::error::{Code, KcadError};
 use crate::watch::{HASH_CHUNK, Quiet, Step, Watch, report};
 
+/// The required extensions this reader knows (spec §3.6.1). The document schema stopped at 257 (docs/adr/9404): a new
+/// field of the shared document comes as a named extension, listed here with the condition its writer writes it on
+/// and the reader's check of it. None yet; a file naming any other is not opened (`unknown_extension`).
+pub const EXTENSIONS: &[&str] = &[];
+
 /// `\x89KCAD\r\n\x1a\n` (§3.1).
 pub const MAGIC: [u8; 9] = [0x89, b'K', b'C', b'A', b'D', 0x0d, 0x0a, 0x1a, 0x0a];
 /// The part of the signature that says “KCAD” even when a text transfer changed the rest.
@@ -263,12 +268,17 @@ pub(crate) fn read_watched<'d>(
             "sıkıştırmasız dosyada çözülmüş uzunluk yük uzunluğuna eşit olmalı",
         ));
     }
-    if !extensions.is_empty() {
+    let unknown: Vec<&str> = extensions
+        .iter()
+        .map(String::as_str)
+        .filter(|name| !EXTENSIONS.contains(name))
+        .collect();
+    if !unknown.is_empty() {
         return Err(KcadError::new(
             Code::UnknownExtension,
             format!(
                 "Dosya bu KentOS'un tanımadığı zorunlu uzantılar kullanıyor: {}. Eksik ya da yanlış gösterilmemesi için açılmadı; KentOS'u güncelleyin.",
-                extensions.join(", ")
+                unknown.join(", ")
             ),
         ));
     }
