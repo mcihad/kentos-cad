@@ -226,6 +226,16 @@ pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
     ),
     (
         "cad.changeset.apply",
+        "scope_mismatch",
+        "Model kapsamı bir paftanın görünümünü ister: ortak durumların çizimlerinde pafta kitabı yok. Yok olan görünüm ve adımın başka kapsamı viewport_identity::invalid_or_conflicting_explicit_viewport_scopes_fail_before_touching_the_model testinde sınanır.",
+    ),
+    (
+        "cad.changeset.apply",
+        "model_scope_command",
+        "Model kapsamı bir paftanın görünümünü ister: ortak durumların çizimlerinde pafta kitabı yok. Kapsam altında pafta komutunun reddi viewport_identity::invalid_or_conflicting_explicit_viewport_scopes_fail_before_touching_the_model testinde sınanır.",
+    ),
+    (
+        "cad.changeset.apply",
         "hatch_association_lost",
         "Ortak işlem raporu tarama bağını kaybettiğinde uyarır; kaynak silme ve geri alma drawing_inspect::deleted_source_warns_and_undo_restores_association testinde ve arayüzde sınanır.",
     ),

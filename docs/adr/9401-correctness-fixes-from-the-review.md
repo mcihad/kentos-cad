@@ -693,6 +693,30 @@ hepsi iki durumda da işleyicisine ulaşıyor: bugün unutulmuş kol yok.
 
 **Modül ve kanal:** kullanıcıya dönük bir iş değişmedi (hata yalnız programın kusurunda görünür); tablo satırı yok.
 
+### 14. Değişiklik kümesinin iki reddi kod tablosunda yoktu (BK-54)
+
+**Bulgu.** `cad.changeset.apply` model kapsamıyla (`modelScope`, bir paftanın görünümü) çağrılınca iki kodla reddeder:
+`scope_mismatch` (görünüm kitapta yok ya da adımın kapsamı başka) ve `model_scope_command` (kapsam altında pafta,
+görünüm, ayar, birim, proje ya da çıktı komutu). İkisi de kod tablosunda (`kentos_contracts::codes`) yoktu: katalog
+anlamlarını ve yeniden denenip denenmeyeceğini vermiyordu, komut onları metin olarak yazıyordu, kümenin ret listesinde
+de yoktular. Bir ajan bu iki koda anlamsız bir metin olarak bakıyordu.
+
+**Düzeltme.** İki kod tablonun değişiklik kümesi bölümünde (`codes/sheets_files.rs`, `Failed`, yeniden denenmez); komut
+sabitleri kullanır; kümenin ret listesi onları anar (`capabilities/gis.rs`); katalog yeniden yazıldı, fark yalnız iki
+kod ve iki ret satırıdır. Ortak durumların çizimlerinde pafta kitabı olmadığı için iki kodun gerekçesi yeteneklerin
+ulaşılmayan tablosundadır ve sınandıkları yeri söyler.
+
+**Sınama.** `viewport_identity::invalid_or_conflicting_explicit_viewport_scopes_fail_before_touching_the_model` kapsam
+altındaki pafta komutunun `model_scope_command` ile reddedildiğini ve iki kodun tabloda olduğunu da sınar; düzeltmeden
+önce “scope_mismatch is not in the code table” diye düştü.
+
+**Planın üçüncüsü.** Planın saydığı `drawing_inspect`'in `hatch_missing_source` ve `hatch_unassociated` kodları hata
+değil, çizim denetiminin bulgu kodlarıdır; masaüstü onları kendi ad tablosunda tutar (`cad_inspection.rs`). Hata
+tablosuna girmezler.
+
+**Modül ve kanal:** komutun davranışı değişmedi, yalnız kodlarının kaydı; MCP, Python, eklenti ve ajan kodu katalogdan
+okur ve artık anlamını bulur. Tablo satırı yok.
+
 ## Modül ve kanal tablosu
 
 | İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |

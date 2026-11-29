@@ -146,7 +146,7 @@ fn write_steps(
                 .is_some_and(|s| !s.is_null() && s != &scope)
             {
                 return Stop::failed(error(
-                    "scope_mismatch",
+                    codes::SCOPE_MISMATCH,
                     "Adımın model kapsamı değişiklik kümesinin kapsamıyla aynı olmalı.".into(),
                     Some(at),
                 ))
@@ -283,7 +283,7 @@ fn check(doc: &kentos_domain::Document, input: &ChangesetApply) -> Result<(), St
     if let Some(scope) = &input.model_scope {
         let book = doc.sheets().ok_or_else(|| {
             Stop::failed(error(
-                "scope_mismatch",
+                codes::SCOPE_MISMATCH,
                 "Projede pafta kitabı yok.".into(),
                 Some("modelScope".into()),
             ))
@@ -311,7 +311,7 @@ fn check(doc: &kentos_domain::Document, input: &ChangesetApply) -> Result<(), St
                 .any(|p| step.command.starts_with(p))
             {
                 return Err(Stop::failed(error(
-                    "model_scope_command",
+                    codes::MODEL_SCOPE_COMMAND,
                     "Bu komut model düzenleme kapsamında kullanılamaz.".into(),
                     Some(format!("steps[{i}].command")),
                 )));

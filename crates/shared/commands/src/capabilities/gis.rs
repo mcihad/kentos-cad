@@ -1191,6 +1191,8 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "unknown_version",
                 "invalid_input",
                 "unknown_reference",
+                "scope_mismatch",
+                "model_scope_command",
             ],
             REVISION,
         ],

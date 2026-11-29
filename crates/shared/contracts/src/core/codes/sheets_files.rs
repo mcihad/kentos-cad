@@ -171,6 +171,10 @@ codes! {
     INVALID_INPUT = "invalid_input", Failed, false, "Girdi komutun türü olarak okunamıyor; kataloğun girdi şemasına bakın.";
     /// A `$name` reference to no earlier step, or to an output it does not have.
     UNKNOWN_REFERENCE = "unknown_reference", Failed, false, "Başvuru önceki bir adımı ya da onun bir çıktısını adlamıyor.";
+    /// A model scope (a viewport of a sheet) that the book does not have, or a step whose own scope is another.
+    SCOPE_MISMATCH = "scope_mismatch", Failed, false, "Model kapsamı (paftanın bir görünümü) pafta kitabında yok ya da adımın kapsamı kümeninkinden başka; görünümü ve paftayı denetleyin.";
+    /// A step under a model scope that is no model edit (a sheet, view, setting, unit, project or plot command).
+    MODEL_SCOPE_COMMAND = "model_scope_command", Failed, false, "Bu komut model düzenleme kapsamında kullanılamaz; kapsamsız bir kümede çağırın.";
 
     // ── Files (docs/adr/0253 §10) ───────────────────────────────────────
     /// A path that is empty, relative, a directory or under no directory.

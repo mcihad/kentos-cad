@@ -122,7 +122,17 @@ fn invalid_or_conflicting_explicit_viewport_scopes_fail_before_touching_the_mode
     }
     let r=registry::run(&mut ExecutionContext::new(&mut doc),"cad.changeset.apply",CallOp::Execute,json!({"modelScope":{"sheet":"page","item":"viewport"},"steps":[{"command":"cad.entities.select","input":{"region":{"kind":"all"},"modelScope":{"sheet":"other","item":"viewport"}}}]})).unwrap();
     assert_eq!(r["error"]["code"], "scope_mismatch");
+    // A step that is no model edit is refused under a model scope.
+    let r=registry::run(&mut ExecutionContext::new(&mut doc),"cad.changeset.apply",CallOp::Execute,json!({"modelScope":{"sheet":"page","item":"viewport"},"steps":[{"command":"cad.sheets.edit","input":{"ops":[]}}]})).unwrap();
+    assert_eq!(r["error"]["code"], "model_scope_command", "{r}");
     assert_eq!(doc.to_snapshot_v2(), before);
+    // The refusals are the code table's: an agent reads what each means and whether to call again.
+    for code in ["scope_mismatch", "model_scope_command"] {
+        assert!(
+            kentos_commands::codes::info(code).is_some(),
+            "{code} is not in the code table"
+        );
+    }
 }
 
 #[test]

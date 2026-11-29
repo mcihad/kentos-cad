@@ -99445,6 +99445,8 @@
           "unknown_version",
           "invalid_input",
           "unknown_reference",
+          "scope_mismatch",
+          "model_scope_command",
           "invalid_revision",
           "revision_conflict"
         ],
@@ -119299,6 +119301,18 @@
       "kind": "failed",
       "retryable": false,
       "meaning": "Başvuru önceki bir adımı ya da onun bir çıktısını adlamıyor."
+    },
+    {
+      "code": "scope_mismatch",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Model kapsamı (paftanın bir görünümü) pafta kitabında yok ya da adımın kapsamı kümeninkinden başka; görünümü ve paftayı denetleyin."
+    },
+    {
+      "code": "model_scope_command",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Bu komut model düzenleme kapsamında kullanılamaz; kapsamsız bir kümede çağırın."
     },
     {
       "code": "invalid_file_path",

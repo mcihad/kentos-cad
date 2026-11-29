@@ -594,7 +594,12 @@ düzenlenir.
   almaya başladı.
 - [ ] **BK-53** (F4) Grafik paleti ve yazı boyu tema jetonu; komut sonucu tek yardımcı; kullanılmayan yedi kit
   bileşeni için sahibin kararı. MCP sınamalarının ortak `call` yardımcısı (133 kopya).
-- [ ] **BK-54** (F5) Sınır hatalarına tür, önce dosya biçimleri; eksik üç kod tabloya.
+- [~] **BK-54** (F5) Sınır hatalarına tür, önce dosya biçimleri; eksik üç kod tabloya.
+  - [x] Eksik kodlar (ADR 9401 §14): değişiklik kümesinin `scope_mismatch` ve `model_scope_command` retleri kod
+    tablosunda yoktu (ajan anlamlarını bulamıyordu); tabloya ve kümenin ret listesine girdi, komut onları sabitlerden
+    alır. Önce kırmızı olan sınama `viewport_identity`'dedir. Planın saydığı üçüncüsü (`hatch_*`) hata değil, denetimin
+    bulgu kodudur; masaüstü onları kendi ad tablosunda tutar.
+  - [ ] Sınır hatalarına tür (önce dosya biçimleri).
 
 ### Aşama 6 — `.kcad` şema zinciri
 
