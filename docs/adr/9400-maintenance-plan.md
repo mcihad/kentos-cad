@@ -578,6 +578,10 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     üst dosyaya göreli `super::` yolları bir düzey derinleşir; adı zaten kullanılan bir alt modül adı seçilmez
     (`thematic` → `renderers`). Taban 71 dosyadan 54'e indi; her adımda ilgili crate'in sınamaları ve çalışma alanı
     yeşil.
+    Sınama dosyalarında yardımcılar dosyada kalır, `#[test]` işlevleri konularına göre alt dosyalara gider; sınamanın
+    adı yeni modül yolunu alır, `include_str!`/`include_bytes!` yolları bir düzey derinleşir; bütünleşik sınama dosyası
+    bir crate köküdür, çocukları `#[path]` ile kendi klasöründen adlandırılır (cargo onları ayrı sınama hedefi sanmasın).
+    Her bölmeden sonra taşınan sınamaların sayısı eskisiyle karşılaştırıldı. Taban 44 dosyaya indi.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık

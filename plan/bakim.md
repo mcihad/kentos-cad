@@ -526,8 +526,13 @@ düzenlenir.
     - [x] Bölüm başlıkları ve konuları boyunca: `maplibre/lib.rs` (4 107 → 1 450), `qml/lib.rs` (3 342 → 155),
       `extensions/ui_panel.rs` (beş sınama modülü), `interaction/arch/arch_tools.rs`, `application/core/profile_files.rs`,
       `application/arch/arch_audit.rs`, `sheet/ops.rs`, `style-core/style/build.rs`, `native/style/batches.rs`.
-    - Durum: taban 71 dosyadan 54'e indi. Kalanlarda bölüm başlığı yok; konuları okunarak bölünecek (en büyükleri
-      MCP ve DXF sınama dosyaları, `ui/widget/docking.rs`, `formats/dxf/emit.rs`, `raster/ops.rs`).
+    - [x] Sınama dosyaları konularına göre (yardımcılar dosyada kalır, sınamalar alt dosyalara): MCP (6 420 → 142;
+      beş konu), DXF yazma (4 646 → 1 022), başsız konak, işlem araçlarının durumları, DXF okuma, IFC yapısı, pafta
+      tasarımcısı, 3B yapı, bulut eşitlemesi, hacim penceresi.
+    - Durum (29 Kasım 2026): taban 71 dosyadan 44'e indi. Kalanlar çoğunlukla bölüm başlığı olmayan üretim dosyaları
+      (en büyükleri `ui/widget/docking.rs`, `formats/dxf/emit.rs`, `raster/ops.rs`, `ui-showcase/app.rs`,
+      `contracts/arch/arch.rs`) ve veritabanı isteyen iki sınama dosyası (`postgis/tests/all.rs`, sunucunun
+      `portal.rs`).
     - Önceden kırmızı, dokunulmadı: `geographiclib-rs`'in sınamaları derlenmiyor (`approx` crate'i geliştirme
       bağımlılığı olarak yazılı değil; `geomath.rs` ve `polygon_area.rs` de aynı); yeni bağımlılık sahibin onayını
       ister.
