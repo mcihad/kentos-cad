@@ -712,7 +712,7 @@ impl FlightTool {
 
     /// Applies one setting's value: the stair's or the ramp's own; false when it does not read.
     pub(super) fn apply(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
-        let words = upper_tr(js_trim(value));
+        let words = upper_tr(trim_white(value));
         let length =
             |cx: &mut Context<'_>| cx.typed_length(value).filter(|v| v.is_finite() && *v > 0.0);
         match key {
@@ -729,7 +729,7 @@ impl FlightTool {
                 self.winders = None;
                 true
             }
-            "A" if !self.ramp => match js_trim(value).parse::<u32>() {
+            "A" if !self.ramp => match trim_white(value).parse::<u32>() {
                 Ok(n) if n >= 1 => {
                     self.winders = Some(n);
                     true
@@ -743,7 +743,7 @@ impl FlightTool {
             "L" if self.ramp => length(cx).map(|v| self.max_run = Some(v)).is_some(),
             // Empty or Kat: Etkin kat's elevation; Kat+0.15: over it; a number: its own (docs/adr/0723 §2).
             "Z" if self.ramp && (words.is_empty() || words.starts_with("KAT")) => {
-                let rest = js_trim(value).get(3..).unwrap_or("").trim();
+                let rest = trim_white(value).get(3..).unwrap_or("").trim();
                 let rest = rest.strip_prefix('+').unwrap_or(rest).trim();
                 let offset = if rest.is_empty() {
                     Some(0.0)
@@ -1217,7 +1217,7 @@ impl Tool for FlightTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;

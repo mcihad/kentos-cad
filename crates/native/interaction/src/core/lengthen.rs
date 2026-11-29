@@ -32,7 +32,7 @@ use crate::log::Level;
 use crate::points::{self, wire};
 use crate::prompt::{Prompt, upper_tr};
 use crate::tool::{Context, Cursor, Flow, LengthenMode, Memory, Pointer, Preview, Tag, Tone, Tool};
-use crate::{Vec2, js_trim};
+use crate::{Vec2, trim_white};
 
 /// The lengthen tool's id: its command is `tool.lengthen`.
 pub const ID: &str = "lengthen";
@@ -321,7 +321,7 @@ impl Tool for Lengthen {
     /// number is the value asked for, or the dynamic end's total length.
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         self.see(cx);
-        let mode = match upper_tr(js_trim(text)).as_str() {
+        let mode = match upper_tr(trim_white(text)).as_str() {
             "D" => Some(LengthenMode::Dynamic),
             "F" => Some(LengthenMode::Delta),
             "Y" => Some(LengthenMode::Percent),
@@ -339,7 +339,7 @@ impl Tool for Lengthen {
         }
         // An arc's included angle after Fark or Toplam: `<45` in the project's angle unit.
         if let Some(ask @ (LengthenMode::Delta | LengthenMode::Total)) = self.ask
-            && let Some(rest) = js_trim(text).strip_prefix('<')
+            && let Some(rest) = trim_white(text).strip_prefix('<')
             && let Some(n) = parse_number(rest)
         {
             let a = cx.format().angle_from_typed(n);

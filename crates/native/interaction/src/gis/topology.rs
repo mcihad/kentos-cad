@@ -480,7 +480,7 @@ impl Tool for Topology {
     fn pointer_down(&mut self, _p: &crate::Pointer, _cx: &mut Context<'_>) {}
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = crate::prompt::upper_tr(crate::js_trim(text));
+        let key = crate::prompt::upper_tr(crate::trim_white(text));
         if !self.typing {
             if toggle(&mut cx.memory.topology_works, &key) {
                 self.refresh(cx);

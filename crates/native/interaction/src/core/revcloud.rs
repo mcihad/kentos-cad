@@ -29,7 +29,7 @@ use kentos_commands::{CommandResult, Entity, RevcloudCreate, RevcloudFrame, Revi
 use kentos_geometry_core::geom::arc::DEFAULT_STEP;
 use kentos_geometry_core::geom::bulge::bulge_path_outline;
 use kentos_geometry_core::geometry::dist;
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::{ExecutionContext, revisions, shapes};
 
 use crate::Vec2;
@@ -427,7 +427,7 @@ impl Tool for RevCloud {
         if let Some(key) = self.asking.take() {
             return self.configure(key, text, cx);
         }
-        let done = if self.option(&upper_tr(js_trim(text)), cx) {
+        let done = if self.option(&upper_tr(trim_white(text)), cx) {
             true
         } else if let (true, Some(n)) = (self.ask_arc, parse_number(text)) {
             if n > 0.0 {
@@ -484,7 +484,7 @@ impl Tool for RevCloud {
         if self.mark.is_none() {
             return false;
         }
-        let text = js_trim(value);
+        let text = trim_white(value);
         match key {
             "R" => {
                 if text.is_empty()

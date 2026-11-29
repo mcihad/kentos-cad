@@ -29,7 +29,7 @@ use kentos_commands::{RectangleCorners, RectangleCreate, RectangleFrame};
 use kentos_geometry_core::geom::shapes::rect_side_for_area;
 use kentos_geometry_core::geometry::{dist, signed_area};
 use kentos_geometry_core::tools::drawing::direction_angle;
-use kentos_geometry_core::tools::point_text::{is_js_space, js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{is_white, parse_number, trim_white};
 use kentos_native_application::{ExecutionContext, shapes};
 use kentos_num::PI;
 
@@ -264,12 +264,12 @@ impl Rectangle {
 /// `uzunluk,genişlik`: two unsigned decimals with a comma, a semicolon or a
 /// space between (the web's `/^(\d+(?:\.\d+)?)\s*[,; ]\s*(\d+(?:\.\d+)?)$/`).
 fn size_text(text: &str) -> Option<(f64, f64)> {
-    let t = js_trim(text);
+    let t = trim_white(text);
     let (length, rest) = unsigned(t)?;
-    let space = rest.len() - rest.trim_start_matches(is_js_space).len();
+    let space = rest.len() - rest.trim_start_matches(is_white).len();
     let (gap, after) = rest.split_at(space);
     let after = match after.strip_prefix([',', ';']) {
-        Some(after) => after.trim_start_matches(is_js_space),
+        Some(after) => after.trim_start_matches(is_white),
         // A space is a separator of its own; other white space is not.
         None if gap.contains(' ') => after,
         None => return None,
@@ -445,7 +445,7 @@ impl Rectangle {
     /// Typed text by stage (the web's `input`): an option, the corner size,
     /// the rotation, the size, or a point.
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        if self.option(&upper_tr(js_trim(text))) {
+        if self.option(&upper_tr(trim_white(text))) {
             return true;
         }
         let n = parse_number(text);

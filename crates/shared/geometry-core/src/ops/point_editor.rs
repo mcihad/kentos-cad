@@ -13,7 +13,7 @@ use crate::op;
 use crate::ops::elevation::{Elevated, ON};
 use crate::text::edit::search;
 use crate::text::natural::natural_cmp;
-use crate::tools::point_text::js_trim;
+use crate::tools::point_text::trim_white;
 use crate::vec2::Vec2;
 use kentos_num::hypot;
 
@@ -62,7 +62,7 @@ crate::json_struct!(TableQuery {
 
 /// A text value as the table compares it: trimmed, none when empty.
 fn value(v: &Option<String>) -> Option<&str> {
-    v.as_deref().map(js_trim).filter(|v| !v.is_empty())
+    v.as_deref().map(trim_white).filter(|v| !v.is_empty())
 }
 
 /// Two values of a column: both there, by `cmp` (reversed when descending);
@@ -97,7 +97,7 @@ fn numbers(a: &f64, b: &f64) -> Ordering {
 /// column the table does not have is the drawing's order. Equal values keep
 /// the drawing's order.
 pub fn point_table(rows: &[TableRow], query: &TableQuery) -> Vec<u32> {
-    let wanted = js_trim(&query.search);
+    let wanted = trim_white(&query.search);
     let mut out: Vec<u32> = (0..rows.len())
         .filter(|&i| {
             let r = &rows[i];

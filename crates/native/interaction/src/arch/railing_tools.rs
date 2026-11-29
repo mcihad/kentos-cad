@@ -16,7 +16,7 @@ use kentos_commands::{
     Entity, MAX_RAILING_GAP, MAX_RAILING_HEIGHT, MAX_RAILING_OFFSET, MAX_RAILING_WIDTH, NewRailing,
     RAILING_GAP, RAILING_HEIGHT, RAILING_WIDTH, RailingInfill, RailingsCreate,
 };
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, railings_create};
 
 use crate::Vec2;
@@ -327,7 +327,7 @@ impl RailingTool {
             "E" => length(MAX_RAILING_WIDTH).map(|v| self.width = v).is_some(),
             "A" => length(MAX_RAILING_GAP).map(|v| self.gap = v).is_some(),
             "F" => {
-                let t = js_trim(value);
+                let t = trim_white(value);
                 let v = if t.is_empty() {
                     Some(0.0)
                 } else {
@@ -494,7 +494,7 @@ impl Tool for RailingTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;

@@ -7,7 +7,7 @@ use std::fmt;
 
 use kentos_domain::Document as Model;
 use kentos_geometry_core::ops::fit::{self as solver, Derived, FitError};
-use kentos_interaction::{Format, fixed, js_trim};
+use kentos_interaction::{Format, fixed, trim_white};
 use kentos_processing::text::js_number;
 
 use super::{Form, Kind, Method, NAME, Scope, TITLE, USE, pair_of, rubber};
@@ -81,7 +81,7 @@ impl Form {
         lines.push((Line::Info, parameters(fit, format)));
         if let (Some(worst), Some(_)) = (self.worst(), fit.m0) {
             let r = self.pair_rows[worst];
-            let name = js_trim(&self.rows[r][NAME]);
+            let name = trim_white(&self.rows[r][NAME]);
             let who = if name.is_empty() {
                 format!("{}. satır", r + 1)
             } else {

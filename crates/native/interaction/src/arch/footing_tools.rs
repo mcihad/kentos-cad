@@ -13,7 +13,7 @@ use kentos_commands::{BeamRole, BeamsCreate, Entity, NewBeam, WallJustify};
 use kentos_domain::Slot;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::arch::column_center;
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, beams_create};
 
@@ -322,11 +322,11 @@ impl FootingTool {
             "Y" => length(cx).map(|v| self.height = v).is_some(),
             // Any height: under the floor negative.
             "A" => cx
-                .typed_length(js_trim(value))
+                .typed_length(trim_white(value))
                 .filter(|v| v.is_finite())
                 .map(|v| self.base = v)
                 .is_some(),
-            "D" if self.is_pad() => match parse_number(js_trim(value).trim_end_matches('°'))
+            "D" if self.is_pad() => match parse_number(trim_white(value).trim_end_matches('°'))
                 .filter(|v| v.is_finite())
             {
                 Some(d) => {
@@ -336,7 +336,7 @@ impl FootingTool {
                 None => false,
             },
             "N" => {
-                let t = js_trim(value);
+                let t = trim_white(value);
                 self.tag = (!t.is_empty() && upper_tr(t) != "YOK").then(|| t.to_owned());
                 true
             }
@@ -485,7 +485,7 @@ impl Tool for FootingTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;

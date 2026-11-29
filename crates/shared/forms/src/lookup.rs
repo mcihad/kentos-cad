@@ -19,7 +19,7 @@ use std::sync::Arc;
 
 use kentos_contracts::{
     FieldChoice, FormLookup, FormPreviewValue, LOOKUP_UID, LayerField, LayerFieldKind,
-    LookupDuplicates, LookupRelation, compare_decimals, display_value, js_trim,
+    LookupDuplicates, LookupRelation, compare_decimals, display_value, trim_white,
 };
 use kentos_expression::js::text::fold_turkish;
 use kentos_expression::{Unit, Variable, compile_with};
@@ -62,7 +62,7 @@ pub(crate) fn code_of<'a>(
     match by {
         Some(name) => attrs
             .get(name)
-            .map(|v| js_trim(v))
+            .map(|v| trim_white(v))
             .filter(|v| !v.is_empty()),
         None => uid,
     }
@@ -218,7 +218,7 @@ impl List {
             .map(|l| {
                 attrs
                     .get(&l.name)
-                    .map(|v| js_trim(v))
+                    .map(|v| trim_white(v))
                     .filter(|v| !v.is_empty())
             })
             .collect();
@@ -289,7 +289,7 @@ impl List {
         let empty: Vec<&Link> = self
             .chain
             .iter()
-            .filter(|l| attrs.get(&l.name).is_none_or(|v| js_trim(v).is_empty()))
+            .filter(|l| attrs.get(&l.name).is_none_or(|v| trim_white(v).is_empty()))
             .collect();
         if !empty.is_empty() {
             return Err(PickMiss::ChainEmpty(named(&empty)));
@@ -299,7 +299,7 @@ impl List {
             .iter()
             .zip(&rule.matched)
             .filter(|(l, name)| {
-                let wanted = attrs.get(&l.name).map_or("", |v| js_trim(v));
+                let wanted = attrs.get(&l.name).map_or("", |v| trim_white(v));
                 !value(uid, values, name.as_deref(), false).is_some_and(|k| same(l, k, wanted))
             })
             .map(|(l, _)| l)
@@ -372,7 +372,7 @@ impl List {
 
     /// The code a typed text names: the text, or the code of the one value labelled so.
     pub(crate) fn code_of<'a>(&'a self, text: &'a str) -> &'a str {
-        let t = js_trim(text);
+        let t = trim_white(text);
         if self.rows.iter().any(|r| r.code == t) {
             return t;
         }
@@ -493,7 +493,7 @@ fn same(link: &Link, k: &str, w: &str) -> bool {
 
 /// A text folded: trimmed, Turkish letters folded, lower case.
 fn folded(text: &str) -> String {
-    fold_turkish(js_trim(text)).to_lowercase()
+    fold_turkish(trim_white(text)).to_lowercase()
 }
 
 /// Whether the list's object `place` stands in `relation` to the record's geometry.
@@ -537,7 +537,7 @@ fn value<'a>(uid: &'a str, attrs: &'a Attrs, name: Option<&str>, by_uid: bool) -
     } else {
         attrs.get(name?).map_or("", String::as_str)
     };
-    let v = js_trim(v);
+    let v = trim_white(v);
     (!v.is_empty()).then_some(v)
 }
 
@@ -799,7 +799,7 @@ impl Related {
         // A many-to-many field holds several codes (docs/adr/0409 §1); a code has no `;`.
         self.rows
             .iter()
-            .filter(|(_, held)| held.split(';').any(|h| js_trim(h) == code))
+            .filter(|(_, held)| held.split(';').any(|h| trim_white(h) == code))
             .map(|(own, _)| own.clone())
             .collect()
     }

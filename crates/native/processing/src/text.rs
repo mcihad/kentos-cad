@@ -1,18 +1,8 @@
-//! Text rules the web's processing code gets from JavaScript and
-//! `core/text.ts`: Turkish folding for search and layer ids, Turkish lower
-//! case for sentences, JavaScript's `trim`, string length in UTF-16 units and
-//! numbers written as `String(n)` writes them.
+//! The processing tools' text rules: Turkish folding for search and layer ids, Turkish lower case for sentences, the
+//! white space a value is trimmed of (the numeric base's one set), string length in UTF-16 units and numbers written
+//! as `String(n)` writes them.
 
-/// JavaScript's white space and line terminators (`String.prototype.trim`):
-/// Unicode's white space without NEL, with the byte order mark.
-fn js_space(c: char) -> bool {
-    (c.is_whitespace() && c != '\u{85}') || c == '\u{FEFF}'
-}
-
-/// `s.trim()` as JavaScript trims.
-pub fn js_trim(s: &str) -> &str {
-    s.trim_matches(js_space)
-}
+pub use kentos_num::text::{is_white, trim_white};
 
 /// `s.length`: UTF-16 code units.
 pub fn utf16_len(s: &str) -> usize {
@@ -60,7 +50,7 @@ pub fn tr_lower(s: &str) -> String {
 /// `foldTurkish`: trimmed, upper case in Turkish, the Turkish letters folded
 /// to ASCII ("köşe" and "KOSE" match).
 pub fn fold_turkish(s: &str) -> String {
-    tr_upper(js_trim(s))
+    tr_upper(trim_white(s))
         .chars()
         .map(|c| match c {
             'Ç' => 'C',
@@ -87,8 +77,8 @@ mod tests {
             "tümü (görünen katmanlar)"
         );
         assert_eq!(tr_lower("KAPALI ALAN"), "kapalı alan");
-        assert_eq!(js_trim("\u{FEFF} a \u{A0}"), "a");
-        assert_eq!(js_trim("\u{85}a"), "\u{85}a");
+        assert_eq!(trim_white("\u{FEFF} a \u{A0}"), "a");
+        assert_eq!(trim_white("\u{85}a"), "\u{85}a");
         assert_eq!(utf16_len("köşe"), 4);
         assert_eq!(js_number(0.1), "0.1");
         assert_eq!(js_number(30.0), "30");

@@ -14,7 +14,7 @@ use kentos_commands::{
     PointBinding, SubPlace, SubRef,
 };
 use kentos_domain::Document;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, dimensions_reassociate};
 
 use crate::Vec2;
@@ -307,7 +307,7 @@ impl Tool for DimensionReassociate {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        if self.picking.is_some() && upper_tr(js_trim(text)) == "S" {
+        if self.picking.is_some() && upper_tr(trim_white(text)) == "S" {
             self.give(Some(None), cx);
             return true;
         }

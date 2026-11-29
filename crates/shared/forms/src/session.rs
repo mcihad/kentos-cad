@@ -15,7 +15,7 @@ use std::sync::Arc;
 
 use kentos_contracts::{
     AttachmentAccept, FieldChoice, FormBody, FormField, FormIssue, FormItem, FormItemState,
-    FormSeverity, FormWidget, LayerField, check_value, js_trim,
+    FormSeverity, FormWidget, LayerField, check_value, trim_white,
 };
 use kentos_expression::js::text::fold_turkish;
 
@@ -331,7 +331,7 @@ impl Prepared {
         Some(
             attrs
                 .get(&self.fields[*at].name)
-                .map(|v| js_trim(v).to_owned())
+                .map(|v| trim_white(v).to_owned())
                 .filter(|v| !v.is_empty())
                 .unwrap_or_else(|| w.initial.clone()),
         )
@@ -561,7 +561,7 @@ impl Prepared {
                 let name = &self.fields[b.index].name;
                 state.preview = attrs
                     .get(name)
-                    .map(|v| js_trim(v))
+                    .map(|v| trim_white(v))
                     .filter(|v| !v.is_empty())
                     .and_then(|v| list.preview(v));
             }
@@ -630,7 +630,7 @@ impl Prepared {
             if field.holds_many() {
                 field.codes_of(v).into_iter().map(str::to_owned).collect()
             } else {
-                vec![js_trim(v).to_owned()]
+                vec![trim_white(v).to_owned()]
             }
         });
         let listed: Vec<(String, Option<&Expr>)> = match &b.choices {
@@ -703,13 +703,13 @@ impl Prepared {
             if field.multiple {
                 continue;
             }
-            let now = attrs.get(&field.name).map_or("", |v| js_trim(v));
+            let now = attrs.get(&field.name).map_or("", |v| trim_white(v));
             if now.is_empty() {
                 continue;
             }
             let was = before
                 .and_then(|a| a.get(&field.name))
-                .map_or("", |v| js_trim(v));
+                .map_or("", |v| trim_white(v));
             let mut copied = out.clone();
             list.copy_into(&mut copied, now, self.today.as_deref());
             // A value kept whose copies already stand is left alone: a copy is not a live view.
@@ -1572,7 +1572,7 @@ fn calc_order(items: &[Node], fields: &[LayerField]) -> Option<Vec<usize>> {
 
 /// Whether the record has no value in `name`.
 fn is_empty(attrs: &Attrs, name: &str) -> bool {
-    attrs.get(name).is_none_or(|v| js_trim(v).is_empty())
+    attrs.get(name).is_none_or(|v| trim_white(v).is_empty())
 }
 
 /// The field's value checked without its own `required`: the form asks for it only while it is shown.

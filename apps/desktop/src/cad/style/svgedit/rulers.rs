@@ -216,7 +216,7 @@ impl SvgEditor {
         };
         let read = |t: &str| {
             let v = kentos_native_style::classify::js_number(&t.replacen(',', ".", 1));
-            (!kentos_processing::text::js_trim(t).is_empty() && v.is_finite()).then_some(v)
+            (!kentos_processing::text::trim_white(t).is_empty() && v.is_finite()).then_some(v)
         };
         let (Some(x), Some(y), Some(a)) = (read(&pop.x), read(&pop.y), read(&pop.angle)) else {
             self.warn("Kılavuz için sayı yazın (ondalık ayırıcı nokta).");

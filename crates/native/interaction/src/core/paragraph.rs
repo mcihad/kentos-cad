@@ -18,7 +18,7 @@ use kentos_commands::{
     TextScript,
 };
 use kentos_geometry_core::text::paragraph::{Run, Script, corner_box, retext};
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 
 use crate::Vec2;
 use crate::format::{Format, fixed, js_number};
@@ -276,7 +276,7 @@ impl Tool for ParagraphText {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let t = js_trim(text);
+        let t = trim_white(text);
         let done = if self.option(&upper_tr(t), cx) {
             true
         } else if self.stage == Stage::Style {

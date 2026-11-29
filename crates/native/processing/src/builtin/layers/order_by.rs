@@ -10,7 +10,7 @@ use serde_json::json;
 
 use super::{copy_of, input_param, output_param};
 use crate::expression::evaluate_in;
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{
     ChangeSet, EnumOption, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved, Returns,
     RunContext, RunResult, ScopeKind, Target, Tool,
@@ -127,7 +127,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         v.text("direction") == "desc",
         v.text("nulls") == "first",
     );
-    let field = js_trim(v.text("orderField")).to_owned();
+    let field = trim_white(v.text("orderField")).to_owned();
     let out = v.layer("output");
     let add: Vec<_> = at
         .iter()

@@ -166,7 +166,7 @@ fn run_create(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedba
     let mut pieces = Vec::new();
     let mut owner: Vec<&Entity> = Vec::new();
     for e in objects.iter().copied() {
-        let id = crate::text::js_trim(&cell(e, id_field)).to_owned();
+        let id = crate::text::trim_white(&cell(e, id_field)).to_owned();
         let value = (method == Method::OneField)
             .then(|| read_measure(&cell(e, v.text("lengthField"))))
             .flatten();
@@ -345,7 +345,8 @@ fn run_calibrate(
         let Entity::Point(pt) = s else {
             continue;
         };
-        let id = crate::text::js_trim(s.base().attrs.get(point_route).map_or("", String::as_str));
+        let id =
+            crate::text::trim_white(s.base().attrs.get(point_route).map_or("", String::as_str));
         if id.is_empty() {
             continue;
         }

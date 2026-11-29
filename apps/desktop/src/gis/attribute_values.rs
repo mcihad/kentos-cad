@@ -17,7 +17,7 @@ use std::collections::BTreeMap;
 use iced::widget::{Column, Id, text, text_editor};
 use iced::{Element, Task};
 use kentos_commands::BlockId;
-use kentos_interaction::js_trim;
+use kentos_interaction::trim_white;
 use kentos_ui::widget::Dialog as Frame;
 
 use crate::app::{App, Dialog, Message};
@@ -95,8 +95,9 @@ impl Window {
             .iter()
             .filter_map(|f| {
                 let value = f.value();
-                let v = js_trim(&value);
-                (!v.is_empty() && v != js_trim(&f.default)).then(|| (f.tag.clone(), v.to_owned()))
+                let v = trim_white(&value);
+                (!v.is_empty() && v != trim_white(&f.default))
+                    .then(|| (f.tag.clone(), v.to_owned()))
             })
             .collect()
     }
@@ -108,7 +109,7 @@ impl Window {
             .find(|f| {
                 f.again
                     .as_deref()
-                    .is_some_and(|a| js_trim(a) != js_trim(&f.text))
+                    .is_some_and(|a| trim_white(a) != trim_white(&f.text))
             })
             .map(|f| f.label.as_str())
     }
@@ -129,7 +130,7 @@ impl App {
                 let label = a
                     .prompt
                     .as_deref()
-                    .map(js_trim)
+                    .map(trim_white)
                     .filter(|p| !p.is_empty())
                     .unwrap_or(&a.tag)
                     .to_owned();

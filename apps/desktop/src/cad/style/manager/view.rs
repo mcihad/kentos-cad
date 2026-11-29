@@ -181,7 +181,7 @@ impl App {
     fn style_manager_list<'a>(&'a self, m: &'a Manager) -> Element<'a, Message> {
         let lib = &self.styles.library;
         let listed = m.listed(lib);
-        let query = kentos_processing::text::js_trim(&m.query);
+        let query = kentos_processing::text::trim_white(&m.query);
         let searching = !query.is_empty();
         let where_ = if searching {
             format!("“{query}” araması")

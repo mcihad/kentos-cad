@@ -17,12 +17,12 @@ use kentos_native_application::{ExecutionContext, annotations_scales};
 use crate::Vec2;
 use crate::edge;
 use crate::format::Format;
-use crate::js_trim;
 use crate::log::Level;
 use crate::points::wire;
 use crate::prompt::Prompt;
 use crate::properties::said;
 use crate::tool::{Context, Cursor, Flow, OptionChoice, Pointer, Preview, Stroke, Tag, Tool};
+use crate::trim_white;
 
 /// Ölçekteki yeri's id: its command is `tool.annotativePlace`.
 pub const PLACE_ID: &str = "annotativePlace";
@@ -371,7 +371,7 @@ impl Tool for AnnotativePlace {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let text = js_trim(text);
+        let text = trim_white(text);
         if self.target.is_some() && (text.eq_ignore_ascii_case("ö") || text == "Ö") {
             let others = self.others();
             if let Some((_, _, scale)) = self.target.as_mut() {
@@ -417,7 +417,7 @@ impl Tool for AnnotativePlace {
         let Some(s) = self
             .others()
             .into_iter()
-            .find(|s| ratio(*s) == js_trim(typed))
+            .find(|s| ratio(*s) == trim_white(typed))
         else {
             return false;
         };

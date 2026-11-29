@@ -894,7 +894,13 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
     kuralı; 201 kullanım, davranış aynı; `style`'daki ikinci kopya kalktı). Kalan: değer yuvarlayan yerlerin (döküm
     ADR 9403 §6: 46'sı ondalık basamağa yuvarlıyor) yarımı sıfırdan uzağa yuvarlayan kurala tek tek geçişi; her biri
     eksi yarımlarda sonucu değiştirir, kendi commit'i ve durumlarıyla.
-  - [ ] Metin: tek `trim`, tek katı sayı okuyucu, sayı yazımı (BK-50 ile).
+  - [x] Tek boşluk kümesi (29 Kasım 2026): `kentos_num::text::{is_white, trim_white}` (ECMAScript'in WhiteSpace ve
+    LineTerminator'ı: Unicode boşlukları, NEL yok, BOM var; açık yazılı, standart kitaplığın Unicode sürümüyle
+    oynamaz). Dört `js_trim` ve dört boşluk yüklemi (işlem araçları, sözleşmelerin alan okuyucusu, grafik verisi,
+    nokta girdisi, istatistik) kalktı; 237 dosyada ad `trim_white`/`is_white`. Sınama bütün Unicode karakterlerini
+    Rust'ın `is_whitespace`'iyle karşılaştırır. Bekçinin `js_` sayısı 1 265 → 489.
+  - [ ] Metin: tek katı sayı okuyucu (`parse_number` dört tanım, 93 kullanım), `js_number` (sekiz tanım, 177
+    kullanım: `String(n)`'in yazımı) kuralının adıyla; sayı yazımı BK-50 ile.
   - [x] Aşkın işlevler (sahibin kararı 28 Kasım 2026: `pxfm`): `kentos-num` 21 işlevi doğru yuvarlanmış verir;
     `pow` ve `atan2`'nin özel değerleri ve tam orta noktaya düşen kuvvetler temelin kendi kodudur (kitaplık
     standarttan sapıyordu); başvuru `fixtures/numeric/v1/elementary.json` (8 176 durum, bit bit). `jsmath`'in dışa

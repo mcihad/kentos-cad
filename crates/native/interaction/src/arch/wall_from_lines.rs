@@ -12,7 +12,7 @@ use kentos_commands::{
     CommandResult, WallJustify, WallRectangleReference, WallsFromLines, WallsFromMode,
 };
 use kentos_geometry_core::geom::affine::Affine;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, walls_from_lines};
 
 use crate::Vec2;
@@ -317,7 +317,7 @@ impl Stages for WallFromLines {
     }
 
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;

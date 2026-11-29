@@ -31,7 +31,7 @@ use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::intersect::line_line;
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::tools::construct::{bearing_bearing, distance_distance};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_num::{TAU, atan2, cos, sin};
 
 use crate::Vec2;
@@ -546,7 +546,7 @@ impl IntersectPoint {
     /// Typed text: a method letter, a value or a point.
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         if self.fresh() {
-            match upper_tr(js_trim(text)).as_str() {
+            match upper_tr(trim_white(text)).as_str() {
                 "U" => return self.switch_to(Method::Distances),
                 "D" => return self.switch_to(Method::Bearings),
                 "L" => return self.switch_to(Method::Lines),

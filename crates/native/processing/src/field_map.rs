@@ -7,7 +7,7 @@
 
 use serde_json::{Value, json};
 
-use crate::text::{js_trim, utf16_len};
+use crate::text::{trim_white, utf16_len};
 
 pub const TARGET: &str = "Hedef alan";
 pub const SOURCE: &str = "Kaynak alan";
@@ -118,8 +118,8 @@ pub fn view(
     let rows = map
         .iter()
         .map(|r| {
-            let target = js_trim(&r.target);
-            let source = js_trim(&r.source);
+            let target = trim_white(&r.target);
+            let source = trim_white(&r.source);
             let problem = if target.is_empty() {
                 Some(EMPTY_TARGET.to_owned())
             } else if seen.contains(&target) {
@@ -192,12 +192,12 @@ pub fn filled(map: &[MapRow], columns: &[String], key: &str) -> Vec<MapRow> {
     let mut out = map.to_vec();
     let mut taken: Vec<String> = map
         .iter()
-        .flat_map(|r| [js_trim(&r.target), js_trim(&r.source)])
+        .flat_map(|r| [trim_white(&r.target), trim_white(&r.source)])
         .map(str::to_owned)
         .collect();
-    let key = js_trim(key);
+    let key = trim_white(key);
     for c in columns {
-        let name = js_trim(c);
+        let name = trim_white(c);
         if name.is_empty() || name == key || taken.iter().any(|t| t == name) {
             continue;
         }
@@ -213,7 +213,7 @@ pub fn filled(map: &[MapRow], columns: &[String], key: &str) -> Vec<MapRow> {
 pub fn problem(name: &str, map: &[MapRow]) -> Option<String> {
     let mut seen: Vec<&str> = Vec::new();
     for (i, r) in map.iter().enumerate() {
-        let target = js_trim(&r.target);
+        let target = trim_white(&r.target);
         if target.is_empty() {
             return Some(format!("{name}: {}. satırın hedef alanı boş.", i + 1));
         }
@@ -221,7 +221,7 @@ pub fn problem(name: &str, map: &[MapRow]) -> Option<String> {
             return Some(format!("{name}: “{target}” iki satırda hedef."));
         }
         seen.push(target);
-        for f in [target, js_trim(&r.source)] {
+        for f in [target, trim_white(&r.source)] {
             if utf16_len(f) > 64 {
                 return Some(format!("{name}: alan adı en çok 64 karakter olabilir."));
             }

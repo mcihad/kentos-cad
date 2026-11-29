@@ -14,7 +14,7 @@ use serde_json::json;
 
 use super::super::geometry::{layer_param, new_object};
 use super::{Rows, column, read_rows, reason, source_params, unit_param};
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{
     ChangeSet, EnumOption, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved,
     RunContext, RunResult, Target, Tool,
@@ -37,7 +37,7 @@ fn run(
 ) -> RunResult {
     let columns: Vec<String> = names
         .iter()
-        .map(|n| js_trim(v.text(n)).to_owned())
+        .map(|n| trim_white(v.text(n)).to_owned())
         .collect();
     let rows: Rows = match read_rows(v, &columns) {
         Ok(rows) => rows,
@@ -328,7 +328,7 @@ fn run_points(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedbac
     };
     let names: Vec<String> = ["east", "north", "elevation", "name"]
         .iter()
-        .map(|n| js_trim(v.text(n)).to_owned())
+        .map(|n| trim_white(v.text(n)).to_owned())
         .collect();
     let rows: Rows = match read_rows(v, &names) {
         Ok(rows) => rows,
@@ -346,7 +346,7 @@ fn run_points(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedbac
             Ok((p, z)) => {
                 let mut attrs = rows.attrs[i].clone();
                 let name = &rows.cells[i][3];
-                if !names[3].is_empty() && !js_trim(name).is_empty() {
+                if !names[3].is_empty() && !trim_white(name).is_empty() {
                     attrs.insert("Ad".into(), name.clone());
                 }
                 add.extend(new_object(Shape::Point { p, z, parts: None }, layer, attrs));

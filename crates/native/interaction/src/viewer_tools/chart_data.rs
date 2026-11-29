@@ -12,7 +12,7 @@
 use std::collections::BTreeMap;
 
 use kentos_commands::{
-    Entity, LayerField, LayerFieldKind, check_value, display_value, infer_field, js_trim,
+    Entity, LayerField, LayerFieldKind, check_value, display_value, infer_field, trim_white,
 };
 use kentos_geometry_core::ops::charts::data::{Cell, Column, Kind, geometry_columns};
 use kentos_geometry_core::ops::point_editor::natural_order;
@@ -40,7 +40,7 @@ pub fn kind_of(f: &LayerField) -> Kind {
 /// differs; empty; or refused as written (a blank one is empty).
 pub fn cell_of(f: &LayerField, raw: Option<&str>) -> Cell {
     match check_value(f, raw.unwrap_or_default()) {
-        Err(_) => match raw.filter(|r| !js_trim(r).is_empty()) {
+        Err(_) => match raw.filter(|r| !trim_white(r).is_empty()) {
             Some(r) => Cell::Invalid(r.to_owned()),
             None => Cell::Empty,
         },

@@ -26,7 +26,7 @@ use kentos_commands::{
 };
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::ops::offset::through_distance;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, offset};
 
@@ -399,7 +399,7 @@ impl Tool for Offset {
         if self.memory().offset_through
             && let Some(slot) = self.target
             && !matches!(
-                upper_tr(js_trim(text)).as_str(),
+                upper_tr(trim_white(text)).as_str(),
                 "Y" | "T" | "N" | "I" | "S"
             )
             && let Some(p) = cx.typed_point(text, None, None)
@@ -411,7 +411,7 @@ impl Tool for Offset {
             self.redraw(cx);
             return true;
         }
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "Y" => cx.memory.offset_approximate = !cx.memory.offset_approximate,
             "T" => self.ask_tolerance = true,
             "N" => cx.memory.offset_through = !cx.memory.offset_through,

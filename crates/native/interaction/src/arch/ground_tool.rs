@@ -6,7 +6,7 @@
 
 use kentos_commands::Entity;
 use kentos_domain::Slot;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::site_ground;
 
 use crate::Vec2;
@@ -170,7 +170,7 @@ impl Tool for GroundTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        if upper_tr(js_trim(text)) == "T" {
+        if upper_tr(trim_white(text)) == "T" {
             self.graded = !self.graded;
             let _ = cx;
             return true;

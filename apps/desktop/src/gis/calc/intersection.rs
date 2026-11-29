@@ -17,7 +17,7 @@ use kentos_commands::SurveyWork;
 use kentos_domain::Document as Model;
 use kentos_interaction::survey::Unit;
 use kentos_interaction::survey::intersection::{forward_intersection, resection};
-use kentos_interaction::{Format, Vec2, js_trim};
+use kentos_interaction::{Format, Vec2, trim_white};
 use kentos_ui::label;
 use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::Dialog;
@@ -132,7 +132,7 @@ impl Form {
         if beta.is_none() {
             errors.push("β açısını yazın.".to_owned());
         }
-        let name = match js_trim(&self.name) {
+        let name = match trim_white(&self.name) {
             "" => "P".to_owned(),
             name => name.to_owned(),
         };

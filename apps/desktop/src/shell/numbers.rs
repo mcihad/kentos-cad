@@ -2,12 +2,12 @@
 //! its first comma a decimal point, a small angle with its fine unit and a small length in millimetres. The core's:
 //! CBS's calculators and Harita's windows both use them (docs/adr/9199 §4.3).
 
-use kentos_interaction::{Format, fixed, js_trim};
+use kentos_interaction::{Format, fixed, trim_white};
 
 /// A number as typed (the web's `readNumber`): the first comma is a decimal
 /// point; empty is none; anything else not a number is NaN.
 pub fn read_number(text: &str) -> Option<f64> {
-    let t = js_trim(text).replacen(',', ".", 1);
+    let t = trim_white(text).replacen(',', ".", 1);
     if t.is_empty() {
         return None;
     }

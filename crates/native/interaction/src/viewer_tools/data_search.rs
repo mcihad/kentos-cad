@@ -11,7 +11,7 @@ use kentos_commands::{BlockId, Entity};
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::ops::data_search::Record;
 use kentos_geometry_core::ops::point_editor::natural_order;
-use kentos_geometry_core::tools::point_text::{PointText, js_trim, parse_point_text};
+use kentos_geometry_core::tools::point_text::{PointText, parse_point_text, trim_white};
 
 use crate::Vec2;
 
@@ -59,7 +59,7 @@ pub fn kind_name(e: &Entity) -> &'static str {
 }
 
 fn blank(v: &Option<String>) -> bool {
-    v.as_deref().is_none_or(|v| js_trim(v).is_empty())
+    v.as_deref().is_none_or(|v| trim_white(v).is_empty())
 }
 
 /// The record of an object: its kind's name, its layer's path, its label as it
@@ -102,7 +102,7 @@ pub fn record_of(
     if blank(&label)
         && blank(&text)
         && blank(&block)
-        && attrs.iter().all(|[_, v]| js_trim(v).is_empty())
+        && attrs.iter().all(|[_, v]| trim_white(v).is_empty())
     {
         return None;
     }
@@ -172,7 +172,7 @@ pub fn attribute_names(records: &[Record]) -> Vec<String> {
     let mut names = Vec::new();
     for r in records {
         for [name, value] in &r.attrs {
-            if !js_trim(value).is_empty() && seen.insert(name.as_str()) {
+            if !trim_white(value).is_empty() && seen.insert(name.as_str()) {
                 names.push(name.clone());
             }
         }

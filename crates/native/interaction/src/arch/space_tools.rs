@@ -14,7 +14,7 @@ use kentos_commands::{
 use kentos_domain::Slot;
 use kentos_geometry_core::geometry::point_in_rings;
 use kentos_geometry_core::text::edit::increment;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, spaces, spaces_create, spaces_edit};
 
@@ -432,13 +432,13 @@ impl Tool for SpaceTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;
                 return true;
             }
-            let value = js_trim(text);
+            let value = trim_white(text);
             let value = (!value.is_empty()).then(|| value.to_owned());
             match ask {
                 Ask::Number => self.number = value,

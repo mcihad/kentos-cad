@@ -14,7 +14,7 @@ use kentos_commands::{
     ColumnAnchor, ColumnShape, CommandResult, DEFAULT_GRID_EXTENSION, Entity, GridBubbles,
     GridSystem, GridsCreate, RadialGridSystem, SystemColumns,
 };
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::{ExecutionContext, grids_create};
 
 use crate::Vec2;
@@ -422,7 +422,7 @@ impl GridSystemTool {
     }
 
     fn apply(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
-        let words = upper_tr(js_trim(value));
+        let words = upper_tr(trim_white(value));
         match key {
             "F" if matches!(value, "orthogonal" | "radial") => {
                 self.radial = value == "radial";
@@ -433,7 +433,7 @@ impl GridSystemTool {
                 let turns = if words.is_empty() || words.starts_with("TEK") {
                     Some(Vec::new())
                 } else {
-                    spacings(value, |t| parse_number(js_trim(t).trim_end_matches('°')))
+                    spacings(value, |t| parse_number(trim_white(t).trim_end_matches('°')))
                         .map(|d| d.into_iter().map(f64::to_radians).collect::<Vec<_>>())
                 };
                 match turns.filter(|t| {
@@ -544,8 +544,8 @@ impl GridSystemTool {
                 }
                 true
             }
-            "A" | "B" if !js_trim(value).is_empty() => {
-                let label = js_trim(value).to_owned();
+            "A" | "B" if !trim_white(value).is_empty() => {
+                let label = trim_white(value).to_owned();
                 if key == "A" {
                     self.x_start = label;
                 } else {
@@ -563,7 +563,7 @@ impl GridSystemTool {
                 }
                 None => false,
             },
-            "D" => match parse_number(js_trim(value).trim_end_matches('°'))
+            "D" => match parse_number(trim_white(value).trim_end_matches('°'))
                 .filter(|v| v.is_finite())
             {
                 Some(deg) => {
@@ -614,7 +614,7 @@ impl GridSystemTool {
                 None => false,
             },
             "S" => {
-                self.tag = js_trim(value).to_owned();
+                self.tag = trim_white(value).to_owned();
                 true
             }
             _ => false,
@@ -753,7 +753,7 @@ impl Tool for GridSystemTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;

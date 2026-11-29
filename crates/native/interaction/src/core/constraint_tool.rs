@@ -21,7 +21,7 @@ use crate::log::Level;
 use crate::points;
 use crate::prompt::{Prompt, upper_tr};
 use crate::tool::{Context, Cursor, Flow, Label, Pointer, Preview, Stroke, Tag, Tone, Tool};
-use crate::{Vec2, js_trim};
+use crate::{Vec2, trim_white};
 
 /// The tool's id: its command is `tool.constraint`.
 pub const ID: &str = "constraint";
@@ -798,7 +798,7 @@ impl Tool for ConstraintTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let word = upper_tr(js_trim(text));
+        let word = upper_tr(trim_white(text));
         if self.asking {
             if word == "B" {
                 self.reference = !self.reference;
@@ -807,7 +807,7 @@ impl Tool for ConstraintTool {
             if word.is_empty() {
                 return false;
             }
-            self.write(Some(js_trim(text).to_string()), cx);
+            self.write(Some(trim_white(text).to_string()), cx);
             return true;
         }
         if let Some((k, ..)) = KINDS.iter().find(|(_, _, letters)| *letters == word) {

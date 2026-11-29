@@ -12,7 +12,7 @@ pub(crate) fn named_point_at(doc: &kentos_domain::Document, name: &str) -> Resul
         .entities()
         .filter_map(|e| match e {
             kentos_commands::Entity::Point(q)
-                if q.base.label.as_deref().map(crate::js_trim) == Some(name) =>
+                if q.base.label.as_deref().map(crate::trim_white) == Some(name) =>
             {
                 Some(Vec2::new(q.p.x, q.p.y))
             }

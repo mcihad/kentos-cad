@@ -29,7 +29,7 @@
 
 use kentos_commands::{ShapeElevation, ShapeWork};
 use kentos_domain::Slot;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 use crate::Vec2;
 use crate::edge;
@@ -226,7 +226,7 @@ impl Stages for SetElevation {
     /// While picking: A turns Artır over, S resets what is picked; a number
     /// means nothing before the objects are chosen.
     fn picking_input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "A" => self.raise = !self.raise,
             "S" => {
                 if cx.selection.is_empty() {
@@ -265,7 +265,7 @@ impl Stages for SetElevation {
     }
 
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "A" => self.raise = !self.raise,
             "S" => self.write(Give::Clear, cx),
             _ => {

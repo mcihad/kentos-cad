@@ -1,6 +1,5 @@
-//! The grammar of typed point input, as the web reads it
-//! (`apps/web/src/tools/coordinateInput.ts`): the value field beside the
-//! cursor and the command line send the same text to a tool.
+//! The grammar of typed point input: the value field beside the cursor and the
+//! command line send the same text to a tool.
 //!
 //! ```text
 //! 486512.34,4420118.9   absolute: east, then north (CBS's Y,X, CAD's X,Y; also ; or a space)
@@ -28,6 +27,7 @@
 
 use crate::tools::point_input::{Angles, polar_point_in, relative_point, toward_point};
 use crate::vec2::Vec2;
+pub use kentos_num::text::{is_white, trim_white};
 
 /// A typed length: a number in the drawing's unit, feet and inches with
 /// their marks (docs/adr/0262 §3), held in inches, or a number with its
@@ -74,7 +74,7 @@ pub enum PointText {
 /// Reads point text; `None` when it is none of the forms. The forms are tried
 /// in the web's order: relative, polar, absolute, distance.
 pub fn parse_point_text(text: &str) -> Option<PointText> {
-    let t = js_trim(text);
+    let t = trim_white(text);
     // A semicolon separates the two coordinates, or '<' separates distance and angle:
     // commas can then unambiguously be decimal marks. Ordinary '10,20' remains X,Y.
     let localized;
@@ -142,7 +142,7 @@ pub fn point_from_text_in(
 /// A single typed number (a length, a radius, an angle): a decimal comma is
 /// taken for the point, once (the web's `parseNumber`).
 pub fn parse_number(text: &str) -> Option<f64> {
-    whole(&js_trim(text).replacen(',', ".", 1))
+    whole(&trim_white(text).replacen(',', ".", 1))
 }
 
 /// A single typed length (docs/adr/0262 §3): a number in the drawing's
@@ -151,7 +151,7 @@ pub fn parse_number(text: &str) -> Option<f64> {
 /// displayed unit separated by whitespace and decimal `in`/`ft` suffixes.
 /// This does not extend the legacy coordinate/pair grammar (`whole_len`).
 pub fn parse_length(text: &str) -> Option<Len> {
-    let t = js_trim(text);
+    let t = trim_white(text);
     if let Some((inches, "")) = crate::tools::imperial::feet_inches(t) {
         return Some(Len::Inches(inches));
     }
@@ -160,7 +160,7 @@ pub fn parse_length(text: &str) -> Option<Len> {
         return Some(value);
     }
     let (value, rest) = number(&normalized)?;
-    let unit = rest.trim_start_matches(is_js_space);
+    let unit = rest.trim_start_matches(is_white);
     match unit {
         "in" => Some(Len::Inches(value)),
         "ft" => Some(Len::Inches(value * crate::tools::imperial::INCHES_PER_FOOT)),
@@ -174,14 +174,14 @@ pub fn parse_length(text: &str) -> Option<Len> {
 /// own unit or a sum in brackets (docs/adr/0266): what a tool's two-length field (spacings, a size, two distances)
 /// reads.
 pub fn parse_length_pair(text: &str) -> Option<(Len, Len)> {
-    pair(js_trim(text))
+    pair(trim_white(text))
 }
 
 /// A single number as the point grammar writes it (`[-+]?\d+(\.\d+)?`,
 /// no decimal comma), white space round it; the angle of lock text `<45`
 /// (docs/adr/0166 §6) is read with it.
 pub fn parse_plain_number(text: &str) -> Option<f64> {
-    whole(js_trim(text))
+    whole(trim_white(text))
 }
 
 /// Whether text starts like a number or a coordinate: a digit, `.`, `@`,
@@ -189,7 +189,7 @@ pub fn parse_plain_number(text: &str) -> Option<f64> {
 /// lock, docs/adr/0166 §6; the web's `looksLikeCoordinate`) or `(` (a sum,
 /// docs/adr/0266 §2).
 pub fn looks_like_coordinate(text: &str) -> bool {
-    js_trim(text)
+    trim_white(text)
         .chars()
         .next()
         .is_some_and(|c| c.is_ascii_digit() || matches!(c, '@' | '.' | '+' | '-' | '#' | '<' | '('))
@@ -199,32 +199,8 @@ pub fn looks_like_coordinate(text: &str) -> bool {
 /// after the `#` without the spaces round it; none for any other text or an
 /// empty name (the web's `pointName`). The application finds the point.
 pub fn point_name(text: &str) -> Option<&str> {
-    let name = js_trim(js_trim(text).strip_prefix('#')?);
+    let name = trim_white(trim_white(text).strip_prefix('#')?);
     (!name.is_empty()).then_some(name)
-}
-
-/// ECMAScript's white space and line terminators: what `trim()` removes and
-/// what `\s` matches.
-pub fn is_js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\u{0009}'..='\u{000d}'
-            | ' '
-            | '\u{00a0}'
-            | '\u{1680}'
-            | '\u{2000}'..='\u{200a}'
-            | '\u{2028}'
-            | '\u{2029}'
-            | '\u{202f}'
-            | '\u{205f}'
-            | '\u{3000}'
-            | '\u{feff}'
-    )
-}
-
-/// `text.trim()`.
-pub fn js_trim(text: &str) -> &str {
-    text.trim_matches(is_js_space)
 }
 
 /// `[-+]?\d+(?:\.\d+)?` at the start of `s`, or a sum in brackets
@@ -290,7 +266,7 @@ struct Sum<'a> {
 impl Sum<'_> {
     fn blank(&mut self) {
         let rest = &self.s[self.at..];
-        self.at += rest.len() - rest.trim_start_matches(is_js_space).len();
+        self.at += rest.len() - rest.trim_start_matches(is_white).len();
     }
 
     fn peek(&mut self) -> Option<u8> {
@@ -398,7 +374,7 @@ fn pair(s: &str) -> Option<(Len, Len)> {
     let (a, rest) = length(s)?;
     let between = rest.len()
         - rest
-            .trim_start_matches(|c| is_js_space(c) || c == ',' || c == ';')
+            .trim_start_matches(|c| is_white(c) || c == ',' || c == ';')
             .len();
     let (gap, rest) = rest.split_at(between);
     let marks = gap.chars().filter(|&c| c == ',' || c == ';').count();
@@ -416,10 +392,7 @@ fn pair(s: &str) -> Option<(Len, Len)> {
 /// `^NUM\s*<\s*NUM$`.
 fn polar(s: &str) -> Option<(Len, f64)> {
     let (a, rest) = length(s)?;
-    let between = rest.len()
-        - rest
-            .trim_start_matches(|c| is_js_space(c) || c == '<')
-            .len();
+    let between = rest.len() - rest.trim_start_matches(|c| is_white(c) || c == '<').len();
     let (gap, rest) = rest.split_at(between);
     if gap.chars().filter(|&c| c == '<').count() != 1 {
         return None;

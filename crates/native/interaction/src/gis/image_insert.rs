@@ -18,7 +18,7 @@
 use kentos_commands::{CreateOperation, EntityGeometry, ImageFields, Vec2 as Point};
 use kentos_geometry_core::geom::image::Frame;
 use kentos_geometry_core::ops::image::placed;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 use crate::Vec2;
 use crate::format::Format;
@@ -177,7 +177,7 @@ impl Tool for ImageInsert {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let t = js_trim(text);
+        let t = trim_white(text);
         if self.file.is_none() {
             return false;
         }

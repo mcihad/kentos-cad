@@ -8,7 +8,7 @@ use crate::gis;
 use iced::widget::{button, container, mouse_area, row, space, text};
 use iced::{Center, Element, Fill, Length};
 use kentos_commands::Entity;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_interaction::Format;
 use kentos_ui::icon::{Icon, Tone, icon};
 use kentos_ui::label;
@@ -108,7 +108,7 @@ pub fn row_header(p: &kentos_commands::PointEntity) -> String {
         .base
         .label
         .as_deref()
-        .map(js_trim)
+        .map(trim_white)
         .filter(|n| !n.is_empty())
     {
         Some(name) => format!("Nokta {name}"),

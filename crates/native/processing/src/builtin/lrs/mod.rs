@@ -202,7 +202,7 @@ pub fn event_table(
     EventTable {
         header: header
             .iter()
-            .map(|h| crate::text::js_trim(h).to_owned())
+            .map(|h| crate::text::trim_white(h).to_owned())
             .collect(),
         rows: rows
             .into_iter()

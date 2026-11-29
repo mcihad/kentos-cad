@@ -496,7 +496,7 @@ pub(crate) fn web_number(text: &str) -> f64 {
 /// JavaScript's `parseFloat`: white space at the start skipped, the longest
 /// number at the start taken (“12abc” is 12, “12,5” is 12), none is NaN.
 pub(crate) fn js_parse_float(text: &str) -> f64 {
-    let text = kentos_interaction::js_trim(text);
+    let text = kentos_interaction::trim_white(text);
     let bytes = text.as_bytes();
     let mut end = 0;
     if matches!(bytes.first(), Some(b'+' | b'-')) {

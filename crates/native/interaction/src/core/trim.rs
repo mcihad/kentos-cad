@@ -53,7 +53,7 @@ use crate::log::Level;
 use crate::points;
 use crate::prompt::{Prompt, upper_tr};
 use crate::tool::{Context, Cursor, Flow, Pointer, Preview, Stroke, Tone, Tool};
-use crate::{Vec2, js_trim};
+use crate::{Vec2, trim_white};
 
 /// The trim tool's id: its command is `tool.trim`.
 pub const TRIM_ID: &str = "trim";
@@ -632,7 +632,7 @@ impl Tool for Boundary {
     /// boundaries' extensions on and off, R erases (Buda), C draws a fence (K goes back to clicking);
     /// while fencing or windowing, a typed point is a point of it.
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if self.fence.on {
             if key == "K" {
                 self.fence.stop();

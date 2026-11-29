@@ -14,7 +14,7 @@
 use iced::widget::tooltip::Position;
 use iced::widget::{Column, Row, button, column, container, row, scrollable, text};
 use iced::{Center, Element, Fill, Length, Right, Task, Theme};
-use kentos_interaction::{is_js_space, js_trim};
+use kentos_interaction::{is_white, trim_white};
 use kentos_ui::icon::{Icon, icon};
 use kentos_ui::label;
 use kentos_ui::style;
@@ -223,7 +223,7 @@ pub fn cells(line: &str) -> Vec<String> {
     let mut i = 0;
     while i < chars.len() {
         let c = chars[i];
-        let spaces = chars[i..].iter().take_while(|&&c| is_js_space(c)).count();
+        let spaces = chars[i..].iter().take_while(|&&c| is_white(c)).count();
         let split = if c == '\t' || c == ';' {
             1
         } else if spaces >= 2 {
@@ -238,7 +238,7 @@ pub fn cells(line: &str) -> Vec<String> {
             0
         };
         if split > 0 {
-            out.push(js_trim(&cell).to_owned());
+            out.push(trim_white(&cell).to_owned());
             cell.clear();
             i += split;
         } else {
@@ -246,7 +246,7 @@ pub fn cells(line: &str) -> Vec<String> {
             i += 1;
         }
     }
-    out.push(js_trim(&cell).to_owned());
+    out.push(trim_white(&cell).to_owned());
     out
 }
 
@@ -254,11 +254,11 @@ pub fn cells(line: &str) -> Vec<String> {
 /// down and right, adding rows (the web's `paste`); the row the paste ended
 /// in. None for a single value: it stays as the field pasted it.
 pub fn paste(table: &mut dyn Table, row: usize, col: usize, raw: &str) -> Option<usize> {
-    if !js_trim(raw).contains(['\t', ';', '\n']) {
+    if !trim_white(raw).contains(['\t', ';', '\n']) {
         return None;
     }
     let text = raw.replace('\r', "");
-    let lines = text.split('\n').filter(|l| !js_trim(l).is_empty());
+    let lines = text.split('\n').filter(|l| !trim_white(l).is_empty());
     let mut at = row;
     for (i, line) in lines.enumerate() {
         if i > 0 {

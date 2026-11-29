@@ -22,7 +22,7 @@ use crate::api::Op;
 use crate::op;
 use crate::text::edit::search;
 use crate::text::natural::natural_cmp;
-use crate::tools::point_text::js_trim;
+use crate::tools::point_text::trim_white;
 
 /// A column: how its keys are ordered (`text`, `number`, `date`, `boolean`;
 /// any other word: as text) and whether the search looks in it.
@@ -187,7 +187,7 @@ fn keys(order: &str, a: &str, b: &str) -> Ordering {
 /// The rows the table shows, by their index in `rows` (the drawing's
 /// order), in the order it shows them (docs/adr/0199 §4).
 pub fn feature_table(columns: &[Column], rows: &[Row], query: &Query) -> Vec<u32> {
-    let wanted = js_trim(&query.search);
+    let wanted = trim_white(&query.search);
     let searched: Vec<usize> = (0..columns.len())
         .filter(|&c| columns[c].searched)
         .collect();

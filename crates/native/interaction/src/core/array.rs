@@ -18,7 +18,7 @@
 use kentos_commands::ArrayLayout;
 use kentos_geometry_core::geom::affine::Affine;
 use kentos_geometry_core::tools::editing::grid_array_transforms;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_num::round_half_up;
 
 use crate::Vec2;
@@ -110,7 +110,7 @@ impl Array {
 /// (`/^(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)$/` on the trimmed text):
 /// plain decimals, a comma, a semicolon or a space between.
 fn pair(text: &str) -> Option<(f64, f64)> {
-    let text = js_trim(text);
+    let text = trim_white(text);
     let (first, rest) = number_at(text)?;
     let gap_end = rest
         .find(|c: char| !(c.is_whitespace() || c == ',' || c == ';'))

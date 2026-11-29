@@ -15,7 +15,7 @@
 use kentos_commands::Entity;
 use kentos_geometry_core::ops::elevation::length_3d;
 use kentos_geometry_core::ops::grips::{grip_part, hole_grip};
-use kentos_geometry_core::tools::point_text::{is_js_space, js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{is_white, parse_number, trim_white};
 use kentos_native_application::elevation::paths;
 pub use kentos_native_application::elevation::{
     Change, elevation_at, geometry_with, has_any, takes,
@@ -231,9 +231,9 @@ pub fn parse_typed(text: &str) -> Option<Option<f64>> {
 /// [`parse_typed`] in a project whose unit is `unit` (docs/adr/0165 §2): its
 /// mark may follow the number; the number is in the unit it was typed in.
 pub fn parse_typed_in(text: &str, unit: &str) -> Option<Option<f64>> {
-    let typed = js_trim(text);
+    let typed = trim_white(text);
     let typed = match typed.strip_suffix(unit) {
-        Some(rest) => rest.trim_end_matches(is_js_space),
+        Some(rest) => rest.trim_end_matches(is_white),
         None => typed,
     };
     if typed.is_empty() {

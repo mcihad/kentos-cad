@@ -11,7 +11,7 @@ use kentos_commands::{
     CommandResult, ElevationLeft, ElevationsEdit, ElevationsOperation, Entity, TextAlign,
 };
 use kentos_domain::Slot;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, elevations_edit};
 
@@ -298,7 +298,7 @@ impl Tool for RoomElevationTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         match self.ask.take() {
             Some(Ask::Sides) => {
                 if key != "G" {
@@ -321,7 +321,7 @@ impl Tool for RoomElevationTool {
             }
             Some(Ask::Gap) => {
                 if key != "G" {
-                    match cx.typed_length(js_trim(text)) {
+                    match cx.typed_length(trim_white(text)) {
                         Some(g) if g > 0.0 => self.gap = g,
                         _ => cx.say(
                             Level::Warn,

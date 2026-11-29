@@ -23,7 +23,7 @@ use kentos_commands::{RegularFrame, RegularPolygonCreate};
 use kentos_geometry_core::entity::tessellate_circle;
 use kentos_geometry_core::geometry::{dist, signed_area};
 use kentos_geometry_core::tools::drawing::regular_radius_point;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, shapes};
 
 use crate::Vec2;
@@ -193,7 +193,7 @@ impl RegularPolygon {
 
     /// Typed text (the web's `input`): an option, the side count, a radius, or a point.
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        if self.option(&upper_tr(js_trim(text)), cx) {
+        if self.option(&upper_tr(trim_white(text)), cx) {
             return true;
         }
         if let Some((n, metres)) = crate::points::plain_value(text, cx) {

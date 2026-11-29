@@ -24,7 +24,7 @@ use kentos_commands::{
     NetworkTerminals, NetworkTurns, NetworkUTurns, ProfileForbid, ProfileLimit, SubnetworkReach,
     TerminalConfig, TerminalDevice, TurnLayer, clock_text,
 };
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct EdgeRow {
@@ -155,7 +155,7 @@ pub const DIRECTION_DEFAULTS: [&str; 4] = ["yon", "FT, ileri", "TF, geri", "N, k
 
 /// A number as typed: a dot or a comma for the decimals (`5`, `5,25`, `.5`, `5.`); none when it is not one.
 pub fn decimal(text: &str) -> Option<f64> {
-    let t = js_trim(text);
+    let t = trim_white(text);
     let body = t.strip_prefix(['+', '-']).unwrap_or(t);
     let digits = |s: &str| s.chars().all(|c| c.is_ascii_digit());
     let ok = match body.find(['.', ',']) {
@@ -178,7 +178,7 @@ pub fn shown(v: f64) -> String {
 /// A list as typed: split at commas and semicolons, trimmed, empty ones dropped.
 pub fn values_of(text: &str) -> Vec<String> {
     text.split([',', ';'])
-        .map(js_trim)
+        .map(trim_white)
         .filter(|v| !v.is_empty())
         .map(str::to_owned)
         .collect()
@@ -196,13 +196,13 @@ pub fn periods_of(text: &str) -> Result<Vec<NetworkPeriod>, String> {
     let mut out = Vec::new();
     for (i, part) in text
         .split(';')
-        .map(js_trim)
+        .map(trim_white)
         .filter(|p| !p.is_empty())
         .enumerate()
     {
         let n = i + 1;
         let (span, rest) = match part.find(char::is_whitespace) {
-            Some(at) => (&part[..at], js_trim(&part[at..])),
+            Some(at) => (&part[..at], trim_white(&part[at..])),
             None => (part, ""),
         };
         let clocks = span
@@ -249,12 +249,12 @@ pub fn periods_text(periods: &[NetworkPeriod]) -> String {
 /// A device's terminals as typed: split at semicolons, each `id: name` (or just the id, which is then its name too).
 pub fn terminals_of(text: &str) -> Vec<DeviceTerminal> {
     text.split(';')
-        .map(js_trim)
+        .map(trim_white)
         .filter(|t| !t.is_empty())
         .map(|t| match t.split_once(':') {
             Some((id, name)) => DeviceTerminal {
-                id: js_trim(id).to_owned(),
-                name: js_trim(name).to_owned(),
+                id: trim_white(id).to_owned(),
+                name: trim_white(name).to_owned(),
             },
             None => DeviceTerminal {
                 id: t.to_owned(),
@@ -284,7 +284,7 @@ pub fn paths_of(text: &str) -> Vec<Vec<String>> {
     text.split(';')
         .map(|p| {
             p.split(',')
-                .map(js_trim)
+                .map(trim_white)
                 .filter(|v| !v.is_empty())
                 .map(str::to_owned)
                 .collect::<Vec<_>>()
@@ -306,13 +306,13 @@ pub fn paths_text(paths: &[Vec<String>]) -> String {
 /// configuration with no bar has no paths, one with no equals sign no value (the contract says both).
 pub fn configs_of(text: &str) -> Vec<TerminalConfig> {
     text.split("||")
-        .map(js_trim)
+        .map(trim_white)
         .filter(|c| !c.is_empty())
         .map(|c| {
             let (value, rest) = c.split_once('=').unwrap_or(("", c));
             let (terminals, paths) = rest.split_once('|').unwrap_or((rest, ""));
             TerminalConfig {
-                value: js_trim(value).to_owned(),
+                value: trim_white(value).to_owned(),
                 terminals: terminals_of(terminals),
                 paths: paths_of(paths),
             }
@@ -341,13 +341,13 @@ pub fn limits_of(text: &str) -> Result<Vec<ProfileLimit>, String> {
     let mut out = Vec::new();
     for (i, part) in text
         .split(';')
-        .map(js_trim)
+        .map(trim_white)
         .filter(|p| !p.is_empty())
         .enumerate()
     {
         let read = part
             .rsplit_once(char::is_whitespace)
-            .and_then(|(f, v)| Some((js_trim(f), decimal(v)?)))
+            .and_then(|(f, v)| Some((trim_white(f), decimal(v)?)))
             .filter(|(f, _)| !f.is_empty());
         let Some((field, value)) = read else {
             return Err(format!(
@@ -377,7 +377,7 @@ pub fn forbidden_of(text: &str) -> Result<Vec<ProfileForbid>, String> {
     let mut out = Vec::new();
     for (i, part) in text
         .split(';')
-        .map(js_trim)
+        .map(trim_white)
         .filter(|p| !p.is_empty())
         .enumerate()
     {
@@ -388,10 +388,10 @@ pub fn forbidden_of(text: &str) -> Result<Vec<ProfileForbid>, String> {
             ));
         };
         out.push(ProfileForbid {
-            field: js_trim(field).to_owned(),
+            field: trim_white(field).to_owned(),
             values: values
                 .split(',')
-                .map(js_trim)
+                .map(trim_white)
                 .filter(|v| !v.is_empty())
                 .map(str::to_owned)
                 .collect(),
@@ -689,14 +689,14 @@ fn sentence(s: &str) -> String {
 }
 
 fn opt(s: &str) -> Option<String> {
-    let t = js_trim(s);
+    let t = trim_white(s);
     (!t.is_empty()).then(|| t.to_owned())
 }
 
 /// The network the form writes, or what is wrong in words: a tolerance or a speed that is not a number (the form's
 /// words), then the contract's rules (as a sentence). `to_metres`: the project's length unit to metres.
 pub fn def_of(form: &NetworkForm, to_metres: impl Fn(f64) -> f64) -> Result<NetworkDef, String> {
-    let name = js_trim(&form.name).to_owned();
+    let name = trim_white(&form.name).to_owned();
     let who = if name.is_empty() {
         "Ağın".to_owned()
     } else {
@@ -707,10 +707,10 @@ pub fn def_of(form: &NetworkForm, to_metres: impl Fn(f64) -> f64) -> Result<Netw
     };
     let mut costs = Vec::new();
     for c in &form.costs {
-        let cost = js_trim(&c.name).to_owned();
+        let cost = trim_white(&c.name).to_owned();
         match c.kind {
             NetworkCostKind::Speed => {
-                let typed = js_trim(&c.speed);
+                let typed = trim_white(&c.speed);
                 let speed = if typed.is_empty() {
                     Some(DEFAULT_SPEED)
                 } else {
@@ -726,7 +726,7 @@ pub fn def_of(form: &NetworkForm, to_metres: impl Fn(f64) -> f64) -> Result<Netw
                 costs.push(NetworkCost {
                     name: cost,
                     kind: NetworkCostKind::Speed,
-                    field: js_trim(&c.field).to_owned(),
+                    field: trim_white(&c.field).to_owned(),
                     unit: String::new(),
                     speed: Some(speed),
                     periods,
@@ -735,8 +735,8 @@ pub fn def_of(form: &NetworkForm, to_metres: impl Fn(f64) -> f64) -> Result<Netw
             NetworkCostKind::Field => costs.push(NetworkCost {
                 name: cost,
                 kind: NetworkCostKind::Field,
-                field: js_trim(&c.field).to_owned(),
-                unit: js_trim(&c.unit).to_owned(),
+                field: trim_white(&c.field).to_owned(),
+                unit: trim_white(&c.unit).to_owned(),
                 speed: None,
                 periods: Vec::new(),
             }),
@@ -755,7 +755,7 @@ pub fn def_of(form: &NetworkForm, to_metres: impl Fn(f64) -> f64) -> Result<Netw
             .into_iter()
             .enumerate()
             {
-                if js_trim(typed).is_empty() {
+                if trim_white(typed).is_empty() {
                     continue;
                 }
                 let Some(d) = decimal(typed) else {
@@ -826,9 +826,9 @@ pub fn def_of(form: &NetworkForm, to_metres: impl Fn(f64) -> f64) -> Result<Netw
     });
     let mut profiles = Vec::new();
     for p in &form.profiles {
-        let pname = js_trim(&p.name).to_owned();
+        let pname = trim_white(&p.name).to_owned();
         let whose = format!("{who} “{pname}” profilinin");
-        let top = js_trim(&p.top_speed);
+        let top = trim_white(&p.top_speed);
         let top_speed = if top.is_empty() {
             None
         } else {
@@ -893,7 +893,7 @@ pub fn def_of(form: &NetworkForm, to_metres: impl Fn(f64) -> f64) -> Result<Netw
             DirectionKind::Both => NetworkDirection::Both,
             DirectionKind::Digitized => NetworkDirection::Digitized,
             DirectionKind::Field => NetworkDirection::Field {
-                field: js_trim(&form.field).to_owned(),
+                field: trim_white(&form.field).to_owned(),
                 forward: values_of(&form.forward),
                 backward: values_of(&form.backward),
                 closed: values_of(&form.shut),

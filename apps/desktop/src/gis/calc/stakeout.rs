@@ -11,7 +11,7 @@ use iced::widget::{button, column, row};
 use iced::{Center, Element, Fill};
 use kentos_domain::Document as Model;
 use kentos_interaction::ground::{stake_note, survey_grid};
-use kentos_interaction::{Format, fixed, js_trim};
+use kentos_interaction::{Format, fixed, trim_white};
 use kentos_ui::icon::{Icon, icon};
 use kentos_ui::label;
 use kentos_ui::style;
@@ -87,7 +87,7 @@ impl Form {
     /// The selected points after the rows already filled (the web's
     /// `rows.filter(r => r.point?.trim())` and the picked ones).
     pub fn append(&mut self, picked: Vec<String>) {
-        self.rows.retain(|r| !js_trim(r).is_empty());
+        self.rows.retain(|r| !trim_white(r).is_empty());
         self.rows.extend(picked);
     }
 

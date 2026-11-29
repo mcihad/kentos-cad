@@ -22,7 +22,7 @@ use crate::geom::spline::catmull_rom_beziers;
 use crate::op;
 use crate::ops::edges::edge_length;
 use crate::ops::path::{Path, nearest_s, path_of, point_at_s, tangent_at_s};
-use crate::tools::point_text::js_trim;
+use crate::tools::point_text::trim_white;
 use crate::vec2::Vec2;
 use kentos_num::{hypot, maximum};
 
@@ -374,7 +374,7 @@ fn unsigned(t: &str) -> Option<f64> {
 /// metres below a thousand) or metres (`-?[0-9]+(\.[0-9]+)?`), the spaces
 /// round it dropped; ASCII digits only. None when it is neither.
 pub fn km_value(text: &str) -> Option<f64> {
-    let t = js_trim(text);
+    let t = trim_white(text);
     if let Some((k, metres)) = t.split_once('+') {
         if !digits(k) {
             return None;

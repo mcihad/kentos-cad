@@ -17,7 +17,7 @@ use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::ops::grips::{entity_grips, grip_part, mid_grip_segment, move_grip};
 use kentos_geometry_core::tools::drawing::direction_angle;
 use kentos_geometry_core::tools::editing::{rotation_angle, scale_factor};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::{shape, with_shape};
 
 use crate::Vec2;
@@ -206,7 +206,7 @@ impl GripModes {
     /// (docs/adr/0291, as the Döndür tool's): a turn in degrees counter-clockwise in a CAD project, in grads
     /// clockwise in a CBS one; with Referans both the reference and the new angle are directions.
     pub fn typed(&mut self, text: &str, format: &Format) -> Option<Typed> {
-        let t = upper_tr(js_trim(text));
+        let t = upper_tr(trim_white(text));
         if self.stage == Stage::Point {
             if let Some(mode) = GripMode::ALL.into_iter().find(|m| m.key() == t) {
                 self.mode = mode;

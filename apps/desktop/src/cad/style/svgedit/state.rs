@@ -628,7 +628,7 @@ impl SvgEditor {
 
     /// The name Kaydet gives (`Adsız çizim` for none).
     pub fn save_name(&self) -> String {
-        let t = kentos_processing::text::js_trim(&self.name);
+        let t = kentos_processing::text::trim_white(&self.name);
         if t.is_empty() {
             "Adsız çizim".to_owned()
         } else {
@@ -641,7 +641,7 @@ impl SvgEditor {
         let parts: Vec<String> = self
             .path_text
             .split('/')
-            .map(|s| kentos_processing::text::js_trim(s).to_owned())
+            .map(|s| kentos_processing::text::trim_white(s).to_owned())
             .filter(|s| !s.is_empty())
             .collect();
         if parts.is_empty() {

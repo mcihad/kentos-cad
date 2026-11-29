@@ -21,7 +21,7 @@
 
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geometry::dist;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 use crate::Vec2;
 use crate::edge::Outline;
@@ -157,7 +157,7 @@ impl Tool for SelectCircle {
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         self.see(cx);
-        if upper_tr(js_trim(text)) == "K" {
+        if upper_tr(trim_white(text)) == "K" {
             cx.memory.circle_crossing = !cx.memory.circle_crossing;
             self.see(cx);
             return true;

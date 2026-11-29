@@ -16,7 +16,7 @@ use kentos_commands::EntityGeometry;
 use kentos_geometry_core::entity::entity_length;
 use kentos_geometry_core::geom::spline::catmull_rom;
 use kentos_geometry_core::geometry::dist;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 
 use crate::Vec2;
@@ -140,7 +140,7 @@ impl Tool for Spline {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        if self.option(&upper_tr(js_trim(text)), cx) {
+        if self.option(&upper_tr(trim_white(text)), cx) {
             return true;
         }
         match cx.typed_point(text, self.d.last(), self.d.hover) {

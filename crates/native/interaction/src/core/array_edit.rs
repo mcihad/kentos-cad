@@ -16,7 +16,7 @@ use kentos_commands::{
     ArrayEdit as Edit, ArrayId, ArrayLayout, ArraysEdit, AssocArray, CommandResult, Entity,
 };
 use kentos_domain::{Document, Slot, Uuid};
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::{ExecutionContext, arrays_edit};
 
 use crate::Vec2;
@@ -93,7 +93,7 @@ fn count_of(n: f64) -> Option<u32> {
 /// Explicit degrees; never interpret a length unit as an angle.
 fn axis_degrees(text: &str) -> Option<f64> {
     use kentos_geometry_core::tools::point_text::{Len, parse_length};
-    let raw = js_trim(text);
+    let raw = trim_white(text);
     let raw = raw
         .strip_suffix('°')
         .or_else(|| raw.strip_suffix("deg"))
@@ -461,7 +461,7 @@ impl Tool for ArrayEdit {
         }
         let item = self.picked.and_then(|(_, k)| k);
         if self.ask == Some(Ask::Block) {
-            let name = js_trim(text).to_owned();
+            let name = trim_white(text).to_owned();
             if name.is_empty() {
                 return false;
             }
@@ -502,7 +502,7 @@ impl Tool for ArrayEdit {
             return true;
         }
         let kind = self.array(cx.doc).map(|a| a.layout.clone());
-        let ask = match (upper_tr(js_trim(text)).as_str(), kind) {
+        let ask = match (upper_tr(trim_white(text)).as_str(), kind) {
             ("S", Some(ArrayLayout::Grid { .. } | ArrayLayout::Lattice { .. })) => Some(Ask::Rows),
             ("T", Some(ArrayLayout::Grid { .. } | ArrayLayout::Lattice { .. })) => Some(Ask::Cols),
             ("A", Some(ArrayLayout::Grid { .. } | ArrayLayout::Lattice { .. })) => {

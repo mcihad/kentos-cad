@@ -16,7 +16,7 @@ use kentos_formats::raster::style::default_style;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::ops::statistics::read_number;
 use kentos_geometry_core::text::natural::natural_cmp;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use serde::Deserialize;
 
 use crate::areas::{Areas, Span, union};
@@ -317,7 +317,7 @@ fn composite_style(sample: RasterSample, values: u32, alpha: bool) -> RasterStyl
 pub fn classes_of(texts: &[Option<String>]) -> (Vec<String>, Vec<u32>) {
     let trimmed: Vec<Option<&str>> = texts
         .iter()
-        .map(|t| t.as_deref().map(js_trim).filter(|t| !t.is_empty()))
+        .map(|t| t.as_deref().map(trim_white).filter(|t| !t.is_empty()))
         .collect();
     let mut names: Vec<String> = trimmed.iter().flatten().map(|t| (*t).to_owned()).collect();
     names.sort_by(|a, b| natural_cmp(a, b));

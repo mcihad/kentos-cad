@@ -30,7 +30,7 @@ use kentos_geometry_core::tools::drawing_extras::{
     MAX_RAYS, MAX_RINGS, Round, Tangent, chosen_tangent, common_tangents, fourth_corner,
     range_rings,
 };
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 
 use crate::Vec2;
@@ -413,7 +413,7 @@ impl Tool for FourthCorner {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let typed = js_trim(text);
+        let typed = trim_white(text);
         if upper_tr(typed) == "Ç" {
             cx.memory.fourth_area = !cx.memory.fourth_area;
             self.seen = Some(*cx.memory);
@@ -444,7 +444,7 @@ impl Tool for FourthCorner {
     }
 
     fn choose_option(&mut self, key: &str, typed: &str, cx: &mut Context<'_>) -> bool {
-        let word = upper_tr(js_trim(typed));
+        let word = upper_tr(trim_white(typed));
         let Some(&(area, ..)) = OUTPUTS
             .iter()
             .find(|(_, w, ..)| key == "Ç" && upper_tr(w) == word)
@@ -718,7 +718,7 @@ impl Tool for RangeRings {
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         self.see(cx);
-        let typed = js_trim(text);
+        let typed = trim_white(text);
         let asked = match upper_tr(typed).as_str() {
             "A" => Some(Asking::Spacing),
             "S" => Some(Asking::Count),

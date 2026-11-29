@@ -31,7 +31,7 @@ use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::ops::areas::areas_of_entity;
 use kentos_geometry_core::ops::parts::one_area;
 use kentos_geometry_core::ops::road::{RoadParts, median_ring, road_junctions, road_parts};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::{edit_geometry, shape};
 use kentos_num::TAU;
 
@@ -395,7 +395,7 @@ impl Tool for PlanRoad {
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         self.see(cx);
-        let typed = js_trim(text);
+        let typed = trim_white(text);
         if self.option(&upper_tr(typed), cx) {
             return true;
         }
@@ -427,7 +427,7 @@ impl Tool for PlanRoad {
     }
 
     fn choose_option(&mut self, key: &str, typed: &str, cx: &mut Context<'_>) -> bool {
-        let word = upper_tr(js_trim(typed));
+        let word = upper_tr(trim_white(typed));
         let Some(i) = ROAD_KINDS
             .iter()
             .position(|k| key == "T" && upper_tr(k) == word)
@@ -744,7 +744,7 @@ impl Stages for RoadJunctions {
 
     /// A and K ask a radius; a number answers it.
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
-        let typed = js_trim(text);
+        let typed = trim_white(text);
         match upper_tr(typed).as_str() {
             "A" => {
                 self.asking = Some(true);
@@ -945,7 +945,7 @@ impl Tool for MedianClose {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        if upper_tr(js_trim(text)) != "U" {
+        if upper_tr(trim_white(text)) != "U" {
             return false;
         }
         cx.memory.median_round = !cx.memory.median_round;
@@ -971,7 +971,7 @@ impl Tool for MedianClose {
     }
 
     fn choose_option(&mut self, key: &str, typed: &str, cx: &mut Context<'_>) -> bool {
-        let word = upper_tr(js_trim(typed));
+        let word = upper_tr(trim_white(typed));
         let round = match word.as_str() {
             "YARIM DAIRE" | "YARIM DAİRE" => true,
             "DÜZ" => false,

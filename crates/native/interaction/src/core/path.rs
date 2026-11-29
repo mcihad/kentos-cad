@@ -81,7 +81,7 @@ use kentos_geometry_core::tools::drawing::{
 };
 use kentos_geometry_core::tools::locks::square_corner;
 use kentos_geometry_core::tools::point_input::Tracking;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, parcels, polygon, polyline};
 use kentos_num::{PI, hypot};
 
@@ -1543,7 +1543,7 @@ impl Tool for Path {
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         self.see(cx);
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if key == "L"
             && let Some(level) = &mut self.separator_level
         {

@@ -98,7 +98,7 @@ pub fn tool() -> Tool {
         targets: vec![Target::Client, Target::Worker],
         validate: None,
         preview: Some(|v| {
-            let field = crate::text::js_trim(v.get("field").and_then(Value::as_str).unwrap_or(""));
+            let field = crate::text::trim_white(v.get("field").and_then(Value::as_str).unwrap_or(""));
             (!field.is_empty()).then(|| format!("“{field}” alanına yazılacak"))
         }),
         run: Some(run),

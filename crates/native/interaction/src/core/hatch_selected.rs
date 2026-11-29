@@ -26,7 +26,7 @@ use crate::modify::{Modify, Stages};
 use crate::points;
 use crate::prompt::{Prompt, upper_tr};
 use crate::tool::{self, Context, Flow, Memory, OptionChoice, Preview};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 /// The tool's id: its command is `tool.hatchSelected`.
 pub const ID: &str = "hatchSelected";
@@ -301,7 +301,7 @@ impl HatchSelected {
         if self.asking.is_some() {
             return options::answer(&mut self.asking, text, cx);
         }
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         options::option(&key, true, &mut self.asking, cx) || options::typed_choice(text, cx)
     }
 }

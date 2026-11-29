@@ -691,7 +691,7 @@ fn options_view(w: &Window) -> Element<'_, Message> {
         .spacing(6)
         .push(kentos_ui::label::caption("Seçenekler"));
     for (r, item) in w.rows.iter().enumerate() {
-        let tag = kentos_interaction::js_trim(&item.cells[table::TAG]);
+        let tag = kentos_interaction::trim_white(&item.cells[table::TAG]);
         let name = if tag.is_empty() {
             format!("{}. satır", r + 1)
         } else {

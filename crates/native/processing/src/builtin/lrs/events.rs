@@ -123,7 +123,7 @@ fn run_events(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedbac
     } else {
         columns.push(v.text("measure").to_owned());
     }
-    let offset_column = crate::text::js_trim(v.text("offset")).to_owned();
+    let offset_column = crate::text::trim_white(v.text("offset")).to_owned();
     for c in columns
         .iter()
         .chain((!offset_column.is_empty()).then_some(&offset_column))
@@ -150,7 +150,7 @@ fn run_events(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedbac
     let mut row_of = Vec::new();
     for (i, r) in t.rows.iter().enumerate() {
         let cell = |k: usize| r.get(k).map_or("", String::as_str);
-        let id = crate::text::js_trim(cell(at[0]));
+        let id = crate::text::trim_white(cell(at[0]));
         let mut nums = Vec::new();
         let mut why: Option<String> = None;
         for k in 1..at.len() {
@@ -165,7 +165,7 @@ fn run_events(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedbac
         let mut offset = 0.0;
         if why.is_none()
             && let Some(o) = off
-            && !crate::text::js_trim(cell(o)).is_empty()
+            && !crate::text::trim_white(cell(o)).is_empty()
         {
             match read_measure(cell(o)) {
                 Some(n) => offset = n,
@@ -202,7 +202,7 @@ fn run_events(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedbac
             .header
             .iter()
             .zip(&t.rows[i])
-            .filter(|(_, value)| !crate::text::js_trim(value).is_empty())
+            .filter(|(_, value)| !crate::text::trim_white(value).is_empty())
             .map(|(h, value)| (h.clone(), value.clone()))
             .collect();
         match (&out.p, &out.parts) {
@@ -359,7 +359,7 @@ fn run_overlay(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedba
         };
         for r in t.rows {
             let cell = |k: usize| r.get(k).map_or("", String::as_str);
-            let id = crate::text::js_trim(cell(at[0])).to_owned();
+            let id = crate::text::trim_white(cell(at[0])).to_owned();
             let (from, to) = (read_measure(cell(at[1])), read_measure(cell(at[2])));
             let (Some(from), Some(to)) = (from, to) else {
                 dropped += 1;

@@ -106,7 +106,7 @@ pub struct Groups {
 }
 
 pub fn grouping(inputs: &[&Entity], group: &str, field: &str) -> Groups {
-    let name = crate::text::js_trim(field);
+    let name = crate::text::trim_white(field);
     if group == "each" {
         return Groups {
             groups: (0..inputs.len()).collect(),

@@ -213,7 +213,7 @@ pub(super) fn dd_number<'a>(
 /// A colour that is set as the text says: a valid one is taken (hex upper-cased),
 /// an empty one is none where none is allowed; anything else waits.
 fn color_patch(key: &str, text: &str, none: bool) -> Option<Patch> {
-    let v = kentos_processing::text::js_trim(text);
+    let v = kentos_processing::text::trim_white(text);
     if v.is_empty() {
         return none.then(|| set(key, Value::Null));
     }
@@ -523,7 +523,7 @@ pub(super) fn plain_color<'a>(
         label,
         true,
         move |t| {
-            let v = kentos_processing::text::js_trim(t);
+            let v = kentos_processing::text::trim_white(t);
             if v.is_empty() {
                 Some(patch(None))
             } else if fields::is_color(v) {

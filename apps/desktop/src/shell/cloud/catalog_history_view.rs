@@ -383,7 +383,7 @@ impl App {
                     body = body.push(s);
                 }
                 let name_ok = {
-                    let n = kentos_interaction::js_trim(&f.name);
+                    let n = kentos_interaction::trim_white(&f.name);
                     !n.is_empty() && n.chars().count() <= kentos_commands::CHECKPOINT_NAME_MAX
                 };
                 Dialog::new("Kontrol noktası oluştur")

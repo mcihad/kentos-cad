@@ -16,7 +16,7 @@
 use kentos_commands::Transform;
 use kentos_geometry_core::geom::affine::{Affine, mirror};
 use kentos_geometry_core::geometry::dist;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 use crate::Vec2;
 use crate::grip_edit::{mirror_text, texts_word};
@@ -115,7 +115,7 @@ impl Stages for Mirror {
     }
 
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "S" => self.erase_source = !self.erase_source,
             "Y" => {
                 self.text_mirrored = !self.text_mirrored;

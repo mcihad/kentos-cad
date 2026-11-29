@@ -15,7 +15,7 @@ use std::collections::BTreeMap;
 use kentos_commands::Entity;
 use kentos_native_application::geometry::unlinked;
 
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{EnumOption, ParamDef, ParamKind};
 
 use super::queries::attr;
@@ -38,7 +38,7 @@ pub fn copy_of(e: &Entity, layer: &str, attrs: Option<BTreeMap<String, String>>)
 pub fn fields_value(e: &Entity, fields: &[String]) -> String {
     fields
         .iter()
-        .map(|f| match js_trim(attr(e, f).unwrap_or("")) {
+        .map(|f| match trim_white(attr(e, f).unwrap_or("")) {
             "" => "(boş)",
             v => v,
         })

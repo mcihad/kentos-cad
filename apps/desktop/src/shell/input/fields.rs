@@ -171,7 +171,7 @@ impl App {
         let Some(field) = self.field.clone() else {
             return;
         };
-        let text = js_trim(&field.text).to_owned();
+        let text = trim_white(&field.text).to_owned();
         // A setting's field (docs/adr/8018): what was typed is written, then the next setting; after the last the
         // length again while a lock holds, else the point.
         if let Some(setting) = field.setting {
@@ -462,7 +462,7 @@ impl App {
         let Some(field) = self.field.take() else {
             return Task::none();
         };
-        let text = js_trim(&field.text).to_owned();
+        let text = trim_white(&field.text).to_owned();
         self.refresh_value_preview();
         // A setting's field (docs/adr/8018): Enter writes it and the field goes; the pointer goes on drawing.
         if let Some(setting) = field.setting.clone() {

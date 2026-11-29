@@ -361,7 +361,7 @@ impl NetworkForm {
         let r = self.rows.rows.get(line);
         let get = |c: usize| {
             r.and_then(|r| r.get(c))
-                .map(|t| kentos_interaction::js_trim(t).to_owned())
+                .map(|t| kentos_interaction::trim_white(t).to_owned())
                 .unwrap_or_default()
         };
         (get(0), get(1))
@@ -388,7 +388,7 @@ impl NetworkForm {
             let typed = |c: usize| {
                 line.and_then(|l| self.rows.rows.get(l))
                     .and_then(|r| r.get(c))
-                    .map(|t| kentos_interaction::js_trim(t).to_owned())
+                    .map(|t| kentos_interaction::trim_white(t).to_owned())
                     .unwrap_or_default()
             };
             let (observed, v, sigma) = match o.kind {
@@ -474,8 +474,8 @@ impl LevelForm {
                 .map(|(r, d)| {
                     format!(
                         "{} → {} {} m",
-                        kentos_interaction::js_trim(&r[0]),
-                        kentos_interaction::js_trim(&r[1]),
+                        kentos_interaction::trim_white(&r[0]),
+                        kentos_interaction::trim_white(&r[1]),
                         fixed(*d, 4)
                     )
                 })
@@ -610,7 +610,7 @@ impl LevelForm {
                     None => line
                         .and_then(|l| self.rows.rows.get(l))
                         .and_then(|r| r.get(2))
-                        .map(|t| kentos_interaction::js_trim(t).to_owned())
+                        .map(|t| kentos_interaction::trim_white(t).to_owned())
                         .unwrap_or_default(),
                 };
                 (a, b, dh)
@@ -651,7 +651,7 @@ impl LevelForm {
         };
         let get = |c: usize| {
             r.and_then(|r| r.get(c))
-                .map(|t| kentos_interaction::js_trim(t).to_owned())
+                .map(|t| kentos_interaction::trim_white(t).to_owned())
                 .unwrap_or_default()
         };
         (get(0), get(1))

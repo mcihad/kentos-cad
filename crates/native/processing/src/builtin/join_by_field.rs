@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 use super::join_source::{duplicates_param, missing, source_table, with_policy};
 use super::queries::{attr, with_attr};
 use crate::parameters::field_names;
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{
     ChangeSet, EnumOption, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Patch, Resolved,
     RunContext, RunResult, ScopeKind, Target, Tool,
@@ -217,7 +217,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         let mut changed = false;
         for &i in &take {
             let name = format!("{prefix}{}", header[i]);
-            if only_empty && !js_trim(attr(&current, &name).unwrap_or("")).is_empty() {
+            if only_empty && !trim_white(attr(&current, &name).unwrap_or("")).is_empty() {
                 continue;
             }
             let cell = rows[m].get(i).copied().unwrap_or("");

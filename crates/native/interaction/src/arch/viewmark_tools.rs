@@ -18,7 +18,7 @@ use kentos_commands::{
 use kentos_domain::Slot;
 use kentos_geometry_core::geom::hatch_pattern::pattern_pieces;
 use kentos_geometry_core::geometry::point_in_rings;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::{core_pattern, shape};
 use kentos_native_application::viewmarks::references_of;
 use kentos_native_application::{ExecutionContext, spaces_finish, viewmarks_create};
@@ -416,10 +416,10 @@ impl ViewMarkTool {
 
     /// A key or a value typed.
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if self.ask == Some(Ask::Mark) {
             if key != "G" {
-                self.mark = js_trim(text).to_owned();
+                self.mark = trim_white(text).to_owned();
             }
             self.ask = None;
             self.see(cx);
@@ -675,11 +675,11 @@ impl Tool for FinishTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         match self.ask.take() {
             Some(FinishAsk::Pattern) => {
                 if key != "G" {
-                    let t = js_trim(text);
+                    let t = trim_white(text);
                     self.pattern = (!t.is_empty()).then(|| t.to_owned());
                 }
                 self.see(cx);

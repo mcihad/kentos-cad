@@ -20,7 +20,7 @@
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::store::polygon::{PolygonMode, ring_problem};
 use kentos_geometry_core::tools::point_input::Tracking;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 use crate::Vec2;
 use crate::format::Format;
@@ -192,7 +192,7 @@ impl Tool for SelectPolygon {
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         self.see(cx);
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if key == "G" {
             return self.pts.pop().is_some();
         }

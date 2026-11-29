@@ -19,7 +19,7 @@ use super::{
     new_object, shapes,
 };
 use crate::builtin::queries::attr;
-use crate::text::{js_number, js_trim};
+use crate::text::{js_number, trim_white};
 use crate::types::{
     ActsOn, ChangeSet, EnumOption, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved,
     RunContext, RunResult, Target, Tool, Values,
@@ -141,7 +141,7 @@ pub fn tool() -> Tool {
 }
 
 fn field_of(values: &Values) -> &str {
-    js_trim(
+    trim_white(
         values
             .get("distanceField")
             .and_then(Value::as_str)

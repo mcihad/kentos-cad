@@ -19,7 +19,7 @@ use crate::features::{
 };
 use crate::geometry::RunGeometry;
 use crate::parameters::{Issue, file_table, is_visible, stored_value, validate_with};
-use crate::text::{fold_turkish, js_trim};
+use crate::text::{fold_turkish, trim_white};
 use crate::types::{
     ChangeSet, Defaults, FeatureSet, Feedback, LayerSet, NewLayerStyle, ParamKind, Resolved,
     RunContext, RunFn, RunResult, Target, TargetLayer, Tool, ToolLayer, Values,
@@ -451,7 +451,7 @@ pub fn resolve_layer(doc: &Document, v: &LayerValue) -> TargetLayer {
             is_new: false,
         },
         LayerValue::New(name) => {
-            let name = js_trim(name).to_owned();
+            let name = trim_white(name).to_owned();
             let folded = fold_turkish(&name);
             if let Some(same) = layers
                 .leaves()
@@ -604,7 +604,7 @@ impl Runner {
         let ParamKind::Expression { returns, of, .. } = &def.kind else {
             return None;
         };
-        let src = js_trim(values.get(name)?.as_str()?);
+        let src = trim_white(values.get(name)?.as_str()?);
         // İşlemler measures in metres, as its own numbers do (docs/adr/0165 §2).
         let schema = Schema {
             fields: Vec::new(),
@@ -1033,7 +1033,7 @@ impl Runner {
                     }
                 }
                 ParamKind::Expression { .. } => {
-                    let src = js_trim(
+                    let src = trim_white(
                         job.values
                             .get(&p.name)
                             .and_then(Value::as_str)
@@ -1047,12 +1047,12 @@ impl Runner {
                 }
                 ParamKind::Field { .. } => {
                     if let Some(s) = job.values.get(&p.name).and_then(Value::as_str)
-                        && js_trim(s) != s
+                        && trim_white(s) != s
                     {
                         resolved
                             .values
                             .to_mut()
-                            .insert(p.name.clone(), json!(js_trim(s)));
+                            .insert(p.name.clone(), json!(trim_white(s)));
                     }
                 }
                 _ => {}

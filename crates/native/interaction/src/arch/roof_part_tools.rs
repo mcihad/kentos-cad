@@ -22,7 +22,7 @@ use kentos_commands::{
 use kentos_domain::Slot;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::roof;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, arch_edit};
 
 use crate::Vec2;
@@ -513,7 +513,7 @@ impl RoofPartTool {
 
     /// A typed value set; false (and said) when it is none.
     fn set(&mut self, ask: Ask, text: &str, cx: &mut Context<'_>) -> bool {
-        let text = js_trim(text);
+        let text = trim_white(text);
         if ask == Ask::Rise && text.is_empty() {
             self.rise = None;
             return true;
@@ -687,7 +687,7 @@ impl Tool for RoofPartTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;

@@ -25,7 +25,7 @@ use kentos_commands::{
 };
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::leader::{self, LeaderLayout};
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 
 use crate::Vec2;
 use crate::format::{Format, js_number};
@@ -491,7 +491,7 @@ impl Tool for Leader {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let t = js_trim(text);
+        let t = trim_white(text);
         let done = if self.option(&upper_tr(t), cx) {
             true
         } else {
@@ -576,7 +576,7 @@ impl Tool for Leader {
         if self.stage != Stage::Typing {
             return;
         }
-        match text.map(js_trim) {
+        match text.map(trim_white) {
             Some("") => self.write(None, cx),
             Some(note) => self.write(Some(note), cx),
             None => self.stage = Stage::Pts,

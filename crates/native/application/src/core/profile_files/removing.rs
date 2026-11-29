@@ -801,7 +801,7 @@ pub mod migrate {
             let Some(v) = e.base().attrs.get(&field.name) else {
                 continue;
             };
-            if js_trim(v).is_empty() {
+            if trim_white(v).is_empty() {
                 continue;
             }
             match check_value(&loose, v) {
@@ -889,7 +889,7 @@ pub mod migrate {
         if f.is_some_and(LayerField::holds_many) {
             let parts: Vec<&str> = value
                 .split(';')
-                .map(js_trim)
+                .map(trim_white)
                 .filter(|p| !p.is_empty())
                 .collect();
             let mut changed = false;

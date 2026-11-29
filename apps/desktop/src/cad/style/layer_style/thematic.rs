@@ -387,7 +387,7 @@ impl LayerStyleWindow {
             }
             Edit::FieldLabel(of, i, text) => {
                 if let Some(f) = self.value_fields(of).and_then(|l| l.get_mut(i)) {
-                    let t = kentos_processing::text::js_trim(&text).to_owned();
+                    let t = kentos_processing::text::trim_white(&text).to_owned();
                     f.label = (!t.is_empty()).then_some(text);
                 }
             }
@@ -527,7 +527,7 @@ impl LayerStyleWindow {
 
     /// A number field as typed: the value when it reads and is in range.
     fn number(&mut self, n: Num, text: String) {
-        let trimmed = kentos_processing::text::js_trim(&text).to_owned();
+        let trimmed = kentos_processing::text::trim_white(&text).to_owned();
         let x = js_number(&trimmed.replacen(',', ".", 1));
         self.typed.insert(num_key(n), text);
         let (lo, hi) = self.bounds(n);
@@ -1041,7 +1041,7 @@ fn values_of(
     src: &Source<'_>,
     expr: &str,
 ) -> (Vec<Option<f64>>, Option<String>) {
-    if kentos_processing::text::js_trim(expr).is_empty() {
+    if kentos_processing::text::trim_white(expr).is_empty() {
         return (Vec::new(), None);
     }
     let e = w.numbers_for(src, expr);

@@ -6,7 +6,7 @@
 //! several, on the level chosen.
 
 use kentos_commands::{ArchPhase, ModuleNumbering, ModulesEdit, ModulesOperation};
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, modules_edit};
 
@@ -215,7 +215,7 @@ impl ModulePlace {
     }
 
     fn apply(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
-        let words = upper_tr(js_trim(value));
+        let words = upper_tr(trim_white(value));
         match key {
             "M" => {
                 let list = Self::modules(cx);
@@ -233,7 +233,7 @@ impl ModulePlace {
                     None => false,
                 }
             }
-            "D" => match parse_number(js_trim(value).trim_end_matches('°'))
+            "D" => match parse_number(trim_white(value).trim_end_matches('°'))
                 .filter(|v| v.is_finite())
             {
                 Some(deg) => {
@@ -284,11 +284,11 @@ impl ModulePlace {
                 true
             }
             "P" => {
-                self.prefix = js_trim(value).to_owned();
+                self.prefix = trim_white(value).to_owned();
                 true
             }
             "S" => {
-                self.suffix = js_trim(value).to_owned();
+                self.suffix = trim_white(value).to_owned();
                 true
             }
             "K" => {
@@ -389,7 +389,7 @@ impl Tool for ModulePlace {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "A" => {
                 self.mirror = !self.mirror;
                 self.see(cx);

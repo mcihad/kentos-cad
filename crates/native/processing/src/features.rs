@@ -283,7 +283,7 @@ pub fn summarize_file(header: &[String], rows: &[Vec<&str>]) -> InputSummary {
             .iter()
             .filter(|r| {
                 r.get(i)
-                    .is_some_and(|c| !crate::text::js_trim(c).is_empty())
+                    .is_some_and(|c| !crate::text::trim_white(c).is_empty())
             })
             .count();
         fields.push((name.clone(), filled));

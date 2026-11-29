@@ -242,7 +242,7 @@ pub fn suggestions_of<'a>(values: impl IntoIterator<Item = &'a str>) -> Vec<Stri
     let mut seen: Vec<(String, usize)> = Vec::new();
     let mut at: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
     for v in values {
-        let v = kentos_contracts::js_trim(v);
+        let v = kentos_contracts::trim_white(v);
         if v.is_empty() {
             continue;
         }

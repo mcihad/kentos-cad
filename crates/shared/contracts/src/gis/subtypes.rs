@@ -67,7 +67,7 @@ impl LayerSubtypes {
     ) -> Option<&'a Subtype> {
         let sorter = self.sorter(fields)?;
         let value = value_of(&sorter.name)?;
-        let value = crate::fields::js_trim(value.as_ref());
+        let value = crate::fields::trim_white(value.as_ref());
         self.types.iter().find(|t| t.code == value)
     }
 
@@ -140,7 +140,7 @@ pub fn offered_on(
     let held: Vec<&str> = if field.holds_many() {
         field.codes_of(&value)
     } else {
-        vec![crate::fields::js_trim(&value)]
+        vec![crate::fields::trim_white(&value)]
     };
     field
         .offered_values(&value)
@@ -189,7 +189,7 @@ pub fn new_record_defaults(
 ) {
     let blank = |out: &std::collections::BTreeMap<String, String>, name: &str| {
         out.get(name)
-            .is_none_or(|v| crate::fields::js_trim(v).is_empty())
+            .is_none_or(|v| crate::fields::trim_white(v).is_empty())
     };
     if let Some(sorter) = subtypes.and_then(|s| s.sorter(fields))
         && !skip(sorter)
@@ -243,7 +243,7 @@ pub fn subtype_misfits<'a, V: AsRef<str>>(
         let codes: Vec<&str> = if f.holds_many() {
             f.codes_of(value)
         } else {
-            let v = crate::fields::js_trim(value);
+            let v = crate::fields::trim_white(value);
             if v.is_empty() { vec![] } else { vec![v] }
         };
         let bad: Vec<String> = codes

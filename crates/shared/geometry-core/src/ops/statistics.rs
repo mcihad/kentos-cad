@@ -11,6 +11,7 @@
 //! binary value, half to even). The independent reference is
 //! scripts/fixtures/spatial_query_cases.py.
 
+use kentos_num::text::is_white;
 use std::cmp::Ordering;
 
 use crate::api::Op;
@@ -21,21 +22,6 @@ use crate::ops::point_editor::natural_order;
 pub const POLICY: &str = "kentos.statistics/1";
 /// Most digits a value may have.
 const MAX_DIGITS: usize = 30;
-/// JavaScript's trim set (ADR 0199 §1).
-fn is_js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\u{9}' | '\u{a}' | '\u{b}' | '\u{c}' | '\u{d}' | ' ' | '\u{a0}' | '\u{1680}' | '\u{2000}'
-            ..='\u{200a}'
-                | '\u{2028}'
-                | '\u{2029}'
-                | '\u{202f}'
-                | '\u{205f}'
-                | '\u{3000}'
-                | '\u{feff}'
-    )
-}
-
 /// An exact decimal: `m` × 10^−`scale`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Dec {
@@ -129,7 +115,7 @@ pub fn compare(a: Dec, b: Dec) -> Ordering {
 
 /// A value read as a decimal number, or none.
 pub fn read_number(text: &str) -> Option<Dec> {
-    let t = text.trim_matches(is_js_space);
+    let t = text.trim_matches(is_white);
     let (neg, body) = match t.strip_prefix('-') {
         Some(rest) => (true, rest),
         None => (false, t.strip_prefix('+').unwrap_or(t)),
@@ -238,7 +224,7 @@ pub fn figures(values: &[Option<&str>], scale: Option<u32>) -> Result<Figures, S
     let mut f = Figures::default();
     let mut nums = Vec::new();
     for v in values.iter().flatten() {
-        if v.trim_matches(is_js_space).is_empty() {
+        if v.trim_matches(is_white).is_empty() {
             continue;
         }
         match read_number(v) {
@@ -316,7 +302,7 @@ pub fn statistic(
         .iter()
         .flatten()
         .copied()
-        .filter(|v| !v.trim_matches(is_js_space).is_empty())
+        .filter(|v| !v.trim_matches(is_white).is_empty())
         .collect();
     match stat {
         Stat::Count => Ok((Some(values.len().to_string()), 0)),
@@ -395,7 +381,7 @@ pub fn summarize(items: &[(Option<&str>, Option<&str>)], grouped: bool) -> Resul
     let mut empty_count = 0;
     for (g, v) in items {
         let key = g
-            .map(|g| g.trim_matches(is_js_space))
+            .map(|g| g.trim_matches(is_white))
             .filter(|g| !g.is_empty());
         match key {
             None => {
@@ -437,7 +423,7 @@ pub fn summarize(items: &[(Option<&str>, Option<&str>)], grouped: bool) -> Resul
 /// spaces round it dropped; a number's canonical text (`007` and `7`
 /// alike, `#` before it so it never meets a text); empty is no key.
 pub fn join_key(text: &str) -> Option<String> {
-    let t = text.trim_matches(is_js_space);
+    let t = text.trim_matches(is_white);
     if t.is_empty() {
         return None;
     }

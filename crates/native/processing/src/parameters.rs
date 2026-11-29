@@ -8,7 +8,7 @@ use kentos_domain::LayerTree;
 use serde_json::{Value, json};
 
 use crate::field_map;
-use crate::text::{js_number, js_trim, utf16_len};
+use crate::text::{js_number, trim_white, utf16_len};
 use crate::types::{DefaultValue, Defaults, ParamDef, ParamKind, ScopeKind, Tool, Values};
 use crate::values::{FeaturesValue, LayerValue, Scope, point};
 
@@ -101,7 +101,7 @@ pub fn field_source<'t>(tool: &'t Tool, of: &[String], values: &Values) -> Optio
 /// parameters that names one, trimmed; else empty.
 pub fn field_map_key(key: &[String], values: &Values) -> String {
     key.iter()
-        .filter_map(|n| values.get(n).and_then(Value::as_str).map(js_trim))
+        .filter_map(|n| values.get(n).and_then(Value::as_str).map(trim_white))
         .find(|s| !s.is_empty())
         .unwrap_or_default()
         .to_owned()
@@ -117,7 +117,7 @@ pub fn field_names(multiple: bool, value: &str) -> Vec<String> {
     };
     names
         .into_iter()
-        .map(js_trim)
+        .map(trim_white)
         .filter(|n| !n.is_empty())
         .map(str::to_owned)
         .collect()
@@ -161,7 +161,7 @@ pub fn file_table(v: &Value) -> Option<(Vec<String>, Vec<Vec<&str>>)> {
     let header = rows
         .remove(0)
         .iter()
-        .map(|c| js_trim(c).to_owned())
+        .map(|c| trim_white(c).to_owned())
         .collect();
     Some((header, rows))
 }
@@ -368,7 +368,7 @@ fn check_param(
             ..
         } => {
             let s = v.as_str().unwrap_or("");
-            if !p.optional && !allow_empty && js_trim(s).is_empty() {
+            if !p.optional && !allow_empty && trim_white(s).is_empty() {
                 return Some(format!("{name} boş bırakılamaz."));
             }
             if let Some(max) = max_length.filter(|max| utf16_len(s) > *max) {
@@ -403,7 +403,7 @@ fn check_param(
             None
         }
         ParamKind::Expression { .. } => {
-            let src = js_trim(v.as_str().unwrap_or(""));
+            let src = trim_white(v.as_str().unwrap_or(""));
             if src.is_empty() {
                 return (!p.optional).then(|| format!("{name}: bir ifade yazın."));
             }
@@ -505,7 +505,7 @@ fn check_param(
             }
         }
         ParamKind::Layer { .. } => match LayerValue::read(v)? {
-            LayerValue::New(name_) if js_trim(&name_).is_empty() => {
+            LayerValue::New(name_) if trim_white(&name_).is_empty() => {
                 Some(format!("{name}: yeni katmanın adını yazın."))
             }
             LayerValue::New(_) => None,

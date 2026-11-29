@@ -16,7 +16,7 @@
 use std::collections::HashSet;
 
 use kentos_commands::{
-    CommandWarning, Entity, EventLink, EventLinkKind, EventSide, codes, js_trim,
+    CommandWarning, Entity, EventLink, EventLinkKind, EventSide, codes, trim_white,
 };
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::ops::lrs::events_run;
@@ -59,7 +59,7 @@ impl Reached {
         for (before, after) in objects {
             for e in before.iter().chain(after.iter()) {
                 if link.routes.iter().any(|l| *l == e.base().layer_id) {
-                    let id = js_trim(
+                    let id = trim_white(
                         e.base()
                             .attrs
                             .get(&link.route_field)
@@ -131,7 +131,7 @@ pub(crate) fn place(doc: &Document, link: &EventLink, reached: Option<&Reached>)
             // An event the write did not touch, on a route it did not touch either: its place is as it was.
             let id = match &reading {
                 Ok(read) => read.id.as_str(),
-                Err(_) => js_trim(
+                Err(_) => trim_white(
                     e.base()
                         .attrs
                         .get(&link.event_route)
@@ -155,7 +155,7 @@ pub(crate) fn place(doc: &Document, link: &EventLink, reached: Option<&Reached>)
         .flat_map(|layer| doc.by_layer(layer))
         .filter(|e| {
             reached.is_none()
-                || wanted.contains(js_trim(
+                || wanted.contains(trim_white(
                     e.base()
                         .attrs
                         .get(&link.route_field)

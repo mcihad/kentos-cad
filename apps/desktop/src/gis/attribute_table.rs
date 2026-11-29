@@ -9,7 +9,7 @@
 //! them. Both pass fixtures/blocks/v1/attribute-table.json.
 
 use kentos_commands::{AttributeDefinition, TextAlign, Vec2};
-use kentos_interaction::{fixed, js_trim};
+use kentos_interaction::{fixed, trim_white};
 
 use crate::calc::grid::Col;
 use crate::calc::read::read_number;
@@ -163,7 +163,7 @@ fn coordinate_of(text: &str, exact: f64, from: f64) -> f64 {
 
 /// A text trimmed as JavaScript trims it; none when it is empty.
 fn trimmed(text: &str) -> Option<String> {
-    let t = js_trim(text);
+    let t = trim_white(text);
     (!t.is_empty()).then(|| t.to_owned())
 }
 
@@ -176,7 +176,7 @@ pub fn definition_of(row: &Row, base: Vec2) -> AttributeDefinition {
     // A multiline one's box width as typed (empty: none; not a number: NaN, which the command refuses), a field
     // trimmed (empty: none).
     let mut options = row.options.clone();
-    options.box_width = (options.multiline && !js_trim(&row.box_text).is_empty()).then(|| {
+    options.box_width = (options.multiline && !trim_white(&row.box_text).is_empty()).then(|| {
         options
             .box_width
             .filter(|w| row.box_text == number_text(*w))
@@ -185,7 +185,7 @@ pub fn definition_of(row: &Row, base: Vec2) -> AttributeDefinition {
     options.field = options.field.as_deref().and_then(trimmed);
     AttributeDefinition {
         options,
-        tag: js_trim(&c[TAG]).to_owned(),
+        tag: trim_white(&c[TAG]).to_owned(),
         prompt: trimmed(&c[PROMPT]),
         value: trimmed(&c[VALUE]),
         p: Vec2 {

@@ -19,7 +19,7 @@
 
 use std::collections::{BTreeMap, HashSet};
 
-use kentos_contracts::{LayerField, LayerFieldKind, check_value, field_problem, fold, js_trim};
+use kentos_contracts::{LayerField, LayerFieldKind, check_value, field_problem, fold, trim_white};
 
 /// A GeoJSON property value's JSON kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -179,7 +179,7 @@ pub fn plain_number(text: &str) -> String {
 pub fn canonical_attrs(fields: &[LayerField], attrs: &mut BTreeMap<String, String>) {
     for f in fields.iter().filter(|f| f.kind.is_number()) {
         if let Some(v) = attrs.get_mut(&f.name)
-            && let Ok(canonical) = check_value(f, &plain_number(js_trim(v)))
+            && let Ok(canonical) = check_value(f, &plain_number(trim_white(v)))
             && !canonical.is_empty()
         {
             *v = canonical;

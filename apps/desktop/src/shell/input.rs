@@ -27,7 +27,7 @@ use iced::widget::operation as widget_operation;
 use kentos_domain::Slot;
 use kentos_interaction::{
     Context, Draft, Level, LockAsk, Pointer, Session, SnapKind, Toward, Vec2, View, ViewChange,
-    js_trim,
+    trim_white,
 };
 use kentos_render_wgpu::Camera;
 

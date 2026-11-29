@@ -273,7 +273,7 @@ impl LayerField {
             return Vec::new();
         }
         let parts: Vec<&str> = if self.multiple {
-            value.split(';').map(js_trim).collect()
+            value.split(';').map(trim_white).collect()
         } else {
             vec![value]
         };
@@ -510,8 +510,8 @@ pub struct ColumnRefers {
 /// What is wrong with a field's column (docs/adr/0753), said in Turkish; none when it holds.
 fn column_problem(name: &str, c: &FieldColumn) -> Option<String> {
     let bad = |t: &str, most: usize| {
-        js_trim(t).is_empty()
-            || js_trim(t) != t
+        trim_white(t).is_empty()
+            || trim_white(t) != t
             || t.chars().count() > most
             || t.chars().any(char::is_control)
     };
@@ -659,7 +659,7 @@ impl LayerField {
     pub fn codes_of<'a>(&self, value: &'a str) -> Vec<&'a str> {
         value
             .split(';')
-            .map(js_trim)
+            .map(trim_white)
             .filter(|c| !c.is_empty())
             .collect()
     }
@@ -857,7 +857,7 @@ fn kind_value(field: &LayerField, s: &str, text: &str) -> Result<String, Refusal
 /// its ends included.
 pub fn check_value(field: &LayerField, text: &str) -> Result<String, Refusal> {
     let label = field.label();
-    let s = js_trim(text);
+    let s = trim_white(text);
     if s.is_empty() {
         if field.required {
             return Err(refusal(
@@ -904,7 +904,7 @@ pub fn check_value(field: &LayerField, text: &str) -> Result<String, Refusal> {
             let wanted = fold(part);
             let at = choices
                 .iter()
-                .position(|c| fold(js_trim(&c.label)) == wanted)
+                .position(|c| fold(trim_white(&c.label)) == wanted)
                 .or_else(|| choices.iter().position(|c| c.code == part));
             match at {
                 Some(i) => picked[i] = true,
@@ -932,7 +932,10 @@ pub fn check_value(field: &LayerField, text: &str) -> Result<String, Refusal> {
     }
     if let Some(choices) = choices {
         let wanted = fold(s);
-        if let Some(c) = choices.iter().find(|c| fold(js_trim(&c.label)) == wanted) {
+        if let Some(c) = choices
+            .iter()
+            .find(|c| fold(trim_white(&c.label)) == wanted)
+        {
             return Ok(c.code.clone());
         }
     }
@@ -1029,7 +1032,7 @@ fn range_order(kind: LayerFieldKind, a: &str, b: &str) -> Option<Ordering> {
 /// Whether `v` is already the canonical text of `field`'s kind (its scale
 /// counted): a range's end, a number's code.
 fn canonical_of(field: &LayerField, v: &str) -> bool {
-    let s = js_trim(v);
+    let s = trim_white(v);
     !s.is_empty() && kind_value(field, s, v).is_ok_and(|c| c == v)
 }
 
@@ -1040,8 +1043,8 @@ fn canonical_of(field: &LayerField, v: &str) -> bool {
 pub fn field_problem(field: &LayerField) -> Option<String> {
     let name = &field.name;
     if let Some(id) = &field.id {
-        let bad = js_trim(id).is_empty()
-            || js_trim(id) != id
+        let bad = trim_white(id).is_empty()
+            || trim_white(id) != id
             || id.chars().count() > MAX_NAME
             || id.chars().any(char::is_control);
         if bad {
@@ -1050,7 +1053,7 @@ pub fn field_problem(field: &LayerField) -> Option<String> {
             ));
         }
     }
-    if js_trim(name).is_empty() {
+    if trim_white(name).is_empty() {
         return Some("Alanın adı boş olamaz.".to_owned());
     }
     if let Some(d) = &field.domain
@@ -1060,7 +1063,7 @@ pub fn field_problem(field: &LayerField) -> Option<String> {
             "“{name}” alanının bağlı olduğu değer listesinin kimliği boş olamaz ve en çok {MAX_NAME} karakterdir."
         ));
     }
-    if js_trim(name) != name {
+    if trim_white(name) != name {
         return Some(format!(
             "“{name}” alanının adının başında ya da sonunda boşluk var."
         ));
@@ -1077,7 +1080,7 @@ pub fn field_problem(field: &LayerField) -> Option<String> {
         return Some(format!("“{name}” alanının adında denetim karakteri var."));
     }
     if let Some(alias) = &field.alias {
-        if js_trim(alias).is_empty() {
+        if trim_white(alias).is_empty() {
             return Some(format!("“{name}” alanının takma adı boş olamaz."));
         }
         if alias.chars().count() > MAX_NAME {
@@ -1165,7 +1168,7 @@ pub fn field_problem(field: &LayerField) -> Option<String> {
                     "“{name}” alanının değer listesindeki “{code}” kodu alanın türüne uymuyor."
                 ));
             }
-            if js_trim(label).is_empty() {
+            if trim_white(label).is_empty() {
                 return Some(format!(
                     "“{name}” alanının değer listesinde “{code}” kodunun etiketi boş."
                 ));
@@ -1175,7 +1178,7 @@ pub fn field_problem(field: &LayerField) -> Option<String> {
                     "“{name}” alanının değer listesinde “{code}” kodu iki kez var."
                 ));
             }
-            if !labels.insert(fold(js_trim(label))) {
+            if !labels.insert(fold(trim_white(label))) {
                 return Some(format!(
                     "“{name}” alanının değer listesinde “{label}” etiketi iki kez var."
                 ));
@@ -1231,8 +1234,8 @@ pub fn field_problem(field: &LayerField) -> Option<String> {
                 "“{name}” alanında birim yalnız sayı alanlarında olur."
             ));
         }
-        if js_trim(unit).is_empty()
-            || js_trim(unit) != unit
+        if trim_white(unit).is_empty()
+            || trim_white(unit) != unit
             || unit.chars().count() > MAX_UNIT
             || unit.chars().any(char::is_control)
         {
@@ -1257,7 +1260,7 @@ pub fn field_problem(field: &LayerField) -> Option<String> {
     for v in field.values.iter().flatten() {
         let code = &v.code;
         if let Some(d) = &v.description
-            && (js_trim(d).is_empty() || d.chars().count() > MAX_DESCRIPTION)
+            && (trim_white(d).is_empty() || d.chars().count() > MAX_DESCRIPTION)
         {
             return Some(format!(
                 "“{name}” alanının “{code}” değerinin açıklaması boş olamaz ve en çok {MAX_DESCRIPTION} karakterdir."
@@ -1299,7 +1302,7 @@ pub fn field_problem(field: &LayerField) -> Option<String> {
             required: false,
             ..field.clone()
         };
-        let fits = !js_trim(d).is_empty() && check_value(&optional, d).is_ok_and(|v| v == *d);
+        let fits = !trim_white(d).is_empty() && check_value(&optional, d).is_ok_and(|v| v == *d);
         if !fits {
             return Some(format!(
                 "“{name}” alanının varsayılanı “{d}” alanın kurallarına uymuyor."
@@ -1357,7 +1360,7 @@ pub fn layer_fields_problem(fields: &[LayerField]) -> Option<String> {
 pub fn infer_field<'a>(name: &str, values: impl IntoIterator<Item = &'a str>) -> LayerField {
     let values: Vec<&str> = values
         .into_iter()
-        .map(js_trim)
+        .map(trim_white)
         .filter(|v| !v.is_empty())
         .collect();
     let field = |kind| LayerField::new(name, kind);

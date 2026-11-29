@@ -453,7 +453,7 @@ impl Tool for LabelTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(crate::js_trim(text));
+        let key = upper_tr(crate::trim_white(text));
         match (self.action, key.as_str()) {
             (Action::Pin, "Ç" | "C") | (Action::Hide, "G") => {
                 self.other = !self.other;

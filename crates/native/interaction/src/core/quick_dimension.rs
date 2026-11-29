@@ -15,7 +15,7 @@ use kentos_domain::Slot;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::affine::Affine;
 use kentos_geometry_core::geom::dimension::{QuickDimensions, layout_dimension, quick_dimensions};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::{core_look, shape};
 use kentos_native_application::{ExecutionContext, annotations_write};
 
@@ -240,16 +240,16 @@ impl Stages for QuickDimension {
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
         if self.asking_style {
             // A name the project has none of is said; the tool waits for another.
-            if styles::take_dimension(js_trim(text), cx) {
+            if styles::take_dimension(trim_white(text), cx) {
                 self.asking_style = false;
             }
             return Some(Flow::Stay);
         }
-        if upper_tr(js_trim(text)) == "Z" {
+        if upper_tr(trim_white(text)) == "Z" {
             cx.memory.dimension_mask = !cx.memory.dimension_mask;
             return Some(Flow::Stay);
         }
-        if upper_tr(js_trim(text)) == "S" && styles::shown(cx.doc.settings()) {
+        if upper_tr(trim_white(text)) == "S" && styles::shown(cx.doc.settings()) {
             self.asking_style = true;
             return Some(Flow::Stay);
         }

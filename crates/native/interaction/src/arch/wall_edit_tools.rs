@@ -13,7 +13,7 @@
 
 use kentos_commands::{Entity, WallEnd, WallJoin, WallsEdit, WallsEdited, WallsOperation};
 use kentos_domain::Slot;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, walls_edit};
 
@@ -623,7 +623,7 @@ impl Tool for WallEditTool {
 impl WallEditTool {
     /// Typed text: Stili değiştir's Tümü and a style's name, Duvar birleşimi's keys.
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         match self.action {
             Action::Restyle if key == "T" => {
                 self.all = !self.all;
@@ -635,7 +635,7 @@ impl WallEditTool {
                 true
             }
             Action::Restyle if self.target.is_some() && !key.is_empty() && key != "S" => {
-                self.review_style(js_trim(text), cx);
+                self.review_style(trim_white(text), cx);
                 true
             }
             Action::Joins => {

@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 
 use kentos_commands::{
     CommandResult, CommandWarning, Entity, FieldMigration, FieldsMigrate, FieldsMigrated,
-    LayerField, LayerFieldKind, LayerNodeType, check_value, js_trim,
+    LayerField, LayerFieldKind, LayerNodeType, check_value, trim_white,
 };
 use kentos_domain::{Document, Slot};
 
@@ -117,7 +117,7 @@ fn check(doc: &Document, input: &FieldsMigrate) -> Result<Planned, Stop> {
                 m.absent += 1;
                 continue;
             };
-            if js_trim(v).is_empty() {
+            if trim_white(v).is_empty() {
                 m.blank += 1;
                 continue;
             }

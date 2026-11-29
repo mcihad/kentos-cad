@@ -6,7 +6,7 @@
 
 use kentos_commands::{ClipBoundary, ClipFrame, Entity, InsertsClip, InsertsClipOperation};
 use kentos_domain::{Document, Slot};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, inserts_clip};
 
 use crate::Vec2;
@@ -210,7 +210,7 @@ impl Tool for InsertClip {
         if self.insert.is_none() {
             return false;
         }
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "D" => {
                 self.polygon = false;
                 self.pts.clear();

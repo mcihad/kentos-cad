@@ -17,7 +17,7 @@ use kentos_geometry_core::geom::bulge::bulge_path_outline;
 use kentos_geometry_core::ops::centerline::{self as rules, Centerline as Axis};
 use kentos_geometry_core::ops::join::{ChainObject, chain, join_entities};
 use kentos_geometry_core::tools::point_calc::route_of;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, objects_derive};
 
@@ -315,7 +315,7 @@ impl Tool for Centerline {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let t = js_trim(text);
+        let t = trim_white(text);
         if self.asking {
             match cx.typed_length(t) {
                 Some(n) if n > 0.0 && n.is_finite() => {

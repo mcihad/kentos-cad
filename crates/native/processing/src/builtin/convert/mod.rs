@@ -20,7 +20,7 @@ use serde_json::{Value, json};
 
 use super::geometry::new_object;
 use super::join_source::{missing, source_table};
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{EnumOption, ParamDef, ParamKind, ScopeKind, Values};
 
 /// The scopes the tools offer, a layer first.
@@ -193,7 +193,7 @@ pub fn read_rows(v: &crate::types::Resolved<'_>, columns: &[String]) -> Result<R
             header
                 .iter()
                 .zip(r)
-                .filter(|(_, c)| !js_trim(c).is_empty())
+                .filter(|(_, c)| !trim_white(c).is_empty())
                 .map(|(h, c)| (h.clone(), (*c).to_owned()))
                 .collect()
         })
@@ -225,13 +225,13 @@ pub fn reason(fault: RowFault, names: &[String], cells: &[String]) -> String {
         RowFault::NotNumber(k) => format!(
             "“{}” sayı değil: {}",
             name(k),
-            js_trim(cells.get(k).map_or("", String::as_str))
+            trim_white(cells.get(k).map_or("", String::as_str))
         ),
         RowFault::NotPositive(k) => format!("“{}” sıfırdan büyük değil", name(k)),
         RowFault::OutOfRange(k) => format!(
             "“{}” coğrafi sınırın dışında (boylam ±180, enlem ±90): {}",
             name(k),
-            js_trim(cells.get(k).map_or("", String::as_str))
+            trim_white(cells.get(k).map_or("", String::as_str))
         ),
         RowFault::Unreached(u) => format!("Projenin sistemine çevrilemedi ({})", unreached_text(u)),
     }

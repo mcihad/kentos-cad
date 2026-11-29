@@ -26,7 +26,7 @@ use kentos_geometry_core::entity::polygon_ring;
 use kentos_geometry_core::geom::arrangement::{Area, Ring};
 use kentos_geometry_core::geom::hatch_pattern::pattern_pieces;
 use kentos_geometry_core::tools::hatch::Kind;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::core_pattern;
 use kentos_native_application::region::{Planned, RegionCache};
 use kentos_native_application::{ExecutionContext, entities_hatch};
@@ -375,7 +375,7 @@ impl Tool for Hatch {
             self.see(cx);
             return taken && self.changed();
         }
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         let done = match key.as_str() {
             "B" => {
                 cx.memory.hatch_by_lines = !cx.memory.hatch_by_lines;

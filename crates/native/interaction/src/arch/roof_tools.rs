@@ -18,7 +18,7 @@
 use kentos_commands::{CommandResult, Entity, NewRoof, RoofsCreate};
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::roof;
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::roofs::{RoofForm, eaves_from_walls, nearest_edge, slopes_for};
 use kentos_native_application::{ExecutionContext, roofs_create};
 
@@ -389,7 +389,7 @@ impl RoofTool {
 
     /// A typed value set; false (and said) when it is none.
     fn set(&mut self, ask: Ask, text: &str, cx: &mut Context<'_>) -> bool {
-        let text = js_trim(text);
+        let text = trim_white(text);
         if ask == Ask::Material {
             self.material = (!text.is_empty()).then(|| text.to_owned());
             return true;
@@ -620,7 +620,7 @@ impl Tool for RoofTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;

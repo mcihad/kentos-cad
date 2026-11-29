@@ -19,7 +19,7 @@ use crate::api::Op;
 use crate::op;
 use crate::text::edit::matches;
 use crate::text::natural::natural_cmp;
-use crate::tools::point_text::js_trim;
+use crate::tools::point_text::trim_white;
 
 /// An object as the search reads it: its kind and layer's path as the rows
 /// show them, and the words it holds (none: the field is absent).
@@ -133,7 +133,7 @@ fn rank(field: &str) -> u8 {
 
 /// A value as the search reads it: trimmed, none when empty.
 fn value(v: &Option<String>) -> Option<&str> {
-    v.as_deref().map(js_trim).filter(|v| !v.is_empty())
+    v.as_deref().map(trim_white).filter(|v| !v.is_empty())
 }
 
 /// The fields of `r` that answer, in the order they are looked at.
@@ -161,7 +161,7 @@ fn hits<'a>(
         // By name, as the web's object and the desktop's map each hold them.
         named.sort_by(|a, b| a[0].cmp(&b[0]));
         for [name, v] in named {
-            let v = js_trim(v);
+            let v = trim_white(v);
             if !v.is_empty() && answers(v) {
                 out.push(("attr", Some(name.as_str()), v));
             }
@@ -174,7 +174,7 @@ fn hits<'a>(
 /// first `limit` of them, and how many answer in all. A word that is empty
 /// once trimmed asks nothing.
 pub fn data_search(records: &[Record], q: &Query) -> Found {
-    let wanted = js_trim(&q.pattern);
+    let wanted = trim_white(&q.pattern);
     if wanted.is_empty() {
         return Found {
             rows: Vec::new(),

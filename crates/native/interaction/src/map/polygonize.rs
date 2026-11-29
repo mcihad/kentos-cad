@@ -579,7 +579,7 @@ impl Tool for Polygonize {
         if self.typing {
             return false;
         }
-        let key = crate::prompt::upper_tr(crate::js_trim(text));
+        let key = crate::prompt::upper_tr(crate::trim_white(text));
         match key.as_str() {
             "A" => {
                 cx.memory.polygonize_islands = !cx.memory.polygonize_islands;
@@ -602,7 +602,7 @@ impl Tool for Polygonize {
             return;
         }
         self.typing = false;
-        let name = text.map(crate::js_trim).unwrap_or_default();
+        let name = text.map(crate::trim_white).unwrap_or_default();
         if text.is_some() && name.is_empty() {
             cx.say(Level::Warn, "Öznitelik adı boş olamaz.");
         } else if !name.is_empty() {

@@ -20,7 +20,7 @@ use kentos_commands::{DeriveWork, Entity, ObjectsDerive};
 use kentos_domain::Slot;
 use kentos_geometry_core::geom::affine::Affine;
 use kentos_geometry_core::ops::vertex_points::{VertexPoints as Found, vertex_points};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::elevation::paths as elevated_paths;
 use kentos_native_application::{ExecutionContext, objects_derive};
 
@@ -240,7 +240,7 @@ impl Stages for VertexPoints {
         if self.typing.is_some() {
             return None;
         }
-        let field = Field::of_key(&upper_tr(js_trim(text)))?;
+        let field = Field::of_key(&upper_tr(trim_white(text)))?;
         self.typing = Some(field);
         let ask = ask_field(field, self.hover, cx);
         cx.view_changes.push(ask);

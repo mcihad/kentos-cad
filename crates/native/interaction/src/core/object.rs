@@ -47,7 +47,7 @@ use kentos_commands::{
 use kentos_domain::Slot;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::affine::Affine;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, entities_explode, entities_join};
 
@@ -496,7 +496,7 @@ impl Stages for ObjectAction {
         if self.kind != Kind::Join {
             return false;
         }
-        if upper_tr(js_trim(text)) == "Z" {
+        if upper_tr(trim_white(text)) == "Z" {
             cx.memory.join_chain = !cx.memory.join_chain;
             self.see(cx);
             return true;
@@ -572,11 +572,11 @@ impl Stages for ObjectAction {
             return None;
         }
         let m = &mut *cx.memory;
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "S" => m.explode_way = 1,
             "A" => m.explode_way = 2,
             "P" => m.explode_way = 0,
-            _ if m.explode_way == 1 => match js_trim(text).parse::<u32>() {
+            _ if m.explode_way == 1 => match trim_white(text).parse::<u32>() {
                 Ok(n) if (1..=kentos_commands::MAX_EXPLODE_VERTICES).contains(&n) => {
                     m.explode_count = n;
                 }

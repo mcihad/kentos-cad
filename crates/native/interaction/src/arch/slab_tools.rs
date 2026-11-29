@@ -16,7 +16,7 @@ use kentos_commands::{
 use kentos_domain::Slot;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geometry::point_in_rings;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, slabs_create, slabs_edit, spaces};
 
@@ -700,13 +700,13 @@ impl Tool for SlabTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;
                 return true;
             }
-            let value = js_trim(text);
+            let value = trim_white(text);
             if ask == Ask::Material {
                 self.material = (!value.is_empty()).then(|| value.to_owned());
             } else if !self.set_length(ask, value, cx) {

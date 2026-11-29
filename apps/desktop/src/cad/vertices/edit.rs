@@ -15,7 +15,7 @@ use kentos_geometry_core::ops::elevation::Elevated;
 use kentos_geometry_core::ops::vertex_table::{
     self, Edited, Kind, Refusal, Row, inserted, moved, removed_joining, with_radius, with_z,
 };
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_interaction::neighbours::{lines as neighbour_lines, neighbours_in};
 use kentos_interaction::spatial::Spatial;
 use kentos_interaction::{Format, Level};
@@ -466,7 +466,8 @@ pub fn write_cell(
         };
     };
     let format = Format::of(doc.settings());
-    let empty = js_trim(text).is_empty() && matches!(col, Column::Z | Column::M | Column::Radius);
+    let empty =
+        trim_white(text).is_empty() && matches!(col, Column::Z | Column::M | Column::Radius);
     let v = if empty {
         None
     } else {
@@ -608,7 +609,7 @@ pub fn write_draft(
         )
     };
     let (east_word, north_word) = (format.east_label(), format.north_label());
-    let (east, north) = (js_trim(&d.east), js_trim(&d.north));
+    let (east, north) = (trim_white(&d.east), trim_white(&d.north));
     if east.is_empty() && north.is_empty() {
         return fail(format!("{PREFIX}{east_word} ve {north_word} yazılmalı."));
     }
@@ -625,7 +626,7 @@ pub fn write_draft(
     let Some(y) = parse_number(north).map(&metres) else {
         return fail(format!("{PREFIX}{north_word} bir sayı olmalı."));
     };
-    let z = if js_trim(&d.z).is_empty() {
+    let z = if trim_white(&d.z).is_empty() {
         None
     } else {
         match parse_number(&d.z) {

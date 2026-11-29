@@ -8,7 +8,7 @@
 //! that view. Esc lets a held grip go, then the view, then the tool; Ctrl+Z with no grip held takes back the last area.
 
 use kentos_commands::{NamedView, Vec2 as Wire, ViewsEdit, ViewsOp};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, views_edit};
 
 use crate::Vec2;
@@ -267,10 +267,10 @@ impl ViewCrop {
 
     /// `12x8`, `12×8`, `12*8`: the width and the height about the middle.
     fn typed_size(text: &str, cx: &Context<'_>) -> Option<(f64, f64)> {
-        let t = js_trim(text);
+        let t = trim_white(text);
         let (a, b) = t.split_once(['x', 'X', '×', '*'])?;
-        let w = cx.typed_length(js_trim(a))?;
-        let h = cx.typed_length(js_trim(b))?;
+        let w = cx.typed_length(trim_white(a))?;
+        let h = cx.typed_length(trim_white(b))?;
         (w > 0.0 && h > 0.0).then_some((w, h))
     }
 }

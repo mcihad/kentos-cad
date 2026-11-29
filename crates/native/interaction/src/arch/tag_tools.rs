@@ -15,7 +15,7 @@ use kentos_commands::{
 };
 use kentos_domain::Slot;
 use kentos_geometry_core::geom::table::layout_of;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::{drawing_font, shape};
 use kentos_native_application::{ExecutionContext, schedules_create, tags_create};
 
@@ -267,7 +267,7 @@ impl Tool for TagTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if self.ask == Some(Ask::Content) {
             if key == "G" {
                 self.ask = None;
@@ -724,7 +724,7 @@ impl Tool for TagAllTool {
         p.option("Uygula", "Enter")
     }
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some((_, k)) = ALL_KEYS.iter().find(|(s, _)| *s == key) {
             self.flip(*k);
             self.see(cx);
@@ -1462,7 +1462,7 @@ impl Tool for ScheduleTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "T" => {
                 let all = SchedulePreset::ALL;
                 let i = all.iter().position(|k| *k == self.preset).unwrap_or(0);

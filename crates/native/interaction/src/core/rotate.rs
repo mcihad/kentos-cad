@@ -21,7 +21,7 @@ use kentos_geometry_core::geom::affine::{Affine, rotation};
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::tools::drawing::direction_angle;
 use kentos_geometry_core::tools::editing::rotation_angle;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 use crate::Vec2;
 use crate::format::Format;
@@ -200,7 +200,7 @@ impl Stages for Rotate {
 
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
         self.base?;
-        let t = upper_tr(js_trim(text));
+        let t = upper_tr(trim_white(text));
         if t == "K" {
             self.copy = !self.copy;
             return Some(Flow::Stay);

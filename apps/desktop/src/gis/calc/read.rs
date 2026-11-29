@@ -9,7 +9,7 @@ use kentos_geometry_core::crs::ground::Grid;
 use kentos_interaction::survey::polar::{
     PolarInput, PolarPoint, Shot, Stake, StakeoutInput, polar_survey, stakeout,
 };
-use kentos_interaction::{Vec2, js_trim, upper_tr};
+use kentos_interaction::{Vec2, trim_white, upper_tr};
 
 /// A known point as typed: a point object's name, or “Y,X” (the web's `Known`).
 #[derive(Clone, Debug, PartialEq)]
@@ -89,7 +89,7 @@ pub fn resolve_point_first(doc: &Model, text: &str) -> Known {
 }
 
 fn resolve(doc: &Model, text: &str, strict: bool) -> Known {
-    let t = js_trim(text);
+    let t = trim_white(text);
     if t.is_empty() {
         return Known::Empty;
     }
@@ -132,7 +132,7 @@ pub fn known_point(doc: &Model, text: &str) -> Option<KnownPoint> {
             at: Wire { x: p.x, y: p.y },
         }),
         Known::Point { .. } => Some(KnownPoint::Named {
-            name: js_trim(text).to_owned(),
+            name: trim_white(text).to_owned(),
         }),
         Known::Empty | Known::Error(_) => None,
     }
@@ -141,7 +141,7 @@ pub fn known_point(doc: &Model, text: &str) -> Option<KnownPoint> {
 /// The drawing's point named `text` (its label, else its Ad; Turkish case),
 /// as [`resolve_point`] finds it: Cihaza gönder takes its code and elevation.
 pub fn point_named<'a>(doc: &'a Model, text: &str) -> Option<&'a Entity> {
-    let key = upper_tr(js_trim(text));
+    let key = upper_tr(trim_white(text));
     let mut found = doc
         .entities()
         .filter(|e| matches!(e, Entity::Point(pt) if upper_tr(point_name(pt)) == key));
@@ -163,7 +163,7 @@ fn point_name(pt: &kentos_commands::PointEntity) -> &str {
 
 /// The drawing's points named `text` (trimmed, case as Turkish folds it).
 fn points_named<'a>(doc: &'a Model, text: &str) -> Vec<&'a kentos_commands::PointEntity> {
-    let key = upper_tr(js_trim(text));
+    let key = upper_tr(trim_white(text));
     doc.entities()
         .filter_map(|e| match e {
             Entity::Point(pt) if upper_tr(point_name(pt)) == key => Some(pt),
@@ -275,7 +275,7 @@ pub fn read_polar(
         .rows
         .iter()
         .enumerate()
-        .filter(|(_, r)| r.iter().any(|v| !js_trim(v).is_empty()))
+        .filter(|(_, r)| r.iter().any(|v| !trim_white(v).is_empty()))
         .collect();
     if rows.is_empty() {
         errors.push("Tabloya en az bir nokta yazın.".to_owned());
@@ -311,7 +311,7 @@ pub fn read_polar(
     }
     let names: Vec<String> = rows
         .iter()
-        .map(|&(i, r)| match js_trim(&r[NAME]) {
+        .map(|&(i, r)| match trim_white(&r[NAME]) {
             "" => format!("{}", i + 1),
             name => name.to_owned(),
         })
@@ -432,7 +432,7 @@ pub fn read_stakeout(
                 // docs/adr/3300: the drawing point's height, when the row names one.
                 target_zs.push(z_of(row));
                 names.push(if name.is_empty() {
-                    js_trim(row).to_owned()
+                    trim_white(row).to_owned()
                 } else {
                     name
                 });
@@ -487,7 +487,7 @@ mod tests {
 
     /// A known point with no drawing behind it: coordinates only.
     fn resolve(text: &str) -> Known {
-        let t = js_trim(text);
+        let t = trim_white(text);
         match coords(t) {
             _ if t.is_empty() => Known::Empty,
             Some(p) => Known::Point {

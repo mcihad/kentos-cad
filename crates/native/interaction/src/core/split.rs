@@ -28,7 +28,7 @@ use kentos_domain::{Document, Slot};
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::ops::path::{nearest_s, path_of, point_at_s};
 use kentos_geometry_core::ops::split::{split_at_crossings, split_by_length, split_equal};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 use crate::Vec2;
 use crate::edge::{self, Outline};
@@ -491,7 +491,7 @@ impl Tool for Split {
 
     /// The method letters, then what the running method reads: the count or the length.
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "E" => {
                 self.switch(Mode::Equal, cx);
                 return true;

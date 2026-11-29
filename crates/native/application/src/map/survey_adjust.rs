@@ -23,7 +23,7 @@ use kentos_geometry_core::survey::adjust::horizontal::{
     self, ApproxPoint, KnownPoint, NetRow, NetworkInput,
 };
 use kentos_geometry_core::survey::adjust::levelling::{self, KnownHeight, LevelInput, LevelRow};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_geometry_core::vec2::Vec2;
 use kentos_project::format::fixed;
 
@@ -56,7 +56,7 @@ fn upper(s: &str) -> String {
 }
 
 fn key(name: &str) -> String {
-    upper(js_trim(name))
+    upper(trim_white(name))
 }
 
 /// The drawing's points named `name` (their label, else their `Ad`, compared the Turkish way), in its order.
@@ -209,7 +209,7 @@ fn adjusted(doc: &Document, input: &SurveyAdjust) -> Result<Adjusted, Stop> {
                                 codes::POINT_NOT_FOUND,
                                 format!(
                                     "“{}” adlı nokta çizimde yok. Adını denetleyin ya da koordinatlarını verin.",
-                                    js_trim(&k.name)
+                                    trim_white(&k.name)
                                 ),
                                 &format!("work.known[{i}].name"),
                             ));
@@ -326,7 +326,7 @@ fn adjusted(doc: &Document, input: &SurveyAdjust) -> Result<Adjusted, Stop> {
                                 codes::POINT_NOT_FOUND,
                                 format!(
                                     "“{}” adlı kotlu nokta çizimde yok. Adını denetleyin ya da kotunu verin.",
-                                    js_trim(&k.name)
+                                    trim_white(&k.name)
                                 ),
                                 &format!("work.known[{i}].name"),
                             ));

@@ -23,7 +23,7 @@ use kentos_geometry_core::geom::affine::translation;
 use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::ops::arrange::{self, Mode};
 use kentos_geometry_core::text::Font;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::{drawing_font, shape};
 
 use crate::Vec2;
@@ -124,7 +124,7 @@ impl AlignDistribute {
 
     /// Started with a method (the ribbon's Ortala …): its letter typed at once.
     fn take_letter(&mut self, text: &str) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         match CHIPS.iter().find(|(_, _, k)| *k == key) {
             Some((mode, _, _)) => {
                 self.mode = *mode;

@@ -28,7 +28,7 @@ use kentos_geometry_core::survey::adjust::levelling::{
 };
 use kentos_geometry_core::survey::adjust::{ObservationResult, Sigmas};
 use kentos_interaction::ground::survey_grid;
-use kentos_interaction::{fixed, js_trim, upper_tr};
+use kentos_interaction::{fixed, trim_white, upper_tr};
 
 use super::grid::{self, Owner, Table};
 use super::read::read_number;
@@ -111,7 +111,7 @@ impl Cells {
         self.rows
             .iter()
             .enumerate()
-            .filter(|(_, r)| r.iter().any(|c| !js_trim(c).is_empty()))
+            .filter(|(_, r)| r.iter().any(|c| !trim_white(c).is_empty()))
     }
 }
 
@@ -277,13 +277,13 @@ pub fn sigmas(settings: &ProjectSettings) -> Sigmas {
 
 /// A cell's text, trimmed.
 fn cell(row: &[String], col: usize) -> &str {
-    row.get(col).map_or("", |c| js_trim(c))
+    row.get(col).map_or("", |c| trim_white(c))
 }
 
 /// The drawing's points named `name` (its label or its `Ad`, compared the
 /// Turkish way, as the Hesap windows find a known point).
 pub fn named_points<'a>(model: &'a Model, name: &str) -> Vec<&'a kentos_commands::PointEntity> {
-    let key = upper_tr(js_trim(name));
+    let key = upper_tr(trim_white(name));
     model
         .entities()
         .filter_map(|e| match e {
@@ -294,7 +294,7 @@ pub fn named_points<'a>(model: &'a Model, name: &str) -> Vec<&'a kentos_commands
                     .as_deref()
                     .or_else(|| p.base.attrs.get("Ad").map(String::as_str))
                     .unwrap_or("");
-                (!n.is_empty() && upper_tr(js_trim(n)) == key).then_some(p)
+                (!n.is_empty() && upper_tr(trim_white(n)) == key).then_some(p)
             }
             _ => None,
         })

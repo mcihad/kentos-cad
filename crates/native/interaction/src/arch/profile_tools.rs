@@ -11,7 +11,7 @@
 
 use kentos_commands::{BeamsCreate, Covering, Entity, NewBeam, WallJustify};
 use kentos_domain::Slot;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, beams_create};
 
 use crate::Vec2;
@@ -418,12 +418,12 @@ impl ProfileTool {
             "E" => length(cx).map(|v| self.width = v).is_some(),
             "Y" => length(cx).map(|v| self.height = v).is_some(),
             "A" if !self.coping => cx
-                .typed_length(js_trim(value))
+                .typed_length(trim_white(value))
                 .filter(|v| v.is_finite())
                 .map(|v| self.base = v)
                 .is_some(),
             "M" => {
-                let t = js_trim(value);
+                let t = trim_white(value);
                 self.material = (!t.is_empty() && upper_tr(t) != "YOK").then(|| t.to_owned());
                 true
             }
@@ -588,7 +588,7 @@ impl Tool for ProfileTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;

@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 
 use super::{fields_value, input_param};
 use crate::parameters::field_names;
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{
     ChangeSet, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved, RunContext,
     RunResult, ScopeKind, Target, Tool,
@@ -81,12 +81,12 @@ fn values_of<'a>(e: &'a Entity, names: &[String]) -> Vec<&'a str> {
     if !names.is_empty() {
         return names
             .iter()
-            .map(|f| js_trim(attrs.get(f).map_or("", String::as_str)))
+            .map(|f| trim_white(attrs.get(f).map_or("", String::as_str)))
             .collect();
     }
     let mut values = Vec::with_capacity(attrs.len() * 2);
     for (k, x) in attrs {
-        let x = js_trim(x);
+        let x = trim_white(x);
         if !x.is_empty() {
             values.extend([k.as_str(), x]);
         }

@@ -16,7 +16,7 @@ use kentos_commands::{SurveyWork, TraverseShape};
 use kentos_domain::Document as Model;
 use kentos_interaction::ground::{grid_note, survey_grid};
 use kentos_interaction::survey::traverse::{TraverseInput, TraverseResult, traverse};
-use kentos_interaction::{Format, Vec2, fixed, js_trim};
+use kentos_interaction::{Format, Vec2, fixed, trim_white};
 use kentos_ui::label;
 use kentos_ui::widget::Dialog;
 use kentos_ui::widget::segmented::Segmented;
@@ -242,7 +242,7 @@ impl Form {
         // New points with nothing typed at the end of the table are left out.
         let mut rows: &[[String; 9]] = &self.rows;
         while let [head @ .., last] = rows
-            && last.iter().all(|v| js_trim(v).is_empty())
+            && last.iter().all(|v| trim_white(v).is_empty())
         {
             rows = head;
         }
@@ -347,7 +347,7 @@ impl Form {
         let names: Vec<String> = rows
             .iter()
             .enumerate()
-            .map(|(i, r)| match js_trim(&r[NAME]) {
+            .map(|(i, r)| match trim_white(&r[NAME]) {
                 "" => format!("P{}", i + 1),
                 name => name.to_owned(),
             })

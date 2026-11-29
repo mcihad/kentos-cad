@@ -14,7 +14,7 @@
 
 use kentos_commands::DonutCreate;
 use kentos_geometry_core::tools::drawing::donut_rings;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, donut_create};
 
 use crate::Vec2;
@@ -178,7 +178,7 @@ impl Tool for Donut {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let done = if self.option(&upper_tr(js_trim(text))) {
+        let done = if self.option(&upper_tr(trim_white(text))) {
             true
         } else if let (Some(ask), Some(n)) = (self.ask, points::plain_length(text, cx)) {
             self.diameter(ask, n, cx);

@@ -23,7 +23,7 @@ use kentos_commands::SectorCreate;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::bulge::bulge_path_outline;
 use kentos_geometry_core::geometry::dist;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, shapes};
 use kentos_num::{TAU, atan2};
 
@@ -358,7 +358,7 @@ impl Tool for Sector {
             }
             return true;
         }
-        let Some(p) = cx.typed_point(js_trim(text), self.d.last(), self.d.hover) else {
+        let Some(p) = cx.typed_point(trim_white(text), self.d.last(), self.d.hover) else {
             return false;
         };
         self.accept(p, cx);

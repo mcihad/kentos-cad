@@ -281,7 +281,7 @@ pub fn designer_status(
 
 /// The name a model is saved under: its label, or “Adsız model” when that is blank.
 pub fn saved_label(label: &str) -> String {
-    if crate::text::js_trim(label).is_empty() {
+    if crate::text::trim_white(label).is_empty() {
         texts::save::UNNAMED.to_owned()
     } else {
         label.to_owned()

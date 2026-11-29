@@ -14,7 +14,7 @@ use kentos_commands::{
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::ops::point_editor::follow_point;
 use kentos_geometry_core::text::edit::increment;
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::elevation::paths as elevated_paths;
 use kentos_native_application::{ExecutionContext, edit, point, set};
 
@@ -122,7 +122,7 @@ fn named(doc: &Document, name: &str, except: Option<u32>) -> bool {
     let map = doc.settings().cad_work() == Some(kentos_commands::CadWork::Map);
     doc.entities().any(|e| match e {
         Entity::Point(p) => {
-            Some(p.base.id) != except && point_name(p, map).map(|s| js_trim(s)) == Some(name)
+            Some(p.base.id) != except && point_name(p, map).map(|s| trim_white(s)) == Some(name)
         }
         _ => false,
     })
@@ -155,12 +155,12 @@ pub fn write_cell(
     };
     let uid = uid.to_string();
     if matches!(col, EditColumn::Name | EditColumn::Code) {
-        let v = Some(js_trim(text).to_owned()).filter(|v| !v.is_empty());
+        let v = Some(trim_white(text).to_owned()).filter(|v| !v.is_empty());
         let map = doc.settings().cad_work() == Some(kentos_commands::CadWork::Map);
         let old = match col {
             EditColumn::Name => point_name(&p, map)
                 .map(String::as_str)
-                .map(js_trim)
+                .map(trim_white)
                 .filter(|v| !v.is_empty())
                 .map(str::to_owned),
             _ => p.base.attrs.get("Kod").cloned(),
@@ -226,7 +226,7 @@ pub fn write_cell(
             stay: false,
         };
     }
-    let blank = js_trim(text).is_empty();
+    let blank = trim_white(text).is_empty();
     let metres = metres_of(doc);
     let v = if col == EditColumn::Z && blank {
         None
@@ -364,7 +364,7 @@ pub fn write_draft(
         },
         next: None,
     };
-    let (east, north) = (js_trim(&d.east), js_trim(&d.north));
+    let (east, north) = (trim_white(&d.east), trim_white(&d.north));
     if east.is_empty() && north.is_empty() {
         return fail(format!("{PREFIX}Y ve X yazılmalı."));
     }
@@ -381,7 +381,7 @@ pub fn write_draft(
     let Some(y) = parse_number(north).map(&metres) else {
         return fail(format!("{PREFIX}X bir sayı olmalı."));
     };
-    let z = if js_trim(&d.z).is_empty() {
+    let z = if trim_white(&d.z).is_empty() {
         None
     } else {
         match parse_number(&d.z) {
@@ -389,8 +389,8 @@ pub fn write_draft(
             None => return fail(format!("{PREFIX}Z bir sayı olmalı.")),
         }
     };
-    let name = js_trim(&d.name).to_owned();
-    let code = js_trim(&d.code).to_owned();
+    let name = trim_white(&d.name).to_owned();
+    let code = trim_white(&d.code).to_owned();
     let mut said = if !name.is_empty() && named(doc, &name, None) {
         vec![same_name(&name)]
     } else {

@@ -7,7 +7,7 @@
 use crate::crs::{Choice, System, Unreached, parse_angle, transform_in};
 use crate::entity::Shape;
 use crate::ops::cogo::read_number;
-use crate::tools::point_text::js_trim;
+use crate::tools::point_text::trim_white;
 use crate::vec2::Vec2;
 use kentos_num::{cos, sin};
 
@@ -35,7 +35,7 @@ fn numbers<const N: usize>(
     let mut out = [None; N];
     for k in 0..N {
         let text = cells.get(k).map_or("", String::as_str);
-        if js_trim(text).is_empty() {
+        if trim_white(text).is_empty() {
             if optional[k] {
                 continue;
             }
@@ -129,7 +129,7 @@ pub fn point_rows(
             let cell = |k: usize| r.get(k).map_or("", String::as_str);
             let coordinate = |k: usize| -> Result<f64, RowFault> {
                 let text = cell(k);
-                if js_trim(text).is_empty() {
+                if trim_white(text).is_empty() {
                     return Err(RowFault::Empty(k));
                 }
                 let v = if geographic {
@@ -145,7 +145,7 @@ pub fn point_rows(
                 Ok(v)
             };
             let (e, n) = (coordinate(0)?, coordinate(1)?);
-            let z = if js_trim(cell(2)).is_empty() {
+            let z = if trim_white(cell(2)).is_empty() {
                 None
             } else {
                 Some(read_number(cell(2)).ok_or(RowFault::NotNumber(2))?)

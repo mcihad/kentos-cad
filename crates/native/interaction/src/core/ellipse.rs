@@ -23,7 +23,7 @@ use kentos_geometry_core::geom::ellipse::{
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::tools::drawing::ellipse_param_toward;
 use kentos_geometry_core::tools::point_input::midpoint;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::curves_construct::{curve, curve_at, ellipse_geom};
 use kentos_num::{PI, atan2};
 
@@ -326,7 +326,7 @@ impl Tool for Ellipse {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        if self.option(&upper_tr(js_trim(text))) {
+        if self.option(&upper_tr(trim_white(text))) {
             return true;
         }
         let plain = points::plain_number(text);

@@ -14,7 +14,7 @@ use iced::{Center, Color, Element, Fill, Task};
 use kentos_commands::{Entity, LayerNode, LayerNodeType};
 use kentos_domain::Slot;
 use kentos_geometry_core::ops::point_editor::Keep;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_interaction::Level;
 use kentos_ui::icon::{Icon, Tone, icon};
 use kentos_ui::theme::typography;
@@ -187,7 +187,7 @@ fn name_of(model: &kentos_domain::Document, slot: Slot) -> Option<String> {
             .base
             .label
             .as_deref()
-            .map(js_trim)
+            .map(trim_white)
             .filter(|n| !n.is_empty())
             .map(str::to_owned),
         _ => None,
@@ -589,7 +589,7 @@ impl App {
         let plan = batch::plan(model, &w.slots, &w.op());
         let mut lines = Vec::new();
         if let Some(error) = &plan.error {
-            let kind = if js_trim(&w.text).is_empty() {
+            let kind = if trim_white(&w.text).is_empty() {
                 Line::Info
             } else {
                 Line::Warn

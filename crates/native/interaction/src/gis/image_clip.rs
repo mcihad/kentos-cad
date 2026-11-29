@@ -8,7 +8,7 @@ use kentos_commands::{Entity, ImageClipBy, ImagesClip, Vec2 as Wire};
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::image::shown;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, images_clip};
 
@@ -179,7 +179,7 @@ impl Tool for ImageClip {
         if self.picture.is_none() {
             return false;
         }
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "D" => {
                 self.polygon = false;
                 self.pts.clear();

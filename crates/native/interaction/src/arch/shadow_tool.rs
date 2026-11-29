@@ -5,7 +5,7 @@
 //! typed and chosen is kept for as long as the app lives (`Memory::sun_shadow`).
 
 use kentos_geometry_core::geom::sun;
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::shadows;
 
 use crate::Vec2;
@@ -203,7 +203,7 @@ impl ShadowTool {
 
     /// Sets `key` from `value`; whether it took.
     fn apply(&mut self, key: &str, value: &str) -> bool {
-        let n = parse_number(js_trim(value).replace(',', ".").as_str());
+        let n = parse_number(trim_white(value).replace(',', ".").as_str());
         let k = &mut self.kept;
         match (key, n) {
             ("E", Some(v)) if (-90.0..=90.0).contains(&v) => k.lat = Some(v),
@@ -299,7 +299,7 @@ impl Tool for ShadowTool {
             self.changed(cx);
             return true;
         }
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "T" => self.kept.day = (self.kept.day + 1) % DAYS.len(),
             "S" => self.kept.hours = (self.kept.hours + 1) % HOURS.len(),
             "E" => self.ask = Some(Ask::Lat),

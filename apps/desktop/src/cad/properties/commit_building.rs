@@ -75,7 +75,7 @@ pub(super) fn element(
             let blank = text.trim().is_empty();
             let op = match field {
                 Field::OpeningNumber(_) => {
-                    let n = kentos_interaction::js_trim(text);
+                    let n = kentos_interaction::trim_white(text);
                     OpeningsOperation::Set(OpeningChange {
                         number: Some((!n.is_empty()).then(|| n.to_owned())),
                         ..Default::default()
@@ -166,7 +166,7 @@ pub(super) fn element(
         }
         Field::SpaceEmsalBasis(slot) => {
             use kentos_commands::{SpaceChange, SpaceEmsal, SpacesOperation};
-            let t = kentos_interaction::js_trim(text);
+            let t = kentos_interaction::trim_white(text);
             let Some(Entity::Space(s)) = model.get(*slot) else {
                 return Some(Vec::new());
             };
@@ -214,7 +214,7 @@ pub(super) fn element(
         | Field::SpaceStair(slot)
         | Field::SpaceRailing(slot) => {
             use kentos_commands::{SpaceChange, SpacesOperation};
-            let t = kentos_interaction::js_trim(text);
+            let t = kentos_interaction::trim_white(text);
             let words = (!t.is_empty()).then(|| t.to_owned());
             // With an asma tavan the inside height is its height: what is typed there moves it (docs/adr/8040 §3).
             let suspended = matches!(model.get(*slot), Some(Entity::Space(s)) if s.space.suspended_ceiling.is_some());
@@ -327,7 +327,7 @@ pub(super) fn element(
             let Some(c) = s.slab.covering.clone() else {
                 return Some(Vec::new());
             };
-            let t = kentos_interaction::js_trim(text);
+            let t = kentos_interaction::trim_white(text);
             let change = SlabChange {
                 covering: Some(Some(kentos_commands::Covering {
                     name: (!t.is_empty()).then(|| t.to_owned()),
@@ -347,7 +347,7 @@ pub(super) fn element(
             let Some(Entity::Slab(s)) = model.get(*slot) else {
                 return Some(Vec::new());
             };
-            let t = kentos_interaction::js_trim(text)
+            let t = kentos_interaction::trim_white(text)
                 .trim_start_matches('%')
                 .trim_end_matches('%')
                 .replace(',', ".");
@@ -393,7 +393,7 @@ pub(super) fn element(
         | Field::SlabMaterial(slot) => {
             use kentos_commands::{SlabChange, SlabsOperation};
             let change = if let Field::SlabMaterial(_) = field {
-                let t = kentos_interaction::js_trim(text);
+                let t = kentos_interaction::trim_white(text);
                 SlabChange {
                     material: Some((!t.is_empty()).then(|| t.to_owned())),
                     ..Default::default()
@@ -561,7 +561,7 @@ pub(super) fn arch_field(
     let length = |text: &str| length_in(f, cad, text);
     match field {
         Field::Arch(slot, ArchField::FireRating) => {
-            let t = kentos_interaction::js_trim(text);
+            let t = kentos_interaction::trim_white(text);
             // The basis it had stays (docs/adr/8124): Dayanak belgesi changes it.
             let basis = own_fire_rating(model, *slot)
                 .map_or(kentos_commands::DeclaredBasis::Author, |d| d.basis);
@@ -604,7 +604,7 @@ pub(super) fn arch_field(
         }
         Field::Arch(slot, ArchField::ShaftVent) => {
             // Its free area, m²; empty takes the vent away, a pressurised shaft staying pressurised (docs/adr/8135).
-            let t = kentos_interaction::js_trim(text);
+            let t = kentos_interaction::trim_white(text);
             let own = model
                 .get(*slot)
                 .and_then(kentos_native_application::arch_performance::shaft_vent_of)
@@ -635,7 +635,7 @@ pub(super) fn arch_field(
         }
         Field::Arch(slot, which @ (ArchField::MarkNumber | ArchField::MarkSize)) => {
             use kentos_commands::{ViewMarkChange, ViewMarksOperation};
-            let t = kentos_interaction::js_trim(text);
+            let t = kentos_interaction::trim_white(text);
             let c = if *which == ArchField::MarkNumber {
                 ViewMarkChange {
                     mark: Some(t.to_owned()),
@@ -659,7 +659,7 @@ pub(super) fn arch_field(
         }
         Field::Arch(slot, which @ (ArchField::TagContent | ArchField::TagSize)) => {
             use kentos_commands::TagChange;
-            let t = kentos_interaction::js_trim(text);
+            let t = kentos_interaction::trim_white(text);
             let c = if *which == ArchField::TagContent {
                 TagChange {
                     content: Some((!t.is_empty()).then(|| t.replace("\\n", "\n"))),
@@ -689,7 +689,7 @@ pub(super) fn arch_field(
             let Some(kentos_commands::Entity::Roof(r)) = model.get(*slot) else {
                 return Some(Vec::new());
             };
-            let t = kentos_interaction::js_trim(text);
+            let t = kentos_interaction::trim_white(text);
             let typed = || -> Result<Option<f64>, Vec<String>> {
                 if t.is_empty() {
                     return Ok(None);
@@ -768,7 +768,7 @@ pub(super) fn arch_field(
         }
         Field::Arch(slot, which) => {
             use kentos_commands::{ArchChange, ArchOperation};
-            let t = kentos_interaction::js_trim(text);
+            let t = kentos_interaction::trim_white(text);
             let words = (!t.is_empty()).then(|| t.to_owned());
             let physical = matches!(
                 which,
@@ -805,7 +805,7 @@ pub(super) fn arch_field(
                 let size = t.split('·').next().unwrap_or("").replace('Ø', "");
                 let pieces: Vec<Option<f64>> = size
                     .split(['×', 'x', 'X', '*'])
-                    .map(kentos_interaction::js_trim)
+                    .map(kentos_interaction::trim_white)
                     .filter(|p| !p.is_empty())
                     .map(|p| length(p).filter(|v| v.is_finite() && *v > 0.0))
                     .collect();

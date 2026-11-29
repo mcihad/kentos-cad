@@ -116,10 +116,10 @@ impl Tool for GridNumberTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if self.ask {
-            if key != "G" && !js_trim(text).is_empty() {
-                self.start = js_trim(text).to_owned();
+            if key != "G" && !trim_white(text).is_empty() {
+                self.start = trim_white(text).to_owned();
             }
             self.ask = false;
             self.see(cx);

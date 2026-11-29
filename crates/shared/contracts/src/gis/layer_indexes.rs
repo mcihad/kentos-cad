@@ -6,7 +6,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::fields::{LayerField, LayerFieldKind, fold, js_trim};
+use crate::fields::{LayerField, LayerFieldKind, fold, trim_white};
 
 /// A layer holds at most this many indexes (SQLite and PostgreSQL take more; a dataset needing more is not one).
 pub const MOST_LAYER_INDEXES: usize = 64;
@@ -33,8 +33,8 @@ pub struct LayerIndex {
 }
 
 fn bad_name(s: &str) -> bool {
-    js_trim(s).is_empty()
-        || js_trim(s) != s
+    trim_white(s).is_empty()
+        || trim_white(s) != s
         || s.chars().count() > crate::fields::MAX_NAME
         || s.chars().any(char::is_control)
 }
@@ -148,7 +148,7 @@ pub fn index_values<'v>(
 ) -> Option<Vec<Option<&'v str>>> {
     let values: Vec<Option<&'v str>> = fields
         .iter()
-        .map(|f| value(&f.name).filter(|v| !js_trim(v).is_empty()))
+        .map(|f| value(&f.name).filter(|v| !trim_white(v).is_empty()))
         .collect();
     (index.nulls_equal || values.iter().all(Option::is_some)).then_some(values)
 }

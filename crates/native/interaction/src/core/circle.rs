@@ -26,7 +26,7 @@ use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::geom::tangent_circle::tangent_tangent_radius;
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::ops::edges::nearest_edge;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::curves_construct::{curve, curve_at};
 use kentos_native_application::{ExecutionContext, circle};
 
@@ -465,7 +465,7 @@ impl Tool for Circle {
         } else if let (Mode::Center, Some(centre), Some(r)) = (self.mode, self.d.last(), radius) {
             self.commit(centre, if self.diameter { r / 2.0 } else { r }, cx);
             true
-        } else if self.option(&upper_tr(js_trim(text))) {
+        } else if self.option(&upper_tr(trim_white(text))) {
             true
         } else {
             match cx.typed_point(text, self.d.last(), self.d.hover) {

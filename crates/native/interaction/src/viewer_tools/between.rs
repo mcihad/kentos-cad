@@ -22,7 +22,7 @@
 
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::tools::construct::{Between, points_between};
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 
 use crate::Vec2;
 use crate::format::Format;
@@ -277,7 +277,7 @@ impl Default for PointsBetween {
 /// else, and for none at all.
 /// Lengths in metres as [`number_list`] reads its numbers, each in the project's unit or with its own.
 fn length_list(text: &str, metres: impl Fn(f64) -> f64) -> Option<Vec<f64>> {
-    let list: Option<Vec<f64>> = js_trim(text)
+    let list: Option<Vec<f64>> = trim_white(text)
         .split(|c: char| c == ',' || c == ';' || c.is_whitespace())
         .filter(|t| !t.is_empty())
         .map(|t| {
@@ -288,7 +288,7 @@ fn length_list(text: &str, metres: impl Fn(f64) -> f64) -> Option<Vec<f64>> {
 }
 
 fn number_list(text: &str) -> Option<Vec<f64>> {
-    let list: Option<Vec<f64>> = js_trim(text)
+    let list: Option<Vec<f64>> = trim_white(text)
         .split(|c: char| c == ',' || c == ';' || c.is_whitespace())
         .filter(|t| !t.is_empty())
         .map(parse_number)
@@ -367,7 +367,7 @@ impl Tool for PointsBetween {
     /// method; before that, a point.
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         self.see(cx);
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "E" => self.method = Method::Parts,
             "U" => self.method = Method::Distances,
             "O" => self.method = Method::Ratios,

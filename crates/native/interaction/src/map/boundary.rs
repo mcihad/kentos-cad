@@ -13,7 +13,7 @@ use kentos_domain::Slot;
 use kentos_geometry_core::entity::polygon_ring;
 use kentos_geometry_core::geom::arrangement::Area;
 use kentos_geometry_core::geom::region::net_area;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::region::RegionCache;
 use kentos_native_application::{ExecutionContext, entities_boundary};
 
@@ -260,7 +260,7 @@ impl Tool for Boundary {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let done = match upper_tr(js_trim(text)).as_str() {
+        let done = match upper_tr(trim_white(text)).as_str() {
             "A" if !self.picking_layer => {
                 cx.memory.boundary_islands = !cx.memory.boundary_islands;
                 if let Some((at, _)) = self.hover {

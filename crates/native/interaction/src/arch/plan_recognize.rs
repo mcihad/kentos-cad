@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 
 use kentos_commands::{ArchRecognize, CommandResult, Entity, OpeningForm, PlanLayerRole, PlanRole};
 use kentos_geometry_core::geom::affine::Affine;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, arch_recognize};
 use kentos_num::{cos, sin};
 
@@ -311,7 +311,7 @@ impl Stages for PlanRecognize {
     }
 
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "K" => cx.memory.wall_keep_sources = !cx.memory.wall_keep_sources,
             "L" => self.level.next(),
             _ => return None,

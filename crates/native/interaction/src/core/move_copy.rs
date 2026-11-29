@@ -23,7 +23,7 @@ use kentos_commands::{ArrayLayout, Transform};
 use kentos_geometry_core::geom::affine::{Affine, translation};
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::tools::editing::line_array_transforms;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 use crate::Vec2;
 use crate::format::Format;
@@ -132,7 +132,7 @@ impl Move {
 
     /// A displacement typed as `dY,dX`, `@dY,dX` or `@d<a`: the vector from the origin.
     fn typed_displacement(text: &str, cx: &mut Context<'_>) -> Option<[f64; 2]> {
-        let t = js_trim(text);
+        let t = trim_white(text);
         let t = t.strip_prefix('@').unwrap_or(t);
         let origin = Vec2::new(0.0, 0.0);
         let p = cx.typed_point(&format!("@{t}"), Some(origin), None)?;
@@ -235,7 +235,7 @@ impl Stages for Move {
     }
 
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if self.displacement {
             let [dx, dy] = Self::typed_displacement(text, cx)?;
             return Some(self.apply(dx, dy, cx));

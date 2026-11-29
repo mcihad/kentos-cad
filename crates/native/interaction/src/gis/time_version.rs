@@ -24,7 +24,7 @@ use std::sync::atomic::{AtomicI32, Ordering};
 use kentos_commands::{TimeVersion as TimeVersionInput, TimeVersionKind};
 use kentos_domain::Slot;
 use kentos_geometry_core::time::{self, Read, Unit, Window};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, time_version};
 
 use crate::Vec2;
@@ -177,7 +177,7 @@ impl Stages for TimeVersion {
     }
 
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
-        let text = js_trim(text);
+        let text = trim_white(text);
         match time::read(text) {
             Read::Empty => return None,
             Read::Unreadable => cx.say(

@@ -27,7 +27,7 @@ use kentos_commands::{
 use kentos_domain::Slot;
 use kentos_domain::arch_follow::grid_edge;
 use kentos_geometry_core::geom::arch;
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{
     ExecutionContext, arch_edit, columns_create, grids_create, ramps_create, stairs_create,
@@ -193,7 +193,7 @@ pub(crate) fn ends_words(ends: Option<f64>) -> String {
 
 /// A gapped grid's ends typed: empty, “yok” or 0 none; else millimetres above 0, at most 1000.
 pub(crate) fn read_ends(text: &str) -> Option<Option<f64>> {
-    let t = upper_tr(js_trim(text));
+    let t = upper_tr(trim_white(text));
     let t = t.trim_end_matches("MM").trim();
     if t.is_empty() || t == "YOK" {
         return Some(None);
@@ -412,12 +412,12 @@ impl Tool for GridTool {
     fn configure(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
         let ok = match key {
             "E" => {
-                let t = js_trim(value);
+                let t = trim_white(value);
                 self.label = (!t.is_empty() && upper_tr(t) != "SIRADAKİ").then(|| t.to_owned());
                 true
             }
             "S" => {
-                let words = upper_tr(js_trim(value));
+                let words = upper_tr(trim_white(value));
                 if words.is_empty() || words == "YOK" {
                     self.spacings = None;
                     true
@@ -483,7 +483,7 @@ impl Tool for GridTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;
@@ -491,14 +491,14 @@ impl Tool for GridTool {
             }
             match ask {
                 Ask::Label => {
-                    let t = js_trim(text);
+                    let t = trim_white(text);
                     self.label = (!t.is_empty()).then(|| t.to_owned());
                 }
                 Ask::Ends => {
                     self.configure("C", text, cx);
                     return true;
                 }
-                _ if js_trim(text).is_empty() => self.spacings = None,
+                _ if trim_white(text).is_empty() => self.spacings = None,
                 _ => match crate::grid_system::spacings(text, |t| cx.typed_length(t)) {
                     Some(l) if !l.is_empty() => self.spacings = Some(l),
                     _ => {

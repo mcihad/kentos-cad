@@ -21,7 +21,7 @@ use kentos_commands::{
     ProfileFileKind, ProfileImported, ProfileListed, ProfileMapping, ProfileRemoved, ProfileSource,
     ProfileStore, ProfilesImport, ProfilesList, ProfilesListed, ProfilesMigrate, ProfilesMigrated,
     ProfilesRemove, ProjectProfileFile, builtin_profile, check_value, fold_name, follow_domains,
-    js_trim, mapping_problem, profile_file_name_ok, profile_problem, with_profile_file,
+    mapping_problem, profile_file_name_ok, profile_problem, trim_white, with_profile_file,
 };
 use kentos_domain::{Document, Slot};
 

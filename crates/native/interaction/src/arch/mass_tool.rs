@@ -13,7 +13,7 @@ use kentos_commands::{
     Entity, MAX_MASS_HEIGHT, MAX_MASS_NAME, MAX_MASS_OFFSET, MAX_SPACE_POINTS, MassesCreate,
     NewMass, SpacePart, SpaceRing,
 };
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, masses_create};
 
 use crate::Vec2;
@@ -374,7 +374,7 @@ impl MassTool {
                 .map(|v| self.height = v)
                 .is_some(),
             "F" => {
-                let t = js_trim(value);
+                let t = trim_white(value);
                 let v = if t.is_empty() {
                     Some(0.0)
                 } else {
@@ -541,7 +541,7 @@ impl Tool for MassTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;

@@ -67,7 +67,7 @@ pub(crate) fn after(delay: Duration, message: Message) -> iced::Task<Message> {
 /// converted, since it is the deed's value (CLAUDE.md §7, §23.1), with “m²”
 /// after a plain decimal number (a point or a comma); none when empty.
 pub(crate) fn deed_area_text(text: Option<&str>) -> Option<(String, bool)> {
-    let text = kentos_interaction::js_trim(text.unwrap_or(""));
+    let text = kentos_interaction::trim_white(text.unwrap_or(""));
     if text.is_empty() {
         return None;
     }

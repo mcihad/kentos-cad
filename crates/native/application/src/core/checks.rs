@@ -315,7 +315,7 @@ fn holds(
         attrs
             .get(&f.name)
             .map(String::as_str)
-            .filter(|v| !kentos_commands::js_trim(v).is_empty())
+            .filter(|v| !kentos_commands::trim_white(v).is_empty())
             == *k
     })
 }
@@ -409,7 +409,7 @@ fn index_unique_clash(
             .map(|f| {
                 w.after
                     .get(&f.name)
-                    .filter(|v| !kentos_commands::js_trim(v).is_empty())
+                    .filter(|v| !kentos_commands::trim_white(v).is_empty())
                     .cloned()
             })
             .collect();
@@ -683,7 +683,7 @@ pub(crate) fn new_defaults(doc: &Document, layer: &str, out: &mut BTreeMap<Strin
         };
         if out
             .get(&f.name)
-            .is_some_and(|v| !kentos_commands::js_trim(v).is_empty())
+            .is_some_and(|v| !kentos_commands::trim_white(v).is_empty())
         {
             continue;
         }

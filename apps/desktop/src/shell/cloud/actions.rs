@@ -23,7 +23,7 @@ use kentos_commands::{
     ProjectCatalogChange, ProjectPermission, ProjectRename, ProjectStorage,
 };
 use kentos_domain::{External, ExternalMeta, Uuid};
-use kentos_interaction::js_trim;
+use kentos_interaction::trim_white;
 use kentos_ui::label;
 use kentos_ui::widget::{Banner, Dialog as Window, Form, overlay};
 use serde_json::json;
@@ -234,7 +234,7 @@ impl App {
         let Some(r) = self.cloud.rename.as_mut().filter(|r| r.can_save()) else {
             return Task::none();
         };
-        let name = js_trim(&r.text).to_owned();
+        let name = trim_white(&r.text).to_owned();
         // The field takes 200 at most on the web (its maxlength), in UTF-16 units.
         if name.encode_utf16().count() > forms::NAME_MAX {
             r.status = Some(Status::Error(

@@ -4,7 +4,7 @@
 
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::tools::point_calc::{Station, km_text, reading, route_of, station};
-use kentos_geometry_core::tools::point_text::{is_js_space, js_trim};
+use kentos_geometry_core::tools::point_text::{is_white, trim_white};
 
 use super::decimal;
 use crate::format::Format;
@@ -82,7 +82,7 @@ impl Route {
 
 /// `-?[0-9]+(\.[0-9]+)?` alone (the calculator's numbers).
 pub fn number(t: &str) -> Option<f64> {
-    let (v, rest) = decimal(js_trim(t), true)?;
+    let (v, rest) = decimal(trim_white(t), true)?;
     rest.is_empty().then_some(v)
 }
 
@@ -90,10 +90,10 @@ pub fn number(t: &str) -> Option<f64> {
 /// or spaces part them too). The km is read by the core's rule
 /// (`km_value`), the offset as a number.
 pub fn km_and_offset(t: &str) -> Option<(f64, f64)> {
-    let t = js_trim(t);
+    let t = trim_white(t);
     let (km, offset) = match t.split_once([',', ';']) {
         Some((km, offset)) => (km, Some(offset)),
-        None => match t.split_once(is_js_space) {
+        None => match t.split_once(is_white) {
             Some((km, offset)) => (km, Some(offset)),
             None => (t, None),
         },

@@ -29,7 +29,7 @@ use crate::log::Level;
 use crate::points::{self, constrain, wire};
 use crate::prompt::Prompt;
 use crate::tool::{Context, Cursor, Flow, Pointer, Preview, Stroke, Tag, Tool};
-use crate::{Tracking, js_trim};
+use crate::{Tracking, trim_white};
 
 /// Merkez işareti's id: its command is `tool.centerMark`.
 pub const CENTER_MARK_ID: &str = "centerMark";
@@ -449,7 +449,7 @@ impl Tool for DimensionMarks {
         }
         match key {
             "K" => {
-                self.level = match js_trim(value) {
+                self.level = match trim_white(value) {
                     "etkin" | "" => LevelChoice::Active,
                     "yok" => LevelChoice::Off,
                     v => match v.strip_prefix("id:").or(Some(v)) {
@@ -464,7 +464,7 @@ impl Tool for DimensionMarks {
                 };
             }
             "F" => {
-                let text = js_trim(value);
+                let text = trim_white(value);
                 if text.is_empty() || text == "0" {
                     self.offset = None;
                 } else {
@@ -620,13 +620,13 @@ impl Tool for DimensionMarks {
         }
         if self.kind == Kind::Elevation
             && !self.levels.is_empty()
-            && js_trim(text).eq_ignore_ascii_case("f")
+            && trim_white(text).eq_ignore_ascii_case("f")
         {
             self.asking_offset = true;
             return true;
         }
         if self.asking_z {
-            let Some(z) = cx.typed_length(js_trim(text)) else {
+            let Some(z) = cx.typed_length(trim_white(text)) else {
                 cx.say(Level::Warn, "Kotu bir sayıyla yazın.");
                 return true;
             };

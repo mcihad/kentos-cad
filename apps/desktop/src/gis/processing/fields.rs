@@ -552,11 +552,11 @@ fn layer<'a>(def: &'a ParamDef, env: &Env<'a, '_>) -> Element<'a, Message> {
             .into();
     }
     let leaves = layers.leaves();
-    let trimmed = kentos_processing::text::js_trim(&new_name);
+    let trimmed = kentos_processing::text::trim_white(&new_name);
     // A new name an existing layer has writes to that layer (the runner's rule): “(mevcut)”.
     let same = leaves
         .iter()
-        .find(|l| tr_lower(kentos_processing::text::js_trim(&l.name)) == tr_lower(trimmed));
+        .find(|l| tr_lower(kentos_processing::text::trim_white(&l.name)) == tr_lower(trimmed));
     let shown = match same {
         Some(l) => format!("{} (mevcut)", l.name),
         None if trimmed.is_empty() => "(yeni)".to_owned(),
@@ -690,7 +690,7 @@ fn field<'a>(
     let fields: Vec<(String, usize)> = source.map(|s| s.fields.clone()).unwrap_or_default();
     let rows = source.is_some_and(|s| s.rows);
     let names = kentos_processing::parameters::field_names(multiple, &value);
-    let typed = kentos_processing::text::js_trim(&value).to_owned();
+    let typed = kentos_processing::text::trim_white(&value).to_owned();
     let known = fields.iter().find(|(n, _)| *n == typed);
     let note = if multiple {
         names
@@ -1483,7 +1483,7 @@ fn field_map<'a>(
             def.name.clone(),
             map.clone(),
             view.targets.clone(),
-            js_trim_owned(&r.target),
+            trim_white_owned(&r.target),
         );
         let menu = move || {
             if offered.is_empty() {
@@ -1504,7 +1504,7 @@ fn field_map<'a>(
             menu,
         );
         let combo = row![typed.width(Fill), open].spacing(2).align_y(Center);
-        let source = js_trim_owned(&r.source);
+        let source = trim_white_owned(&r.source);
         let at = if source.is_empty() {
             Some(0)
         } else {
@@ -1591,8 +1591,8 @@ fn field_map<'a>(
 }
 
 /// A name as the run reads it: trimmed (JavaScript's white space).
-fn js_trim_owned(s: &str) -> String {
-    kentos_processing::text::js_trim(s).to_owned()
+fn trim_white_owned(s: &str) -> String {
+    kentos_processing::text::trim_white(s).to_owned()
 }
 
 /// Katmanlar (docs/adr/0217 §7; the web's `layersField`): every layer in the

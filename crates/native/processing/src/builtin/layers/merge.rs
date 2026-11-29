@@ -11,7 +11,7 @@ use serde_json::json;
 
 use super::{copy_of, output_param};
 use crate::field_map::{self, MapRow};
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{
     ChangeSet, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved, RunContext,
     RunResult, Target, Tool,
@@ -78,15 +78,15 @@ pub fn tool() -> Tool {
 
 /// A map row's value for an object: its source's cell when not blank, else the default when not blank.
 fn mapped(m: &MapRow, attrs: &BTreeMap<String, String>) -> Option<String> {
-    let source = js_trim(&m.source);
+    let source = trim_white(&m.source);
     let cell = if source.is_empty() {
         ""
     } else {
         attrs.get(source).map_or("", String::as_str)
     };
-    if !js_trim(cell).is_empty() {
+    if !trim_white(cell).is_empty() {
         Some(cell.to_owned())
-    } else if !js_trim(&m.default).is_empty() {
+    } else if !trim_white(&m.default).is_empty() {
         Some(m.default.clone())
     } else {
         None
@@ -105,7 +105,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         .get("map")
         .and_then(field_map::read)
         .unwrap_or_default();
-    let source_field = js_trim(v.text("sourceField")).to_owned();
+    let source_field = trim_white(v.text("sourceField")).to_owned();
     let sets = v.layer_sets("layers");
     let mut add = Vec::new();
     let (mut misfits, mut not_added) = (0usize, 0usize);
@@ -121,7 +121,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
             } else {
                 map.iter()
                     .filter_map(|m| {
-                        mapped(m, &e.base().attrs).map(|x| (js_trim(&m.target).to_owned(), x))
+                        mapped(m, &e.base().attrs).map(|x| (trim_white(&m.target).to_owned(), x))
                     })
                     .collect()
             };
@@ -147,8 +147,8 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
             }
             for f in fields {
                 let default = f.default.as_deref().unwrap_or("");
-                if !js_trim(kept.get(&f.name).map_or("", String::as_str)).is_empty()
-                    || js_trim(default).is_empty()
+                if !trim_white(kept.get(&f.name).map_or("", String::as_str)).is_empty()
+                    || trim_white(default).is_empty()
                 {
                     continue;
                 }
@@ -159,7 +159,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
                 }
             }
             if fields.iter().any(|f| {
-                f.required && js_trim(kept.get(&f.name).map_or("", String::as_str)).is_empty()
+                f.required && trim_white(kept.get(&f.name).map_or("", String::as_str)).is_empty()
             }) {
                 not_added += 1;
                 continue;

@@ -9,7 +9,7 @@
 //!   covering 2 cm (the floor build-up's kaplama, docs/adr/8040 §2).
 
 use kentos_commands::{Covering, Entity, NewSlab, SlabsCreate, SpacePart, SpaceRing};
-use kentos_geometry_core::tools::point_text::{js_trim, parse_length};
+use kentos_geometry_core::tools::point_text::{parse_length, trim_white};
 use kentos_native_application::{ExecutionContext, slabs_create};
 
 use crate::Vec2;
@@ -334,7 +334,7 @@ impl CoveringTool {
 
     /// A length typed for `ask`; false when it does not read. Kot farkı empty or Oto: worked out from the room.
     fn set_length(&mut self, ask: Ask, value: &str, cx: &mut Context<'_>) -> bool {
-        let words = upper_tr(js_trim(value));
+        let words = upper_tr(trim_white(value));
         if ask == Ask::Offset && (words.is_empty() || words.starts_with("OTO")) {
             self.offset = None;
             return true;
@@ -482,13 +482,13 @@ impl Tool for CoveringTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;
                 return true;
             }
-            let value = js_trim(text);
+            let value = trim_white(text);
             if ask == Ask::Material {
                 self.material = (!value.is_empty()).then(|| value.to_owned());
             } else if !self.set_length(ask, value, cx) {

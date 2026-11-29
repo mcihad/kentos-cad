@@ -134,7 +134,7 @@ pub(crate) fn take_field(field: Field, text: Option<&str>, cx: &mut Context<'_>)
     let Some(text) = text else {
         return false;
     };
-    let Some(value) = Name::new(crate::js_trim(text)) else {
+    let Some(value) = Name::new(crate::trim_white(text)) else {
         let line = format!("{} en çok {} harf olabilir.", field.what(), Name::MAX_CHARS);
         cx.say(Level::Warn, line);
         return false;
@@ -164,7 +164,7 @@ pub(crate) fn with_options(prompt: Prompt, m: &Memory) -> Prompt {
 pub fn point_at(doc: &Document, p: Vec2) -> Option<(Slot, Option<String>)> {
     doc.entities().find_map(|e| match e {
         Entity::Point(q) if hypot(q.p.x - p.x, q.p.y - p.y) <= SAME => {
-            let name = q.base.label.as_deref().map(crate::js_trim);
+            let name = q.base.label.as_deref().map(crate::trim_white);
             Some((
                 Slot(q.base.id),
                 name.filter(|n| !n.is_empty()).map(str::to_owned),
@@ -579,7 +579,7 @@ impl Tool for Point {
             self.pending_z = None;
             return true;
         }
-        let key = upper_tr(crate::js_trim(text));
+        let key = upper_tr(crate::trim_white(text));
         let taken = match self.stage {
             Stage::Z => match cx.typed_length(text) {
                 Some(z) => {

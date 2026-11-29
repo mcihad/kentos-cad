@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use kentos_commands::{EntityGeometry, LayerDerivation, LineType};
 use kentos_domain::{NewLayer, Slot};
 use kentos_geometry_core::ops::network::Line;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, create};
 
 use crate::log::Level;
@@ -80,18 +80,18 @@ pub fn line_geometry(l: &Line) -> EntityGeometry {
 
 /// The drawing's layer of a result layer's name, if it has one.
 fn layer_of(name: &str, cx: &Context<'_>) -> Option<String> {
-    let key = fold_tr(js_trim(name));
+    let key = fold_tr(trim_white(name));
     cx.doc
         .layers()
         .leaves()
         .into_iter()
-        .find(|l| fold_tr(js_trim(&l.name)) == key)
+        .find(|l| fold_tr(trim_white(&l.name)) == key)
         .map(|l| l.id.clone())
 }
 
 /// The id a result layer opens with: `ag-` and its folded name, numbered when taken.
 fn fresh_id(name: &str, cx: &Context<'_>) -> String {
-    let folded = fold_tr(js_trim(name)).to_lowercase();
+    let folded = fold_tr(trim_white(name)).to_lowercase();
     let mut base = String::from("ag-");
     let mut dash = false;
     for c in folded.chars() {

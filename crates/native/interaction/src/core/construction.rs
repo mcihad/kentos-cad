@@ -22,7 +22,7 @@ use kentos_commands::{Construction, EntityGeometry};
 use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::geometry::angle_deg;
 use kentos_geometry_core::tools::drawing::{unit_toward, xline_direction, xline_offset};
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 
 use crate::Vec2;
 use crate::format::{Format, fixed, js_number};
@@ -378,7 +378,7 @@ impl Tool for Xline {
             self.see(cx);
             return true;
         }
-        let done = if self.option(&upper_tr(js_trim(text))) {
+        let done = if self.option(&upper_tr(trim_white(text))) {
             true
         } else {
             match cx.typed_point(text, self.d.last(), self.d.hover) {

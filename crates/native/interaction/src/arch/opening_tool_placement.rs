@@ -439,7 +439,7 @@ impl OpeningTool {
     /// Derinlik, Yüzden uzaklık, Alt kot or Üst kot given in the settings: a length; Yüzden's “Ortada” (or empty)
     /// centres a flue, Alt's and Üst's “Türün” (or empty) takes the type's again.
     fn configure_height(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
-        let folded = js_trim(value).to_lowercase();
+        let folded = trim_white(value).to_lowercase();
         let back = folded.is_empty() || folded.ends_with("türün") || folded == "ortada";
         let ask = match key {
             "D" => Ask::Depth,

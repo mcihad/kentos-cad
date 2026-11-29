@@ -12,6 +12,7 @@
 //! list by what it shows); refused cells after the values in the natural
 //! order of their text; the empty last.
 
+pub use kentos_num::text::trim_white;
 use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::hash::BuildHasherDefault;
@@ -210,31 +211,6 @@ pub struct Read {
     pub labelled: bool,
 }
 
-/// JavaScript's trim set (ADR 0199 §1).
-pub fn js_trim(text: &str) -> &str {
-    text.trim_matches(|c: char| {
-        matches!(
-            c,
-            '\u{9}'
-                | '\u{a}'
-                | '\u{b}'
-                | '\u{c}'
-                | '\u{d}'
-                | ' '
-                | '\u{a0}'
-                | '\u{1680}'
-                | '\u{2000}'
-                ..='\u{200a}'
-                    | '\u{2028}'
-                    | '\u{2029}'
-                    | '\u{202f}'
-                    | '\u{205f}'
-                    | '\u{3000}'
-                    | '\u{feff}'
-        )
-    })
-}
-
 /// A canonical date (`YYYY-AA-GG`) as days since 1970-01-01.
 pub fn read_date(text: &str) -> Option<i64> {
     let b = text.as_bytes();
@@ -303,7 +279,7 @@ impl Read {
             let val = match cell {
                 Cell::Empty => Val::Empty,
                 Cell::Invalid(t) => {
-                    let t = js_trim(t);
+                    let t = trim_white(t);
                     if t.is_empty() {
                         Val::Empty
                     } else {
@@ -320,14 +296,14 @@ impl Read {
                             _ => None,
                         },
                         Kind::Text => {
-                            let t = js_trim(canon);
+                            let t = trim_white(canon);
                             if t.is_empty() {
                                 Some(Val::Empty)
                             } else {
                                 // A text met first: what it shows is decided now.
                                 let (i, new) = intern(&mut out.texts, t);
                                 if new && let Some(s) = shown {
-                                    out.shown.insert(Key::Text(i), js_trim(s).to_owned());
+                                    out.shown.insert(Key::Text(i), trim_white(s).to_owned());
                                 }
                                 Some(Val::Text(i))
                             }
@@ -345,21 +321,21 @@ impl Read {
                                     {
                                         e.insert(d);
                                         if let Some(s) = shown {
-                                            out.shown.insert(key, js_trim(s).to_owned());
+                                            out.shown.insert(key, trim_white(s).to_owned());
                                         }
                                     }
                                 }
                                 Val::Date(_) | Val::Bool(_) => {
                                     let key = out.key(v);
                                     out.shown.entry(key).or_insert_with(|| {
-                                        js_trim(shown.as_deref().unwrap_or(canon)).to_owned()
+                                        trim_white(shown.as_deref().unwrap_or(canon)).to_owned()
                                     });
                                 }
                             }
                             v
                         }
                         None => {
-                            let t = js_trim(canon);
+                            let t = trim_white(canon);
                             if t.is_empty() {
                                 Val::Empty
                             } else {

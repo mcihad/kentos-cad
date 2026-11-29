@@ -16,7 +16,7 @@ use kentos_geometry_core::vec2::Vec2;
 use serde_json::Value;
 
 use crate::network::{FromDocument, from_document};
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{Feedback, ParamDef, ParamKind, Resolved, RunContext, ScopeKind};
 
 /// A network built for a run: its definition, the cost asked with (its place), its costs' names and the session.
@@ -140,7 +140,7 @@ pub fn run_network(
     let value = v.values.get("network").cloned().unwrap_or(Value::Null);
     let id = value.get("network").and_then(Value::as_str).unwrap_or("");
     let cost = value.get("cost").and_then(Value::as_str).unwrap_or("");
-    let time = match v.values.get("time").and_then(Value::as_str).map(js_trim) {
+    let time = match v.values.get("time").and_then(Value::as_str).map(trim_white) {
         None | Some("") => None,
         Some(t) => Some(
             kentos_commands::clock_of(t)
@@ -157,7 +157,7 @@ pub fn run_network(
         v.values
             .get(key)
             .and_then(Value::as_str)
-            .map(js_trim)
+            .map(trim_white)
             .filter(|t| !t.is_empty())
     };
     let (profile, date) = (text_of("profile"), text_of("date"));
@@ -314,12 +314,12 @@ pub fn name_of(e: &Entity) -> String {
     let b = e.base();
     b.label
         .as_deref()
-        .map(js_trim)
+        .map(trim_white)
         .filter(|l| !l.is_empty())
         .or_else(|| {
             b.attrs
                 .get("Ad")
-                .map(|a| js_trim(a))
+                .map(|a| trim_white(a))
                 .filter(|a| !a.is_empty())
         })
         .map_or_else(|| format!("#{}", b.id), str::to_owned)

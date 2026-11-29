@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 
 use super::queries::attr;
 use crate::parameters::file_table;
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{EnumOption, ParamDef, ParamKind};
 
 /// A source as rows: its column names, then a row per object (its
@@ -89,7 +89,7 @@ pub fn repeated(sources: &[Option<&str>]) -> (HashSet<String>, Option<String>) {
         let n = seen.entry(k).or_default();
         *n += 1;
         if *n == 2 && first.is_none() {
-            first = Some(js_trim(s).to_owned());
+            first = Some(trim_white(s).to_owned());
         }
     }
     (

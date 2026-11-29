@@ -26,7 +26,7 @@ use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 
 use iced::Task;
-use kentos_commands::{EntitiesSetProperties, Entity, PropertiesOperation, js_trim};
+use kentos_commands::{EntitiesSetProperties, Entity, PropertiesOperation, trim_white};
 use kentos_domain::Slot;
 use kentos_geometry_core::ops::feature_table::{Query, feature_table};
 use kentos_interaction::feature_table::{FeatureTable, feature_table_of};
@@ -1045,7 +1045,7 @@ impl App {
             self.gis.features.editing = None;
             return Task::none();
         };
-        let value = (!js_trim(&text).is_empty()).then(|| text.clone());
+        let value = (!trim_white(&text).is_empty()).then(|| text.clone());
         let input = EntitiesSetProperties {
             line_pattern: None,
             line_type: None,
@@ -1298,7 +1298,7 @@ fn filter_passes(
     model: &kentos_domain::Document,
     variables: &dyn Fn() -> Vec<kentos_expression::Variable>,
 ) -> (Option<Vec<bool>>, Option<String>) {
-    let source = js_trim(filter);
+    let source = trim_white(filter);
     if source.is_empty() {
         return (None, None);
     }

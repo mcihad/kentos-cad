@@ -95,7 +95,7 @@ pub fn set_column_gap(doc: &mut Document, slots: &[Slot], heights: f64) -> Vec<S
 
 /// Tab stops as typed: numbers in heights apart by spaces or semicolons; empty, “Varsayılan” or “-” for none.
 pub fn parse_tabs(text: &str) -> Result<Vec<f64>, String> {
-    let t = crate::js_trim(text);
+    let t = crate::trim_white(text);
     if t.is_empty() || t == "-" || t.eq_ignore_ascii_case("varsayılan") || t.starts_with("Her ") {
         return Ok(Vec::new());
     }

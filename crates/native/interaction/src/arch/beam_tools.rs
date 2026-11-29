@@ -15,7 +15,7 @@
 
 use kentos_commands::{BeamRole, BeamsCreate, Entity, NewBeam, WallJustify};
 use kentos_domain::Slot;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::arch_elements::{LINTEL_BEARING, LINTEL_HEIGHT, lintel_over};
 use kentos_native_application::{ExecutionContext, beams_create};
 
@@ -339,7 +339,7 @@ impl BeamTool {
             "T" if self.rail => false,
             // A rail's material (docs/adr/8070 §8): empty or Betonarme, none.
             "M" if self.rail => {
-                let t = js_trim(value);
+                let t = trim_white(value);
                 self.material = (!t.is_empty() && upper_tr(t) != "BETONARME").then(|| t.to_owned());
                 true
             }
@@ -362,7 +362,7 @@ impl BeamTool {
             "Y" => length(cx).map(|v| self.height = v).is_some(),
             // A rail's rise (docs/adr/8130): any length, empty 0.
             "U" if self.rail => {
-                let t = js_trim(value);
+                let t = trim_white(value);
                 let v = if t.is_empty() {
                     Some(0.0)
                 } else {
@@ -372,12 +372,12 @@ impl BeamTool {
             }
             "O" => length(cx).map(|v| self.bearing = v).is_some(),
             "A" => cx
-                .typed_length(js_trim(value))
+                .typed_length(trim_white(value))
                 .filter(|v| v.is_finite())
                 .map(|v| self.base = v)
                 .is_some(),
             "F" => {
-                let t = js_trim(value);
+                let t = trim_white(value);
                 let v = if t.is_empty() {
                     Some(0.0)
                 } else {
@@ -386,7 +386,7 @@ impl BeamTool {
                 v.map(|v| self.offset = v).is_some()
             }
             "N" => {
-                let t = js_trim(value);
+                let t = trim_white(value);
                 self.tag = (!t.is_empty()).then(|| t.to_owned());
                 true
             }
@@ -552,7 +552,7 @@ impl Tool for BeamTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;

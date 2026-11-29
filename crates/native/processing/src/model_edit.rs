@@ -356,7 +356,7 @@ pub fn input_from_param(
 /// A step's caption as typed: trimmed; a blank one goes back to the tool's name.
 pub fn set_caption(model: &mut Model, step_id: &str, text: &str) {
     if let Some(step) = model.steps.iter_mut().find(|s| s.id == step_id) {
-        let text = crate::text::js_trim(text);
+        let text = crate::text::trim_white(text);
         step.caption = (!text.is_empty()).then(|| text.to_owned());
     }
 }

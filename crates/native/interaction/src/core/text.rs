@@ -27,7 +27,7 @@ use kentos_commands::{
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::text::edit::increment;
 use kentos_geometry_core::tools::drawing::text_angle;
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 
 use crate::Vec2;
 use crate::format::{Format, fixed, js_number};
@@ -460,7 +460,7 @@ impl Tool for Text {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let t = js_trim(text);
+        let t = trim_white(text);
         let done = if self.option(&upper_tr(t), cx) {
             true
         } else if self.stage == Stage::Align {
@@ -577,7 +577,7 @@ impl Tool for Text {
         if self.stage != Stage::Typing {
             return;
         }
-        if let (Some(p), Some(text)) = (self.at, text.map(js_trim).filter(|t| !t.is_empty())) {
+        if let (Some(p), Some(text)) = (self.at, text.map(trim_white).filter(|t| !t.is_empty())) {
             let m = *cx.memory;
             // The defaults are no fields: the left of the baseline, a factor of 1, no mask.
             let geometry = EntityGeometry::Text {
@@ -635,9 +635,9 @@ impl Tool for Text {
         // Typing: the text to come, as it will stand (trimmed as it will be written).
         if self.stage == Stage::Typing {
             return match &self.draft {
-                Some(draft) if !js_trim(&draft.text).is_empty() => Preview {
+                Some(draft) if !trim_white(&draft.text).is_empty() => Preview {
                     texts: vec![crate::tool::TextGhost {
-                        text: js_trim(&draft.text).to_owned(),
+                        text: trim_white(&draft.text).to_owned(),
                         ..draft.clone()
                     }],
                     ..Preview::default()

@@ -18,7 +18,7 @@ use kentos_commands::{
     OpeningsCreate, OpeningsEdit, OpeningsOperation, builtin_opening_types,
 };
 use kentos_domain::Slot;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, openings_create, openings_edit};
 
@@ -263,7 +263,7 @@ impl OpeningTool {
 
     /// Numara (N) given: empty or “otomatik” Otomatik, “yok” or “-” none, else the number to start at.
     fn set_numbering(&mut self, value: &str, cx: &mut Context<'_>) -> bool {
-        let value = js_trim(value);
+        let value = trim_white(value);
         let folded = value.to_lowercase();
         self.numbering =
             if value.is_empty() || folded == "otomatik" || folded.ends_with("· otomatik") {
@@ -772,7 +772,7 @@ impl Tool for OpeningTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if self.ask.is_none() && self.placement_input(&key, cx) {
             return true;
         }
@@ -782,12 +782,12 @@ impl Tool for OpeningTool {
                 return true;
             }
             if ask == Ask::Type {
-                let folded = js_trim(text).to_lowercase();
+                let folded = trim_white(text).to_lowercase();
                 match self
                     .all_types()
                     .into_iter()
                     .filter(|t| t.form == self.form)
-                    .find(|t| t.id == js_trim(text) || t.name.to_lowercase() == folded)
+                    .find(|t| t.id == trim_white(text) || t.name.to_lowercase() == folded)
                 {
                     Some(t) => {
                         self.kind = Some(t.id);
@@ -797,7 +797,7 @@ impl Tool for OpeningTool {
                         Level::Warn,
                         format!(
                             "“{}” adında {} türü yok.",
-                            js_trim(text),
+                            trim_white(text),
                             self.label().to_lowercase()
                         ),
                     ),
@@ -810,7 +810,7 @@ impl Tool for OpeningTool {
                 let _ = done;
                 return true;
             }
-            if ask == Ask::Inset && js_trim(text).is_empty() {
+            if ask == Ask::Inset && trim_white(text).is_empty() {
                 self.inset = Some(None);
                 self.ask = None;
                 self.see(cx);
@@ -1399,14 +1399,14 @@ impl Tool for OpeningEditTool {
         if self.action != Action::Number {
             return false;
         }
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         match self.asking {
             Some(_) if key == "G" => self.asking = None,
             Some(true) => {
-                self.prefix = js_trim(text).to_owned();
+                self.prefix = trim_white(text).to_owned();
                 self.asking = None;
             }
-            Some(false) => match js_trim(text).parse::<u32>() {
+            Some(false) => match trim_white(text).parse::<u32>() {
                 Ok(n) => {
                     self.start = n;
                     self.asking = None;

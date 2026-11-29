@@ -73,7 +73,7 @@ impl Prepared {
                     message,
                 )
             };
-            let value = attrs.get(&field.name).map_or("", |v| js_trim(v));
+            let value = attrs.get(&field.name).map_or("", |v| trim_white(v));
             if value.is_empty() {
                 if state.required {
                     // A draft keeps the form's own requirements as warnings; the layer's and the
@@ -303,7 +303,7 @@ impl Prepared {
                 only.iter().zip(&mine).all(|(f, v)| {
                     o.get(&f.name)
                         .map(String::as_str)
-                        .filter(|s| !js_trim(s).is_empty())
+                        .filter(|s| !trim_white(s).is_empty())
                         == *v
                 })
             });
@@ -367,7 +367,7 @@ impl Prepared {
                 continue;
             }
             if let ([(i, f)], [Some(v)]) = (fields.as_slice(), values.as_slice())
-                && !js_trim(v).is_empty()
+                && !trim_white(v).is_empty()
                 && (f.unique || self.bound().any(|(_, b)| b.index == *i && b.item.unique))
             {
                 continue;
@@ -428,7 +428,7 @@ impl Prepared {
                 let b = node.field.as_ref()?;
                 let v = attrs.get(&self.fields[b.index].name)?;
                 let unique = b.item.unique || self.fields[b.index].unique;
-                (unique && state.shown && !js_trim(v).is_empty()).then(|| (at, b, v.clone()))
+                (unique && state.shown && !trim_white(v).is_empty()).then(|| (at, b, v.clone()))
             })
             .collect();
         if wanted.is_empty() {

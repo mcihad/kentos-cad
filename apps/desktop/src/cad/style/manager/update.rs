@@ -141,7 +141,7 @@ impl App {
         let Some((item, _)) = lib.get(id) else {
             return false;
         };
-        let trimmed = kentos_processing::text::js_trim(text);
+        let trimmed = kentos_processing::text::trim_white(text);
         let same = match field {
             Field::Name => item.name() == trimmed,
             Field::Path => item.path().join(" / ") == trimmed,
@@ -157,7 +157,7 @@ impl App {
             Field::Path => {
                 let path: Vec<String> = trimmed
                     .split('/')
-                    .map(|s| kentos_processing::text::js_trim(s).to_owned())
+                    .map(|s| kentos_processing::text::trim_white(s).to_owned())
                     .filter(|s| !s.is_empty())
                     .collect();
                 lib.move_to(id, &path)
@@ -183,7 +183,7 @@ impl App {
             Field::Tags => {
                 let tags: Vec<&str> = trimmed
                     .split(',')
-                    .map(kentos_processing::text::js_trim)
+                    .map(kentos_processing::text::trim_white)
                     .filter(|t| !t.is_empty())
                     .collect();
                 let mut patch = Map::new();
@@ -450,7 +450,7 @@ impl App {
                 if matches!(event, Event::ExportClipboard) {
                     return self.export_to_clipboard(&ids);
                 }
-                let query = kentos_processing::text::js_trim(&m.query);
+                let query = kentos_processing::text::trim_white(&m.query);
                 let name = if query.is_empty() {
                     m.at.1
                         .last()
@@ -761,7 +761,7 @@ impl App {
         else {
             return;
         };
-        let name = kentos_processing::text::js_trim(&name).to_owned();
+        let name = kentos_processing::text::trim_white(&name).to_owned();
         if name.is_empty() || path.last() == Some(&name) {
             return;
         }

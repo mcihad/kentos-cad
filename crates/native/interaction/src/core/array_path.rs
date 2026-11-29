@@ -23,7 +23,7 @@ use kentos_domain::{Document, Slot};
 use kentos_geometry_core::geom::affine::Affine;
 use kentos_geometry_core::ops::path::{path_of, point_at_s};
 use kentos_geometry_core::tools::editing::path_array_transforms;
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::geometry::shape;
 
 use crate::Vec2;
@@ -259,7 +259,7 @@ impl Stages for ArrayPath {
 
     /// Adet (N), Aralık (A), Hizala (H), and a number for the one that rules.
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "N" => cx.memory.path_by_spacing = false,
             "A" => cx.memory.path_by_spacing = true,
             "H" => cx.memory.path_align = !cx.memory.path_align,

@@ -1,29 +1,7 @@
 //! A field's typed values read: numbers, dates, times, instants, UUIDs, JSON and bytes (fields.rs re-exports it).
 
 use super::*;
-
-/// JavaScript's white space (`String.prototype.trim`).
-pub fn is_js_space(c: char) -> bool {
-    matches!(
-        c,
-        '\u{0009}'..='\u{000d}'
-            | ' '
-            | '\u{00a0}'
-            | '\u{1680}'
-            | '\u{2000}'..='\u{200a}'
-            | '\u{2028}'
-            | '\u{2029}'
-            | '\u{202f}'
-            | '\u{205f}'
-            | '\u{3000}'
-            | '\u{feff}'
-    )
-}
-
-/// `text.trim()`.
-pub fn js_trim(text: &str) -> &str {
-    text.trim_matches(is_js_space)
-}
+pub use kentos_num::text::{is_white, trim_white};
 
 /// A letter folded the Turkish way (docs/adr/0178 §2): I is ı's, İ is i's,
 /// any other its lowercase when that is one character.
@@ -191,7 +169,7 @@ pub(super) fn time_of_day(s: &str) -> Option<String> {
 /// or a space and a time of day as `time_of_day` reads it; a date alone is its midnight.
 pub(super) fn date_time(s: &str) -> Option<String> {
     let (day, clock) = match s.find(['T', ' ']) {
-        Some(i) => (&s[..i], Some(js_trim(&s[i + 1..]))),
+        Some(i) => (&s[..i], Some(trim_white(&s[i + 1..]))),
         None => (s, None),
     };
     let day = date(day)?;
@@ -231,12 +209,12 @@ pub(super) fn big_integer(s: &str) -> Option<Result<String, ()>> {
 pub(super) fn instant(s: &str) -> Option<String> {
     let i = s.find(['T', 't', ' '])?;
     let day = date(&s[..i])?;
-    let rest = js_trim(&s[i + 1..]);
+    let rest = trim_white(&s[i + 1..]);
     let (clock, minutes) = if let Some(c) = rest.strip_suffix(['Z', 'z']) {
-        (js_trim(c), 0i32)
+        (trim_white(c), 0i32)
     } else {
         let at = rest.rfind(['+', '-'])?;
-        let (clock, zone) = (js_trim(&rest[..at]), &rest[at..]);
+        let (clock, zone) = (trim_white(&rest[..at]), &rest[at..]);
         let sign = if zone.starts_with('-') { -1 } else { 1 };
         let zone = &zone[1..];
         let (h, m) = match zone.len() {

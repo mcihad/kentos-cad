@@ -23,7 +23,7 @@ use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::ops::arch_bonds::PARALLEL;
 use kentos_geometry_core::ops::edge_shift::{self as rules, Picked};
 use kentos_geometry_core::ops::subref::{EdgeKind, Place, edge_line, edge_place_near};
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::geometry::shape;
 
 use crate::Vec2;
@@ -566,7 +566,7 @@ impl Tool for EdgeShift {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let t = js_trim(text);
+        let t = trim_white(text);
         let Some((shape, ring, index, has_area)) = self.edge.as_ref().map(|picking| {
             let k = &picking.picked;
             (

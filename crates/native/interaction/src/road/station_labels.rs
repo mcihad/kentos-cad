@@ -29,7 +29,7 @@ use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::ops::lrs::{self, Route as Measures};
 use kentos_geometry_core::ops::stationing::{self as rules, Look, Rules, Side, Stationing};
 use kentos_geometry_core::tools::point_calc::{km_text, km_value, route_of};
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::{ExecutionContext, annotations_write};
 
 use crate::Vec2;
@@ -369,7 +369,7 @@ impl StationLabels {
         let Some(what) = self.asking else {
             return;
         };
-        let t = js_trim(text);
+        let t = trim_white(text);
         let f = cx.format();
         let refused = |cx: &mut Context<'_>, why: &str| {
             cx.say(Level::Warn, format!("{why}; “{t}” yazıldı."));
@@ -556,7 +556,7 @@ impl Tool for StationLabels {
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         if self.asking.is_some() {
             self.answer(text, cx);
-        } else if self.option(&upper_tr(js_trim(text)), cx).is_none() {
+        } else if self.option(&upper_tr(trim_white(text)), cx).is_none() {
             return false;
         }
         self.see(cx);

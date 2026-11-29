@@ -40,7 +40,7 @@ use crate::prompt::{Prompt, upper_tr};
 use crate::tool::{
     Context, Cursor, Flow, Marker, MarkerShape, Pointer, Preview, Stroke, Tag, Tone, Tool,
 };
-use crate::{Tracking, js_trim};
+use crate::{Tracking, trim_white};
 
 /// Zincir ölçü's id: its command is `tool.dimContinue`.
 pub const CONTINUE_ID: &str = "dimContinue";
@@ -413,7 +413,7 @@ impl Tool for DimensionChain {
     /// S picks another base; anything else is a point, as everywhere.
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         self.sync(cx);
-        if upper_tr(js_trim(text)) == "S" {
+        if upper_tr(trim_white(text)) == "S" {
             self.choosing = true;
             self.hover = None;
             return true;

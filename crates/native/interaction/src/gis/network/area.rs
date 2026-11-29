@@ -17,7 +17,7 @@ use kentos_geometry_core::display::fixed;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::bulge::bulge_path_outline;
 use kentos_geometry_core::ops::network::Served;
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::geometry::edit_geometry;
 use kentos_num::TAU;
 
@@ -312,7 +312,7 @@ impl NetArea {
         let Some(what) = self.asking else {
             return;
         };
-        let t = js_trim(text);
+        let t = trim_white(text);
         let refused = |cx: &mut Context<'_>, why: String| {
             cx.say(Level::Warn, format!("{why}; “{t}” yazıldı."))
         };
@@ -876,7 +876,7 @@ impl Tool for NetArea {
             self.answer(text, cx);
             return true;
         }
-        let t = js_trim(text);
+        let t = trim_white(text);
         let last = self.base.points.last().map(|p| p.at);
         if let Some(at) = cx.typed_point(t, last, None) {
             let id = self.seen.network.as_ref().map(|n| n.id.clone());

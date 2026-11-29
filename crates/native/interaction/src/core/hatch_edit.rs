@@ -16,7 +16,7 @@ use kentos_commands::{
     BoundaryForm, Entity, HatchEdit as Edit, HatchRegion, HatchWay, HatchesEdit, TrimBoundaries,
 };
 use kentos_domain::Slot;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, hatches_edit};
 
 use crate::Vec2;
@@ -469,7 +469,7 @@ impl Tool for HatchEditor {
             self.see(cx);
             return taken;
         }
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if mode(cx) == Mode::Reselect {
             match key.as_str() {
                 "B" => cx.memory.hatch_by_lines = !cx.memory.hatch_by_lines,

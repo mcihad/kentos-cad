@@ -58,7 +58,7 @@ fn holds(
     what: &str,
     problems: &mut Vec<String>,
 ) -> Vec<bool> {
-    let text = source.map(crate::text::js_trim).unwrap_or("");
+    let text = source.map(crate::text::trim_white).unwrap_or("");
     if text.is_empty() {
         return vec![none; list.len()];
     }

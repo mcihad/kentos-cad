@@ -14,7 +14,7 @@ use kentos_commands::{
     BlockDefinition, CommandResult, Entity, LegendsMaterials, MAX_NORTH_SIZE, NORTH_SIZE,
     NorthCreate, NorthDirection,
 };
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::{ExecutionContext, legends, north};
 
 use crate::Vec2;
@@ -302,14 +302,14 @@ impl Tool for NorthArrow {
     }
 
     fn configure(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
-        let text = js_trim(value)
+        let text = trim_white(value)
             .trim_end_matches(['°', ' '])
             .trim_end_matches("mm")
             .trim();
         self.see_drawing(cx);
         match key {
             "Y" => {
-                self.way = match js_trim(value) {
+                self.way = match trim_white(value) {
                     "plan" => Way::Plan,
                     "coğrafi" if self.true_north => Way::True,
                     "coğrafi" => {
@@ -353,7 +353,7 @@ impl Tool for NorthArrow {
             self.configure(key, text, cx);
             return true;
         }
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "Y" => {
                 // Yön steps through its choices: Coğrafi kuzey where the drawing knows it.
                 self.see_drawing(cx);
@@ -551,7 +551,7 @@ impl Tool for MaterialLegend {
         if key != "H" {
             return false;
         }
-        let text = js_trim(value).trim_end_matches("mm").trim();
+        let text = trim_white(value).trim_end_matches("mm").trim();
         match parse_number(text) {
             Some(h) if h > 0.0 && h <= legends::MAX_HEIGHT => {
                 self.height = h;
@@ -573,7 +573,7 @@ impl Tool for MaterialLegend {
             self.configure("H", text, cx);
             return true;
         }
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "H" => {
                 self.ask = Some(Ask::Height);
                 true

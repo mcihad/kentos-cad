@@ -27,7 +27,7 @@ use kentos_geometry_core::geom::survey::{side_offsets, side_point};
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::ops::edges::entity_edges;
 use kentos_geometry_core::tools::drawing::radial_point;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 
 use crate::Vec2;
@@ -395,7 +395,7 @@ impl Tool for Perpendicular {
             }
             return true;
         }
-        if upper_tr(js_trim(text)) == "H" {
+        if upper_tr(trim_white(text)) == "H" {
             self.reference = None;
             return true;
         }

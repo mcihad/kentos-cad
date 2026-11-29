@@ -378,7 +378,7 @@ impl Manager {
     /// under the chosen source or category; of the chosen kind (`listItems`).
     pub fn listed(&self, lib: &StyleLibrary) -> Listed {
         let trees = self.trees(lib);
-        let query = kentos_processing::text::js_trim(&self.query).to_owned();
+        let query = kentos_processing::text::trim_white(&self.query).to_owned();
         let key: ListKey = (self.at.0, self.at.1.clone(), query.clone(), self.kind);
         if let Some((k, list)) = &self.cache.borrow().listed
             && *k == key

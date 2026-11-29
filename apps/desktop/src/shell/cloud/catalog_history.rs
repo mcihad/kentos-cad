@@ -25,7 +25,7 @@ use kentos_commands::{
     ProjectStorage, ProjectSummary,
 };
 use kentos_domain::Uuid;
-use kentos_interaction::{Level, js_trim};
+use kentos_interaction::{Level, trim_white};
 use serde_json::json;
 
 use crate::app::{App, Message};
@@ -616,11 +616,11 @@ impl App {
         };
         match form {
             Form::Checkpoint(f) => {
-                let name = js_trim(&f.name).to_owned();
+                let name = trim_white(&f.name).to_owned();
                 if f.busy || name.is_empty() || name.chars().count() > CHECKPOINT_NAME_MAX {
                     return Task::none();
                 }
-                let note = js_trim(&f.note.text()).to_owned();
+                let note = trim_white(&f.note.text()).to_owned();
                 let input = CheckpointCreate {
                     name,
                     note: (!note.is_empty()).then_some(note),
@@ -645,7 +645,7 @@ impl App {
                 if f.busy || f.places.is_empty() {
                     return Task::none();
                 }
-                let name = js_trim(&f.name).to_owned();
+                let name = trim_white(&f.name).to_owned();
                 if name.encode_utf16().count() > PROJECT_NAME_MAX {
                     f.status = Some(Said::error("Proje adı en çok 200 karakter olabilir."));
                     return Task::none();

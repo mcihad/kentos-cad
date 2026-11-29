@@ -13,7 +13,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use kentos_contracts::{FormBody, js_trim};
+use kentos_contracts::{FormBody, trim_white};
 use kentos_expression::js::text::fold_turkish;
 use kentos_expression::library::Func;
 use kentos_expression::scalar::R;
@@ -38,7 +38,7 @@ const RULES: [&str; 7] = [
 
 /// Whether `world` holds the relation `named` (by its id or its name).
 pub(crate) fn in_world(named: &str, world: &World) -> bool {
-    let key = fold_turkish(js_trim(named));
+    let key = fold_turkish(trim_white(named));
     world.values().any(|o| {
         o.relations
             .iter()
@@ -77,7 +77,7 @@ pub fn related_needs(body: &FormBody) -> (Vec<String>, bool) {
             if c.func != Func::RelatedAggregate {
                 continue;
             }
-            let Some(name) = c.layer.as_deref().map(js_trim).filter(|n| !n.is_empty()) else {
+            let Some(name) = c.layer.as_deref().map(trim_white).filter(|n| !n.is_empty()) else {
                 continue;
             };
             shapes |= [&c.value, &c.condition]
@@ -137,7 +137,7 @@ impl Relatives {
         if names.is_empty() {
             return None;
         }
-        let wanted: Vec<String> = names.iter().map(|n| fold_turkish(js_trim(n))).collect();
+        let wanted: Vec<String> = names.iter().map(|n| fold_turkish(trim_white(n))).collect();
         let mut sets = Vec::new();
         for other in world.values() {
             for r in &other.relations {
@@ -153,12 +153,12 @@ impl Relatives {
                 let mut records = Vec::new();
                 let mut by_parent: HashMap<String, Vec<usize>> = HashMap::new();
                 for (k, (uid, attrs)) in other.rows.iter().enumerate() {
-                    let Some(held) = attrs.get(field).filter(|v| !js_trim(v).is_empty()) else {
+                    let Some(held) = attrs.get(field).filter(|v| !trim_white(v).is_empty()) else {
                         continue;
                     };
                     let at = records.len();
                     // A many-to-many field holds several ids (docs/adr/0409 §1).
-                    for parent in held.split(';').map(js_trim).filter(|p| !p.is_empty()) {
+                    for parent in held.split(';').map(trim_white).filter(|p| !p.is_empty()) {
                         let list = by_parent.entry(parent.to_owned()).or_default();
                         if list.last() != Some(&at) {
                             list.push(at);
@@ -184,7 +184,7 @@ impl Relatives {
 
     /// The relation a call names: by its id first, then by its name.
     fn set(&self, named: &str) -> Option<&Set> {
-        let key = fold_turkish(js_trim(named));
+        let key = fold_turkish(trim_white(named));
         self.sets
             .iter()
             .find(|s| s.id == key)
@@ -218,7 +218,9 @@ impl RelatedRecords {
         let (records, at) = match (set, code) {
             (Some(s), Some(code)) => (
                 s.records.as_slice(),
-                s.by_parent.get(js_trim(code)).map_or(empty, Vec::as_slice),
+                s.by_parent
+                    .get(trim_white(code))
+                    .map_or(empty, Vec::as_slice),
             ),
             (Some(s), None) => (s.records.as_slice(), empty),
             // A relation the form does not know: empty, as the preflight warns.

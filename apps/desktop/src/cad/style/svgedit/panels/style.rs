@@ -48,7 +48,7 @@ fn dash_text(s: &Obj) -> String {
 
 /// The dash a typed text gives: numbers apart by spaces or commas, none for blank; None when it does not read.
 fn read_dash(text: &str) -> Option<Option<Vec<f64>>> {
-    let t = kentos_processing::text::js_trim(text);
+    let t = kentos_processing::text::trim_white(text);
     if t.is_empty() {
         return Some(None);
     }

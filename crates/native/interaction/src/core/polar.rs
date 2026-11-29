@@ -20,7 +20,7 @@ use kentos_geometry_core::geom::affine::Affine;
 use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::tools::editing::polar_array_transforms;
 use kentos_geometry_core::tools::point_input::midpoint;
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 
 use crate::Vec2;
 use crate::format::{Format, js_number};
@@ -149,7 +149,7 @@ impl Stages for Polar {
 
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
         self.centre?;
-        let t = upper_tr(js_trim(text));
+        let t = upper_tr(trim_white(text));
         match t.as_str() {
             "İ" if self.ask.is_none() => {
                 associative_typed(text, cx);

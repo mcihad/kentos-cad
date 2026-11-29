@@ -25,7 +25,7 @@ use kentos_domain::Slot;
 use kentos_geometry_core::geometry::{bearing_grad, dist};
 use kentos_geometry_core::ops::cogo;
 use kentos_geometry_core::tools::point_input::{AngleFrom, Tracking};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, delete, line};
 
 use crate::Vec2;
@@ -276,7 +276,7 @@ impl Tool for Line {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        if self.option(&upper_tr(js_trim(text)), cx) {
+        if self.option(&upper_tr(trim_white(text)), cx) {
             return true;
         }
         // Object tracking has no line on the desktop yet: a bare number follows the cursor.

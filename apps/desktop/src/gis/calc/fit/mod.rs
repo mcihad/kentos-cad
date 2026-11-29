@@ -35,7 +35,7 @@ use std::collections::HashMap;
 use kentos_commands::{Entity, Transform};
 use kentos_domain::{Document as Model, Slot};
 use kentos_geometry_core::ops::fit::{self as solver, FitError, FitKind, FitPair};
-use kentos_interaction::{Format, Vec2, fixed, js_trim};
+use kentos_interaction::{Format, Vec2, fixed, trim_white};
 use kentos_processing::text::js_number;
 
 use super::grid::{Col, Mark, Table};
@@ -354,7 +354,7 @@ impl Form {
             }
         }
         let r = self.pair_rows[worst];
-        let name = js_trim(&self.rows[r][NAME]);
+        let name = trim_white(&self.rows[r][NAME]);
         Some(rubber::Corrections {
             worst: fit.residuals[worst][2],
             who: if name.is_empty() {
@@ -538,7 +538,7 @@ impl Form {
         r[y] = js_number(p.x);
         r[x] = js_number(p.y);
         if let Some(name) = name
-            && js_trim(&r[NAME]).is_empty()
+            && trim_white(&r[NAME]).is_empty()
         {
             r[NAME] = name;
         }
@@ -601,7 +601,7 @@ fn named_layers(model: &Model) -> Vec<(String, String, usize)> {
                 .base
                 .label
                 .as_deref()
-                .is_some_and(|l| !js_trim(l).is_empty())
+                .is_some_and(|l| !trim_white(l).is_empty())
         {
             *counts.entry(pt.base.layer_id.as_str()).or_default() += 1;
         }
@@ -625,7 +625,7 @@ fn named_points(model: &Model, layer: &str) -> Vec<(String, Vec<Vec2>)> {
         let Entity::Point(pt) = e else {
             continue;
         };
-        let Some(name) = pt.base.label.as_deref().map(js_trim) else {
+        let Some(name) = pt.base.label.as_deref().map(trim_white) else {
             continue;
         };
         if name.is_empty() {

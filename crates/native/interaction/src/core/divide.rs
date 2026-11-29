@@ -27,7 +27,7 @@
 use kentos_commands::{CommandResult, DivideBlock, DivideEnds, EntitiesDivide, Entity, NewLook};
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::ops::path::{nearest_s, path_of};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, divide};
 
@@ -370,7 +370,7 @@ impl Tool for Divide {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         let blocks = cx.draft.offers.has(ToolOption::Blocks);
         let chosen = match key.as_str() {
             "A" | "P" => {

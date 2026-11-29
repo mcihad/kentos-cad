@@ -469,7 +469,7 @@ impl Tool for NetRoute {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let t = kentos_geometry_core::tools::point_text::js_trim(text);
+        let t = kentos_geometry_core::tools::point_text::trim_white(text);
         let last = self.base.points.last().map(|p| p.at);
         if let Some(at) = cx.typed_point(t, last, None) {
             let id = self.seen.network.as_ref().map(|(id, _)| id.clone());

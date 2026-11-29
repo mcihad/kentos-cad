@@ -18,7 +18,7 @@ use kentos_geometry_core::ops::point_editor::{
     DupBy, DupPoint, Keep, duplicate_points, follow_point,
 };
 use kentos_geometry_core::text::edit::increment;
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::elevation::paths as elevated_paths;
 use kentos_native_application::{ExecutionContext, delete, edit, layers_edit, set};
 
@@ -110,7 +110,7 @@ pub fn targets(shown: &[Slot], selected: impl Fn(Slot) -> bool) -> (Vec<Slot>, S
 pub fn import_targets(doc: &Document, imported: &[Slot]) -> Option<(Vec<Slot>, String)> {
     fn name_of(e: Option<&Entity>) -> &str {
         match e {
-            Some(Entity::Point(p)) => p.base.label.as_deref().map_or("", js_trim),
+            Some(Entity::Point(p)) => p.base.label.as_deref().map_or("", trim_white),
             _ => "",
         }
     }
@@ -151,19 +151,19 @@ pub fn import_targets(doc: &Document, imported: &[Slot]) -> Option<(Vec<Slot>, S
 pub fn planned_names(points: &[&PointEntity], op: &Op) -> Result<Vec<Option<String>>, String> {
     match op {
         Op::Rename { add, prefix } => {
-            let prefix = js_trim(prefix);
+            let prefix = trim_white(prefix);
             if prefix.is_empty() {
                 return Err(format!("{PREFIX}Önek yazılmalı."));
             }
             Ok(points
                 .iter()
                 .map(|p| {
-                    let name = p.base.label.as_deref().map(js_trim).unwrap_or_default();
+                    let name = p.base.label.as_deref().map(trim_white).unwrap_or_default();
                     if *add {
                         (!name.is_empty()).then(|| format!("{prefix}{name}"))
                     } else {
                         name.strip_prefix(prefix)
-                            .map(js_trim)
+                            .map(trim_white)
                             .filter(|rest| !rest.is_empty())
                             .map(str::to_owned)
                     }
@@ -171,7 +171,7 @@ pub fn planned_names(points: &[&PointEntity], op: &Op) -> Result<Vec<Option<Stri
                 .collect())
         }
         Op::Number { start } => {
-            let start = js_trim(start);
+            let start = trim_white(start);
             if !start.as_bytes().last().is_some_and(u8::is_ascii_digit) {
                 return Err(format!("{PREFIX}Başlangıç adı sayıyla bitmeli."));
             }
@@ -384,7 +384,7 @@ pub fn run(doc: &mut Document, slots: &[Slot], op: &Op, follow: bool) -> Outcome
     let mut count: HashMap<&str, usize> = HashMap::new();
     for e in doc.entities() {
         if let Entity::Point(p) = e
-            && let Some(name) = p.base.label.as_deref().map(js_trim)
+            && let Some(name) = p.base.label.as_deref().map(trim_white)
             && !name.is_empty()
         {
             *count.entry(name).or_default() += 1;
@@ -443,7 +443,7 @@ pub fn aside_name(op: &Op) -> Option<&str> {
     match op {
         Op::Dedupe {
             aside: Some(name), ..
-        } => Some(js_trim(name)).filter(|n| !n.is_empty()),
+        } => Some(trim_white(name)).filter(|n| !n.is_empty()),
         _ => None,
     }
 }

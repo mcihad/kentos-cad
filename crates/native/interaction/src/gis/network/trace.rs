@@ -13,7 +13,7 @@
 use kentos_commands::{NetworkDef, NetworkKind};
 use kentos_domain::{Related, Slot, Tie};
 use kentos_geometry_core::ops::network::{TraceAnswer, TraceKind};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
@@ -214,7 +214,7 @@ impl NetTrace {
             e.base()
                 .label
                 .as_deref()
-                .map(js_trim)
+                .map(trim_white)
                 .filter(|l| !l.is_empty())
                 .map(str::to_owned)
         })
@@ -223,7 +223,7 @@ impl NetTrace {
                 e.base()
                     .attrs
                     .get("Ad")
-                    .map(|a| js_trim(a).to_owned())
+                    .map(|a| trim_white(a).to_owned())
                     .filter(|a| !a.is_empty())
             })
         })
@@ -320,7 +320,7 @@ impl Tool for NetTrace {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let t = js_trim(text);
+        let t = trim_white(text);
         let last = self.base.points.last().map(|p| p.at);
         if let Some(at) = cx.typed_point(t, last, None) {
             let id = self.seen.network.as_ref().map(|n| n.id.clone());

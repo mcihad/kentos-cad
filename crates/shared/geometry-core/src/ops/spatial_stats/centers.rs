@@ -6,7 +6,7 @@ use super::{NewObject, Placed, StatsRun, number_of, pair, text, unplaced_note, u
 use crate::entity::Shape;
 use crate::ops::point_editor::natural_order;
 use crate::ops::statistics::{EMPTY_GROUP, figures};
-use crate::tools::point_text::js_trim;
+use crate::tools::point_text::trim_white;
 use crate::vec2::Vec2;
 use kentos_num::{PI, TAU, atan2, cos, sin};
 
@@ -146,7 +146,7 @@ pub fn centers(
                     false
                 }
                 Some(w) => {
-                    weights[i] = Some((w, js_trim(t.unwrap_or("")).to_owned()));
+                    weights[i] = Some((w, trim_white(t.unwrap_or("")).to_owned()));
                     true
                 }
             }
@@ -173,7 +173,7 @@ pub fn centers(
         let key = input
             .groups
             .and_then(|g| g.get(i).and_then(|v| v.as_deref()))
-            .map(js_trim)
+            .map(trim_white)
             .filter(|t| !t.is_empty());
         let g = match key {
             None if input.groups.is_some() => &mut empty,

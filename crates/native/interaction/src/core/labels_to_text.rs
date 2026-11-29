@@ -464,7 +464,7 @@ impl Tool for LabelsToText {
     fn pointer_down(&mut self, _p: &crate::Pointer, _cx: &mut Context<'_>) {}
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(crate::js_trim(text));
+        let key = upper_tr(crate::trim_white(text));
         if !self.typing {
             let flag = match key.as_str() {
                 "R" => Some(&mut cx.memory.labels_every),

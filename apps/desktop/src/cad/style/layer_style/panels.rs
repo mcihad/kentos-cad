@@ -493,7 +493,7 @@ fn categorized_panel<'a>(
     let (counts, rest) = window
         .source_category_tally()
         .unwrap_or_else(|| category_tally(&values.values, &window.drawn(src), &c.categories));
-    let has_expr = !kentos_processing::text::js_trim(&c.expr).is_empty();
+    let has_expr = !kentos_processing::text::trim_white(&c.expr).is_empty();
     let classify = small_button(
         None,
         "Değerlerden sınıfla",
@@ -670,7 +670,7 @@ fn graduated_panel<'a>(
     let g = &window.graduated;
     let numbers = window.numbers(src);
     let any = numbers.values.iter().any(Option::is_some);
-    let has_expr = !kentos_processing::text::js_trim(&g.expr).is_empty();
+    let has_expr = !kentos_processing::text::trim_white(&g.expr).is_empty();
     let error = numbers
         .error_text()
         .or_else(|| (has_expr && !any).then(|| texts::NO_NUMBERS.to_owned()));

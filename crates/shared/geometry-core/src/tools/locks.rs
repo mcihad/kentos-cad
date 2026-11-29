@@ -9,7 +9,7 @@ use crate::api::Op;
 use crate::geom::intersect::{Edge, on_edge_arc, point_at};
 use crate::op;
 use crate::tools::point_input::{AngleFrom, Angles, Constrained, constrain_cursor};
-use crate::tools::point_text::{is_js_space, js_trim};
+use crate::tools::point_text::{is_white, trim_white};
 use crate::vec2::Vec2;
 use kentos_num::{PI, atan2, cos, hypot, sin};
 
@@ -273,8 +273,8 @@ pub enum LockText {
 /// Reads lock text: `^\s*<\s*NUM\s*$` with the point grammar's number
 /// (`tools::point_text`); none for anything else (`@10<45`, a bare `<`).
 pub fn parse_lock_text(text: &str) -> Option<LockText> {
-    let rest = js_trim(text).strip_prefix('<')?;
-    let rest = rest.trim_start_matches(is_js_space);
+    let rest = trim_white(text).strip_prefix('<')?;
+    let rest = rest.trim_start_matches(is_white);
     crate::tools::point_text::parse_plain_number(rest).map(LockText::Angle)
 }
 

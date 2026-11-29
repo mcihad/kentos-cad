@@ -18,7 +18,7 @@
 
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::tools::point_input::Tracking;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 use crate::Vec2;
 use crate::format::Format;
@@ -146,7 +146,7 @@ impl Tool for SelectFence {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        if upper_tr(js_trim(text)) == "G" {
+        if upper_tr(trim_white(text)) == "G" {
             return self.pts.pop().is_some();
         }
         match cx.typed_point(text, self.last(), self.hover) {

@@ -28,7 +28,7 @@ use kentos_domain::Slot;
 use kentos_geometry_core::entity::{Shape, TextPlace};
 use kentos_geometry_core::text::Font;
 use kentos_geometry_core::text::along::{Letter, readable_turn};
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::geometry::{drawing_font, shape};
 use kentos_native_application::text_curves::{self, CURVE_KINDS};
 use kentos_native_application::{ExecutionContext, annotations_write, texts_edit};
@@ -432,7 +432,7 @@ impl Tool for TextAlong {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let t = js_trim(text);
+        let t = trim_white(text);
         let done = if self.option(&upper_tr(t), cx) {
             true
         } else if self.stage == Stage::Style {
@@ -544,7 +544,7 @@ impl Tool for TextAlong {
         if self.stage != Stage::Typing {
             return;
         }
-        if let (Some(at), Some(words)) = (self.at, text.map(js_trim).filter(|t| !t.is_empty()))
+        if let (Some(at), Some(words)) = (self.at, text.map(trim_white).filter(|t| !t.is_empty()))
             && let Some(t) = self.placed(words, at, cx)
         {
             let Some((slot, _)) = &self.curve else {
@@ -687,7 +687,7 @@ impl TextCurve {
     }
 
     fn take_letter(&mut self, text: &str) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         match METHODS.iter().find(|(_, _, k)| *k == key) {
             Some((m, _, _)) => {
                 self.method = *m;

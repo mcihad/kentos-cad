@@ -23,7 +23,7 @@ use crate::address::{
     Match, Matched, NO_SYSTEM, Plane, Source, local_matches, match_attributes, online_match,
     resolve,
 };
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{
     ChangeSet, EnumOption, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved,
     RunContext, RunResult, Target, Tool,
@@ -135,7 +135,7 @@ pub fn tool() -> Tool {
             if single(v) {
                 return None;
             }
-            let given = |n: &str| v.get(n).and_then(Value::as_str).is_some_and(|s| !js_trim(s).is_empty());
+            let given = |n: &str| v.get(n).and_then(Value::as_str).is_some_and(|s| !trim_white(s).is_empty());
             (!given("street") && !given("neighbourhood"))
                 .then(|| "Ayrı alanlarda en az yol ya da mahalle sütunu seçin.".into())
         }),
@@ -158,7 +158,7 @@ fn rows_of(v: &Resolved<'_>, rows: &Rows) -> Vec<Row> {
         .iter()
         .map(|c| {
             if single(&v.values) {
-                let text = js_trim(&c[0]).to_owned();
+                let text = trim_white(&c[0]).to_owned();
                 Row {
                     parts: parse(&text),
                     text,
@@ -180,11 +180,11 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         Err(why) => return RunResult::refused(why),
     };
     let names: Vec<String> = if single(&v.values) {
-        vec![js_trim(v.text("address")).to_owned()]
+        vec![trim_white(v.text("address")).to_owned()]
     } else {
         COLUMNS
             .iter()
-            .map(|(n, _, _)| js_trim(v.text(n)).to_owned())
+            .map(|(n, _, _)| trim_white(v.text(n)).to_owned())
             .collect()
     };
     let table = match read_rows(v, &names) {

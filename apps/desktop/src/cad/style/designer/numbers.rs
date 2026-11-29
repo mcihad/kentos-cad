@@ -316,7 +316,7 @@ pub fn text_of(v: f64) -> String {
 /// nothing for a blank field (the web's `Number("")` wrote 0 while a field
 /// was being cleared).
 pub fn parse(text: &str) -> Option<f64> {
-    let t = kentos_processing::text::js_trim(text);
+    let t = kentos_processing::text::trim_white(text);
     if t.is_empty() {
         return None;
     }

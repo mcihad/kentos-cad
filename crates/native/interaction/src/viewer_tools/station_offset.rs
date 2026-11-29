@@ -20,7 +20,7 @@
 use kentos_geometry_core::geom::survey::{side_offsets, side_point};
 use kentos_geometry_core::geometry::{bearing_grad, dist};
 use kentos_geometry_core::tools::point_input::Tracking;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 use crate::Vec2;
 use crate::format::Format;
@@ -223,7 +223,7 @@ impl Tool for StationOffset {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        if upper_tr(js_trim(text)) == "H" && self.b.is_some() {
+        if upper_tr(trim_white(text)) == "H" && self.b.is_some() {
             self.new_line();
             return true;
         }

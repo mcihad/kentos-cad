@@ -7,7 +7,7 @@ use kentos_geometry_core::ops::statistics::summarize;
 use serde_json::json;
 
 use super::queries::attr;
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{
     Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved, RunContext, RunResult,
     ScopeKind, Target, Tool,
@@ -97,7 +97,7 @@ fn run(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> 
     };
     let blank = items
         .iter()
-        .filter(|(_, v)| js_trim(v.unwrap_or("")).is_empty())
+        .filter(|(_, v)| trim_white(v.unwrap_or("")).is_empty())
         .count();
     let read = list.len() - table.skipped - blank;
     if table.skipped > 0 {
@@ -130,7 +130,7 @@ fn run(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> 
                 .iter()
                 .zip(&kinds)
                 .map(|(cell, kind)| match *kind {
-                    _ if js_trim(cell).is_empty() => serde_json::Value::Null,
+                    _ if trim_white(cell).is_empty() => serde_json::Value::Null,
                     "integer" => cell
                         .parse::<i64>()
                         .map_or(serde_json::Value::Null, |n| json!(n)),

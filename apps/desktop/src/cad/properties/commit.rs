@@ -409,7 +409,7 @@ pub(super) fn commit(
         else {
             return vec![format!(
                 "“{}” bir uzunluk olarak okunamadı; bir sayı yazın, gerekirse birimiyle (12,5 ya da 1200 mm).",
-                kentos_interaction::js_trim(text)
+                kentos_interaction::trim_white(text)
             )];
         };
         let Some(mut e) = model.get(*slot).cloned() else {
@@ -480,7 +480,7 @@ pub(super) fn commit(
         Field::Elevation(slot, spot) => return commit_elevation(model, &[*slot], *spot, text),
         // Typed in the project's unit; emptied or 0, none (docs/adr/0258 §2).
         Field::PolylineWidth(slot) => {
-            let t = kentos_interaction::js_trim(text);
+            let t = kentos_interaction::trim_white(text);
             let n = if t.is_empty() { 0.0 } else { web_number(t) };
             return if n.is_finite() {
                 properties::set_polyline_width(model, &[*slot], f.to_metres(n))
@@ -506,7 +506,7 @@ pub(super) fn commit(
             };
         }
         Field::TextBox(slots) => {
-            let t = kentos_interaction::js_trim(text);
+            let t = kentos_interaction::trim_white(text);
             if t.is_empty() || t == "Kutusuz" {
                 return properties::set_text_box(model, slots, None);
             }
@@ -553,7 +553,7 @@ pub(super) fn commit(
             };
         }
         Field::LeaderNote(slots) => {
-            let note = kentos_interaction::js_trim(text);
+            let note = kentos_interaction::trim_white(text);
             let to = (!note.is_empty()).then(|| note.to_owned());
             return properties::change_leaders(model, slots, |l| {
                 (l.text != to).then(|| LeaderEntity {
@@ -576,7 +576,7 @@ pub(super) fn commit(
         }
         Field::DimensionRound(slots) | Field::DimensionTolerance(slots, _) => {
             let n = f.to_metres(web_number(text));
-            let empty = kentos_interaction::js_trim(text).is_empty();
+            let empty = kentos_interaction::trim_white(text).is_empty();
             if !(empty || n.is_finite()) {
                 return Vec::new();
             }
@@ -618,7 +618,7 @@ pub(super) fn commit(
                 return Vec::new();
             };
             // A length with its unit kept (−2 cm), else in the drawing's unit (docs/adr/0646).
-            let typed = kentos_interaction::js_trim(text);
+            let typed = kentos_interaction::trim_white(text);
             let n = if typed.is_empty() {
                 Some(0.0)
             } else {
@@ -644,7 +644,7 @@ pub(super) fn commit(
         }
         // A slope's and a Kot's elevations: a length with its unit kept in CAD (docs/adr/0646, 0721 §2).
         Field::DimensionZa(slots) | Field::DimensionZb(slots) => {
-            let Some(n) = length(kentos_interaction::js_trim(text)).filter(|n| n.is_finite())
+            let Some(n) = length(kentos_interaction::trim_white(text)).filter(|n| n.is_finite())
             else {
                 return Vec::new();
             };
@@ -870,7 +870,7 @@ pub(super) fn commit(
             true
         }
         (Field::DimensionText(_), Entity::Dimension(d)) => {
-            let own = kentos_interaction::js_trim(text);
+            let own = kentos_interaction::trim_white(text);
             d.text = (!own.is_empty()).then(|| own.to_owned());
             true
         }
@@ -892,7 +892,7 @@ pub(super) fn commit(
 
         // Trimmed, as the in-place editor stores it; an empty text is not taken.
         (Field::Text(_), Entity::Text(t)) => {
-            let body = kentos_interaction::js_trim(text);
+            let body = kentos_interaction::trim_white(text);
             if body.is_empty() {
                 false
             } else {

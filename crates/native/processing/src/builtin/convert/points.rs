@@ -17,7 +17,7 @@ use serde_json::json;
 use super::super::geometry::{has_elevation, layer_param, new_object};
 use super::{point, scopes, zs_of};
 use crate::expression::evaluate_in;
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{
     ChangeSet, EnumOption, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved, Returns,
     RunContext, RunResult, Target, Tool,
@@ -337,7 +337,7 @@ fn run_points_to_path(
     } else {
         (0..inputs.len()).collect()
     };
-    let field = js_trim(v.text("group")).to_owned();
+    let field = trim_white(v.text("group")).to_owned();
     // The groups in the order their values first come in the input.
     let group_of: Vec<String> = inputs
         .iter()
@@ -345,7 +345,7 @@ fn run_points_to_path(
             if field.is_empty() {
                 return String::new();
             }
-            match js_trim(e.base().attrs.get(&field).map_or("", String::as_str)) {
+            match trim_white(e.base().attrs.get(&field).map_or("", String::as_str)) {
                 "" => "(boş)".to_owned(),
                 g => g.to_owned(),
             }

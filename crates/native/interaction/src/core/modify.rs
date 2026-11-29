@@ -33,12 +33,12 @@ use kentos_num::hypot;
 
 use crate::Vec2;
 use crate::format::Format;
-use crate::js_trim;
 use crate::outlines;
 use crate::points;
 use crate::prompt::{Prompt, upper_tr};
 use crate::select::SelectBox;
 use crate::tool::{Context, Flow, Memory, Pointer, Preview, Stroke, Tag, Tool};
+use crate::trim_white;
 
 /// Ghosts drawn at most (the web's `MAX_GHOSTS`): one more is drawn, then the rest are left out.
 pub(crate) const MAX_GHOSTS: usize = 400;
@@ -717,7 +717,7 @@ pub(crate) fn associative_option(prompt: Prompt, m: &Memory) -> Prompt {
 
 /// İ turns the array tools' İlişkili on or off; whether `text` was it.
 pub(crate) fn associative_typed(text: &str, cx: &mut Context<'_>) -> bool {
-    if upper_tr(js_trim(text)) != "İ" {
+    if upper_tr(trim_white(text)) != "İ" {
         return false;
     }
     cx.memory.array_associative = !cx.memory.array_associative;

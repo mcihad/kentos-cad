@@ -314,7 +314,7 @@ fn footer(d: &Designer) -> Element<'_, Message> {
 /// Closing with changes (the web's `askUnsaved`, DESIGN.md §7.9.1): the
 /// leaving answer aside on the left, Vazgeç, and saving first in weight.
 fn unsaved(d: &Designer) -> Element<'_, Message> {
-    let name = if kentos_processing::text::js_trim(&d.draft.label).is_empty() {
+    let name = if kentos_processing::text::trim_white(&d.draft.label).is_empty() {
         texts::save::UNNAMED
     } else {
         d.draft.label.as_str()

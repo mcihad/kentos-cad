@@ -302,7 +302,7 @@ impl Tool for ColumnTool {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;
@@ -310,7 +310,7 @@ impl Tool for ColumnTool {
             }
             match ask {
                 Ask::Label => {
-                    let t = js_trim(text);
+                    let t = trim_white(text);
                     self.tag = (!t.is_empty()).then(|| t.to_owned());
                 }
                 Ask::Turn => match parse_number(text) {
@@ -509,7 +509,7 @@ impl Tool for ColumnTool {
     }
 
     fn configure(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
-        let words = upper_tr(js_trim(value));
+        let words = upper_tr(trim_white(value));
         let ok = match key {
             "B" => match ColumnShape::ALL
                 .iter()
@@ -567,7 +567,7 @@ impl Tool for ColumnTool {
                     }
                 }
             }
-            "D" => match parse_number(js_trim(value).trim_end_matches('°'))
+            "D" => match parse_number(trim_white(value).trim_end_matches('°'))
                 .filter(|v| v.is_finite())
             {
                 Some(d) => {
@@ -577,7 +577,7 @@ impl Tool for ColumnTool {
                 None => false,
             },
             "K" => {
-                let t = js_trim(value);
+                let t = trim_white(value);
                 self.tag = (!t.is_empty() && words != "YOK").then(|| t.to_owned());
                 true
             }
@@ -597,7 +597,7 @@ impl Tool for ColumnTool {
                 }
             }
             "M" if self.post => {
-                let t = js_trim(value);
+                let t = trim_white(value);
                 self.material = (!t.is_empty() && words != "BETONARME").then(|| t.to_owned());
                 true
             }

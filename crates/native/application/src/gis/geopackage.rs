@@ -1156,11 +1156,11 @@ pub(crate) fn layer_indexes_of(
                 .map_or(x.name.clone(), |_| x.name[prefix.len()..].to_owned())
         };
         let clean: String = given.chars().filter(|c| !c.is_control()).collect();
-        let mut base: String = kentos_commands::js_trim(&clean)
+        let mut base: String = kentos_commands::trim_white(&clean)
             .chars()
             .take(most)
             .collect();
-        base = kentos_commands::js_trim(&base).to_owned();
+        base = kentos_commands::trim_white(&base).to_owned();
         if base.is_empty() {
             base = "dizin".into();
         }
@@ -1173,7 +1173,7 @@ pub(crate) fn layer_indexes_of(
             n += 1;
             let tail = format!(" {n}");
             let head: String = base.chars().take(most - tail.chars().count()).collect();
-            name = format!("{}{tail}", kentos_commands::js_trim(&head));
+            name = format!("{}{tail}", kentos_commands::trim_white(&head));
         }
         out.push(kentos_commands::LayerIndex {
             name,

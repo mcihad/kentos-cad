@@ -1,5 +1,6 @@
 //! Numbers as Turkish text writes them (plan/bakim.md BK-50): a count with its thousands parted by points
-//! (`1.234.567`). One writing for every count the interface and its messages say.
+//! (`1.234.567`). One writing for every count the interface and its messages say. And the white space a typed value
+//! is trimmed of before it is read (BK-88): one set for every reader.
 
 /// `n` with its thousands parted by points: `12400` → `12.400`.
 pub fn thousands(n: u64) -> String {
@@ -42,6 +43,31 @@ pub fn comma_trimmed<V: std::borrow::Borrow<f64>>(v: V, places: usize) -> String
         .replace('.', ",")
 }
 
+/// White space as a typed value is trimmed of (ECMAScript's WhiteSpace and LineTerminator): Unicode's white space
+/// without NEL (U+0085), with the byte order mark (U+FEFF). Written out, so that it does not move with the Unicode
+/// version of the standard library.
+pub fn is_white(c: char) -> bool {
+    matches!(
+        c,
+        '\u{0009}'..='\u{000d}'
+            | ' '
+            | '\u{00a0}'
+            | '\u{1680}'
+            | '\u{2000}'..='\u{200a}'
+            | '\u{2028}'
+            | '\u{2029}'
+            | '\u{202f}'
+            | '\u{205f}'
+            | '\u{3000}'
+            | '\u{feff}'
+    )
+}
+
+/// `text` without the white space ([`is_white`]) at either end.
+pub fn trim_white(text: &str) -> &str {
+    text.trim_matches(is_white)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -70,6 +96,16 @@ mod tests {
         assert_eq!(comma(-0.004, 2), "-0,00");
         assert_eq!(comma(12.0, 0), "12");
         assert_eq!(comma(f64::NAN, 1), "NaN");
+    }
+
+    #[test]
+    fn white_space_is_unicode_s_without_nel_with_the_byte_order_mark() {
+        for c in (0..=0x10FFFF).filter_map(char::from_u32) {
+            let unicode = (c.is_whitespace() && c != '\u{85}') || c == '\u{feff}';
+            assert_eq!(is_white(c), unicode, "U+{:04X}", c as u32);
+        }
+        assert_eq!(trim_white("\u{feff}\u{3000} 12,5\t\u{2028}"), "12,5");
+        assert_eq!(trim_white("\u{85}x\u{85}"), "\u{85}x\u{85}");
     }
 
     #[test]

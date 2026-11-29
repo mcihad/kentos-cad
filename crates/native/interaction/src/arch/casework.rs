@@ -15,7 +15,7 @@ use kentos_commands::{
     CaseworkCorner, CaseworkEnd, CaseworkModule, CaseworkModuleKind, CaseworkRun, CaseworkSide,
     CommandResult, DEFAULT_CASEWORK_DEPTH, DEFAULT_CASEWORK_MODULE,
 };
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::{ExecutionContext, casework_run, codes};
 
 use crate::Vec2;
@@ -429,8 +429,8 @@ impl Casework {
 
     /// Applies one value: false when it does not read.
     fn apply(&mut self, key: &str, value: &str, cx: &mut Context<'_>) -> bool {
-        let words = upper_tr(js_trim(value));
-        let raw = js_trim(value).to_lowercase();
+        let words = upper_tr(trim_white(value));
+        let raw = trim_white(value).to_lowercase();
         let spot = |words: &str| -> Option<Spot> {
             match words {
                 "AUTO" | "OTOMATİK" | "OTO" => Some(Spot::Auto),
@@ -718,7 +718,7 @@ impl Tool for Casework {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if let Some(ask) = self.ask {
             if key == "G" {
                 self.ask = None;

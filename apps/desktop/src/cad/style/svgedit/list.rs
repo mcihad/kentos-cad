@@ -122,7 +122,7 @@ impl SvgEditor {
         let Some((id, text)) = self.renaming.take() else {
             return;
         };
-        let v = kentos_processing::text::js_trim(&text).to_owned();
+        let v = kentos_processing::text::trim_white(&text).to_owned();
         let now = self
             .doc
             .shape(&id)

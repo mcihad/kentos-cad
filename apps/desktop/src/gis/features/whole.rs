@@ -25,7 +25,9 @@ use iced::futures::channel::oneshot;
 use iced::widget::text::Wrapping;
 use iced::widget::{button, row};
 use iced::{Center, Element, Length};
-use kentos_commands::{QueryOrder, QueryScope, SourceLink, SourcesQueried, SourcesQuery, js_trim};
+use kentos_commands::{
+    QueryOrder, QueryScope, SourceLink, SourcesQueried, SourcesQuery, trim_white,
+};
 use kentos_domain::Uuid;
 use kentos_ui::icon::{Icon, icon};
 use kentos_ui::widget::segmented::Segmented;
@@ -210,7 +212,7 @@ impl App {
             p.pages = 0;
             None
         };
-        let filter = js_trim(&self.gis.features.filter).to_owned();
+        let filter = trim_white(&self.gis.features.filter).to_owned();
         let input = SourcesQuery {
             layer: Some(link.layer.clone()),
             scope: Some(QueryScope::Source),

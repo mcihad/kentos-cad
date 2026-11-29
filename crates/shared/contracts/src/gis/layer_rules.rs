@@ -6,7 +6,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::fields::{LayerField, js_trim};
+use crate::fields::{LayerField, trim_white};
 
 /// A layer holds at most this many rules.
 pub const MOST_LAYER_RULES: usize = 64;
@@ -38,8 +38,8 @@ pub struct LayerRule {
 }
 
 fn bad_text(s: &str, most: usize) -> bool {
-    js_trim(s).is_empty()
-        || js_trim(s) != s
+    trim_white(s).is_empty()
+        || trim_white(s) != s
         || s.chars().count() > most
         || s.chars().any(char::is_control)
 }
@@ -82,7 +82,7 @@ pub fn layer_rules_problem(fields: &[LayerField], rules: &[LayerRule]) -> Option
                 ),
             ));
         }
-        if js_trim(&r.rule).is_empty() || r.rule.chars().count() > MOST_RULE_TEXT {
+        if trim_white(&r.rule).is_empty() || r.rule.chars().count() > MOST_RULE_TEXT {
             return Some((
                 format!("{at}/rule"),
                 format!(
@@ -91,7 +91,7 @@ pub fn layer_rules_problem(fields: &[LayerField], rules: &[LayerRule]) -> Option
                 ),
             ));
         }
-        if js_trim(&r.message).is_empty() || r.message.chars().count() > MOST_RULE_MESSAGE {
+        if trim_white(&r.message).is_empty() || r.message.chars().count() > MOST_RULE_MESSAGE {
             return Some((
                 format!("{at}/message"),
                 format!(

@@ -17,7 +17,7 @@
 
 use kentos_commands::{AnnotationKind, CreateOperation, EntityGeometry};
 use kentos_geometry_core::entity::TextPlace;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::{core_face, drawing_font};
 
 use crate::Vec2;
@@ -118,7 +118,7 @@ pub fn lines(name: &str, bytes: &[u8]) -> Result<Vec<String>, FileError> {
             ),
         );
     }
-    let trimmed: Vec<String> = pieces.iter().map(|l| js_trim(l).to_owned()).collect();
+    let trimmed: Vec<String> = pieces.iter().map(|l| trim_white(l).to_owned()).collect();
     if trimmed.iter().all(String::is_empty) {
         return refuse(
             Refused::Empty,

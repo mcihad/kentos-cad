@@ -36,8 +36,9 @@ impl App {
             library: lib,
             images: &self.styles.images,
         };
-        let q =
-            kentos_expression::js::text::lower_tr(kentos_processing::text::js_trim(&picker.query));
+        let q = kentos_expression::js::text::lower_tr(kentos_processing::text::trim_white(
+            &picker.query,
+        ));
         let current = self
             .styles
             .svg_editor

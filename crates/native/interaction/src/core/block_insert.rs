@@ -34,7 +34,7 @@ use std::collections::BTreeMap;
 
 use kentos_commands::blocks::{name_key, turn_of};
 use kentos_commands::{BlockId, BlockParameter, BlockUnits, BlocksInsert, ParamValue};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, blocks_insert};
 
 use crate::Vec2;
@@ -886,7 +886,7 @@ impl Tool for BlockInsert {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let done = if self.option(&upper_tr(js_trim(text)), cx) {
+        let done = if self.option(&upper_tr(trim_white(text)), cx) {
             true
         } else if let (Some(ask), Some(n)) = (self.ask, points::plain_number(text)) {
             self.value(ask, n, cx);

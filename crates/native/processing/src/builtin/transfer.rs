@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 use super::join_source::{missing, source_table};
 use super::queries::attr;
 use crate::field_map::{self, MapRow};
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{
     ChangeSet, EnumOption, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Patch, Resolved,
     RunContext, RunResult, ScopeKind, Target, Tool,
@@ -245,7 +245,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         source_table(objects, None)
     };
     let target_key = v.text("targetKey");
-    let key = match js_trim(v.text("sourceKey")) {
+    let key = match trim_white(v.text("sourceKey")) {
         "" => target_key,
         name => name,
     };
@@ -260,7 +260,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
     let map = map_of(given, &header, k);
     let mut mapped = Vec::with_capacity(map.len());
     for m in &map {
-        let source = js_trim(&m.source);
+        let source = trim_white(&m.source);
         let column = if source.is_empty() {
             None
         } else {
@@ -270,14 +270,14 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
             }
         };
         mapped.push(Mapped {
-            target: js_trim(&m.target),
+            target: trim_white(&m.target),
             column,
             default: &m.default,
         });
     }
     let append = v.flag("append");
-    let east = js_trim(v.text("east"));
-    let north = js_trim(v.text("north"));
+    let east = trim_white(v.text("east"));
+    let north = trim_white(v.text("north"));
     let mut corner = (0, 0);
     // Neither column chosen: a file's new rows are records without a geometry (docs/adr/0410 §6).
     let records = append && from_file && east.is_empty() && north.is_empty();
@@ -299,11 +299,11 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
     let value = |r: usize, m: &Mapped<'_>| -> Option<String> {
         if let Some(i) = m.column {
             let c = cell(r, i);
-            if !js_trim(c).is_empty() {
+            if !trim_white(c).is_empty() {
                 return Some(c.to_owned());
             }
         }
-        (!js_trim(m.default).is_empty()).then(|| m.default.to_owned())
+        (!trim_white(m.default).is_empty()).then(|| m.default.to_owned())
     };
     let target_keys: Vec<Option<&str>> = targets.iter().map(|t| attr(t, target_key)).collect();
     let source_keys: Vec<Option<&str>> = (0..rows.len()).map(|r| Some(cell(r, k))).collect();
@@ -331,7 +331,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
     let only_empty = v.text("existing") == "empty";
     let geometry = v.flag("geometry");
     for (t, m) in targets.iter().zip(&plan.matches) {
-        let key_text = js_trim(attr(t, target_key).unwrap_or("")).to_owned();
+        let key_text = trim_white(attr(t, target_key).unwrap_or("")).to_owned();
         let Some(r) = *m else {
             unmatched += 1;
             let note = if key_text.is_empty() {
@@ -350,7 +350,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         for m in &mapped {
             let name = m.target;
             let old = attrs.get(name).cloned();
-            if only_empty && old.as_deref().is_some_and(|o| !js_trim(o).is_empty()) {
+            if only_empty && old.as_deref().is_some_and(|o| !trim_white(o).is_empty()) {
                 continue;
             }
             let field = field_of(name);
@@ -421,7 +421,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         if used.contains(&r) {
             continue;
         }
-        let key_text = js_trim(cell(r, k)).to_owned();
+        let key_text = trim_white(cell(r, k)).to_owned();
         if key_text.is_empty() {
             unused_rows += 1;
             report.push([
@@ -506,7 +506,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         }
         for f in fields {
             let default = f.default.as_deref().unwrap_or("");
-            if attrs.contains_key(&f.name) || js_trim(default).is_empty() {
+            if attrs.contains_key(&f.name) || trim_white(default).is_empty() {
                 continue;
             }
             if let Ok(canonical) = check_value(f, default)
@@ -519,7 +519,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         for f in fields {
             if f.required
                 && f.name != target_key
-                && js_trim(attrs.get(&f.name).map_or("", String::as_str)).is_empty()
+                && trim_white(attrs.get(&f.name).map_or("", String::as_str)).is_empty()
             {
                 if let Err(why) = check_value(f, "") {
                     notes.push(why.message);
@@ -543,7 +543,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
             Some(objects) => Some(shaped(objects[r], base)),
             None if records => Some(Entity::Record(kentos_commands::RecordEntity { base })),
             None => {
-                let (x, y) = (js_trim(cell(r, corner.0)), js_trim(cell(r, corner.1)));
+                let (x, y) = (trim_white(cell(r, corner.0)), trim_white(cell(r, corner.1)));
                 let read = |text: &str, name: &str| {
                     check_value(&point_field(name), text)
                         .ok()

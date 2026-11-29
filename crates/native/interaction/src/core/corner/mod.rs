@@ -44,7 +44,7 @@ use crate::tool::{
     Context, Cursor, Flow, Label, Marker, MarkerShape, Memory, Pointer, Preview, Stroke, Tag, Tone,
     Tool,
 };
-use crate::{InputPreview, Vec2, js_trim};
+use crate::{InputPreview, Vec2, trim_white};
 use plan::Op;
 use site::{Corner, Site, editable};
 
@@ -81,7 +81,7 @@ pub(crate) fn cut_lengths(text: &str, f: &kentos_project::format::Format) -> Opt
 /// `/^(\d+(?:\.\d+)?)(?:\s*[,;]\s*(\d+(?:\.\d+)?))?$/`). Tüm köşelere pah reads its
 /// distances the same way.
 pub(crate) fn parse_cut(text: &str) -> Option<(f64, f64)> {
-    let t = js_trim(text);
+    let t = trim_white(text);
     let decimal = |s: &str| {
         let (whole, frac) = match s.split_once('.') {
             Some((w, f)) => (w, Some(f)),
@@ -671,7 +671,7 @@ impl Tool for CornerTool {
             return InputPreview::Off;
         }
         self.input_draft = text.map(|text| {
-            if js_trim(text).is_empty() {
+            if trim_white(text).is_empty() {
                 self.last().or_else(|| {
                     self.corner
                         .filter(|c| matches!(c.site, Site::Lines { .. }))
@@ -695,7 +695,7 @@ impl Tool for CornerTool {
     /// step a typed size applies at once.
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         self.see(cx);
-        if upper_tr(js_trim(text)) == "K" && self.stage != Stage::Second {
+        if upper_tr(trim_white(text)) == "K" && self.stage != Stage::Second {
             cx.memory.corner_trim = !cx.memory.corner_trim;
             self.see(cx);
             self.redraw(cx);

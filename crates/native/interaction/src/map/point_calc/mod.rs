@@ -22,7 +22,7 @@ use kentos_geometry_core::geom::survey::{
 };
 use kentos_geometry_core::tools::point_calc::{bisector, bisector_nearest, slope};
 use kentos_geometry_core::tools::point_input::{along_ratio, calc_polar, midpoint, nearest_of};
-use kentos_geometry_core::tools::point_text::{is_js_space, js_trim};
+use kentos_geometry_core::tools::point_text::{is_white, trim_white};
 
 use crate::format::Format;
 use crate::log::Level;
@@ -174,7 +174,7 @@ impl CalcDef {
     /// The construction a typed alias names (YAN, kkes: Turkish upper case;
     /// then without Turkish marks, so “eğim” is EGIM).
     pub fn by_alias(text: &str) -> Option<&'static CalcDef> {
-        let text = upper_tr(js_trim(text));
+        let text = upper_tr(trim_white(text));
         CALC_KINDS.iter().find(|d| d.alias == text).or_else(|| {
             CALC_KINDS
                 .iter()
@@ -269,7 +269,7 @@ pub(crate) fn decimal(s: &str, signed: bool) -> Option<(f64, &str)> {
 
 /// Skips JavaScript's `\s` at the start of `s`.
 fn spaces(s: &str) -> &str {
-    s.trim_start_matches(is_js_space)
+    s.trim_start_matches(is_white)
 }
 
 /// The web's `^(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)$`.
@@ -481,7 +481,7 @@ impl PointCalc {
             }
             CalcKind::Slope => {
                 // A % after the slope is read too.
-                let t = js_trim(t.strip_suffix('%').unwrap_or(t));
+                let t = trim_white(t.strip_suffix('%').unwrap_or(t));
                 let Some((s, e)) = pair(t) else {
                     return false;
                 };
@@ -516,7 +516,7 @@ impl PointCalc {
     fn take_walk(&mut self, t: &str, cx: &mut Context<'_>) -> bool {
         let f = cx.format();
         if self.kind == CalcKind::Name {
-            let name = js_trim(t.strip_prefix('#').unwrap_or(t));
+            let name = trim_white(t.strip_prefix('#').unwrap_or(t));
             if name.is_empty() {
                 return false;
             }
@@ -748,7 +748,7 @@ impl Tool for PointCalc {
     /// Whatever is typed while the calculator runs is its own: what it
     /// cannot take is refused, saying what the step waits for.
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let t = js_trim(text);
+        let t = trim_white(text);
         if self.asking_start {
             match kentos_geometry_core::tools::point_calc::km_value(t) {
                 Some(v) => {

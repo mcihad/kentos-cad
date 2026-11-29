@@ -535,7 +535,7 @@ impl App {
         };
         let form = form.clone();
         let name = {
-            let t = kentos_processing::text::js_trim(&form.name);
+            let t = kentos_processing::text::trim_white(&form.name);
             if t.is_empty() {
                 "Adsız çizim".to_owned()
             } else {
@@ -545,7 +545,7 @@ impl App {
         let mut parts: Vec<String> = form
             .path
             .split('/')
-            .map(|s| kentos_processing::text::js_trim(s).to_owned())
+            .map(|s| kentos_processing::text::trim_white(s).to_owned())
             .filter(|s| !s.is_empty())
             .collect();
         if parts.is_empty() {

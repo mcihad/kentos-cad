@@ -151,7 +151,7 @@ pub fn create(pieces: &[Piece], rules: &CreateRules) -> Created {
     let mut seen: HashMap<&str, usize> = HashMap::new();
     let mut faults = Vec::new();
     for (k, piece) in pieces.iter().enumerate() {
-        let why = if crate::tools::point_text::js_trim(&piece.id).is_empty() {
+        let why = if crate::tools::point_text::trim_white(&piece.id).is_empty() {
             Some(PieceFault::NoId)
         } else if piece.pts.len() < 2 {
             Some(PieceFault::NoPath)

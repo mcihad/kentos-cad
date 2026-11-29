@@ -576,7 +576,7 @@ pub use kentos_geometry_core::store::snap::{SnapHit, SnapKind};
 pub use kentos_geometry_core::survey;
 pub use kentos_geometry_core::tools::point_input::Tracking;
 /// JavaScript's `trim()`, as typed input is read (the shared grammar).
-pub use kentos_geometry_core::tools::point_text::{is_js_space, js_trim};
+pub use kentos_geometry_core::tools::point_text::{is_white, trim_white};
 pub use locks::{LockAsk, LockPick, LockState, NO_LOCK_EDGE, Toward};
 pub use log::{Level, Line};
 pub use path::NO_SQUARE_CLOSE;

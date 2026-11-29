@@ -39,7 +39,7 @@ fn ev(e: Edit) -> Message {
 
 /// A number as typed: a comma for the point; none for a blank or unreadable field.
 fn parse(text: &str) -> Option<f64> {
-    let t = kentos_processing::text::js_trim(text);
+    let t = kentos_processing::text::trim_white(text);
     let v = kentos_native_style::classify::js_number(&t.replacen(',', ".", 1));
     (!t.is_empty() && v.is_finite()).then_some(v)
 }

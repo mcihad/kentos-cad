@@ -135,13 +135,13 @@ pub fn name_of(e: &Entity, field: &str, place: usize) -> String {
         e.base()
             .attrs
             .get(field)
-            .map(|v| crate::text::js_trim(v))
+            .map(|v| crate::text::trim_white(v))
             .unwrap_or("")
     };
     if !value.is_empty() {
         return value.to_owned();
     }
-    let label = crate::text::js_trim(e.base().label.as_deref().unwrap_or(""));
+    let label = crate::text::trim_white(e.base().label.as_deref().unwrap_or(""));
     if label.is_empty() {
         (place + 1).to_string()
     } else {

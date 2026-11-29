@@ -701,7 +701,7 @@ impl LayerStyleWindow {
 
     /// A kind's draft as the renderer it writes.
     fn draft_of(&self, kind: Kind) -> Option<Value> {
-        let trimmed = |s: &str| kentos_processing::text::js_trim(s).to_owned();
+        let trimmed = |s: &str| kentos_processing::text::trim_white(s).to_owned();
         let d = &self.drafts;
         match kind {
             Kind::Unclassed => Some(Renderer::Unclassed(d.unclassed.clone()).to_value()),
@@ -948,7 +948,7 @@ impl LayerStyleWindow {
     /// The categorized expression's text per object.
     pub fn values(&self, src: &Source<'_>) -> Rc<Evaluated<Option<String>>> {
         self.fresh(src.doc);
-        let expr = kentos_processing::text::js_trim(&self.categorized.expr).to_owned();
+        let expr = kentos_processing::text::trim_white(&self.categorized.expr).to_owned();
         if let Some(hit) = self.cache.borrow().values.get(&expr) {
             return hit.clone();
         }
@@ -974,7 +974,7 @@ impl LayerStyleWindow {
     /// An expression's number per object (None: none), kept while the drawing does not change.
     pub fn numbers_for(&self, src: &Source<'_>, expr: &str) -> Rc<Evaluated<Option<f64>>> {
         self.fresh(src.doc);
-        let expr = kentos_processing::text::js_trim(expr).to_owned();
+        let expr = kentos_processing::text::trim_white(expr).to_owned();
         if let Some(hit) = self.cache.borrow().numbers.get(&expr) {
             return hit.clone();
         }
@@ -1273,7 +1273,7 @@ impl LayerStyleWindow {
             Field::BivariateY => d.bivariate.expr_y = text,
             Field::Weight => {
                 d.heatmap.weight =
-                    (!kentos_processing::text::js_trim(&text).is_empty()).then_some(text);
+                    (!kentos_processing::text::trim_white(&text).is_empty()).then_some(text);
             }
             Field::DotValue(i) => {
                 if let Some(f) = d.dot_density.fields.get_mut(*i) {
@@ -1286,7 +1286,7 @@ impl LayerStyleWindow {
                 }
             }
             Field::Rule(path) => {
-                let filter = kentos_processing::text::js_trim(&text).to_owned();
+                let filter = kentos_processing::text::trim_white(&text).to_owned();
                 if let Some(r) = rule_at_mut(&mut self.rules, path) {
                     r.filter = (!filter.is_empty()).then_some(filter);
                 }

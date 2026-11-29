@@ -194,7 +194,7 @@ fn run_delaunay(v: &Resolved<'_>, _ctx: &RunContext<'_>, feedback: &mut dyn Feed
         Ok(t) => t,
         Err(why) => return RunResult::refused(why),
     };
-    let field = crate::text::js_trim(v.text("name"));
+    let field = crate::text::trim_white(v.text("name"));
     let names: Vec<String> = sites
         .iter()
         .map(|s| {

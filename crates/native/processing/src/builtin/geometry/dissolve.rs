@@ -11,7 +11,7 @@ use serde_json::json;
 
 use super::{GEO_KINDS, features_param, geo_scopes, input_notes, layer_param, new_object, shapes};
 use crate::builtin::queries::attr;
-use crate::text::js_trim;
+use crate::text::trim_white;
 use crate::types::{
     ChangeSet, Feedback, OutputDef, OutputKind, ParamDef, ParamKind, Resolved, RunContext,
     RunResult, Target, Tool,
@@ -79,7 +79,7 @@ pub fn tool() -> Tool {
 pub fn field_names(value: &str) -> Vec<&str> {
     value
         .split(',')
-        .map(js_trim)
+        .map(trim_white)
         .filter(|n| !n.is_empty())
         .collect()
 }

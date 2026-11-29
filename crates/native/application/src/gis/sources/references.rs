@@ -9,7 +9,7 @@ use std::path::Path;
 
 use kentos_commands::{
     ColumnRefers, CommandWarning, FieldChoice, FieldColumn, LayerField, LayerFieldKind, MAX_MADE,
-    MAX_REFERS_NAME, TableCheck, check_value, field_problem, fold, js_trim,
+    MAX_REFERS_NAME, TableCheck, check_value, field_problem, fold, trim_white,
 };
 use kentos_forms::table_checks::{self, Dialect};
 use kentos_geometry_core::text::natural::natural_cmp;
@@ -89,7 +89,7 @@ pub(crate) fn made_of(c: &gpkg::Column) -> Option<String> {
             plain.push(ch);
         }
     }
-    let text = js_trim(&plain);
+    let text = trim_white(&plain);
     if text.is_empty() {
         return None;
     }
@@ -97,14 +97,14 @@ pub(crate) fn made_of(c: &gpkg::Column) -> Option<String> {
         return Some(text.to_owned());
     }
     let cut: String = text.chars().take(MAX_MADE - 1).collect();
-    Some(format!("{}…", js_trim(&cut)))
+    Some(format!("{}…", trim_white(&cut)))
 }
 
 /// Whether a reference's names fit a field's column (docs/adr/0753 §1).
 fn names_fit(r: &Reference) -> bool {
     let fits = |t: &str| {
-        !js_trim(t).is_empty()
-            && js_trim(t) == t
+        !trim_white(t).is_empty()
+            && trim_white(t) == t
             && t.chars().count() <= MAX_REFERS_NAME
             && !t.chars().any(char::is_control)
     };
@@ -153,7 +153,7 @@ pub(crate) fn listed(
                 if codes.insert(code.clone()) {
                     let label = label
                         .as_deref()
-                        .map(js_trim)
+                        .map(trim_white)
                         .filter(|l| !l.is_empty())
                         .unwrap_or(&code)
                         .to_owned();

@@ -26,7 +26,7 @@ use crate::entity::Shape;
 use crate::geometry::{bearing_grad, dist};
 use crate::op;
 use crate::ops::compare::Attrs;
-use crate::tools::point_text::js_trim;
+use crate::tools::point_text::trim_white;
 use crate::vec2::Vec2;
 use kentos_num::{PI, cos, sin};
 
@@ -158,7 +158,7 @@ crate::json_struct!(out Finding { status, items });
 /// A number as a recorded value is written: an optional sign, digits with
 /// one decimal point or comma; none otherwise.
 pub fn read_number(text: &str) -> Option<f64> {
-    let t = js_trim(text);
+    let t = trim_white(text);
     let body = t.strip_prefix(['+', '-']).unwrap_or(t);
     let mut digits = 0;
     let mut seps = 0;

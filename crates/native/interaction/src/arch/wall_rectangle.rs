@@ -9,7 +9,7 @@ use kentos_commands::{
 };
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::tools::drawing::direction_angle;
-use kentos_geometry_core::tools::point_text::{js_trim, parse_length_pair, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_length_pair, parse_number, trim_white};
 use kentos_native_application::{ExecutionContext, walls_rectangle};
 use kentos_num::PI;
 
@@ -348,7 +348,7 @@ impl WallRectangle {
     }
 
     fn set_reference(&mut self, typed: &str, cx: &mut Context<'_>) {
-        let key = fold_tr(js_trim(typed));
+        let key = fold_tr(trim_white(typed));
         if let Some(r) = WallRectangleReference::ALL
             .into_iter()
             .find(|r| fold_tr(r.label()) == key || fold_tr(r.name()) == key)
@@ -364,7 +364,7 @@ impl WallRectangle {
     }
 
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = fold_tr(js_trim(text));
+        let key = fold_tr(trim_white(text));
         if self.ask.is_some() && key == "G" {
             self.ask = None;
             return true;
@@ -688,7 +688,7 @@ impl Tool for WallRectangle {
                 true
             }
             "O" => {
-                let k = fold_tr(js_trim(typed));
+                let k = fold_tr(trim_white(typed));
                 // The old words still read: Benimse, Çiz.
                 if k == fold_tr(ADOPT) || k == "KULLAN" || k == "BENIMSE" {
                     self.own = false;
@@ -710,7 +710,7 @@ impl Tool for WallRectangle {
             }
             // Oda's name: one of the project's, or typed; Adsız (or nothing) none.
             "A" if self.room => {
-                let name = js_trim(typed);
+                let name = trim_white(typed);
                 self.room_name =
                     (!name.is_empty() && fold_tr(name) != fold_tr(NO_NAME)).then(|| {
                         self.names

@@ -35,7 +35,7 @@ use kentos_geometry_core::ops::coordinate_labels::{
     self as rules, Direction, LabelUnits, Labels, Options, Place,
 };
 use kentos_geometry_core::ops::table::ScheduleKind;
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::geometry::drawing_font;
 use kentos_native_application::{ExecutionContext, annotations_write};
 
@@ -352,7 +352,7 @@ fn answer(asking: &mut Option<Asking>, text: &str, cx: &mut Context<'_>) -> bool
     let Some(what) = *asking else {
         return false;
     };
-    let t = js_trim(text);
+    let t = trim_white(text);
     match what {
         Asking::Decimals => match t.parse::<u8>() {
             Ok(d) if d <= MOST_DECIMALS => {
@@ -407,7 +407,7 @@ fn template_typed(asking: &mut Option<Asking>, text: Option<&str>, cx: &mut Cont
     let Some(text) = text else {
         return;
     };
-    let t = js_trim(text);
+    let t = trim_white(text);
     match Name::new(t) {
         Some(name) => cx.memory.coordinate_template = name,
         None => cx.say(
@@ -624,7 +624,7 @@ impl Tool for CoordinateLabel {
         let done = if self.asking == Some(Asking::Template) {
             false
         } else if let Some(done) = option(
-            &upper_tr(js_trim(text)),
+            &upper_tr(trim_white(text)),
             self.d.hover,
             false,
             &mut self.asking,
@@ -905,7 +905,7 @@ impl Stages for CoordinateVertices {
             return None;
         }
         let taken = match option(
-            &upper_tr(js_trim(text)),
+            &upper_tr(trim_white(text)),
             self.hover,
             true,
             &mut self.asking,

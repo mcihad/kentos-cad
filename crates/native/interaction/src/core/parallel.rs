@@ -24,7 +24,7 @@ use kentos_geometry_core::geom::bulge::bulge_path_outline;
 use kentos_geometry_core::geom::parallel::{clean_axis, corridor_area, parallel_sides};
 use kentos_geometry_core::geom::region::net_area;
 use kentos_geometry_core::geometry::{bearing_grad, dist};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 use crate::Vec2;
 use crate::format::Format;
@@ -280,7 +280,7 @@ impl Tool for Parallel {
     }
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let done = if self.option(&upper_tr(js_trim(text)), cx) {
+        let done = if self.option(&upper_tr(trim_white(text)), cx) {
             true
         } else if let (Some(_), Some(n)) = (self.ask, points::plain_length(text, cx)) {
             if n < 0.0 {

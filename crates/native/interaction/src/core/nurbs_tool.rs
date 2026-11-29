@@ -19,7 +19,7 @@
 
 use kentos_commands::{CommandResult, Entity, NurbsBy, NurbsCreate};
 use kentos_geometry_core::geometry::dist;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, nurbs};
 
@@ -265,7 +265,7 @@ impl Tool for NurbsTool {
             self.redraw(cx);
             return true;
         }
-        if self.option(&upper_tr(js_trim(text)), cx) {
+        if self.option(&upper_tr(trim_white(text)), cx) {
             return true;
         }
         match cx.typed_point(text, self.d.last(), self.d.hover) {

@@ -9,7 +9,7 @@ use kentos_commands::HatchPattern;
 use kentos_geometry_core::tools::hatch::{
     COLOURS, Choice, Kind, Options, choice_named, choices, colour_of, pattern_of,
 };
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::geometry::contract_pattern;
 
 use crate::Vec2;
@@ -433,7 +433,7 @@ pub fn answer(asking: &mut Option<Asking>, text: &str, cx: &mut Context<'_>) -> 
     let Some(what) = *asking else {
         return false;
     };
-    let t = js_trim(text);
+    let t = trim_white(text);
     match what {
         Asking::Scale => match parse_number(t) {
             Some(n) if n > 0.0 && n <= MOST_SCALE => {
@@ -501,7 +501,7 @@ pub fn typed_choice(text: &str, cx: &mut Context<'_>) -> bool {
     let user = user_names(cx);
     if let Some(k) = user
         .iter()
-        .position(|u| kentos_commands::same_hatch_pattern_name(u, js_trim(text)))
+        .position(|u| kentos_commands::same_hatch_pattern_name(u, trim_white(text)))
     {
         cx.memory.hatch_user = u16::try_from(k).ok();
         return true;

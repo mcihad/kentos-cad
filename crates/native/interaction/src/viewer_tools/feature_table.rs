@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use kentos_commands::{
     CellKind, Entity, LayerField, LayerFieldKind, WorkbookColumn, WorkbookSheet, check_value,
-    display_value, js_trim,
+    display_value, trim_white,
 };
 use kentos_geometry_core::ops::feature_table::{Cell, Column, Row};
 use kentos_geometry_core::ops::point_editor::natural_order;
@@ -207,7 +207,7 @@ pub fn feature_table_of(
                         None => Cell {
                             shown: raw.unwrap_or_default().to_owned(),
                             key: raw
-                                .map(js_trim)
+                                .map(trim_white)
                                 .filter(|v| !v.is_empty())
                                 .map(str::to_owned),
                         },

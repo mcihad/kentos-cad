@@ -17,7 +17,7 @@ use kentos_commands::{CommandResult, CurveEdit, CurvesEdit, Entity};
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::geom::nurbs::OwnedNurbs;
 use kentos_geometry_core::geometry::dist;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, curves_edit};
 
@@ -950,7 +950,7 @@ impl Tool for CurveEditTool {
             }
             _ => {}
         }
-        self.option(&upper_tr(js_trim(text)), cx)
+        self.option(&upper_tr(trim_white(text)), cx)
     }
 
     /// Teğetler leaves the end asked for free; otherwise drops the option asked for, then the curve; with neither,

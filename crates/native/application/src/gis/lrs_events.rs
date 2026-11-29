@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, HashMap};
 
 use kentos_commands::{
-    AreaPart, Entity, EntityBase, LineEntity, PathEntity, PointEntity, Vec2 as Point, js_trim,
+    AreaPart, Entity, EntityBase, LineEntity, PathEntity, PointEntity, Vec2 as Point, trim_white,
 };
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::ops::lrs::{
@@ -43,7 +43,7 @@ pub fn routes_by_id<'a>(objects: &[&'a Entity], field: &str) -> Routes<'a> {
         let Some(route) = route_of(e) else {
             continue;
         };
-        let id = js_trim(e.base().attrs.get(field).map_or("", String::as_str));
+        let id = trim_white(e.base().attrs.get(field).map_or("", String::as_str));
         if id.is_empty() {
             continue;
         }
@@ -71,7 +71,7 @@ pub fn read_measure(text: &str) -> Option<f64> {
 
 /// Why a cell gives no number.
 pub fn cell_reason(field: &str, cell: &str) -> String {
-    let t = js_trim(cell);
+    let t = trim_white(cell);
     if t.is_empty() {
         format!("“{field}” boş")
     } else {
@@ -162,7 +162,7 @@ pub struct Reading {
 pub fn read(e: &Entity, rules: &Rules<'_>) -> Result<Reading, String> {
     let attrs = &e.base().attrs;
     let cell = |name: &str| attrs.get(name).map_or("", String::as_str);
-    let id = js_trim(cell(rules.route)).to_owned();
+    let id = trim_white(cell(rules.route)).to_owned();
     let mut nums = Vec::new();
     for f in &rules.measures {
         match read_measure(cell(f)) {
@@ -172,8 +172,8 @@ pub fn read(e: &Entity, rules: &Rules<'_>) -> Result<Reading, String> {
     }
     let mut offset = 0.0;
     if let Some(field) = rules.offset
-        && !js_trim(field).is_empty()
-        && !js_trim(cell(field)).is_empty()
+        && !trim_white(field).is_empty()
+        && !trim_white(cell(field)).is_empty()
     {
         match read_measure(cell(field)) {
             Some(n) => offset = n,

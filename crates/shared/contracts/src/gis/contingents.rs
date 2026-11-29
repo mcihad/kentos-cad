@@ -6,7 +6,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::fields::{LayerField, js_trim};
+use crate::fields::{LayerField, trim_white};
 
 /// A layer holds at most this many groups, a group this many fields and rows.
 pub const MOST_GROUPS: usize = 50;
@@ -99,7 +99,7 @@ impl FieldGroup {
                     .iter()
                     .find(|f| f.key() == k)
                     .and_then(|f| value_of(&f.name))
-                    .map(|v| js_trim(&v).to_owned())
+                    .map(|v| trim_white(&v).to_owned())
                     .unwrap_or_default()
             })
             .collect()

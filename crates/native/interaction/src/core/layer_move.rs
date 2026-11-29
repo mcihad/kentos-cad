@@ -15,7 +15,7 @@
 use kentos_commands::{EntitiesSetProperties, PropertiesOperation};
 use kentos_domain::Slot;
 use kentos_geometry_core::geom::affine::Affine;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::{ExecutionContext, set};
 
 use crate::Vec2;
@@ -260,7 +260,7 @@ impl Stages for LayerMove {
 
     /// Etkin katman (E): the active layer is the target.
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
-        if upper_tr(js_trim(text)) != "E" {
+        if upper_tr(trim_white(text)) != "E" {
             return None;
         }
         let active = cx.doc.layers().active().to_owned();

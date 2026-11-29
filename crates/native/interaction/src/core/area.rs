@@ -42,7 +42,7 @@ use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::geom::region::{net_area, split_area};
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::ops::areas::{area_of_entity, areas_of_entity};
-use kentos_geometry_core::tools::point_text::{js_trim, parse_number};
+use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, areas};
 
@@ -519,7 +519,7 @@ impl Stages for AreaAction {
     }
 
     fn picking_input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         if self.kind == Kind::Intersect && key == "S" {
             cx.memory.area_intersect_erase = !cx.memory.area_intersect_erase;
         } else if matches!(self.kind, Kind::Union | Kind::Intersect) && key == "T" {
@@ -681,7 +681,7 @@ impl Stages for AreaSubtract {
         if self.from.is_none() {
             return false;
         }
-        match upper_tr(js_trim(text)).as_str() {
+        match upper_tr(trim_white(text)).as_str() {
             "S" => cx.memory.area_subtract_erase = !cx.memory.area_subtract_erase,
             "T" => cx.memory.area_one_object = !cx.memory.area_one_object,
             _ => return false,
@@ -979,7 +979,7 @@ impl Stages for AreaSplit {
     }
 
     fn typed(&mut self, text: &str, cx: &mut Context<'_>) -> Option<Flow> {
-        let word = upper_tr(js_trim(text));
+        let word = upper_tr(trim_white(text));
         if word == "H" {
             if self.by_area.take().is_some() {
                 return Some(Flow::Stay);
@@ -1007,7 +1007,7 @@ impl Stages for AreaSplit {
                     None
                 }
                 _ if !by.has_edge() => return None,
-                _ => match parse_number(js_trim(text)) {
+                _ => match parse_number(trim_white(text)) {
                     Some(n) if n.is_finite() => by.ask(cx.format().area_to_square_metres(n)).err(),
                     _ => Some("Ayrılacak alan bir sayı olmalı."),
                 },

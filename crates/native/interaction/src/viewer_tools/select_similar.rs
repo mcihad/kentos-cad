@@ -19,7 +19,7 @@
 
 use kentos_commands::{SelectRegion, SimilarCriteria};
 use kentos_domain::Slot;
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 
 use crate::format::Format;
 use crate::log::Level;
@@ -214,7 +214,7 @@ impl Tool for SelectSimilar {
 
     fn input(&mut self, text: &str, cx: &mut Context<'_>) -> bool {
         self.see(cx);
-        let key = upper_tr(js_trim(text));
+        let key = upper_tr(trim_white(text));
         let Some(i) = OPTIONS.iter().position(|(_, k)| *k == key) else {
             return false;
         };

@@ -142,7 +142,7 @@ pub fn text_of(v: f64) -> String {
 
 /// What a field's text reads as: a comma for the point, nothing for a blank field.
 pub fn parse(text: &str) -> Option<f64> {
-    let t = kentos_processing::text::js_trim(text);
+    let t = kentos_processing::text::trim_white(text);
     if t.is_empty() {
         return None;
     }
@@ -200,7 +200,7 @@ pub fn num_bare<'a>(
     );
     ed.shown.borrow_mut().insert(key.to_owned(), shown.clone());
     let text = ed.typed.get(key).cloned().unwrap_or(shown);
-    let invalid = !kentos_processing::text::js_trim(&text).is_empty() && parse(&text).is_none();
+    let invalid = !kentos_processing::text::trim_white(&text).is_empty() && parse(&text).is_none();
     let k = key.to_owned();
     fields::number(
         field_id(key),

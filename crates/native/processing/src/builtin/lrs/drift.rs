@@ -98,7 +98,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         feedback.warn(again_text(routes.again));
     }
     let line = v.text("eventKind") == "line";
-    let offset_field = crate::text::js_trim(v.text("offset")).to_owned();
+    let offset_field = crate::text::trim_white(v.text("offset")).to_owned();
     let rules = Rules {
         route: v.text("eventRoute"),
         measures: if line {
@@ -130,7 +130,7 @@ fn run(v: &Resolved<'_>, ctx: &RunContext<'_>, feedback: &mut dyn Feedback) -> R
         let (id, reading) = match lrs_events::read(e, &rules) {
             Ok(r) => (r.id.clone(), Ok(r)),
             Err(why) => (
-                crate::text::js_trim(e.base().attrs.get(rules.route).map_or("", String::as_str))
+                crate::text::trim_white(e.base().attrs.get(rules.route).map_or("", String::as_str))
                     .to_owned(),
                 Err(why),
             ),

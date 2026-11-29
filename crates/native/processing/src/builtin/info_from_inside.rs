@@ -145,7 +145,7 @@ pub fn tool() -> Tool {
 }
 
 fn preview(v: &crate::types::Values) -> Option<String> {
-    let output = crate::text::js_trim(v.get("output").and_then(Value::as_str).unwrap_or(""));
+    let output = crate::text::trim_white(v.get("output").and_then(Value::as_str).unwrap_or(""));
     let stat = Stat::from_key(v.get("stat").and_then(Value::as_str).unwrap_or(""))?;
     (!output.is_empty()).then(|| format!("“{output}” alanına {} yazılacak", stat_label(stat)))
 }

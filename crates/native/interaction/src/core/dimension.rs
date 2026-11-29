@@ -44,7 +44,7 @@ use kentos_geometry_core::geom::intersect::{Edge, closest_on_edge, line_line};
 use kentos_geometry_core::geometry::dist;
 use kentos_geometry_core::ops::edges::entity_edges;
 use kentos_geometry_core::tools::editing::{PickedEdge, arc_length_ends};
-use kentos_geometry_core::tools::point_text::js_trim;
+use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::dimension_create::{
     arc_edge_at, circle_at, measured_in, straight_edge_at,
 };
@@ -1171,7 +1171,7 @@ impl Tool for Dimension {
         self.see(cx);
         let done = if self.asking_style {
             // A name the project has none of is said; the tool waits for another.
-            if styles::take_dimension(js_trim(text), cx) {
+            if styles::take_dimension(trim_white(text), cx) {
                 self.asking_style = false;
             }
             true
@@ -1196,7 +1196,7 @@ impl Tool for Dimension {
                 }
                 None => false,
             }
-        } else if self.option(&upper_tr(js_trim(text)), cx) {
+        } else if self.option(&upper_tr(trim_white(text)), cx) {
             true
         } else if let Some(n) = points::plain_length(text, cx).filter(|_| {
             self.placing() && !matches!(self.mode(), Mode::Radius | Mode::Diameter | Mode::Ordinate)
