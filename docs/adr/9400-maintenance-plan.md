@@ -479,7 +479,13 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     sıra da değişmedi. `entity_sections` 545 satırdır.
   - Sınama: masaüstünün tamamı (2 621), dört modül paketi ve programların sınamaları yeşil; bir bloğun Öznitelikler'inin
     resmi çekildi ve bakıldı (Geometri satırları yerinde).
-  - **Kalan 13 işlev** planda adlarıyla yazılıdır.
+  - **Mimari öğelerin satırları (aynı gün).** `cad/properties/rows/arch.rs::rows` 847 satırdı (dokuz kollu eşleşme).
+    Kolon (175), merdiven (156) ve kiriş (131) `arch/structure.rs`'e, görünüş işareti (86) ve etiket (76)
+    `arch/marks.rs`'e kendi işlevleri olarak taşındı; `rows` 228 satırdır. Merdiven kolunun içindeki `return out;`
+    o ana dek kurulan satırları döndürür; eşleşmeden sonra yalnız `out` geldiği için kendi işlevinde de aynı sonucu
+    verir. Masaüstünün tamamı, dört modül paketi ve programların sınamaları yeşil; bir kolonun Öznitelikler'inin
+    resmi çekildi ve bakıldı.
+  - **Kalan 12 işlev** planda adlarıyla yazılıdır.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık

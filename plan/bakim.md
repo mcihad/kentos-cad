@@ -487,12 +487,13 @@ düzenlenir.
     (39 `return` `Stepped::Left(…)` oldu).
   - [x] `cad/properties/rows/entity.rs::entity_sections` 1 236 → 545 satır: büyük yedi türün satırları (çatı,
     ölçü, yazı, tablo, çoklu çizgi/alan, blok, resim) `entity/roof.rs`, `notes.rs`, `shapes.rs`'te kendi işlevlerinde.
-  - [ ] Kalan 13: `kcad` (`schema_of` 2 174, `columns/unpack::geometry` 1 601, `decode/objects::object` 1 459,
+  - [x] `cad/properties/rows/arch.rs::rows` 847 → 228 satır: kolon, merdiven, kiriş (`arch/structure.rs`), görünüş
+    işareti ve etiket (`arch/marks.rs`) kendi işlevlerinde.
+  - [ ] Kalan 12: `kcad` (`schema_of` 2 174, `columns/unpack::geometry` 1 601, `decode/objects::object` 1 459,
     `encode/objects::object` 1 345, `columns/pack::geometry` 1 242), `ifc/arch.rs::building` 2 051,
     `map_survey_edit.rs::check` 1 338, `regulation_audit.rs::findings` 1 178,
     `server/application/changes.rs::commit_in` 980, `domain/casework.rs::lay_casework` 895,
-    `forms/designer_view/inspector.rs::forms_inspector` 888, `properties/rows/arch.rs::rows` 847,
-    `ui/icon/draw.rs::draw` 809.
+    `forms/designer_view/inspector.rs::forms_inspector` 888, `ui/icon/draw.rs::draw` 809.
 
 ### Aşama 5 — Ortak alt düzey yardımcılar
 
