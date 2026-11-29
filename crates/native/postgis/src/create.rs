@@ -12,6 +12,7 @@ use sqlx::Executor;
 use sqlx::postgres::PgConnection;
 
 use crate::{Bound, bound, pg_type, qualified, quote, refused};
+use kentos_data_postgis::spell::literal;
 
 /// The geometry column's PostgreSQL type: the kind with its dimensions and the system, or untyped when the rows may
 /// or may not have a dimension.
@@ -30,11 +31,6 @@ fn geometry_type(g: &gpkg::GeometryColumn, srid: Option<u32>) -> String {
         _ => "",
     };
     format!("geometry({kind}{dims}, {})", srid.unwrap_or(0))
-}
-
-/// A comment's text as a SQL literal.
-fn literal(text: &str) -> String {
-    format!("'{}'", text.replace('\'', "''"))
 }
 
 /// The tables made in `tx`; for each, whether one of its name was replaced; how many batches went. `go` stops it

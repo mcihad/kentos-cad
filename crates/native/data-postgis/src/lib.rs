@@ -25,6 +25,13 @@ use kentos_data::{DataError, Driver, Source};
 
 pub use connect::PgSource;
 
+/// SQL's spelling of names and texts: an identifier quoted, `schema.table` split and quoted, a text as a literal. The
+/// bound-layer driver (kentos-postgis) uses these too: one spelling for both (plan/bakim.md BK-52).
+pub mod spell {
+    pub use crate::catalog::{qualified, quote};
+    pub use crate::rules::literal;
+}
+
 /// The driver's runtime: a small one of its own, its workers named for it.
 pub(crate) fn runtime() -> Result<&'static tokio::runtime::Runtime, DataError> {
     static RUNTIME: OnceLock<Result<tokio::runtime::Runtime, String>> = OnceLock::new();

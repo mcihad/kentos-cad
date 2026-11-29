@@ -62,7 +62,8 @@ const GROUPS = [
   // PostGIS as a bound layer's source (docs/adr/0505, plan/gis.md CBS-04): the product commands' TableProvider over
   // sqlx with TLS (the owner's choice, 17 Oct 2026), on a runtime of its own. The hosts register it (desktop, Python,
   // MCP); the product commands stay pure. Listed before `native`.
-  { name: 'postgis', path: 'crates/native/postgis/', targets: [HOST], uses: ['cad-codec', 'shared', 'domain', 'application', 'scene-query', 'project', 'stylelib', 'geopackage', 'data', 'launch'], forbid: ['axum*', 'hyper*', 'tower*', 'reqwest', ...BROWSER, ...DESKTOP, 'pyo3*', 'gdal*', 'proj', 'proj-sys'] },
+  // The bound-layer driver stands behind the data driver (plan/bakim.md BK-52): it takes the data driver's SQL spelling.
+  { name: 'postgis', path: 'crates/native/postgis/', targets: [HOST], uses: ['cad-codec', 'shared', 'domain', 'application', 'scene-query', 'project', 'stylelib', 'geopackage', 'data', 'data-postgis', 'launch'], forbid: ['axum*', 'hyper*', 'tower*', 'reqwest', ...BROWSER, ...DESKTOP, 'pyo3*', 'gdal*', 'proj', 'proj-sys'] },
   // What KentOS Launcher and the programs it starts share (docs/adr/0800, 0801): module ids, the command line, the
   // recent files. serde alone: no drawing, window, runtime or browser. Listed before `native`.
   { name: 'launch', path: 'crates/native/launch/', targets: [HOST], uses: [], forbid: [...RUNTIMES, ...BROWSER, ...DESKTOP, 'pyo3*', 'gdal*', 'proj', 'proj-sys'] },

@@ -20,7 +20,7 @@ pub(crate) fn constraint_name(column: &str) -> String {
 }
 
 /// A text as an SQL literal.
-pub(crate) fn literal(text: &str) -> String {
+pub fn literal(text: &str) -> String {
     format!("'{}'", text.replace('\'', "''"))
 }
 

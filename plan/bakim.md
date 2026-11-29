@@ -616,7 +616,11 @@ düzenlenir.
     parçalı biçimiyle (`crc32_parts`); PNG onu kullanır, `IEND`'in belirtimdeki CRC'si (0xAE426082) sınanır.
   - Bayt okuyucuları birleştirilmedi, gerekçesiyle: her biçimin imleci kendi hata türünü (`Option`, `String`, `Fault`,
     kendi `R`'si) ve kendi bayt sırası kuralını taşır; ortak bir imleç her birine hata eşlemesi ister, kazancı küçüktür.
-  - [ ] PostGIS'in eski sürücüsü (`native/postgis`) yenisinin (`native/data-postgis`) arkasına.
+  - [~] PostGIS'in eski sürücüsü (`native/postgis`) yenisinin (`native/data-postgis`) arkasına. Yapılan (29 Kasım
+    2026): iki sürücünün birebir aynı SQL yazımı (`quote`, `qualified`, `literal`) tektir: yeni sürücünün `spell`
+    modülü; eski sürücü onu kullanır, bağımlılık yönü kuralı (`scripts/arch/deps.mjs`) bu yönde açıldı, tersi
+    kapalı. Kalan: bağlantı ve tablo okumasının da yeni sürücüye geçmesi (bağlı katman Harita'nın teslim yoludur;
+    ayrı iş, ölçümüyle).
 - [ ] **BK-53** (F4) Grafik paleti ve yazı boyu tema jetonu; komut sonucu tek yardımcı; kullanılmayan yedi kit
   bileşeni için sahibin kararı. MCP sınamalarının ortak `call` yardımcısı (133 kopya).
 - [~] **BK-54** (F5) Sınır hatalarına tür, önce dosya biçimleri; eksik üç kod tabloya.

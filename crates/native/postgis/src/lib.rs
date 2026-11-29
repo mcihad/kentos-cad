@@ -70,20 +70,8 @@ fn refused<E: std::fmt::Display + 'static>(e: E) -> ProviderError {
     ProviderError::Refused(e.to_string())
 }
 
-/// An identifier quoted for SQL.
-fn quote(name: &str) -> String {
-    format!("\"{}\"", name.replace('"', "\"\""))
-}
-
-/// `schema.table` quoted, and its two parts (a name without a schema is `public`'s).
-fn qualified(table: &str) -> (String, String, String) {
-    let (schema, name) = table.split_once('.').unwrap_or(("public", table));
-    (
-        format!("{}.{}", quote(schema), quote(name)),
-        schema.to_owned(),
-        name.to_owned(),
-    )
-}
+// An identifier quoted, `schema.table` split and quoted: the data driver's spelling, one for both.
+use kentos_data_postgis::spell::{qualified, quote};
 
 async fn connect(address: &str) -> Result<PgConnection, ProviderError> {
     connect_within(address, CONNECT)
