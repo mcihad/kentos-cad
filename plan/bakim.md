@@ -529,7 +529,10 @@ düzenlenir.
     - [x] Sınama dosyaları konularına göre (yardımcılar dosyada kalır, sınamalar alt dosyalara): MCP (6 420 → 142;
       beş konu), DXF yazma (4 646 → 1 022), başsız konak, işlem araçlarının durumları, DXF okuma, IFC yapısı, pafta
       tasarımcısı, 3B yapı, bulut eşitlemesi, hacim penceresi.
-    - Durum (29 Kasım 2026): taban 71 dosyadan 44'e indi. Kalanlar çoğunlukla bölüm başlığı olmayan üretim dosyaları
+    - [x] Üretim dosyaları: `ui/widget/docking.rs` (model, yerleşim, bileşen; 4 333 → 1 852), `formats/dxf/emit.rs`
+      (yazıcının 52 yöntemi konularına göre dört `impl` dosyasında; 4 241 → 1 776), `raster/ops.rs` (işin kurulumu ve
+      koşusu; 3 593 → 1 970).
+    - Durum (29 Kasım 2026): taban 71 dosyadan 41'e indi (aşağıdaki 44 sayımından sonra üç dosya daha). Kalanlar çoğunlukla bölüm başlığı olmayan üretim dosyaları
       (en büyükleri `ui/widget/docking.rs`, `formats/dxf/emit.rs`, `raster/ops.rs`, `ui-showcase/app.rs`,
       `contracts/arch/arch.rs`) ve veritabanı isteyen iki sınama dosyası (`postgis/tests/all.rs`, sunucunun
       `portal.rs`).
