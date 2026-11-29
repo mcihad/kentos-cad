@@ -303,7 +303,9 @@ düzenlenir.
     dikdörtgen binanın gölge alanı KentOS kodu olmadan), MCP, ajan, Python, eklenti; `golge-arac`, `golge` sahneleri.
   - [x] Parsel'in (vaziyet ölçüleri dahil) kendi komutu (§10.8, 29 Kasım 2026): `cad.site.set` v1; 23 bağımsız durum,
     MCP, ajan, Python, eklenti. Araç vaziyet planını artık ayarlara doğrudan yazmıyor.
-  - [ ] Kalan: imar takımının kendi komutu. Sona bırakıldı (29 Kasım 2026):
+  - [ ] Kalan: imar takımının kendi komutu (`cad.permit.set`, ADR 8037'nin “sonraki adımlar”ı). Önce hesap tablolarını
+    kuran `kentos_interaction::calc_tables::ensure` (masaüstünün IFC form satırları geri çağrısıyla) uygulama katmanına
+    taşınmalı; komut tabloları ve liste paftalarını kendisi kurar. Sona bırakıldı (29 Kasım 2026):
     her biri ≥20 bağımsız durum ister. Kaçış yürüyüşlerinin (ADR 8035, `fire_audit::walks`) ve gölgenin (güneş
     konumu, izdüşüm) bağımsız başvurusu depoda yok; önce onlar yazılır. Kilitli katman kuralı bugün de tutuyor (§10.1).
   - Stil tablolarını yazan pencereler (`style_tables::save_*`) kilide kendi bakıyor ve `cad.styles.edit` ile aynı
