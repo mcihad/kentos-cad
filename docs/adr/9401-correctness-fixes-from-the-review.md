@@ -773,6 +773,23 @@ kütüphane sınamaları, Yol ve Mimari paketleri ve programlar yeşil; Kamyon f
 
 **Modül ve kanal:** pencerelerin alanlarıdır; komutlar sayıyı kendi şemasıyla okur, değişmedi.
 
+### 18. Sunucunun herkese açık adresi açılışta denetlenmiyordu (BK-72)
+
+**Bulgu.** `KENTOS_PUBLIC_URL` olduğu gibi okunuyordu (`apps/api/src/config.rs`). Şemasız (`kentos.example`) ya da
+bozuk bir değerle sunucu sorunsuz açılıyordu. Kurum girişinin (OpenID) hata dönüşü adresi bu değerden kurarken
+`expect("public URL is a URL")` ile çöküyordu (`apps/api/src/http/auth.rs:301`); hata ilk başarısız girişte, canlıda
+ortaya çıkardı.
+
+**Düzeltme.** `config::public_url` değeri açılışta okur. Boşsa öntanımlı değer, sondaki `/` atılır, `http` ya da
+`https` ve bir sunucu adı zorunludur; değilse sunucu açılmaz ve ileti ayarın adını ve bir örneği söyler. `auth.rs`'in
+`expect`'i artık değişmez bir koşula dayanır.
+
+**Sınama.** `config::tests::the_public_address_is_checked_when_the_server_starts`: öntanımlı değer, sondaki `/`, beş
+yanlış değer (şemasız, boşluklu, `ftp`, sunucusuz, boş) ayarın adıyla reddedilir. Eski kod bu değerlerin hepsini kabul
+ediyordu. API'nin 148 sınaması yeşil.
+
+**Modül ve kanal:** sunucu yapılandırmasıdır; istemciler değişmez.
+
 ## Modül ve kanal tablosu
 
 | İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |

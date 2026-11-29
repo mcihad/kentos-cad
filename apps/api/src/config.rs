@@ -242,6 +242,26 @@ pub fn audit_envs(
     })
 }
 
+/// The address the browser reaches the server at (`KENTOS_PUBLIC_URL`, none: `http://localhost:5173`), its last `/` gone.
+/// An http or https address with a host, or the server does not start: the sign-in's way back is built on it, and a
+/// wrong value used to start the server and break the first failed sign-in.
+pub fn public_url(value: Option<&str>) -> Result<String, String> {
+    let text = value
+        .unwrap_or("http://localhost:5173")
+        .trim()
+        .trim_end_matches('/');
+    let wrong = || {
+        format!(
+            "KENTOS_PUBLIC_URL “{text}” bir http ya da https adresi değil (örnek: https://kentos.belediye.example)."
+        )
+    };
+    let url = reqwest::Url::parse(&format!("{text}/")).map_err(|_| wrong())?;
+    if !matches!(url.scheme(), "http" | "https") || url.host_str().is_none_or(str::is_empty) {
+        return Err(wrong());
+    }
+    Ok(text.to_owned())
+}
+
 /// `KENTOS_EVENT_RETENTION_DAYS`: whole days, at least one (a client away longer reopens the project).
 pub fn retention(value: Option<&str>) -> Result<Duration, String> {
     days("KENTOS_EVENT_RETENTION_DAYS", value, DEFAULT_RETENTION_DAYS)
@@ -320,10 +340,7 @@ impl Config {
             owner_url: get(OWNER_URL),
             bind: get("KENTOS_API_BIND").unwrap_or_else(|| "127.0.0.1".into()),
             port,
-            public_url: get("KENTOS_PUBLIC_URL")
-                .unwrap_or_else(|| "http://localhost:5173".into())
-                .trim_end_matches('/')
-                .to_string(),
+            public_url: public_url(get("KENTOS_PUBLIC_URL").as_deref())?,
             cookie_secure: flag("KENTOS_COOKIE_SECURE", false),
             local_login: flag("KENTOS_LOCAL_LOGIN", true),
             oidc,
@@ -404,6 +421,26 @@ fn signing(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The public address is an http or https address with a host, or the server does not start.
+    #[test]
+    fn the_public_address_is_checked_when_the_server_starts() {
+        assert_eq!(public_url(None).unwrap(), "http://localhost:5173");
+        assert_eq!(
+            public_url(Some(" https://kentos.example/ ")).unwrap(),
+            "https://kentos.example"
+        );
+        for bad in [
+            "kentos.example",
+            "bozuk adres",
+            "ftp://kentos.example",
+            "https://",
+            "",
+        ] {
+            let e = public_url(Some(bad)).unwrap_err();
+            assert!(e.contains("KENTOS_PUBLIC_URL"), "{bad}: {e}");
+        }
+    }
 
     #[test]
     fn the_event_retention_is_whole_days_within_bounds() {

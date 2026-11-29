@@ -695,7 +695,31 @@ düzenlenir.
   - [x] Yeni komut ve resim çekme skill'leri (29 Kasım 2026): `.claude/skills/yeni-komut` (§9.2'nin sıralı listesi,
     ADR 9404'ün `.kcad` kuralıyla) ve `.claude/skills/resim-cek` (hangi sınama hangi resmi çeker, yalnız biri nasıl
     çekilir, resme nasıl bakılır).
-- [ ] **BK-72** Sunucu, bulut istemcisi, eklenti konağı ve imza için aynı inceleme.
+- [x] **BK-72** Sunucu, bulut istemcisi, eklenti konağı ve imza için aynı inceleme (29 Kasım 2026).
+  - **Ölçüm** (sınama kodu ayrı: `tests/`, `*_tests/`, `*_tests.rs`, `testing.rs`, dosya içi `#[cfg(test)]`): sunucu ve
+    API 144 dosya, 44 988 satır (sınamalar 34 810); bulut istemcisi 24 dosya, 9 513; eklenti konağı 13 dosya, 4 670;
+    imza 38 dosya, 8 133. 30 günde 51, 36, 31, 39 ve 6 commit.
+  - **H1, doğruluk, düzeltildi (ADR 9401 §18):** `KENTOS_PUBLIC_URL` açılışta denetlenmiyordu; yanlış bir değerle
+    sunucu açılıyor, ilk başarısız girişte `apps/api/src/http/auth.rs:301`'in `expect`'i çöküyordu.
+  - **H2, yapı:** eşzamansız işlevde engelleyen dosya işi: `crates/native/cloud/src/range.rs:250` (indirilen dosya
+    parça parça eşzamanlı yazılır), `crates/server/application/src/backup.rs:265–275, 554–584` (yedek işi; istek yolunda
+    değil). Öneri: `tokio::fs` ya da `spawn_blocking`.
+  - **H3, ölçüm düzeltmesi:** sunucunun üretim kodunda 25 `expect` (+5 örnek programda) var, hepsi değişmez koşul (kendi
+    türünü JSON'a yazmak, `uuid` sütunu, yayımlı formu seçen süzgeç `form_guard.rs:447`). Bulut, eklenti konağı ve imzada
+    sıfır. İlk sayım (186) `*_tests/` klasörlerini ve `testing.rs`'i sayıyordu.
+  - **H4, bulgu değil:** `format!` ile kurulan 24 SQL'in okunanları (`changes.rs:154, 273`, `blocks.rs:131`,
+    `listing.rs:401`, `extension_catalog/grants.rs:218`) yalnız sabit sütun ve süzgeç metni birleştirir, değerler `$n`
+    ile bağlanır. `oidc.rs:219`'daki kilit tokio'nun kilidi ve ifadenin sonunda bırakılır.
+  - **H5, boy:** `changes.rs:721 commit_in` 782 satır; `openapi/catalog.rs:264 ops` 548 (bir tablo); `cli.rs:106 run`
+    365; `jobs.rs:1274 external` 345; `cad.rs:193 validate` 339; bulutta `sync/draft.rs:465 restore` 213; eklenti
+    konağında `registry.rs:1252 install_checked` 236; imzada `delivery.rs:85 verify_delivery` 174.
+  - **H6, hata türü:** `Result<_, String>` sunucuda 94, bulutta 26, eklenti konağında 3, imzada 0 (imza tipli hatalar
+    kullanır); BK-54'ün kapsamı.
+  - **H7, güvenlik okuması:** imza PIN'i günlüğe düşürmez (`imza/api/src/signing.rs:12–22`: `SignRun`'ın `Debug`'ı elle;
+    `imza/pkcs11/src/lib.rs:190` yalnız yuvayı ve hatayı yazar); API'nin CLI'sındaki parola satırları geliştirme
+    hesabının yerini söyler, parolayı değil.
+  - **Okunmayan:** işleyicilerin çoğunun gövdesi, bulut eşitlemesinin birleştirme mantığı (`sync/blocks.rs`,
+    `sync/remote.rs`), eklenti kataloğunun PostgreSQL deposu, imzanın PDF yapısı; bunlar bir sonraki incelemenin.
 
 ### Aşama 8 — Web ve WASM'ın kaldırılması; sayısal temel
 
