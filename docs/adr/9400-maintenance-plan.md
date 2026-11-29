@@ -542,7 +542,18 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     `objects.rs` boy tabanından çıktı. Taşınan göreli yollar (`super::…`) bir düzey derinleştirildi.
   - **Sınama.** `kentos-kcad` (299), başsız konak (194) ve masaüstünün dosya sınamaları (431) yeşil; bağımsız Python
     okuyucusunun denetimi (`kcad_v2_reference.py --check`: 1 896 dosya, beklenenle aynı) temiz.
-  - **Kalan 2 işlev:** IFC yazıcısının `building`'i (2 051) ve sunucunun `commit_in`'i (980).
+  - **IFC yazıcısının yapısı (aynı gün).** `crates/shared/ifc/src/arch.rs::building` 2 051 satırdı: yapıyı yazan uzun
+    bir boru hattı, aşamaları ortak yerel değişkenlerle birbirine bağlı. Her aşamanın neyi okuduğu, neyi değiştirdiği
+    ve sonrakilere ne bıraktığı bir tarayıcıyla çıkarıldı; on bir aşama `arch/stages.rs`'te kendi işlevi oldu:
+    yapı öğeleri (207 satır), giydirme cephe ve korkuluklar, dış duvarlar (`IsExternal`), açıklıklar, bacalar,
+    mahaller (255), kat yükseklikleri, yazarın beyanları, emsal bölgeleri ve birim grupları, katman setleri ve tipler
+    (282), mahallerin kaplamaları. İşlev okuduğunu paylaşılan referansla, değiştirdiğini `&mut` ile alır ve
+    sonrakilerin okuduğunu döndürür; aşamaların sırası aynıdır. Plan bir “kurucu” yapı önermişti; aşamalar arasındaki
+    bağlar ölçülünce (aşama başına 3–11 değer) açık parametreler daha az değişiklikle aynı ayrımı verdi.
+    `building` 757 satırdır; `arch.rs` 3 050 satırdan 1 757'ye indi ve boy tabanından çıktı.
+  - **Sınama.** `kentos-ifc` (`--features view`, 112), uygulama katmanı (983; Mimari'nin IFC komutlarının ortak
+    durumları dahil), Mimari paketi (211) ve masaüstünün IFC sınamaları yeşil.
+  - **Kalan 1 işlev:** sunucunun `commit_in`'i (980).
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık

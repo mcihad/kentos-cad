@@ -56,7 +56,6 @@
   "crates/shared/geometry-core/src/geom/arch.rs": 2697,
   "crates/shared/geometry-core/src/geom/wall_join.rs": 2073,
   "crates/shared/geometry-core/src/store/pack.rs": 2182,
-  "crates/shared/ifc/src/arch.rs": 3047,
   "crates/shared/ifc/src/building.rs": 2809,
   "crates/shared/kcad/src/decode.rs": 2018,
   "crates/shared/maplibre/src/lib.rs": 4107,

@@ -508,7 +508,11 @@ düzenlenir.
     1 242 → 696 + 589, `columns/unpack::geometry` 1 601 → 592 + 557 + 477, `decode/objects/object` 1 459 → 732 +
     369 + 366, `encode/objects::object` 1 345 → 642 + 491 + 308; sonraki parçalar alt dosyalarda. İki dosya boy
     tabanından çıktı.
-  - [ ] Kalan 2: `ifc/arch.rs::building` 2 051,
+  - [x] `ifc/arch.rs::building` 2 051 → 757 satır: on bir aşaması (yapı öğeleri, giydirme cephe ve korkuluklar, dış
+    duvarlar, açıklıklar, bacalar, mahaller, kat yükseklikleri, beyanlar, emsal bölgeleri ve gruplar, katman setleri
+    ve tipler, kaplamalar) `arch/stages.rs`'te birer işlev; her biri okuduğunu alır, sonrakilerin okuduğunu verir.
+    `arch.rs` 3 050 satırdan 1 757'ye indi, boy tabanından çıktı.
+  - [ ] Kalan 1:
     `server/application/changes.rs::commit_in` 980.
 
 ### Aşama 5 — Ortak alt düzey yardımcılar
