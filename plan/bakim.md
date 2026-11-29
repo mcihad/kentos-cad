@@ -499,9 +499,10 @@ düzenlenir.
   - [x] `map/map_survey_edit.rs::check` 1 338 → 26 satır: 22 işlem kolu üç öbek işlevine (kampanya ve oturum 232,
     çözüm 588, ağ ve kaldırma 593), her biri kendi dosyasında (`map_survey_edit/edit_*.rs`); işlemi öbeğine gönderen
     eşleşme her işlemi adıyla anar. Dosya 2 423 satırdan 1 116'ya indi, boy tabanından çıktı.
-  - [ ] Kalan 8: `kcad` (`schema_of` 2 174, `columns/unpack::geometry` 1 601, `decode/objects::object` 1 459,
+  - [x] `arch/regulation_audit.rs::findings` 1 178 → 679 satır: rampalar, ışıklıklar ve hava bacaları, asansörler
+    ve kesitler kendi işlevlerinde; ortak bulgu toplayıcı (`push`) onlara verilir.
+  - [ ] Kalan 7: `kcad` (`schema_of` 2 174, `columns/unpack::geometry` 1 601, `decode/objects::object` 1 459,
     `encode/objects::object` 1 345, `columns/pack::geometry` 1 242), `ifc/arch.rs::building` 2 051,
-    `regulation_audit.rs::findings` 1 178,
     `server/application/changes.rs::commit_in` 980.
 
 ### Aşama 5 — Ortak alt düzey yardımcılar

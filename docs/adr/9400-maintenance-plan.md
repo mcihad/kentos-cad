@@ -511,7 +511,14 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     kola bağlar (programın kusurunu söyleyen ret), böylece hiçbir eşleşmede joker kol yoktur ve yeni bir işlem üç
     yere de yazılmadan derlenmez. Dosya 2 423 satırdan 1 116'ya indi ve boy tabanından çıktı. Uygulama katmanının
     sınamaları (983; ölçü işinin ortak durumları dahil) ve Harita paketi yeşil; tek modüllü derlemeler koşuldu.
-  - **Kalan 8 işlev** planda adlarıyla yazılıdır.
+  - **Yönetmelik denetiminin bulguları (aynı gün).** `arch/regulation_audit.rs::findings` 1 178 satırdı: maddeleri
+    sırayla denetleyen tek işlev. Dört bölümü (rampalar 71, ışıklık ve hava bacaları 108, asansörler 201, kesitler 123)
+    kendi işlevleri oldu; her biri yalnız okuduğu değerleri (belge, mahaller, katlar, kabinler, ortak merdivenler,
+    yerel kural) ve bulguyu ekleyen kapanışı (`push`) alır. Bölümlerin önceki bölümlere bıraktığı bir değer yoktu (bir
+    tarayıcıyla denetlendi); bulguların sırası aynıdır. `findings` 679 satırdır. Uygulama katmanının (983) ve Mimari
+    paketinin (211) sınamaları yeşil. Dosya bütünüyle Mimari'nin özelliğinin arkasındadır ve özellik koşulu
+    değişmedi; tek modüllü derlemeler bu adımda yeniden koşulmadı.
+  - **Kalan 7 işlev** planda adlarıyla yazılıdır.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık

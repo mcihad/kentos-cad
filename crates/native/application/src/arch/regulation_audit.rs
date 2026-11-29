@@ -1195,6 +1195,25 @@ pub fn findings(
             );
         }
     }
+    ramp_findings(doc, &mut push);
+    well_findings(&mut push, &local, &places, sivas, storeys);
+    elevator_findings(doc, &mut push, &places, &cabins, &levels);
+    section_findings(doc, &mut push, &common_stairs);
+    // Yangın kaçışı (docs/adr/8035): Binaların Yangından Korunması Hakkında Yönetmelik.
+    crate::fire_audit::findings(doc, &mut |s, slots, at| push(s, slots, at, None));
+    // Otopark ve sığınak (docs/adr/8036).
+    crate::provisions_audit::findings(doc, &mut |s, slots, at| push(s, slots, at, None));
+    // Doğramaların U değeri (docs/adr/8038): TS 825:2024.
+    crate::joinery_audit::findings(doc, &mut |s, slots, at| push(s, slots, at, None));
+    // Korkuluklar (docs/adr/8045 §4): PAİY 38; galeri boşlukları, balkonlar ve teraslar.
+    crate::railing_audit::findings(doc, &mut |s, slots, at, fix| push(s, slots, at, fix));
+    // Otopark yerleri (docs/adr/8045 §6): Otopark Yönetmeliği 4/1-ç, ı, 5/1-h, j.
+    crate::parking_audit::findings(doc, &mut |s, slots, at, fix| push(s, slots, at, fix));
+    out
+}
+
+/// Ramps (30/12, 38/1): their slope and width; a vehicle ramp's is the parking regulation's.
+fn ramp_findings(doc: &Document, push: &mut impl FnMut(Said, Vec<Slot>, V, Option<Fix>)) {
     // Ramps (30/12, 38/1); a vehicle ramp's is the parking regulation's.
     for e in doc.entities() {
         let Entity::Ramp(r) = e else { continue };
@@ -1266,9 +1285,19 @@ pub fn findings(
             );
         }
     }
+}
+
+/// Light wells and air shafts (32/2, 32/3), Sivas's by its own rule.
+fn well_findings(
+    push: &mut impl FnMut(Said, Vec<Slot>, V, Option<Fix>),
+    local: &impl Fn(f64, Article) -> Option<Limit>,
+    places: &[Place],
+    sivas: bool,
+    storeys: usize,
+) {
     // Light wells and air shafts (32/2, 32/3); Sivas's air shaft 0.30 m and 0.36 m², its light well by the storeys it
     // serves.
-    for p in &places {
+    for p in places {
         let (Some(kind), Some((width, area, at))) = (p.shaft, p.measure) else {
             continue;
         };
@@ -1374,6 +1403,16 @@ pub fn findings(
             ShaftKind::Elevator => {}
         }
     }
+}
+
+/// Each level's elevators (34/2, 34/5): a shaft's and a cabin's net size, a stretcher's elevator.
+fn elevator_findings(
+    doc: &Document,
+    push: &mut impl FnMut(Said, Vec<Slot>, V, Option<Fix>),
+    places: &[Place],
+    cabins: &[crate::elevator_cabins::Cabin],
+    levels: &[&ArchLevel],
+) {
     // Each level's elevators (34/2): a shaft by its net size and an Asansör block standing in it by its cabin and door
     // (docs/adr/8045 §5): a cabin of the size in a shaft that cannot hold one is no elevator of the size. A block in no
     // shaft is an elevator of its own. One keeps the cabin's size; of several, half (rounded down) do.
@@ -1575,6 +1614,14 @@ pub fn findings(
             );
         }
     }
+}
+
+/// Kesitler (57/2-a-6): at least two sections, one through the common stair.
+fn section_findings(
+    doc: &Document,
+    push: &mut impl FnMut(Said, Vec<Slot>, V, Option<Fix>),
+    common_stairs: &[(Slot, String, V)],
+) {
     // Kesitler (57/2-a-6, docs/adr/8042 §7): "bir tanesi ortak merdivenden geçmek üzere en az iki adet kesit", read
     // from the sections Kesit çıkar drew (a mark with no section is not one); a drawing without walls is no project.
     if doc.entities().any(|e| matches!(e, Entity::Wall(_))) {
@@ -1698,17 +1745,6 @@ pub fn findings(
             );
         }
     }
-    // Yangın kaçışı (docs/adr/8035): Binaların Yangından Korunması Hakkında Yönetmelik.
-    crate::fire_audit::findings(doc, &mut |s, slots, at| push(s, slots, at, None));
-    // Otopark ve sığınak (docs/adr/8036).
-    crate::provisions_audit::findings(doc, &mut |s, slots, at| push(s, slots, at, None));
-    // Doğramaların U değeri (docs/adr/8038): TS 825:2024.
-    crate::joinery_audit::findings(doc, &mut |s, slots, at| push(s, slots, at, None));
-    // Korkuluklar (docs/adr/8045 §4): PAİY 38; galeri boşlukları, balkonlar ve teraslar.
-    crate::railing_audit::findings(doc, &mut |s, slots, at, fix| push(s, slots, at, fix));
-    // Otopark yerleri (docs/adr/8045 §6): Otopark Yönetmeliği 4/1-ç, ı, 5/1-h, j.
-    crate::parking_audit::findings(doc, &mut |s, slots, at, fix| push(s, slots, at, fix));
-    out
 }
 
 #[cfg(test)]
