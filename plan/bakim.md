@@ -639,7 +639,10 @@ düzenlenir.
   - [x] Sondaki sıfırları atan yazım (29 Kasım 2026): `kentos_num::text::comma_trimmed(v, N)` (en çok N basamak,
     sondaki sıfırlar ve çıplak nokta atılır; 0 basamakta hiçbir şey atılmaz: kopyalar orada `100`'ü `1` yapardı). On iki
     yerel `fn comma` silindi (ortak `comma` içe alındı), dokuz kopya ortak işleve bağlandı; 24 yer, davranış aynı.
-  - [ ] Kalan 73 virgül yazımı (birim, işaret, bilimsel biçim ya da hazır metin taşıyanlar; her biri okunarak);
+  - [x] Gösterim kuralı ve virgül (29 Kasım 2026): `display::fixed_comma(v, N)`; on iki yer ona bağlandı (renk
+    planı ve kaçış yolu yazıları, blok değerleri, profil, kenet bulma, dönüşüm, katman listesi, veri karşılaştırma,
+    nokta bulutu ve raster ekleme). Davranış aynı.
+  - [ ] Kalan 61 virgül yazımı (birim, işaret, bilimsel biçim ya da hazır metin taşıyanlar; her biri okunarak);
     `kentos-commands` ve `kentos-extension-tools` kendi iki kopyasını tutar (`kentos-num`'a bağımlı değiller).
     Çekirdekteki okuyucular (uygulama, etkileşim, biçimler; her biri kendi kuralıyla).
 - [~] **BK-51** (F2) `Vec2` işlemleri ve adlı tolerans türü çekirdekte.

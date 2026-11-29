@@ -14,7 +14,7 @@ use iced::widget::{Column, container, row, text};
 use iced::{Center, Element, Fill, Task};
 use kentos_commands::{CommandResult, EntitiesCreate, Entity, LayerNode, LayerNodeType};
 use kentos_domain::{NewLayer, Slot};
-use kentos_geometry_core::display::fixed;
+use kentos_geometry_core::display::fixed_comma;
 use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::ops::compare::{self, Attrs, Matching, Member, Row, Settings, Status};
 use kentos_interaction::layer_move::new_object;
@@ -414,7 +414,7 @@ fn report_rows(o: &Outcome, only_diffs: bool) -> Vec<Vec<String>> {
         .iter()
         .filter(|r| !only_diffs || r.status != Status::Same)
     {
-        out.push(row_words(o, row, &|m| fixed(m, 3).replace('.', ",")));
+        out.push(row_words(o, row, &|m| fixed_comma(m, 3)));
     }
     out
 }

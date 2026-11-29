@@ -293,7 +293,7 @@ fn size_words(bytes: u64) -> String {
     if bytes >= 1 << 20 {
         format!(
             "{} MB",
-            kentos_interaction::fixed(bytes as f64 / f64::from(1 << 20), 1).replace('.', ",")
+            kentos_geometry_core::display::fixed_comma(bytes as f64 / f64::from(1 << 20), 1)
         )
     } else {
         format!("{} KB", (bytes / 1024).max(1))

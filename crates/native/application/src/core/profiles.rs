@@ -554,7 +554,7 @@ pub mod apply {
 
 /// A number as the messages write it: two decimals, a decimal comma, by the display rule (docs/adr/0149).
 fn m2(x: f64) -> String {
-    kentos_geometry_core::display::fixed(x, 2).replace('.', ",")
+    kentos_geometry_core::display::fixed_comma(x, 2)
 }
 
 fn finding(

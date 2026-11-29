@@ -34,7 +34,7 @@ pub struct Drawn {
 
 /// Metres with a decimal comma, as a plan writes them: “28,07”. By the display rule (docs/adr/0149).
 fn comma(v: f64) -> String {
-    kentos_geometry_core::display::fixed(v, 2).replace('.', ",")
+    kentos_geometry_core::display::fixed_comma(v, 2)
 }
 
 /// A walk's words on the plan: “tek yön 28,07 m > 15,00 m”, “daire içi 12,40 m ≤ 20,00 m”, “9,80 m”.

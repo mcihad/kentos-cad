@@ -21,6 +21,11 @@ use crate::op;
 /// The decimals the noise is rounded away at.
 pub const NOISE_DECIMALS: usize = 7;
 
+/// [`fixed`] with a decimal comma, as Turkish text writes it (`36,40`): what the interface and the drawing's words say.
+pub fn fixed_comma(v: f64, d: usize) -> String {
+    fixed(v, d).replace('.', ",")
+}
+
 /// `v` written with `d` decimals by the display rule.
 pub fn fixed(v: f64, d: usize) -> String {
     if v.is_nan() {

@@ -35,7 +35,7 @@ pub const MAX_HEIGHT: f64 = 50.0;
 /// Metres as a legend writes an area: 36,40. By the display rule (docs/adr/0149): the room's tag writes the same
 /// area the same way.
 fn m2(v: f64) -> String {
-    kentos_geometry_core::display::fixed(v, 2).replace('.', ",")
+    kentos_geometry_core::display::fixed_comma(v, 2)
 }
 
 /// A row's words: its label, its rooms and their area.

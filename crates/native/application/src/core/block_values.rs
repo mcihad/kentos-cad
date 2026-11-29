@@ -38,7 +38,7 @@ pub fn least_value(doc: &Document, slot: Slot, name: &str, want: f64) -> Option<
 
 /// A length as a button says it: 1,20. By the display rule (docs/adr/0149).
 pub fn button_metres(v: f64) -> String {
-    kentos_geometry_core::display::fixed(v, 2).replace('.', ",")
+    kentos_geometry_core::display::fixed_comma(v, 2)
 }
 
 #[cfg(test)]

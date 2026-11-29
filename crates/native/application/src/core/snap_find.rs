@@ -165,7 +165,7 @@ pub(crate) fn paper_words(doc: &Document, uids: &[&str]) -> String {
     paper_point_mm(doc, uids).map_or_else(String::new, |mm| {
         format!(
             " Bu altlıkta kâğıdın 1 pt'si çizimde {} mm: PDF'in yuvarlaması ve baskı hatası bu ölçekle büyür, kaynak çizimin ölçüsünden fark buradan gelir. Kesin ölçü için kaynağı dış başvuru olarak bağlayın.",
-            kentos_geometry_core::display::fixed(mm, 3).replace('.', ",")
+            kentos_geometry_core::display::fixed_comma(mm, 3)
         )
     })
 }

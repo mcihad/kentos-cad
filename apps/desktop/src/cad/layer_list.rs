@@ -17,7 +17,7 @@ use std::path::PathBuf;
 use iced::widget::{Column, container};
 use iced::{Element, Fill, Task};
 use kentos_commands::{LayerNode, LayerNodeType};
-use kentos_geometry_core::display::fixed;
+use kentos_geometry_core::display::fixed_comma;
 use kentos_interaction::Level;
 use kentos_ui::widget::Dialog as Frame;
 use kentos_ui::widget::table::{self, Table};
@@ -102,7 +102,7 @@ pub fn rows(tree: &[LayerNode], active: &str, count: &dyn Fn(&str) -> usize) -> 
                     String::new()
                 },
                 if layer {
-                    fixed(n.style.line_weight, 2).replace('.', ",")
+                    fixed_comma(n.style.line_weight, 2)
                 } else {
                     String::new()
                 },

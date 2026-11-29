@@ -452,12 +452,12 @@ pub fn size_words(bytes: u64) -> String {
     if bytes >= 1 << 30 {
         format!(
             "{} GB",
-            kentos_interaction::fixed(bytes as f64 / f64::from(1 << 30), 1).replace('.', ",")
+            kentos_geometry_core::display::fixed_comma(bytes as f64 / f64::from(1 << 30), 1)
         )
     } else if bytes >= 1 << 20 {
         format!(
             "{} MB",
-            kentos_interaction::fixed(bytes as f64 / f64::from(1 << 20), 1).replace('.', ",")
+            kentos_geometry_core::display::fixed_comma(bytes as f64 / f64::from(1 << 20), 1)
         )
     } else {
         format!("{} KB", (bytes / 1024).max(1))
@@ -970,7 +970,7 @@ impl App {
         let density = if area > 0.0 {
             format!(
                 "{} nokta/m²",
-                kentos_interaction::fixed(count as f64 / area, 2).replace('.', ",")
+                kentos_geometry_core::display::fixed_comma(count as f64 / area, 2)
             )
         } else {
             "—".to_owned()

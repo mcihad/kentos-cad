@@ -46,7 +46,7 @@ use kentos_commands::{
 };
 use kentos_domain::{Document, Slot};
 use kentos_geometry_core::Vec2;
-use kentos_geometry_core::display::fixed;
+use kentos_geometry_core::display::fixed_comma;
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::affine::{Affine, similarity};
 use kentos_geometry_core::geom::arrangement::Ring;
@@ -477,7 +477,7 @@ fn check_sheet(links: &[kentos_commands::RubberLink]) -> Result<Sheet, Stop> {
 /// largest bend, millimetres with one decimal by the display rule
 /// (docs/adr/0149), a decimal comma.
 pub fn bends_message(bent: usize, bend: f64) -> String {
-    let mm = fixed(bend * 1000.0, 1).replace('.', ",");
+    let mm = fixed_comma(bend * 1000.0, 1);
     format!(
         "{bent} nesne gerçek görüntüsünden 0,1 mm'den çok sapıyor (en çok {mm} mm): kauçuk levha yalnız köşeleri taşır, kenarlar doğru, yaylar şişkinliğiyle kalır."
     )
