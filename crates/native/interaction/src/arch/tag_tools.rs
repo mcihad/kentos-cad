@@ -17,6 +17,7 @@ use kentos_domain::Slot;
 use kentos_geometry_core::geom::table::layout_of;
 use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::{drawing_font, shape};
+pub use kentos_native_application::table_schedule::{ROOM_LIST, room_list_sort};
 use kentos_native_application::{ExecutionContext, schedules_create, tags_create};
 
 use crate::Vec2;
@@ -1022,44 +1023,6 @@ impl SchedulePreset {
                 .collect(),
         )
     }
-}
-
-/// Mahal listesi's columns (docs/adr/8038): the storey (its heading), the room's number and name, its finishes as
-/// Planlı Alanlar İmar Yönetmeliği 57(29) lists them, and the doors and windows serving it.
-pub const ROOM_LIST: [kentos_commands::ScheduleField; 12] = {
-    use kentos_commands::ScheduleField::*;
-    [
-        Level,
-        Number,
-        Name,
-        FloorFinish,
-        BaseFinish,
-        WallFinish,
-        CeilingFinish,
-        Doors,
-        Windows,
-        SillFinish,
-        StairFinish,
-        RailingFinish,
-    ]
-};
-
-/// Mahal listesi's order: storey by storey (the lowest first) under each storey's heading, then by number.
-pub fn room_list_sort() -> Vec<ScheduleSort> {
-    vec![
-        ScheduleSort {
-            column: 0,
-            descending: false,
-            header: true,
-            footer: false,
-        },
-        ScheduleSort {
-            column: 1,
-            descending: false,
-            header: false,
-            footer: false,
-        },
-    ]
 }
 
 /// What Kat irtifakı tablosu's message adds (docs/adr/8031): the land shares' whole, why they could not be given, the

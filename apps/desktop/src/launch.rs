@@ -96,6 +96,8 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
     // STAC searches (docs/adr/0528 §2): over the cloud client's HTTP.
     kentos_native_application::stac_host::register(Box::new(kentos_cloud::stac::HttpFetch));
     kentos_native_application::remote_host::register(Box::new(kentos_cloud::range::HttpRemote));
+    // EK-9's form answered by the standards package where a command writes it again (Ruhsat takımı).
+    kentos_headless::quality_form::register();
 
     // Today's midnight for Yeni sürüm oluştur and Sona erdir is the device's (docs/adr/0210 §7).
     let now = std::time::SystemTime::now()

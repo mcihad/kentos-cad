@@ -282,7 +282,7 @@ düzenlenir.
   - İkinci tur (§7.1): bekçi artık bütün programların ve crate'lerin metin sabitlerini tarıyor (31 ad; ADR atfı
     uygulama, etkileşim ve işlem katmanlarında da). Çıkan yedi ad ve beş ADR atfı düzeltildi; dosya imzaları ve
     servis türleri gerekçeleriyle izinli listede. Yorumlardaki 800 kadar satır dokunulan dosyada temizlenir.
-- [~] **BK-19** (A5; ADR 9401 §10) Ölçüm: uygulama katmanındaki 26 `doc.remove`'un 24'ü bir komutun denetiminden
+- [x] **BK-19** (A5; ADR 9401 §10) Ölçüm: uygulama katmanındaki 26 `doc.remove`'un 24'ü bir komutun denetiminden
   sonra. Yapılan (§10.1): dört aracın eski işaretleri (renk planı lejandı, kaçış yolları, gölge, vaziyet ölçüleri)
   kilitli katmandaysa silinmez ve yenisi çizilmez; tek yardımcı `marks::take_away`, silme `cad.entities.delete`'in
   işleyicisiyle. Dört sınama önce kırmızıydı.
@@ -303,11 +303,9 @@ düzenlenir.
     dikdörtgen binanın gölge alanı KentOS kodu olmadan), MCP, ajan, Python, eklenti; `golge-arac`, `golge` sahneleri.
   - [x] Parsel'in (vaziyet ölçüleri dahil) kendi komutu (§10.8, 29 Kasım 2026): `cad.site.set` v1; 23 bağımsız durum,
     MCP, ajan, Python, eklenti. Araç vaziyet planını artık ayarlara doğrudan yazmıyor.
-  - [ ] Kalan: imar takımının kendi komutu (`cad.permit.set`, ADR 8037'nin “sonraki adımlar”ı). Önce hesap tablolarını
-    kuran `kentos_interaction::calc_tables::ensure` (masaüstünün IFC form satırları geri çağrısıyla) uygulama katmanına
-    taşınmalı; komut tabloları ve liste paftalarını kendisi kurar. Sona bırakıldı (29 Kasım 2026):
-    her biri ≥20 bağımsız durum ister. Kaçış yürüyüşlerinin (ADR 8035, `fire_audit::walks`) ve gölgenin (güneş
-    konumu, izdüşüm) bağımsız başvurusu depoda yok; önce onlar yazılır. Kilitli katman kuralı bugün de tutuyor (§10.1).
+  - [x] Ruhsat takımı'nın kendi komutu (§10.9, 29 Kasım 2026): `cad.sheets.permit` v1; hesap tabloları ve tablo kurucu
+    uygulama katmanına, EK-9 form satırları headless'a (programlar açılışta kaydeder). 25 bağımsız durum, MCP, ajan,
+    Python, eklenti. Paftalar takımın geri alma adımında kalır (grup, ADR 0590).
   - Stil tablolarını yazan pencereler (`style_tables::save_*`) kilide kendi bakıyor ve `cad.styles.edit` ile aynı
     kodu kullanıyor; plan ölçüleri aracı da kilide bakıyor. Onlar bulgu değil.
 

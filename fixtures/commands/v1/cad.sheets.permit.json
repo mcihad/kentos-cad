@@ -1,0 +1,5478 @@
+{
+  "format": "kentos.command-cases",
+  "version": 1,
+  "command": "cad.sheets.permit",
+  "commandVersion": 1,
+  "title": "Ruhsat takımı",
+  "note": "Written by scripts/fixtures/sheets_permit_cases.py from docs/adr/8037; do not edit by hand.",
+  "setup": {
+    "format": "kentos.document",
+    "version": 2,
+    "name": "Ruhsat",
+    "settings": {
+      "srid": 0,
+      "lengthDecimals": 3,
+      "areaDecimals": 2,
+      "areaUnit": "m2",
+      "angleUnit": "deg",
+      "plotScale": 100,
+      "workspace": "cad",
+      "cadWork": "architecture",
+      "arch": {
+        "levels": [
+          {
+            "id": "zemin",
+            "name": "Zemin kat",
+            "elevation": 0.0,
+            "height": 3.0
+          },
+          {
+            "id": "kat-1",
+            "name": "1. kat",
+            "elevation": 3.0,
+            "height": 3.0
+          }
+        ]
+      }
+    },
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "layers": [
+      {
+        "id": "mimari",
+        "name": "Mimari",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      }
+    ],
+    "activeLayer": "mimari",
+    "entities": [
+      {
+        "id": 1,
+        "kind": "wall",
+        "layerId": "mimari",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 10.0,
+            "y": 0.0
+          },
+          {
+            "x": 10.0,
+            "y": 8.0
+          },
+          {
+            "x": 0.0,
+            "y": 8.0
+          }
+        ],
+        "width": 0.2,
+        "justify": "center",
+        "closed": true,
+        "arch": {
+          "level": "zemin"
+        }
+      },
+      {
+        "id": 2,
+        "kind": "wall",
+        "layerId": "mimari",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 10.0,
+            "y": 0.0
+          },
+          {
+            "x": 10.0,
+            "y": 8.0
+          },
+          {
+            "x": 0.0,
+            "y": 8.0
+          }
+        ],
+        "width": 0.2,
+        "justify": "center",
+        "closed": true,
+        "arch": {
+          "level": "kat-1"
+        }
+      }
+    ],
+    "uids": [
+      "0192f5a1-8037-7000-8000-000000000001",
+      "0192f5a1-8037-7000-8000-000000000002"
+    ],
+    "styles": {
+      "items": [],
+      "categories": []
+    }
+  },
+  "cases": [
+    {
+      "name": "İki katlı yapının ruhsat takımı: dört pafta A3'te, adım “Ruhsat takımı”",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {},
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a3",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "1. kat planı"
+                }
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-01 Proje bilgileri",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-02 Vaziyet planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-03 Zemin kat planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-04 1. kat planı",
+                "width": 420.0
+              }
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ruhsat takımı",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Künyenin verilen bilgileri eksiklerden düşer",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "values": [
+              {
+                "name": "ada",
+                "text": "112"
+              },
+              {
+                "name": "parsel",
+                "text": "7"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a3",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "1. kat planı"
+                }
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-01 Proje bilgileri",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-02 Vaziyet planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-03 Zemin kat planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-04 1. kat planı",
+                "width": 420.0
+              }
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ruhsat takımı",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Boş verilen bilgi öntanımlısını siler: bina kodu eksik",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "values": [
+              {
+                "name": "bina_kodu",
+                "text": ""
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a3",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "1. kat planı"
+                }
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi",
+                "Bina kodu (tek binada 00)"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-01 Proje bilgileri",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-02 Vaziyet planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-03 Zemin kat planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-04 1. kat planı",
+                "width": 420.0
+              }
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ruhsat takımı",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Adsız çizimde işin adı eksik",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {},
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a3",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "1. kat planı"
+                }
+              ],
+              "missing": [
+                "İşin adı",
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-01 Proje bilgileri",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-02 Vaziyet planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-03 Zemin kat planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-04 1. kat planı",
+                "width": 420.0
+              }
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ruhsat takımı",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çizimin kendi değişkeni yazılır",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          },
+          "variables": [
+            {
+              "name": "musteri",
+              "label": "Müşteri",
+              "kind": "text",
+              "value": "—"
+            }
+          ]
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "values": [
+              {
+                "name": "musteri",
+                "text": "Deniz Yapı"
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a3",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "1. kat planı"
+                }
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-01 Proje bilgileri",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-02 Vaziyet planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-03 Zemin kat planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-04 1. kat planı",
+                "width": 420.0
+              }
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ruhsat takımı",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ön proje: ÖP-01 …, kimlikler ruhsat-op-01 …",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "phase": "preliminary"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a3",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-op-01",
+                  "number": "ÖP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-op-02",
+                  "number": "ÖP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-op-03",
+                  "number": "ÖP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-op-04",
+                  "number": "ÖP-04",
+                  "title": "1. kat planı"
+                }
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-op-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "ÖP-01 Proje bilgileri",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-op-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "ÖP-02 Vaziyet planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-op-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "ÖP-03 Zemin kat planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-op-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "ÖP-04 1. kat planı",
+                "width": 420.0
+              }
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ruhsat takımı",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Uygulama: planlar 1/50, A2",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "phase": "application"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a2",
+              "scale": 50,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "1. kat planı"
+                }
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 420.0,
+                "id": "ruhsat-up-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-01 Proje bilgileri",
+                "width": 594.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 420.0,
+                "id": "ruhsat-up-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-02 Vaziyet planı",
+                "width": 594.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 420.0,
+                "id": "ruhsat-up-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-03 Zemin kat planı",
+                "width": 594.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 420.0,
+                "id": "ruhsat-up-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-04 1. kat planı",
+                "width": 594.0
+              }
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ruhsat takımı",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 m'lik yapının planları 1/100'de A2'ye",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 0.0
+              },
+              {
+                "x": 30.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {},
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a2",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "1. kat planı"
+                }
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 420.0,
+                "id": "ruhsat-up-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-01 Proje bilgileri",
+                "width": 594.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 420.0,
+                "id": "ruhsat-up-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-02 Vaziyet planı",
+                "width": 594.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 420.0,
+                "id": "ruhsat-up-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-03 Zemin kat planı",
+                "width": 594.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 420.0,
+                "id": "ruhsat-up-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-04 1. kat planı",
+                "width": 594.0
+              }
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ruhsat takımı",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Parselle vaziyet planı 1/500'de A1'e",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ],
+            "site": {
+              "parcel": "0192f5a1-8037-7000-8000-000000000003"
+            }
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "polygon",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": -100.0,
+                "y": -100.0
+              },
+              {
+                "x": 100.0,
+                "y": -100.0
+              },
+              {
+                "x": 100.0,
+                "y": 50.0
+              },
+              {
+                "x": -100.0,
+                "y": 50.0
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002",
+          "0192f5a1-8037-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {},
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a1",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "1. kat planı"
+                }
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 594.0,
+                "id": "ruhsat-up-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-01 Proje bilgileri",
+                "width": 841.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 594.0,
+                "id": "ruhsat-up-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-02 Vaziyet planı",
+                "width": 841.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 594.0,
+                "id": "ruhsat-up-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-03 Zemin kat planı",
+                "width": 841.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 594.0,
+                "id": "ruhsat-up-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-04 1. kat planı",
+                "width": 841.0
+              }
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ruhsat takımı",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "sheets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "A0'a 1/500'de sığmayan parselin vaziyet planı 1/1000'de",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ],
+            "site": {
+              "parcel": "0192f5a1-8037-7000-8000-000000000003"
+            }
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "polygon",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": -200.0,
+                "y": -150.0
+              },
+              {
+                "x": 250.0,
+                "y": -150.0
+              },
+              {
+                "x": 250.0,
+                "y": 150.0
+              },
+              {
+                "x": -200.0,
+                "y": 150.0
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002",
+          "0192f5a1-8037-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {},
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a1",
+              "scale": 100,
+              "siteScale": 1000,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "1. kat planı"
+                }
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 594.0,
+                "id": "ruhsat-up-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-01 Proje bilgileri",
+                "width": 841.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 594.0,
+                "id": "ruhsat-up-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-02 Vaziyet planı",
+                "width": 841.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 594.0,
+                "id": "ruhsat-up-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-03 Zemin kat planı",
+                "width": 841.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 594.0,
+                "id": "ruhsat-up-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-04 1. kat planı",
+                "width": 841.0
+              }
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ruhsat takımı",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "sheets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mahalli çizimde Mahal listesi kendi paftasında, Metrekare cetveli hesap raporunda",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 0.1,
+                      "y": 0.1
+                    },
+                    {
+                      "x": 9.9,
+                      "y": 0.1
+                    },
+                    {
+                      "x": 9.9,
+                      "y": 7.9
+                    },
+                    {
+                      "x": 0.1,
+                      "y": 7.9
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002",
+          "0192f5a1-8037-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {},
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a3",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "1. kat planı"
+                },
+                {
+                  "id": "ruhsat-up-05",
+                  "number": "UP-05",
+                  "title": "Mahal listesi"
+                },
+                {
+                  "id": "ruhsat-up-06",
+                  "number": "UP-06",
+                  "title": "Mimari hesap raporu"
+                }
+              ],
+              "tables": [
+                {
+                  "name": "Mahal listesi",
+                  "made": true
+                },
+                {
+                  "name": "Metrekare cetveli",
+                  "made": true
+                }
+              ],
+              "created": [
+                "$uidOf:4",
+                "$uidOf:5"
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-01 Proje bilgileri",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-02 Vaziyet planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-03 Zemin kat planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-04 1. kat planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": "$any",
+                "id": "ruhsat-up-05",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-05 Mahal listesi",
+                "width": "$any"
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-06",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-06 Mimari hesap raporu",
+                "width": 420.0
+              }
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ruhsat takımı",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "sheets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "İmar durumuyla Emsal ve TAKS tablosu ve hesap raporu",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ],
+            "zoning": {
+              "parcelArea": 600.0,
+              "far": 1.5,
+              "coverage": 0.4
+            }
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {},
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a3",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "1. kat planı"
+                },
+                {
+                  "id": "ruhsat-up-05",
+                  "number": "UP-05",
+                  "title": "Mimari hesap raporu"
+                }
+              ],
+              "tables": [
+                {
+                  "name": "Emsal ve TAKS",
+                  "made": true
+                }
+              ],
+              "created": [
+                "$uidOf:3"
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-01 Proje bilgileri",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-02 Vaziyet planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-03 Zemin kat planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-04 1. kat planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-05",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-05 Mimari hesap raporu",
+                "width": 420.0
+              }
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ruhsat takımı",
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tadilat takımı: her katın üç planı",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 4.0,
+                "y": 0.0
+              },
+              {
+                "x": 4.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "arch": {
+              "level": "zemin",
+              "phase": "new"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002",
+          "0192f5a1-8037-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "renovation": true
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a3",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı (mevcut durum)"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "Zemin kat planı (tadilat projesi)"
+                },
+                {
+                  "id": "ruhsat-up-05",
+                  "number": "UP-05",
+                  "title": "Zemin kat planı (yeni durum)"
+                },
+                {
+                  "id": "ruhsat-up-06",
+                  "number": "UP-06",
+                  "title": "1. kat planı (mevcut durum)"
+                },
+                {
+                  "id": "ruhsat-up-07",
+                  "number": "UP-07",
+                  "title": "1. kat planı (tadilat projesi)"
+                },
+                {
+                  "id": "ruhsat-up-08",
+                  "number": "UP-08",
+                  "title": "1. kat planı (yeni durum)"
+                }
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-01 Proje bilgileri",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-02 Vaziyet planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-03 Zemin kat planı (mevcut durum)",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-04 Zemin kat planı (tadilat projesi)",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-05",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-05 Zemin kat planı (yeni durum)",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-06",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-06 1. kat planı (mevcut durum)",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-07",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-07 1. kat planı (tadilat projesi)",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-08",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-08 1. kat planı (yeni durum)",
+                "width": 420.0
+              }
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Ruhsat takımı",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "sheets": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "İkinci takımın numaraları birincininkilerden sonra (UP-05 …)",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {},
+          "result": "$any"
+        },
+        {
+          "op": "execute",
+          "input": {},
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a3",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-05",
+                  "number": "UP-05",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-06",
+                  "number": "UP-06",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-07",
+                  "number": "UP-07",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-08",
+                  "number": "UP-08",
+                  "title": "1. kat planı"
+                }
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-01",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-01 Proje bilgileri",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-02",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-02 Vaziyet planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-03",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-03 Zemin kat planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-04",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-04 1. kat planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-05",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-05 Proje bilgileri",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-06",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-06 Vaziyet planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-07",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-07 Zemin kat planı",
+                "width": 420.0
+              },
+              {
+                "drawingInfo": "$any",
+                "height": 297.0,
+                "id": "ruhsat-up-08",
+                "items": "$any",
+                "maps": "$any",
+                "name": "UP-08 1. kat planı",
+                "width": 420.0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plan: kâğıt, ölçekler, paftalar ve eksik künye; hiçbir şey yazılmaz",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "plan",
+          "input": {},
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a3",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "1. kat planı"
+                }
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plan: kurulacak hesap tabloları",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 0.1,
+                      "y": 0.1
+                    },
+                    {
+                      "x": 9.9,
+                      "y": 0.1
+                    },
+                    {
+                      "x": 9.9,
+                      "y": 7.9
+                    },
+                    {
+                      "x": 0.1,
+                      "y": 7.9
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002",
+          "0192f5a1-8037-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "plan",
+          "input": {},
+          "result": {
+            "status": "completed",
+            "output": {
+              "paper": "a3",
+              "scale": 100,
+              "siteScale": 500,
+              "sheets": [
+                {
+                  "id": "ruhsat-up-01",
+                  "number": "UP-01",
+                  "title": "Proje bilgileri"
+                },
+                {
+                  "id": "ruhsat-up-02",
+                  "number": "UP-02",
+                  "title": "Vaziyet planı"
+                },
+                {
+                  "id": "ruhsat-up-03",
+                  "number": "UP-03",
+                  "title": "Zemin kat planı"
+                },
+                {
+                  "id": "ruhsat-up-04",
+                  "number": "UP-04",
+                  "title": "1. kat planı"
+                },
+                {
+                  "id": "ruhsat-up-05",
+                  "number": "UP-05",
+                  "title": "Mahal listesi"
+                },
+                {
+                  "id": "ruhsat-up-06",
+                  "number": "UP-06",
+                  "title": "Mimari hesap raporu"
+                }
+              ],
+              "tables": [
+                {
+                  "name": "Mahal listesi",
+                  "made": true
+                },
+                {
+                  "name": "Metrekare cetveli",
+                  "made": true
+                }
+              ],
+              "missing": [
+                "Yapı sahibi",
+                "İl",
+                "İlçe",
+                "Mahalle",
+                "Ada",
+                "Parsel",
+                "Taşıyıcı sistem",
+                "Mimar (müellif) adı soyadı",
+                "Mimarlar Odası sicil no",
+                "Büro tescil belgesi (BTB) no",
+                "Büronun adresi"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "sheets": [],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Beklenen sürüm sayı değil",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "expectedRevision": "on iki"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_revision",
+              "message": "Beklenen sürüm “on iki” geçerli bir sürüm değil; sürüm “12” gibi bir tamsayı yazısıdır. Sürümü belgeden ya da komutun planından alın.",
+              "path": "expectedRevision"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Beklenen sürüm geçmişte kaldıysa conflict, hiçbir şey yazılmaz",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "captureRevision",
+          "as": "old"
+        },
+        {
+          "op": "execute",
+          "input": {},
+          "result": "$any"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "expectedRevision": "$old"
+          },
+          "result": {
+            "status": "conflict",
+            "error": {
+              "code": "revision_conflict",
+              "message": "Çizim bu komut hazırlandıktan sonra değişti; hiçbir şey yazılmadı. Komutu çizimin şimdiki hâline göre yeniden hazırlayın.",
+              "path": "expectedRevision",
+              "revision": "$current"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Künyede ve çizimde olmayan değişken",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "values": [
+              {
+                "name": "yok_boyle",
+                "text": "x"
+              }
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "“yok_boyle” künyenin bir bilgisi ya da çizimin bir değişkeni değil; künyenin bilgilerinden birinin adını verin (proje_adi, ada, parsel …).",
+              "path": "values[0].name"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tadilatı olmayan çizimde tadilat takımı",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "renovation": true
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "Çizimde tadilat yok: duran bir duvar ve kaldırılan ya da eklenen bir duvar, kapı ya da pencere gerekir. Takımı tadilatsız kurun.",
+              "path": "renovation"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bina programında olmayan bina",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "building": "b-yok"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "building_not_found",
+              "message": "Bina programında “b-yok” kimlikli bina yok. Var olan bir binanın kimliğini verin.",
+              "path": "building"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projede kat yok",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture"
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {},
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "level_not_found",
+              "message": "Projede kat yok; ruhsat takımı için Mimari ayarları'nda kat ekleyin."
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Katlarda çizim yok",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "line",
+            "layerId": "mimari",
+            "attrs": {},
+            "a": {
+              "x": 0.0,
+              "y": 0.0
+            },
+            "b": {
+              "x": 5.0,
+              "y": 0.0
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {},
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "permit_set_empty",
+              "message": "Katlarda çizim yok; ruhsat takımının planları boş kalırdı."
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "sheets": [],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tablolar kilitli etkin katmana yazılamaz: hiçbir şey yazılmaz",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          },
+          {
+            "id": 3,
+            "kind": "space",
+            "layerId": "mimari",
+            "attrs": {},
+            "name": "Salon",
+            "arch": {
+              "level": "zemin"
+            },
+            "parts": [
+              {
+                "outer": {
+                  "pts": [
+                    {
+                      "x": 0.1,
+                      "y": 0.1
+                    },
+                    {
+                      "x": 9.9,
+                      "y": 0.1
+                    },
+                    {
+                      "x": 9.9,
+                      "y": 7.9
+                    },
+                    {
+                      "x": 0.1,
+                      "y": 7.9
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002",
+          "0192f5a1-8037-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {},
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "permit_tables_failed",
+              "message": "Ruhsat takımının hesap tabloları yazılamadı; hiçbir şey yazılmadı: “Mimari” katmanı kilitli. Kilidi Katmanlar panelinden açın ya da başka bir katmanı etkinleştirin."
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "sheets": [],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "100 m'lik yapının planları A0'a sığmaz",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Ruhsat",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              },
+              {
+                "id": "kat-1",
+                "name": "1. kat",
+                "elevation": 3.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "mimari",
+            "name": "Mimari",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "mimari",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 100.0,
+                "y": 0.0
+              },
+              {
+                "x": 100.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "wall",
+            "layerId": "mimari",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 100.0,
+                "y": 0.0
+              },
+              {
+                "x": 100.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "width": 0.2,
+            "justify": "center",
+            "closed": true,
+            "arch": {
+              "level": "kat-1"
+            }
+          }
+        ],
+        "uids": [
+          "0192f5a1-8037-7000-8000-000000000001",
+          "0192f5a1-8037-7000-8000-000000000002"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {},
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "permit_set_too_large",
+              "message": "Planlar 1/100 ölçekte A0 kâğıda sığmıyor; takımı uygulama ölçeğinde parça parça kurun.",
+              "path": "phase"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2
+            ],
+            "sheets": [],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    }
+  ]
+}

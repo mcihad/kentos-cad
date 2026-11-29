@@ -6231,6 +6231,22 @@ PenCategoryName = Literal["walls", "openings", "columns", "slabs", "spaces", "di
 """The names of :class:`PenCategory`, for a plain string."""
 
 
+class PermitPhase(_StrEnum):
+    """The project phase a set is made for (Mimarlık Hizmetleri Şartnamesi 7 and 9).
+
+    - ``preliminary``: Ön proje: sheets ÖP-01 …, the plans at 1/100.
+    - ``permit``: Ruhsat: the application project the permit is given on, sheets UP-01 …, the plans at 1/100.
+    - ``application``: Uygulama: sheets UP-01 …, the plans at 1/50.
+    """
+    PRELIMINARY = "preliminary"
+    PERMIT = "permit"
+    APPLICATION = "application"
+
+
+PermitPhaseName = Literal["preliminary", "permit", "application"]
+"""The names of :class:`PermitPhase`, for a plain string."""
+
+
 class PhaseView(_StrEnum):
     """Which tadilat durumları the drawing shows and how (docs/adr/0346 §2): Tümü, Mevcut durum, Yıkım planı, Yeni durum;
     Tadilat projesi (docs/adr/8039 §5) every state with Mimarlar Odası's three techniques.
@@ -78221,6 +78237,84 @@ class PdfTaken(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class PermitSheet(_Model):
+    """A sheet of the set.
+    Attributes:
+        id: The sheet's id in the project's book.
+        number: Its number (UP-01 …).
+        title: Its title (Zemin kat planı …).
+    """
+    id: str
+    number: str
+    title: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["id"] = self.id
+        out["number"] = self.number
+        out["title"] = self.title
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PermitSheet:
+        return cls(
+            id=data["id"],
+            number=data["number"],
+            title=data["title"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class PermitTable(_Model):
+    """A calculation table the set shows.
+    Attributes:
+        name: Its name (Metrekare cetveli …).
+        made: Whether the set makes it (the drawing had none); else the drawing's own is shown.
+    """
+    name: str
+    made: bool | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["name"] = self.name
+        if self.made is not UNSET:
+            out["made"] = self.made
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PermitTable:
+        return cls(
+            name=data["name"],
+            made=data.get("made", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class PermitValue(_Model):
+    """A particular of the künye written into the drawing's variables before the set is made.
+    Attributes:
+        name: The variable's name: a particular of the künye (`proje_adi`, `ada`, `parsel` …), one of the dated scope
+            decision's, or one of the drawing's own variables.
+        text: Its text; empty clears it.
+    """
+    name: str
+    text: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["name"] = self.name
+        out["text"] = self.text
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PermitValue:
+        return cls(
+            name=data["name"],
+            text=data["text"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class PerpendicularStation(_Model):
     """Dik çık's foot along the line (dik ayak, from its start) and the length square to it (dik boy, right plus).
     Attributes:
@@ -101894,6 +101988,178 @@ class SheetsLevels(_Model):
             levels=UNSET if "levels" not in data else None if data["levels"] is None else list(data["levels"]),
             options=data["options"] if "options" in data else dict(),
             source=UNSET if "source" not in data else None if data["source"] is None else SheetTemplateSource.from_json(data["source"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class SheetsPermit(_Model):
+    """Input of `cad.sheets.permit` v1 (“Ruhsat takımı”, docs/adr/8037): the set of `phase` made of the project as it is.
+
+    - **The künye:** `values` written over the drawing's variables first, the particulars it lacks added with their
+      defaults (the work's name the drawing's); the title blocks read them.
+    - **The calculation tables** (docs/adr/8037 §3, 8038): the drawing's own live table of each found, one it lacks made
+      beside the drawing, under the others, at the plot scale's height: Mahal listesi and Metrekare cetveli when the
+      drawing has rooms, Doğrama listesi when it has doors or windows, Emsal ve TAKS with a zoning, Kat irtifakı,
+      Otopark and Sığınak hesabı with independent units; the model quality control form (EK-9) written again from the
+      model when the drawing has it, never made.
+    - **The sheets:** Proje bilgileri, Vaziyet planı, each storey's plan from the lowest up (a tadilat set's three each:
+      mevcut durum, tadilat projesi, yeni durum), Çatı planı when a roof is seen from no storey's plan, the sections and
+      elevations, the lists that are sheets of their own, Mimari hesap raporu. Numbered on the phase's code from the
+      first number no sheet has (UP-01 …), each id `ruhsat-<number>`; all on the smallest landscape A paper (A3 to A0)
+      the plans at the phase's scale and the site plan at 1/500 (else 1/1000) fit with a tenth to spare, together with
+      the calculation tables; a list on the smallest it fits.
+    - With `building`, the program building's set: the storeys it counts, their EK-2 codes from its own ±0.00, each
+      sheet its building code and block.
+
+    One undo step “Ruhsat takımı”; the project's settings (the künye, a tadilat set's views) are no undo step, as a
+    project setting never is.
+
+    Refusals, in this order: `invalid_revision`, `revision_conflict` (status `conflict`), `invalid_input` (a value
+    whose name is not the künye's nor the drawing's, a tadilat set of a drawing without a tadilat), `building_not_found`,
+    `level_not_found` (the project has no storey), `permit_set_empty` (no storey has a drawing),
+    `permit_set_too_large` (the plans do not fit A0), `permit_tables_failed` (a calculation table could not be written).
+    Attributes:
+        building: One of the program's buildings by its id (docs/adr/8072 §4); absent: the project's storeys.
+        expected_revision: The document revision the input was prepared against, as decimal text.
+        phase: The phase; absent: Ruhsat.
+        renovation: A tadilat set (docs/adr/8039 §6): each storey's plan as it stands, as it is changed and as it will stand.
+        values: The künye's particulars written first, in order.
+    """
+    building: str | None | Unset = UNSET
+    expected_revision: str | None | Unset = UNSET
+    phase: PermitPhase | PermitPhaseName = PermitPhase.PERMIT
+    renovation: bool | Unset = UNSET
+    values: list[PermitValue] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        if self.building is not UNSET:
+            out["building"] = self.building
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        out["phase"] = _enum_out(self.phase)
+        if self.renovation is not UNSET:
+            out["renovation"] = self.renovation
+        if self.values is not UNSET:
+            out["values"] = [e0.to_json() for e0 in self.values]
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> SheetsPermit:
+        return cls(
+            building=data.get("building", UNSET),
+            expected_revision=data.get("expectedRevision", UNSET),
+            phase=_enum_in(PermitPhase, data["phase"]) if "phase" in data else PermitPhase.PERMIT,
+            renovation=data.get("renovation", UNSET),
+            values=[PermitValue.from_json(e0) for e0 in data["values"]] if "values" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class SheetsPermitDone(_Model):
+    """Output of `cad.sheets.permit` v1: the set made.
+    Attributes:
+        paper: The paper the set is put on, as the sheet model names it (a3 … a0), landscape.
+        scale: The plans' scale, 1/N. Unit: scale.
+        site_scale: The site plan's scale, 1/N. Unit: scale.
+        sheets: The sheets made, in the set's order.
+        revision: The document's revision after the write, as decimal text.
+        created: The objects made for the tables, persistent ids in the drawing's order.
+        missing: The künye's particulars left without a value, by their labels.
+        notes: What was left out or wants seeing to.
+        tables: The calculation tables, in the order they were found or made.
+    """
+    paper: str
+    scale: int
+    site_scale: int
+    sheets: list[PermitSheet]
+    revision: str
+    created: list[str] | Unset = UNSET
+    missing: list[str] | Unset = UNSET
+    notes: list[str] | Unset = UNSET
+    tables: list[PermitTable] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["paper"] = self.paper
+        out["scale"] = self.scale
+        out["siteScale"] = self.site_scale
+        out["sheets"] = [e0.to_json() for e0 in self.sheets]
+        out["revision"] = self.revision
+        if self.created is not UNSET:
+            out["created"] = list(self.created)
+        if self.missing is not UNSET:
+            out["missing"] = list(self.missing)
+        if self.notes is not UNSET:
+            out["notes"] = list(self.notes)
+        if self.tables is not UNSET:
+            out["tables"] = [e0.to_json() for e0 in self.tables]
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> SheetsPermitDone:
+        return cls(
+            paper=data["paper"],
+            scale=data["scale"],
+            site_scale=data["siteScale"],
+            sheets=[PermitSheet.from_json(e0) for e0 in data["sheets"]],
+            revision=data["revision"],
+            created=list(data["created"]) if "created" in data else UNSET,
+            missing=list(data["missing"]) if "missing" in data else UNSET,
+            notes=list(data["notes"]) if "notes" in data else UNSET,
+            tables=[PermitTable.from_json(e0) for e0 in data["tables"]] if "tables" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class SheetsPermitPlan(_Model):
+    """Plan of `cad.sheets.permit` v1: the set the write makes; nothing is written.
+    Attributes:
+        paper: The paper the set is put on, as the sheet model names it (a3 … a0), landscape.
+        scale: The plans' scale, 1/N. Unit: scale.
+        site_scale: The site plan's scale, 1/N. Unit: scale.
+        sheets: The sheets, in the set's order.
+        revision: The document's revision now, as decimal text.
+        missing: The künye's particulars left without a value, by their labels: the title blocks write them “‹ad?›” and a
+            publication is held until they are given.
+        notes: What was left out or wants seeing to (a list no paper holds, a stale section).
+        tables: The calculation tables, in the order they are found or made.
+    """
+    paper: str
+    scale: int
+    site_scale: int
+    sheets: list[PermitSheet]
+    revision: str
+    missing: list[str] | Unset = UNSET
+    notes: list[str] | Unset = UNSET
+    tables: list[PermitTable] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["paper"] = self.paper
+        out["scale"] = self.scale
+        out["siteScale"] = self.site_scale
+        out["sheets"] = [e0.to_json() for e0 in self.sheets]
+        out["revision"] = self.revision
+        if self.missing is not UNSET:
+            out["missing"] = list(self.missing)
+        if self.notes is not UNSET:
+            out["notes"] = list(self.notes)
+        if self.tables is not UNSET:
+            out["tables"] = [e0.to_json() for e0 in self.tables]
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> SheetsPermitPlan:
+        return cls(
+            paper=data["paper"],
+            scale=data["scale"],
+            site_scale=data["siteScale"],
+            sheets=[PermitSheet.from_json(e0) for e0 in data["sheets"]],
+            revision=data["revision"],
+            missing=list(data["missing"]) if "missing" in data else UNSET,
+            notes=list(data["notes"]) if "notes" in data else UNSET,
+            tables=[PermitTable.from_json(e0) for e0 in data["tables"]] if "tables" in data else UNSET,
         )
 
 
@@ -152520,6 +152786,11 @@ __all__ = [
     "PenCategoryName",
     "PercentLengthenChange",
     "PerformanceOperation",
+    "PermitPhase",
+    "PermitPhaseName",
+    "PermitSheet",
+    "PermitTable",
+    "PermitValue",
     "PerpendicularConstraintRule",
     "PerpendicularInConstruction",
     "PerpendicularOutConstruction",
@@ -153449,6 +153720,9 @@ __all__ = [
     "SheetsEdited",
     "SheetsFit",
     "SheetsLevels",
+    "SheetsPermit",
+    "SheetsPermitDone",
+    "SheetsPermitPlan",
     "SheetsPreflighted",
     "SheetsPublished",
     "SheetsSet",

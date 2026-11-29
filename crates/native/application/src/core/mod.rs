@@ -188,6 +188,7 @@ pub mod style_tables;
 pub mod styles_edit;
 pub mod styles_impact;
 pub mod table_export;
+pub mod table_make;
 pub mod tables_edit;
 pub mod text_curves;
 pub mod texts_check;

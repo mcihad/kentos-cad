@@ -673,7 +673,37 @@ ve ajan aynı işlemi katalogdan alır; eklenti `run` ve `document.write` izniyl
   bozulan ağaç sayısını koşucu on bir durumda yakalar.
 - **Sınama:** MCP'de ajan alanı parsel yapar (600 m², bir kat, 5 m'lik ön bahçe tutar), açık çizgi `not_a_parcel`;
   masaüstünün vaziyet sınaması (aracın Enter'ı komutla) değişmeden geçer. Yeni resim çekilmedi: araç görünüşte aynı.
-- **Kalan (BK-19):** imar takımının kendi komutu.
+- **Kalan (BK-19):** imar takımının kendi komutu (§10.9'da yapıldı).
+
+#### 10.9 Ruhsat takımı kendi komutuyla: `cad.sheets.permit`
+
+- **Önce:** pencere künyeyi ayarlara doğrudan yazıyor, hesap tablolarını etkileşim katmanının
+  `calc_tables::ensure`'üyle (masaüstünün EK-9 form satırları geri çağrısıyla) kuruyor, paftaları
+  `permit_set::execute` ile yazıyordu; hepsi masaüstünün açtığı bir grupta. Python, MCP ve ajan takımı kuramıyordu.
+- **Taşınan:** hesap tabloları (`calc_tables`), tablo kurucu (`table_make`: `Look`, `new_table`, `fit`) ve mahal
+  listesinin sütunları (`table_schedule::ROOM_LIST`) uygulama katmanına; etkileşim katmanı onları yeniden dışa aktarır,
+  davranış değişmedi. EK-9 formunun satırları headless'a (`quality_form`): standart paketini (Python) uygulama katmanı
+  çalıştırmaz; masaüstü, MCP sunucusu ve Python modülü açılışta satırları kaydeder (`form_host`, `remote_host`'un
+  kalıbı). Kayıtsız programda formu taşıyan çizimin takımı `permit_tables_failed` ile reddedilir.
+- **Şimdi:** `cad.sheets.permit` v1: girdi `phase`, `values` (künye), `renovation`, `building`, `expectedRevision`.
+  Çıktı kâğıt, iki ölçek, paftalar (kimlik, numara, başlık), tablolar (bu kez kurulanlar `made`), kurulan nesneler,
+  notlar ve eksik künye bilgileri. Plan takımı çizimin bir kopyasında kurar. Reddedecek her şey yazmadan önce sorulur:
+  takımın sayfaları tablolarsız planlanır. Yeni kodlar `permit_set_empty`, `permit_set_too_large` (eskiden tabloda
+  olmayan metinlerdi), `permit_tables_failed`; künyede ve çizimde olmayan değişken adı ve tadilatı olmayan çizimde tadilat
+  takımı `invalid_input`. Katsız ve çizimsiz projenin retleri girdide olmayan `levels` yolunu artık göstermiyor.
+- **Geri alma:** yazma komutun adımının içinde bir gruptur (`begin_group`). Pafta kitabının değişikliği grupta modelin
+  adımına girer (ADR 0590); ilk denemede `run_step` tek başına bunu sağlamadı, paftalar geri alınmıyordu. Ortak durumlar
+  bunu yakaladı. Pencerenin eski yolu da grupla yazıyordu; davranış korunur. Künye ayar olduğundan geri alınmaz (proje
+  ayarı hiç alınmaz).
+- **Ortak durumlar:** `fixtures/commands/v1/cad.sheets.permit.json`, 25 durum. Üreteci `sheets_permit_cases.py`
+  sayfaları, numaraları, kimlikleri, kâğıdı ve vaziyet ölçeğini duvarların yüzlerinden, eksik künyeyi künyenin
+  listesinden ADR 8037, 8038 ve 8039 §6'nın kurallarıyla KentOS kodu olmadan çıkarır. Tablo boyları yazı tipinindir,
+  okunmaz: liste paftasının kâğıdı `$any`, küçük tabloların takımın kâğıdına sığdığı varsayılır. Rust koşucusu ve
+  Python'un tipli katmanı geçer; bozulan pafta başlığını koşucu 15 durumda yakalar.
+- **Sınama:** MCP'de ajan künyeyle takımı kurar (UP-01 … UP-04, A3; verilen Ada ve Parsel eksiklerden düşer),
+  olmayan bina `building_not_found`; masaüstünün takım, kapsam, tadilat, kalite formu, doğrama listesi ve BIM ruhsatı
+  sınamaları geçer. Resim çekilmedi: pencere ve paftalar görünüşte aynı.
+- **BK-19 bitti:** dört aracın ve imar takımının kendi komutu var (§10.5–10.9).
 
 ### 11. Yazılan dosya platformun matematik kitaplığına bağlı olmaz (IFC ve BCF)
 
@@ -881,7 +911,7 @@ ediyordu. API'nin 148 sınaması yeşil.
 
 | İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |
 |---|---|---|---|---|---|---|---|---|
-| İmar takımı (BK-10) | var: Mimari › Proje ▾ › Ruhsat takımı (`arch.permitSet`) | yok: Mimari'nin işi | yok | yok | yok: katalog komutu değil (BK-19) | yok (BK-19) | yok (BK-19) | yok (BK-19) |
+| İmar takımı (BK-10, BK-19 §10.9) | var: Mimari › Proje ▾ › Ruhsat takımı (`arch.permitSet`) | yok: Mimari'nin işi | yok: aynı | yok: aynı | var: `cad.sheets.permit` | var: `kentos.cad.sheets.permit` | var: `run`, `document.write` izniyle | var: aynı komut (künyenin değerlerini değiştirir: `destructiveHint`) |
 | İfade ve süzgeç sınırları (BK-14) | var | var | var | var | var: aynı ayrıştırıcı | var: aynı ayrıştırıcı | var: aynı ayrıştırıcı | var: aynı ayrıştırıcı |
 | DXF içe aktar (BK-15, §3.1) | var | var | var | var | var: `file.import.dxf` | var: `kentos.cad.file.import_.dxf` | yok: dosya işleri eklentiye kapalı | var: aynı komut |
 | Servisten veri al, WFS (BK-15, §3.2) | yok: servis katmanı türü yok | var | var | var | var: `cad.layers.service` | var: `kentos.cad.layers.service` | var: `run`, `document.write` izniyle | var: aynı komut |

@@ -278,5 +278,9 @@ PDF/A yeter. Kâğıda basılıp taranan PDF kullanılamaz.
 - **A4 katlama izleri:** DIN 824'ün ölçüleri (210 mm ilk katlama, 190 mm aralık) yalnız ikincil kaynaklarda okundu;
   Türk karşılığı bulunamadı. Tahminle çizilmedi.
 - Çatı planı (ADV-20), kesit ve görünüşler (ADV-19) takıma kendi işleriyle girer.
-- Python ve MCP için takım komutu. Revizyon satırları ve EK-2 revizyon no'nun pafta setinden yürümesi.
+- ~~Python ve MCP için takım komutu.~~ Yapıldı (29 Kasım 2026, [ADR 9401 §10.9](9401-correctness-fixes-from-the-review.md)):
+  `cad.sheets.permit` v1 künyeyi, hesap tablolarını ve paftaları tek geri alma adımında yazar; pencere, Python, MCP,
+  eklenti ve ajan aynı komutu çalıştırır. Model kalite kontrol formunun yanıtlarını standart paketlerini çalıştıran
+  program (masaüstü, MCP sunucusu, Python modülü) verir. Kalan: revizyon satırları ve EK-2 revizyon no'nun pafta
+  setinden yürümesi.
 - Koordinat sistemsiz projede plan kuzeyi (kuzey açısıyla) kuzey oku.

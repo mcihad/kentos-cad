@@ -636,13 +636,13 @@
    "title": "Ruhsat takımı",
    "level": "semantic",
    "via": [
-    "cad.sheets.edit",
+    "cad.sheets.permit",
     "file.publish.sheets"
    ],
    "operation": null,
-   "python": "kentos.cad.sheets.edit, kentos.cad.file.publish.sheets",
-   "mcp": "cad.sheets.edit, file.publish.sheets",
-   "note": "Ruhsat takımı: künye çizimin değişkenlerine (Proje ayarları › Değişkenler), takımın paftaları sys:mimari-ruhsat şablonundan tek cad.sheets.edit değişikliğiyle; yayın file.publish.sheets ile ayrı dosya, pdfa ve EK-2 adı ({@proje_kodu}_{@bina_kodu}_MM_XXXX_…) (ADR 8037).",
+   "python": "kentos.cad.sheets.permit, kentos.cad.file.publish.sheets",
+   "mcp": "cad.sheets.permit, file.publish.sheets",
+   "note": "Ruhsat takımı: evre, künye, tadilat ve bina cad.sheets.permit'e verilir; komut künyeyi, hesap tablolarını ve sys:mimari-ruhsat şablonundan paftaları tek adımda yazar; yayın file.publish.sheets ile ayrı dosya, pdfa ve EK-2 adı ({@proje_kodu}_{@bina_kodu}_MM_XXXX_…) (ADR 8037).",
    "scope": "cad",
    "desktop": "implemented"
   },

@@ -40,6 +40,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_arch_escapes(),
         cad_arch_shadows(),
         cad_site_set(),
+        cad_sheets_permit(),
         cad_casework_run(),
         cad_casework_edit(),
         cad_casework_query(),
@@ -1235,6 +1236,39 @@ fn cad_site_set() -> CommandDescriptor {
             })),
         }],
         ..types::of(crate::CAD_SITE_SET)
+    }
+}
+
+fn cad_sheets_permit() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Ruhsat takımı".into(),
+        summary: "Projenin bir evresinin (phase: preliminary Ön proje, permit Ruhsat, application Uygulama; yok: permit) mimari pafta takımını tek geri alma adımında kurar (“Ruhsat takımı”). Önce values künyeyi çizimin değişkenlerine yazar (name: proje_adi, ada, parsel … ya da çizimin bir değişkeni; boş text siler); eksik künye bilgileri öntanımlılarıyla eklenir, işin adı çizimin adıdır. Sonra takımın hesap tabloları bulunur ya da çizimin yanına, öbürlerinin altına çizim ölçeğinin yazı boyunda kurulur: mahal varsa Mahal listesi ve Metrekare cetveli, kapı ya da pencere varsa Doğrama listesi, imar durumu varsa Emsal ve TAKS, bağımsız bölüm varsa Kat irtifakı, Otopark ve Sığınak hesabı; model kalite kontrol formu (EK-9) çizimde varsa modelden yeniden yazılır, kurulmaz. Paftalar Mimarlar Odası'nın sırasıyla: Proje bilgileri, Vaziyet planı, en alttan her katın planı (renovation: her katın üçü, mevcut durum, tadilat projesi, yeni durum), hiçbir katın planından görülmeyen çatı varsa Çatı planı, kesit ve görünüşler, kendi paftası olan listeler, Mimari hesap raporu. Numaralar evrenin kodundan hiçbir paftanın taşımadığı ilk numaradan sayılır (UP-01 …, Ön projede ÖP-01 …), kimlik ruhsat-<numara>; hepsi planların evrenin ölçeğinde (1/100, Uygulamada 1/50) ve vaziyet planının 1/500'de (sığmazsa 1/1000) onda bir payla ve hesap tablolarıyla sığdığı en küçük yatay A kâğıdında (A3–A0), liste kendi sığdığı en küçükte. building bina programının bir binasının takımıdır: saydığı katlar, kendi ±0,00'ından EK-2 kodları, her paftada bina kodu ve blok. Ayarlar (künye, tadilat görünümleri) adımda yazılır ama geri alma adımı değildir. Ret sırası: invalid_revision, revision_conflict, invalid_input (künyede ve çizimde olmayan değişken adı, tadilatı olmayan çizimde tadilat takımı), building_not_found, level_not_found (projede kat yok), permit_set_empty (katlarda çizim yok), permit_set_too_large (planlar A0'a sığmıyor), permit_tables_failed (hesap tablosu yazılamadı; model kalite kontrol formunun yanıtları standart paketlerini çalıştıran programda yazılır). Plan takımı çizimin bir kopyasında kurar: kâğıdı, ölçekleri, paftaları, tabloları, notları ve eksik künye bilgilerini verir; hiçbir şey yazılmaz. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
+            .into(),
+        aliases: vec![],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "İki katlı yapının ruhsat takımı".into(),
+            input: json!({ "values": [{ "name": "ada", "text": "112" }, { "name": "parsel", "text": "7" }] }),
+            output: Some(json!({
+                "paper": "a3", "scale": 100, "siteScale": 500,
+                "sheets": [
+                    { "id": "ruhsat-up-01", "number": "UP-01", "title": "Proje bilgileri" },
+                    { "id": "ruhsat-up-02", "number": "UP-02", "title": "Vaziyet planı" },
+                    { "id": "ruhsat-up-03", "number": "UP-03", "title": "Zemin kat planı" },
+                    { "id": "ruhsat-up-04", "number": "UP-04", "title": "1. kat planı" }
+                ],
+                "missing": ["Yapı sahibi", "İl", "İlçe", "Mahalle", "Taşıyıcı sistem", "Mimar (müellif) adı soyadı",
+                            "Mimarlar Odası sicil no", "Büro tescil belgesi (BTB) no", "Büronun adresi"],
+                "revision": "4"
+            })),
+        }],
+        ..types::of(crate::CAD_SHEETS_PERMIT)
     }
 }
 

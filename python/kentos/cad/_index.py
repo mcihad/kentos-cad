@@ -294,6 +294,7 @@ COMMANDS: dict[str, Any] = {
     "cad.sheets.edit": sheets.edit,
     "cad.sheets.fit": sheets.fit,
     "cad.sheets.levels": sheets.levels,
+    "cad.sheets.permit": sheets.permit,
     "cad.sheets.set": sheets.set,
     "cad.site.set": site.set,
     "cad.slabs.create": slabs.create,

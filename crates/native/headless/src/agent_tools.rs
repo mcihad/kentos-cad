@@ -322,6 +322,7 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.arch.shadows",
     // Parsel takes the drawing's old site plan marks away and writes the project's site plan (docs/adr/8032).
     "cad.site.set",
+    "cad.sheets.permit",
     // A tag's template and frame changed (docs/adr/0344 §4); a schedule's cell written to its objects.
     "cad.tags.edit",
     "cad.schedules.edit",

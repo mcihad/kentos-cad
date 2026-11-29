@@ -2,6 +2,12 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Mimari modülünün kararları: yapı öğeleri, mahaller, ileri mimari (ADV), BIM ve IFC, 3B görünüm ve kesit (MB). Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Ruhsat takımı kendi komutuyla: `cad.sheets.permit` (29 Kasım 2026, BK-19;
+  [ADR 9401 §10.9](../adr/9401-correctness-fixes-from-the-review.md), [ADR 8037](../adr/8037-turkish-title-block-sheet-sets-pdfa.md)).**
+  - Girdi evre, künye, tadilat, bina; künye, hesap tabloları ve paftalar tek adım (paftalar grupla adıma girer).
+    Hesap tabloları uygulama katmanında (`calc_tables`), EK-9 form satırlarını standart paketini çalıştıran program
+    kaydeder (`form_host`). Yeni kodlar `permit_set_empty`, `permit_set_too_large`, `permit_tables_failed`.
+
 - **Parsel kendi komutuyla: `cad.site.set` (29 Kasım 2026, BK-19;
   [ADR 9401 §10.8](../adr/9401-correctness-fixes-from-the-review.md), [ADR 8032](../adr/8032-site-plan-parcel-setbacks-and-datum.md)).**
   - Girdi parsel, kenar türleri, Ölçüler, katman; yaklaşma sınırı, vaziyet işaretleri, çıkma izdüşümleri ve vaziyet

@@ -88,7 +88,7 @@ fn the_form_in_the_drawing_is_the_set_s_fr_mkf_sheet_with_its_answers_now() {
         &particulars(),
     );
     doc.set_settings(settings);
-    let tables = kentos_interaction::calc_tables::ensure(doc, &crate::ifc_facts::form_rows).expect("the tables");
+    let tables = kentos_native_application::calc_tables::ensure(doc, &crate::ifc_facts::form_rows).expect("the tables");
     let last = tables.last().expect("tables");
     assert_eq!(
         (last.label, last.list),

@@ -235,21 +235,21 @@ impl App {
                 }
             }
             Event::Make => {
-                let mut input = kentos_native_application::permit_set::PermitSet {
-                    phase: s.phase,
+                let input = kentos_commands::SheetsPermit {
+                    phase: kentos_native_application::sheets_permit::phase_from(s.phase),
                     values: s
                         .fields
                         .iter()
                         .map(|f| (f.name.to_owned(), f.value.clone()))
                         .chain(s.scope.values())
+                        .map(|(name, text)| kentos_commands::PermitValue { name, text })
                         .collect(),
-                    tables: Vec::new(),
-                    lists: Vec::new(),
                     renovation: s.renovation,
                     building: s
                         .building
                         .and_then(|k| s.buildings.get(k))
                         .map(|(id, _)| id.clone()),
+                    expected_revision: None,
                 };
                 // A building's set goes to its own folder, by its code (EK-2 §2.3).
                 let code_of_set = input.building.as_deref().and_then(|id| {
@@ -260,61 +260,15 @@ impl App {
                 let Some(doc) = self.document.as_mut() else {
                     return Task::none();
                 };
-                // The calculation tables and the sheets: one undo step (docs/adr/8037 §3).
-                let group = doc.model.begin_group("Ruhsat takımı");
-                // The künye first: the model control form's answers read it (EK-9, docs/adr/8047 §10).
-                let mut settings = doc.model.settings().clone();
-                settings.variables = kentos_native_application::permit_set::with_particulars_of(
-                    &doc.model,
-                    &input.values,
-                );
-                doc.model.set_settings(settings);
-                let tables = kentos_interaction::calc_tables::ensure(
-                    &mut doc.model,
-                    &crate::ifc_facts::form_rows,
-                );
-                if let Ok(t) = &tables {
-                    // The room list a sheet of its own (docs/adr/8038), the rest the calculation sheet's.
-                    let plot = doc.model.settings().plot_scale.round().max(1.0) as u32;
-                    input.tables = t
-                        .iter()
-                        .filter(|c| c.list.is_none())
-                        .map(|c| (c.label.to_owned(), c.bounds))
-                        .collect();
-                    input.lists = t
-                        .iter()
-                        .filter_map(|c| {
-                            c.list
-                                .map(|kind| kentos_native_application::permit_set::ListSheet {
-                                    title: c.label.to_owned(),
-                                    kind,
-                                    bounds: c.bounds,
-                                    scale: c.scale.unwrap_or(plot),
-                                    // The joinery list's elevations are drawn to scale (docs/adr/8038).
-                                    scaled: c.scale.is_some(),
-                                })
-                        })
-                        .collect();
-                }
-                let made = kentos_native_application::permit_set::execute(
+                // The künye, the calculation tables and the sheets: one undo step (docs/adr/8037 §3).
+                let made = kentos_native_application::sheets_permit::execute(
                     &mut kentos_native_application::ExecutionContext::new(&mut doc.model),
-                    &input,
+                    input.clone(),
                 );
-                doc.model.end_group(group);
                 match made {
-                    Err(why) => {
-                        if let Some(Window::PermitSet(s)) = &mut self.exchange {
-                            s.status = why;
-                        } else {
-                            // The window that asked is gone: a failure is never silent (docs/adr/9401 §5).
-                            self.error(why);
-                        }
-                    }
-                    Ok((_, made, notes)) => {
-                        let missing =
-                            kentos_native_application::permit_set::missing_particulars(&doc.model);
-                        let phase = input.phase;
-                        let numbers = match (made.first(), made.last()) {
+                    kentos_commands::CommandResult::Completed { output, .. } => {
+                        let phase = s.phase;
+                        let numbers = match (output.sheets.first(), output.sheets.last()) {
                             (Some(a), Some(b)) => format!("{} … {}", a.number, b.number),
                             _ => String::new(),
                         };
@@ -327,22 +281,15 @@ impl App {
                         let mut said = format!(
                             "{} takımı{kind}: {} pafta ({numbers}){}",
                             phase.name(),
-                            made.len(),
-                            if missing.is_empty() {
+                            output.sheets.len(),
+                            if output.missing.is_empty() {
                                 String::new()
                             } else {
-                                format!(
-                                    "; eksik bilgi: {}",
-                                    missing
-                                        .iter()
-                                        .map(|(_, l)| *l)
-                                        .collect::<Vec<_>>()
-                                        .join(", ")
-                                )
+                                format!("; eksik bilgi: {}", output.missing.join(", "))
                             }
                         );
                         // A list no paper holds (docs/adr/8038).
-                        for n in &notes {
+                        for n in &output.notes {
                             said.push_str("; ");
                             said.push_str(n);
                         }
@@ -352,7 +299,8 @@ impl App {
                         if let Some(Window::SheetPublish(p)) = &mut self.exchange {
                             // A permit publication: its gate checks the sheets come from the model (docs/adr/8065).
                             p.permit = Some(super::permit_gate::Gate::default());
-                            let ids: Vec<&str> = made.iter().map(|m| m.sheet.as_str()).collect();
+                            let ids: Vec<&str> =
+                                output.sheets.iter().map(|m| m.id.as_str()).collect();
                             for r in &mut p.rows {
                                 r.selected = ids.contains(&r.id.as_str());
                             }
@@ -375,6 +323,20 @@ impl App {
                             }
                         }
                         return self.sheet_publish_event(super::sheet_publish::Event::Plan);
+                    }
+                    refused => {
+                        let why = match refused {
+                            kentos_commands::CommandResult::Failed { error }
+                            | kentos_commands::CommandResult::Conflict { error }
+                            | kentos_commands::CommandResult::NeedsInput { error } => error.message,
+                            _ => "Ruhsat takımı kurulamadı.".to_owned(),
+                        };
+                        if let Some(Window::PermitSet(s)) = &mut self.exchange {
+                            s.status = why;
+                        } else {
+                            // The window that asked is gone: a failure is never silent (docs/adr/9401 §5).
+                            self.error(why);
+                        }
                     }
                 }
             }

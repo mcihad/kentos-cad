@@ -2710,10 +2710,10 @@
     "arch.permitSet": {
       "level": "semantic",
       "via": [
-        "cad.sheets.edit",
+        "cad.sheets.permit",
         "file.publish.sheets"
       ],
-      "note": "Ruhsat takımı: künye çizimin değişkenlerine (Proje ayarları › Değişkenler), takımın paftaları sys:mimari-ruhsat şablonundan tek cad.sheets.edit değişikliğiyle; yayın file.publish.sheets ile ayrı dosya, pdfa ve EK-2 adı ({@proje_kodu}_{@bina_kodu}_MM_XXXX_…) (ADR 8037)."
+      "note": "Ruhsat takımı: evre, künye, tadilat ve bina cad.sheets.permit'e verilir; komut künyeyi, hesap tablolarını ve sys:mimari-ruhsat şablonundan paftaları tek adımda yazar; yayın file.publish.sheets ile ayrı dosya, pdfa ve EK-2 adı ({@proje_kodu}_{@bina_kodu}_MM_XXXX_…) (ADR 8037)."
     },
     "arch.shelterTable": {
       "level": "semantic",

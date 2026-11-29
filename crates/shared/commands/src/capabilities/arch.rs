@@ -1033,6 +1033,22 @@ pub(super) const ENTRIES: &[Entry] = &[
         targets: none,
     },
     Entry {
+        id: "cad.sheets.permit",
+        refusals: &[
+            REVISION,
+            &[
+                "invalid_input",
+                "building_not_found",
+                "level_not_found",
+                "permit_set_empty",
+                "permit_set_too_large",
+                "permit_tables_failed",
+            ],
+        ],
+        warnings: &[],
+        targets: none,
+    },
+    Entry {
         id: "cad.site.set",
         refusals: &[
             &[

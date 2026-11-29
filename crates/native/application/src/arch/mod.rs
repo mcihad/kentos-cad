@@ -37,6 +37,8 @@ pub(crate) mod area_rules;
 pub mod bcf_exchange;
 pub mod box_grid;
 #[cfg(feature = "mod-arch")]
+pub mod calc_tables;
+#[cfg(feature = "mod-arch")]
 pub mod casework_edit;
 #[cfg(feature = "mod-arch")]
 pub mod casework_run;
@@ -73,6 +75,8 @@ pub mod fire_audit;
 #[cfg(feature = "mod-arch")]
 pub mod fire_marks;
 // İki IFC revizyonunu GlobalId ile karşılaştırır (plan/ifc-uyum.md IFC-10, docs/adr/8103).
+#[cfg(feature = "mod-arch")]
+pub mod form_host;
 #[cfg(feature = "mod-arch")]
 pub mod ifc_compare;
 #[cfg(feature = "mod-arch")]
@@ -152,7 +156,10 @@ pub mod sections_query;
 #[cfg(feature = "mod-arch")]
 pub mod shadows;
 #[cfg(feature = "mod-arch")]
+pub mod sheets_permit;
+#[cfg(feature = "mod-arch")]
 pub mod site_ground;
+#[cfg(feature = "mod-arch")]
 pub mod site_set;
 #[cfg(feature = "mod-arch")]
 pub mod slab_quantities;

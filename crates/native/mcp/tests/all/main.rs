@@ -115,6 +115,7 @@ mod parcel_arc_corners;
 mod parcel_drafts;
 mod parcel_register;
 mod parcels_table;
+mod permit_set;
 mod pipe_clearance;
 mod pipe_profile_live;
 mod pipe_profile_walls;

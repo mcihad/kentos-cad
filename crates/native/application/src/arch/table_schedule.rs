@@ -58,3 +58,41 @@ pub fn schedule(doc: &Document, kind: ScheduleKind, slots: &[Slot], f: &Format) 
         .collect();
     rules::schedule(kind, &objects, &units(f))
 }
+
+/// Mahal listesi's columns (docs/adr/8038): the storey (its heading), the room's number and name, its finishes as
+/// Planlı Alanlar İmar Yönetmeliği 57(29) lists them, and the doors and windows serving it.
+pub const ROOM_LIST: [kentos_commands::ScheduleField; 12] = {
+    use kentos_commands::ScheduleField::*;
+    [
+        Level,
+        Number,
+        Name,
+        FloorFinish,
+        BaseFinish,
+        WallFinish,
+        CeilingFinish,
+        Doors,
+        Windows,
+        SillFinish,
+        StairFinish,
+        RailingFinish,
+    ]
+};
+
+/// Mahal listesi's order: storey by storey (the lowest first) under each storey's heading, then by number.
+pub fn room_list_sort() -> Vec<kentos_commands::ScheduleSort> {
+    vec![
+        kentos_commands::ScheduleSort {
+            column: 0,
+            descending: false,
+            header: true,
+            footer: false,
+        },
+        kentos_commands::ScheduleSort {
+            column: 1,
+            descending: false,
+            header: false,
+            footer: false,
+        },
+    ]
+}

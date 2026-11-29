@@ -36,7 +36,7 @@ pub struct PermitSet {
     /// Particulars written into the drawing's variables first (name, text); an empty text clears one.
     pub values: Vec<(String, String)>,
     /// The calculation tables the set's “Mimari hesap raporu” shows (their names and boxes, metres), in its order;
-    /// none: no such sheet (`kentos_interaction::calc_tables::ensure` makes and finds them).
+    /// none: no such sheet (`kentos_native_application::calc_tables::ensure` makes and finds them).
     pub tables: Vec<(String, [f64; 4])>,
     /// The lists that are sheets of their own (docs/adr/8038), after the plans: each its title (Mahal listesi), its
     /// EK-2 kind (MHL), its box (metres) and the scale it is drawn at; each on the smallest A paper it fits.
@@ -368,6 +368,8 @@ pub(crate) struct Planned {
     pub pages: Vec<Page>,
     /// The paper they go on.
     pub paper: PaperChoice,
+    /// The site plan's scale, 1/N.
+    pub site_scale: u32,
     /// The project's named views with a tadilat set's (docs/adr/8039 §6); none: as they are.
     pub views: Option<Vec<NamedView>>,
     /// What was left out (a list no paper holds).
@@ -418,7 +420,7 @@ pub(crate) fn pages(
         return Err(Stop::failed(error(
             crate::codes::LEVEL_NOT_FOUND,
             "Projede kat yok; ruhsat takımı için Mimari ayarları'nda kat ekleyin.".into(),
-            Some("levels".into()),
+            None,
         )));
     }
     let codes = permit::level_codes(
@@ -441,9 +443,9 @@ pub(crate) fn pages(
         .collect();
     if storeys.is_empty() {
         return Err(Stop::failed(error(
-            "permit_set_empty",
+            crate::codes::PERMIT_SET_EMPTY,
             "Katlarda çizim yok; ruhsat takımının planları boş kalırdı.".into(),
-            Some("levels".into()),
+            None,
         )));
     }
     storeys.sort_by(|a, b| a.0.elevation.total_cmp(&b.0.elevation));
@@ -494,7 +496,7 @@ pub(crate) fn pages(
         })
         .ok_or_else(|| {
             Stop::failed(error(
-                "permit_set_too_large",
+                crate::codes::PERMIT_SET_TOO_LARGE,
                 format!("Planlar 1/{scale} ölçekte A0 kâğıda sığmıyor; takımı uygulama ölçeğinde parça parça kurun."),
                 Some("phase".into()),
             ))
@@ -707,6 +709,7 @@ pub(crate) fn pages(
     Ok(Planned {
         pages: out,
         paper,
+        site_scale,
         views: views.map(|(all, _)| all),
         notes,
     })
@@ -803,6 +806,15 @@ pub(crate) fn edit(
     ))
 }
 
+/// What a set wrote: the change of the book, the sheets made, what was left out, the paper and the site plan's scale.
+pub(crate) struct Written {
+    pub edited: SheetsEdited,
+    pub made: Vec<permit::Made>,
+    pub notes: Vec<String>,
+    pub paper: PaperChoice,
+    pub site_scale: u32,
+}
+
 /// The particulars and a tadilat set's views written (settings edits, never an undo step), then the set's sheets (one
 /// undo step). The sheets made, with the change's answer and what was left out.
 ///
@@ -813,6 +825,13 @@ pub fn execute(
     cx: &mut ExecutionContext<'_>,
     input: &PermitSet,
 ) -> Result<(SheetsEdited, Vec<permit::Made>, Vec<String>), String> {
+    write(cx, input)
+        .map(|w| (w.edited, w.made, w.notes))
+        .map_err(|s| s.into_error().message)
+}
+
+/// [`execute`] with the refusal's code kept (`cad.sheets.permit`).
+pub(crate) fn write(cx: &mut ExecutionContext<'_>, input: &PermitSet) -> Result<Written, Stop> {
     let planned = pages(
         cx.doc,
         input.phase,
@@ -820,14 +839,17 @@ pub fn execute(
         &input.lists,
         input.renovation,
         input.building.as_deref(),
-    )
-    .map_err(|s| s.into_error().message)?;
+    )?;
     if let Some(views) = &planned.views
         && let Some(why) = kentos_commands::views_problem(views)
     {
-        return Err(format!("Tadilat takımının görünümleri yazılamadı: {why}"));
+        return Err(Stop::failed(error(
+            crate::codes::INTEGRITY_FAILED,
+            format!("Tadilat takımının görünümleri yazılamadı: {why}"),
+            None,
+        )));
     }
-    let (edit, made) = edit(cx.doc, input.phase, &planned).map_err(|s| s.into_error().message)?;
+    let (edit, made) = edit(cx.doc, input.phase, &planned)?;
     let before = cx.doc.settings().clone();
     let mut settings = before.clone();
     settings.variables = with_particulars_of(cx.doc, &input.values);
@@ -838,15 +860,26 @@ pub fn execute(
     match sheets_edit::execute(cx, edit) {
         CommandResult::Completed { output, .. } => {
             point_marks(cx.doc, &planned.pages, &made);
-            Ok((output, made, planned.notes))
+            Ok(Written {
+                edited: output,
+                made,
+                notes: planned.notes,
+                paper: planned.paper,
+                site_scale: planned.site_scale,
+            })
         }
         refused => {
             cx.doc.set_settings(before);
             Err(match refused {
+                CommandResult::Conflict { error } => Stop::conflict(error),
                 CommandResult::Failed { error } | CommandResult::NeedsInput { error } => {
-                    error.message
+                    Stop::failed(error)
                 }
-                _ => "Ruhsat takımı kurulamadı.".into(),
+                _ => Stop::failed(error(
+                    crate::codes::INTEGRITY_FAILED,
+                    "Ruhsat takımı kurulamadı.".into(),
+                    None,
+                )),
             })
         }
     }

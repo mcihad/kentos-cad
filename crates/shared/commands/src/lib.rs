@@ -208,6 +208,8 @@ pub mod cad_parcels_check;
 pub mod cad_parcels_record;
 #[path = "map/cad_parcels_report.rs"]
 pub mod cad_parcels_report;
+#[path = "arch/cad_permit.rs"]
+pub mod cad_permit;
 #[path = "map/cad_pipes_check.rs"]
 pub mod cad_pipes_check;
 #[path = "map/cad_pipes_profile.rs"]
@@ -474,6 +476,7 @@ pub use cad_delivery::*;
 pub use cad_ifc_compare::*;
 pub use cad_ifc_inspect::*;
 pub use cad_levels::*;
+pub use cad_permit::*;
 pub use cad_sensors::*;
 pub use cad_site::*;
 pub use cad_symbols::*;

@@ -64,6 +64,8 @@ pub mod publish;
 mod publish_bim;
 mod publish_status;
 mod publish_update;
+#[cfg(feature = "mod-arch")]
+pub mod quality_form;
 pub mod recover;
 #[cfg(feature = "mod-gis")]
 pub mod regulation;

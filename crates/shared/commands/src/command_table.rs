@@ -163,6 +163,7 @@ macro_rules! command_table {
             CAD_ARCH_ESCAPES(crate::CAD_ARCH_ESCAPES_VERSION) desktop: crate::ArchEscapes => crate::EscapesDrawn, crate::EscapesPlan;
             CAD_ARCH_SHADOWS(crate::CAD_ARCH_SHADOWS_VERSION) desktop: crate::ArchShadows => crate::ShadowsDrawn, crate::ShadowsPlan;
             CAD_SITE_SET(crate::CAD_SITE_SET_VERSION) desktop: crate::SiteSet => crate::SiteSetDone, crate::SiteSetPlan;
+            CAD_SHEETS_PERMIT(crate::CAD_SHEETS_PERMIT_VERSION) desktop: crate::SheetsPermit => crate::SheetsPermitDone, crate::SheetsPermitPlan;
             CAD_WALLS_CREATE(crate::CAD_WALLS_CREATE_VERSION) desktop: crate::WallsCreate => crate::WallsCreated, crate::WallsPlan;
             CAD_WALLS_RECTANGLE(crate::CAD_WALLS_RECTANGLE_VERSION) desktop: crate::WallsRectangle => crate::WallsCreated, crate::WallsPlan;
             CAD_WALLS_PARTITION(crate::CAD_WALLS_PARTITION_VERSION) desktop: crate::WallsPartition => crate::WallsCreated, crate::WallPartitionPlan;

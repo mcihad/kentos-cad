@@ -152,6 +152,9 @@ impl Server {
         #[cfg(feature = "mod-gis")]
         kentos_native_application::stac_host::register(Box::new(kentos_cloud::stac::HttpFetch));
         kentos_native_application::remote_host::register(Box::new(kentos_cloud::range::HttpRemote));
+        // EK-9's form answered by the standards package where a command writes it again (Ruhsat takımı).
+        #[cfg(feature = "mod-arch")]
+        kentos_headless::quality_form::register();
         let catalog = kentos_headless::catalog();
         let tools = match profile {
             Profile::Full => tools::list(&catalog),

@@ -527,6 +527,8 @@ mod native {
         // The data drivers a data layer's rows are read and written through (docs/adr/9100, 9103 §3).
         kentos_data_gpkg::register();
         kentos_data_postgis::register();
+        // EK-9's form answered by the standards package where a command writes it again (Ruhsat takımı).
+        kentos_headless::quality_form::register();
         m.add("HostError", m.py().get_type::<super::HostError>())?;
         m.add("__version__", env!("CARGO_PKG_VERSION"))?;
         Ok(())

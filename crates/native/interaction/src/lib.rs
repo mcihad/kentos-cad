@@ -346,8 +346,6 @@ pub mod scale_summary;
 // Parsel alan çizelgesini yerleştir: the window's table hung from the cursor (docs/adr/9306).
 #[path = "arch/arch_layer.rs"]
 pub mod arch_layer;
-#[path = "gis/calc_tables.rs"]
-pub mod calc_tables;
 #[path = "core/escape_tool.rs"]
 pub mod escape_tool;
 #[path = "arch/joinery_list_tool.rs"]

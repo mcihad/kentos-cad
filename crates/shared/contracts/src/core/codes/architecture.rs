@@ -460,6 +460,13 @@ codes! {
     SCHEDULE_SUMMARY_ROW = "schedule_summary_row", Failed, false, "Çizelgenin grup başlığı ya da ara toplam satırı nesnelerin değil; düzenlenmez.";
     /// A units schedule's filter naming a building or a wing the program lacks (docs/adr/0795).
     BUILDING_NOT_FOUND = "building_not_found", Failed, false, "Bina programında bu kimlikte bina ya da kanat yok; var olan bir binanın ya da kanadın kimliğini verin.";
+    /// Ruhsat takımı of storeys that hold no drawing (docs/adr/8037).
+    PERMIT_SET_EMPTY = "permit_set_empty", Failed, false, "Katlarda çizim yok; ruhsat takımının planları boş kalırdı.";
+    /// Ruhsat takımı whose plans fit no paper up to A0 at the phase's scale (docs/adr/8037).
+    PERMIT_SET_TOO_LARGE = "permit_set_too_large", Failed, false, "Planlar takımın ölçeğinde A0 kâğıda sığmıyor; takımı uygulama ölçeğinde parça parça kurun.";
+    /// A calculation table Ruhsat takımı shows could not be written (the model quality control form's answers, a table
+    /// on a locked layer; docs/adr/8037 §3).
+    PERMIT_TABLES_FAILED = "permit_tables_failed", Failed, false, "Ruhsat takımının hesap tabloları yazılamadı; hiçbir şey yazılmadı.";
     /// A value a field does not take.
     INVALID_CELL_VALUE = "invalid_cell_value", Failed, false, "Değer bu alana yazılmaz: uzunluk sıfırdan büyük bir sayı, metin tek satırdır.";
     /// Two openings or spaces with one number (Etiketleri denetle).
