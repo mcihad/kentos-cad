@@ -716,6 +716,11 @@ GIS_WITH_RELATION_KEYS = 6
 # GIS data 7 (docs/adr/9192): where a layer's objects were copied from (`origin` of a layer node).
 GIS_WITH_LAYER_ORIGINS = 7
 ARCH_WITH_BLOCK_ELEMENTS = 2
+# Architecture data 3 (docs/adr/8070 §7): a curtain wall's grid (`curtain` of a wall).
+ARCH_WITH_CURTAINS = 3
+# A curtain grid's least and largest spacing and its frame's face when none is written, metres.
+CURTAIN_SPACING = (0.3, 10.0)
+CURTAIN_FRAME = 0.05
 ARCH_WITH_COVERINGS = 5
 ARCH_WITH_SLAB_EDGE_BINDINGS = 36
 ARCH_WITH_CEILING_RECIPE = 37
@@ -11190,6 +11195,30 @@ class _Schema:
         if not rest and abs(fixed - width) > slack:
             self.fail("bad_value", f"{owner} genişliği {width:g} m, bileşenlerinin toplamı {fixed:g} m; eşit olmalı")
 
+    def curtain_grid(self, v):
+        """A curtain wall's grid (architecture data 3, docs/adr/8070 §7): its largest mullion and transom spacings from
+        0.3 to 10 m, a frame's face (absent: 0.05 m) above 0 and below half of the smaller spacing, so a panel is left,
+        the panels' and the frames' materials not blank."""
+        g = self.fields({
+            "spacing": (self.float, True),
+            "rows": (self.float, True),
+            "frame": (self.float, False),
+            "panel": (self.text, False),
+            "frames": (self.text, False),
+        })(v)
+        least, most = CURTAIN_SPACING
+        for key, what in (("spacing", "dikme aralığı"), ("rows", "kayıt aralığı")):
+            x = g[key]
+            if not (math.isfinite(x) and least <= x <= most):
+                self.fail("bad_value", f"giydirme cephenin {what} {x:g} m; {least:g} ile {most:g} m arasında olmalı")
+        f = g.get("frame", CURTAIN_FRAME)
+        if not (math.isfinite(f) and f > 0 and 2 * f < min(g["spacing"], g["rows"])):
+            self.fail("bad_value", f"giydirme cephenin çerçevesi {f:g} m; sıfırdan büyük, aralıkların yarısından küçük olmalı")
+        for key in ("panel", "frames"):
+            if key in g and not g[key].strip():
+                self.fail("bad_value", "giydirme cephede boş malzeme adı yazılmaz")
+        return g
+
     def wall_rules(self, w):
         """A wall (schema 75, docs/adr/0339 §1): two vertices or more (a closed one three, or two with an arc), as many
         bulges as vertices with an open wall's last 0, no edge of no length, a width above 0 and at most 100 m, an offset
@@ -11223,6 +11252,12 @@ class _Schema:
             self.fail("bad_value", "boş mimari bilgi yazılmaz")
         if w.get("arch", {}).get("level", "x").strip() == "":
             self.fail("bad_value", "duvarın katı boş olamaz")
+        # A curtain wall is straight pieces of frames and panels: no arc, no components (docs/adr/8070 §7).
+        if "curtain" in w:
+            if any(b != 0 for b in w.get("bulges", [])):
+                self.fail("bad_value", "giydirme cephe düz parçalardan olur; yaylı kenarı olamaz")
+            if "components" in w:
+                self.fail("bad_value", "giydirme cephenin bileşeni olmaz")
 
     def space_ring(self, v):
         r = self.fields({"pts": (self.array(self.jpoint), True), "bulges": (self.array(self.float), False)})(v)
@@ -13948,6 +13983,8 @@ ENTITY_KINDS = {
         "arch": (s.arch_info, False),
         # Schema 76 (docs/adr/0340 §1): its joins, its cleanup only when off.
         **({"joins": (s.wall_joins_, False), "cleanup": (s.only_false, False)} if s.wall_joins else {}),
+        # Architecture data 3 (docs/adr/8070 §7): a curtain wall's grid.
+        **({"curtain": (s.curtain_grid, False)} if s.arch_version >= ARCH_WITH_CURTAINS else {}),
     },
     # Schema 79 (docs/adr/0343 §1): a grid, a column, a stair, a ramp; its fields as one map under its kind's name.
     "grid": lambda s: {"grid": (s.arch_element("grid"), True)},

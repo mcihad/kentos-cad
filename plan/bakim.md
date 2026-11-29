@@ -315,7 +315,7 @@ düzenlenir.
   IFC'nin olduğu yerde, paketin form adı okuyanın yanında). Kalıcı denetim `make check-modules`: 17 derleme, hata da
   uyarı da kırmızı.
 
-- [~] **BK-90** (29 Kasım 2026'da BK-19'un Python koşusunda bulundu) Python takımı kırmızıydı (10 sınama).
+- [x] **BK-90** (29 Kasım 2026'da BK-19'un Python koşusunda bulundu) Python takımı kırmızıydı (10 sınama).
   - [x] Üçü sınamanın kendisindeydi: Harita işinin dosyasına kaydın yazdığı göreli yol (ADR 0506) karşılaştırmaya
     giriyordu (`test_carriage`); panelin `split`'i yeniden kurulmuyordu (`test_ui_panel`); kurulumla gelen iki sistem
     profili beklenmiyordu (`test_profile_files`). Ürünün davranışı belgelenmiş ve doğru; sınamalar düzeltildi.
@@ -335,8 +335,13 @@ düzenlenir.
     - `cad.arch.ifc`: Python konağı `compartments` verilmeyen çağrıya standart paketin kompartımanlarını ekler (ADR
       8088); ortak durumlar komutun cevabıdır, tipli katman onlara “hiçbiri” (`[]`) verir.
     - Sonuç: tipli katman 22 844 durumun hepsinde yeşil; Python takımı 890 sınama yeşil.
-  - [ ] Bağımsız okuyucu (`tools/kcad/kcad.py`) duvarın `curtain`'ını henüz okumaz; giydirme cepheli örnek dosya
-    yok. İlk böyle örnek gelince okuyucu alanı Mimari verisi 3'ün koşuluyla denetler.
+  - [x] Bağımsız okuyucu duvarın `curtain`'ını okur (30 Kasım 2026). İlk giydirme cepheli örnek bağımsız Python
+    yazıcısından: `fixtures/kcad/v2/arch-curtain.kcad` (malzemeli bir ızgara, çerçevesi yazılı bir ızgara; Mimari verisi
+    3) ve altı bozuk ikizi: Mimari verisi 2'de bilinmeyen alan, yarım bölmeden geniş çerçeve, 0,3 m'den küçük aralık,
+    boş malzeme, yaylı kenar, bileşenli cephe. Okuyucu önce hepsini “bilinmeyen alan” diye reddediyordu; şimdi alanı
+    Mimari verisi 3'ün koşuluyla ve sözleşmenin kurallarıyla denetler. Rust okuyucusu her dosyada aynı kodu verir, Rust
+    yazıcısının baytları Python yazıcısınınkiyle aynıdır; örnekler klasörünü gezen öbür sınamalar (yetenekler, kimlik,
+    biçimler, sunucunun taşıması) yeşil.
 
 ### Aşama 2 — Tek kaynak: kopyayı türetmeye çevir
 

@@ -8112,6 +8112,25 @@ def build():
 
     out["broken/source-field-bases-part-record.kcad"] = fb_broken(lambda r: r[:-3])
     out["broken/source-field-bases-extra-record.kcad"] = fb_broken(lambda r: r + r[:19])
+    # The curtain walls (architecture data 3, docs/adr/8070 §7): a grid with its materials and one with its frame; the
+    # same file as architecture data 2 has an unknown field; a frame wider than half a bay, a spacing below 0.3 m, a
+    # blank material, an arc and components on a curtain wall refused.
+    out["arch-curtain.kcad"] = container(document(load("arch-curtain.json")))
+    curtain_payload = document(load("arch-curtain.json"))
+    assert curtain_payload.count(b"\x64arch\x03") == 1, "the curtain walls are architecture data 3"
+    out["broken/arch-curtain-in-arch-2.kcad"] = container(curtain_payload.replace(b"\x64arch\x03", b"\x64arch\x02"))
+
+    def curtain_broken(change):
+        d = copy.deepcopy(load("arch-curtain.json"))
+        change(d)
+        return container(document(d))
+
+    out["broken/curtain-frame-wide.kcad"] = curtain_broken(lambda d: d["entities"][0]["curtain"].update(frame=0.8))
+    out["broken/curtain-spacing-small.kcad"] = curtain_broken(lambda d: d["entities"][1]["curtain"].update(spacing=0.2))
+    out["broken/curtain-panel-blank.kcad"] = curtain_broken(lambda d: d["entities"][0]["curtain"].update(panel=" "))
+    out["broken/curtain-arc.kcad"] = curtain_broken(lambda d: d["entities"][0].update(bulges=[0.0, 0.4, 0.0]))
+    out["broken/curtain-components.kcad"] = curtain_broken(
+        lambda d: d["entities"][1].update(components=[{"name": "Tuğla", "material": "Tuğla", "detail": "standard"}]))
     out["arch-elements.kcad"] = container(document(load("arch-elements.json")))
     arch_payload = document(load("arch-elements.json"))
     assert arch_payload.count(b"\x67version\x18\x4f") == 1, "the grids are schema 79"

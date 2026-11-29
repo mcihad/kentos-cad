@@ -1,0 +1,111 @@
+{
+  "format": "kentos.document",
+  "version": 2,
+  "name": "Giydirme cephe",
+  "settings": {
+    "srid": 0,
+    "lengthDecimals": 3,
+    "areaDecimals": 2,
+    "areaUnit": "m2",
+    "angleUnit": "deg",
+    "plotScale": 50.0,
+    "workspace": "cad"
+  },
+  "origin": {
+    "x": 0.0,
+    "y": 0.0
+  },
+  "layers": [
+    {
+      "id": "0",
+      "name": "0",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+        "color": "fg",
+        "lineType": "continuous",
+        "lineWeight": 0.25
+      },
+      "children": []
+    },
+    {
+      "id": "duvar",
+      "name": "Duvar",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+        "color": "#404040",
+        "lineType": "continuous",
+        "lineWeight": 0.5
+      },
+      "children": []
+    }
+  ],
+  "activeLayer": "duvar",
+  "uids": [
+    "0192f5a1-2590-7000-8000-0000000000c1",
+    "0192f5a1-2590-7000-8000-0000000000c2"
+  ],
+  "styles": {
+    "items": [],
+    "categories": []
+  },
+  "entities": [
+    {
+      "kind": "wall",
+      "id": 1,
+      "layerId": "duvar",
+      "attrs": {},
+      "pts": [
+        {
+          "x": 0.0,
+          "y": 0.0
+        },
+        {
+          "x": 12.0,
+          "y": 0.0
+        },
+        {
+          "x": 12.0,
+          "y": 7.5
+        }
+      ],
+      "width": 0.15,
+      "justify": "center",
+      "height": 6.0,
+      "curtain": {
+        "spacing": 1.5,
+        "rows": 1.2,
+        "panel": "Cam",
+        "frames": "Alüminyum"
+      }
+    },
+    {
+      "kind": "wall",
+      "id": 2,
+      "layerId": "duvar",
+      "attrs": {},
+      "pts": [
+        {
+          "x": 0.0,
+          "y": 10.0
+        },
+        {
+          "x": 9.0,
+          "y": 10.0
+        }
+      ],
+      "width": 0.1,
+      "justify": "left",
+      "curtain": {
+        "spacing": 2.25,
+        "rows": 3.5,
+        "frame": 0.08
+      }
+    }
+  ]
+}
