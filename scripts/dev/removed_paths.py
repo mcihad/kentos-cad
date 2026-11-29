@@ -45,7 +45,8 @@ def tracked() -> list[str]:
         for f in out.splitlines()
         if f.endswith(SOURCE)
         and not f.startswith(("docs/", "plan/", "crates/vendor/", "node_modules/"))
-        and f != "Cargo.lock"
+        # Lock files list other people's packages (Tailwind's optional wasm32 build in pnpm's), not this repository's.
+        and f not in ("Cargo.lock", "pnpm-lock.yaml")
         and f not in OWN
     ]
 

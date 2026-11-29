@@ -47,12 +47,12 @@ async function signIn(login, steps) {
   check(login, 'parola alanı maskeli', masked, masked);
   if (steps) {
     // The card stands in the middle of the tall page: a screen's worth around it.
-    const middle = await b.eval(`(() => { const r = document.querySelector('.auth-card').getBoundingClientRect(); return r.top + r.height / 2; })()`);
+    const middle = await b.eval(`(() => { const r = document.querySelector('[data-slot=auth-card]').getBoundingClientRect(); return r.top + r.height / 2; })()`);
     const y = Math.max(0, Math.min(SIZE.height - SCREEN.height, Math.round(middle - SCREEN.height / 2)));
     await picture(b, steps.signIn, { ...SCREEN, y });
   }
   await b.key('Enter');
-  await b.waitFor(`!!document.querySelector('.shell .content > .page') && !document.querySelector('.content > .loading')`, 20000);
+  await b.waitFor(`!!document.querySelector('[data-slot=page]')`, 20000);
   await sleep(500);
   if (steps) await picture(b, steps.first, SCREEN);
   return b;
@@ -60,28 +60,28 @@ async function signIn(login, steps) {
 
 /** Projeler in the side bar, then the project's row: its page, its records and its drawing loaded. */
 async function projectPage(b, login, steps) {
-  // The page drawn anew, not the one before it (the first page may hold a table of its own).
-  await b.eval(`window.__before = document.querySelector('.content > *'); true`);
-  const found = await b.eval(`(() => { const a = [...document.querySelectorAll('.shell a')].find((e) => e.textContent.trim() === 'Projeler'); if (a) a.click(); return !!a; })()`);
-  check(login, 'yan çubukta Projeler', found, found);
-  await b.waitFor(
-    `(() => { const el = document.querySelector('.content > *'); return !!el && el !== window.__before && !el.classList.contains('loading') && !!el.querySelector('.table, .table-empty'); })()`,
-    20000,
+  // Projeler in an organisation's side bar, Projelerim in a professional's (docs/adr/9005).
+  const found = await b.eval(
+    `(() => { const a = [...document.querySelectorAll('[data-slot=sidebar] a')].find((e) => ['Projeler', 'Projelerim'].includes(e.textContent.trim())); if (a) a.click(); return !!a; })()`,
   );
+  check(login, 'yan çubukta Projeler', found, found);
+  // The list's page, its rows read (not the page before it, nor its loading rows).
+  await b.waitFor(`/#\\/(kurum\\/[^/]+\\/projeler|mesleki\\/projeler)/.test(location.hash) && [...document.querySelectorAll('[data-slot=page] tbody tr')].some((r) => r.textContent.includes('Saha denetimleri'))`, 20000);
   await sleep(300);
-  const row = await b.eval(`(() => { const r = [...document.querySelectorAll('.content tr.row-link')].find((r) => r.textContent.includes('Saha denetimleri')); return r ? r.innerText : ''; })()`);
-  check(login, 'proje listede, rolüyle', row.includes(ROLE_OF[login]), row || (await b.eval(`document.querySelector('.content').innerText`)));
+  const row = await b.eval(`(() => { const r = [...document.querySelectorAll('[data-slot=page] tbody tr')].find((r) => r.textContent.includes('Saha denetimleri')); return r ? r.innerText : ''; })()`);
+  check(login, 'proje listede, rolüyle', row.includes(ROLE_OF[login]), row || (await b.eval(`document.querySelector('[data-slot=page]').innerText`)));
   if (steps) await picture(b, steps.list, SCREEN);
-  await b.eval(`[...document.querySelectorAll('.content tr.row-link')].find((r) => r.textContent.includes('Saha denetimleri')).click(); true`);
-  await b.waitFor(`!!document.querySelector('.records-layer') && !document.querySelector('.preview-frame.is-loading')`, 30000);
+  await b.eval(`[...document.querySelectorAll('[data-slot=page] tbody tr')].find((r) => r.textContent.includes('Saha denetimleri')).click(); true`);
+  await b.waitFor(`!!document.querySelector('[data-slot=project-records]') && !!document.querySelector('[data-slot=project-drawing]') && !document.querySelector('[data-slot=project-drawing][data-loading]')`, 30000);
   await sleep(400);
   const at = await b.eval(`location.hash`);
   check(login, 'satırdan projenin sayfası', at === `#/proje/${tenant}/${project}`, at);
   const text = (selector) => b.eval(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); return el ? el.innerText : ''; })()`);
   return {
-    records: await text('.records'),
-    access: await text('.access'),
-    drawing: await text('.preview'),
+    // Every layer's table is in the page, the ones behind other tabs hidden: their text, not what is drawn.
+    records: await b.eval(`document.querySelector('[data-slot=project-records]')?.textContent ?? ''`),
+    access: await text('[data-slot=project-access]'),
+    drawing: await text('[data-slot=project-drawing]'),
     svg: await b.eval(`!!document.querySelector('a[href*="preview.svg"]')`),
   };
 }

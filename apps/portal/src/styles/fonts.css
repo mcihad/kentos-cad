@@ -1,4 +1,7 @@
 /*
+ * Not imported by the portal's interface since ADR 9005 (it is set in Geist); kept as the catalog the desktop's font
+ * scripts read (scripts/fonts/ui_fonts.py, drawing_fonts.py, sheet_metrics.py) with the WOFF2 files beside it.
+ *
  * Interface typefaces, bundled with the portal (never from a CDN), IBM Plex
  * Mono for values, and the drawing's typefaces (Barlow, Arimo, Overpass,
  * Quicksand, Architects Daughter, Courier Prime, IBM Plex Mono). These WOFF2

@@ -33,7 +33,7 @@ bölümler (3, 5–8, 11, 13–15, 18–20, 23, 25, 26) aşağıdadır.
 [plan/architecture-advanced.md](plan/architecture-advanced.md) (iş sırası §5, madde talimatı §6); BIM yönetmeliği ve IFC
 uyumu [plan/bim-plan.md](plan/bim-plan.md) (sıra §6) ve [plan/ifc-uyum.md](plan/ifc-uyum.md), yönetmelik eklerinin metni
 [mevzuat/bim/](mevzuat/bim/README.md); GUI resimlerinin kuralı [docs/baseline/README.md](docs/baseline/README.md); bulut
-portalı (`apps/portal`) [ADR 9000](docs/adr/9000-cloud-portal.md) ve [plan/bulut.md](plan/bulut.md).
+portalı (`apps/portal`) [ADR 9000](docs/adr/9000-cloud-portal.md), arayüzü [ADR 9005](docs/adr/9005-portal-react-tanstack-shadcn.md) ve [plan/bulut.md](plan/bulut.md).
 Masaüstündeki portal dosyaları [ADR 9001](docs/adr/9001-desktop-portal-files.md)'dedir.
 E-imza (KentOS İmza: crate'ler, yerel servis, PIN ajanı, masaüstünde süreç içi imza) [ADR 9002](docs/adr/9002-e-imza.md)'dedir.
 Veri sürücüleri (GeoPackage, PostGIS; ortak sözleşme `kentos-data`), canlı veri katmanı ve düzenleme oturumu [plan/veri.md](plan/veri.md) ve [ADR 9100](docs/adr/9100-data-drivers.md)'dedir.
@@ -109,8 +109,9 @@ satıra (749 KB) büyüdüğü için bölündü.
 - TypeScript kuralları bulut portalı (`apps/portal`) içindir. Strict,
   `erasableSyntaxOnly`, `verbatimModuleSyntax`: `enum`, `namespace`, constructor parameter property
   kullanmayın; `import type`, union ve `as const` tercih edin. Portalın araç zinciri pnpm/Vite/TypeScript'tir.
-- Portal UI çatısı DOM `h()` ve `Signal`'dır (`apps/portal/src/lib/dom.ts` ve `signal.ts`, portalın kendi
-  dosyaları). React/Vue/Lit geçişi yapmayın.
+- Portal UI çatısı React + TanStack (Router, Query, Table, Form) + shadcn/ui (radix-nova) + ReUI + Tailwind'dir
+  ([ADR 9005](docs/adr/9005-portal-react-tanstack-shadcn.md)). `components/ui` ve `components/reui` satıcı kodudur; kusur
+  orada, tek yerde düzeltilir. Adres şeması bileşen dosyasına konmaz (ilk paketi büyütür).
 - Yeni runtime bağımlılığı veya sürüm değişikliği bakım, lisans, platform ve
   ölçüm gerekçesi ister; mevcut küçük/pure çekirdek sınırını koruyun.
   Yeni portal runtime kütüphanesi küçük, tree-shaking'e uygun, MIT/BSD lisanslı

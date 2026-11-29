@@ -105,6 +105,15 @@ sıradakileri tutar. Bir madde ancak sınaması ve gerçek pencerede görüntüs
   - Üstlenen meslek mensubu misafir düzenleyici olur, iş kapanınca erişim kalkar.
   - Teslim projenin kendisidir; her paylaşım projenin kaydında (ADR 9000 §24).
 
+- [x] `BUL-28` **Arayüz yenilemesi** (sahibin 29 Kasım isteği: "tamamen React TanStack sistemine geçeceğiz … shadcn ReUI
+  standart arayüzüne", ADR 9005):
+  - Portal React 19, TanStack Router/Query/Table/Form, shadcn/ui (radix-nova), ReUI, Tailwind ve lucide ile baştan
+    yazıldı. Sunucuyla sözleşme ve adresler değişmedi.
+  - Her yer aynı çerçevededir: kenar çubuğu, çalışma yeri seçici, kırıntılar, komut paleti (`Ctrl+K`), bildirimler, tema.
+  - Türkçe takvim, açık ve koyu tema, temaya uygun kaydırma çubukları.
+  - Telefonda kart listeleri, kısa adım göstergesi ve yana kayan sekmeler; 390 px'te 36 sayfada yana taşma yok.
+  - `pnpm portal:test` 19 sınama. `scripts/shots.mjs` 60 görüntülük, hiçbir şeyi değiştirmeyen bir tur oldu.
+
 ## Sıradakiler
 
 - [ ] `BUL-10` Portala kurum kimliğiyle giriş (OpenID Connect; sunucu tarafı ADR 0007'de hazır).
@@ -124,7 +133,7 @@ sıradakileri tutar. Bir madde ancak sınaması ve gerçek pencerede görüntüs
 - **Portal:** `pnpm portal` portalı 5180'de açar; `/v1` istekleri `KENTOS_API_PORT`'taki sunucuya gider.
 - **Örnek veri ve görüntüler:** Temiz bir veritabanında
   `pnpm -C apps/portal seed` (`PORTAL_ADMIN_PASSWORD`, `PORTAL_DEMO_PASSWORD` ile), ardından `pnpm -C apps/portal
-  shots`. Görüntüler `.run/gui-evidence/portal/` altına yazılır.
+  shots`. Tur hiçbir şeyi değiştirmez, yeniden koşulabilir. Görüntüler `.run/gui-evidence/portal/` altına yazılır.
 - **Sınamalar:**
   - `cargo test -p kentos-application --lib portal`
   - `cargo test -p kentos-application --test all portal::` (veritabanı ister)
