@@ -688,10 +688,13 @@ düzenlenir.
     oturumu, dinamik giriş, klavye) masaüstünün işi olarak kaldı. TODOS.md 4 150 → 1 488 satır; numaralar korunur.
     Kaldırılan bölüme işaret eden kod yorumları ve belge satırları temizlendi (karar kayıtları ve baseline'lar tarih).
     Öbür bölümlere dağılmış karma satırlar (§1'in durum tablosu, §2'nin mimarisi; 190 kadar) ayrı bir geçiştir.
-- [~] **BK-71** (G3) Proje skill'leri ve ajan tanımları. Yazıldı: `.claude/skills/dilim-kapat`, `sunucu-db-sinamasi`,
+- [x] **BK-71** (G3) Proje skill'leri ve ajan tanımları. Yazıldı: `.claude/skills/dilim-kapat`, `sunucu-db-sinamasi`,
   `kod-incelemesi`; `.claude/agents/inceleyici.md` (salt okunur, Fable değil). Kalan: yeni komut skill'i (BK-21 tarifi
   değiştirince), resim çekme skill'i. Kökteki iki inceleme kaydı (`claude-test.md`, `gis-finish.md`; hiçbir yerden
   anılmıyorlardı) `docs/devir/`'e taşındı (29 Kasım 2026); `todos-new.md` kodda ve ADR'lerde anıldığı için yerinde.
+  - [x] Yeni komut ve resim çekme skill'leri (29 Kasım 2026): `.claude/skills/yeni-komut` (§9.2'nin sıralı listesi,
+    ADR 9404'ün `.kcad` kuralıyla) ve `.claude/skills/resim-cek` (hangi sınama hangi resmi çeker, yalnız biri nasıl
+    çekilir, resme nasıl bakılır).
 - [ ] **BK-72** Sunucu, bulut istemcisi, eklenti konağı ve imza için aynı inceleme.
 
 ### Aşama 8 — Web ve WASM'ın kaldırılması; sayısal temel
