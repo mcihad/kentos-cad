@@ -587,7 +587,14 @@ düzenlenir.
 
 ### Aşama 5 — Ortak alt düzey yardımcılar
 
-- [ ] **BK-50** (F1) Sayı yazımı ve okuması tek yerden.
+- [~] **BK-50** (F1) Sayı yazımı ve okuması tek yerden.
+  - [x] Pencerelerin sayı alanı (29 Kasım 2026, ADR 9401 §17): 25 kopya dört türdü; tek okuyucu `shell/numbers.rs`
+    (`field_number`, `field_number_named`, `typed_number`; `road_dialog::decimal_of` ona bağlı). Boş alan değer yok,
+    virgül ondalık ayırıcı, yalnız sonlu sayı: yedi pencere `inf`'i ve `NaN`'ı sayı diye alıyordu, iki pencere virgülü
+    okumuyordu. Yol tablolarının binlik gruplaması tek (`road_dialog::grouped`, binlik nokta, kesir virgül); iki
+    taşıma penceresi ince boşluk ve U+2212 eksi yazıyordu.
+  - [ ] Çekirdekteki okuyucular (uygulama, etkileşim, biçimler; her biri kendi kuralıyla), `.replace('.', ",")`
+    yazımları (156 yer) ve sayı sayımlarının gruplaması (`grouped(n: u64)`, altı kopya).
 - [ ] **BK-51** (F2) `Vec2` işlemleri ve adlı tolerans türü çekirdekte.
 - [~] **BK-52** (F3) XML kaçışı, renk, base64, CRC, bayt okuyucu birer tane; PostGIS'in eski sürücüsü yenisinin
   arkasına. Renk: CSS rengini üç kod okuyor (`svg-core/src/values/color.rs`, `services/src/style/color.rs`,

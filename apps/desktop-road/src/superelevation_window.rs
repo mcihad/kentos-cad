@@ -45,6 +45,7 @@ use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
 use crate::exchange::words;
+pub(crate) use crate::numbers::field_number as number;
 use crate::road_dialog::{self, RoadDialog, col, num};
 use crate::traces::Control;
 
@@ -110,14 +111,6 @@ fn trimmed(v: f64) -> String {
     s.trim_end_matches('0')
         .trim_end_matches('.')
         .replace('.', ",")
-}
-
-pub(crate) fn number(text: &str) -> Result<Option<f64>, ()> {
-    let t = text.trim().replace(',', ".");
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.parse::<f64>().map(Some).map_err(|_| ())
 }
 
 /// A percent field's grade (docs/adr/0977).

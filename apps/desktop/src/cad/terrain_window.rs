@@ -38,6 +38,7 @@ use kentos_ui::{label, style};
 use crate::app::{App, Dialog, Message};
 use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words;
+use crate::numbers::field_number as number;
 use crate::traces::Control;
 
 /// The commands this file runs (command_rows.rs).
@@ -187,15 +188,6 @@ fn toggle(list: &mut Vec<String>, id: String) {
         }
         None => list.push(id),
     }
-}
-
-/// A number the user typed, metres with a comma or a point; empty: none.
-fn number(text: &str) -> Result<Option<f64>, ()> {
-    let text = text.trim().replace(',', ".");
-    if text.is_empty() {
-        return Ok(None);
-    }
-    text.parse::<f64>().map(Some).map_err(|_| ())
 }
 
 fn state_words(state: TerrainState) -> &'static str {

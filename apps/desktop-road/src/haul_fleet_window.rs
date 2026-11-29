@@ -26,6 +26,8 @@ use kentos_ui::widget::{Banner, Form, Segmented};
 
 use crate::app::{App, Message};
 use crate::haul_plan_window::{Aim, Event as Plan};
+use crate::numbers::field_number as number;
+use crate::road_dialog::grouped;
 use crate::road_dialog::{self, RoadDialog, col, num};
 
 /// The window's title, which a trace names it by.
@@ -113,44 +115,8 @@ fn msg(e: Event) -> Message {
     Message::from(road::Event::HaulPlan(Plan::Fleet(e)))
 }
 
-/// A number the user typed, with a comma or a point; empty: none.
-fn number(text: &str) -> Result<Option<f64>, ()> {
-    let t = text.trim().replace(',', ".");
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.parse::<f64>()
-        .ok()
-        .filter(|v| v.is_finite())
-        .map(Some)
-        .ok_or(())
-}
-
 fn comma(v: f64, digits: usize) -> String {
     format!("{v:.digits$}").replace('.', ",")
-}
-
-/// Thousands parted by a thin space.
-fn grouped(v: f64, places: usize) -> String {
-    let text = format!("{:.places$}", v.abs());
-    let (whole, part) = text
-        .split_once('.')
-        .map_or((text.as_str(), None), |(a, b)| (a, Some(b)));
-    let mut out = String::new();
-    for (i, c) in whole.chars().enumerate() {
-        if i > 0 && (whole.len() - i) % 3 == 0 {
-            out.push('\u{202f}');
-        }
-        out.push(c);
-    }
-    if let Some(p) = part {
-        out.push(',');
-        out.push_str(p);
-    }
-    if v < 0.0 && out.chars().any(|c| c.is_ascii_digit() && c != '0') {
-        out.insert(0, '−');
-    }
-    out
 }
 
 impl Fleet {

@@ -24,6 +24,7 @@ use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::{Banner, Form, Switch};
 
 use crate::app::{App, Message};
+use crate::numbers::field_number as number;
 use crate::profile_window::Event as Profile;
 use crate::road_dialog::{self, RoadDialog, col, num};
 
@@ -67,15 +68,6 @@ pub enum Event {
 
 fn msg(e: Event) -> Message {
     Message::from(road::Event::Profiles(Profile::Lengths(e)))
-}
-
-/// A number the user typed, with a comma or a point; empty: none.
-fn number(text: &str) -> Result<Option<f64>, ()> {
-    let t = text.trim().replace(',', ".");
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.parse::<f64>().map(Some).map_err(|_| ())
 }
 
 fn comma(v: f64, digits: usize) -> String {

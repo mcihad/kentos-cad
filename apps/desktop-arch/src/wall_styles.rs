@@ -32,6 +32,7 @@ use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
 use crate::exchange::words::{self, Kind as Line};
+use crate::numbers::field_number as number;
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Duvar stilleri";
@@ -124,19 +125,6 @@ fn msg(event: Event) -> Message {
 
 fn shown(n: Option<f64>) -> String {
     n.map(|v| format!("{v}")).unwrap_or_default()
-}
-
-/// A number field's value: none when empty, `Err` when it is not a number.
-fn number(s: &str) -> Result<Option<f64>, ()> {
-    let t = s.trim().replace(',', ".");
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.parse::<f64>()
-        .ok()
-        .filter(|n| n.is_finite())
-        .map(Some)
-        .ok_or(())
 }
 
 /// A name not taken yet: `base`, else `base 2`, `base 3` …

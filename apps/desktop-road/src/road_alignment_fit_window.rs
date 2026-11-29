@@ -28,6 +28,7 @@ use kentos_ui::widget::select::{Choice, Select};
 
 use crate::app::{App, Message};
 use crate::exchange::words;
+use crate::numbers::field_number_named as number;
 use crate::traces::Control;
 
 /// The window's title, which a trace names it by.
@@ -73,17 +74,6 @@ pub enum Event {
 
 fn msg(event: Event) -> Message {
     Message::from(road::Event::RoadAlignmentFit(event))
-}
-
-fn number(text: &str, what: &str) -> Result<Option<f64>, String> {
-    let t = text.trim();
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.replace(',', ".")
-        .parse::<f64>()
-        .map(Some)
-        .map_err(|_| format!("{what}: “{t}” bir sayı değil."))
 }
 
 impl Window {

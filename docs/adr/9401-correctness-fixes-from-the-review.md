@@ -757,6 +757,22 @@ gövdeyle düştü (`"Kat\u{1}1 …"`). Saklı çıktılardan yalnız dört paft
 **Modül ve kanal:** dosya yazıcıları bütün modüllerin ve kanalların ortak yoludur; davranış değişikliği yalnız
 denetim karakterinde ve `'`'nun yazımında.
 
+### 17. Sayı alanları sonsuzu ve NaN'ı sayı diye alıyordu (BK-50)
+
+**Bulgu.** Pencerelerin sayı alanını okuyan 25 kopya dört türdü. Yedisi `str::parse::<f64>`'ün kabul ettiği `inf`,
+`-inf` ve `NaN`'ı sayı diye alıyordu; bu değer hesaba girer ve sonucu bozar. Alan adıyla hata veren iki kopya virgülü
+okumuyordu (`0,5` reddediliyordu; UR2-011'in Yol için düzelttiği kusur CAD'in iki penceresinde sürüyordu). Yol
+tablolarında binlik gruplamanın iki yazımı vardı.
+
+**Düzeltme.** Tek okuyucu `shell/numbers.rs`: `field_number` (boş değer yok, virgül ya da nokta ondalık, yalnız
+sonlu sayı), `field_number_named` (reddi alanın adıyla söyler), `typed_number` (boş ya da yanlışta hiçbir şey).
+Kopyalar onu adıyla içe aktarır; çağıran yerler değişmedi. Yol tabloları `road_dialog::grouped`'ı kullanır.
+
+**Sınama.** `numbers::field_tests`: eski yedi kopyanın gövdesiyle `Ok(Some(inf))` verip düştü. Masaüstünün bütün
+kütüphane sınamaları, Yol ve Mimari paketleri ve programlar yeşil; Kamyon filosu penceresinin resmine bakıldı.
+
+**Modül ve kanal:** pencerelerin alanlarıdır; komutlar sayıyı kendi şemasıyla okur, değişmedi.
+
 ## Modül ve kanal tablosu
 
 | İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |

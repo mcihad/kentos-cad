@@ -14,6 +14,7 @@ use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::{label, style};
 
 use crate::app::Message;
+use crate::numbers::field_number as number;
 
 /// A level the rows take away that objects or a sheet's map name (docs/adr/0720 §3): why it stays, under the
 /// levels, with Nesneleri seç when objects name it; nothing otherwise. Kaydet waits meanwhile.
@@ -597,18 +598,6 @@ pub(super) fn structure_view<'a>(
 
 fn shown(n: Option<f64>) -> String {
     n.map(|v| format!("{v}")).unwrap_or_default()
-}
-
-fn number(s: &str) -> Result<Option<f64>, ()> {
-    let t = s.trim().replace(',', ".");
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.parse::<f64>()
-        .ok()
-        .filter(|n| n.is_finite())
-        .map(Some)
-        .ok_or(())
 }
 
 /// The project's levels as rows.

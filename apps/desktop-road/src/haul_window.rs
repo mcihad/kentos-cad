@@ -41,7 +41,9 @@ use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
 use crate::exchange::words;
+use crate::numbers::field_number as number;
 use crate::road_dialog;
+use crate::road_dialog::grouped;
 use crate::traces::Control;
 
 /// The window's title, which a trace names it by.
@@ -68,37 +70,6 @@ const NET_CONNECT: f64 = 0.5;
 fn trimmed(v: f64) -> String {
     let s = format!("{v:.6}");
     s.trim_end_matches('0').trim_end_matches('.').to_owned()
-}
-
-/// A number in Turkish: thousands with points, the fraction after a comma.
-fn grouped(v: f64, digits: usize) -> String {
-    let text = format!("{:.digits$}", v.abs());
-    let (whole, fraction) = text.split_once('.').unwrap_or((&text, ""));
-    let mut out = String::new();
-    for (i, c) in whole.chars().enumerate() {
-        if i > 0 && (whole.len() - i) % 3 == 0 {
-            out.push('.');
-        }
-        out.push(c);
-    }
-    let sign = if v < 0.0 && text.chars().any(|c| c.is_ascii_digit() && c != '0') {
-        "-"
-    } else {
-        ""
-    };
-    if fraction.is_empty() {
-        format!("{sign}{out}")
-    } else {
-        format!("{sign}{out},{fraction}")
-    }
-}
-
-fn number(text: &str) -> Result<Option<f64>, ()> {
-    let t = text.trim().replace(',', ".");
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.parse::<f64>().map(Some).map_err(|_| ())
 }
 
 /// A diagram as typed.

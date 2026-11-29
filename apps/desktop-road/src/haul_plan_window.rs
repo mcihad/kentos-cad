@@ -30,6 +30,7 @@ use kentos_ui::widget::select::{Choice, Select};
 use kentos_ui::widget::{Banner, Form, Segmented};
 
 use crate::app::{App, Message};
+use crate::road_dialog::grouped;
 use crate::road_dialog::{self, RoadDialog, col, num};
 use crate::traces::Control;
 
@@ -146,29 +147,6 @@ pub enum Event {
 
 fn msg(event: Event) -> Message {
     Message::from(road::Event::HaulPlan(event))
-}
-
-/// Thousands parted by a thin space, for the large volumes and moments.
-fn grouped(v: f64, places: usize) -> String {
-    let text = format!("{:.places$}", v.abs());
-    let (whole, part) = text
-        .split_once('.')
-        .map_or((text.as_str(), None), |(a, b)| (a, Some(b)));
-    let mut out = String::new();
-    for (i, c) in whole.chars().enumerate() {
-        if i > 0 && (whole.len() - i) % 3 == 0 {
-            out.push('\u{202f}');
-        }
-        out.push(c);
-    }
-    if let Some(p) = part {
-        out.push(',');
-        out.push_str(p);
-    }
-    if v < 0.0 && out.chars().any(|c| c.is_ascii_digit() && c != '0') {
-        out.insert(0, '−');
-    }
-    out
 }
 
 /// The module's `App` methods of this file, as an extension trait (docs/adr/9199 §3.5).

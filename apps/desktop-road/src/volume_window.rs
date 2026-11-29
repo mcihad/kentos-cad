@@ -188,29 +188,6 @@ fn trimmed(v: f64) -> String {
     s.trim_end_matches('0').trim_end_matches('.').to_owned()
 }
 
-/// A number in Turkish: thousands with points, the fraction after a comma.
-fn grouped(v: f64, digits: usize) -> String {
-    let text = format!("{:.digits$}", v.abs());
-    let (whole, fraction) = text.split_once('.').unwrap_or((&text, ""));
-    let mut out = String::new();
-    for (i, c) in whole.chars().enumerate() {
-        if i > 0 && (whole.len() - i) % 3 == 0 {
-            out.push('.');
-        }
-        out.push(c);
-    }
-    let sign = if v < 0.0 && text.chars().any(|c| c.is_ascii_digit() && c != '0') {
-        "-"
-    } else {
-        ""
-    };
-    if fraction.is_empty() {
-        format!("{sign}{out}")
-    } else {
-        format!("{sign}{out},{fraction}")
-    }
-}
-
 /// A change with its sign: “+12,5”, “−3,0”.
 fn signed(v: f64) -> String {
     if v < -0.05 {
@@ -218,14 +195,6 @@ fn signed(v: f64) -> String {
     } else {
         format!("+{}", grouped(v.max(0.0), 1))
     }
-}
-
-fn number(text: &str) -> Result<Option<f64>, ()> {
-    let t = text.trim().replace(',', ".");
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.parse::<f64>().map(Some).map_err(|_| ())
 }
 
 /// An earthwork volume as typed.
@@ -1896,4 +1865,6 @@ pub(crate) use reports::*;
 
 #[path = "volume_window/ledger.rs"]
 mod ledger;
+use crate::numbers::field_number as number;
+use crate::road_dialog::grouped;
 use ledger::*;

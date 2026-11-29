@@ -46,6 +46,7 @@ use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
 use crate::exchange::words;
+use crate::numbers::field_number as number;
 use crate::road_dialog;
 use crate::traces::Control;
 
@@ -79,15 +80,6 @@ fn comma(v: f64, digits: usize) -> String {
 fn trimmed(v: f64) -> String {
     let s = format!("{v:.6}");
     s.trim_end_matches('0').trim_end_matches('.').to_owned()
-}
-
-/// A typed number, “,” or “.” as the decimal mark; none when empty.
-fn number(text: &str) -> Result<Option<f64>, ()> {
-    let t = text.trim().replace(',', ".");
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.parse::<f64>().map(Some).map_err(|_| ())
 }
 
 /// An optional number: empty is none.

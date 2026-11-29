@@ -26,6 +26,7 @@ use kentos_ui::{label, style};
 use crate::app::{App, Message};
 use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind as Line};
+use crate::numbers::field_number as number;
 use crate::traces::Control;
 
 /// The window as the shell knows it (dialogs.rs).
@@ -179,19 +180,6 @@ fn msg(event: Event) -> Message {
 /// A number field's text: empty for none, else as JavaScript writes it.
 fn shown(n: Option<f64>) -> String {
     n.map(|v| format!("{v}")).unwrap_or_default()
-}
-
-/// A number field's value: none when empty, `Err` when it is not a number.
-fn number(s: &str) -> Result<Option<f64>, ()> {
-    let t = s.trim().replace(',', ".");
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.parse::<f64>()
-        .ok()
-        .filter(|n| n.is_finite())
-        .map(Some)
-        .ok_or(())
 }
 
 /// A check box as tall as the select beside it, centred in it.

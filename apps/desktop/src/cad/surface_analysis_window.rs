@@ -56,6 +56,7 @@ use self::chart::Plan;
 pub use self::content::Tab;
 use self::content::{SUMMARY, content, legend};
 use crate::command_rows::{CommandRow, command_row};
+use crate::numbers::field_number_named as number;
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] =
@@ -242,19 +243,6 @@ pub enum Event {
 
 fn msg(event: Event) -> Message {
     Message::TerrainWork(crate::terrain_work::Event::SurfaceAnalysis(event))
-}
-
-/// A single number: a decimal comma read as a point, as the other road windows read it (lists keep the comma as their
-/// separator).
-fn number(text: &str, what: &str) -> Result<Option<f64>, String> {
-    let t = text.trim();
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.replace(',', ".")
-        .parse::<f64>()
-        .map(Some)
-        .map_err(|_| format!("{what}: “{t}” bir sayı değil."))
 }
 
 fn list(text: &str, what: &str) -> Result<Option<Vec<f64>>, String> {

@@ -25,6 +25,7 @@ use serde_json::{Value, json};
 use super::words::{self, Kind as Line};
 use super::{Event as Exchange, Picker, Window, message};
 use crate::app::{App, Message};
+use crate::numbers::typed_number as number;
 
 #[derive(Debug)]
 pub struct State {
@@ -84,15 +85,6 @@ impl fmt::Display for Curves {
             PdfCurveOutput::Nurbs => "NURBS eğrisi",
         })
     }
-}
-
-/// A number typed the Turkish way or the other.
-fn number(text: &str) -> Option<f64> {
-    text.trim()
-        .replace(',', ".")
-        .parse::<f64>()
-        .ok()
-        .filter(|v| v.is_finite())
 }
 
 /// A page's layers, “PDF” first when something is in no group.

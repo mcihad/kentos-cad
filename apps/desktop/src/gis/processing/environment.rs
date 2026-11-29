@@ -21,6 +21,7 @@ use kentos_ui::widget::select::{Choice, Select};
 use super::Event;
 use super::dialog::ToolDialog;
 use crate::app::Message;
+use crate::numbers::field_number as number;
 
 /// Where the analysis area comes from.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -64,19 +65,6 @@ pub enum EnvironmentEvent {
 
 fn ev(e: EnvironmentEvent) -> Message {
     Message::Gis(gis::Event::Processing(Event::Environment(e)))
-}
-
-/// A number as typed: a comma is a decimal point; empty is none.
-fn number(text: &str) -> Result<Option<f64>, ()> {
-    let t = text.trim().replace(',', ".");
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.parse::<f64>()
-        .ok()
-        .filter(|v| v.is_finite())
-        .map(Some)
-        .ok_or(())
 }
 
 impl LocalEnvironment {

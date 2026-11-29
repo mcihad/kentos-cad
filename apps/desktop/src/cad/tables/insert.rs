@@ -24,6 +24,7 @@ use crate::app::{App, Message};
 use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
+use crate::numbers::typed_number as number;
 use crate::traces::Control;
 
 /// The commands this file runs (command_rows.rs).
@@ -259,15 +260,6 @@ impl DialogWindow for TableInsertWindow {
     ) -> Result<Option<Message>, String> {
         app.table_insert_control(control)
     }
-}
-
-/// A typed number: a decimal point or comma.
-fn number(t: &str) -> Option<f64> {
-    t.trim()
-        .replace(',', ".")
-        .parse::<f64>()
-        .ok()
-        .filter(|v| v.is_finite())
 }
 
 /// A whole number from 1 to `most`.

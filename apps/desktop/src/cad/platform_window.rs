@@ -38,6 +38,7 @@ use kentos_ui::widget::select::{Choice, Select};
 use crate::app::{App, Dialog, Message};
 use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words;
+use crate::numbers::field_number_named as number;
 use crate::traces::Control;
 
 /// The commands this file runs (command_rows.rs).
@@ -122,16 +123,6 @@ fn msg(event: Event) -> Message {
 fn trimmed(v: f64) -> String {
     let s = format!("{v:.6}");
     s.trim_end_matches('0').trim_end_matches('.').to_owned()
-}
-
-fn number(text: &str, what: &str) -> Result<Option<f64>, String> {
-    let t = text.trim();
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.parse::<f64>()
-        .map(Some)
-        .map_err(|_| format!("{what}: “{t}” bir sayı değil."))
 }
 
 /// Corners as typed, Y,X pairs (east, north) apart by `;` or a new line.

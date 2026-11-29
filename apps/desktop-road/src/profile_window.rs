@@ -50,6 +50,7 @@ use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
 use crate::exchange::words;
+use crate::numbers::field_number as number;
 use crate::road_dialog;
 use crate::traces::Control;
 
@@ -122,19 +123,6 @@ fn trimmed(v: f64) -> String {
     s.trim_end_matches('0')
         .trim_end_matches('.')
         .replace('.', ",")
-}
-
-/// A number the user typed, with a comma or a point; empty: none.
-fn number(text: &str) -> Result<Option<f64>, ()> {
-    let text = text.trim().replace(',', ".");
-    if text.is_empty() {
-        return Ok(None);
-    }
-    text.parse::<f64>()
-        .ok()
-        .filter(|v| v.is_finite())
-        .map(Some)
-        .ok_or(())
 }
 
 impl Row {

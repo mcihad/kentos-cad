@@ -51,6 +51,7 @@ use crate::traces::Control;
 // Parts of this file in their own files (plan/bakim.md BK-40), at their old paths.
 #[path = "corridor_window/drawings.rs"]
 mod drawings;
+use crate::numbers::field_number as number;
 use drawings::*;
 
 /// The window's title, which a trace names it by.
@@ -99,14 +100,6 @@ pub(crate) fn superelevation_words(
 
 fn comma(v: f64, digits: usize) -> String {
     format!("{v:.digits$}").replace('.', ",")
-}
-
-fn number(text: &str) -> Result<Option<f64>, ()> {
-    let t = text.trim().replace(',', ".");
-    if t.is_empty() {
-        return Ok(None);
-    }
-    t.parse::<f64>().map(Some).map_err(|_| ())
 }
 
 fn need(text: &str, what: &str) -> Result<f64, String> {
