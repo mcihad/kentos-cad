@@ -610,6 +610,24 @@ yazmaz) ve yedi ret (öğeler yok, kimlik iki kez, adsız öğe, kategori yolu, 
 **Modül ve kanal:** kitaplık bütün modüllerde ortaktır; Python (`kentos.cad.library.edit(operation="replace", …)`), MCP
 ve ajan aynı işlemi katalogdan alır; eklenti `run` ve `document.write` izniyle.
 
+#### 10.5 Renk planı lejandı kendi komutuyla: `cad.legends.colors`
+
+- **Önce:** araç lejandı belgeye kendisi çiziyordu (`color_legend::draw`: eski lejandı silme ve yenisini yazma ayrı
+  ayrı, `cad.entities.create` ile). Python, MCP ve ajan lejandı yalnız satırları kendileri hesaplayıp düz nesne
+  yazarak çizebilirdi; bu, kanalın kendi hesabını yazmasıdır (CLAUDE.md, tam uyum).
+- **Şimdi:** `cad.legends.colors` v1 (Malzeme lejandı'nın ailesinden). Girdi: `at`, `layerId`, `level` (yok: bütün
+  mahaller), `height` (kâğıt mm; yok: 2,5; en çok 50), `expectedRevision`. Plan satırları, çizilecek nesneleri ve
+  kaldırılacak eski lejandı verir; araç önizlemesini plandan alır (“Lejant: 2 satır”), tıklayınca komutu çalıştırır.
+  Eski lejandın kaldırılması ve yenisi tek adımdır (“Renk planı lejandı”); eski lejandın bir nesnesi kilitli katmandaysa
+  `layer_locked` ile hiçbir şey yazılmaz (§10.1'in kuralı, artık kodla).
+- **Yeni kodlar:** `no_color_plan`, `no_spaces` (Mimari tablosu); kat için var olan `level_not_found`.
+- **Ortak durumlar:** `fixtures/commands/v1/cad.legends.colors.json`, 24 durum; üreteci `color_legend_cases.py`
+  satırları ADR 8176 §2'nin kuralıyla (adların okunuşu elle), yerleşimi §3.3'ün ölçüleriyle KentOS kodu olmadan yazar.
+  Rust koşucusu ve Python'un tipli katmanı (KCAD v2 kurulumuyla) geçer. Bir beklenti bilerek bozulunca koşucu düşer.
+- **Sınama:** MCP'de ajan lejandı çizer, ikincisinde eskisi `removed`'dadır, olmayan kat `level_not_found`; etkileşim
+  sınamaları (araç tek adımda, MM-XXXX-LEJANT'a); masaüstü sahneleri `renk-lejant-arac`, `renk-lejant`.
+- **Kalan (BK-19):** Kaçış yolları, Gölge ve parselin vaziyet ölçüleri ile imar takımının kendi komutu.
+
 ### 11. Yazılan dosya platformun matematik kitaplığına bağlı olmaz (IFC ve BCF)
 
 **Bulgu.** `ifc_revisions` sınaması (taşınan duvarın BCF'si saklanan dosyayla bayt bayt aynı mı) bu makinede
@@ -833,7 +851,8 @@ ediyordu. API'nin 148 sınaması yeşil.
 | Formlar'ın bu aygıtta tutulan taslağı (BK-13) | yok: profilinde yok | var | yok: profilinde yok | var | yok: taslak pencerenindir; kanal formu `cad.forms.edit` ile yazar | yok: aynı | yok: aynı | yok: aynı |
 | Kütle (`tool.mass`) ve kütlenin düzenlenmesi (BK-16) | var | yok: Mimari'nin işi | yok | yok | var: `cad.masses.create`, `cad.arch.edit` | var: `kentos.cad.masses.create` | var: `run`, `document.write` izniyle | var: aynı komut |
 | Çizime yazılan sayılar ve nokta-alan kararı (BK-17) | var | var | var | var | var: aynı çekirdek işlevi | var: aynı | var: aynı | var: aynı |
-| Renk planı lejandı, Kaçış yolları, Gölge, Parsel'in ölçüleri (BK-19, §10.1) | var | yok: Mimari'nin araçları | yok | yok | yok: araçların komutu yok (BK-19'un kalanı) | yok: aynı | yok: aynı | yok: aynı |
+| Renk planı lejandı (BK-19, §10.5) | var | yok: mahal ve program Mimari'nin | yok: aynı | yok: aynı | var: `cad.legends.colors` | var: `kentos.cad.legends.colors` | var: `run`, `document.write` izniyle | var: aynı komut (var olanı kaldırır: `destructiveHint`) |
+| Kaçış yolları, Gölge, Parsel'in ölçüleri (BK-19, §10.1) | var | yok: Mimari'nin araçları | yok | yok | yok: araçların komutu yok (BK-19'un kalanı) | yok: aynı | yok: aynı | yok: aynı |
 | Dış başvuruyu kaldır (BK-19, §10.2) | var | var | var | yok: profilinde yok (CAD dış başvurusu) | var: `cad.xrefs.edit` | var: `kentos.cad.xrefs.edit` | var: `run`, `document.write` izniyle | var: aynı komut |
 | Yol çizimlerini yeniden üret (BK-19, §10.3) | yok: Yol'un işi | yok | var | yok | var: `road.project.rebuild` | var: `kentos.cad.road.project.rebuild` | var: `run`, `document.write` izniyle | var: aynı komut |
 | IFC yazımı ve BCF sorunları (§11) | var | yok: Mimari'nin işi | yok | yok | var: `file.export.ifc`, `cad.bcf.write` | var: aynı komutlar | yok: dosya işleri eklentiye kapalı | var: aynı komut |

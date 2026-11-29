@@ -211,8 +211,45 @@ fn shaft_props(app: &mut App) {
     let _ = app.update(Message::Dock(docking::Event::Collapsed(upper, true)));
 }
 
+/// Renk planı lejandı with the two rooms coloured by their use: the pointer east of the plan, the command's plan in
+/// its tag (docs/adr/8176 §3.3).
+fn colour_legend_tool(app: &mut App) {
+    spaces(app);
+    // An architecture project whose colour plan is by use.
+    if let Some(doc) = app.document.as_mut() {
+        let mut settings = doc.settings().clone();
+        settings.cad_work = Some(kentos_commands::CadWork::Architecture);
+        if let Some(arch) = settings.arch.as_mut() {
+            arch.color_plan = Some(kentos_commands::ColorPlan {
+                scheme: kentos_commands::ColorScheme::Usage,
+            });
+        }
+        doc.model.set_settings(settings);
+    }
+    app.tab = "arch";
+    run(app, "tool.colorLegend");
+    hover(app, [8.6, 5.2]);
+}
+
+/// The legend placed by the command: its title, each use's swatch and words, the total.
+fn colour_legend(app: &mut App) {
+    colour_legend_tool(app);
+    click(app, [8.6, 5.2]);
+    app.cancel();
+    app.selection.clear();
+    // Close on the legend, so its words read.
+    use crate::tools_scenes::{E, N};
+    app.viewport.camera.fit(
+        &kentos_render_wgpu::Bounds { min_x: E + 8.2, min_y: N + 3.6, max_x: E + 11.4, max_y: N + 5.5 },
+        24.0,
+    );
+    hover(app, [11.0, 3.8]);
+}
+
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
+        ("renk-lejant-arac", colour_legend_tool),
+        ("renk-lejant", colour_legend),
         ("saft-arac", shaft_tool),
         ("saft-yazildi", shaft_written),
         ("saft-oznitelikler", shaft_props),

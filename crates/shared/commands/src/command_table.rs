@@ -159,6 +159,7 @@ macro_rules! command_table {
             CAD_NORTH_CREATE(crate::CAD_NORTH_CREATE_VERSION) desktop: crate::NorthCreate => crate::NorthCreated, crate::NorthPlan;
             CAD_REVISIONS_MARK(crate::CAD_REVISIONS_MARK_VERSION) desktop: crate::RevisionsMark => crate::RevisionMarked, crate::RevisionPlan;
             CAD_LEGENDS_MATERIALS(crate::CAD_LEGENDS_MATERIALS_VERSION) desktop: crate::LegendsMaterials => crate::LegendMade, crate::LegendPlan;
+            CAD_LEGENDS_COLORS(crate::CAD_LEGENDS_COLORS_VERSION) desktop: crate::LegendsColors => crate::ColorLegendMade, crate::ColorLegendPlan;
             CAD_WALLS_CREATE(crate::CAD_WALLS_CREATE_VERSION) desktop: crate::WallsCreate => crate::WallsCreated, crate::WallsPlan;
             CAD_WALLS_RECTANGLE(crate::CAD_WALLS_RECTANGLE_VERSION) desktop: crate::WallsRectangle => crate::WallsCreated, crate::WallsPlan;
             CAD_WALLS_PARTITION(crate::CAD_WALLS_PARTITION_VERSION) desktop: crate::WallsPartition => crate::WallsCreated, crate::WallPartitionPlan;

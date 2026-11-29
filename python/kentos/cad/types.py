@@ -26856,6 +26856,101 @@ class CodedClass(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ColorLegendMade(_Model):
+    """Output of `cad.legends.colors` v1.
+    Attributes:
+        created: The legend's objects, by their persistent ids, in the order they were drawn.
+        removed: The old legend's objects taken away.
+    """
+    rows: list[ColorLegendRow]
+    created: list[str]
+    revision: str
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["rows"] = [e0.to_json() for e0 in self.rows]
+        out["created"] = list(self.created)
+        out["revision"] = self.revision
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ColorLegendMade:
+        return cls(
+            rows=[ColorLegendRow.from_json(e0) for e0 in data["rows"]],
+            created=list(data["created"]),
+            revision=data["revision"],
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ColorLegendPlan(_Model):
+    """Plan of `cad.legends.colors` v1: the rows, the objects execute would draw and the old legend's objects it would
+    take away.
+    Attributes:
+        removed: The old legend's objects, by their persistent ids.
+    """
+    rows: list[ColorLegendRow]
+    objects: list[NewObject]
+    revision: str
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["rows"] = [e0.to_json() for e0 in self.rows]
+        out["objects"] = [e0.to_json() for e0 in self.objects]
+        out["revision"] = self.revision
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ColorLegendPlan:
+        return cls(
+            rows=[ColorLegendRow.from_json(e0) for e0 in data["rows"]],
+            objects=[NewObject.from_json(e0) for e0 in data["objects"]],
+            revision=data["revision"],
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ColorLegendRow(_Model):
+    """One row of a colour plan legend, top down.
+    Attributes:
+        label: Its words: the group, the use as written, the unit (“D1 — Daire”), the common or outdoor areas.
+        rooms: How many rooms it has. Unit: 1.
+        area: Their area, m², as drawn. Unit: area.
+        color: Its fill, `#RRGGBB`; absent: its rooms are not filled (a room in no unit).
+    """
+    label: str
+    rooms: int
+    area: float
+    color: str | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["label"] = self.label
+        out["rooms"] = self.rooms
+        out["area"] = float(self.area)
+        if self.color is not UNSET:
+            out["color"] = self.color
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ColorLegendRow:
+        return cls(
+            label=data["label"],
+            rooms=data["rooms"],
+            area=float(data["area"]),
+            color=data.get("color", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ColorPlan(_Model):
     """A colour plan: its scheme."""
     scheme: ColorScheme | ColorSchemeName
@@ -61133,6 +61228,60 @@ class LegendPlan(_Model):
             revision=data["revision"],
             insert=UNSET if "insert" not in data else None if data["insert"] is None else Entity.from_json(data["insert"]),
             remade=data.get("remade", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class LegendsColors(_Model):
+    """Input of `cad.legends.colors` v1 (“Renk planı lejandı”, docs/adr/8176 §3.3): the colour plan's legend of the rooms
+    on `level` (absent: every room), its top left at `at`, on `layerId`, as plain objects that carry the attribute
+    “Renk planı”. The legend the drawing has is taken away first: one legend in the drawing, as the plan shows one
+    storey at a time. One undo step “Renk planı lejandı”.
+
+    The layout in the text's height `H` (`height` paper millimetres at the drawing's scale): the title `1.2H` high
+    (“Mahal renk planı: <scheme>”, the storey's name in brackets); row `i`'s swatch `4H` wide and `2H` high, its top
+    `2.4H + 3H·i` below `at`, filled in the row's colour (a row without one, its outline only); its words (“Oturma —
+    2 mahal, 36,40 m²”, the area by the display rule) `5H` right of `at`, level with the swatch's middle; then the
+    total's words a row below the last.
+
+    Refusals, in this order: `not_finite` (`at`, then the height), `invalid_height` (not above 0 or above 50 mm),
+    `invalid_revision`, `revision_conflict` (status `conflict`), `no_color_plan` (the project has no colour plan),
+    `level_not_found`, `no_spaces` (no room on the storey), the layer's as every create command's (`layer_not_found`,
+    `not_a_layer`, `layer_locked`), then `layer_locked` again for an old legend's object on a locked layer (nothing is
+    taken away nor drawn). Warnings: `layer_hidden`.
+    Attributes:
+        at: The legend's top left corner. Unit: length.
+        layer_id: The layer it goes on, a layer's id.
+        expected_revision: The document revision the input was prepared against, as decimal text.
+        height: Its text's height on paper, millimetres, above 0 and at most 50; absent: 2.5. Unit: paper-mm.
+        level: The storey whose rooms it counts, a level's id; absent: every room.
+    """
+    at: Vec2
+    layer_id: str
+    expected_revision: str | None | Unset = UNSET
+    height: float | None | Unset = UNSET
+    level: str | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["at"] = _vec2_out(self.at)
+        out["layerId"] = self.layer_id
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.height is not UNSET:
+            out["height"] = None if self.height is None else float(self.height)
+        if self.level is not UNSET:
+            out["level"] = self.level
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> LegendsColors:
+        return cls(
+            at=Vec2.from_json(data["at"]),
+            layer_id=data["layerId"],
+            expected_revision=data.get("expectedRevision", UNSET),
+            height=UNSET if "height" not in data else None if data["height"] is None else float(data["height"]),
+            level=data.get("level", UNSET),
         )
 
 
@@ -149686,6 +149835,9 @@ __all__ = [
     "CoincidentConstraintRule",
     "CollectLeaderEdit",
     "CollinearConstraintRule",
+    "ColorLegendMade",
+    "ColorLegendPlan",
+    "ColorLegendRow",
     "ColorPaperPlotColor",
     "ColorPlan",
     "ColorScheme",
@@ -151047,6 +151199,7 @@ __all__ = [
     "LegendMaterial",
     "LegendPaperItemKind",
     "LegendPlan",
+    "LegendsColors",
     "LegendsMaterials",
     "LengthExtractValue",
     "LengthPartitionExtent",

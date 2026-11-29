@@ -14,27 +14,39 @@ use kentos_domain::{Document, Slot};
 
 use crate::{ExecutionContext, delete};
 
-/// Takes away every object that carries the attribute `attr`, before its tool draws them again; how many went.
-///
-/// `old` names them where a refusal says them (“Eski lejant”). Refused, with nothing removed, when one of them is on a
-/// locked layer (locked by itself or by a group above it).
-pub fn take_away(doc: &mut Document, attr: &str, old: &str) -> Result<usize, String> {
+/// The objects that carry the attribute `attr`, by their persistent ids; the name of a locked layer (locked by itself
+/// or by a group above it) one of them is on, when one is.
+pub(crate) fn marked(doc: &Document, attr: &str) -> Result<Vec<String>, String> {
     let layers = doc.layers();
     let mut uids = Vec::new();
     for e in doc.entities().filter(|e| e.base().attrs.contains_key(attr)) {
         let layer = &e.base().layer_id;
         if layers.is_locked(layer) {
-            let name = layers
+            return Err(layers
                 .get(layer)
-                .map_or(layer.as_str(), |n| n.name.as_str());
-            return Err(format!(
-                "{old} kilitli “{name}” katmanında; yerine yenisi çizilemez. Kilidi Katmanlar panelinden açın."
-            ));
+                .map_or(layer.as_str(), |n| n.name.as_str())
+                .to_owned());
         }
         if let Some(uid) = doc.uid(Slot(e.base().id)) {
             uids.push(uid.to_string());
         }
     }
+    Ok(uids)
+}
+
+/// What a refusal says of old marks on the locked layer `name`.
+pub(crate) fn locked_words(old: &str, name: &str) -> String {
+    format!(
+        "{old} kilitli “{name}” katmanında; yerine yenisi çizilemez. Kilidi Katmanlar panelinden açın."
+    )
+}
+
+/// Takes away every object that carries the attribute `attr`, before its tool draws them again; how many went.
+///
+/// `old` names them where a refusal says them (“Eski lejant”). Refused, with nothing removed, when one of them is on a
+/// locked layer (locked by itself or by a group above it).
+pub fn take_away(doc: &mut Document, attr: &str, old: &str) -> Result<usize, String> {
+    let uids = marked(doc, attr).map_err(|name| locked_words(old, &name))?;
     if uids.is_empty() {
         return Ok(0);
     }

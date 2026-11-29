@@ -314,6 +314,8 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.levels.assign",
     // A material legend the drawing has is made again in its place (docs/adr/0721 §5).
     "cad.legends.materials",
+    // A colour plan legend takes the drawing's old one away (docs/adr/8176 §3.3).
+    "cad.legends.colors",
     // A tag's template and frame changed (docs/adr/0344 §4); a schedule's cell written to its objects.
     "cad.tags.edit",
     "cad.schedules.edit",

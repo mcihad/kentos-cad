@@ -2604,10 +2604,9 @@
     "tool.colorLegend": {
       "level": "semantic",
       "via": [
-        "cad.entities.create",
-        "cad.entities.delete"
+        "cad.legends.colors"
       ],
-      "note": "Renk planı lejandı: başlık, her satırın düz taramalı örneği, çerçevesi ve yazısı, toplam; Renk planı öznitelikli eski lejant silinir (ADR 8176 §3.3)."
+      "note": "Yer, etkin kat ve lejant katmanı komuta verilir; komut eski lejandı kaldırır ve yenisini tek adımda çizer, önizleme planından (ADR 8176 §3.3)."
     },
     "tool.escapeRoutes": {
       "level": "semantic",

@@ -36,6 +36,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_north_create(),
         cad_revisions_mark(),
         cad_legends_materials(),
+        cad_legends_colors(),
         cad_casework_run(),
         cad_casework_edit(),
         cad_casework_query(),
@@ -1098,6 +1099,40 @@ fn cad_legends_materials() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_LEGENDS_MATERIALS)
+    }
+}
+
+fn cad_legends_colors() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Renk planı lejandı".into(),
+        summary: "Renk planının lejandını yazar; tek geri alma adımı “Renk planı lejandı”. level katın kimliğidir (yok: bütün mahaller); satırlar o kattaki mahallerin renk planındaki yerleridir (Kullanım: grup, yazılı kullanım, Diğer; Bağımsız bölüm: bölüm, Ortak alanlar, Dış alanlar, Bölüme atanmamış), her biri rengi, mahal sayısı ve alanıyla (m², çizildiği gibi). Lejant düz nesnelerdir, her biri “Renk planı” özniteliğini taşır: başlık (şema, katın adı), her satırın renkle dolu kutusu (rengi olmayanın yalnız çerçevesi) ve yazısı (“Oturma — 2 mahal, 36,40 m²”), en altta toplam. at sol üst köşedir; height yazının kâğıttaki yüksekliğidir (mm, yok: 2,5; en çok 50), H = height · ölçek paydası / 1000: başlık 1,2H, i. satırın kutusu 4H eninde 2H yüksekliğinde, üstü 2,4H + 3H·i aşağıda, yazısı 5H sağda kutunun ortası hizasında. Çizimdeki eski lejant önce kaldırılır (removed): çizimde tek lejant olur. Ret sırası: not_finite (at, yükseklik), invalid_height, invalid_revision, revision_conflict, no_color_plan (renk planı kapalı), level_not_found, no_spaces (katta mahal yok), katman (layer_not_found, not_a_layer, layer_locked), eski lejandın kilitli katmandaki nesnesi (layer_locked: hiçbir şey kaldırılmaz, çizilmez); gizli katmana layer_hidden uyarısı. Plan satırları, çizilecek nesneleri ve kaldırılacak eski lejandı verir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
+            .into(),
+        aliases: vec![],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "Zemin katın lejandı planın sağına".into(),
+            input: json!({ "at": { "x": 24.0, "y": 12.0 }, "layerId": "lejant", "level": "zemin" }),
+            output: Some(json!({
+                "rows": [
+                    { "label": "Oturma", "color": "#FDB462", "rooms": 1, "area": 24.0 },
+                    { "label": "Islak hacim", "color": "#80B1D3", "rooms": 2, "area": 9.5 }
+                ],
+                "created": [
+                    "0192f5a1-7040-7000-8000-000000000011", "0192f5a1-7040-7000-8000-000000000012",
+                    "0192f5a1-7040-7000-8000-000000000013", "0192f5a1-7040-7000-8000-000000000014",
+                    "0192f5a1-7040-7000-8000-000000000015", "0192f5a1-7040-7000-8000-000000000016",
+                    "0192f5a1-7040-7000-8000-000000000017", "0192f5a1-7040-7000-8000-000000000018"
+                ],
+                "revision": "9"
+            })),
+        }],
+        ..types::of(crate::CAD_LEGENDS_COLORS)
     }
 }
 

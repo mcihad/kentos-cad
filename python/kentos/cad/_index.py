@@ -180,6 +180,7 @@ COMMANDS: dict[str, Any] = {
     "cad.layers.time": layers.time,
     "cad.layers.translate": layers.translate,
     "cad.leaders.edit": leaders.edit,
+    "cad.legends.colors": legends.colors,
     "cad.legends.materials": legends.materials,
     "cad.levels.assign": levels.assign,
     "cad.library.edit": library.edit,

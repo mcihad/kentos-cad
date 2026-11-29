@@ -2,6 +2,13 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Mimari modülünün kararları: yapı öğeleri, mahaller, ileri mimari (ADV), BIM ve IFC, 3B görünüm ve kesit (MB). Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Renk planı lejandı kendi komutuyla: `cad.legends.colors` (29 Kasım 2026, BK-19;
+  [ADR 9401 §10.5](../adr/9401-correctness-fixes-from-the-review.md), [ADR 8176](../adr/8176-room-colour-plan.md) §3.3).**
+  - Girdi yer, katman, kat (yok: bütün mahaller), yazı yüksekliği (2,5 mm, en çok 50). Plan satırları, çizilecek
+    nesneleri ve kaldırılacak eski lejandı verir; araç önizlemesini plandan alır.
+  - Eski lejandı kaldırma ve yenisi tek adım; eski lejant kilitli katmandaysa `layer_locked`, hiçbir şey yazılmaz.
+    Yeni kodlar `no_color_plan`, `no_spaces`. Python, MCP, eklenti ve ajan aynı komutla; ajan için yıkıcıdır.
+
 - **Bilgi kartı kaydını seçer, tabloda ve formda açar; son ifade yazılmaz, sunulur; etiket araçları veri katmanının
   etiketini söyler (27 Kasım 2026, 27 Kasım CBS incelemesinin 6., 7. ve 10. maddeleri;
   [ADR 9341](../adr/9341-info-card-actions-last-expression-and-data-labels.md)).**

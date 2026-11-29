@@ -77,6 +77,10 @@ codes! {
     NO_MATERIALS = "no_materials", Failed, false, "Çizimde bileşenli duvar yok: lejanda yazılacak malzeme yok.";
     /// A material legend made again where the drawing has none (docs/adr/0721 §5).
     NO_LEGEND = "no_legend", Failed, false, "Çizimde malzeme lejandı yok: yeniden yapılacak bir şey yok. Lejandın yerini (at) verin.";
+    /// A colour plan legend asked of a project without a colour plan (docs/adr/8176 §3.3).
+    NO_COLOR_PLAN = "no_color_plan", Failed, false, "Renk planı kapalı: lejant renk planının şemasından yapılır. Önce Mahal ▸ Renk planı'ndan bir şema seçin.";
+    /// A colour plan legend of a storey without a room (docs/adr/8176 §3.3).
+    NO_SPACES = "no_spaces", Failed, false, "Katta mahal yok: renk planının lejandı mahallerden yapılır. Başka bir kat seçin ya da önce mahal çizin.";
     /// An object that is no wall where a wall is asked.
     NOT_A_WALL = "not_a_wall", Failed, false, "Nesne duvar değil.";
     /// An object no wall is drawn along.

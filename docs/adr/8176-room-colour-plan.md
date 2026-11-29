@@ -89,6 +89,8 @@
 - **Canlı değil:** düz nesnelerdir; mahaller değişince yeniden çizilir. Düz nesneler bir kata bağlanamaz, bu yüzden
   lejant öbür katın planında da görünür.
 - Renk planı kapalıyken araç nedenini söyler ve çıkar.
+- **Komut** (29 Kasım 2026, [ADR 9401 §10.5](9401-correctness-fixes-from-the-review.md)): araç `cad.legends.colors` ile yazar;
+  önizlemesi komutun planıdır. Python, MCP, eklenti ve ajan aynı komutu çalıştırır.
 
 ### §3.4 Çizim sırası
 
@@ -125,7 +127,7 @@
 |---|---|---|
 | Mimari | var | Mahaller ve program Mimari'nin. |
 | Harita, Yol, CBS | yok | Mahal ve program yok. |
-| MCP, Python, eklenti, yapay zekâ ajanı | var | Ayarın kendisi (`settings.arch.colorPlan`, `cad.settings.set`); lejant düz nesnelerdir (`cad.entities.create`). Python SDK'sında `ColorPlan`, `ColorScheme`. |
+| MCP, Python, eklenti, yapay zekâ ajanı | var | Ayarın kendisi (`settings.arch.colorPlan`, `cad.settings.set`); lejant `cad.legends.colors` (29 Kasım 2026). Python SDK'sında `ColorPlan`, `ColorScheme`, `LegendsColors`. |
 
 ## §4 Kanıt
 

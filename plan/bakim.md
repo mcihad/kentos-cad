@@ -293,7 +293,10 @@ düzenlenir.
   - [x] Stil pencereleri (§10.4, 29 Kasım 2026): `cad.library.edit`'e `replace` (projenin kitaplığı bütün olarak, öğe ve
     kategori kurallarıyla, kullanılan öğe çıkarılmaz); `Styles::changed` projenin bölümünü onunla yazar (36 yer). Ortak
     durumlar 45; katalog ve Python SDK yeniden üretildi.
-  - Kalan: dört aracın ve imar takımının kendi komutu (Aşama 2'den sonra).
+  - [x] Renk planı lejandı'nın kendi komutu (§10.5, 29 Kasım 2026): `cad.legends.colors` v1; araç önizlemesini
+    planından alır, eski lejandı kaldırma ve yenisi tek adım. Ortak durumlar 24 (bağımsız üreteç); Python, MCP, ajan
+    (`DESTRUCTIVE`), eklenti aynı komutla.
+  - Kalan: Kaçış yolları, Gölge, vaziyet ölçüleri ve imar takımının kendi komutu.
   - Stil tablolarını yazan pencereler (`style_tables::save_*`) kilide kendi bakıyor ve `cad.styles.edit` ile aynı
     kodu kullanıyor; plan ölçüleri aracı da kilide bakıyor. Onlar bulgu değil.
 

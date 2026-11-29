@@ -995,6 +995,22 @@ pub(super) const ENTRIES: &[Entry] = &[
         targets: none,
     },
     Entry {
+        id: "cad.legends.colors",
+        refusals: &[
+            &[
+                "not_finite",
+                "invalid_height",
+                "no_color_plan",
+                "level_not_found",
+                "no_spaces",
+            ],
+            REVISION,
+            LAYER,
+        ],
+        warnings: &["layer_hidden"],
+        targets: none,
+    },
+    Entry {
         id: "cad.casework.run",
         refusals: &[
             &["not_finite", "invalid_casework", "invalid_line_weight"],

@@ -30305,6 +30305,198 @@
       ]
     },
     {
+      "id": "cad.legends.colors",
+      "version": 1,
+      "title": "Renk planı lejandı",
+      "summary": "Renk planının lejandını yazar; tek geri alma adımı “Renk planı lejandı”. level katın kimliğidir (yok: bütün mahaller); satırlar o kattaki mahallerin renk planındaki yerleridir (Kullanım: grup, yazılı kullanım, Diğer; Bağımsız bölüm: bölüm, Ortak alanlar, Dış alanlar, Bölüme atanmamış), her biri rengi, mahal sayısı ve alanıyla (m², çizildiği gibi). Lejant düz nesnelerdir, her biri “Renk planı” özniteliğini taşır: başlık (şema, katın adı), her satırın renkle dolu kutusu (rengi olmayanın yalnız çerçevesi) ve yazısı (“Oturma — 2 mahal, 36,40 m²”), en altta toplam. at sol üst köşedir; height yazının kâğıttaki yüksekliğidir (mm, yok: 2,5; en çok 50), H = height · ölçek paydası / 1000: başlık 1,2H, i. satırın kutusu 4H eninde 2H yüksekliğinde, üstü 2,4H + 3H·i aşağıda, yazısı 5H sağda kutunun ortası hizasında. Çizimdeki eski lejant önce kaldırılır (removed): çizimde tek lejant olur. Ret sırası: not_finite (at, yükseklik), invalid_height, invalid_revision, revision_conflict, no_color_plan (renk planı kapalı), level_not_found, no_spaces (katta mahal yok), katman (layer_not_found, not_a_layer, layer_locked), eski lejandın kilitli katmandaki nesnesi (layer_locked: hiçbir şey kaldırılmaz, çizilmez); gizli katmana layer_hidden uyarısı. Plan satırları, çizilecek nesneleri ve kaldırılacak eski lejandı verir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "aliases": [],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.legends.colors` v1 (“Renk planı lejandı”, docs/adr/8176 §3.3): the colour plan's legend of the rooms\non `level` (absent: every room), its top left at `at`, on `layerId`, as plain objects that carry the attribute\n“Renk planı”. The legend the drawing has is taken away first: one legend in the drawing, as the plan shows one\nstorey at a time. One undo step “Renk planı lejandı”.\n\nThe layout in the text's height `H` (`height` paper millimetres at the drawing's scale): the title `1.2H` high\n(“Mahal renk planı: <scheme>”, the storey's name in brackets); row `i`'s swatch `4H` wide and `2H` high, its top\n`2.4H + 3H·i` below `at`, filled in the row's colour (a row without one, its outline only); its words (“Oturma —\n2 mahal, 36,40 m²”, the area by the display rule) `5H` right of `at`, level with the swatch's middle; then the\ntotal's words a row below the last.\n\nRefusals, in this order: `not_finite` (`at`, then the height), `invalid_height` (not above 0 or above 50 mm),\n`invalid_revision`, `revision_conflict` (status `conflict`), `no_color_plan` (the project has no colour plan),\n`level_not_found`, `no_spaces` (no room on the storey), the layer's as every create command's (`layer_not_found`,\n`not_a_layer`, `layer_locked`), then `layer_locked` again for an old legend's object on a locked layer (nothing is\ntaken away nor drawn). Warnings: `layer_hidden`.",
+        "properties": {
+          "at": {
+            "$ref": "#/$defs/Vec2",
+            "description": "The legend's top left corner.",
+            "x-unit": "length"
+          },
+          "expectedRevision": {
+            "description": "The document revision the input was prepared against, as decimal text.",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "description": "Its text's height on paper, millimetres, above 0 and at most 50; absent: 2.5.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "paper-mm"
+          },
+          "layerId": {
+            "description": "The layer it goes on, a layer's id.",
+            "type": "string"
+          },
+          "level": {
+            "description": "The storey whose rooms it counts, a level's id; absent: every room.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "at",
+          "layerId"
+        ],
+        "title": "LegendsColors",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.legends.colors` v1.",
+        "properties": {
+          "created": {
+            "description": "The legend's objects, by their persistent ids, in the order they were drawn.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "description": "The old legend's objects taken away.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/$defs/ColorLegendRow"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows",
+          "created",
+          "revision"
+        ],
+        "title": "ColorLegendMade",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Plan of `cad.legends.colors` v1: the rows, the objects execute would draw and the old legend's objects it would\ntake away.",
+        "properties": {
+          "objects": {
+            "items": {
+              "$ref": "#/$defs/NewObject"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "description": "The old legend's objects, by their persistent ids.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/$defs/ColorLegendRow"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "rows",
+          "objects",
+          "revision"
+        ],
+        "title": "ColorLegendPlan",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "not_finite",
+          "invalid_height",
+          "no_color_plan",
+          "level_not_found",
+          "no_spaces",
+          "invalid_revision",
+          "revision_conflict",
+          "layer_not_found",
+          "not_a_layer",
+          "layer_locked"
+        ],
+        "warnings": [
+          "layer_hidden"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Zemin katın lejandı planın sağına",
+          "input": {
+            "at": {
+              "x": 24.0,
+              "y": 12.0
+            },
+            "layerId": "lejant",
+            "level": "zemin"
+          },
+          "output": {
+            "created": [
+              "0192f5a1-7040-7000-8000-000000000011",
+              "0192f5a1-7040-7000-8000-000000000012",
+              "0192f5a1-7040-7000-8000-000000000013",
+              "0192f5a1-7040-7000-8000-000000000014",
+              "0192f5a1-7040-7000-8000-000000000015",
+              "0192f5a1-7040-7000-8000-000000000016",
+              "0192f5a1-7040-7000-8000-000000000017",
+              "0192f5a1-7040-7000-8000-000000000018"
+            ],
+            "revision": "9",
+            "rows": [
+              {
+                "area": 24.0,
+                "color": "#FDB462",
+                "label": "Oturma",
+                "rooms": 1
+              },
+              {
+                "area": 9.5,
+                "color": "#80B1D3",
+                "label": "Islak hacim",
+                "rooms": 2
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.casework.run",
       "version": 1,
       "title": "Mutfak dizisi",
@@ -121029,6 +121221,18 @@
       "meaning": "Çizimde malzeme lejandı yok: yeniden yapılacak bir şey yok. Lejandın yerini (at) verin."
     },
     {
+      "code": "no_color_plan",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Renk planı kapalı: lejant renk planının şemasından yapılır. Önce Mahal ▸ Renk planı'ndan bir şema seçin."
+    },
+    {
+      "code": "no_spaces",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Katta mahal yok: renk planının lejandı mahallerden yapılır. Başka bir kat seçin ya da önce mahal çizin."
+    },
+    {
       "code": "not_a_wall",
       "kind": "failed",
       "retryable": false,
@@ -138094,6 +138298,41 @@
         "moved",
         "lines",
         "areas"
+      ],
+      "type": "object"
+    },
+    "ColorLegendRow": {
+      "description": "One row of a colour plan legend, top down.",
+      "properties": {
+        "area": {
+          "description": "Their area, m², as drawn.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "color": {
+          "description": "Its fill, `#RRGGBB`; absent: its rooms are not filled (a room in no unit).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "description": "Its words: the group, the use as written, the unit (“D1 — Daire”), the common or outdoor areas.",
+          "type": "string"
+        },
+        "rooms": {
+          "description": "How many rooms it has.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer",
+          "x-unit": "1"
+        }
+      },
+      "required": [
+        "label",
+        "rooms",
+        "area"
       ],
       "type": "object"
     },

@@ -1,6 +1,6 @@
 //! Real MCP host (docs/adr/0721 §3–§5): an agent places the north arrow, marks a revision with its date and
 //! description, and writes the material legend of the walls; the library's blocks come with them, a local project's
-//! true north is refused.
+//! true north is refused; and draws the colour plan's legend (docs/adr/8176 §3.3).
 use kentos_mcp::{MODERN, Server};
 use serde_json::{Value, json};
 
@@ -93,6 +93,68 @@ fn an_agent_places_the_north_a_revision_and_the_material_legend() {
     assert_eq!(
         delta["entity"]["attrs"],
         json!({"REV":"A","Tarih":"2026-10-27","Açıklama":"Duvar uzatıldı"})
+    );
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+/// Renk planı lejandı (docs/adr/8176 §3.3) from an agent: the colour plan's legend of a storey's rooms, the command's
+/// rows; drawn again, the old legend goes; a storey the project lacks is refused with its code.
+#[test]
+fn an_agent_draws_the_colour_plan_legend_and_draws_it_again() {
+    let room = |x: f64, name: &str| {
+        json!({"kind":"space","id":0,"layerId":"plan","attrs":{},"name":name,"arch":{"level":"zemin"},
+               "parts":[{"outer":{"pts":[{"x":x,"y":0.0},{"x":x+4.0,"y":0.0},{"x":x+4.0,"y":3.0},{"x":x,"y":3.0}]}}]})
+    };
+    let mut rooms = vec![room(0.0, "Salon"), room(4.0, "Banyo")];
+    for (i, r) in rooms.iter_mut().enumerate() {
+        r["id"] = json!(i + 1);
+    }
+    let doc = json!({"format":"kentos.document","version":1,"name":"Renk planı",
+        "settings":{"srid":0,"lengthDecimals":3,"areaDecimals":2,"areaUnit":"m2","angleUnit":"deg","plotScale":100.0,
+                    "workspace":"cad","arch":{"levels":[{"id":"zemin","name":"Zemin kat","elevation":0.0,"height":3.0}],
+                    "colorPlan":{"scheme":"usage"}}},
+        "origin":{"x":0.0,"y":0.0},
+        "layers":[{"id":"plan","name":"Plan","type":"layer","visible":true,"locked":false,"expanded":true,
+                   "style":{"color":"fg","lineType":"continuous","lineWeight":0.25},"children":[]}],
+        "activeLayer":"plan","entities":rooms,"styles":{"items":[],"categories":[]}});
+    let dir = std::env::temp_dir().join(format!("kentos-mcp-colour-legend-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let source = dir.join("renk.json");
+    std::fs::write(&source, doc.to_string()).unwrap();
+    let mut server = Server::new();
+    let opened = call(&mut server, "drawing.open", json!({"path":source}));
+    let drawing = opened["structuredContent"]["drawing"].clone();
+    let legend = call(
+        &mut server,
+        "cad.legends.colors",
+        json!({"drawing":drawing,"at":{"x":10,"y":3},"layerId":"plan","level":"zemin"}),
+    );
+    assert_eq!(legend["isError"], false, "{legend}");
+    let output = &legend["structuredContent"]["output"];
+    let rows: Vec<(&str, u64)> = output["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| (r["label"].as_str().unwrap(), r["rooms"].as_u64().unwrap()))
+        .collect();
+    assert_eq!(rows, [("Oturma", 1), ("Islak hacim", 1)]);
+    let first = output["created"].clone();
+    assert_eq!(first.as_array().map(Vec::len), Some(1 + 2 * 3 + 1));
+    let again = call(
+        &mut server,
+        "cad.legends.colors",
+        json!({"drawing":drawing,"at":{"x":20,"y":3},"layerId":"plan","level":"zemin"}),
+    );
+    assert_eq!(again["isError"], false, "{again}");
+    assert_eq!(again["structuredContent"]["output"]["removed"], first);
+    let refused = call(
+        &mut server,
+        "cad.legends.colors",
+        json!({"drawing":drawing,"at":{"x":30,"y":3},"layerId":"plan","level":"k9"}),
+    );
+    assert_eq!(
+        refused["structuredContent"]["error"]["code"], "level_not_found",
+        "{refused}"
     );
     let _ = std::fs::remove_dir_all(dir);
 }

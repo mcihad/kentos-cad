@@ -1,13 +1,14 @@
 //! Mimari işaretler (docs/adr/0721): `cad.north.create` (Kuzey oku), KentOS's library north arrow placed turned to the
 //! plan's, the true or a given north; `cad.revisions.mark` (Revizyon işaretle), a revision cloud and its delta with
 //! the revision's number in one step; `cad.legends.materials` (Malzeme lejandı), a legend of the materials the walls
-//! are drawn with, each one's hatch beside its name, made again in its place when the walls change.
+//! are drawn with, each one's hatch beside its name, made again in its place when the walls change;
+//! `cad.legends.colors` (Renk planı lejandı, docs/adr/8176 §3.3), the colour plan's legend of a storey's rooms.
 
 use serde::{Deserialize, Serialize};
 
 #[cfg(feature = "schema")]
 use crate::cad::{REVISION_TEXT, UID_TEXT};
-use crate::{BlockDefinition, BlockId, Entity, Vec2};
+use crate::{BlockDefinition, BlockId, Entity, NewObject, Vec2};
 
 /// The command's name.
 pub const CAD_NORTH_CREATE: &str = "cad.north.create";
@@ -21,6 +22,13 @@ pub const CAD_REVISIONS_MARK_VERSION: u32 = 1;
 pub const CAD_LEGENDS_MATERIALS: &str = "cad.legends.materials";
 /// Its version.
 pub const CAD_LEGENDS_MATERIALS_VERSION: u32 = 1;
+/// The command's name.
+pub const CAD_LEGENDS_COLORS: &str = "cad.legends.colors";
+/// Its version.
+pub const CAD_LEGENDS_COLORS_VERSION: u32 = 1;
+/// The attribute a colour plan legend's objects carry (its value the part: `başlık`, a row's words, `toplam`): what a
+/// new legend takes away.
+pub const COLOR_LEGEND_ATTR: &str = "Renk planı";
 
 /// The block a north arrow is: the drawing's own of this name, else KentOS's library's (docs/adr/0721 §3).
 pub const NORTH_BLOCK: &str = "Kuzey oku";
@@ -317,5 +325,89 @@ pub struct LegendMade {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "id")))]
     pub id: Option<u32>,
+    pub revision: String,
+}
+
+/// Input of `cad.legends.colors` v1 (“Renk planı lejandı”, docs/adr/8176 §3.3): the colour plan's legend of the rooms
+/// on `level` (absent: every room), its top left at `at`, on `layerId`, as plain objects that carry the attribute
+/// “Renk planı”. The legend the drawing has is taken away first: one legend in the drawing, as the plan shows one
+/// storey at a time. One undo step “Renk planı lejandı”.
+///
+/// The layout in the text's height `H` (`height` paper millimetres at the drawing's scale): the title `1.2H` high
+/// (“Mahal renk planı: <scheme>”, the storey's name in brackets); row `i`'s swatch `4H` wide and `2H` high, its top
+/// `2.4H + 3H·i` below `at`, filled in the row's colour (a row without one, its outline only); its words (“Oturma —
+/// 2 mahal, 36,40 m²”, the area by the display rule) `5H` right of `at`, level with the swatch's middle; then the
+/// total's words a row below the last.
+///
+/// Refusals, in this order: `not_finite` (`at`, then the height), `invalid_height` (not above 0 or above 50 mm),
+/// `invalid_revision`, `revision_conflict` (status `conflict`), `no_color_plan` (the project has no colour plan),
+/// `level_not_found`, `no_spaces` (no room on the storey), the layer's as every create command's (`layer_not_found`,
+/// `not_a_layer`, `layer_locked`), then `layer_locked` again for an old legend's object on a locked layer (nothing is
+/// taken away nor drawn). Warnings: `layer_hidden`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct LegendsColors {
+    /// The legend's top left corner.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub at: Vec2,
+    /// The layer it goes on, a layer's id.
+    pub layer_id: String,
+    /// The storey whose rooms it counts, a level's id; absent: every room.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub level: Option<String>,
+    /// Its text's height on paper, millimetres, above 0 and at most 50; absent: 2.5.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "paper-mm")))]
+    pub height: Option<f64>,
+    /// The document revision the input was prepared against, as decimal text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub expected_revision: Option<String>,
+}
+
+/// One row of a colour plan legend, top down.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ColorLegendRow {
+    /// Its words: the group, the use as written, the unit (“D1 — Daire”), the common or outdoor areas.
+    pub label: String,
+    /// Its fill, `#RRGGBB`; absent: its rooms are not filled (a room in no unit).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<String>,
+    /// How many rooms it has.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "1")))]
+    pub rooms: u32,
+    /// Their area, m², as drawn.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "area")))]
+    pub area: f64,
+}
+
+/// Plan of `cad.legends.colors` v1: the rows, the objects execute would draw and the old legend's objects it would
+/// take away.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ColorLegendPlan {
+    pub rows: Vec<ColorLegendRow>,
+    pub objects: Vec<NewObject>,
+    /// The old legend's objects, by their persistent ids.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub removed: Vec<String>,
+    pub revision: String,
+}
+
+/// Output of `cad.legends.colors` v1.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ColorLegendMade {
+    pub rows: Vec<ColorLegendRow>,
+    /// The legend's objects, by their persistent ids, in the order they were drawn.
+    pub created: Vec<String>,
+    /// The old legend's objects taken away.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub removed: Vec<String>,
     pub revision: String,
 }
