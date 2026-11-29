@@ -45,7 +45,7 @@ jetonlarından okunur.
 
 Masaüstü (KentOS UI `Tokens`) koyu ve açık temada aynı değerleri kullanır; masaüstünün
 bir testi onları `tokens.css`'ten okuyup karşılaştırır ([ADR 0129](docs/adr/0129-desktop-palette-is-the-webs.md)).
-Gece ve yüksek karşıtlık temaları masaüstünündür; web onları sonra alacak (ADR 0126).
+Gece ve yüksek karşıtlık temaları masaüstünündür (ADR 0126).
 
 ### 3.1 Koyu tema: "Grafit" (varsayılan)
 
@@ -118,7 +118,7 @@ Serin, kâğıt paftayı andıran griler. Krem ya da sıcak kâğıt tonu kullan
 
 ### 3.5 Vurgu rengi seçenekleri
 
-**Uygulama ayarları → Görünüm → Vurgu rengi** (`appearance.accent`; iki platformda aynı ayar, [ADR 0126](docs/adr/0126-shared-appearance-settings.md)): renk çemberinin sırasıyla **Lacivert** (varsayılan), Mavi, Petrol yeşili, Yeşil, Amber (§3.1–3.2'deki değerler), Turuncu, Bordo, Pembe, Mor, Gri ya da kullanıcının kendi rengi (`#RRGGBB`; temanın zemininde okunur kalacak kadar açılır ya da koyulaşır). Web'de lacivert, amber, petrol ve bordonun jetonları elle ayarlanmıştır; bu dört seçenek aynı jetonları yeniden tanımlar (`styles/accents.css`: `--c-accent`, `--c-accent-ink`, `--c-accent-text`, `--c-accent-soft`, `--c-accent-line`, `--c-tooltip-accent`, `--canvas-accent`) ve temaya göre ayarlanır: koyu temada okunabilsin diye açık bir ton (lacivertte `#4c7fe0` dolgu, `#8fb3f5` metin), açık temada koyu ton (lacivertte `#1f4a96`). Lacivert, petrol ve bordoda dolgu üstündeki mürekkep beyazdır. Çizimdeki seçim rengi (`--canvas-accent`) vurguyu izler. Uyarı turuncusu (`--c-warn`), kenet yeşili ve hata kırmızısı hiçbir seçenekte değişmez. Seçimde her renk, yarısı koyu temanın yarısı açık temanın tonu olan yuvarlak bir örnekle gösterilir.
+**Uygulama ayarları → Görünüm → Vurgu rengi** (`appearance.accent`; [ADR 0126](docs/adr/0126-shared-appearance-settings.md)): renk çemberinin sırasıyla **Lacivert** (varsayılan), Mavi, Petrol yeşili, Yeşil, Amber (§3.1–3.2'deki değerler), Turuncu, Bordo, Pembe, Mor, Gri ya da kullanıcının kendi rengi (`#RRGGBB`; temanın zemininde okunur kalacak kadar açılır ya da koyulaşır). Web'de lacivert, amber, petrol ve bordonun jetonları elle ayarlanmıştır; bu dört seçenek aynı jetonları yeniden tanımlar (`styles/accents.css`: `--c-accent`, `--c-accent-ink`, `--c-accent-text`, `--c-accent-soft`, `--c-accent-line`, `--c-tooltip-accent`, `--canvas-accent`) ve temaya göre ayarlanır: koyu temada okunabilsin diye açık bir ton (lacivertte `#4c7fe0` dolgu, `#8fb3f5` metin), açık temada koyu ton (lacivertte `#1f4a96`). Lacivert, petrol ve bordoda dolgu üstündeki mürekkep beyazdır. Çizimdeki seçim rengi (`--canvas-accent`) vurguyu izler. Uyarı turuncusu (`--c-warn`), kenet yeşili ve hata kırmızısı hiçbir seçenekte değişmez. Seçimde her renk, yarısı koyu temanın yarısı açık temanın tonu olan yuvarlak bir örnekle gösterilir.
 
 ### 3.6 Çizim kalitesi
 
@@ -136,17 +136,17 @@ Serin, kâğıt paftayı andıran griler. Krem ya da sıcak kâğıt tonu kullan
 
 | Aile | Kullanım |
 |---|---|
-| **Plus Jakarta Sans** (varsayılan, iki platformda; değişken ağırlık) | Bütün arayüz metni. **Uygulama ayarları → Görünüm → Yazı tipi** (`appearance.uiFont`, ADR 0126) ile Inter, IBM Plex Sans, Source Sans 3, Noto Sans, Roboto ya da sistemin yazı tipi seçilir. |
+| **Plus Jakarta Sans** (varsayılan; değişken ağırlık) | Bütün arayüz metni. **Uygulama ayarları → Görünüm → Yazı tipi** (`appearance.uiFont`, ADR 0126) ile Inter, IBM Plex Sans, Source Sans 3, Noto Sans, Roboto ya da sistemin yazı tipi seçilir. |
 | **Barlow** (varsayılan çizim yazı tipi) | Çizimin kendi yazıları: yazı nesneleri, ölçü değerleri, etiketler (üst katman). **Proje ayarları → Genel → Çizim yazı tipi** (`doc.settings.drawingFont`, projeyle kaydedilir; yeni projelerin varsayılanı Uygulama ayarları → Yeni projeler) ile klasik teknik çizim yazıları seçilir: Arimo (Arial ölçülerinde), Overpass (DIN/ISO), Quicksand (ince, yuvarlak uçlu; plotter yazısına benzer), Architects Daughter (mimari el yazısı), Courier Prime (daktilo), IBM Plex Mono. Veridir; arayüz yazı tipi seçimini izlemez. |
 | **IBM Plex Mono** (400, 500; `appearance.monoFont` ile JetBrains Mono) | Komut satırı girdisi, komut geçmişi, takma ad gösterimi (`PL`, `PARSEL`), kod ve işlem pencerelerindeki ifade alanı (komut gibi yazılır). Masaüstünde bir de **sütunda hizalanacak sayılar** (koordinat, ölçü, tablo değeri): Plus Jakarta Sans'ın rakamları orantılıdır, iced 0.14 `tnum` özelliğini açamaz ([ADR 0804](docs/adr/0804-one-control-height-cells-and-frames.md)). Adlar, sözcükler, kısayollar, sayaçlar ve tek başına duran sayı mono yazılmaz. |
 
-**Yazı tipleri uygulamayla gelir, CDN'den ya da internetten yüklenmez** (`paket/fonts/` ve portalın `apps/portal/src/assets/fonts/<ad>/`'i, her birinin yanında lisansı). Yalnız Latin ve Latin Extended alt kümeleri vardır (ğ, ş, İ ikincisindedir); tarayıcı yalnız kullanılan yazı tipini indirir. Seçim kartında her yazı tipi kendisiyle yazılır (“Ağ Şı İ 123”). Arayüz yazı tipi çizim alanındaki işaretlere (kenet adı, ölçek çubuğu, kuzey oku) de uygulanır; çizimdeki yazı nesneleri, ölçü değerleri ve etiketler veridir, yazı tipi değişmez. Masaüstü aynı yüzleri web'in dosyalarından üretilmiş TrueType olarak taşır (`paket/fonts/cizim`, [ADR 0055](docs/adr/0055-desktop-drawing-text.md)).
+**Yazı tipleri uygulamayla gelir, CDN'den ya da internetten yüklenmez** (`paket/fonts/` ve portalın `apps/portal/src/assets/fonts/<ad>/`'i, her birinin yanında lisansı). Yalnız Latin ve Latin Extended alt kümeleri vardır (ğ, ş, İ ikincisindedir); tarayıcı yalnız kullanılan yazı tipini indirir. Seçim kartında her yazı tipi kendisiyle yazılır (“Ağ Şı İ 123”). Arayüz yazı tipi çizim alanındaki işaretlere (kenet adı, ölçek çubuğu, kuzey oku) de uygulanır; çizimdeki yazı nesneleri, ölçü değerleri ve etiketler veridir, yazı tipi değişmez. Masaüstü aynı yüzleri portalın dosyalarından üretilmiş TrueType olarak taşır (`paket/fonts/cizim`, [ADR 0055](docs/adr/0055-desktop-drawing-text.md)).
 
 Rakamlar her yerde **tabular** (`.num` sınıfı ya da `font-variant-numeric: tabular-nums`) yazılır, böylece koordinatlar imleç hareket ederken titremez.
 
 ### 4.1 Ölçek
 
-Bütün boyutlar `--ui-scale` ile çarpılır. **Uygulama ayarları → Görünüm → Yazı boyutu** piksel olarak saklanır (`appearance.textSize`, 11–18, varsayılan 13; iki platformda aynı ayar, ADR 0126); web'de `--ui-scale` = boyut / 13. Hazır adımlar: Küçük 12, Standart 13, Büyük 14, Çok büyük 15, En büyük 16. En büyükte de şerit 1100 px'te her sekmeye sığar.
+Bütün boyutlar `--ui-scale` ile çarpılır. **Uygulama ayarları → Görünüm → Yazı boyutu** piksel olarak saklanır (`appearance.textSize`, 11–18, varsayılan 13; ADR 0126); portalda `--ui-scale` = boyut / 13. Hazır adımlar: Küçük 12, Standart 13, Büyük 14, Çok büyük 15, En büyük 16. En büyükte de şerit 1100 px'te her sekmeye sığar.
 
 | Jeton | Standart | Kullanım |
 |---|---|---|
@@ -171,7 +171,7 @@ Bütün boyutlar `--ui-scale` ile çarpılır. **Uygulama ayarları → Görün�
 
 ### 5.1 Kabuk
 
-İki platformda da tek kabuk şerittir ([ADR 0155](docs/adr/0155-web-ribbon-only.md); masaüstünde 27 Eylül'den, web'de 2 Ekim'den beri, sahibin kararları). Menü çubuğu, araç çubuğu ve kayan araç kutusu yoktur.
+Tek kabuk şerittir ([ADR 0155](docs/adr/0155-web-ribbon-only.md); masaüstünde 27 Eylül'den beri, sahibin kararı). Menü çubuğu, araç çubuğu ve kayan araç kutusu yoktur.
 
 ```
 ┌ Sekme satırı (32) ─ K KentOS [💾 ↶ ↷ ▾] │ Dosya  Giriş  Çizim  Değiştir  Harita  Görünüm  İşlemler  Araçlar  [Seçim 3] ─ proje adı ─ [⌕ Komut ara… Alt+Q] TUREF / TM36 ? ⌃ ┐
@@ -215,7 +215,7 @@ Masaüstünde satır ile kontrol aynı modüldür ([ADR 0804](docs/adr/0804-one-
 
 Dok içine yerleşik paneller köşesizdir (0).
 
-**Uygulama ayarları → Görünüm → Biçim → Köşeler** (`appearance.corners`; iki platformda aynı ayar, [ADR 0127](docs/adr/0127-interface-finish.md)) kademeleri birlikte değiştirir: Keskin (dörtte bir, en çok 2 px; klasik CAD programları gibi), Yumuşak (varsayılan, tablodaki değerler), Yuvarlak (1,6 katı). Haplar ve daireler değişmez. Masaüstü aynı kademeleri KentOS UI'ın `theme::shape`'iyle uygular.
+**Uygulama ayarları → Görünüm → Biçim → Köşeler** (`appearance.corners`; [ADR 0127](docs/adr/0127-interface-finish.md)) kademeleri birlikte değiştirir: Keskin (dörtte bir, en çok 2 px; klasik CAD programları gibi), Yumuşak (varsayılan, tablodaki değerler), Yuvarlak (1,6 katı). Haplar ve daireler değişmez. Masaüstü aynı kademeleri KentOS UI'ın `theme::shape`'iyle uygular.
 
 ### 5.4 Gölge
 
@@ -271,7 +271,7 @@ Kaldırıldı (2 Ekim, [ADR 0155](docs/adr/0155-web-ribbon-only.md)): geçerli �
 
 ### 7.3.1 Şerit
 
-İki platformun tek kabuğudur ([ADR 0155](docs/adr/0155-web-ribbon-only.md)). Sekmeleri menü modelinden ve araç kataloğundan türer (CLAUDE.md §4.5): her araç ve komut şeritte vardır, yeni bir araç kendiliğinden çıkar.
+Tek kabuktur ([ADR 0155](docs/adr/0155-web-ribbon-only.md)). Sekmeleri menü modelinden ve araç kataloğundan türer (CLAUDE.md §4.5): her araç ve komut şeritte vardır, yeni bir araç kendiliğinden çıkar.
 
 - **Sekme satırı** (`--menubar-h`, `--c-menubar` zemini): logo ve KentOS; **hızlı erişim** (Kaydet, Geri al, Yinele her zaman; şeritteki bir düğmeye sağ tıklayarak eklenen komutlar ve ▾ özelleştir menüsü); sekmeler; ortada proje adı ve kaydedilmemiş noktası; sağda **Komut ara** kutusu (`Alt+Q`), koordinat sistemi (tıklayınca Proje ayarları → Koordinat sistemi), **Tam ekran** (dört köşe dışa; tam ekrandayken içe, Esc de çıkar), Yardım (?) ve daraltma düğmesi.
 - **Sekmeler** projenin türünündür (§7.3.2): CAD'de Dosya, Giriş, Ekle, Açıklama, Değiştir, Görünüm, Yönet, Çıktı; CBS'de Dosya, Giriş, Harita, Veri, Düzenle, Analiz, Ölçme, Görünüm, Çıktı. Açık sekme ana metin rengi, 600 ağırlık ve 2 px amber alt çizgidir (dok sekmeleriyle aynı, §7.5). Giriş gündelik araçları, pano, seçim, katmanlar ve geçerli özellikleri bir arada tutar; öbür sekmeler menülerin bloklarını türün işine göre toplar (Düzen'in geçmişi hızlı erişimde).
@@ -290,7 +290,7 @@ Kaldırıldı (2 Ekim, [ADR 0155](docs/adr/0155-web-ribbon-only.md)): geçerli �
 - **Komut ara:** komutun adını ya da komut satırı takma adını (ör. `L`, `CIZGI`) arar; satırda simge, ad, şeritteki yeri (“Giriş › Çizim”) ya da “Geliştirme aşamasında”, kısayol ve “Şeritte göster” düğmesi vardır. Enter ilkini çalıştırır, Alt+Enter yerini gösterir, Esc temizler.
 - **Klavye:** sekmelerde ←/→, Home/End; ↓ panellere iner; panellerde oklar düğmeler arasında gezer, Esc sekmeye döner. Düğmeye fareyle tıklamak odağı almaz: Enter son komutu yinelemeye devam eder.
 - Hareket yoktur: açılma, daralma ve panel küçülmesi anlıktır (§12).
-- **Masaüstü** (KentOS UI, ADR 0051): aynı sığdırma kuralı ve seviyeler; genişlikler yazı ölçümünden hesaplanır. Katlanmış panel tıklayınca araçlarını menüde açar (aileler alt menü, seyrek araçlar “Diğer araçlar”). Düğmeler web'in ölçülerindedir ve web'in ikonlarını taşır (envanterden, [ADR 0054](docs/adr/0054-desktop-draws-the-web-icons.md)): satır 24 px, büyük ikon 28 px ve sabit 1,55 px çizgi; ikon dinlenirken ikincil, üzerine gelince ana renk; çalışan araç dolu vurgu, açık anahtar yumuşak vurgu. Görünüm sekmesinde web panellerinden sonra arayüzün kendi grupları durur: Tema (Koyu, Aydınlık, Gece, Yüksek karşıtlık; on vurgu ve özel renk), Çizim zemini (temaya uy, arduvaz, siyah, kâğıt), Yazı tipi (IBM Plex Sans, Inter, Plus Jakarta Sans), Eş aralıklı (IBM Plex Mono, JetBrains Mono) ve Yazı boyutu (11–18 px). Web'in Tema ve Çizim motoru menüleri masaüstünde yoktur.
+- **Masaüstü** (KentOS UI, ADR 0051): aynı sığdırma kuralı ve seviyeler; genişlikler yazı ölçümünden hesaplanır. Katlanmış panel tıklayınca araçlarını menüde açar (aileler alt menü, seyrek araçlar “Diğer araçlar”). Düğmeler kataloğun ölçülerindedir ve kataloğun ikonlarını taşır (envanterden, [ADR 0054](docs/adr/0054-desktop-draws-the-web-icons.md)): satır 24 px, büyük ikon 28 px ve sabit 1,55 px çizgi; ikon dinlenirken ikincil, üzerine gelince ana renk; çalışan araç dolu vurgu, açık anahtar yumuşak vurgu. Görünüm sekmesinde çizimin panellerinden sonra arayüzün kendi grupları durur: Tema (Koyu, Aydınlık, Gece, Yüksek karşıtlık; on vurgu ve özel renk), Çizim zemini (temaya uy, arduvaz, siyah, kâğıt), Yazı tipi (IBM Plex Sans, Inter, Plus Jakarta Sans), Eş aralıklı (IBM Plex Mono, JetBrains Mono) ve Yazı boyutu (11–18 px). Web'in Tema ve Çizim motoru menüleri masaüstünde yoktur.
 
 ### 7.3.2 Proje türleri
 
@@ -306,7 +306,7 @@ Duyurulan türler (3D Plan, Afet Analizi) “Yakında” yazar ve seçilemez. T�
 - **Tür sorusu** (`ui/settings/ProjectTypeDialog.ts`): kullanıcının açtığı proje (dosya, son dosya, kurtarma kopyası, bulut projesi) türsüzse açılıştan sonra bir kez sorulur. Başlık “Proje türü”, üstte projenin adıyla ne olduğunu söyleyen satır, altında CAD ve CBS kartları (Yakında'sız; Uygulama ayarları'nın yeni proje türü seçili), altta Sonra ve Seç. Seç türü projeye yazar (düzenlemedir, geri alma adımı değil; bulut projesinde ayarlarla gider); Sonra, Esc ve × türü sorulmamış bırakır, günlük CBS gösterildiğini söyler, sonraki açılış yine sorar. Başka çizim açılırsa soru cevapsız kapanır.
 - **Durum çubuğu:** koordinat sisteminin solunda amber tür simgesi ve türün adı (600). Tıklayınca menü: başlık “Proje türü”, seçilebilen türler (radyo), ayırıcı, duyurulanlar soluk ve sağda “Yakında”. Aynı menü Görünüm → Proje türü'dedir.
 - Tür değişince şerit yerinde yeniden kurulur; açık sekme kalıyorsa açık kalır. CAD'de sağ dokun İşlemler sekmesi gizlenir.
-- **Masaüstü** (ADR 0052, 0165): her türün şeridi web'in kurduğu hâliyle envanterden gelir; durum çubuğunda tür işareti ve adı, tıklayınca aynı menü; tür sorusu aynı kartlarla.
+- **Masaüstü** (ADR 0052, 0165): her türün şeridi katalogdan gelir; durum çubuğunda tür işareti ve adı, tıklayınca aynı menü; tür sorusu aynı kartlarla.
 
 ### 7.4 Kayan araç kutusu
 
@@ -439,7 +439,7 @@ Uygulama bir şeyi yapmadan önce sorduğunda **tek yol budur** (`ui/widgets/con
 | | Proje ayarları | Uygulama ayarları |
 |---|---|---|
 | Açılış | Dosya → Proje ayarları…, CRS düğmeleri | Araçlar → Uygulama ayarları…, `Ctrl+,` |
-| Sol alttaki kapsam notu | kaydet simgesi + "Proje dosyasına kaydedilir" + dosya adı | ayar simgesi + "Bu tarayıcıda saklanır / Tüm projeler için geçerlidir" |
+| Sol alttaki kapsam notu | kaydet simgesi + "Proje dosyasına kaydedilir" + dosya adı | ayar simgesi + "Bu bilgisayarda saklanır / Tüm projeler için geçerlidir" |
 | Bölümler | Genel, Koordinat sistemi, Birimler ve hassasiyet | Görünüm, Kenetleme, Yeni projeler, Çizim motoru, Yapay zekâ (kullanıcının ajanları; bir ajan kendi Vazgeç ve Kaydet'iyle bu pencerenin üstünde açılan “Yapay zekâ ajanı” penceresinde düzenlenir), Ayar dosyası (dışa/içe aktar, varsayılanlara döndür, kaydın yeri) |
 
 - **Yerleşim:** 940 px genişlik ve sabit yükseklik; bölüm değişince pencere zıplamaz. Solda bölüm menüsü (etkin bölümde 3 px amber çubuk ve amber simge), sağda başlık (19 px), bir satırlık açıklama ve gruplar.
@@ -528,7 +528,7 @@ Uygulama bir şeyi yapmadan önce sorduğunda **tek yol budur** (`ui/widgets/con
 
 ### 7.16 İfade oluşturucu
 
-İfade alan her alanın yanındaki **ε** düğmesi (simge düğmesi, ipucu “İfade oluşturucu…”) açar; QGIS'in ifade penceresinin karşılığıdır. Açıldığı pencerenin üstünde durur (`Dialog` `stack`). Masaüstü `apps/desktop/src/gis/expression/`; iki platformun dil hizmetleri tek çekirdektir (`kentos_expression::editor`, [ADR 0100](docs/adr/0100-expression-engine.md) §5).
+İfade alan her alanın yanındaki **ε** düğmesi (simge düğmesi, ipucu “İfade oluşturucu…”) açar; QGIS'in ifade penceresinin karşılığıdır. Açıldığı pencerenin üstünde durur (`Dialog` `stack`). Masaüstü `apps/desktop/src/gis/expression/`; dil hizmetleri tek çekirdektir (`kentos_expression::editor`, [ADR 0100](docs/adr/0100-expression-engine.md) §5).
 
 - **Pencere:** 1180 px (yazı ölçeğiyle), 720 px yükseklik; başlık “İfade oluşturucu · <alanın adı>”. Üç sütun: solda düzenleyici, ortada ağaç (248), sağda yardım (300). Yan sütunlar `--c-panel-head`, düzenleyici alan tonunda; sütunlar ince çizgiyle ayrılır.
 - **İşleç düğmeleri** düzenleyicinin üstünde tek sırada: `=` `!=` `<` `>` `+` `-` `*` `/` `^` `||` `(` `)` ve `ve` `veya` `değil` (sözcükler anahtar sözcük renginde). Tıklamak imlecin yerine ekler; işleç iki yanında birer boşlukla gelir, orada zaten boşluk varsa ikilenmez. Düğme odağı almaz, düzenleyicinin seçimi kalır.
@@ -556,7 +556,7 @@ Uygulama bir şeyi yapmadan önce sorduğunda **tek yol budur** (`ui/widgets/con
 Alt panelin iki sekmesi ([ADR 0227](docs/adr/0227-charts-and-field-statistics.md)); açılınca panel en az 300 px'tir. Masaüstü `apps/desktop/src/gis/statistics/`, `charts/`; çekirdeğin çizim listesini çizer.
 
 - **İstatistik:** üst çubukta Katman ▾ (220 px; liste katmanları nesne sayılarıyla, kutu katmanın yolunu gösterir), Göster ▾ (150 px), sayaç “63 nesne” (ikincil); sağda simgeli ikincil Grafik ve Panoya kopyala. Solda özet tablo: Alan (yarı kalın), Tür (ikincil), Dolu … Toplam sağa dayalı ve tabular; henüz sayılmamış satırda “…”; geometriden gelen satırın ipucu “Geometriden”; seçili satır vurgu zemininde. Sağda 320 px ayrıntı (panel zemini, solunda çizgi): alanın adı (`--fs-md`, 600) ve türü (üçüncül), istatistikler iki sütunda (ad ikincil, değer sağda), ince çizgi, “Değerler” (xs, 600, ikincil), değer satırları (24 px: değer, sayı, “%57.1” üçüncül; üzerine gelince hafif zemin; (uymayan) ve (boş) eğik ve üçüncül), “+k değer daha”, notlar ⚠ ile.
-- **Grafik:** üst çubukta türün altı simgeli parçalı düğmesi (30 px parçalar; adı ve ne yaptığı ipucunda), sağda Grafik | Tablo, Panoya kopyala, Kaydet ▾ (PNG resmi (2×), SVG çizimi). Solda 260 px ayarlar sütunu (panel zemini): Kaynak, Göster, türün ayarları; her ayarın adı üstte (xs, ikincil), listesi tam genişlikte; kullanılamayan liste değeriyle sönük; açma/kapama ayarları anahtar (web'de onay kutusu); en altta notlar ⚠ ile (xs, ikincil). Sağda grafik panel zemininde; Tablo görünümünde başlıklı tablo, sayılar sağa dayalı, sütunlar genişliği paylaşır.
+- **Grafik:** üst çubukta türün altı simgeli parçalı düğmesi (30 px parçalar; adı ve ne yaptığı ipucunda), sağda Grafik | Tablo, Panoya kopyala, Kaydet ▾ (PNG resmi (2×), SVG çizimi). Solda 260 px ayarlar sütunu (panel zemini): Kaynak, Göster, türün ayarları; her ayarın adı üstte (xs, ikincil), listesi tam genişlikte; kullanılamayan liste değeriyle sönük; açma/kapama ayarları anahtar; en altta notlar ⚠ ile (xs, ikincil). Sağda grafik panel zemininde; Tablo görünümünde başlıklı tablo, sayılar sağa dayalı, sütunlar genişliği paylaşır.
 - **Grafiğin dili** (u = yazı boyu / 12; yazı arayüzün `--fs-xs`'i ve yazı tipi): 12u kenar boşluğu; yatay ızgara `--c-line` saç çizgisi, eksen `--c-line-strong`; değer ekseninin başlığı sol üstte, kategori ekseninin başlığı sağ altta (ikincil). Çubuk en çok 24u geniş, veri ucu 4u yuvarlak; çizgi 2u, 60 ya da daha az noktada 4u işaret ve 2u zemin halkası; saçılım noktası 4u ve halkalı (2 000'den çok noktada 2u, halkasız). Seri renkleri `--chart-1` … `--chart-8` sırayla, döngüsüz; Diğer `--chart-other`; yazılar hiçbir zaman seri renginde değil, mürekkep jetonlarıyla. Seçim: vurgulu öğe `--c-accent`, böyle bir öğe varken öbürleri %35. Üzerine gelinen öğe birinci mürekkeple 1,5 px çerçevelenir; ipucu popover zemininde, imlecin yanında, alanın içinde: her satırda değer önce (birinci mürekkep, ilk satır yarı kalın), ad sonra (ikincil). Pasta halkadır, ortasında toplam ve “Toplam”; lejant sağda (renk örneği, ad, değer, pay). Histogramda Ortalama ve Ortanca dikey çizgiler, adları zemin rengi kutuda. Saçılımda eğilim çizgisi ikincil, yazısı sağ üstte. Saçılımda sürüklenen kutu vurgu tonunda zemin ve vurgu çizgisi.
 - **Kaydedilen resim** açık temanın renkleriyle beyaz kâğıtta, seçim vurgusuz.
 - **Katmanlar'ın sağ tıkı:** Alanlar…'ın altında İstatistik ve Grafik. **İşlemler penceresi:** sonuç tablosunun başlığında Panoya kopyala'nın önünde Grafik.

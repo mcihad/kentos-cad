@@ -904,7 +904,7 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
   kuralı); masaüstünün içe almasındaki “web'e özgü değer” iletisi kalktı. Ortak durumlarda o anahtarı örnek alan
   sekiz durum `graphics.scene3dQuality`'ye taşındı, emekli anahtarın durumu eklendi. Sunucunun tarayıcı istemcisi
   (`x-kentos-client: web`, `Client::Web`) kalır: o portaldır.
-- [~] **BK-87 — Kurallar ve belgeler.** Yapılan: CLAUDE.md bugünkü durumu söylüyor (kaldırma, kataloğun yeri,
+- [x] **BK-87 — Kurallar ve belgeler.** Yapılan: CLAUDE.md bugünkü durumu söylüyor (kaldırma, kataloğun yeri,
   TypeScript kuralı, bekçi; `native/WASM` koşulu çıktı); kılavuz §4 tarih olarak işaretlendi (koddaki 14 “§4.N”
   atfının gösterdiği davranış kuralları masaüstünde geçerli); envanter belgesi dondurulmuş olduğunu söylüyor;
   `Makefile` ve `Cargo.toml` yorumları düzeltildi.
@@ -927,6 +927,14 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
     kipini bıraktı. Kılavuzun §1, §2, §9, §12, §21 ve §22'si ve DESIGN.md'nin dosya yolları bugünkü yerleri söylüyor
     (jetonlar ve yazı tipleri portalda ve `paket/fonts/`'ta). Çalışma alanı bütün hedefleriyle derlendi; contracts,
     formats, processing, interaction ve geometry-core sınamaları yeşil.
+  - Yapılan (30 Kasım 2026, ikinci dilim): `TODOS.md`'nin “mevcut durum” tablosu, hedef mimari şeması, depo düzeni ve
+    sınır tablosu bugünkü yerleri söylüyor; web'e bağlı açık maddeler kapandı (`ARCH-03`, `NUM-05`, `UX-13`,
+    `REN-03`, `FILE-25`, `CITY-06`, `TEST-02`: “madde kalktı”, ADR 9402) ya da masaüstü, sunucu ve portal diye yeniden
+    yazıldı (`DOM-02`, `SYNC-01`, `PG-03`, `JOB-01`, `JOB-03`, `TEST-11`, `OPS-12`…); kabul satırları web'i
+    istemiyor, Python'un tarayıcı (Pyodide) satırı gitti. Tarihli notlar (“26 Eylül, kısmen: web'de …”) geçmiştir,
+    kaldı. DESIGN.md'nin “iki platform” sözleri ve ayar penceresinin kapsam notu (“Bu bilgisayarda saklanır”)
+    bugünkü hâliyle. Kılavuzun §0 karar özeti, §4 ve §10 geçmiştir; dokunulmadı. Kalan tek iş: kaynaktaki “the web”
+    yorumları (1 898 satır), bekçinin sayısıyla dokunulan dosyada temizlenir.
 - Aşamanın sonunda bir kez koşulan geniş doğrulama: çalışma alanı bütün hedefleriyle derlendi; masaüstü çekirdeği
   (2 616 sınama), dört modül paketi, birleşik program, başsız konak ve MCP (313 sınama) sınamaları yeşil; portalın
   tür denetimi, 9 sınaması ve paketi taşımadan önceki hâliyle aynı. Koşulmayan: sunucunun veritabanı sınamaları,
