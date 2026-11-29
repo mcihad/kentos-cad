@@ -27,6 +27,19 @@ use crate::cloud::share::{Asking, EMAIL_FIELD, Event, FIND_FIELD, Listed, Share,
 use crate::cloud::share_plan::{self as plan, PersonRow, find, invites, people};
 use crate::cloud::view::secondary;
 
+/// The window as the shell knows it (dialogs.rs).
+pub static SHARE: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("cloud_share", "Share", App::share_view)
+        // Its question first, then the window.
+        .closing(|app| {
+            if let Some(s) = app.cloud.share.as_mut().filter(|s| s.asking.is_some()) {
+                s.asking = None;
+                app.show(&SHARE);
+            } else {
+                app.cloud.share = None;
+            }
+        });
+
 /// The window (the web's 680 px) and its columns: the form's role and end,
 /// a row's role and action, the avatars.
 const WIDTH: f32 = 680.0;

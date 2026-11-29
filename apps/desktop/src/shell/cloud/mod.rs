@@ -97,9 +97,9 @@ pub mod share_plan;
 mod share_plan_tests;
 #[cfg(test)]
 mod share_tests;
-mod share_view;
+pub(crate) mod share_view;
 mod upload;
-mod view;
+pub(crate) mod view;
 pub mod words;
 
 #[cfg(test)]
@@ -997,7 +997,6 @@ impl App {
                 self.assistant.agents.editor = None;
                 self.dialog = Some(Dialog::Settings);
             }
-            Some(Dialog::SignIn) => self.cloud.sign_in = None,
             // Its question first, then the window, keeping where it was (portal/).
             Some(Dialog::Portal) => self.close_portal(),
             Some(Dialog::Catalog) if self.cloud.share.is_some() => {
@@ -1008,14 +1007,6 @@ impl App {
                     self.cloud.share = None;
                 }
                 self.dialog = Some(Dialog::Catalog);
-            }
-            Some(Dialog::Share) => {
-                if let Some(s) = self.cloud.share.as_mut().filter(|s| s.asking.is_some()) {
-                    s.asking = None;
-                    self.dialog = Some(Dialog::Share);
-                } else {
-                    self.cloud.share = None;
-                }
             }
             Some(Dialog::Catalog)
                 if self
@@ -1053,12 +1044,6 @@ impl App {
                 }
                 self.cloud.catalog = None;
             }
-            Some(Dialog::Upload) => {
-                if self.cloud.upload.as_ref().is_some_and(Upload::working) {
-                    self.upload_stop();
-                }
-                self.cloud.upload = None;
-            }
             Some(Dialog::Settings) => self.settings_draft = None,
             // A package's review over Eklentiler goes first, Sorunlu eklentiyi bul's window too (a bisection going on
             // goes on: the manager's line goes back to its question).
@@ -1069,12 +1054,6 @@ impl App {
             Some(Dialog::Extensions) if self.extensions.bisect.is_some() => {
                 self.extensions.bisect = None;
                 self.dialog = Some(Dialog::Extensions);
-            }
-            Some(Dialog::RemoveCopy) => {
-                self.cloud.removing = None;
-                if self.cloud.catalog.is_some() {
-                    self.dialog = Some(Dialog::Catalog);
-                }
             }
             Some(Dialog::Unsaved(then)) => self.unsaved_declined(then),
             // The answer that changes nothing (revisions.rs `cancel`).

@@ -525,7 +525,12 @@ fn cloud_live() {
             .is_some_and(|l| !l.sync.conflicts().is_empty())
     });
     r.send(Message::Run("cloud.conflicts"));
-    assert_eq!(r.app.dialog, Some(Dialog::Conflicts));
+    assert_eq!(
+        r.app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::CONFLICTS
+        )))
+    );
     r.shot("09-cakisma-penceresi");
     r.cloud(Event::KeepMine);
     r.until("benimkini koru", Duration::from_secs(15), saved);
@@ -578,7 +583,12 @@ fn cloud_live() {
             .is_some_and(|l| l.sync.conflicts_blocks())
     });
     r.send(Message::Run("cloud.conflicts"));
-    assert_eq!(r.app.dialog, Some(Dialog::Conflicts));
+    assert_eq!(
+        r.app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::CONFLICTS
+        )))
+    );
     r.shot("09c-blok-cakismasi");
     r.cloud(Event::KeepMine);
     r.until("blokta benimkini koru", Duration::from_secs(15), saved);
@@ -633,7 +643,12 @@ fn cloud_live() {
     );
     r.shot("13-taslak-geri-kondu");
     r.send(Message::Run("cloud.conflicts"));
-    assert_eq!(r.app.dialog, Some(Dialog::Conflicts));
+    assert_eq!(
+        r.app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::CONFLICTS
+        )))
+    );
     r.shot("14-taslaktan-cakisma");
     r.cloud(Event::KeepMine);
     r.until("taslağın gönderilmesi", Duration::from_secs(15), saved);
@@ -780,7 +795,12 @@ fn cloud_live() {
 
     // 15. Çöpe taşı: asked, then the drawing stays as a local one.
     r.send(Message::Run("cloud.delete"));
-    assert_eq!(r.app.dialog, Some(Dialog::CloudTrash));
+    assert_eq!(
+        r.app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::actions::CLOUD_TRASH
+        )))
+    );
     r.shot("22-cope-tasi");
     r.cloud(Event::TrashConfirm);
     r.until("çöpe taşıma", Duration::from_secs(30), |a| {

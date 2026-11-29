@@ -109,7 +109,12 @@ fn the_window_asks_the_account_then_the_list_and_chooses_the_one_waiting() {
 fn the_portal_command_signs_in_first() {
     let (mut app, _) = App::boot(None);
     let _ = app.run("cloud.portal");
-    assert_eq!(app.dialog, Some(Dialog::SignIn));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::SIGN_IN
+        )))
+    );
     assert_eq!(
         app.cloud.sign_in.as_ref().and_then(|s| s.next),
         Some(crate::cloud::account::Next::Portal)

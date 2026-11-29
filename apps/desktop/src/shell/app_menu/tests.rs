@@ -71,7 +71,10 @@ fn rows_run_their_commands_once_the_menu_closes() {
     key(&mut app, Named::Escape);
     let _ = menu(&mut app, Event::Toggle);
     let _ = menu(&mut app, Event::Run("file.start"));
-    assert_eq!(app.dialog, Some(Dialog::Start));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(&crate::start::START)))
+    );
 }
 
 #[test]

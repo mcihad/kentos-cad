@@ -611,7 +611,12 @@ fn cloud_share_opens_the_open_projects_window_alone() {
         .push(ProjectPermission::Share);
     assert!(app.cloud_available("cloud.share"));
     let _ = app.update(Message::Run("cloud.share"));
-    assert_eq!(app.dialog, Some(Dialog::Share));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::share_view::SHARE
+        )))
+    );
     let s = window(&app);
     assert!(!s.over_catalog);
     assert_eq!(s.target.project_id, PROJECT);

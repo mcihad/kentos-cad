@@ -15,7 +15,7 @@ use kentos_cloud::{ApiFailure, Cloud as Client};
 use kentos_commands::Me;
 use serde_json::Value;
 
-use crate::app::{App, Dialog, Message, Then};
+use crate::app::{App, Message, Then};
 use crate::cloud::Event;
 use crate::document::Source;
 
@@ -75,7 +75,7 @@ impl App {
             next,
             busy: None,
         });
-        self.dialog = Some(Dialog::SignIn);
+        self.show(&crate::cloud::view::SIGN_IN);
     }
 
     pub(crate) fn account_event(&mut self, event: Event) -> Task<Message> {
@@ -158,7 +158,7 @@ impl App {
             Ok(me) => {
                 let next = s.next;
                 self.cloud.sign_in = None;
-                if self.dialog == Some(Dialog::SignIn) {
+                if self.shows(&crate::cloud::view::SIGN_IN) {
                     self.dialog = None;
                 }
                 // The address that worked is the preference from now on.

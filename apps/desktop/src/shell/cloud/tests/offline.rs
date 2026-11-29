@@ -233,7 +233,12 @@ fn removing_a_copy_asks_about_its_unsent_work_first() {
     assert_eq!((c.list.clone(), c.device.len()), (List::Device, 1));
     cloud(&mut app, Event::CatalogPick(PROJECT.into()));
     cloud(&mut app, Event::CatalogRemove);
-    assert_eq!(app.dialog, Some(Dialog::RemoveCopy));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::REMOVE_COPY
+        )))
+    );
     assert_eq!(app.cloud.removing.as_ref().map(|r| r.unsent), Some(1));
     // Vazgeç: back to the list, nothing removed.
     app.close_dialog();

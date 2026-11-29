@@ -27,7 +27,7 @@ use kentos_cloud::follow::{self, EVENTS_PAGE};
 use kentos_cloud::{ApiFailure, Incoming, Remote, SaveState, Taken, given_back_text};
 use kentos_commands::{BlockRecord, ConflictReason, EventPage, ProjectInfo};
 
-use crate::app::{App, Dialog, Message, Then};
+use crate::app::{App, Message, Then};
 use crate::cloud::live::conflict_text;
 use crate::cloud::{Event, access_of};
 
@@ -761,7 +761,7 @@ impl App {
             // The web's notice (AccessLostNotice.ts): what happened, what stays, and
             // a local copy offered, unless another window is up.
             if self.dialog.is_none() {
-                self.dialog = Some(Dialog::Ended);
+                self.show(&crate::cloud::view::ENDED);
             }
         }
         self.write_draft(false)
@@ -855,14 +855,14 @@ impl App {
             .as_ref()
             .is_some_and(|l| !l.sync.conflicts().is_empty())
         {
-            self.dialog = Some(Dialog::Conflicts);
+            self.show(&crate::cloud::view::CONFLICTS);
         } else {
             self.output("Çözülecek bir çakışma yok.");
         }
     }
 
     fn close_conflicts(&mut self) {
-        if self.dialog == Some(Dialog::Conflicts) {
+        if self.shows(&crate::cloud::view::CONFLICTS) {
             self.dialog = None;
         }
     }

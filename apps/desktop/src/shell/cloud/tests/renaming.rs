@@ -26,7 +26,12 @@ fn buluta_dosya_olarak_kaydet_opens_the_upload_on_file_storage() {
         crate::files_testing::drawing(0),
     )))));
     let _ = app.run("cloud.uploadFile");
-    assert_eq!(app.dialog, Some(Dialog::Upload));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::UPLOAD
+        )))
+    );
     assert_eq!(
         app.cloud.upload.as_ref().expect("the window").storage,
         ProjectStorage::File
@@ -58,7 +63,12 @@ fn a_file_project_is_renamed_through_the_catalog() {
     file_project(&mut app);
     assert!(app.cloud_available("cloud.rename"));
     let _ = app.run("cloud.rename");
-    assert_eq!(app.dialog, Some(Dialog::CloudRename));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::actions::CLOUD_RENAME
+        )))
+    );
     cloud(&mut app, Event::RenameSubmit);
     assert!(
         !app.cloud.rename.as_ref().expect("the window").busy,
@@ -131,7 +141,9 @@ fn a_database_project_is_renamed_through_its_autosave() {
     );
     assert_eq!(
         app.dialog,
-        Some(Dialog::CloudRename),
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::actions::CLOUD_RENAME
+        ))),
         "until the server has it"
     );
     let answered = answer(&app, "8");
@@ -177,7 +189,12 @@ fn the_open_project_goes_to_the_trash_and_the_drawing_stays() {
     }
     assert!(app.cloud_available("cloud.delete"));
     let _ = app.run("cloud.delete");
-    assert_eq!(app.dialog, Some(Dialog::CloudTrash));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::actions::CLOUD_TRASH
+        )))
+    );
     cloud(&mut app, Event::TrashConfirm);
     let id = app.cloud.trashing.expect("the request on its way");
     cloud(

@@ -9,7 +9,12 @@ use super::*;
 fn sign_in_checks_the_fields_and_the_address_before_anything_is_sent() {
     let (mut app, _) = App::boot(None);
     let _ = app.run("cloud.signIn");
-    assert_eq!(app.dialog, Some(Dialog::SignIn));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::SIGN_IN
+        )))
+    );
     let s = app.cloud.sign_in.as_ref().expect("the window");
     assert_eq!(
         s.server, "http://127.0.0.1:8787",
@@ -104,7 +109,12 @@ fn sign_in_checks_the_fields_and_the_address_before_anything_is_sent() {
 fn a_command_that_needs_an_account_signs_in_first_and_goes_on() {
     let (mut app, _) = App::boot(None);
     let _ = app.run("cloud.open");
-    assert_eq!(app.dialog, Some(Dialog::SignIn));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::SIGN_IN
+        )))
+    );
     app.cloud.sign_in.as_mut().expect("the window").server = "http://127.0.0.1:9".into();
     cloud(&mut app, Event::SignInLogin("ayse".into()));
     cloud(&mut app, Event::SignInPassword(SECRET.into()));

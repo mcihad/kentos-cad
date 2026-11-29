@@ -247,7 +247,12 @@ fn the_upload_offers_only_workspaces_where_projects_can_be_opened() {
         crate::files_testing::drawing(0),
     )))));
     let _ = app.run("cloud.upload");
-    assert_eq!(app.dialog, Some(Dialog::Upload));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::UPLOAD
+        )))
+    );
     let u = app.cloud.upload.as_ref().expect("the window");
     assert_eq!(u.tenants.len(), 1);
     assert_eq!(u.tenants[0].tenant_id, PERSONAL);

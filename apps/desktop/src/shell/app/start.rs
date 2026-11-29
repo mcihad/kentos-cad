@@ -371,7 +371,9 @@ impl App {
         // A module's program offers its own module's copies and those of no module (docs/adr/0802).
         app.recovery.offer_only(program);
         if !app.recovery.offers.is_empty() {
-            app.dialog = Some(Dialog::Recovery);
+            app.dialog = Some(Dialog::Own(crate::dialogs::Shown(
+                &crate::recovery::RECOVERY,
+            )));
         }
         if let Some(why) = app.recovery.why_unavailable().map(str::to_owned) {
             app.warn(format!(

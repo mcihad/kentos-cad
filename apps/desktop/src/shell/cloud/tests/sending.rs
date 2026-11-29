@@ -204,7 +204,12 @@ fn a_conflict_stops_sending_and_the_window_offers_both_choices() {
     assert!(!app.cloud.live.as_ref().expect("live").sending());
 
     let _ = app.run("cloud.conflicts");
-    assert_eq!(app.dialog, Some(Dialog::Conflicts));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::CONFLICTS
+        )))
+    );
     let doc = app.document.as_ref().expect("open");
     assert_eq!(
         crate::cloud::view::describe(doc, &uid.to_string(), None),
@@ -258,7 +263,12 @@ fn the_conflict_writes_a_copy_of_the_draft_and_leaves_the_question() {
     let _ = app.run("file.save");
     conflict_on(&mut app, uid);
     let _ = app.run("cloud.conflicts");
-    assert_eq!(app.dialog, Some(Dialog::Conflicts));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::CONFLICTS
+        )))
+    );
     let path = scratch("taslak").join("Proje (taslak).kcad");
     app.picker = crate::app::Picker::File(path.clone());
     let task = app.update(crate::cloud::msg(Event::DraftCopy));
@@ -282,7 +292,12 @@ fn the_conflict_writes_a_copy_of_the_draft_and_leaves_the_question() {
     let doc = app.document.as_ref().expect("open");
     assert!(doc.cloud_source().is_some() && doc.path.is_none());
     assert_eq!(state(&app), SaveState::Conflict);
-    assert_eq!(app.dialog, Some(Dialog::Conflicts));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::CONFLICTS
+        )))
+    );
     assert!(
         last_said(&app).starts_with("Kopyası yazıldı:"),
         "{}",
@@ -662,7 +677,12 @@ fn a_deletion_seen_while_following_ends_sending() {
     assert_eq!(cell_text(&app), "Proje silindi");
     assert!(last_said(&app).starts_with("“Ada 101” bulut projesi silindi."));
     // The web's notice: what happened, what stays, a local copy offered.
-    assert_eq!(app.dialog, Some(Dialog::Ended));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::ENDED
+        )))
+    );
     let (title, _, detail) = app.ended_notice().expect("a notice");
     assert_eq!(title, "Proje çöp kutusuna taşındı");
     assert!(detail.contains("yerel bir .kcad"), "{detail}");

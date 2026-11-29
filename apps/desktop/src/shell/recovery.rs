@@ -40,8 +40,12 @@ use kentos_ui::widget::Dialog;
 use kentos_ui::{label, style};
 use serde::{Deserialize, Serialize};
 
-use crate::app::{App, Dialog as Asking, Message};
+use crate::app::{App, Message};
 use crate::opening::Purpose;
+
+/// The window as the shell knows it (dialogs.rs).
+pub static RECOVERY: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("recovery", "Recovery", App::recovery_dialog);
 
 /// A copy is written this long after the last change…
 const QUIET: Duration = Duration::from_secs(3);
@@ -439,7 +443,7 @@ impl App {
                     }
                 }
                 if !self.recovery.offers.is_empty() {
-                    self.dialog = Some(Asking::Recovery);
+                    self.show(&RECOVERY);
                 }
             }
         }
@@ -456,7 +460,7 @@ impl App {
             "“{name}” kaydedilmemiş çalışması geri yüklendi. Çizim kaydedilmemiş sayılıyor; Kaydet dosyanın yerini sorar, hiçbir dosyanın üzerine kendiliğinden yazılmaz."
         ));
         if !self.recovery.offers.is_empty() {
-            self.dialog = Some(Asking::Recovery);
+            self.show(&RECOVERY);
         }
     }
 
@@ -694,7 +698,7 @@ mod tests {
             ("Örnek pafta.kcad", 13)
         );
         let (mut app, _) = App::start_with(None, Settings::memory(), next);
-        assert_eq!(app.dialog, Some(Asking::Recovery));
+        assert!(app.shows(&RECOVERY));
         let task = app.update(Message::Recovery(Event::Answer(Answer::Restore)));
         drive(&mut app, task);
         let doc = app.document.as_ref().expect("the copy on screen");
@@ -812,7 +816,7 @@ mod tests {
             Settings::memory(),
             Recovery::open(&root).expect("folder"),
         );
-        assert_eq!(app.dialog, Some(Asking::Recovery));
+        assert!(app.shows(&RECOVERY));
         assert_eq!(app.recovery.offers.len(), 1);
         let _ = app.update(Message::Recovery(Event::Answer(Answer::Delete)));
         assert!(app.recovery.offers.is_empty());
@@ -852,7 +856,7 @@ mod tests {
         let mut app = editing(&root);
         write_copy(&mut app);
         assert_eq!(app.recovery.files().len(), 2);
-        app.dialog = Some(Asking::Unsaved(Then::Open));
+        app.dialog = Some(crate::app::Dialog::Unsaved(Then::Open));
         // Kaydetmeden aç: the file dialog that follows is not answered here.
         let _ = app.update(Message::DialogConfirmed);
         assert!(app.recovery.files().is_empty());

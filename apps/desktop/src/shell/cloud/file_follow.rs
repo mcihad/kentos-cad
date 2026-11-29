@@ -580,7 +580,7 @@ impl App {
         self.warn(text);
         // The web's notice (AccessLostNotice.ts), unless another window is up.
         if self.dialog.is_none() {
-            self.dialog = Some(Dialog::Ended);
+            self.show(&crate::cloud::view::ENDED);
         }
     }
 

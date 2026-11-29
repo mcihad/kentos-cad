@@ -161,39 +161,18 @@ pub enum Dialog {
     Settings,
     /// Eklentiler (`extensions.manage`, docs/adr/8057 §3); its state is `App::extensions`.
     Extensions,
-    /// Unsaved work a crash left: the first of `App::recovery.offers` (recovery.rs).
-    Recovery,
-    /// “Buluta giriş” (cloud/account.rs); its fields are `App::cloud.sign_in`.
-    SignIn,
     /// “Bulut projeleri” (cloud/catalog.rs).
     Catalog,
-    /// “Buluta yükle” (cloud/upload.rs).
-    Upload,
     /// Portal dosyaları (cloud/portal/, docs/adr/9001); its state is `App::cloud.portal`.
     Portal,
-    /// A database project's save conflicts (cloud/follow.rs).
-    Conflicts,
     /// A question about the open file project's revisions (cloud/file_follow.rs):
     /// a refused or known-to-be-refused Kaydet, the newest revision offered
     /// over unsaved work or a clean drawing; the question is `App::cloud.question`.
     Revision,
-    /// A copy to remove from this device whose draft holds unsent work (cloud/catalog.rs).
-    RemoveCopy,
-    /// The open cloud project ended for this account (deleted, archived, access taken away).
-    Ended,
     /// A file exchange window (exchange/): DXF or a coordinate list, in or out.
     Exchange,
     /// Yeni proje or Proje ayarları (project/).
     Project,
-    /// Başlangıç (start.rs).
-    Start,
-    /// The open cloud project's actions (cloud/actions.rs): Yeniden adlandır,
-    /// Çöp kutusuna taşı.
-    CloudRename,
-    CloudTrash,
-    /// Projeyi paylaş for the open project (cloud/share.rs); over the
-    /// catalog the window is the catalog's.
-    Share,
     /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).
     TerrainWork(crate::terrain_work::TerrainDialogKind),
     /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).

@@ -412,10 +412,14 @@ düzenlenir.
   - [x] On ikinci öbek: sayı taşıyan iki kol (Eşleme adayları, Farkları al): pencerenin hangi görünümün revizyonu
     için açık olduğu bölünmüş görünümün durumundadır (`Split::asked`); görünüm kapanınca sırası düzelir ya da pencere
     kapanır. Arayüzde 66 pencere var.
-  - Durum (29 Kasım 2026): özellik pencerelerinin 66'sı arayüzde; `Dialog` 88 → 23, `Message` 188 → 160 kol. Yeni
+  - [x] On üçüncü öbek: kabuğun on penceresi: bulutun Giriş, Yükle, Çakışmalar, Kopyayı kaldır, Proje sona erdi,
+    Yeniden adlandır, Çöp kutusuna taşı ve Paylaş pencereleri, Kurtarma ve Başlangıç. Bloklu kapanışları (Paylaş'ın
+    sorusu, Yükle'nin süren gönderimi, Kopyayı kaldır'ın altındaki katalog) pencerenin `closing`'inde. Arayüzde 76
+    pencere var.
+  - Durum (29 Kasım 2026): özellik pencerelerinin 76'sı arayüzde; `Dialog` 88 → 13, `Message` 188 → 160 kol. Yeni
     pencere merkezî dosyalara yazılmıyor (C2'nin şikâyeti kapandı).
-  - [ ] Kalan 23 kol: kabuğun kendi pencereleri (bulut 11, ayarlar, eklentiler, başlangıç, proje, kurtarma,
-    kaydedilmemiş değişiklik sorusu; kapanışları koşulludur ve kabuğun birçok yeri
+  - [ ] Kalan 13 kol: kabuğun kendi pencereleri (bulutun kataloğu, portal dosyaları, revizyon sorusu; ayarlar,
+    eklentiler, aktarım, proje, kaydedilmemiş değişiklik sorusu; kapanışları koşulludur ve kabuğun birçok yeri
     onlara adıyla bakar), iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
     `Module`. Modül pencereleri de aynı arayüze geçince `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar.
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.

@@ -28,10 +28,18 @@ use kentos_ui::label;
 use kentos_ui::widget::{Banner, Dialog as Window, Form, overlay};
 use serde_json::json;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::cloud::copy::Link;
 use crate::cloud::view::{primary, secondary};
 use crate::cloud::{Event, forms_plan as forms, words};
+
+/// The window as the shell knows it (dialogs.rs).
+pub static CLOUD_RENAME: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("cloud_rename", "CloudRename", App::rename_view);
+
+/// The window as the shell knows it (dialogs.rs).
+pub static CLOUD_TRASH: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("cloud_trash", "CloudTrash", App::trash_view);
 
 fn cloud(event: Event) -> Message {
     crate::cloud::msg(event)
@@ -173,7 +181,7 @@ impl App {
             status: None,
             id,
         });
-        self.dialog = Some(Dialog::CloudRename);
+        self.show(&CLOUD_RENAME);
         let field = iced::widget::Id::new(RENAME_FIELD);
         Task::batch([
             iced::widget::operation::focus(field.clone()),
@@ -189,7 +197,7 @@ impl App {
             .and_then(|d| d.cloud_source())
             .is_some()
         {
-            self.dialog = Some(Dialog::CloudTrash);
+            self.show(&CLOUD_TRASH);
         }
     }
 
@@ -350,7 +358,7 @@ impl App {
         match self.cloud.settling.take() {
             Some(Settle::Rename(name)) => {
                 self.cloud.rename = None;
-                if self.dialog == Some(Dialog::CloudRename) {
+                if self.shows(&CLOUD_RENAME) {
                     self.dialog = None;
                 }
                 if sent {

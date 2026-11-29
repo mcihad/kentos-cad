@@ -641,7 +641,7 @@ impl App {
                         name,
                         unsent,
                     });
-                    self.dialog = Some(Dialog::RemoveCopy);
+                    self.show(&crate::cloud::view::REMOVE_COPY);
                     return Task::none();
                 }
                 self.remove_copy(tenant, project, &name, false);

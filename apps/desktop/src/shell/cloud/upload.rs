@@ -25,7 +25,7 @@ use kentos_commands::{MembershipView, ProjectInfo, ProjectStorage, ProjectType};
 use kentos_domain::{Slot, Uuid};
 use kentos_expression::js::text::trim;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::cloud::forms_plan::parse_tags;
 use crate::cloud::{Event, Once, uuid, words};
 
@@ -162,7 +162,7 @@ impl App {
             drawing: None,
             from_conflict: false,
         });
-        self.dialog = Some(Dialog::Upload);
+        self.show(&crate::cloud::view::UPLOAD);
     }
 
     pub(crate) fn upload_event(&mut self, event: Event) -> Task<Message> {
@@ -443,7 +443,7 @@ impl App {
                     .map(|d| (d.session, d.model.revision()));
                 if now != drawing {
                     self.cloud.upload = None;
-                    if self.dialog == Some(Dialog::Upload) {
+                    if self.shows(&crate::cloud::view::UPLOAD) {
                         self.dialog = None;
                     }
                     self.warn(format!(
@@ -460,7 +460,7 @@ impl App {
                     held.kept_save = false;
                 }
                 self.cloud.upload = None;
-                if self.dialog == Some(Dialog::Upload) {
+                if self.shows(&crate::cloud::view::UPLOAD) {
                     self.dialog = None;
                 }
                 self.say(

@@ -390,7 +390,12 @@ fn a_deleted_or_archived_project_ends_saving_there() {
     file_project(&mut app);
     events(&mut app, vec![event("10", "project.deleted", None)]);
     assert_eq!(cell_text(&app), "Proje silindi");
-    assert_eq!(app.dialog, Some(Dialog::Ended));
+    assert_eq!(
+        app.dialog,
+        Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::cloud::view::ENDED
+        )))
+    );
     assert!(
         said(&app)
             .iter()

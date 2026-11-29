@@ -17,11 +17,15 @@ use kentos_ui::widget::{Dialog, Switch};
 use kentos_ui::{label, style};
 use serde_json::Value;
 
-use crate::app::{App, Dialog as Asking, Message, Then};
+use crate::app::{App, Message, Then};
 use crate::catalog::catalog;
 use crate::command_rows::{CommandRow, command_row};
 use crate::opening::Purpose;
 use crate::recent::Recent;
+
+/// The window as the shell knows it (dialogs.rs).
+pub static START: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("start", "Start", App::start_view);
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[command_row!("file.start", |app, _id| app.open_start())];
@@ -46,7 +50,7 @@ fn event(e: Event) -> Message {
 
 impl App {
     pub(crate) fn open_start(&mut self) {
-        self.dialog = Some(Asking::Start);
+        self.show(&START);
     }
 
     /// The program has just opened without a drawing named: the start
@@ -59,7 +63,7 @@ impl App {
     }
 
     fn close_start(&mut self) {
-        if self.dialog == Some(Asking::Start) {
+        if self.shows(&START) {
             self.dialog = None;
         }
     }
@@ -349,7 +353,7 @@ mod tests {
         app.start_at_launch();
         assert_eq!(
             app.dialog,
-            Some(Dialog::Start),
+            Some(Dialog::Own(crate::dialogs::Shown(&super::START))),
             "on by default, as on the web"
         );
         let (mut app, _) = App::boot(None);
@@ -360,16 +364,27 @@ mod tests {
         assert_eq!(app.dialog, None);
         // A crash's work is offered first; the start screen does not cover it.
         let (mut app, _) = App::boot(None);
-        app.dialog = Some(Dialog::Recovery);
+        app.dialog = Some(Dialog::Own(crate::dialogs::Shown(
+            &crate::recovery::RECOVERY,
+        )));
         app.start_at_launch();
-        assert_eq!(app.dialog, Some(Dialog::Recovery));
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(
+                &crate::recovery::RECOVERY
+            )))
+        );
     }
 
     #[test]
     fn its_actions_run_and_it_closes_to_the_drawing() {
         let mut app = app_with_drawing();
         let _ = app.update(Message::Run("file.start"));
-        assert_eq!(app.dialog, Some(Dialog::Start), "Dosya → Başlangıç ekranı");
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&super::START))),
+            "Dosya → Başlangıç ekranı"
+        );
         start(&mut app, Event::Run("file.new"));
         assert_eq!(app.dialog, Some(Dialog::Project), "Yeni proje's window");
         app.open_start();
@@ -394,7 +409,11 @@ mod tests {
         app.open_start();
         start(&mut app, Event::Show(false));
         assert!(!app.settings.bool("appearance.startScreen"));
-        assert_eq!(app.dialog, Some(Dialog::Start), "the screen stays open");
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&super::START))),
+            "the screen stays open"
+        );
         start(&mut app, Event::Show(true));
         assert!(app.settings.bool("appearance.startScreen"));
     }
@@ -407,6 +426,9 @@ mod tests {
         app.open_start();
         start(&mut app, Event::Forget(path));
         assert!(app.recent.list().is_empty());
-        assert_eq!(app.dialog, Some(Dialog::Start));
+        assert_eq!(
+            app.dialog,
+            Some(Dialog::Own(crate::dialogs::Shown(&super::START)))
+        );
     }
 }

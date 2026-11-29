@@ -16,6 +16,47 @@ use crate::cloud::plan::type_label;
 use crate::cloud::revisions::AnswerKind;
 use crate::cloud::{Event, words};
 
+/// The window as the shell knows it (dialogs.rs).
+pub static CONFLICTS: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("cloud_conflicts", "Conflicts", App::conflicts_view);
+
+/// The window as the shell knows it (dialogs.rs).
+pub static UPLOAD: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("cloud_upload", "Upload", App::upload_view)
+        // A sending under way stops.
+        .closing(|app| {
+            if app
+                .cloud
+                .upload
+                .as_ref()
+                .is_some_and(crate::cloud::Upload::working)
+            {
+                app.upload_stop();
+            }
+            app.cloud.upload = None;
+        });
+
+/// The window as the shell knows it (dialogs.rs).
+pub static SIGN_IN: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("sign_in", "SignIn", App::sign_in_view).closing(|app| {
+        app.cloud.sign_in = None;
+    });
+
+/// The window as the shell knows it (dialogs.rs).
+pub static ENDED: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("cloud_ended", "Ended", App::ended_view);
+
+/// The window as the shell knows it (dialogs.rs).
+pub static REMOVE_COPY: crate::dialogs::Plain =
+    crate::dialogs::Plain::shown("remove_copy", "RemoveCopy", App::remove_copy_view)
+        // The catalog under it comes back.
+        .closing(|app| {
+            app.cloud.removing = None;
+            if app.cloud.catalog.is_some() {
+                app.dialog = Some(crate::app::Dialog::Catalog);
+            }
+        });
+
 fn cloud(event: Event) -> Message {
     crate::cloud::msg(event)
 }

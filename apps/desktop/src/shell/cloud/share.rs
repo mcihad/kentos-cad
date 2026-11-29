@@ -35,7 +35,7 @@ use kentos_expression::js::text::trim;
 use kentos_interaction::Level;
 use kentos_ui::attribute::Date;
 
-use crate::app::{App, Dialog, Message};
+use crate::app::{App, Message};
 use crate::cloud::catalog::{Said, place_of};
 use crate::cloud::local_time::Zone;
 use crate::cloud::plan::{self as catalog_plan, DetailAction};
@@ -563,7 +563,7 @@ impl App {
         };
         let task = self.open_share(target, false);
         if self.cloud.share.is_some() {
-            self.dialog = Some(Dialog::Share);
+            self.show(&crate::cloud::share_view::SHARE);
         }
         task
     }
@@ -1009,7 +1009,7 @@ impl App {
         let Some(s) = self.cloud.share.take() else {
             return Task::none();
         };
-        if self.dialog == Some(Dialog::Share) {
+        if self.shows(&crate::cloud::share_view::SHARE) {
             self.dialog = None;
         }
         if s.over_catalog && self.cloud.catalog.is_some() {
