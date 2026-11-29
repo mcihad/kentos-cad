@@ -459,7 +459,17 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     işlev oldu (`length_in`). Kollar ayrı alan türleri olduğu için sıra değişmedi.
   - **Sınama.** Çalışma alanı derlenir; masaüstünün tamamı (2 621), dört modül paketi (Mimari 211) ve programların
     sınamaları yeşil.
-  - **Kalan 15 işlev** planda adlarıyla yazılıdır.
+  - **Form tasarımcısının adımı (aynı gün).** `gis/forms/designer/step.rs::forms_step` 1 616 satırdı: Formlar
+    penceresinin 131 olayını tek eşleşmede işliyordu. Kollar konularına göre ardışık dokuz öbekti (formların listesi,
+    eklenen öğeler, bölüm kitaplığı ve yorumlar, eylemler ve içerik, arama ve ilişkili listeler, sıra, iş akışı, öğenin
+    değerleri, kaydetme); her öbek kendi işlevi oldu (en uzunu 393 satır), dört dosyada. `forms_step` 60 satırdır:
+    pencerenin kopyasını alır, olayın işlevini seçer, biten adımın taslağını tutar. Olayın hangi işleve gittiği tek bir
+    eşleşmede yazılıdır; her olay orada bir kez anılır ve derleyici eksik olayı kabul etmez. İşlev pencereyi değerle alır
+    ve geri verir (`Stepped::Kept`), kendi başına yanıtlarsa görevini (`Left`); kolların metni bu yüzden değişmedi
+    (39 `return` sarıldı). Öbeğin kolu eksikse (`Other`) program bunu söyler.
+  - Sınama: çalışma alanı derlenir; masaüstünün tamamı (2 621), dört modül paketi ve programların sınamaları yeşil;
+    tasarımcının bir sahnesinin resmi çekildi ve bakıldı (liste, öğeler, ilişkili listenin eylem düğmeleri yerinde).
+  - **Kalan 14 işlev** planda adlarıyla yazılıdır.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık

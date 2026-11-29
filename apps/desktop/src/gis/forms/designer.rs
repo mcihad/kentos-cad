@@ -1640,6 +1640,10 @@ mod tests {
 
 mod draft;
 mod step;
+mod step_content;
+mod step_rules;
+mod step_saving;
+mod step_structure;
 
 pub(crate) mod lists;
 
