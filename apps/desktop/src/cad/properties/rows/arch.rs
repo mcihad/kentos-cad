@@ -19,7 +19,10 @@ mod marks;
 mod structure;
 
 fn set(slot: Slot, c: ArchChange) -> Message {
-    Message::Properties(Event::Arch(slot, ArchOperation::Set(Box::new(c))))
+    Message::Cad(crate::cad::Event::Properties(Event::Arch(
+        slot,
+        ArchOperation::Set(Box::new(c)),
+    )))
 }
 
 fn pick(label: String, chosen: bool, message: Message, icon: Option<&'static str>) -> Choice {
@@ -185,7 +188,7 @@ pub(crate) fn performance_rows(doc: &Document, slot: Slot, e: &Entity, locked: b
             pick(
                 label.to_owned(),
                 now == v,
-                Message::Properties(Event::Exit(slot, v)),
+                Message::Cad(crate::cad::Event::Properties(Event::Exit(slot, v))),
                 None,
             )
         })
@@ -232,7 +235,7 @@ pub(crate) fn performance_rows(doc: &Document, slot: Slot, e: &Entity, locked: b
             pick(
                 label,
                 now == v,
-                Message::Properties(Event::LoadBearing(slot, v)),
+                Message::Cad(crate::cad::Event::Properties(Event::LoadBearing(slot, v))),
                 None,
             )
         })
@@ -278,7 +281,7 @@ pub(crate) fn performance_rows(doc: &Document, slot: Slot, e: &Entity, locked: b
                 pick(
                     label,
                     now == v,
-                    Message::Properties(Event::External(slot, v)),
+                    Message::Cad(crate::cad::Event::Properties(Event::External(slot, v))),
                     None,
                 )
             })
@@ -316,7 +319,7 @@ pub(crate) fn performance_rows(doc: &Document, slot: Slot, e: &Entity, locked: b
             pick(
                 label.to_owned(),
                 now == v,
-                Message::Properties(Event::FireStop(slot, v)),
+                Message::Cad(crate::cad::Event::Properties(Event::FireStop(slot, v))),
                 None,
             )
         })
@@ -443,7 +446,9 @@ pub(super) fn separator_rows(
             pick(
                 (if value { "Evet" } else { "Hayır" }).into(),
                 value == on,
-                Message::Properties(Event::SpaceSeparator(slot, value)),
+                Message::Cad(crate::cad::Event::Properties(Event::SpaceSeparator(
+                    slot, value,
+                ))),
                 None,
             )
         })

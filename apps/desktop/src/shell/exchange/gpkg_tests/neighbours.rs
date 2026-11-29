@@ -61,9 +61,9 @@ fn a_part_writes_its_neighbours_while_topology_is_on() {
         .settings
         .choose(&[("drafting.topology", serde_json::Value::Bool(true))]);
     app.apply_settings();
-    let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-        "import-parsel".into(),
-    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Write(Some("import-parsel".into())),
+    )));
     assert!(
         says(&app, "1 değişti, 2 alanın dışındaki komşu izledi"),
         "{:?}",
@@ -124,9 +124,9 @@ fn neighbour_screens() {
                 ("drafting.topology", serde_json::Value::Bool(true)),
             ]);
             app.apply_settings();
-            let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-                "import-parsel".into(),
-            ))));
+            let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+                crate::bound::Event::Write(Some("import-parsel".into())),
+            )));
             // The file as it now is in place of the part: the binding undone, A taken out, the whole table taken in.
             let doc = app.document.as_mut().expect("a drawing");
             let a: Vec<String> = doc
@@ -265,18 +265,18 @@ fn a_neighbour_left_invalid_stops_a_strict_write_and_says_so() {
         .settings
         .choose(&[("drafting.topology", serde_json::Value::Bool(true))]);
     app.apply_settings();
-    let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-        "import-parsel".into(),
-    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Write(Some("import-parsel".into())),
+    )));
     let said = crate::files_testing::last_said(&app);
     assert!(
         said.contains("1 komşu kayıt") && said.contains("geçersiz kalırdı"),
         "{said}"
     );
     // Loose: A is written, B kept as it is and said.
-    let _ = app.update(Message::Bound(crate::bound::Event::WriteLoose(Some(
-        "import-parsel".into(),
-    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::WriteLoose(Some("import-parsel".into())),
+    )));
     let said = crate::files_testing::last_said(&app);
     assert!(said.contains("olduğu gibi kaldı"), "{said}");
 }
@@ -321,9 +321,9 @@ fn validity_screens() {
             let slots: Vec<f64> = picked.iter().map(|s| f64::from(s.0)).collect();
             app.zoom_to_objects(&slots);
             app.selection.set(picked);
-            let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-                "import-parsel".into(),
-            ))));
+            let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+                crate::bound::Event::Write(Some("import-parsel".into())),
+            )));
             snapshot.settle(&mut app, App::view, &mut |app: &mut App, message| {
                 let _ = app.update(message);
             });

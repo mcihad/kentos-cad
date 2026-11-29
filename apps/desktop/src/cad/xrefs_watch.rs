@@ -53,7 +53,7 @@ pub enum Event {
 }
 
 fn msg(e: Event) -> Message {
-    Message::XrefWatch(e)
+    Message::Cad(crate::cad::Event::XrefWatch(e))
 }
 
 /// The ticks while a drawing has a loaded reference.

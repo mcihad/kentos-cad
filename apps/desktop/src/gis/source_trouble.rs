@@ -69,7 +69,9 @@ pub(crate) fn way_out<'a>(
             let link = link?;
             (
                 crate::source_status::act_words(SourceNext::Relink, link.kind)?,
-                Message::Bound(crate::bound::Event::Relink(Some(link.layer.clone()))),
+                Message::Cad(crate::cad::Event::Bound(crate::bound::Event::Relink(Some(
+                    link.layer.clone(),
+                )))),
             )
         }
         Trouble::Narrow => return None,

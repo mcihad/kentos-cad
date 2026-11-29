@@ -160,19 +160,19 @@ mod tests {
         together(&mut app);
         let _ = app.update(Message::Run("tool.select"));
         app.selection.set([Slot(2)]);
-        let _ = app.update(Message::Properties(crate::properties::Event::Commit(
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Commit(
             crate::properties::Field::WallWidth(Slot(2)),
             "0.40".into(),
-        )));
+        ))));
         let error = app.bonds_refused.clone().expect("the refusal's card");
         assert_eq!(error.code, "constraint_conflict");
         assert!(kentos_interaction::bond_refusal::way_through(&error.bonds).is_some());
         let _ = app.update(Message::BondNotice(crate::bond_notice::Event::Remove));
         assert!(app.bonds_refused.is_none());
-        let _ = app.update(Message::Properties(crate::properties::Event::Commit(
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Commit(
             crate::properties::Field::WallWidth(Slot(2)),
             "0.40".into(),
-        )));
+        ))));
         assert!(app.bonds_refused.is_none(), "it goes through now");
     }
 }

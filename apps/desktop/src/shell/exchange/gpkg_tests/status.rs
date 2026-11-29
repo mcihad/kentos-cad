@@ -65,7 +65,9 @@ fn the_source_status_says_each_layers_way_out_and_takes_it() {
     use crate::source_status::Event as S;
     use kentos_commands::SourceNext;
     let (mut app, points) = status_scene("gpkg-durum");
-    let _ = app.update(Message::Bound(crate::bound::Event::Status));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Status,
+    )));
     let next = |app: &App, layer: &str| {
         let i = app.source_status_row(layer).expect("a row");
         app.source_status_next(i)
@@ -296,7 +298,9 @@ fn source_status_screens() {
                 .expect("writes the picture");
             println!("{}", path.display());
         };
-        let _ = app.update(Message::Bound(crate::bound::Event::Status));
+        let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+            crate::bound::Event::Status,
+        )));
         let missing = app.source_status_row(
             &app.document
                 .as_ref()
@@ -394,7 +398,9 @@ fn filter_points(app: &mut App) -> (String, kentos_domain::Slot) {
 #[test]
 fn the_status_and_the_card_say_the_source() {
     let (mut app, _) = status_scene("gpkg-kaynak-satiri");
-    let _ = app.update(Message::Bound(crate::bound::Event::Status));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Status,
+    )));
     let (layer, edited) = filter_points(&mut app);
     let _ = app.update(Message::Gis(gis::Event::SourceStatus(
         crate::source_status::Event::Refresh,
@@ -461,9 +467,9 @@ fn undoing_a_written_step_says_the_source_still_holds_it() {
     parcels_only(&mut app);
     send(&mut app, Event::Gpkg(G::Run));
     delete_first(&mut app, "import-parsel");
-    let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-        "import-parsel".into(),
-    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Write(Some("import-parsel".into())),
+    )));
     assert!(says(&app, "tablosuna yazıldı: 1 silindi"));
     app.step_history(true);
     assert!(
@@ -471,9 +477,9 @@ fn undoing_a_written_step_says_the_source_still_holds_it() {
         "{:?}",
         app.log.lines().last().map(|l| l.text.clone())
     );
-    let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-        "import-parsel".into(),
-    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Write(Some("import-parsel".into())),
+    )));
     assert!(
         says(&app, "tablosuna yazıldı: 1 eklendi"),
         "{:?}",

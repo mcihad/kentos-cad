@@ -13,7 +13,9 @@ fn opened() -> (App, std::path::PathBuf) {
         crate::data_layers::describe(&path.display().to_string(), "parseller").expect("described");
     let mut app = crate::files_testing::app_with_drawing();
     let added = app.add_data_layers(vec![described]).expect("added");
-    let _ = app.update(Message::LayerStyle(Event::Open(Some(added[0].clone()))));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Event::Open(
+        Some(added[0].clone()),
+    ))));
     (app, path)
 }
 
@@ -26,7 +28,9 @@ fn hand_back(app: &mut App, field: &str, then: Then) {
         .and_then(|w| w.data.clone())
         .expect("a data layer's window");
     let read = source_values::read(&data, field, then);
-    let _ = app.update(Message::LayerStyle(Event::SourceValues(then, read)));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        Event::SourceValues(then, read),
+    )));
 }
 
 #[test]
@@ -35,9 +39,11 @@ fn a_data_layers_categories_and_classes_come_from_its_source() {
     let w = app.cad.styles.layer_style.as_ref().expect("the window");
     assert_eq!(w.categorized.expr, "kullanim", "a data layer's text field");
     assert_eq!(w.graduated.expr, "ada", "and its number field");
-    let _ = app.update(Message::LayerStyle(Event::Kind(Kind::Categorized)));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Event::Kind(
+        Kind::Categorized,
+    ))));
     // Değerlerden sınıfla asks the source: nothing is classified until its values come.
-    let _ = app.update(Message::LayerStyle(Event::Classify));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Event::Classify)));
     let w = app.cad.styles.layer_style.as_ref().expect("the window");
     assert!(w.reading && w.categorized.categories.is_empty());
     hand_back(&mut app, "kullanim", Then::Classify);
@@ -53,8 +59,10 @@ fn a_data_layers_categories_and_classes_come_from_its_source() {
     assert_eq!(w.source_category_tally(), Some((vec![21, 20], 0)));
 
     // Sınıfla: the classes from the ada numbers the source holds (100, 101, 102: 20, 20 and 1 rows).
-    let _ = app.update(Message::LayerStyle(Event::Kind(Kind::Graduated)));
-    let _ = app.update(Message::LayerStyle(Event::Graduate));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Event::Kind(
+        Kind::Graduated,
+    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Event::Graduate)));
     hand_back(&mut app, "ada", Then::Graduate);
     let w = app.cad.styles.layer_style.as_ref().expect("the window");
     assert!(!w.graduated.classes.is_empty(), "classes made");
@@ -65,7 +73,7 @@ fn a_data_layers_categories_and_classes_come_from_its_source() {
     // A field the table has not is not asked: the window says why.
     let w = app.cad.styles.layer_style.as_mut().expect("the window");
     w.categorized.expr = "$alan".into();
-    let _ = app.update(Message::LayerStyle(Event::Classify));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Event::Classify)));
     let w = app.cad.styles.layer_style.as_ref().expect("the window");
     assert_eq!(
         w.said.as_ref().map(|(t, _)| t.as_str()),
@@ -107,8 +115,12 @@ fn listed_codes_are_named_by_their_labels_and_rows_without_a_value_have_a_catego
         ]);
         doc.model.set_layer_fields(&id, fields, &[]).expect("set");
     }
-    let _ = app.update(Message::LayerStyle(Event::Open(Some(id.clone()))));
-    let _ = app.update(Message::LayerStyle(Event::Kind(Kind::Categorized)));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Event::Open(
+        Some(id.clone()),
+    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Event::Kind(
+        Kind::Categorized,
+    ))));
     app.cad
         .styles
         .layer_style
@@ -136,7 +148,7 @@ fn listed_codes_are_named_by_their_labels_and_rows_without_a_value_have_a_catego
     // Every row drawn: nothing left to Diğer değerler.
     assert_eq!(w.source_category_tally(), Some((vec![2, 2, 1, 1], 0)));
     // Its path, copied.
-    let _ = app.update(Message::LayerStyle(Event::CopyPath));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Event::CopyPath)));
     let said = crate::files_testing::last_said(&app);
     assert_eq!(said, "Katmanın yolu panoya kopyalandı: bakim");
 }
@@ -176,8 +188,12 @@ fn screens_9357() {
             ]);
             doc.model.set_layer_fields(&id, fields, &[]).expect("set");
         }
-        let _ = app.update(Message::LayerStyle(Event::Open(Some(id.clone()))));
-        let _ = app.update(Message::LayerStyle(Event::Kind(Kind::Categorized)));
+        let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Event::Open(
+            Some(id.clone()),
+        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Event::Kind(
+            Kind::Categorized,
+        ))));
         app.cad
             .styles
             .layer_style

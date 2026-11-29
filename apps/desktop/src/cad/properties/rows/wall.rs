@@ -16,7 +16,9 @@ pub(super) fn rows(k: &Kit, w: &kentos_commands::WallEntity) -> Vec<Row> {
     let area = |m2: f64| k.area(m2);
     let mut geo = Vec::new();
     let x = &w.wall;
-    let change = |c: kentos_commands::WallChange| Message::Properties(Event::Wall(slot, c));
+    let change = |c: kentos_commands::WallChange| {
+        Message::Cad(crate::cad::Event::Properties(Event::Wall(slot, c)))
+    };
     let pick =
         |label: String, chosen: bool, message: Message, icon: Option<&'static str>| Choice::Pick {
             label,
@@ -90,7 +92,7 @@ pub(super) fn rows(k: &Kit, w: &kentos_commands::WallEntity) -> Vec<Row> {
             pick(
                 r.label().to_owned(),
                 r == keep_now,
-                Message::Properties(Event::WallKeep(r)),
+                Message::Cad(crate::cad::Event::Properties(Event::WallKeep(r))),
                 None,
             )
         })
@@ -181,7 +183,9 @@ pub(super) fn rows(k: &Kit, w: &kentos_commands::WallEntity) -> Vec<Row> {
     let caps_text = if open { "Açık" } else { "Kapalı" };
     geo.push(Row::text("Uçlar", caps_text).editor(select(caps_text.to_owned(), caps)));
     // Its ends' joins and its cleanup (docs/adr/0340 §6).
-    let op = |o: kentos_commands::WallsOperation| Message::Properties(Event::WallOp(slot, o));
+    let op = |o: kentos_commands::WallsOperation| {
+        Message::Cad(crate::cad::Event::Properties(Event::WallOp(slot, o)))
+    };
     let join_icon = |j: kentos_commands::WallJoin| match j {
         kentos_commands::WallJoin::Auto => "wallJoinAuto",
         kentos_commands::WallJoin::None => "wallJoinNone",

@@ -99,15 +99,15 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("bolunmus-zaman", |app| {
             split(app);
             run(app, "time.slider");
-            let _ = app.update(Message::Split(Event::Time {
+            let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
                 view: Some(0),
                 ask: TimeAsk::Own,
-            }));
+            })));
             for _ in 0..9 {
-                let _ = app.update(Message::Split(Event::Time {
+                let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
                     view: Some(0),
                     ask: TimeAsk::Step(-1),
-                }));
+                })));
             }
         }),
         // The link on the centre alone: the other view at three times the scale keeps it while the centre follows.
@@ -120,7 +120,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
                     at: Point::new(150.0, 300.0),
                 },
             ));
-            let _ = app.update(Message::Split(Event::Link(Link::Centre)));
+            let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Link(Link::Centre))));
             app.viewport.camera.zoom_at(1.2, 200.0, 300.0);
             let _ = app.update(Message::DialogClosed);
         }),
@@ -134,7 +134,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
                     at: Point::new(150.0, 300.0),
                 },
             ));
-            let _ = app.update(Message::Split(Event::Link(Link::CentreScale)));
+            let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Link(Link::CentreScale))));
         }),
         // The drawing two undo steps back in the other view: a parcel moved and another deleted since, both marked.
         ("bolunmus-revizyon-gecmis", |app| {
@@ -150,7 +150,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
                 "cad.entities.delete",
                 serde_json::json!({ "uids": [gone] }),
             );
-            let _ = app.update(Message::Split(Event::Source(0, Source::History(2))));
+            let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(0, Source::History(2)))));
         }),
         // A drawing file in the other view: a parcel moved, one the file lacks, a line the drawing lacks.
         ("bolunmus-revizyon-dosya", |app| {
@@ -183,17 +183,17 @@ pub(crate) fn scenes() -> Vec<Scene> {
             );
             run(app, "view.splitAdd");
             run(app, "time.slider");
-            let _ = app.update(Message::Split(Event::Source(1, Source::History(2))));
+            let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(1, Source::History(2)))));
             for (view, years) in [(0, 9), (1, 12)] {
-                let _ = app.update(Message::Split(Event::Time {
+                let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
                     view: Some(view),
                     ask: TimeAsk::Own,
-                }));
+                })));
                 for _ in 0..years {
-                    let _ = app.update(Message::Split(Event::Time {
+                    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
                         view: Some(view),
                         ask: TimeAsk::Step(-1),
-                    }));
+                    })));
                 }
             }
         }),
@@ -212,7 +212,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
                 ));
             }
             // Linked last: each view comes to the active one's centre and keeps its own scale.
-            let _ = app.update(Message::Split(Event::Link(Link::Centre)));
+            let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Link(Link::Centre))));
         }),
         // A parcel selected in the open drawing: the revision two steps back shows the same record, in the accent.
         ("bolunmus-secim-revizyon", |app| {
@@ -223,7 +223,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
                 "cad.entities.transform",
                 serde_json::json!({ "uids": [moved], "transform": { "kind": "move", "dx": 14.0, "dy": 6.0 } }),
             );
-            let _ = app.update(Message::Split(Event::Source(0, Source::History(1))));
+            let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(0, Source::History(1)))));
             app.selection.set([kentos_domain::Slot(2)]);
             let _ = app.update(Message::DialogClosed);
         }),

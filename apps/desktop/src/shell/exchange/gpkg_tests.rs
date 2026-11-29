@@ -264,9 +264,9 @@ fn a_table_bound_to_a_layer_is_written_back_and_read_again() {
     // An edit written back: the file changes, the binding follows it.
     delete_first(&mut app, "import-parsel");
     let before = std::fs::read(&file).expect("read");
-    let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-        "import-parsel".into(),
-    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Write(Some("import-parsel".into())),
+    )));
     assert!(
         says(&app, "tablosuna yazıldı: 1 silindi"),
         "{:?}",
@@ -279,9 +279,9 @@ fn a_table_bound_to_a_layer_is_written_back_and_read_again() {
     );
     // A reload over the layer's own edit asks first; Değişiklikleri at ve oku brings the table's rows back.
     delete_first(&mut app, "import-parsel");
-    let _ = app.update(Message::Bound(crate::bound::Event::Read(Some(
-        "import-parsel".into(),
-    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Read(Some("import-parsel".into())),
+    )));
     assert_eq!(
         app.dialog,
         Some(crate::app::Dialog::Own(crate::dialogs::Shown(
@@ -304,9 +304,9 @@ fn a_table_bound_to_a_layer_is_written_back_and_read_again() {
     let _ = app.update(Message::Gis(gis::Event::SourceStatus(
         crate::source_status::Event::Close,
     )));
-    let _ = app.update(Message::Bound(crate::bound::Event::Unlink(Some(
-        "import-parsel".into(),
-    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Unlink(Some("import-parsel".into())),
+    )));
     assert!(app.bound_link("import-parsel").is_none());
 }
 
@@ -404,9 +404,9 @@ fn screens() {
             send(&mut app, Event::Gpkg(G::Run));
             picture(&mut app, &format!("gpkg-{mode}-5-bagli"));
             delete_first(&mut app, "import-parsel");
-            let _ = app.update(Message::Bound(crate::bound::Event::Read(Some(
-                "import-parsel".into(),
-            ))));
+            let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+                crate::bound::Event::Read(Some("import-parsel".into())),
+            )));
             picture(&mut app, &format!("gpkg-{mode}-6-soru"));
             // Anahtar alanı (docs/adr/0636 §7): the bind window's key, then the key taken away from Kaynak ▸.
             {
@@ -417,9 +417,8 @@ fn screens() {
                 send(&mut app, Event::Gpkg(G::Key("ada".into())));
                 picture(&mut app, &format!("gpkg-{mode}-14-anahtar"));
                 send(&mut app, Event::Gpkg(G::Run));
-                let _ = app.update(Message::Bound(crate::bound::Event::Key(
-                    "import-parsel".into(),
-                    None,
+                let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+                    crate::bound::Event::Key("import-parsel".into(), None),
                 )));
                 picture(&mut app, &format!("gpkg-{mode}-15-anahtar-kalkti"));
             }
@@ -495,18 +494,16 @@ fn the_bind_window_takes_a_key_and_kaynak_changes_it_as_an_undo_step() {
         Some("ada"),
         "the window's key, trimmed"
     );
-    let _ = app.update(Message::Bound(crate::bound::Event::Key(
-        "import-parsel".into(),
-        None,
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Key("import-parsel".into(), None),
     )));
     assert_eq!(key(&app), None);
     let doc = &mut app.document.as_mut().expect("a drawing").model;
     assert_eq!(doc.undo().as_deref(), Some("Bağın anahtarı: parsel"));
     assert_eq!(key(&app).as_deref(), Some("ada"), "undo gives the key back");
     // A field whose value repeats is refused and said; the key stays.
-    let _ = app.update(Message::Bound(crate::bound::Event::Key(
-        "import-parsel".into(),
-        Some("tapulu".into()),
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Key("import-parsel".into(), Some("tapulu".into())),
     )));
     assert_eq!(key(&app).as_deref(), Some("ada"));
 }
@@ -576,9 +573,8 @@ fn the_layers_of_a_moved_file_are_bound_again_together() {
     let moved = dir.join("tasindi").join("kadastro.gpkg");
     std::fs::create_dir_all(moved.parent().expect("a folder")).expect("a folder");
     std::fs::rename(&file, &moved).expect("moved");
-    let _ = app.update(Message::Bound(crate::bound::Event::Relinked(
-        "kaynak-1".into(),
-        Some(moved.clone()),
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Relinked("kaynak-1".into(), Some(moved.clone())),
     )));
     for layer in ["import-parsel", "import-nokta"] {
         assert_eq!(
@@ -609,13 +605,12 @@ fn a_moved_file_is_bound_again_and_a_package_is_said() {
     let moved = dir.join("tasindi.gpkg");
     std::fs::rename(&file, &moved).expect("moved");
     app.picker = Picker::File(moved.clone());
-    let task = app.update(Message::Bound(crate::bound::Event::Relink(Some(
-        "import-parsel".into(),
-    ))));
+    let task = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Relink(Some("import-parsel".into())),
+    )));
     drop(task);
-    let _ = app.update(Message::Bound(crate::bound::Event::Relinked(
-        "kaynak-1".into(),
-        Some(moved.clone()),
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Relinked("kaynak-1".into(), Some(moved.clone())),
     )));
     assert!(
         says(&app, "yeniden bağlandı"),
@@ -626,9 +621,8 @@ fn a_moved_file_is_bound_again_and_a_package_is_said() {
         app.bound_link("import-parsel").expect("bound").path,
         moved.display().to_string()
     );
-    let _ = app.update(Message::Bound(crate::bound::Event::Relinked(
-        "kaynak-1".into(),
-        Some(gpkg("kentos.gpkg")),
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Relinked("kaynak-1".into(), Some(gpkg("kentos.gpkg"))),
     )));
     assert!(
         says(&app, "son eşleştiği dosya değil"),
@@ -1157,9 +1151,9 @@ fn a_conflict_s_row_names_the_key_and_the_layer() {
     let mut settings = doc.settings().clone();
     settings.sources[0].key = Some("parsel_no".into());
     doc.set_settings(settings);
-    let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-        "import-parsel".into(),
-    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Write(Some("import-parsel".into())),
+    )));
     let titles = app.reconcile_titles();
     assert!(!titles.is_empty(), "the window with its conflicts");
     let layer = app

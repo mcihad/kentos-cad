@@ -207,9 +207,9 @@ fn props(app: &mut App, slots: &[u32]) {
         .set(slots.iter().map(|&s| kentos_domain::Slot(s)));
     let upper = docking::Slot::Docked(docking::Side::Right, 0);
     let _ = app.update(Message::Dock(docking::Event::Collapsed(upper, true)));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "general",
-    )));
+    ))));
 }
 
 /// A circle typed with a radius of 50.0005 m, a half at the three decimals
@@ -249,9 +249,9 @@ fn half_radius(app: &mut App) {
     // Öznitelikler with the circle's radius and diameter in view: the layers folded, Genel closed.
     let upper = docking::Slot::Docked(docking::Side::Right, 0);
     let _ = app.update(Message::Dock(docking::Event::Collapsed(upper, true)));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "general",
-    )));
+    ))));
 }
 
 /// Hızlı ölçü's ground (as `fixtures/interaction/v1/quick-dimension.kcad`,

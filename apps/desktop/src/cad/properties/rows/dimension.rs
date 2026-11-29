@@ -76,7 +76,11 @@ fn color_row(
             wide: false,
             chosen,
             enabled: true,
-            message: Message::Properties(Event::DimensionLineColor(slots.to_vec(), part, color)),
+            message: Message::Cad(crate::cad::Event::Properties(Event::DimensionLineColor(
+                slots.to_vec(),
+                part,
+                color,
+            ))),
         };
     let mut items = vec![
         pick(OBJECT_COLOR.to_owned(), None, c == Some(None), None),
@@ -125,7 +129,11 @@ fn weight_row(
         wide: false,
         chosen: w == Some(value),
         enabled: true,
-        message: Message::Properties(Event::DimensionLineWeight(slots.to_vec(), part, value)),
+        message: Message::Cad(crate::cad::Event::Properties(Event::DimensionLineWeight(
+            slots.to_vec(),
+            part,
+            value,
+        ))),
     };
     let mut items = vec![pick(None), Choice::Separator];
     items.extend(weights.into_iter().map(|x| pick(Some(x))));
@@ -204,7 +212,7 @@ fn select(text: &str, choices: impl IntoIterator<Item = (&'static str, bool, Eve
                 wide: false,
                 chosen,
                 enabled: true,
-                message: Message::Properties(event),
+                message: Message::Cad(crate::cad::Event::Properties(event)),
             })
             .collect(),
     }
@@ -382,10 +390,10 @@ fn kot_rows(
             wide: false,
             chosen,
             enabled: true,
-            message: Message::Properties(Event::DimensionEdit(
+            message: Message::Cad(crate::cad::Event::Properties(Event::DimensionEdit(
                 slots.to_vec(),
                 DimensionOp::Level(level),
-            )),
+            ))),
         }
     };
     let mut items = vec![pick(OWN.to_owned(), id == Some(None), None)];

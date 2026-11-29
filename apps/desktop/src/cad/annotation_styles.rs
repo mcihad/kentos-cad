@@ -179,7 +179,7 @@ const EXPORT: &str = "Dışa aktar…";
 const IMPORT: &str = "Al…";
 
 fn msg(event: Event) -> Message {
-    Message::AnnotationStyles(event)
+    Message::Cad(crate::cad::Event::AnnotationStyles(event))
 }
 
 /// A number field's text: empty for none, else as JavaScript writes it.

@@ -78,7 +78,7 @@ fn the_volume_is_the_shared_case_s() {
         &answer(&app),
         &output("Beşgen, köşelere oturan eğimli düzlem (en küçük kareler)"),
     );
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Stockpile(E::Base(Base::Lowest))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Stockpile(E::Base(Base::Lowest)))));
     same(
         &answer(&app),
         &output("Beşgen, en alçak köşe: yatay taban köşelerin en alçağında, yığın kazı"),
@@ -90,15 +90,15 @@ fn the_volume_is_the_shared_case_s() {
         .copied()
         .reduce(f64::min)
         .expect("corners");
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Stockpile(E::Base(
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Stockpile(E::Base(
         Base::Elevation,
-    ))));
+    )))));
     assert!(
         (app.cad.terrain_work.stockpile.elevation - (low * 100.0).round() / 100.0).abs() < 1e-12,
         "{}",
         app.cad.terrain_work.stockpile.elevation
     );
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Stockpile(E::Elevation(101.5))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Stockpile(E::Elevation(101.5)))));
     same(&answer(&app), &output("Beşgen, verilen kot 101,5"));
     let ell = app
         .document
@@ -106,8 +106,8 @@ fn the_volume_is_the_shared_case_s() {
         .and_then(|d| d.model.uid(ELL))
         .expect("the L")
         .to_string();
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Stockpile(E::Boundary(ell))));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Stockpile(E::Base(Base::Fit))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Stockpile(E::Boundary(ell)))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Stockpile(E::Base(Base::Fit)))));
     same(
         &answer(&app),
         &output("L (kapalı çoklu çizgi, iç bükey), eğimli düzlem"),
@@ -117,7 +117,7 @@ fn the_volume_is_the_shared_case_s() {
         revision,
         "nothing written"
     );
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Stockpile(E::Close)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Stockpile(E::Close))));
     assert_eq!(app.dialog, None);
 }
 
@@ -160,10 +160,10 @@ fn screens() {
             println!("{}", file.display());
         };
         shot(&mut app, "1-egimli-duzlem");
-        let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Stockpile(E::Base(
+        let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Stockpile(E::Base(
             Base::Elevation,
-        ))));
-        let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Stockpile(E::Elevation(101.5))));
+        )))));
+        let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Stockpile(E::Elevation(101.5)))));
         shot(&mut app, "2-kot");
     }
     let mut app = opened(Some(Module::Map));
@@ -188,9 +188,9 @@ fn the_triangulated_base_is_the_shared_case_s() {
     let mut app = opened(Some(Module::Map));
     app.selection.set([PENTAGON]);
     let _ = app.update(Message::Run("terrain.stockpile"));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Stockpile(E::Base(
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Stockpile(E::Base(
         Base::Triangulated,
-    ))));
+    )))));
     let got = answer(&app);
     let want = output("Beşgen, köşelerden üçgenlenmiş taban: üç üçgen, her biri kendi düzlemi");
     same(&got, &want);
@@ -215,7 +215,7 @@ fn the_triangulated_base_is_the_shared_case_s() {
         .and_then(|d| d.model.uid(ELL))
         .expect("the L")
         .to_string();
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Stockpile(E::Boundary(ell))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Stockpile(E::Boundary(ell)))));
     same(
         &answer(&app),
         &output("L (iç bükey), üçgenlenmiş taban: girintide üçgen yok"),
@@ -243,9 +243,9 @@ fn screens_triangulated() {
         let _ = app.update(Message::Run("view.zoomExtents"));
         app.selection.set([PENTAGON]);
         let _ = app.update(Message::Run("terrain.stockpile"));
-        let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Stockpile(E::Base(
+        let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Stockpile(E::Base(
             Base::Triangulated,
-        ))));
+        )))));
         let mut snapshot = Snapshot::new(size).expect("a renderer");
         let mut update = |app: &mut App, m: Message| {
             let _ = app.update(m);
@@ -263,7 +263,7 @@ fn screens_triangulated() {
             .and_then(|d| d.model.uid(ELL))
             .expect("the L")
             .to_string();
-        let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Stockpile(E::Boundary(ell))));
+        let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Stockpile(E::Boundary(ell)))));
         shot(&mut app, "2-l");
     }
 }

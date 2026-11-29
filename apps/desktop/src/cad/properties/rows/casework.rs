@@ -36,7 +36,11 @@ pub(super) fn section(doc: &Document, slot: Slot, locked: bool) -> Option<Sectio
         wide: false,
         chosen,
         enabled: !locked,
-        message: Message::Properties(Event::CaseworkValue(slot, field, value.into())),
+        message: Message::Cad(crate::cad::Event::Properties(Event::CaseworkValue(
+            slot,
+            field,
+            value.into(),
+        ))),
     };
     let select = |text: &str, items: Vec<Choice>| {
         Some(Editor::Select {
@@ -49,7 +53,9 @@ pub(super) fn section(doc: &Document, slot: Slot, locked: bool) -> Option<Sectio
     let action = |label: &'static str, name: &'static str, editable: bool| Choice::Action {
         label,
         icon: "casework",
-        message: (!editable || !locked).then_some(Message::Properties(Event::Casework(slot, name))),
+        message: (!editable || !locked).then_some(Message::Cad(crate::cad::Event::Properties(
+            Event::Casework(slot, name),
+        ))),
     };
     let form = match corners {
         0 => "Düz",

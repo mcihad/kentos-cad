@@ -19,9 +19,8 @@ impl App {
     /// Görünüşü MapLibre stili olarak kaydet…: the path asked, then written (the layer's, or the visible layers').
     pub(crate) fn maplibre_export_ask(&mut self, layer: Option<String>) -> Task<Message> {
         if let Picker::File(path) = &self.picker {
-            return Task::done(Message::Layer(Event::MaplibreExportTo(
-                layer,
-                Some(path.clone()),
+            return Task::done(Message::Cad(crate::cad::Event::Layer(
+                Event::MaplibreExportTo(layer, Some(path.clone())),
             )));
         }
         let name = match (&layer, &self.document) {
@@ -49,16 +48,20 @@ impl App {
                         p
                     })
             },
-            move |p| Message::Layer(Event::MaplibreExportTo(layer.clone(), p)),
+            move |p| {
+                Message::Cad(crate::cad::Event::Layer(Event::MaplibreExportTo(
+                    layer.clone(),
+                    p,
+                )))
+            },
         )
     }
 
     /// MapLibre stilinden görünüş al…: the file asked, then read (into the layer, or every layer it is for).
     pub(crate) fn maplibre_import_ask(&mut self, layer: Option<String>) -> Task<Message> {
         if let Picker::File(path) = &self.picker {
-            return Task::done(Message::Layer(Event::MaplibreImportFrom(
-                layer,
-                Some(path.clone()),
+            return Task::done(Message::Cad(crate::cad::Event::Layer(
+                Event::MaplibreImportFrom(layer, Some(path.clone())),
             )));
         }
         Task::perform(
@@ -70,7 +73,12 @@ impl App {
                     .await
                     .map(|f| f.path().to_path_buf())
             },
-            move |p| Message::Layer(Event::MaplibreImportFrom(layer.clone(), p)),
+            move |p| {
+                Message::Cad(crate::cad::Event::Layer(Event::MaplibreImportFrom(
+                    layer.clone(),
+                    p,
+                )))
+            },
         )
     }
 

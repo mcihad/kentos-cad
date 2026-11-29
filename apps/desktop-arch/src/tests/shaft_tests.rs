@@ -436,10 +436,10 @@ fn a_lift_shaft_s_vent_is_declared_once_for_the_shaft_in_oznitelikler() {
     assert_eq!(said, "Hayır");
     assert_eq!(note, "Kuyu bu katta 10.64 m²; bir katta beyan yeter.");
     let commit = |app: &mut App, text: &str| {
-        let _ = app.update(Message::Properties(Event::Commit(
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Commit(
             Field::Arch(slot, ArchField::ShaftVent),
             text.into(),
-        )));
+        ))));
     };
     let own = |app: &App| {
         let doc = &app.document.as_ref().expect("a drawing").model;
@@ -491,7 +491,9 @@ fn a_lift_shaft_s_vent_is_declared_once_for_the_shaft_in_oznitelikler() {
     three.sort();
     assert_eq!(uids, three);
     // Pressurised: the area stays, 62/4 holds.
-    let _ = app.update(Message::Properties(Event::ShaftPressurized(slot, true)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        Event::ShaftPressurized(slot, true),
+    )));
     let v = own(&app).expect("declared");
     assert!(v.pressurized && v.area == Some(0.2), "{v:?}");
     checked(&mut app);
@@ -502,7 +504,9 @@ fn a_lift_shaft_s_vent_is_declared_once_for_the_shaft_in_oznitelikler() {
         own(&app).map(|v| (v.area, v.pressurized)),
         Some((None, true))
     );
-    let _ = app.update(Message::Properties(Event::ShaftPressurized(slot, false)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        Event::ShaftPressurized(slot, false),
+    )));
     assert_eq!(own(&app), None);
     checked(&mut app);
     assert_eq!(row_62_4(&app), Some(O::MissingData));
@@ -550,7 +554,9 @@ fn a_protected_shaft_and_a_fire_stop_are_declared_in_oznitelikler() {
     let shaft = slot_of(&app, &service);
     app.selection.set(vec![shaft]);
     assert_eq!(row(&app, "Korunumlu").0, "Bilinmiyor");
-    let _ = app.update(Message::Properties(Event::Protected(shaft, Some(true))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        Event::Protected(shaft, Some(true)),
+    )));
     let (said, note) = row(&app, "Korunumlu");
     assert_eq!(
         (said.as_str(), note.as_str()),
@@ -607,7 +613,9 @@ fn a_protected_shaft_and_a_fire_stop_are_declared_in_oznitelikler() {
     let partition = slot_of(&app, &walls[4]);
     app.selection.set(vec![partition]);
     assert_eq!(row(&app, "Yangın kesici").0, "Bilinmiyor");
-    let _ = app.update(Message::Properties(Event::FireStop(partition, Some(true))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        Event::FireStop(partition, Some(true)),
+    )));
     assert_eq!(
         row(&app, "Yangın kesici"),
         (
@@ -630,7 +638,9 @@ fn a_protected_shaft_and_a_fire_stop_are_declared_in_oznitelikler() {
     checked(&mut app);
     assert!(ek3(&app, "Ek-3/B 10").is_empty());
     // Not declared again: the row says so, the facts carry nothing.
-    let _ = app.update(Message::Properties(Event::FireStop(partition, None)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        Event::FireStop(partition, None),
+    )));
     assert_eq!(row(&app, "Yangın kesici").0, "Bilinmiyor");
     let hol = slot_of(&app, &room(&app, "Hol", "k00"));
     app.selection.set(vec![hol]);
@@ -696,11 +706,15 @@ fn roles_screens() {
         };
         let shaft = slot_of(&app, &room(&app, "Tesisat şaftı", "k00"));
         app.selection.set(vec![shaft]);
-        let _ = app.update(Message::Properties(Event::Protected(shaft, Some(true))));
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+            Event::Protected(shaft, Some(true)),
+        )));
         shot(&mut app, "1-korunumlu-saft", None);
         let partition = slot_of(&app, &walls[4]);
         app.selection.set(vec![partition]);
-        let _ = app.update(Message::Properties(Event::FireStop(partition, Some(true))));
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+            Event::FireStop(partition, Some(true)),
+        )));
         declare(&mut app, &[&walls[4]], "E 30");
         shot(&mut app, "2-yangin-kesici", Some(3.0));
         app.selection.set(Vec::new());
@@ -771,10 +785,10 @@ fn vent_screens() {
         let mut snapshot = Snapshot::new(size).expect("a renderer");
         let _ = app.update(Message::Run("view.zoomExtents"));
         app.selection.set(vec![slot]);
-        let _ = app.update(Message::Properties(Event::Commit(
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Commit(
             Field::Arch(slot, ArchField::ShaftVent),
             "0.2".into(),
-        )));
+        ))));
         snapshot.settle(&mut app, App::view, &mut update);
         let file = out.join(format!("1-oznitelikler-{name}.png"));
         snapshot

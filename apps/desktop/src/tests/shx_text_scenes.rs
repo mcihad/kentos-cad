@@ -138,9 +138,9 @@ pub(crate) fn scenes() -> Vec<Scene> {
             drawing(app);
             fit(app, [-3.0, -68.0, 50.0, -48.0]);
             crate::tools_scenes::run(app, "style.dimensionStyles");
-            let _ = app.update(crate::app::Message::AnnotationStyles(crate::annotation_styles::Event::Choose(Some(
+            let _ = app.update(crate::app::Message::Cad(crate::cad::Event::AnnotationStyles(crate::annotation_styles::Event::Choose(Some(
                 SHX_DIM.into(),
-            ))));
+            )))));
         }),
         ("nokta-yuvarlak", |app| {
             drawing(app);

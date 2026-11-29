@@ -26,14 +26,14 @@ fn ranged() -> App {
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     app.selection.set([Slot(8)]);
     let _ = app.update(Message::Run("tool.grade"));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
         Target::Surface,
-    ))));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Above(0.15))));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Partial(true))));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::From(1.0))));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::To(2.0))));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Breaks(true))));
+    )))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Above(0.15)))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Partial(true)))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::From(1.0)))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::To(2.0)))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Breaks(true)))));
     app
 }
 
@@ -52,7 +52,7 @@ fn kot_farki_and_aralik_write_the_range_over_the_surface() {
     // The range is marked: the path from the first vertex to the second and its two ends.
     let (path, ends) = app.grade_marks();
     assert!(!path.is_empty() && ends.len() == 2, "{path:?} {ends:?}");
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Apply)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Apply))));
     assert_eq!(app.dialog, None);
     let doc = app.document.as_ref().expect("a drawing");
     let Some(kentos_commands::Entity::Polyline(p)) = doc.model.get(Slot(8)) else { panic!("a polyline") };
@@ -82,14 +82,14 @@ fn island() -> App {
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     app.selection.set([Slot(18)]);
     let _ = app.update(Message::Run("tool.grade"));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
         Target::Surface,
-    ))));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Above(0.15))));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Partial(true))));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Breaks(true))));
+    )))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Above(0.15)))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Partial(true)))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Breaks(true)))));
     let near = |x: f64, y: f64| Some(kentos_interaction::Vec2 { x: 500_000.0 + x + 0.01, y: 4_400_000.0 + y - 0.01 });
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Pick)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Pick))));
     assert!(app.grade_picked(near(85.0, 35.0)));
     assert_eq!(
         (app.cad.terrain_work.grade.ring, app.cad.terrain_work.grade.from),
@@ -121,7 +121,7 @@ fn the_range_lies_on_the_ring_its_first_click_is_nearest() {
     let (path, ends) = app.grade_marks();
     assert!(!path.is_empty() && ends.len() == 2, "{path:?} {ends:?}");
     assert!((ends[0].x - 500_085.0).abs() < 1e-9 && (ends[1].y - 4_400_065.0).abs() < 1e-9, "{ends:?}");
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Apply)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Apply))));
     assert_eq!(app.dialog, None);
     let doc = app.document.as_ref().expect("a drawing");
     let Some(kentos_commands::Entity::Polygon(p)) = doc.model.get(Slot(18)) else { panic!("an area") };

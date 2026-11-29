@@ -74,7 +74,7 @@ fn the_spikes_are_left_out_after_their_difference_and_taken_back() {
 }
 
 fn send(app: &mut App, e: W) {
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::SurfaceAnalysis(e)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::SurfaceAnalysis(e))));
 }
 
 fn read(app: &App) -> Read {

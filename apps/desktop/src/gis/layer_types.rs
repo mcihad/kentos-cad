@@ -254,7 +254,10 @@ impl App {
             menu.radio(
                 choice_label(*choice),
                 *choice == current,
-                Message::Layer(crate::layering::Event::Geometry(node.id.clone(), *choice)),
+                Message::Cad(crate::cad::Event::Layer(crate::layering::Event::Geometry(
+                    node.id.clone(),
+                    *choice,
+                ))),
             )
             .icon(glyph(choice.geometry()))
         })

@@ -129,8 +129,8 @@ fn written(app: &mut App) {
         .max_by(|a, b| a.x.total_cmp(&b.x))
         .expect("the grid's number");
     screen_click(app, east);
-    let _ = app.update(Message::TextField(crate::text_field::Event::Input("0.60".into())));
-    let _ = app.update(Message::TextField(crate::text_field::Event::Keep));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Input("0.60".into()))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Keep)));
     hover(app, [2.5, 2.6]);
 }
 
@@ -146,8 +146,8 @@ fn lengthened(app: &mut App) {
     length(app);
     let at = app.session.temporary_length().expect("the length's number");
     screen_click(app, at);
-    let _ = app.update(Message::TextField(crate::text_field::Event::Input("7".into())));
-    let _ = app.update(Message::TextField(crate::text_field::Event::Keep));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Input("7".into()))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Keep)));
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {
             min_x: E - 1.8,

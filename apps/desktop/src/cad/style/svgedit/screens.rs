@@ -46,7 +46,7 @@ fn ed(app: &mut App) -> &mut super::SvgEditor {
 }
 
 fn send(app: &mut App, e: Event) {
-    let _ = app.update(Message::SvgEdit(Box::new(e)));
+    let _ = app.update(Message::Cad(crate::cad::Event::SvgEdit(Box::new(e))));
 }
 
 /// Three shapes as the web's pictures have them: a rectangle, an ellipse and a hexagon.

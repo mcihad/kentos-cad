@@ -33,15 +33,15 @@ fn temporal() -> App {
 
 fn back(app: &mut App, active: bool, years: usize) {
     let view = (!active).then_some(0);
-    let _ = app.update(Message::Split(Event::Time {
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
         view,
         ask: TimeAsk::Own,
-    }));
+    })));
     for _ in 0..years {
-        let _ = app.update(Message::Split(Event::Time {
+        let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
             view,
             ask: TimeAsk::Step(-1),
-        }));
+        })));
     }
 }
 
@@ -142,7 +142,7 @@ fn the_link_follows_the_centre_or_the_centre_and_the_scale() {
         .viewport
         .camera
         .scale;
-    let _ = app.update(Message::Split(Event::Link(Link::Centre)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Link(Link::Centre))));
     app.viewport.camera.zoom_at(2.0, 100.0, 100.0);
     let _ = app.update(Message::DialogClosed);
     let (a, b) = (
@@ -152,14 +152,14 @@ fn the_link_follows_the_centre_or_the_centre_and_the_scale() {
     assert_eq!(b.center, a.center, "the centre followed");
     assert_eq!(b.scale, own_scale, "the scale stayed its own");
     assert_ne!(b.scale, a.scale);
-    let _ = app.update(Message::Split(Event::Link(Link::CentreScale)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Link(Link::CentreScale))));
     let (a, b) = (
         app.viewport.camera,
         app.cad.split.as_ref().expect("split").others[0].viewport.camera,
     );
     assert_eq!((b.center, b.scale, b.twist), (a.center, a.scale, a.twist));
     // Nothing: the other view stays where it is.
-    let _ = app.update(Message::Split(Event::Link(Link::Off)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Link(Link::Off))));
     let before = app.cad.split.as_ref().expect("split").others[0].viewport.camera;
     app.viewport.camera.zoom_at(1.5, 50.0, 50.0);
     let _ = app.update(Message::DialogClosed);
@@ -224,7 +224,7 @@ fn the_other_view_shows_the_history_read_only_with_what_changed_marked() {
     let (revision, labels) = (model_of(&app).revision(), model_of(&app).undo_labels());
     assert_eq!(labels, ["Sil", "Taşı"]);
     // Two steps back: the parcel is there, the line not yet moved: the parcel is removed since, the line changed.
-    let _ = app.update(Message::Split(Event::Source(0, Source::History(2))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(0, Source::History(2)))));
     let revision_view = app
         .cad.split
         .as_ref()
@@ -247,7 +247,7 @@ fn the_other_view_shows_the_history_read_only_with_what_changed_marked() {
     assert_eq!(model_of(&app).revision(), revision);
     assert_eq!(model_of(&app).undo_labels(), labels);
     // One step back: the parcel is there, the line already moved: only the parcel differs.
-    let _ = app.update(Message::Split(Event::Source(0, Source::History(1))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(0, Source::History(1)))));
     let c = app
         .cad.split
         .as_ref()
@@ -263,14 +263,14 @@ fn the_other_view_shows_the_history_read_only_with_what_changed_marked() {
     assert_eq!(app.cad.split.as_ref().expect("split").active_at == 1, left);
     assert!(app.viewport.other.is_none());
     // More steps than the history holds: said, the revision shown stays.
-    let _ = app.update(Message::Split(Event::Source(0, Source::History(9))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(0, Source::History(9)))));
     assert!(
         app.cad.split
             .as_ref()
             .is_some_and(|s| s.others[0].revision.is_some())
     );
     // The open drawing again.
-    let _ = app.update(Message::Split(Event::Source(0, Source::Drawing)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(0, Source::Drawing))));
     assert!(
         app.cad.split
             .as_ref()
@@ -399,7 +399,7 @@ fn a_file_and_a_downloaded_revision_are_shown_and_compared() {
         "a file's store holds all its objects (reloaded, not synced)"
     );
     // A revision downloaded to a file of the app's own.
-    let _ = app.update(Message::Split(Event::Source(0, Source::Drawing)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(0, Source::Drawing))));
     let temp = std::env::temp_dir().join(format!("kentos-ikinci-{}.kcad", std::process::id()));
     std::fs::copy(revisions("oznitelik.kcad"), &temp).expect("copies");
     app.revision_from_download("Revizyon 3", &temp);
@@ -433,7 +433,7 @@ fn a_file_and_a_downloaded_revision_are_shown_and_compared() {
         after.changed, before.changed,
         "that parcel was changed already (its layer)"
     );
-    let _ = app.update(Message::Split(Event::Source(0, Source::Drawing)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(0, Source::Drawing))));
 }
 
 /// UR2-042: the slider open on the temporal drawing, then a drawing with no time opened: the slider closes, its range

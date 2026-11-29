@@ -174,9 +174,11 @@ fn a_finding_is_marked_from_oznitelikler() {
             )
         );
     }
-    let _ = app.update(Message::Properties(crate::properties::Event::Commit(
-        crate::properties::Field::TopologyReason,
-        " Sınır bilerek ortak ".into(),
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        crate::properties::Event::Commit(
+            crate::properties::Field::TopologyReason,
+            " Sınır bilerek ortak ".into(),
+        ),
     )));
     assert_eq!(app.gis.topology.reason, "Sınır bilerek ortak");
     let chosen = app.gis.topology.selected.clone();

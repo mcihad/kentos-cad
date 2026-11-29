@@ -19,7 +19,7 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::TableExport(event)
+    Message::Cad(crate::cad::Event::TableExport(event))
 }
 
 impl App {

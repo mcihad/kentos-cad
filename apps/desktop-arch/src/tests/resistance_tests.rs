@@ -488,9 +488,8 @@ fn a_load_bearing_wall_is_read_by_ek_3_b_2() {
             .iter()
             .any(|r| r.label == "Taşıyıcı" && r.value == "Bilinmiyor")
     );
-    let _ = app.update(crate::app::Message::Properties(Event::LoadBearing(
-        wall,
-        Some(true),
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Properties(
+        Event::LoadBearing(wall, Some(true)),
     )));
     assert!(
         property_rows(&app)
@@ -526,20 +525,23 @@ fn a_load_bearing_wall_is_read_by_ek_3_b_2() {
         "{said:#?}"
     );
     assert!(said[0].1.contains("en az R 60"), "{said:#?}");
-    let _ = app.update(crate::app::Message::Properties(Event::Commit(
-        crate::properties::Field::Arch(wall, crate::properties::ArchField::FireRating),
-        "REI 60".into(),
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Properties(
+        Event::Commit(
+            crate::properties::Field::Arch(wall, crate::properties::ArchField::FireRating),
+            "REI 60".into(),
+        ),
     )));
     checked(&mut app);
     assert!(wall_said(&app).is_empty());
     // A partition: nothing asked of it.
-    let _ = app.update(crate::app::Message::Properties(Event::LoadBearing(
-        wall,
-        Some(false),
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Properties(
+        Event::LoadBearing(wall, Some(false)),
     )));
-    let _ = app.update(crate::app::Message::Properties(Event::Commit(
-        crate::properties::Field::Arch(wall, crate::properties::ArchField::FireRating),
-        String::new(),
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Properties(
+        Event::Commit(
+            crate::properties::Field::Arch(wall, crate::properties::ArchField::FireRating),
+            String::new(),
+        ),
     )));
     checked(&mut app);
     assert!(wall_said(&app).is_empty());
@@ -569,9 +571,8 @@ fn bearing_screens() {
         };
         let mut app = house("R 60");
         let wall = inner_wall(&mut app);
-        let _ = app.update(Message::Properties(crate::properties::Event::LoadBearing(
-            wall,
-            Some(true),
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+            crate::properties::Event::LoadBearing(wall, Some(true)),
         )));
         let _ = app.update(Message::ActiveLevel(Some("k00".into())));
         let _ = app.update(Message::LevelView(

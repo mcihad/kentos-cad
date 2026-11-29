@@ -188,7 +188,7 @@ pub enum Event {
 }
 
 fn msg(e: Event) -> Message {
-    Message::Xrefs(e)
+    Message::Cad(crate::cad::Event::Xrefs(e))
 }
 
 fn file_name(path: &Path) -> String {

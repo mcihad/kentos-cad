@@ -233,7 +233,7 @@ fn app_with_vertices() -> crate::app::App {
 }
 
 fn ev(app: &mut crate::app::App, e: super::Event) {
-    let _ = app.update(crate::app::Message::Vertices(e));
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Vertices(e)));
 }
 
 /// Topoloji on (docs/adr/0172 §6): a shared vertex typed in the table moves

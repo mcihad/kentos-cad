@@ -211,7 +211,7 @@ impl App {
         let action = |glyph: Icon, event: Event, about: Tip| {
             tip(
                 button(icon(glyph).size(13.0))
-                    .on_press(Message::History(event))
+                    .on_press(Message::Cad(crate::cad::Event::History(event)))
                     .padding(kentos_ui::theme::metrics::icon_small(13.0))
                     .style(kentos_ui::style::button::flat),
                 about,
@@ -231,7 +231,7 @@ impl App {
             .spacing(3)
             .align_y(Center),
         )
-        .on_press(Message::History(Event::Toggle(id)))
+        .on_press(Message::Cad(crate::cad::Event::History(Event::Toggle(id))))
         .padding([1, 6])
         .style(kentos_ui::style::button::flat);
         let buttons = row![

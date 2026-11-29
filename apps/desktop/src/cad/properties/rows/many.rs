@@ -147,7 +147,10 @@ pub(super) fn many_sections(
                 pick(
                     l.name.clone(),
                     shared && first == Some(l.id.as_str()),
-                    Message::Properties(Event::Levels(ids.clone(), l.id.clone())),
+                    Message::Cad(crate::cad::Event::Properties(Event::Levels(
+                        ids.clone(),
+                        l.id.clone(),
+                    ))),
                 )
             })
             .collect();

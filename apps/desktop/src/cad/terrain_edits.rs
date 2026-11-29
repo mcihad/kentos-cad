@@ -345,8 +345,8 @@ impl App {
                 .spacing(6)
                 .align_y(Center),
             )
-            .on_press(Message::TerrainWork(crate::terrain_work::Event::Terrains(
-                Event::EditTool(t),
+            .on_press(Message::Cad(crate::cad::Event::TerrainWork(
+                crate::terrain_work::Event::Terrains(Event::EditTool(t)),
             )))
             .padding(kentos_ui::theme::metrics::action())
             .style(style::button::secondary)
@@ -354,7 +354,9 @@ impl App {
         };
         let tools = row(EditTool::ALL.map(tool)).spacing(6).wrap();
         let height = kentos_ui::widget::text_field("yüzeyin kotu", z).on_input(|t| {
-            Message::TerrainWork(crate::terrain_work::Event::Terrains(Event::EditZ(t)))
+            Message::Cad(crate::cad::Event::TerrainWork(
+                crate::terrain_work::Event::Terrains(Event::EditZ(t)),
+            ))
         });
         // Yüzey yapıştır (docs/adr/3920): a saved surface other than this one, by its name.
         let kept = self
@@ -378,9 +380,9 @@ impl App {
                 .map(|k| kentos_ui::widget::select::Choice::new(k.name.clone())),
             chosen,
             move |i| {
-                Message::TerrainWork(crate::terrain_work::Event::Terrains(Event::PasteFrom(
-                    ids[i].clone(),
-                )))
+                Message::Cad(crate::cad::Event::TerrainWork(
+                    crate::terrain_work::Event::Terrains(Event::PasteFrom(ids[i].clone())),
+                ))
             },
         )
         .placeholder(if others.is_empty() {
@@ -396,10 +398,11 @@ impl App {
             .spacing(6)
             .align_y(Center),
         )
-        .on_press_maybe(
-            chosen
-                .map(|_| Message::TerrainWork(crate::terrain_work::Event::Terrains(Event::Paste))),
-        )
+        .on_press_maybe(chosen.map(|_| {
+            Message::Cad(crate::cad::Event::TerrainWork(
+                crate::terrain_work::Event::Terrains(Event::Paste),
+            ))
+        }))
         .padding(kentos_ui::theme::metrics::action())
         .style(style::button::secondary);
         let name_of = |id: &str| {
@@ -463,15 +466,15 @@ impl App {
             row![
                 words::ghost(
                     UNDO_EDIT,
-                    (!def.edits.is_empty()).then(|| Message::TerrainWork(
+                    (!def.edits.is_empty()).then(|| Message::Cad(crate::cad::Event::TerrainWork(
                         crate::terrain_work::Event::Terrains(Event::EditUndo)
-                    ))
+                    )))
                 ),
                 words::ghost(
                     CLEAR_EDITS,
-                    (!def.edits.is_empty()).then(|| Message::TerrainWork(
+                    (!def.edits.is_empty()).then(|| Message::Cad(crate::cad::Event::TerrainWork(
                         crate::terrain_work::Event::Terrains(Event::EditClear)
-                    ))
+                    )))
                 ),
             ]
             .spacing(8),

@@ -828,7 +828,9 @@ impl<'a> Player<'a> {
         if let Some(key) = &step.key {
             // Yazı's field over the drawing: Enter keeps what is typed (its text box's submit).
             if key == "Enter" && self.app.cad.text_field.is_some() {
-                return self.apply(Message::TextField(crate::text_field::Event::Keep));
+                return self.apply(Message::Cad(crate::cad::Event::TextField(
+                    crate::text_field::Event::Keep,
+                )));
             }
             // Backspace in it takes the chosen text away when it opened with one (Nokta's
             // Ad and Kod emptied, docs/adr/0152 §2), else the last character.
@@ -841,7 +843,9 @@ impl<'a> Player<'a> {
                 } else {
                     now.pop();
                 }
-                return self.apply(Message::TextField(crate::text_field::Event::Input(now)));
+                return self.apply(Message::Cad(crate::cad::Event::TextField(
+                    crate::text_field::Event::Input(now),
+                )));
             }
             return self.press(&chord_stroke(key, self.variant.layout)?);
         }
@@ -853,7 +857,9 @@ impl<'a> Player<'a> {
                 } else {
                     format!("{}{text}", open.text)
                 };
-                return self.apply(Message::TextField(crate::text_field::Event::Input(now)));
+                return self.apply(Message::Cad(crate::cad::Event::TextField(
+                    crate::text_field::Event::Input(now),
+                )));
             }
             for ch in text.chars() {
                 // A capital typed into the value field is Shift and the letter, as a keyboard
@@ -947,12 +953,14 @@ impl<'a> Player<'a> {
             if let Some(text) = &p.text {
                 let _ = self
                     .app
-                    .update(Message::Paragraph(P::Edit(Action::SelectAll)));
+                    .update(Message::Cad(crate::cad::Event::Paragraph(P::Edit(
+                        Action::SelectAll,
+                    ))));
                 let _ = self
                     .app
-                    .update(Message::Paragraph(P::Edit(Action::Edit(Edit::Paste(
-                        std::sync::Arc::new(text.clone()),
-                    )))));
+                    .update(Message::Cad(crate::cad::Event::Paragraph(P::Edit(
+                        Action::Edit(Edit::Paste(std::sync::Arc::new(text.clone()))),
+                    ))));
             }
             for (start, end, toggle) in &p.formats {
                 let toggle = match toggle {
@@ -967,18 +975,28 @@ impl<'a> Player<'a> {
                     },
                     other => Toggle::Color(other["color"].as_str().map(str::to_owned)),
                 };
-                let _ = self.app.update(Message::Paragraph(P::Select(
-                    *start as usize,
-                    *end as usize,
-                )));
-                let _ = self.app.update(Message::Paragraph(P::Format(toggle)));
+                let _ = self
+                    .app
+                    .update(Message::Cad(crate::cad::Event::Paragraph(P::Select(
+                        *start as usize,
+                        *end as usize,
+                    ))));
+                let _ = self
+                    .app
+                    .update(Message::Cad(crate::cad::Event::Paragraph(P::Format(
+                        toggle,
+                    ))));
             }
             match p.close.as_deref() {
                 Some("keep") => {
-                    let _ = self.app.update(Message::Paragraph(P::Keep));
+                    let _ = self
+                        .app
+                        .update(Message::Cad(crate::cad::Event::Paragraph(P::Keep)));
                 }
                 Some("drop") => {
-                    let _ = self.app.update(Message::Paragraph(P::Drop));
+                    let _ = self
+                        .app
+                        .update(Message::Cad(crate::cad::Event::Paragraph(P::Drop)));
                 }
                 _ => {}
             }

@@ -781,8 +781,8 @@ fn screens() {
                     "oturt-levha" => fit(&mut app, Event::Kind(Kind::Rubber)),
                     "oturt-levha-uygulandi" => {
                         fit(&mut app, Event::Apply);
-                        let _ = app.update(Message::Layer(crate::layering::Event::ZoomTo(
-                            "yerel".into(),
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                            crate::layering::Event::ZoomTo("yerel".into()),
                         )));
                     }
                     "oturt-levha-uyari" => {
@@ -821,8 +821,8 @@ fn screens() {
                         fit(&mut app, Event::Param(Param::ScaleY, "1.5".into()));
                         fit(&mut app, Event::Apply);
                         // The local layer stays far from the TUREF points: the view on it.
-                        let _ = app.update(Message::Layer(crate::layering::Event::ZoomTo(
-                            "yerel".into(),
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                            crate::layering::Event::ZoomTo("yerel".into()),
                         )));
                     }
                     _ => {}

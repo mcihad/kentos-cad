@@ -105,13 +105,11 @@ fn building() -> (App, Vec<kentos_domain::Slot>) {
 fn finished(app: &mut App, rooms: &[kentos_domain::Slot]) {
     for &room in rooms {
         app.selection.set(vec![room]);
-        let _ = app.update(Message::Properties(Properties::Commit(
-            Field::SpaceWall(room),
-            "Duvar kağıdı".into(),
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+            Properties::Commit(Field::SpaceWall(room), "Duvar kağıdı".into()),
         )));
-        let _ = app.update(Message::Properties(Properties::Commit(
-            Field::SpaceFloor(room),
-            "Seramik".into(),
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+            Properties::Commit(Field::SpaceFloor(room), "Seramik".into()),
         )));
     }
     app.selection.set(Vec::new());

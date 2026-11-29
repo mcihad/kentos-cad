@@ -81,9 +81,9 @@ pub(crate) fn select(app: &mut App, slots: &[Slot]) {
 /// İşlemler) folded to its header and the drawing's own rows (Genel) shut.
 pub(crate) fn panel_room(app: &mut App) {
     fold_upper_stack(app);
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "general",
-    )));
+    ))));
 }
 
 /// The dock's upper stack folded to its header: Öznitelikler has the height of the dock.

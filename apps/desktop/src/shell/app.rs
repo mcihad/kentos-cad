@@ -271,8 +271,6 @@ pub enum Message {
     RibbonTab(&'static str),
     /// The sheet mode's own (sheets.rs).
     Sheet(kentos_sheet_ui::Message),
-    /// The sheet templates' cloud library (sheet_library.rs).
-    SheetLibrary(crate::sheet_library::LibraryMsg),
     /// Where the user chose to write a sheet's export; none: they did not.
     SheetExportTo(kentos_sheet_ui::ExportKind, Option<PathBuf>),
     /// A choice in the ribbon's own panels: the current properties for new
@@ -286,19 +284,10 @@ pub enum Message {
     CommandHistoryShown,
     /// A tab of the bottom panel chosen: the panel opens on it.
     BottomTab(crate::bottom::BottomTab),
-    /// A table written as a file (docs/adr/0223 §2): what was written, or why not.
-    TableWritten(crate::table_write::Outcome),
     /// Model kalite kontrol formu's rows (docs/adr/8074), answered off the window: its table is placed, or why not.
     QualityFormRows(Result<Vec<Vec<String>>, String>),
-    /// The Arama tab (search/, docs/adr/0178).
-    Search(crate::search::Event),
-    /// A call's buttons in Komut geçmişi (history/, docs/adr/0284).
-    History(crate::history::Event),
-    CadInspection(crate::cad_inspection::Event),
     /// Kurtar's file, picked (docs/adr/1013).
     Recover(Option<std::path::PathBuf>),
-    /// Köşe tablosu in the Koordinat listesi tab (vertices/, docs/adr/0172).
-    Vertices(crate::vertices::Event),
     /// The bottom panel's top edge dragged: the open history's new height.
     BottomResized(f32),
     /// The bottom panel's top edge double-clicked: its first height again.
@@ -323,63 +312,25 @@ pub enum Message {
     /// The main window's device pixels per logical pixel, at opening and on another screen: the brand's sizes follow
     /// it (a secondary window's screen does not, windows/routing.rs).
     DeviceScale(f32),
-    /// The layer tree's rows and their menu (layering.rs).
-    Layer(crate::layering::Event),
-    /// The right button's menus over the drawing and the one-shot snap (drawing_menus.rs).
-    DrawingMenu(crate::drawing_menus::Event),
     /// A lock chip's × in the value field: the length's (true) or the direction's (locks.rs).
     DropLock(bool),
-    /// The text field over the drawing (text_field.rs).
-    TextField(crate::text_field::Event),
-    /// The paragraph editor over the drawing (paragraph_editor.rs, docs/adr/0182 §4).
-    Paragraph(crate::paragraph_editor::Event),
-    /// Öznitelikler: an edit or a section toggled (properties/).
-    Properties(crate::properties::Event),
-    /// Blok oluştur's window (blocks.rs).
-    Blocks(crate::blocks::Event),
-    /// Bloklar panel (blocks_panel.rs).
-    BlocksPanel(crate::blocks_panel::Event),
     Navigator(crate::navigator::Event),
-    BlockCard(crate::block_card::Event),
-    BlockParameterGroups(crate::block_parameter_groups::Event),
-    BlockTypeValues(crate::block_type_values::Event),
-    BlockSchedule(crate::block_schedule::Event),
-    /// Parametreler's window (parameters_window.rs, docs/adr/0338 §1).
-    Parameters(crate::parameters_window::Event),
-    /// Blok düzenleyici (block_editor.rs, docs/adr/0316 §1).
-    BlockEditor(crate::block_editor::Event),
     /// The open drawings' tabs (doc_tabs.rs, docs/adr/0351 §3).
     DocTabs(crate::doc_tabs::Event),
     /// An object's attachments: their windows, the viewer and the photos decoded (attachments.rs).
     Attachment(crate::attachments::Event),
-    /// Bilgi's card over the drawing (info_card.rs, docs/adr/0225 §5).
-    InfoCard(crate::info_card::Event),
-    /// Ölçü kutusu: Kopyala and × (measure_box.rs, docs/adr/9328).
-    MeasureBox(crate::measure_box::Event),
     /// Resim olarak kaydet from a window's picture (picture.rs, docs/adr/0937): where it goes is asked.
     SavePicture(kentos_ui::widget::picture::Saved),
     /// The picture written (its path and size), or why not; none when the file was not chosen.
     PictureWritten(Option<Result<(std::path::PathBuf, u32, u32), String>>),
     /// An event of 3B görünüm (scene3d_window.rs, plan/road.md Y12.3d).
     Scene3d(crate::scene3d_window::Event),
-    AnnotationStyles(crate::annotation_styles::Event),
-    TableStyleDefs(crate::table_style_window::Event),
-    Xrefs(crate::xrefs_window::Event),
-    XrefWatch(crate::xrefs_watch::Event),
     /// The card of a write the bonds refused (bond_notice.rs, docs/adr/0790 §2).
     BondNotice(crate::bond_notice::Event),
-    /// Seçilenleri dosyaya kaydet, Başka çizimden al and Dosyadan blok ekle (drawing_exchange.rs).
-    DrawingExchange(crate::drawing_exchange::Event),
-    /// Tabloyu güncelle's files (tables/update.rs).
-    TableUpdate(crate::tables::update::Event),
-    /// Selected CAD table to CSV, XLSX or ODS.
-    TableExport(crate::tables::export::Event),
     /// Genel bakış and Büyüteç over the drawing (navigation_cards.rs).
     Navigation(crate::navigation_cards::Event),
     /// The map services' credits and windows (services/app.rs, docs/adr/0208).
     Services(crate::services::app::Event),
-    /// Bağlı katmanlar (bound.rs, docs/adr/0503).
-    Bound(crate::bound::Event),
     /// Metin dosyası yerleştir's file: its name and bytes, or none (text_file.rs).
     TextFile(Option<(String, Vec<u8>)>),
     /// Resim ekle's file: its name, path and bytes, or none (cancelled).
@@ -388,16 +339,6 @@ pub enum Message {
     HoverCard(u64),
     /// The pointer rested on a snap past the tracking dwell (tracking.rs).
     TrackDwell(u64),
-    /// Katman stili (style/layer_style/).
-    LayerStyle(crate::style::layer_style::Event),
-    /// Stil yöneticisi (style/manager/).
-    StyleManager(Box<crate::style::manager::Event>),
-    /// Lejant (style/legend/).
-    Legend(crate::style::legend::Event),
-    /// Sembol tasarımcısı (style/designer/).
-    Designer(Box<crate::style::designer::Event>),
-    /// SVG çizim düzenleyicisi (style/svgedit/).
-    SvgEdit(Box<crate::style::svgedit::Event>),
     /// The Python console (python/, docs/adr/0132).
     Python(crate::python::Event),
     /// Asistan's events (assistant/, docs/adr/8056 §4).
@@ -444,8 +385,6 @@ pub enum Message {
     LayerSelected(String),
     /// An object by its persistent id selected and shown (the stale section's badge, docs/adr/8042 §5).
     SelectUid(String),
-    /// Süzgeç ▾ over the layer tree: a property turned over (docs/adr/0311 §4).
-    LayerProps(crate::layer_tree::Prop),
     /// Katman ara typed in; ↓ in it.
     LayerSearch(String),
     LayerSearchDown,
@@ -481,8 +420,6 @@ pub enum Message {
     Viewport(viewport::Event),
     /// The other view of a split drawing area (split_view.rs, docs/adr/0285 §3).
     OtherViewport(usize, viewport::Event),
-    /// A split area's own controls: a view's theme, the comparison's divider (split_view.rs, docs/adr/0523).
-    Split(crate::split_view::Event),
     /// The settings window: a value in its draft, a preset, Kaydet, the file actions.
     Settings(Edit),
     /// A drawing being opened in stages (opening.rs, docs/adr/0030).
@@ -514,30 +451,24 @@ pub enum Message {
     CycleTo(usize),
     /// The candidate the pointer rests on in that list: highlighted in the drawing.
     CycleHover(Option<kentos_domain::Slot>),
-    /// The Kenet cell's menu: a Karelaj spacing, the settings (snap_menu.rs, docs/adr/0163 §6).
-    Snap(crate::snap_menu::Event),
     /// The status bar's scale selector (screen_scale.rs, docs/adr/0165 §5).
     ScreenScale(crate::screen_scale::Event),
     /// A notice closed, by its ×, its time or Tümünü kapat (toasts.rs).
     ToastClosed(kentos_ui::widget::toast::Id),
     /// Nokta hesapla: a construction over the running command (point_calc.rs, docs/adr/0083).
     PointCalc(kentos_interaction::point_calc::CalcKind),
-    /// Harita sistemi chosen (map_crs.rs, docs/adr/0583 §3).
-    MapCrs(crate::map_crs::Choose),
     /// Harita sistemi's window closed (GIS-054).
     MapCrsClose,
     /// The NTv2 grids the project names, looked for in the device's library (grids.rs).
     GridsLooked(Vec<crate::grids::Looked>),
-    /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).
-    TerrainWork(crate::terrain_work::Event),
-    /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).
-    TemplateWork(crate::template_work::Event),
     /// A discipline's own messages (docs/adr/8054 §6), handled by its `state.rs`.
     /// A module's own message (docs/adr/9199 §3.4), handled by its parts.
     Module(crate::module_parts::ModuleEvent),
     /// A message of a window of the shell's own that is a `DialogWindow` (dialogs.rs).
     Dialog(crate::dialogs::DialogEvent),
     Gis(crate::gis::Event),
+    /// The CAD layer's messages (cad/state.rs, plan/bakim.md BK-31), as `Gis` carries the GIS layer's.
+    Cad(crate::cad::Event),
 }
 
 /// A finished save: which opened drawing, where, and the revision written.

@@ -11,7 +11,7 @@ use crate::app::{App, Dialog, Message};
 use crate::files_testing::{app_with_drawing, last_said};
 
 fn lg(app: &mut App, e: Event) {
-    let _ = app.update(Message::Legend(e));
+    let _ = app.update(Message::Cad(crate::cad::Event::Legend(e)));
 }
 
 fn window(app: &App) -> &super::LegendWindow {

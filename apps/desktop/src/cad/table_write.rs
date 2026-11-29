@@ -105,7 +105,9 @@ pub fn save(sheets: Vec<WorkbookSheet>, format: WorkbookFormat, name: String) ->
         Some(path) => {
             let sheets = sheets.clone();
             iced_runtime::task::blocking(move |mut out: mpsc::Sender<Message>| {
-                let answer = Message::TableWritten(write(sheets, format, &path));
+                let answer = Message::Cad(crate::cad::Event::TableWritten(write(
+                    sheets, format, &path,
+                )));
                 let _ = iced::futures::executor::block_on(iced::futures::SinkExt::send(
                     &mut out, answer,
                 ));

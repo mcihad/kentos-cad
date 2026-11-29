@@ -164,16 +164,19 @@ pub(crate) fn sections(app: &App, slot: Slot) -> Vec<Section> {
             let mut items = vec![Choice::Action {
                 label: "Aç",
                 icon: "externalOpen",
-                message: a
-                    .error
-                    .is_none()
-                    .then(|| Message::InfoCard(crate::info_card::Event::Action(slot, i))),
+                message: a.error.is_none().then(|| {
+                    Message::Cad(crate::cad::Event::InfoCard(
+                        crate::info_card::Event::Action(slot, i),
+                    ))
+                }),
             }];
             if let Some(target) = a.target.clone().filter(|t| !t.is_empty()) {
                 items.push(Choice::Action {
                     label: "Kopyala",
                     icon: "copy",
-                    message: Some(Message::InfoCard(crate::info_card::Event::Copy(target))),
+                    message: Some(Message::Cad(crate::cad::Event::InfoCard(
+                        crate::info_card::Event::Copy(target),
+                    ))),
                 });
             }
             rows.push(Row {

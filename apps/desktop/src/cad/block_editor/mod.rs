@@ -83,7 +83,7 @@ pub enum Event {
 }
 
 fn msg(e: Event) -> Message {
-    Message::BlockEditor(e)
+    Message::Cad(crate::cad::Event::BlockEditor(e))
 }
 
 /// The editor's drawing: the drawing's layers (and the block's own layer), blocks, styles and settings, the
@@ -508,7 +508,7 @@ mod tests {
         let _ = app.update(Message::Run("file.save"));
         assert!(app.cad.block_editor.is_some());
         handle(&mut app);
-        let _ = app.update(Message::BlockEditor(Event::Save));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(Event::Save)));
         assert!(app.cad.block_editor.is_none());
         // The block has the handle; the drawing is back with its own objects and its store sees the new piece.
         assert_eq!(pieces(&app), 5);
@@ -523,7 +523,7 @@ mod tests {
         // Vazgeç: nothing changes.
         editing(&mut app);
         handle(&mut app);
-        let _ = app.update(Message::BlockEditor(Event::Discard));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(Event::Discard)));
         assert!(app.cad.block_editor.is_none());
         assert_eq!(pieces(&app), 4);
     }
@@ -563,7 +563,7 @@ mod tests {
             .cloned()
             .collect();
         let camera = app.viewport.camera;
-        let _ = app.update(Message::BlockEditor(Event::Test));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(Event::Test)));
         assert!(app.cad.block_editor.as_ref().unwrap().test.is_some());
         assert_eq!(app.document.as_ref().unwrap().entity_count(), 1);
         assert!(!app.document.as_ref().unwrap().model.can_undo());
@@ -590,7 +590,7 @@ mod tests {
             !app.document.as_ref().unwrap().model.can_undo(),
             "setup cannot be undone"
         );
-        let _ = app.update(Message::BlockEditor(Event::Save));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(Event::Save)));
         assert!(
             app.cad.block_editor.as_ref().unwrap().test.is_some(),
             "test is never saved into the original"
@@ -605,7 +605,9 @@ mod tests {
         );
         let mut expected_camera = camera;
         expected_camera.set_size(640., 360.);
-        let _ = app.update(Message::BlockEditor(Event::BackToEditor));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(
+            Event::BackToEditor,
+        )));
         assert_eq!(app.document.as_ref().unwrap().model.to_snapshot_v2(), draft);
         assert_eq!(
             app.document
@@ -620,7 +622,7 @@ mod tests {
         assert_eq!(app.viewport.camera, expected_camera);
         assert_eq!(app.selection.ids(), &[draft_slot]);
         // Saving after return applies just the draft, in the original drawing's single Undo step.
-        let _ = app.update(Message::BlockEditor(Event::Save));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(Event::Save)));
         assert!(app.cad.block_editor.is_none());
         assert_eq!(pieces(&app), 5);
         let _ = app.update(Message::Run("edit.undo"));
@@ -644,24 +646,23 @@ mod tests {
         let (mut app, _) = App::boot(None);
         let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
         let original = app.document.as_ref().unwrap().model.to_snapshot_v2();
-        let _ = app.update(Message::BlockEditor(Event::Open(id)));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(Event::Open(
+            id,
+        ))));
         let draft = app.document.as_ref().unwrap().model.to_snapshot_v2();
         for _ in 0..2 {
-            let _ = app.update(Message::BlockEditor(Event::Test));
+            let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(Event::Test)));
             let model = &app.document.as_ref().unwrap().model;
             let slot = kentos_domain::Slot(model.entities().next().unwrap().base().id);
             let kentos_commands::Entity::Insert(i) = model.get(slot).unwrap() else {
                 panic!()
             };
             assert!(i.parameters.is_empty(), "each test starts at the defaults");
-            let _ = app.update(Message::Properties(Property::Commit(
-                Field::Parameter(slot, "Genişlik".into()),
-                "1050".into(),
+            let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+                Property::Commit(Field::Parameter(slot, "Genişlik".into()), "1050".into()),
             )));
-            let _ = app.update(Message::Properties(Property::Parameter(
-                slot,
-                "Görünüş".into(),
-                ParamValue::Text("Sade".into()),
+            let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+                Property::Parameter(slot, "Görünüş".into(), ParamValue::Text("Sade".into())),
             )));
             let model = &app.document.as_ref().unwrap().model;
             let kentos_commands::Entity::Insert(i) = model.get(slot).unwrap() else {
@@ -679,10 +680,12 @@ mod tests {
                     .to_snapshot_v2(),
                 original
             );
-            let _ = app.update(Message::BlockEditor(Event::BackToEditor));
+            let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(
+                Event::BackToEditor,
+            )));
             assert_eq!(app.document.as_ref().unwrap().model.to_snapshot_v2(), draft);
         }
-        let _ = app.update(Message::BlockEditor(Event::Discard));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(Event::Discard)));
         assert_eq!(
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
             original
@@ -703,7 +706,7 @@ mod tests {
         .unwrap();
         assert_eq!(result["status"], "completed");
         let draft = app.document.as_ref().unwrap().model.to_snapshot_v2();
-        let _ = app.update(Message::BlockEditor(Event::Test));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(Event::Test)));
         assert!(app.cad.block_editor.as_ref().unwrap().test.is_none());
         assert_eq!(app.document.as_ref().unwrap().model.to_snapshot_v2(), draft);
     }
@@ -717,7 +720,9 @@ impl App {
     ) -> Result<Option<Message>, String> {
         use crate::traces::Control;
         match control {
-            Control::Press("Kapat") => Ok(Some(Message::BlockEditor(Event::CloseReview))),
+            Control::Press("Kapat") => Ok(Some(Message::Cad(crate::cad::Event::BlockEditor(
+                Event::CloseReview,
+            )))),
             other => Err(format!("Blok etkisi penceresinde {other} yok")),
         }
     }

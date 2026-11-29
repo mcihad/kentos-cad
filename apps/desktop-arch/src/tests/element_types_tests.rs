@@ -99,8 +99,8 @@ fn typed() -> (App, Vec<Slot>, String) {
         width: Some(own),
         ..Default::default()
     }));
-    let task = app.update(Message::Properties(crate::properties::Event::Arch(
-        last, op,
+    let task = app.update(Message::Cad(crate::cad::Event::Properties(
+        crate::properties::Event::Arch(last, op),
     )));
     drive(&mut app, task);
     (app, cols, id)
@@ -237,19 +237,23 @@ fn screens() {
         let _ = app.update(Message::WindowResized(tall));
         let mut long = Snapshot::new(tall).expect("a renderer");
         app.selection.set([cols[3]]);
-        let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
-            "general",
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+            crate::properties::Event::Toggle("general"),
         )));
         shot(&mut app, &mut long, "1-oznitelikler-tipten");
         app.selection.set([cols[15]]);
         shot(&mut app, &mut long, "2-oznitelikler-ornekten");
         // Its Tip section in sight: the look and the values' origins folded.
         for id in ["geometry", "modelAppearance", "valueOrigin"] {
-            let _ = app.update(Message::Properties(crate::properties::Event::Toggle(id)));
+            let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+                crate::properties::Event::Toggle(id),
+            )));
         }
         shot(&mut app, &mut long, "2b-oznitelikler-tip-bolumu");
         for id in ["geometry", "modelAppearance", "valueOrigin"] {
-            let _ = app.update(Message::Properties(crate::properties::Event::Toggle(id)));
+            let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+                crate::properties::Event::Toggle(id),
+            )));
         }
         let _ = app.update(Message::WindowResized(size));
         // The window: the type's width typed, the plan said before Uygula.

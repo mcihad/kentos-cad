@@ -29,9 +29,9 @@ fn on_surface(slot: u32) -> App {
     let mut app = opened(&cases()["setup"]);
     app.selection.set([Slot(slot)]);
     let _ = app.update(Message::Run("tool.grade"));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
         Target::Surface,
-    ))));
+    )))));
     app
 }
 
@@ -46,7 +46,7 @@ fn yuzeyden_previews_and_writes_the_shared_case() {
     let mut app = on_surface(9);
     assert_eq!(app.dialog, Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)));
     assert_eq!(app.cad.terrain_work.grade.surface, "t-1", "the project's first surface");
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Breaks(true))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Breaks(true)))));
     let plan = app
         .cad.terrain_work
         .grade
@@ -57,7 +57,7 @@ fn yuzeyden_previews_and_writes_the_shared_case() {
     assert_eq!((plan.set, plan.outside, plan.inserted), (8, 0, 4));
     let step = case_step("Ara kırık noktalarıyla");
     let want = &step["expect"]["fields"]["9"];
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Apply)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Apply))));
     assert_eq!(app.dialog, None);
     let doc = app.document.as_ref().expect("a drawing");
     let Some(kentos_commands::Entity::Polygon(p)) = doc.model.get(Slot(9)) else {
@@ -98,7 +98,7 @@ fn without_break_points_only_the_heights_change() {
         .expect("a plan")
         .expect("planned");
     assert_eq!((plan.set, plan.inserted), (3, 0));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Apply)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Apply))));
     let doc = app.document.as_ref().expect("a drawing");
     let Some(kentos_commands::Entity::Polyline(p)) = doc.model.get(Slot(8)) else {
         panic!("a polyline")
@@ -119,9 +119,9 @@ fn no_surface_is_said() {
     let mut app = opened(&setup);
     app.selection.set([Slot(8)]);
     let _ = app.update(Message::Run("tool.grade"));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
         Target::Surface,
-    ))));
+    )))));
     assert!(app.cad.terrain_work.grade.surface.is_empty());
     assert!(app.cad.terrain_work.grade.draped.is_none());
 }
@@ -146,10 +146,10 @@ fn screens() {
         let _ = app.update(Message::Run("view.zoomExtents"));
         app.selection.set([Slot(9)]);
         let _ = app.update(Message::Run("tool.grade"));
-        let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
+        let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
             Target::Surface,
-        ))));
-        let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Breaks(true))));
+        )))));
+        let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Breaks(true)))));
         let mut snapshot = Snapshot::new(size).expect("a renderer");
         let mut update = |app: &mut App, m: Message| {
             let _ = app.update(m);

@@ -220,7 +220,9 @@ fn right_click_menu_and_quick_confirm_apply_the_typed_pair_once() {
             assert!(format!("{:?}", app.drawing_menu_items()).contains("Uygula: 10cm;20cm"));
             update(
                 &mut app,
-                Message::DrawingMenu(crate::drawing_menus::Event::Closed),
+                Message::Cad(crate::cad::Event::DrawingMenu(
+                    crate::drawing_menus::Event::Closed,
+                )),
             );
             update(&mut app, Message::Run("tool.confirm"));
         }

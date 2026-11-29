@@ -63,9 +63,9 @@ fn props(app: &mut App, slots: &[Slot]) {
     app.selection.set(slots.iter().copied());
     let upper = docking::Slot::Docked(docking::Side::Right, 0);
     let _ = app.update(Message::Dock(docking::Event::Collapsed(upper, true)));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "general",
-    )));
+    ))));
 }
 
 /// Okunur yap (4b): two texts upside down (centred, and on the baseline's

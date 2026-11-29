@@ -36,7 +36,7 @@ fn regional_app() -> App {
 }
 
 fn send(app: &mut App, e: P) {
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::RoadProject(e)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::RoadProject(e))));
 }
 
 /// A rebuild run as a job (docs/adr/2440), the panel looked at until it is over.

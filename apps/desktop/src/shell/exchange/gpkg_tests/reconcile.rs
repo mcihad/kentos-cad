@@ -72,9 +72,9 @@ fn a_write_over_a_changed_file_opens_the_reconcile_and_puts_both_sides_together(
     use kentos_commands::ReconcileSide;
     let (mut app, file) = reconcile_scene("gpkg-uzlas");
     let before = std::fs::read(&file).expect("read");
-    let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-        "import-parsel".into(),
-    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Write(Some("import-parsel".into())),
+    )));
     assert!(
         app.gis.reconcile.is_some(),
         "the refused write opens the window"
@@ -102,9 +102,9 @@ fn a_write_over_a_changed_file_opens_the_reconcile_and_puts_both_sides_together(
     );
     assert_ne!(std::fs::read(&file).expect("read"), before, "written");
     // The two match now: Kaynağa yaz has nothing to write.
-    let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-        "import-parsel".into(),
-    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Write(Some("import-parsel".into())),
+    )));
     assert!(
         says(&app, "yazılacak bir şey yok"),
         "{:?}",
@@ -155,9 +155,9 @@ fn reconcile_screens() {
                 .collect()
         };
         app.zoom_to_objects(&slots);
-        let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-            "import-parsel".into(),
-        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+            crate::bound::Event::Write(Some("import-parsel".into())),
+        )));
         picture(&mut app, "pencere");
         // One conflict to the table's side, the rest to the layer's.
         let first = app
@@ -269,9 +269,9 @@ fn a_reconcile_takes_the_files_other_layers_and_resolves_a_group_whole() {
     use kentos_commands::ReconcileSide;
     let (mut app, file) = komsu_scene("gpkg-komsu");
     let before = std::fs::read(&file).expect("read");
-    let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-        "import-komsu".into(),
-    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Write(Some("import-komsu".into())),
+    )));
     let w = app
         .gis
         .reconcile
@@ -315,9 +315,9 @@ fn a_reconcile_takes_the_files_other_layers_and_resolves_a_group_whole() {
     assert_ne!(std::fs::read(&file).expect("read"), before, "written");
     // Both tables went in one call: nothing is left to write for either layer.
     for layer in ["import-komsu", "import-bina"] {
-        let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-            layer.into(),
-        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+            crate::bound::Event::Write(Some(layer.into())),
+        )));
         assert!(
             says(&app, "yazılacak bir şey yok"),
             "{layer}: {:?}",
@@ -370,9 +370,9 @@ fn reconcile_group_screens() {
                 .collect()
         };
         app.zoom_to_objects(&slots);
-        let _ = app.update(Message::Bound(crate::bound::Event::Write(Some(
-            "import-komsu".into(),
-        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+            crate::bound::Event::Write(Some("import-komsu".into())),
+        )));
         picture(&mut app, "pencere");
         // One group to the table's side, the rest to the layer's.
         let member = app

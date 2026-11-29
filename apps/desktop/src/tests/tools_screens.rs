@@ -228,10 +228,10 @@ fn pointed_scenes() -> Vec<Pointed> {
         (
             "katman-tasindi",
             |app| {
-                let _ = app.update(Message::Layer(crate::layering::Event::Order(
+                let _ = app.update(Message::Cad(crate::cad::Event::Layer(crate::layering::Event::Order(
                     "parsel".into(),
                     crate::layer_order::Step::Out,
-                )));
+                ))));
             },
             |_, _| {},
         ),
@@ -464,7 +464,7 @@ fn mm_style_categories(app: &mut App) {
         Event::Expr(Field::Categories, "$alan".into()),
         Event::Classify,
     ] {
-        let _ = app.update(Message::LayerStyle(e));
+        let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(e)));
     }
 }
 
@@ -481,7 +481,7 @@ fn mm_style_classes(app: &mut App) {
         Event::Ramp("maviler"),
         Event::Graduate,
     ] {
-        let _ = app.update(Message::LayerStyle(e));
+        let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(e)));
     }
 }
 
@@ -497,7 +497,7 @@ fn mm_style_rules(app: &mut App) {
         Event::Expr(Field::Rule(vec![0]), "$alan > 1200000".into()),
         Event::AddElse,
     ] {
-        let _ = app.update(Message::LayerStyle(e));
+        let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(e)));
     }
 }
 
@@ -516,7 +516,7 @@ fn mm_style_drawn(app: &mut App) {
         Event::Graduate,
         Event::Done,
     ] {
-        let _ = app.update(Message::LayerStyle(e));
+        let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(e)));
     }
 }
 

@@ -29,10 +29,12 @@ fn chooser(
     text: String,
 ) -> Option<Editor> {
     let assign = |material: Option<String>| {
-        Message::Properties(Event::Material(MaterialsOperation::Assign {
-            material,
-            targets: vec![target.clone()],
-        }))
+        Message::Cad(crate::cad::Event::Properties(Event::Material(
+            MaterialsOperation::Assign {
+                material,
+                targets: vec![target.clone()],
+            },
+        )))
     };
     let mut items = vec![Choice::Pick {
         label: "Bağsız (metin malzeme)".into(),

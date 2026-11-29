@@ -43,7 +43,7 @@ fn cad_open_and_property_input() {
         // The actual properties cell: draft typing changes no geometry; Enter commits once, Escape cancels.
         app = booted(theme, true);
         app.selection.set([kentos_domain::Slot(11)]);
-        update(&mut app, Message::Properties(crate::properties::Event::Toggle("general")));
+        update(&mut app, Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle("general"))));
         snapshot = Snapshot::new(Size::new(1440.0, 900.0)).expect("renderer");
         snapshot.settle(&mut app, App::view, &mut update);
         let point = Point::new(1440.0-app.docks.size(kentos_ui::widget::docking::Side::Right)+250.0, 738.0);
@@ -530,7 +530,7 @@ fn right_click_menus() {
                     let local = Point::new(x as f32, y as f32);
                     let _ = app.update(Message::Viewport(crate::viewport::Event::RightPressed(local)));
                     let _ = app.update(Message::Viewport(crate::viewport::Event::RightClick(local)));
-                    let _ = app.update(Message::DrawingMenu(crate::drawing_menus::Event::Grip(GripAction::Stretch)));
+                    let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(crate::drawing_menus::Event::Grip(GripAction::Stretch))));
                     at = Point::new(area.x + local.x + 90.0, area.y + local.y - 50.0);
                     snapshot.input(&mut app, App::view, &mut update, Input::Move(at));
                 }

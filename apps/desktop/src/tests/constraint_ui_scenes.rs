@@ -88,11 +88,11 @@ fn conflict(app: &mut App) {
         other => panic!("not written: {other:?}"),
     }
     let _ = app.update(Message::Run("constraint.parameters"));
-    let _ = app.update(Message::Parameters(Parameters::Expression(
+    let _ = app.update(Message::Cad(crate::cad::Event::Parameters(Parameters::Expression(
         "kosegen".into(),
         "6".into(),
-    )));
-    let _ = app.update(Message::Parameters(Parameters::Apply("kosegen".into())));
+    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Parameters(Parameters::Apply("kosegen".into()))));
 }
 
 pub(crate) fn scenes() -> Vec<Scene> {

@@ -67,7 +67,10 @@ fn device(login: &str, name: &str) -> App {
     app.cloud.client = Some(client);
     app.cloud.me = Some(me);
     app.cloud.link = Link::Online;
-    step(&mut app, Message::SheetLibrary(LibraryMsg::Tick));
+    step(
+        &mut app,
+        Message::Cad(crate::cad::Event::SheetLibrary(LibraryMsg::Tick)),
+    );
     assert!(
         app.cad.sheet_library.cursor.is_some(),
         "the library started"
@@ -593,7 +596,10 @@ fn without_the_server_the_library_waits_and_says_so() {
         .as_ref()
         .map(|m| m.user.id.clone())
         .expect("an account");
-    step(&mut app, Message::SheetLibrary(LibraryMsg::Tick));
+    step(
+        &mut app,
+        Message::Cad(crate::cad::Event::SheetLibrary(LibraryMsg::Tick)),
+    );
     assert_eq!(
         app.cad.sheet_library.status,
         kentos_sheet_ui::SyncStatus::Offline
@@ -613,7 +619,10 @@ fn without_the_server_the_library_waits_and_says_so() {
     assert_eq!(seen.line(), kentos_sheet_ui::library::texts::OFFLINE);
     // Signed out here: nothing more is asked, and the copies of the account are hidden.
     app.cloud.me = None;
-    step(&mut app, Message::SheetLibrary(LibraryMsg::Tick));
+    step(
+        &mut app,
+        Message::Cad(crate::cad::Event::SheetLibrary(LibraryMsg::Tick)),
+    );
     assert!(!app.cad.sheet_library.wants_ticks());
     assert_eq!(app.sheets.library().viewer, None);
     assert_eq!(

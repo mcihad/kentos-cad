@@ -762,8 +762,8 @@ mod tests {
     #[test]
     fn the_window_writes_a_description_through_the_command() {
         let mut app = app();
-        let _ = app.update(Message::Layer(crate::layering::Event::Dataset(
-            "parsel".into(),
+        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+            crate::layering::Event::Dataset("parsel".into()),
         )));
         assert_eq!(
             app.dialog,
@@ -812,8 +812,8 @@ mod tests {
     #[test]
     fn a_derived_layer_says_it_is_stale() {
         let mut app = app();
-        let _ = app.update(Message::Layer(crate::layering::Event::Dataset(
-            "ikinci".into(),
+        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+            crate::layering::Event::Dataset("ikinci".into()),
         )));
         let w = app.gis.dataset_info.as_ref().expect("open");
         let d = w.described.as_ref().expect("described");
@@ -867,8 +867,8 @@ mod tests {
                             .expect("an input"),
                         );
                     }
-                    let _ = app.update(Message::Layer(crate::layering::Event::Dataset(
-                        layer.into(),
+                    let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                        crate::layering::Event::Dataset(layer.into()),
                     )));
                     ev(&mut app, Event::Tab(tab));
                     let mut snapshot = Snapshot::new(Size::new(width, height)).expect("a renderer");

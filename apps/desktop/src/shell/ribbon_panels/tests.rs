@@ -156,8 +156,8 @@ fn the_layer_field_lists_the_tree_under_its_groups_with_counts_and_locks() {
         ["# Kadastro", "Parsel 1 etkin", "Bina 3 kilitli", "Çizim 9"]
     );
     // A choice makes the layer the active one, as the tree's double click.
-    let _ = app.update(Message::Layer(crate::layering::Event::Activate(
-        "cizim".to_owned(),
+    let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+        crate::layering::Event::Activate("cizim".to_owned()),
     )));
     let doc = app.document.as_ref().expect("a drawing");
     assert_eq!(doc.model.layers().active(), "cizim");

@@ -179,7 +179,9 @@ pub enum Event {
 }
 
 fn msg(e: Event) -> Message {
-    Message::BlocksPanel(crate::blocks_panel::Event::Library(e))
+    Message::Cad(crate::cad::Event::BlocksPanel(
+        crate::blocks_panel::Event::Library(e),
+    ))
 }
 
 /// Whether `path` is a drawing a library offers: DWG, DXF or KCAD.

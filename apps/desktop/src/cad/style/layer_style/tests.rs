@@ -13,7 +13,7 @@ use crate::app::{App, Dialog, Message};
 use crate::files_testing::{app_with_drawing, last_said};
 
 fn ls(app: &mut App, e: Event) {
-    let _ = app.update(Message::LayerStyle(e));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(e)));
 }
 
 fn renderer_of(app: &App, id: &str) -> Option<Value> {

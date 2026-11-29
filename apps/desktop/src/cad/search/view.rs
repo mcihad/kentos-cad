@@ -21,7 +21,7 @@ use crate::exchange::words;
 use crate::icons::from_web;
 
 fn msg(e: Event) -> Message {
-    Message::Search(e)
+    Message::Cad(crate::cad::Event::Search(e))
 }
 
 /// What the bar's second line needs in one row, logical pixels at the

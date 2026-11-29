@@ -272,8 +272,12 @@ impl App {
                             label: &str,
                             checked: bool,
                             prop: Prop| {
-                    m.check(label.to_owned(), checked, Message::LayerProps(prop))
-                        .stay()
+                    m.check(
+                        label.to_owned(),
+                        checked,
+                        Message::Cad(crate::cad::Event::LayerProps(prop)),
+                    )
+                    .stay()
                 };
                 let m = kentos_ui::widget::Menu::new().header("Katmanları süz");
                 let m = item(m, "Görünenler", p.shown, Prop::Shown);
@@ -285,7 +289,7 @@ impl App {
                 m.separator()
                     .item(
                         "Süzgeci temizle",
-                        on.then_some(Message::LayerProps(Prop::Clear)),
+                        on.then_some(Message::Cad(crate::cad::Event::LayerProps(Prop::Clear))),
                     )
                     .icon(crate::icons::from_web(Some("layerFilterClear")))
             },
@@ -612,7 +616,7 @@ mod tests {
         assert!(!layers(&app).get("parsel").expect("parsel").visible);
         key(&mut app, Named::F2);
         assert_eq!(app.renaming, Some(("parsel".into(), "Parsel".into())));
-        let _ = app.update(Message::Layer(Event::RenameCancel));
+        let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::RenameCancel)));
         // Enter on a group opens or closes it.
         key(&mut app, Named::Home);
         key(&mut app, Named::Enter);

@@ -1393,7 +1393,9 @@ fn katman_stili_lists_the_thematic_renderers_in_a_gis() {
         Kind::Rules,
     ];
     let open = |app: &mut App| {
-        let _ = app.update(Message::LayerStyle(Ls::Open(Some("parsel".into()))));
+        let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Ls::Open(Some(
+            "parsel".into(),
+        )))));
         app.cad
             .styles
             .layer_style
@@ -1410,14 +1412,16 @@ fn katman_stili_lists_the_thematic_renderers_in_a_gis() {
             } else {
                 assert_eq!(kinds, classic, "{program:?}");
                 // A thematic kind is not taken here.
-                let _ = app.update(Message::LayerStyle(Ls::Kind(Kind::Heatmap)));
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Ls::Kind(
+                    Kind::Heatmap,
+                ))));
                 assert_eq!(
                     app.cad.styles.layer_style.as_ref().map(|w| w.kind),
                     Some(Kind::Simple)
                 );
                 // Arrows step through the listed ones: Kurallar is the last.
                 for _ in 0..8 {
-                    let _ = app.update(Message::LayerStyle(Ls::Step(true)));
+                    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Ls::Step(true))));
                 }
                 assert_eq!(
                     app.cad.styles.layer_style.as_ref().map(|w| w.kind),
@@ -1429,8 +1433,10 @@ fn katman_stili_lists_the_thematic_renderers_in_a_gis() {
     // A layer drawn with Ters alan in kentos-cad keeps it in KentOS Mimari, listed after the classic ones.
     with(drawn, None, |app| {
         let _ = open(app);
-        let _ = app.update(Message::LayerStyle(Ls::Kind(Kind::Inverted)));
-        let _ = app.update(Message::LayerStyle(Ls::Done));
+        let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Ls::Kind(
+            Kind::Inverted,
+        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Ls::Done)));
         assert!(app.cad.styles.layer_style.is_none(), "{}", last_said(app));
         app.program = MIMARI;
         let _ = app.update(Message::Swallowed);
@@ -1652,7 +1658,9 @@ fn pictures_of_the_options() {
             // The road (object 1) selected: a click in KentOS GIS takes the active layer's objects alone.
             app.selection.set([kentos_domain::Slot(1)]);
             // Genel closed: Geometri's rows in view.
-            let general = Message::Properties(crate::properties::Event::Toggle("general"));
+            let general = Message::Cad(crate::cad::Event::Properties(
+                crate::properties::Event::Toggle("general"),
+            ));
             let _ = app.update(general.clone());
             shoot_after(
                 &mut app,
@@ -1669,7 +1677,9 @@ fn pictures_of_the_options() {
                 middle,
             )));
             shoot_after(&mut app, &format!("ayrim2-{word}-tutamac"), |_, _| {});
-            let _ = app.update(Message::DrawingMenu(crate::drawing_menus::Event::Closed));
+            let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(
+                crate::drawing_menus::Event::Closed,
+            )));
             // The parcel (object 2).
             app.selection.set([kentos_domain::Slot(2)]);
             shoot_after(
@@ -1713,8 +1723,8 @@ fn pictures_of_the_options() {
         // Katman stili's list: the classic renderers in KentOS Mimari, the thematic ones too in KentOS Harita and GIS.
         for (program, word) in [(MIMARI, "mimari"), (HARITA, "harita"), (GIS, "gis")] {
             let mut app = ground(program, theme);
-            let _ = app.update(Message::LayerStyle(crate::style::layer_style::Event::Open(
-                Some("parsel".into()),
+            let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                crate::style::layer_style::Event::Open(Some("parsel".into())),
             )));
             shoot_after(
                 &mut app,

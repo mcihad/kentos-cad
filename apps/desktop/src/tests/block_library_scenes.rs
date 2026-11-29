@@ -33,7 +33,7 @@ fn root() -> PathBuf {
 }
 
 fn library(app: &mut App, e: Event) {
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Library(e)));
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Library(e))));
 }
 
 /// A drawing of the library opened in Kitaplık, read here rather than off the thread, in `unit` when given.
@@ -78,7 +78,7 @@ fn bedroom(app: &mut App, unit: &str, blocks: Option<Value>) {
         24.0,
     );
     run(app, "block.panel");
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Source(true)));
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Source(true))));
     app.cad.blocks_panel.library = blocks_library::Library::default();
     library(app, Event::RootChosen(Some(root())));
 }
@@ -135,7 +135,7 @@ fn kentos_bed(app: &App) -> kentos_commands::BlockId {
 /// KentOS's single bed with Genç 120 × 200 chosen before the click: 1.20 × 2.00 m beside the cursor.
 fn variant(app: &mut App) {
     bedroom(app, "m", Some(kentos_blocks()));
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Source(false)));
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Source(false))));
     app.memory.block_insert = Some(kentos_bed(app));
     run(app, "tool.blockInsert");
     typed(app, "V");
@@ -147,7 +147,7 @@ fn variant(app: &mut App) {
 /// The same bed in a millimetre plan: its real size in millimetres.
 fn in_millimetres(app: &mut App) {
     bedroom(app, "mm", Some(kentos_blocks()));
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Source(false)));
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Source(false))));
     app.memory.block_insert = Some(kentos_bed(app));
     run(app, "tool.blockInsert");
     set(app, "turn", "180");
@@ -248,7 +248,7 @@ mod tests {
         // Dosyadan blok ekle with it: refused, and opened in Kitaplık where its unit is chosen.
         let mut app = app_with_drawing();
         bedroom(&mut app, "m", None);
-        let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Source(false)));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Source(false))));
         let _ = app.insert_file_block(&path);
         assert!(app.cad.blocks_panel.library_shown);
         assert_eq!(app.cad.blocks_panel.library.open.as_deref(), Some(path.as_path()));

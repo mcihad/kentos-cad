@@ -90,7 +90,7 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::BlockSchedule(event)
+    Message::Cad(crate::cad::Event::BlockSchedule(event))
 }
 
 /// A cell as the window shows it: a multiline value on one line, its lines by “ / ” (copied and saved as it is).

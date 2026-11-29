@@ -589,7 +589,9 @@ mod tests {
         app.show_document(drawing(1));
         let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
         assert!(app.dialog.is_none());
-        let _ = app.update(Message::Blocks(crate::blocks::Event::Create));
+        let _ = app.update(Message::Cad(crate::cad::Event::Blocks(
+            crate::blocks::Event::Create,
+        )));
         assert_eq!(
             app.document.as_ref().unwrap().model.to_snapshot_v2(),
             before

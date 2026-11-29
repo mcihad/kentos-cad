@@ -348,7 +348,10 @@ impl App {
                     menu = menu.separator();
                 }
                 menu = menu
-                    .item(action.label(), Message::DrawingMenu(Event::Grip(action)))
+                    .item(
+                        action.label(),
+                        Message::Cad(crate::cad::Event::DrawingMenu(Event::Grip(action))),
+                    )
                     .icon(crate::icons::from_web(Some(action.icon())));
             }
             menu = menu.separator();
@@ -504,9 +507,11 @@ impl App {
                 };
                 menu.item(
                     a.name.clone(),
-                    a.error
-                        .is_none()
-                        .then(|| Message::InfoCard(crate::info_card::Event::Action(slot, i))),
+                    a.error.is_none().then(|| {
+                        Message::Cad(crate::cad::Event::InfoCard(
+                            crate::info_card::Event::Action(slot, i),
+                        ))
+                    }),
                 )
                 .icon(crate::icons::from_web(Some(glyph)))
                 .detail(detail)
@@ -693,7 +698,7 @@ impl App {
                 menu.check(
                     snap_label(kind),
                     current == Some(kind),
-                    Message::DrawingMenu(Event::SnapOnce(Some(kind))),
+                    Message::Cad(crate::cad::Event::DrawingMenu(Event::SnapOnce(Some(kind)))),
                 )
                 .icon(snap_icon(kind))
             })
@@ -921,7 +926,7 @@ mod tests {
         view(&mut app, viewport::Event::RightPressed(at));
         view(&mut app, viewport::Event::RightClick(at));
         assert_eq!(app.cad.drawing_menu.map(|m| m.kind), Some(Kind::Idle));
-        let _ = app.update(Message::DrawingMenu(Event::Closed));
+        let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Closed)));
         assert!(app.cad.drawing_menu.is_none());
         // A command running: its menu, the command goes on (docs/adr/0622 §6).
         let _ = app.update(Message::Run("tool.line"));
@@ -934,7 +939,7 @@ mod tests {
             menu.contains("Onayla / bitir") && menu.contains("İptal"),
             "{menu}"
         );
-        let _ = app.update(Message::DrawingMenu(Event::Closed));
+        let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Closed)));
         // The time-sensitive right click, chosen: a quick click is Enter.
         let _ = app
             .settings
@@ -1015,7 +1020,7 @@ mod tests {
             view(app, viewport::Event::RightPressed(at));
             view(app, viewport::Event::RightClick(at));
             let text = format!("{:?}", app.drawing_menu_items());
-            let _ = app.update(Message::DrawingMenu(Event::Closed));
+            let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Closed)));
             text
         }
 
@@ -1083,7 +1088,7 @@ mod tests {
         let menu = format!("{:?}", app.drawing_menu_items());
         assert!(menu.contains("Son yarıçap: 1.000 m"), "{menu}");
         assert_eq!(app.document.as_ref().unwrap().model.revision(), revision);
-        let _ = app.update(Message::DrawingMenu(Event::Closed));
+        let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Closed)));
         let _ = app.update(Message::Run("tool.confirm"));
         assert_ne!(
             app.document.as_ref().unwrap().model.get(parcel),
@@ -1135,7 +1140,9 @@ mod tests {
             // Esnet from the grip's menu: the grip turns hot and follows the pointer.
             view(&mut app, viewport::Event::RightPressed(on_grip));
             view(&mut app, viewport::Event::RightClick(on_grip));
-            let _ = app.update(Message::DrawingMenu(Event::Grip(GripAction::Stretch)));
+            let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Grip(
+                GripAction::Stretch,
+            ))));
             assert!(app.session.grip_active(), "the grip is hot");
             let elsewhere = Point::new(on_grip.x + 60.0, on_grip.y + 40.0);
             view(&mut app, viewport::Event::Moved(elsewhere));
@@ -1156,7 +1163,7 @@ mod tests {
             let menu = format!("{:?}", app.drawing_menu_items());
             assert!(menu.contains("Bırak") && !menu.contains("Onayla"), "{menu}");
             // Bırak: the grip goes back, nothing written.
-            let _ = app.update(Message::DrawingMenu(Event::Closed));
+            let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Closed)));
             let _ = app.update(Message::Run("tool.cancel"));
             assert!(!app.session.grip_active());
             assert_eq!(corner(&app), before);
@@ -1192,7 +1199,9 @@ mod tests {
         let open = app.cad.drawing_menu.expect("a menu");
         assert_eq!(open.kind, Kind::Idle);
         assert_eq!(open.grip.map(|g| g.header()).as_deref(), Some("Köşe 1"));
-        let _ = app.update(Message::DrawingMenu(Event::Grip(GripAction::RemoveVertex)));
+        let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Grip(
+            GripAction::RemoveVertex,
+        ))));
         assert!(app.cad.drawing_menu.is_none());
         assert_eq!(corners(&app), before - 1);
         assert_eq!(crate::files_testing::last_said(&app), "Köşe sil: tamam.");
@@ -1247,7 +1256,9 @@ mod tests {
             ]
         );
         let (x0, y0, n) = first(&app);
-        let _ = app.update(Message::DrawingMenu(Event::Grip(GripAction::Move)));
+        let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Grip(
+            GripAction::Move,
+        ))));
         assert_eq!(app.session.tool_id(), "move");
         let to = Vec2::new(corner.x + 2.0, corner.y - 1.0);
         app.with_tool(|s, cx| s.accept_point(to, cx));
@@ -1266,7 +1277,9 @@ mod tests {
         let at = Point::new(x as f32, y as f32);
         view(&mut app, viewport::Event::RightPressed(at));
         view(&mut app, viewport::Event::RightClick(at));
-        let _ = app.update(Message::DrawingMenu(Event::Grip(GripAction::Stretch)));
+        let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Grip(
+            GripAction::Stretch,
+        ))));
         let to = Vec2::new(corner.x - 3.0, corner.y);
         app.with_tool(|s, cx| s.accept_point(to, cx));
         assert_eq!(first(&app), (corner.x - 3.0, corner.y, n));
@@ -1279,13 +1292,13 @@ mod tests {
         view(&mut app, viewport::Event::RightPressed(at));
         view(&mut app, viewport::Event::RightHeld(at));
         assert_eq!(app.cad.drawing_menu.map(|m| m.kind), Some(Kind::Idle));
-        let _ = app.update(Message::DrawingMenu(Event::Closed));
+        let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Closed)));
         let _ = app.update(Message::Run("tool.line"));
         view(&mut app, viewport::Event::RightPressed(at));
         view(&mut app, viewport::Event::RightHeld(at));
         assert_eq!(app.cad.drawing_menu.map(|m| m.kind), Some(Kind::Command));
         assert!(app.session.is_running(), "held, it is no Enter");
-        let _ = app.update(Message::DrawingMenu(Event::Closed));
+        let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Closed)));
         app.modifiers = iced::keyboard::Modifiers::SHIFT;
         view(&mut app, viewport::Event::RightPressed(at));
         assert_eq!(app.cad.drawing_menu.map(|m| m.kind), Some(Kind::Snap));
@@ -1295,15 +1308,15 @@ mod tests {
     fn a_one_shot_snap_lasts_for_the_next_press_of_its_command() {
         let mut app = app_with_drawing();
         let _ = app.update(Message::Run("tool.line"));
-        let _ = app.update(Message::DrawingMenu(Event::SnapOnce(Some(
-            SnapKind::Midpoint,
-        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(
+            Event::SnapOnce(Some(SnapKind::Midpoint)),
+        )));
         assert_eq!(app.snap_once(), Some(SnapKind::Midpoint));
         view(&mut app, viewport::Event::Pressed(Point::new(300.0, 200.0)));
         assert_eq!(app.snap_once(), None, "a left press drops it");
-        let _ = app.update(Message::DrawingMenu(Event::SnapOnce(Some(
-            SnapKind::Center,
-        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(
+            Event::SnapOnce(Some(SnapKind::Center)),
+        )));
         let _ = app.update(Message::Run("tool.circle"));
         assert_eq!(app.snap_once(), None, "another command drops it");
     }
@@ -1426,9 +1439,9 @@ fn screens() {
                     }
                     _ => {
                         let _ = app.update(Message::Run("tool.line"));
-                        let _ = app.update(Message::DrawingMenu(Event::SnapOnce(Some(
-                            SnapKind::Intersection,
-                        ))));
+                        let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(
+                            Event::SnapOnce(Some(SnapKind::Intersection)),
+                        )));
                     }
                 }
                 snapshot.settle(&mut app, App::view, &mut update);

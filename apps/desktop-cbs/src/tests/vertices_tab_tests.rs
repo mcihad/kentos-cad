@@ -16,7 +16,7 @@ fn app_with_vertices() -> crate::app::App {
 }
 
 fn ev(app: &mut crate::app::App, e: crate::vertices::Event) {
-    let _ = app.update(crate::app::Message::Vertices(e));
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Vertices(e)));
 }
 
 fn parcel_x(app: &crate::app::App, i: usize) -> f64 {

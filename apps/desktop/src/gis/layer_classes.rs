@@ -326,8 +326,8 @@ impl App {
     /// Tamam writes the style (one undo step), as from the window itself.
     fn edit_class_symbol(&mut self, layer: String, at: usize) -> Task<Message> {
         use kentos_native_style::renderer::GeometryClass as G;
-        let opened = self.update(Message::LayerStyle(crate::style::layer_style::Event::Open(
-            Some(layer.clone()),
+        let opened = self.update(Message::Cad(crate::cad::Event::LayerStyle(
+            crate::style::layer_style::Event::Open(Some(layer.clone())),
         )));
         let Some(node) = self
             .document
@@ -359,9 +359,9 @@ impl App {
         else {
             return opened;
         };
-        let designer = self.update(Message::LayerStyle(
+        let designer = self.update(Message::Cad(crate::cad::Event::LayerStyle(
             crate::style::layer_style::Event::Design(slot, geometry, class.label, symbol),
-        ));
+        )));
         Task::batch([opened, designer])
     }
 
@@ -415,8 +415,8 @@ impl App {
                 }
             }
             Event::Symbol(layer) => {
-                return self.update(Message::LayerStyle(crate::style::layer_style::Event::Open(
-                    Some(layer),
+                return self.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    crate::style::layer_style::Event::Open(Some(layer)),
                 )));
             }
             Event::Counted(layer, key, answer) => {

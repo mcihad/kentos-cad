@@ -41,9 +41,9 @@ fn on_reference() -> App {
     let mut app = opened();
     app.selection.set([Slot(1)]);
     let _ = app.update(Message::Run("tool.grade"));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
         Target::Reference,
-    ))));
+    )))));
     app
 }
 
@@ -56,7 +56,7 @@ fn typed(app: &mut App) {
         G::At(4.0),
         G::Percent(2.0),
     ] {
-        let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(e)));
+        let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(e))));
     }
 }
 
@@ -101,7 +101,7 @@ fn referanstan_previews_the_case_and_writes_one_step() {
         (&got["moved"], &got["unset"]),
         (&want["moved"], &want["unset"])
     );
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Apply)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Apply))));
     let after: Vec<Option<f64>> =
         serde_json::from_value(step["expect"]["fields"]["1"]["zs"].clone()).expect("zs");
     for (a, b) in zs(&app, 1).iter().zip(&after) {
@@ -122,7 +122,7 @@ fn referanstan_previews_the_case_and_writes_one_step() {
 #[test]
 fn two_clicks_take_the_reference_and_the_vertex() {
     let mut app = on_reference();
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Pick)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Pick))));
     assert_eq!(
         (app.dialog, app.cad.terrain_work.grade.picking),
         (None, Some(Pick::Reference))
@@ -163,7 +163,7 @@ fn two_clicks_take_the_reference_and_the_vertex() {
         .expect("previewed");
     assert!((r.distance - kentos_num::hypot(30.0f64, 140.0)).abs() < 1e-9);
     // By no elevation: the place, the elevation kept to type.
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Pick)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Pick))));
     assert!(app.grade_picked(Some(kentos_interaction::Vec2 {
         x: X0 + 150.0,
         y: Y0 + 250.0
@@ -192,9 +192,9 @@ fn two_clicks_take_the_reference_and_the_vertex() {
 fn the_reference_stays_for_the_next_object() {
     let mut app = on_reference();
     typed(&mut app);
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::By(By::Difference))));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Difference(-0.4))));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Apply)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::By(By::Difference)))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Difference(-0.4)))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Apply))));
     app.selection.set([Slot(2)]);
     let _ = app.update(Message::Run("tool.grade"));
     let s = &app.cad.terrain_work.grade;
@@ -213,7 +213,7 @@ fn the_reference_stays_for_the_next_object() {
     let r = s.raised.clone().expect("a plan").expect("previewed");
     assert!((r.after - (849.75 - 0.4)).abs() < 1e-9);
     // Vazgeç lets it go.
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Close)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Close))));
     let _ = app.update(Message::Run("tool.grade"));
     assert_eq!(
         (app.cad.terrain_work.grade.target, app.cad.terrain_work.grade.referenced),
@@ -225,7 +225,7 @@ fn the_reference_stays_for_the_next_object() {
 fn a_vertex_without_an_elevation_is_said_and_uygula_stays_off() {
     let mut app = on_reference();
     typed(&mut app);
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::At(2.0))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::At(2.0)))));
     let why = app
         .cad.terrain_work
         .grade
@@ -238,7 +238,7 @@ fn a_vertex_without_an_elevation_is_said_and_uygula_stays_off() {
         "1. köşenin kotu yok; fark bulunamıyor. Kotlu bir köşe seçin ya da önce Kot ver ile kot verin."
     );
     let before = zs(&app, 1);
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Apply)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Apply))));
     assert_eq!(zs(&app, 1), before, "nothing written");
 }
 
@@ -256,7 +256,7 @@ fn the_reference_and_the_vertex_are_marked() {
         y: Y0 + 40.0,
     };
     assert_eq!(app.grade_marks(), (vec![r, v], vec![r, v]));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Close)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Close))));
     assert_eq!(app.grade_marks(), (Vec::new(), Vec::new()), "closed");
 }
 
@@ -291,9 +291,9 @@ fn screens() {
         );
         app.selection.set([Slot(1)]);
         let _ = app.update(Message::Run("tool.grade"));
-        let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
+        let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
             Target::Reference,
-        ))));
+        )))));
         typed(&mut app);
         app.selection.set(Vec::new());
         snapshot.settle(&mut app, App::view, &mut update);
@@ -301,7 +301,7 @@ fn screens() {
         snapshot.render(app.view(), &app.theme()).save(&file).expect("writes");
         println!("{}", file.display());
         // After Uygula: the kerb's vertices in Koordinat listesi, their elevations moved by the same difference.
-        let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Apply)));
+        let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Apply))));
         app.selection.set([Slot(1)]);
         app.show_bottom(crate::bottom::BottomTab::Coords);
         snapshot.settle(&mut app, App::view, &mut update);
@@ -317,10 +317,10 @@ fn on_a_hole() -> App {
     let mut app = opened();
     app.selection.set([Slot(3)]);
     let _ = app.update(Message::Run("tool.grade"));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Target(
         Target::Reference,
-    ))));
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Pick)));
+    )))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Pick))));
     assert!(app.grade_picked(Some(kentos_interaction::Vec2 {
         x: X0 + 260.0,
         y: Y0 - 15.0
@@ -346,7 +346,7 @@ fn on_a_hole() -> App {
         G::By(By::Difference),
         G::Difference(-0.5),
     ] {
-        let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(e)));
+        let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(e))));
     }
     app
 }
@@ -363,7 +363,7 @@ fn the_vertex_click_chooses_the_hole_and_uygula_writes_the_case() {
         .expect("a plan")
         .expect("planned");
     assert!((raised.after - 120.25).abs() < 1e-9, "{raised:?}");
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Grade(G::Apply)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Grade(G::Apply))));
     let doc = app.document.as_ref().expect("a drawing");
     let Some(kentos_commands::Entity::Polygon(p)) = doc.model.get(Slot(3)) else {
         panic!("the area")

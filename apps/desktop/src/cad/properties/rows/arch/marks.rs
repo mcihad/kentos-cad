@@ -11,7 +11,9 @@ pub(super) fn view_mark(e: &Entity, doc: &Document, slot: Slot, locked: bool) ->
     let mut out = Vec::new();
     use kentos_commands::{ViewMarkChange, ViewMarkForm, ViewMarksOperation};
     let x = &m.mark;
-    let op = |o: ViewMarksOperation| Message::Properties(Event::ViewMark(slot, o));
+    let op = |o: ViewMarksOperation| {
+        Message::Cad(crate::cad::Event::Properties(Event::ViewMark(slot, o)))
+    };
     out.push(Row::text("Biçim", x.form.label()));
     out.push(
         Row::text(
@@ -104,7 +106,7 @@ pub(super) fn tag(e: &Entity, doc: &Document, slot: Slot, locked: bool) -> Vec<R
     let edit = |editor: Editor| (!locked).then_some(editor);
     let mut out = Vec::new();
     let x = &t.tag;
-    let tag = |c: TagChange| Message::Properties(Event::Tag(slot, c));
+    let tag = |c: TagChange| Message::Cad(crate::cad::Event::Properties(Event::Tag(slot, c)));
     let target = doc.model.tag_target(&x.of);
     let of = match &target {
         Some(e) => crate::selecting::kind_title(e.kind()).to_owned(),

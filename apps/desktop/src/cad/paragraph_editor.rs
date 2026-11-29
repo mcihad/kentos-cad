@@ -333,10 +333,12 @@ fn format(look: &Look, _theme: &Theme) -> Format<Font> {
 /// Enter a new line; platform Command/Ctrl+Enter keeps, Esc drops; the rest as the editor's own.
 fn keys(press: KeyPress) -> Option<Binding<Message>> {
     match press.key.as_ref() {
-        Key::Named(Named::Enter) if press.modifiers.command() => {
-            Some(Binding::Custom(Message::Paragraph(Event::Keep)))
-        }
-        Key::Named(Named::Escape) => Some(Binding::Custom(Message::Paragraph(Event::Drop))),
+        Key::Named(Named::Enter) if press.modifiers.command() => Some(Binding::Custom(
+            Message::Cad(crate::cad::Event::Paragraph(Event::Keep)),
+        )),
+        Key::Named(Named::Escape) => Some(Binding::Custom(Message::Cad(
+            crate::cad::Event::Paragraph(Event::Drop),
+        ))),
         _ => Binding::from_key_press(press),
     }
 }
@@ -782,7 +784,7 @@ impl App {
                 button(kentos_ui::icon::icon(crate::icons::from_web(Some(icon))).size(16.0))
                     .padding(kentos_ui::theme::metrics::icon(16.0))
                     .style(style::button::ghost)
-                    .on_press(Message::Paragraph(Event::Format(t))),
+                    .on_press(Message::Cad(crate::cad::Event::Paragraph(Event::Format(t)))),
                 Tip::new(says),
                 iced::widget::tooltip::Position::Top,
             )
@@ -798,7 +800,9 @@ impl App {
             )
             .padding(5)
             .style(style::button::toggle(open.menu == Some(menu)))
-            .on_press(Message::Paragraph(Event::Menu(Some(menu))))
+            .on_press(Message::Cad(crate::cad::Event::Paragraph(Event::Menu(
+                Some(menu),
+            ))))
             .into()
         };
         let tools = row![
@@ -842,7 +846,7 @@ impl App {
         let size = typography::scaled(15.0);
         let area = editor(&open.content)
             .id(ID)
-            .on_action(|a| Message::Paragraph(Event::Edit(a)))
+            .on_action(|a| Message::Cad(crate::cad::Event::Paragraph(Event::Edit(a))))
             .font(crate::drawing_fonts::font(
                 family,
                 if own && open.face.bold { 600 } else { 400 },
@@ -863,7 +867,9 @@ impl App {
             button(label::caption(label))
                 .padding(kentos_ui::theme::metrics::action_small())
                 .style(style::button::toggle(engine == value))
-                .on_press(Message::Paragraph(Event::Layout(value)))
+                .on_press(Message::Cad(crate::cad::Event::Paragraph(Event::Layout(
+                    value,
+                ))))
         };
         let layout = row![
             label::caption("Yerleşim"),
@@ -890,11 +896,15 @@ impl App {
             button(label::body("Vazgeç"))
                 .padding(kentos_ui::theme::metrics::action())
                 .style(style::button::secondary)
-                .on_press(Message::Paragraph(Event::Drop)),
+                .on_press(Message::Cad(crate::cad::Event::Paragraph(Event::Drop))),
             button(label::body("Tamam"))
                 .padding(kentos_ui::theme::metrics::action())
                 .style(style::button::primary)
-                .on_press_maybe(error.is_none().then_some(Message::Paragraph(Event::Keep))),
+                .on_press_maybe(
+                    error
+                        .is_none()
+                        .then_some(Message::Cad(crate::cad::Event::Paragraph(Event::Keep)))
+                ),
         ]
         .spacing(6)
         .align_y(Center);
@@ -967,7 +977,9 @@ impl App {
                     button(label::caption("Yazının rengi"))
                         .padding(kentos_ui::theme::metrics::action_small())
                         .style(style::button::ghost)
-                        .on_press(Message::Paragraph(Event::Format(Toggle::Color(None))))
+                        .on_press(Message::Cad(crate::cad::Event::Paragraph(Event::Format(
+                            Toggle::Color(None),
+                        ))))
                         .into(),
                 ];
                 for (name, value) in crate::ribbon_panels::DRAW_COLORS {
@@ -992,9 +1004,11 @@ impl App {
                         )
                         .padding(4)
                         .style(style::button::ghost)
-                        .on_press(Message::Paragraph(Event::Format(Toggle::Color(Some(
-                            value.to_owned(),
-                        ))))),
+                        .on_press(Message::Cad(
+                            crate::cad::Event::Paragraph(Event::Format(Toggle::Color(Some(
+                                value.to_owned(),
+                            )))),
+                        )),
                         Tip::new(name),
                         iced::widget::tooltip::Position::Bottom,
                     ));
@@ -1006,7 +1020,9 @@ impl App {
                     button(label::body(ch.to_string()).font(typography::ui()))
                         .padding(kentos_ui::theme::metrics::action_small())
                         .style(style::button::ghost)
-                        .on_press(Message::Paragraph(Event::Symbol(ch))),
+                        .on_press(Message::Cad(crate::cad::Event::Paragraph(Event::Symbol(
+                            ch,
+                        )))),
                     Tip::new(name),
                     iced::widget::tooltip::Position::Bottom,
                 )
@@ -1031,7 +1047,9 @@ impl App {
                 )
                 .padding(kentos_ui::theme::metrics::action_small())
                 .style(style::button::ghost)
-                .on_press(Message::Paragraph(Event::List(kind)))
+                .on_press(Message::Cad(crate::cad::Event::Paragraph(Event::List(
+                    kind,
+                ))))
                 .into()
             }))
             .spacing(2)
@@ -1439,13 +1457,19 @@ mod tests {
                         let _ = app.update(Message::Viewport(V::Released(at(fx, fy))));
                     };
                     let write = |app: &mut App, text: &str, formats: &[(usize, usize, Toggle)]| {
-                        let _ = app.update(Message::Paragraph(Event::Edit(Action::SelectAll)));
-                        let _ = app.update(Message::Paragraph(Event::Edit(Action::Edit(
-                            Edit::Paste(Arc::new(text.to_owned())),
-                        ))));
+                        let _ = app.update(Message::Cad(crate::cad::Event::Paragraph(
+                            Event::Edit(Action::SelectAll),
+                        )));
+                        let _ = app.update(Message::Cad(crate::cad::Event::Paragraph(
+                            Event::Edit(Action::Edit(Edit::Paste(Arc::new(text.to_owned())))),
+                        )));
                         for (s, e, f) in formats {
-                            let _ = app.update(Message::Paragraph(Event::Select(*s, *e)));
-                            let _ = app.update(Message::Paragraph(Event::Format(f.clone())));
+                            let _ = app.update(Message::Cad(crate::cad::Event::Paragraph(
+                                Event::Select(*s, *e),
+                            )));
+                            let _ = app.update(Message::Cad(crate::cad::Event::Paragraph(
+                                Event::Format(f.clone()),
+                            )));
                         }
                     };
                     // A boxed paragraph with every format, and a boxless one.
@@ -1464,7 +1488,7 @@ mod tests {
                             (88, 95, Toggle::Color(Some("#E5484D".into()))),
                         ],
                     );
-                    let _ = app.update(Message::Paragraph(Event::Keep));
+                    let _ = app.update(Message::Cad(crate::cad::Event::Paragraph(Event::Keep)));
                     press(&mut app, 0.06, 0.72);
                     press(&mut app, 0.06, 0.72);
                     write(
@@ -1472,7 +1496,7 @@ mod tests {
                         "Kutusuz\nçok satırlı not",
                         &[(0, 7, Toggle::Color(Some("#4F8EF7".into())))],
                     );
-                    let _ = app.update(Message::Paragraph(Event::Keep));
+                    let _ = app.update(Message::Cad(crate::cad::Event::Paragraph(Event::Keep)));
                     match name {
                         "cizilmis" => {
                             let _ = app.update(Message::Run("tool.cancel"));
@@ -1493,10 +1517,13 @@ mod tests {
                                     (34, 49, Toggle::Underline),
                                 ],
                             );
-                            let _ = app.update(Message::Paragraph(Event::Select(31, 33)));
+                            let _ = app.update(Message::Cad(crate::cad::Event::Paragraph(
+                                Event::Select(31, 33),
+                            )));
                             if name == "renk" {
-                                let _ =
-                                    app.update(Message::Paragraph(Event::Menu(Some(Menu::Color))));
+                                let _ = app.update(Message::Cad(crate::cad::Event::Paragraph(
+                                    Event::Menu(Some(Menu::Color)),
+                                )));
                             }
                         }
                         _ => {

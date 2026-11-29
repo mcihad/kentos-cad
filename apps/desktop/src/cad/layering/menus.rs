@@ -12,7 +12,7 @@ impl App {
     /// and a cloud's look is their tab's. A data layer's edit session is Düzenle's Düzenleme panel's (docs/adr/9301).
     pub fn layer_menu(&self, node: &LayerNode, active: bool) -> Menu<Message> {
         let id = node.id.clone();
-        let event = |e: Event| Message::Layer(e);
+        let event = |e: Event| Message::Cad(crate::cad::Event::Layer(e));
         let is_layer = node.kind == LayerNodeType::Layer;
         let icon = |name: &str| crate::icons::from_web(Some(name));
         let kind = self.layer_kind(node);
@@ -245,7 +245,7 @@ impl App {
         {
             // A part of a table (its area): Kaynağa yaz's neighbours outside it (docs/adr/0531).
             let part = link.extent.is_some();
-            let bound = |e: crate::bound::Event| Message::Bound(e);
+            let bound = |e: crate::bound::Event| Message::Cad(crate::cad::Event::Bound(e));
             let mut source = Menu::new()
                 .item(
                     "Kaynağa yaz",

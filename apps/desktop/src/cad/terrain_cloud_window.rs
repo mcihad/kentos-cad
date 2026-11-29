@@ -107,7 +107,9 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::TerrainWork(crate::terrain_work::Event::TerrainCloud(event))
+    Message::Cad(crate::cad::Event::TerrainWork(
+        crate::terrain_work::Event::TerrainCloud(event),
+    ))
 }
 
 impl Window {

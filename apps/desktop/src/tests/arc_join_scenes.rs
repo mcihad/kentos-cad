@@ -79,7 +79,7 @@ fn menu(app: &mut App) {
 /// Köşeyi sil chosen in the menu.
 fn removed(app: &mut App) {
     menu(app);
-    let _ = app.update(Message::DrawingMenu(Menu::Grip(GripAction::RemoveVertex)));
+    let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Menu::Grip(GripAction::RemoveVertex))));
 }
 
 fn path(app: &App, slot: u32) -> (Vec<[f64; 2]>, Vec<f64>) {
@@ -100,7 +100,7 @@ fn removing_the_vertex_between_two_arcs_of_one_circle_leaves_one_arc() {
     menu(&mut app);
     let open = app.cad.drawing_menu.as_ref().expect("a menu");
     assert_eq!(open.grip.map(|g| g.header()).as_deref(), Some("Köşe 4"));
-    let _ = app.update(Message::DrawingMenu(Menu::Grip(GripAction::RemoveVertex)));
+    let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Menu::Grip(GripAction::RemoveVertex))));
     let (pts, bulges) = path(&app, 1);
     assert_eq!(pts.len(), 3, "{pts:?}");
     assert!((bulges[2] - 1.0).abs() < 1e-12, "{bulges:?}");
@@ -152,8 +152,8 @@ fn the_table_s_removal_joins_the_arcs_too() {
     let mut app = App::boot(None).0;
     opened(&mut app);
     let _ = app.update(Message::Run("view.coords"));
-    let _ = app.update(Message::Vertices(V::Press(3)));
-    let _ = app.update(Message::Vertices(V::Remove));
+    let _ = app.update(Message::Cad(crate::cad::Event::Vertices(V::Press(3))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Vertices(V::Remove)));
     let (pts, bulges) = path(&app, 1);
     assert_eq!(pts.len(), 3, "{pts:?}");
     assert!((bulges[2] - 1.0).abs() < 1e-12, "{bulges:?}");

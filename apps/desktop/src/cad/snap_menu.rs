@@ -142,18 +142,24 @@ impl App {
             spacings = spacings.radio(
                 spacing(v),
                 east == v && north == v,
-                Message::Snap(Event::Spacing(v)),
+                Message::Cad(crate::cad::Event::Snap(Event::Spacing(v))),
             );
         }
         let settings = crate::icons::from_web(Some("settings"));
         let spacings = spacings
             .separator()
-            .item("Farklı aralık…", Message::Snap(Event::Settings))
+            .item(
+                "Farklı aralık…",
+                Message::Cad(crate::cad::Event::Snap(Event::Settings)),
+            )
             .icon(settings);
         menu.submenu("Karelaj aralığı", spacings)
             .icon(crate::icons::from_web(Some("snapGrid")))
             .hint(format!("{} × {}", spacing(east), spacing(north)))
-            .item("Kenet ayarları…", Message::Snap(Event::Settings))
+            .item(
+                "Kenet ayarları…",
+                Message::Cad(crate::cad::Event::Snap(Event::Settings)),
+            )
             .icon(settings)
     }
 }
@@ -226,10 +232,10 @@ mod tests {
     #[test]
     fn a_spacing_sets_both_and_turns_karelaj_on() {
         let mut app = app();
-        let _ = app.update(Message::Snap(Event::Spacing(0.25)));
+        let _ = app.update(Message::Cad(crate::cad::Event::Snap(Event::Spacing(0.25))));
         assert_eq!(app.draft.snap_grid, [0.25, 0.25]);
         assert!(on(&app, SnapKind::Grid));
-        let _ = app.update(Message::Snap(Event::Settings));
+        let _ = app.update(Message::Cad(crate::cad::Event::Snap(Event::Settings)));
         assert_eq!(
             app.dialog,
             Some(Dialog::Own(crate::dialogs::Shown(

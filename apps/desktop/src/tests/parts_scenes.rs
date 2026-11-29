@@ -56,9 +56,9 @@ pub(crate) const NEIGHBOUR: Slot = Slot(2);
 fn panel_room(app: &mut App) {
     let upper = docking::Slot::Docked(docking::Side::Right, 0);
     let _ = app.update(Message::Dock(docking::Event::Collapsed(upper, true)));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "general",
-    )));
+    ))));
 }
 
 /// The parcel selected, the geometry store following the drawing so that its grips show.

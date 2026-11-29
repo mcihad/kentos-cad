@@ -17,8 +17,12 @@ pub(super) fn rows(k: &Kit, sp: &kentos_commands::SpaceEntity) -> Vec<Row> {
     let mut geo = Vec::new();
     use kentos_commands::{SpaceChange, SpaceColumns, SpaceMethod, SpaceScope, SpacesOperation};
     let x = &sp.space;
-    let set =
-        |c: SpaceChange| Message::Properties(Event::Space(slot, Box::new(SpacesOperation::Set(c))));
+    let set = |c: SpaceChange| {
+        Message::Cad(crate::cad::Event::Properties(Event::Space(
+            slot,
+            Box::new(SpacesOperation::Set(c)),
+        )))
+    };
     let pick =
         |label: String, chosen: bool, message: Message, icon: Option<&'static str>| Choice::Pick {
             label,
@@ -223,7 +227,7 @@ pub(super) fn rows(k: &Kit, sp: &kentos_commands::SpaceEntity) -> Vec<Row> {
             pick(
                 label.into(),
                 now == v,
-                Message::Properties(Event::Protected(slot, v)),
+                Message::Cad(crate::cad::Event::Properties(Event::Protected(slot, v))),
                 None,
             )
         })
@@ -259,7 +263,9 @@ pub(super) fn rows(k: &Kit, sp: &kentos_commands::SpaceEntity) -> Vec<Row> {
                 pick(
                     label.into(),
                     v == on,
-                    Message::Properties(Event::ShaftPressurized(slot, v)),
+                    Message::Cad(crate::cad::Event::Properties(Event::ShaftPressurized(
+                        slot, v,
+                    ))),
                     None,
                 )
             })
@@ -559,10 +565,10 @@ pub(super) fn rows(k: &Kit, sp: &kentos_commands::SpaceEntity) -> Vec<Row> {
         pick(
             "Duvarlardan yeniden bul".to_owned(),
             false,
-            Message::Properties(Event::Space(
+            Message::Cad(crate::cad::Event::Properties(Event::Space(
                 slot,
                 Box::new(SpacesOperation::Rebound { seed: None }),
-            )),
+            ))),
             Some("space"),
         ),
     ];

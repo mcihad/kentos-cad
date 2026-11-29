@@ -480,6 +480,11 @@ düzenlenir.
     yapıların alanlarına dokunulmadı). CBS → CAD bağı 54 → 52. Masaüstü çekirdeği (2 623), dört modül paketi, birleşik
     program, tek modüllü 17 derleme yeşil; Blok kartı'nın resmine bakıldı. `drawing_standard.rs` biçimle sınırı
     geçtiği için sınamaları kendi dosyasına ayrıldı.
+  - [x] `Message::Cad` (29 Kasım 2026): CAD katmanının türünü taşıyan 40 ileti kolu `crate::cad::Event`'e, kolları
+    `App::cad_event`'e taşındı (CBS'nin `gis_event`'i gibi); `Message` 161 → 122 kol. Kullanımlar (927 yer)
+    derleyicinin konumlarından `Message::Cad(crate::cad::Event::X(…))` diye yazıldı. Python konsolu düzenleyen
+    iletileri artık CAD katmanına sorar (`Event::edits_drawing`); kabuk CAD'in kollarını anmaz. Katman menüsünün
+    sınaması iletinin `Debug` metnini okuyordu, yeni biçimine göre.
   - **Ertelendi; karar sahibin (29 Kasım 2026, ADR 9400).** BK-30, 32 ve 33'ten sonra ölçüm: `App` 230 alan (59'u CAD
     katmanının türü, 33'ü pencere durumu), `Message` 160 kol (40'ı CAD), `Dialog` 35 kol (2'si CAD). Yeni pencere,
     komut ve kanca artık kabuğun merkezî dosyalarına yazılmıyor; gruplama bu yüzden yazılan yer sayısını azaltmaz,

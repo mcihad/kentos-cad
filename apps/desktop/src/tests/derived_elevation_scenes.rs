@@ -76,12 +76,12 @@ fn select_first(app: &mut App) {
     app.selection.set([Slot(FIRST)]);
     let upper = docking::Slot::Docked(docking::Side::Right, 0);
     let _ = app.update(Message::Dock(docking::Event::Collapsed(upper, true)));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "general",
-    )));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "geometry",
-    )));
+    ))));
 }
 
 /// The door moved 1.5 m along its wall: side A's frame selected, Öznitelikler says Eski.
@@ -108,11 +108,11 @@ fn move_source_door(app: &mut App) {
 /// Yeniden üret from Öznitelikler: the door drawn where it is, the same objects, Güncel.
 fn current(app: &mut App) {
     stale(app);
-    let _ = app.update(Message::Properties(crate::properties::Event::Elevation(
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Elevation(
         kentos_commands::ElevationsOperation::Refresh {
             layer: "ic-gorunus-1".into(),
         },
-    )));
+    ))));
     select_first(app);
 }
 

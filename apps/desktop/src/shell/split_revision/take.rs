@@ -36,7 +36,7 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::Split(split_view::Event::Take(event))
+    Message::Cad(crate::cad::Event::Split(split_view::Event::Take(event)))
 }
 
 /// One difference: the object, what it is in the revision and now.

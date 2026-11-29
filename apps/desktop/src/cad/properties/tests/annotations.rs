@@ -206,8 +206,12 @@ fn block_attribute_screens() {
                 app.viewport.camera.center = kentos_interaction::Vec2::new(487015.0, 4420008.5);
                 app.viewport.camera.scale = 1.0 / 0.03;
                 select(&mut app, &[slot]);
-                let _ = app.update(Message::Properties(Event::Toggle("general")));
-                let _ = app.update(Message::Properties(Event::Toggle("geometry")));
+                let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Toggle(
+                    "general",
+                ))));
+                let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Toggle(
+                    "geometry",
+                ))));
                 snapshot.settle(&mut app, App::view, &mut update);
                 if name == "yaziliyor" || name == "yazildi" {
                     // The NO cell (read off the pictures); it opens with the default, R-?.

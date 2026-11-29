@@ -540,7 +540,7 @@ fn an_editor_may_not_change_the_layer_tree_of_a_database_project() {
         LayerEvent::Rename("cizim".into()),
         LayerEvent::Remove("cizim".into()),
     ] {
-        let _ = app.update(Message::Layer(event));
+        let _ = app.update(Message::Cad(crate::cad::Event::Layer(event)));
         assert_eq!(last_said(&app), TREE_LOCKED);
     }
     assert_eq!(nodes(&app), before);

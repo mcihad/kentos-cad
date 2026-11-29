@@ -205,9 +205,8 @@ fn ozniteliklerde_a_wall_s_class_and_a_door_s_exit_role_are_written_and_taken_aw
         "{}",
         rows[at + 1].value
     );
-    let _ = app.update(crate::app::Message::Properties(Event::Commit(
-        Field::Arch(wall, ArchField::FireRating),
-        " REI 90 ".into(),
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Properties(
+        Event::Commit(Field::Arch(wall, ArchField::FireRating), " REI 90 ".into()),
     )));
     let doc = &app.document.as_ref().expect("the building").model;
     let Some(Entity::Wall(w)) = doc.get(wall) else {
@@ -223,9 +222,8 @@ fn ozniteliklerde_a_wall_s_class_and_a_door_s_exit_role_are_written_and_taken_aw
         Some("Yangın ve performans")
     );
     // Empty takes it away: missing again, never an empty word.
-    let _ = app.update(crate::app::Message::Properties(Event::Commit(
-        Field::Arch(wall, ArchField::FireRating),
-        String::new(),
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Properties(
+        Event::Commit(Field::Arch(wall, ArchField::FireRating), String::new()),
     )));
     let Some(Entity::Wall(w)) = app.document.as_ref().expect("the building").model.get(wall) else {
         panic!("the wall")
@@ -242,9 +240,8 @@ fn ozniteliklerde_a_wall_s_class_and_a_door_s_exit_role_are_written_and_taken_aw
             .iter()
             .any(|r| r.label == "Acil çıkış" && r.value == "Bilinmiyor")
     );
-    let _ = app.update(crate::app::Message::Properties(Event::Exit(
-        door,
-        Some(true),
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Properties(
+        Event::Exit(door, Some(true)),
     )));
     let Some(Entity::Opening(o)) = app.document.as_ref().expect("the building").model.get(door)
     else {
@@ -442,7 +439,9 @@ fn a_wall_style_s_load_bearing_role_reaches_its_walls() {
     };
     assert_eq!(facts(&app), Some(true), "the facts read the style's role");
     // The wall's own Hayır wins over its style's Evet.
-    let _ = app.update(Message::Properties(Event::LoadBearing(wall, Some(false))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        Event::LoadBearing(wall, Some(false)),
+    )));
     assert_eq!(
         row(&app),
         (
@@ -452,7 +451,9 @@ fn a_wall_style_s_load_bearing_role_reaches_its_walls() {
     );
     assert_eq!(facts(&app), Some(false));
     // Back to the style's, then the style's taken away: unknown.
-    let _ = app.update(Message::Properties(Event::LoadBearing(wall, None)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        Event::LoadBearing(wall, None),
+    )));
     let _ = app.update(Message::Run("arch.wallStyles"));
     styles(&mut app, Styles::Choose(Some(style.clone())));
     styles(&mut app, Styles::LoadBearing(None));

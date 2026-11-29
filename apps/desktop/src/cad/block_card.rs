@@ -128,7 +128,7 @@ fn element_of(w: &Window) -> Result<Option<Option<BlockElement>>, String> {
 }
 
 fn msg(event: Event) -> Message {
-    Message::BlockCard(event)
+    Message::Cad(crate::cad::Event::BlockCard(event))
 }
 
 /// The words of a tags field: by commas, each trimmed, the empty ones left out.

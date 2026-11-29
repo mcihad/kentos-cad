@@ -443,7 +443,7 @@ pub fn find_node<'a>(tree: &'a [CategoryNode], path: &[String]) -> Option<&'a Ca
 }
 
 fn ev(e: Event) -> Message {
-    Message::StyleManager(Box::new(e))
+    Message::Cad(crate::cad::Event::StyleManager(Box::new(e)))
 }
 
 /// The ids under a node of the tree (a source or a category), for Dışa aktar.

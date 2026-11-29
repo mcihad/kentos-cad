@@ -451,7 +451,7 @@ impl App {
                 }
             }
             Message::Sheet(m) => return self.sheet_message(m),
-            Message::SheetLibrary(m) => return self.sheet_library_message(m),
+
             Message::SheetExportTo(kind, path) => self.sheet_export_to(kind, path),
             Message::RibbonPanel(event) => self.ribbon_panel_event(event),
             Message::CommandInput(text) => self.command_input = text,
@@ -473,22 +473,13 @@ impl App {
                 }
             }
             Message::Gis(inner) => return self.gis_event(inner),
-            Message::TableWritten(outcome) => match outcome {
-                crate::table_write::Outcome::Written { file, rows, notes } => {
-                    self.say(Level::Success, format!("“{file}” yazıldı: {rows} satır."));
-                    for n in notes {
-                        self.say(Level::Info, format!("“{file}”: {n}"));
-                    }
-                }
-                crate::table_write::Outcome::Failed(why) => self.warn(why),
-            },
+            Message::Cad(inner) => return self.cad_event(inner),
+
             Message::QualityFormRows(rows) => self.quality_form_rows(rows),
-            Message::Search(event) => return self.data_event(event),
-            Message::History(event) => return self.calls_event(event),
-            Message::CadInspection(event) => return self.cad_inspection_event(event),
+
             Message::Recover(Some(path)) => return self.recover_path(path),
             Message::Recover(None) => {}
-            Message::Vertices(event) => return self.vertices_event(event),
+
             Message::BottomResized(height) => self.bottom_dragged(Some(height), Instant::now()),
             Message::BottomReset => self.bottom_dragged(None, Instant::now()),
             Message::HistoryCleared => self.clear_history(),
@@ -523,7 +514,7 @@ impl App {
                 self.sync_data_labels();
             }
             Message::Services(event) => return self.services_event(event),
-            Message::Bound(event) => return self.bound_event(event),
+
             Message::CommandCancelled => {
                 self.line_focused = false;
                 return self.run("tool.cancel");
@@ -542,7 +533,7 @@ impl App {
             Message::PromptOption(key) => return self.prompt_option(key),
             Message::PromptChoice(key, typed) => return self.prompt_choice(key, &typed),
             Message::PointCalc(kind) => return self.start_point_calc(kind),
-            Message::MapCrs(choose) => self.choose_map(choose),
+
             Message::MapCrsClose => {
                 if self.shows(&crate::map_crs::MAP_CRS) {
                     self.dialog = None;
@@ -600,47 +591,27 @@ impl App {
                 }
             }
             Message::LayerSearch(text) => self.layer_search(text),
-            Message::LayerProps(prop) => self.layer_props(prop),
+
             Message::LayerSearchDown => return self.layer_search_down(),
             Message::RibbonSearch(text) => self.search_typed(text),
             Message::RibbonSearchRun(index) => return self.search_run(index),
             Message::RibbonSearchReveal(index) => return self.search_reveal(index),
             Message::RibbonFlashEnd(id) => self.search_flash_end(id),
             Message::RibbonModelFlashEnd(id) => self.search_model_flash_end(&id),
-            Message::Layer(event) => return self.layer_event(event),
-            Message::DrawingMenu(event) => return self.drawing_menu_event(event),
+
             Message::DropLock(length) => self.drop_lock(length),
-            Message::TextField(event) => self.text_field_event(event),
-            Message::Paragraph(event) => self.paragraph_event(event),
-            Message::Properties(event) => self.properties_event(event),
-            Message::Blocks(event) => self.blocks_event(event),
-            Message::BlocksPanel(event) => return self.blocks_panel_event(event),
+
             Message::Navigator(event) => return self.navigator_event(event),
-            Message::TerrainWork(inner) => return self.terrain_work_event(inner),
-            Message::TemplateWork(inner) => return self.template_work_event(inner),
-            Message::BlockCard(event) => return self.block_card_event(event),
-            Message::BlockParameterGroups(event) => {
-                return self.block_parameter_groups_event(event);
-            }
-            Message::BlockTypeValues(event) => return self.block_type_values_event(event),
-            Message::BlockSchedule(event) => return self.block_schedule_event(event),
-            Message::Parameters(event) => return self.parameters_event(event),
-            Message::BlockEditor(event) => return self.block_editor_event(event),
+
             Message::DocTabs(event) => return self.doc_tabs_event(event),
             Message::Attachment(event) => return self.attachment_event(event),
-            Message::InfoCard(event) => return self.info_card_event(event),
-            Message::MeasureBox(event) => return self.measure_box_event(event),
+
             Message::SavePicture(saved) => return self.save_picture(saved),
             Message::PictureWritten(written) => self.picture_written(written),
             Message::Scene3d(event) => return self.scene3d_event(event),
-            Message::AnnotationStyles(event) => return self.annotation_styles_event(event),
-            Message::TableStyleDefs(event) => return self.table_style_window_event(event),
-            Message::Xrefs(event) => return self.xrefs_event(event),
-            Message::XrefWatch(event) => return self.xref_watch_event(event),
+
             Message::BondNotice(event) => return self.bond_notice_event(event),
-            Message::DrawingExchange(event) => return self.drawing_exchange_event(event),
-            Message::TableUpdate(event) => return self.table_update_event(event),
-            Message::TableExport(event) => return self.table_export_event(event),
+
             Message::Navigation(event) => self.navigation_event(event),
             Message::TextFile(file) => self.text_file_given(file),
             Message::ImageFile(file) => self.image_file_given(file),
@@ -650,11 +621,7 @@ impl App {
                 self.tracking
                     .dwell_due(number, |id, at| spatial.extensions_at(id, at));
             }
-            Message::LayerStyle(event) => return self.layer_style_event(event),
-            Message::StyleManager(event) => return self.style_manager_event(*event),
-            Message::Legend(event) => return self.legend_event(event),
-            Message::Designer(event) => return self.designer_event(*event),
-            Message::SvgEdit(event) => return self.svgedit_event(*event),
+
             Message::Python(event) => return self.python_event(event),
             Message::Assistant(event) => return self.assistant_event(event),
             Message::Extensions(event) => return self.extensions_event(event),
@@ -874,7 +841,7 @@ impl App {
             Message::Start(event) => return self.start_event(event),
             Message::Viewport(event) => return self.pointer(event),
             Message::OtherViewport(i, event) => return self.other_viewport(i, event),
-            Message::Split(event) => return self.split_event(event),
+
             Message::Settings(edit) => return self.settings_edit(edit),
             Message::Opening(event) => return self.opening_event(event),
             Message::Saving(event) => return self.saving_event(event),
@@ -892,7 +859,7 @@ impl App {
                 self.say_sub_object();
             }
             Message::CycleHover(slot) => self.selection.set_hover(slot),
-            Message::Snap(event) => self.snap_event(event),
+
             Message::ScreenScale(event) => return self.screen_scale_event(event),
             Message::ToastClosed(id) => {
                 self.toasts.dismiss(id);

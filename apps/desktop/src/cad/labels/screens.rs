@@ -303,8 +303,8 @@ fn annotation_screens() {
             let _ = app.update(Message::Run("view.zoomExtents"));
             app.selection.set([kentos_domain::Slot(4)]);
             // Genel closed, so that the dimension's line rows show.
-            let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
-                "general",
+            let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+                crate::properties::Event::Toggle("general"),
             )));
             let name = format!("aciklama-{width}x{height}{suffix}");
             if wanted("aciklama-cizim") {
@@ -338,17 +338,17 @@ fn annotation_screens() {
             // The windows.
             let _ = app.update(Message::Run("view.zoomExtents"));
             app.open_annotation_styles(crate::annotation_styles::Kind::Dimension);
-            let _ = app.update(Message::AnnotationStyles(
+            let _ = app.update(Message::Cad(crate::cad::Event::AnnotationStyles(
                 crate::annotation_styles::Event::Choose(Some(
                     "0192f6a0-0000-7000-8000-000000000203".into(),
                 )),
-            ));
+            )));
             if wanted("aciklama-olcu-stilleri") {
                 picture(&mut app, Some(&format!("aciklama-olcu-stilleri{suffix}")));
             }
-            let _ = app.update(Message::AnnotationStyles(
+            let _ = app.update(Message::Cad(crate::cad::Event::AnnotationStyles(
                 crate::annotation_styles::Event::Cancel,
-            ));
+            )));
             let _ = app.update(Message::Run("file.settings"));
             let _ = app.update(crate::project::settings_message(
                 crate::project::SettingsEvent::Section(crate::project::settings::Section::Units),
@@ -377,8 +377,8 @@ fn annotation_screens() {
                 tall.settle(&mut app, App::view, &mut update);
                 let _ = app.update(Message::Run("view.zoomExtents"));
                 app.selection.set([kentos_domain::Slot(4)]);
-                let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
-                    "general",
+                let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+                    crate::properties::Event::Toggle("general"),
                 )));
                 tall.settle(&mut app, App::view, &mut update);
                 let file = out.join(format!("aciklama-oznitelikler{suffix}.png"));

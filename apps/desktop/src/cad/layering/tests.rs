@@ -51,19 +51,25 @@ fn a_layer_goes_with_its_objects_after_the_question() {
     use super::Event;
     use crate::app::Dialog;
     let mut app = app_with_drawing();
-    let _ = app.update(Message::Layer(Event::Remove("parsel".into())));
+    let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::Remove(
+        "parsel".into(),
+    ))));
     assert_eq!(
         last_said(&app),
         "“Parsel” etkin katman; silinemez. Önce başka bir katmanı etkinleştirin."
     );
-    let _ = app.update(Message::Layer(Event::Remove("layer-g".into())));
+    let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::Remove(
+        "layer-g".into(),
+    ))));
     assert_eq!(
         last_said(&app),
         "“Kadastro” grubu etkin katmanı (“Parsel”) içeriyor; silinemez. Önce grubun dışındaki bir katmanı etkinleştirin."
     );
     let objects = app.document.as_ref().expect("open").model.count("cizim");
     assert!(objects > 0);
-    let _ = app.update(Message::Layer(Event::Remove("cizim".into())));
+    let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::Remove(
+        "cizim".into(),
+    ))));
     assert_eq!(
         app.dialog,
         Some(Dialog::Own(crate::dialogs::Shown(
@@ -76,7 +82,9 @@ fn a_layer_goes_with_its_objects_after_the_question() {
     let layers =
         |app: &crate::app::App| app.document.as_ref().expect("open").model.layers().clone();
     assert!(layers(&app).get("cizim").is_some());
-    let _ = app.update(Message::Layer(Event::Remove("cizim".into())));
+    let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::Remove(
+        "cizim".into(),
+    ))));
     let _ = app.update(Message::DialogConfirmed);
     assert_eq!(app.dialog, None);
     assert_eq!(
@@ -90,7 +98,9 @@ fn a_layer_goes_with_its_objects_after_the_question() {
     let empty = model
         .add_layer(kentos_domain::NewLayer::layer("Boş"), None, false)
         .expect("a new layer");
-    let _ = app.update(Message::Layer(Event::Remove(empty.clone())));
+    let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::Remove(
+        empty.clone(),
+    ))));
     assert_eq!(app.dialog, None, "nothing to ask");
     assert_eq!(last_said(&app), "“Boş” katmanı silindi.");
     assert!(layers(&app).get(&empty).is_none());
@@ -185,7 +195,7 @@ fn the_rows_menu_does_what_the_webs_does() {
     use super::Event;
     let mut app = app_with_drawing();
     let layer = |app: &mut crate::app::App, e: Event| {
-        let _ = app.update(Message::Layer(e));
+        let _ = app.update(Message::Cad(crate::cad::Event::Layer(e)));
     };
     layer(&mut app, Event::Activate("bina".into()));
     let model = &app.document.as_ref().expect("open").model;

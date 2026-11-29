@@ -31,14 +31,14 @@ fn root() -> PathBuf {
 }
 
 fn de(app: &mut App, e: Event) {
-    let _ = app.update(Message::Designer(Box::new(e)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Designer(Box::new(e))));
 }
 
 /// A new symbol of a kind from Stil yöneticisi, with layers added.
 fn new(app: &mut App, kind: &'static str, add: &[&'static str]) {
     let _ = app.update(Message::Run("style.manager"));
-    let _ = app.update(Message::StyleManager(Box::new(ManagerEvent::NewSymbol(
-        kind,
+    let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(
+        ManagerEvent::NewSymbol(kind),
     ))));
     for t in add {
         de(app, Event::Add(t, None));
@@ -190,8 +190,8 @@ fn screens() {
             name: "kitaplik",
             setup: |app| {
                 let _ = app.update(Message::Run("style.manager"));
-                let _ = app.update(Message::StyleManager(Box::new(ManagerEvent::Edit(
-                    "temel.alan.capraz".into(),
+                let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(
+                    ManagerEvent::Edit("temel.alan.capraz".into()),
                 ))));
             },
             click: None,
@@ -199,17 +199,23 @@ fn screens() {
         Scene {
             name: "katman-stilinden",
             setup: |app| {
-                let _ = app.update(Message::LayerStyle(LayerEvent::Open(Some("parsel".into()))));
-                let _ = app.update(Message::LayerStyle(LayerEvent::Kind(Kind::Single)));
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Open(Some("parsel".into())),
+                )));
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Kind(Kind::Single),
+                )));
                 let symbol = json!({ "type": "fill", "layers": [
                     { "id": "0", "type": "hatchFill", "angle": 45, "spacing": 2, "width": 0.2, "color": "#4E79A7" },
                     { "id": "1", "type": "simpleLine", "color": "ink", "width": 0.35 },
                 ] });
-                let _ = app.update(Message::LayerStyle(LayerEvent::Design(
-                    SetAt::Single,
-                    GeometryClass::Fill,
-                    "Tek sembol (alan)".into(),
-                    symbol,
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Design(
+                        SetAt::Single,
+                        GeometryClass::Fill,
+                        "Tek sembol (alan)".into(),
+                        symbol,
+                    ),
                 )));
             },
             click: None,
@@ -218,16 +224,22 @@ fn screens() {
         Scene {
             name: "uygulandi",
             setup: |app| {
-                let _ = app.update(Message::LayerStyle(LayerEvent::Open(Some("parsel".into()))));
-                let _ = app.update(Message::LayerStyle(LayerEvent::Kind(Kind::Single)));
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Open(Some("parsel".into())),
+                )));
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Kind(Kind::Single),
+                )));
                 let symbol = json!({ "type": "fill", "layers": [
                     { "id": "0", "type": "simpleFill", "color": "#4E79A7" },
                 ] });
-                let _ = app.update(Message::LayerStyle(LayerEvent::Design(
-                    SetAt::Single,
-                    GeometryClass::Fill,
-                    "Tek sembol (alan)".into(),
-                    symbol,
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Design(
+                        SetAt::Single,
+                        GeometryClass::Fill,
+                        "Tek sembol (alan)".into(),
+                        symbol,
+                    ),
                 )));
                 de(app, Event::Save);
             },
@@ -294,16 +306,22 @@ fn screens() {
         Scene {
             name: "ince-cizgi",
             setup: |app| {
-                let _ = app.update(Message::LayerStyle(LayerEvent::Open(Some("parsel".into()))));
-                let _ = app.update(Message::LayerStyle(LayerEvent::Kind(Kind::Single)));
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Open(Some("parsel".into())),
+                )));
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Kind(Kind::Single),
+                )));
                 let symbol = json!({ "type": "fill", "layers": [
                     { "id": "0", "type": "simpleLine", "color": "ink", "width": 0.18 },
                 ] });
-                let _ = app.update(Message::LayerStyle(LayerEvent::Design(
-                    SetAt::Single,
-                    GeometryClass::Fill,
-                    "Tek sembol (alan)".into(),
-                    symbol,
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Design(
+                        SetAt::Single,
+                        GeometryClass::Fill,
+                        "Tek sembol (alan)".into(),
+                        symbol,
+                    ),
                 )));
                 de(app, Event::Sample(Geometry::Hole));
             },
@@ -313,17 +331,23 @@ fn screens() {
         Scene {
             name: "ince-dalga",
             setup: |app| {
-                let _ = app.update(Message::LayerStyle(LayerEvent::Open(Some("parsel".into()))));
-                let _ = app.update(Message::LayerStyle(LayerEvent::Kind(Kind::Single)));
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Open(Some("parsel".into())),
+                )));
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Kind(Kind::Single),
+                )));
                 let symbol = json!({ "type": "fill", "layers": [
                     { "id": "0", "type": "simpleLine", "color": "ink", "width": 0.18,
                       "wave": { "shape": "sine", "length": 4, "amplitude": 1 } },
                 ] });
-                let _ = app.update(Message::LayerStyle(LayerEvent::Design(
-                    SetAt::Single,
-                    GeometryClass::Fill,
-                    "Tek sembol (alan)".into(),
-                    symbol,
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Design(
+                        SetAt::Single,
+                        GeometryClass::Fill,
+                        "Tek sembol (alan)".into(),
+                        symbol,
+                    ),
                 )));
                 de(app, Event::Sample(Geometry::Hole));
             },
@@ -333,17 +357,23 @@ fn screens() {
         Scene {
             name: "ince-dalga-yakin",
             setup: |app| {
-                let _ = app.update(Message::LayerStyle(LayerEvent::Open(Some("parsel".into()))));
-                let _ = app.update(Message::LayerStyle(LayerEvent::Kind(Kind::Single)));
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Open(Some("parsel".into())),
+                )));
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Kind(Kind::Single),
+                )));
                 let symbol = json!({ "type": "fill", "layers": [
                     { "id": "0", "type": "simpleLine", "color": "ink", "width": 0.18,
                       "wave": { "shape": "sine", "length": 4, "amplitude": 1 } },
                 ] });
-                let _ = app.update(Message::LayerStyle(LayerEvent::Design(
-                    SetAt::Single,
-                    GeometryClass::Fill,
-                    "Tek sembol (alan)".into(),
-                    symbol,
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+                    LayerEvent::Design(
+                        SetAt::Single,
+                        GeometryClass::Fill,
+                        "Tek sembol (alan)".into(),
+                        symbol,
+                    ),
                 )));
                 de(app, Event::Sample(Geometry::Hole));
                 de(app, Event::Zoom(4.0));

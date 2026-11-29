@@ -47,7 +47,7 @@ fn a_room_s_emsal_state_is_chosen_with_its_basis() {
     assert_eq!(value, "Kendiliğinden (Emsale dahil)");
     assert!(note.starts_with("Kendiliğinden: kullanımından"), "{note}");
     // An increase without its basis: refused, nothing written.
-    let set = |c: SpaceChange| Message::Properties(Event::Space(room, Box::new(SpacesOperation::Set(c))));
+    let set = |c: SpaceChange| Message::Cad(crate::cad::Event::Properties(Event::Space(room, Box::new(SpacesOperation::Set(c)))));
     let bonus = |basis: Option<&str>| SpaceChange {
         emsal: Some(Some(SpaceEmsal { count: EmsalCount::Bonus, basis: basis.map(str::to_owned) })),
         ..Default::default()
@@ -55,7 +55,7 @@ fn a_room_s_emsal_state_is_chosen_with_its_basis() {
     let _ = app.update(set(bonus(None)));
     assert!(emsal(&app, room).is_none(), "an increase needs its basis");
     // The basis typed: the state it counts as now becomes its own, with it.
-    let _ = app.update(Message::Properties(Event::Commit(Field::SpaceEmsalBasis(room), "Sivas İmar Yönetmeliği 22/k".into())));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Commit(Field::SpaceEmsalBasis(room), "Sivas İmar Yönetmeliği 22/k".into()))));
     assert_eq!(
         emsal(&app, room),
         Some(SpaceEmsal { count: EmsalCount::Included, basis: Some("Sivas İmar Yönetmeliği 22/k".into()) })
@@ -98,7 +98,7 @@ fn screens() {
             .find_map(|(u, e)| matches!(e, Entity::Space(s) if !s.space.void).then(|| doc.slot_of(u).unwrap()))
             .expect("a room");
         app.selection.set(vec![room]);
-        let _ = app.update(Message::Properties(Event::Space(
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Space(
             room,
             Box::new(SpacesOperation::Set(SpaceChange {
                 emsal: Some(Some(SpaceEmsal {
@@ -107,7 +107,7 @@ fn screens() {
                 })),
                 ..Default::default()
             })),
-        )));
+        ))));
         snapshot.settle(&mut app, App::view, &mut update);
         let file = out.join(format!("1-mahal-emsal-artisi-{name}.png"));
         snapshot.render(app.view(), &app.theme()).save(&file).expect("writes the picture");

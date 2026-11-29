@@ -85,18 +85,14 @@ fn manager_pictures() {
             let _ = app.update(Message::Opened(Some(Ok(Box::new(town())))));
             themed(&mut app, mode);
             let _ = app.update(Message::Run("style.manager"));
-            let _ = app.update(Message::StyleManager(Box::new(Event::Go(
-                Source::System,
-                path[..path.len() - 1].to_vec(),
-                true,
+            let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(
+                Event::Go(Source::System, path[..path.len() - 1].to_vec(), true),
             ))));
-            let _ = app.update(Message::StyleManager(Box::new(Event::Go(
-                Source::System,
-                path.clone(),
-                false,
+            let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(
+                Event::Go(Source::System, path.clone(), false),
             ))));
-            let _ = app.update(Message::StyleManager(Box::new(Event::Press(
-                first["id"].as_str().unwrap_or("").to_owned(),
+            let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(
+                Event::Press(first["id"].as_str().unwrap_or("").to_owned()),
             ))));
             let mut snapshot = Snapshot::new(Size::new(1440.0, 900.0)).expect("a renderer");
             let name = slug(&path.join("-"))

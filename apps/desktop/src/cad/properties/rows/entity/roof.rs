@@ -131,7 +131,7 @@ pub(super) fn rows(kit: &Kit) -> Vec<Row> {
                         wide: false,
                         chosen: false,
                         enabled: !locked,
-                        message: Message::Properties(Event::Arch(
+                        message: Message::Cad(crate::cad::Event::Properties(Event::Arch(
                             slot,
                             kentos_commands::ArchOperation::Set(Box::new(
                                 kentos_commands::ArchChange {
@@ -139,7 +139,7 @@ pub(super) fn rows(kit: &Kit) -> Vec<Row> {
                                     ..Default::default()
                                 },
                             )),
-                        )),
+                        ))),
                     }
                 })
                 .collect();

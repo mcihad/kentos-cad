@@ -172,9 +172,9 @@ fn together(app: &mut App) {
     set(app, &parcel, json!({ "malikler": owner, "ada": "103" }));
     set(app, &owner, json!({ "tur": "Tüzel" }));
     app.selected_layer = Some("import-parsel".into());
-    let _ = app.update(Message::Bound(crate::bound::Event::WriteTogether(Some(
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(crate::bound::Event::WriteTogether(Some(
         "import-parsel".into(),
-    ))));
+    )))));
 }
 
 /// One of them cannot be written (a polygon on the owners' table): nothing is.
@@ -190,9 +190,9 @@ fn together_refused(app: &mut App) {
                                                   { "x": 487010.0, "y": 4420100.0 }, { "x": 487010.0, "y": 4420110.0 }] }),
     );
     app.selected_layer = Some("import-parsel".into());
-    let _ = app.update(Message::Bound(crate::bound::Event::WriteTogether(Some(
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(crate::bound::Event::WriteTogether(Some(
         "import-parsel".into(),
-    ))));
+    )))));
 }
 
 pub(crate) fn scenes() -> Vec<Scene> {

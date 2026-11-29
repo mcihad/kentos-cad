@@ -354,14 +354,12 @@ pub(crate) fn held(message: &Message) -> Option<bool> {
         | Message::PointCalc(_)
         | Message::LayerVisible(_)
         | Message::LayerLocked(_)
-        | Message::Layer(_)
-        | Message::Properties(_)
-        | Message::TextField(_)
-        | Message::DrawingMenu(_)
         | Message::Settings(_)
         | Message::Viewport(viewport::Event::Pressed(_) | viewport::Event::RightClick(_)) => {
             Some(false)
         }
+        // The CAD layer says which of its messages edit the drawing.
+        Message::Cad(event) if event.edits_drawing() => Some(false),
         _ => None,
     }
 }

@@ -70,13 +70,13 @@ fn the_window_counts_what_is_bound_and_previews_a_change_before_one_undo_step() 
 #[test]
 fn a_slab_is_bound_from_its_properties_and_metraj_groups_by_material() {
     let mut app = app();
-    let _ = app.update(Message::Properties(crate::properties::Event::Material(
-        kentos_commands::MaterialsOperation::Assign {
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        crate::properties::Event::Material(kentos_commands::MaterialsOperation::Assign {
             material: Some("betonarme".into()),
             targets: vec![kentos_commands::MaterialTarget::Slab {
                 uid: "0192f5a1-7850-7000-8000-000000000006".into(),
             }],
-        },
+        }),
     )));
     let Some(Entity::Slab(s)) = model(&app).get(kentos_domain::Slot(6)) else {
         panic!("the slab");

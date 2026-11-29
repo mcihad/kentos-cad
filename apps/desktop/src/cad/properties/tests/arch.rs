@@ -509,7 +509,7 @@ fn a_wall_turns_into_a_curtain_wall_and_its_grid_is_typed() {
         Some(kentos_commands::Entity::Wall(w)) => w.wall.curtain.clone(),
         _ => None,
     };
-    let _ = app.update(crate::app::Message::Properties(
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Properties(
         crate::properties::Event::Wall(
             wall,
             kentos_commands::WallChange {
@@ -519,7 +519,7 @@ fn a_wall_turns_into_a_curtain_wall_and_its_grid_is_typed() {
                 ..Default::default()
             },
         ),
-    ));
+    )));
     let g = grid(&app).expect("a curtain wall");
     assert_eq!(
         (g.spacing, g.rows, g.panel.as_deref(), g.frames.as_deref()),
@@ -539,14 +539,14 @@ fn a_wall_turns_into_a_curtain_wall_and_its_grid_is_typed() {
     ] {
         assert!(labels.iter().any(|x| x == l), "{l} in {labels:?}");
     }
-    let _ = app.update(crate::app::Message::Properties(
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Properties(
         crate::properties::Event::Commit(
             crate::properties::Field::CurtainSpacing(wall),
             "1.25 m".into(),
         ),
-    ));
+    )));
     assert_eq!(grid(&app).map(|g| g.spacing), Some(1.25));
-    let _ = app.update(crate::app::Message::Properties(
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Properties(
         crate::properties::Event::Wall(
             wall,
             kentos_commands::WallChange {
@@ -554,7 +554,7 @@ fn a_wall_turns_into_a_curtain_wall_and_its_grid_is_typed() {
                 ..Default::default()
             },
         ),
-    ));
+    )));
     assert_eq!(grid(&app), None);
 }
 
@@ -1104,8 +1104,12 @@ fn roof_properties_screens() {
     })).unwrap());
     select(&mut app, &[layered]);
     // Genel and Geometri folded: the section in sight.
-    let _ = app.update(Message::Properties(Event::Toggle("general")));
-    let _ = app.update(Message::Properties(Event::Toggle("geometry")));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Toggle(
+        "general",
+    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Toggle(
+        "geometry",
+    ))));
     snap.settle(&mut app, App::view, &mut update);
     snap.render(app.view(), &app.theme())
         .save(out.join("cati-katmanlari.png"))

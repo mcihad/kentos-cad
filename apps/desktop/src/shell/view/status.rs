@@ -119,7 +119,9 @@ impl App {
                 Some(kind) => prompt
                     .option(
                         format!("Sonraki tık: {}", crate::drawing_menus::snap_label(kind)),
-                        Message::DrawingMenu(crate::drawing_menus::Event::SnapOnce(None)),
+                        Message::Cad(crate::cad::Event::DrawingMenu(
+                            crate::drawing_menus::Event::SnapOnce(None),
+                        )),
                     )
                     .key("×")
                     .pinned(),

@@ -728,7 +728,7 @@ mod tests {
         let pressable = menu[from..]
             .split("on_press: ")
             .nth(1)
-            .is_some_and(|rest| rest.starts_with("Some(Layer(ZoomTo("));
+            .is_some_and(|rest| rest.starts_with("Some(Cad(Layer(ZoomTo("));
         (label, pressable)
     }
 
@@ -744,7 +744,9 @@ mod tests {
             ("Gruba yakınlaştır".to_owned(), true)
         );
         let start = app.viewpoint();
-        let _ = app.update(Message::Layer(LayerEvent::ZoomTo("parsel".into())));
+        let _ = app.update(Message::Cad(crate::cad::Event::Layer(LayerEvent::ZoomTo(
+            "parsel".into(),
+        ))));
         // The view is centred on the parcel's box (its edges' arcs included).
         let parcel = app
             .spatial
@@ -761,7 +763,9 @@ mod tests {
         assert_ne!(zoomed, start);
         assert!(app.available("view.previous"), "it goes into the history");
         // A group: every layer below it.
-        let _ = app.update(Message::Layer(LayerEvent::ZoomTo("layer-g".into())));
+        let _ = app.update(Message::Cad(crate::cad::Event::Layer(LayerEvent::ZoomTo(
+            "layer-g".into(),
+        ))));
         assert_eq!(app.view_history.len(), 2);
         run(&mut app, "view.previous");
         assert_eq!(app.viewpoint(), zoomed);
@@ -787,7 +791,9 @@ mod tests {
             ("Katmana yakınlaştır".to_owned(), false)
         );
         let before = app.viewpoint();
-        let _ = app.update(Message::Layer(LayerEvent::ZoomTo(empty)));
+        let _ = app.update(Message::Cad(crate::cad::Event::Layer(LayerEvent::ZoomTo(
+            empty,
+        ))));
         assert_eq!(app.viewpoint(), before);
         assert!(!app.view_history.can_back());
     }

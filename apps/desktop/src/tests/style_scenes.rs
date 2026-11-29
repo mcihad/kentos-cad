@@ -235,9 +235,9 @@ fn styled(app: &mut App) {
 fn window(app: &mut App, command: &'static str, id: &str) {
     styled(app);
     run(app, command);
-    let _ = app.update(Message::AnnotationStyles(StylesEvent::Choose(Some(
+    let _ = app.update(Message::Cad(crate::cad::Event::AnnotationStyles(StylesEvent::Choose(Some(
         id.into(),
-    ))));
+    )))));
 }
 
 /// Yazı with Yol adı chosen, the pointer where the next text goes.
@@ -256,9 +256,9 @@ fn props(app: &mut App) {
     app.selection.set([Slot(3)]);
     let upper = docking::Slot::Docked(docking::Side::Right, 0);
     let _ = app.update(Message::Dock(docking::Event::Collapsed(upper, true)));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "general",
-    )));
+    ))));
 }
 
 pub(crate) fn scenes() -> Vec<Scene> {

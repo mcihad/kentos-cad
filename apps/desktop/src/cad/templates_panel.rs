@@ -231,7 +231,9 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::TemplateWork(crate::template_work::Event::TemplatesPanel(event))
+    Message::Cad(crate::cad::Event::TemplateWork(
+        crate::template_work::Event::TemplatesPanel(event),
+    ))
 }
 
 /// A listed row: a group, or a template under one.
@@ -946,9 +948,9 @@ mod tests {
     }
 
     fn send(app: &mut App, event: Event) {
-        let _ = app.update(Message::TemplateWork(
+        let _ = app.update(Message::Cad(crate::cad::Event::TemplateWork(
             crate::template_work::Event::TemplatesPanel(event),
-        ));
+        )));
     }
 
     /// The rows as words: “» group (n)” and the templates' ids.

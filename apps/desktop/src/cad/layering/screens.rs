@@ -104,20 +104,24 @@ fn screens() {
                         snapshot.input(&mut app, App::view, &mut update, Input::Click(at));
                     }
                     "ad" => {
-                        let _ = app.update(Message::Layer(Event::Rename("bina".into())));
-                        let _ = app
-                            .update(Message::Layer(Event::RenameInput("Bina ve yapılar".into())));
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::Rename(
+                            "bina".into(),
+                        ))));
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                            Event::RenameInput("Bina ve yapılar".into()),
+                        )));
                     }
                     "sil" => {
-                        let _ = app.update(Message::Layer(Event::Remove("cizim".into())));
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::Remove(
+                            "cizim".into(),
+                        ))));
                     }
                     // SLD'den görünüş al (docs/adr/0516): QGIS 4.2's rule-based look on Parsel, its Diğer purple.
                     "sld" => {
                         let sld = std::env::temp_dir().join("kentos-katman-sld.sld");
                         std::fs::write(&sld, SLD_SCENE).expect("written");
-                        let _ = app.update(Message::Layer(Event::SldImportFrom(
-                            "parsel".into(),
-                            Some(sld),
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                            Event::SldImportFrom("parsel".into(), Some(sld)),
                         )));
                         let model = &app.document.as_ref().expect("open").model;
                         let renderer = model
@@ -136,9 +140,8 @@ fn screens() {
                     "qml" => {
                         let qml = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
                             .join("../../fixtures/qml/v1/qgis-merkez.qml");
-                        let _ = app.update(Message::Layer(Event::QmlImportFrom(
-                            "parsel".into(),
-                            Some(qml),
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                            Event::QmlImportFrom("parsel".into(), Some(qml)),
                         )));
                         let model = &app.document.as_ref().expect("open").model;
                         let renderer = model
@@ -157,9 +160,8 @@ fn screens() {
                     "maplibre" => {
                         let style = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
                             .join("../../fixtures/maplibre/v1/kategorili.json");
-                        let _ = app.update(Message::Layer(Event::MaplibreImportFrom(
-                            Some("parsel".into()),
-                            Some(style),
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                            Event::MaplibreImportFrom(Some("parsel".into()), Some(style)),
                         )));
                         let model = &app.document.as_ref().expect("open").model;
                         let renderer = model
@@ -177,9 +179,8 @@ fn screens() {
                     "stil-yukle" => {
                         let qml = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
                             .join("../../fixtures/qml/v1/qgis-merkez.qml");
-                        let _ = app.update(Message::Layer(Event::StyleLoadFrom(
-                            "parsel".into(),
-                            Some(qml),
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                            Event::StyleLoadFrom("parsel".into(), Some(qml)),
                         )));
                         let model = &app.document.as_ref().expect("open").model;
                         assert!(
@@ -192,9 +193,8 @@ fn screens() {
                         );
                         let back = std::env::temp_dir()
                             .join(format!("kentos-stil-{}.sld", std::process::id()));
-                        let _ = app.update(Message::Layer(Event::StyleSaveTo(
-                            "parsel".into(),
-                            Some(back.clone()),
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                            Event::StyleSaveTo("parsel".into(), Some(back.clone())),
                         )));
                         let written = std::fs::read_to_string(&back).expect("the SLD is written");
                         assert!(written.contains("StyledLayerDescriptor"));
@@ -209,16 +209,17 @@ fn screens() {
                         let _ = std::fs::remove_dir_all(&dir);
                         std::fs::create_dir_all(&dir).expect("a folder");
                         let style = dir.join("harita.json");
-                        let _ = app.update(Message::Layer(Event::MaplibreExportTo(
-                            None,
-                            Some(style.clone()),
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                            Event::MaplibreExportTo(None, Some(style.clone())),
                         )));
                         assert!(style.exists(), "the style is written");
                         let _ = std::fs::remove_dir_all(&dir);
                         app.selection.set(Vec::new());
                     }
                     "komutlar" => {
-                        let _ = app.update(Message::Layer(Event::AddBeside("bina".into())));
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                            Event::AddBeside("bina".into()),
+                        )));
                         let id = app
                             .document
                             .as_ref()
@@ -227,16 +228,24 @@ fn screens() {
                             .layers()
                             .active()
                             .to_owned();
-                        let _ =
-                            app.update(Message::Layer(Event::Color(id.clone(), "#E5484D".into())));
-                        let _ = app.update(Message::Layer(Event::LineType(
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::Color(
                             id.clone(),
-                            LineType::Dashed,
+                            "#E5484D".into(),
+                        ))));
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                            Event::LineType(id.clone(), LineType::Dashed),
                         )));
-                        let _ = app.update(Message::Layer(Event::LineWeight(id.clone(), 0.5)));
-                        let _ = app.update(Message::Layer(Event::Rename(id.clone())));
-                        let _ = app.update(Message::Layer(Event::RenameInput("Duvar".into())));
-                        let _ = app.update(Message::Layer(Event::RenameDone));
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                            Event::LineWeight(id.clone(), 0.5),
+                        )));
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::Rename(
+                            id.clone(),
+                        ))));
+                        let _ = app.update(Message::Cad(crate::cad::Event::Layer(
+                            Event::RenameInput("Duvar".into()),
+                        )));
+                        let _ =
+                            app.update(Message::Cad(crate::cad::Event::Layer(Event::RenameDone)));
                         let _ = app.update(Message::LayerLocked(id));
                         let _ = app.update(Message::Run("layer.newGroup"));
                         app.selection.set(Vec::new());

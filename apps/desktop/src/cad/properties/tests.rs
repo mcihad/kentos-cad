@@ -253,7 +253,7 @@ fn select(app: &mut App, slots: &[u32]) {
 }
 
 fn event(app: &mut App, event: Event) {
-    let _ = app.update(Message::Properties(event));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(event)));
 }
 
 fn entity(app: &App, slot: u32) -> Entity {

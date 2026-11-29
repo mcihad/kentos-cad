@@ -174,7 +174,7 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::BlocksPanel(event)
+    Message::Cad(crate::cad::Event::BlocksPanel(event))
 }
 
 /// A listed block: its id, name, description and placements.
@@ -1030,7 +1030,9 @@ impl App {
             .shortcut("Enter")
             .item(
                 "Bloğu düzenle",
-                Message::BlockEditor(crate::block_editor::Event::Open(id)),
+                Message::Cad(crate::cad::Event::BlockEditor(
+                    crate::block_editor::Event::Open(id),
+                )),
             )
             .icon(crate::icons::from_web(Some("blockEdit")))
             .item("Yeniden adlandır", msg(Event::Rename(id)))
@@ -1373,7 +1375,7 @@ mod tests {
     use crate::files_testing::{app_with_drawing, last_said};
 
     fn send(app: &mut App, event: Event) {
-        let _ = app.update(Message::BlocksPanel(event));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(event)));
     }
 
     /// The sample drawing's first two objects on layers that are not locked
@@ -1390,11 +1392,17 @@ mod tests {
             .collect();
         app.selection.set(slots.clone());
         app.open_block_define(Vec2::new(10.0, 20.0));
-        let _ = app.update(Message::Blocks(crate::blocks::Event::Name("Vana".into())));
+        let _ = app.update(Message::Cad(crate::cad::Event::Blocks(
+            crate::blocks::Event::Name("Vana".into()),
+        )));
         if !replace {
-            let _ = app.update(Message::Blocks(crate::blocks::Event::Replace));
+            let _ = app.update(Message::Cad(crate::cad::Event::Blocks(
+                crate::blocks::Event::Replace,
+            )));
         }
-        let _ = app.update(Message::Blocks(crate::blocks::Event::Create));
+        let _ = app.update(Message::Cad(crate::cad::Event::Blocks(
+            crate::blocks::Event::Create,
+        )));
         let model = &app.document.as_ref().expect("open").model;
         let id = model.blocks().last().expect("defined").id;
         (app, id, slots)
@@ -1468,8 +1476,12 @@ mod tests {
             .expect("an object");
         app.selection.set([slot]);
         app.open_block_define(Vec2::new(0.0, 0.0));
-        let _ = app.update(Message::Blocks(crate::blocks::Event::Replace));
-        let _ = app.update(Message::Blocks(crate::blocks::Event::Create));
+        let _ = app.update(Message::Cad(crate::cad::Event::Blocks(
+            crate::blocks::Event::Replace,
+        )));
+        let _ = app.update(Message::Cad(crate::cad::Event::Blocks(
+            crate::blocks::Event::Create,
+        )));
         assert_eq!(names(&app), ["Vana", "Blok 1"]);
         let _ = app.update(Message::Run("block.purge"));
         assert_eq!(names(&app), ["Vana"]);
@@ -1537,7 +1549,7 @@ impl App {
         control: crate::traces::Control<'_>,
     ) -> Result<Option<Message>, String> {
         use crate::traces::Control;
-        let replace = |event| Message::BlocksPanel(Event::Replace(event));
+        let replace = |event| Message::Cad(crate::cad::Event::BlocksPanel(Event::Replace(event)));
         match control {
             Control::Check("Yalnız seçili yerleştirmeler", on) => {
                 Ok(Some(replace(ReplaceEvent::Scope(on))))

@@ -19,7 +19,7 @@ use crate::app::{App, Dialog, Message};
 use crate::files_testing::{app_with_drawing, scratch};
 
 fn send(app: &mut App, e: Event) {
-    let _ = app.update(Message::SvgEdit(Box::new(e)));
+    let _ = app.update(Message::Cad(crate::cad::Event::SvgEdit(Box::new(e))));
 }
 
 fn ed(app: &App) -> &SvgEditor {
@@ -824,9 +824,9 @@ fn stil_yoneticisi_and_the_designer_open_the_editor_and_get_its_drawing() {
     let dir = scratch("acanlar");
     assert_eq!(app.cad.styles.open_user_library(&dir), None);
     let _ = app.update(Message::Run("style.manager"));
-    let _ = app.update(Message::StyleManager(Box::new(
+    let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(
         crate::style::manager::Event::NewDrawing,
-    )));
+    ))));
     assert_eq!(
         app.dialog,
         Some(Dialog::Own(crate::dialogs::Shown(
@@ -865,15 +865,15 @@ fn stil_yoneticisi_and_the_designer_open_the_editor_and_get_its_drawing() {
         Some(Some("svg"))
     );
     // The designer's image field: Yeni çizim… and Kaydet give the field the drawing.
-    let _ = app.update(Message::StyleManager(Box::new(
+    let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(
         crate::style::manager::Event::NewSymbol("marker"),
-    )));
-    let _ = app.update(Message::Designer(Box::new(
+    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Designer(Box::new(
         crate::style::designer::Event::Add("svg", None),
-    )));
-    let _ = app.update(Message::Designer(Box::new(
+    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Designer(Box::new(
         crate::style::designer::Event::DrawSvg("asset".into(), None),
-    )));
+    ))));
     assert_eq!(
         app.dialog,
         Some(Dialog::Own(crate::dialogs::Shown(

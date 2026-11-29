@@ -53,15 +53,15 @@ fn imported(app: &mut App) {
         ("parsel", "qml", "qgis-simgeler-alan.qml"),
         ("durak", "qml", "qgis-simgeler-nokta.qml"),
     ] {
-        let _ = app.update(Message::Layer(Event::QmlImportFrom(
+        let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::QmlImportFrom(
             id.into(),
             Some(fixture(kind, file)),
-        )));
+        ))));
     }
-    let _ = app.update(Message::Layer(Event::SldImportFrom(
+    let _ = app.update(Message::Cad(crate::cad::Event::Layer(Event::SldImportFrom(
         "sd".into(),
         Some(fixture("sld", "qgis-desen.sld")),
-    )));
+    ))));
     app.tab = "map";
     app.command_expanded = false;
     app.viewport.camera.fit(

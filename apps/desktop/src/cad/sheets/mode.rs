@@ -76,7 +76,9 @@ impl App {
                 .drawing_menu
                 .map(|o| Point::new(o.at.x + ruler, o.at.y + ruler)),
             move |_| self.drawing_menu_items(),
-            Message::DrawingMenu(crate::drawing_menus::Event::Closed),
+            Message::Cad(crate::cad::Event::DrawingMenu(
+                crate::drawing_menus::Event::Closed,
+            )),
         );
         let side = column![
             container(

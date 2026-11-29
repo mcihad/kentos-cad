@@ -21,11 +21,11 @@ use crate::style::manager::Event as ManagerEvent;
 const DOUBLE: &str = "temel.cizgi.cift";
 
 fn de(app: &mut App, e: Event) {
-    let _ = app.update(Message::Designer(Box::new(e)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Designer(Box::new(e))));
 }
 
 fn sm(app: &mut App, e: ManagerEvent) {
-    let _ = app.update(Message::StyleManager(Box::new(e)));
+    let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(e))));
 }
 
 fn designer(app: &App) -> &Designer {
@@ -413,15 +413,21 @@ fn a_symbol_that_is_not_valid_is_not_saved() {
 #[test]
 fn a_layer_style_s_symbol_is_handed_back_with_uygula() {
     let mut app = app_with_drawing();
-    let _ = app.update(Message::LayerStyle(LayerEvent::Open(Some("parsel".into()))));
-    let _ = app.update(Message::LayerStyle(LayerEvent::Kind(Kind::Single)));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Open(Some("parsel".into())),
+    )));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Kind(Kind::Single),
+    )));
     let start = super::slot_symbol(&app.cad.styles.library, None, None, GeometryClass::Fill)
         .expect("the default");
-    let _ = app.update(Message::LayerStyle(LayerEvent::Design(
-        SetAt::Single,
-        GeometryClass::Fill,
-        "Tek sembol (alan)".into(),
-        start,
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Design(
+            SetAt::Single,
+            GeometryClass::Fill,
+            "Tek sembol (alan)".into(),
+            start,
+        ),
     )));
     assert_eq!(
         app.dialog,
@@ -579,13 +585,15 @@ fn every_layer_type_s_form_builds() {
     de(&mut app, Event::Close);
     de(&mut app, Event::Discard);
     // Over Katman stili too.
-    let _ = app.update(Message::LayerStyle(LayerEvent::Open(Some("parsel".into()))));
-    let _ = app.update(Message::LayerStyle(LayerEvent::Design(
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Open(Some("parsel".into())),
+    )));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(LayerEvent::Design(
         SetAt::Single,
         GeometryClass::Marker,
         "Tek sembol (nokta)".into(),
         json!({ "type": "marker", "layers": [{ "id": "0", "type": "shape", "shape": "rectangle", "size": 3 }] }),
-    )));
+    ))));
     let _ = app.view();
     de(&mut app, Event::Close);
     let _ = app.view();

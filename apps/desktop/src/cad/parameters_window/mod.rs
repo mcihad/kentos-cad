@@ -88,7 +88,7 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::Parameters(event)
+    Message::Cad(crate::cad::Event::Parameters(event))
 }
 
 impl App {
@@ -731,7 +731,7 @@ mod tests {
         app
     }
     fn event(app: &mut App, e: Event) {
-        let _ = app.update(Message::Parameters(e));
+        let _ = app.update(Message::Cad(crate::cad::Event::Parameters(e)));
     }
     #[test]
     fn query_evidence_is_shared_across_typing_and_refreshed_after_write_and_undo() {

@@ -46,7 +46,7 @@ pub enum Event {
     Close,
 }
 fn msg(e: Event) -> Message {
-    Message::BlockTypeValues(e)
+    Message::Cad(crate::cad::Event::BlockTypeValues(e))
 }
 // Scope depends on the selected targets, even while one typed value is invalid.
 fn lookup_scope(w: &Window, rows: &[kentos_commands::LookupRow]) -> Option<bool> {

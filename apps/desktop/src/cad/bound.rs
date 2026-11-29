@@ -115,10 +115,10 @@ impl App {
                     return Task::none();
                 }
                 if let Picker::File(path) = &self.picker {
-                    return Task::done(Message::Bound(Event::Relinked(
+                    return Task::done(Message::Cad(crate::cad::Event::Bound(Event::Relinked(
                         link.id,
                         Some(path.clone()),
-                    )));
+                    ))));
                 }
                 let id = link.id.clone();
                 return Task::perform(
@@ -130,7 +130,7 @@ impl App {
                             .await?;
                         Some(file.path().to_path_buf())
                     },
-                    move |p| Message::Bound(Event::Relinked(id.clone(), p)),
+                    move |p| Message::Cad(crate::cad::Event::Bound(Event::Relinked(id.clone(), p))),
                 );
             }
             Event::Relinked(id, Some(path)) => {

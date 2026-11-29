@@ -196,9 +196,9 @@ pub(crate) fn pointed() -> Vec<Pointed> {
                 let _ = app.update(Message::Dock(kentos_ui::widget::docking::Event::Collapsed(
                     upper, true,
                 )));
-                let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+                let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
                     "general",
-                )));
+                ))));
             },
             clouds_made,
         ),
@@ -213,9 +213,9 @@ pub(crate) fn pointed() -> Vec<Pointed> {
             "bulut-harita",
             |app| {
                 opened(app, [-6.0, -4.0, 126.0, 94.0]);
-                let _ = app.update(Message::MapCrs(crate::map_crs::Choose(
+                let _ = app.update(Message::Cad(crate::cad::Event::MapCrs(crate::map_crs::Choose(
                     Some(4326),
-                )));
+                ))));
             },
             clouds_made,
         ),

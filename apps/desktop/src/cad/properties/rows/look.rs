@@ -27,7 +27,12 @@ pub(super) fn weight_text(current: Option<Option<f64>>) -> String {
 /// Kalınlık ▾: by layer, then the weights, an imported one not in the list
 /// among them (the web's `weightEditor`, docs/adr/0139).
 pub(super) fn weight_editor(ids: &[Slot], current: Option<Option<f64>>) -> Editor {
-    let set = |w: Option<f64>| Message::Properties(Event::Weight(ids.to_vec(), w));
+    let set = |w: Option<f64>| {
+        Message::Cad(crate::cad::Event::Properties(Event::Weight(
+            ids.to_vec(),
+            w,
+        )))
+    };
     let mut weights = LINE_WEIGHTS.to_vec();
     if let Some(Some(w)) = current
         && !weights.contains(&w)
@@ -91,7 +96,12 @@ pub(super) fn line_type_row(
         (Some(t), Some(None)) => crate::ribbon_panels::line_type_text(t).to_owned(),
     };
     let plain = pattern == Some(None);
-    let set = |t| Message::Properties(Event::LineType(ids.to_vec(), t));
+    let set = |t| {
+        Message::Cad(crate::cad::Event::Properties(Event::LineType(
+            ids.to_vec(),
+            t,
+        )))
+    };
     let mut items = vec![
         pick(
             "Katmana göre".into(),
@@ -116,7 +126,10 @@ pub(super) fn line_type_row(
                 pattern
                     .flatten()
                     .is_some_and(|p| kentos_commands::same_line_type_name(p, &t.name)),
-                Message::Properties(Event::LinePattern(ids.to_vec(), Some(t.name.clone()))),
+                Message::Cad(crate::cad::Event::Properties(Event::LinePattern(
+                    ids.to_vec(),
+                    Some(t.name.clone()),
+                ))),
             )
         }));
     }
@@ -135,8 +148,12 @@ pub(super) fn line_type_scale_row(ids: &[Slot], current: Option<Option<f64>>) ->
         None => "Çeşitli".to_owned(),
         Some(s) => shown(s.unwrap_or(1.0)),
     };
-    let set =
-        |s: f64| Message::Properties(Event::LineTypeScale(ids.to_vec(), (s != 1.0).then_some(s)));
+    let set = |s: f64| {
+        Message::Cad(crate::cad::Event::Properties(Event::LineTypeScale(
+            ids.to_vec(),
+            (s != 1.0).then_some(s),
+        )))
+    };
     let mut scales = vec![0.25, 0.5, 1.0, 2.0, 5.0, 10.0];
     if let Some(Some(s)) = current
         && !scales.contains(&s)
@@ -170,7 +187,12 @@ pub(super) fn transparency_row(ids: &[Slot], current: Option<Option<f64>>) -> Ro
         Some(None) => "Katmana göre".to_owned(),
         Some(Some(t)) => percent(t),
     };
-    let set = |t| Message::Properties(Event::Transparency(ids.to_vec(), t));
+    let set = |t| {
+        Message::Cad(crate::cad::Event::Properties(Event::Transparency(
+            ids.to_vec(),
+            t,
+        )))
+    };
     let mut items = vec![
         pick("Katmana göre".into(), current == Some(None), set(None)),
         Choice::Separator,
@@ -204,7 +226,12 @@ pub(super) fn wipeout_row(ids: &[Slot], current: Option<Option<kentos_commands::
         Some(Wipeout { frame: false }) => "Çerçevesiz",
     };
     let text = current.map_or("Çeşitli", name).to_owned();
-    let set = |w| Message::Properties(Event::Wipeout(ids.to_vec(), w));
+    let set = |w| {
+        Message::Cad(crate::cad::Event::Properties(Event::Wipeout(
+            ids.to_vec(),
+            w,
+        )))
+    };
     let items = [
         None,
         Some(Wipeout { frame: true }),
@@ -265,7 +292,10 @@ pub(super) fn layer_editor(doc: &Document, ids: &[Slot], current: Option<&str>) 
                 wide: false,
                 chosen: Some(l.id.as_str()) == current,
                 enabled: !layers.is_locked(&l.id),
-                message: Message::Properties(Event::Layer(ids.to_vec(), l.id.clone())),
+                message: Message::Cad(crate::cad::Event::Properties(Event::Layer(
+                    ids.to_vec(),
+                    l.id.clone(),
+                ))),
             })
             .collect(),
     }
@@ -277,7 +307,10 @@ pub(super) fn color_editor(ids: &[Slot], current: Option<Option<&str>>) -> Edito
         .flatten()
         .and_then(|value| DRAW_COLORS.iter().find(|(_, v)| *v == value));
     let set = |color: Option<&str>| {
-        Message::Properties(Event::Color(ids.to_vec(), color.map(str::to_owned)))
+        Message::Cad(crate::cad::Event::Properties(Event::Color(
+            ids.to_vec(),
+            color.map(str::to_owned),
+        )))
     };
     let mut items = vec![
         Choice::Pick {

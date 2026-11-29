@@ -333,7 +333,7 @@ impl App {
                             .await?;
                         Some(file.path().to_path_buf())
                     },
-                    move |path| Message::History(Event::SaveTo(id, path)),
+                    move |path| Message::Cad(crate::cad::Event::History(Event::SaveTo(id, path))),
                 );
             }
             Event::CopyScript => {

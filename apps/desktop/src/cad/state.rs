@@ -1,6 +1,12 @@
 //! The CAD layer's part of the shell (plan/bakim.md BK-31): the drawing's tools' windows and panels — blocks,
 //! tables, text, styles, sheets, references, layers' windows — held in `App::cad`, as the GIS layer's are in
-//! `App::gis`. A new CAD window or panel keeps its state here, not in `App`.
+//! `App::gis`; their messages under `Message::Cad`. A new CAD window or panel keeps its state here and its message
+//! in [`Event`], not in `App` and `Message`.
+
+use iced::Task;
+use kentos_interaction::Level;
+
+use crate::app::{App, Message};
 
 /// The CAD layer's windows and panels.
 pub struct CadState {
@@ -116,4 +122,151 @@ pub struct CadState {
     pub terrain_work: crate::terrain_work::TerrainWorkState,
     /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).
     pub template_work: crate::template_work::TemplateWorkState,
+}
+
+/// The CAD layer's messages, each its window's or panel's own.
+#[derive(Debug, Clone)]
+#[allow(clippy::large_enum_variant)]
+pub enum Event {
+    /// The sheet templates' cloud library (sheet_library.rs).
+    SheetLibrary(crate::sheet_library::LibraryMsg),
+    /// A table written as a file (docs/adr/0223 §2): what was written, or why not.
+    TableWritten(crate::table_write::Outcome),
+    /// The Arama tab (search/, docs/adr/0178).
+    Search(crate::search::Event),
+    /// A call's buttons in Komut geçmişi (history/, docs/adr/0284).
+    History(crate::history::Event),
+    CadInspection(crate::cad_inspection::Event),
+    /// Köşe tablosu in the Koordinat listesi tab (vertices/, docs/adr/0172).
+    Vertices(crate::vertices::Event),
+    /// The layer tree's rows and their menu (layering.rs).
+    Layer(crate::layering::Event),
+    /// The right button's menus over the drawing and the one-shot snap (drawing_menus.rs).
+    DrawingMenu(crate::drawing_menus::Event),
+    /// The text field over the drawing (text_field.rs).
+    TextField(crate::text_field::Event),
+    /// The paragraph editor over the drawing (paragraph_editor.rs, docs/adr/0182 §4).
+    Paragraph(crate::paragraph_editor::Event),
+    /// Öznitelikler: an edit or a section toggled (properties/).
+    Properties(crate::properties::Event),
+    /// Blok oluştur's window (blocks.rs).
+    Blocks(crate::blocks::Event),
+    /// Bloklar panel (blocks_panel.rs).
+    BlocksPanel(crate::blocks_panel::Event),
+    BlockCard(crate::block_card::Event),
+    BlockParameterGroups(crate::block_parameter_groups::Event),
+    BlockTypeValues(crate::block_type_values::Event),
+    BlockSchedule(crate::block_schedule::Event),
+    /// Parametreler's window (parameters_window.rs, docs/adr/0338 §1).
+    Parameters(crate::parameters_window::Event),
+    /// Blok düzenleyici (block_editor.rs, docs/adr/0316 §1).
+    BlockEditor(crate::block_editor::Event),
+    /// Bilgi's card over the drawing (info_card.rs, docs/adr/0225 §5).
+    InfoCard(crate::info_card::Event),
+    /// Ölçü kutusu: Kopyala and × (measure_box.rs, docs/adr/9328).
+    MeasureBox(crate::measure_box::Event),
+    AnnotationStyles(crate::annotation_styles::Event),
+    TableStyleDefs(crate::table_style_window::Event),
+    Xrefs(crate::xrefs_window::Event),
+    XrefWatch(crate::xrefs_watch::Event),
+    /// Seçilenleri dosyaya kaydet, Başka çizimden al and Dosyadan blok ekle (drawing_exchange.rs).
+    DrawingExchange(crate::drawing_exchange::Event),
+    /// Tabloyu güncelle's files (tables/update.rs).
+    TableUpdate(crate::tables::update::Event),
+    /// Selected CAD table to CSV, XLSX or ODS.
+    TableExport(crate::tables::export::Event),
+    /// Bağlı katmanlar (bound.rs, docs/adr/0503).
+    Bound(crate::bound::Event),
+    /// Katman stili (style/layer_style/).
+    LayerStyle(crate::style::layer_style::Event),
+    /// Stil yöneticisi (style/manager/).
+    StyleManager(Box<crate::style::manager::Event>),
+    /// Lejant (style/legend/).
+    Legend(crate::style::legend::Event),
+    /// Sembol tasarımcısı (style/designer/).
+    Designer(Box<crate::style::designer::Event>),
+    /// SVG çizim düzenleyicisi (style/svgedit/).
+    SvgEdit(Box<crate::style::svgedit::Event>),
+    /// Süzgeç ▾ over the layer tree: a property turned over (docs/adr/0311 §4).
+    LayerProps(crate::layer_tree::Prop),
+    /// A split area's own controls: a view's theme, the comparison's divider (split_view.rs, docs/adr/0523).
+    Split(crate::split_view::Event),
+    /// The Kenet cell's menu: a Karelaj spacing, the settings (snap_menu.rs, docs/adr/0163 §6).
+    Snap(crate::snap_menu::Event),
+    /// Harita sistemi chosen (map_crs.rs, docs/adr/0583 §3).
+    MapCrs(crate::map_crs::Choose),
+    /// The terrain work Harita and Yol share (terrain_work.rs, docs/adr/9199 §4.4).
+    TerrainWork(crate::terrain_work::Event),
+    /// Şablonlar, every module's (template_work.rs, docs/adr/9199 §4.8).
+    TemplateWork(crate::template_work::Event),
+}
+
+impl Event {
+    /// Whether the message edits the drawing (a layer's change, a property, a text field, the menu over the
+    /// drawing): code writing the drawing (the Python console, an extension) holds it and says so once.
+    pub(crate) fn edits_drawing(&self) -> bool {
+        matches!(
+            self,
+            Event::Layer(_) | Event::Properties(_) | Event::TextField(_) | Event::DrawingMenu(_)
+        )
+    }
+}
+
+impl App {
+    /// A CAD layer's message, handed to its window or panel.
+    pub(crate) fn cad_event(&mut self, event: Event) -> Task<Message> {
+        match event {
+            Event::SheetLibrary(m) => return self.sheet_library_message(m),
+            Event::TableWritten(outcome) => match outcome {
+                crate::table_write::Outcome::Written { file, rows, notes } => {
+                    self.say(Level::Success, format!("“{file}” yazıldı: {rows} satır."));
+                    for n in notes {
+                        self.say(Level::Info, format!("“{file}”: {n}"));
+                    }
+                }
+                crate::table_write::Outcome::Failed(why) => self.warn(why),
+            },
+            Event::Search(event) => return self.data_event(event),
+            Event::History(event) => return self.calls_event(event),
+            Event::CadInspection(event) => return self.cad_inspection_event(event),
+            Event::Vertices(event) => return self.vertices_event(event),
+            Event::Layer(event) => return self.layer_event(event),
+            Event::DrawingMenu(event) => return self.drawing_menu_event(event),
+            Event::TextField(event) => self.text_field_event(event),
+            Event::Paragraph(event) => self.paragraph_event(event),
+            Event::Properties(event) => self.properties_event(event),
+            Event::Blocks(event) => self.blocks_event(event),
+            Event::BlocksPanel(event) => return self.blocks_panel_event(event),
+            Event::BlockCard(event) => return self.block_card_event(event),
+            Event::BlockParameterGroups(event) => {
+                return self.block_parameter_groups_event(event);
+            }
+            Event::BlockTypeValues(event) => return self.block_type_values_event(event),
+            Event::BlockSchedule(event) => return self.block_schedule_event(event),
+            Event::Parameters(event) => return self.parameters_event(event),
+            Event::BlockEditor(event) => return self.block_editor_event(event),
+            Event::InfoCard(event) => return self.info_card_event(event),
+            Event::MeasureBox(event) => return self.measure_box_event(event),
+            Event::AnnotationStyles(event) => return self.annotation_styles_event(event),
+            Event::TableStyleDefs(event) => return self.table_style_window_event(event),
+            Event::Xrefs(event) => return self.xrefs_event(event),
+            Event::XrefWatch(event) => return self.xref_watch_event(event),
+            Event::DrawingExchange(event) => return self.drawing_exchange_event(event),
+            Event::TableUpdate(event) => return self.table_update_event(event),
+            Event::TableExport(event) => return self.table_export_event(event),
+            Event::Bound(event) => return self.bound_event(event),
+            Event::LayerStyle(event) => return self.layer_style_event(event),
+            Event::StyleManager(event) => return self.style_manager_event(*event),
+            Event::Legend(event) => return self.legend_event(event),
+            Event::Designer(event) => return self.designer_event(*event),
+            Event::SvgEdit(event) => return self.svgedit_event(*event),
+            Event::LayerProps(prop) => self.layer_props(prop),
+            Event::Split(event) => return self.split_event(event),
+            Event::Snap(event) => self.snap_event(event),
+            Event::MapCrs(choose) => self.choose_map(choose),
+            Event::TerrainWork(inner) => return self.terrain_work_event(inner),
+            Event::TemplateWork(inner) => return self.template_work_event(inner),
+        }
+        Task::none()
+    }
 }

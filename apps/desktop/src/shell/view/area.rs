@@ -297,7 +297,7 @@ impl App {
                         .extend(self.command_bar()),
                     self.cad.drawing_menu.map(|open| open.at),
                     move |_| self.drawing_menu_items(),
-                    Message::DrawingMenu(crate::drawing_menus::Event::Closed),
+                    Message::Cad(crate::cad::Event::DrawingMenu(crate::drawing_menus::Event::Closed)),
                 )
                 .into();
                 // Görünümü böl: the other view beside it (split_view.rs, docs/adr/0285 §3).
@@ -472,7 +472,9 @@ impl App {
                 })
                 // A row dragged before, after or into another (layer_order.rs).
                 .on_move(|from, to, place| {
-                    Message::Layer(crate::layering::Event::Move(from, to, place))
+                    Message::Cad(crate::cad::Event::Layer(crate::layering::Event::Move(
+                        from, to, place,
+                    )))
                 })
                 .reveal(reveal)
                 .empty(empty)
@@ -649,9 +651,15 @@ impl App {
         {
             row = row.editor(tree_view::rename(
                 name,
-                |text| Message::Layer(crate::layering::Event::RenameInput(text)),
-                Message::Layer(crate::layering::Event::RenameDone),
-                Message::Layer(crate::layering::Event::RenameCancel),
+                |text| {
+                    Message::Cad(crate::cad::Event::Layer(
+                        crate::layering::Event::RenameInput(text),
+                    ))
+                },
+                Message::Cad(crate::cad::Event::Layer(crate::layering::Event::RenameDone)),
+                Message::Cad(crate::cad::Event::Layer(
+                    crate::layering::Event::RenameCancel,
+                )),
             ));
         }
         let built = match node.kind {

@@ -765,13 +765,19 @@ impl App {
                 .radio(
                     "Ana mürekkep",
                     current == "fg",
-                    Message::Layer(Event::Color(id.clone(), "fg".into())),
+                    Message::Cad(crate::cad::Event::Layer(Event::Color(
+                        id.clone(),
+                        "fg".into(),
+                    ))),
                 )
                 .swatch(self.drawing_color("fg"))
                 .radio(
                     "İkincil mürekkep",
                     current == "fg-dim",
-                    Message::Layer(Event::Color(id.clone(), "fg-dim".into())),
+                    Message::Cad(crate::cad::Event::Layer(Event::Color(
+                        id.clone(),
+                        "fg-dim".into(),
+                    ))),
                 )
                 .swatch(self.drawing_color("fg-dim"))
                 .separator(),
@@ -779,7 +785,10 @@ impl App {
                 menu.radio(
                     *name,
                     current.eq_ignore_ascii_case(value),
-                    Message::Layer(Event::Color(id.clone(), (*value).into())),
+                    Message::Cad(crate::cad::Event::Layer(Event::Color(
+                        id.clone(),
+                        (*value).into(),
+                    ))),
                 )
                 .swatch(self.drawing_color(value))
             },

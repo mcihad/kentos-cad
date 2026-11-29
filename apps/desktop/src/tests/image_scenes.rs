@@ -70,9 +70,9 @@ fn inserted(app: &mut App) {
     app.selection.set([Slot(3)]);
     let upper = docking::Slot::Docked(docking::Side::Right, 0);
     let _ = app.update(Message::Dock(docking::Event::Collapsed(upper, true)));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "general",
-    )));
+    ))));
     hover(app, [44.0, -14.0]);
 }
 
@@ -107,9 +107,9 @@ fn clipped(app: &mut App) {
     app.selection.set([Slot(1)]);
     let upper = docking::Slot::Docked(docking::Side::Right, 0);
     let _ = app.update(Message::Dock(docking::Event::Collapsed(upper, true)));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "general",
-    )));
+    ))));
     hover(app, [44.0, -14.0]);
 }
 
@@ -122,9 +122,9 @@ pub(crate) fn scenes() -> Vec<Scene> {
         // The clipped picture on a map in WGS 84 degrees (docs/adr/0630 §2): its mesh moved onto it, its clip kept.
         ("resim-harita", |app| {
             clipped(app);
-            let _ = app.update(Message::MapCrs(crate::map_crs::Choose(
+            let _ = app.update(Message::Cad(crate::cad::Event::MapCrs(crate::map_crs::Choose(
                 Some(4326),
-            )));
+            ))));
         }),
     ]
 }

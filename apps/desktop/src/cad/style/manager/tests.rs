@@ -22,7 +22,7 @@ const DOUBLE: &str = "temel.cizgi.cift";
 const FILL: &str = "temel.alan.dolu";
 
 fn sm(app: &mut App, e: Event) {
-    let _ = app.update(Message::StyleManager(Box::new(e)));
+    let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(e))));
 }
 
 fn manager(app: &App) -> &super::Manager {
@@ -373,15 +373,19 @@ fn style_assign_gives_the_selection_its_symbol_in_one_undo_step() {
 #[test]
 fn katman_stili_picks_from_the_library_and_keeps_its_own_symbols() {
     let (mut app, dir) = app_with_library("katman");
-    let _ = app.update(Message::LayerStyle(LayerEvent::Open(Some("parsel".into()))));
-    let _ = app.update(Message::LayerStyle(LayerEvent::Kind(
-        crate::style::layer_style::Kind::Single,
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Open(Some("parsel".into())),
     )));
-    let _ = app.update(Message::LayerStyle(LayerEvent::Pick(
-        SetAt::Single,
-        GeometryClass::Fill,
-        "Tek sembol (alan)".into(),
-        None,
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Kind(crate::style::layer_style::Kind::Single),
+    )));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Pick(
+            SetAt::Single,
+            GeometryClass::Fill,
+            "Tek sembol (alan)".into(),
+            None,
+        ),
     )));
     assert_eq!(
         app.dialog,
@@ -409,11 +413,13 @@ fn katman_stili_picks_from_the_library_and_keeps_its_own_symbols() {
     assert!(app.cad.styles.layer_style.is_some());
 
     // A double press picks.
-    let _ = app.update(Message::LayerStyle(LayerEvent::Pick(
-        SetAt::Single,
-        GeometryClass::Fill,
-        "Tek sembol (alan)".into(),
-        None,
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Pick(
+            SetAt::Single,
+            GeometryClass::Fill,
+            "Tek sembol (alan)".into(),
+            None,
+        ),
     )));
     sm(&mut app, Event::Press(FILL.into()));
     sm(&mut app, Event::Press(FILL.into()));
@@ -430,11 +436,13 @@ fn katman_stili_picks_from_the_library_and_keeps_its_own_symbols() {
     );
 
     // Opened again from the slot, the manager starts at the slot's symbol.
-    let _ = app.update(Message::LayerStyle(LayerEvent::Pick(
-        SetAt::Single,
-        GeometryClass::Fill,
-        "Tek sembol (alan)".into(),
-        Some(FILL.into()),
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Pick(
+            SetAt::Single,
+            GeometryClass::Fill,
+            "Tek sembol (alan)".into(),
+            Some(FILL.into()),
+        ),
     )));
     let m = manager(&app);
     assert_eq!(m.selected.as_deref(), Some(FILL));
@@ -450,11 +458,13 @@ fn katman_stili_picks_from_the_library_and_keeps_its_own_symbols() {
     // A symbol written into the style goes to Kitaplığım, and the slot refers to the project's copy of it
     // (docs/adr/9317): the paper and another computer draw it too.
     let own = json!({ "type": "fill", "layers": [{ "id": "0", "type": "simpleFill", "color": "#C9D6E3" }] });
-    let _ = app.update(Message::LayerStyle(LayerEvent::Keep(
-        SetAt::Single,
-        GeometryClass::Fill,
-        "Tek sembol (alan)".into(),
-        own.clone(),
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Keep(
+            SetAt::Single,
+            GeometryClass::Fill,
+            "Tek sembol (alan)".into(),
+            own.clone(),
+        ),
     )));
     let kept = user_file(&dir)["items"][0].clone();
     assert_eq!(kept["name"], "Tek sembol (alan)");
@@ -508,15 +518,19 @@ fn the_project_keeps_the_symbols_of_kitapligim_it_uses() {
     let before = styles(&app).items.len();
 
     // Picked for Katman stili's slot.
-    let _ = app.update(Message::LayerStyle(LayerEvent::Open(Some("parsel".into()))));
-    let _ = app.update(Message::LayerStyle(LayerEvent::Kind(
-        crate::style::layer_style::Kind::Single,
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Open(Some("parsel".into())),
     )));
-    let _ = app.update(Message::LayerStyle(LayerEvent::Pick(
-        SetAt::Single,
-        GeometryClass::Fill,
-        "Tek sembol (alan)".into(),
-        None,
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Kind(crate::style::layer_style::Kind::Single),
+    )));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Pick(
+            SetAt::Single,
+            GeometryClass::Fill,
+            "Tek sembol (alan)".into(),
+            None,
+        ),
     )));
     sm(&mut app, Event::Press("u-deneme".into()));
     sm(&mut app, Event::Press("u-deneme".into()));
@@ -844,12 +858,16 @@ fn every_state_of_the_window_builds() {
     app.close_dialog();
     app.close_dialog();
     // Pick mode over Katman stili.
-    let _ = app.update(Message::LayerStyle(LayerEvent::Open(Some("parsel".into()))));
-    let _ = app.update(Message::LayerStyle(LayerEvent::Pick(
-        SetAt::Single,
-        GeometryClass::Fill,
-        "Tek sembol (alan)".into(),
-        None,
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Open(Some("parsel".into())),
+    )));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(
+        LayerEvent::Pick(
+            SetAt::Single,
+            GeometryClass::Fill,
+            "Tek sembol (alan)".into(),
+            None,
+        ),
     )));
     let _ = app.view();
 }

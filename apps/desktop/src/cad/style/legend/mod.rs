@@ -50,7 +50,7 @@ pub enum Event {
 }
 
 pub(crate) fn ev(e: Event) -> Message {
-    Message::Legend(e)
+    Message::Cad(crate::cad::Event::Legend(e))
 }
 
 /// A line of the window's list: a layer's heading or one of its rows.

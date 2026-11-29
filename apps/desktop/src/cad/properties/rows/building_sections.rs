@@ -59,7 +59,7 @@ pub(super) fn section(doc: &Document, slot: Slot) -> Option<Section> {
     let items = vec![Choice::Action {
         label: "Yeniden çiz",
         icon: if facade { "facadeDraw" } else { "sectionDraw" },
-        message: refresh.map(|op| Message::Properties(Event::Section(op))),
+        message: refresh.map(|op| Message::Cad(crate::cad::Event::Properties(Event::Section(op)))),
     }];
     rows.push(
         Row::text("Durum", words.clone()).editor(Some(Editor::Select {

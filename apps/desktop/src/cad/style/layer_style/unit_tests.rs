@@ -28,7 +28,7 @@ const UNITS: [(DrawingUnit, f64, f64); 3] = [
 ];
 
 fn ls(app: &mut App, e: Event) {
-    let _ = app.update(Message::LayerStyle(e));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(e)));
 }
 
 fn window(app: &App) -> &super::LayerStyleWindow {

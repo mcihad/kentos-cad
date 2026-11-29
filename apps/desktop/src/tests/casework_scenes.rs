@@ -176,7 +176,7 @@ fn selected(app: &mut App) {
 fn widened(app: &mut App) {
     selected(app);
     let slot = member(app, kentos_commands::CaseworkPart::Module, Some(1));
-    let _ = app.update(Message::Properties(Event::CaseworkValue(slot, "width", "0.9".into())));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::CaseworkValue(slot, "width", "0.9".into()))));
     let slot = member(app, kentos_commands::CaseworkPart::Module, Some(1));
     app.selection.set([slot]);
 }
@@ -387,15 +387,15 @@ mod tests {
         );
 
         let slot = member(&app, CaseworkPart::Module, Some(1));
-        let _ = app.update(Message::Properties(Event::Commit(
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Commit(
             crate::properties::Field::CaseworkDepth(slot),
             "65 cm".into(),
-        )));
+        ))));
         assert_eq!(record(&app).recipe.depth, Some(0.65), "the countertop's depth");
 
         let objects = app.document.as_ref().expect("a drawing").model.entities().count();
         let slot = member(&app, CaseworkPart::Module, Some(1));
-        let _ = app.update(Message::Properties(Event::Casework(slot, "release")));
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Casework(slot, "release"))));
         let model = &app.document.as_ref().expect("a drawing").model;
         assert!(model.casework().is_empty(), "released");
         assert_eq!(model.entities().count(), objects, "its objects stay");
@@ -404,7 +404,7 @@ mod tests {
         selected(&mut app);
         let walls = 5;
         let slot = member(&app, CaseworkPart::Module, Some(1));
-        let _ = app.update(Message::Properties(Event::Casework(slot, "delete")));
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Casework(slot, "delete"))));
         let model = &app.document.as_ref().expect("a drawing").model;
         assert!(model.casework().is_empty(), "the run went with its objects");
         assert_eq!(model.entities().count(), walls, "the walls and the room's name stay");

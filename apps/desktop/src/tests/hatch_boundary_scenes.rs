@@ -53,9 +53,9 @@ fn rows_of(app: &mut App, slot: u32) {
     app.selection.set([Slot(slot)]);
     let upper = docking::Slot::Docked(docking::Side::Right, 0);
     let _ = app.update(Message::Dock(docking::Event::Collapsed(upper, true)));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "general",
-    )));
+    ))));
 }
 
 /// A flat's walls as lines running past their corners (1–7), the living room hatched by its line work, its right

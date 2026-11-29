@@ -57,28 +57,28 @@ fn note(app: &mut App) {
     tool(app);
     click(app, [36.0, 25.0]);
     typed(app, "");
-    let _ = app.update(Message::TextField(FieldEvent::Input("Mevcut bina".into())));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(FieldEvent::Input("Mevcut bina".into()))));
 }
 
 /// The note kept, then two leaders more: an open arrow from the road going
 /// left with a masked note, and a dot on the building's other corner without one.
 fn written(app: &mut App) {
     note(app);
-    let _ = app.update(Message::TextField(FieldEvent::Keep));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(FieldEvent::Keep)));
     let _ = app.update(Message::PromptChoice("O", "açık".into()));
     typed(app, "Z");
     click(app, [50.0, -4.0]);
     click(app, [46.0, 4.0]);
     click(app, [38.0, 6.0]);
     typed(app, "");
-    let _ = app.update(Message::TextField(FieldEvent::Input("Ø150 PVC".into())));
-    let _ = app.update(Message::TextField(FieldEvent::Keep));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(FieldEvent::Input("Ø150 PVC".into()))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(FieldEvent::Keep)));
     let _ = app.update(Message::PromptChoice("O", "nokta".into()));
     typed(app, "Z");
     click(app, [8.0, 18.0]);
     click(app, [3.0, 23.0]);
     typed(app, "");
-    let _ = app.update(Message::TextField(FieldEvent::Keep));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(FieldEvent::Keep)));
     forget(app);
     hover(app, [52.0, 12.0]);
 }
@@ -91,9 +91,9 @@ fn edit(app: &mut App) {
     run(app, "tool.cancel");
     click(app, [46.0, 25.0]);
     click(app, [46.0, 25.0]);
-    let _ = app.update(Message::TextField(FieldEvent::Input(
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(FieldEvent::Input(
         "Yıkılacak bina".into(),
-    )));
+    ))));
 }
 
 pub(crate) fn scenes() -> Vec<Scene> {

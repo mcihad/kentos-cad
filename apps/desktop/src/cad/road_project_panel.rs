@@ -78,7 +78,9 @@ pub fn ticks() -> impl Stream<Item = Message> {
 }
 
 fn msg(e: Event) -> Message {
-    Message::TerrainWork(crate::terrain_work::Event::RoadProject(e))
+    Message::Cad(crate::cad::Event::TerrainWork(
+        crate::terrain_work::Event::RoadProject(e),
+    ))
 }
 
 /// The last tree read: the revision and the depth it was read at, and what it answered.
@@ -506,11 +508,11 @@ impl App {
             // İş grafiği (docs/adr/1940): the chain from the sources to the sheets, the drawings' recipes.
             crate::exchange::words::secondary(
                 crate::project_graph_window::OPEN,
-                Some(Message::TerrainWork(
+                Some(Message::Cad(crate::cad::Event::TerrainWork(
                     crate::terrain_work::Event::ProjectGraph(
                         crate::project_graph_window::Event::Open
                     )
-                )),
+                ))),
             ),
         ]
         .spacing(4)

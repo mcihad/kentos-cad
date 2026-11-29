@@ -173,9 +173,11 @@ fn review_screens() {
         let _ = app.update(Message::Run("view.zoomExtents"));
         app.props_closed.insert("general");
         app.props_closed.insert("geometry");
-        let _ = app.update(Message::Properties(crate::properties::Event::Commit(
-            crate::properties::Field::TopologyReason,
-            "Sınır bilerek ortak".into(),
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+            crate::properties::Event::Commit(
+                crate::properties::Field::TopologyReason,
+                "Sınır bilerek ortak".into(),
+            ),
         )));
         let ObjectFindings::Checked { findings, .. } =
             app.object_findings(Slot(1)).expect("findings")

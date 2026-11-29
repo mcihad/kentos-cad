@@ -34,7 +34,7 @@ pub const TITLE: &str = "Harita sistemi";
 pub struct Choose(pub Option<u32>);
 
 fn message(srid: Option<u32>) -> Message {
-    Message::MapCrs(Choose(srid))
+    Message::Cad(crate::cad::Event::MapCrs(Choose(srid)))
 }
 
 /// The systems a web map and a GPS speak first.

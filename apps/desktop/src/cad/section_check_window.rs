@@ -45,7 +45,9 @@ pub enum Event {
 }
 
 fn msg(e: Event) -> Message {
-    Message::TerrainWork(crate::terrain_work::Event::SectionCheck(e))
+    Message::Cad(crate::cad::Event::TerrainWork(
+        crate::terrain_work::Event::SectionCheck(e),
+    ))
 }
 
 /// A point's state in words.

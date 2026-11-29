@@ -59,7 +59,9 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::Split(split_view::Event::Candidates(event))
+    Message::Cad(crate::cad::Event::Split(split_view::Event::Candidates(
+        event,
+    )))
 }
 
 impl Revision {

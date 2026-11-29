@@ -383,10 +383,10 @@ fn opening_distance_field(app: &mut App) {
 /// 1 m typed, Enter: the door moved, the corner fixed; its new distances.
 fn opening_distance_written(app: &mut App) {
     opening_distance_field(app);
-    let _ = app.update(Message::TextField(crate::text_field::Event::Input(
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Input(
         "1 m".into(),
-    )));
-    let _ = app.update(Message::TextField(crate::text_field::Event::Keep));
+    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Keep)));
     hover(app, [2.0, 1.2]);
 }
 
@@ -420,10 +420,10 @@ fn wall_distance_field(app: &mut App) {
 /// 3.60 typed, Enter: the inner wall 40 cm west, its ends sliding along the outer wall; its new distances.
 fn wall_distance_written(app: &mut App) {
     wall_distance_field(app);
-    let _ = app.update(Message::TextField(crate::text_field::Event::Input(
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Input(
         "3.60".into(),
-    )));
-    let _ = app.update(Message::TextField(crate::text_field::Event::Keep));
+    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Keep)));
     hover(app, [3.2, 2.5]);
 }
 
@@ -439,19 +439,19 @@ fn wall_distance_room_wider(app: &mut App) {
     wall_distance_room(app);
     let n = app.session.temporary_numbers();
     click(app, [n[0].x - E, n[0].y - N]);
-    let _ = app.update(Message::TextField(crate::text_field::Event::Input(
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Input(
         "3.00".into(),
-    )));
-    let _ = app.update(Message::TextField(crate::text_field::Event::Keep));
+    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Keep)));
     hover(app, [7.0, 2.5]);
 }
 
 /// docs/adr/0770 §3: 3.60 typed in the west number's field, not yet kept: the card of what it would do.
 fn wall_distance_effects(app: &mut App) {
     wall_distance_field(app);
-    let _ = app.update(Message::TextField(crate::text_field::Event::Input(
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Input(
         "3.60".into(),
-    )));
+    ))));
 }
 
 /// The east padlock clicked: the inner wall's east distance kept as a bond, its padlock filled and named.
@@ -483,9 +483,9 @@ fn wall_distance_bonded_effects(app: &mut App) {
     hover(app, [6.6, 2.5]);
     let n = app.session.temporary_numbers();
     click(app, [n[0].x - E, n[0].y - N]);
-    let _ = app.update(Message::TextField(crate::text_field::Event::Input(
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Input(
         "3.00".into(),
-    )));
+    ))));
 }
 
 /// The outer wall's east edge shifted 40 cm east (Kaydır, as a grip writes it): the bonded inner wall follows, its east
@@ -563,9 +563,9 @@ fn type_west(app: &mut App, text: &str) {
         .copied()
         .expect("a number");
     click(app, [west.x - E, west.y - N]);
-    let _ = app.update(Message::TextField(crate::text_field::Event::Input(
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Input(
         text.into(),
-    )));
+    ))));
 }
 
 /// The inner wall's east distance bonded (d1) and the outer east wall fixed; the inner wall selected.
@@ -961,7 +961,7 @@ mod bond_tests {
                 .count(),
             2
         );
-        let _ = app.update(Message::TextField(crate::text_field::Event::Keep));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Keep)));
         assert_eq!(inner_x(&app), before, "nothing written");
         let mut app = sized();
         bonded_and_fixed(&mut app);
@@ -980,7 +980,7 @@ mod bond_tests {
         type_west(&mut app, "3.60");
         let preview = app.session.preview(&app.format()).expect("a preview");
         assert_eq!(preview.tag_tone, Tone::Accent);
-        let _ = app.update(Message::TextField(crate::text_field::Event::Keep));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Keep)));
         assert!((inner_x(&app) - before).abs() > 0.1, "the wall moved");
     }
 

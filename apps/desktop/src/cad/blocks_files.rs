@@ -212,7 +212,7 @@ impl App {
                     .await?;
                 Some(file.path().to_path_buf())
             },
-            move |path| Message::BlocksPanel(Event::Exported(id, path)),
+            move |path| Message::Cad(crate::cad::Event::BlocksPanel(Event::Exported(id, path))),
         )
     }
 
@@ -253,7 +253,7 @@ impl App {
                     String::from_utf8_lossy(&bytes).into_owned(),
                 ))
             },
-            |read| Message::BlocksPanel(Event::Imported(read)),
+            |read| Message::Cad(crate::cad::Event::BlocksPanel(Event::Imported(read))),
         )
     }
 
@@ -426,7 +426,7 @@ impl App {
                     .await?;
                 Some(file.path().to_path_buf())
             },
-            move |path| Message::BlocksPanel(Event::FileChosen(id, path)),
+            move |path| Message::Cad(crate::cad::Event::BlocksPanel(Event::FileChosen(id, path))),
         )
     }
 
@@ -478,7 +478,11 @@ impl App {
                     .await?;
                 Some(file.path().to_path_buf())
             },
-            move |path| Message::BlocksPanel(Event::RedefineChosen(id, path)),
+            move |path| {
+                Message::Cad(crate::cad::Event::BlocksPanel(Event::RedefineChosen(
+                    id, path,
+                )))
+            },
         )
     }
 

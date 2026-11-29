@@ -42,7 +42,7 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::BlockParameterGroups(event)
+    Message::Cad(crate::cad::Event::BlockParameterGroups(event))
 }
 
 /// Preserve explicit group/member order, append new members in definition order, leave unassigned ones automatic.

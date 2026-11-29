@@ -477,9 +477,11 @@ fn screens() {
                     }
                     // An unsaved change (the accent dot before the name), and Yardım open.
                     "yardim" => {
-                        let _ = app.update(Message::Properties(crate::properties::Event::Color(
-                            vec![kentos_domain::Slot(1)],
-                            Some("#E5484D".into()),
+                        let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+                            crate::properties::Event::Color(
+                                vec![kentos_domain::Slot(1)],
+                                Some("#E5484D".into()),
+                            ),
                         )));
                         snapshot.settle(&mut app, App::view, &mut update);
                         snapshot.input(

@@ -22,7 +22,7 @@ fn app() -> App {
 }
 
 fn ev(app: &mut App, e: Event) {
-    let _ = app.update(Message::Search(e));
+    let _ = app.update(Message::Cad(crate::cad::Event::Search(e)));
 }
 
 fn typed(app: &mut App, words: &str) {

@@ -214,9 +214,11 @@ fn layer_style_screens() {
                 ("appearance.textSize", serde_json::Value::from(text)),
             ]);
             app.apply_settings();
-            let _ = app.update(Message::LayerStyle(Event::Open(Some((*layer).to_owned()))));
+            let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Event::Open(
+                Some((*layer).to_owned()),
+            ))));
             for e in events {
-                let _ = app.update(Message::LayerStyle(e.clone()));
+                let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(e.clone())));
             }
             let mut snapshot = Snapshot::new(Size::new(width, height)).expect("a renderer");
             let mut update = |app: &mut App, message| {
@@ -239,7 +241,7 @@ fn layer_style_screens() {
             if matches!(*name, "basit" | "soru") || width < 1400.0 {
                 continue;
             }
-            let _ = app.update(Message::LayerStyle(Event::Done));
+            let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(Event::Done)));
             let Some(b) = extent(&app, layer) else {
                 continue;
             };
@@ -284,7 +286,7 @@ fn manager_screens() {
     use kentos_native_style::library::Source;
     use kentos_ui::snapshot::Input;
     fn sm(app: &mut App, e: Event) {
-        let _ = app.update(Message::StyleManager(Box::new(e)));
+        let _ = app.update(Message::Cad(crate::cad::Event::StyleManager(Box::new(e))));
     }
     fn open(app: &mut App) {
         let _ = app.update(Message::Run("style.manager"));
@@ -578,7 +580,7 @@ fn legend_screens() {
             app.apply_settings();
             let _ = app.update(Message::Run("style.legend"));
             for e in events(&app) {
-                let _ = app.update(Message::Legend(e));
+                let _ = app.update(Message::Cad(crate::cad::Event::Legend(e)));
             }
             let mut snapshot = Snapshot::new(Size::new(width, height)).expect("a renderer");
             let mut update = |app: &mut App, message| {
@@ -612,7 +614,9 @@ fn legend_screens() {
             .collect()
     };
     for id in showcase {
-        let _ = app.update(Message::Legend(Event::Layer(id, false)));
+        let _ = app.update(Message::Cad(crate::cad::Event::Legend(Event::Layer(
+            id, false,
+        ))));
     }
     for (headings, name) in [(true, "resim"), (false, "resim-basliksiz")] {
         let window = app.cad.styles.legend.as_mut().expect("open");

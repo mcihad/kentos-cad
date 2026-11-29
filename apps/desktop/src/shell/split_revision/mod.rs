@@ -445,7 +445,9 @@ impl App {
                     .map(|f| f.path().to_path_buf())
             },
             move |picked: Option<PathBuf>| {
-                Message::Split(crate::split_view::Event::RevisionPicked(i, picked))
+                Message::Cad(crate::cad::Event::Split(
+                    crate::split_view::Event::RevisionPicked(i, picked),
+                ))
             },
         )
     }

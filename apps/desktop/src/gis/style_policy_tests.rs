@@ -66,7 +66,7 @@ fn roads(tag: &str) -> (String, std::path::PathBuf) {
 }
 
 fn style(app: &mut App, event: Style) {
-    let _ = app.update(Message::LayerStyle(event));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerStyle(event)));
 }
 
 /// The window's read of `field` from the source, run here and handed back as the window's thread would.

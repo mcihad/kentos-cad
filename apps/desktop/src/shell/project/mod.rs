@@ -551,8 +551,8 @@ mod tests {
             app.selection.set(vec![plate]);
             let _ = app.update(Message::Run("view.zoomSelection"));
             // Genel closed, so that the plate's measures show.
-            let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
-                "general",
+            let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+                crate::properties::Event::Toggle("general"),
             )));
             picture(&mut app, &format!("proje-{mode}-7-yerel-cizim"));
         }

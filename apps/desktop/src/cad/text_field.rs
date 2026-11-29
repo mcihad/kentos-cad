@@ -288,8 +288,8 @@ impl App {
         let width = (chars as f32 * size * 0.62 + 24.0).max(160.0);
         let input = kentos_ui::widget::text_field(&open.placeholder, &open.text)
             .id(ID)
-            .on_input(|text| Message::TextField(Event::Input(text)))
-            .on_submit(Message::TextField(Event::Keep))
+            .on_input(|text| Message::Cad(crate::cad::Event::TextField(Event::Input(text))))
+            .on_submit(Message::Cad(crate::cad::Event::TextField(Event::Keep)))
             .size(size)
             .width(width);
         let hint =
@@ -372,8 +372,10 @@ mod tests {
             let _ = app.update(Message::Run("tool.text"));
             press(&mut app, Point::new(300.0, 200.0));
             let mut inline = app.cad.text_field.clone().expect("a text field");
-            let _ = app.update(Message::TextField(Event::Input("Kalır".into())));
-            let _ = app.update(Message::TextField(Event::Keep));
+            let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Input(
+                "Kalır".into(),
+            ))));
+            let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Keep)));
             app.leave_tool();
             let (slot, text) = app
                 .document
@@ -405,8 +407,10 @@ mod tests {
             let _ = app.update(Message::Opened(Some(Ok(Box::new(next)))));
             assert!(app.cad.text_field.is_none() && app.cad.paragraph.is_none());
             let before = app.document.as_ref().unwrap().model.to_snapshot_v2();
-            let _ = app.update(Message::TextField(Event::Keep));
-            let _ = app.update(Message::Paragraph(crate::paragraph_editor::Event::Keep));
+            let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Keep)));
+            let _ = app.update(Message::Cad(crate::cad::Event::Paragraph(
+                crate::paragraph_editor::Event::Keep,
+            )));
             assert_eq!(texts(&app), original_texts);
             assert_eq!(
                 app.document.as_ref().unwrap().model.to_snapshot_v2(),
@@ -423,8 +427,10 @@ mod tests {
         let open = app.cad.text_field.clone().expect("the field opened");
         assert!(open.editing.is_none() && open.text.is_empty());
         assert_eq!(open.placeholder, "Yazıyı yazın");
-        let _ = app.update(Message::TextField(Event::Input("Çınar".into())));
-        let _ = app.update(Message::TextField(Event::Keep));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Input(
+            "Çınar".into(),
+        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Keep)));
         assert!(app.cad.text_field.is_none());
         assert!(texts(&app).contains(&"Çınar".to_owned()));
         assert!(app.session.is_running(), "the tool waits for the next text");
@@ -451,7 +457,9 @@ mod tests {
                 .is_none_or(|p| p.texts.is_empty()),
             "nothing typed, nothing drawn"
         );
-        let _ = app.update(Message::TextField(Event::Input("ADA 27".into())));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Input(
+            "ADA 27".into(),
+        ))));
         let preview = app.session.preview(&app.format()).expect("a preview");
         let [ghost] = preview.texts.as_slice() else {
             panic!("one text to come: {:?}", preview.texts)
@@ -462,7 +470,7 @@ mod tests {
         );
         snapshot.settle(&mut app, App::view, &mut update);
         crate::files_testing::evidence(&mut snapshot, &app, "ur2-005", "1-yazarken");
-        let _ = app.update(Message::TextField(Event::Keep));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Keep)));
         let doc = &app.document.as_ref().unwrap().model;
         let written = doc
             .entities()
@@ -491,11 +499,15 @@ mod tests {
         let _ = app.update(Message::Run("tool.text"));
         let before = texts(&app).len();
         press(&mut app, Point::new(300.0, 200.0));
-        let _ = app.update(Message::TextField(Event::Input("Gitmez".into())));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Input(
+            "Gitmez".into(),
+        ))));
         app.close_text_field(false);
         assert_eq!(texts(&app).len(), before);
         press(&mut app, Point::new(300.0, 200.0));
-        let _ = app.update(Message::TextField(Event::Input("Kalır".into())));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Input(
+            "Kalır".into(),
+        ))));
         // The web's blur: the press keeps this text, then opens a field there.
         press(&mut app, Point::new(400.0, 260.0));
         assert!(texts(&app).contains(&"Kalır".to_owned()));
@@ -533,8 +545,10 @@ mod tests {
             .expect("the field opened on the text");
         assert_eq!(open.editing, Some(slot));
         assert_eq!(open.hint, "Enter: kaydet · Esc: vazgeç");
-        let _ = app.update(Message::TextField(Event::Input("Çınar caddesi".into())));
-        let _ = app.update(Message::TextField(Event::Keep));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Input(
+            "Çınar caddesi".into(),
+        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Keep)));
         assert!(texts(&app).contains(&"Çınar caddesi".to_owned()));
         let model = &mut app.document.as_mut().expect("open").model;
         assert_eq!(model.undo().as_deref(), Some("Değiştir"));
@@ -617,8 +631,10 @@ mod tests {
         assert_eq!((open.at, open.along, open.up), (note, 0.0, 0.5));
         assert_eq!((open.text.as_str(), open.height), ("Mevcut bina", 2.0));
         assert_eq!(open.placeholder, "Notu yazın");
-        let _ = app.update(Message::TextField(Event::Input("Bina A ".into())));
-        let _ = app.update(Message::TextField(Event::Keep));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Input(
+            "Bina A ".into(),
+        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Keep)));
         assert_eq!(note_of(&app, slot).as_deref(), Some("Bina A"), "trimmed");
         assert_eq!(
             app.document.as_mut().expect("open").model.undo().as_deref(),
@@ -630,8 +646,10 @@ mod tests {
             .sync(&app.document.as_ref().expect("open").model);
         app.maybe_edit_text(inside);
         app.maybe_edit_text(inside);
-        let _ = app.update(Message::TextField(Event::Input("  ".into())));
-        let _ = app.update(Message::TextField(Event::Keep));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Input(
+            "  ".into(),
+        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Keep)));
         assert_eq!(note_of(&app, slot), None);
         app.spatial
             .sync(&app.document.as_ref().expect("open").model);
@@ -647,8 +665,10 @@ mod tests {
             (open.editing, open.at, open.text.as_str()),
             (Some(slot), note, "")
         );
-        let _ = app.update(Message::TextField(Event::Input("Depo".into())));
-        let _ = app.update(Message::TextField(Event::Keep));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Input(
+            "Depo".into(),
+        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::TextField(Event::Keep)));
         assert_eq!(note_of(&app, slot).as_deref(), Some("Depo"));
     }
 }
@@ -692,8 +712,9 @@ fn screens() {
                         let area = app.viewport.bounds;
                         let at = iced::Point::new(area.width * 0.6, area.height * 0.3);
                         let _ = app.update(Message::Viewport(crate::viewport::Event::Pressed(at)));
-                        let _ =
-                            app.update(Message::TextField(Event::Input("Ada 101 Parsel 7".into())));
+                        let _ = app.update(Message::Cad(crate::cad::Event::TextField(
+                            Event::Input("Ada 101 Parsel 7".into()),
+                        )));
                     }
                     _ => {
                         let at = app

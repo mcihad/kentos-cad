@@ -92,11 +92,11 @@ fn props(app: &mut App) {
     app.selection.set([Slot(3)]);
     let upper = docking::Slot::Docked(docking::Side::Right, 0);
     let _ = app.update(Message::Dock(docking::Event::Collapsed(upper, true)));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
-        "general",
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        crate::properties::Event::Toggle("general"),
     )));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
-        "geometry",
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        crate::properties::Event::Toggle("geometry"),
     )));
 }
 

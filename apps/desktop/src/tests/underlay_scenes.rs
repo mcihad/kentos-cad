@@ -25,7 +25,7 @@ fn fixture(rel: &str) -> PathBuf {
 }
 
 fn send(app: &mut App, e: Event) {
-    let _ = app.update(Message::Xrefs(e));
+    let _ = app.update(Message::Cad(crate::cad::Event::Xrefs(e)));
 }
 
 fn on_inserts(app: &mut App) {

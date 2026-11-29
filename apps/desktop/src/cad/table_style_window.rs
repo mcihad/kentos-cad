@@ -119,7 +119,7 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::TableStyleDefs(event)
+    Message::Cad(crate::cad::Event::TableStyleDefs(event))
 }
 
 fn cell_of(s: &TableStyleDef, c: Cell) -> Option<&TableCellStyleDef> {
@@ -746,8 +746,8 @@ pub(crate) fn scenes() -> Vec<crate::tools_screens::Scene> {
             let slot = tests::drawing(app);
             app.selection.set([slot]);
             // Genel folded: the table's rows, Tablo stili among them, in view.
-            let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
-                "general",
+            let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+                crate::properties::Event::Toggle("general"),
             )));
         }),
     ]
@@ -831,14 +831,12 @@ pub(crate) mod tests {
             Some(Entity::Table(t)) => t.table_style.clone(),
             _ => panic!("the table"),
         };
-        let _ = app.update(Message::Properties(crate::properties::Event::TableStyle(
-            vec![slot],
-            Some("yerel-sade".into()),
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+            crate::properties::Event::TableStyle(vec![slot], Some("yerel-sade".into())),
         )));
         assert_eq!(table_style(&app).as_deref(), Some("yerel-sade"));
-        let _ = app.update(Message::Properties(crate::properties::Event::TableStyle(
-            vec![slot],
-            None,
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+            crate::properties::Event::TableStyle(vec![slot], None),
         )));
         assert_eq!(table_style(&app), None, "Yok takes the style away");
         assert_eq!(

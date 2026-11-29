@@ -138,12 +138,12 @@ pub(crate) fn flat(app: &mut App) {
 fn cards(app: &mut App) {
     flat(app);
     run(app, "block.panel");
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Cards(
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Cards(
         true,
-    )));
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Category(
+    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Category(
         Some("Mutfak".into()),
-    )));
+    ))));
 }
 
 /// Blok ekle with Duvara hizala: the single bed's head lands on the bedroom's left wall, its foot into the room.
@@ -328,20 +328,20 @@ pub(crate) fn families_plan(app: &mut App) {
 fn families_cards(app: &mut App) {
     families_plan(app);
     run(app, "block.panel");
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Cards(true)));
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Category(
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Cards(true))));
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Category(
         Some("Erişilebilir".into()),
-    )));
+    ))));
 }
 
 /// The Bloklar panel's list of the landscape family.
 fn families_list(app: &mut App) {
     families_plan(app);
     run(app, "block.panel");
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Cards(false)));
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Category(
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Cards(false))));
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Category(
         Some("Peyzaj".into()),
-    )));
+    ))));
 }
 
 pub(crate) fn scenes() -> Vec<Scene> {

@@ -97,12 +97,12 @@ impl App {
     ) -> Task<Message> {
         match way {
             FormSourceRetry::Retry => self.ask_entry_sources(),
-            FormSourceRetry::Relink => {
-                Task::done(Message::Bound(crate::bound::Event::Relink(Some(layer))))
-            }
-            FormSourceRetry::Read => {
-                Task::done(Message::Bound(crate::bound::Event::Read(Some(layer))))
-            }
+            FormSourceRetry::Relink => Task::done(Message::Cad(crate::cad::Event::Bound(
+                crate::bound::Event::Relink(Some(layer)),
+            ))),
+            FormSourceRetry::Read => Task::done(Message::Cad(crate::cad::Event::Bound(
+                crate::bound::Event::Read(Some(layer)),
+            ))),
             FormSourceRetry::Credentials => {
                 let address = self.document.as_ref().and_then(|d| {
                     d.model

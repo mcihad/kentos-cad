@@ -159,8 +159,9 @@ pub(super) fn dimension(kit: &Kit) -> Vec<Row> {
                 items: vec![Choice::Action {
                     label: "Diziyi bağımsız ölçülere dönüştür",
                     icon: "dimension",
-                    message: (!locked)
-                        .then_some(Message::Properties(Event::DimensionSet(slot, "detach"))),
+                    message: (!locked).then_some(Message::Cad(crate::cad::Event::Properties(
+                        Event::DimensionSet(slot, "detach"),
+                    ))),
                 }],
             });
         }
@@ -284,16 +285,16 @@ pub(super) fn table(kit: &Kit) -> Vec<Row> {
                 label: "Çizelge ayarları…",
                 icon: "settings",
                 message: (!locked).then(|| {
-                    Message::Properties(Event::Schedule(crate::properties::ScheduleAsk::Settings(
-                        uid.clone(),
+                    Message::Cad(crate::cad::Event::Properties(Event::Schedule(
+                        crate::properties::ScheduleAsk::Settings(uid.clone()),
                     )))
                 }),
             },
             Choice::Action {
                 label: "Dosyaya yaz…",
                 icon: "tableFile",
-                message: Some(Message::Properties(Event::Schedule(
-                    crate::properties::ScheduleAsk::Export(uid.clone()),
+                message: Some(Message::Cad(crate::cad::Event::Properties(
+                    Event::Schedule(crate::properties::ScheduleAsk::Export(uid.clone())),
                 ))),
             },
         ];

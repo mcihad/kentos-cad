@@ -59,7 +59,7 @@ const MERGE: Duration = Duration::from_secs(1);
 const PICTURES: usize = 8;
 
 pub(crate) fn ev(e: Event) -> Message {
-    Message::Designer(Box::new(e))
+    Message::Cad(crate::cad::Event::Designer(Box::new(e)))
 }
 
 /// A field's widget id: the window gives it the keyboard and finds it by it.

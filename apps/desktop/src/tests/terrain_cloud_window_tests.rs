@@ -23,7 +23,7 @@ fn app() -> App {
 }
 
 fn send(app: &mut App, e: W) {
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::TerrainCloud(e)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::TerrainCloud(e))));
 }
 
 #[test]

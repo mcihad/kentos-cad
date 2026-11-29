@@ -140,13 +140,13 @@ impl App {
                 )
             },
             move |answer| {
-                Message::CadInspection(Event::Opened(
+                Message::Cad(crate::cad::Event::CadInspection(Event::Opened(
                     token,
                     session,
                     generation,
                     key,
                     Box::new(answer),
-                ))
+                )))
             },
         )
     }

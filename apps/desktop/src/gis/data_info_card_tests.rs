@@ -110,7 +110,7 @@ fn card(app: &App) -> Option<(String, i64)> {
 }
 
 fn press(app: &mut App, e: Card) {
-    let task = app.update(Message::InfoCard(e));
+    let task = app.update(Message::Cad(crate::cad::Event::InfoCard(e)));
     drive(app, task);
 }
 

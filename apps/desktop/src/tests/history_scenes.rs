@@ -24,13 +24,13 @@ fn python(app: &mut App) {
     circle_drawn(app);
     circle_refused(app);
     let id = app.cad.history.entries[0].id;
-    let _ = app.update(Message::History(Event::Toggle(id)));
+    let _ = app.update(Message::Cad(crate::cad::Event::History(Event::Toggle(id))));
 }
 
 /// The same, the circle undone: its call faint, “geri alındı”.
 fn undone(app: &mut App) {
     python(app);
-    let _ = app.update(Message::History(Event::Toggle(app.cad.history.entries[0].id)));
+    let _ = app.update(Message::Cad(crate::cad::Event::History(Event::Toggle(app.cad.history.entries[0].id))));
     let _ = app.update(Message::Run("edit.undo"));
 }
 

@@ -101,10 +101,10 @@ fn moved(app: &mut App) {
             east.y - crate::tools_scenes::N,
         ],
     );
-    let _ = app.update(Message::TextField(crate::text_field::Event::Input(
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Input(
         "3.00".into(),
-    )));
-    let _ = app.update(Message::TextField(crate::text_field::Event::Keep));
+    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Keep)));
     hover(app, [6.0, -1.0]);
 }
 

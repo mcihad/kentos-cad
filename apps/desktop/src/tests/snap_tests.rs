@@ -179,7 +179,7 @@ fn screens() {
             }
             // Kenetleme's settings: the kinds, Karelaj and Kenedin kapsamı (scrolled to).
             let mut app = opened(size, mode);
-            let _ = app.update(Message::Snap(crate::snap_menu::Event::Settings));
+            let _ = app.update(Message::Cad(crate::cad::Event::Snap(crate::snap_menu::Event::Settings)));
             let mut snapshot = pictured(&mut app, size);
             save(&mut snapshot, &app, "ayar-kenet");
             if let Some(at) = find_text(&mut snapshot, &app, "Kenet türleri") {

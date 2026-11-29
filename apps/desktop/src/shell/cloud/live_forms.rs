@@ -376,7 +376,9 @@ fn forms_roles_live() {
         card.rows
     );
     mehmet.shot_to(&evidence("04-veri-girisi-bilgi"));
-    mehmet.send(Message::InfoCard(crate::info_card::Event::Close));
+    mehmet.send(Message::Cad(crate::cad::Event::InfoCard(
+        crate::info_card::Event::Close,
+    )));
     mehmet.send(Message::Run("tool.select"));
     open_form(&mut mehmet, "Merkez");
     mehmet.shot_to(&evidence("05-veri-girisi-form"));

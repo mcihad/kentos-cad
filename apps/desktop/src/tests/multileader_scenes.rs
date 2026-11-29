@@ -151,9 +151,9 @@ fn arms(app: &mut App) {
     let _ = app.update(crate::app::Message::Dock(
         kentos_ui::widget::docking::Event::Collapsed(upper, true),
     ));
-    let _ = app.update(crate::app::Message::Properties(
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Properties(
         crate::properties::Event::Toggle("general"),
-    ));
+    )));
     hover(app, [30.0, 1.0]);
 }
 

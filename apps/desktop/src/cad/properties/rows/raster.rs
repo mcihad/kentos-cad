@@ -173,7 +173,7 @@ pub(super) fn rows(
             wide: false,
             chosen: false,
             enabled: true,
-            message: Message::Properties(Event::EmbedRaster(slot)),
+            message: Message::Cad(crate::cad::Event::Properties(Event::EmbedRaster(slot))),
         }],
     });
     let [_, a, b, _, c, d] = x.affine;

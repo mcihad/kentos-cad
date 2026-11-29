@@ -25,11 +25,11 @@ fn definition(name: &str) -> Value {
 fn tariften_uret_adds_the_layer_with_its_transparency_type_and_print() {
     let def = definition("saydam-katmanli.json");
     let mut b = other_project();
-    let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open)));
+    let _ = b.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open))));
     let revision = b.document.as_ref().map(|d| d.model.revision());
-    let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Picked(Some(
+    let _ = b.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Picked(Some(
         recipe("saydam-katmanli.json"),
-    )))));
+    ))))));
     let lines = plan_lines(
         b.cad.terrain_work
             .project_graph
@@ -45,7 +45,7 @@ fn tariften_uret_adds_the_layer_with_its_transparency_type_and_print() {
         revision,
         "nothing written before Üret"
     );
-    let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm)));
+    let _ = b.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm))));
     let out = b.cad.terrain_work.project_graph.produced.clone().expect("produced");
     let done = "“Kazı sınırı” katmanı tarifteki stiliyle eklendi. Tarifteki gibi saydamlığı %40, karışım kipi Çoğalt, \
                 türü Çizgi ve yazdırılmaz.";
@@ -65,11 +65,11 @@ fn tariften_uret_adds_the_layer_with_its_transparency_type_and_print() {
 #[test]
 fn a_point_layer_for_lines_is_refused_in_the_plan() {
     let mut b = other_project();
-    let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open)));
+    let _ = b.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open))));
     let revision = b.document.as_ref().map(|d| d.model.revision());
-    let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Picked(Some(
+    let _ = b.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Picked(Some(
         recipe("nokta-katmanli.json"),
-    )))));
+    ))))));
     let r = b
         .cad.terrain_work
         .project_graph
@@ -81,7 +81,7 @@ fn a_point_layer_for_lines_is_refused_in_the_plan() {
         why.contains("“Kazı noktaları” bir nokta katmanı; çoklu çizgi bu katmana yazılmaz."),
         "{why}"
     );
-    let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm)));
+    let _ = b.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm))));
     assert_eq!(
         b.document.as_ref().map(|d| d.model.revision()),
         revision,
@@ -119,7 +119,7 @@ fn look_screens() {
         app.apply_settings();
         let _ = app.update(Message::WindowResized(size));
         let _ = app.update(Message::Run("view.zoomExtents"));
-        let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open)));
+        let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open))));
         let mut snapshot = Snapshot::new(size).expect("a renderer");
         let mut update = |app: &mut App, m: Message| {
             let _ = app.update(m);
@@ -132,18 +132,18 @@ fn look_screens() {
         .into_iter()
         .enumerate()
         {
-            let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Picked(Some(
+            let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Picked(Some(
                 recipe(file),
-            )))));
+            ))))));
             if done {
-                let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm)));
+                let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm))));
             }
             snapshot.settle(&mut app, App::view, &mut update);
             let shot = out.join(format!("{}-{what}-{name}.png", k + 1));
             snapshot.render(app.view(), &app.theme()).save(&shot).expect("writes");
             println!("{}", shot.display());
             if !done {
-                let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Cancel)));
+                let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Cancel))));
             }
         }
     }

@@ -115,9 +115,9 @@ fn options(app: &mut App) {
     let _ = app.update(crate::app::Message::Dock(kentos_ui::widget::docking::Event::Collapsed(
         upper, true,
     )));
-    let _ = app.update(crate::app::Message::Properties(crate::properties::Event::Toggle(
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "general",
-    )));
+    ))));
     hover(app, [9.5, 7.5]);
 }
 

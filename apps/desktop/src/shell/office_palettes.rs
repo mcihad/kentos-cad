@@ -299,8 +299,8 @@ impl App {
                 Some(t) if t.digest == f.digest => (
                     t.tool.title.clone(),
                     t.ready.then(|| {
-                        Message::TemplateWork(crate::template_work::Event::TemplatesPanel(
-                            Event::Tool(t.key.clone()),
+                        Message::Cad(crate::cad::Event::TemplateWork(
+                            crate::template_work::Event::TemplatesPanel(Event::Tool(t.key.clone())),
                         ))
                     }),
                 ),
@@ -320,8 +320,10 @@ impl App {
                     press,
                     Some((
                         true,
-                        Message::TemplateWork(crate::template_work::Event::TemplatesPanel(
-                            Event::ToolFavorite(f.key.clone()),
+                        Message::Cad(crate::cad::Event::TemplateWork(
+                            crate::template_work::Event::TemplatesPanel(Event::ToolFavorite(
+                                f.key.clone(),
+                            )),
                         )),
                     )),
                 ));
@@ -336,11 +338,11 @@ impl App {
                 any = true;
                 own = own.push(tool_row(
                     format!("{} · {}", t.title, t.command),
-                    Some(Message::TemplateWork(
+                    Some(Message::Cad(crate::cad::Event::TemplateWork(
                         crate::template_work::Event::TemplatesPanel(Event::Tool(format!(
                             "kendi:{i}"
                         ))),
-                    )),
+                    ))),
                     None,
                 ));
             }
@@ -364,9 +366,9 @@ impl App {
                     Some(problem) => format!("{} — {}", t.tool.title, problem.message),
                 };
                 let press = t.ready.then(|| {
-                    Message::TemplateWork(crate::template_work::Event::TemplatesPanel(Event::Tool(
-                        t.key.clone(),
-                    )))
+                    Message::Cad(crate::cad::Event::TemplateWork(
+                        crate::template_work::Event::TemplatesPanel(Event::Tool(t.key.clone())),
+                    ))
                 });
                 let on = personal
                     .favorites
@@ -377,8 +379,10 @@ impl App {
                     press,
                     Some((
                         on,
-                        Message::TemplateWork(crate::template_work::Event::TemplatesPanel(
-                            Event::ToolFavorite(t.key.clone()),
+                        Message::Cad(crate::cad::Event::TemplateWork(
+                            crate::template_work::Event::TemplatesPanel(Event::ToolFavorite(
+                                t.key.clone(),
+                            )),
                         )),
                     )),
                 ));
@@ -398,9 +402,9 @@ impl App {
             button(label::body("Son komutu araç yap"))
                 .padding([3, 8])
                 .style(style::button::secondary)
-                .on_press(Message::TemplateWork(
+                .on_press(Message::Cad(crate::cad::Event::TemplateWork(
                     crate::template_work::Event::TemplatesPanel(Event::ToolFromLast),
-                )),
+                ))),
         );
         let _ = any;
         Some(container(body).padding([6, 8]).width(Fill).into())
@@ -423,15 +427,15 @@ pub(crate) fn scenes() -> Vec<crate::tools_screens::Scene> {
             tests::bound(app);
             let _ = app.show_templates_panel();
             let key = app.office_palettes.palettes[0].tools[0].key.clone();
-            let _ = app.update(Message::TemplateWork(
+            let _ = app.update(Message::Cad(crate::cad::Event::TemplateWork(
                 crate::template_work::Event::TemplatesPanel(Event::ToolFavorite(key.clone())),
-            ));
-            let _ = app.update(Message::TemplateWork(
+            )));
+            let _ = app.update(Message::Cad(crate::cad::Event::TemplateWork(
                 crate::template_work::Event::TemplatesPanel(Event::Tool(key)),
-            ));
-            let _ = app.update(Message::TemplateWork(
+            )));
+            let _ = app.update(Message::Cad(crate::cad::Event::TemplateWork(
                 crate::template_work::Event::TemplatesPanel(Event::ToolFromLast),
-            ));
+            )));
         }),
     ]
 }
@@ -480,9 +484,9 @@ pub(crate) mod tests {
         );
         let before = app.document.as_ref().unwrap().entity_count();
         let key = tools[0].key.clone();
-        let _ = app.update(Message::TemplateWork(
+        let _ = app.update(Message::Cad(crate::cad::Event::TemplateWork(
             crate::template_work::Event::TemplatesPanel(crate::templates_panel::Event::Tool(key)),
-        ));
+        )));
         let doc = app.document.as_ref().unwrap();
         assert_eq!(doc.entity_count(), before + 1, "the tool drew its line");
         assert!(doc.model.can_undo());
@@ -502,9 +506,9 @@ pub(crate) mod tests {
         bound(&mut app);
         let _ = app.show_templates_panel();
         let key = app.office_palettes.palettes[0].tools[0].key.clone();
-        let _ = app.update(Message::TemplateWork(
+        let _ = app.update(Message::Cad(crate::cad::Event::TemplateWork(
             crate::template_work::Event::TemplatesPanel(Event::ToolFavorite(key.clone())),
-        ));
+        )));
         assert_eq!(app.office_palettes.personal.favorites.len(), 1);
         let (again, problem) = PersonalTools::open(&dir);
         assert!(problem.is_none());
@@ -518,25 +522,25 @@ pub(crate) mod tests {
         let now = app.office_palettes.palettes[0].tools[0].digest.clone();
         assert_ne!(app.office_palettes.personal.favorites[0].digest, now);
         // Chosen again, it keeps the new recipe.
-        let _ = app.update(Message::TemplateWork(
+        let _ = app.update(Message::Cad(crate::cad::Event::TemplateWork(
             crate::template_work::Event::TemplatesPanel(Event::ToolFavorite(key.clone())),
-        ));
+        )));
         assert_eq!(app.office_palettes.personal.favorites[0].digest, now);
         // The office tool run, then made one of the user's own from the journal; the own tool runs the same call.
-        let _ = app.update(Message::TemplateWork(
+        let _ = app.update(Message::Cad(crate::cad::Event::TemplateWork(
             crate::template_work::Event::TemplatesPanel(Event::Tool(key)),
-        ));
-        let _ = app.update(Message::TemplateWork(
+        )));
+        let _ = app.update(Message::Cad(crate::cad::Event::TemplateWork(
             crate::template_work::Event::TemplatesPanel(Event::ToolFromLast),
-        ));
+        )));
         let own = &app.office_palettes.personal.tools;
         assert_eq!(own.len(), 1);
         assert_eq!(own[0].command, "cad.line.create");
         assert_eq!(own[0].title, "Çizgi oluştur");
         let before = app.document.as_ref().unwrap().entity_count();
-        let _ = app.update(Message::TemplateWork(
+        let _ = app.update(Message::Cad(crate::cad::Event::TemplateWork(
             crate::template_work::Event::TemplatesPanel(Event::Tool("kendi:0".into())),
-        ));
+        )));
         assert_eq!(app.document.as_ref().unwrap().entity_count(), before + 1);
         assert_eq!(
             PersonalTools::open(&dir).0.tools.len(),

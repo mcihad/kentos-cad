@@ -12,7 +12,9 @@ use crate::document::Document;
 use crate::properties::ElementTypeAsk as Event;
 
 fn msg(e: Event) -> Message {
-    Message::Properties(crate::properties::Event::ElementType(e))
+    Message::Cad(crate::cad::Event::Properties(
+        crate::properties::Event::ElementType(e),
+    ))
 }
 
 /// The rows Öznitelikler shows a type field's value in, by their names, for each kind.

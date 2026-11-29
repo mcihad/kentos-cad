@@ -131,7 +131,9 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::TemplateWork(crate::template_work::Event::TemplateEditor(event))
+    Message::Cad(crate::cad::Event::TemplateWork(
+        crate::template_work::Event::TemplateEditor(event),
+    ))
 }
 
 /// The tools a template draws with, as the select lists them: Blok ekle where the program has blocks (KentOS GIS
@@ -1033,9 +1035,9 @@ mod tests {
     use crate::files_testing::app_with_drawing;
 
     fn send(app: &mut App, event: Event) {
-        let _ = app.update(Message::TemplateWork(
+        let _ = app.update(Message::Cad(crate::cad::Event::TemplateWork(
             crate::template_work::Event::TemplateEditor(event),
-        ));
+        )));
     }
 
     /// The sample drawing with a project template, Parsel sınırı.
@@ -1189,11 +1191,11 @@ mod tests {
     #[test]
     fn a_project_template_is_edited_in_place() {
         let mut app = app();
-        let _ = app.update(Message::TemplateWork(
+        let _ = app.update(Message::Cad(crate::cad::Event::TemplateWork(
             crate::template_work::Event::TemplatesPanel(crate::templates_panel::Event::Edit(
                 "p-parsel".into(),
             )),
-        ));
+        )));
         assert_eq!(
             app.cad
                 .template_work

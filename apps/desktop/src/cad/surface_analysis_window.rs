@@ -242,7 +242,9 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::TerrainWork(crate::terrain_work::Event::SurfaceAnalysis(event))
+    Message::Cad(crate::cad::Event::TerrainWork(
+        crate::terrain_work::Event::SurfaceAnalysis(event),
+    ))
 }
 
 fn list(text: &str, what: &str) -> Result<Option<Vec<f64>>, String> {

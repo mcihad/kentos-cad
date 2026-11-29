@@ -134,7 +134,7 @@ pub enum LibraryMsg {
 }
 
 fn msg(m: LibraryMsg) -> Message {
-    Message::SheetLibrary(m)
+    Message::Cad(crate::cad::Event::SheetLibrary(m))
 }
 
 /// The library's state in the app.

@@ -629,11 +629,13 @@ impl App {
     /// search box, the field buttons and boxes, the lists, a header, a row,
     /// the buttons.
     pub(crate) fn data_control(&self, control: Control<'_>) -> Result<Option<Message>, String> {
-        let msg = |e| Some(Message::Search(e));
+        let msg = |e| Some(Message::Cad(crate::cad::Event::Search(e)));
         let doc = self.document.as_ref().ok_or("açık çizim yok")?;
         let rows = self.data_rows(doc);
         let panel = &self.cad.search;
-        let set = |now: bool, on: bool, event: Event| (now != on).then(|| Message::Search(event));
+        let set = |now: bool, on: bool, event: Event| {
+            (now != on).then(|| Message::Cad(crate::cad::Event::Search(event)))
+        };
         Ok(match control {
             Control::Fill(texts::SEARCH, t) => msg(Event::Text(t.to_owned())),
             Control::Check(texts::LABEL_FIELD, on) => {
@@ -700,16 +702,16 @@ impl App {
                 }
                 msg(Event::Press(n - 1))
             }
-            Control::Press(texts::SELECT_ALL) => {
-                (rows.found.total > 0).then(|| Message::Search(Event::SelectAll))
-            }
-            Control::Press(texts::SHOW) => {
-                (!self.selection.is_empty()).then(|| Message::Search(Event::Show))
-            }
-            Control::Press(texts::GO) => self.data_place().map(|_| Message::Search(Event::Go)),
-            Control::Press(texts::UNMARK) => {
-                self.data_mark().map(|_| Message::Search(Event::Unmark))
-            }
+            Control::Press(texts::SELECT_ALL) => (rows.found.total > 0)
+                .then(|| Message::Cad(crate::cad::Event::Search(Event::SelectAll))),
+            Control::Press(texts::SHOW) => (!self.selection.is_empty())
+                .then(|| Message::Cad(crate::cad::Event::Search(Event::Show))),
+            Control::Press(texts::GO) => self
+                .data_place()
+                .map(|_| Message::Cad(crate::cad::Event::Search(Event::Go))),
+            Control::Press(texts::UNMARK) => self
+                .data_mark()
+                .map(|_| Message::Cad(crate::cad::Event::Search(Event::Unmark))),
             Control::Key("Enter") => msg(Event::Submit),
             Control::Key("Esc") => {
                 if panel.text.is_empty() {

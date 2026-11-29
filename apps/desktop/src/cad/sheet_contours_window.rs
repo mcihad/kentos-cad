@@ -102,7 +102,9 @@ pub enum Event {
 }
 
 fn msg(e: Event) -> Message {
-    Message::TerrainWork(crate::terrain_work::Event::SheetContours(e))
+    Message::Cad(crate::cad::Event::TerrainWork(
+        crate::terrain_work::Event::SheetContours(e),
+    ))
 }
 
 impl State {
@@ -667,11 +669,11 @@ impl App {
             .push(body)
             .aside(words::secondary(
                 crate::section_check_window::OPEN,
-                Some(Message::TerrainWork(
+                Some(Message::Cad(crate::cad::Event::TerrainWork(
                     crate::terrain_work::Event::SectionCheck(
                         crate::section_check_window::Event::Open,
                     ),
-                )),
+                ))),
             ))
             .action(words::secondary(CLOSE, Some(msg(Event::Close))))
             .action(words::primary(DRAW, ready.then(|| msg(Event::Draw))))
@@ -686,8 +688,10 @@ impl App {
         Ok(match control {
             Control::Press(CLOSE) => Some(msg(Event::Close)),
             Control::Press(DRAW) => Some(msg(Event::Draw)),
-            Control::Press(crate::section_check_window::OPEN) => Some(Message::TerrainWork(
-                crate::terrain_work::Event::SectionCheck(crate::section_check_window::Event::Open),
+            Control::Press(crate::section_check_window::OPEN) => Some(Message::Cad(
+                crate::cad::Event::TerrainWork(crate::terrain_work::Event::SectionCheck(
+                    crate::section_check_window::Event::Open,
+                )),
             )),
             other => return Err(format!("“{TITLE}” penceresinde {other} yok")),
         })

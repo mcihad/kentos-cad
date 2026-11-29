@@ -6,7 +6,7 @@ use crate::blocks_library::Event;
 use crate::files_testing::{app_with_drawing, make_cad};
 
 fn library(app: &mut App, e: Event) {
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Library(e)));
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Library(e))));
 }
 
 fn blocks(app: &App) -> usize {

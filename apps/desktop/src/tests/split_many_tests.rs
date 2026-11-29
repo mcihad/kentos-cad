@@ -85,7 +85,7 @@ fn up_to_four_views_stand_in_place_and_a_press_swaps_without_moving() {
         Some(1)
     );
     // × on the view at place 1 (index 0): the places after it close up, the indices follow.
-    let _ = app.update(Message::Split(Event::Close(0)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Close(0))));
     assert_eq!(places(&app), (1, vec![0, 2]));
     let others = &app.cad.split.as_ref().expect("split").others;
     assert_eq!(
@@ -93,8 +93,8 @@ fn up_to_four_views_stand_in_place_and_a_press_swaps_without_moving() {
         [Some(0), Some(1)]
     );
     // The last ones closed: one view.
-    let _ = app.update(Message::Split(Event::Close(1)));
-    let _ = app.update(Message::Split(Event::Close(0)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Close(1))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Close(0))));
     assert!(app.cad.split.is_none());
     assert!(app.viewport.other.is_none());
 }
@@ -105,7 +105,7 @@ fn bagla_moves_every_view_and_swipe_is_of_two() {
     sized(&mut app);
     let _ = app.update(Message::Run("view.splitAdd"));
     let _ = app.update(Message::Run("view.splitAdd"));
-    let _ = app.update(Message::Split(Event::Link(Link::CentreScale)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Link(Link::CentreScale))));
     app.viewport.camera.zoom_at(3.0, 50.0, 50.0);
     let _ = app.update(Message::DialogClosed);
     let a = app.viewport.camera;
@@ -123,7 +123,7 @@ fn bagla_moves_every_view_and_swipe_is_of_two() {
     assert!(!app.available("view.swipe"));
     assert!(app.why_disabled("view.swipe").is_some_and(|w| w.starts_with("Kaydırmalı karşılaştırma için iki görünüm")));
     // Two views compared; a view added goes back to side by side.
-    let _ = app.update(Message::Split(Event::Close(1)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Close(1))));
     let _ = app.update(Message::Run("view.swipe"));
     assert!(app.cad.split.as_ref().is_some_and(|s| s.swipe.is_some()));
     let _ = app.update(Message::Run("view.splitAdd"));
@@ -153,17 +153,17 @@ fn a_revision_s_view_has_a_time_of_its_own() {
     assert_eq!(answer["status"], "completed", "{answer}");
     let _ = app.update(Message::Run("view.splitAdd"));
     let _ = app.update(Message::Run("view.splitAdd"));
-    let _ = app.update(Message::Split(Event::Source(1, Source::History(1))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(1, Source::History(1)))));
     let view = Some(1);
-    let _ = app.update(Message::Split(Event::Time {
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
         view,
         ask: TimeAsk::Own,
-    }));
+    })));
     for _ in 0..9 {
-        let _ = app.update(Message::Split(Event::Time {
+        let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Time {
             view,
             ask: TimeAsk::Step(-1),
-        }));
+        })));
     }
     let Read::Moment(y2015) = time::read("2015-01-01") else {
         panic!("a date");
@@ -213,7 +213,7 @@ fn a_selection_shows_the_same_records_in_a_revision() {
     .expect("runs");
     assert_eq!(answer["status"], "completed", "{answer}");
     let _ = app.update(Message::Run("view.split"));
-    let _ = app.update(Message::Split(Event::Source(0, Source::History(1))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(0, Source::History(1)))));
     let chosen = |app: &App| {
         app.cad.split.as_ref().expect("split").others[0]
             .revision
@@ -271,7 +271,7 @@ fn marks_follow_edits_as_the_whole_comparison_would() {
     let moved = |u: &str, dx: f64| serde_json::json!({ "uids": [u], "transform": { "kind": "move", "dx": dx, "dy": 0.0 } });
     run(&mut app, "cad.entities.transform", moved(&uids[0], 2.0));
     let _ = app.update(Message::Run("view.split"));
-    let _ = app.update(Message::Split(Event::Source(0, Source::History(1))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Source(0, Source::History(1)))));
     let check = |app: &App, step: &str| {
         let r = app.cad.split.as_ref().expect("split").others[0]
             .revision

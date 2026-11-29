@@ -67,7 +67,7 @@ pub(crate) use state::{After, Opening, SvgEditor};
 pub(crate) use update::dropped;
 
 pub(crate) fn ev(e: Event) -> Message {
-    Message::SvgEdit(Box::new(e))
+    Message::Cad(crate::cad::Event::SvgEdit(Box::new(e)))
 }
 
 /// A change a control makes to the editor: its panels build these, the

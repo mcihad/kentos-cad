@@ -222,9 +222,9 @@ fn linked(app: &mut App) {
     let _ = app.update(Message::Dock(kentos_ui::widget::docking::Event::Collapsed(
         upper, true,
     )));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "general",
-    )));
+    ))));
 }
 
 /// DXF dışa aktar with dimensions as blocks and leaders native, the data left out.

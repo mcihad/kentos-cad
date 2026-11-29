@@ -33,7 +33,7 @@ pub(super) fn section(
             icon,
             message: op
                 .filter(|_| !locked)
-                .map(|op| Message::Properties(Event::Opening(slot, op))),
+                .map(|op| Message::Cad(crate::cad::Event::Properties(Event::Opening(slot, op)))),
         };
     let mut rows = Vec::new();
     let builtin = kentos_commands::builtin_opening_types();
@@ -78,7 +78,7 @@ pub(super) fn section(
             icon: None,
             wide: false,
             enabled: !locked,
-            message: Message::Properties(if preset {
+            message: Message::Cad(crate::cad::Event::Properties(if preset {
                 Event::OpeningTakePreset(slot, to)
             } else {
                 Event::Opening(
@@ -89,7 +89,7 @@ pub(super) fn section(
                         level: None,
                     },
                 )
-            }),
+            })),
         })
         .collect::<Vec<_>>();
     type_items.push(Choice::Command {

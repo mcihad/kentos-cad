@@ -87,7 +87,10 @@ fn tip(state: SnapState) -> &'static str {
 }
 
 fn message(id: &str, snap: Option<LayerSnap>) -> Message {
-    Message::Layer(crate::layering::Event::Snap(id.to_owned(), snap))
+    Message::Cad(crate::cad::Event::Layer(crate::layering::Event::Snap(
+        id.to_owned(),
+        snap,
+    )))
 }
 
 impl App {

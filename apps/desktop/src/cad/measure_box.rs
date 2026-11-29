@@ -50,7 +50,7 @@ pub enum Event {
 }
 
 fn msg(e: Event) -> Message {
-    Message::MeasureBox(e)
+    Message::Cad(crate::cad::Event::MeasureBox(e))
 }
 
 /// The box's heading for what was measured.

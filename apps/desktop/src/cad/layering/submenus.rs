@@ -10,7 +10,7 @@ impl App {
     /// reach; each where the module and the layer's `kind` have it (layer_entries.rs).
     pub(super) fn layer_look_menu(&self, node: &LayerNode, kind: LayerKind) -> Menu<Message> {
         let id = node.id.clone();
-        let event = |e: Event| Message::Layer(e);
+        let event = |e: Event| Message::Cad(crate::cad::Event::Layer(e));
         let icon = |name: &str| crate::icons::from_web(Some(name));
         let has = |entry| self.layer_entry_on(entry, kind);
         let style = &node.style;
@@ -72,7 +72,9 @@ impl App {
                     } else {
                         "Katman stili…"
                     },
-                    Message::LayerStyle(crate::style::layer_style::Event::Open(Some(id.clone()))),
+                    Message::Cad(crate::cad::Event::LayerStyle(
+                        crate::style::layer_style::Event::Open(Some(id.clone())),
+                    )),
                 )
                 .icon(icon("layerStyle"));
         }
@@ -156,7 +158,7 @@ impl App {
     /// and the layer's `kind` have it (layer_entries.rs).
     pub(super) fn layer_data_menu(&self, node: &LayerNode, kind: LayerKind) -> Menu<Message> {
         let id = node.id.clone();
-        let event = |e: Event| Message::Layer(e);
+        let event = |e: Event| Message::Cad(crate::cad::Event::Layer(e));
         let icon = |name: &str| crate::icons::from_web(Some(name));
         let has = |entry| self.layer_entry_on(entry, kind);
         let mut menu = Menu::new();

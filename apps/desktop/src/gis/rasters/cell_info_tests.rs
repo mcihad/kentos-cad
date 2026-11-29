@@ -125,9 +125,13 @@ fn beside_an_object_the_card_offers_the_rasters_value_and_back() {
         1,
         "the raster's value offered"
     );
-    let _ = app.update(Message::InfoCard(crate::info_card::Event::Raster(true)));
+    let _ = app.update(Message::Cad(crate::cad::Event::InfoCard(
+        crate::info_card::Event::Raster(true),
+    )));
     assert!(app.gis.data_info.showing_raster);
-    let _ = app.update(Message::InfoCard(crate::info_card::Event::Raster(false)));
+    let _ = app.update(Message::Cad(crate::cad::Event::InfoCard(
+        crate::info_card::Event::Raster(false),
+    )));
     assert!(!app.gis.data_info.showing_raster, "back to the object");
 }
 

@@ -160,7 +160,7 @@ fn card_element(app: &mut App) {
         Event::Type("TABLE".to_owned()),
         Event::Height("0.75".to_owned()),
     ] {
-        let _ = app.update(Message::BlockCard(e));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlockCard(e)));
     }
 }
 
@@ -174,7 +174,7 @@ fn schedule(app: &mut App) {
         Event::Value("iç kapı".to_owned()),
         Event::Find,
     ] {
-        let _ = app.update(Message::BlockSchedule(e));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlockSchedule(e)));
     }
 }
 
@@ -182,9 +182,9 @@ fn schedule(app: &mut App) {
 fn cards(app: &mut App) {
     drawn(app);
     run(app, "block.panel");
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Cards(
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Cards(
         true,
-    )));
+    ))));
 }
 
 pub(crate) fn scenes() -> Vec<Scene> {

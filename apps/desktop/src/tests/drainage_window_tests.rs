@@ -16,7 +16,7 @@ fn app() -> App {
 }
 
 fn send(app: &mut App, e: W) {
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Drainage(e)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Drainage(e))));
 }
 
 /// The valley's outlet with its grid, a culvert and the Rational method's values.

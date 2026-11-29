@@ -33,7 +33,7 @@ fn copy(name: &str, as_: &str) -> PathBuf {
 }
 
 fn send(app: &mut App, e: Event) {
-    let _ = app.update(Message::Xrefs(e));
+    let _ = app.update(Message::Cad(crate::cad::Event::Xrefs(e)));
 }
 
 /// Dış başvuru ekle with `path` chosen: its window.
@@ -123,7 +123,7 @@ fn notice(app: &mut App) {
     // A moment later the architect saves the next version.
     std::thread::sleep(std::time::Duration::from_millis(20));
     let _ = std::fs::copy(fixture("plan2.kcad"), &plan);
-    let _ = app.update(Message::XrefWatch(crate::xrefs_watch::Event::Tick));
+    let _ = app.update(Message::Cad(crate::cad::Event::XrefWatch(crate::xrefs_watch::Event::Tick)));
 }
 
 /// A scene folder of its own under the system's temporary one.
@@ -284,7 +284,7 @@ fn picture_relinked(app: &mut App) {
 fn picture_embedded(app: &mut App) {
     let missing = pictures(app);
     let found = kentos_domain::Slot(missing.0 - 1);
-    let _ = app.update(Message::Properties(crate::properties::Event::EmbedImage(found)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::EmbedImage(found))));
     app.selection.set([found]);
 }
 

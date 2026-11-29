@@ -16,8 +16,12 @@ pub(super) fn rows(k: &Kit, o: &kentos_commands::OpeningEntity) -> Vec<Row> {
         OpeningChange, OpeningForm, OpeningHand, OpeningOperation, OpeningSide, OpeningsOperation,
     };
     let x = &o.opening;
-    let set =
-        |c: OpeningChange| Message::Properties(Event::Opening(slot, OpeningsOperation::Set(c)));
+    let set = |c: OpeningChange| {
+        Message::Cad(crate::cad::Event::Properties(Event::Opening(
+            slot,
+            OpeningsOperation::Set(c),
+        )))
+    };
     let pick =
         |label: String, chosen: bool, message: Message, icon: Option<&'static str>| Choice::Pick {
             label,

@@ -378,7 +378,9 @@ pub enum Event {
 }
 
 fn msg(e: Event) -> Message {
-    Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(e))
+    Message::Cad(crate::cad::Event::TerrainWork(
+        crate::terrain_work::Event::ProjectGraph(e),
+    ))
 }
 
 /// Whether a drawing's state is one the print check stops: stale, missing, edited, gone.

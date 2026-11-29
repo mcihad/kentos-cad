@@ -121,7 +121,10 @@ pub(super) fn field_rows(
                 wide: false,
                 chosen,
                 enabled: true,
-                message: Message::Properties(Event::Commit(field.clone(), code)),
+                message: Message::Cad(crate::cad::Event::Properties(Event::Commit(
+                    field.clone(),
+                    code,
+                ))),
             };
             let mut items = vec![pick("—".to_owned(), String::new(), value.is_empty())];
             items.extend(

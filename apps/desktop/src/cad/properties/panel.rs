@@ -518,9 +518,9 @@ impl App {
             }));
         }
         let scope = Select::new(choices, Some(selected), move |i| {
-            Message::Properties(Event::Kind(
+            Message::Cad(crate::cad::Event::Properties(Event::Kind(
                 i.checked_sub(1).and_then(|i| kinds.get(i).cloned()),
-            ))
+            )))
         })
         .searchable(false);
         let summary = match &panel.summary {
@@ -564,7 +564,7 @@ impl App {
         let query = compact_tool(
             Icon::Filter,
             "Özelliklerle seç…",
-            Some(Message::Properties(Event::Query)),
+            Some(Message::Cad(crate::cad::Event::Properties(Event::Query))),
             false,
         );
         let isolation = compact_tool(
@@ -612,7 +612,11 @@ impl App {
                     Event::ToggleGroup(id.clone()),
                 ),
             };
-            sheet = sheet.section(section.title, open, Message::Properties(toggle));
+            sheet = sheet.section(
+                section.title,
+                open,
+                Message::Cad(crate::cad::Event::Properties(toggle)),
+            );
             if !open {
                 continue;
             }
@@ -688,9 +692,9 @@ impl App {
         iced::widget::keyed_column([(
             key,
             body.map(move |message| match message {
-                Message::Properties(event) => {
-                    Message::Properties(Event::Guarded(key, Box::new(event)))
-                }
+                Message::Cad(crate::cad::Event::Properties(event)) => Message::Cad(
+                    crate::cad::Event::Properties(Event::Guarded(key, Box::new(event))),
+                ),
                 other => other,
             }),
         )])
@@ -741,7 +745,8 @@ impl App {
             None => property_grid::value(row.value, row.numeric, unit.map(|u| u.into_owned())),
             Some(Editor::SurveyNavigation { previous, next }) => {
                 use kentos_ui::widget::strip::icon_button;
-                let browse = |slot| Message::Properties(Event::SurveyPoint(slot));
+                let browse =
+                    |slot| Message::Cad(crate::cad::Event::Properties(Event::SurveyPoint(slot)));
                 row![
                     icon_button(
                         Icon::ChevronLeft,
@@ -757,7 +762,10 @@ impl App {
             }
             Some(Editor::Text(field) | Editor::Number(field)) => {
                 let cell = EditCell::new(row.value, move |text| {
-                    Message::Properties(Event::Commit(field.clone(), text))
+                    Message::Cad(crate::cad::Event::Properties(Event::Commit(
+                        field.clone(),
+                        text,
+                    )))
                 });
                 match row.full {
                     Some(full) => cell.editing(full),

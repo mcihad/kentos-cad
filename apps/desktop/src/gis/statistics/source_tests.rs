@@ -196,9 +196,8 @@ fn a_source_not_read_is_said_and_asked_again() {
         .sources[0]
         .id
         .clone();
-    let _ = app.update(Message::Bound(crate::bound::Event::Relinked(
-        id,
-        Some(moved),
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Relinked(id, Some(moved)),
     )));
     assert!(app.gis.charts.whole.running.is_some(), "asked again");
     answer(&mut app);

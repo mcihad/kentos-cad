@@ -172,7 +172,10 @@ pub(super) fn column(e: &Entity, doc: &Document, slot: Slot, locked: bool, f: &F
         items.push(pick(
             "Bağı kopar".to_owned(),
             false,
-            Message::Properties(Event::Arch(slot, ArchOperation::Detach)),
+            Message::Cad(crate::cad::Event::Properties(Event::Arch(
+                slot,
+                ArchOperation::Detach,
+            ))),
             Some("gridNumber"),
         ));
     }

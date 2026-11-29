@@ -16,10 +16,10 @@ impl App {
     /// Görünüşü SLD olarak kaydet…: the path asked, then written.
     pub(crate) fn sld_export_ask(&mut self, layer: String) -> Task<Message> {
         if let Picker::File(path) = &self.picker {
-            return Task::done(Message::Layer(Event::SldExportTo(
+            return Task::done(Message::Cad(crate::cad::Event::Layer(Event::SldExportTo(
                 layer,
                 Some(path.clone()),
-            )));
+            ))));
         }
         let name = self
             .document
@@ -42,16 +42,20 @@ impl App {
                         p
                     })
             },
-            move |p| Message::Layer(Event::SldExportTo(layer.clone(), p)),
+            move |p| {
+                Message::Cad(crate::cad::Event::Layer(Event::SldExportTo(
+                    layer.clone(),
+                    p,
+                )))
+            },
         )
     }
 
     /// SLD'den görünüş al…: the file asked, then read.
     pub(crate) fn sld_import_ask(&mut self, layer: String) -> Task<Message> {
         if let Picker::File(path) = &self.picker {
-            return Task::done(Message::Layer(Event::SldImportFrom(
-                layer,
-                Some(path.clone()),
+            return Task::done(Message::Cad(crate::cad::Event::Layer(
+                Event::SldImportFrom(layer, Some(path.clone())),
             )));
         }
         Task::perform(
@@ -63,7 +67,12 @@ impl App {
                     .await
                     .map(|f| f.path().to_path_buf())
             },
-            move |p| Message::Layer(Event::SldImportFrom(layer.clone(), p)),
+            move |p| {
+                Message::Cad(crate::cad::Event::Layer(Event::SldImportFrom(
+                    layer.clone(),
+                    p,
+                )))
+            },
         )
     }
 

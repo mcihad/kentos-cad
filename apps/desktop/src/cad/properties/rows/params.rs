@@ -124,7 +124,11 @@ fn choose(slot: Slot, name: &str, shown: &str, labels: Vec<(String, ParamValue)>
                 icon: None,
                 wide: false,
                 enabled: true,
-                message: Message::Properties(Event::Parameter(slot, name.to_owned(), value)),
+                message: Message::Cad(crate::cad::Event::Properties(Event::Parameter(
+                    slot,
+                    name.to_owned(),
+                    value,
+                ))),
             })
             .collect(),
     }
@@ -288,7 +292,9 @@ pub(super) fn sections(doc: &Document, slot: Slot, i: &InsertEntity, locked: boo
     let mut reset_items = vec![Choice::Action {
         label: "Hepsini varsayılana döndür",
         icon: "undo",
-        message: (changed > 0).then_some(Message::Properties(Event::ParametersReset(slot))),
+        message: (changed > 0).then_some(Message::Cad(crate::cad::Event::Properties(
+            Event::ParametersReset(slot),
+        ))),
     }];
     if changed > 0 {
         reset_items.push(Choice::Separator);
@@ -300,7 +306,10 @@ pub(super) fn sections(doc: &Document, slot: Slot, i: &InsertEntity, locked: boo
                 icon: Some("undo"),
                 wide: false,
                 enabled: true,
-                message: Message::Properties(Event::ParameterReset(slot, p.name().to_owned())),
+                message: Message::Cad(crate::cad::Event::Properties(Event::ParameterReset(
+                    slot,
+                    p.name().to_owned(),
+                ))),
             }
         }));
     }
@@ -308,9 +317,9 @@ pub(super) fn sections(doc: &Document, slot: Slot, i: &InsertEntity, locked: boo
     reset_items.push(Choice::Action {
         label: "Tip değerleri…",
         icon: "blockCard",
-        message: Some(Message::BlocksPanel(
+        message: Some(Message::Cad(crate::cad::Event::BlocksPanel(
             crate::blocks_panel::Event::TypeValues(block.id),
-        )),
+        ))),
     });
     let reset = Editor::Select {
         text: said.clone(),

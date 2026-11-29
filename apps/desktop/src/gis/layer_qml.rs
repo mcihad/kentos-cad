@@ -17,10 +17,10 @@ impl App {
     /// Görünüşü QML olarak kaydet…: the path asked, then written.
     pub(crate) fn qml_export_ask(&mut self, layer: String) -> Task<Message> {
         if let Picker::File(path) = &self.picker {
-            return Task::done(Message::Layer(Event::QmlExportTo(
+            return Task::done(Message::Cad(crate::cad::Event::Layer(Event::QmlExportTo(
                 layer,
                 Some(path.clone()),
-            )));
+            ))));
         }
         let name = self
             .document
@@ -43,16 +43,20 @@ impl App {
                         p
                     })
             },
-            move |p| Message::Layer(Event::QmlExportTo(layer.clone(), p)),
+            move |p| {
+                Message::Cad(crate::cad::Event::Layer(Event::QmlExportTo(
+                    layer.clone(),
+                    p,
+                )))
+            },
         )
     }
 
     /// QML'den görünüş al…: the file asked, then read.
     pub(crate) fn qml_import_ask(&mut self, layer: String) -> Task<Message> {
         if let Picker::File(path) = &self.picker {
-            return Task::done(Message::Layer(Event::QmlImportFrom(
-                layer,
-                Some(path.clone()),
+            return Task::done(Message::Cad(crate::cad::Event::Layer(
+                Event::QmlImportFrom(layer, Some(path.clone())),
             )));
         }
         Task::perform(
@@ -64,7 +68,12 @@ impl App {
                     .await
                     .map(|f| f.path().to_path_buf())
             },
-            move |p| Message::Layer(Event::QmlImportFrom(layer.clone(), p)),
+            move |p| {
+                Message::Cad(crate::cad::Event::Layer(Event::QmlImportFrom(
+                    layer.clone(),
+                    p,
+                )))
+            },
         )
     }
 

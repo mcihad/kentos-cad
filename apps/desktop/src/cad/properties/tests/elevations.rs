@@ -570,7 +570,9 @@ fn screens() {
                 match name {
                     // Genel closed; the text's Metin cell, edited.
                     "yazi" => {
-                        let _ = app.update(Message::Properties(Event::Toggle("general")));
+                        let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+                            Event::Toggle("general"),
+                        )));
                         snapshot.settle(&mut app, App::view, &mut update);
                         snapshot.input(
                             &mut app,

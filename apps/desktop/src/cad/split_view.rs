@@ -618,10 +618,10 @@ impl App {
                 .map(|s| Choice::new(format!("Tema: {}", s.name))),
         );
         let pick = Select::new(choices, Some(at), move |i| {
-            Message::Split(Event::Theme {
+            Message::Cad(crate::cad::Event::Split(Event::Theme {
                 view,
                 state: i.checked_sub(1),
-            })
+            }))
         });
         container(pick)
             .width(Length::Fixed(self.chooser_width(view)))
@@ -646,7 +646,8 @@ impl App {
             return None;
         }
         let time = self.view_at(view)?.time;
-        let ask = move |ask: TimeAsk| Message::Split(Event::Time { view, ask });
+        let ask =
+            move |ask: TimeAsk| Message::Cad(crate::cad::Event::Split(Event::Time { view, ask }));
         let narrow = self.view_width(view).is_some_and(|w| w < NARROW);
         let small = move |words: &'static str, a: TimeAsk| {
             button(label::caption(words).wrapping(iced::widget::text::Wrapping::None))
@@ -714,7 +715,9 @@ impl App {
             Choice::new("Bağ: merkez".to_owned()),
             Choice::new("Bağ: merkez ve ölçek".to_owned()),
         ];
-        let pick = Select::new(choices, at, move |i| Message::Split(Event::Link(links[i])));
+        let pick = Select::new(choices, at, move |i| {
+            Message::Cad(crate::cad::Event::Split(Event::Link(links[i])))
+        });
         container(pick).width(Length::Fixed(width)).into()
     }
 
@@ -748,7 +751,7 @@ impl App {
             Some(r) => sources.iter().position(|x| *x == r.source),
         };
         let pick = Select::new(choices, at, move |k| {
-            Message::Split(Event::Source(i, sources[k]))
+            Message::Cad(crate::cad::Event::Split(Event::Source(i, sources[k])))
         });
         container(pick)
             .width(Length::Fixed(self.chooser_width(Some(i))))
@@ -759,7 +762,7 @@ impl App {
     fn close_button<'a>(&'a self, i: usize) -> Element<'a, Message> {
         kentos_ui::widget::tip(
             button(label::caption("×"))
-                .on_press(Message::Split(Event::Close(i)))
+                .on_press(Message::Cad(crate::cad::Event::Split(Event::Close(i))))
                 .padding([1, 7])
                 .style(style::button::flat),
             kentos_ui::widget::Tip::new("Görünümü kapat"),
@@ -821,17 +824,17 @@ impl App {
                 }))
                 .padding([3, 8])
                 .style(style::button::flat)
-                .on_press(Message::Split(Event::Candidates(
+                .on_press(Message::Cad(crate::cad::Event::Split(Event::Candidates(
                     crate::split_revision::CandidateEvent::Open(i),
-                ))),
+                )))),
             );
             col = col.push(
                 button(label::caption("Farkları al…"))
                     .padding([3, 8])
                     .style(style::button::flat)
-                    .on_press(Message::Split(Event::Take(
+                    .on_press(Message::Cad(crate::cad::Event::Split(Event::Take(
                         crate::split_revision::TakeEvent::Open(i),
-                    ))),
+                    )))),
             );
             if !r.project_changes.is_empty() {
                 let details = r
@@ -894,8 +897,8 @@ impl App {
             ),
         )
         .interaction(iced::mouse::Interaction::ResizingHorizontally)
-        .on_press(Message::Split(Event::Grab))
-        .on_release(Message::Split(Event::Release));
+        .on_press(Message::Cad(crate::cad::Event::Split(Event::Grab)))
+        .on_release(Message::Cad(crate::cad::Event::Split(Event::Release)));
         let mut parts = stack![
             row![
                 Space::new().width(Length::FillPortion(left)),
@@ -911,8 +914,8 @@ impl App {
             parts = parts.push(
                 mouse_area(Space::new().width(Fill).height(Fill))
                     .interaction(iced::mouse::Interaction::ResizingHorizontally)
-                    .on_move(|p| Message::Split(Event::Drag(p)))
-                    .on_release(Message::Split(Event::Release)),
+                    .on_move(|p| Message::Cad(crate::cad::Event::Split(Event::Drag(p))))
+                    .on_release(Message::Cad(crate::cad::Event::Split(Event::Release))),
             );
         }
         Some(parts.into())
@@ -1215,10 +1218,12 @@ mod tests {
                 .is_some_and(|s| s.link == Link::CentreScale),
             "Bağla splits first"
         );
-        let _ = app.update(Message::Split(super::Event::Theme {
-            view: Some(0),
-            state: Some(1),
-        }));
+        let _ = app.update(Message::Cad(crate::cad::Event::Split(
+            super::Event::Theme {
+                view: Some(0),
+                state: Some(1),
+            },
+        )));
         let doc = app.document.as_ref().expect("open");
         let other = app.cad.split.as_ref().expect("split").others[0]
             .viewport
@@ -1238,10 +1243,12 @@ mod tests {
         // The parcel is picked in the active view, which shows it; with Yol as the active view's theme, it is not.
         let inside = kentos_render_wgpu::Vec2::new(E + 0.0, N + 8.0);
         assert!(app.spatial.pick(inside, 0.5).is_some());
-        let _ = app.update(Message::Split(super::Event::Theme {
-            view: None,
-            state: Some(1),
-        }));
+        let _ = app.update(Message::Cad(crate::cad::Event::Split(
+            super::Event::Theme {
+                view: None,
+                state: Some(1),
+            },
+        )));
         assert!(
             app.spatial.pick(inside, 0.5).is_none(),
             "picked as the active view shows"
@@ -1284,9 +1291,13 @@ mod tests {
         let mine = app.viewport.world(here);
         let theirs = other.world(Point::new(here.x - 252.0, here.y));
         assert!((mine.x - theirs.x).abs() < 1e-6 && (mine.y - theirs.y).abs() < 1e-6);
-        let _ = app.update(Message::Split(super::Event::Grab));
-        let _ = app.update(Message::Split(super::Event::Drag(Point::new(150.0, 10.0))));
-        let _ = app.update(Message::Split(super::Event::Release));
+        let _ = app.update(Message::Cad(crate::cad::Event::Split(super::Event::Grab)));
+        let _ = app.update(Message::Cad(crate::cad::Event::Split(super::Event::Drag(
+            Point::new(150.0, 10.0),
+        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::Split(
+            super::Event::Release,
+        )));
         assert_eq!(app.cad.split.as_ref().and_then(|s| s.swipe), Some(0.3));
         let _ = app.update(Message::Run("view.swipe"));
         assert!(

@@ -32,7 +32,7 @@ pub struct Pending {
 }
 
 fn msg(e: Event) -> Message {
-    Message::Xrefs(e)
+    Message::Cad(crate::cad::Event::Xrefs(e))
 }
 
 /// The first eight digits of a SHA-256, as the window shows a revision.

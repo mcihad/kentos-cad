@@ -56,14 +56,14 @@ fn edge_menu(app: &mut App) {
 /// Noktadan ya da yarıçapla yay… chosen: the arc through the pointer.
 fn edge_arc(app: &mut App) {
     edge_menu(app);
-    let _ = app.update(Message::DrawingMenu(Event::Grip(GripAction::ArcBy)));
+    let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Grip(GripAction::ArcBy))));
     hover(app, [10.0, -5.0]);
 }
 
 /// Kenar genişliği… chosen, 2 then 0: the edge narrows to its end.
 fn edge_width(app: &mut App) {
     edge_menu(app);
-    let _ = app.update(Message::DrawingMenu(Event::Grip(GripAction::EdgeWidth)));
+    let _ = app.update(Message::Cad(crate::cad::Event::DrawingMenu(Event::Grip(GripAction::EdgeWidth))));
     typed(app, "2");
     typed(app, "0");
     let _ = app.update(Message::Run("edit.deselect"));

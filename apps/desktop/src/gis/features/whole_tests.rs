@@ -311,9 +311,8 @@ fn a_relinked_layer_asks_again_what_its_file_did_not_give() {
         .sources[0]
         .id
         .clone();
-    let _ = app.update(Message::Bound(crate::bound::Event::Relinked(
-        id,
-        Some(moved.clone()),
+    let _ = app.update(Message::Cad(crate::cad::Event::Bound(
+        crate::bound::Event::Relinked(id, Some(moved.clone())),
     )));
     assert_eq!(file_of(&app), moved, "relinked");
     assert!(app.gis.features.whole.running.is_some(), "asked again");

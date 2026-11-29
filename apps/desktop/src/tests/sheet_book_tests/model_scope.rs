@@ -165,15 +165,17 @@ fn sheet13_model_scope_screens() {
             drive(&mut app, task);
             model_click(&mut app, [1., 1.5], false);
             assert!(app.cad.text_field.is_some());
-            let task = app.update(Message::TextField(crate::text_field::Event::Input(
-                "Model yazısı".into(),
+            let task = app.update(Message::Cad(crate::cad::Event::TextField(
+                crate::text_field::Event::Input("Model yazısı".into()),
             )));
             drive(&mut app, task);
             snap.settle(&mut app, App::view, &mut update);
             snap.render(app.view(), &app.theme())
                 .save(out.join("sheet13-model-text-field.png"))
                 .unwrap();
-            let task = app.update(Message::TextField(crate::text_field::Event::Keep));
+            let task = app.update(Message::Cad(crate::cad::Event::TextField(
+                crate::text_field::Event::Keep,
+            )));
             drive(&mut app, task);
             assert!(
                 app.document.as_ref().unwrap().model.entities().any(
@@ -510,11 +512,13 @@ fn sheet_model_scope_uses_visible_source_ids_and_new_text_takes_the_physical_pap
     drive(&mut app, task);
     model_click(&mut app, [-1., 0.], false);
     assert!(app.cad.text_field.is_some());
-    let task = app.update(Message::TextField(crate::text_field::Event::Input(
-        "PAPER37".into(),
+    let task = app.update(Message::Cad(crate::cad::Event::TextField(
+        crate::text_field::Event::Input("PAPER37".into()),
     )));
     drive(&mut app, task);
-    let task = app.update(Message::TextField(crate::text_field::Event::Keep));
+    let task = app.update(Message::Cad(crate::cad::Event::TextField(
+        crate::text_field::Event::Keep,
+    )));
     drive(&mut app, task);
     let doc = app.document.as_ref().unwrap();
     let t = doc

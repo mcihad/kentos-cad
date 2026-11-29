@@ -30,7 +30,7 @@ fn fixture(rel: &str) -> PathBuf {
 }
 
 fn send(app: &mut App, e: Event) {
-    let _ = app.update(Message::Xrefs(e));
+    let _ = app.update(Message::Cad(crate::cad::Event::Xrefs(e)));
 }
 
 fn call(app: &mut App, command: &str, input: serde_json::Value) {
@@ -121,8 +121,8 @@ fn value_origin(app: &mut App) {
     let Some(slot) = plan_with_overrides(app) else { return };
     crate::elevation_scenes::select(app, &[slot]);
     crate::elevation_scenes::panel_room(app);
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle("geometry")));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle("modelAppearance")));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle("geometry"))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle("modelAppearance"))));
 }
 
 /// The plan with a project line type the walls draw with and one no definition has, packed (planned): the log says

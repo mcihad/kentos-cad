@@ -76,10 +76,14 @@ fn a_click_over_overlapping_objects_counts_them_and_goes_to_the_next() {
         format!("Bu noktada {0} nesne · 1/{0}", hits.len())
     );
     // Sonraki: the next, then round to the first.
-    let _ = app.update(Message::InfoCard(crate::info_card::Event::Next));
+    let _ = app.update(Message::Cad(crate::cad::Event::InfoCard(
+        crate::info_card::Event::Next,
+    )));
     assert_eq!(shown(&app), Some(hits[1]));
     for _ in 1..hits.len() {
-        let _ = app.update(Message::InfoCard(crate::info_card::Event::Next));
+        let _ = app.update(Message::Cad(crate::cad::Event::InfoCard(
+            crate::info_card::Event::Next,
+        )));
     }
     assert_eq!(shown(&app), Some(hits[0]));
     // A click on nothing closes the card and forgets the hits.
@@ -218,18 +222,24 @@ fn a_click_counts_the_objects_and_the_data_rows_under_it_together() {
         "Bu noktada 1 nesne, 1 veri satırı · 1/2"
     );
     // Sonraki: the row's card.
-    let _ = app.update(Message::InfoCard(crate::info_card::Event::Next));
+    let _ = app.update(Message::Cad(crate::cad::Event::InfoCard(
+        crate::info_card::Event::Next,
+    )));
     assert_eq!(shown(&app), None);
     assert_eq!(app.gis.data_info.card.as_ref().map(|f| f.key), Some(1));
     assert_eq!(app.info_place(), Some((1, 2)));
     let (card, _, _) = app.data_card().expect("the row's card");
     assert_eq!(card.title, "parseller");
     // Round to the object.
-    let _ = app.update(Message::InfoCard(crate::info_card::Event::Next));
+    let _ = app.update(Message::Cad(crate::cad::Event::InfoCard(
+        crate::info_card::Event::Next,
+    )));
     assert_eq!(shown(&app), Some(parcel));
     assert!(app.gis.data_info.card.is_none());
     // Closed: nothing kept.
-    let _ = app.update(Message::InfoCard(crate::info_card::Event::Close));
+    let _ = app.update(Message::Cad(crate::cad::Event::InfoCard(
+        crate::info_card::Event::Close,
+    )));
     assert!(app.gis.data_info.rows.is_empty() && app.gis.data_info.hits.is_empty());
 }
 
@@ -284,7 +294,9 @@ fn together_screens() {
     crate::files_testing::usage_shots("9167", "02-satirin-karti", || {
         let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let mut app = clicked_over_both(&format!("bilgi-birlikte-resim-{n}"));
-        let _ = app.update(Message::InfoCard(crate::info_card::Event::Next));
+        let _ = app.update(Message::Cad(crate::cad::Event::InfoCard(
+            crate::info_card::Event::Next,
+        )));
         app
     });
 }

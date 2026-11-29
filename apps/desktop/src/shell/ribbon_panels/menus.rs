@@ -41,7 +41,11 @@ pub(super) fn layer_menu(lines: &[LayerLine]) -> Menu<Message> {
             .radio(
                 name.clone(),
                 *active,
-                (!*locked).then(|| Message::Layer(crate::layering::Event::Activate(id.clone()))),
+                (!*locked).then(|| {
+                    Message::Cad(crate::cad::Event::Layer(crate::layering::Event::Activate(
+                        id.clone(),
+                    )))
+                }),
             )
             .swatch(*color)
             .shortcut(count.to_string()),

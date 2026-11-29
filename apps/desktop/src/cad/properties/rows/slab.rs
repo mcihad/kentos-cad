@@ -17,7 +17,12 @@ pub(super) fn rows(k: &Kit, sl: &kentos_commands::SlabEntity) -> Vec<Row> {
     let mut geo = Vec::new();
     use kentos_commands::{NewSlabEdge, SlabChange, SlabEdgeKind, SlabRole, SlabsOperation};
     let x = &sl.slab;
-    let set = |c: SlabChange| Message::Properties(Event::Slab(slot, SlabsOperation::Set(c)));
+    let set = |c: SlabChange| {
+        Message::Cad(crate::cad::Event::Properties(Event::Slab(
+            slot,
+            SlabsOperation::Set(c),
+        )))
+    };
     let pick =
         |label: String, chosen: bool, message: Message, icon: Option<&'static str>| Choice::Pick {
             label,
@@ -147,7 +152,10 @@ pub(super) fn rows(k: &Kit, sl: &kentos_commands::SlabEntity) -> Vec<Row> {
             wide: false,
             chosen,
             enabled: op.is_some(),
-            message: Message::Properties(Event::Slab(slot, op.unwrap_or(SlabsOperation::Detach))),
+            message: Message::Cad(crate::cad::Event::Properties(Event::Slab(
+                slot,
+                op.unwrap_or(SlabsOperation::Detach),
+            ))),
         })
         .collect();
     geo.push(Row::text("Sınır", bound_now.clone()).editor(select(bound_now, bounds)));

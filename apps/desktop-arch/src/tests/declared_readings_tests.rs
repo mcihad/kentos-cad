@@ -85,7 +85,9 @@ fn ozniteliklerde_the_drawing_s_reading_is_said_and_changed_on_the_object() {
         "Kendiliğinden: katın dış çizgisinde olduğu için dışarıda."
     );
     // Declared inside: the model writes the declaration; the note says the drawing reads otherwise.
-    let _ = app.update(Message::Properties(Event::External(wall, Some(false))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        Event::External(wall, Some(false)),
+    )));
     let Entity::Wall(w) = entity(&app, wall) else {
         panic!("the wall")
     };
@@ -107,7 +109,9 @@ fn ozniteliklerde_the_drawing_s_reading_is_said_and_changed_on_the_object() {
     assert_eq!(value, "Hayır");
     assert_eq!(note, "Beyan geçer; çizimde dışarıda.");
     // Kendiliğinden takes the declaration away.
-    let _ = app.update(Message::Properties(Event::External(wall, None)));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        Event::External(wall, None),
+    )));
     let Entity::Wall(w) = entity(&app, wall) else {
         panic!("the wall")
     };
@@ -135,7 +139,9 @@ fn ozniteliklerde_the_drawing_s_reading_is_said_and_changed_on_the_object() {
             "Kendiliğinden: çerçevenin kolonu olduğu için taşıyıcı."
         )
     );
-    let _ = app.update(Message::Properties(Event::LoadBearing(column, Some(false))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        Event::LoadBearing(column, Some(false)),
+    )));
     let Entity::Column(c) = entity(&app, column) else {
         panic!("the column")
     };
@@ -158,10 +164,10 @@ fn a_class_s_basis_is_one_line_and_stays_when_the_class_changes() {
     let wall = first(&app, outer_wall);
     app.selection.set(vec![wall]);
     let commit = |app: &mut App, field: ArchField, text: &str| {
-        let _ = app.update(Message::Properties(Event::Commit(
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Commit(
             Field::Arch(wall, field),
             text.into(),
-        )));
+        ))));
     };
     commit(&mut app, ArchField::FireRating, "REI 90");
     assert_eq!(row(&app, "Dayanak belgesi").0, "", "the author's statement");
@@ -409,15 +415,17 @@ fn screens() {
         // Öznitelikler: an outer wall with its class from a test report, declared inside.
         let wall = first(&app, outer_wall);
         app.selection.set(vec![wall]);
-        let _ = app.update(Message::Properties(Event::Commit(
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Commit(
             Field::Arch(wall, ArchField::FireRating),
             "REI 90".into(),
-        )));
-        let _ = app.update(Message::Properties(Event::Commit(
+        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(Event::Commit(
             Field::Arch(wall, ArchField::FireBasis),
             "Test raporu 41 (2026-02-28)".into(),
+        ))));
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+            Event::External(wall, Some(false)),
         )));
-        let _ = app.update(Message::Properties(Event::External(wall, Some(false))));
         shot(&mut app, "1-duvar-disarida", None);
         // A column of the frame: carries, said why.
         let column = first(

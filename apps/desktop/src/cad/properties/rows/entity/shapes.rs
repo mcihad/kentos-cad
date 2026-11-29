@@ -67,7 +67,10 @@ pub(super) fn polyline(kit: &Kit, shown: Shown) -> Vec<Row> {
                     wide: false,
                     chosen: line.closed == on,
                     enabled: true,
-                    message: Message::Properties(Event::PolylineClosed(vec![slot], on)),
+                    message: Message::Cad(crate::cad::Event::Properties(Event::PolylineClosed(
+                        vec![slot],
+                        on,
+                    ))),
                 })
                 .collect(),
         };
@@ -153,7 +156,9 @@ pub(super) fn insert(kit: &Kit) -> Vec<Row> {
                 wide: false,
                 chosen: b.id == i.block,
                 enabled: true,
-                message: Message::Properties(Event::InsertBlock(slot, b.id)),
+                message: Message::Cad(crate::cad::Event::Properties(Event::InsertBlock(
+                    slot, b.id,
+                ))),
             })
             .collect(),
     };
@@ -171,7 +176,7 @@ pub(super) fn insert(kit: &Kit) -> Vec<Row> {
                 wide: false,
                 chosen: m == i.mirror,
                 enabled: true,
-                message: Message::Properties(Event::InsertMirror(slot, m)),
+                message: Message::Cad(crate::cad::Event::Properties(Event::InsertMirror(slot, m))),
             })
             .collect(),
     };
@@ -202,7 +207,10 @@ pub(super) fn insert(kit: &Kit) -> Vec<Row> {
                 wide: false,
                 chosen: i.arch.level.as_deref() == Some(l.id.as_str()),
                 enabled: !locked,
-                message: Message::Properties(Event::Levels(vec![slot], l.id.clone())),
+                message: Message::Cad(crate::cad::Event::Properties(Event::Levels(
+                    vec![slot],
+                    l.id.clone(),
+                ))),
             })
             .collect();
         geo.push(Row::text("Kat", shown.clone()).editor(edit(Editor::Select {
@@ -304,11 +312,16 @@ pub(super) fn image(kit: &Kit) -> Vec<Row> {
     };
     let mut choices = Vec::new();
     if linked {
-        choices.push(pick("Göm", Message::Properties(Event::EmbedImage(slot))));
+        choices.push(pick(
+            "Göm",
+            Message::Cad(crate::cad::Event::Properties(Event::EmbedImage(slot))),
+        ));
     }
     choices.push(pick(
         "Yeniden bağla…",
-        Message::Xrefs(crate::xrefs_window::Event::RelinkImage(slot)),
+        Message::Cad(crate::cad::Event::Xrefs(
+            crate::xrefs_window::Event::RelinkImage(slot),
+        )),
     ));
     let embed = (!locked).then(|| Editor::Select {
         text: source.clone(),

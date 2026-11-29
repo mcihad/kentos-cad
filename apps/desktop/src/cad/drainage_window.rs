@@ -77,7 +77,9 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::TerrainWork(crate::terrain_work::Event::Drainage(event))
+    Message::Cad(crate::cad::Event::TerrainWork(
+        crate::terrain_work::Event::Drainage(event),
+    ))
 }
 
 /// A single number: the decimal comma or a point, as every road window reads it (UR2-011). The outlet's Y,X pair keeps

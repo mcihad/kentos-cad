@@ -402,8 +402,8 @@ fn rows_in_view(app: &mut App) {
     let _ = app.update(Message::Dock(kentos_ui::widget::docking::Event::Collapsed(
         upper, true,
     )));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
-        "general",
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        crate::properties::Event::Toggle("general"),
     )));
 }
 

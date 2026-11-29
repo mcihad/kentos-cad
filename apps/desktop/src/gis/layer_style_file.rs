@@ -43,9 +43,8 @@ impl App {
     /// Stil yükle…: the file asked, then read by its format.
     pub(crate) fn style_load_ask(&mut self, layer: String) -> Task<Message> {
         if let Picker::File(path) = &self.picker {
-            return Task::done(Message::Layer(Event::StyleLoadFrom(
-                layer,
-                Some(path.clone()),
+            return Task::done(Message::Cad(crate::cad::Event::Layer(
+                Event::StyleLoadFrom(layer, Some(path.clone())),
             )));
         }
         Task::perform(
@@ -56,17 +55,22 @@ impl App {
                 }
                 d.pick_file().await.map(|f| f.path().to_path_buf())
             },
-            move |p| Message::Layer(Event::StyleLoadFrom(layer.clone(), p)),
+            move |p| {
+                Message::Cad(crate::cad::Event::Layer(Event::StyleLoadFrom(
+                    layer.clone(),
+                    p,
+                )))
+            },
         )
     }
 
     /// Stili kaydet…: the path asked (QML when it has no extension), then written by its format.
     pub(crate) fn style_save_ask(&mut self, layer: String) -> Task<Message> {
         if let Picker::File(path) = &self.picker {
-            return Task::done(Message::Layer(Event::StyleSaveTo(
+            return Task::done(Message::Cad(crate::cad::Event::Layer(Event::StyleSaveTo(
                 layer,
                 Some(path.clone()),
-            )));
+            ))));
         }
         let name = self
             .document
@@ -89,7 +93,12 @@ impl App {
                     p
                 })
             },
-            move |p| Message::Layer(Event::StyleSaveTo(layer.clone(), p)),
+            move |p| {
+                Message::Cad(crate::cad::Event::Layer(Event::StyleSaveTo(
+                    layer.clone(),
+                    p,
+                )))
+            },
         )
     }
 

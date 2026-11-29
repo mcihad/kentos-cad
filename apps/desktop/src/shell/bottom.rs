@@ -313,7 +313,9 @@ impl App {
             (self.bottom_tab == BottomTab::History && self.history_has_calls()).then(|| {
                 action(
                     "terminal",
-                    Message::History(crate::history::Event::CopyScript),
+                    Message::Cad(crate::cad::Event::History(
+                        crate::history::Event::CopyScript,
+                    )),
                     Tip::new("Python betiği olarak kopyala").body(
                         "Komut geçmişinin çağrıları sırasıyla; formda gizlenen alanlar ‹gizli›",
                     ),

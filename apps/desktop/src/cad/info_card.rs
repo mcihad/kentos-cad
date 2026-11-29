@@ -75,7 +75,7 @@ pub(crate) fn place_words(shown: usize, objects: usize, rows: usize) -> String {
 }
 
 fn msg(e: Event) -> Message {
-    Message::InfoCard(e)
+    Message::Cad(crate::cad::Event::InfoCard(e))
 }
 
 /// What a card is of.

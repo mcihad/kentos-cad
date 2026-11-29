@@ -20,7 +20,7 @@ fn app(work: &str) -> App {
 }
 
 fn send(app: &mut App, e: W) {
-    let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::Terrains(e)));
+    let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::Terrains(e))));
 }
 
 /// The boundary of the shared drawing: its tenth object.

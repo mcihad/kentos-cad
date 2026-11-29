@@ -20,7 +20,7 @@ use crate::icons::from_web;
 use crate::points::cell;
 
 fn msg(e: Event) -> Message {
-    Message::Vertices(e)
+    Message::Cad(crate::cad::Event::Vertices(e))
 }
 
 /// What a column shows.

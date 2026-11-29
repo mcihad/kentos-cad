@@ -73,7 +73,7 @@ fn the_triangle_is_measured_into_the_box_with_its_units_way_and_system() {
     assert_eq!(rows(&app)[0], ("1. parça".to_owned(), f.length(50.0)));
     // Kopyala writes every line; the log says so.
     let text = app.measure_shown().expect("shown").text();
-    let _ = app.update(Message::MeasureBox(crate::measure_box::Event::Copy));
+    let _ = app.update(Message::Cad(crate::cad::Event::MeasureBox(crate::measure_box::Event::Copy)));
     assert_eq!(last_said(&app), "Ölçü panoya kopyalandı.");
     assert!(text.starts_with("Mesafe\n1. parça\t") && text.contains("\nHesap\t") && text.contains("\nKoordinat sistemi\t"));
     // Another tool: the box goes; Mesafe ölç again: it is back, as it was.
@@ -87,7 +87,7 @@ fn the_triangle_is_measured_into_the_box_with_its_units_way_and_system() {
     assert_eq!(rows(&app)[..2], [("Alan".to_owned(), f.area(600.0)), ("Çevre".to_owned(), f.length(120.0))]);
     assert_eq!(app.measure_shown().map(|m| m.units), Some("metre, metrekare".to_owned()));
     // ×: put away until the next measurement.
-    let _ = app.update(Message::MeasureBox(crate::measure_box::Event::Close));
+    let _ = app.update(Message::Cad(crate::cad::Event::MeasureBox(crate::measure_box::Event::Close)));
     assert!(app.measure_box_view().is_none());
     // Esc leaves the tool.
     key(&mut app, Named::Escape, Code::Escape);

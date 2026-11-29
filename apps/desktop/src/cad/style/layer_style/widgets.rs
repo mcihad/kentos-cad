@@ -22,7 +22,7 @@ use crate::app::Message;
 use crate::style::thumbs::Look;
 
 pub(super) fn ev(e: Event) -> Message {
-    Message::LayerStyle(e)
+    Message::Cad(crate::cad::Event::LayerStyle(e))
 }
 
 /// A slot's picture, logical pixels (the web's canvas).

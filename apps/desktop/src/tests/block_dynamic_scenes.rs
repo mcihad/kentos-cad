@@ -169,17 +169,17 @@ fn dynamic(app: &mut App) {
 fn cards(app: &mut App) {
     drawn(app);
     run(app, "block.panel");
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Cards(
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Cards(
         true,
-    )));
+    ))));
 }
 
 /// Its cards of one category.
 fn category(app: &mut App) {
     cards(app);
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Category(
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Category(
         Some("Islak hacim".into()),
-    )));
+    ))));
 }
 
 /// The view around the first door, its hinge at the origin.
@@ -218,9 +218,9 @@ fn values(app: &mut App) {
     let _ = app.update(Message::Dock(kentos_ui::widget::docking::Event::Collapsed(
         upper, true,
     )));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(
         "general",
-    )));
+    ))));
 }
 
 /// The second and third doors made plain blocks: the Bloklar panel lists “Kapı (sabit)” and “Kapı (sabit 2)”.
@@ -230,9 +230,9 @@ fn frozen(app: &mut App) {
         .set([kentos_domain::Slot(2), kentos_domain::Slot(3)]);
     run(app, "block.freeze");
     run(app, "block.panel");
-    let _ = app.update(Message::BlocksPanel(crate::blocks_panel::Event::Search(
+    let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(crate::blocks_panel::Event::Search(
         "kapı".into(),
-    )));
+    ))));
 }
 
 pub(crate) fn scenes() -> Vec<Scene> {

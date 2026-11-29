@@ -154,7 +154,7 @@ mod tests {
     }
 
     fn layer(app: &mut App, e: Event) {
-        let _ = app.update(Message::Layer(e));
+        let _ = app.update(Message::Cad(crate::cad::Event::Layer(e)));
     }
 
     /// Sıra ▸ and a drag both move through `cad.layers.edit`'s move, each one undo step.

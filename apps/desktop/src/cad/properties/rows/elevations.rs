@@ -55,7 +55,7 @@ pub(super) fn section(doc: &Document, slot: Slot) -> Option<Section> {
             icon,
             message: op
                 .filter(|_| !locked)
-                .map(|op| Message::Properties(Event::Elevation(op))),
+                .map(|op| Message::Cad(crate::cad::Event::Properties(Event::Elevation(op)))),
         };
     let refresh = (row.state != ElevationState::Gone
         && (row.state == ElevationState::Stale || !row.edited.is_empty()))

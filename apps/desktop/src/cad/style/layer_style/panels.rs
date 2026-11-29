@@ -138,7 +138,7 @@ impl App {
                 )
                 .padding(kentos_ui::theme::metrics::icon_small(14.0))
                 .style(style::button::ghost)
-                .on_press(Message::LayerStyle(Event::CopyPath)),
+                .on_press(Message::Cad(crate::cad::Event::LayerStyle(Event::CopyPath))),
                 kentos_ui::widget::Tip::new("Katmanın yolunu kopyala"),
                 iced::widget::tooltip::Position::Top,
             ),

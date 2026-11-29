@@ -1720,7 +1720,11 @@ impl App {
         }
         crate::db_connections::off_thread(
             move || source_values::read(&data, &field, then),
-            move |read| Message::LayerStyle(Event::SourceValues(then, read)),
+            move |read| {
+                Message::Cad(crate::cad::Event::LayerStyle(Event::SourceValues(
+                    then, read,
+                )))
+            },
         )
     }
 

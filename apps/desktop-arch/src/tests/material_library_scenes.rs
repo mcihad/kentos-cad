@@ -141,13 +141,13 @@ pub(crate) fn slab_row(app: &mut App) {
         space: Some(salon),
         offset: None,
     };
-    let _ = app.update(Message::Properties(crate::properties::Event::Slab(
-        slab, bind,
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        crate::properties::Event::Slab(slab, bind),
     )));
     let upper = docking::Slot::Docked(docking::Side::Right, 0);
     let _ = app.update(Message::Dock(docking::Event::Collapsed(upper, true)));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle(
-        "general",
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+        crate::properties::Event::Toggle("general"),
     )));
 }
 

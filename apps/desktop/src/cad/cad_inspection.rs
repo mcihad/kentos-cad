@@ -138,7 +138,7 @@ pub enum Event {
     Repair,
 }
 fn msg(e: Event) -> Message {
-    Message::CadInspection(e)
+    Message::Cad(crate::cad::Event::CadInspection(e))
 }
 fn cell(text: String) -> Element<'static, Message> {
     Elided::new(text)

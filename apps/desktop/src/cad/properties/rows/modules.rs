@@ -28,7 +28,7 @@ pub(super) fn section(doc: &Document, slot: Slot, locked: bool) -> Option<Sectio
             icon,
             message: op
                 .filter(|_| !locked)
-                .map(|op| Message::Properties(Event::Module(op))),
+                .map(|op| Message::Cad(crate::cad::Event::Properties(Event::Module(op)))),
         };
     let kept = inst.exceptions.contains(&key);
     let drifted = !kept

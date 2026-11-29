@@ -163,7 +163,9 @@ pub enum Event {
 }
 
 pub(crate) fn msg(e: Event) -> Message {
-    Message::TerrainWork(crate::terrain_work::Event::Grade(e))
+    Message::Cad(crate::cad::Event::TerrainWork(
+        crate::terrain_work::Event::Grade(e),
+    ))
 }
 
 impl App {

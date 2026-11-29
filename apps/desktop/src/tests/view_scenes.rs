@@ -183,10 +183,10 @@ fn themed(app: &mut App) {
     halves(app);
     run(app, "view.splitLink");
     let theme = |active: bool, state| {
-        Message::Split(crate::split_view::Event::Theme {
+        Message::Cad(crate::cad::Event::Split(crate::split_view::Event::Theme {
             view: (!active).then_some(0),
             state: Some(state),
-        })
+        }))
     };
     let _ = app.update(theme(true, 0));
     let _ = app.update(theme(false, 1));
@@ -198,10 +198,10 @@ fn swiped(app: &mut App) {
     themes(app);
     run(app, "view.swipe");
     let theme = |active: bool, state| {
-        Message::Split(crate::split_view::Event::Theme {
+        Message::Cad(crate::cad::Event::Split(crate::split_view::Event::Theme {
             view: (!active).then_some(0),
             state: Some(state),
-        })
+        }))
     };
     let _ = app.update(theme(true, 0));
     let _ = app.update(theme(false, 1));

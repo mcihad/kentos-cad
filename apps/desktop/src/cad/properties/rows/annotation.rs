@@ -27,7 +27,10 @@ pub(super) fn scale_rows(objects: &[&Entity], slots: &[Slot], locked: bool) -> V
         wide: false,
         chosen: state == label,
         enabled: true,
-        message: Message::Properties(Event::Annotative(slots.to_vec(), value)),
+        message: Message::Cad(crate::cad::Event::Properties(Event::Annotative(
+            slots.to_vec(),
+            value,
+        ))),
     };
     let editor = Editor::Select {
         text: state.to_owned(),
@@ -90,7 +93,9 @@ pub(super) fn scale_rows(objects: &[&Entity], slots: &[Slot], locked: bool) -> V
                 wide: false,
                 chosen: false,
                 enabled: true,
-                message: Message::Properties(Event::AnnotativeReset(slots.to_vec())),
+                message: Message::Cad(crate::cad::Event::Properties(Event::AnnotativeReset(
+                    slots.to_vec(),
+                ))),
             }],
         };
         rows.push(Row::text("Ayrı değerler", text).editor((!locked).then_some(editor)));
@@ -125,7 +130,9 @@ pub(super) fn override_rows(lists: &[&[String]], slots: &[Slot], locked: bool) -
             wide: false,
             chosen: false,
             enabled: true,
-            message: Message::Properties(Event::RestoreStyle(slots.to_vec())),
+            message: Message::Cad(crate::cad::Event::Properties(Event::RestoreStyle(
+                slots.to_vec(),
+            ))),
         }],
     };
     vec![Row::text("Stilden ayrılan", text).editor((!locked).then_some(editor))]
@@ -158,7 +165,10 @@ pub(super) fn table_style_row(
         icon: None,
         wide: false,
         enabled: true,
-        message: Message::Properties(Event::TableStyle(slots.to_vec(), id)),
+        message: Message::Cad(crate::cad::Event::Properties(Event::TableStyle(
+            slots.to_vec(),
+            id,
+        ))),
     };
     let items = std::iter::once(pick(none.to_owned(), None))
         .chain(
@@ -170,9 +180,9 @@ pub(super) fn table_style_row(
         .chain(std::iter::once(Choice::Action {
             label: "Tablo stilleri…",
             icon: "settings",
-            message: Some(Message::TableStyleDefs(
+            message: Some(Message::Cad(crate::cad::Event::TableStyleDefs(
                 crate::table_style_window::Event::Open,
-            )),
+            ))),
         }))
         .collect();
     let editor = Editor::Select {
@@ -226,11 +236,11 @@ pub(super) fn style_rows(
         icon: None,
         wide: false,
         enabled: true,
-        message: Message::Properties(if text {
+        message: Message::Cad(crate::cad::Event::Properties(if text {
             Event::TextStyle(slots.to_vec(), id)
         } else {
             Event::DimensionStyle(slots.to_vec(), id)
-        }),
+        })),
     };
     let items = std::iter::once(pick(kentos_commands::STANDARD_STYLE.to_owned(), None))
         .chain(
@@ -305,7 +315,10 @@ pub(super) fn text_rows(
                 wide: false,
                 chosen: align == Some(a),
                 enabled: true,
-                message: Message::Properties(Event::TextAlign(slots.to_vec(), a)),
+                message: Message::Cad(crate::cad::Event::Properties(Event::TextAlign(
+                    slots.to_vec(),
+                    a,
+                ))),
             })
             .collect(),
     };
@@ -322,7 +335,10 @@ pub(super) fn text_rows(
                 wide: false,
                 chosen: mask == Some(on),
                 enabled: true,
-                message: Message::Properties(Event::TextMask(slots.to_vec(), on)),
+                message: Message::Cad(crate::cad::Event::Properties(Event::TextMask(
+                    slots.to_vec(),
+                    on,
+                ))),
             })
             .collect(),
     };
@@ -436,7 +452,9 @@ pub(super) fn text_rows(
                 wide: false,
                 chosen: engine(texts[0]).is_some() == value.is_some(),
                 enabled: true,
-                message: Message::Properties(Event::TextLayoutPreview(*slot, value)),
+                message: Message::Cad(crate::cad::Event::Properties(Event::TextLayoutPreview(
+                    *slot, value,
+                ))),
             })
             .collect(),
         })
@@ -494,7 +512,7 @@ pub(super) fn link_rows(
         wide: false,
         chosen: false,
         enabled: true,
-        message: Message::Properties(event),
+        message: Message::Cad(crate::cad::Event::Properties(event)),
     };
     let mut items = Vec::new();
     if let Some((slot, _)) = object {
@@ -577,7 +595,7 @@ pub(super) fn text_field_rows(
             if let Some((s, _)) = object {
                 items.push(action(
                     "Kaynağı seç",
-                    Message::Properties(Event::SelectObject(s)),
+                    Message::Cad(crate::cad::Event::Properties(Event::SelectObject(s))),
                 ));
             }
             if !locked {
@@ -724,7 +742,7 @@ pub(super) fn hatch_rows(
             wide: false,
             chosen,
             enabled: true,
-            message: Message::Properties(event),
+            message: Message::Cad(crate::cad::Event::Properties(event)),
         };
     let patterns = Editor::Select {
         text: name.clone(),
@@ -778,7 +796,10 @@ pub(super) fn hatch_rows(
                     wide: false,
                     chosen: g.color2 == *hex,
                     enabled: true,
-                    message: Message::Properties(Event::GradientColour(slot, (*hex).to_owned())),
+                    message: Message::Cad(crate::cad::Event::Properties(Event::GradientColour(
+                        slot,
+                        (*hex).to_owned(),
+                    ))),
                 })
                 .collect(),
         };
@@ -924,7 +945,10 @@ pub(super) fn leader_rows(
                 wide: false,
                 chosen: arrow == Some(a),
                 enabled: true,
-                message: Message::Properties(Event::LeaderArrow(slots.to_vec(), a)),
+                message: Message::Cad(crate::cad::Event::Properties(Event::LeaderArrow(
+                    slots.to_vec(),
+                    a,
+                ))),
             })
             .collect(),
     };
@@ -942,7 +966,10 @@ pub(super) fn leader_rows(
                 wide: false,
                 chosen: mask == Some(on),
                 enabled: true,
-                message: Message::Properties(Event::LeaderMask(slots.to_vec(), on)),
+                message: Message::Cad(crate::cad::Event::Properties(Event::LeaderMask(
+                    slots.to_vec(),
+                    on,
+                ))),
             })
             .collect(),
     };

@@ -56,10 +56,10 @@ fn field(app: &mut App) {
 /// 1.20 typed, Enter: the column 1.20 from the west wall's face, its four distances anew.
 fn written(app: &mut App) {
     field(app);
-    let _ = app.update(Message::TextField(crate::text_field::Event::Input(
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Input(
         "1.20".into(),
-    )));
-    let _ = app.update(Message::TextField(crate::text_field::Event::Keep));
+    ))));
+    let _ = app.update(Message::Cad(crate::cad::Event::TextField(crate::text_field::Event::Keep)));
     hover(app, [3.6, 3.9]);
 }
 

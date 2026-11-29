@@ -28,8 +28,9 @@ pub(super) fn rows(doc: &Document, slot: Slot, locked: bool) -> Vec<Row> {
     let action = |label: &'static str, name: &'static str, editable: bool| Choice::Action {
         label,
         icon: "dimension",
-        message: (!editable || !locked)
-            .then_some(Message::Properties(Event::DimensionSet(slot, name))),
+        message: (!editable || !locked).then_some(Message::Cad(crate::cad::Event::Properties(
+            Event::DimensionSet(slot, name),
+        ))),
     };
     let select = |text: &str, items| {
         Some(Editor::Select {
@@ -53,8 +54,11 @@ pub(super) fn rows(doc: &Document, slot: Slot, locked: bool) -> Vec<Row> {
                         None => "Kaynak duvarı göster",
                     },
                     icon: "wall",
-                    message: (set.broken != Some(DimensionSetBreak::HostGone))
-                        .then_some(Message::Properties(Event::DimensionSet(slot, "source"))),
+                    message: (set.broken != Some(DimensionSetBreak::HostGone)).then_some(
+                        Message::Cad(crate::cad::Event::Properties(Event::DimensionSet(
+                            slot, "source",
+                        ))),
+                    ),
                 },
                 Choice::Separator,
                 action("Sıraların yerini sıfırla", "resetRows", true),
@@ -75,7 +79,9 @@ pub(super) fn rows(doc: &Document, slot: Slot, locked: bool) -> Vec<Row> {
         wide: false,
         chosen,
         enabled: !locked,
-        message: Message::Properties(Event::DimensionSet(slot, name)),
+        message: Message::Cad(crate::cad::Event::Properties(Event::DimensionSet(
+            slot, name,
+        ))),
     };
     let value_pick = |label: String, field, value: String, chosen| Choice::Pick {
         label,
@@ -84,7 +90,9 @@ pub(super) fn rows(doc: &Document, slot: Slot, locked: bool) -> Vec<Row> {
         wide: false,
         chosen,
         enabled: !locked,
-        message: Message::Properties(Event::DimensionSetValue(slot, field, value)),
+        message: Message::Cad(crate::cad::Event::Properties(Event::DimensionSetValue(
+            slot, field, value,
+        ))),
     };
     let layer = model.layers().path(&set.layer_id);
     out.push(
@@ -282,7 +290,11 @@ fn sheets(set: &kentos_commands::DimensionSet, slot: Slot, locked: bool) -> Vec<
         wide: false,
         chosen,
         enabled: !locked,
-        message: Message::Properties(Event::DimensionSetValue(slot, "tight", value.into())),
+        message: Message::Cad(crate::cad::Event::Properties(Event::DimensionSetValue(
+            slot,
+            "tight",
+            value.into(),
+        ))),
     };
     let label = if shift { "Kaydır" } else { "Yerinde" };
     vec![

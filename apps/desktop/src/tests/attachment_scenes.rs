@@ -61,7 +61,7 @@ fn properties(app: &mut App) {
     app.selection.set([Slot(1)]);
     fold_layers(app);
     for id in ["general", "geometry"] {
-        let _ = app.update(Message::Properties(crate::properties::Event::Toggle(id)));
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(id))));
     }
     app.photos_now();
     hover(app, [-28.0, -18.0]);

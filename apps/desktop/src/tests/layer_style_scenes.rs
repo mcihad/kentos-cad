@@ -108,7 +108,7 @@ fn pattern(app: &mut App) {
 /// Süzgeç ▾'s Dondurulmuşlar: the frozen layers alone (by themselves or their groups).
 fn props(app: &mut App) {
     drawn(app);
-    let _ = app.update(Message::LayerProps(crate::layer_tree::Prop::Frozen));
+    let _ = app.update(Message::Cad(crate::cad::Event::LayerProps(crate::layer_tree::Prop::Frozen)));
 }
 
 /// Katmanları çevir: the old walls and the imported Wall to A-DUVAR, the empty layer to a new A-NOT; the preview.

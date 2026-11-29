@@ -83,9 +83,11 @@ fn a_tool_s_command_is_in_the_history_with_its_python_and_replay() {
     assert!(python.contains("\"r\": 7.5"), "{python}");
 
     // Shown under it, then copied: the log says where it went.
-    let _ = app.update(Message::History(Event::Toggle(id)));
+    let _ = app.update(Message::Cad(crate::cad::Event::History(Event::Toggle(id))));
     assert_eq!(app.cad.history.open, Some(id));
-    let _ = app.update(Message::History(Event::CopyPython(id)));
+    let _ = app.update(Message::Cad(crate::cad::Event::History(Event::CopyPython(
+        id,
+    ))));
     assert!(app.log.said(
         kentos_interaction::Level::Info,
         "Python kodu panoya kopyalandı"
@@ -154,7 +156,10 @@ fn the_replay_input_is_saved_where_asked_and_cleared_with_the_history() {
     let dir = std::env::temp_dir().join(format!("kentos-history-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("a folder");
     let path = dir.join("komut.json");
-    let _ = app.update(Message::History(Event::SaveTo(id, Some(path.clone()))));
+    let _ = app.update(Message::Cad(crate::cad::Event::History(Event::SaveTo(
+        id,
+        Some(path.clone()),
+    ))));
     let text = std::fs::read_to_string(&path).expect("written");
     assert!(text.contains("\"format\": \"kentos.replay/1\""));
     let _ = std::fs::remove_dir_all(&dir);

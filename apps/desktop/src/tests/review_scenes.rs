@@ -45,14 +45,14 @@ fn compared(app: &mut App) {
 
 fn ticked(app: &mut App) {
     compared(app);
-    let _ = app.update(Message::Split(Event::Take(crate::split_revision::TakeEvent::Open(0))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Take(crate::split_revision::TakeEvent::Open(0)))));
     let rows: Vec<_> = {
         let r = app.cad.split.as_ref().and_then(|s| s.others[0].revision.as_ref()).expect("a revision");
         r.take_rows(&app.document.as_ref().expect("open").model).into_iter().map(|row| row.uid).collect()
     };
     // The changed parcel and the line only the file has.
     for u in rows.iter().take(2) {
-        let _ = app.update(Message::Split(Event::Take(crate::split_revision::TakeEvent::Toggle(0, *u))));
+        let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Take(crate::split_revision::TakeEvent::Toggle(0, *u)))));
     }
 }
 
@@ -93,7 +93,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("inceleme-farklari-al", ticked),
         ("inceleme-farklari-alindi", |app| {
             ticked(app);
-            let _ = app.update(Message::Split(Event::Take(crate::split_revision::TakeEvent::Take(0))));
+            let _ = app.update(Message::Cad(crate::cad::Event::Split(Event::Take(crate::split_revision::TakeEvent::Take(0)))));
         }),
         ("inceleme-notlari", notes),
         ("inceleme-serit", |app| {
@@ -244,11 +244,11 @@ fn health(app: &mut App) {
     let task = app.update(Message::Run("cad.inspect"));
     crate::files_testing::drive(app, task);
     for e in [C::Boundaries(false), C::Hatches(false), C::Annotations(false), C::Health(true)] {
-        let _ = app.update(Message::CadInspection(e));
+        let _ = app.update(Message::Cad(crate::cad::Event::CadInspection(e)));
     }
-    let task = app.update(Message::CadInspection(C::Run));
+    let task = app.update(Message::Cad(crate::cad::Event::CadInspection(C::Run)));
     crate::files_testing::drive(app, task);
-    let _ = app.update(Message::CadInspection(C::Show(0)));
+    let _ = app.update(Message::Cad(crate::cad::Event::CadInspection(C::Show(0))));
 }
 
 pub(crate) fn health_scenes() -> Vec<Scene> {
@@ -256,7 +256,7 @@ pub(crate) fn health_scenes() -> Vec<Scene> {
         ("saglik-bulgular", health),
         ("saglik-onarildi", |app| {
             health(app);
-            let task = app.update(Message::CadInspection(crate::cad_inspection::Event::Repair));
+            let task = app.update(Message::Cad(crate::cad::Event::CadInspection(crate::cad_inspection::Event::Repair)));
             crate::files_testing::drive(app, task);
         }),
         // docs/adr/1012: the 0.38° edge chosen (Eksene döndür), then turned; the two definitions of one content merged.
@@ -275,13 +275,13 @@ fn choose(app: &mut App, code: &str) {
         .result()
         .and_then(|r| r.findings.iter().position(|f| f.code == code))
         .expect("the finding");
-    let _ = app.update(Message::CadInspection(crate::cad_inspection::Event::Show(at)));
+    let _ = app.update(Message::Cad(crate::cad::Event::CadInspection(crate::cad_inspection::Event::Show(at))));
 }
 
 /// [`choose`], then Onar on it: the check runs again and says the finding is gone.
 fn repaired(app: &mut App, code: &str) {
     choose(app, code);
-    let task = app.update(Message::CadInspection(crate::cad_inspection::Event::Repair));
+    let task = app.update(Message::Cad(crate::cad::Event::CadInspection(crate::cad_inspection::Event::Repair)));
     crate::files_testing::drive(app, task);
     assert!(
         app.cad.cad_inspection.result().is_some_and(|r| !r.findings.iter().any(|f| f.code == code)),
@@ -330,8 +330,8 @@ fn value_origin(app: &mut App, slot: u32) {
     crate::files_testing::make_cad(app);
     crate::elevation_scenes::select(app, &[kentos_domain::Slot(slot)]);
     crate::elevation_scenes::panel_room(app);
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle("geometry")));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle("modelAppearance")));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle("geometry"))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle("modelAppearance"))));
 }
 
 /// docs/adr/1018: an insert of KAPI, red on A-DUVAR; its four lines take their colour from the insert (ByBlock), their
@@ -369,8 +369,8 @@ fn block_origin(app: &mut App) {
     crate::files_testing::make_cad(app);
     crate::elevation_scenes::select(app, &[kentos_domain::Slot(1)]);
     crate::elevation_scenes::panel_room(app);
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle("geometry")));
-    let _ = app.update(Message::Properties(crate::properties::Event::Toggle("modelAppearance")));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle("geometry"))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle("modelAppearance"))));
 }
 
 pub(crate) fn origin_scenes() -> Vec<Scene> {

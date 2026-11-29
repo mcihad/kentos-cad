@@ -187,7 +187,7 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::DrawingExchange(event)
+    Message::Cad(crate::cad::Event::DrawingExchange(event))
 }
 
 const KIND_WORDS: [(&str, &str); 3] = [

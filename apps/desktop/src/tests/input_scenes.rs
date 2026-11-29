@@ -100,9 +100,9 @@ fn snap_ground(app: &mut App) {
 /// The one-shot Merkez: the cursor on the arc, the snap at its centre.
 fn centre_through(app: &mut App) {
     snap_ground(app);
-    let _ = app.update(crate::app::Message::DrawingMenu(
+    let _ = app.update(crate::app::Message::Cad(crate::cad::Event::DrawingMenu(
         crate::drawing_menus::Event::SnapOnce(Some(kentos_interaction::SnapKind::Center)),
-    ));
+    )));
     let at = 0.8_f64;
     hover(app, [10.0 + 8.0 * kentos_num::cos(at), 4.0 + 8.0 * kentos_num::sin(at)]);
 }
@@ -382,9 +382,9 @@ fn rectangle_command(app: &mut App) {
     let _ = app.update(crate::app::Message::Run("tool.select"));
     if let Some(entry) = app.cad.history.entries.last() {
         let id = entry.id;
-        let _ = app.update(crate::app::Message::History(crate::history::Event::Toggle(
+        let _ = app.update(crate::app::Message::Cad(crate::cad::Event::History(crate::history::Event::Toggle(
             id,
-        )));
+        ))));
     }
     app.viewport.camera.fit(
         &kentos_render_wgpu::Bounds {

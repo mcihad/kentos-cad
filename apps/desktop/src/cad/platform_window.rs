@@ -117,7 +117,9 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::TerrainWork(crate::terrain_work::Event::Platforms(event))
+    Message::Cad(crate::cad::Event::TerrainWork(
+        crate::terrain_work::Event::Platforms(event),
+    ))
 }
 
 fn trimmed(v: f64) -> String {

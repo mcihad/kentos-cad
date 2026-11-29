@@ -37,7 +37,7 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::TableUpdate(event)
+    Message::Cad(crate::cad::Event::TableUpdate(event))
 }
 
 /// Asks for the file the table `uid` keeps the name of.

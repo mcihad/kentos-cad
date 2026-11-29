@@ -91,8 +91,8 @@ fn removed_in_the_table(app: &mut App) {
     use crate::vertices::Event as V;
     opened_with(app, with_road());
     let _ = app.update(Message::Run("view.coords"));
-    let _ = app.update(Message::Vertices(V::Press(1)));
-    let _ = app.update(Message::Vertices(V::Remove));
+    let _ = app.update(Message::Cad(crate::cad::Event::Vertices(V::Press(1))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Vertices(V::Remove)));
 }
 
 /// Köşe tablosu: A's third vertex's north typed 2 m up (X 4420032).
@@ -106,9 +106,9 @@ fn type_in_the_table(app: &mut App) {
     use crate::vertices::{Event as V, Walk};
     use crate::vertices::edit::Column;
     let _ = app.update(Message::Run("view.coords"));
-    let _ = app.update(Message::Vertices(V::Edit(2, Column::North)));
-    let _ = app.update(Message::Vertices(V::Input(format!("{}", N + 32.0))));
-    let _ = app.update(Message::Vertices(V::Finish(Some(Walk::Down))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Vertices(V::Edit(2, Column::North))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Vertices(V::Input(format!("{}", N + 32.0)))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Vertices(V::Finish(Some(Walk::Down)))));
 }
 
 fn corners(app: &App, slot: u32) -> Vec<[f64; 2]> {
@@ -208,8 +208,8 @@ fn without_topology_the_road_s_end_stays() {
     run(&mut app, "draft.topology");
     use crate::vertices::Event as V;
     let _ = app.update(Message::Run("view.coords"));
-    let _ = app.update(Message::Vertices(V::Press(1)));
-    let _ = app.update(Message::Vertices(V::Remove));
+    let _ = app.update(Message::Cad(crate::cad::Event::Vertices(V::Press(1))));
+    let _ = app.update(Message::Cad(crate::cad::Event::Vertices(V::Remove)));
     assert_eq!(corners(&app, 1).len(), 3);
     assert!(has(&corners(&app, 5), [10.0, 0.0]), "{:?}", corners(&app, 5));
 }

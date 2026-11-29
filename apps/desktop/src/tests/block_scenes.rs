@@ -160,9 +160,9 @@ pub(crate) fn door() -> kentos_commands::BlockId {
 /// The door opened in Blok düzenleyici.
 pub(crate) fn editing(app: &mut App) {
     drawn(app);
-    let _ = app.update(Message::BlockEditor(crate::block_editor::Event::Open(
+    let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(crate::block_editor::Event::Open(
         door(),
-    )));
+    ))));
 }
 
 /// A handle drawn on the block's layer, in the block's own coordinates.
@@ -191,7 +191,7 @@ fn editor_drawn(app: &mut App) {
 
 fn editor_saved(app: &mut App) {
     editor_drawn(app);
-    let _ = app.update(Message::BlockEditor(crate::block_editor::Event::Save));
+    let _ = app.update(Message::Cad(crate::cad::Event::BlockEditor(crate::block_editor::Event::Save)));
 }
 
 pub(crate) fn scenes() -> Vec<Scene> {

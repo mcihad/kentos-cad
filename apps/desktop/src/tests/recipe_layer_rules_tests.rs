@@ -22,10 +22,10 @@ fn definition(name: &str) -> Value {
 fn the_added_layer_takes_its_combination_rule_index_and_form() {
     let def = definition("tanimli-katmanli.json");
     let mut b = other_project();
-    let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open)));
-    let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Picked(Some(
+    let _ = b.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open))));
+    let _ = b.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Picked(Some(
         recipe("tanimli-katmanli.json"),
-    )))));
+    ))))));
     let lines = plan_lines(
         b.cad.terrain_work
             .project_graph
@@ -35,7 +35,7 @@ fn the_added_layer_takes_its_combination_rule_index_and_form() {
     );
     let more = "1 değer bileşimi, 1 kayıt kuralı ve 1 dizin de tarifteki gibi. “Sınır formu” formu taslak olarak.";
     assert!(lines.iter().any(|(_, l)| l.contains(more)), "{lines:?}");
-    let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm)));
+    let _ = b.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm))));
     let out = b.cad.terrain_work.project_graph.produced.clone().expect("produced");
     let model = &b.document.as_ref().expect("a drawing").model;
     let layers = model.layers();
@@ -53,10 +53,10 @@ fn the_added_layer_takes_its_combination_rule_index_and_form() {
 #[test]
 fn add_fields_gives_the_found_layer_what_it_lacks() {
     let mut b = other_project();
-    let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open)));
-    let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Picked(Some(
+    let _ = b.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open))));
+    let _ = b.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Picked(Some(
         recipe("tanimli-adli.json"),
-    )))));
+    ))))));
     let before = b
         .cad.terrain_work
         .project_graph
@@ -69,7 +69,7 @@ fn add_fields_gives_the_found_layer_what_it_lacks() {
         before.iter().any(|w| w.contains("kendi alanlarını korur")),
         "{before:?}"
     );
-    let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::AddFields(true))));
+    let _ = b.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::AddFields(true)))));
     let r = b.cad.terrain_work.project_graph.recipe.as_ref().expect("shown");
     assert!(r.add_fields);
     assert!(
@@ -79,7 +79,7 @@ fn add_fields_gives_the_found_layer_what_it_lacks() {
         "{:?}",
         r.warnings
     );
-    let _ = b.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm)));
+    let _ = b.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Confirm))));
     let model = &b.document.as_ref().expect("a drawing").model;
     let names: Vec<String> = model
         .layers()
@@ -113,12 +113,12 @@ fn screens() {
             app.apply_settings();
             let _ = app.update(Message::WindowResized(size));
             let _ = app.update(Message::Run("view.zoomExtents"));
-            let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open)));
-            let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Picked(Some(
+            let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Open))));
+            let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::Picked(Some(
                 recipe(file),
-            )))));
+            ))))));
             if add {
-                let _ = app.update(Message::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::AddFields(true))));
+                let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::ProjectGraph(G::AddFields(true)))));
             }
             let mut snapshot = Snapshot::new(size).expect("a renderer");
             let mut update = |app: &mut App, m: Message| {

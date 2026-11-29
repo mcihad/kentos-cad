@@ -109,7 +109,7 @@ pub enum Event {
 }
 
 fn msg(event: Event) -> Message {
-    Message::Blocks(event)
+    Message::Cad(crate::cad::Event::Blocks(event))
 }
 
 impl App {
@@ -363,7 +363,7 @@ mod tests {
     }
 
     fn send(app: &mut App, event: Event) {
-        let _ = app.update(Message::Blocks(event));
+        let _ = app.update(Message::Cad(crate::cad::Event::Blocks(event)));
     }
 
     #[test]
