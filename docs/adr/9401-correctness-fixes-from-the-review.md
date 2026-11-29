@@ -946,8 +946,18 @@ almadığı bir kodlama bozuk dosyayla aynı kodu alıyordu. Ajan ve betik, ilet
   toleransı içindedir. Saklı değerler korundu, yalnız değişen ve eklenen durumlar dosyalara yazıldı. Üretecin
   `--check`'i bu ortamda o farkı gösterir; QGIS'in Python'uyla yeniden denenmeli.
 
-**Kalan.** Öbür biçimler (GML, GPX, DXF, Parquet, çok boyutlu dosyalar, PDF'in kendi türü) ve zip'in türü, her biri
-kendi durumlarıyla.
+**PDF** (ikinci adım). PDF okuyucusunun türü vardı (`PdfError`), ama türü iletideki sözcükten çıkarıyordu
+(`e.contains("şifreli")`, `"PDF değil"`). Artık `PdfFile::open` türü kaynağında verir: başlıksız dosya “PDF değil”,
+`Encrypt`'li dosya “şifreli”, nesneleri tek tek aranınca da kataloğu bulunamayan dosya “bozuk”. İletiler aynı kaldı.
+`file.import.pdf` kodlarını türden alır:
+- PDF olmayan dosya `import_wrong_format`;
+- şifreli PDF `import_unsupported`;
+- bozuk PDF `import_unreadable`.
+
+Örneklere kataloğu olmayan bir PDF eklendi (`katalogsuz.pdf`: başlık var, nesne yok; `pdf_cases.py`). Öbür 13 dosya
+bayt bayt aynı. İki durumun kodu değişti, bir durum eklendi. Okuyucunun sınaması bozuk türü de sınar.
+
+**Kalan.** Öbür biçimler (GML, GPX, DXF, Parquet, çok boyutlu dosyalar) ve zip'in türü, her biri kendi durumlarıyla.
 
 ## Modül ve kanal tablosu
 

@@ -43,6 +43,8 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "invalid_pdf_region",
                 "file_not_found",
                 "import_unreadable",
+                "import_wrong_format",
+                "import_unsupported",
                 "pdf_page_not_found",
             ],
             LAYER,

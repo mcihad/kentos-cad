@@ -780,8 +780,12 @@ düzenlenir.
       Dört durumun kodu değişti, üç durum eklendi; her türün örneği biçim crate'inde sınanır. Üretecin ortamı (QGIS
       4.2.3) bu Mac'te yok: `--check` izdüşümün son basamaklarında (10⁻⁹ m, tolerans 10⁻⁶ m) fark gösterir; saklı
       değerler korundu.
-    - [ ] Kalan: öbür biçimler (GML, GPX, DXF, Parquet, çok boyutlu dosyalar, PDF'in kendi türü) ve zip'in türü (Zip64,
-      şifreli, çok büyük); her biri kendi durumlarıyla.
+    - [x] PDF (29 Kasım 2026): okuyucu türü iletideki sözcükten çıkarıyordu (“şifreli”, “PDF değil”); şimdi
+      `PdfFile::open` türü kaynağında verir. `file.import.pdf`: PDF değil `import_wrong_format`, şifreli
+      `import_unsupported`, bozuk `import_unreadable`. Yeni örnek `katalogsuz.pdf`; iki durumun kodu değişti, bir
+      durum eklendi.
+    - [ ] Kalan: öbür biçimler (GML, GPX, DXF, Parquet, çok boyutlu dosyalar) ve zip'in türü (Zip64, şifreli, çok
+      büyük); her biri kendi durumlarıyla.
 
 ### Aşama 6 — `.kcad` şema zinciri
 

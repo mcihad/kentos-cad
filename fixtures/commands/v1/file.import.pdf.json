@@ -6292,7 +6292,7 @@
       ]
     },
     {
-      "name": "PDF olmayan dosya: import_unreadable",
+      "name": "PDF olmayan dosya: import_wrong_format",
       "steps": [
         {
           "op": "execute",
@@ -6302,7 +6302,7 @@
           "result": {
             "status": "failed",
             "error": {
-              "code": "import_unreadable",
+              "code": "import_wrong_format",
               "message": "$any",
               "path": "path"
             }
@@ -6318,7 +6318,33 @@
       ]
     },
     {
-      "name": "Şifreli PDF: import_unreadable",
+      "name": "Kataloğu olmayan PDF: import_unreadable",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "path": "$fixture:pdf/v1/katalogsuz.pdf"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "import_unreadable",
+              "message": "katalogsuz.pdf PDF olarak okunamadı: PDF'in kataloğu bulunamadı: dosya bozuk.",
+              "path": "path"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "revision": "same",
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "Şifreli PDF: import_unsupported",
       "steps": [
         {
           "op": "execute",
@@ -6328,7 +6354,7 @@
           "result": {
             "status": "failed",
             "error": {
-              "code": "import_unreadable",
+              "code": "import_unsupported",
               "message": "sifreli.pdf PDF olarak okunamadı: PDF şifreli; şifresi açılmış bir kopyasını verin.",
               "path": "path"
             }

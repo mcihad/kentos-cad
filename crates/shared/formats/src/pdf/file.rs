@@ -6,6 +6,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use super::PdfError;
 use super::filter;
 use super::object::{Dict, Lexer, Obj, Token, is_white};
 
@@ -45,11 +46,15 @@ fn find_from(hay: &[u8], needle: &[u8], from: usize) -> Option<usize> {
 }
 
 impl<'a> PdfFile<'a> {
-    pub fn open(bytes: &'a [u8]) -> Result<Self, String> {
+    /// The file read: refused by its kind, not a PDF (no `%PDF-` in its first kilobyte), encrypted, or broken (no
+    /// catalog even after the objects were looked for one by one).
+    pub fn open(bytes: &'a [u8]) -> Result<Self, PdfError> {
         if !bytes.starts_with(b"%PDF-")
             && find_from(&bytes[..bytes.len().min(1024)], b"%PDF-", 0).is_none()
         {
-            return Err("dosya bir PDF değil (%PDF- başlığı yok)".into());
+            return Err(PdfError::NotPdf(
+                "dosya bir PDF değil (%PDF- başlığı yok)".into(),
+            ));
         }
         let mut file = PdfFile {
             bytes,
@@ -64,10 +69,12 @@ impl<'a> PdfFile<'a> {
             file.rebuild();
         }
         if file.trailer.contains_key("Encrypt") {
-            return Err("PDF şifreli; şifresi açılmış bir kopyasını verin".into());
+            return Err(PdfError::Encrypted);
         }
         if !file.trailer.contains_key("Root") {
-            return Err("PDF'in kataloğu bulunamadı: dosya bozuk".into());
+            return Err(PdfError::Broken(
+                "PDF'in kataloğu bulunamadı: dosya bozuk".into(),
+            ));
         }
         Ok(file)
     }

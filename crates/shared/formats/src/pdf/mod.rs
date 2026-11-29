@@ -215,15 +215,7 @@ fn pages(file: &PdfFile<'_>) -> Result<Vec<PageNode>, PdfError> {
 }
 
 fn open(bytes: &[u8]) -> Result<PdfFile<'_>, PdfError> {
-    PdfFile::open(bytes).map_err(|e| {
-        if e.contains("şifreli") {
-            PdfError::Encrypted
-        } else if e.contains("PDF değil") {
-            PdfError::NotPdf(e)
-        } else {
-            PdfError::Broken(e)
-        }
-    })
+    PdfFile::open(bytes)
 }
 
 /// How many pages the file has.

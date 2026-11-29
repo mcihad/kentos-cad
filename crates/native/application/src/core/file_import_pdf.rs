@@ -163,8 +163,13 @@ fn read_file(input: &ImportPdf) -> Result<Read, Stop> {
             ),
             "page",
         ),
+        // The refusal's kind (plan/bakim.md BK-54): not a PDF, encrypted, broken.
         e => refuse(
-            codes::IMPORT_UNREADABLE,
+            match e {
+                PdfError::NotPdf(_) => codes::IMPORT_WRONG_FORMAT,
+                PdfError::Encrypted => codes::IMPORT_UNSUPPORTED,
+                _ => codes::IMPORT_UNREADABLE,
+            },
             format!("{file} PDF olarak okunamadı: {e}."),
             "path",
         ),

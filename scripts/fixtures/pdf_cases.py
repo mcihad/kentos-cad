@@ -668,6 +668,8 @@ add_file("guncelleme.pdf", inc, {"1": inc_page.expected(1, 1)})
 enc_page = Page(100, 100)
 add_file("sifreli.pdf", one_file([(enc_page, None)], encrypt=True), {}, {"1": {"encrypted": True}})
 add_file("pdf-degil.pdf", b"Bu bir PDF degil.\n", {}, {"1": {"notPdf": True}})
+# A PDF's header and nothing else: no object, so no catalog even when the objects are looked for one by one.
+add_file("katalogsuz.pdf", b"%PDF-1.7\n%%EOF\n", {}, {"1": {"broken": True}})
 
 
 # ── The answer as the cases hold it ───────────────────────────────────────

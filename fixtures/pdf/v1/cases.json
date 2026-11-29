@@ -1888,6 +1888,15 @@
      "notPdf": true
     }
    }
+  },
+  {
+   "file": "katalogsuz.pdf",
+   "pages": {},
+   "errors": {
+    "1": {
+     "broken": true
+    }
+   }
   }
  ]
 }

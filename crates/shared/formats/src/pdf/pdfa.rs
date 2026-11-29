@@ -176,7 +176,7 @@ fn icc_header(icc: &[u8]) -> Result<(u32, [u8; 4], u8), String> {
 
 /// The ISO 19005-2 rules [`PdfaReport`] reads, read from `bytes`.
 pub fn pdfa2_report(bytes: &[u8]) -> Result<PdfaReport, String> {
-    let file = PdfFile::open(bytes)?;
+    let file = PdfFile::open(bytes).map_err(|e| e.to_string())?;
     let mut f = Vec::new();
     let mut report = PdfaReport::default();
 

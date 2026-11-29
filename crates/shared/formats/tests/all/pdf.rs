@@ -223,6 +223,7 @@ fn the_pdf_cases_read_as_written() {
                 }
                 (Err(PdfError::Encrypted), w) if w.get("encrypted").is_some() => true,
                 (Err(PdfError::NotPdf(_)), w) if w.get("notPdf").is_some() => true,
+                (Err(PdfError::Broken(_)), w) if w.get("broken").is_some() => true,
                 _ => false,
             };
             if !ok {
