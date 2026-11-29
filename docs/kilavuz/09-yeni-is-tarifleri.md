@@ -130,6 +130,30 @@ bir `DialogWindow`'dur (`shell/dialogs.rs`); örneği `cad/flatten_window.rs`.
 
 Modülün penceresi modülün parçalarından geçer (§9.9); eski pencereler öbek öbek bu arayüze taşınır.
 
+### 9.7b Arayüz komutunun işleyicisi (masaüstü)
+
+Arayüz komutu (şerit, menü, komut satırı; `catalog/v1/desktop.json`) kabuğun komut çalıştırıcısına yazılmaz
+(plan/bakim.md BK-32, ADR 9400). Komutu çalıştıran özellik bunu kendi dosyasında söyler (`shell/command_rows.rs`).
+
+1. **Satır:** özelliğin dosyasında `pub(crate) static ROWS: &[CommandRow] = &[command_row!("kimlik", |app, id| …)]`.
+   İşleyici görev de döndürebilir, hiçbir şey de. Komutun durumu aynı satırdadır: çalışabilir mi
+   (`.enabled(|app, _id| …)`), açık mı görünür (`.checked(…)`, aç-kapa komutu), neden kapalı (`.why(…)`).
+2. **Liste:** dosyanın satırları ilk kez yazılıyorsa `apps/desktop/src/command_list.rs`'teki `ROWS`'a bir satır.
+   Liste crate'in kökündedir; kabuk hiçbir komutu adıyla anmaz.
+3. **Kural:** kimliğe bakarak yanıtlanan komut kümesi (bir önek, bir tablo) ailedir: aynı dosyadaki `FAMILIES`'e
+   `Family::new(ad, işleyici)`, durumu için `.enabled`, `.checked`, `.why`. Satırı olan komutu aile yanıtlamaz.
+4. **Pencere açan komut** satır yazmaz: penceresinin `command`'ı yeter (§9.7a).
+5. **Sınama:** `cargo test -p kentos-cad every_running_command_has_a_handler` ve
+   `no_family_answers_a_command_that_has_a_row`; satırların tekliğini `command_rows::tests` denetler.
+
+### 9.7c İletiden sonra yapılan iş (masaüstü)
+
+Her iletiden sonra bakılan iş (seçimi izlemek, iş parçacığında okuma başlatmak) kabuğun `update`'ine yazılmaz
+(plan/bakim.md BK-33): `apps/desktop/src/after_list.rs`'e bir satır, `hook!(ad)` ya da `hook!(ad, |app, pass| …)`.
+Başka bir kancadan sonra gelmesi gerekiyorsa satır bunu söyler (`.after(&["…"])`); listenin sınaması tutar. Aracın
+güncelleme bitince yapılmasını istediği iş `App::asked` kuyruğuna girer (`shell/asked.rs`, `Ask`'a bir kol); onu alan
+kanca aynı listededir. Kancanın maliyeti `after_list::tests::cost` ile okunur.
+
 ### 9.8 Ayrı işletim sistemi penceresi
 
 Uygulamadaki her pencere, işletim sisteminin ayrı penceresine alınabilir. Kullanıcı onu başka bir ekrana taşır ve
