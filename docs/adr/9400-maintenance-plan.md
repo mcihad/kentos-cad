@@ -462,8 +462,9 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
   - **Form tasarımcısının adımı (aynı gün).** `gis/forms/designer/step.rs::forms_step` 1 616 satırdı: Formlar
     penceresinin 131 olayını tek eşleşmede işliyordu. Kollar konularına göre ardışık dokuz öbekti (formların listesi,
     eklenen öğeler, bölüm kitaplığı ve yorumlar, eylemler ve içerik, arama ve ilişkili listeler, sıra, iş akışı, öğenin
-    değerleri, kaydetme); her öbek kendi işlevi oldu (en uzunu 393 satır), dört dosyada. `forms_step` 60 satırdır:
-    pencerenin kopyasını alır, olayın işlevini seçer, biten adımın taslağını tutar. Olayın hangi işleve gittiği tek bir
+    değerleri, kaydetme); her öbek kendi işlevi oldu (en uzunu 393 satır), dört dosyada. `forms_step` 171 satırdır
+    (110'u olayları adıyla sayan eşleşme; commit `45a9e055b`'nin iletisindeki “60 satır” yanlıştır, biçimlenmeden önce
+    tahmin edilmişti): pencerenin kopyasını alır, olayın işlevini seçer, biten adımın taslağını tutar. Olayın hangi işleve gittiği tek bir
     eşleşmede yazılıdır; her olay orada bir kez anılır ve derleyici eksik olayı kabul etmez. İşlev pencereyi değerle alır
     ve geri verir (`Stepped::Kept`), kendi başına yanıtlarsa görevini (`Left`); kolların metni bu yüzden değişmedi
     (39 `return` sarıldı). Öbeğin kolu eksikse (`Other`) program bunu söyler.

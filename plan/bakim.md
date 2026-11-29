@@ -480,7 +480,8 @@ düzenlenir.
   - [x] `cad/properties/commit.rs::commit` 1 640 → 665 satır: yapının hücreleri (açıklık, mahal, döşeme, giydirme
     cephe, duvar: `element`, 543 satır; mimari alanlar: `arch_field`, 517 satır) `commit_building.rs`'e ayrıldı.
     Kollar olduğu gibi taşındı (76 `return` `Some(…)` oldu); yapıya ait olmayan alan “yok” verir, `commit` sürer.
-  - [x] `gis/forms/designer/step.rs::forms_step` 1 616 → 60 satır: 131 olayın 124 kolu konusuna göre dokuz işleve
+  - [x] `gis/forms/designer/step.rs::forms_step` 1 616 → 171 satır (110'u olayları adıyla sayan eşleşme; commit
+    `45a9e055b`'nin iletisi “60 satır” der, yanlıştır): 131 olayın 124 kolu konusuna göre dokuz işleve
     ayrıldı (en uzunu 393 satır; `step_structure.rs`, `step_content.rs`, `step_rules.rs`, `step_saving.rs`). Olayın
     hangi işleve gideceği tek eşleşmede yazılıdır ve derleyici eksik olayı kabul etmez. Kollar olduğu gibi taşındı
     (39 `return` `Stepped::Left(…)` oldu).
