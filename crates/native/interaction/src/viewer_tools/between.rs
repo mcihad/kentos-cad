@@ -262,7 +262,7 @@ impl PointsBetween {
             Method::Ratios if m.between_ratios.as_slice().len() > 3 => {
                 format!("{} oran", m.between_ratios.as_slice().len())
             }
-            Method::Ratios => join(m.between_ratios.as_slice(), crate::format::js_number),
+            Method::Ratios => join(m.between_ratios.as_slice(), crate::format::shortest),
         }
     }
 }

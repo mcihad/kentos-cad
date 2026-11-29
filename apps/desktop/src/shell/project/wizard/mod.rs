@@ -459,7 +459,7 @@ impl App {
             Level::Success,
             format!(
                 "“{name}” yeni projesi açıldı: {system}, 1:{}.{next}",
-                content::js_number(settings.plot_scale)
+                content::shortest(settings.plot_scale)
             ),
         );
         Task::none()

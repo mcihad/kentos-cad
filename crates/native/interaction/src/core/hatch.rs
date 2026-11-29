@@ -295,7 +295,7 @@ impl Tool for Hatch {
             return prompt.option_with("Sınır katmanı", "K", layer).option_with(
                 "Boşluk",
                 "G",
-                crate::format::js_number(m.hatch_gap),
+                crate::format::shortest(m.hatch_gap),
             );
         }
         prompt

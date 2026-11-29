@@ -132,7 +132,7 @@ impl std::fmt::Display for Shape {
 
 /// A number as the window writes it.
 fn number(v: Option<f64>) -> String {
-    v.map_or_else(String::new, crate::crs::js_number)
+    v.map_or_else(String::new, kentos_num::text::shortest)
 }
 
 /// A typed number: none when blank, NaN when not a number.
@@ -210,7 +210,7 @@ impl App {
         let texts = [
             number(s.min),
             number(s.max),
-            crate::crs::js_number(s.size),
+            kentos_num::text::shortest(s.size),
             kentos_interaction::fixed((1.0 - fields.opacity.unwrap_or(1.0)) * 100.0, 0),
         ];
         self.gis.clouds.look = Some(State {
@@ -262,8 +262,8 @@ impl App {
                     };
                     s.style.min = Some(lo);
                     s.style.max = Some(hi);
-                    s.texts[Typed::Min as usize] = crate::crs::js_number(lo);
-                    s.texts[Typed::Max as usize] = crate::crs::js_number(hi);
+                    s.texts[Typed::Min as usize] = kentos_num::text::shortest(lo);
+                    s.texts[Typed::Max as usize] = kentos_num::text::shortest(hi);
                 }
             }
             Event::Ramp(name) => s.style.ramp = (name != "Arazi").then(|| name.to_owned()),
@@ -275,8 +275,8 @@ impl App {
                 {
                     s.style.min = Some(lo);
                     s.style.max = Some(hi);
-                    s.texts[Typed::Min as usize] = crate::crs::js_number(lo);
-                    s.texts[Typed::Max as usize] = crate::crs::js_number(hi);
+                    s.texts[Typed::Min as usize] = kentos_num::text::shortest(lo);
+                    s.texts[Typed::Max as usize] = kentos_num::text::shortest(hi);
                 }
             }
             Event::Class(c) => {

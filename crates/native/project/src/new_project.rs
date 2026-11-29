@@ -11,6 +11,7 @@
 //! (fixtures/project/v1/new-project.json); the test below builds the same
 //! drawings here and compares them field by field.
 
+pub use kentos_num::text::shortest;
 use std::f64::consts::PI;
 
 use kentos_contracts::{
@@ -586,7 +587,7 @@ pub fn standard_layers(plot_scale: f64) -> Vec<LayerNode> {
                             label: Some(LabelStyle {
                                 template: Some(format!(
                                     "Pafta {{label}}   1:{}",
-                                    js_number(plot_scale)
+                                    shortest(plot_scale)
                                 )),
                                 min_feature_px: Some(200.0),
                                 ink: Some(LabelInk::FgDim),
@@ -602,16 +603,6 @@ pub fn standard_layers(plot_scale: f64) -> Vec<LayerNode> {
             )
         },
     ]
-}
-
-/// A number as JavaScript writes it into a string (`${1000}` → “1000”,
-/// `${0.5}` → “0.5”): whole numbers without a fraction.
-pub fn js_number(v: f64) -> String {
-    if v.fract() == 0.0 && v.abs() < 1e21 {
-        format!("{}", v as i64)
-    } else {
-        format!("{v}")
-    }
 }
 
 #[cfg(test)]

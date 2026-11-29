@@ -172,7 +172,7 @@ pub fn decimal(text: &str) -> Option<f64> {
 /// `String(Number(v.toPrecision(12)))`.
 pub fn shown(v: f64) -> String {
     let n: f64 = format!("{v:.11e}").parse().unwrap_or(v);
-    kentos_project::new_project::js_number(n)
+    kentos_project::new_project::shortest(n)
 }
 
 /// A list as typed: split at commas and semicolons, trimmed, empty ones dropped.

@@ -113,7 +113,7 @@ pub fn words(f: &Facts, format: &Format) -> String {
         out.push_str(&format!("; renk {r}, {g}, {b}"));
     }
     if let Some(t) = f.gps_time {
-        out.push_str(&format!("; GPS zamanı {}", crate::crs::js_number(t)));
+        out.push_str(&format!("; GPS zamanı {}", kentos_num::text::shortest(t)));
     }
     out.push_str(&format!("; kaynak kimliği {}", f.source_id));
     out

@@ -25,6 +25,7 @@ use kentos_geometry_core::tools::point_text::parse_number;
 use kentos_native_application::geometry::shape;
 use kentos_native_application::lengthen::lengths;
 use kentos_native_application::{ExecutionContext, entities_lengthen};
+use kentos_num::text::shortest;
 
 use crate::edge::{self, Hover, Outline};
 use crate::format::Format;
@@ -51,11 +52,6 @@ fn mode_name(mode: LengthenMode) -> &'static str {
         LengthenMode::Percent => "yüzde",
         LengthenMode::Total => "toplam",
     }
-}
-
-/// A number as JavaScript writes it in a template: `100`, `12.5`.
-fn js_number(v: f64) -> String {
-    format!("{v}")
 }
 
 /// A Fark or Toplam value in the prompt: its length, or `<` and an arc's angle.
@@ -252,7 +248,7 @@ impl Tool for Lengthen {
                     "F",
                     value_text(m.lengthen_delta, m.lengthen_delta_angle, &f),
                 )
-                .option_with("Yüzde", "Y", js_number(m.lengthen_percent))
+                .option_with("Yüzde", "Y", shortest(m.lengthen_percent))
                 .option_with(
                     "Toplam",
                     "T",

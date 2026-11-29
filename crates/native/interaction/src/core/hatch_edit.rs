@@ -409,7 +409,7 @@ impl Tool for HatchEditor {
                 prompt = prompt.option_with(
                     "Boşluk (m)",
                     "G",
-                    crate::format::js_number(self.memory.hatch_gap),
+                    crate::format::shortest(self.memory.hatch_gap),
                 );
             }
         }

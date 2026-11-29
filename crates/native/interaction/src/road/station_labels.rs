@@ -33,7 +33,7 @@ use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::{ExecutionContext, annotations_write};
 
 use crate::Vec2;
-use crate::format::{Format, js_number};
+use crate::format::{Format, shortest};
 use crate::log::Level;
 use crate::modify::MAX_GHOSTS;
 use crate::points;
@@ -478,11 +478,7 @@ impl Tool for StationLabels {
             .map_or_else(|| "yok".to_owned(), |o| f.length(o));
         let measured = self.route.as_ref().is_some_and(|r| r.measures.is_some());
         let mut prompt = Prompt::new(LABEL, step)
-            .option_with(
-                "Aralık",
-                "A",
-                format!("{} m", js_number(m.station_interval)),
-            )
+            .option_with("Aralık", "A", format!("{} m", shortest(m.station_interval)))
             .option_if(measured, "Ölçü", "M", on(self.by_measure));
         // The measures settle where the km start and which way they run.
         if !self.measuring() {
@@ -499,7 +495,7 @@ impl Tool for StationLabels {
             .option_with(
                 "Yükseklik",
                 "H",
-                format!("{} mm", js_number(m.heights.mm(AnnotationKind::Station))),
+                format!("{} mm", shortest(m.heights.mm(AnnotationKind::Station))),
             )
             .option_if(style.shown, "Stil", "S", style.chosen.clone())
             .option_with("İşaret", "İ", on(m.station_tick))

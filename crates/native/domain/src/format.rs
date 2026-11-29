@@ -5,6 +5,7 @@
 
 use kentos_contracts::{AngleUnit, AreaUnit, DrawingUnit, ProjectSettings, Workspace};
 use kentos_geometry_core::tools::point_input::{AngleFrom, Angles};
+pub use kentos_num::text::shortest;
 
 use kentos_geometry_core::Vec2;
 use kentos_geometry_core::tools::imperial::{Style, format_inches};
@@ -241,7 +242,7 @@ impl Format {
     /// (`0.000001` m, `0.001` mm). Without the unit; the web's `plain`.
     pub fn plain(&self, metres: f64) -> String {
         let v = self.from_metres(metres);
-        js_number(format!("{v:.14e}").parse().unwrap_or(v))
+        shortest(format!("{v:.14e}").parse().unwrap_or(v))
     }
 
     /// The length unit in words, for prompts (the web's `lengthUnitName`):
@@ -679,23 +680,12 @@ pub fn fixed(v: f64, d: usize) -> String {
     kentos_geometry_core::display::fixed(v, d)
 }
 
-/// A number as JavaScript writes it (`String(n)`), for the values the tools
-/// show after `+x.toFixed(d)`: the shortest digits, no trailing zeros, no
-/// sign on zero. Numbers this small in magnitude are never written with an
-/// exponent by either.
-pub fn js_number(v: f64) -> String {
-    if v == 0.0 {
-        return "0".to_owned();
-    }
-    format!("{v}")
-}
-
 /// An angle in radians as the rectangle tool writes its rotation (the web's
 /// `fmtDeg`: `+((rad / DEG) % 360).toFixed(4)` and a degree sign): `30°`, `12.3457°`.
 pub fn short_degrees(rad: f64) -> String {
     let deg = (rad / (kentos_num::PI / 180.0)) % 360.0;
     let rounded = fixed(deg, 4).parse::<f64>().unwrap_or(f64::NAN);
-    format!("{}°", js_number(rounded))
+    format!("{}°", shortest(rounded))
 }
 
 /// Radians in degrees as the arc tool writes them (the web's `deg`: `rad * 180 / π`).

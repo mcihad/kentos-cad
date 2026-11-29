@@ -18,7 +18,7 @@ use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::{ExecutionContext, legends, north};
 
 use crate::Vec2;
-use crate::format::{Format, js_number};
+use crate::format::{Format, shortest};
 use crate::log::Level;
 use crate::points::{self, wire};
 use crate::prompt::{Prompt, upper_tr};
@@ -180,11 +180,11 @@ impl NorthArrow {
             let words = match out.convergence {
                 Some(c) => format!(
                     "Kuzey oku yerleşti: coğrafi kuzey, planın kuzeyinden {}° (meridyen yakınsaması).",
-                    js_number(fixed_degrees(c))
+                    shortest(fixed_degrees(c))
                 ),
                 None if out.rotation != 0.0 => format!(
                     "Kuzey oku yerleşti: planın kuzeyinden {}°.",
-                    js_number(fixed_degrees(out.rotation))
+                    shortest(fixed_degrees(out.rotation))
                 ),
                 None => "Kuzey oku yerleşti: planın kuzeyi.".to_owned(),
             };
@@ -242,12 +242,12 @@ impl Tool for NorthArrow {
                 let way = match self.way {
                     Way::Plan => "Plan kuzeyi".to_owned(),
                     Way::True => "Coğrafi kuzey".to_owned(),
-                    Way::Angle => format!("{}°", js_number(self.degrees)),
+                    Way::Angle => format!("{}°", shortest(self.degrees)),
                 };
                 Prompt::new(NORTH_LABEL, "okun yerini belirtin")
                     .option_with("Yön", "Y", way)
                     .option("Açı", "A")
-                    .option_with("Boyut", "B", format!("{} mm", js_number(self.size)))
+                    .option_with("Boyut", "B", format!("{} mm", shortest(self.size)))
             }
         }
     }
@@ -290,13 +290,13 @@ impl Tool for NorthArrow {
             out.push(Setting::text(
                 "A",
                 "Açı",
-                format!("{}°", js_number(self.degrees)),
+                format!("{}°", shortest(self.degrees)),
             ));
         }
         out.push(Setting::text(
             "B",
             "Boyut",
-            format!("{} mm", js_number(self.size)),
+            format!("{} mm", shortest(self.size)),
         ));
         out
     }
@@ -509,7 +509,7 @@ impl Tool for MaterialLegend {
         let prompt = Prompt::new(LEGEND_LABEL, "lejandın sol üst köşesini belirtin").option_with(
             "Yazı yüksekliği",
             "H",
-            format!("{} mm", js_number(self.height)),
+            format!("{} mm", shortest(self.height)),
         );
         if self.has {
             prompt.option("Yenile", "Y")
@@ -543,7 +543,7 @@ impl Tool for MaterialLegend {
         vec![Setting::text(
             "H",
             "Yazı yüksekliği",
-            format!("{} mm", js_number(self.height)),
+            format!("{} mm", shortest(self.height)),
         )]
     }
 

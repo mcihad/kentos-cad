@@ -3,6 +3,7 @@
 //! after the tool. The shared cases are `fixtures/commands/v1/cad.roads.edit.json`
 //! (`scripts/fixtures/roads_edit_cases.py`).
 
+use kentos_num::text::shortest;
 use std::collections::BTreeMap;
 
 use kentos_commands::{
@@ -55,15 +56,6 @@ fn object_at<'d>(doc: &'d Document, uid: &str, path: &str) -> Result<&'d Entity,
                 path,
             )
         })
-}
-
-/// A width as JavaScript writes the number: `10`, `2.5`.
-fn js_number(v: f64) -> String {
-    if v.fract() == 0.0 && v.abs() < 1e15 {
-        format!("{}", v as i64)
-    } else {
-        format!("{v}")
-    }
 }
 
 fn area_geometry(area: &Area) -> Option<EntityGeometry> {
@@ -171,16 +163,16 @@ fn plan_of(
     };
     let mut objects = Vec::new();
     if let Some(g) = area_geometry(&parts.road) {
-        objects.push((g, attrs(&[(KIND, word), (WIDTH, &js_number(width))])));
+        objects.push((g, attrs(&[(KIND, word), (WIDTH, &shortest(width))])));
     }
     if let Some(c) = parts.carriageway.as_ref().and_then(area_geometry) {
         objects.push((
             c,
-            attrs(&[(KIND, CARRIAGEWAY), (WIDTH, &js_number(width - 2.0 * kerb))]),
+            attrs(&[(KIND, CARRIAGEWAY), (WIDTH, &shortest(width - 2.0 * kerb))]),
         ));
     }
     if let Some(m) = parts.median.as_ref().and_then(area_geometry) {
-        objects.push((m, attrs(&[(KIND, "Refüj"), (WIDTH, &js_number(median))])));
+        objects.push((m, attrs(&[(KIND, "Refüj"), (WIDTH, &shortest(median))])));
     }
     if axis_line {
         objects.push((

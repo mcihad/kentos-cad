@@ -271,7 +271,7 @@ impl crate::app::App {
                 for (layer, values) in found {
                     let text = values
                         .iter()
-                        .map(|&v| crate::crs::js_number(v))
+                        .map(|&v| kentos_num::text::shortest(v))
                         .collect::<Vec<_>>()
                         .join("; ");
                     self.say(

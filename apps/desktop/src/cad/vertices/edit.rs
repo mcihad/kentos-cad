@@ -22,6 +22,7 @@ use kentos_interaction::{Format, Level};
 use kentos_native_application::elevation::{self, paths as elevated_paths};
 use kentos_native_application::geometry::{entity_of, shape};
 use kentos_native_application::{ExecutionContext, edit};
+use kentos_num::text::shortest;
 
 use crate::points::edit::{in_step, refusal};
 
@@ -189,23 +190,15 @@ pub fn rows_of(e: &Entity) -> Vec<TableRow> {
         .collect()
 }
 
-/// A number as JavaScript writes it (`String(n)`): the shortest digits that read back.
-fn js_number(v: f64) -> String {
-    if v == 0.0 {
-        return "0".to_owned();
-    }
-    format!("{v}")
-}
-
 /// The text a cell's editor opens with: the value whole (the web's
 /// `cellText`), in a local project's unit (`per_metre`, docs/adr/0165 §2)
 /// without the multiplication's last-digit noise.
 pub fn cell_text(row: &TableRow, col: Column, per_metre: f64) -> String {
     let shown = |v: f64| {
         if per_metre == 1.0 {
-            js_number(v)
+            shortest(v)
         } else {
-            js_number(
+            shortest(
                 format!("{:.14e}", v * per_metre)
                     .parse()
                     .unwrap_or(v * per_metre),
@@ -217,7 +210,7 @@ pub fn cell_text(row: &TableRow, col: Column, per_metre: f64) -> String {
         Column::North => shown(row.p.y),
         Column::Z => row.z.map(shown).unwrap_or_default(),
         // A measure is the route's own unit's: never converted.
-        Column::M => row.m.map(js_number).unwrap_or_default(),
+        Column::M => row.m.map(shortest).unwrap_or_default(),
         Column::Radius => row.radius.map(shown).unwrap_or_default(),
     }
 }

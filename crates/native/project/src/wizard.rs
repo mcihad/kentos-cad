@@ -12,7 +12,7 @@ use kentos_contracts::{
 };
 
 use crate::crs::{LOCAL_SRID, System, system, systems, turef_zone_for};
-use crate::new_project::{NEW_PROJECT_NAME, NewProject, js_number};
+use crate::new_project::{NEW_PROJECT_NAME, NewProject, shortest};
 use crate::provinces::{Province, lower_tr, province};
 
 /// The steps, in order: the project's type, its coordinates, its scale and details.
@@ -280,7 +280,7 @@ fn tr_number(n: f64) -> String {
     let thousandths = (n.abs() * 1000.0).round();
     let whole = (thousandths / 1000.0).trunc();
     let fraction = thousandths - whole * 1000.0;
-    let digits = js_number(whole);
+    let digits = shortest(whole);
     let mut out = String::new();
     for (i, c) in digits.chars().enumerate() {
         if i > 0 && (digits.len() - i).is_multiple_of(3) {

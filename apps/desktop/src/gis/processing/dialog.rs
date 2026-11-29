@@ -908,10 +908,7 @@ pub(super) fn derived_name(
         .find_map(|p| match &p.kind {
             ParamKind::Number { unit, .. } if !unit.is_empty() && unit != "adet" => {
                 let n = values.get(&p.name)?.as_f64().filter(|n| n.is_finite())?;
-                Some(format!(
-                    "{} {unit}",
-                    kentos_project::new_project::js_number(n)
-                ))
+                Some(format!("{} {unit}", kentos_num::text::shortest(n)))
             }
             _ => None,
         });

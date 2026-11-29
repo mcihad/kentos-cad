@@ -30,7 +30,7 @@ use kentos_geometry_core::tools::drawing::text_angle;
 use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 
 use crate::Vec2;
-use crate::format::{Format, fixed, js_number};
+use crate::format::{Format, fixed, shortest};
 use crate::log::Level;
 use crate::points::{self, Taken};
 use crate::prompt::{Prompt, upper_tr};
@@ -238,7 +238,7 @@ fn active_locked(cx: &Context<'_>) -> Option<String> {
 
 /// A number as the web writes it in the prompt: `+n.toFixed(places)`.
 fn trimmed(n: f64, places: usize) -> String {
-    js_number(fixed(n, places).parse::<f64>().unwrap_or(n))
+    shortest(fixed(n, places).parse::<f64>().unwrap_or(n))
 }
 
 impl Text {
@@ -406,7 +406,7 @@ impl Tool for Text {
                 LABEL,
                 format!(
                     "genişlik çarpanını yazın (1: harflerin kendi eni; 0'dan büyük, en çok {})",
-                    js_number(MAX_WIDTH_FACTOR)
+                    shortest(MAX_WIDTH_FACTOR)
                 ),
             ),
             Stage::Typing => Prompt::new(
@@ -420,7 +420,7 @@ impl Tool for Text {
                 .option_with(
                     "Yükseklik",
                     "Y",
-                    format!("{} mm", js_number(memory.heights.mm(AnnotationKind::Text))),
+                    format!("{} mm", shortest(memory.heights.mm(AnnotationKind::Text))),
                 )
                 .option_with("Açı", "A", format!("{}°", trimmed(memory.text_angle, 4)))
                 .option_with("Hiza", "H", align_name(memory.text_align))
@@ -495,7 +495,7 @@ impl Tool for Text {
                             Level::Warn,
                             format!(
                                 "Genişlik çarpanı 0'dan büyük, en çok {} olmalı; {t} verildi. Harflerin kendi eni için 1 yazın.",
-                                js_number(MAX_WIDTH_FACTOR)
+                                shortest(MAX_WIDTH_FACTOR)
                             ),
                         );
                     }

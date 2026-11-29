@@ -13,7 +13,7 @@ use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::geometry::contract_pattern;
 
 use crate::Vec2;
-use crate::format::js_number;
+use crate::format::shortest;
 use crate::log::Level;
 use crate::prompt::Prompt;
 use crate::tool::{Context, Memory, OptionChoice};
@@ -60,7 +60,7 @@ pub fn look_of(m: &Memory) -> (Option<f64>, Option<kentos_commands::HatchDrawOrd
 
 /// Saydamlık as it is said: “%40”.
 fn percent(m: &Memory) -> String {
-    format!("%{}", js_number((m.hatch_transparency * 100.0).round()))
+    format!("%{}", shortest((m.hatch_transparency * 100.0).round()))
 }
 
 /// Başlangıç's rules (docs/adr/0331 §2), `Memory::hatch_origin`'s order: their words and what the command takes.
@@ -204,10 +204,10 @@ pub fn with_pattern_options(prompt: Prompt, m: &Memory, user: &[String]) -> Prom
             .option_with("İkinci renk", "R", colour_text(m))
             .option_with("Ters", "T", on(m.hatch_inverted));
     } else if !solid {
-        prompt = prompt.option_with("Ölçek", "Ö", js_number(m.hatch_scale));
+        prompt = prompt.option_with("Ölçek", "Ö", shortest(m.hatch_scale));
     }
     if !solid {
-        prompt = prompt.option_with("Açı", "Ç", format!("{}°", js_number(m.hatch_angle)));
+        prompt = prompt.option_with("Açı", "Ç", format!("{}°", shortest(m.hatch_angle)));
     }
     // docs/adr/0331: what Ölçek is of, where the lines are anchored, Ölçekli; and Özellik al.
     if lined(m, user) {
@@ -442,7 +442,7 @@ pub fn answer(asking: &mut Option<Asking>, text: &str, cx: &mut Context<'_>) -> 
             }
             _ => cx.say(
                 Level::Warn,
-                format!("Ölçek sıfırdan büyük, en çok {} bir sayı olmalı; “{t}” yazıldı.", js_number(MOST_SCALE)),
+                format!("Ölçek sıfırdan büyük, en çok {} bir sayı olmalı; “{t}” yazıldı.", shortest(MOST_SCALE)),
             ),
         },
         Asking::Angle => match parse_number(t) {

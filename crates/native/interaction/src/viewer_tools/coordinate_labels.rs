@@ -41,7 +41,7 @@ use kentos_native_application::{ExecutionContext, annotations_write};
 
 use crate::Vec2;
 use crate::elevation::elevation_at;
-use crate::format::{Axes, Format, js_number};
+use crate::format::{Axes, Format, shortest};
 use crate::log::Level;
 use crate::modify::{MAX_GHOSTS, Modify, Stages};
 use crate::points::{self, Taken, wire};
@@ -266,7 +266,7 @@ fn with_options(
         .option_with(
             "Yükseklik",
             "Y",
-            format!("{} mm", js_number(m.heights.mm(AnnotationKind::Coordinate))),
+            format!("{} mm", shortest(m.heights.mm(AnnotationKind::Coordinate))),
         );
     if schedule {
         prompt.option_with("Çizelge", "Ç", on(m.coordinate_schedule))

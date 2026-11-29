@@ -761,8 +761,10 @@ impl StylesWindow {
     fn choose(&mut self, i: usize) {
         self.chosen = Some(i).filter(|i| *i < self.styles.len());
         if let Some(s) = self.chosen.and_then(|i| self.styles.get(i)) {
-            self.height = crate::crs::js_number(s.height);
-            self.size = s.arrow_size.map_or_else(String::new, crate::crs::js_number);
+            self.height = kentos_num::text::shortest(s.height);
+            self.size = s
+                .arrow_size
+                .map_or_else(String::new, kentos_num::text::shortest);
         }
     }
 

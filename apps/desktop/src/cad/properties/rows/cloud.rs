@@ -245,7 +245,7 @@ pub(super) fn rows(
     let mut rows = vec![
         Row::text("Kaynak", source),
         Row::text("Biçim", formats.join(", ")),
-        Row::figure("Nokta sayısı", crate::crs::js_number(x.count as f64)),
+        Row::figure("Nokta sayısı", kentos_num::text::shortest(x.count as f64)),
         Row::figure(
             "Kapsam",
             format!("{} × {}", f.length_bare(x2 - x1), f.length_bare(y2 - y1)),

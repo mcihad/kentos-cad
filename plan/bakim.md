@@ -899,8 +899,13 @@ sonunda derleme, ilgili sınamalar, portalın tür denetimi ve `make guard`.
     oynamaz). Dört `js_trim` ve dört boşluk yüklemi (işlem araçları, sözleşmelerin alan okuyucusu, grafik verisi,
     nokta girdisi, istatistik) kalktı; 237 dosyada ad `trim_white`/`is_white`. Sınama bütün Unicode karakterlerini
     Rust'ın `is_whitespace`'iyle karşılaştırır. Bekçinin `js_` sayısı 1 265 → 489.
-  - [ ] Metin: tek katı sayı okuyucu (`parse_number` dört tanım, 93 kullanım), `js_number` (sekiz tanım, 177
-    kullanım: `String(n)`'in yazımı) kuralının adıyla; sayı yazımı BK-50 ile.
+  - [x] Sayının kısa yazımı (29 Kasım 2026): yedi `js_number` kopyası “JavaScript gibi” diyordu ama üç ayrı kural
+    yazıyordu; hücre düzenleyicilerinin okuyucusu üs okumadığı için doğru olan üssüz yazımdı. Tek kural
+    `kentos_num::text::shortest` (en kısa geri okunan basamaklar, üssüz, sıfırda işaretsiz); 40 dosya onu kullanır.
+    Düzelen: yeni projenin yazımı 1e19'un üstündeki tamsayıyı `as i64` ile 9223372036854775807 yazıyordu; uzatma
+    aracının şablonu `-0` yazıyordu. Gerçek `String(n)` (üslü) işlem araçlarında `kentos_expression::js` ile kalır;
+    stil kitaplığının ve SVG çekirdeğinin `js_number`'ı okuyucudur, ayrı. Bekçinin `js_` sayısı 489 → 364.
+  - [ ] Metin: tek katı sayı okuyucu (`parse_number` dört tanım, 93 kullanım), kuralının adıyla.
   - [x] Aşkın işlevler (sahibin kararı 28 Kasım 2026: `pxfm`): `kentos-num` 21 işlevi doğru yuvarlanmış verir;
     `pow` ve `atan2`'nin özel değerleri ve tam orta noktaya düşen kuvvetler temelin kendi kodudur (kitaplık
     standarttan sapıyordu); başvuru `fixtures/numeric/v1/elementary.json` (8 176 durum, bit bit). `jsmath`'in dışa

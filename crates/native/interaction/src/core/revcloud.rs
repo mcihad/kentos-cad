@@ -33,7 +33,7 @@ use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::{ExecutionContext, revisions, shapes};
 
 use crate::Vec2;
-use crate::format::{Format, js_number};
+use crate::format::{Format, shortest};
 use crate::log::Level;
 use crate::points::{self, Taken};
 use crate::prompt::{Prompt, upper_tr};
@@ -377,7 +377,7 @@ impl Tool for RevCloud {
             } else {
                 prompt.option("Dikdörtgen", "D").option("Nesne", "N")
             };
-            prompt.option_with("Yay boyu", "U", format!("{} mm", js_number(m.cloud_arc_mm)))
+            prompt.option_with("Yay boyu", "U", format!("{} mm", shortest(m.cloud_arc_mm)))
         };
         if object {
             return first("buluta çevrilecek kapalı nesneye tıklayın");

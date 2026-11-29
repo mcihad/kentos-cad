@@ -28,7 +28,7 @@ use kentos_geometry_core::geom::leader::{self, LeaderLayout};
 use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 
 use crate::Vec2;
-use crate::format::{Format, js_number};
+use crate::format::{Format, shortest};
 use crate::log::Level;
 use crate::points::{self, Taken};
 use crate::prompt::{Prompt, upper_tr};
@@ -153,7 +153,7 @@ fn arrow_names() -> String {
 
 /// An arrowhead size as the prompt writes it: “1”, “1.5”.
 pub fn size_text(size: Option<f64>) -> String {
-    js_number(size.unwrap_or(1.0))
+    shortest(size.unwrap_or(1.0))
 }
 
 /// An arrowhead's icon in the web's set (`ui/icons.ts`).
@@ -428,8 +428,8 @@ impl Tool for Leader {
                 LABEL,
                 format!(
                     "ok boyunu notun yüksekliğinin katı olarak yazın, {} ile {} arası",
-                    js_number(MIN_LEADER_ARROW),
-                    js_number(MAX_LEADER_ARROW)
+                    shortest(MIN_LEADER_ARROW),
+                    shortest(MAX_LEADER_ARROW)
                 ),
             )
             .option_with("Ok boyu", "B", size_text(memory.leader_arrow_size)),
@@ -446,11 +446,7 @@ impl Tool for Leader {
                 let prompt = Prompt::new(LABEL, ask)
                     .option_with("Ok", "O", arrow_name(memory.leader_arrow))
                     .option_with("Ok boyu", "B", size_text(memory.leader_arrow_size))
-                    .option_with(
-                        "Yükseklik",
-                        "Y",
-                        format!("{} mm", js_number(self.height_mm)),
-                    )
+                    .option_with("Yükseklik", "Y", format!("{} mm", shortest(self.height_mm)))
                     .option_with("Zemin", "Z", on_off(memory.leader_mask));
                 if self.pts.is_empty() {
                     prompt
@@ -515,8 +511,8 @@ impl Tool for Leader {
                             Level::Warn,
                             format!(
                                 "Ok boyu notun yüksekliğinin {} ile {} katı olur; {t} yazıldı.",
-                                js_number(MIN_LEADER_ARROW),
-                                js_number(MAX_LEADER_ARROW)
+                                shortest(MIN_LEADER_ARROW),
+                                shortest(MAX_LEADER_ARROW)
                             ),
                         ),
                     }

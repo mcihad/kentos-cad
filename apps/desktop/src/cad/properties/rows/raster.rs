@@ -93,8 +93,8 @@ fn mesh_rows(doc: &Document, r: &RasterEntity) -> Vec<Row> {
             "Yüzlerin alanı",
             format!(
                 "{}; kenarların ortalaması {}",
-                crate::crs::js_number(area),
-                crate::crs::js_number(edge)
+                kentos_num::text::shortest(area),
+                kentos_num::text::shortest(edge)
             ),
         ));
     }
@@ -186,7 +186,7 @@ pub(super) fn rows(
         crate::crs::title_of(x.srid)
     };
     let nodata = match x.style.nodata {
-        Some(v) => crate::crs::js_number(v),
+        Some(v) => kentos_num::text::shortest(v),
         None => "Dosyanınki".to_owned(),
     };
     let clear = (1.0 - x.opacity.unwrap_or(1.0)) * 100.0;

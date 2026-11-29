@@ -22,7 +22,7 @@ use kentos_native_application::geometry::shape;
 use kentos_native_application::{ExecutionContext, objects_derive};
 
 use crate::Vec2;
-use crate::format::{Format, js_number};
+use crate::format::{Format, shortest};
 use crate::log::Level;
 use crate::points;
 use crate::prompt::{Prompt, upper_tr};
@@ -256,7 +256,7 @@ impl Tool for Centerline {
             _ => "bu kenarlarla orta hat çizilemiyor; başka kenarlara tıklayın".to_owned(),
         };
         let (step_text, chain) = self.seen.as_ref().map_or_else(
-            || (format!("{} m", js_number(FIRST_STEP)), true),
+            || (format!("{} m", shortest(FIRST_STEP)), true),
             |(m, format, ..)| (format.length(m.centerline_step), m.centerline_chain),
         );
         let prompt = Prompt::new(LABEL, step)

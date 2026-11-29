@@ -21,7 +21,7 @@ use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::geometry::{core_face, drawing_font};
 
 use crate::Vec2;
-use crate::format::{Format, fixed, js_number};
+use crate::format::{Format, fixed, shortest};
 use crate::log::Level;
 use crate::points::{self, Taken};
 use crate::prompt::Prompt;
@@ -248,8 +248,8 @@ impl Tool for PlaceTextFile {
             .then()
             .note(format!(
                 "Yazı'nın seçenekleriyle: {style}{} mm, {}°, {}",
-                js_number(m.heights.mm(AnnotationKind::Text)),
-                js_number(
+                shortest(m.heights.mm(AnnotationKind::Text)),
+                shortest(
                     fixed(m.text_angle, 4)
                         .parse::<f64>()
                         .unwrap_or(m.text_angle)

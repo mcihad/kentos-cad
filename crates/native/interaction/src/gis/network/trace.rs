@@ -227,7 +227,7 @@ impl NetTrace {
                     .filter(|a| !a.is_empty())
             })
         })
-        .unwrap_or_else(|| format!("#{}", crate::format::js_number(id)))
+        .unwrap_or_else(|| format!("#{}", crate::format::shortest(id)))
     }
 }
 

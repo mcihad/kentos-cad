@@ -142,7 +142,7 @@ impl App {
                             let shown = if cell.float32 {
                                 (v as f32).to_string()
                             } else {
-                                crate::crs::js_number(v)
+                                kentos_num::text::shortest(v)
                             };
                             format!("{shown}{unit}")
                         },

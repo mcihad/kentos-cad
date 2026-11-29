@@ -21,7 +21,7 @@ use kentos_geometry_core::text::paragraph::{Run, Script, corner_box, retext};
 use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 
 use crate::Vec2;
-use crate::format::{Format, fixed, js_number};
+use crate::format::{Format, fixed, shortest};
 use crate::log::Level;
 use crate::points::{self, Taken};
 use crate::prompt::{Prompt, upper_tr};
@@ -77,7 +77,7 @@ fn on_off(on: bool) -> &'static str {
 
 /// A number as the prompt writes it: `+n.toFixed(places)`.
 fn trimmed(n: f64, places: usize) -> String {
-    js_number(fixed(n, places).parse::<f64>().unwrap_or(n))
+    shortest(fixed(n, places).parse::<f64>().unwrap_or(n))
 }
 
 /// The contract's runs as the core takes them.
@@ -224,8 +224,8 @@ impl Tool for ParagraphText {
                 LABEL,
                 format!(
                     "satır aralığını yazın (1: yüksekliğin 5/3'ü; {} ile {} arası)",
-                    js_number(MIN_LINE_SPACING),
-                    js_number(MAX_LINE_SPACING)
+                    shortest(MIN_LINE_SPACING),
+                    shortest(MAX_LINE_SPACING)
                 ),
             ),
             Stage::Second => Prompt::new(LABEL, "kutunun karşı köşesine tıklayın"),
@@ -240,7 +240,7 @@ impl Tool for ParagraphText {
                 .option_with(
                     "Yükseklik",
                     "Y",
-                    format!("{} mm", js_number(memory.heights.mm(AnnotationKind::Text))),
+                    format!("{} mm", shortest(memory.heights.mm(AnnotationKind::Text))),
                 )
                 .option_with("Açı", "A", format!("{}°", trimmed(memory.text_angle, 4)))
                 .option_with("Satır aralığı", "R", trimmed(memory.paragraph_spacing, 4))
@@ -306,8 +306,8 @@ impl Tool for ParagraphText {
                             Level::Warn,
                             format!(
                                 "Satır aralığı {} ile {} arasında olmalı; {t} verildi. Yüksekliğin 5/3'ü için 1 yazın.",
-                                js_number(MIN_LINE_SPACING),
-                                js_number(MAX_LINE_SPACING)
+                                shortest(MIN_LINE_SPACING),
+                                shortest(MAX_LINE_SPACING)
                             ),
                         );
                     }

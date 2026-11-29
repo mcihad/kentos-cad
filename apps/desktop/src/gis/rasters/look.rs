@@ -137,7 +137,7 @@ impl std::fmt::Display for Sampling {
 /// A statistic as the window writes it: a whole number whole, else two decimals.
 fn stat_number(v: f64) -> String {
     if v.fract() == 0.0 {
-        crate::crs::js_number(v)
+        kentos_num::text::shortest(v)
     } else {
         kentos_interaction::fixed(v, 2)
     }
@@ -145,7 +145,7 @@ fn stat_number(v: f64) -> String {
 
 /// A number as the window writes it.
 fn number(v: Option<f64>) -> String {
-    v.map_or_else(String::new, crate::crs::js_number)
+    v.map_or_else(String::new, kentos_num::text::shortest)
 }
 
 /// A typed number: none when blank, NaN when not a number.

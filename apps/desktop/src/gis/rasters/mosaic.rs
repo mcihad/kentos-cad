@@ -683,7 +683,7 @@ impl App {
                         format.length_unit_label(),
                         system,
                         m.bands,
-                        m.nodata.map_or_else(String::new, |d| format!(", nodata {}", crate::crs::js_number(d)))
+                        m.nodata.map_or_else(String::new, |d| format!(", nodata {}", kentos_num::text::shortest(d)))
                     ),
                 ));
                 for w in warnings {

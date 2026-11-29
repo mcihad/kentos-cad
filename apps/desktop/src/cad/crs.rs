@@ -25,6 +25,7 @@ use kentos_commands::{
 };
 use kentos_geometry_core::crs as core;
 use kentos_interaction::Format;
+use kentos_num::text::shortest;
 use kentos_ui::icon::{Icon, Tone, icon};
 use kentos_ui::theme::typography;
 use kentos_ui::widget::Banner;
@@ -839,10 +840,10 @@ fn registry_details(chosen: &System) -> Vec<(&'static str, String)> {
         ));
     }
     if let Some(cm) = chosen.central_meridian {
-        details.push(("Orta meridyen", format!("{}° D", js_number(cm))));
+        details.push(("Orta meridyen", format!("{}° D", shortest(cm))));
     }
     if let Some(k) = chosen.scale_factor {
-        details.push(("Ölçek faktörü", js_number(k)));
+        details.push(("Ölçek faktörü", shortest(k)));
     }
     if let Some(e) = chosen.false_easting {
         details.push(("Sağa öteleme", format!("{} m", grouped(e))));
@@ -898,7 +899,7 @@ pub fn definition_details(d: &CrsDefinition) -> Vec<(&'static str, String)> {
                             Convention::CoordinateFrame => "koordinat çerçevesi",
                         },
                         h.accuracy
-                            .map(|a| format!(", ±{} m", js_number(a)))
+                            .map(|a| format!(", ±{} m", shortest(a)))
                             .unwrap_or_default()
                     ),
                     None => "bağı yok".to_owned(),
@@ -912,19 +913,19 @@ pub fn definition_details(d: &CrsDefinition) -> Vec<(&'static str, String)> {
             out.push(("Projeksiyon", "Transverse Mercator".to_owned()));
             out.push((
                 "Orta meridyen",
-                format!("{}° D", js_number(t.central_meridian)),
+                format!("{}° D", shortest(t.central_meridian)),
             ));
-            out.push(("Ölçek faktörü", js_number(t.scale_factor)));
+            out.push(("Ölçek faktörü", shortest(t.scale_factor)));
             // A definition's values as typed: not rounded, the point their only separator.
-            out.push(("Sağa öteleme", format!("{} m", js_number(t.false_easting))));
+            out.push(("Sağa öteleme", format!("{} m", shortest(t.false_easting))));
             if t.false_northing != 0.0 {
                 out.push((
                     "Yukarı öteleme",
-                    format!("{} m", js_number(t.false_northing)),
+                    format!("{} m", shortest(t.false_northing)),
                 ));
             }
             if let Some(lat) = t.latitude_of_origin {
-                out.push(("Başlangıç enlemi", format!("{}°", js_number(lat))));
+                out.push(("Başlangıç enlemi", format!("{}°", shortest(lat))));
             }
         }
         CrsSystem::Geographic(_) => {}
@@ -947,15 +948,6 @@ pub fn definition_details(d: &CrsDefinition) -> Vec<(&'static str, String)> {
         }
     }
     out
-}
-
-/// A number as JavaScript writes it (`${27}` → “27”, `${0.9996}` → “0.9996”).
-pub(crate) fn js_number(v: f64) -> String {
-    if v.fract() == 0.0 && v.abs() < 1e15 {
-        format!("{}", v as i64)
-    } else {
-        format!("{v}")
-    }
 }
 
 /// A whole number in Turkish grouping (`500000` → “500.000”, the web's `toLocaleString('tr-TR')`).

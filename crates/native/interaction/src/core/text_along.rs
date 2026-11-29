@@ -35,7 +35,7 @@ use kentos_native_application::{ExecutionContext, annotations_write, texts_edit}
 
 use crate::Vec2;
 use crate::edge;
-use crate::format::{Format, js_number};
+use crate::format::{Format, shortest};
 use crate::log::Level;
 use crate::modify::{Modify, Stages};
 use crate::points;
@@ -322,7 +322,7 @@ impl Tool for TextAlong {
                 .option_with(
                     "Yükseklik",
                     "Y",
-                    format!("{} mm", js_number(m.heights.mm(AnnotationKind::Text))),
+                    format!("{} mm", shortest(m.heights.mm(AnnotationKind::Text))),
                 )
                 .option_with("Hiza", "H", share_word(share))
                 .option_with("Konum", "K", side_word(side))

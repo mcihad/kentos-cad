@@ -5,6 +5,7 @@
 //! düzenle”. `fixtures/point-editor/v1/edits.json` holds both platforms to the
 //! same drawing, messages and steps.
 
+use kentos_num::text::shortest;
 use std::collections::BTreeMap;
 
 use kentos_commands::{
@@ -70,14 +71,6 @@ pub struct Outcome {
     pub stay: bool,
 }
 
-/// A number as JavaScript writes it (`String(n)`): the shortest digits that read back.
-fn js_number(v: f64) -> String {
-    if v == 0.0 {
-        return "0".to_owned();
-    }
-    format!("{v}")
-}
-
 /// Imported survey data may carry its point name only in the Ad attribute.
 pub fn point_name(p: &PointEntity, map: bool) -> Option<&String> {
     p.base
@@ -92,9 +85,9 @@ pub fn point_name(p: &PointEntity, map: bool) -> Option<&String> {
 pub fn cell_text(p: &PointEntity, col: EditColumn, per_metre: f64, map: bool) -> String {
     let shown = |v: f64| {
         if per_metre == 1.0 {
-            js_number(v)
+            shortest(v)
         } else {
-            js_number(
+            shortest(
                 format!("{:.14e}", v * per_metre)
                     .parse()
                     .unwrap_or(v * per_metre),

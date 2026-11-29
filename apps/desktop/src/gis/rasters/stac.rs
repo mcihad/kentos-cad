@@ -269,8 +269,8 @@ fn scale_of(a: &kentos_commands::StacAssetInfo) -> String {
     match a.raster_bands.first() {
         Some(b) if b.scale.is_some() || b.offset.is_some() => format!(
             "{} · {}",
-            crate::crs::js_number(b.scale.unwrap_or(1.0)),
-            crate::crs::js_number(b.offset.unwrap_or(0.0))
+            kentos_num::text::shortest(b.scale.unwrap_or(1.0)),
+            kentos_num::text::shortest(b.offset.unwrap_or(0.0))
         ),
         _ => "—".to_owned(),
     }
@@ -696,8 +696,8 @@ impl App {
                         Level::Info,
                         format!(
                             "Spektral indis için Ölçek {} ve Öteleme {} (yansıma = sayı × ölçek + öteleme).",
-                            crate::crs::js_number(r.scale),
-                            crate::crs::js_number(r.offset)
+                            kentos_num::text::shortest(r.scale),
+                            kentos_num::text::shortest(r.offset)
                         ),
                     );
                 }
@@ -765,10 +765,10 @@ impl App {
         let boxed = match s.bbox {
             Some(b) => format!(
                 "{}, {}, {}, {} (batı, güney, doğu, kuzey; derece)",
-                crate::crs::js_number(b[0]),
-                crate::crs::js_number(b[1]),
-                crate::crs::js_number(b[2]),
-                crate::crs::js_number(b[3])
+                kentos_num::text::shortest(b[0]),
+                kentos_num::text::shortest(b[1]),
+                kentos_num::text::shortest(b[2]),
+                kentos_num::text::shortest(b[3])
             ),
             None => "Kutu yok: bütün katalog aranır.".to_owned(),
         };
@@ -920,7 +920,7 @@ impl App {
                             a.raster_bands
                                 .first()
                                 .and_then(|b| b.spatial_resolution)
-                                .map_or_else(String::new, crate::crs::js_number),
+                                .map_or_else(String::new, kentos_num::text::shortest),
                         )
                         .into(),
                         label::caption(note_of(a)).into(),
@@ -999,8 +999,8 @@ impl App {
                         r.qa.as_ref().map_or_else(String::new, |q| format!(", kalite bandı {} (maske: {})", q.asset, mask_words(&q.mask))),
                         r.reflectance.map_or_else(String::new, |x| format!(
                             "; yansıma = sayı × {} + {}",
-                            crate::crs::js_number(x.scale),
-                            crate::crs::js_number(x.offset)
+                            kentos_num::text::shortest(x.scale),
+                            kentos_num::text::shortest(x.offset)
                         ))
                     ),
                 ));

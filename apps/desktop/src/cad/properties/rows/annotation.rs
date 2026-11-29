@@ -332,7 +332,7 @@ pub(super) fn text_rows(
     };
     // A multi-line text's box (none: “Kutusuz”) and line spacing (docs/adr/0182 §4).
     let box_row = match common(&|t| match t.paragraph.box_width {
-        Some(w) => crate::crs::js_number(fixed_number(w, 3)),
+        Some(w) => kentos_num::text::shortest(fixed_number(w, 3)),
         None => "Kutusuz".to_owned(),
     }) {
         Some(value) if value == "Kutusuz" => Row::text("Kutu genişliği", value),
@@ -340,7 +340,7 @@ pub(super) fn text_rows(
         None => Row::text("Kutu genişliği", MIXED),
     };
     let spacing_row = match common(&|t| {
-        crate::crs::js_number(fixed_number(t.paragraph.line_spacing.unwrap_or(1.0), 4))
+        kentos_num::text::shortest(fixed_number(t.paragraph.line_spacing.unwrap_or(1.0), 4))
     }) {
         Some(value) => Row::figure("Satır aralığı", value),
         None => Row::text("Satır aralığı", MIXED),
@@ -353,7 +353,7 @@ pub(super) fn text_rows(
         Some(v) => Row::figure(label, v).unit("× yükseklik"),
         None => Row::text(label, MIXED),
     };
-    let number = |v: f64| crate::crs::js_number(fixed_number(v, 3));
+    let number = |v: f64| kentos_num::text::shortest(fixed_number(v, 3));
     let indent_row = heights(
         "Girinti",
         common(&|t| number(layout(t).indent.unwrap_or(0.0))),

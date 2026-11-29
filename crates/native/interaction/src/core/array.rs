@@ -22,7 +22,7 @@ use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_num::round_half_up;
 
 use crate::Vec2;
-use crate::format::js_number;
+use crate::format::shortest;
 use crate::log::Level;
 use crate::modify::{Modify, Stages, array_selection, associative_option, associative_typed};
 use crate::prompt::Prompt;
@@ -188,8 +188,8 @@ impl Stages for Array {
             (Stage::Spacing, Some(_)) => "aralık için ikinci noktayı gösterin".to_owned(),
             (Stage::Spacing, None) => format!(
                 "sütun ve satır aralığını yazın dY,dX (Enter: {},{}) ya da iki nokta gösterin",
-                js_number(l.array_dx),
-                js_number(l.array_dy)
+                shortest(l.array_dx),
+                shortest(l.array_dy)
             ),
         };
         associative_option(Prompt::new(LABEL, step).then(), l)

@@ -81,7 +81,7 @@ fn decimal(t: &str) -> Option<f64> {
 pub(super) fn shown(v: f64) -> String {
     let s = format!("{:.12e}", v);
     let n: f64 = s.parse().unwrap_or(v);
-    kentos_project::new_project::js_number(n)
+    kentos_project::new_project::shortest(n)
 }
 
 /// One of the angle unit, in radians.

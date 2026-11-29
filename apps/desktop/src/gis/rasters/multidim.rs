@@ -448,7 +448,7 @@ impl App {
                             s.mode = Mode::Grid;
                         }
                         if let Some(m) = r.info.meshes.first() {
-                            s.cell = crate::crs::js_number(m.cell);
+                            s.cell = kentos_num::text::shortest(m.cell);
                         }
                         if r.bytes > super::MOST_EMBEDDED as u64
                             || s.address.is_some()

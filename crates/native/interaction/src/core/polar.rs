@@ -23,7 +23,7 @@ use kentos_geometry_core::tools::point_input::midpoint;
 use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 
 use crate::Vec2;
-use crate::format::{Format, js_number};
+use crate::format::{Format, shortest};
 use crate::log::Level;
 use crate::modify::{Modify, Stages, array_selection, associative_option, associative_typed};
 use crate::points::wire;
@@ -129,7 +129,7 @@ impl Stages for Polar {
             (Some(_), None) => associative_option(
                 Prompt::new(LABEL, "uygulamak için sağ tıklayın")
                     .option_with("Adet", "N", l.polar_count.to_string())
-                    .option_with("Açı", "A", format!("{}°", js_number(l.polar_fill)))
+                    .option_with("Açı", "A", format!("{}°", shortest(l.polar_fill)))
                     .option_with(
                         "Nesneleri döndür",
                         "D",
@@ -214,7 +214,7 @@ impl Stages for Polar {
             let line = format!(
                 "Kutupsal {}dizi: {count} adet, {}° içinde, {n} {}.",
                 if associative { "ilişkili " } else { "" },
-                js_number(fill),
+                shortest(fill),
                 if associative { "öğe" } else { "yeni nesne" }
             );
             cx.say(Level::Success, line);
@@ -235,7 +235,7 @@ impl Stages for Polar {
             Some(_) => vec![format!(
                 "{} adet · {}°",
                 self.last.polar_count,
-                js_number(self.last.polar_fill)
+                shortest(self.last.polar_fill)
             )],
             None => Vec::new(),
         }

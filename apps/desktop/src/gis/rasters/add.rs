@@ -962,7 +962,7 @@ impl App {
         };
         let nodata = i
             .nodata
-            .map_or_else(|| "Yok".to_owned(), crate::crs::js_number);
+            .map_or_else(|| "Yok".to_owned(), kentos_num::text::shortest);
         let pairs = Pairs::new()
             .push(label::caption("Bantlar"), label::body(colour_words(i)))
             .push(label::caption("Saklama"), label::body(storage_words(i)))

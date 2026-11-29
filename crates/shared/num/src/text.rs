@@ -43,6 +43,16 @@ pub fn comma_trimmed<V: std::borrow::Borrow<f64>>(v: V, places: usize) -> String
         .replace('.', ",")
 }
 
+/// `v` in the shortest digits that read back, written out (never with an exponent, so that a field's reader takes
+/// it back), and no sign on zero: `27`, `0.9996`, `0.0000001`, `100000000000000000000`. NaN and the infinities as
+/// Rust writes them. The text a tool or a field opens with.
+pub fn shortest(v: f64) -> String {
+    if v == 0.0 {
+        return "0".to_owned();
+    }
+    format!("{v}")
+}
+
 /// White space as a typed value is trimmed of (ECMAScript's WhiteSpace and LineTerminator): Unicode's white space
 /// without NEL (U+0085), with the byte order mark (U+FEFF). Written out, so that it does not move with the Unicode
 /// version of the standard library.
@@ -96,6 +106,20 @@ mod tests {
         assert_eq!(comma(-0.004, 2), "-0,00");
         assert_eq!(comma(12.0, 0), "12");
         assert_eq!(comma(f64::NAN, 1), "NaN");
+    }
+
+    #[test]
+    fn the_shortest_digits_written_out() {
+        assert_eq!(shortest(27.0), "27");
+        assert_eq!(shortest(0.9996), "0.9996");
+        assert_eq!(shortest(-0.0), "0");
+        assert_eq!(shortest(-2.5), "-2.5");
+        assert_eq!(shortest(1e-7), "0.0000001");
+        assert_eq!(shortest(1e20), "100000000000000000000");
+        assert_eq!(shortest(0.1 + 0.2), "0.30000000000000004");
+        for v in [1.5, 1e-300, 123456.789, -7.25e18] {
+            assert_eq!(shortest(v).parse::<f64>(), Ok(v), "{v} reads back");
+        }
     }
 
     #[test]

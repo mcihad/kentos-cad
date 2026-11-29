@@ -25,7 +25,7 @@ use kentos_geometry_core::tools::drawing::{unit_toward, xline_direction, xline_o
 use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 
 use crate::Vec2;
-use crate::format::{Format, fixed, js_number};
+use crate::format::{Format, fixed, shortest};
 use crate::log::Level;
 use crate::points::{self, Taken, wire};
 use crate::prompt::{Prompt, upper_tr};
@@ -303,7 +303,7 @@ impl Tool for Xline {
             Mode::Angle => {
                 // `+XlineTool.angle.toFixed(4)`: four decimals at most, no trailing zeros.
                 let shown = fixed(self.angle, 4).parse::<f64>().unwrap_or(self.angle);
-                format!("geçeceği noktayı belirtin ({}°)", js_number(shown))
+                format!("geçeceği noktayı belirtin ({}°)", shortest(shown))
             }
             Mode::Bisect if n == 0 => return Prompt::new(XLINE_LABEL, "açının köşesini belirtin"),
             Mode::Bisect if n == 1 => {
