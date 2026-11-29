@@ -470,7 +470,16 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     (39 `return` sarıldı). Öbeğin kolu eksikse (`Other`) program bunu söyler.
   - Sınama: çalışma alanı derlenir; masaüstünün tamamı (2 621), dört modül paketi ve programların sınamaları yeşil;
     tasarımcının bir sahnesinin resmi çekildi ve bakıldı (liste, öğeler, ilişkili listenin eylem düğmeleri yerinde).
-  - **Kalan 14 işlev** planda adlarıyla yazılıdır.
+  - **Öznitelikler'in nesne satırları (aynı gün).** `cad/properties/rows/entity.rs::entity_sections` 1 236 satırdı;
+    912'si nesnenin türüne göre geometri satırlarını kuran bir eşleşmeydi (25 kol). Büyük yedi kol (çatı 145, ölçü 161,
+    yazı 43, tablo 55, çoklu çizgi ya da alan 104, blok 133, resim 57) `entity.rs`'in alt dosyalarına
+    (`entity/roof.rs`, `notes.rs`, `shapes.rs`) birer işlev olarak taşındı; işlev nesnenin kitini (`Kit`: belge,
+    nesne, kilit, biçim, ölçüler) alır ve satırlarını döndürür. Kolun kullandığı yerel adlar (`edit`, `len`,
+    `metres`, `number`…) işlevin başında aynı tanımla kurulur; kolun metni değişmedi, kollar ayrı türler olduğu için
+    sıra da değişmedi. `entity_sections` 545 satırdır.
+  - Sınama: masaüstünün tamamı (2 621), dört modül paketi ve programların sınamaları yeşil; bir bloğun Öznitelikler'inin
+    resmi çekildi ve bakıldı (Geometri satırları yerinde).
+  - **Kalan 13 işlev** planda adlarıyla yazılıdır.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık
