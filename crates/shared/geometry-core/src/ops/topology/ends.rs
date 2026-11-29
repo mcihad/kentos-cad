@@ -14,7 +14,8 @@ use crate::geom::intersect::{Edge, closest_on_edge, intersect_edges, ray_edge};
 use crate::geometry::Bounds;
 use crate::store::rtree::{PackedTree, overlaps};
 use crate::vec2::Vec2;
-use kentos_num::{hypot, maximum, minimum, tan};
+use crate::vec2::dist;
+use kentos_num::{maximum, minimum, tan};
 
 /// A cut: its distance along the path, its edge, the fraction along that edge, the place.
 #[derive(Clone, Copy, Debug)]
@@ -36,10 +37,6 @@ enum Fix {
 struct Plan {
     start: Option<Fix>,
     end: Option<Fix>,
-}
-
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    hypot(b.x - a.x, b.y - a.y)
 }
 
 fn edge_length(e: &Edge) -> f64 {

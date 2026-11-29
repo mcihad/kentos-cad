@@ -5,6 +5,7 @@ use crate::api::Op;
 use crate::op;
 use crate::predicates::orientation;
 use crate::vec2::Vec2;
+pub use crate::vec2::dist;
 use kentos_num::{PI, atan2, hypot, maximum, minimum};
 
 /// Axis-aligned box; empty when min > max (`emptyBounds`: ±∞).
@@ -17,10 +18,6 @@ pub struct Bounds {
 }
 
 crate::json_struct!(Bounds { min_x => "minX", min_y => "minY", max_x => "maxX", max_y => "maxY" });
-
-pub fn dist(a: Vec2, b: Vec2) -> f64 {
-    hypot(b.x - a.x, b.y - a.y)
-}
 
 pub fn empty_bounds() -> Bounds {
     Bounds {

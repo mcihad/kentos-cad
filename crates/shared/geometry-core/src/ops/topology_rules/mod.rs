@@ -25,6 +25,7 @@ use crate::geometry::{Bounds, empty_bounds, extend_bounds};
 use crate::ops::geoprocess::{Class, class_of};
 use crate::store::rtree::PackedTree;
 use crate::vec2::Vec2;
+use crate::vec2::dist;
 use kentos_num::{PI, hypot, maximum, minimum, stable_sort};
 
 /// The thirteen kinds (the contract's `TopologyRuleKind`).
@@ -526,10 +527,6 @@ fn grow(b: &mut Bounds, by: &Bounds) {
     b.min_y = minimum(b.min_y, by.min_y);
     b.max_x = maximum(b.max_x, by.max_x);
     b.max_y = maximum(b.max_y, by.max_y);
-}
-
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    hypot(b.x - a.x, b.y - a.y)
 }
 
 /// A ring or a path of an object as written: its part, its place in the

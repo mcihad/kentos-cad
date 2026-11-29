@@ -10,15 +10,9 @@ use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 
 use crate::vec2::Vec2;
+use crate::vec2::dot;
+use crate::vec2::sub;
 use kentos_num::{atan2, cos, maximum, minimum, sin};
-
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
-}
 
 /// A vector's length, as the reference computes it (`math.sqrt` of the sum).
 pub fn norm(x: f64, y: f64) -> f64 {

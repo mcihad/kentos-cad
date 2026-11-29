@@ -19,6 +19,7 @@ use crate::geom::intersect::closest_on_edge;
 use crate::geom::region::{net_area, orient_ring, ring_edges};
 use crate::geom::wall_join::{WallIn, solve};
 use crate::vec2::Vec2;
+use crate::vec2::cross;
 use kentos_num::maximum;
 
 /// How near a face's edge must run along a wall's face to be on it, metres.
@@ -229,10 +230,6 @@ pub fn net_face(faces: &[(Shape, f64)], seed: Vec2) -> Option<Area> {
 
 fn right(t: Vec2) -> Vec2 {
     Vec2::new(t.y, -t.x)
-}
-
-fn cross(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.y - a.y * b.x
 }
 
 /// Where the lines through `p` along `u` and through `q` along `v` cross; none when they are parallel.

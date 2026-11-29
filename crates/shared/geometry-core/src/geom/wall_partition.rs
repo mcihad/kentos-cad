@@ -2,6 +2,10 @@
 //! an arc one (docs/adr/0734); its limits straight or arc wall edges. No screen or document dependencies.
 use crate::Vec2;
 use crate::geom::bulge::bulge_arc;
+use crate::vec2::add;
+use crate::vec2::cross;
+use crate::vec2::dot;
+use crate::vec2::sub;
 use kentos_num::{PI, atan2, cos, hypot, maximum, minimum, sin, tan};
 
 #[derive(Clone, Copy)]
@@ -33,20 +37,8 @@ pub struct Placement {
     pub clear: f64,
     pub axis: f64,
 }
-fn add(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x + b.x, a.y + b.y)
-}
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
 fn mul(a: Vec2, t: f64) -> Vec2 {
     Vec2::new(a.x * t, a.y * t)
-}
-fn cross(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.y - a.y * b.x
-}
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
 }
 fn center(edge: Edge) -> (Vec2, Vec2) {
     let d = sub(edge.b, edge.a);

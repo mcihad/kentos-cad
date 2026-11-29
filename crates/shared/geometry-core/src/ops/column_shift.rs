@@ -16,6 +16,9 @@ use crate::geom::wall::left_face;
 use crate::geom::wall_join::WallIn;
 use crate::ops::wall_shift::{PARALLEL, TIE, edge, edge_count, level};
 use crate::vec2::Vec2;
+use crate::vec2::cross;
+use crate::vec2::dot;
+use crate::vec2::sub;
 use kentos_num::{hypot, maximum, minimum};
 
 /// A column as the rule takes it: its reference point, its shape and its level.
@@ -49,18 +52,6 @@ pub struct Gap {
     /// Where it is measured: on the column's side, and on the face across.
     pub from: Vec2,
     pub to: Vec2,
-}
-
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
-}
-
-fn cross(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.y - a.y * b.x
 }
 
 fn along(p: Vec2, d: Vec2, t: f64) -> Vec2 {

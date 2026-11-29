@@ -13,6 +13,8 @@
 //! the edge's first line). The positions of an event are worked out once and shared by every face it bounds.
 
 use crate::Vec2;
+use crate::vec2::dot;
+use crate::vec2::sub;
 use kentos_num::hypot;
 
 /// Why the skeleton cannot be had.
@@ -81,14 +83,6 @@ fn velocity(a: &Edge, b: &Edge) -> Option<Vec2> {
         && (a.speed - b.speed).abs()
             <= 1e-12 * kentos_num::maximum(kentos_num::maximum(a.speed.abs(), b.speed.abs()), 1.0))
     .then(|| Vec2::new(a.n.x * a.speed, a.n.y * a.speed))
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
-}
-
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
 }
 
 /// What happens next.

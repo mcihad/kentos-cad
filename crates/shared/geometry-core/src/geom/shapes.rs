@@ -7,11 +7,9 @@ use crate::geom::bulge::{bulge_arc, tangent_bulge};
 use crate::geometry::{dist, signed_area};
 use crate::op;
 use crate::vec2::Vec2;
+use crate::vec2::sub;
 use kentos_num::{PI, asin, atan2, cos, hypot, maximum, minimum, or, round_half_up, sin, tan};
 
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
 fn len(v: Vec2) -> f64 {
     hypot(v.x, v.y)
 }

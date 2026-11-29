@@ -14,6 +14,7 @@ use crate::geom::bulge::bulge_arc;
 use crate::geom::intersect::{Edge, closest_on_edge, point_at as edge_point};
 use crate::geom::offset::{OffsetResult, offset_bulge_path};
 use crate::vec2::Vec2;
+use crate::vec2::dist;
 use kentos_num::{cos, hypot, maximum, minimum, sin, tan};
 
 /// A unit enum read and written as one of its words.
@@ -210,10 +211,6 @@ pub fn measure_range(route: &Route) -> Option<(f64, f64)> {
 
 fn right_of(t: Vec2) -> Vec2 {
     Vec2::new(t.y, -t.x)
-}
-
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    hypot(a.x - b.x, a.y - b.y)
 }
 
 /// Where a point is along a route: its closest place, the measure there

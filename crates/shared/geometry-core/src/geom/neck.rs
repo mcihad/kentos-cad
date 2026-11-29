@@ -24,6 +24,8 @@ use std::f64::consts::{PI, SQRT_2};
 use crate::Vec2;
 use crate::geometry::{point_in_polygon, signed_area};
 use crate::labels::geom::{inside_rings, pole, segment_distance2, signed_distance};
+use crate::vec2::cross;
+use crate::vec2::sub;
 use kentos_num::{maximum, minimum};
 
 /// How far apart the chords square to an edge are tried, metres.
@@ -85,14 +87,6 @@ pub fn least_width(rings: &[Vec<Vec2>], precision: f64) -> Option<LeastWidth> {
         to: back(c),
         neck: false,
     })
-}
-
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
-
-fn cross(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.y - a.y * b.x
 }
 
 fn length(v: Vec2) -> f64 {

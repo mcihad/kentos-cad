@@ -17,6 +17,7 @@ use crate::geom::ellipse::{EllipseGeom, ellipse_point, is_full_ellipse, param_of
 use crate::geom::nurbs::{self, Nurbs, OwnedNurbs};
 use crate::geom::spline::catmull_rom_beziers;
 use crate::vec2::Vec2;
+use crate::vec2::dist;
 use kentos_num::{TAU, atan2, cos, hypot, maximum, sin};
 use std::collections::HashMap;
 
@@ -127,10 +128,6 @@ pub fn curve_points(c: &HatchCurve) -> Vec<Vec2> {
             }
         }
     }
-}
-
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    hypot(a.x - b.x, a.y - b.y)
 }
 
 fn curve_at(l: &HatchLoop, i: usize) -> Option<&HatchCurve> {

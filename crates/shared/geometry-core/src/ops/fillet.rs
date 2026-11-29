@@ -10,6 +10,7 @@ use crate::geom::intersect::line_line;
 use crate::op;
 use crate::ops::curve_cuts::Geometry;
 use crate::vec2::Vec2;
+use crate::vec2::dot;
 use kentos_num::{PI, acos, atan2, hypot, maximum, minimum, sign, sin, tan};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -63,10 +64,6 @@ impl ToJson for Chamfer {
 fn unit(v: Vec2) -> Vec2 {
     let l = hypot(v.x, v.y);
     Vec2::new(v.x / l, v.y / l)
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
 }
 
 /// The kept part of a line: direction away from the corner X, the end kept, and how far it reaches.

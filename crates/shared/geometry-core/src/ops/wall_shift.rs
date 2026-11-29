@@ -18,24 +18,16 @@
 use crate::geom::wall::{JoinMode, left_face};
 use crate::geom::wall_join::{INLINE_DEGREES, JOIN_TOLERANCE, WallIn};
 use crate::vec2::Vec2;
-use kentos_num::{PI, hypot, maximum, minimum, sin};
+use crate::vec2::cross;
+use crate::vec2::dist;
+use crate::vec2::dot;
+use crate::vec2::sub;
+use kentos_num::{PI, maximum, minimum, sin};
 
 /// Slack, metres.
 pub const TIE: f64 = 1e-9;
 /// Two directions this near are parallel: the sine of 0.001°.
 pub const PARALLEL: f64 = 1.745_329_251_994_33e-5;
-
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
-}
-
-fn cross(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.y - a.y * b.x
-}
 
 fn left(u: Vec2) -> Vec2 {
     Vec2::new(-u.y, u.x)
@@ -43,10 +35,6 @@ fn left(u: Vec2) -> Vec2 {
 
 fn along(p: Vec2, d: Vec2, t: f64) -> Vec2 {
     Vec2::new(p.x + d.x * t, p.y + d.y * t)
-}
-
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    hypot(b.x - a.x, b.y - a.y)
 }
 
 fn unit(a: Vec2, b: Vec2) -> Option<Vec2> {

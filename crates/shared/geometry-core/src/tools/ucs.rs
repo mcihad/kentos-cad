@@ -9,7 +9,8 @@ use crate::geom::bulge::bulge_path_edges;
 use crate::geom::intersect::closest_on_edge;
 use crate::tools::point_input::{Angles, Constrained, Tracking, constrain_cursor};
 use crate::vec2::Vec2;
-use kentos_num::{PI, atan, atan2, cos, hypot, sin};
+use crate::vec2::dist;
+use kentos_num::{PI, atan, atan2, cos, sin};
 
 /// A frame: origin in the world, x axis's angle from east, counter-clockwise, radians.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -82,10 +83,6 @@ impl Frame {
         }
         self.dir_to_frame(Vec2::new(w.x - self.origin.x, w.y - self.origin.y))
     }
-}
-
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    hypot(b.x - a.x, b.y - a.y)
 }
 
 /// A path of a shape: its points, bulges and whether it is closed.

@@ -25,23 +25,11 @@ use crate::ops::wall_shift::{
     Gap, Moved, TIE, bulge, edge, edge_count, ends_at, host_at, inline, level,
 };
 use crate::vec2::Vec2;
+use crate::vec2::cross;
+use crate::vec2::dist;
+use crate::vec2::dot;
+use crate::vec2::sub;
 use kentos_num::{PI, atan2, cos, hypot, maximum, minimum, sign, sin};
-
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
-}
-
-fn cross(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.y - a.y * b.x
-}
-
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    hypot(b.x - a.x, b.y - a.y)
-}
 
 fn unit(a: Vec2, b: Vec2) -> Option<Vec2> {
     let l = dist(a, b);

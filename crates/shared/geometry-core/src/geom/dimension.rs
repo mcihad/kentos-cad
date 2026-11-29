@@ -9,6 +9,7 @@ use crate::geom::arc::norm_angle;
 use crate::geom::intersect::Edge;
 use crate::op;
 use crate::vec2::Vec2;
+use crate::vec2::dot;
 use kentos_num::{PI, atan2, cos, hypot, maximum, maximum_of, minimum, or, sin};
 
 mod kinds;
@@ -78,9 +79,6 @@ crate::json_struct!(out DimensionLayout { lines, d1, d2, text_at => "textAt", ro
 
 fn add(p: Vec2, v: Vec2, k: f64) -> Vec2 {
     Vec2::new(p.x + v.x * k, p.y + v.y * k)
-}
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
 }
 
 /// Oblique (45°) ticks centred on a point of a line running along u.

@@ -24,6 +24,7 @@ use crate::log::Level;
 use crate::prompt::Prompt;
 use crate::spatial::Spatial;
 use crate::tool::{Context, Preview, Stroke, Tag, Tone};
+use kentos_geometry_core::vec2::dot;
 
 pub const LABEL: &str = "Odayı büyüt";
 /// How near a grip the pointer reaches it, pixels (the other grips').
@@ -51,10 +52,6 @@ pub struct RoomGrip {
 
 fn v(p: kentos_commands::Vec2) -> Vec2 {
     Vec2::new(p.x, p.y)
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
 }
 
 /// The selected rooms' edge grips, on unlocked layers; none past the grips' limit.

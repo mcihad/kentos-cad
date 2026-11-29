@@ -4,22 +4,16 @@ use crate::entity::Shape;
 use crate::geom::arc::{ON_ARC_EPS, norm_angle, on_arc, sweep};
 use crate::geom::intersect::{circle_circle, line_circle_params};
 use crate::vec2::Vec2;
+use crate::vec2::add;
+use crate::vec2::dot;
+use crate::vec2::sub;
 use kentos_num::{atan2, cos, hypot, maximum, minimum, sin};
 
 const EPS: f64 = 1e-9;
 pub const KINDS: &str = "Bu yuvarlama çizgi, yay ve daire çiftlerinde çalışır; elips/NURBS ve yaylı çoklu çizgi için destek henüz yok.";
 
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
-fn add(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x + b.x, a.y + b.y)
-}
 fn scale(a: Vec2, k: f64) -> Vec2 {
     Vec2::new(a.x * k, a.y * k)
-}
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
 }
 fn length(a: Vec2) -> f64 {
     hypot(a.x, a.y)

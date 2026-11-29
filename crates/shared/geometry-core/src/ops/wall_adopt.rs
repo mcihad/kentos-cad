@@ -11,6 +11,9 @@ use crate::geom::wall::line_at;
 use crate::geom::wall_join::{JOIN_TOLERANCE, WallIn};
 use crate::ops::wall_shift::{PARALLEL, edge_count};
 use crate::vec2::Vec2;
+use crate::vec2::cross;
+use crate::vec2::dot;
+use crate::vec2::sub;
 
 /// Which line of the room's walls its path is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -28,18 +31,6 @@ pub struct Adopted {
     pub closed: bool,
     /// The existing walls adopted (their indices in the walls given), in their order.
     pub walls: Vec<usize>,
-}
-
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
-}
-
-fn cross(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.y - a.y * b.x
 }
 
 fn len(a: Vec2) -> f64 {

@@ -31,6 +31,10 @@ use crate::geom::wall::{self, Body, DEFAULT_PRIORITY, Drawn, JoinMode, Line, Spe
 use crate::ops::edges::edge_length;
 use crate::ops::path::{Path, nearest_s, path_of, point_at_s, sub_path, tangent_at_s};
 use crate::vec2::Vec2;
+use crate::vec2::add;
+use crate::vec2::dist;
+use crate::vec2::dot;
+use crate::vec2::sub;
 use kentos_num::{PI, TAU, acos, cos, hypot, maximum, minimum};
 
 #[path = "wall_wrap.rs"]
@@ -196,24 +200,8 @@ pub struct Solved {
     pub issues: Vec<Issue>,
 }
 
-fn add(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x + b.x, a.y + b.y)
-}
-
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
-
 fn mul(a: Vec2, k: f64) -> Vec2 {
     Vec2::new(a.x * k, a.y * k)
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
-}
-
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    hypot(a.x - b.x, a.y - b.y)
 }
 
 fn unit(v: Vec2) -> Option<Vec2> {

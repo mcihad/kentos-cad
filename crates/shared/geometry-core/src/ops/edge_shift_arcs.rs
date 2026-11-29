@@ -14,6 +14,10 @@ use crate::vec2::Vec2;
 use kentos_num::{atan2, hypot, maximum};
 
 use super::edge_shift::{NO_AREA, NO_EDGE, PARALLEL, PASSED};
+use crate::vec2::cross;
+use crate::vec2::dist;
+use crate::vec2::dot;
+use crate::vec2::sub;
 
 /// A neighbour is parallel to the edge when the sine of the angle between them is at most this (as `edge_shift`).
 const PARALLEL_SINE: f64 = 1e-12;
@@ -22,22 +26,6 @@ const PARALLEL_SINE: f64 = 1e-12;
 pub(crate) enum Curve {
     Line { p: Vec2, dir: Vec2 },
     Circle { c: Vec2, r: f64 },
-}
-
-fn sub(p: Vec2, q: Vec2) -> Vec2 {
-    Vec2::new(p.x - q.x, p.y - q.y)
-}
-
-fn dot(p: Vec2, q: Vec2) -> f64 {
-    p.x * q.x + p.y * q.y
-}
-
-fn cross(p: Vec2, q: Vec2) -> f64 {
-    p.x * q.y - p.y * q.x
-}
-
-fn dist(p: Vec2, q: Vec2) -> f64 {
-    hypot(p.x - q.x, p.y - q.y)
 }
 
 /// The curve of the segment `a → b` with `bulge`: its circle, else its line.

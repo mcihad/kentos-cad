@@ -34,6 +34,7 @@ use crate::pipes_check::{
     Path, asked_values, attr, diameter_of, network_def, path_of, refuse, wall_of,
 };
 use crate::processing_host::host;
+use kentos_geometry_core::vec2::dist;
 
 /// A stop of the other network's question or loading, its place under `clearance.`.
 fn under(stop: Stop) -> Stop {
@@ -179,10 +180,6 @@ impl Pipe {
 
 fn v(p: [f64; 2]) -> Vec2 {
     Vec2::new(p[0], p[1])
-}
-
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    kentos_num::hypot(a.x - b.x, a.y - b.y)
 }
 
 /// A pipe's plan, the same path the slope and cover are measured along: a line's segment, a polyline's segments and

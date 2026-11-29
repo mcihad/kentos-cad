@@ -23,6 +23,7 @@ use crate::ExecutionContext;
 use crate::blocks::core_entity;
 use crate::checks::{self, Stop, error, is_uid_text};
 pub use crate::codes;
+use kentos_geometry_core::vec2::dot;
 
 /// The most breaks a dimension keeps (the contract's).
 const MOST: usize = kentos_commands::MAX_BREAKS;
@@ -83,10 +84,6 @@ fn frame(d: &DimensionEntity) -> Option<(Vec2, Vec2, Vec2)> {
     };
     let n = Vec2::new(-u.y, u.x);
     Some((u, n, Vec2::new(a.x + n.x * d.offset, a.y + n.y * d.offset)))
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
 }
 
 /// What the checks give: each dimension changed, as it would be, and the warnings.

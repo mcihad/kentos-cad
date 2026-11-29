@@ -603,7 +603,13 @@ düzenlenir.
     olan biçimler. 156 `.replace('.', ",")`'ten 104'ü kaldı: birkaç satıra yayılan, birimi nokta taşıyan ya da sayı
     olmayan metni çeviren yazımlar; her biri okunarak geçer.
   - [ ] Kalan 104 virgül yazımı; çekirdekteki okuyucular (uygulama, etkileşim, biçimler; her biri kendi kuralıyla).
-- [ ] **BK-51** (F2) `Vec2` işlemleri ve adlı tolerans türü çekirdekte.
+- [~] **BK-51** (F2) `Vec2` işlemleri ve adlı tolerans türü çekirdekte.
+  - [x] Düzlemin aritmetiği (29 Kasım 2026): `geometry-core`'un `vec2` modülünde `sub`, `add`, `dot`, `cross`, `dist`
+    (`kentos_num::hypot`; yanıtı sıraya bağlı değil). Metni bunlarla birebir aynı 68 yerel kopya (35 dosya;
+    `geometry-core`, etkileşim, uygulama) onları aynı adla içe aktarır, çağıranlar değişmedi. Sözleşmelerin ayrı
+    `Vec2`'sini kullanan dosyalar (çizim onarımı, sağlık denetimi, başsız aktarım denetimi) kendi kopyalarını tutar:
+    o tür ayrı; iki `Vec2`'nin birleşmesi ayrı bir iştir.
+  - [ ] Adlı tolerans türü (`1e-9` 988, `1e-12` 427, `1e-6` 257 yer); farklı tür ve sözleşme `Vec2`'lerinin yardımcıları.
 - [~] **BK-52** (F3) XML kaçışı, renk, base64, CRC, bayt okuyucu birer tane; PostGIS'in eski sürücüsü yenisinin
   arkasına. Renk: CSS rengini üç kod okuyor (`svg-core/src/values/color.rs`, `services/src/style/color.rs`,
   `maplibre/src/colour.rs`); ad tablosu iki yerde (ilk ikisi). MapLibre okuyucusu adları BK-15'te SVG çekirdeğinden

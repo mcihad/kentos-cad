@@ -10,7 +10,8 @@ use crate::geometry::Bounds;
 use crate::ops::stretch::stretch_entity;
 use crate::ops::transform::transform_shape;
 use crate::vec2::Vec2;
-use kentos_num::{atan2, cos, hypot, maximum, round_half_up, sin};
+use crate::vec2::dist;
+use kentos_num::{atan2, cos, maximum, round_half_up, sin};
 
 /// A parameter, as the variant needs it.
 #[derive(Clone, Debug, PartialEq)]
@@ -199,10 +200,6 @@ pub struct Dynamic {
     pub actions: Vec<Action>,
     pub type_parameters: Vec<String>,
     pub type_values: Vec<(String, ParamValue)>,
-}
-
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    hypot(b.x - a.x, b.y - a.y)
 }
 
 fn text(v: &Json, key: &str) -> Option<String> {

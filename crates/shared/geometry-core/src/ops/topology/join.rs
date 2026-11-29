@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use super::{Kind, Out, TOUCH, TopoWorks, Work};
 use crate::vec2::Vec2;
-use kentos_num::hypot;
+use crate::vec2::dist;
 
 /// A vertex: its object, path and index.
 type V = (usize, usize, usize);
@@ -55,10 +55,6 @@ impl Grid {
             }
         }
     }
-}
-
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    hypot(b.x - a.x, b.y - a.y)
 }
 
 struct Node {

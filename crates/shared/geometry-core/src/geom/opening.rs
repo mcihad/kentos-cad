@@ -17,6 +17,8 @@ use crate::geom::wall::{self, Spec as WallSpec, path_shape};
 use crate::ops::edges::edge_length;
 use crate::ops::path::{Path, path_of, point_at_s, tangent_at_s};
 use crate::vec2::Vec2;
+use crate::vec2::add;
+use crate::vec2::sub;
 use kentos_num::{atan2, cos, hypot, maximum, minimum, sin};
 
 /// How far past a vertex or an end an interval may reach and still be on one edge, metres.
@@ -696,14 +698,6 @@ pub fn jambs(path: &Path, spec: &WallSpec, s0: f64, s1: f64) -> Option<[Vec2; 4]
         beside(path, s1, left),
         beside(path, s1, right),
     ])
-}
-
-fn add(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x + b.x, a.y + b.y)
-}
-
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
 }
 
 fn mul(a: Vec2, k: f64) -> Vec2 {

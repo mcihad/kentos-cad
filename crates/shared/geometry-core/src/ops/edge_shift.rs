@@ -20,6 +20,8 @@ use crate::geom::bulge::{bulge_at, bulge_path_edges, bulge_ring_area};
 use crate::geom::intersect::closest_on_edge;
 use crate::op;
 use crate::vec2::Vec2;
+use crate::vec2::dot;
+use crate::vec2::sub;
 use kentos_num::hypot;
 
 /// Why an edge is not shifted, in the tool's words.
@@ -137,14 +139,6 @@ struct Motion {
     prev: Option<(Vec2, f64)>,
     vb: Vec2,
     next: Option<(Vec2, f64)>,
-}
-
-fn sub(p: Vec2, q: Vec2) -> Vec2 {
-    Vec2::new(p.x - q.x, p.y - q.y)
-}
-
-fn dot(p: Vec2, q: Vec2) -> f64 {
-    p.x * q.x + p.y * q.y
 }
 
 /// How the edge `at` of `shape` moves, or why it does not.

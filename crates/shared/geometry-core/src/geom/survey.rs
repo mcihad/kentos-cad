@@ -6,11 +6,8 @@ use crate::api::Op;
 use crate::geom::intersect::{circle_circle, line_line};
 use crate::op;
 use crate::vec2::Vec2;
+use crate::vec2::sub;
 use kentos_num::{PI, atan2, cos, hypot, js_cmp, sin, stable_sort};
-
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
 
 fn unit(a: Vec2, b: Vec2) -> Option<Vec2> {
     let d = sub(b, a);

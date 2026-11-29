@@ -13,6 +13,7 @@ use crate::geom::intersect::Edge;
 use crate::op;
 use crate::tools::point_calc::Walk;
 use crate::vec2::Vec2;
+use crate::vec2::dist;
 use kentos_num::{hypot, maximum, tan};
 
 /// The most points a sampled centreline takes: more is refused, the step to be widened.
@@ -61,10 +62,6 @@ impl crate::api::json::ToJson for Centerline {
 
 fn mid(p: Vec2, q: Vec2) -> Vec2 {
     Vec2::new((p.x + q.x) / 2.0, (p.y + q.y) / 2.0)
-}
-
-fn dist(p: Vec2, q: Vec2) -> f64 {
-    hypot(p.x - q.x, p.y - q.y)
 }
 
 /// The edge's start and end.

@@ -23,6 +23,9 @@
 
 use crate::geom::wall::{Spec, boundaries};
 use crate::vec2::Vec2;
+use crate::vec2::cross;
+use crate::vec2::dot;
+use crate::vec2::sub;
 
 /// A shift this small is no shift, and a right side this small meets its row, metres.
 pub const TIE: f64 = 1e-9;
@@ -37,18 +40,6 @@ pub const CONCENTRIC: f64 = 1e-6;
 
 fn left(u: Vec2) -> Vec2 {
     Vec2::new(-u.y, u.x)
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
-}
-
-fn cross(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.y - a.y * b.x
-}
-
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
 }
 
 /// Which line of a wall's edge.

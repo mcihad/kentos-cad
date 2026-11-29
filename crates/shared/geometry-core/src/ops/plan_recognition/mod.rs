@@ -28,6 +28,9 @@
 use std::f64::consts::PI;
 
 use crate::Vec2;
+use crate::vec2::cross;
+use crate::vec2::dot;
+use crate::vec2::sub;
 use kentos_num::{atan2, cos, hypot, maximum, maximum_of, minimum, round_half_up, sin};
 
 #[cfg(test)]
@@ -176,18 +179,6 @@ pub struct Recognized {
     pub walls: Vec<Wall>,
     pub openings: Vec<Opening>,
     pub used: Vec<usize>,
-}
-
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
-}
-
-fn cross(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.y - a.y * b.x
 }
 
 fn length(v: Vec2) -> f64 {

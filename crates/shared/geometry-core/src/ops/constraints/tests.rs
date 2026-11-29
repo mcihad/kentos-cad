@@ -2,6 +2,9 @@
 
 use super::*;
 use crate::vec2::Vec2;
+use crate::vec2::cross;
+use crate::vec2::dot;
+use crate::vec2::sub;
 
 fn line(ax: f64, ay: f64, bx: f64, by: f64) -> Shape {
     Shape::Line {
@@ -108,20 +111,8 @@ pub(super) fn solve_of(shapes: &[Shape], constraints: &[Constraint]) -> Outcome 
     )
 }
 
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
-
 fn len(v: Vec2) -> f64 {
     kentos_num::hypot(v.x, v.y)
-}
-
-fn cross(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.y - a.y * b.x
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
 }
 
 fn ends(shape: &Shape) -> (Vec2, Vec2) {

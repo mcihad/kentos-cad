@@ -12,6 +12,9 @@
 
 use crate::ops::wall_shift::{PARALLEL, TIE};
 use crate::vec2::Vec2;
+use crate::vec2::cross;
+use crate::vec2::dot;
+use crate::vec2::sub;
 use kentos_num::{hypot, maximum};
 
 /// A straight grid as the rule takes it: two points of its line and its level.
@@ -30,18 +33,6 @@ pub struct GridGap {
     pub distance: f64,
     pub from: Vec2,
     pub to: Vec2,
-}
-
-fn sub(a: Vec2, b: Vec2) -> Vec2 {
-    Vec2::new(a.x - b.x, a.y - b.y)
-}
-
-fn dot(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.x + a.y * b.y
-}
-
-fn cross(a: Vec2, b: Vec2) -> f64 {
-    a.x * b.y - a.y * b.x
 }
 
 fn along(p: Vec2, d: Vec2, t: f64) -> Vec2 {
