@@ -109,6 +109,10 @@ path = "src/lib.rs"
 [dependencies]
 accurate = {{ version = "0.3", optional = true, default-features = false }}
 libm = "0.2.8"
+
+# The release's unit tests compare with `approx` (its own dev-dependency); the workspace's lock holds 0.5.1.
+[dev-dependencies]
+approx = "0.5"
 '''
 
 NOTE = f'''# geographiclib-rs {VERSION}, libm on every target

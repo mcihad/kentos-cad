@@ -552,7 +552,8 @@ düzenlenir.
     - [x] `gis/sources/mod.rs` 3 876 → 2 127: üç komutun (`describe`, `edit`, `sync`) bölümleri kendi dosyalarında
       (`describing.rs`, `editing.rs`, `syncing.rs`), eski yollarından yeniden dışa aktarılır.
     - [x] Dosya içi sınama modülü yanındaki `<ad>_tests.rs`'e alındı (`#[cfg(test)] #[path] mod tests;`), sekiz dosya
-      sınırın altına indi: `ifc/building.rs`, `geographiclib-rs/geodesic.rs`, `geometry-core/store/pack.rs`,
+      sınırın altına indi: `ifc/building.rs`, `geographiclib-rs/geodesic.rs` (geri alındı, 29 Kasım 2026: betikle yazılan
+      sürüm kopyasıdır, bölmesi `scripts/vendor/geographiclib.py --check`'i bozuyordu; kopya boy bekçisinin dışında), `geometry-core/store/pack.rs`,
       `geometry-core/block.rs`, `geometry-core/geom/wall_join.rs`, `ncz/emit.rs`, `ncz/format.rs`,
       `application/core/tables_edit.rs`.
     - [x] Bölüm başlıkları ve konuları boyunca: `maplibre/lib.rs` (4 107 → 1 450), `qml/lib.rs` (3 342 → 155),
