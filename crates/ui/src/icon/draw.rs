@@ -624,6 +624,62 @@ impl Pen {
             Icon::ChevronUp => {
                 self.polyline(frame, &[(4.0, 10.0), (8.0, 6.0), (12.0, 10.0)], false);
             }
+            // The rest are drawn by draw_more (plan/bakim.md BK-40: one function each half of the icons).
+            Icon::ChevronLeft
+            | Icon::Close
+            | Icon::Plus
+            | Icon::Check
+            | Icon::Warning
+            | Icon::Minus
+            | Icon::Hash
+            | Icon::Slider
+            | Icon::Unlock
+            | Icon::NoSelect
+            | Icon::Lock
+            | Icon::Undo
+            | Icon::Redo
+            | Icon::Open
+            | Icon::Copy
+            | Icon::Properties
+            | Icon::Magnet
+            | Icon::Crosshair
+            | Icon::Cube
+            | Icon::Layers
+            | Icon::Info
+            | Icon::Success
+            | Icon::Error
+            | Icon::Stop
+            | Icon::Retry
+            | Icon::Import
+            | Icon::Progress
+            | Icon::Tabs
+            | Icon::Maximize
+            | Icon::Restore
+            | Icon::ViewSingle
+            | Icon::ViewColumns
+            | Icon::ViewRows
+            | Icon::ViewThree
+            | Icon::ViewQuad
+            | Icon::ExpandAll
+            | Icon::CollapseAll
+            | Icon::More
+            | Icon::Ruler
+            | Icon::North
+            | Icon::Legend
+            | Icon::Play
+            | Icon::Pause
+            | Icon::SkipBack
+            | Icon::SkipForward
+            | Icon::StepBack
+            | Icon::StepForward
+            | Icon::Svg(_)
+            | Icon::Measure => self.draw_more(frame, icon),
+        }
+    }
+
+    /// The second half of the icons' drawings; draw sends them here.
+    fn draw_more(&self, frame: &mut impl Surface, icon: Icon) {
+        match icon {
             Icon::ChevronLeft => {
                 self.polyline(frame, &[(10.0, 4.0), (6.0, 8.0), (10.0, 12.0)], false);
             }
@@ -1011,6 +1067,52 @@ impl Pen {
                 self.arrow_head(frame, (2.0, 8.0), Vector::new(-1.0, 0.0));
                 self.arrow_head(frame, (14.0, 8.0), Vector::new(1.0, 0.0));
             }
+            // Drawn by draw.
+            Icon::ZoomIn
+            | Icon::ZoomOut
+            | Icon::ZoomExtents
+            | Icon::Home
+            | Icon::Target
+            | Icon::Eye
+            | Icon::EyeOff
+            | Icon::ClearSelection
+            | Icon::Eraser
+            | Icon::Contrast
+            | Icon::Help
+            | Icon::Terminal
+            | Icon::Pan
+            | Icon::Select
+            | Icon::Document
+            | Icon::DocumentNew
+            | Icon::Folder
+            | Icon::Save
+            | Icon::SaveAs
+            | Icon::Export
+            | Icon::Print
+            | Icon::Power
+            | Icon::ChevronDown
+            | Icon::ChevronRight
+            | Icon::Line
+            | Icon::Polyline
+            | Icon::Polygon
+            | Icon::Rectangle
+            | Icon::Circle
+            | Icon::Point
+            | Icon::Drop
+            | Icon::Type
+            | Icon::Grid
+            | Icon::Button
+            | Icon::Table
+            | Icon::Layout
+            | Icon::Globe
+            | Icon::Search
+            | Icon::Filter
+            | Icon::SelectAll
+            | Icon::InvertSelection
+            | Icon::Calendar
+            | Icon::Clock
+            | Icon::Link
+            | Icon::ChevronUp => {}
         }
     }
 }

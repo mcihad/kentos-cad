@@ -491,11 +491,12 @@ düzenlenir.
     işareti ve etiket (`arch/marks.rs`) kendi işlevlerinde.
   - [x] `gis/forms/designer_view/inspector.rs::forms_inspector` 888 → 245 satır: alanın (437), ilişkili listenin
     (174) ve eylemin (167) özellikleri kendi yöntemlerinde.
-  - [ ] Kalan 11: `kcad` (`schema_of` 2 174, `columns/unpack::geometry` 1 601, `decode/objects::object` 1 459,
+  - [x] `ui/icon/draw.rs::draw` 809 → 472 + 437 satır: ikonların ikinci yarısı `draw_more`'da; iki eşleşme de
+    bütün ikonları adıyla anar (öbürünün ikonları boş kol), derleyici eksik ikonu kabul etmez.
+  - [ ] Kalan 10: `kcad` (`schema_of` 2 174, `columns/unpack::geometry` 1 601, `decode/objects::object` 1 459,
     `encode/objects::object` 1 345, `columns/pack::geometry` 1 242), `ifc/arch.rs::building` 2 051,
     `map_survey_edit.rs::check` 1 338, `regulation_audit.rs::findings` 1 178,
-    `server/application/changes.rs::commit_in` 980, `domain/casework.rs::lay_casework` 895,
-    `ui/icon/draw.rs::draw` 809.
+    `server/application/changes.rs::commit_in` 980, `domain/casework.rs::lay_casework` 895.
 
 ### Aşama 5 — Ortak alt düzey yardımcılar
 
