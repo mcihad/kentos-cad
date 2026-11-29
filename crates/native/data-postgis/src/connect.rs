@@ -113,16 +113,22 @@ fn options(address: &str) -> Result<PgConnectOptions, DataError> {
     if let Some(pw) = known {
         o = o.password(&pw);
     }
-    Ok(o.application_name("KentOS"))
+    Ok(o.application_name(APPLICATION))
 }
+
+/// How every connection of both PostgreSQL drivers is set when it is made: dates written ISO year first whatever the
+/// server's own style, a backslash a backslash in a literal ([`crate::spell::literal`] writes for that), a float
+/// written to its last digit. The bound-layer driver (kentos-postgis) sets its connections the same.
+pub const SESSION: &str =
+    "SET DateStyle = 'ISO, YMD'; SET standard_conforming_strings = on; SET extra_float_digits = 3";
+
+/// The name a connection gives the server (its `pg_stat_activity`).
+pub const APPLICATION: &str = "KentOS";
 
 /// Every connection set the same way when it is made.
 fn ready(conn: &mut PgConnection) -> futures_like::Boxed<'_> {
     Box::pin(async move {
-        conn.execute(
-            "SET DateStyle = 'ISO, YMD'; SET standard_conforming_strings = on; SET extra_float_digits = 3",
-        )
-        .await?;
+        conn.execute(SESSION).await?;
         Ok(())
     })
 }

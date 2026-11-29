@@ -15,6 +15,8 @@ kentos-contracts = { path = "../../shared/contracts" }
 kentos-geopackage = { path = "../geopackage" }
 # SQL's spelling of names and texts: the data driver's, one for both (plan/bakim.md BK-52).
 kentos-data-postgis = { path = "../data-postgis" }
+# The drivers' one password finder (`kentos_data::secrets`): the device's connections register there.
+kentos-data = { path = "../data" }
 kentos-native-application = { path = "../application", default-features = false }
 serde = { workspace = true }
 serde_json = { workspace = true }

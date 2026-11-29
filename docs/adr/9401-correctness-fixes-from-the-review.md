@@ -1011,6 +1011,39 @@ metinle gelir; o açıcı türünü verince desteklenmeyen olur.
 - **DXF, DWG ve blok kitaplığı:** CAD'in kendi kodlarını zaten verir (`unsupported_cad_format`, `_version`,
   `cad_file_too_large`).
 
+### 20. İki PostgreSQL sürücüsü tek parola bulucusundan ve tek oturumla bağlanır (BK-52)
+
+**Bulgu.** Bağlı katmanın sürücüsü (`kentos-postgis`) parolayı cihazın bağlantı deposundan kendisi arıyordu
+(`connections::password_for`); veri katmanının sürücüsü (`kentos-data-postgis`) konağın kaydettiği bulucuya soruyordu
+(`kentos_data::secrets`). Masaüstü bulucuyu aynı depoya bağlamıştı; Python ve MCP sürücüleri kaydediyor ama bulucuyu
+kaydetmiyordu. Bu yüzden orada veri katmanı masaüstünün kaydettiği parolayı bulamıyor, yalnız `PGPASSWORD`'e
+bakıyordu. 29 Kasım'daki okumada “iki ayrı cihaz deposu” diye yazılan şey, aynı depoya giden iki yoldu. Ayrıca veri
+sürücüsü her bağlantıyı `DateStyle 'ISO, YMD'`, `standard_conforming_strings`, `extra_float_digits 3` ile kuruyordu;
+bağlı katmanınki hiçbirini kurmuyordu. Tarih stili ISO olmayan bir sunucuda bağlı katmanın metin olarak okuduğu tarih
+o sunucunun yazımıyla geliyordu. Ölçüm, 30 Kasım 2026, PostGIS 18: `SQL, DMY`'de `timestamptz::text` “01/06/2024
+10:00:00 UTC”, `ISO, YMD`'de “2024-06-01 10:00:00+00”.
+
+**Karar.**
+
+- **Tek bulucu:** cihazın deposu kendini sürücülerin bulucusu olarak kaydeder
+  (`kentos_postgis::connections::register_secrets`). Arama sırası oturumun parolası, cihazın kayıtlı bağlantısı,
+  `PGPASSWORD`, `~/.pgpass`. Masaüstü, Python ve MCP onu açılışta çağırır; bağlı katmanın bağlantısı sormadan önce de
+  çağırır. İlk kayıt kalır: konağın kendi bulucusu ya da bir sınamanınki varsa her sürücü onu sorar. Kullanıcı verisi
+  taşınmadı: depo tektir ve yerinde kalır.
+- **Tek oturum:** bağlı katmanın bağlantısı veri sürücüsünün ayarlarıyla ve adıyla kurulur (`spell::SESSION`,
+  `spell::APPLICATION`). Ulaşılamayan bağlantının dili bağlantı formunun dilidir, değişmedi.
+- **Kalan, ayrı iş:** bağlı katmanın tablo okuması kendi SQL'iyle kalır. Veri sürücüsü değerleri türüyle okur (tarih,
+  zaman, ondalık), bağlı katman GeoPackage'ın değer modeliyle (metin, tam sayı, ikili `float8`). Tablonun revizyon
+  özeti bu değerlerden hesaplanır ve kullanıcının çiziminde saklıdır. Geçiş özeti aynı tutmalıdır, `timestamptz`'nin
+  metni de dahil; yoksa açılan her bağlı katman değişmiş görünür. Bu, Harita'nın teslim yoludur; değer değer ölçümle
+  ayrı bir dilimde yapılır.
+
+**Sınama.** Tek bulucunun birim sınaması: oturumun parolası veri sürücülerinin bulucusundan bulunur, unutulunca
+bulunmaz. Gerçek PostGIS'te (geçici kap, 30 Kasım 2026) veri sürücüsünün uygunluk takımı ve uygulamanın PostGIS
+durumları yeşil. Bağlı katmanın 28 durumundan 27'si geçti. Düşen durum önceden de düşüyordu ve ağdan gelir: bu
+makinenin yönlendiricisi `.invalid` adlarını çözer, RFC 6761'e aykırıdır; bu yüzden “Host” yerine “Refused” gelir.
+Değerler ve revizyonlar oturum ayarıyla değişmedi.
+
 ## Modül ve kanal tablosu
 
 | İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |

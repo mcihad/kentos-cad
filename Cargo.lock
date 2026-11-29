@@ -3790,6 +3790,7 @@ version = "0.1.0"
 dependencies = [
  "kentos-commands",
  "kentos-contracts",
+ "kentos-data",
  "kentos-data-postgis",
  "kentos-domain",
  "kentos-geopackage",

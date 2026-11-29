@@ -148,6 +148,8 @@ impl Server {
         // The data drivers a data layer's rows are read and written through (docs/adr/9100, 9103 §3).
         kentos_data_gpkg::register();
         kentos_data_postgis::register();
+        // The device's saved passwords for the data drivers too, as the desktop finds them.
+        kentos_postgis::connections::register_secrets();
         // STAC searches (docs/adr/0528 §2): over the cloud client's HTTP; CBS's (docs/adr/8054 §11).
         #[cfg(feature = "mod-gis")]
         kentos_native_application::stac_host::register(Box::new(kentos_cloud::stac::HttpFetch));

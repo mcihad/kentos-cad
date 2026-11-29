@@ -85,20 +85,22 @@ async fn connect_within(address: &str, wait: Duration) -> Result<PgConnection, p
         problem: probe::Problem::Other,
         message: e.to_string(),
     })?;
-    let key = connections::Key {
-        host: options.get_host().to_ascii_lowercase(),
-        port: options.get_port(),
-        database: options.get_database().unwrap_or_default().to_owned(),
-        user: options.get_username().to_owned(),
-    };
-    // The session's or the device's password for this database and user, else PGPASSWORD (else ~/.pgpass, which
-    // sqlx read with the address).
-    let known = connections::password_for(&key)
-        .or_else(|| std::env::var("PGPASSWORD").ok().filter(|p| !p.is_empty()));
+    // The drivers' one password finder (the session's, then the device's, unless the host registered its own), else
+    // PGPASSWORD (else ~/.pgpass, which sqlx read with the address): a data layer's connection asks the same.
+    connections::register_secrets();
+    let known = kentos_data::secrets::password(
+        options.get_host(),
+        options.get_port(),
+        options.get_database().unwrap_or_default(),
+        options.get_username(),
+    )
+    .or_else(|| std::env::var("PGPASSWORD").ok().filter(|p| !p.is_empty()));
     let given = known.is_some();
     if let Some(pw) = known {
         options = options.password(&pw);
     }
+    // Named and set as the data driver's connections are (`spell::SESSION`): the same dates, strings and floats.
+    options = options.application_name(kentos_data_postgis::spell::APPLICATION);
     let at = probe::Endpoint {
         host: options.get_host(),
         port: options.get_port(),
@@ -116,7 +118,10 @@ async fn connect_within(address: &str, wait: Duration) -> Result<PgConnection, p
             ),
         }),
         Ok(Err(e)) => Err(probe::diagnose(&e, &at, given)),
-        Ok(Ok(c)) => Ok(c),
+        Ok(Ok(mut c)) => match c.execute(kentos_data_postgis::spell::SESSION).await {
+            Ok(_) => Ok(c),
+            Err(e) => Err(probe::diagnose(&e, &at, given)),
+        },
     }
 }
 
@@ -213,7 +218,7 @@ fn geom_of(s: &Shape, g: &gpkg::GeometryColumn) -> String {
     }
 }
 
-/// The integer columns a view or a query is keyed by, in the order looked for (QGIS's habits).
+/// The integer columns a view or a query is keyed by, in the order looked for (the common names first).
 const KEYS: [&str; 4] = ["fid", "id", "gid", "ogc_fid"];
 
 /// What `table` names: a query when it starts with `SELECT` or `WITH`, else a table or a view.

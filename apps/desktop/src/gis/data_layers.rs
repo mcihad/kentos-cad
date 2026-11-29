@@ -24,25 +24,12 @@ fn message(event: Event) -> Message {
     Message::Gis(crate::gis::Event::DataLayers(event))
 }
 
-/// The device's passwords for the PostGIS driver: the saved connections' and the session's (docs/adr/0623).
-struct Device;
-
-impl kentos_data::Secrets for Device {
-    fn password(&self, host: &str, port: u16, database: &str, user: &str) -> Option<String> {
-        kentos_postgis::connections::password_for(&kentos_postgis::connections::Key {
-            host: host.to_ascii_lowercase(),
-            port,
-            database: database.to_owned(),
-            user: user.to_owned(),
-        })
-    }
-}
-
-/// Registers the data drivers and the device's password finder (once, at start).
+/// Registers the data drivers and the device's password finder (once, at start): the saved connections' and the
+/// session's passwords (docs/adr/0623), the one finder both PostgreSQL drivers ask.
 pub fn register() {
     kentos_data_gpkg::register();
     kentos_data_postgis::register();
-    kentos_data::set_secrets(Box::new(Device));
+    kentos_postgis::connections::register_secrets();
 }
 
 /// The most rows a query's key is checked to be unique over when it is added (more are taken as they are).

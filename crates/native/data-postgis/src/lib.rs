@@ -25,10 +25,12 @@ use kentos_data::{DataError, Driver, Source};
 
 pub use connect::PgSource;
 
-/// SQL's spelling of names and texts: an identifier quoted, `schema.table` split and quoted, a text as a literal. The
-/// bound-layer driver (kentos-postgis) uses these too: one spelling for both (plan/bakim.md BK-52).
+/// SQL's spelling of names and texts (an identifier quoted, `schema.table` split and quoted, a text as a literal) and
+/// the session a connection is set to, the literal's spelling assumes. The bound-layer driver (kentos-postgis) uses
+/// these too: one spelling and one session for both (plan/bakim.md BK-52).
 pub mod spell {
     pub use crate::catalog::{qualified, quote};
+    pub use crate::connect::{APPLICATION, SESSION};
     pub use crate::rules::literal;
 }
 

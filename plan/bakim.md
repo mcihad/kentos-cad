@@ -743,6 +743,16 @@ düzenlenir.
       revizyon özeti (satırların SHA-256'sı) büyük olasılıkla değişmez; canlı veritabanında ölçülmeden geçilmez.
       (3) Ulaşılamayan bağlantının dili ayrı (`probe::Diagnosis` ile `DataError::Unreachable`): bağlantı formunun
       iletileri değişir. Sıra: depo kararı, sonra bağlantı, sonra tablo okuması; her biri PostGIS sınamalarıyla.
+    - [x] Parola ve oturum (30 Kasım 2026, ADR 9401 §20): iki “depo” aynı depoya giden iki yolmuş; Python ve MCP veri
+      sürücülerinin bulucusunu kaydetmediği için veri katmanı orada masaüstünün kaydettiği parolayı bulamıyordu. Tek
+      bulucu `kentos_data::secrets`; cihazın deposu kendini kaydeder, üç konak ve bağlı katmanın bağlantısı onu
+      çağırır. Kullanıcı verisi taşınmadı. Bağlı katmanın bağlantısı veri sürücüsünün oturum ayarlarıyla ve adıyla
+      kurulur (`spell::SESSION`): tarih stili ISO olmayan sunucuda tarihler artık iki sürücüde aynı yazılır. Gerçek
+      PostGIS'te veri sürücüsünün uygunluk takımı ve bağlı katmanın 28 durumundan 27'si yeşil. Düşen tek durum ağın
+      `.invalid` çözmesidir, eskiden de düşüyordu.
+    - [ ] Tablo okuması yeni sürücüye: ayrı dilim, ölçümüyle. Bağlı katmanın revizyon özeti (çizimde saklı)
+      değerlerinden hesaplanır; veri sürücüsü değerleri türüyle okur. Geçiş, `timestamptz`'nin metni dahil, özeti
+      değer değer aynı tutmalıdır (Harita'nın teslim yolu).
 - [x] **BK-53** (F4) Grafik paleti ve yazı boyu tema jetonu; komut sonucu tek yardımcı; kullanılmayan yedi kit
   bileşeni için sahibin kararı. MCP sınamalarının ortak `call` yardımcısı (133 kopya).
   - [x] Grafik paleti (29 Kasım 2026): DESIGN.md §7.17'nin seri renkleri (`--chart-1` … `--chart-8`, Diğer) kitin

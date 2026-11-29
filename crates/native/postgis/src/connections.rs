@@ -1,4 +1,4 @@
-//! Veritabanı bağlantıları (docs/adr/0623): the device's PostgreSQL connections, kept as QGIS keeps its own. A
+//! Veritabanı bağlantıları (docs/adr/0623): the device's PostgreSQL connections. A
 //! connection is a name, the server, its port, the database, the user, how TLS is asked for and, only when the user
 //! ticked Parolayı sakla, the password. Nobody types a connection string: the address a bound layer keeps
 //! ([`DbConnection::address`]) is built from these fields and carries no password.
@@ -8,7 +8,9 @@
 //! is set aside, never written over. A password typed for this session alone is kept in memory
 //! ([`remember`]). When a command reaches a database, its password is looked up by the server, port, database and
 //! user ([`password_for`]): the session's, then the device's, then `PGPASSWORD`, then `~/.pgpass`; so the drawing
-//! never holds one, and Python and the MCP server on the same computer reach what the desktop saved.
+//! never holds one, and Python and the MCP server on the same computer reach what the desktop saved. Both PostgreSQL
+//! drivers ask through one finder, the data drivers' (`kentos_data::secrets`): this store registers itself there
+//! ([`register_secrets`]), a bound layer's and a data layer's connection find the same password.
 //!
 //! Dışa aktar and İçe aktar give a team the same connections ([`export`], [`import`]): the device file's own format,
 //! the passwords only when asked.
@@ -120,10 +122,10 @@ pub struct DbConnection {
     /// Kept only when the user ticked Parolayı sakla.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub password: Option<String>,
-    /// Only the `public` schema is listed (QGIS's “Only look in the 'public' schema”).
+    /// Only the `public` schema is listed.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub public_only: bool,
-    /// Tables without geometry are listed too (QGIS's “Also list tables with no geometry”).
+    /// Tables without geometry are listed too.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub geometryless: bool,
 }
@@ -789,6 +791,28 @@ pub fn password_for(key: &Key) -> Option<String> {
     typed.or_else(|| store().password_for(key))
 }
 
+/// The device's password finder for every driver (`kentos_data::secrets`): the session's, then the saved
+/// connections'. The address's host is compared without case, as [`Key`] keeps it.
+struct DeviceSecrets;
+
+impl kentos_data::Secrets for DeviceSecrets {
+    fn password(&self, host: &str, port: u16, database: &str, user: &str) -> Option<String> {
+        password_for(&Key {
+            host: host.to_ascii_lowercase(),
+            port,
+            database: database.to_owned(),
+            user: user.to_owned(),
+        })
+    }
+}
+
+/// Registers the device's passwords as the drivers' finder: the desktop, Python and the MCP server at start, and a
+/// bound layer's connection before it asks. The first registration stays (a host's own finder, a test's), so every
+/// driver of the program asks the same one.
+pub fn register_secrets() {
+    kentos_data::set_secrets(Box::new(DeviceSecrets));
+}
+
 /// Whether KentOS can give a password for `connection` without asking (session, device, `PGPASSWORD`).
 pub fn knows_password(connection: &DbConnection) -> bool {
     connection.password.is_some()
@@ -870,6 +894,28 @@ mod tests {
             user: "ali".into(),
             ..DbConnection::default()
         }
+    }
+
+    /// A password typed for a connection is what every driver finds for its server, database and user: a bound
+    /// layer's connection and a data layer's (`kentos_data::secrets`) ask the same finder (docs/adr/9101 §7).
+    #[test]
+    fn every_driver_finds_the_session_s_password() {
+        let c = DbConnection {
+            host: "DB.Tek-Bulucu.local".into(),
+            database: "tek".into(),
+            ..kent()
+        };
+        remember(&c, "oturum-parolasi".into());
+        register_secrets();
+        let found =
+            kentos_data::secrets::password("db.tek-bulucu.local", DEFAULT_PORT, "tek", "ali");
+        forget(&c);
+        assert_eq!(found.as_deref(), Some("oturum-parolasi"));
+        assert_eq!(
+            kentos_data::secrets::password("db.tek-bulucu.local", DEFAULT_PORT, "tek", "ali"),
+            None,
+            "forgotten"
+        );
     }
 
     #[test]
