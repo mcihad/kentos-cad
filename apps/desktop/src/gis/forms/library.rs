@@ -62,6 +62,12 @@ pub struct DraftKeeper {
 }
 
 impl DraftKeeper {
+    /// Whether a write is out: the draft was handed over, its end not yet heard.
+    #[cfg(test)]
+    pub fn writing(&self) -> bool {
+        self.writing
+    }
+
     /// The draft to write now, when none is out; else it waits. None also for the draft written last.
     pub fn take(&mut self, project: String, draft: KeptDraft) -> Option<(String, KeptDraft)> {
         let next = (project, draft);

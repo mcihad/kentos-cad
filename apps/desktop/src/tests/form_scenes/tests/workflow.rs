@@ -215,9 +215,10 @@ fn a_draft_is_written_off_the_interface_thread_and_ends_as_the_window_is() {
             .count()
     };
     let first = edit(&mut app);
-    assert_eq!(
-        app.gis.form_files.kept_draft(&key, "bina"),
-        None,
+    // The edit handed the draft over and came back: its write's end is not heard until the task is driven. (Whether
+    // the file is on the disk yet is the other thread's pace, so it is not asked here.)
+    assert!(
+        app.gis.form_drafts.writing(),
         "the edit does not wait for the disk"
     );
     let second = edit(&mut app);
