@@ -7,7 +7,6 @@
 //! window that answers here can be played; another says so.
 
 use crate::app::{App, Dialog, Message};
-use crate::gis;
 
 /// A control of the open window, by its words.
 #[derive(Clone, Copy, Debug)]
@@ -53,45 +52,7 @@ impl App {
             return Some(title);
         }
         self.dialog.map(|d| match d {
-            Dialog::Gis(gis::GisDialogKind::AttributeValues) => {
-                crate::attribute_values::VALUES_TITLE.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::LayerMerge) => {
-                crate::layer_merge::MERGE_TITLE.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::DataProfile) => {
-                crate::data_profile::PROFILE_TITLE.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::SourceStatus) => {
-                crate::source_status::STATUS_TITLE.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::LayerFields) => {
-                crate::layer_fields::FIELDS_TITLE.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::TopologyRules) => {
-                crate::topology::rules::RULES_TITLE.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::AddressData) => crate::address::data::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::AddressProviders) => {
-                crate::address::providers::TITLE.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::TimeLayer) => crate::temporal::layer::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::Sensors) => crate::temporal::sensors::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::LayerFilter) => crate::layer_filters::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::FieldsWrite) => {
-                crate::features::write::TITLE_CALC.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::LayerInfo) => crate::layer_info::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::DatasetInfo) => crate::dataset_window::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::Labelling) => crate::labelling::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::Scenario) => self.scenario_title(),
-            Dialog::Gis(gis::GisDialogKind::Forms) => crate::forms::designer::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::FormEntry) => crate::forms::entry::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::Relations) => crate::forms::relations::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::Joins) => crate::joins_window::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::EventLinks) => {
-                crate::event_links_window::TITLE.to_owned()
-            }
+            Dialog::Gis(kind) => self.gis_dialog_title(kind),
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains) => {
                 crate::terrain_window::TITLE.to_owned()
             }
@@ -107,34 +68,12 @@ impl App {
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SurfaceAnalysis) => {
                 crate::surface_analysis_window::TITLE.to_owned()
             }
-            Dialog::Gis(gis::GisDialogKind::TableStyles) => {
-                crate::forms::table_styles::TITLE.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::Subtypes) => crate::forms::subtypes::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::Contingents) => {
-                crate::forms::contingents::TITLE.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::LayerRules) => {
-                crate::forms::layer_rules::TITLE.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::LayerIndexes) => {
-                crate::forms::layer_indexes::TITLE.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::Domains) => crate::forms::domains::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::FormAudit) => crate::forms::audit::TITLE.to_owned(),
-            Dialog::Gis(gis::GisDialogKind::FeaturesCode) => {
-                crate::features_window::TITLE.to_owned()
-            }
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade) => {
                 crate::grade_window::TITLE.to_owned()
             }
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::ProjectGraph) => {
                 crate::project_graph_window::TITLE.to_owned()
             }
-            Dialog::Gis(gis::GisDialogKind::FeaturesReconcile) => {
-                crate::features_reconcile_window::TITLE.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::Impact) => crate::impact_window::TITLE.to_owned(),
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SheetContours) => {
                 crate::sheet_contours_window::TITLE.to_owned()
             }
@@ -143,9 +82,6 @@ impl App {
             }
             Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Stockpile) => {
                 crate::stockpile_window::TITLE.to_owned()
-            }
-            Dialog::Gis(gis::GisDialogKind::DataCompare) => {
-                crate::data_compare::COMPARE_TITLE.to_owned()
             }
             // A module's window: its title is the module's (docs/adr/9199 §3.3).
             Dialog::Module(d) => match crate::module_parts::parts(d.module) {
@@ -165,46 +101,7 @@ impl App {
             return Ok(Some(moved));
         }
         match self.dialog {
-            Some(Dialog::Gis(gis::GisDialogKind::AttributeValues)) => {
-                self.attribute_values_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::LayerMerge)) => self.layer_merge_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::LayerTranslate)) => {
-                self.layer_translate_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::DataProfile)) => {
-                self.data_profile_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::SourceStatus)) => {
-                self.source_status_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::LayerFields)) => {
-                self.layer_fields_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::TopologyRules)) => {
-                self.topology_rules_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::AddressData)) => {
-                self.address_data_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::AddressProviders)) => {
-                self.address_providers_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::TimeLayer)) => self.time_layer_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::LayerFilter)) => {
-                self.layer_filter_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::LayerInfo)) => self.layer_info_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::DatasetInfo)) => {
-                self.dataset_info_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::Labelling)) => self.labelling_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::Scenario)) => self.scenario_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::Forms)) => self.forms_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::FormEntry)) => self.form_entry_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::Relations)) => self.relations_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::Joins)) => self.joins_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::EventLinks)) => self.event_links_control(control),
+            Some(Dialog::Gis(kind)) => self.gis_dialog_control(kind, control),
             Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Terrains)) => {
                 self.terrain_control(control)
             }
@@ -220,31 +117,12 @@ impl App {
             Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SurfaceAnalysis)) => {
                 self.surface_analysis_control(control)
             }
-            Some(Dialog::Gis(gis::GisDialogKind::TableStyles)) => {
-                self.table_styles_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::Subtypes)) => self.subtypes_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::Contingents)) => self.contingents_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::LayerRules)) => self.layer_rules_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::LayerIndexes)) => {
-                self.layer_indexes_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::Domains)) => self.domains_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::FormAudit)) => self.form_audit_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::FeaturesCode)) => {
-                self.features_code_control(control)
-            }
             Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Grade)) => {
                 self.grade_control(control)
             }
             Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::ProjectGraph)) => {
                 self.project_graph_control(control)
             }
-            Some(Dialog::Gis(gis::GisDialogKind::FeaturesReconcile)) => {
-                self.features_reconcile_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::Impact)) => self.impact_control(control),
-            Some(Dialog::Gis(gis::GisDialogKind::Reproject)) => self.reproject_control(control),
             Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::SheetContours)) => {
                 self.sheet_contours_control(control)
             }
@@ -253,9 +131,6 @@ impl App {
             }
             Some(Dialog::TerrainWork(crate::terrain_work::TerrainDialogKind::Stockpile)) => {
                 self.stockpile_control(control)
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::DataCompare)) => {
-                self.data_compare_control(control)
             }
             Some(Dialog::Own(w)) => w.0.control(self, control),
             Some(Dialog::Module(d)) => match crate::module_parts::parts(d.module) {

@@ -37,6 +37,7 @@ pub(crate) mod features_reconcile_fill;
 pub(crate) mod features_reconcile_window;
 pub(crate) mod features_window;
 pub(crate) mod forms;
+pub(crate) mod gis_windows;
 // Each discipline's part of the shell: its windows' state, messages and windows (docs/adr/8054 §6).
 #[path = "state.rs"]
 pub mod gis;

@@ -119,7 +119,6 @@ mod live_run;
 #[cfg(test)]
 mod live_forms;
 
-use crate::gis;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -1040,46 +1039,7 @@ impl App {
                 self.cloud.catalog = None;
             }
             Some(Dialog::Unsaved(then)) => self.unsaved_declined(then),
-            // The answer that changes nothing (revisions.rs `cancel`).
-            Some(Dialog::Gis(gis::GisDialogKind::Processing)) => {
-                self.gis.processing.dialog = None;
-                self.gis.processing.batch = None;
-            }
-            // A question or a rename closes first; picking for Katman stili goes back to it.
-            // Changes are asked about first; the window under it comes back (style/designer/).
-            // A menu, a carried tool and a question go first; changes are asked about (processing/designer/).
-            Some(Dialog::Gis(gis::GisDialogKind::ModelDesigner)) => {
-                self.dialog = Some(Dialog::Gis(gis::GisDialogKind::ModelDesigner));
-                self.designer_close();
-            }
-            // A window over it, a question, then unsaved changes are asked about (style/svgedit/).
-            // Blok ekle's point is dropped; the tool waits for the next.
-            Some(Dialog::Gis(gis::GisDialogKind::AttributeValues)) => {
-                self.attribute_values_closed()
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::LayerMerge)) => self.gis.layer_merge = None,
-            Some(Dialog::Gis(gis::GisDialogKind::TimeLayer)) => self.gis.time.layer = None,
-            Some(Dialog::Gis(gis::GisDialogKind::Sensors)) => self.gis.time.sensors = None,
-            Some(Dialog::Gis(gis::GisDialogKind::LayerFilter)) => self.gis.layer_filter = None,
-            Some(Dialog::Gis(gis::GisDialogKind::FieldsWrite)) => self.gis.features.write = None,
-            Some(Dialog::Gis(gis::GisDialogKind::LayerInfo)) => self.gis.layer_info = None,
-            Some(Dialog::Gis(gis::GisDialogKind::DatasetInfo)) => self.gis.dataset_info = None,
-            Some(Dialog::Gis(gis::GisDialogKind::Labelling)) => self.gis.labelling = None,
-            Some(Dialog::Gis(gis::GisDialogKind::Scenario)) => self.gis.time.scenario = None,
-            // The value list's window first, then Alanlar.
-            Some(Dialog::Gis(gis::GisDialogKind::LayerFields))
-                if self
-                    .gis
-                    .layer_fields
-                    .as_ref()
-                    .is_some_and(crate::layer_fields::Window::listing) =>
-            {
-                let _ = self.layer_fields_event(crate::layer_fields::Event::ListCancel);
-                self.dialog = Some(Dialog::Gis(gis::GisDialogKind::LayerFields));
-            }
-            Some(Dialog::Gis(gis::GisDialogKind::LayerFields)) => self.gis.layer_fields = None,
-            Some(Dialog::Gis(gis::GisDialogKind::TopologyRules)) => self.gis.topology_rules = None,
-            Some(Dialog::Gis(gis::GisDialogKind::DataCompare)) => self.gis.data_compare = None,
+            Some(Dialog::Gis(kind)) => self.gis_dialog_closed(kind),
             // A module's window keeps what it opened apart from the dialog (Kayıtlı ölçüleri denetle, cogo.rs).
             Some(Dialog::Module(d)) => {
                 if let Some(parts) = crate::module_parts::parts(d.module) {
@@ -1091,12 +1051,6 @@ impl App {
             Some(Dialog::TemplateWork(
                 crate::template_work::TemplateDialogKind::TemplateEditor,
             )) => self.template_work.template_editor = None,
-            Some(Dialog::Gis(gis::GisDialogKind::PointBatch)) => self.gis.points.close_batch(),
-            // Formla düzenle: its Vazgeç, which asks first when something was typed (docs/adr/0443 §6).
-            Some(Dialog::Gis(gis::GisDialogKind::FormEntry)) => {
-                self.dialog = Some(Dialog::Gis(gis::GisDialogKind::FormEntry));
-                let _ = self.form_entry_event(crate::forms::entry::Event::Cancel);
-            }
             _ => {}
         }
     }

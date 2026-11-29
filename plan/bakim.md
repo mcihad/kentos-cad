@@ -421,6 +421,10 @@ düzenlenir.
     bölmesi) `closing`'de; Yeni proje'nin tür sorusunun başlığı ve iz yanıtı satırın `titled`/`answered`'ında. Altına
     dönülen pencere ve seçimden dönülen aktarım penceresi pencerenin kendisiyle karşılaştırılır. Hepsi bir arada
     programın sınaması pencereyi adıyla sorar. Arayüzde 81 pencere var.
+  - [x] CBS katmanının 55 penceresi zaten kendi katmanında gruplu (`App.gis`, `Dialog::Gis`). Kabuğun onlar için
+    tuttuğu pencere başına kollar (izlerin başlığında 32, iz yanıtında 32, `close_dialog`'da 18) CBS katmanının
+    kendi işlevlerine taşındı (`gis/gis_windows.rs`: `gis_dialog_title`, `gis_dialog_control`, `gis_dialog_closed`);
+    kabuk `Dialog::Gis` için birer kol tutar. Kabuk → CBS bağı 40 → 38 dosya.
   - Durum (29 Kasım 2026): özellik pencerelerinin 81'i arayüzde; `Dialog` 88 → 8, `Message` 188 → 160 kol. Yeni
     pencere merkezî dosyalara yazılmıyor (C2'nin şikâyeti kapandı).
   - [ ] Kalan 8 kol (biri arayüzün kendisi, `Own`): bulutun kataloğu, masaüstünün portal dosyaları penceresi,
