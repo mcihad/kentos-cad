@@ -290,9 +290,9 @@ düzenlenir.
     üreteçten; önce kırmızıydı.
   - Yapılan (§10.3): `road.project.rebuild`, nesnesi kilitli katmanda olan çizimi yeniden üretmez (`edited` ile de).
     Ortak durumu üreteçten; önce kırmızıydı.
-  - Kalan: stil pencereleri (yönetici, tasarımcı, SVG düzenleyicisi, şablonlar; 20 çağrı) projenin kitaplığını
-    `Styles::changed` → `doc.set_styles` ile bütün olarak yazar. `cad.library.edit` öğe öğe çalışır ve dokuz
-    işleminde kategori yoktur: geçiş komuta kategori işlemleri eklemeyi ister (§9.2 zinciri), Aşama 2'den sonra.
+  - [x] Stil pencereleri (§10.4, 29 Kasım 2026): `cad.library.edit`'e `replace` (projenin kitaplığı bütün olarak, öğe ve
+    kategori kurallarıyla, kullanılan öğe çıkarılmaz); `Styles::changed` projenin bölümünü onunla yazar (36 yer). Ortak
+    durumlar 45; katalog ve Python SDK yeniden üretildi.
   - Kalan: dört aracın ve imar takımının kendi komutu (Aşama 2'den sonra).
   - Stil tablolarını yazan pencereler (`style_tables::save_*`) kilide kendi bakıyor ve `cad.styles.edit` ile aynı
     kodu kullanıyor; plan ölçüleri aracı da kilide bakıyor. Onlar bulgu değil.

@@ -4428,6 +4428,7 @@ class LibraryOperation(_StrEnum):
     - ``import``: A `.kstil` file's text (`kstil`) taken in; an id the library has kept, replaced (`conflict: replace`).
     - ``export``: The items `ids` (absent: every one) with what they draw with, as a `.kstil` file's text; nothing is written.
     - ``assign``: The symbol `id` given to objects (`uids`) or a layer (`layer`, its single symbol): one undo step.
+    - ``replace``: The project's library as a whole: `items` and `categories` in place of what it holds, each item by the file's
     """
     CREATE = "create"
     UPDATE = "update"
@@ -4438,9 +4439,10 @@ class LibraryOperation(_StrEnum):
     IMPORT = "import"
     EXPORT = "export"
     ASSIGN = "assign"
+    REPLACE = "replace"
 
 
-LibraryOperationName = Literal["create", "update", "duplicate", "rename", "move", "remove", "import", "export", "assign"]
+LibraryOperationName = Literal["create", "update", "duplicate", "rename", "move", "remove", "import", "export", "assign", "replace"]
 """The names of :class:`LibraryOperation`, for a plain string."""
 
 
@@ -61279,18 +61281,20 @@ class LevelsAssigned(_Model):
 class LibraryEdit(_Model):
     """Input of `cad.library.edit` v1.
 
-    Refusals (`CommandError.code`), in this order: `no_item` (create without `item`), `no_id` (an operation that
+    Refusals (`CommandError.code`), in this order: `no_item` (create without `item`, replace without `items`), `no_id` (an operation that
     names an item without `id`), `no_kstil` (import without `kstil`), `no_targets` (assign without `uids` or
     `layer`), `invalid_library_item` (an item the file's rules refuse: kind, name, path, a symbol's layers, a
-    drawing's format), `invalid_kstil` (a file that does not read, with its issues), `invalid_revision`,
-    `revision_conflict`, `library_item_exists` (create's id, duplicate's `newId`), `library_item_not_found`,
-    `library_item_in_use` (remove), `not_a_symbol` (assign of a drawing or a template), then assign's
+    drawing's format; replace's categories), `invalid_kstil` (a file that does not read, with its issues), `invalid_revision`,
+    `revision_conflict`, `library_item_exists` (create's id, duplicate's `newId`, an id twice in replace's `items`), `library_item_not_found`,
+    `library_item_in_use` (remove; an item replace takes away), `not_a_symbol` (assign of a drawing or a template), then assign's
     `cad.entities.set` and `cad.layers.renderer` refusals.
     Attributes:
+        categories: `replace`: the project's categories (`path`, optional `order` and `description`); absent: none.
         expected_revision: The document revision the input was prepared against, as decimal text.
         id: The item named.
         ids: `export`: the items (absent: every one of the project's).
         item: `create`: the item as the library keeps it (`id`, `kind`, `name`, `path`, the kind's fields).
+        items: `replace`: every item of the project's library, in order.
         kstil: `import`: a `.kstil` file's text.
         layer: `assign`: the layer whose single symbol it becomes.
         name: `rename`, `duplicate`: the name.
@@ -61300,11 +61304,13 @@ class LibraryEdit(_Model):
         uids: `assign`: the objects, by persistent id.
     """
     operation: LibraryOperation | LibraryOperationName
+    categories: list[Any] | None | Unset = UNSET
     conflict: LibraryConflict | LibraryConflictName = LibraryConflict.SKIP
     expected_revision: str | None | Unset = UNSET
     id: str | None | Unset = UNSET
     ids: list[str] | None | Unset = UNSET
     item: Any | Unset = UNSET
+    items: list[Any] | None | Unset = UNSET
     kstil: str | None | Unset = UNSET
     layer: str | None | Unset = UNSET
     name: str | None | Unset = UNSET
@@ -61316,6 +61322,8 @@ class LibraryEdit(_Model):
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["operation"] = _enum_out(self.operation)
+        if self.categories is not UNSET:
+            out["categories"] = None if self.categories is None else list(self.categories)
         out["conflict"] = _enum_out(self.conflict)
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
@@ -61325,6 +61333,8 @@ class LibraryEdit(_Model):
             out["ids"] = None if self.ids is None else list(self.ids)
         if self.item is not UNSET:
             out["item"] = self.item
+        if self.items is not UNSET:
+            out["items"] = None if self.items is None else list(self.items)
         if self.kstil is not UNSET:
             out["kstil"] = self.kstil
         if self.layer is not UNSET:
@@ -61345,11 +61355,13 @@ class LibraryEdit(_Model):
     def from_json(cls, data: Mapping[str, Any]) -> LibraryEdit:
         return cls(
             operation=_enum_in(LibraryOperation, data["operation"]),
+            categories=UNSET if "categories" not in data else None if data["categories"] is None else list(data["categories"]),
             conflict=_enum_in(LibraryConflict, data["conflict"]) if "conflict" in data else LibraryConflict.SKIP,
             expected_revision=data.get("expectedRevision", UNSET),
             id=data.get("id", UNSET),
             ids=UNSET if "ids" not in data else None if data["ids"] is None else list(data["ids"]),
             item=data.get("item", UNSET),
+            items=UNSET if "items" not in data else None if data["items"] is None else list(data["items"]),
             kstil=data.get("kstil", UNSET),
             layer=data.get("layer", UNSET),
             name=data.get("name", UNSET),

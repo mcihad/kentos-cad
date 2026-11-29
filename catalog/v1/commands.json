@@ -84886,8 +84886,16 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.library.edit` v1.\n\nRefusals (`CommandError.code`), in this order: `no_item` (create without `item`), `no_id` (an operation that\nnames an item without `id`), `no_kstil` (import without `kstil`), `no_targets` (assign without `uids` or\n`layer`), `invalid_library_item` (an item the file's rules refuse: kind, name, path, a symbol's layers, a\ndrawing's format), `invalid_kstil` (a file that does not read, with its issues), `invalid_revision`,\n`revision_conflict`, `library_item_exists` (create's id, duplicate's `newId`), `library_item_not_found`,\n`library_item_in_use` (remove), `not_a_symbol` (assign of a drawing or a template), then assign's\n`cad.entities.set` and `cad.layers.renderer` refusals.",
+        "description": "Input of `cad.library.edit` v1.\n\nRefusals (`CommandError.code`), in this order: `no_item` (create without `item`, replace without `items`), `no_id` (an operation that\nnames an item without `id`), `no_kstil` (import without `kstil`), `no_targets` (assign without `uids` or\n`layer`), `invalid_library_item` (an item the file's rules refuse: kind, name, path, a symbol's layers, a\ndrawing's format; replace's categories), `invalid_kstil` (a file that does not read, with its issues), `invalid_revision`,\n`revision_conflict`, `library_item_exists` (create's id, duplicate's `newId`, an id twice in replace's `items`), `library_item_not_found`,\n`library_item_in_use` (remove; an item replace takes away), `not_a_symbol` (assign of a drawing or a template), then assign's\n`cad.entities.set` and `cad.layers.renderer` refusals.",
         "properties": {
+          "categories": {
+            "description": "`replace`: the project's categories (`path`, optional `order` and `description`); absent: none.",
+            "items": true,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "conflict": {
             "$ref": "#/$defs/LibraryConflict",
             "default": "skip"
@@ -84919,6 +84927,14 @@
           },
           "item": {
             "description": "`create`: the item as the library keeps it (`id`, `kind`, `name`, `path`, the kind's fields)."
+          },
+          "items": {
+            "description": "`replace`: every item of the project's library, in order.",
+            "items": true,
+            "type": [
+              "array",
+              "null"
+            ]
           },
           "kstil": {
             "description": "`import`: a `.kstil` file's text.",
@@ -170563,6 +170579,11 @@
         {
           "const": "assign",
           "description": "The symbol `id` given to objects (`uids`) or a layer (`layer`, its single symbol): one undo step.",
+          "type": "string"
+        },
+        {
+          "const": "replace",
+          "description": "The project's library as a whole: `items` and `categories` in place of what it holds, each item by the file's\nrules; an item that objects, layers or the new items still use is not taken away. What a style window writes\nafter its edits (plan/bakim.md BK-19).",
           "type": "string"
         }
       ]

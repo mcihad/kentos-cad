@@ -588,6 +588,28 @@ katman kilitlenir, `edited` ile istenir; ret, hiçbir şey yazılmaz). Düzeltme
 çalıştırıcısı ve Python kanalı geçiyor. Üretecin yazdığı `road.project.query.json` son basamaklarda eskimiş çıktı
 (bu işten önce de; üreteç ortamının farkı): dokunulmadı.
 
+
+#### 10.4 Stil pencereleri projenin kitaplığını komutla yazar
+
+**Bulgu.** Stil yöneticisi, sembol tasarımcısı, SVG düzenleyicisi, şablonlar ve katman temizliği projenin kitaplığını
+`Styles::changed` üzerinden `doc.set_styles` ile, komutun denetimlerinden geçmeden bütün olarak yazıyordu (36 yer).
+Python ve ajanın yazdığı `cad.library.edit` öğe öğe çalışır ve kategori işlemi yoktur; pencereler kategori oluşturur ve
+yeniden adlandırır.
+
+**Düzeltme.** `cad.library.edit`'e `replace` işlemi: projenin kitaplığı bütün olarak (`items`, `categories`). Her öğe
+dosyanın kurallarıyla (`invalid_library_item`), kategoriler dosyanın kategori kurallarıyla denetlenir; aynı kimlik iki kez
+olamaz (`library_item_exists`); nesnelerin, katmanların ya da yeni öğelerin kullandığı bir öğe çıkarılamaz
+(`library_item_in_use`, `remove` gibi). Çıktı eklenen, değişen ve çıkan kimlikleri söyler. `Styles::changed` projenin
+bölümünü bu işlemle yazar: yazma kayıtta komutun adıyla görünür; ret söylenir, bellekteki kitaplık çizimdekine döner.
+Kitaplık eskisi gibi geri alma adımı dışındadır (ADR 0092). Kitaplığım (kullanıcının dosyası) konağındır, komutun değil.
+
+**Sınama.** Ortak durumlar 33'ten 45'e: beş yazma (yeni öğe ve sıra, değişen öğe, çıkan öğe, yeni kategori, aynısı
+yazmaz) ve yedi ret (öğeler yok, kimlik iki kez, adsız öğe, kategori yolu, nesnenin, katmanın ve kalan sembolün
+çizimi çıkarılmaz); üreteç `library_command_cases.py` sözleşmenin kurallarından, KentOS kodu olmadan.
+
+**Modül ve kanal:** kitaplık bütün modüllerde ortaktır; Python (`kentos.cad.library.edit(operation="replace", …)`), MCP
+ve ajan aynı işlemi katalogdan alır; eklenti `run` ve `document.write` izniyle.
+
 ### 11. Yazılan dosya platformun matematik kitaplığına bağlı olmaz (IFC ve BCF)
 
 **Bulgu.** `ifc_revisions` sınaması (taşınan duvarın BCF'si saklanan dosyayla bayt bayt aynı mı) bu makinede

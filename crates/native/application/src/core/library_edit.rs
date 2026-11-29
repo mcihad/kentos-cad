@@ -117,14 +117,7 @@ fn uses(doc: &Document, lib: &StyleLibrary, id: &str) -> (usize, usize, usize) {
                     }))
         })
         .count();
-    let shape_uses = lib
-        .get(id)
-        .filter(|(item, _)| kentos_commands::shape_resource::is_resource(item.value()))
-        .and_then(|(item, _)| item.value()["file"].as_str())
-        .map_or(0, |file| {
-            kentos_commands::shape_resource::uses(&doc.settings().line_types, file)
-                + kentos_commands::shape_resource::font_uses(&doc.settings().text_styles, file)
-        });
+    let shape_uses = shape_uses(doc, lib, id);
     (
         objects,
         layers(doc.layers().nodes(), id),
@@ -132,10 +125,27 @@ fn uses(doc: &Document, lib: &StyleLibrary, id: &str) -> (usize, usize, usize) {
     )
 }
 
+/// How often the line types and text styles use `id` when it is a shape resource (`.shx`).
+fn shape_uses(doc: &Document, lib: &StyleLibrary, id: &str) -> usize {
+    lib.get(id)
+        .filter(|(item, _)| kentos_commands::shape_resource::is_resource(item.value()))
+        .and_then(|(item, _)| item.value()["file"].as_str())
+        .map_or(0, |file| {
+            kentos_commands::shape_resource::uses(&doc.settings().line_types, file)
+                + kentos_commands::shape_resource::font_uses(&doc.settings().text_styles, file)
+        })
+}
+
 /// The input's own checks, in the contract's order (before the revision).
 fn needs(input: &LibraryEdit) -> Result<(), Stop> {
     use LibraryOperation as Op;
     match input.operation {
+        Op::Replace if input.items.is_none() => Err(fail(
+            codes::NO_ITEM,
+            "Projenin kitaplığının bütün öğelerini verin (items); boş bir kitaplık için boş liste."
+                .into(),
+            "items",
+        )),
         Op::Create if input.item.is_none() => Err(fail(
             codes::NO_ITEM,
             "Eklenecek öğeyi verin (item): kimliği, türü, adı ve yolu ile.".into(),
@@ -297,6 +307,71 @@ fn edited(doc: &Document, input: &LibraryEdit) -> Result<(StyleLibrary, LibraryE
             lib.move_to(&id, input.path.as_deref().unwrap_or_default())
                 .map_err(|e| refused(e, "path"))?;
             out.replaced.push(id);
+        }
+        Op::Replace => {
+            let categories = input.categories.clone().unwrap_or_default();
+            let issues = kentos_style_library::file::validate_categories(Some(&Value::Array(
+                categories.clone(),
+            )));
+            if !issues.is_empty() {
+                return Err(fail(
+                    codes::INVALID_LIBRARY_ITEM,
+                    format!(
+                        "Kitaplığın kategorileri kurallara uymuyor: {}",
+                        said(&issues)
+                    ),
+                    "categories",
+                ));
+            }
+            let mut items = Vec::new();
+            let mut seen = std::collections::BTreeSet::new();
+            for (i, item) in input.items.iter().flatten().enumerate() {
+                let item = checked_item(item, &format!("items[{i}]"))?;
+                let id = item["id"].as_str().unwrap_or_default().to_owned();
+                if !seen.insert(id.clone()) {
+                    return Err(fail(
+                        codes::LIBRARY_ITEM_EXISTS,
+                        format!(
+                            "“{id}” kimliği öğelerde iki kez var; her öğenin kimliği tek olmalı."
+                        ),
+                        &format!("items[{i}].id"),
+                    ));
+                }
+                items.push(item);
+            }
+            let mut new = StyleLibrary::with_system(Vec::new(), Vec::new());
+            new.load(Source::Project, &items, &categories);
+            let before: Vec<(String, Value)> = lib
+                .items(Some(Source::Project))
+                .into_iter()
+                .map(|(item, _)| (item.id().to_owned(), item.value().clone()))
+                .collect();
+            for (id, _) in before.iter().filter(|(id, _)| !seen.contains(id)) {
+                // What objects and layers use, or what the new items draw with, stays.
+                let (objects, layers, _) = uses(doc, &lib, id);
+                let (_, _, items) = uses(doc, &new, id);
+                let shapes = shape_uses(doc, &lib, id);
+                if objects + layers + items + shapes > 0 {
+                    return Err(fail(
+                        codes::LIBRARY_ITEM_IN_USE,
+                        format!(
+                            "“{id}” öğesini {objects} nesne, {layers} katman ve kitaplığın {} öğesi kullanıyor; kitaplıktan çıkarılamaz.",
+                            items + shapes
+                        ),
+                        "items",
+                    ));
+                }
+                out.removed.push(id.clone());
+            }
+            for item in &items {
+                let id = item["id"].as_str().unwrap_or_default();
+                match before.iter().find(|(b, _)| b == id) {
+                    None => out.added.push(id.to_owned()),
+                    Some((_, old)) if old != item => out.replaced.push(id.to_owned()),
+                    Some(_) => {}
+                }
+            }
+            lib = new;
         }
         Op::Remove => {
             if !have(&lib, &id) {

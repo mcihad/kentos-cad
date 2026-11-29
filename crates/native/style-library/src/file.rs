@@ -807,7 +807,7 @@ pub fn validate_item(it: &Value, i: usize) -> Vec<String> {
 }
 
 /// Problems in a file's categories (absent is fine): paths of text, each with an optional order and description.
-fn validate_categories(list: Option<&Value>) -> Vec<String> {
+pub fn validate_categories(list: Option<&Value>) -> Vec<String> {
     let Some(list) = list else {
         return Vec::new();
     };

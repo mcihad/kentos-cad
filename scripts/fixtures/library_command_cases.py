@@ -140,6 +140,10 @@ def in_use(id_, objects, layers, items):
     return f"“{id_}” öğesini {objects} nesne, {layers} katman ve kitaplığın {items} öğesi kullanıyor; önce onlardan kaldırın."
 
 
+def kept_out(id_, objects, layers, items):
+    return f"“{id_}” öğesini {objects} nesne, {layers} katman ve kitaplığın {items} öğesi kullanıyor; kitaplıktan çıkarılamaz."
+
+
 def cases():
     yeni = {"kind": "symbol", "id": "p-yeni", "name": "Su", "path": ["Semboller"],
             "symbol": {"type": "fill", "layers": [{"id": "f", "type": "simpleFill", "color": "#0090FF"}]}}
@@ -224,6 +228,30 @@ def cases():
                  {"status": "conflict", "error": {"code": "revision_conflict", "message": CONFLICT, "path": "expectedRevision", "revision": "$current"}},
                  {"revision": "same", "library": listed(with_(ITEMS, "p-bos", name="Bir"))}),
         ]},
+        # replace: the project's library as a whole, what a style window writes after its edits (plan/bakim.md BK-19)
+        wrote("Hepsini yaz: yeni öğe ve yeni sıra", {"operation": "replace", "items": [AGAC, CIZIM, ALAN, BOS, yeni], "categories": CATEGORIES},
+              done(True, added=["p-yeni"]), [AGAC, CIZIM, ALAN, BOS, yeni]),
+        wrote("Hepsini yaz: değişen öğe", {"operation": "replace", "items": with_(ITEMS, "p-alan", name="Çimen"), "categories": CATEGORIES},
+              done(True, replaced=["p-alan"]), with_(ITEMS, "p-alan", name="Çimen")),
+        wrote("Hepsini yaz: kullanılmayan öğe çıkar", {"operation": "replace", "items": ITEMS[:3], "categories": CATEGORIES},
+              done(True, removed=["p-bos"]), ITEMS[:3]),
+        wrote("Hepsini yaz: yeni kategori", {"operation": "replace", "items": ITEMS, "categories": CATEGORIES + [{"path": ["Arşiv"], "order": 2}]},
+              done(True), ITEMS),
+        wrote("Hepsini yaz: aynısı yazmaz", {"operation": "replace", "items": ITEMS, "categories": CATEGORIES}, done(), ITEMS),
+        refused("Ret: hepsini yazmada öğeler yok", {"operation": "replace"}, "no_item",
+                "Projenin kitaplığının bütün öğelerini verin (items); boş bir kitaplık için boş liste.", "items"),
+        refused("Ret: hepsini yazmada kimlik iki kez", {"operation": "replace", "items": [BOS, {**BOS, "name": "İkinci"}]}, "library_item_exists",
+                "“p-bos” kimliği öğelerde iki kez var; her öğenin kimliği tek olmalı.", "items[1].id"),
+        refused("Ret: hepsini yazmada öğenin adı yok", {"operation": "replace", "items": [{"kind": "symbol", "id": "p-x", "path": [], "symbol": ALAN["symbol"]}]},
+                "invalid_library_item", "Kitaplık öğesi kurallara uymuyor: öğe 1: ad yok.", "items[0]"),
+        refused("Ret: hepsini yazmada kategori yolu metin değil", {"operation": "replace", "items": ITEMS, "categories": [{"path": "Semboller"}]},
+                "invalid_library_item", "Kitaplığın kategorileri kurallara uymuyor: kategori 1: yol metin listesi olmalı.", "categories"),
+        refused("Ret: hepsini yazma nesnenin sembolünü çıkarmaz", {"operation": "replace", "items": [CIZIM, AGAC, BOS]}, "library_item_in_use",
+                kept_out("p-alan", 1, 0, 0), "items"),
+        refused("Ret: hepsini yazma katmanın sembolünü çıkarmaz", {"operation": "replace", "items": [CIZIM, ALAN, BOS]}, "library_item_in_use",
+                kept_out("p-agac", 0, 1, 0), "items"),
+        refused("Ret: hepsini yazma kalan sembolün çizimini çıkarmaz", {"operation": "replace", "items": [AGAC, ALAN, BOS]}, "library_item_in_use",
+                kept_out("p-cizim", 0, 0, 1), "items"),
         refused("Ret: çizim sembol değil", {"operation": "assign", "id": "p-cizim", "uids": ["$uidOf:1"]}, "not_a_symbol",
                 "“Ağaç çizimi” bir sembol değil; nesnelere ve katmanlara yalnız sembol verilir.", "id"),
     ]

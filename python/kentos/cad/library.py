@@ -55,11 +55,13 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
         /,
         *,
         operation: LibraryOperation | LibraryOperationName,
+        categories: Sequence[Any] | None | Unset = UNSET,
         conflict: LibraryConflict | LibraryConflictName = LibraryConflict.SKIP,
         expected_revision: str | None | Unset = UNSET,
         id: str | None | Unset = UNSET,
         ids: Sequence[str] | None | Unset = UNSET,
         item: Any | Unset = UNSET,
+        items: Sequence[Any] | None | Unset = UNSET,
         kstil: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
@@ -88,11 +90,13 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
         Args:
             doc: The drawing it works on.
             operation:
+            categories: `replace`: the project's categories (`path`, optional `order` and `description`); absent: none.
             conflict:
             expected_revision: The document revision the input was prepared against, as decimal text.
             id: The item named.
             ids: `export`: the items (absent: every one of the project's).
             item: `create`: the item as the library keeps it (`id`, `kind`, `name`, `path`, the kind's fields).
+            items: `replace`: every item of the project's library, in order.
             kstil: `import`: a `.kstil` file's text.
             layer: `assign`: the layer whose single symbol it becomes.
             name: `rename`, `duplicate`: the name.
@@ -114,11 +118,13 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
         """
         return self.execute_input(doc, LibraryEdit(
             operation=operation,
+            categories=_opt(categories, lambda x: list(x)),
             conflict=conflict,
             expected_revision=expected_revision,
             id=id,
             ids=_opt(ids, lambda x: list(x)),
             item=item,
+            items=_opt(items, lambda x: list(x)),
             kstil=kstil,
             layer=layer,
             name=name,
@@ -134,11 +140,13 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
         /,
         *,
         operation: LibraryOperation | LibraryOperationName,
+        categories: Sequence[Any] | None | Unset = UNSET,
         conflict: LibraryConflict | LibraryConflictName = LibraryConflict.SKIP,
         expected_revision: str | None | Unset = UNSET,
         id: str | None | Unset = UNSET,
         ids: Sequence[str] | None | Unset = UNSET,
         item: Any | Unset = UNSET,
+        items: Sequence[Any] | None | Unset = UNSET,
         kstil: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
@@ -152,11 +160,13 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
         """
         return self.plan_input(doc, LibraryEdit(
             operation=operation,
+            categories=_opt(categories, lambda x: list(x)),
             conflict=conflict,
             expected_revision=expected_revision,
             id=id,
             ids=_opt(ids, lambda x: list(x)),
             item=item,
+            items=_opt(items, lambda x: list(x)),
             kstil=kstil,
             layer=layer,
             name=name,
@@ -172,11 +182,13 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
         /,
         *,
         operation: LibraryOperation | LibraryOperationName,
+        categories: Sequence[Any] | None | Unset = UNSET,
         conflict: LibraryConflict | LibraryConflictName = LibraryConflict.SKIP,
         expected_revision: str | None | Unset = UNSET,
         id: str | None | Unset = UNSET,
         ids: Sequence[str] | None | Unset = UNSET,
         item: Any | Unset = UNSET,
+        items: Sequence[Any] | None | Unset = UNSET,
         kstil: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
@@ -190,11 +202,13 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
         """
         return self.validate_input(doc, LibraryEdit(
             operation=operation,
+            categories=_opt(categories, lambda x: list(x)),
             conflict=conflict,
             expected_revision=expected_revision,
             id=id,
             ids=_opt(ids, lambda x: list(x)),
             item=item,
+            items=_opt(items, lambda x: list(x)),
             kstil=kstil,
             layer=layer,
             name=name,
@@ -210,11 +224,13 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
         /,
         *,
         operation: LibraryOperation | LibraryOperationName,
+        categories: Sequence[Any] | None | Unset = UNSET,
         conflict: LibraryConflict | LibraryConflictName = LibraryConflict.SKIP,
         expected_revision: str | None | Unset = UNSET,
         id: str | None | Unset = UNSET,
         ids: Sequence[str] | None | Unset = UNSET,
         item: Any | Unset = UNSET,
+        items: Sequence[Any] | None | Unset = UNSET,
         kstil: str | None | Unset = UNSET,
         layer: str | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
@@ -233,11 +249,13 @@ class _LibraryEdit(LocalCommand[LibraryEdit, LibraryEdited, LibraryEdited]):
         """
         return self.answer_input(doc, LibraryEdit(
             operation=operation,
+            categories=_opt(categories, lambda x: list(x)),
             conflict=conflict,
             expected_revision=expected_revision,
             id=id,
             ids=_opt(ids, lambda x: list(x)),
             item=item,
+            items=_opt(items, lambda x: list(x)),
             kstil=kstil,
             layer=layer,
             name=name,

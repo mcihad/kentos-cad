@@ -36,6 +36,10 @@ pub enum LibraryOperation {
     Export,
     /// The symbol `id` given to objects (`uids`) or a layer (`layer`, its single symbol): one undo step.
     Assign,
+    /// The project's library as a whole: `items` and `categories` in place of what it holds, each item by the file's
+    /// rules; an item that objects, layers or the new items still use is not taken away. What a style window writes
+    /// after its edits (plan/bakim.md BK-19).
+    Replace,
 }
 
 /// What an import does with an id the library has.
@@ -52,12 +56,12 @@ pub enum LibraryConflict {
 
 /// Input of `cad.library.edit` v1.
 ///
-/// Refusals (`CommandError.code`), in this order: `no_item` (create without `item`), `no_id` (an operation that
+/// Refusals (`CommandError.code`), in this order: `no_item` (create without `item`, replace without `items`), `no_id` (an operation that
 /// names an item without `id`), `no_kstil` (import without `kstil`), `no_targets` (assign without `uids` or
 /// `layer`), `invalid_library_item` (an item the file's rules refuse: kind, name, path, a symbol's layers, a
-/// drawing's format), `invalid_kstil` (a file that does not read, with its issues), `invalid_revision`,
-/// `revision_conflict`, `library_item_exists` (create's id, duplicate's `newId`), `library_item_not_found`,
-/// `library_item_in_use` (remove), `not_a_symbol` (assign of a drawing or a template), then assign's
+/// drawing's format; replace's categories), `invalid_kstil` (a file that does not read, with its issues), `invalid_revision`,
+/// `revision_conflict`, `library_item_exists` (create's id, duplicate's `newId`, an id twice in replace's `items`), `library_item_not_found`,
+/// `library_item_in_use` (remove; an item replace takes away), `not_a_symbol` (assign of a drawing or a template), then assign's
 /// `cad.entities.set` and `cad.layers.renderer` refusals.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
@@ -67,6 +71,12 @@ pub struct LibraryEdit {
     /// `create`: the item as the library keeps it (`id`, `kind`, `name`, `path`, the kind's fields).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub item: Option<serde_json::Value>,
+    /// `replace`: every item of the project's library, in order.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub items: Option<Vec<serde_json::Value>>,
+    /// `replace`: the project's categories (`path`, optional `order` and `description`); absent: none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub categories: Option<Vec<serde_json::Value>>,
     /// The item named.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub id: Option<String>,

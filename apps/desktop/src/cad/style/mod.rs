@@ -186,12 +186,44 @@ impl Styles {
                 let Some(doc) = doc else {
                     return Some("Açık çizim yok: projenin kitaplığı kaydedilemedi.".into());
                 };
+                // Through the command, as Python and the agent write it (plan/bakim.md BK-19): the items checked by
+                // the file's rules, an item still in use kept, the write recorded under the command's name.
                 let (items, categories) = self.library.dump(Source::Project);
-                let styles = ProjectStyles { items, categories };
-                doc.set_styles(styles.clone());
-                // The drawing now holds what the library holds: not read back.
+                let input = kentos_commands::LibraryEdit {
+                    operation: kentos_commands::LibraryOperation::Replace,
+                    item: None,
+                    items: Some(items),
+                    categories: Some(categories),
+                    id: None,
+                    patch: None,
+                    new_id: None,
+                    name: None,
+                    path: None,
+                    kstil: None,
+                    conflict: kentos_commands::LibraryConflict::Skip,
+                    ids: None,
+                    uids: None,
+                    layer: None,
+                    expected_revision: None,
+                };
+                let result = kentos_native_application::library_edit::execute(
+                    &mut kentos_native_application::ExecutionContext::new(doc),
+                    input,
+                );
+                let refused = match result {
+                    kentos_commands::CommandResult::Failed { error }
+                    | kentos_commands::CommandResult::Conflict { error }
+                    | kentos_commands::CommandResult::NeedsInput { error } => Some(error.message),
+                    _ => None,
+                };
+                // The library is what the drawing holds now: the edit, or what was there when it was refused.
+                let styles: ProjectStyles = doc.styles().clone();
+                if refused.is_some() {
+                    self.library
+                        .load(Source::Project, &styles.items, &styles.categories);
+                }
                 self.project = Some(styles);
-                None
+                refused.map(|why| format!("Projenin kitaplığına yazılamadı: {why}"))
             }
         }
     }
