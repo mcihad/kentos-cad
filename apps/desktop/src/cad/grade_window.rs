@@ -28,9 +28,13 @@ use kentos_native_application::{ExecutionContext, entities_grade};
 use kentos_ui::widget::{Dialog as Frame, Form, NumberInput, Segmented};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::grade_reference::By;
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[command_row!("tool.grade", |app, _id| app.open_grade())];
 
 pub const TITLE: &str = "Eğimle kot ver";
 const APPLY: &str = "Uygula";

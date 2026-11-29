@@ -25,9 +25,16 @@ use kentos_render_wgpu::Camera;
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::document::Document;
 use kentos_interaction::Level;
 use kentos_interaction::Selection;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Blok düzenleyici (block_editor.rs, docs/adr/0316 §1).
+    command_row!("block.edit", |app, _id| app.block_editor_from_selection()),
+];
 
 /// The window as the shell knows it (dialogs.rs).
 pub static BLOCK_REVIEW: crate::dialogs::Plain =

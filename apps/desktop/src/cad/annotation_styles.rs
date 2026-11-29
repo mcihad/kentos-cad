@@ -24,8 +24,19 @@ use kentos_ui::widget::{Choice, Confirm, Dialog as Frame_, Elided, Select, overl
 use kentos_ui::{label, style};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind as Line};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Yazı ve ölçü stilleri (docs/adr/0183 §5).
+    command_row!("style.textStyles", |app, _id| app
+        .open_annotation_styles(crate::annotation_styles::Kind::Text)),
+    command_row!("style.dimensionStyles", |app, _id| {
+        app.open_annotation_styles(crate::annotation_styles::Kind::Dimension)
+    }),
+];
 
 /// The windows' titles, which a trace names them by.
 pub const TEXT_TITLE: &str = "Yazı stilleri";

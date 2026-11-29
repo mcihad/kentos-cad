@@ -22,7 +22,15 @@ use kentos_ui::widget::Form;
 use kentos_ui::widget::segmented::Segmented;
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::road_dialog::{self, RoadDialog, col, num};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Tablo stilleri (docs/adr/1127 §4).
+    command_row!("style.tableStyles", |app, _id| app
+        .table_style_window_event(crate::table_style_window::Event::Open)),
+];
 
 /// The window as the shell knows it (dialogs.rs).
 pub static TABLE_STYLES: crate::dialogs::Plain = crate::dialogs::Plain::shown(

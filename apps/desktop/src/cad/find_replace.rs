@@ -23,9 +23,16 @@ use kentos_ui::widget::tree_view::{Check, check_box};
 use kentos_ui::widget::{Dialog as Frame, Elided, VirtualList};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Bul ve değiştir (find_replace.rs, docs/adr/0145 §6).
+    command_row!("text.findReplace", |app, _id| app.open_find_replace()),
+];
 
 /// The window's title, which a trace names it by.
 pub const FIND_TITLE: &str = "Bul ve değiştir";

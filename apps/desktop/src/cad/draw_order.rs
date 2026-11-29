@@ -19,6 +19,26 @@ pub(crate) const WORDS: [SelectKind; 4] = [
 ];
 
 use crate::app::App;
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Sırala (draw_order.rs, docs/adr/0260 §5).
+    command_row!("edit.bringToFront", |app, _id| app
+        .order_selection(kentos_commands::OrderTo::Front)),
+    command_row!("edit.sendToBack", |app, _id| app
+        .order_selection(kentos_commands::OrderTo::Back)),
+    command_row!("edit.textsToFront", |app, _id| app.order_kinds(
+        &crate::draw_order::WORDS,
+        kentos_commands::OrderTo::Front,
+        "Yazıları öne getir",
+    )),
+    command_row!("edit.hatchesToBack", |app, _id| app.order_kinds(
+        &[kentos_commands::SelectKind::Hatch],
+        kentos_commands::OrderTo::Back,
+        "Taramaları arkaya gönder",
+    )),
+];
 
 impl App {
     /// The selected objects to the front or the back of their layers.

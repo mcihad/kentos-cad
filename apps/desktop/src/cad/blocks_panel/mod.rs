@@ -10,8 +10,8 @@
 //! oluştur), place the chosen one and purge the unused ones. Every change goes through
 //! `cad.blocks.edit` in the words of `kentos_interaction::blocks`, the web's.
 
-mod arrays;
-mod find;
+pub(crate) mod arrays;
+pub(crate) mod find;
 mod replace;
 pub(crate) use find::TITLE as FIND_TITLE;
 pub(crate) use replace::{Event as ReplaceEvent, TITLE as REPLACE_TITLE};
@@ -34,7 +34,15 @@ use kentos_ui::widget::{ContextMenu, Menu, SearchBox, Tip, VirtualList, tip, tre
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message, Panel};
+use crate::command_rows::{CommandRow, command_row};
 use crate::keys::KeyPress;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // The blocks (blocks_panel.rs, docs/adr/0144).
+    command_row!("block.panel", |app, _id| app.show_blocks_panel()),
+    command_row!("block.purge", |app, _id| app.purge_blocks()),
+];
 
 /// The window as the shell knows it (dialogs.rs).
 pub static BLOCK_REPLACE: crate::dialogs::Plain =

@@ -12,10 +12,28 @@ use kentos_ui::widget::Dialog as Frame;
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
 use kentos_interaction::Level;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Değişikliğin etkisi for the active layer (style_impact.rs, docs/adr/0314 §4).
+    command_row!("layer.impact", |app, _id| {
+        if let Some(active) = app
+            .document
+            .as_ref()
+            .map(|d| d.model.layers().active().to_owned())
+        {
+            return app.style_impact_event(crate::style_impact::Event::Open(
+                kentos_commands::ImpactTarget::Layer,
+                active,
+            ));
+        }
+    }),
+];
 
 /// The window's title, which a trace names it by.
 pub const IMPACT_TITLE: &str = "Değişikliğin etkisi";

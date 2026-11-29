@@ -18,9 +18,16 @@ use kentos_ui::widget::{Dialog as Frame, NumberInput, Segmented};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message, Picker};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
 use kentos_interaction::Level;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    command_row!("xref.manager", |app, _id| app.open_xrefs()),
+    command_row!("xref.attach", |app, _id| app.start_xref_attach()),
+];
 
 /// The window as the shell knows it (dialogs.rs).
 pub static XREF_ATTACH: crate::dialogs::Plain =

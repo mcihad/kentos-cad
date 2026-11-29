@@ -13,7 +13,17 @@ use serde_json::{Value, json};
 
 use super::{KindFilter, Pick, PickTarget};
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::style::layer_style::{Event as LayerEvent, SetAt};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    command_row!("style.assign", |app, _id| app.pick_for_selection()),
+    command_row!("style.clearSymbol", |app, _id| {
+        let said = app.assign_symbol(None);
+        app.output(said);
+    }),
+];
 
 impl App {
     /// Gives (or takes away) the selected objects' own symbol in one undo step,

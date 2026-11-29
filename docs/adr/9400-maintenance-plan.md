@@ -378,6 +378,7 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     (adres) değil döndürdüğü işin (arama) dosyasına yazıldı; yoksa CBS katmanı CAD'e yeni bir bağ kurardı
     (`module_deps.py` yakaladı).
     - İlk öbek: CBS katmanının 46 kolu, 36 dosyaya.
+    - İkinci öbek: CAD katmanının 108 kolu, 58 dosyaya.
 - **BK-33, ilk adım (29 Kasım 2026): ertelenen işlerin tek kuyruğu.** Bir araç, güncelleme bitince yapılacak işi
   kabuktan ister (dosya penceresi açmak, iş parçacığında değer okumak, ağa soru sormak, komut çalıştırmak). Bunlar
   `App`'in altı ayrı alanındaydı (`text_file_wanted`, `image_file_wanted`, `raster_values_wanted`,

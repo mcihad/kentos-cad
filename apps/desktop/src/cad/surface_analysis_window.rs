@@ -55,6 +55,11 @@ use crate::traces::Control;
 use self::chart::Plan;
 pub use self::content::Tab;
 use self::content::{SUMMARY, content, legend};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("terrain.analysis", |app, _id| app.open_surface_analysis())];
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Yüzey analizi";

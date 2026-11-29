@@ -26,9 +26,14 @@ use kentos_ui::widget::{Dialog as Frame, Elided};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("layer.purge", |app, _id| app.open_layer_purge())];
 
 /// The window's title, which a trace names it by.
 pub const PURGE_TITLE: &str = "Kullanılmayanları temizle";

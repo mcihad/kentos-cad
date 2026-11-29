@@ -18,9 +18,14 @@ use kentos_ui::widget::Dialog as Frame;
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("arch.sheetSet", |app, _id| app.open_sheet_set())];
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Pafta seti";

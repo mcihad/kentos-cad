@@ -18,12 +18,12 @@
 //! `assign.rs` giving symbols to objects and slots, `files.rs` files and the
 //! clipboard, `view.rs` and `details.rs` how it looks.
 
-mod assign;
+pub(crate) mod assign;
 pub(crate) mod details;
 pub(crate) mod files;
 #[cfg(test)]
 mod tests;
-mod update;
+pub(crate) mod update;
 mod view;
 
 use std::cell::RefCell;

@@ -15,7 +15,66 @@ use kentos_native_application::{ExecutionContext, blocks_edit, file_import_block
 
 use crate::app::{App, Message};
 use crate::blocks_panel::Event;
+use crate::command_rows::{CommandRow, command_row};
 use kentos_interaction::Level;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Bloğu dosyaya yaz and Başka çizimden yeniden tanımla (blocks_files.rs, docs/adr/0316 §3).
+    command_row!("block.writeFile", |app, _id| {
+        if let Some(id) = app.block_at_hand() {
+            return app.blocks_write_file(id);
+        }
+    }),
+    command_row!("block.redefineFromFile", |app, _id| {
+        if let Some(id) = app.block_at_hand() {
+            return app.blocks_redefine_from(id);
+        }
+    }),
+    // KentOS's own blocks (blocks_files.rs, docs/adr/0318 §4).
+    command_row!("block.library", |app, _id| app.blocks_builtin()),
+    // Sabit bloğa çevir (docs/adr/0319 §4).
+    command_row!("block.freeze", |app, _id| app.blocks_freeze()),
+    command_row!("dimension.space", |app, _id| app.dimensions_edit(|uids| {
+        let mut uids = uids.into_iter();
+        let base = uids.next().unwrap_or_default();
+        kentos_commands::DimensionEdit::Space {
+            base,
+            uids: uids.collect(),
+            spacing: None,
+        }
+    })),
+    command_row!("dimension.break", |app, _id| {
+        let before = app.document.as_ref().map(|d| d.model.revision());
+        app.dimensions_edit(|uids| kentos_commands::DimensionEdit::Break {
+            uids,
+            objects: None,
+        });
+        // The breaks are where the crossings are now; they do not follow a crossing object that moves.
+        if app.document.as_ref().map(|d| d.model.revision()) != before {
+            app.say(
+                        kentos_interaction::Level::Info,
+                        "Ölçü çizgileri şu anki kesişimlerde kırıldı. Kesen nesne taşınırsa kırma onu izlemez: Kırmayı kaldır, sonra yeniden Kır.".to_owned(),
+                    );
+        }
+    }),
+    command_row!("dimension.unbreak", |app, _id| {
+        app.dimensions_edit(|uids| kentos_commands::DimensionEdit::Unbreak { uids })
+    }),
+    command_row!("block.sync", |app, _id| {
+        if let Some(id) = app.block_at_hand() {
+            app.blocks_sync(id, false);
+        }
+    }),
+    command_row!("block.card", |app, _id| {
+        if let Some(id) = app.block_at_hand() {
+            app.open_block_card(id);
+        }
+    }),
+    // Blokları dışa aktar and Blokları al (blocks_files.rs, docs/adr/0314 §3).
+    command_row!("block.export", |app, _id| app.blocks_export(None)),
+    command_row!("block.import", |app, _id| app.blocks_import()),
+];
 
 pub(crate) fn input(operation: BlockEditOperation) -> BlocksEdit {
     BlocksEdit {

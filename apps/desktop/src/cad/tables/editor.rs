@@ -38,9 +38,25 @@ use crate::traces::Control;
 
 /// A schedule's cells and its draft (UR-058), apart so this file keeps to its subject's size.
 mod schedule;
+use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 pub use schedule::schedule_cell;
 use schedule::schedule_planned;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[command_row!("table.edit", |app, _id| {
+    if let [slot] = app.selection.ids()
+        && matches!(
+            app.document.as_ref().and_then(|d| d.model.get(*slot)),
+            Some(kentos_commands::Entity::Table(_))
+        )
+    {
+        let slot = *slot;
+        return app.open_table_editor(slot);
+    } else {
+        app.output("Bir tablo seçin (ya da tabloya çift tıklayın).");
+    }
+})];
 
 /// The window's title, which a trace names it by.
 pub const EDITOR_TITLE: &str = "Tabloyu düzenle";

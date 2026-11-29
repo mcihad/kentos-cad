@@ -7,6 +7,21 @@ use kentos_commands::{AnnotationsScales, AnnotativeOperation, CommandResult};
 use kentos_native_application::{ExecutionContext, annotations_scales};
 
 use crate::app::App;
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Ölçekli açıklamalar (annotative.rs, docs/adr/0323 §4).
+    command_row!("annotation.make", |app, _id| {
+        app.annotative_selection(kentos_commands::AnnotativeOperation::Make)
+    }),
+    command_row!("annotation.unmake", |app, _id| {
+        app.annotative_selection(kentos_commands::AnnotativeOperation::Unmake)
+    }),
+    command_row!("annotation.reset", |app, _id| {
+        app.annotative_selection(kentos_commands::AnnotativeOperation::Reset)
+    }),
+];
 
 impl App {
     /// `operation` on the selection's annotations.

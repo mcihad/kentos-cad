@@ -423,6 +423,7 @@ düzenlenir.
     tek çağrı, 48'i gövde; çağrılan yöntemler 131 dosyada. Taşıma betikle (`scripts/dev/command_move.py`, taşıma
     süresince depoda): kol, çağırdığı yöntemin tanımlandığı dosyada `command_row!` olur.
     - [x] İlk öbek: CBS katmanının 46 kolu, 36 dosyaya.
+    - [x] İkinci öbek: CAD katmanının 108 kolu, 58 dosyaya.
   - [ ] `checked` ve `available`'daki 46 + 36 metin kolu satırın yanına (açık mı, işaretli mi).
 - [x] **BK-33** (C4) İleti sonrası kancalar açık bir listede; altı `*_wanted` alanı tek kuyruk.
   - [x] Tek kuyruk (`shell/asked.rs`, `App::asked`): aracın güncellemeden sonra yapılmasını istediği altı iş (metin

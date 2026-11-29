@@ -21,9 +21,17 @@ use serde_json::{Value, json};
 use std::collections::HashMap;
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // LandXML ver (road_exchange.rs, plan/road.md Y10.2).
+    // Çizgi tipleri (docs/adr/0313 §7).
+    command_row!("lineTypes.manage", |app, _id| app.open_line_types()),
+];
 
 /// The window's title, which a trace names it by.
 pub const LINE_TYPES_TITLE: &str = "Çizgi tipleri";

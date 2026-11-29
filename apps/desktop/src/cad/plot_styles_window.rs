@@ -24,8 +24,13 @@ use kentos_ui::widget::{Banner, Form, Switch};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::road_dialog::{self, RoadDialog, col, num};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("sheet.plotStyles", |app, _id| app.open_plot_styles())];
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Baskı stili tablosu";

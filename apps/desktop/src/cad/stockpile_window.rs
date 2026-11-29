@@ -14,9 +14,14 @@ use kentos_ui::label;
 use kentos_ui::widget::{Dialog as Frame, Form, NumberInput, Segmented};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::style::fields;
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("terrain.stockpile", |app, _id| app.open_stockpile())];
 
 pub const TITLE: &str = "Stok hacmi";
 const CLOSE: &str = "Kapat";

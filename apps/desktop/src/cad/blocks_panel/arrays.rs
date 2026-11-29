@@ -1,4 +1,5 @@
 //! Read-only array search in the dock, explicit review and cancellable metadata-only adoption.
+use crate::command_rows::{CommandRow, command_row};
 use crate::{
     app::{App, Message},
     exchange::words::{self, Kind},
@@ -29,6 +30,10 @@ use std::{
         atomic::{AtomicBool, AtomicU64, Ordering},
     },
 };
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("array.find", |app, _id| app.open_array_find())];
 
 pub(crate) const TITLE: &str = "Dizi örüntülerini bul";
 static NEXT: AtomicU64 = AtomicU64::new(1);

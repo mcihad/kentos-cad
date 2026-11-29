@@ -25,11 +25,21 @@ use kentos_ui::{label, style};
 use serde_json::{Map, Value, json};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::ribbon_panels::{DRAW_COLORS, LINE_TYPES};
 use crate::style::fields::{self as form_fields, labelled};
 use crate::style::manager::{KindFilter, Pick, PickTarget};
 use crate::style::thumbs::Look;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Şablon düzenleyici, new or from the selection (template_editor.rs, docs/adr/0176 §4).
+    command_row!("template.new", |app, _id| app
+        .open_template_editor(None, None)),
+    command_row!("template.fromSelection", |app, _id| app
+        .template_from_selection()),
+];
 
 /// The name field's id: the window gives it the keyboard as it opens.
 const NAME_FIELD: &str = "sablon-adi";

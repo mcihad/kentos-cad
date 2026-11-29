@@ -25,8 +25,15 @@ use kentos_ui::widget::{Dialog as Frame, Elided};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Parametreler and the constraints' marks (docs/adr/0338 §1).
+    command_row!("constraint.parameters", |app, _id| app.open_parameters()),
+];
 
 /// The window as the shell knows it (dialogs.rs).
 pub static PARAMETERS: crate::dialogs::Plain =

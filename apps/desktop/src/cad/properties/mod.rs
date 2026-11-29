@@ -821,4 +821,14 @@ fn map_work_section(doc: &Document, slot: Slot) -> Option<rows::Section> {
 mod panel;
 
 mod commit;
+use crate::command_rows::{CommandRow, command_row};
 use commit::*;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Yalıtımı kaldır (docs/adr/0177 §1): what Katmanı yalıt hid, shown again.
+    command_row!("view.isolateObjects", |app, _id| app
+        .object_isolation(false)),
+    command_row!("view.endObjectIsolation", |app, _id| app
+        .object_isolation(true)),
+];

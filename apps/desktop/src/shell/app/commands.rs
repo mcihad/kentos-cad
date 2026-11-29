@@ -92,17 +92,6 @@ impl App {
             // Eklentiler (docs/adr/8057 §3): the manager, and a package straight to its review.
             "extensions.manage" => self.open_extensions(),
             "extensions.install" => return Some(self.install_extension()),
-            // Yeni pafta and Şablondan pafta (docs/adr/0622 §3): the sheet mode's own, from the ribbon.
-            "sheet.new" => return Some(self.sheet_message(kentos_sheet_ui::Message::NewSheet)),
-            // Kat planı paftaları (docs/adr/0718): the sheet mode's own, from the drawing too.
-            "sheet.levels" => {
-                return Some(self.sheet_message(kentos_sheet_ui::Message::LevelSheets));
-            }
-            "sheet.fromTemplate" => {
-                return Some(self.sheet_message(kentos_sheet_ui::Message::Gallery(
-                    kentos_sheet_ui::gallery::GalleryMessage::Open,
-                )));
-            }
             // Koordinat oku: a tool that reads the clicked point into the log (docs/adr/0140).
             "crs.query" => return Some(self.start_tool(kentos_interaction::coordinate::ID)),
             "draft.ortho" => self.toggle_session("drafting.ortho", "Orto"),
@@ -161,14 +150,6 @@ impl App {
             "draft.grid" => self.toggle_session("drafting.grid", "Izgara"),
             // The styled drawing's view choices (style/, docs/adr/0090).
             "view.lineWeights" => self.toggle_session("graphics.lineWeights", "Çizgi kalınlığı"),
-            // Görünüm kipleri (docs/adr/0195).
-            "view.colorMode.color" | "view.colorMode.mono" | "view.colorMode.gray" => {
-                self.choose_color_mode(id);
-            }
-            // Yazıların boyu (docs/adr/0205 §5).
-            "view.annotationSize.legible"
-            | "view.annotationSize.true"
-            | "view.annotationSize.screen" => self.choose_annotation_size(id),
             "view.fills" => self.toggle_session("graphics.fills", "Dolgular ve taramalar"),
             "view.areaEdges" => self.toggle_session("graphics.areaEdges", "Alan sınırları"),
             // Labels are a CBS's (docs/adr/9316): every point labelled with its name, and its code.
@@ -182,42 +163,7 @@ impl App {
             "view.unplacedLabels" => {
                 self.toggle_session("graphics.unplacedLabels", "Yerleşmeyen etiketleri göster");
             }
-            "style.layerStyle" => self.open_layer_style(None),
-            // The style library (style/manager/, docs/adr/0092).
-            "style.manager" => return Some(self.open_style_manager(None, None)),
-            // Tablo (tables/, docs/adr/0184).
-            "table.insert" => self.open_table_insert(false),
-            "table.edit" => {
-                if let [slot] = self.selection.ids()
-                    && matches!(
-                        self.document.as_ref().and_then(|d| d.model.get(*slot)),
-                        Some(kentos_commands::Entity::Table(_))
-                    )
-                {
-                    let slot = *slot;
-                    return Some(self.open_table_editor(slot));
-                } else {
-                    self.output("Bir tablo seçin (ya da tabloya çift tıklayın).");
-                }
-            }
-            "table.update" => return Some(self.update_tables()),
-            "table.export" => return Some(self.export_selected_table()),
-            // Veri çıkarımı (docs/adr/1030 §8).
-            "sheet.details" => self.open_sheet_details(),
-            "sheet.plotStyles" => self.open_plot_styles(),
-            // Tablonun dosyası ve blok çizelgesi (docs/adr/0327 §4–§5).
-            "table.link" => return Some(self.link_table()),
-            "table.blockSchedule" => self.place_block_schedule(),
-            // Yazı ve ölçü stilleri (docs/adr/0183 §5).
-            "style.textStyles" => self.open_annotation_styles(crate::annotation_styles::Kind::Text),
-            // Tablo stilleri (docs/adr/1127 §4).
-            "style.tableStyles" => {
-                return Some(self.table_style_window_event(crate::table_style_window::Event::Open));
-            }
-            "arch.sheetSet" => self.open_sheet_set(),
             "arch.navigator" => return Some(self.show_navigator()),
-            "xref.manager" => self.open_xrefs(),
-            "xref.attach" => return Some(self.start_xref_attach()),
             // Üst kat, Alt kat (docs/adr/0720 §5).
             "view.levels.up" => self.step_level(true),
             "view.levels.down" => self.step_level(false),
@@ -229,43 +175,8 @@ impl App {
                     self.choose_level_view(view);
                 }
             }
-            // Revizyon listesi (docs/adr/0721 §4).
-            "arch.revisionList" => self.place_revision_list(),
-            // Emsal ve TAKS tablosu (docs/adr/8030).
-            "arch.zoningTable" => self.place_zoning_table(),
-            // Model kalite kontrol formu (EK-9, docs/adr/8047 §10).
-            "arch.qualityForm" => return Some(self.place_quality_form()),
-            // Otopark and Sığınak hesabı (docs/adr/8036).
-            "arch.parkingTable" => {
-                self.place_provision_table(kentos_commands::TableSource::Parking {})
-            }
             // Ruhsat takımı (docs/adr/8037): the particulars, the set and its publication.
             "arch.permitSet" => return Some(self.permit_set_open()),
-            "arch.shelterTable" => {
-                self.place_provision_table(kentos_commands::TableSource::Shelter {})
-            }
-            "style.dimensionStyles" => {
-                self.open_annotation_styles(crate::annotation_styles::Kind::Dimension)
-            }
-            // Şablonla çiz without a template: the Şablonlar panel, to choose one (templates_panel.rs).
-            "template.draw" | "template.panel" | "template.apply" => {
-                return Some(self.show_templates_panel());
-            }
-            // Şablon düzenleyici, new or from the selection (template_editor.rs, docs/adr/0176 §4).
-            "template.new" => return Some(self.open_template_editor(None, None)),
-            "template.fromSelection" => return Some(self.template_from_selection()),
-            "style.legend" => self.open_legend(),
-            "style.svgEditor" => self.open_svg_editor(crate::style::svgedit::Opening {
-                id: None,
-                path: None,
-                after: crate::style::svgedit::After::Nothing,
-            }),
-            "style.assign" => return Some(self.pick_for_selection()),
-            "style.clearSymbol" => {
-                let said = self.assign_symbol(None);
-                self.output(said);
-            }
-            "view.symbols.plot" | "view.symbols.screen" => self.choose_symbol_size(id),
             // Selecting (docs/adr/0029): the pointer selects while no command runs.
             "tool.select" => self.leave_tool(),
             // A data layer's rows chosen in its table go too (docs/adr/9170): Seçimi kaldır clears every selection.
@@ -276,12 +187,6 @@ impl App {
             "edit.selectAll" => self.select_all(),
             crate::scene_browse::COMMAND => return Some(self.toggle_scene_browse()),
             "edit.invertSelection" => self.invert_selection(),
-            // Seçim ekleri (docs/adr/0187, selection_commands.rs).
-            "edit.previousSelection" => self.previous_selection(),
-            "edit.cycleSelection" => self.cycle_selection(),
-            "edit.selectFilter" => self.toggle_select_filter(),
-            "edit.selectFilterAll" => self.select_all_kinds(true),
-            "edit.selectFilterNone" => self.select_all_kinds(false),
             id if id.starts_with("edit.selectFilter.") => {
                 self.toggle_select_kind(&id["edit.selectFilter.".len()..]);
             }
@@ -301,82 +206,20 @@ impl App {
                     self.open_chart(None, Some(k.kind), None);
                 }
             }
-            // Veride ara: the bottom panel's Arama tab, its box taking the keyboard (search/, docs/adr/0178).
-            "data.search" => return Some(self.open_data_search()),
-            "cad.inspect" => return Some(self.open_cad_inspection()),
-            "tool.grade" => return Some(self.open_grade()),
             "file.openReport" => self.show_open_report(),
-            "terrain.sheetContours" => return Some(self.open_sheet_contours()),
-            "terrain.stockpile" => return Some(self.open_stockpile()),
             "address.reverse" => {
                 return Some(self.start_tool(kentos_interaction::address_reverse::ID));
             }
-            "view.mapCrs" => self.map_crs_run(),
-            // Gevşeterek düzenle: the next write relaxes the constraints (docs/adr/0337 §1); again, it does not.
-            "constraint.relaxNext" => self.relax_next(),
-            // Parametreler and the constraints' marks (docs/adr/0338 §1).
-            "constraint.parameters" => self.open_parameters(),
             "constraint.show" => self.constraint_view.toggle(),
-            // The user coordinate system (ucs.rs, docs/adr/0261).
-            "ucs.world" => self.ucs_world(),
-            "ucs.previous" => self.ucs_previous(),
-            // Ölçekli açıklamalar (annotative.rs, docs/adr/0323 §4).
-            "annotation.make" => {
-                self.annotative_selection(kentos_commands::AnnotativeOperation::Make)
-            }
-            "annotation.unmake" => {
-                self.annotative_selection(kentos_commands::AnnotativeOperation::Unmake)
-            }
-            "annotation.reset" => {
-                self.annotative_selection(kentos_commands::AnnotativeOperation::Reset)
-            }
-            // Sırala (draw_order.rs, docs/adr/0260 §5).
-            "edit.bringToFront" => self.order_selection(kentos_commands::OrderTo::Front),
-            "edit.sendToBack" => self.order_selection(kentos_commands::OrderTo::Back),
-            "edit.textsToFront" => self.order_kinds(
-                &crate::draw_order::WORDS,
-                kentos_commands::OrderTo::Front,
-                "Yazıları öne getir",
-            ),
-            "edit.hatchesToBack" => self.order_kinds(
-                &[kentos_commands::SelectKind::Hatch],
-                kentos_commands::OrderTo::Back,
-                "Taramaları arkaya gönder",
-            ),
             crate::catalog::PYTHON_CONSOLE => self.toggle_python(),
             // The navigation commands keep the view they leave (navigation.rs, docs/adr/0141).
             "view.zoomIn" => self.navigating(Self::zoom_in),
             "view.zoomOut" => self.navigating(Self::zoom_out),
             "view.zoomExtents" => self.navigating(Self::zoom_extents),
-            // Görünümü böl (split_view.rs, docs/adr/0285 §3).
-            "view.split" => self.toggle_split(),
-            // Görünümleri bağla, Kaydırmalı karşılaştır (split_view.rs, docs/adr/0523).
-            "view.splitLink" => self.toggle_split_link(),
-            "view.splitAdd" => self.add_view(),
-            "view.swipe" => self.toggle_swipe(),
             "view.zoomSelection" => self.navigating(Self::zoom_selection),
-            // Katmana sığdır (docs/adr/9343): the layer chosen in Katmanlar, else the active one.
-            "view.zoomLayer" => {
-                if let Some(id) = self.zoom_layer_target() {
-                    self.navigating(|app| app.zoom_to_layer(&id));
-                }
-            }
             "commandline.focus" => return Some(operation::focus(COMMAND_INPUT)),
             "help.about" => self.dialog = Some(Dialog::About),
             "help.shortcuts" => return Some(self.open_shortcuts()),
-            // An edit, not an undo step (web: LayerStore.showAll).
-            "layer.showAll" => match &self.document {
-                Some(_) => self.show_all_layers(),
-                None => self.output("Açık çizim yok."),
-            },
-            // Katman durumları, Kullanılmayanları temizle and Katman listesi (docs/adr/0177 §4–§6).
-            "layer.states" => self.open_layer_states(),
-            "layer.stateSave" => {
-                self.quick_save_layer_state();
-            }
-            "layer.purge" => self.open_layer_purge(),
-            "layer.list" => self.open_layer_list(),
-            "text.fonts" => self.open_font_report(),
             // Alanlar and the text commands (text_tools.rs, docs/adr/0325 §4).
             id if self.text_tools_run(id) => {}
             // Çok kollu kılavuz (leader_tools.rs, docs/adr/0326 §5).
@@ -387,18 +230,6 @@ impl App {
             // Harita servisleri (services/, docs/adr/0208 §14).
             "basemap.remove" => self.remove_basemap(),
             "service.connections" => self.open_connections(None),
-            // Bağlı katmanlar (bound.rs, docs/adr/0503): the layer selected in the tree, else the active one.
-            "source.write" => return Some(self.bound_event(crate::bound::Event::Write(None))),
-            "source.writeTogether" => {
-                return Some(self.bound_event(crate::bound::Event::WriteTogether(None)));
-            }
-            "source.read" => return Some(self.bound_event(crate::bound::Event::Read(None))),
-            "source.reconcile" => {
-                return Some(self.bound_event(crate::bound::Event::Reconcile(None)));
-            }
-            "source.status" => return Some(self.bound_event(crate::bound::Event::Status)),
-            "source.unlink" => return Some(self.bound_event(crate::bound::Event::Unlink(None))),
-            "source.relink" => return Some(self.bound_event(crate::bound::Event::Relink(None))),
             "service.add" => self.open_service_window(None),
             "service.feed" => self.open_feed_window(),
             "service.info" => self.start_service_info(),
@@ -408,9 +239,6 @@ impl App {
             // Genel bakış and Büyüteç over the drawing (docs/adr/0181).
             "view.overview" => self.toggle_overview(),
             "view.magnifier" => self.toggle_magnifier(),
-            // Yalıtımı kaldır (docs/adr/0177 §1): what Katmanı yalıt hid, shown again.
-            "view.isolateObjects" => self.object_isolation(false),
-            "view.endObjectIsolation" => self.object_isolation(true),
             "layer.unisolate" => match &mut self.document {
                 Some(doc) => {
                     let (level, text) = kentos_interaction::layer_tools::unisolate(&mut doc.model);
@@ -418,35 +246,10 @@ impl App {
                 }
                 None => self.output("Açık çizim yok."),
             },
-            // Bütün katmanları çöz and Katmanları çevir (docs/adr/0311).
-            "layer.thawAll" => self.thaw_all_layers(),
-            // Standardı denetle and Standardı uygula: one window (docs/adr/0312 §7).
-            "standards.check" | "standards.apply" => self.open_drawing_standard(),
             "review.notes" => self.open_review_notes(),
-            // Arazi yüzeyleri and Yüzey oluştur (terrain_window.rs, plan/road.md Y2.4).
-            "terrain.surfaces" => self.open_terrains(),
-            "terrain.new" => self.new_terrain(),
-            // Güzergâh and Yeni aks (alignment_window.rs, plan/road.md Y3).
-            // Boykesit and Boykesit oluştur (profile_window.rs, plan/road.md Y4).
-            // Enkesit, Kesit takımı oluştur and Tip kesit oluştur (section_window.rs, plan/road.md Y5).
-            // Dever and Dever oluştur (superelevation_window.rs, plan/road.md Y6).
-            // Koridor, Koridor oluştur and Şevli plan (corridor_window.rs, plan/road.md Y7).
-            // Kübaj, Kübaj hesabı oluştur and Kübaj cetveli (volume_window.rs, plan/road.md Y8).
-            // Brükner and Brükner oluştur (haul_window.rs, plan/road.md Y9).
-            // Aplikasyon cetveli (stakeout_window.rs, plan/road.md Y10).
-            "platform.editor" => self.open_platforms(),
-            "terrain.cloud" => self.open_terrain_cloud(),
-            "drainage.editor" => self.open_drainage(),
-            "terrain.analysis" => self.open_surface_analysis(),
             "profile.propose" => self.open_propose(),
             "scene3d.view" => return Some(self.open_scene3d()),
             "ifc.view" => return Some(self.pick_ifc_model()),
-            // LandXML ver (road_exchange.rs, plan/road.md Y10.2).
-            // Çizgi tipleri (docs/adr/0313 §7).
-            "lineTypes.manage" => self.open_line_types(),
-            "hatchPatterns.manage" => self.open_hatch_patterns(),
-            // Edits, not undo steps (layering.rs).
-            "layer.new" => self.new_layer(),
             // A typed layer (layer_types.rs, docs/adr/0622 §5).
             id if crate::layer_types::NEW_TYPED.iter().any(|(c, _)| *c == id) => {
                 if let Some((_, g)) = crate::layer_types::NEW_TYPED.iter().find(|(c, _)| *c == id) {
@@ -462,86 +265,6 @@ impl App {
                     }
                 }
             }
-            "layer.newGroup" => self.new_group(),
-            // The blocks (blocks_panel.rs, docs/adr/0144).
-            "block.panel" => self.show_blocks_panel(),
-            "block.find" => self.open_block_find(),
-            "array.find" => self.open_array_find(),
-            "block.purge" => self.purge_blocks(),
-            // Blok düzenleyici (block_editor.rs, docs/adr/0316 §1).
-            "block.edit" => self.block_editor_from_selection(),
-            // Bloğu dosyaya yaz and Başka çizimden yeniden tanımla (blocks_files.rs, docs/adr/0316 §3).
-            "block.writeFile" => {
-                if let Some(id) = self.block_at_hand() {
-                    return Some(self.blocks_write_file(id));
-                }
-            }
-            "block.redefineFromFile" => {
-                if let Some(id) = self.block_at_hand() {
-                    return Some(self.blocks_redefine_from(id));
-                }
-            }
-            // Blok çizelgesi, Öznitelikleri eşitle and Blok kartı (docs/adr/0317).
-            "block.schedule" => self.open_block_schedule(None),
-            // KentOS's own blocks (blocks_files.rs, docs/adr/0318 §4).
-            "block.library" => self.blocks_builtin(),
-            // Sabit bloğa çevir (docs/adr/0319 §4).
-            "block.freeze" => self.blocks_freeze(),
-            "dimension.space" => self.dimensions_edit(|uids| {
-                let mut uids = uids.into_iter();
-                let base = uids.next().unwrap_or_default();
-                kentos_commands::DimensionEdit::Space {
-                    base,
-                    uids: uids.collect(),
-                    spacing: None,
-                }
-            }),
-            "dimension.break" => {
-                let before = self.document.as_ref().map(|d| d.model.revision());
-                self.dimensions_edit(|uids| kentos_commands::DimensionEdit::Break {
-                    uids,
-                    objects: None,
-                });
-                // The breaks are where the crossings are now; they do not follow a crossing object that moves.
-                if self.document.as_ref().map(|d| d.model.revision()) != before {
-                    self.say(
-                        kentos_interaction::Level::Info,
-                        "Ölçü çizgileri şu anki kesişimlerde kırıldı. Kesen nesne taşınırsa kırma onu izlemez: Kırmayı kaldır, sonra yeniden Kır.".to_owned(),
-                    );
-                }
-            }
-            "dimension.unbreak" => {
-                self.dimensions_edit(|uids| kentos_commands::DimensionEdit::Unbreak { uids })
-            }
-            "block.sync" => {
-                if let Some(id) = self.block_at_hand() {
-                    self.blocks_sync(id, false);
-                }
-            }
-            "block.card" => {
-                if let Some(id) = self.block_at_hand() {
-                    self.open_block_card(id);
-                }
-            }
-            // Blokları dışa aktar and Blokları al (blocks_files.rs, docs/adr/0314 §3).
-            "block.export" => return Some(self.blocks_export(None)),
-            // Değişikliğin etkisi for the active layer (style_impact.rs, docs/adr/0314 §4).
-            "layer.impact" => {
-                if let Some(active) = self
-                    .document
-                    .as_ref()
-                    .map(|d| d.model.layers().active().to_owned())
-                {
-                    return Some(self.style_impact_event(crate::style_impact::Event::Open(
-                        kentos_commands::ImpactTarget::Layer,
-                        active,
-                    )));
-                }
-            }
-            "block.import" => return Some(self.blocks_import()),
-            "block.attributes" => self.open_selected_block_attributes(),
-            // Bul ve değiştir (find_replace.rs, docs/adr/0145 §6).
-            "text.findReplace" => self.open_find_replace(),
             "edit.undo" => self.undo(),
             "edit.redo" => self.step_history(false),
             "tool.confirm" => return Some(self.confirm()),

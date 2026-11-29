@@ -15,7 +15,16 @@ use super::keys::KeyOutcome;
 use super::state::{After, Opening, Original, Question, SvgEditor};
 use super::{Change, Event, ev};
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::keys::KeyPress;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[command_row!("style.svgEditor", |app, _id| app
+    .open_svg_editor(crate::style::svgedit::Opening {
+        id: None,
+        path: None,
+        after: crate::style::svgedit::After::Nothing,
+    }))];
 
 /// How a library drawing is read (`readSvg` with its defaults: the symbol's colours kept).
 fn library_options() -> ImportOptions {

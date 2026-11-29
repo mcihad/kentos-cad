@@ -40,8 +40,32 @@ pub mod user_library;
 use std::path::Path;
 use std::sync::Arc;
 
+use crate::command_rows::{CommandRow, command_row};
 use kentos_commands::ProjectStyles;
 use kentos_native_style::library::{Source, StyleLibrary};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Görünüm kipleri (docs/adr/0195).
+    command_row!("view.colorMode.color", |app, id| {
+        app.choose_color_mode(id);
+    }),
+    command_row!("view.colorMode.mono", |app, id| {
+        app.choose_color_mode(id);
+    }),
+    command_row!("view.colorMode.gray", |app, id| {
+        app.choose_color_mode(id);
+    }),
+    // Yazıların boyu (docs/adr/0205 §5).
+    command_row!("view.annotationSize.legible", |app, id| app
+        .choose_annotation_size(id)),
+    command_row!("view.annotationSize.true", |app, id| app
+        .choose_annotation_size(id)),
+    command_row!("view.annotationSize.screen", |app, id| app
+        .choose_annotation_size(id)),
+    command_row!("view.symbols.plot", |app, id| app.choose_symbol_size(id)),
+    command_row!("view.symbols.screen", |app, id| app.choose_symbol_size(id)),
+];
 
 /// The style library and what drawing with it needs.
 pub struct Styles {

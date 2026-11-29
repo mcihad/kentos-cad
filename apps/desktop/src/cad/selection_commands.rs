@@ -11,7 +11,21 @@ use serde_json::Value;
 
 use crate::app::{App, Message};
 use crate::catalog::{Item, catalog};
+use crate::command_rows::{CommandRow, command_row};
 use crate::selecting::kind_title;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Seçim ekleri (docs/adr/0187, selection_commands.rs).
+    command_row!("edit.previousSelection", |app, _id| app
+        .previous_selection()),
+    command_row!("edit.cycleSelection", |app, _id| app.cycle_selection()),
+    command_row!("edit.selectFilter", |app, _id| app.toggle_select_filter()),
+    command_row!("edit.selectFilterAll", |app, _id| app
+        .select_all_kinds(true)),
+    command_row!("edit.selectFilterNone", |app, _id| app
+        .select_all_kinds(false)),
+];
 
 /// A kind's icon in the filter's menu and in Sıradakini seç's list: its
 /// drawing tool's (the web's `ENTITY_KIND_ICON`).

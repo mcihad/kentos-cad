@@ -46,7 +46,21 @@ pub(crate) const DOUBLE_CLICK: Duration = Duration::from_millis(400);
 // The colours of the layer's colour menu after the theme's two inks, the line
 // types and weights: the web's `DRAW_COLORS`, `LINE_TYPE_LABEL` and
 // `LINE_WEIGHTS`, kept once for the desktop (ribbon_panels.rs).
+use crate::command_rows::{CommandRow, command_row};
 use crate::ribbon_panels::{DRAW_COLORS as COLORS, LINE_TYPES, LINE_WEIGHTS, weight_text};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Katmana sığdır (docs/adr/9343): the layer chosen in Katmanlar, else the active one.
+    command_row!("view.zoomLayer", |app, _id| {
+        if let Some(id) = app.zoom_layer_target() {
+            app.navigating(|app| app.zoom_to_layer(&id));
+        }
+    }),
+    // Edits, not undo steps (layering.rs).
+    command_row!("layer.new", |app, _id| app.new_layer()),
+    command_row!("layer.newGroup", |app, _id| app.new_group()),
+];
 
 /// What the layer tree's rows and their menu ask (the web's LayersPanel).
 #[derive(Debug, Clone)]

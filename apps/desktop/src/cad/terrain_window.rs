@@ -36,8 +36,16 @@ use kentos_ui::widget::{Dialog as Frame, Elided};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words;
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Arazi yüzeyleri and Yüzey oluştur (terrain_window.rs, plan/road.md Y2.4).
+    command_row!("terrain.surfaces", |app, _id| app.open_terrains()),
+    command_row!("terrain.new", |app, _id| app.new_terrain()),
+];
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Arazi yüzeyleri";

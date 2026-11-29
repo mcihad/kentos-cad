@@ -15,6 +15,14 @@ use serde_json::{Map, Value, json};
 use super::files::import_said;
 use super::{DOUBLE_CLICK, Event, Field, Manager, PickTarget, SEARCH, find_node, node_key};
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // The style library (style/manager/, docs/adr/0092).
+    command_row!("style.manager", |app, _id| app
+        .open_style_manager(None, None)),
+];
 
 impl App {
     /// Opens Stil yöneticisi (`style.manager`), or in pick mode over Katman

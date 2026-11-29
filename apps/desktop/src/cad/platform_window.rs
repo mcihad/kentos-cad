@@ -36,8 +36,22 @@ use kentos_ui::widget::Dialog as Frame;
 use kentos_ui::widget::select::{Choice, Select};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words;
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Güzergâh and Yeni aks (alignment_window.rs, plan/road.md Y3).
+    // Boykesit and Boykesit oluştur (profile_window.rs, plan/road.md Y4).
+    // Enkesit, Kesit takımı oluştur and Tip kesit oluştur (section_window.rs, plan/road.md Y5).
+    // Dever and Dever oluştur (superelevation_window.rs, plan/road.md Y6).
+    // Koridor, Koridor oluştur and Şevli plan (corridor_window.rs, plan/road.md Y7).
+    // Kübaj, Kübaj hesabı oluştur and Kübaj cetveli (volume_window.rs, plan/road.md Y8).
+    // Brükner and Brükner oluştur (haul_window.rs, plan/road.md Y9).
+    // Aplikasyon cetveli (stakeout_window.rs, plan/road.md Y10).
+    command_row!("platform.editor", |app, _id| app.open_platforms()),
+];
 
 /// The window's title, which a trace names it by.
 pub const TITLE: &str = "Platform";

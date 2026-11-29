@@ -21,9 +21,17 @@ use kentos_ui::widget::{Dialog as Frame, Elided, VirtualList};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::dialogs::{DialogEvent, DialogWindow};
 use crate::exchange::words::{self, Kind};
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Standardı denetle and Standardı uygula: one window (docs/adr/0312 §7).
+    command_row!("standards.check", |app, _id| app.open_drawing_standard()),
+    command_row!("standards.apply", |app, _id| app.open_drawing_standard()),
+];
 
 /// The window's title, which a trace names it by.
 pub const STANDARD_TITLE: &str = "Çizim standardı";

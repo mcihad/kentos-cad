@@ -10,7 +10,26 @@ pub mod extract;
 pub mod insert;
 pub mod update;
 
+use crate::command_rows::{CommandRow, command_row};
 use kentos_commands::{TableEntity, TableSource};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    command_row!("table.blockSchedule", |app, _id| app.place_block_schedule()),
+    // Revizyon listesi (docs/adr/0721 §4).
+    command_row!("arch.revisionList", |app, _id| app.place_revision_list()),
+    // Emsal ve TAKS tablosu (docs/adr/8030).
+    command_row!("arch.zoningTable", |app, _id| app.place_zoning_table()),
+    // Model kalite kontrol formu (EK-9, docs/adr/8047 §10).
+    command_row!("arch.qualityForm", |app, _id| app.place_quality_form()),
+    // Otopark and Sığınak hesabı (docs/adr/8036).
+    command_row!("arch.parkingTable", |app, _id| {
+        app.place_provision_table(kentos_commands::TableSource::Parking {})
+    }),
+    command_row!("arch.shelterTable", |app, _id| {
+        app.place_provision_table(kentos_commands::TableSource::Shelter {})
+    }),
+];
 
 /// Where a table's rows came from, as Öznitelikler says it.
 pub fn source_words(t: &TableEntity) -> String {

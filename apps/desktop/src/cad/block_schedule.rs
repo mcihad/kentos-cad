@@ -19,7 +19,14 @@ use kentos_ui::widget::table::{self, Table};
 use kentos_ui::widget::{Dialog as Frame, Menu};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Blok çizelgesi, Öznitelikleri eşitle and Blok kartı (docs/adr/0317).
+    command_row!("block.schedule", |app, _id| app.open_block_schedule(None)),
+];
 
 /// The window as the shell knows it (dialogs.rs).
 pub static SCHEDULE: crate::dialogs::Plain =

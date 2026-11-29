@@ -38,8 +38,19 @@ use kentos_ui::widget::{Tip, tip};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::split_revision::Revision;
 use crate::viewport::{Event as ViewEvent, Viewport};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Görünümü böl (split_view.rs, docs/adr/0285 §3).
+    command_row!("view.split", |app, _id| app.toggle_split()),
+    // Görünümleri bağla, Kaydırmalı karşılaştır (split_view.rs, docs/adr/0523).
+    command_row!("view.splitLink", |app, _id| app.toggle_split_link()),
+    command_row!("view.splitAdd", |app, _id| app.add_view()),
+    command_row!("view.swipe", |app, _id| app.toggle_swipe()),
+];
 
 /// The time a view shows (docs/adr/0576 §1): the time slider's window, or a moment of its own: the slider's grid
 /// position nearest it (the slider's step and its Anlık or Aralık), while the slider is open.

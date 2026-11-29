@@ -1,4 +1,5 @@
 //! Read-only CAD quality panel. Findings and markers never become document entities.
+use crate::command_rows::{CommandRow, command_row};
 use crate::{
     app::{App, Message},
     bottom::BottomTab,
@@ -22,6 +23,10 @@ use std::sync::{
     Arc,
     atomic::{AtomicBool, Ordering},
 };
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("cad.inspect", |app, _id| app.open_cad_inspection())];
 
 pub(crate) const TAB: &str = "CAD denetimi";
 const SCOPES: [&str; 3] = ["Görünür çizim", "Seçili nesneler", "Etkin katman"];

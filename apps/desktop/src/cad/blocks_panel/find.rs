@@ -1,4 +1,5 @@
 //! Recognition settings in a compact dialog; results in the dock so the drawing remains interactive.
+use crate::command_rows::{CommandRow, command_row};
 use crate::{
     app::{App, Message},
     exchange::words::{self, Kind},
@@ -19,6 +20,10 @@ use std::sync::{
     Arc,
     atomic::{AtomicBool, AtomicU64, Ordering},
 };
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("block.find", |app, _id| app.open_block_find())];
 
 mod convert;
 

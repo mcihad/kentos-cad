@@ -14,7 +14,12 @@ use kentos_ui::label;
 use kentos_ui::widget::{Menu, MenuButton, Tip, tip};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::crs;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("view.mapCrs", |app, _id| app.map_crs_run())];
 
 /// The window as the shell knows it (dialogs.rs).
 pub static MAP_CRS: crate::dialogs::Plain =

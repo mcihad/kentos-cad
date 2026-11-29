@@ -7,6 +7,11 @@ use kentos_commands::{Entity, ExportTable, TableNumbers};
 use kentos_interaction::Level;
 
 use crate::app::{App, Message, Picker};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] =
+    &[command_row!("table.export", |app, _id| app.export_selected_table())];
 
 #[derive(Debug, Clone)]
 pub enum Event {

@@ -14,6 +14,26 @@ use kentos_native_application::ExecutionContext;
 use kentos_native_application::sources::{edit, sync};
 
 use crate::app::{App, Dialog, Message, Picker};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Bağlı katmanlar (bound.rs, docs/adr/0503): the layer selected in the tree, else the active one.
+    command_row!("source.write", |app, _id| app
+        .bound_event(crate::bound::Event::Write(None))),
+    command_row!("source.writeTogether", |app, _id| app
+        .bound_event(crate::bound::Event::WriteTogether(None))),
+    command_row!("source.read", |app, _id| app
+        .bound_event(crate::bound::Event::Read(None))),
+    command_row!("source.reconcile", |app, _id| app
+        .bound_event(crate::bound::Event::Reconcile(None))),
+    command_row!("source.status", |app, _id| app
+        .bound_event(crate::bound::Event::Status)),
+    command_row!("source.unlink", |app, _id| app
+        .bound_event(crate::bound::Event::Unlink(None))),
+    command_row!("source.relink", |app, _id| app
+        .bound_event(crate::bound::Event::Relink(None))),
+];
 
 #[derive(Debug, Clone)]
 pub enum Event {

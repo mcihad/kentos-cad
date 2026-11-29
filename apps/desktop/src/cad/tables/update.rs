@@ -15,6 +15,14 @@ use kentos_interaction::Level;
 use kentos_native_application::{ExecutionContext, tables_edit};
 
 use crate::app::{App, Message};
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    command_row!("table.update", |app, _id| app.update_tables()),
+    // Tablonun dosyası ve blok çizelgesi (docs/adr/0327 §4–§5).
+    command_row!("table.link", |app, _id| app.link_table()),
+];
 
 /// The tables still to ask a file for: each's persistent id and the file's name it keeps.
 #[derive(Clone, Debug, Default)]

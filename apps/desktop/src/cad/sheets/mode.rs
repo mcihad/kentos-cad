@@ -2,6 +2,20 @@
 //! project and the drawing's data, its messages and effects, the PDF export and what it writes differently.
 
 use super::*;
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Yeni pafta and Şablondan pafta (docs/adr/0622 §3): the sheet mode's own, from the ribbon.
+    command_row!("sheet.new", |app, _id| app
+        .sheet_message(kentos_sheet_ui::Message::NewSheet)),
+    // Kat planı paftaları (docs/adr/0718): the sheet mode's own, from the drawing too.
+    command_row!("sheet.levels", |app, _id| app
+        .sheet_message(kentos_sheet_ui::Message::LevelSheets)),
+    command_row!("sheet.fromTemplate", |app, _id| app.sheet_message(
+        kentos_sheet_ui::Message::Gallery(kentos_sheet_ui::gallery::GalleryMessage::Open,)
+    )),
+];
 
 impl App {
     /// The window while a sheet is in front: the ribbon with its Pafta tab,

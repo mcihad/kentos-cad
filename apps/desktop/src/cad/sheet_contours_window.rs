@@ -21,9 +21,14 @@ use kentos_ui::label;
 use kentos_ui::widget::{Dialog as Frame, Form, NumberInput};
 
 use crate::app::{App, Dialog, Message};
+use crate::command_rows::{CommandRow, command_row};
 use crate::exchange::words::{self, Kind};
 use crate::style::fields;
 use crate::traces::Control;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[command_row!("terrain.sheetContours", |app, _id| app
+    .open_sheet_contours())];
 
 pub const TITLE: &str = "Pafta eğrileri";
 const CLOSE: &str = "Kapat";

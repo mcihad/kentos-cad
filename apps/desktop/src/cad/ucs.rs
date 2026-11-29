@@ -9,6 +9,14 @@ use kentos_commands::{CommandResult, Ucs, UcsSet, UcsTo};
 use kentos_native_application::{ExecutionContext, ucs_set};
 
 use crate::app::App;
+use crate::command_rows::{CommandRow, command_row};
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // The user coordinate system (ucs.rs, docs/adr/0261).
+    command_row!("ucs.world", |app, _id| app.ucs_world()),
+    command_row!("ucs.previous", |app, _id| app.ucs_previous()),
+];
 
 /// How many UCSs Önceki can go back.
 const MOST_PREVIOUS: usize = 10;

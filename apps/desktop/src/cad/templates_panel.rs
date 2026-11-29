@@ -26,9 +26,18 @@ use kentos_ui::{label, style};
 use serde_json::{Value, json};
 
 use crate::app::{App, Dialog, Message, Panel};
+use crate::command_rows::{CommandRow, command_row};
 use crate::keys::KeyPress;
 use crate::style::manager::details::symbol_of_item;
 use crate::style::thumbs::Look;
+
+/// The commands this file runs (command_rows.rs).
+pub(crate) static ROWS: &[CommandRow] = &[
+    // Şablonla çiz without a template: the Şablonlar panel, to choose one (templates_panel.rs).
+    command_row!("template.draw", |app, _id| app.show_templates_panel()),
+    command_row!("template.panel", |app, _id| app.show_templates_panel()),
+    command_row!("template.apply", |app, _id| app.show_templates_panel()),
+];
 
 /// The search box's id.
 const SEARCH: &str = "sablon-ara";

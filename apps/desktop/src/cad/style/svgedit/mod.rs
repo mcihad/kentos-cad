@@ -48,7 +48,7 @@ mod stage;
 mod state;
 #[cfg(test)]
 mod tests;
-mod update;
+pub(crate) mod update;
 mod view;
 
 use std::sync::Arc;

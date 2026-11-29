@@ -1456,7 +1456,7 @@ mod tests;
 #[path = "../../tests/map_survey_scope_tests.rs"]
 mod map_survey_scope_tests;
 
-mod mode;
+pub(crate) mod mode;
 
 /// The designer's work as catalog commands (docs/adr/9305).
 mod commands;
