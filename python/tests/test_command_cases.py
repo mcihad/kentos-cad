@@ -272,6 +272,10 @@ class Case:
         # A step may run another command first (a dimension tied before it is broken, docs/adr/0296).
         wrapper = cad.command(step["command"]) if "command" in step else self.wrapper
         filled = self.fill(step["input"], at)
+        if wrapper.id == "cad.arch.ifc" and isinstance(filled, dict) and filled.get("compartments") is None:
+            # The cases are the command's; this host gives a call without compartments the standards package's
+            # (docs/adr/8088), so the case's "none given" is said as none.
+            filled = {**filled, "compartments": []}
         try:
             typed = wrapper.input_type.from_json(filled)
         except (cad.DecodeError, KeyError, TypeError) as e:

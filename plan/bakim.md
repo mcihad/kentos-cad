@@ -310,13 +310,21 @@ düzenlenir.
   - [x] `cad.arch.performance`'ın kurulumundaki düz çatı `0` eğimle yazılmıştı; sözleşme `0`'ı reddeder, düz çatı
     eğimsiz (her kenarı `null`) yazılır (`roof.rs` “Düz çatı”). Üreteç düzeltildi; fark yalnız 252 eğim değeri. Rust
     koşucusu kurulumu JSON'dan denetimsiz okuduğu için geçiyordu. Tipli katmanın düşen durumları 253 → 187.
-  - [ ] Kalan 187 durum, tanısıyla: tipli katman sürüm 2 kurulumları bağımsız Python KCAD yazıcısıyla
-    (`scripts/fixtures/kcad_v2_reference.py`) dosyaya çevirir; o yazıcı Mimari verisinin yeni alanları için modül
-    sürümünü (`modules.arch`, 1–35) yükseltmez ve Rust'ın okuyucusu dosyayı haklı olarak reddeder (“… mimari verisi
-    sürüm N'den önce yok”). Masaüstünün kaydı etkilenmez (Rust yazıcısı sürümü veriden seçer). Ayrıca tipli katman duvarın
-    `curtain` alanını tanımıyor; IFC'nin bölme sayısı KCAD'den geçince tutmuyor. İş: Mimari'nin veri sürümleri
-    tablosunun bağımsız yazıcıya taşınması (`cad.arch.ifc`, `cad.arch.performance`, `cad.delivery.edit`,
-    `cad.elementtypes.edit`, `cad.form.answer`, `cad.zoning.parcel`).
+  - [x] Kalan 187 durum (tipli katman sürüm 2 kurulumlarını bağımsız Python KCAD yazıcısıyla dosyaya çevirir):
+    - Yazıcı Mimari verisinden yalnız sürüm 18'i (altlık modelleri) tanıyordu; okuyucu 1–45'in verisini taşıyan dosyayı
+      haklı olarak reddediyordu. `arch_data_version` her sürümün verisini belgenin JSON alanlarından yoklar ve en
+      yükseğini yazar (45 kural, sürümlerin tanımıyla). 1 896 örnek dosya bayt bayt aynı kaldı.
+    - Duvarın `curtain`'ı (Mimari verisi 3) yazıcıda yoktu; yazmadığı `justify` sözleşmenin öntanımlısıyla (`center`)
+      yazılır.
+    - İki üretecin kurulumunda nesne numaraları dosya sırasını izlemiyordu (dosyada numara sıradır):
+      `cad.arch.performance`'ta eklenen nesneler iç içe kurulur (11–13, 14–15, 16–18); `cad.zoning.parcel`'de kalıcı
+      kimlik eski numaradan, sıra numarası dosyadaki yerden gelir. Rust koşucusu ve masaüstünün imar sınaması aynı
+      sonucu verir.
+    - `cad.arch.ifc`: Python konağı `compartments` verilmeyen çağrıya standart paketin kompartımanlarını ekler (ADR
+      8088); ortak durumlar komutun cevabıdır, tipli katman onlara “hiçbiri” (`[]`) verir.
+    - Sonuç: tipli katman 22 844 durumun hepsinde yeşil; Python takımı 890 sınama yeşil.
+  - [ ] Bağımsız okuyucu (`tools/kcad/kcad.py`) duvarın `curtain`'ını henüz okumaz; giydirme cepheli örnek dosya
+    yok. İlk böyle örnek gelince okuyucu alanı Mimari verisi 3'ün koşuluyla denetler.
 
 ### Aşama 2 — Tek kaynak: kopyayı türetmeye çevir
 

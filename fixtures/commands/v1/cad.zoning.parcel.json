@@ -432,7 +432,7 @@
       },
       {
         "kind": "polygon",
-        "id": 14,
+        "id": 13,
         "layerId": "0",
         "attrs": {},
         "pts": [
@@ -456,7 +456,7 @@
       },
       {
         "kind": "line",
-        "id": 15,
+        "id": 14,
         "layerId": "0",
         "attrs": {},
         "a": {
@@ -470,7 +470,7 @@
       },
       {
         "kind": "polygon",
-        "id": 16,
+        "id": 15,
         "layerId": "plan",
         "attrs": {
           "PlanKimlik": "UIP-3",
@@ -497,7 +497,7 @@
       },
       {
         "kind": "polygon",
-        "id": 17,
+        "id": 16,
         "layerId": "karar",
         "attrs": {
           "KararKimlik": "K5",
@@ -524,7 +524,7 @@
       },
       {
         "kind": "polygon",
-        "id": 18,
+        "id": 17,
         "layerId": "karar",
         "attrs": {
           "KararKimlik": "K6",
@@ -552,7 +552,7 @@
       },
       {
         "kind": "polygon",
-        "id": 19,
+        "id": 18,
         "layerId": "karar",
         "attrs": {
           "KararKimlik": "K7",
@@ -582,7 +582,7 @@
       },
       {
         "kind": "polygon",
-        "id": 20,
+        "id": 19,
         "layerId": "0",
         "attrs": {},
         "pts": [
@@ -600,6 +600,30 @@
           },
           {
             "x": 487165.0,
+            "y": 4420020.0
+          }
+        ]
+      },
+      {
+        "kind": "polygon",
+        "id": 20,
+        "layerId": "0",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 487185.0,
+            "y": 4420010.0
+          },
+          {
+            "x": 487195.0,
+            "y": 4420010.0
+          },
+          {
+            "x": 487195.0,
+            "y": 4420020.0
+          },
+          {
+            "x": 487185.0,
             "y": 4420020.0
           }
         ]
@@ -607,30 +631,6 @@
       {
         "kind": "polygon",
         "id": 21,
-        "layerId": "0",
-        "attrs": {},
-        "pts": [
-          {
-            "x": 487185.0,
-            "y": 4420010.0
-          },
-          {
-            "x": 487195.0,
-            "y": 4420010.0
-          },
-          {
-            "x": 487195.0,
-            "y": 4420020.0
-          },
-          {
-            "x": 487185.0,
-            "y": 4420020.0
-          }
-        ]
-      },
-      {
-        "kind": "polygon",
-        "id": 22,
         "layerId": "0",
         "attrs": {},
         "pts": [
@@ -654,7 +654,7 @@
       },
       {
         "kind": "polyline",
-        "id": 23,
+        "id": 22,
         "layerId": "0",
         "attrs": {},
         "pts": [
@@ -679,7 +679,7 @@
       },
       {
         "kind": "polygon",
-        "id": 24,
+        "id": 23,
         "layerId": "0",
         "attrs": {},
         "pts": [
@@ -1759,7 +1759,7 @@
         "entities": [
           {
             "kind": "polygon",
-            "id": 9,
+            "id": 1,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -1783,7 +1783,7 @@
           },
           {
             "kind": "polygon",
-            "id": 10,
+            "id": 2,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -1807,7 +1807,7 @@
           },
           {
             "kind": "polygon",
-            "id": 11,
+            "id": 3,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -1831,7 +1831,7 @@
           },
           {
             "kind": "polygon",
-            "id": 12,
+            "id": 4,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -1855,7 +1855,7 @@
           },
           {
             "kind": "polygon",
-            "id": 14,
+            "id": 5,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -1879,7 +1879,7 @@
           },
           {
             "kind": "line",
-            "id": 15,
+            "id": 6,
             "layerId": "0",
             "attrs": {},
             "a": {
@@ -1893,7 +1893,7 @@
           },
           {
             "kind": "polygon",
-            "id": 20,
+            "id": 7,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -1917,7 +1917,7 @@
           },
           {
             "kind": "polygon",
-            "id": 21,
+            "id": 8,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -1941,7 +1941,7 @@
           },
           {
             "kind": "polygon",
-            "id": 22,
+            "id": 9,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -1965,7 +1965,7 @@
           },
           {
             "kind": "polyline",
-            "id": 23,
+            "id": 10,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -1990,7 +1990,7 @@
           },
           {
             "kind": "polygon",
-            "id": 24,
+            "id": 11,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -2589,7 +2589,7 @@
           },
           {
             "kind": "polygon",
-            "id": 14,
+            "id": 13,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -2613,7 +2613,7 @@
           },
           {
             "kind": "line",
-            "id": 15,
+            "id": 14,
             "layerId": "0",
             "attrs": {},
             "a": {
@@ -2627,7 +2627,7 @@
           },
           {
             "kind": "polygon",
-            "id": 16,
+            "id": 15,
             "layerId": "plan",
             "attrs": {
               "PlanKimlik": "UIP-3",
@@ -2654,7 +2654,7 @@
           },
           {
             "kind": "polygon",
-            "id": 17,
+            "id": 16,
             "layerId": "karar",
             "attrs": {
               "KararKimlik": "K5",
@@ -2681,7 +2681,7 @@
           },
           {
             "kind": "polygon",
-            "id": 18,
+            "id": 17,
             "layerId": "karar",
             "attrs": {
               "KararKimlik": "K6",
@@ -2709,7 +2709,7 @@
           },
           {
             "kind": "polygon",
-            "id": 19,
+            "id": 18,
             "layerId": "karar",
             "attrs": {
               "KararKimlik": "K7",
@@ -2739,7 +2739,7 @@
           },
           {
             "kind": "polygon",
-            "id": 20,
+            "id": 19,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -2757,6 +2757,30 @@
               },
               {
                 "x": 487165.0,
+                "y": 4420020.0
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 20,
+            "layerId": "0",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 487185.0,
+                "y": 4420010.0
+              },
+              {
+                "x": 487195.0,
+                "y": 4420010.0
+              },
+              {
+                "x": 487195.0,
+                "y": 4420020.0
+              },
+              {
+                "x": 487185.0,
                 "y": 4420020.0
               }
             ]
@@ -2764,30 +2788,6 @@
           {
             "kind": "polygon",
             "id": 21,
-            "layerId": "0",
-            "attrs": {},
-            "pts": [
-              {
-                "x": 487185.0,
-                "y": 4420010.0
-              },
-              {
-                "x": 487195.0,
-                "y": 4420010.0
-              },
-              {
-                "x": 487195.0,
-                "y": 4420020.0
-              },
-              {
-                "x": 487185.0,
-                "y": 4420020.0
-              }
-            ]
-          },
-          {
-            "kind": "polygon",
-            "id": 22,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -2811,7 +2811,7 @@
           },
           {
             "kind": "polyline",
-            "id": 23,
+            "id": 22,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -2836,7 +2836,7 @@
           },
           {
             "kind": "polygon",
-            "id": 24,
+            "id": 23,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -3334,7 +3334,7 @@
           },
           {
             "kind": "polygon",
-            "id": 14,
+            "id": 13,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -3358,7 +3358,7 @@
           },
           {
             "kind": "line",
-            "id": 15,
+            "id": 14,
             "layerId": "0",
             "attrs": {},
             "a": {
@@ -3372,7 +3372,7 @@
           },
           {
             "kind": "polygon",
-            "id": 16,
+            "id": 15,
             "layerId": "plan",
             "attrs": {
               "PlanKimlik": "UIP-3",
@@ -3399,7 +3399,7 @@
           },
           {
             "kind": "polygon",
-            "id": 17,
+            "id": 16,
             "layerId": "karar",
             "attrs": {
               "KararKimlik": "K5",
@@ -3426,7 +3426,7 @@
           },
           {
             "kind": "polygon",
-            "id": 18,
+            "id": 17,
             "layerId": "karar",
             "attrs": {
               "KararKimlik": "K6",
@@ -3454,7 +3454,7 @@
           },
           {
             "kind": "polygon",
-            "id": 19,
+            "id": 18,
             "layerId": "karar",
             "attrs": {
               "KararKimlik": "K7",
@@ -3484,7 +3484,7 @@
           },
           {
             "kind": "polygon",
-            "id": 20,
+            "id": 19,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -3502,6 +3502,30 @@
               },
               {
                 "x": 487165.0,
+                "y": 4420020.0
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 20,
+            "layerId": "0",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 487185.0,
+                "y": 4420010.0
+              },
+              {
+                "x": 487195.0,
+                "y": 4420010.0
+              },
+              {
+                "x": 487195.0,
+                "y": 4420020.0
+              },
+              {
+                "x": 487185.0,
                 "y": 4420020.0
               }
             ]
@@ -3509,30 +3533,6 @@
           {
             "kind": "polygon",
             "id": 21,
-            "layerId": "0",
-            "attrs": {},
-            "pts": [
-              {
-                "x": 487185.0,
-                "y": 4420010.0
-              },
-              {
-                "x": 487195.0,
-                "y": 4420010.0
-              },
-              {
-                "x": 487195.0,
-                "y": 4420020.0
-              },
-              {
-                "x": 487185.0,
-                "y": 4420020.0
-              }
-            ]
-          },
-          {
-            "kind": "polygon",
-            "id": 22,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -3556,7 +3556,7 @@
           },
           {
             "kind": "polyline",
-            "id": 23,
+            "id": 22,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -3581,7 +3581,7 @@
           },
           {
             "kind": "polygon",
-            "id": 24,
+            "id": 23,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -4523,7 +4523,7 @@
           },
           {
             "kind": "polygon",
-            "id": 14,
+            "id": 13,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -4547,7 +4547,7 @@
           },
           {
             "kind": "line",
-            "id": 15,
+            "id": 14,
             "layerId": "0",
             "attrs": {},
             "a": {
@@ -4561,7 +4561,7 @@
           },
           {
             "kind": "polygon",
-            "id": 16,
+            "id": 15,
             "layerId": "plan",
             "attrs": {
               "PlanKimlik": "UIP-3",
@@ -4588,7 +4588,7 @@
           },
           {
             "kind": "polygon",
-            "id": 17,
+            "id": 16,
             "layerId": "karar",
             "attrs": {
               "KararKimlik": "K5",
@@ -4615,7 +4615,7 @@
           },
           {
             "kind": "polygon",
-            "id": 18,
+            "id": 17,
             "layerId": "karar",
             "attrs": {
               "KararKimlik": "K6",
@@ -4643,7 +4643,7 @@
           },
           {
             "kind": "polygon",
-            "id": 19,
+            "id": 18,
             "layerId": "karar",
             "attrs": {
               "KararKimlik": "K7",
@@ -4673,7 +4673,7 @@
           },
           {
             "kind": "polygon",
-            "id": 20,
+            "id": 19,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -4691,6 +4691,30 @@
               },
               {
                 "x": 487165.0,
+                "y": 4420020.0
+              }
+            ]
+          },
+          {
+            "kind": "polygon",
+            "id": 20,
+            "layerId": "0",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 487185.0,
+                "y": 4420010.0
+              },
+              {
+                "x": 487195.0,
+                "y": 4420010.0
+              },
+              {
+                "x": 487195.0,
+                "y": 4420020.0
+              },
+              {
+                "x": 487185.0,
                 "y": 4420020.0
               }
             ]
@@ -4698,30 +4722,6 @@
           {
             "kind": "polygon",
             "id": 21,
-            "layerId": "0",
-            "attrs": {},
-            "pts": [
-              {
-                "x": 487185.0,
-                "y": 4420010.0
-              },
-              {
-                "x": 487195.0,
-                "y": 4420010.0
-              },
-              {
-                "x": 487195.0,
-                "y": 4420020.0
-              },
-              {
-                "x": 487185.0,
-                "y": 4420020.0
-              }
-            ]
-          },
-          {
-            "kind": "polygon",
-            "id": 22,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -4745,7 +4745,7 @@
           },
           {
             "kind": "polyline",
-            "id": 23,
+            "id": 22,
             "layerId": "0",
             "attrs": {},
             "pts": [
@@ -4770,7 +4770,7 @@
           },
           {
             "kind": "polygon",
-            "id": 24,
+            "id": 23,
             "layerId": "0",
             "attrs": {},
             "pts": [

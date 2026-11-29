@@ -158,6 +158,11 @@ def setup(site="P1", zoning=(1.20, 0.40), with_plan=True):
     ents.append({"kind": "line", "id": LINE, "layerId": "0", "attrs": {}, "a": {"x": X0, "y": Y0 - 5},
                  "b": {"x": X0 + 10, "y": Y0 - 5}})
     ents.sort(key=lambda e: e["id"])
+    # An object's persistent id is its number's; its slot is its place in the file (a drawing without the plan's
+    # layers, or without number 13, has no gap).
+    uids = [uid(e["id"]) for e in ents]
+    for slot, e in enumerate(ents, 1):
+        e["id"] = slot
     arch = {"levels": [{"id": "zemin", "name": "Zemin kat", "elevation": 0.0, "height": 3.0}]}
     if site:
         arch["site"] = {"parcel": uid(PARCELS[site][0])}
@@ -168,7 +173,7 @@ def setup(site="P1", zoning=(1.20, 0.40), with_plan=True):
             "settings": {"srid": 5254, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "deg",
                          "plotScale": 500.0, "workspace": "cad", "arch": arch},
             "origin": {"x": X0, "y": Y0}, "layers": layers(with_plan), "activeLayer": "0", "entities": ents,
-            "uids": [uid(e["id"]) for e in ents], "styles": {"items": [], "categories": []}}
+            "uids": uids, "styles": {"items": [], "categories": []}}
 
 
 def refusal(code, message, path):

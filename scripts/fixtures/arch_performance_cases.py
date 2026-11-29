@@ -669,7 +669,8 @@ def cases():
          refused(objects([U(WALL)], external={"external": True, "basis": {"kind": "document", "name": ""}}), setup=more),
          setup=more)
     # A lift shaft's ventilation and smoke vent or its pressurisation (ADR 8135, BYKHY 62/4).
-    sh = with_shaft(d)
+    # The added objects nest (11–13, then 14–15, then 16–18): a drawing's objects are numbered in file order.
+    sh = with_shaft(with_more(d))
     vent = lambda **v: {**v, "basis": v.pop("basis", {"kind": "author"})}  # noqa: E731
     case("Asansör kuyusunun havalandırma bacası 0,12 m², müellif beyanıyla",
          written(objects([U(SHAFT)], shaftVent=vent(area=0.12)), setup=sh), setup=sh)
@@ -699,7 +700,7 @@ def cases():
          refused(objects([U(SHAFT)], shaftVent=vent(area=0.12, basis={"kind": "document", "name": ""})), setup=sh),
          setup=sh)
     # A protected shaft and a fire stop (ADR 8136, BYKHY Ek-3/B 8 and 10).
-    sv = with_service(with_more(with_shaft(d)))
+    sv = with_service(sh)
     role = lambda key, yes, basis=None: {key: yes, "basis": basis or {"kind": "author"}}  # noqa: E731
     case("Tesisat şaftı korunumlu, müellif beyanıyla",
          written(objects([U(SERVICE)], protected=role("protected", True)), setup=sv), setup=sv)

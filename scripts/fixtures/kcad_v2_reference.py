@@ -1778,6 +1778,8 @@ KINDS = {
         # sample writes it on).
         "joins": (opaque, False),
         "cleanup": (boolean, False),
+        # Architecture data 3 (docs/adr/8070 §7): a curtain wall's grid as its JSON.
+        "curtain": (opaque, False),
     },
     # Schema 79 (docs/adr/0343 §1): a grid, a column, a stair, a ramp; its fields as one map under its kind's name.
     "grid": {"grid": (opaque, True)},
@@ -2099,6 +2101,9 @@ def look_rule(e, in_block):
 def entity(e, uid, index):
     """An object; `uid` None for a block definition's object, which has no persistent id (schema 6)."""
     kind = e["kind"]
+    if kind == "wall" and "justify" not in e:
+        # A wall that does not say its justification is centred (the drawing contract's default); the file always holds it.
+        e = {**e, "justify": "center"}
     assert e["id"] == index + 1, f"nesne {index}: kimlik {e['id']}, dosya sırası {index + 1} vermeli"
     assert "zs" not in e or len(e["zs"]) == len(e["pts"]), f"nesne {index} ({kind}): kot sayısı köşe sayısına eşit olmalı"
     assert "ms" not in e or len(e["ms"]) == len(e["pts"]), f"nesne {index} ({kind}): ölçü sayısı köşe sayısına eşit olmalı"
@@ -2426,6 +2431,99 @@ def road_percent(d):
     for v in road.get("volumes", []):
         up(v.get("bench"), "slope")
     return d
+
+
+def arch_data_version(d):
+    """The architecture data version a drawing needs: the highest of the versions whose data it holds (0: none)."""
+    s = d.get("settings") or {}
+    a = s.get("arch") or {}
+    program = a.get("program") or {}
+    buildings = program.get("buildings") or []
+    site = a.get("site") or {}
+    objects = list(d.get("entities") or [])
+    in_blocks = [e for b in d.get("blocks") or [] for e in b.get("entities") or []]
+    everywhere = objects + in_blocks
+    notes = [n.get("key") for n in a.get("planNotes") or []]
+
+    def info(e):
+        """An object's architecture data: its `arch`, a room separator's own."""
+        return (e.get("spaceSeparator") or {}) if e.get("kind") == "polyline" else (e.get("arch") or {})
+
+    def kind(e, k):
+        return e.get("kind") == k
+
+    def recipes():
+        for r in d.get("casework") or []:
+            yield r.get("recipe") or {}
+        for m in a.get("modules") or []:
+            for r in m.get("runs") or []:
+                yield r.get("recipe") or {}
+
+    def schedule(e):
+        source = e.get("source") or {}
+        return kind(e, "table") and source.get("kind") == "schedule" and source.get("of") in ("beams", "coverings")
+
+    def performance():
+        stamped = any((e.get("fireRating") is not None or e.get("exit") is not None) if kind(e, "opening")
+                      else (info(e).get("fireRating") is not None or info(e).get("exit") is not None) for e in objects)
+        return (stamped or any(w.get("fireRating") is not None for w in s.get("wallStyles") or [])
+                or bool(a.get("performance"))
+                or any(o.get("fireRating") is not None for o in a.get("openingTypes") or [])
+                or any(m.get("strength") is not None for m in a.get("materials") or []))
+
+    rules = [
+        (45, lambda: any(kind(e, "mass") for e in objects)),
+        (44, lambda: a.get("colorPlan") is not None),
+        (43, lambda: site.get("naturalGround") is not None or site.get("gradedGround") is not None),
+        (42, lambda: any(kind(e, "beam") and e.get("covering") is not None for e in objects)),
+        (41, lambda: any(kind(e, "slab") and e.get("role") == "raft" for e in everywhere)),
+        (40, lambda: any(kind(e, "beam") and e.get("role") in ("padFooting", "stripFooting") for e in everywhere)),
+        (39, lambda: any(r.get("level") is not None or r.get("fillerEnds") for r in recipes())),
+        (38, lambda: any(((b.get("card") or {}).get("element") or {}).get("class") == "electricAppliance"
+                         for b in d.get("blocks") or [])),
+        (37, lambda: any(((v.get("recipe") or {}).get("ceiling")) is not None for v in s.get("namedViews") or [])
+         or any(((v.get("recipe") or {}).get("ceiling")) is not None for v in s.get("viewTemplates") or [])),
+        (36, lambda: any(kind(e, "slab") and (e.get("bound") or {}).get("edges") is not None for e in everywhere)),
+        (35, lambda: any(b.get("planNotes") for b in buildings)),
+        (34, lambda: any(k in ("projectionMost", "basementsMost") for k in notes)),
+        (33, lambda: any(k in ("ridgeMost", "roofSlopeMost", "eavesMost") for k in notes)),
+        (32, lambda: any(k in ("plinthMost", "plinthLeast") for k in notes)),
+        (31, lambda: any(b.get("structure") is not None for b in buildings)),
+        (30, lambda: any(b.get("zone") is not None for b in buildings)),
+        (29, lambda: any(e.get("kind") == "party" for e in site.get("edges") or [])),
+        (28, lambda: a.get("layout") is not None),
+        (27, lambda: any((a.get("zoning") or {}).get(k) is not None for k in ("farSource", "coverageSource"))),
+        (26, lambda: any(w.get("loadBearing") is not None for w in s.get("wallStyles") or [])),
+        (25, lambda: any(info(e).get("protected") is not None or info(e).get("fireStop") is not None for e in objects)),
+        (24, lambda: any(info(e).get("shaftVent") is not None for e in objects)),
+        (23, lambda: any(m.get("roofClass") is not None for m in a.get("materials") or [])),
+        (22, lambda: any(kind(e, "beam") and e.get("rise") is not None for e in everywhere)),
+        (21, lambda: any(kind(e, "space") and e.get("emsal") is not None for e in objects)),
+        (20, lambda: any(info(e).get("external") is not None
+                         or (kind(e, "column") and info(e).get("loadBearing") is not None) for e in objects)),
+        (19, lambda: bool(a.get("elementTypes")) or any(info(e).get("elementType") is not None for e in objects)),
+        (18, lambda: bool(a.get("underlays"))),
+        (17, lambda: bool(a.get("deliveries"))),
+        (16, lambda: any(k in ("buildingHeight", "storeys") for k in notes)),
+        (15, lambda: a.get("structure") is not None),
+        (14, lambda: any(m.get("reaction") is not None for m in a.get("materials") or [])),
+        (13, lambda: any(info(e).get("loadBearing") is not None
+                         or (kind(e, "roof") and info(e).get("exit") is not None) for e in objects)),
+        (12, lambda: a.get("zone") is not None),
+        (11, lambda: bool(notes)),
+        (10, lambda: bool(a.get("formAnswers"))),
+        (9, lambda: bool(program.get("shared")) or any(b.get(k) is not None for b in buildings for k in ("code", "usage", "zero"))),
+        (8, lambda: any(kind(e, "roof") and e.get("layers") for e in everywhere)),
+        (7, lambda: any(kind(e, "slab") and e.get("slope") is not None for e in everywhere)),
+        (6, lambda: any(schedule(e) for e in everywhere)),
+        (5, lambda: any(kind(e, "slab") and e.get("covering") is not None for e in objects)),
+        (4, lambda: any((kind(e, "column") and (e.get("member") is not None or e.get("height") is not None))
+                        or (kind(e, "beam") and e.get("member") is not None) for e in everywhere)),
+        (3, lambda: any(kind(e, "wall") and e.get("curtain") is not None for e in everywhere)),
+        (2, lambda: any((b.get("card") or {}).get("element") is not None for b in d.get("blocks") or [])),
+        (1, performance),
+    ]
+    return next((version for version, holds in rules if holds()), 0)
 
 
 def document(d):
@@ -3044,9 +3142,9 @@ def document(d):
            else 4 if counted(d["layers"])
            else 3 if "editGrouping" in d.get("settings", {})
            else 2 if data_layers(d["layers"]) else 1 if extended(d["layers"]) else 0)
-    # Architecture data 18 (docs/adr/8101 §2): the underlay models (`settings.arch.underlays`), the one version-gated
-    # architecture data the shared cases' v2 setups hold; a reader refuses them in an older version.
-    arch = 18 if (d.get("settings", {}).get("arch") or {}).get("underlays") else 0
+    # Architecture data 1–45 (schema 254's module versions): the newest the drawing holds, as each version's data is
+    # described (docs/adr/8068 … 8178); a reader refuses a version's data in an older version.
+    arch = arch_data_version(d)
     modules = {k: uint(v) for k, v in (("arch", arch), ("gis", gis)) if v}
     if modules:
         schema = max(schema, 254)
