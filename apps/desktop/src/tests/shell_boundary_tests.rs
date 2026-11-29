@@ -21,21 +21,16 @@ fn declared(line: &str) -> Option<&str> {
 #[test]
 fn the_shell_reaches_a_disciplines_windows_only_through_its_state() {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-    let lib = std::fs::read_to_string(src.join("lib.rs")).expect("lib.rs");
     let app = std::fs::read_to_string(src.join("shell/app.rs")).expect("shell/app.rs");
-    // The modules in the four disciplines' folders, by the `#[path]` that loads them.
-    let mut theirs = Vec::new();
-    let mut folder = None;
-    for line in lib.lines() {
-        if let Some(path) = line.strip_prefix("#[path = \"") {
-            folder = path.split('/').next().filter(|f| DISCIPLINES.contains(f));
-        } else if let (Some(_), Some(name)) = (folder, declared(line)) {
-            if !DISCIPLINES.contains(&name) {
-                theirs.push(name.to_owned());
-            }
-            folder = None;
-        }
-    }
+    // The modules of the disciplines' folders that are still in the core: the shared GIS core's, declared in its
+    // folder's mod.rs (plan/bakim.md BK-34).
+    let gis = std::fs::read_to_string(src.join("gis/mod.rs")).expect("gis/mod.rs");
+    let theirs: Vec<String> = gis
+        .lines()
+        .filter_map(declared)
+        .filter(|name| !DISCIPLINES.contains(name))
+        .map(str::to_owned)
+        .collect();
     // The modules are found (a read that finds none passes nothing). Fewer stay in the core's crate as the modules
     // move to packages of their own (docs/adr/9199): Harita's and Yol's left, CBS's and Mimari's are still here.
     assert!(

@@ -83,7 +83,6 @@
       "shell/viewport/state.rs"
     ],
     "shell->gis": [
-      "shell/app/commands.rs",
       "shell/app/start.rs",
       "shell/app/update.rs",
       "shell/app.rs",

@@ -412,6 +412,34 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     tek satırda yazılır. Masaüstünün tamamı (2 621), dört modül paketi ve programların sınamaları yeşil; kenet
     menüsünün resmi çekildi ve bakıldı (işaretler, kapalı gezinme düğmeleri ve durum çubuğundaki aç-kapalar yerinde).
     Kabuktan CBS katmanına bağ sayısı 41'den 40'a indi.
+- **BK-34, ilk adım (29 Kasım 2026): masaüstü çekirdeğinin katmanları gerçek modül.** `apps/desktop/src/lib.rs` 298
+  modülü kökte bildiriyordu; 294'ü `#[path = "shell/…"]`, `"cad/…"` ya da `"gis/…"` ile. Klasör Rust modülü değildi:
+  katmanı derleyici değil betik görüyordu, ve dosya son 30 günde 381 commit aldı (her yeni dosya ona bir satır yazar).
+  - **Karar.** Her katmanın klasörü kendi modüllerini bildirir: `shell/mod.rs` (111), `cad/mod.rs` (112),
+    `gis/mod.rs` (71), ada göre sıralı. `lib.rs` üçünü yükler (`shell_layer`, `cad_layer`, `gis_layer`; `gis` adı
+    CBS katmanının durum modülünündür) ve bildirdiklerini kökten yeniden dışa aktarır (`pub use cad_layer::*`):
+    `crate::blocks` yolu `crate::cad_layer::blocks`'tur, çağıran hiçbir satır değişmedi. Kökte özel olan modüller
+    katmanında `pub(crate)` oldu (kökte özel, bütün crate'e açık demekti). `lib.rs` 623 satırdan 37'ye indi: üç
+    katman, kökteki üç liste (pencereler, kancalar, komutlar), başlatıcı ve sınama takımlarının bildirimi.
+  - **Bir sınırlama.** `pub(in crate::blocks_panel)` gibi sınırlı görünürlükler yeniden dışa aktarılan yoldan
+    çözülemez (E0578); yedi yerde gerçek yol yazıldı (`pub(in crate::cad_layer::blocks_panel)`).
+  - **Bekçi.** `module_deps.py` modülün katmanını `lib.rs`'teki `#[path]`'ten okuyordu. Taşımadan sonra, betik
+    güncellenmeden koşulunca dört yönün hepsini sıfıra yakın saydı (77 → 1, 41 → 1, 30 → 0, 54 → 0): hiçbir şey
+    okumayan denetim her şeyi geçirir. Betik katmanı üç `mod.rs`'ten okur ve bir katmanda hiç modül bulamazsa
+    hatayla durur. Güncel sayılar taşımadan öncekiyle aynıdır (kabuk → CAD 77, CAD → CBS 30, CBS → CAD 54; kabuk → CBS
+    BK-32 ile 41'den 40'a inmişti, taban o kadar küçültüldü). Kabuğun sınır sınaması da CBS modüllerini `gis/mod.rs`'ten
+    okur.
+  - **Sınama.** Davranış değişmez (yalnız bildirimlerin yeri değişti); bütün çalışma alanı derlenir, masaüstünün
+    tamamı (2 621), dört modül paketi ve programların sınamaları yeşil. Resim çekilmedi: çalışan kodda değişiklik yok.
+  - **Kalan.** `native/application` (630 modül, 625 `#[path]`, 367 `cfg`).
+- **BK-31 ertelendi; karar sahibindir (29 Kasım 2026).** Plan CAD katmanının durumunu CBS'ninki gibi gruplamayı
+  öngörüyordu (`App.cad`, `Message::Cad`, `Dialog::Cad`). BK-30, 32 ve 33'ten sonra kodda ölçüldü: `App` 230 alan (59'u
+  CAD katmanının türünü tutar, bunların 33'ü pencere durumu), `Message` 160 kol (40'ı CAD), `Dialog` 35 kol (2'si CAD).
+  Bulgu C2'nin şikâyeti (her özellik aynı merkezî dosyaları düzenliyor) pencere, komut ve kanca için kapandı: üçü de
+  kendi dosyasına ve kökteki bir listeye yazılıyor. Gruplama yazılan yer sayısını azaltmaz; alanı `shell/app.rs`'ten
+  CAD katmanının bir dosyasına taşır, karşılığında 59 alanın binlerce kullanımı yeniden adlanır. **Öneri:** yapılmasın;
+  çekirdeğin kabuk, CAD ve CBS katmanlarına bölünmesi gündeme gelirse (sahibin beklettiği iş) onun adımı olsun. Yeni
+  pencereler durumunu `DialogStates`'te tutar; `App`'e alan eklemez.
 - **BK-33, ilk adım (29 Kasım 2026): ertelenen işlerin tek kuyruğu.** Bir araç, güncelleme bitince yapılacak işi
   kabuktan ister (dosya penceresi açmak, iş parçacığında değer okumak, ağa soru sormak, komut çalıştırmak). Bunlar
   `App`'in altı ayrı alanındaydı (`text_file_wanted`, `image_file_wanted`, `raster_values_wanted`,

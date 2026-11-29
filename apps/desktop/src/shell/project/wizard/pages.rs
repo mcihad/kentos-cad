@@ -425,7 +425,7 @@ fn heights<'a>(ellipsoidal: bool) -> Element<'a, Message> {
 
 /// A card to choose one of (the web's `.wiz__choice`): a mark in its box,
 /// the name, what it is for and the round mark.
-pub(in crate::project) fn choice_card<'a>(
+pub(in crate::shell_layer::project) fn choice_card<'a>(
     mark: Element<'a, Message>,
     name: &'a str,
     note: &'a str,

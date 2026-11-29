@@ -7,7 +7,7 @@
 ```text
 apps/web/              donmuş web uygulaması (ADR 0228, F3); kod durur; portal onun h(), Signal, jeton ve sözleşme dosyalarını kullanır
 apps/api/              kentosd: HTTP/WS, auth ve yönetim CLI
-apps/desktop/          masaüstünün çekirdeği (kentos_desktop): kabuk (src/shell), CAD (src/cad; Harita ile Yol'un ortak arazi işi dahil), her modülün ortak CBS ve veri altyapısı (src/gis: veri katmanları, kaynaklar, işlem kutusu, raster, nokta bulutu, formlar …) ve sınama kiti (`testing`); Iced + KentOS UI
+apps/desktop/          masaüstünün çekirdeği (kentos_desktop): kabuk (src/shell), CAD (src/cad; Harita ile Yol'un ortak arazi işi dahil), her modülün ortak CBS ve veri altyapısı (src/gis: veri katmanları, kaynaklar, işlem kutusu, raster, nokta bulutu, formlar …) ve sınama kiti (`testing`); Iced + KentOS UI. Yeni dosya katmanının `mod.rs`'ine bildirilir (`src/shell/mod.rs`, `src/cad/mod.rs`, `src/gis/mod.rs`), `lib.rs`'e yazılmaz; her modül kökten eskisi gibi anılır (`crate::blocks`)
 apps/desktop-arch/     KentOS Mimari'nin paketi (kentos_desktop_arch): stil, tip, malzeme, modül ve seçenek pencereleri, Bina programı, Metraj, çizelgeler, Mimari denetimi, teslim, altlık, IFC (ADR 9199)
 apps/desktop-cbs/      KentOS GIS'in (CBS) paketi (kentos_desktop_cbs): profili, Ağlar, Alt ağlar, ağ araçlarının soruları; ortak CBS altyapısı çekirdekte (ADR 9199)
 apps/desktop-map/      KentOS Harita'nın paketi (kentos_desktop_map): pencereleri, Harita işi, GNSS arşivi; çekirdeğe modül arayüzüyle (ADR 9199)

@@ -407,6 +407,11 @@ düzenlenir.
     düzenleyici), Ölçü stilleri, sayı taşıyan iki kol, iç içe türler (`Gis` 21 tür, `TerrainWork`, `TemplateWork`) ve
     `Module`. Modül pencereleri de aynı arayüze geçince `ModuleParts`'ın `kind` ile dallanan altı yöntemi kalkar.
 - [ ] **BK-31** (C1) CAD katmanı CBS gibi gruplanır: `App.cad`, `Message::Cad`, `Dialog::Cad`; pencereler öbek öbek.
+  - **Ertelendi; karar sahibin (29 Kasım 2026, ADR 9400).** BK-30, 32 ve 33'ten sonra ölçüm: `App` 230 alan (59'u CAD
+    katmanının türü, 33'ü pencere durumu), `Message` 160 kol (40'ı CAD), `Dialog` 35 kol (2'si CAD). Yeni pencere,
+    komut ve kanca artık kabuğun merkezî dosyalarına yazılmıyor; gruplama bu yüzden yazılan yer sayısını azaltmaz,
+    yalnız alanı `shell/app.rs`'ten CAD katmanının bir dosyasına taşır (59 alanın binlerce kullanımı yeniden adlanır).
+    Öneri: yapılmasın; çekirdek katmanlara bölünecekse (sahibin beklettiği iş) onunla birlikte yapılsın.
 - [x] **BK-32** (C3) Komut tablosu: `(kimlik, işleyici, açık mı, işaretli mi)`; `App::run`'ın zinciri ve 328 kolu
   tabloya döner.
   - [x] Sessiz düşen kol kalmadı (ADR 9401 §13): on bir özelliğin dağıtıcısı kolu olmayan komutu `_ => {}` ile
@@ -443,8 +448,13 @@ düzenlenir.
   - [x] Ölçüm (C4'ün maliyeti): fare hareketinde 62 kancanın toplamı geliştirme derlemesinde 13 µs, en pahalısı 2 µs;
     çizimin büyüklüğüyle değişmiyor (ADR 9400). Kancaları iletiye göre seçmek bugün gerekmiyor; ölçüm depoda
     (`after_list::tests::cost`).
-- [ ] **BK-34** (C5) Gerçek modül ağacı: `shell/mod.rs`, `cad/mod.rs`, `gis/mod.rs`; `native/application`'da beş
+- [~] **BK-34** (C5) Gerçek modül ağacı: `shell/mod.rs`, `cad/mod.rs`, `gis/mod.rs`; `native/application`'da beş
   klasör modülü.
+  - [x] Masaüstü çekirdeği: 294 modül bildirimi `lib.rs`'ten üç katmanın `mod.rs`'ine geçti (kabuk 111, CAD 112,
+    CBS 71); `lib.rs` 623 satırdan 37'ye indi ve üçünü kökten yeniden dışa aktarır, çağıran hiçbir yol değişmedi.
+    Bağımlılık denetimi modüllerin katmanını yeni yerinden okur; hiç modül okuyamazsa geçmez (eski okuyucu boş
+    `lib.rs`'te her bağı “yok” sayıyordu).
+  - [ ] `native/application`: 630 modül, 625 `#[path]`, 367 `cfg`; beş klasör modülü.
 - [ ] **BK-35** (C5) Kabuktaki modül dalları profile taşınır; `module_deps.baseline.json` azalır.
 
 ### Aşama 4 — Dev işlevler ve dosyalar

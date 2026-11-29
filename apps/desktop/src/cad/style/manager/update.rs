@@ -85,7 +85,7 @@ impl App {
     }
 
     /// Whether `source` can be written now: the project's only with a drawing open.
-    pub(in crate::style) fn writable(&self, source: Source) -> bool {
+    pub(in crate::cad_layer::style) fn writable(&self, source: Source) -> bool {
         match source {
             Source::System => false,
             Source::User => true,
@@ -314,7 +314,7 @@ impl App {
 
     /// Shows an item where it lives (a copy just made, a symbol just saved):
     /// its source and category open, the search cleared, its card chosen (`reveal`).
-    pub(in crate::style) fn reveal_in_manager(&mut self, id: &str) {
+    pub(in crate::cad_layer::style) fn reveal_in_manager(&mut self, id: &str) {
         if self.styles.manager.is_none() {
             return;
         }

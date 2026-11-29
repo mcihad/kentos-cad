@@ -61,7 +61,7 @@ fn msg(e: Event) -> Message {
     parent_msg(Parent::Conversion(e))
 }
 impl App {
-    pub(in crate::blocks_panel) fn block_convert_open(&mut self) -> Task<Message> {
+    pub(in crate::cad_layer::blocks_panel) fn block_convert_open(&mut self) -> Task<Message> {
         let (Some(doc), Some(w)) = (&self.document, self.blocks_panel.find.as_mut()) else {
             return Task::none();
         };
@@ -119,7 +119,10 @@ impl App {
             Subscription::none()
         }
     }
-    pub(in crate::blocks_panel) fn block_convert_event(&mut self, event: Event) -> Task<Message> {
+    pub(in crate::cad_layer::blocks_panel) fn block_convert_event(
+        &mut self,
+        event: Event,
+    ) -> Task<Message> {
         let (Some(doc), Some(parent)) = (self.document.as_mut(), self.blocks_panel.find.as_mut())
         else {
             return Task::none();
@@ -250,7 +253,7 @@ impl App {
         }
         Task::none()
     }
-    pub(in crate::blocks_panel) fn block_convert_view(&self) -> Element<'_, Message> {
+    pub(in crate::cad_layer::blocks_panel) fn block_convert_view(&self) -> Element<'_, Message> {
         let Some(parent) = self.blocks_panel.find.as_ref() else {
             return text("").into();
         };
@@ -407,7 +410,7 @@ impl App {
             .max_height(700.)
             .modal(parent_msg(Parent::CloseOptions))
     }
-    pub(in crate::blocks_panel) fn block_convert_control(
+    pub(in crate::cad_layer::blocks_panel) fn block_convert_control(
         &self,
         control: Control<'_>,
     ) -> Result<Option<Message>, String> {

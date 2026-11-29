@@ -54,6 +54,8 @@ TRACKED = (
     + [(m, t) for m in MODULES for t in MODULES if m != t]
 )
 
+CORE_LAYERS = ("shell", "cad", "gis")
+MOD = re.compile(r"^(?:pub(?:\([^)]*\))?\s+)?mod\s+([a-z_][a-z0-9_]*)\s*;", re.M)
 DECL = re.compile(r'#\[path\s*=\s*"([^"]+)"\]\s*(?:#\[[^\]]*\]\s*)*(?:pub(?:\([^)]*\))?\s+)?mod\s+([a-z_][a-z0-9_]*)\s*;')
 CRATE_PATH = re.compile(r"\bcrate::([a-z_][a-z0-9_]*)")
 CRATE_GROUP = re.compile(r"\bcrate::\{")
@@ -63,13 +65,21 @@ BLOCK_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 
 
 def declared() -> dict[str, str]:
-    """Every top-level module of the desktop's packages and its folder: the core's from lib.rs and test_suites.rs (the
-    file's first folder), a module package's from its lib.rs (the module's folder; `tests` for its tests)."""
+    """Every top-level module of the desktop's packages and its folder: the core's layers' from each folder's mod.rs
+    (plan/bakim.md BK-34), its test suites' from test_suites.rs (the file's first folder), a module package's from its
+    lib.rs (the module's folder; `tests` for its tests)."""
     names: dict[str, str] = {}
-    for file in ("lib.rs", "test_suites.rs"):
-        text = (SRC / file).read_text(encoding="utf-8")
-        for path, name in DECL.findall(text):
-            names[name] = path.split("/")[0]
+    for layer in CORE_LAYERS:
+        text = (SRC / layer / "mod.rs").read_text(encoding="utf-8")
+        found = MOD.findall(text)
+        # A reader that finds no module would pass every link: say it instead.
+        if not found:
+            raise SystemExit(f"{layer}/mod.rs: katmanın modülleri okunamadı; bağımlılık denetimi bir şey ölçmüyor.")
+        for name in found:
+            names[name] = layer
+    text = (SRC / "test_suites.rs").read_text(encoding="utf-8")
+    for path, name in DECL.findall(text):
+        names[name] = path.split("/")[0]
     for module, src in PACKAGES.items():
         text = (src / "lib.rs").read_text(encoding="utf-8")
         for path, name in DECL.findall(text):
