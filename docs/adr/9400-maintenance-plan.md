@@ -567,6 +567,11 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     olur; alt dosya `use super::*;` ile başlar, üst dosya onu `pub use …::*` ile yeniden dışa aktarır, böylece hiçbir
     yol değişmez; alt dosyaya geçen özel öğeler ve yapı alanları `pub(super)` olur. İlki
     `native/application/src/gis/sources/mod.rs` (3 876 → 2 127): veri kaynaklarının üç komutu kendi dosyalarında.
+    Sonra sekiz dosyanın dosya içi sınama modülü yanındaki `<ad>_tests.rs` dosyasına alındı
+    (`#[cfg(test)] #[path = "<ad>_tests.rs"] mod tests;`; modülün yolu ve sınamaların adları değişmez); sekizi de
+    sınırın altına indi ve tabandan çıktı. Sınamalar koşuldu: IFC yapısı (12), `geometry-core` (796), `kentos-ncz`
+    (26), tablo düzenleme (5); taşınan her modülün sınamaları koşanlar arasında. `geographiclib-rs`'in sınamaları bu
+    işten önce de derlenmiyordu (`approx` geliştirme bağımlılığı yazılı değil); yeni bağımlılık sahibin onayını ister.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık

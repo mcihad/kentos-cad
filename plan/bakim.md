@@ -519,6 +519,13 @@ düzenlenir.
     satır); bu aşamada 8'i tabandan çıktı.
     - [x] `gis/sources/mod.rs` 3 876 → 2 127: üç komutun (`describe`, `edit`, `sync`) bölümleri kendi dosyalarında
       (`describing.rs`, `editing.rs`, `syncing.rs`), eski yollarından yeniden dışa aktarılır.
+    - [x] Dosya içi sınama modülü yanındaki `<ad>_tests.rs`'e alındı (`#[cfg(test)] #[path] mod tests;`), sekiz dosya
+      sınırın altına indi: `ifc/building.rs`, `geographiclib-rs/geodesic.rs`, `geometry-core/store/pack.rs`,
+      `geometry-core/block.rs`, `geometry-core/geom/wall_join.rs`, `ncz/emit.rs`, `ncz/format.rs`,
+      `application/core/tables_edit.rs`.
+    - Önceden kırmızı, dokunulmadı: `geographiclib-rs`'in sınamaları derlenmiyor (`approx` crate'i geliştirme
+      bağımlılığı olarak yazılı değil; `geomath.rs` ve `polygon_area.rs` de aynı); yeni bağımlılık sahibin onayını
+      ister.
 
 ### Aşama 5 — Ortak alt düzey yardımcılar
 
