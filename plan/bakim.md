@@ -493,10 +493,13 @@ düzenlenir.
     (174) ve eylemin (167) özellikleri kendi yöntemlerinde.
   - [x] `ui/icon/draw.rs::draw` 809 → 472 + 437 satır: ikonların ikinci yarısı `draw_more`'da; iki eşleşme de
     bütün ikonları adıyla anar (öbürünün ikonları boş kol), derleyici eksik ikonu kabul etmez.
-  - [ ] Kalan 10: `kcad` (`schema_of` 2 174, `columns/unpack::geometry` 1 601, `decode/objects::object` 1 459,
+  - [x] `domain/casework.rs::lay_casework` 895 → 765 satır: tarifin denetimleri (kat, uçlar, kollar, köşeler,
+    derinlik, modül ayarları) `casework/checks.rs`'te (`casework_checks`); dosya 2 000 satırın altına indi, boy
+    tabanından çıktı.
+  - [ ] Kalan 9: `kcad` (`schema_of` 2 174, `columns/unpack::geometry` 1 601, `decode/objects::object` 1 459,
     `encode/objects::object` 1 345, `columns/pack::geometry` 1 242), `ifc/arch.rs::building` 2 051,
     `map_survey_edit.rs::check` 1 338, `regulation_audit.rs::findings` 1 178,
-    `server/application/changes.rs::commit_in` 980, `domain/casework.rs::lay_casework` 895.
+    `server/application/changes.rs::commit_in` 980.
 
 ### Aşama 5 — Ortak alt düzey yardımcılar
 

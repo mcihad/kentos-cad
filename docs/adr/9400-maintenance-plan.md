@@ -495,7 +495,14 @@ Zemin (Aşama 0) hiçbir komutu, aracı ya da arayüz yüzeyini değiştirmez.
     eşleşme. İkinci yarısı (45 kol) `draw_more`'a taşındı. `draw` onları adıyla `draw_more`'a gönderir, `draw_more`
     `draw`'ınkileri adıyla boş kola bağlar: iki eşleşme de joker kolsuz kalır, yeni bir ikon ikisine de yazılmadan
     derlenmez. 89 kolun gövdesi eski dosyayla satır satır karşılaştırıldı: aynı. Kitin sınamaları (372) yeşil.
-  - **Kalan 10 işlev** planda adlarıyla yazılıdır.
+  - **Mutfak dizisinin yerleşimi (aynı gün).** `crates/native/domain/src/casework.rs::lay_casework` 895 satırdı. İlk
+    139 satırı tarifin denetimleriydi (13 ret: kat, dolgu uçları, uç ve köşe noktaları, kolların sonluluğu, köşe sayısı,
+    kolların uzunluğu, derinlik, köşelerin dikliği ve yönü, modül ayarlarının tekliği); bunlar `casework/checks.rs`'te
+    `casework_checks` oldu ve yerleşime ne verdiklerini bir yapıyla söyler (`Checked`: yol, kollar, modül ayarları, yan,
+    modül eni, derinlik). Retler aynı sırayla, aynı yoldan döner (`?`). `lay_casework` 765 satırdır; dosya 2 029
+    satırdan sınırın altına indi ve boy tabanından çıktı. Belge crate'inin (48) ve uygulama katmanının (983; tezgâh
+    komutlarının ortak durumları dahil) sınamaları yeşil.
+  - **Kalan 9 işlev** planda adlarıyla yazılıdır.
 - **BK-35 (29 Kasım 2026): kabuğun modül adına göre dalları.** Bekçi kabukta 36, CAD katmanında 7 dal sayıyordu
   (`Module::Architecture | Map | Gis | Road`). Okununca: kabuktakilerin 12'si ve CAD'dekilerin 7'si dosya içi sınama
   modülündeydi (bir modülün programı gibi davranan sınamalar); gerçek dal kabukta 24, CAD'de sıfırdı. Bekçi artık
