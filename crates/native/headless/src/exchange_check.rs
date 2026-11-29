@@ -111,9 +111,7 @@ fn heights(e: &Entity) -> (Vec<Option<f64>>, Vec<Option<f64>>) {
     }
 }
 
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    kentos_num::hypot(a.x - b.x, a.y - b.y)
-}
+use kentos_geometry_core::vec2::dist_xy as dist;
 
 fn to_segment(p: Vec2, a: Vec2, b: Vec2) -> f64 {
     let (dx, dy) = (b.x - a.x, b.y - a.y);

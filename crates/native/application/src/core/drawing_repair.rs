@@ -30,9 +30,7 @@ fn fail(code: &str, message: String, path: String) -> Stop {
 
 const NEAR: f64 = 1e-9;
 
-fn len(a: Vec2, b: Vec2) -> f64 {
-    kentos_num::hypot(b.x - a.x, b.y - a.y)
-}
+use kentos_geometry_core::vec2::dist_xy as len;
 
 /// Whether a constraint or an associative dimension reads `uid`.
 fn measured(doc: &Document, uid: &str) -> bool {

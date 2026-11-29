@@ -9,14 +9,12 @@
 //! - a relation of the project between layers written is lost when the reader made none of the same layers and field,
 //!   or made one whose keys do not reach objects of the parent layer by their persistent ids.
 
-use kentos_commands::{InsertEntity, TableEntity, Vec2};
+use kentos_commands::{InsertEntity, TableEntity};
 use kentos_domain::{Document, Uuid};
 
 use crate::exchange_check::{places, to_original};
 
-fn dist(a: Vec2, b: Vec2) -> f64 {
-    kentos_num::hypot(a.x - b.x, a.y - b.y)
-}
+use kentos_geometry_core::vec2::dist_xy as dist;
 
 /// Whether the insert read back (`b` in `back`) shows another block than the original (`a` in `doc`).
 pub(crate) fn block_changed(

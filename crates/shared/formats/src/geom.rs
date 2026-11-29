@@ -18,9 +18,8 @@ pub const fn v(x: f64, y: f64) -> Vec2 {
     Vec2 { x, y }
 }
 
-pub fn dist(a: Vec2, b: Vec2) -> f64 {
-    hypot(b.x - a.x, b.y - a.y)
-}
+/// The distance between two points (the geometry core's one rule for any point type).
+pub use kentos_geometry_core::vec2::dist_xy as dist;
 
 pub fn finite(p: Vec2) -> bool {
     p.x.is_finite() && p.y.is_finite()

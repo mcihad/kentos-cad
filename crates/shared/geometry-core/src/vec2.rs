@@ -41,6 +41,13 @@ pub fn dist(a: Vec2, b: Vec2) -> f64 {
     kentos_num::hypot(b.x - a.x, b.y - a.y)
 }
 
+/// [`dist`] for any point type that gives its `[x, y]` (the contracts' `Vec2` too, docs/adr/9401 §9): the crates that
+/// carry the contracts' points measure with this instead of keeping a copy.
+pub fn dist_xy(a: impl Into<[f64; 2]>, b: impl Into<[f64; 2]>) -> f64 {
+    let ([ax, ay], [bx, by]) = (a.into(), b.into());
+    kentos_num::hypot(bx - ax, by - ay)
+}
+
 /// A point's `[x, y]`: what the tests written for any point type ask of it (geometry.rs `point_in_ring`).
 impl From<Vec2> for [f64; 2] {
     fn from(p: Vec2) -> [f64; 2] {

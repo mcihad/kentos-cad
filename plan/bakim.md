@@ -680,7 +680,7 @@ düzenlenir.
     - Çekirdeğin metinden sayı okuyan beş yerel okuyucusu birleştirilmedi: kuralları farklı (bloğun özniteliği
       yalnız noktayı okur, imar denetimi boşluğu kırpmaz, imar taslağı kırpar, adres karşılaştırması ve ağ formu sıkı
       dilbilgilidir). Birleşmeleri girdinin anlamını değiştirir; her biri kendi kuralıyla kalır.
-- [~] **BK-51** (F2) `Vec2` işlemleri ve adlı tolerans türü çekirdekte.
+- [x] **BK-51** (F2) `Vec2` işlemleri ve adlı tolerans türü çekirdekte.
   - [x] Düzlemin aritmetiği (29 Kasım 2026): `geometry-core`'un `vec2` modülünde `sub`, `add`, `dot`, `cross`, `dist`
     (`kentos_num::hypot`; yanıtı sıraya bağlı değil). Metni bunlarla birebir aynı 68 yerel kopya (35 dosya;
     `geometry-core`, etkileşim, uygulama) onları aynı adla içe aktarır, çağıranlar değişmedi. Sözleşmelerin ayrı
@@ -691,8 +691,11 @@ düzenlenir.
     bugünküler, hiçbir yanıt değişmez. Geometri çekirdeğinin belgesi bu anlamları birebir söyleyen 36 yerel sabiti
     sözlükten alır. Ölçüm: sınama dışında 2 217 çıplak literal, 250 yerel adlı sabit. Kalanı dokunulan dosya kuralıyla
     ad alır (yeni kod çıplak yazmaz). Bekçi yok: aynı literal ölçek çarpanı da oluyor (`* 1e-6`).
-  - [ ] Sözleşmelerin ayrı `Vec2`'sini kullanan dosyaların yardımcıları (çizim onarımı, sağlık denetimi, başsız aktarım
-    denetimi): iki `Vec2`'nin birleşmesiyle birlikte, ayrı iş.
+  - [x] Sözleşmelerin ayrı `Vec2`'sini kullanan dosyaların yardımcıları (30 Kasım 2026, ADR 9401 §9): çekirdeğin
+    `vec2::dist_xy`'si `[x, y]`'sini veren her nokta türünü ölçer; çizim onarımı, sağlık denetimi, başsız aktarım
+    denetiminin iki dosyası ve biçimlerin `geom::dist`'i kopyalarını bıraktı. Karar: iki `Vec2` ayrı kalır (tel türü
+    ile hesap türü; birleşmeleri bir crate'i öbürüne bağlar), ortak yüzleri `[x, y]`. Formats, başsız konak,
+    geometri çekirdeği ve onarım/sağlık komutlarının ortak durumları yeşil.
 - [~] **BK-52** (F3) XML kaçışı, renk, base64, CRC, bayt okuyucu birer tane; PostGIS'in eski sürücüsü yenisinin
   arkasına. Renk: CSS rengini üç kod okuyor (`svg-core/src/values/color.rs`, `services/src/style/color.rs`,
   `maplibre/src/colour.rs`); ad tablosu iki yerde (ilk ikisi). MapLibre okuyucusu adları BK-15'te SVG çekirdeğinden

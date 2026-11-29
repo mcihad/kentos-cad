@@ -423,6 +423,12 @@ biçimlemeleri BK-50'dedir.
 - **Tek karar çekirdekte:** `ray_crosses(p, a, b)` (bir kenar için), `point_in_ring` (bir halka; `[x, y]`'sini
   veren her nokta türü için), `point_in_rings` (çok halka, çift-tek: delikli ve çok parçalı alan).
   Sözleşmelerin `Vec2`'si `[x, y]`'sini verir (`contracts/src/core/point_xy.rs`).
+  Aynı yolla uzaklık (30 Kasım 2026, BK-51): `vec2::dist_xy` `[x, y]`'sini veren her nokta türünün uzaklığıdır;
+  sözleşmelerin `Vec2`'sini taşıyan beş kopya (çizim onarımı, sağlık denetimi, başsız aktarım denetiminin iki dosyası,
+  biçimlerin `geom::dist`'i) ona bağlandı. İki `Vec2` ayrı kalır: sözleşmelerinki tel türüdür (serde, portalın
+  TypeScript'i, JSON şeması), çekirdeğinki hesap türüdür (serde'siz, kendi JSON'u). Tek türde birleşmeleri ya
+  çekirdeği sözleşmelere bağlar ya sözleşmelerin türetmelerini çekirdeğe taşır; `[x, y]` ikisinin de bildiği
+  yeterli ortak yüzdür.
 - **23 kopya ona bağlandı:** domain 4, application 4, interaction 4; geometri çekirdeğinin kendi içinde 4 (kesit,
   etiket motorunun `inside_rings` ve tek yürüyüşlü `signed_distance`'ı, iç ölçüler); stil çekirdeği 2, stil 1, baskı
   3, proje 1 (koordinat sisteminin alan sınırı; halkanın kendi kenarları korunarak), yol 1, model görünümü 1.
