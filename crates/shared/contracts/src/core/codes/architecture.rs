@@ -80,6 +80,12 @@ codes! {
     /// A colour plan legend asked of a project without a colour plan (docs/adr/8176 §3.3).
     NO_COLOR_PLAN = "no_color_plan", Failed, false, "Renk planı kapalı: lejant renk planının şemasından yapılır. Önce Mahal ▸ Renk planı'ndan bir şema seçin.";
     /// A colour plan legend of a storey without a room (docs/adr/8176 §3.3).
+    /// A shadow asked of a drawing without a wall: where the building stands is not known (docs/adr/8177 §3).
+    NO_BUILDING = "no_building", Failed, false, "Çizimde duvar yok: binanın yeri bilinmiyor. Önce binanın duvarlarını çizin.";
+    /// The building's place not given where no coordinate system places it (docs/adr/8177 §3).
+    LOCATION_MISSING = "location_missing", NeedsInput, false, "Projenin koordinat sistemi binayı yerleştirmiyor: binanın enlemini ve boylamını verin.";
+    /// No hour's sun over the horizon, or no shadow cast (docs/adr/8177 §3).
+    NO_SHADOW = "no_shadow", Failed, false, "Güneş ufkun altında ya da binanın gölgesi yok: başka bir saat ya da gün seçin.";
     NO_SPACES = "no_spaces", Failed, false, "Katta mahal yok: renk planının lejandı mahallerden yapılır. Başka bir kat seçin ya da önce mahal çizin.";
     /// An object that is no wall where a wall is asked.
     NOT_A_WALL = "not_a_wall", Failed, false, "Nesne duvar değil.";

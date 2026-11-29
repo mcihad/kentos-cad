@@ -1017,6 +1017,22 @@ pub(super) const ENTRIES: &[Entry] = &[
         targets: none,
     },
     Entry {
+        id: "cad.arch.shadows",
+        refusals: &[
+            &[
+                "not_finite",
+                "invalid_input",
+                "no_building",
+                "location_missing",
+                "no_shadow",
+            ],
+            REVISION,
+            LAYER,
+        ],
+        warnings: &["layer_hidden"],
+        targets: none,
+    },
+    Entry {
         id: "cad.casework.run",
         refusals: &[
             &["not_finite", "invalid_casework", "invalid_line_weight"],

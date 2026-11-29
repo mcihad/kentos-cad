@@ -18576,6 +18576,76 @@ class ArchSettings(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ArchShadows(_Model):
+    """Input of `cad.arch.shadows` v1 (“Gölge”, docs/adr/8177 §3): the building's shadow on the ground at ±0.00 on `day`
+    `month` at each of `hours` (clock times of the time zone UTC+`zone`), drawn on `layerId` as plain objects that
+    carry the attribute “Gölge”. The sun is reckoned by NOAA's general solar position formulas at the building's place:
+    the project's coordinate system's latitude and longitude at the middle of its walls, else `latitude` and
+    `longitude`; true north the model's (the system's, else the drawing's north arrows), else the plan's. The day is
+    counted in a year whose February has 29 days. Every solid of the section model above the ground is swept along the
+    sun's rays down to it; their union, less the ground the building stands on, is an hour's shadow. An hour whose sun
+    is no more than 0.5° over the horizon has none. The old shadows go first. One undo step “Gölge”.
+
+    Drawn: one hour, each area filled with a light hatch (lines 45° apart by 3 mm on paper) under its outline; several,
+    each area's outline; and each hour's time at its tip, the point farthest down the sun's rays.
+
+    Refusals, in this order: `not_finite` (`hours[i]`, `zone`, `latitude`, `longitude`), `invalid_input` (a day the
+    month has not, a month outside 1–12, no hour or more than 24, an hour outside 0–24, a zone outside −12–+14, a
+    latitude outside ±90°, a longitude outside ±180°, one of the two without the other), `invalid_revision`,
+    `revision_conflict` (status `conflict`), `no_building` (no wall), `location_missing` (status `needs_input`: no
+    coordinate system places the building and no latitude and longitude given), the layer's as every create command's,
+    `layer_locked` for an old shadow on a locked layer, `no_shadow` (no hour's sun up or no shadow). Warnings:
+    `layer_hidden`.
+    Attributes:
+        layer_id: The layer the shadows go on, a layer's id.
+        day: The day of the month, 1–31. Unit: index.
+        month: The month, 1–12. Unit: index.
+        hours: The clock times, hours (9.5 is 09:30), 0–24; one to twenty-four of them. Unit: h.
+        expected_revision: The document revision the input was prepared against, as decimal text.
+        latitude: The building's latitude, degrees north, when the project's coordinate system does not place it. Unit: deg.
+        longitude: Its longitude, degrees east. Unit: deg.
+        zone: The time zone, hours east of UTC; absent: 3 (Türkiye). Unit: h.
+    """
+    layer_id: str
+    day: int
+    month: int
+    hours: list[float]
+    expected_revision: str | None | Unset = UNSET
+    latitude: float | None | Unset = UNSET
+    longitude: float | None | Unset = UNSET
+    zone: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["layerId"] = self.layer_id
+        out["day"] = self.day
+        out["month"] = self.month
+        out["hours"] = [float(e0) for e0 in self.hours]
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.latitude is not UNSET:
+            out["latitude"] = None if self.latitude is None else float(self.latitude)
+        if self.longitude is not UNSET:
+            out["longitude"] = None if self.longitude is None else float(self.longitude)
+        if self.zone is not UNSET:
+            out["zone"] = None if self.zone is None else float(self.zone)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ArchShadows:
+        return cls(
+            layer_id=data["layerId"],
+            day=data["day"],
+            month=data["month"],
+            hours=[float(e0) for e0 in data["hours"]],
+            expected_revision=data.get("expectedRevision", UNSET),
+            latitude=UNSET if "latitude" not in data else None if data["latitude"] is None else float(data["latitude"]),
+            longitude=UNSET if "longitude" not in data else None if data["longitude"] is None else float(data["longitude"]),
+            zone=UNSET if "zone" not in data else None if data["zone"] is None else float(data["zone"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ArchWalk(_Model):
     """Point-to-point design route on one storey. Width is the envelope's diameter, in metres.
     Attributes:
@@ -100427,6 +100497,112 @@ class SettingsSet(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class ShadowHour(_Model):
+    """One hour of a shadow drawing.
+    Attributes:
+        time: Its time as drawn: `09:00`.
+        azimuth: The sun's azimuth, degrees clockwise from true north. Unit: azimuth-deg.
+        elevation: The sun's elevation over the horizon, degrees. Unit: deg.
+        area: The shadow's area on the ground, m²; 0 for an hour not drawn. Unit: area.
+        drawn: Drawn: the sun over 0.5° and a shadow cast.
+    """
+    time: str
+    azimuth: float
+    elevation: float
+    area: float
+    drawn: bool | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["time"] = self.time
+        out["azimuth"] = float(self.azimuth)
+        out["elevation"] = float(self.elevation)
+        out["area"] = float(self.area)
+        if self.drawn is not UNSET:
+            out["drawn"] = self.drawn
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ShadowHour:
+        return cls(
+            time=data["time"],
+            azimuth=float(data["azimuth"]),
+            elevation=float(data["elevation"]),
+            area=float(data["area"]),
+            drawn=data.get("drawn", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ShadowsDrawn(_Model):
+    """Output of `cad.arch.shadows` v1.
+    Attributes:
+        created: The shadows' objects, by their persistent ids, in the order they were drawn.
+    """
+    hours: list[ShadowHour]
+    created: list[str]
+    revision: str
+    notes: list[str] | Unset = UNSET
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["hours"] = [e0.to_json() for e0 in self.hours]
+        out["created"] = list(self.created)
+        out["revision"] = self.revision
+        if self.notes is not UNSET:
+            out["notes"] = list(self.notes)
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ShadowsDrawn:
+        return cls(
+            hours=[ShadowHour.from_json(e0) for e0 in data["hours"]],
+            created=list(data["created"]),
+            revision=data["revision"],
+            notes=list(data["notes"]) if "notes" in data else UNSET,
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ShadowsPlan(_Model):
+    """Plan of `cad.arch.shadows` v1: the hours, the objects execute would draw, the old shadows it would take away and
+    what the place took for want of better.
+    Attributes:
+        notes: Where the place came from, in words (`konum projenin koordinat sisteminden`, `kuzey oku yok, …`).
+    """
+    hours: list[ShadowHour]
+    objects: list[NewObject]
+    revision: str
+    notes: list[str] | Unset = UNSET
+    removed: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["hours"] = [e0.to_json() for e0 in self.hours]
+        out["objects"] = [e0.to_json() for e0 in self.objects]
+        out["revision"] = self.revision
+        if self.notes is not UNSET:
+            out["notes"] = list(self.notes)
+        if self.removed is not UNSET:
+            out["removed"] = list(self.removed)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ShadowsPlan:
+        return cls(
+            hours=[ShadowHour.from_json(e0) for e0 in data["hours"]],
+            objects=[NewObject.from_json(e0) for e0 in data["objects"]],
+            revision=data["revision"],
+            notes=list(data["notes"]) if "notes" in data else UNSET,
+            removed=list(data["removed"]) if "removed" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class ShapeNeighbour(_Model):
     """A neighbour that moved with Paralel kaydır's edge (docs/adr/1960): its id and its size before and after.
     Attributes:
@@ -149559,6 +149735,7 @@ __all__ = [
     "ArchRecognizePlan",
     "ArchRecognized",
     "ArchSettings",
+    "ArchShadows",
     "ArchStatus",
     "ArchStatusName",
     "ArchWalk",
@@ -153028,6 +153205,9 @@ __all__ = [
     "SetWallsOperation",
     "SettingsChanged",
     "SettingsSet",
+    "ShadowHour",
+    "ShadowsDrawn",
+    "ShadowsPlan",
     "ShapeElevation",
     "ShapeNeighbour",
     "ShapePaperItemKind",

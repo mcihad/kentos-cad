@@ -2568,11 +2568,11 @@
     "tool.sunShadow": {
       "level": "semantic",
       "via": [
-        "cad.entities.create",
-        "cad.entities.delete"
+        "cad.arch.shadows"
       ],
-      "note": "Gölge: kesit modelinin cisimleri güneş ışınları boyunca ±0,00'daki zemine süpürülür, birleşimlerinden binanın oturduğu alan çıkarılır; tek saat düz çizgi taramalı ve çerçeveli, birden çok saat çerçevesi ve saatiyle gölge katmanına; Gölge öznitelikli eski gölge silinir (ADR 8177 §3)."
+      "note": "Gün, saatler, saat dilimi, gerekirse enlem ve boylam ve gölge katmanı komuta verilir; komut eski gölgeleri kaldırır ve yenilerini tek adımda çizer, önizleme planından (ADR 8177 §3)."
     },
+
     "tool.mass": {
       "level": "semantic",
       "via": [

@@ -1,0 +1,2226 @@
+{
+  "format": "kentos.command-cases",
+  "version": 1,
+  "command": "cad.arch.shadows",
+  "commandVersion": 1,
+  "title": "Gölge",
+  "note": "Written by scripts/fixtures/shadow_cases.py from docs/adr/8177 §3; do not edit by hand.",
+  "setup": {
+    "format": "kentos.document",
+    "version": 2,
+    "name": "Gölge",
+    "settings": {
+      "srid": 0,
+      "lengthDecimals": 3,
+      "areaDecimals": 2,
+      "areaUnit": "m2",
+      "angleUnit": "deg",
+      "plotScale": 100,
+      "workspace": "cad",
+      "cadWork": "architecture",
+      "arch": {
+        "levels": [
+          {
+            "id": "zemin",
+            "name": "Zemin kat",
+            "elevation": 0.0,
+            "height": 3.0
+          }
+        ]
+      }
+    },
+    "origin": {
+      "x": 0,
+      "y": 0
+    },
+    "layers": [
+      {
+        "id": "duvar",
+        "name": "Duvar",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "golge",
+        "name": "Gölge",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "kilitli",
+        "name": "Kilitli",
+        "type": "layer",
+        "visible": true,
+        "locked": true,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "gizli",
+        "name": "Gizli",
+        "type": "layer",
+        "visible": false,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "grup",
+        "name": "Grup",
+        "type": "group",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": [
+          {
+            "id": "alt",
+            "name": "Alt",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "activeLayer": "golge",
+    "entities": [
+      {
+        "id": 1,
+        "kind": "wall",
+        "layerId": "duvar",
+        "attrs": {},
+        "pts": [
+          {
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "x": 10.0,
+            "y": 0.0
+          },
+          {
+            "x": 10.0,
+            "y": 8.0
+          },
+          {
+            "x": 0.0,
+            "y": 8.0
+          }
+        ],
+        "closed": true,
+        "width": 0.2,
+        "justify": "center",
+        "height": 3.0,
+        "arch": {
+          "level": "zemin"
+        }
+      }
+    ],
+    "uids": [
+      "0192f5a1-8177-7000-8000-000000000001"
+    ],
+    "styles": {
+      "items": [],
+      "categories": []
+    }
+  },
+  "cases": [
+    {
+      "name": "21 Haziran 12:00, Sivas: iki alan, taramalı ve çerçeveli; adım “Gölge”",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "within": 1e-06,
+          "result": {
+            "status": "completed",
+            "output": {
+              "hours": [
+                {
+                  "time": "12:00",
+                  "azimuth": 154.23073136065142,
+                  "elevation": 72.2533617358831,
+                  "area": 12.241990781094705,
+                  "drawn": true
+                }
+              ],
+              "created": [
+                "$uidOf:2",
+                "$uidOf:3",
+                "$uidOf:4"
+              ],
+              "notes": [
+                "kuzey oku yok, plan kuzeyi coğrafi kuzey sayıldı"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Gölge",
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Aralık 12:00: alçak güneş, uzun gölge",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 12,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "within": 1e-06,
+          "result": {
+            "status": "completed",
+            "output": {
+              "hours": [
+                {
+                  "time": "12:00",
+                  "azimuth": 172.39101574176468,
+                  "elevation": 26.452435374676035,
+                  "area": 67.50717338983485,
+                  "drawn": true
+                }
+              ],
+              "created": [
+                "$uidOf:2",
+                "$uidOf:3",
+                "$uidOf:4"
+              ],
+              "notes": [
+                "kuzey oku yok, plan kuzeyi coğrafi kuzey sayıldı"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Gölge",
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Mart 09:00–15:00: her saatin alanları çerçeveli, saati ucunda",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 3,
+            "hours": [
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "within": 1e-06,
+          "result": {
+            "status": "completed",
+            "output": {
+              "hours": [
+                {
+                  "time": "09:00",
+                  "azimuth": 114.27740066359083,
+                  "elevation": 26.075077654820912,
+                  "area": 71.5345721323245,
+                  "drawn": true
+                },
+                {
+                  "time": "10:00",
+                  "azimuth": 127.45997253610746,
+                  "elevation": 35.990505817370725,
+                  "area": 52.510866309144646,
+                  "drawn": true
+                },
+                {
+                  "time": "11:00",
+                  "azimuth": 144.03481807958917,
+                  "elevation": 44.07319882650932,
+                  "area": 40.50387771406608,
+                  "drawn": true
+                },
+                {
+                  "time": "12:00",
+                  "azimuth": 164.68826210004727,
+                  "elevation": 49.111048651842786,
+                  "area": 31.18063627544263,
+                  "drawn": true
+                },
+                {
+                  "time": "13:00",
+                  "azimuth": 187.85064605550727,
+                  "elevation": 49.88513333863655,
+                  "area": 28.37052700998265,
+                  "drawn": true
+                },
+                {
+                  "time": "14:00",
+                  "azimuth": 209.67320007400653,
+                  "elevation": 46.16312516523491,
+                  "area": 37.22269986550437,
+                  "drawn": true
+                },
+                {
+                  "time": "15:00",
+                  "azimuth": 227.60784694919883,
+                  "elevation": 38.9494814353681,
+                  "area": 47.9990384629278,
+                  "drawn": true
+                }
+              ],
+              "created": [
+                "$uidOf:2",
+                "$uidOf:3",
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6",
+                "$uidOf:7",
+                "$uidOf:8",
+                "$uidOf:9",
+                "$uidOf:10",
+                "$uidOf:11",
+                "$uidOf:12",
+                "$uidOf:13",
+                "$uidOf:14",
+                "$uidOf:15"
+              ],
+              "notes": [
+                "kuzey oku yok, plan kuzeyi coğrafi kuzey sayıldı"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Gölge",
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saat dilimi UTC+2",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02,
+            "zone": 2.0
+          },
+          "within": 1e-06,
+          "result": {
+            "status": "completed",
+            "output": {
+              "hours": [
+                {
+                  "time": "12:00",
+                  "azimuth": 201.12988054514298,
+                  "elevation": 72.74733134410353,
+                  "area": 11.61818531369416,
+                  "drawn": true
+                }
+              ],
+              "created": [
+                "$uidOf:2",
+                "$uidOf:3",
+                "$uidOf:4"
+              ],
+              "notes": [
+                "kuzey oku yok, plan kuzeyi coğrafi kuzey sayıldı"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Gölge",
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Güneşin doğmadığı saat çizilmez, alanı 0",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 12,
+            "hours": [
+              5.0,
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "within": 1e-06,
+          "result": {
+            "status": "completed",
+            "output": {
+              "hours": [
+                {
+                  "time": "05:00",
+                  "azimuth": 95.52203730534835,
+                  "elevation": -31.522662622152744,
+                  "area": 0.0
+                },
+                {
+                  "time": "12:00",
+                  "azimuth": 172.39101574176468,
+                  "elevation": 26.452435374676035,
+                  "area": 67.50717338983485,
+                  "drawn": true
+                }
+              ],
+              "created": [
+                "$uidOf:2",
+                "$uidOf:3",
+                "$uidOf:4"
+              ],
+              "notes": [
+                "kuzey oku yok, plan kuzeyi coğrafi kuzey sayıldı"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Gölge",
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gizli katmana uyarıyla",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "gizli",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "within": 1e-06,
+          "result": {
+            "status": "completed",
+            "output": {
+              "hours": [
+                {
+                  "time": "12:00",
+                  "azimuth": 154.23073136065142,
+                  "elevation": 72.2533617358831,
+                  "area": 12.241990781094705,
+                  "drawn": true
+                }
+              ],
+              "created": [
+                "$uidOf:2",
+                "$uidOf:3",
+                "$uidOf:4"
+              ],
+              "notes": [
+                "kuzey oku yok, plan kuzeyi coğrafi kuzey sayıldı"
+              ],
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "layer_hidden",
+                "message": "“Gizli” katmanı gizli; çizilen nesne görünmeyecek.",
+                "path": "layerId"
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Gölge",
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grubun içindeki katmana",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "alt",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "within": 1e-06,
+          "result": {
+            "status": "completed",
+            "output": {
+              "hours": [
+                {
+                  "time": "12:00",
+                  "azimuth": 154.23073136065142,
+                  "elevation": 72.2533617358831,
+                  "area": 12.241990781094705,
+                  "drawn": true
+                }
+              ],
+              "created": [
+                "$uidOf:2",
+                "$uidOf:3",
+                "$uidOf:4"
+              ],
+              "notes": [
+                "kuzey oku yok, plan kuzeyi coğrafi kuzey sayıldı"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Gölge",
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eski gölgeler önce kaldırılır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "within": 1e-06,
+          "result": {
+            "status": "completed",
+            "output": {
+              "hours": [
+                {
+                  "time": "12:00",
+                  "azimuth": 154.23073136065142,
+                  "elevation": 72.2533617358831,
+                  "area": 12.241990781094705,
+                  "drawn": true
+                }
+              ],
+              "created": [
+                "$uidOf:4",
+                "$uidOf:5",
+                "$uidOf:6"
+              ],
+              "removed": [
+                "0192f5a1-8177-7000-8000-000000000002",
+                "0192f5a1-8177-7000-8000-000000000003"
+              ],
+              "notes": [
+                "kuzey oku yok, plan kuzeyi coğrafi kuzey sayıldı"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              4,
+              5,
+              6
+            ],
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Gölge",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Eski gölgeli",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "golge",
+            "name": "Gölge",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "golge",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "duvar",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "closed": true,
+            "width": 0.2,
+            "justify": "center",
+            "height": 3.0,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "polyline",
+            "layerId": "golge",
+            "attrs": {
+              "Gölge": "12:00"
+            },
+            "pts": [
+              {
+                "x": 20.0,
+                "y": 0.0
+              },
+              {
+                "x": 25.0,
+                "y": 0.0
+              },
+              {
+                "x": 25.0,
+                "y": 3.0
+              }
+            ],
+            "closed": true
+          },
+          {
+            "id": 3,
+            "kind": "text",
+            "layerId": "golge",
+            "attrs": {
+              "Gölge": "12:00"
+            },
+            "p": {
+              "x": 25.0,
+              "y": 3.0
+            },
+            "text": "12:00",
+            "height": 0.25,
+            "rotation": 0.0,
+            "align": "bottomLeft"
+          }
+        ],
+        "uids": [
+          "0192f5a1-8177-7000-8000-000000000001",
+          "0192f5a1-8177-7000-8000-000000000002",
+          "0192f5a1-8177-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Yeniden çizilince eskisinin yerini alır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "result": "$any"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 12,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "within": 1e-06,
+          "result": "$any",
+          "expect": {
+            "ids": [
+              1,
+              5,
+              6,
+              7
+            ]
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Gölge",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plan: saatler, nesneler, kaldırılacak eski gölgeler ve notlar; hiçbir şey yazılmaz",
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Eski gölgeli",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "golge",
+            "name": "Gölge",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "golge",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "duvar",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "closed": true,
+            "width": 0.2,
+            "justify": "center",
+            "height": 3.0,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "polyline",
+            "layerId": "golge",
+            "attrs": {
+              "Gölge": "12:00"
+            },
+            "pts": [
+              {
+                "x": 20.0,
+                "y": 0.0
+              },
+              {
+                "x": 25.0,
+                "y": 0.0
+              },
+              {
+                "x": 25.0,
+                "y": 3.0
+              }
+            ],
+            "closed": true
+          },
+          {
+            "id": 3,
+            "kind": "text",
+            "layerId": "golge",
+            "attrs": {
+              "Gölge": "12:00"
+            },
+            "p": {
+              "x": 25.0,
+              "y": 3.0
+            },
+            "text": "12:00",
+            "height": 0.25,
+            "rotation": 0.0,
+            "align": "bottomLeft"
+          }
+        ],
+        "uids": [
+          "0192f5a1-8177-7000-8000-000000000001",
+          "0192f5a1-8177-7000-8000-000000000002",
+          "0192f5a1-8177-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "within": 1e-06,
+          "result": {
+            "status": "completed",
+            "output": {
+              "hours": [
+                {
+                  "time": "12:00",
+                  "azimuth": 154.23073136065142,
+                  "elevation": 72.2533617358831,
+                  "area": 12.241990781094705,
+                  "drawn": true
+                }
+              ],
+              "objects": "$any",
+              "removed": [
+                "0192f5a1-8177-7000-8000-000000000002",
+                "0192f5a1-8177-7000-8000-000000000003"
+              ],
+              "notes": [
+                "kuzey oku yok, plan kuzeyi coğrafi kuzey sayıldı"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saat sonlu değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "nonFinite": {
+            "hours[0]": "NaN"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Saat sonlu bir sayı değil (NaN ya da sonsuz). Saati 0–24 arasında bir sayıyla verin.",
+              "path": "hours[0]"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saat dilimi sonlu değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02,
+            "zone": 3.0
+          },
+          "nonFinite": {
+            "zone": "Infinity"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Saat dilimi sonlu bir sayı değil (NaN ya da sonsuz). Sonlu bir sayı verin.",
+              "path": "zone"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ay 13",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 13,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "Ay 1–12 arasında olmalı; 13 verildi.",
+              "path": "month"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Şubat",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 30,
+            "month": 2,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "2. ayda 30 günü yok.",
+              "path": "day"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saat yok",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "Bir ile yirmi dört arasında saat verin; 0 verildi.",
+              "path": "hours"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saat 25",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              25.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "Saat 0–24 arasında olmalı; 25 verildi.",
+              "path": "hours[0]"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saat dilimi +15",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02,
+            "zone": 15.0
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "Saat dilimi −12 ile +14 arasında olmalı; 15 verildi.",
+              "path": "zone"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enlem 91°",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 91.0,
+            "longitude": 37.0
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "Enlem ±90° içinde olmalı; 91 verildi.",
+              "path": "latitude"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enlem var, boylam yok",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "Enlemle birlikte boylamı da verin.",
+              "path": "longitude"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Koordinat sistemi yok, yer verilmedi",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ]
+          },
+          "result": {
+            "status": "needs_input",
+            "error": {
+              "code": "location_missing",
+              "message": "Projenin koordinat sistemi binayı yerleştirmiyor: binanın enlemini (latitude) ve boylamını (longitude) verin.",
+              "path": "latitude"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Duvar yok",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "no_building",
+              "message": "Çizimde duvar yok: binanın yeri bilinmiyor. Önce binanın duvarlarını çizin."
+            }
+          },
+          "expect": {
+            "ids": [],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Duvarsız",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "golge",
+            "name": "Gölge",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "golge",
+        "entities": [],
+        "uids": [],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Eski gölge kilitli katmanda: hiçbir şey kaldırılmaz, çizilmez",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "Eski gölge kilitli “Kilitli” katmanında; yerine yenisi çizilemez. Kilidi Katmanlar panelinden açın."
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "Eski gölge kilitli katmanda",
+        "settings": {
+          "srid": 0,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "deg",
+          "plotScale": 100,
+          "workspace": "cad",
+          "cadWork": "architecture",
+          "arch": {
+            "levels": [
+              {
+                "id": "zemin",
+                "name": "Zemin kat",
+                "elevation": 0.0,
+                "height": 3.0
+              }
+            ]
+          }
+        },
+        "origin": {
+          "x": 0,
+          "y": 0
+        },
+        "layers": [
+          {
+            "id": "duvar",
+            "name": "Duvar",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "golge",
+            "name": "Gölge",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "gizli",
+            "name": "Gizli",
+            "type": "layer",
+            "visible": false,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "grup",
+            "name": "Grup",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "alt",
+                "name": "Alt",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "ink",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        ],
+        "activeLayer": "golge",
+        "entities": [
+          {
+            "id": 1,
+            "kind": "wall",
+            "layerId": "duvar",
+            "attrs": {},
+            "pts": [
+              {
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 0.0
+              },
+              {
+                "x": 10.0,
+                "y": 8.0
+              },
+              {
+                "x": 0.0,
+                "y": 8.0
+              }
+            ],
+            "closed": true,
+            "width": 0.2,
+            "justify": "center",
+            "height": 3.0,
+            "arch": {
+              "level": "zemin"
+            }
+          },
+          {
+            "id": 2,
+            "kind": "polyline",
+            "layerId": "kilitli",
+            "attrs": {
+              "Gölge": "12:00"
+            },
+            "pts": [
+              {
+                "x": 20.0,
+                "y": 0.0
+              },
+              {
+                "x": 25.0,
+                "y": 0.0
+              },
+              {
+                "x": 25.0,
+                "y": 3.0
+              }
+            ],
+            "closed": true
+          },
+          {
+            "id": 3,
+            "kind": "text",
+            "layerId": "kilitli",
+            "attrs": {
+              "Gölge": "12:00"
+            },
+            "p": {
+              "x": 25.0,
+              "y": 3.0
+            },
+            "text": "12:00",
+            "height": 0.25,
+            "rotation": 0.0,
+            "align": "bottomLeft"
+          }
+        ],
+        "uids": [
+          "0192f5a1-8177-7000-8000-000000000001",
+          "0192f5a1-8177-7000-8000-000000000002",
+          "0192f5a1-8177-7000-8000-000000000003"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Güneş ufkun altında",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 12,
+            "hours": [
+              3.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "no_shadow",
+              "message": "Güneş ufkun altında ya da binanın gölgesi yok: başka bir saat ya da gün seçin."
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Beklenen sürüm sayı değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02,
+            "expectedRevision": "on iki"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_revision",
+              "message": "Beklenen sürüm “on iki” geçerli bir sürüm değil; sürüm “12” gibi bir tamsayı yazısıdır. Sürümü belgeden ya da komutun planından alın.",
+              "path": "expectedRevision"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Olmayan katman",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "yok",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_not_found",
+              "message": "“yok” kimlikli katman çizimde yok. Var olan bir katmanın kimliğini verin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grup katman değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "grup",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_a_layer",
+              "message": "“Grup” bir katman grubu; nesne yalnız katmana eklenir. Grubun içinden bir katman seçin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kilitli katman",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kilitli",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "“Kilitli” katmanı kilitli. Kilidi Katmanlar panelinden açın ya da başka bir katmanı etkinleştirin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Beklenen sürüm geçmişte kaldıysa conflict, hiçbir şey yazılmaz",
+      "steps": [
+        {
+          "op": "captureRevision",
+          "as": "old"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02
+          },
+          "result": "$any"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "golge",
+            "day": 21,
+            "month": 6,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "longitude": 37.02,
+            "expectedRevision": "$old"
+          },
+          "result": {
+            "status": "conflict",
+            "error": {
+              "code": "revision_conflict",
+              "message": "Çizim bu komut hazırlandıktan sonra değişti; hiçbir şey yazılmadı. Komutu çizimin şimdiki hâline göre yeniden hazırlayın.",
+              "path": "expectedRevision",
+              "revision": "$current"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

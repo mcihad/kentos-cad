@@ -626,7 +626,7 @@ ve ajan aynı işlemi katalogdan alır; eklenti `run` ve `document.write` izniyl
   Rust koşucusu ve Python'un tipli katmanı (KCAD v2 kurulumuyla) geçer. Bir beklenti bilerek bozulunca koşucu düşer.
 - **Sınama:** MCP'de ajan lejandı çizer, ikincisinde eskisi `removed`'dadır, olmayan kat `level_not_found`; etkileşim
   sınamaları (araç tek adımda, MM-XXXX-LEJANT'a); masaüstü sahneleri `renk-lejant-arac`, `renk-lejant`.
-- **Kalan (BK-19):** Gölge ve parselin vaziyet ölçüleri ile imar takımının kendi komutu (Kaçış yolları §10.6).
+- **Kalan (BK-19):** parselin vaziyet ölçüleri ile imar takımının kendi komutu (Kaçış yolları §10.6, Gölge §10.7).
 
 #### 10.6 Kaçış yolları kendi komutuyla: `cad.arch.escapes`
 
@@ -642,6 +642,22 @@ ve ajan aynı işlemi katalogdan alır; eklenti `run` ve `document.write` izniyl
   karşılaştırılır. Rust koşucusu ve Python'un tipli katmanı geçer; bozulan beklentiyi koşucu yakalar.
 - **Sınama:** MCP'de ajan duvarı ve kapıyı komutla kurar, yolu çizer (“tek yön 18,44 m > 15,00 m”), ikincisinde eski
   işaretler `removed`'dadır; masaüstünün yangın sınamaları ve `kacis-yollari` sahnesinin resmi.
+
+#### 10.7 Gölge kendi komutuyla: `cad.arch.shadows`
+
+- **Önce:** araç gölgeyi kendi hesaplayıp belgeye yazıyordu (`shadows::draw`); kanallar ancak düz nesne çizebilirdi.
+- **Şimdi:** `cad.arch.shadows` v1: girdi `day`, `month`, `hours` (0–24, bir ile yirmi dört), `zone` (yok: +3),
+  `latitude`/`longitude` (koordinat sistemi binayı yerleştirmiyorsa), `layerId`, `expectedRevision`. Çıktı her saatin
+  güneş azimutu ve yüksekliği, gölge alanı ve çizilip çizilmediği; yerin notları. Eski gölgeler ve yenileri tek adım;
+  eski gölge kilitli katmandaysa `layer_locked`. Yeni kodlar: `no_building`, `location_missing` (`needs_input`),
+  `no_shadow`.
+- **Ortak durumlar:** `fixtures/commands/v1/cad.arch.shadows.json`, 28 durum; üreteci `shadow_cases.py` güneşi NOAA'nın
+  genel formülleriyle (ADR 8177 §3.1), kapalı duvarlı dikdörtgen binanın gölgesinin alanını kapalı biçimde
+  (`|tx|·8,20 + |ty|·10,20`) KentOS kodu olmadan hesaplar; 10⁻⁶ içinde karşılaştırılır. İlk koşu iki ayrıntıyı
+  ortaya çıkardı, ikisi de kodun bilerek seçtiği kuraldır ve ADR 8177'ye yazıldı: günün sayımı (Mart'tan sonra bir
+  eksik) ve binanın zemini (tavansız odanın içi de bina).
+- **Sınama:** MCP'de ajan duvarı komutla kurar, yeri verilmeyince `location_missing`, verilince iki saatin güneşi
+  ve alanı gelir, ikincisinde eski gölge `removed`'dadır; etkileşim sınamaları; `golge-arac`, `golge` sahneleri.
 
 ### 11. Yazılan dosya platformun matematik kitaplığına bağlı olmaz (IFC ve BCF)
 
@@ -868,7 +884,8 @@ ediyordu. API'nin 148 sınaması yeşil.
 | Çizime yazılan sayılar ve nokta-alan kararı (BK-17) | var | var | var | var | var: aynı çekirdek işlevi | var: aynı | var: aynı | var: aynı |
 | Renk planı lejandı (BK-19, §10.5) | var | yok: mahal ve program Mimari'nin | yok: aynı | yok: aynı | var: `cad.legends.colors` | var: `kentos.cad.legends.colors` | var: `run`, `document.write` izniyle | var: aynı komut (var olanı kaldırır: `destructiveHint`) |
 | Kaçış yolları (BK-19, §10.6) | var | yok: yangın kuralları Mimari'nin | yok: aynı | yok: aynı | var: `cad.arch.escapes` | var: `kentos.cad.arch.escapes` | var: `run`, `document.write` izniyle | var: aynı komut (eski işaretleri kaldırır: `destructiveHint`) |
-| Gölge, Parsel'in ölçüleri (BK-19, §10.1) | var | yok: Mimari'nin araçları | yok | yok | yok: araçların komutu yok (BK-19'un kalanı) | yok: aynı | yok: aynı | yok: aynı |
+| Gölge (BK-19, §10.7) | var | yok: bina modeli Mimari'nin | yok: aynı | yok: aynı | var: `cad.arch.shadows` | var: `kentos.cad.arch.shadows` | var: `run`, `document.write` izniyle | var: aynı komut (eski gölgeleri kaldırır: `destructiveHint`) |
+| Parsel'in ölçüleri (BK-19, §10.1) | var | yok: Mimari'nin aracı | yok | yok | yok: aracın komutu yok (BK-19'un kalanı) | yok: aynı | yok: aynı | yok: aynı |
 | Dış başvuruyu kaldır (BK-19, §10.2) | var | var | var | yok: profilinde yok (CAD dış başvurusu) | var: `cad.xrefs.edit` | var: `kentos.cad.xrefs.edit` | var: `run`, `document.write` izniyle | var: aynı komut |
 | Yol çizimlerini yeniden üret (BK-19, §10.3) | yok: Yol'un işi | yok | var | yok | var: `road.project.rebuild` | var: `kentos.cad.road.project.rebuild` | var: `run`, `document.write` izniyle | var: aynı komut |
 | IFC yazımı ve BCF sorunları (§11) | var | yok: Mimari'nin işi | yok | yok | var: `file.export.ifc`, `cad.bcf.write` | var: aynı komutlar | yok: dosya işleri eklentiye kapalı | var: aynı komut |

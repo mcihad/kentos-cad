@@ -38,6 +38,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_legends_materials(),
         cad_legends_colors(),
         cad_arch_escapes(),
+        cad_arch_shadows(),
         cad_casework_run(),
         cad_casework_edit(),
         cad_casework_query(),
@@ -1166,6 +1167,39 @@ fn cad_arch_escapes() -> CommandDescriptor {
             })),
         }],
         ..types::of(crate::CAD_ARCH_ESCAPES)
+    }
+}
+
+fn cad_arch_shadows() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Gölge".into(),
+        summary: "Binanın ±0,00'daki zemine düşen gölgesini bir günün saatlerinde çizer; tek geri alma adımı “Gölge”. day ve month günü verir (yıl Şubat'ı 29 gün sayar), hours saatleri (9,5 = 09:30; 0–24, bir ile yirmi dört tane), zone saat dilimini (UTC+saat; yok: 3). Güneş NOAA'nın genel güneş konumu formülleriyle hesaplanır (kırılma yok): yer projenin koordinat sisteminin duvarların ortasındaki enlem ve boylamı, yoksa latitude ve longitude; coğrafi kuzey modelinki (sistemin, yoksa çizimin kuzey oklarının), yoksa planın kuzeyi (notes söyler). Kesit modelinin zeminin üstündeki her gövdesi güneş ışını boyunca zemine süpürülür; birleşimlerinden binanın oturduğu zemin çıkarılınca o saatin gölgesi kalır. Güneşi 0,5°'den alçak saatin gölgesi yoktur (drawn yok). Tek saat: her alan 45° çizgili açık taramayla (kâğıtta 3 mm aralık) ve çerçevesiyle; birden çok saat: her alanın çerçevesi; her saatin yazısı gölgenin ucunda (güneş ışınının en uzağa gittiği nokta). Nesneler düz nesnelerdir ve “Gölge” özniteliğini taşır (değeri saat: 12:00); eski gölgeler önce kaldırılır (removed). hours her saatin güneş azimutunu, yüksekliğini, gölge alanını (m²) ve çizilip çizilmediğini verir. Ret sırası: not_finite (hours[i], zone, latitude, longitude), invalid_input (ayda olmayan gün, 1–12 dışı ay, saat sayısı, 0–24 dışı saat, −12…+14 dışı dilim, ±90° dışı enlem, ±180° dışı boylam, biri verilip öbürü verilmemiş), invalid_revision, revision_conflict, no_building (duvar yok), location_missing (needs_input: koordinat sistemi binayı yerleştirmiyor, enlem ve boylam verilmemiş), katman (layer_not_found, not_a_layer, layer_locked), eski gölgenin kilitli katmandaki nesnesi (layer_locked), no_shadow (hiçbir saatte güneş yok ya da gölge yok); gizli katmana layer_hidden uyarısı. Plan saatleri, çizilecek nesneleri, kaldırılacak eski gölgeleri ve notları verir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
+            .into(),
+        aliases: vec![],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "21 Aralık öğlen, Sivas'ta".into(),
+            input: json!({ "layerId": "golge", "day": 21, "month": 12, "hours": [12.0], "latitude": 39.75,
+                           "longitude": 37.02 }),
+            output: Some(json!({
+                "hours": [
+                    { "time": "12:00", "azimuth": 172.6, "elevation": 26.4, "area": 155.2, "drawn": true }
+                ],
+                "created": [
+                    "0192f5a1-7040-7000-8000-000000000031", "0192f5a1-7040-7000-8000-000000000032",
+                    "0192f5a1-7040-7000-8000-000000000033"
+                ],
+                "notes": ["kuzey oku yok, plan kuzeyi coğrafi kuzey sayıldı"],
+                "revision": "5"
+            })),
+        }],
+        ..types::of(crate::CAD_ARCH_SHADOWS)
     }
 }
 

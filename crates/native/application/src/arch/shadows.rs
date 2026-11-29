@@ -9,13 +9,17 @@
 //! system, else the ones given; its true north the model's (`north::model_north`: the system's, else the drawing's
 //! north arrows), else the plan's north.
 //!
+//! `cad.arch.shadows` v1 writes it (Gölge and the headless host, Python and MCP through the catalog); the shared cases
+//! are `fixtures/commands/v1/cad.arch.shadows.json` (`scripts/fixtures/shadow_cases.py`).
+//!
 //! Drawn: one hour filled with a light hatch, its outline over it; several hours each its outline and its time at the
 //! shadow's tip. Each object carries the attribute `Gölge`; drawn again, the old shadows go first. Plain objects: they
 //! do not follow the building; they are drawn again after a change.
 
 use kentos_commands::{
-    CommandResult, EntitiesCreate, EntityGeometry, HatchPattern, HatchPatternType, NewObject,
-    TextAlign, Vec2,
+    ArchShadows, CommandResult, CommandWarning, EntitiesCreate, EntitiesDelete, EntityGeometry,
+    HatchPattern, HatchPatternType, NewObject, SHADOW_MARK_ATTR, ShadowHour, ShadowsDrawn,
+    ShadowsPlan, TextAlign, Vec2,
 };
 use kentos_domain::Document;
 use kentos_geometry_core::geom::arrangement::{Area, Ring};
@@ -27,10 +31,13 @@ use kentos_geometry_core::ops::generate::bounding::convex_hull;
 use kentos_geometry_core::predicates::orient2d;
 use kentos_geometry_core::vec2::Vec2 as P;
 
-use crate::{ExecutionContext, create};
+use crate::checks::{self, Stop, error};
+use crate::{ExecutionContext, codes, create, delete};
 
 /// The attribute the shadows carry: what a new drawing takes away.
-pub const MARK_ATTR: &str = "Gölge";
+pub const MARK_ATTR: &str = SHADOW_MARK_ATTR;
+/// The time zone a shadow is reckoned in when none is given: Türkiye's, UTC+3.
+pub const ZONE: f64 = 3.0;
 /// The undo step's name.
 pub const STEP: &str = "Gölge";
 /// A shadow's outline's and time's colour, and its hatch's: lighter, a shade over the drawing rather than a block.
@@ -390,11 +397,10 @@ pub fn clock(hours: f64) -> String {
     )
 }
 
-/// Draws `shadows` (each a time's words, the sun's plan direction and its areas) on `layer`, the old shadows taken
-/// away first; how many areas. One time: filled with a light hatch under its outline; several: each its outline and its
-/// time at its tip, the point farthest down the sun's rays. One undo step when the caller holds a group.
-pub fn draw(doc: &mut Document, layer: &str, shadows: &[Hour]) -> Result<usize, String> {
-    crate::marks::take_away(doc, MARK_ATTR, "Eski gölge")?;
+/// The objects that draw `shadows` (each a time's words, the sun's plan direction and its areas). One time: filled
+/// with a light hatch under its outline; several: each its outline and its time at its tip, the point farthest down
+/// the sun's rays.
+pub fn objects_of(doc: &Document, shadows: &[Hour]) -> Vec<NewObject> {
     let h = 2.5 / 1000.0 * doc.settings().plot_scale;
     let filled = shadows.len() == 1;
     let object = |geometry, what: &str, color: &str| NewObject {
@@ -418,10 +424,8 @@ pub fn draw(doc: &mut Document, layer: &str, shadows: &[Hour]) -> Result<usize, 
             .collect::<Vec<_>>()
     };
     let mut objects = Vec::new();
-    let mut count = 0;
     for (time, sun, areas) in shadows {
         for a in areas {
-            count += 1;
             if filled {
                 // Lines 45° apart by 3 mm on paper: what lies under the shadow stays readable.
                 let hatch = EntityGeometry::Hatch {
@@ -477,9 +481,18 @@ pub fn draw(doc: &mut Document, layer: &str, shadows: &[Hour]) -> Result<usize, 
             objects.push(object(text, time, COLOR));
         }
     }
+    objects
+}
+
+/// Draws `shadows` on `layer`, the old shadows taken away first; how many areas. One undo step when the caller holds
+/// a group.
+pub fn draw(doc: &mut Document, layer: &str, shadows: &[Hour]) -> Result<usize, String> {
+    crate::marks::take_away(doc, MARK_ATTR, "Eski gölge")?;
+    let objects = objects_of(doc, shadows);
     if objects.is_empty() {
         return Ok(0);
     }
+    let n = shadows.iter().map(|(_, _, a)| a.len()).sum();
     let input = EntitiesCreate {
         layer_id: layer.to_owned(),
         objects,
@@ -487,8 +500,293 @@ pub fn draw(doc: &mut Document, layer: &str, shadows: &[Hour]) -> Result<usize, 
         expected_revision: None,
     };
     match create::execute(&mut ExecutionContext::new(doc), input) {
-        CommandResult::Completed { .. } => Ok(count),
-        CommandResult::Failed { error } | CommandResult::NeedsInput { error } => Err(error.message),
-        _ => Err("Gölge yazılamadı.".into()),
+        CommandResult::Completed { .. } => Ok(n),
+        other => Err(crate::said_of(other)
+            .into_iter()
+            .next()
+            .unwrap_or_else(|| "Gölge yazılamadı.".into())),
+    }
+}
+
+/// Why the command does not write: a refusal, or what only the user can give.
+enum Halt {
+    Stop(Stop),
+    Ask(kentos_commands::CommandError),
+}
+
+impl From<Stop> for Halt {
+    fn from(stop: Stop) -> Self {
+        Halt::Stop(stop)
+    }
+}
+
+impl<T> From<Halt> for CommandResult<T> {
+    fn from(halt: Halt) -> Self {
+        match halt {
+            Halt::Stop(stop) => stop.into(),
+            Halt::Ask(error) => CommandResult::NeedsInput { error },
+        }
+    }
+}
+
+/// What may be written.
+struct Checked {
+    hours: Vec<ShadowHour>,
+    objects: Vec<NewObject>,
+    removed: Vec<String>,
+    notes: Vec<String>,
+    warnings: Vec<CommandWarning>,
+}
+
+fn invalid(message: String, path: &str) -> Halt {
+    checks::fail(codes::INVALID_INPUT, message, path).into()
+}
+
+fn check(doc: &Document, input: &ArchShadows) -> Result<Checked, Halt> {
+    for (i, h) in input.hours.iter().enumerate() {
+        checks::finite(
+            *h,
+            "Saat",
+            "Saati 0–24 arasında bir sayıyla verin.",
+            &format!("hours[{i}]"),
+        )?;
+    }
+    for (value, what, path) in [
+        (input.zone, "Saat dilimi", "zone"),
+        (input.latitude, "Enlem", "latitude"),
+        (input.longitude, "Boylam", "longitude"),
+    ] {
+        if let Some(v) = value {
+            checks::finite(v, what, "Sonlu bir sayı verin.", path)?;
+        }
+    }
+    if !(1..=12).contains(&input.month) {
+        return Err(invalid(
+            format!("Ay 1–12 arasında olmalı; {} verildi.", input.month),
+            "month",
+        ));
+    }
+    let Some(day) = sun::day_of_year(input.day, input.month) else {
+        return Err(invalid(
+            format!("{}. ayda {} günü yok.", input.month, input.day),
+            "day",
+        ));
+    };
+    if input.hours.is_empty() || input.hours.len() > 24 {
+        return Err(invalid(
+            format!(
+                "Bir ile yirmi dört arasında saat verin; {} verildi.",
+                input.hours.len()
+            ),
+            "hours",
+        ));
+    }
+    if let Some((i, h)) = input
+        .hours
+        .iter()
+        .enumerate()
+        .find(|(_, h)| !(0.0..=24.0).contains(*h))
+    {
+        return Err(invalid(
+            format!("Saat 0–24 arasında olmalı; {h} verildi."),
+            &format!("hours[{i}]"),
+        ));
+    }
+    let zone = input.zone.unwrap_or(ZONE);
+    if !(-12.0..=14.0).contains(&zone) {
+        return Err(invalid(
+            format!("Saat dilimi −12 ile +14 arasında olmalı; {zone} verildi."),
+            "zone",
+        ));
+    }
+    if let Some(lat) = input.latitude.filter(|l| !(-90.0..=90.0).contains(l)) {
+        return Err(invalid(
+            format!("Enlem ±90° içinde olmalı; {lat} verildi."),
+            "latitude",
+        ));
+    }
+    if let Some(lon) = input.longitude.filter(|l| !(-180.0..=180.0).contains(l)) {
+        return Err(invalid(
+            format!("Boylam ±180° içinde olmalı; {lon} verildi."),
+            "longitude",
+        ));
+    }
+    match (input.latitude, input.longitude) {
+        (Some(_), None) => {
+            return Err(invalid(
+                "Enlemle birlikte boylamı da verin.".into(),
+                "longitude",
+            ));
+        }
+        (None, Some(_)) => {
+            return Err(invalid(
+                "Boylamla birlikte enlemi de verin.".into(),
+                "latitude",
+            ));
+        }
+        _ => {}
+    }
+    checks::revision(doc, input.expected_revision.as_deref())?;
+    if middle(doc).is_none() {
+        return Err(Stop::failed(error(
+            codes::NO_BUILDING,
+            "Çizimde duvar yok: binanın yeri bilinmiyor. Önce binanın duvarlarını çizin.".into(),
+            None,
+        ))
+        .into());
+    }
+    let place = place(doc, input.latitude.zip(input.longitude), zone)
+        .map_err(|_| {
+            Halt::Ask(error(
+                codes::LOCATION_MISSING,
+                "Projenin koordinat sistemi binayı yerleştirmiyor: binanın enlemini (latitude) ve boylamını \
+                 (longitude) verin."
+                    .into(),
+                Some("latitude".into()),
+            ))
+        })?;
+    let warnings = checks::layer(doc, &input.layer_id)?;
+    let removed = crate::marks::marked(doc, MARK_ATTR).map_err(|name| {
+        Stop::failed(error(
+            codes::LAYER_LOCKED,
+            crate::marks::locked_words("Eski gölge", &name),
+            None,
+        ))
+    })?;
+    let suns: Vec<(f64, Sun, [f64; 3])> = input
+        .hours
+        .iter()
+        .map(|&h| {
+            let (s, plan) = sun_at(&place, day, h);
+            (h, s, plan)
+        })
+        .collect();
+    let up: Vec<usize> = (0..suns.len())
+        .filter(|&i| suns[i].1.elevation > 0.5)
+        .collect();
+    let caster = caster(doc);
+    let areas = shadows_of(&caster, &up.iter().map(|&i| suns[i].2).collect::<Vec<_>>());
+    let mut hours: Vec<ShadowHour> = suns
+        .iter()
+        .map(|(h, s, _)| ShadowHour {
+            time: clock(*h),
+            azimuth: s.azimuth,
+            elevation: s.elevation,
+            area: 0.0,
+            drawn: false,
+        })
+        .collect();
+    let mut list: Vec<Hour> = Vec::new();
+    for (&i, a) in up.iter().zip(areas) {
+        if a.is_empty() {
+            continue;
+        }
+        hours[i].area = a
+            .iter()
+            .map(kentos_geometry_core::geom::region::net_area)
+            .sum();
+        hours[i].drawn = true;
+        list.push((clock(suns[i].0), suns[i].2, a));
+    }
+    if list.is_empty() {
+        return Err(Stop::failed(error(
+            codes::NO_SHADOW,
+            "Güneş ufkun altında ya da binanın gölgesi yok: başka bir saat ya da gün seçin.".into(),
+            None,
+        ))
+        .into());
+    }
+    Ok(Checked {
+        hours,
+        objects: objects_of(doc, &list),
+        removed,
+        notes: place.notes,
+        warnings,
+    })
+}
+
+/// Checks `input` against the document, writing nothing.
+pub fn validate(cx: &ExecutionContext<'_>, input: &ArchShadows) -> CommandResult<()> {
+    match check(cx.doc, input) {
+        Ok(c) => CommandResult::Completed {
+            output: (),
+            warnings: c.warnings,
+        },
+        Err(halt) => halt.into(),
+    }
+}
+
+/// What execute would write now; writes nothing.
+pub fn plan(cx: &ExecutionContext<'_>, input: &ArchShadows) -> CommandResult<ShadowsPlan> {
+    plan_in(cx.doc, input)
+}
+
+/// [`plan`] over a document (Gölge's preview).
+pub fn plan_in(doc: &Document, input: &ArchShadows) -> CommandResult<ShadowsPlan> {
+    match check(doc, input) {
+        Ok(c) => CommandResult::Completed {
+            output: ShadowsPlan {
+                hours: c.hours,
+                objects: c.objects,
+                removed: c.removed,
+                notes: c.notes,
+                revision: doc.revision().to_string(),
+            },
+            warnings: c.warnings,
+        },
+        Err(halt) => halt.into(),
+    }
+}
+
+/// Checks `input` again, takes the old shadows away and draws the new ones as one undo step.
+pub fn execute(cx: &mut ExecutionContext<'_>, input: ArchShadows) -> CommandResult<ShadowsDrawn> {
+    crate::call::recorded(
+        cx,
+        kentos_commands::CAD_ARCH_SHADOWS,
+        kentos_commands::CAD_ARCH_SHADOWS_VERSION,
+        input,
+        write_execute,
+    )
+}
+
+fn write_execute(cx: &mut ExecutionContext<'_>, input: ArchShadows) -> CommandResult<ShadowsDrawn> {
+    let c = match check(cx.doc, &input) {
+        Ok(c) => c,
+        Err(halt) => return halt.into(),
+    };
+    cx.doc.name_step(STEP);
+    if !c.removed.is_empty() {
+        let gone = delete::execute(
+            &mut ExecutionContext::new(cx.doc),
+            EntitiesDelete {
+                uids: c.removed.clone(),
+                expected_revision: None,
+            },
+        );
+        if !matches!(gone, CommandResult::Completed { .. }) {
+            return crate::trim::relay(gone);
+        }
+    }
+    let made = create::execute(
+        &mut ExecutionContext::new(cx.doc),
+        EntitiesCreate {
+            layer_id: input.layer_id,
+            objects: c.objects,
+            operation: None,
+            expected_revision: None,
+        },
+    );
+    match made {
+        CommandResult::Completed { output, .. } => CommandResult::Completed {
+            output: ShadowsDrawn {
+                hours: c.hours,
+                created: output.created,
+                removed: c.removed,
+                notes: c.notes,
+                revision: cx.doc.revision().to_string(),
+            },
+            warnings: c.warnings,
+        },
+        other => crate::trim::relay(other),
     }
 }

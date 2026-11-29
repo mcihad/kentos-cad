@@ -3,7 +3,8 @@
 //! the revision's number in one step; `cad.legends.materials` (Malzeme lejandı), a legend of the materials the walls
 //! are drawn with, each one's hatch beside its name, made again in its place when the walls change;
 //! `cad.legends.colors` (Renk planı lejandı, docs/adr/8176 §3.3), the colour plan's legend of a storey's rooms;
-//! `cad.arch.escapes` (Kaçış yolları, docs/adr/8035 §2), the escape walks the fire rules measure, drawn.
+//! `cad.arch.escapes` (Kaçış yolları, docs/adr/8035 §2), the escape walks the fire rules measure, drawn;
+//! `cad.arch.shadows` (Gölge, docs/adr/8177 §3), the building's shadow on the ground at hours of a day.
 
 use serde::{Deserialize, Serialize};
 
@@ -31,6 +32,12 @@ pub const CAD_LEGENDS_COLORS_VERSION: u32 = 1;
 pub const CAD_ARCH_ESCAPES: &str = "cad.arch.escapes";
 /// Its version.
 pub const CAD_ARCH_ESCAPES_VERSION: u32 = 1;
+/// The command's name.
+pub const CAD_ARCH_SHADOWS: &str = "cad.arch.shadows";
+/// Its version.
+pub const CAD_ARCH_SHADOWS_VERSION: u32 = 1;
+/// The attribute a shadow's objects carry (its value the time, `12:00`): what a new drawing takes away.
+pub const SHADOW_MARK_ATTR: &str = "Gölge";
 /// The attribute the escape walks' marks carry (its value the walk's measure words): what a new drawing takes away.
 pub const ESCAPE_MARK_ATTR: &str = "Kaçış";
 /// The attribute a colour plan legend's objects carry (its value the part: `başlık`, a row's words, `toplam`): what a
@@ -501,5 +508,109 @@ pub struct EscapesDrawn {
     /// The old marks taken away.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub removed: Vec<String>,
+    pub revision: String,
+}
+
+/// Input of `cad.arch.shadows` v1 (“Gölge”, docs/adr/8177 §3): the building's shadow on the ground at ±0.00 on `day`
+/// `month` at each of `hours` (clock times of the time zone UTC+`zone`), drawn on `layerId` as plain objects that
+/// carry the attribute “Gölge”. The sun is reckoned by NOAA's general solar position formulas at the building's place:
+/// the project's coordinate system's latitude and longitude at the middle of its walls, else `latitude` and
+/// `longitude`; true north the model's (the system's, else the drawing's north arrows), else the plan's. The day is
+/// counted in a year whose February has 29 days. Every solid of the section model above the ground is swept along the
+/// sun's rays down to it; their union, less the ground the building stands on, is an hour's shadow. An hour whose sun
+/// is no more than 0.5° over the horizon has none. The old shadows go first. One undo step “Gölge”.
+///
+/// Drawn: one hour, each area filled with a light hatch (lines 45° apart by 3 mm on paper) under its outline; several,
+/// each area's outline; and each hour's time at its tip, the point farthest down the sun's rays.
+///
+/// Refusals, in this order: `not_finite` (`hours[i]`, `zone`, `latitude`, `longitude`), `invalid_input` (a day the
+/// month has not, a month outside 1–12, no hour or more than 24, an hour outside 0–24, a zone outside −12–+14, a
+/// latitude outside ±90°, a longitude outside ±180°, one of the two without the other), `invalid_revision`,
+/// `revision_conflict` (status `conflict`), `no_building` (no wall), `location_missing` (status `needs_input`: no
+/// coordinate system places the building and no latitude and longitude given), the layer's as every create command's,
+/// `layer_locked` for an old shadow on a locked layer, `no_shadow` (no hour's sun up or no shadow). Warnings:
+/// `layer_hidden`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ArchShadows {
+    /// The layer the shadows go on, a layer's id.
+    pub layer_id: String,
+    /// The day of the month, 1–31.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "index")))]
+    pub day: u32,
+    /// The month, 1–12.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "index")))]
+    pub month: u32,
+    /// The clock times, hours (9.5 is 09:30), 0–24; one to twenty-four of them.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "h")))]
+    pub hours: Vec<f64>,
+    /// The time zone, hours east of UTC; absent: 3 (Türkiye).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "h")))]
+    pub zone: Option<f64>,
+    /// The building's latitude, degrees north, when the project's coordinate system does not place it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
+    pub latitude: Option<f64>,
+    /// Its longitude, degrees east.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
+    pub longitude: Option<f64>,
+    /// The document revision the input was prepared against, as decimal text.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
+    pub expected_revision: Option<String>,
+}
+
+/// One hour of a shadow drawing.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ShadowHour {
+    /// Its time as drawn: `09:00`.
+    pub time: String,
+    /// The sun's azimuth, degrees clockwise from true north.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "azimuth-deg")))]
+    pub azimuth: f64,
+    /// The sun's elevation over the horizon, degrees.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
+    pub elevation: f64,
+    /// The shadow's area on the ground, m²; 0 for an hour not drawn.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "area")))]
+    pub area: f64,
+    /// Drawn: the sun over 0.5° and a shadow cast.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub drawn: bool,
+}
+
+/// Plan of `cad.arch.shadows` v1: the hours, the objects execute would draw, the old shadows it would take away and
+/// what the place took for want of better.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ShadowsPlan {
+    pub hours: Vec<ShadowHour>,
+    pub objects: Vec<NewObject>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub removed: Vec<String>,
+    /// Where the place came from, in words (`konum projenin koordinat sisteminden`, `kuzey oku yok, …`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub notes: Vec<String>,
+    pub revision: String,
+}
+
+/// Output of `cad.arch.shadows` v1.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct ShadowsDrawn {
+    pub hours: Vec<ShadowHour>,
+    /// The shadows' objects, by their persistent ids, in the order they were drawn.
+    pub created: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub removed: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub notes: Vec<String>,
     pub revision: String,
 }

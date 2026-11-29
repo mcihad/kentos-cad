@@ -123,6 +123,12 @@
   modelini yeniden kurmak demek.
 - **Hatırlanır:** yazılan enlem, boylam, saat dilimi, seçilen tarih ve saat uygulama açık kaldıkça bir sonraki
   çalıştırmada gelir.
+- **Komut** (29 Kasım 2026, [ADR 9401 §10.7](9401-correctness-fixes-from-the-review.md)): araç `cad.arch.shadows` ile
+  yazar; önizlemesi komutun planıdır. Girdi gün, ay, saatler, saat dilimi (yok: +3), gerekirse enlem ve boylam,
+  katman. Çıktı her saatin güneş azimutu ve yüksekliği, gölge alanı (m²) ve çizilip çizilmediği; yerin notları.
+  Yeni kodlar `no_building`, `location_missing` (`needs_input`), `no_shadow`. Bağımsız durumların okuduğu iki
+  ayrıntı yazıya geçti: gün 365 günlük yılda sayılır, Şubat'ın 29'u 1 Mart'la aynı 60. gündür (21 Haziran 172.);
+  binanın oturduğu zemin dış çizgisinin tamamıdır, tavansız bir odanın içi de (gölge yalnız binanın dışına düşer).
 
 ### §3.4 3B'de güneş ve gölge (2. bölüm)
 
@@ -163,7 +169,7 @@
 |---|---|---|
 | Mimari | var | Kesit modeli ve vaziyet Mimari'nin. |
 | Harita, Yol, CBS | yok | Bina modeli yok. |
-| MCP, Python, eklenti, yapay zekâ ajanı | düz nesne | Gölge düz nesnelerdir (`cad.entities.create`, `cad.entities.delete`). Gölgeyi hesaplayan anlamsal bir işlem yok (Kalanlar). 3B'nin Güneş'i pencerenin kendisidir. |
+| MCP, Python, eklenti, yapay zekâ ajanı | var | `cad.arch.shadows` (29 Kasım 2026): aracın yazdığı komut; ajan için yıkıcı (eski gölgeleri kaldırır). 3B'nin Güneş'i pencerenin kendisidir. |
 
 ## §4 Kanıt
 

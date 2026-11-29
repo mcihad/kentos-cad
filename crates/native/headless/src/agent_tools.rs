@@ -318,6 +318,8 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.legends.colors",
     // Kaçış yolları takes the drawing's old escape marks away (docs/adr/8035 §2).
     "cad.arch.escapes",
+    // Gölge takes the drawing's old shadows away (docs/adr/8177 §3).
+    "cad.arch.shadows",
     // A tag's template and frame changed (docs/adr/0344 §4); a schedule's cell written to its objects.
     "cad.tags.edit",
     "cad.schedules.edit",

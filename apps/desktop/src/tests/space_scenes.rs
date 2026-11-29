@@ -255,9 +255,34 @@ fn escape_routes(app: &mut App) {
     run(app, "view.zoomExtents");
 }
 
+/// Gölge on the tall dwelling building (docs/adr/8177 §3): Sivas's latitude and longitude typed, 21 Aralık at noon;
+/// the preview is `cad.arch.shadows`'s plan.
+fn shadow_tool(app: &mut App) {
+    *app = crate::fire_escape_tests::tall_dwelling();
+    run(app, "view.zoomExtents");
+    run(app, "tool.sunShadow");
+    for (key, value) in [("E", "39.75"), ("B", "37.02")] {
+        let _ = app.tool_setting(crate::tool_settings::Commit {
+            tool: "sunShadow",
+            key,
+            value: value.to_owned(),
+        });
+    }
+    hover(app, [6.0, -6.0]);
+}
+
+/// The shadow written by the command: its hatch, its outline and its time.
+fn shadow_drawn(app: &mut App) {
+    shadow_tool(app);
+    click(app, [6.0, -6.0]);
+    hover(app, [6.0, -8.0]);
+}
+
 pub(crate) fn scenes() -> Vec<Scene> {
     vec![
         ("kacis-yollari", escape_routes),
+        ("golge-arac", shadow_tool),
+        ("golge", shadow_drawn),
         ("renk-lejant-arac", colour_legend_tool),
         ("renk-lejant", colour_legend),
         ("saft-arac", shaft_tool),

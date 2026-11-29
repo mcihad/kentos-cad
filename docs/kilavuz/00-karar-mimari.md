@@ -2,6 +2,12 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Mimari modülünün kararları: yapı öğeleri, mahaller, ileri mimari (ADV), BIM ve IFC, 3B görünüm ve kesit (MB). Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Gölge kendi komutuyla: `cad.arch.shadows` (29 Kasım 2026, BK-19;
+  [ADR 9401 §10.7](../adr/9401-correctness-fixes-from-the-review.md), [ADR 8177](../adr/8177-sun-and-shadow.md) §3.3).**
+  - Girdi gün, ay, saatler, saat dilimi (+3), gerekirse enlem ve boylam, katman. Çıktı saatlerin güneşi ve gölge
+    alanı. Yeni kodlar `no_building`, `location_missing` (`needs_input`), `no_shadow`.
+  - Gün 365 günlük yılda sayılır (Şubat'ın 29'u 60. gün); binanın zemini dış çizgisinin tamamıdır.
+
 - **Kaçış yolları kendi komutuyla: `cad.arch.escapes` (29 Kasım 2026, BK-19;
   [ADR 9401 §10.6](../adr/9401-correctness-fixes-from-the-review.md), [ADR 8035](../adr/8035-fire-escape-routes-distances-load-exits.md) §2).**
   - Girdi katman, kat (yok: bütün katlar). Yollar denetimin ölçtükleridir; çıktı türlerini, yazılarını ve sınırlarını

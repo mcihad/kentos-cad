@@ -30657,6 +30657,235 @@
       ]
     },
     {
+      "id": "cad.arch.shadows",
+      "version": 1,
+      "title": "Gölge",
+      "summary": "Binanın ±0,00'daki zemine düşen gölgesini bir günün saatlerinde çizer; tek geri alma adımı “Gölge”. day ve month günü verir (yıl Şubat'ı 29 gün sayar), hours saatleri (9,5 = 09:30; 0–24, bir ile yirmi dört tane), zone saat dilimini (UTC+saat; yok: 3). Güneş NOAA'nın genel güneş konumu formülleriyle hesaplanır (kırılma yok): yer projenin koordinat sisteminin duvarların ortasındaki enlem ve boylamı, yoksa latitude ve longitude; coğrafi kuzey modelinki (sistemin, yoksa çizimin kuzey oklarının), yoksa planın kuzeyi (notes söyler). Kesit modelinin zeminin üstündeki her gövdesi güneş ışını boyunca zemine süpürülür; birleşimlerinden binanın oturduğu zemin çıkarılınca o saatin gölgesi kalır. Güneşi 0,5°'den alçak saatin gölgesi yoktur (drawn yok). Tek saat: her alan 45° çizgili açık taramayla (kâğıtta 3 mm aralık) ve çerçevesiyle; birden çok saat: her alanın çerçevesi; her saatin yazısı gölgenin ucunda (güneş ışınının en uzağa gittiği nokta). Nesneler düz nesnelerdir ve “Gölge” özniteliğini taşır (değeri saat: 12:00); eski gölgeler önce kaldırılır (removed). hours her saatin güneş azimutunu, yüksekliğini, gölge alanını (m²) ve çizilip çizilmediğini verir. Ret sırası: not_finite (hours[i], zone, latitude, longitude), invalid_input (ayda olmayan gün, 1–12 dışı ay, saat sayısı, 0–24 dışı saat, −12…+14 dışı dilim, ±90° dışı enlem, ±180° dışı boylam, biri verilip öbürü verilmemiş), invalid_revision, revision_conflict, no_building (duvar yok), location_missing (needs_input: koordinat sistemi binayı yerleştirmiyor, enlem ve boylam verilmemiş), katman (layer_not_found, not_a_layer, layer_locked), eski gölgenin kilitli katmandaki nesnesi (layer_locked), no_shadow (hiçbir saatte güneş yok ya da gölge yok); gizli katmana layer_hidden uyarısı. Plan saatleri, çizilecek nesneleri, kaldırılacak eski gölgeleri ve notları verir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "aliases": [],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.arch.shadows` v1 (“Gölge”, docs/adr/8177 §3): the building's shadow on the ground at ±0.00 on `day`\n`month` at each of `hours` (clock times of the time zone UTC+`zone`), drawn on `layerId` as plain objects that\ncarry the attribute “Gölge”. The sun is reckoned by NOAA's general solar position formulas at the building's place:\nthe project's coordinate system's latitude and longitude at the middle of its walls, else `latitude` and\n`longitude`; true north the model's (the system's, else the drawing's north arrows), else the plan's. The day is\ncounted in a year whose February has 29 days. Every solid of the section model above the ground is swept along the\nsun's rays down to it; their union, less the ground the building stands on, is an hour's shadow. An hour whose sun\nis no more than 0.5° over the horizon has none. The old shadows go first. One undo step “Gölge”.\n\nDrawn: one hour, each area filled with a light hatch (lines 45° apart by 3 mm on paper) under its outline; several,\neach area's outline; and each hour's time at its tip, the point farthest down the sun's rays.\n\nRefusals, in this order: `not_finite` (`hours[i]`, `zone`, `latitude`, `longitude`), `invalid_input` (a day the\nmonth has not, a month outside 1–12, no hour or more than 24, an hour outside 0–24, a zone outside −12–+14, a\nlatitude outside ±90°, a longitude outside ±180°, one of the two without the other), `invalid_revision`,\n`revision_conflict` (status `conflict`), `no_building` (no wall), `location_missing` (status `needs_input`: no\ncoordinate system places the building and no latitude and longitude given), the layer's as every create command's,\n`layer_locked` for an old shadow on a locked layer, `no_shadow` (no hour's sun up or no shadow). Warnings:\n`layer_hidden`.",
+        "properties": {
+          "day": {
+            "description": "The day of the month, 1–31.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "index"
+          },
+          "expectedRevision": {
+            "description": "The document revision the input was prepared against, as decimal text.",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hours": {
+            "description": "The clock times, hours (9.5 is 09:30), 0–24; one to twenty-four of them.",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array",
+            "x-unit": "h"
+          },
+          "latitude": {
+            "description": "The building's latitude, degrees north, when the project's coordinate system does not place it.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "deg"
+          },
+          "layerId": {
+            "description": "The layer the shadows go on, a layer's id.",
+            "type": "string"
+          },
+          "longitude": {
+            "description": "Its longitude, degrees east.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "deg"
+          },
+          "month": {
+            "description": "The month, 1–12.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "index"
+          },
+          "zone": {
+            "description": "The time zone, hours east of UTC; absent: 3 (Türkiye).",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "h"
+          }
+        },
+        "required": [
+          "layerId",
+          "day",
+          "month",
+          "hours"
+        ],
+        "title": "ArchShadows",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.arch.shadows` v1.",
+        "properties": {
+          "created": {
+            "description": "The shadows' objects, by their persistent ids, in the order they were drawn.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "hours": {
+            "items": {
+              "$ref": "#/$defs/ShadowHour"
+            },
+            "type": "array"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "hours",
+          "created",
+          "revision"
+        ],
+        "title": "ShadowsDrawn",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Plan of `cad.arch.shadows` v1: the hours, the objects execute would draw, the old shadows it would take away and\nwhat the place took for want of better.",
+        "properties": {
+          "hours": {
+            "items": {
+              "$ref": "#/$defs/ShadowHour"
+            },
+            "type": "array"
+          },
+          "notes": {
+            "description": "Where the place came from, in words (`konum projenin koordinat sisteminden`, `kuzey oku yok, …`).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "objects": {
+            "items": {
+              "$ref": "#/$defs/NewObject"
+            },
+            "type": "array"
+          },
+          "removed": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "hours",
+          "objects",
+          "revision"
+        ],
+        "title": "ShadowsPlan",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "not_finite",
+          "invalid_input",
+          "no_building",
+          "location_missing",
+          "no_shadow",
+          "invalid_revision",
+          "revision_conflict",
+          "layer_not_found",
+          "not_a_layer",
+          "layer_locked"
+        ],
+        "warnings": [
+          "layer_hidden"
+        ]
+      },
+      "examples": [
+        {
+          "title": "21 Aralık öğlen, Sivas'ta",
+          "input": {
+            "day": 21,
+            "hours": [
+              12.0
+            ],
+            "latitude": 39.75,
+            "layerId": "golge",
+            "longitude": 37.02,
+            "month": 12
+          },
+          "output": {
+            "created": [
+              "0192f5a1-7040-7000-8000-000000000031",
+              "0192f5a1-7040-7000-8000-000000000032",
+              "0192f5a1-7040-7000-8000-000000000033"
+            ],
+            "hours": [
+              {
+                "area": 155.2,
+                "azimuth": 172.6,
+                "drawn": true,
+                "elevation": 26.4,
+                "time": "12:00"
+              }
+            ],
+            "notes": [
+              "kuzey oku yok, plan kuzeyi coğrafi kuzey sayıldı"
+            ],
+            "revision": "5"
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.casework.run",
       "version": 1,
       "title": "Mutfak dizisi",
@@ -121393,6 +121622,24 @@
       "kind": "failed",
       "retryable": false,
       "meaning": "Renk planı kapalı: lejant renk planının şemasından yapılır. Önce Mahal ▸ Renk planı'ndan bir şema seçin."
+    },
+    {
+      "code": "no_building",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Çizimde duvar yok: binanın yeri bilinmiyor. Önce binanın duvarlarını çizin."
+    },
+    {
+      "code": "location_missing",
+      "kind": "needsInput",
+      "retryable": false,
+      "meaning": "Projenin koordinat sistemi binayı yerleştirmiyor: binanın enlemini ve boylamını verin."
+    },
+    {
+      "code": "no_shadow",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Güneş ufkun altında ya da binanın gölgesi yok: başka bir saat ya da gün seçin."
     },
     {
       "code": "no_spaces",
@@ -213583,6 +213830,44 @@
         "name",
         "series",
         "frames"
+      ],
+      "type": "object"
+    },
+    "ShadowHour": {
+      "description": "One hour of a shadow drawing.",
+      "properties": {
+        "area": {
+          "description": "The shadow's area on the ground, m²; 0 for an hour not drawn.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "area"
+        },
+        "azimuth": {
+          "description": "The sun's azimuth, degrees clockwise from true north.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "azimuth-deg"
+        },
+        "drawn": {
+          "description": "Drawn: the sun over 0.5° and a shadow cast.",
+          "type": "boolean"
+        },
+        "elevation": {
+          "description": "The sun's elevation over the horizon, degrees.",
+          "format": "double",
+          "type": "number",
+          "x-unit": "deg"
+        },
+        "time": {
+          "description": "Its time as drawn: `09:00`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "time",
+        "azimuth",
+        "elevation",
+        "area"
       ],
       "type": "object"
     },

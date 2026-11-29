@@ -211,3 +211,51 @@ fn an_agent_draws_the_escape_walks() {
     assert_eq!(again["structuredContent"]["output"]["removed"], first);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+/// Gölge (docs/adr/8177 §3) from an agent: a walled building with no coordinate system, its place given; the hours'
+/// sun and areas come back, the old shadow goes when drawn again; no place is asked for.
+#[test]
+fn an_agent_draws_the_building_s_shadow() {
+    let p = |x: f64, y: f64| json!({"x": x, "y": y});
+    let doc = json!({"format":"kentos.document","version":1,"name":"Gölge",
+    "settings":{"srid":0,"lengthDecimals":3,"areaDecimals":2,"areaUnit":"m2","angleUnit":"deg","plotScale":100.0,
+                "workspace":"cad","arch":{"levels":[{"id":"zemin","name":"Zemin kat","elevation":0.0,"height":3.0}]}},
+    "origin":{"x":0.0,"y":0.0},
+    "layers":[{"id":"plan","name":"Plan","type":"layer","visible":true,"locked":false,"expanded":true,
+               "style":{"color":"fg","lineType":"continuous","lineWeight":0.25},"children":[]}],
+    "activeLayer":"plan","styles":{"items":[],"categories":[]},"entities":[]});
+    let dir = std::env::temp_dir().join(format!("kentos-mcp-shadow-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let source = dir.join("golge.json");
+    std::fs::write(&source, doc.to_string()).unwrap();
+    let mut server = Server::new();
+    let opened = call(&mut server, "drawing.open", json!({"path":source}));
+    let drawing = opened["structuredContent"]["drawing"].clone();
+    let walls = call(
+        &mut server,
+        "cad.walls.create",
+        json!({"drawing":drawing,"layerId":"plan","walls":[{"pts":[p(0.0,0.0),p(10.0,0.0),p(10.0,8.0),p(0.0,8.0)],
+        "closed":true,"width":0.2,"height":3.0,"arch":{"level":"zemin"}}]}),
+    );
+    assert_eq!(walls["isError"], false, "{walls}");
+    let asked = call(
+        &mut server,
+        "cad.arch.shadows",
+        json!({"drawing":drawing,"layerId":"plan","day":21,"month":12,"hours":[12.0]}),
+    );
+    assert_eq!(
+        asked["structuredContent"]["error"]["code"], "location_missing",
+        "{asked}"
+    );
+    let at = json!({"drawing":drawing,"layerId":"plan","day":21,"month":12,"hours":[9.0,12.0],
+        "latitude":39.75,"longitude":37.02});
+    let drawn = call(&mut server, "cad.arch.shadows", at.clone());
+    assert_eq!(drawn["isError"], false, "{drawn}");
+    let hours = drawn["structuredContent"]["output"]["hours"].clone();
+    assert_eq!(hours.as_array().map(Vec::len), Some(2), "{hours}");
+    assert!(hours[1]["area"].as_f64().unwrap_or(0.0) > 0.0, "{hours}");
+    let first = drawn["structuredContent"]["output"]["created"].clone();
+    let again = call(&mut server, "cad.arch.shadows", at);
+    assert_eq!(again["structuredContent"]["output"]["removed"], first);
+    let _ = std::fs::remove_dir_all(dir);
+}

@@ -2,11 +2,12 @@
 //! day from 09:00 to 15:00. Its outlines are previewed as the settings change; Enter (or a click) writes it on
 //! MM-XXXX-GOLGE, one undo step, the old shadows taken away, and the tool leaves. The place is the project's coordinate
 //! system's, else the latitude (E) and longitude (B) typed; the time zone (Z) Türkiye's UTC+3 until changed. What was
-//! typed and chosen is kept for as long as the app lives (`Memory::sun_shadow`).
+//! typed and chosen is kept for as long as the app lives (`Memory::sun_shadow`). It writes through `cad.arch.shadows`: its
+//! preview is the command's plan.
 
-use kentos_geometry_core::geom::sun;
+use kentos_commands::{ArchShadows, CommandResult, EntityGeometry, ShadowHour, codes};
 use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
-use kentos_native_application::shadows;
+use kentos_native_application::{ExecutionContext, shadows};
 
 use crate::Vec2;
 use crate::format::Format;
@@ -80,7 +81,7 @@ pub struct ShadowTool {
     hover: Option<Vec2>,
     /// The shadows as last made for the preview, at the drawing's revision then, and what to say of them: Enter writes
     /// them without making them again. Or why none.
-    made: Option<(u64, Vec<shadows::Hour>, String)>,
+    made: Option<(u64, String)>,
     outlines: Vec<Stroke>,
     why: Option<String>,
     done: bool,
@@ -99,63 +100,81 @@ impl ShadowTool {
         }
     }
 
-    /// The shadows now, each time's; what to say of them; or why none.
-    fn shadows(&self, cx: &Context<'_>) -> Result<(Vec<shadows::Hour>, String), String> {
+    /// The command's input as the tool stands, on `layer`.
+    fn request(&self, layer: String) -> ArchShadows {
         let k = &self.kept;
-        let place = shadows::place(cx.doc, k.lat.zip(k.lon), k.zone)?;
-        let (_, name, d, m) = DAYS[k.day];
-        let day = sun::day_of_year(d, m).unwrap_or(1);
-        // The hours the sun is up, one model for them all, side by side.
-        let up: Vec<_> = (self.hour_list().into_iter())
-            .map(|h| (h, shadows::sun_at(&place, day, h)))
-            .filter(|(_, (s, _))| s.elevation > 0.5)
-            .collect();
-        let first = up.first().map(|(_, (s, _))| *s);
-        let caster = shadows::caster(cx.doc);
-        let areas = shadows::shadows_of(
-            &caster,
-            &up.iter().map(|(_, (_, plan))| *plan).collect::<Vec<_>>(),
-        );
-        let out: Vec<shadows::Hour> = up
-            .iter()
-            .zip(areas)
-            .map(|((h, (_, plan)), a)| (shadows::clock(*h), *plan, a))
-            .collect();
-        let when = HOURS[k.hours].1;
-        if out.iter().all(|(_, _, a)| a.is_empty()) {
-            return Err(format!(
-                "{name} {when}: güneş ufkun altında ya da binanın gölgesi yok."
-            ));
+        let (_, _, d, m) = DAYS[k.day];
+        ArchShadows {
+            layer_id: layer,
+            day: d,
+            month: m,
+            hours: self.hour_list(),
+            zone: (k.zone != shadows::ZONE).then_some(k.zone),
+            latitude: k.lat.filter(|_| k.lon.is_some()),
+            longitude: k.lon.filter(|_| k.lat.is_some()),
+            expected_revision: None,
         }
-        let mut said = match (out.len(), first) {
-            (1, Some(s)) => format!(
-                "{name} {}, güneş yüksekliği {}°, azimut {}°",
-                out[0].0,
-                (s.elevation * 10.0).round() / 10.0,
-                s.azimuth.round()
-            ),
-            _ => format!("{name} {when}, {} saat", out.len()),
-        };
-        if !place.notes.is_empty() {
-            said.push_str(&format!(" ({})", place.notes.join("; ")));
-        }
-        Ok((out, said.replace('.', ",")))
     }
 
-    /// The preview made again: the shadows' outlines, or why none.
+    /// What to say of a drawing: the day and the hour with the sun's height and direction, or the hours drawn; what
+    /// the place took for want of better.
+    fn words(&self, hours: &[ShadowHour], notes: &[String]) -> String {
+        let (_, name, _, _) = DAYS[self.kept.day];
+        let drawn: Vec<&ShadowHour> = hours.iter().filter(|h| h.drawn).collect();
+        let mut said = match drawn.as_slice() {
+            [h] => format!(
+                "{name} {}, güneş yüksekliği {}°, azimut {}°",
+                h.time,
+                (h.elevation * 10.0).round() / 10.0,
+                h.azimuth.round()
+            ),
+            _ => format!("{name} {}, {} saat", HOURS[self.kept.hours].1, drawn.len()),
+        };
+        if !notes.is_empty() {
+            said.push_str(&format!(" ({})", notes.join("; ")));
+        }
+        said.replace('.', ",")
+    }
+
+    /// The preview made again from the command's plan: the shadows' outlines, or why none.
     fn see(&mut self, cx: &Context<'_>) {
         self.outlines.clear();
         self.made = None;
-        match self.shadows(cx) {
-            Ok((list, said)) => {
+        let layer = crate::arch_layer::planned(&crate::arch_layer::Kind::Shadow, cx);
+        match shadows::plan_in(cx.doc, &self.request(layer)) {
+            CommandResult::Completed { output, .. } => {
                 self.why = None;
-                for a in list.iter().flat_map(|(_, _, areas)| areas) {
-                    let pts: Vec<Vec2> = a.outer.pts.iter().map(|p| Vec2::new(p.x, p.y)).collect();
-                    self.outlines.push(Stroke::solid(pts, true));
+                for o in &output.objects {
+                    if let EntityGeometry::Polyline {
+                        pts, closed: true, ..
+                    } = &o.geometry
+                    {
+                        self.outlines.push(Stroke::solid(
+                            pts.iter().map(|p| Vec2::new(p.x, p.y)).collect(),
+                            true,
+                        ));
+                    }
                 }
-                self.made = Some((cx.doc.revision(), list, said));
+                let said = self.words(&output.hours, &output.notes);
+                self.made = Some((cx.doc.revision(), said));
             }
-            Err(why) => self.why = Some(why),
+            CommandResult::Failed { error }
+            | CommandResult::NeedsInput { error }
+            | CommandResult::Conflict { error } => {
+                let (_, name, _, _) = DAYS[self.kept.day];
+                self.why = Some(if error.code == codes::LOCATION_MISSING {
+                    "Projenin koordinat sistemi yok: binanın enlemini (E) ve boylamını (B) verin."
+                        .to_owned()
+                } else if error.code == codes::NO_SHADOW {
+                    format!(
+                        "{name} {}: güneş ufkun altında ya da binanın gölgesi yok.",
+                        HOURS[self.kept.hours].1
+                    )
+                } else {
+                    error.message
+                });
+            }
+            CommandResult::Queued { .. } | CommandResult::Cancelled => self.why = None,
         }
     }
 
@@ -165,40 +184,31 @@ impl ShadowTool {
         self.see(cx);
     }
 
-    /// Writes the shadows on their layer; says what it drew, or why not.
+    /// Writes the shadows on their layer through `cad.arch.shadows`; says what it drew, or why not.
     fn write(&mut self, cx: &mut Context<'_>) {
-        let made = match self.made.take() {
-            Some((revision, list, said)) if revision == cx.doc.revision() => Ok((list, said)),
-            _ => self.shadows(cx),
-        };
-        let (list, said) = match made {
-            Ok(done) => done,
-            Err(why) => {
-                cx.say(Level::Warn, why);
-                return;
-            }
-        };
-        let group = cx.doc.begin_group(shadows::STEP);
-        let mut out = Err(String::new());
-        let written =
-            crate::arch_layer::writing(&crate::arch_layer::Kind::Shadow, cx, |layer, cx| {
-                out = shadows::draw(cx.doc, layer, &list);
-                out.is_ok()
-            });
-        match (written, out) {
-            (true, Ok(_)) => {
-                cx.doc.end_group(group);
-                cx.say(Level::Success, format!("Gölge çizildi: {said}."));
-                self.done = true;
-            }
-            (_, Err(why)) => {
-                cx.doc.cancel_group(group);
-                if !why.is_empty() {
-                    cx.say(Level::Warn, why);
-                }
-            }
-            (false, Ok(_)) => cx.doc.cancel_group(group),
+        if let Some(why) = &self.why {
+            cx.say(Level::Warn, why.clone());
+            return;
         }
+        let mut out = None;
+        let group = cx.doc.begin_group(shadows::STEP);
+        crate::arch_layer::writing(&crate::arch_layer::Kind::Shadow, cx, |layer, cx| {
+            let input = self.request(layer.to_owned());
+            let result = shadows::execute(
+                &mut ExecutionContext::with_store(cx.doc, cx.spatial.store()),
+                input,
+            );
+            out = crate::points::written(result, cx);
+            out.is_some()
+        });
+        let Some(drawn) = out else {
+            cx.doc.cancel_group(group);
+            return;
+        };
+        cx.doc.end_group(group);
+        let said = self.words(&drawn.hours, &drawn.notes);
+        cx.say(Level::Success, format!("Gölge çizildi: {said}."));
+        self.done = true;
     }
 
     /// Sets `key` from `value`; whether it took.
@@ -398,7 +408,7 @@ impl Tool for ShadowTool {
                 let said = self
                     .made
                     .as_ref()
-                    .map(|(_, _, said)| said.clone())
+                    .map(|(_, said)| said.clone())
                     .unwrap_or_default();
                 Tag {
                     at,

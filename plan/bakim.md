@@ -299,7 +299,9 @@ düzenlenir.
   - [x] Kaçış yolları'nın kendi komutu (§10.6, 29 Kasım 2026): `cad.arch.escapes` v1; 22 bağımsız durum (yürüyüş ADR
     8035'in kurallarıyla düz çizgili çizimlerde elle), MCP, ajan (`DESTRUCTIVE`), Python, eklenti; `kacis-yollari`
     sahnesi.
-  - [ ] Kalan: Gölge, vaziyet ölçüleri ve imar takımının kendi komutu. Sona bırakıldı (29 Kasım 2026):
+  - [x] Gölge'nin kendi komutu (§10.7, 29 Kasım 2026): `cad.arch.shadows` v1; 28 bağımsız durum (NOAA güneşi ve
+    dikdörtgen binanın gölge alanı KentOS kodu olmadan), MCP, ajan, Python, eklenti; `golge-arac`, `golge` sahneleri.
+  - [ ] Kalan: vaziyet ölçüleri ve imar takımının kendi komutu. Sona bırakıldı (29 Kasım 2026):
     her biri ≥20 bağımsız durum ister. Kaçış yürüyüşlerinin (ADR 8035, `fire_audit::walks`) ve gölgenin (güneş
     konumu, izdüşüm) bağımsız başvurusu depoda yok; önce onlar yazılır. Kilitli katman kuralı bugün de tutuyor (§10.1).
   - Stil tablolarını yazan pencereler (`style_tables::save_*`) kilide kendi bakıyor ve `cad.styles.edit` ile aynı
