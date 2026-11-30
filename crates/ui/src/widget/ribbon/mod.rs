@@ -122,6 +122,8 @@ pub struct Ribbon<'a, Message> {
     quick_tip: Option<Tip>,
     /// Daraltılmış mı ve daraltma düğmesinin mesajı.
     collapse: Option<(bool, Message)>,
+    /// Daraltmanın kısayolu ipucunda, platformun yazımıyla (uygulama verir; macOS'ta ⌘F1).
+    fold_keys: String,
     /// Şeridin düğmelerin almadığı bir yerinde sağ tık (sekme, panel adı, boş yer).
     context: Option<Box<dyn Fn() -> Menu<Message> + 'a>>,
     /// Harf ipuçları: sekmelerin ve hızlı erişim düğmelerinin, sırasıyla.
@@ -158,6 +160,7 @@ impl<'a, Message: Clone + 'a> Ribbon<'a, Message> {
             quick_menu: None,
             quick_tip: None,
             collapse: None,
+            fold_keys: "Ctrl+F1".to_owned(),
             context: None,
             key_tips: (Vec::new(), Vec::new()),
             peek: false,
@@ -187,18 +190,34 @@ impl<'a, Message: Clone + 'a> Ribbon<'a, Message> {
     /// Sağ tıklanınca menü açan hızlı erişim düğmesi (ör. çubuktan
     /// kaldırmak için); menü düğme kapalıyken de açılır.
     pub fn quick_with_menu(
-        mut self,
+        self,
         glyph: Icon,
         description: impl Into<String>,
         on_press: Option<Message>,
         menu: impl Fn() -> Menu<Message> + 'a,
     ) -> Self {
+        self.quick_with_keys(glyph, description, None, on_press, menu)
+    }
+
+    /// [`Self::quick_with_menu`], ipucunda komutun kısayoluyla (platformun yazımıyla).
+    pub fn quick_with_keys(
+        mut self,
+        glyph: Icon,
+        description: impl Into<String>,
+        keys: Option<String>,
+        on_press: Option<Message>,
+        menu: impl Fn() -> Menu<Message> + 'a,
+    ) -> Self {
+        let tip_of = match keys {
+            Some(keys) => Tip::new(description.into()).detail(keys),
+            None => Tip::new(description.into()),
+        };
         let face = tip(
             button(icon(glyph).size(14.0))
                 .on_press_maybe(on_press)
                 .padding(crate::theme::metrics::icon_small(14.0))
                 .style(style::button::flat),
-            Tip::new(description.into()),
+            tip_of,
             tooltip::Position::Bottom,
         );
         self.quick
@@ -244,6 +263,12 @@ impl<'a, Message: Clone + 'a> Ribbon<'a, Message> {
     /// şeritte yalnızca sekmeler görünür.
     pub fn collapsible(mut self, collapsed: bool, on_toggle: Message) -> Self {
         self.collapse = Some((collapsed, on_toggle));
+        self
+    }
+
+    /// Daraltmanın kısayolu, platformun yazdığı gibi (macOS'ta ⌘F1).
+    pub fn fold_keys(mut self, keys: impl Into<String>) -> Self {
+        self.fold_keys = keys.into();
         self
     }
 
@@ -369,6 +394,7 @@ impl<'a, Message: Clone + 'a> Ribbon<'a, Message> {
             quick_menu,
             quick_tip,
             collapse,
+            fold_keys,
             key_tips,
             peek,
             ..
@@ -497,7 +523,7 @@ impl<'a, Message: Clone + 'a> Ribbon<'a, Message> {
                         .on_press(on_toggle)
                         .padding(crate::theme::metrics::icon_small(11.0))
                         .style(style::button::flat),
-                    Tip::new(description).detail("Ctrl+F1"),
+                    Tip::new(description).detail(fold_keys.clone()),
                     tooltip::Position::Left,
                 ))
                 .height(tab_height())

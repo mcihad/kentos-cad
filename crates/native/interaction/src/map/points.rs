@@ -432,6 +432,9 @@ pub(crate) fn chain_preview(d: &Taken, format: &crate::format::Format) -> crate:
     use kentos_geometry_core::geometry::{bearing_grad, dist};
     let path: Vec<Vec2> = d.pts.iter().copied().chain(d.hover).collect();
     let tag = match (d.last(), d.hover) {
+        // On the last point itself (the cursor gone from the drawing, a point just given) there is no way to go: no
+        // length and no angle to say (docs/adr/9366).
+        (Some(last), Some(hover)) if dist(last, hover) <= 1e-9 => None,
         (Some(last), Some(hover)) => Some(crate::tool::Tag {
             at: hover,
             lines: vec![
@@ -566,5 +569,26 @@ impl Taken {
             self.reset();
         }
         true
+    }
+}
+
+#[cfg(test)]
+mod chain_tests {
+    use super::*;
+
+    /// G30-23 (docs/adr/9366): on the last point itself the tag says nothing (no 0 m and no angle); a step away it
+    /// says both.
+    #[test]
+    fn no_tag_on_the_last_point_itself() {
+        let format = crate::format::Format::default();
+        let mut d = Taken {
+            pts: vec![Vec2::new(500.0, 500.0)],
+            hover: Some(Vec2::new(500.0, 500.0)),
+            ..Taken::default()
+        };
+        assert!(chain_preview(&d, &format).tag.is_none());
+        d.hover = Some(Vec2::new(510.0, 500.0));
+        let tag = chain_preview(&d, &format).tag.expect("a tag");
+        assert_eq!(tag.lines.len(), 2);
     }
 }

@@ -20,6 +20,13 @@ impl App {
                     .on_press(Message::AppMenu(crate::app_menu::Event::Toggle)),
             )
             .collapsible(self.ribbon_collapsed, Message::Run("view.ribbonCollapse"))
+            // Its key as this platform writes it (docs/adr/9366): ⌘F1 on a Mac.
+            .fold_keys(crate::keys::shown(
+                &catalog
+                    .get("view.ribbonCollapse")
+                    .and_then(crate::keymap::first_key)
+                    .unwrap_or_else(|| "Ctrl+F1".to_owned()),
+            ))
             .peek(peek)
             // The web's tab row, after the tabs: the drawing's name (an accent
             // dot before it while unsaved), the coordinate system, Tam ekran
@@ -36,9 +43,12 @@ impl App {
             // Undo and redo are dimmed with no step to take.
             let on_press = enabled(command).filter(|_| self.available(command.id));
             let menu = ribbon_plan::command_menu(command.id, &bar);
-            ribbon = ribbon.quick_with_menu(command.icon, command.title, on_press, move || {
-                rows_menu(&menu, folded)
-            });
+            // Its key in the tip, as this platform writes it (docs/adr/9366): Uygulama ayarları… ⌘, on a Mac.
+            let keys = crate::keymap::first_key(command).map(|k| crate::keys::shown(&k));
+            ribbon =
+                ribbon.quick_with_keys(command.icon, command.title, keys, on_press, move || {
+                    rows_menu(&menu, folded)
+                });
         }
         let offers = ribbon_plan::quick_access_menu(&bar, |id| catalog.get(id).is_some());
         ribbon = ribbon
@@ -242,12 +252,18 @@ impl App {
             .on_reveal(Message::RibbonSearchReveal)
             .compact(compact)
             .room(room);
-            let search = if roomy { search.hint("Alt+Q") } else { search };
+            // The keys as this platform writes them (docs/adr/9366): ⌥Q on a Mac.
+            let search_keys = crate::keys::shown("Alt+Q");
+            let search = if roomy {
+                search.hint(search_keys.clone())
+            } else {
+                search
+            };
             let search = kentos_ui::widget::tip(
                 search,
-                Tip::new("Menülerde ara").detail("Alt+Q").body(
+                Tip::new("Menülerde ara").detail(search_keys).body(crate::keys::shown(
                     "Menülerdeki bir işi adıyla ya da komut satırı takma adıyla (ör. L, CIZGI) bulun; her satır menüdeki yerini söyler. Enter çalıştırır, Alt+Enter menüdeki yerini gösterir.",
-                ),
+                )),
                 iced::widget::tooltip::Position::Bottom,
             );
             // A text field keeps the ribbon's menu away (docs/specs/ribbon.md §3).

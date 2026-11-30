@@ -177,7 +177,8 @@ pub fn mac_keys(text: &str) -> String {
         rest = &tail[len..];
     }
     out.push_str(rest);
-    out
+    // Option alone is ⌥ too (docs/adr/9366): Menülerde ara's Alt+Q reads ⌥Q.
+    out.replace("Alt+", "⌥")
 }
 
 /// The chord a key press is, as the web writes shortcuts (`Ctrl+Shift+Z`,

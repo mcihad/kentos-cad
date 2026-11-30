@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Çoklu çizginin Kapat/Geri/Bitir'i önde; kapalı şeklin alanı söylenir; macOS kısayolları ⌘/⌥ (30 Kasım 2026,
+  G30-21…25, G30-33; [ADR 9366](../adr/9366-polyline-options-areas-said-tags-mac-keys-and-colour-words.md)).**
+  - Kapalı çoklu çizgi çevre ve alanı söyler, sonraki ilk adımda “son alan”; sıfır uzunlukta etiket yok.
+  - Başlangıç, Menülerde ara, şerit daraltma, ayarlar ve hızlı erişim ipuçları `keys::shown`; tema rengi adıyla.
+
 - **CAD ekseni ayarlarda; Yay ve Elips açısı proje biriminde; ölçekte nokta yok (30 Kasım 2026, G30-18/19/20;
   [ADR 9365](../adr/9365-cad-axes-in-settings-arc-angles-in-the-project-unit-and-scales-without-points.md)).**
   - Birim ve ölçek'in açı açıklaması, önizlemesi ve bandı projenin `Format`'ından: CAD'de X,Y (X doğu), açı doğudan

@@ -328,6 +328,9 @@ pub struct Path {
     width_start: Option<f64>,
     /// Çoklu çizgi: each edge's start and end widths as it was drawn (docs/adr/0288).
     edge_widths: Vec<[f64; 2]>,
+    /// The last closed shape's area, as said (docs/adr/9366): kept on the line before the next shape's first point,
+    /// so it is read without the cursor leaving the drawing.
+    pub(crate) last_area: Option<String>,
     /// Bulge of the closing segment: an arc when the area was closed on its first corner in arc mode.
     closing: f64,
     /// Where the button went down, while that click is being taken (closing on the first corner).
@@ -409,6 +412,7 @@ impl Path {
             ask_width: false,
             width_start: None,
             edge_widths: Vec::new(),
+            last_area: None,
             closing: 0.0,
             pressed_at: None,
             memory: Memory::default(),
@@ -1228,7 +1232,11 @@ impl Tool for Path {
             };
         }
         if n == 0 {
-            return self.first_chips(Prompt::new(label, "ilk noktayı belirtin"));
+            let prompt = self.first_chips(Prompt::new(label, "ilk noktayı belirtin"));
+            return match &self.last_area {
+                Some(area) => prompt.note(format!("son alan: {area}")),
+                None => prompt,
+            };
         }
         let done = n >= self.shape.min();
         // Rays from the first point: no arcs, no direction to go on in.
@@ -1268,6 +1276,18 @@ impl Tool for Path {
             // Biçim değiştir's line: straight edges, not along the line work.
             let straight = self.shape == Shape::Reshape;
             let mut prompt = Prompt::new(label, "sonraki noktayı belirtin");
+            // Çoklu çizgi's most used first (docs/adr/9366): Kapat, Geri and Bitir stay on a narrow line, the rarer
+            // ones (Akış, Genişlik) fold into Diğer first.
+            let open = self.shape == Shape::Open;
+            if open {
+                if n >= 2 {
+                    prompt = prompt.option("Kapat", "K");
+                }
+                prompt = prompt.option("Geri", "G");
+                if done {
+                    prompt = prompt.option("Bitir", "Enter");
+                }
+            }
             if !straight {
                 prompt = prompt.option("Yay", "Y");
             }
@@ -1296,14 +1316,12 @@ impl Tool for Path {
                     prompt = prompt.option("Kapat", "K");
                 }
             }
-            // Çoklu çizgi's width and Kapat (docs/adr/0258).
-            if self.shape == Shape::Open {
+            // Çoklu çizgi's width (docs/adr/0258); its Kapat, Geri and Bitir lead the line (above).
+            if open {
                 if self.takes_widths() {
                     prompt = prompt.option_with("Genişlik", "E", self.width_text());
                 }
-                if n >= 2 {
-                    prompt = prompt.option("Kapat", "K");
-                }
+                return prompt;
             }
             let prompt = prompt.option("Geri", "G");
             return if done {

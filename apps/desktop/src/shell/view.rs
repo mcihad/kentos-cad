@@ -585,6 +585,18 @@ pub(crate) fn kind_name(kind: &str) -> &'static str {
     }
 }
 
+/// A theme's colour by its key in the user's words (T20, docs/adr/9366): `ink` is no word of the interface; none for a
+/// colour of its own (`#RRGGBB`) or a level's word.
+pub(crate) fn theme_color_words(token: &str) -> Option<&'static str> {
+    match token {
+        "fg" => Some("Tema ön planı"),
+        "fg-dim" => Some("Tema ön planı, soluk"),
+        "ink" => Some("Çizim rengi (tema)"),
+        "paper" => Some("Kâğıt (arka plan)"),
+        _ => None,
+    }
+}
+
 /// A whole number with Turkish digit grouping (12.345), as the web's `toLocaleString('tr-TR')`.
 pub(crate) fn thousands(value: f64) -> String {
     if !value.is_finite() {

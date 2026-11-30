@@ -123,6 +123,7 @@ impl Path {
                             );
                         }
                         None => {
+                            self.last_area = Some(cx.format().area(area));
                             let text = format!("Kapalı alan eklendi: {}", cx.format().area(area));
                             cx.say(Level::Success, text);
                         }
@@ -320,7 +321,20 @@ impl Path {
             } else {
                 "Kapalı çoklu çizgi"
             };
-            let text = format!("{name} eklendi: {}", cx.format().length(length));
+            // A closed line encloses an area: said with it, in the project's area unit (docs/adr/9366).
+            let area =
+                kentos_geometry_core::geom::bulge::bulge_ring_area(&pts, Some(&bulges)).abs();
+            let f = cx.format();
+            let text = if area > 0.0 && self.separator_level.is_none() {
+                self.last_area = Some(f.area(area));
+                format!(
+                    "{name} eklendi: çevre {}, alan {}",
+                    f.length(length),
+                    f.area(area)
+                )
+            } else {
+                format!("{name} eklendi: {}", f.length(length))
+            };
             cx.say(Level::Success, text);
         } else if self.separator_level.is_some() {
             return;

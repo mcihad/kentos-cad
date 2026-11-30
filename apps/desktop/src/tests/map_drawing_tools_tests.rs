@@ -157,6 +157,29 @@ fn screens() {
         ))));
         app
     });
+    // G30-21, G30-22, G30-24 (docs/adr/9366).
+    crate::files_testing::usage_shots("9366", "01-coklu-cizgi-satiri", || {
+        let mut app = map_with_points();
+        let _ = app.update(Message::Run("tool.polyline"));
+        for p in ["500,500", "560,500", "560,540"] {
+            let _ = app.submit_line(p);
+        }
+        app
+    });
+    crate::files_testing::usage_shots("9366", "02-son-alan", || {
+        let mut app = map_with_points();
+        let _ = app.update(Message::Run("tool.polyline"));
+        for p in ["500,500", "600,500", "600,540", "500,540"] {
+            let _ = app.submit_line(p);
+        }
+        let _ = app.submit_line("K");
+        app
+    });
+    crate::files_testing::usage_shots("9366", "03-baslangic-kisayollari", || {
+        let mut app = map_with_points();
+        let _ = app.update(Message::Run("file.start"));
+        app
+    });
     crate::files_testing::usage_shots("9364", "02-yay-yontemi", || {
         let mut app = map_with_points();
         let _ = app.update(Message::SplitChosen {
@@ -203,4 +226,43 @@ fn the_arc_reads_its_angle_in_the_projects_unit() {
     assert!((sweep - std::f64::consts::FRAC_PI_2).abs() < 1e-9, "a quarter turn: {sweep}");
     let said = crate::files_testing::last_said(&app);
     assert!(said.contains("açı 100.0000 g"), "{said}");
+}
+
+/// G30-21 (docs/adr/9366): Çoklu çizgi's line leads with Kapat, Geri and Bitir once there are points to close; the
+/// rarer options come after them, so a narrow line folds those first.
+#[test]
+fn the_polylines_kapat_geri_bitir_lead_the_line() {
+    let mut app = map_with_points();
+    let _ = app.update(Message::Run("tool.polyline"));
+    for p in ["500,500", "560,500", "560,540"] {
+        let _ = app.submit_line(p);
+    }
+    let keys: Vec<&str> = app.session.prompt().options.iter().map(|o| o.key).collect();
+    assert_eq!(keys[..3], ["K", "G", "Enter"], "{keys:?}");
+}
+
+/// G30-22 (docs/adr/9366): a closed polyline says its area with its perimeter; the next shape's first step keeps the
+/// last area on the line.
+#[test]
+fn a_closed_polyline_says_its_area_and_the_line_keeps_it() {
+    let mut app = map_with_points();
+    let _ = app.update(Message::Run("tool.polyline"));
+    for p in ["500,500", "600,500", "600,540", "500,540"] {
+        let _ = app.submit_line(p);
+    }
+    let _ = app.submit_line("K");
+    let said = crate::files_testing::last_said(&app);
+    assert!(said.starts_with("Kapalı çoklu çizgi eklendi: çevre 280.000 m, alan 4000"), "{said}");
+    let line = app.session.prompt().text();
+    assert!(line.contains("son alan: 4000"), "{line}");
+}
+
+/// G30-24, G30-33 and G30-25 (docs/adr/9366): shortcuts as a Mac writes them (⌥ for Alt alone too); a theme colour's
+/// key said by its name.
+#[test]
+fn mac_keys_and_theme_colours_are_said_in_words() {
+    assert_eq!(crate::keys::mac_keys("Alt+Q"), "⌥Q");
+    assert_eq!(crate::keys::mac_keys("Ctrl+Alt+N, Ctrl+O, Ctrl+,"), "⌥⌘N, ⌘O, ⌘,");
+    assert_eq!(crate::view::theme_color_words("ink"), Some("Çizim rengi (tema)"));
+    assert_eq!(crate::view::theme_color_words("#FF0000"), None);
 }

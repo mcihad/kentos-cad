@@ -169,16 +169,7 @@ pub(crate) fn close_by_key() -> Message {
     msg(Event::CloseByKey)
 }
 
-/// A theme's colour by its name in a layer's style (T20): the drawing's own words; none for a colour of its own.
-fn theme_color_words(token: &str) -> Option<&'static str> {
-    match token {
-        "fg" => Some("Tema ön planı"),
-        "fg-dim" => Some("Tema ön planı, soluk"),
-        "ink" => Some("Çizim mürekkebi"),
-        "paper" => Some("Kâğıt (arka plan)"),
-        _ => None,
-    }
-}
+use crate::view::theme_color_words;
 
 /// A layer's kind in words.
 fn kind_words(kind: LayerKind) -> &'static str {

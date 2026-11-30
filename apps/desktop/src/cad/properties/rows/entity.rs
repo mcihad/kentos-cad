@@ -115,16 +115,19 @@ pub(super) fn origin_rows(
     parts: &[kentos_native_application::appearance_origin::Explained],
 ) -> Vec<Row> {
     let mut rows = Vec::new();
+    // A theme's colour by its name, not its key (docs/adr/9366): `ink` reads Çizim rengi (tema).
+    let shown =
+        |v: &str| crate::view::theme_color_words(v).map_or_else(|| v.to_owned(), str::to_owned);
     for p in parts {
         rows.push(Row::text(
             p.label,
-            format!("{} · {}", p.value, p.origin.label()),
+            format!("{} · {}", shown(&p.value), p.origin.label()),
         ));
         for link in p.chain.iter().filter(|l| !l.wins && l.value != "—") {
             rows.push(Row::note(&format!(
                 "{}: {} · {}",
                 link.origin.label(),
-                link.value,
+                shown(&link.value),
                 link.note
             )));
         }

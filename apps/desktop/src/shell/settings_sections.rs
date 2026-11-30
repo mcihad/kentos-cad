@@ -429,7 +429,7 @@ impl App {
             .padding(kentos_ui::theme::metrics::action())
             .style(style::button::secondary);
         Dialog::new("Uygulama ayarları")
-            .hint("Ctrl+,")
+            .hint(crate::keys::shown("Ctrl+,"))
             .push(row![nav, content].spacing(16))
             .aside(reset)
             .action(cancel)
