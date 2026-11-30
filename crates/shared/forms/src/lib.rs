@@ -55,7 +55,7 @@ pub use record::{
 pub use relatives::{named_relations, related_needs};
 pub use requirements::{requirements, unsupported};
 pub use session::{
-    CHOICE_CODE, CHOICE_LABEL, HOST_ONLY, Left, MOMENT, Moment, Prepared, added_key,
+    CHOICE_CODE, CHOICE_LABEL, HOST_ONLY, Left, MOMENT, Moment, Prepared, StepSeen, added_key,
 };
 pub use table_checks::{BrokenCheck, Dialect, Judged, TableChecks};
 

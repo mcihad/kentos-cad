@@ -20,9 +20,12 @@ use kentos_contracts::{
 use kentos_expression::js::text::fold_turkish;
 
 // The type's methods by topic (plan/bakim.md BK-40).
+mod steps;
 mod validation;
+
 use kentos_expression::template::{self, Template};
 use kentos_expression::{Expr, Schema, Unit, Variable, compile_with};
+pub use steps::StepSeen;
 
 use crate::lookup::{List, Related, World, list_of, related_of};
 use crate::record::{Attrs, Object, field_text_of, form_schema_in, holds, text_of};

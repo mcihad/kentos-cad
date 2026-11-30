@@ -44,6 +44,7 @@ mod project_roles;
 mod project_sheets;
 mod project_snapshot;
 mod project_stored_copies;
+mod project_workflow;
 mod retention;
 mod server_job_cache;
 mod server_jobs;

@@ -62,3 +62,5 @@ durumların çipleri; her adım bir kutu: adı, şu durumlardan (çipler), şu d
 - Kayıtlar onay akışından formun kendi kuralıyla geçer; aynı akış Python ve ajanla yürür.
 - Açık: rollere göre adımlar ve gözden geçirenin ayrılığı (FORM-DEC-12, bulut), adımların geçmişi (kim, ne zaman, hangi anlık
   görüntü; FORM-WORK-03, 06), görev listesi (FORM-WORK-14).
+- 30 Kasım 2026: sunucu durum değişikliğini adım olarak yargılar; Veri girişi yalnız ilk ya da taslak durumdan adım atar
+  (ADR 0767).

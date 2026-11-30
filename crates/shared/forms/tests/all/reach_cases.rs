@@ -28,8 +28,14 @@ fn form(f: &Value) -> ProjectForm {
             })
             .collect()
     };
-    let body =
-        |list: Vec<Value>, scope: &Value| json!({ "revision": 1, "items": list, "scope": scope });
+    let flow = f.get("workflow").cloned();
+    let body = |list: Vec<Value>, scope: &Value| {
+        let mut b = json!({ "revision": 1, "items": list, "scope": scope });
+        if let Some(w) = &flow {
+            b["workflow"] = w.clone();
+        }
+        b
+    };
     let scope = f.get("scope").cloned().unwrap_or(Value::Null);
     let live = body(items(&f["items"]), &scope);
     let draft = match f.get("draftItems") {

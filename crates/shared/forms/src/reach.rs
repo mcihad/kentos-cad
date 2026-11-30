@@ -249,11 +249,11 @@ impl Reach {
             let Binding::Live(shown) = entry else {
                 *entry = Binding::Live(BTreeSet::new());
                 if let Binding::Live(shown) = entry {
-                    show(&release.body.walk(), fields, shown);
+                    show(&release.body, fields, shown);
                 }
                 continue;
             };
-            show(&release.body.walk(), fields, shown);
+            show(&release.body, fields, shown);
         }
         Reach {
             caller,
@@ -496,13 +496,25 @@ impl Reach {
     }
 }
 
-/// The attribute names `body`'s field items show on a layer with `fields`.
-fn show(items: &[(usize, &FormItem)], fields: &[LayerField], shown: &mut BTreeSet<String>) {
-    for (_, item) in items {
+/// The attribute names `body` shows on a layer with `fields`: its field items', and its workflow's (the state, the
+/// log, the notes, each step's reason: the form's own, written by its steps; docs/adr/0767 §3).
+fn show(body: &kentos_contracts::FormBody, fields: &[LayerField], shown: &mut BTreeSet<String>) {
+    for (_, item) in body.walk() {
         if let FormItem::Field(f) = item
             && let Some(field) = field_of(fields, &f.field)
         {
             shown.insert(field.name.clone());
+        }
+    }
+    if let Some(w) = &body.workflow {
+        let keys = std::iter::once(&w.field)
+            .chain(w.log.iter())
+            .chain(w.notes.iter())
+            .chain(w.steps.iter().filter_map(|s| s.reason.as_ref()));
+        for key in keys {
+            if let Some(field) = field_of(fields, key) {
+                shown.insert(field.name.clone());
+            }
         }
     }
 }

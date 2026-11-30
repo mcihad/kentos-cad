@@ -10,7 +10,8 @@ out (docs/adr/0550 §1), their expectations built here without KentOS code from 
   release's mark does not count once a later release drops it; the layer field's name is the attribute, the item
   names its key);
 - a field's level: hidden (a Veri girişi on a closed layer, or one the live forms do not show), redacted (marked),
-  open; a reader and a form designer read everything;
+  open; a reader and a form designer read everything; a live form shows its field items' fields and its workflow's
+  (the state, the log, the notes, each step's reason: docs/adr/0767 §3);
 - what leaves (a file, a copy, a count, a statistic, a chart, an agent's answer) is the open fields; a whole copy
   of the project keeps the marked ones for a form designer; a copy stored as it was written is given only when no
   field is marked or the caller designs forms;
@@ -34,8 +35,11 @@ BINA = [{"name": "Sorumlu", "kind": "text"}, {"name": "Malik", "kind": "text"}, 
 YOL = [{"name": "Ad", "kind": "text"}, {"name": "Kod", "kind": "text"}]
 
 
-def form(fid, layer, items, scope=None, published=True, withdrawn=False, draft_items=None, later_items=None):
+def form(fid, layer, items, scope=None, published=True, withdrawn=False, draft_items=None, later_items=None,
+         workflow=None):
     f = {"id": fid, "layer": layer, "items": items, "published": published, "withdrawn": withdrawn}
+    if workflow is not None:
+        f["workflow"] = workflow
     if later_items is not None:
         f["laterItems"] = later_items
     if scope is not None:
@@ -102,8 +106,16 @@ def expect(case, who):
     layers = {f["layer"] for f in published}
     live = {l: [f for f in published if f["layer"] == l and not f["withdrawn"]] for l in layers}
     closed = {l for l in layers if not live[l]}
+    def workflow_fields(f):
+        w = f.get("workflow")
+        if w is None:
+            return []
+        keys = [w["field"]] + [w[k] for k in ("log", "notes") if k in w]
+        return keys + [s["reason"] for s in w["steps"] if "reason" in s]
+
     shown = {l: {attr_of(l, i["field"]) for f in live[l] for i in latest(f)
                  if "field" in i and attr_of(l, i["field"]) in names[l]}
+             | {attr_of(l, k) for f in live[l] for k in workflow_fields(f) if attr_of(l, k) in names[l]}
              for l in layers if l not in closed}
     accepts = {l: {i["attachments"] for f in live[l] for i in latest(f) if "attachments" in i}
                for l in layers if l not in closed}
@@ -250,6 +262,10 @@ def cases():
          attached)
     case("a closed layer gives no attachment; a layer no form binds gives every one",
          [form("f1", "bina", [item("Sorumlu"), media("any")], withdrawn=True)], attached)
+    # A workflow's own fields (docs/adr/0767 §3): Kat holds the state, Not the log, Malik a step's reason.
+    flow = {"field": "Kat", "initial": "1", "log": "Not", "steps": [{"label": "Gönder", "to": "2", "reason": "Malik"}]}
+    case("a live form shows its workflow's state, log and reason fields too",
+         [form("f1", "bina", [item("Sorumlu")], workflow=flow)], rows)
     case("a later release that drops its attachments item takes them away",
          [form("f1", "bina", [item("Sorumlu"), media("any")], later_items=[item("Sorumlu")])], attached)
     return out

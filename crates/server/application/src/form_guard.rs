@@ -431,6 +431,46 @@ impl Judge<'_> {
     /// rules (docs/adr/0411 §4, the document's `enforced`): the reason of the first broken rule, with
     /// its form's name, when one is broken. A write that changes none of the layer's fields is not
     /// the forms'.
+    /// A change of `before` to `after` that moves the record's workflow state, judged as the step it is (docs/adr/0767):
+    /// on a layer whose published form has a workflow and judges this writer (a Veri girişi's, `through_forms`, or one
+    /// that enforces its rules). The step must be one of the workflow's, the writer's to take, and hold what it asks;
+    /// then `after` with what the step wrote (the state, the log, the notes) taken back, for the rest of the form to
+    /// judge as any write. `after` as it is when no step was taken or no form judges it.
+    pub fn step(
+        &self,
+        uid: &str,
+        before: &Entity,
+        after: &Entity,
+        through_forms: bool,
+    ) -> Result<Entity, String> {
+        let layer = &after.base().layer_id;
+        let mut forms: Vec<&ProjectForm> = self
+            .settings
+            .forms
+            .iter()
+            .filter(|f| f.layer == *layer && (through_forms || f.enforce))
+            .filter(|f| f.releases.last().is_some_and(|r| r.body.workflow.is_some()))
+            .collect();
+        forms.sort_by_key(|f| !f.enforce);
+        let Some(form) = forms.first() else {
+            return Ok(after.clone());
+        };
+        let release = form.releases.last().expect("a published form");
+        let prepared = self.prepared(form, &release.body)?;
+        let (b, a) = (&before.base().attrs, &after.base().attrs);
+        let Some(seen) = prepared.step_seen(b, a)? else {
+            return Ok(after.clone());
+        };
+        if let Some(why) =
+            prepared.step_refusal(&seen, b, a, &self.object(after, uid), through_forms)
+        {
+            return Err(format!("“{}” formunun iş akışı: {why}", form.name));
+        }
+        let mut judged = after.clone();
+        judged.base_mut().attrs = prepared.without_step(&seen, b, a);
+        Ok(judged)
+    }
+
     pub fn enforced(&self, uid: &str, before: Option<&Entity>, after: &Entity) -> Option<String> {
         let layer = &after.base().layer_id;
         let empty = BTreeMap::new();

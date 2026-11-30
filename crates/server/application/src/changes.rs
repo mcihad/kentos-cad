@@ -548,10 +548,25 @@ async fn guard_forms(
                     ));
                 }
             }
-            judge
-                .entry_write(id, &old.entity, after)
+            // A workflow step is judged as the step; the rest of the record as any write (docs/adr/0767).
+            let judged = judge
+                .step(id, &old.entity, after, true)
                 .map_err(AppError::forbidden)?;
+            judge
+                .entry_write(id, &old.entity, &judged)
+                .map_err(AppError::forbidden)?;
+            if let Some(why) = judge.enforced(id, Some(&old.entity), &judged) {
+                return Err(AppError::invalid_at(format!("features[{i}].entity"), why));
+            }
+            continue;
         }
+        let judged = match old {
+            Some(old) => judge
+                .step(id, &old.entity, after, false)
+                .map_err(|why| AppError::invalid_at(format!("features[{i}].entity"), why))?,
+            None => after.clone(),
+        };
+        let after = &judged;
         if let Some(why) = judge.enforced(id, old.map(|r| &r.entity), after) {
             return Err(AppError::invalid_at(format!("features[{i}].entity"), why));
         }
