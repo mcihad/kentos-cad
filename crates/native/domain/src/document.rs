@@ -408,27 +408,7 @@ impl Document {
                     entity.base_mut().attrs.retain(|k, _| !hidden(k));
                     changed = true;
                 }
-                match &mut entity {
-                    kentos_contracts::Entity::Text(t) => {
-                        let words = crate::hide_words(&t.text, &values);
-                        if words != t.text {
-                            t.text = words;
-                            t.paragraph.runs.clear();
-                            t.paragraph.fields.clear();
-                            changed = true;
-                        }
-                    }
-                    kentos_contracts::Entity::Table(t) => {
-                        for cell in t.cells.iter_mut().flatten() {
-                            let words = crate::hide_words(cell, &values);
-                            if words != *cell {
-                                *cell = words;
-                                changed = true;
-                            }
-                        }
-                    }
-                    _ => {}
-                }
+                changed |= kentos_forms::hidden_words::hide_in_entity(&mut entity, &values);
                 changed.then(|| crate::store::Stored {
                     uid: s.uid,
                     entity: Arc::new(entity),

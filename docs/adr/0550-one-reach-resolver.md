@@ -147,7 +147,7 @@ kaldırılsa da orada kalır.
 ## Sonuç ve kabul
 
 - Veri girişine her okuma yolu aynı cevabı verir: sayı, sınır, olay, çakışma, liste değeri, sayfa; erişemediği kayıt ve okumadığı alan hiçbirinde izlenemez.
-- `redact` işaretli alan hiçbir sunucu dosyasına (kopya, dışa aktarma işi) girmez; saklı kopya yalnız onu kesmeden alabilen tarafa verilir.
+- `redact` işaretli alan hiçbir sunucu dosyasına (kopya, dışa aktarma işi, önizleme resmi) girmez; değeri yazan yazı ve tablo da kesilir (ADR 0743 §6); saklı kopya yalnız onu kesmeden alabilen tarafa verilir.
 - Kopya alınırken ya da iş çalışırken yetki ve işaretler değişirse kopya verilmez.
 
 ## Doğrulama

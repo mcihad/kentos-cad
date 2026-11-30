@@ -638,6 +638,88 @@ async fn a_copy_is_cut_of_the_marked_fields_unless_its_taker_designs_forms_and_a
     w.db.close().await;
 }
 
+/// docs/adr/0743 §5: a text or a table holding a marked field's value as words (an alanlı yazı, a schedule's cell) has it
+/// hidden in the copy and in the picture whoever may not take every field gets; the form designer's are whole, and the
+/// two pictures are tagged apart.
+#[tokio::test]
+async fn a_text_or_a_table_holding_a_marked_value_is_cut_in_the_copy_and_the_picture() {
+    let Some(w) = world().await else { return };
+    let db = &w.db;
+    let text: Entity = serde_json::from_value(json!({
+        "kind": "text", "id": 1, "layerId": "mahalle", "attrs": {}, "p": { "x": 486500.0, "y": 4420230.0 },
+        "text": "Sahibi: malik-0", "height": 2.5, "rotation": 0.0
+    }))
+    .unwrap();
+    let table: Entity = serde_json::from_value(json!({
+        "kind": "table", "id": 1, "layerId": "mahalle", "attrs": {}, "p": { "x": 486500.0, "y": 4420260.0 },
+        "rotation": 0.0, "height": 1.25, "rows": [2.5, 2.5], "columns": [8.0, 12.0],
+        "cells": [["Ada", "Sahibi"], ["101", "malik-1"]]
+    }))
+    .unwrap();
+    changes::commit(
+        &db.app,
+        &w.editor,
+        envelope(
+            &w.editor_who,
+            w.project,
+            features(vec![
+                FeatureChange::Create {
+                    id: Uuid::new_v4().to_string(),
+                    entity: text,
+                },
+                FeatureChange::Create {
+                    id: Uuid::new_v4().to_string(),
+                    entity: table,
+                },
+            ]),
+            &[],
+        ),
+    )
+    .await
+    .unwrap();
+    let words = |bytes: &[u8]| -> String {
+        let doc = kentos_kcad::decode(bytes).unwrap();
+        doc.entities
+            .iter()
+            .filter_map(|e| match e {
+                Entity::Text(t) => Some(t.text.clone()),
+                Entity::Table(t) => Some(t.cells.concat().join("|")),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+            .join(" / ")
+    };
+    // The viewer's copy: the values hidden as words, the other words kept.
+    let cut = words(&snapshot::snapshot(&db.app, &w.looker).await.unwrap().bytes);
+    assert!(
+        cut.contains("Sahibi: ‹gizli›") && cut.contains("101|‹gizli›"),
+        "{cut}"
+    );
+    assert!(!cut.contains("malik-"), "{cut}");
+    // The form designer's, whole.
+    let whole = words(&snapshot::snapshot(&db.app, &w.owner).await.unwrap().bytes);
+    assert!(
+        whole.contains("Sahibi: malik-0") && whole.contains("malik-1"),
+        "{whole}"
+    );
+    // The picture: the viewer's has no value and is tagged apart from the designer's.
+    let store = blobs();
+    let seen = kentos_application::preview::project(&db.app, &store, &w.looker, None, 400, None)
+        .await
+        .unwrap();
+    let svg = seen.picture.as_ref().unwrap().svg.clone();
+    assert!(!svg.contains("malik-"), "{svg}");
+    let theirs = kentos_application::preview::project(&db.app, &store, &w.owner, None, 400, None)
+        .await
+        .unwrap();
+    assert!(
+        theirs.picture.as_ref().unwrap().svg.contains("malik-0"),
+        "the designer's picture is whole"
+    );
+    assert_ne!(seen.tag, theirs.tag);
+    w.db.close().await;
+}
+
 #[tokio::test]
 async fn an_export_is_cut_for_its_asker_and_refused_when_the_reach_changed_while_it_ran() {
     let Some(w) = world().await else { return };

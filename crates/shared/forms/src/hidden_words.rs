@@ -1,8 +1,11 @@
-//! A hidden field's value where a free text holds it as words (docs/adr/0738, 0743, 8057 §103): what an agent reads
-//! of the drawing and the file it has written are cut by this one rule, the answer by the agent's veil
-//! (`kentos_headless::Veil`), the file by [`crate::Document::reading_copy_without`].
+//! A hidden field's value where a free text holds it as words (docs/adr/0738, 0743, 8057 §103): every cut copy is cut
+//! by this one rule, the agent's answer by its veil (`kentos_headless::Veil`), the file it has written by
+//! `kentos_domain::Document::reading_copy_without`, and the server's cut copies (`snapshot::take`'s `Cut`: the
+//! project's `.kcad`, the export job, the preview).
 
 use std::collections::BTreeSet;
+
+use kentos_contracts::Entity;
 
 /// What stands where a hidden value was.
 pub const HIDDEN: &str = "‹gizli›";
@@ -71,6 +74,39 @@ pub fn hide_words(text: &str, values: &BTreeSet<String>) -> String {
         }
     }
     out
+}
+
+/// `entity`'s own words (a text's, a table's cells: an alanlı yazı, a schedule's cell, a label written as text) with
+/// every value of `values` they hold as whole words hidden ([`hide_words`]). A text whose words changed keeps no letter
+/// formats or bound ranges, whose places its words no longer have. Whether it changed.
+pub fn hide_in_entity(entity: &mut Entity, values: &BTreeSet<String>) -> bool {
+    if values.is_empty() {
+        return false;
+    }
+    match entity {
+        Entity::Text(t) => {
+            let words = hide_words(&t.text, values);
+            if words == t.text {
+                return false;
+            }
+            t.text = words;
+            t.paragraph.runs.clear();
+            t.paragraph.fields.clear();
+            true
+        }
+        Entity::Table(t) => {
+            let mut changed = false;
+            for cell in t.cells.iter_mut().flatten() {
+                let words = hide_words(cell, values);
+                if words != *cell {
+                    *cell = words;
+                    changed = true;
+                }
+            }
+            changed
+        }
+        _ => false,
+    }
 }
 
 #[cfg(test)]

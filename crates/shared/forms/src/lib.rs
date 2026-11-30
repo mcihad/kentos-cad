@@ -21,6 +21,7 @@ pub mod compare;
 mod entry_writes;
 pub mod field_refs;
 mod generate;
+pub mod hidden_words;
 pub mod layer_rules;
 mod lookup;
 mod object;

@@ -96,7 +96,8 @@ nesnelerde kesmiyordu: alanlı yazı (bağlı aralığın değeri yazının metn
 - Aynı kural ajanın dosyasının kopyasında da uygulanır (`Document::reading_copy_without`). Metni değişen yazı kopyada
   harf biçimlerini ve bağlı aralıklarını bırakır, çünkü onların yerlerini artık tutmaz. Dosyaya düz metin gider.
 - Kural tek işlevdir (`kentos_domain::hide_words`); cevabı kesen ajan perdesi de, dosyanın kopyası da onu çağırır.
-  `‹gizli›` de belge çekirdeğindedir; Python'un kesimi de aynı işareti kullanır.
+  `‹gizli›` de belge çekirdeğindedir; Python'un kesimi de aynı işareti kullanır. (§6'dan beri işlev ortak form
+  çekirdeğindedir, `kentos_forms::hidden_words`; belge çekirdeği onu aynı adla verir.)
 - Başka nesnelerin metni (bir çokgenin `text` diye bir alanı olsa bile) bu kurala girmez. Rastlantıyla aynı sözcükleri
   taşıyan bir yazı da kesilir (`Park` değeri `Park alanı`'nda). Gizlilik tamlıktan önce gelir.
 
@@ -108,9 +109,45 @@ nesnelerde kesmiyordu: alanlı yazı (bağlı aralığın değeri yazının metn
   sözcükler duruyor.
 - `kentos-domain`'in `hide_words` sınaması.
 
+### 6. Sunucunun kesilmiş kopyası ve önizlemesi (30 Kasım 2026, CBS-38'in sekizinci dilimi)
+
+**Bulgu.** Sunucu, form tasarlamayan birine verdiği kopyada (ADR 0550 §3) işaretli alanı öznitelikten kesiyordu,
+yazının ve tablonun sözcüklerinden kesmiyordu: görüntüleyenin indirdiği `.kcad`'de, dışa aktarma işinde ve önizlemede
+`Sahibi: malik-0` duruyordu. Dosya projesinin önizlemesi ise revizyonu hiç kesmeden çiziyordu ve resmi revizyonla
+genişlik adıyla saklıyordu: işaretli alan kopyası görüntüleyene verilmezken (`require_whole_copy`) değeri yazan yazı
+resminde okunuyordu.
+
+**Karar.**
+
+- Kopyayı kesen tek işlev `form_guard::cut_all`'dur: her nesneyi `cut` ile keser, kesilen değerleri toplar, sonra
+  çizimin yazılarında ve tablolarında §5'in kuralıyla saklar. Kural ve yazıya uygulanışı ortak form çekirdeğindedir
+  (`kentos_forms::hidden_words::{hide_words, hide_in_entity}`); masaüstünün ajan kopyası da sunucu da onu çağırır.
+- `snapshot::take`'in `Cut`'ı onu kullanır: projenin `.kcad`'i, dışa aktarma işi, veritabanı projesinin önizlemesi.
+- Dosya projesinin önizlemesi, form tasarlamayana revizyonun kesilmiş kopyasından çizilir. Revizyon iki kez kesilir:
+  projenin bugünkü formlarıyla ve dosyanın kendi formlarıyla. Dosyanın kaydı formlarını projenin satırına getirmez;
+  hangisinde işaretli olursa olsun alan saklanır.
+- Kesilmiş resim bütün resimden ayrı saklanır ve etiketlenir: adına ve ETag'ine kesimin damgasının SHA-256'sının ilk
+  16 hanesi eklenir (`-k…`). Form tasarlayanın resmi eskisi gibi adlanır.
+- Önbellekler: sunucu işlerinin önbellek anahtarı kesimin damgasını ve isteyeni zaten taşır (`jobs.rs` `cache_of`,
+  `jobs/audit.rs`); önizleme resmi bu dilimle aynı ayrımı aldı. Kesilmeden saklanan başka sunucu önbelleği yok.
+- Saklı kopyanın (kontrol noktası, dosya revizyonu) kesilerek verilmesi bu dilimde yok: kesilmiş bir revizyon
+  düzenleme tabanı olup yeniden yüklenirse gizli değerler sessizce düşer. Sahibin kararını bekler (aşağıda Kalan).
+
+**Doğrulama.**
+- `cargo test -p kentos-application --test all project_reach::a_text_or_a_table_holding_a_marked_value_is_cut_in_the_copy_and_the_picture`:
+  görüntüleyenin `.kcad`'inde ve resminde değer yok, öbür sözcükler duruyor; form tasarlayanınki bütün; iki resmin
+  etiketi ayrı.
+- `project_files::a_revisions_picture_is_cut_by_the_files_own_forms_for_who_does_not_design_them`: formu yalnız
+  dosyanın içinde işaretli revizyonun resmi görüntüleyene kesik, ikinci istekte saklanan resim de kesik.
+- İki sınama, yeni kesim kapatılınca kırmızı. Geçici PostGIS'te sunucu takımı (171), `kentos-forms`, `kentos-domain`,
+  `kentos-headless`, `kentos-mcp` yeşil.
+
 ## Kalan
 
 - ~~Gizli alanın değerini zaten yazı olarak taşıyan nesneler (alanlı yazı, çizelge hücresi, Etiketleri yazıya çevir'in
   yazısı) kopyada da yazılarıyla kalır.~~ §5'te yapıldı (30 Kasım 2026).
+- Saklı kopyanın (kontrol noktası, dosya revizyonu) kesilmiş verilmesi: kesilmiş kopya düzenleme tabanı olursa
+  gizli değerler yeniden yüklemede düşer. Seçenekler: kopyaya kesik işareti ve masaüstünde salt okunur açılış, ya da
+  sunucunun kesik tabana dayanan kaydı reddetmesi. Sahibin kararı bekleniyor; bugün ret sürer (ADR 0550).
 - Sözcük olarak alan adını içeren serbest bir metin içerik anahtarları dışında yazılırsa (bir katmanın adı) yanlış
   ret verir; söz yeri ve alanı söyler.

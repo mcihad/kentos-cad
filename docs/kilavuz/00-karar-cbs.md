@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Sunucunun kesilmiş kopyası ve önizlemesi yazıdaki gizli değeri de saklar (30 Kasım 2026, CBS-38;
+  [ADR 0743](../adr/0743-agent-reads-and-writes-no-hidden-field.md) §6).**
+  - Form tasarlamayana verilen `.kcad`, dışa aktarma işi ve önizleme resmi (dosya projesinde revizyonun kendi
+    formlarıyla da) aynı kesimden; kesik resim ayrı saklanır. Saklı kopyanın kesilerek verilmesi sahibin kararında.
+
 - **Veri girişinin kapsamında sayı ve tarih koşulu da veritabanında (30 Kasım 2026, CBS-38;
   [ADR 0649](../adr/0649-form-scope-in-sql-and-pooled-connections.md) §4).**
   - Düz sayı metni `float8` olarak, ISO tarih metni bayt bayt karşılaştırılır; başka her dolu metin SQL'de tutulur ve

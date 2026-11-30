@@ -293,6 +293,30 @@ pub fn cut(mut e: Entity, reach: &Reach) -> Entity {
     e
 }
 
+/// `entities` as a copy of the whole project carries them for the caller of `reach`: each one [`cut`], and the values
+/// the cut takes away hidden where a text or a table holds them as words (an alanlı yazı, a schedule's cell, a label
+/// written as text; docs/adr/0743 §5, `kentos_forms::hidden_words`).
+pub fn cut_all(entities: Vec<Entity>, reach: &Reach) -> Vec<Entity> {
+    let mut taken = std::collections::BTreeSet::new();
+    let mut out: Vec<Entity> = entities
+        .into_iter()
+        .map(|e| {
+            let before = e.base().attrs.clone();
+            let e = cut(e, reach);
+            for (k, v) in before {
+                if !v.is_empty() && e.base().attrs.get(&k) != Some(&v) {
+                    taken.insert(v);
+                }
+            }
+            e
+        })
+        .collect();
+    for e in &mut out {
+        kentos_forms::hidden_words::hide_in_entity(e, &taken);
+    }
+    out
+}
+
 /// The layers of `tree` that have fields, in the tree's order, as the caller of `reach` reads them (docs/adr/9194): the
 /// fields it reads and, by name, the ones it does not (a Veri girişi's outside the layer's live forms; anyone else's:
 /// none). What a records page sends a client with no layer tree, by the rule `projected` cuts the records with.

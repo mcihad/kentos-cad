@@ -7,6 +7,11 @@
 //! are left out. Dimensions, leaders, tables, pictures, point clouds and openings are not drawn: the picture says how
 //! many objects it left out. Coordinates are written to a millimetre of the drawing, so the same document gives the
 //! same bytes.
+//!
+//! A reader who does not design forms sees the picture of a cut copy (docs/adr/0550 §3): the values the forms mark
+//! `redact` hidden where a text holds them as words (docs/adr/0743 §5). A file project's revision is cut by today's
+//! forms and by the ones the file itself holds (a revision does not bring its forms into the project's row). Its
+//! picture is kept and tagged apart from the whole one, by the cut's stamp.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -679,16 +684,51 @@ fn counted(svg: String) -> Preview {
     }
 }
 
-async fn drawn_from(bytes: Vec<u8>, width: u32) -> AppResult<Preview> {
+async fn drawn_from(bytes: Vec<u8>, width: u32, cutting: Option<Cutting>) -> AppResult<Preview> {
     tokio::task::spawn_blocking(move || {
         kentos_kcad::read(&bytes)
-            .map(|(_, doc)| svg(&doc, width))
+            .map(|(_, mut doc)| {
+                if let Some(c) = cutting {
+                    // Cut by today's forms and by the copy's own: a field marked in either is hidden.
+                    let variables =
+                        crate::form_guard::variables_for(&doc.name, &doc.settings, &c.actor);
+                    let own = crate::form_guard::reach_with(
+                        &doc.settings,
+                        &doc.layers,
+                        &variables,
+                        c.caller,
+                    );
+                    let entities = std::mem::take(&mut doc.entities);
+                    doc.entities = crate::form_guard::cut_all(
+                        crate::form_guard::cut_all(entities, &c.reach),
+                        &own,
+                    );
+                }
+                svg(&doc, width)
+            })
             .map_err(|e| {
                 AppError::invalid(format!("Dosya bir KentOS çizimi olarak okunamadı: {e}"))
             })
     })
     .await
     .map_err(|e| AppError::Storage(std::io::Error::other(e)))?
+}
+
+/// A stored copy's picture for a reader who may not take it whole: the reach it is cut by, and who reads.
+struct Cutting {
+    reach: kentos_forms::reach::Reach,
+    caller: kentos_forms::reach::Caller,
+    actor: crate::identity::Actor,
+}
+
+/// The mark a cut picture's tag and kept name carry: the first 16 digits of its cut's stamp's SHA-256.
+fn mark_of(stamp: &str) -> String {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(stamp.as_bytes())
+        .iter()
+        .take(8)
+        .map(|b| format!("{b:02x}"))
+        .collect()
 }
 
 /// `GET …/projects/{project}/preview.svg`: a file project's newest revision (or `revision`, with
@@ -712,6 +752,11 @@ pub async fn project(
     let width = width.clamp(MIN_WIDTH, MAX_WIDTH);
     let mut tx = db.scoped(access.scope()).await?;
     let (storage, current, data_revision) = crate::files::file_state(&mut tx, access).await?;
+    // A reader who does not design forms sees a cut copy's picture, tagged and kept apart (docs/adr/0743 §5).
+    let reach = crate::projects::reading_of(&mut tx, access).await?.reach;
+    let caller = crate::projects::caller_of(access);
+    let mark = (!caller.designs).then(|| format!("-k{}", mark_of(&reach.stamp())));
+    let suffix = mark.clone().unwrap_or_default();
     match storage {
         ProjectStorage::File => {
             let r = revision.unwrap_or(current);
@@ -731,12 +776,12 @@ pub async fn project(
                 })?;
             tx.commit().await?;
             let sha = row.2;
-            let tag = format!("\"r{r}-{}-w{width}\"", &sha[..16]);
+            let tag = format!("\"r{r}-{}-w{width}{suffix}\"", &sha[..16]);
             if already_has(if_none_match, &tag) {
                 return Ok(Pictured { tag, picture: None });
             }
             let cache = format!(
-                "previews/{}/{}/{r:010}-{sha}-{width}",
+                "previews/{}/{}/{r:010}-{sha}-{width}{suffix}",
                 access.tenant, access.project
             );
             if let Ok(bytes) = blobs.read(&cache).await
@@ -747,7 +792,12 @@ pub async fn project(
                     picture: Some(counted(text)),
                 });
             }
-            let picture = drawn_from(blobs.read(&row.7).await?, width).await?;
+            let cutting = mark.is_some().then(|| Cutting {
+                reach: reach.clone(),
+                caller,
+                actor: access.actor.clone(),
+            });
+            let picture = drawn_from(blobs.read(&row.7).await?, width, cutting).await?;
             // Kept for the next caller; a picture not kept is drawn again, nothing more.
             if let Ok(mut w) = blobs.create(&cache, picture.svg.len() as u64).await
                 && w.write(picture.svg.as_bytes()).await.is_ok()
@@ -767,13 +817,25 @@ pub async fn project(
                     "Nesneleri veritabanında saklanan projenin önizlemesi şimdiki hâlidir; revizyon verilmez.",
                 ));
             }
-            let tag = format!("\"d{data_revision}-w{width}\"");
+            // Cut as `snapshot::take` cuts it: only where a field is marked.
+            let suffix = if reach.whole_copy_ok() {
+                ""
+            } else {
+                suffix.as_str()
+            };
+            let tag = format!("\"d{data_revision}-w{width}{suffix}\"");
             if already_has(if_none_match, &tag) {
                 return Ok(Pictured { tag, picture: None });
             }
+            // Its own moment's forms cut the copy (`snapshot::take`'s `Cut`); its tag says the cut.
             let snap = crate::snapshot::take(db, access, crate::snapshot::Take::Cut).await?;
-            let tag = format!("\"d{}-w{width}\"", snap.revision);
-            let picture = drawn_from(snap.bytes, width).await?;
+            let marked = snap
+                .reach
+                .as_deref()
+                .filter(|_| snap.cut)
+                .map_or_else(String::new, |s| format!("-k{}", mark_of(s)));
+            let tag = format!("\"d{}-w{width}{marked}\"", snap.revision);
+            let picture = drawn_from(snap.bytes, width, None).await?;
             Ok(Pictured {
                 tag,
                 picture: Some(picture),
@@ -803,7 +865,7 @@ pub async fn dossier_file(
         return Ok(Pictured { tag, picture: None });
     }
     let key = crate::blobs::Blobs::dossier_key(dossier, file);
-    let picture = drawn_from(blobs.read(&key).await?, width).await?;
+    let picture = drawn_from(blobs.read(&key).await?, width, None).await?;
     Ok(Pictured {
         tag,
         picture: Some(picture),

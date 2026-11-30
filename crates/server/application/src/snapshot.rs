@@ -144,10 +144,8 @@ pub(crate) async fn take(
             );
             if !reach.whole_copy_ok() {
                 cut = true;
-                doc.entities = std::mem::take(&mut doc.entities)
-                    .into_iter()
-                    .map(|e| crate::form_guard::cut(e, &reach))
-                    .collect();
+                doc.entities =
+                    crate::form_guard::cut_all(std::mem::take(&mut doc.entities), &reach);
             }
             Some(reach.stamp())
         }

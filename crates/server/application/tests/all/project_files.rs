@@ -628,3 +628,79 @@ fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
     }
     found
 }
+
+/// docs/adr/0743 §5: a file project's picture for a reader who does not design forms is drawn from the revision cut by
+/// the forms the file itself holds (a revision does not bring its forms into the project's row): a text holding a
+/// marked value as words shows it hidden. The form designer's picture is whole, kept and tagged apart.
+#[tokio::test]
+async fn a_revisions_picture_is_cut_by_the_files_own_forms_for_who_does_not_design_them() {
+    let Some(db) = TestDb::create().await else {
+        return;
+    };
+    admin::create_tenant(&db.owner, "buro", "Harita Bürosu", 3)
+        .await
+        .unwrap();
+    let ayse = member(&db, "buro", "ayse", TenantRole::ProjectManager).await;
+    let veli = member(&db, "buro", "veli", TenantRole::Viewer).await;
+    let project = file_project(&db, &ayse, "Ada 12 dosyası").await;
+    let by = open(&db, &ayse, project).await;
+    common::share(&db, &by, &veli.actor, kentos_contracts::GrantRole::Viewer).await;
+    let looker = open(&db, &veli, project).await;
+    let store = blobs();
+    // A drawing whose first layer keeps `Malik`, marked `redact` by its form; a parcel holds the value and a text
+    // writes it.
+    let mut doc = kentos_kcad::decode(MINIMAL).unwrap();
+    let layer = doc.layers[0].id.clone();
+    doc.layers[0].fields =
+        serde_json::from_value(serde_json::json!([{ "name": "Malik", "kind": "text" }])).unwrap();
+    let body = serde_json::json!({ "revision": 1, "items": [
+        { "type": "field", "id": "malik", "field": "Malik", "redact": true }
+    ]});
+    let typed: kentos_contracts::FormBody = serde_json::from_value(body.clone()).unwrap();
+    doc.settings.forms = serde_json::from_value(serde_json::json!([{
+        "id": "tapu", "name": "Tapu", "layer": layer, "draft": body,
+        "releases": [{ "version": 1, "digest": kentos_contracts::body_digest(&typed), "body": body }]
+    }]))
+    .unwrap();
+    doc.entities.push(
+        serde_json::from_value(serde_json::json!({
+            "kind": "polygon", "id": 901, "layerId": layer, "attrs": { "Malik": "malik-0" },
+            "pts": [{ "x": 0.0, "y": 0.0 }, { "x": 10.0, "y": 0.0 }, { "x": 10.0, "y": 8.0 }]
+        }))
+        .unwrap(),
+    );
+    doc.entities.push(
+        serde_json::from_value(serde_json::json!({
+            "kind": "text", "id": 902, "layerId": layer, "attrs": {}, "p": { "x": 0.0, "y": 12.0 },
+            "text": "Sahibi: malik-0", "height": 2.5, "rotation": 0.0
+        }))
+        .unwrap(),
+    );
+    for _ in 0..2 {
+        doc.uids
+            .push(serde_json::from_value(serde_json::json!(Uuid::now_v7().to_string())).unwrap());
+    }
+    let bytes = kentos_kcad::encode(&doc).unwrap();
+    let up = upload(&db, &store, &by, &bytes).await.unwrap();
+    commit(&db, &store, commit_envelope(&by, up, "0"), &by)
+        .await
+        .unwrap();
+    let seen = kentos_application::preview::project(&db.app, &store, &looker, None, 400, None)
+        .await
+        .unwrap();
+    let svg = seen.picture.as_ref().unwrap().svg.clone();
+    assert!(!svg.contains("malik-0"), "{svg}");
+    let theirs = kentos_application::preview::project(&db.app, &store, &by, None, 400, None)
+        .await
+        .unwrap();
+    assert!(
+        theirs.picture.as_ref().unwrap().svg.contains("malik-0"),
+        "the designer's picture is whole"
+    );
+    assert_ne!(seen.tag, theirs.tag);
+    // Kept apart: the viewer's again is the cut one, from the kept picture.
+    let again = kentos_application::preview::project(&db.app, &store, &looker, None, 400, None)
+        .await
+        .unwrap();
+    assert!(!again.picture.unwrap().svg.contains("malik-0"));
+}
