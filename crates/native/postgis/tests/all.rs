@@ -1,6 +1,6 @@
 // A bound layer on PostGIS (docs/adr/0505), end to end through the product commands. Runs against the throwaway
-// database `scripts/fixtures/postgis_cases.py` starts (docker, never the developer's 5432), which loads QGIS's
-// GeoPackage into the schema `kadastro` with GDAL's ogr2ogr; without KENTOS_PG_URL it is skipped. What it saw goes to
+// database `scripts/fixtures/postgis_cases.py` starts (docker, never the developer's 5432), which loads a sample
+// GeoPackage into the schema `kadastro` with ogr2ogr; without KENTOS_PG_URL it is skipped. What it saw goes to
 // KENTOS_PG_OUT as JSON, and the script checks it, and the database after the writes, with psycopg2.
 
 use kentos_contracts::CallOp;
@@ -10,6 +10,8 @@ use kentos_domain::Document;
 #[path = "all/layers_and_runs.rs"]
 mod layers_and_runs;
 use layers_and_runs::*;
+#[path = "all/driver_values.rs"]
+mod driver_values;
 #[path = "all/tables.rs"]
 mod tables;
 use kentos_native_application::{ExecutionContext, registry};

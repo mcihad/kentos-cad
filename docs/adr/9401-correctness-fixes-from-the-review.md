@@ -1032,17 +1032,32 @@ o sunucunun yazımıyla geliyordu. Ölçüm, 30 Kasım 2026, PostGIS 18: `SQL, D
   taşınmadı: depo tektir ve yerinde kalır.
 - **Tek oturum:** bağlı katmanın bağlantısı veri sürücüsünün ayarlarıyla ve adıyla kurulur (`spell::SESSION`,
   `spell::APPLICATION`). Ulaşılamayan bağlantının dili bağlantı formunun dilidir, değişmedi.
-- **Kalan, ayrı iş:** bağlı katmanın tablo okuması kendi SQL'iyle kalır. Veri sürücüsü değerleri türüyle okur (tarih,
-  zaman, ondalık), bağlı katman GeoPackage'ın değer modeliyle (metin, tam sayı, ikili `float8`). Tablonun revizyon
-  özeti bu değerlerden hesaplanır ve kullanıcının çiziminde saklıdır. Geçiş özeti aynı tutmalıdır, `timestamptz`'nin
-  metni de dahil; yoksa açılan her bağlı katman değişmiş görünür. Bu, Harita'nın teslim yoludur; değer değer ölçümle
-  ayrı bir dilimde yapılır.
+- **Tablo okuması bilerek ayrı kalır (ölçüldü, 30 Kasım 2026).** Aynı tablo iki sürücüyle okundu: 25 sütun türü ve
+  sekiz satır; uç değerler, NULL'lar, eğri ve boş geometriler, Z ve M. Veri sürücüsünün değerleri bağlı katmanın değer
+  modeline anlamıyla çevrildi (evet ya da hayır 1 ya da 0, metin benzeri her değer metni). Sonuç:
+  - geometriler bayt bayt aynı;
+  - 25 sütunun 21'i her satırda aynı (ondalık, tarih, aralık, JSON, dizi, ağ adresi, alan türü, NaN ve −0 dahil);
+  - dört tür farklı. `real`: bağlı katman saklı tek duyarlıklı sayıyı tam okur (0,1 → 0.10000000149011612), veri
+    sürücüsü en kısa ondalığını (0.1). `timestamp` ve `timestamptz`: veri sürücüsü tarih ile saatin arasına `T` koyar.
+    `oid`: bağlı katmanda metin, veri sürücüsünde tam sayı;
+  - bu yüzden revizyon özeti değişir. Her satırın tabanı (yazmanın denetlendiği özet) de bu değerlerden çıkar: geçişten
+    sonra her yazma “başkası değiştirdi” diye reddedilirdi;
+  - coğrafya tablosu alanla okununca satırlar ayrışır. Bağlı katmanın alanı boylam ve enlem üzerindeki düz kutudur
+    (katmana giren satırlar); veri sürücüsününki coğrafyanın kendi `&&`'ıdır (görünüme getirilecek kutu, daha geniş).
+    20–40 D, 30–40 K kutusunda biri 1 satır, öbürü 3 satır verdi.
+
+  Düzenleme de satırları tablonun kilidi altında, kendi işleminde yeniden okur. Veri sürücüsü havuzdan aldığı
+  bağlantıda kendi salt okunur işlemini açar; o işleme giremez. Özeti aynı tutacak çeviri (`real` türüne göre, `T`'nin
+  geri alınması, `oid`) ve ayrı kutu kuralı kod kazandırmaz, iki sürücü arasında yeni bir bağ kurar. İki okuma ayrı
+  kalır; ortak olanlar SQL yazımı, parola bulucusu ve oturumdur. Sınama farkları sabitler: biri değişirse söyler.
 
 **Sınama.** Tek bulucunun birim sınaması: oturumun parolası veri sürücülerinin bulucusundan bulunur, unutulunca
 bulunmaz. Gerçek PostGIS'te (geçici kap, 30 Kasım 2026) veri sürücüsünün uygunluk takımı ve uygulamanın PostGIS
 durumları yeşil. Bağlı katmanın 28 durumundan 27'si geçti. Düşen durum önceden de düşüyordu ve ağdan gelir: bu
 makinenin yönlendiricisi `.invalid` adlarını çözer, RFC 6761'e aykırıdır; bu yüzden “Host” yerine “Refused” gelir.
-Değerler ve revizyonlar oturum ayarıyla değişmedi.
+Değerler ve revizyonlar oturum ayarıyla değişmedi. İki sürücünün okuması aynı tabloda yan yana
+(`crates/native/postgis/tests/all/driver_values.rs`, kabul betiğinin geçici veritabanında): dört farklı tür, aynı
+geometriler, coğrafya kutusunun satırları.
 
 ## Modül ve kanal tablosu
 

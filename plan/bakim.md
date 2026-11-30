@@ -701,7 +701,7 @@ düzenlenir.
     denetiminin iki dosyası ve biçimlerin `geom::dist`'i kopyalarını bıraktı. Karar: iki `Vec2` ayrı kalır (tel türü
     ile hesap türü; birleşmeleri bir crate'i öbürüne bağlar), ortak yüzleri `[x, y]`. Formats, başsız konak,
     geometri çekirdeği ve onarım/sağlık komutlarının ortak durumları yeşil.
-- [~] **BK-52** (F3) XML kaçışı, renk, base64, CRC, bayt okuyucu birer tane; PostGIS'in eski sürücüsü yenisinin
+- [x] **BK-52** (F3) XML kaçışı, renk, base64, CRC, bayt okuyucu birer tane; PostGIS'in eski sürücüsü yenisinin
   arkasına. Renk: CSS rengini üç kod okuyor (`svg-core/src/values/color.rs`, `services/src/style/color.rs`,
   `maplibre/src/colour.rs`); ad tablosu iki yerde (ilk ikisi). MapLibre okuyucusu adları BK-15'te SVG çekirdeğinden
   almaya başladı.
@@ -728,7 +728,7 @@ düzenlenir.
     parçalı biçimiyle (`crc32_parts`); PNG onu kullanır, `IEND`'in belirtimdeki CRC'si (0xAE426082) sınanır.
   - Bayt okuyucuları birleştirilmedi, gerekçesiyle: her biçimin imleci kendi hata türünü (`Option`, `String`, `Fault`,
     kendi `R`'si) ve kendi bayt sırası kuralını taşır; ortak bir imleç her birine hata eşlemesi ister, kazancı küçüktür.
-  - [~] PostGIS'in eski sürücüsü (`native/postgis`) yenisinin (`native/data-postgis`) arkasına. Yapılan (29 Kasım
+  - [x] PostGIS'in eski sürücüsü (`native/postgis`) yenisinin (`native/data-postgis`) arkasına. Yapılan (29 Kasım
     2026): iki sürücünün birebir aynı SQL yazımı (`quote`, `qualified`, `literal`) tektir: yeni sürücünün `spell`
     modülü; eski sürücü onu kullanır, bağımlılık yönü kuralı (`scripts/arch/deps.mjs`) bu yönde açıldı, tersi
     kapalı. Kalan: bağlantı ve tablo okumasının da yeni sürücüye geçmesi (bağlı katman Harita'nın teslim yoludur;
@@ -750,9 +750,14 @@ düzenlenir.
       kurulur (`spell::SESSION`): tarih stili ISO olmayan sunucuda tarihler artık iki sürücüde aynı yazılır. Gerçek
       PostGIS'te veri sürücüsünün uygunluk takımı ve bağlı katmanın 28 durumundan 27'si yeşil. Düşen tek durum ağın
       `.invalid` çözmesidir, eskiden de düşüyordu.
-    - [ ] Tablo okuması yeni sürücüye: ayrı dilim, ölçümüyle. Bağlı katmanın revizyon özeti (çizimde saklı)
-      değerlerinden hesaplanır; veri sürücüsü değerleri türüyle okur. Geçiş, `timestamptz`'nin metni dahil, özeti
-      değer değer aynı tutmalıdır (Harita'nın teslim yolu).
+    - [x] Tablo okuması (30 Kasım 2026, ölçüldü, ADR 9401 §20): bilerek ayrı kalır. Aynı tablo (25 sütun türü, uç
+      değerler, eğri ve boş geometriler) iki sürücüyle okundu. Geometriler bayt bayt aynı, 21 tür aynı; dört tür farklı:
+      `real` (bağlı katman saklı sayıyı tam, veri sürücüsü en kısa ondalığını okur), `timestamp` ve `timestamptz`
+      (veri sürücüsünde `T`), `oid` (metin ile tam sayı). Revizyon özeti ve satırların tabanı değişirdi: geçişten sonra
+      her yazma “başkası değiştirdi” diye reddedilirdi. Coğrafya tablosunun alanı da ayrı (düz kutu ile coğrafyanın
+      `&&`'ı: 1 satıra 3). Düzenlemenin kilit altındaki okuması veri sürücüsünün havuzuna giremez. Ortak olanlar SQL
+      yazımı, parola bulucusu ve oturumdur; farkları `postgis/tests/all/driver_values.rs` sabitler (kabul betiğinin
+      veritabanında).
 - [x] **BK-53** (F4) Grafik paleti ve yazı boyu tema jetonu; komut sonucu tek yardımcı; kullanılmayan yedi kit
   bileşeni için sahibin kararı. MCP sınamalarının ortak `call` yardımcısı (133 kopya).
   - [x] Grafik paleti (29 Kasım 2026): DESIGN.md §7.17'nin seri renkleri (`--chart-1` … `--chart-8`, Diğer) kitin
