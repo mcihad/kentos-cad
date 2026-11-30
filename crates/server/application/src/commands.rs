@@ -73,6 +73,8 @@ pub enum CommandOutcome {
     Imported(ProjectImported),
     /// A sheet template saved, deleted or shared (docs/sheet/design.md §13).
     SheetTemplate(kentos_sheet::cloud::SheetTemplateChanged),
+    /// The forms' deployment set (docs/adr/0771).
+    Deployment(kentos_contracts::FormDeployment),
 }
 
 impl CommandOutcome {
@@ -94,6 +96,8 @@ impl CommandOutcome {
             Self::Imported(r) => !r.replayed,
             // No project hears it: the people of the template read their own events.
             Self::SheetTemplate(_) => false,
+            // Read again at each read and write: nothing to hear.
+            Self::Deployment(_) => false,
         }
     }
 
@@ -111,6 +115,7 @@ impl CommandOutcome {
             Self::Invitation(r) => serde_json::to_value(r),
             Self::Imported(r) => serde_json::to_value(r),
             Self::SheetTemplate(r) => serde_json::to_value(r),
+            Self::Deployment(r) => serde_json::to_value(r),
         }
         .expect("command results serialize")
     }
@@ -165,6 +170,11 @@ pub async fn run(
         PROJECT_FAVORITE => catalog::favorite(db, access, envelope)
             .await
             .map(O::Catalog),
+        kentos_contracts::PROJECT_FORMS_DEPLOY => {
+            crate::form_deployment::deploy(db, access, envelope)
+                .await
+                .map(O::Deployment)
+        }
         PROJECT_ARCHIVE => state(StateChange::Archive).await.map(O::Catalog),
         PROJECT_UNARCHIVE => state(StateChange::Unarchive).await.map(O::Catalog),
         PROJECT_TRASH => state(StateChange::Trash).await.map(O::Catalog),

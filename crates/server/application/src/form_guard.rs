@@ -468,12 +468,14 @@ impl Judge<'_> {
         }
         let mut judged = after.clone();
         judged.base_mut().attrs = prepared.without_step(&seen, b, a);
+        let workflow = release.body.workflow.as_ref().expect("a workflow");
         let taken = StepTaken {
             form: form.id.clone(),
             release: release.version,
             label: seen.step.label.clone(),
             from: seen.from.clone(),
             to: seen.step.to.clone(),
+            decision: seen.from != workflow.initial && !workflow.drafts_in(&seen.from),
         };
         Ok((judged, Some(taken)))
     }
@@ -600,6 +602,8 @@ pub struct StepTaken {
     pub label: String,
     pub from: String,
     pub to: String,
+    /// A decision on a sent record: taken from a state that is neither the first nor a draft (docs/adr/0771 §2).
+    pub decision: bool,
 }
 
 /// The first error's message, else the first issue's.

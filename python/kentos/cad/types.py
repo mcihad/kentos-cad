@@ -44640,6 +44640,30 @@ class FormAnswerChange(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class FormAudience(_Model):
+    """The Veri girişi who use one form (docs/adr/0771 §1).
+    Attributes:
+        form: The form's id.
+        users: The people's user ids (lowercase UUID texts with hyphens); none: no Veri girişi uses it.
+    """
+    form: str
+    users: list[str] = field(default_factory=list)
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["form"] = self.form
+        out["users"] = list(self.users)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> FormAudience:
+        return cls(
+            form=data["form"],
+            users=list(data["users"]) if "users" in data else list(),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class FormBody(_Model):
     """A form's content: its items and the draft's revision (each kept change adds one).
     Attributes:
@@ -44871,6 +44895,33 @@ class FormComment(_Model):
             author=data.get("author", UNSET),
             item=data.get("item", UNSET),
             resolved=data.get("resolved", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class FormDeployment(_Model):
+    """A project's form deployment, the input and the answer of `project.forms.deploy`.
+    Attributes:
+        audiences: The forms only some Veri girişi use, each with them; a form not named here is every Veri girişi's.
+        four_eyes: Dört göz: the person whose step sent a record (into a state that is neither the first nor a draft) does not
+            take its decision (the next step).
+    """
+    audiences: list[FormAudience] | Unset = UNSET
+    four_eyes: bool | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        if self.audiences is not UNSET:
+            out["audiences"] = [e0.to_json() for e0 in self.audiences]
+        if self.four_eyes is not UNSET:
+            out["fourEyes"] = self.four_eyes
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> FormDeployment:
+        return cls(
+            audiences=[FormAudience.from_json(e0) for e0 in data["audiences"]] if "audiences" in data else UNSET,
+            four_eyes=data.get("fourEyes", UNSET),
         )
 
 
@@ -151381,6 +151432,7 @@ __all__ = [
     "ForgetMapWorkOperation",
     "FormAnswer",
     "FormAnswerChange",
+    "FormAudience",
     "FormBody",
     "FormBreaking",
     "FormChange",
@@ -151389,6 +151441,7 @@ __all__ = [
     "FormCheck",
     "FormChild",
     "FormComment",
+    "FormDeployment",
     "FormIssue",
     "FormItem",
     "FormItemState",

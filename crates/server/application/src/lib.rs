@@ -23,6 +23,7 @@ pub mod duplicate;
 pub mod error;
 pub mod events;
 pub mod files;
+pub mod form_deployment;
 pub mod form_guard;
 mod idempotency;
 pub mod identity;
@@ -125,6 +126,11 @@ pub const SERVER_COMMANDS: &[(&str, u32)] = &[
     (
         kentos_contracts::PROJECT_FAVORITE,
         kentos_contracts::PROJECT_FAVORITE_VERSION,
+    ),
+    // The forms' deployment (docs/adr/0771).
+    (
+        kentos_contracts::PROJECT_FORMS_DEPLOY,
+        kentos_contracts::PROJECT_FORMS_DEPLOY_VERSION,
     ),
     // File projects (docs/adr/0031).
     // Checkpoints (docs/adr/0034).

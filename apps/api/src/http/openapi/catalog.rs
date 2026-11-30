@@ -335,12 +335,18 @@ pub(super) fn ops() -> Vec<Op> {
             No, Json(200, of::<Vec<c::AttachmentView>>)).project(),
         op("POST", "/v1/tenants/{tenant}/projects/{project}/attachments", FILES, "Projeye ek koy",
             "Tamamlanmış (`received`) bir yükleme projenin eki olur; yükleme bir kez alınır. Nesneleri \
-             değiştirebilen ister (`feature.write`); arşivlenmiş projede 409.",
+             değiştirebilen ister (`feature.write`); Veri girişi yalnız fotoğraf (PNG, JPEG) ekler, formlarından \
+             birinin ek öğesi fotoğraf alıyorsa; kayıt ona `cloud:<kimlik>` ile başvurur. Arşivlenmiş projede 409.",
             Body(of::<c::AttachmentCreate>), Json(201, of::<c::AttachmentView>)).project(),
         op("GET", "/v1/tenants/{tenant}/projects/{project}/attachments/{attachment}", FILES, "Eki indir",
-            "Ekin baytları (`project.download`). `ETag` dosyanın SHA-256'sıdır: `If-None-Match` ile değişmemişse \
+            "Ekin baytları (`project.download`; Veri girişi kendi eklediği ve kapsamındaki kaydın tuttuğu \
+             fotoğrafı açar). `ETag` dosyanın SHA-256'sıdır: `If-None-Match` ile değişmemişse \
              304. `Range` ile parça (206): yarıda kalan indirme sürdürülür, PDF/video telefonda parça parça açılır.",
             No, File("Ekin baytları.")).query(INLINE).project(),
+        op("GET", "/v1/tenants/{tenant}/projects/{project}/forms/deployment", PROJECTS, "Formların dağıtımı",
+            "Hangi formu hangi Veri girişinin kullandığı ve dört göz; `project.forms.deploy` komutuyla yazılır. \
+             Formu tasarlayan ya da yayımlayan okur.",
+            No, Json(200, of::<c::FormDeployment>)).project(),
         op("DELETE", "/v1/tenants/{tenant}/projects/{project}/attachments/{attachment}", FILES, "Eki kaldır",
             "`feature.write` ister.", No, Empty(204)).project(),
         op("GET", "/v1/tenants/{tenant}/projects/{project}/preview.svg", FILES, "Projenin çizimi (SVG)",

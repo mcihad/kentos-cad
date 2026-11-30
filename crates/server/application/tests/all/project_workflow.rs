@@ -1,4 +1,4 @@
-//! A form's workflow on the server (docs/adr/0767, its audit 0769): a record's state changes only by one of the workflow's steps. A
+//! A form's workflow on the server (docs/adr/0767, its audit 0769, dört göz 0771): a record's state changes only by one of the workflow's steps. A
 //! Veri girişi takes the steps from the first state or a draft state (it sends; the centre decides); a locked record
 //! takes only a step's reason; a step that asks a valid record or a reason refuses one without. A writer the form
 //! does not judge (its rules not enforced) is free, as on every other path. Real database
@@ -350,6 +350,80 @@ async fn a_form_that_does_not_enforce_leaves_the_centre_free() {
         &w.editor_who,
         &id,
         json!({ "Aciklama": "Vana sızdırıyor", "Durum": "onaylandi" }),
+    )
+    .await
+    .unwrap();
+    w.db.close().await;
+}
+
+/// docs/adr/0771 §2: with dört göz, the decision on a sent record is not its sender's: the editor who sent it does not
+/// approve it, another editor does. Without it, the sender may.
+#[tokio::test]
+async fn dort_goz_keeps_the_decision_from_the_one_who_sent() {
+    let Some(w) = world().await else { return };
+    set_form(&w.db, &w.owner, &w.pm, w.project, form(true)).await;
+    let other_who = member(&w.db, "buro", "ikinci", TenantRole::Viewer).await;
+    share(&w.db, &w.owner, &other_who.actor, GrantRole::Editor).await;
+    let other = open(&w.db, &other_who, w.project).await;
+    let deploy = |four_eyes: bool| kentos_contracts::CommandEnvelope {
+        command_name: kentos_contracts::PROJECT_FORMS_DEPLOY.into(),
+        version: kentos_contracts::PROJECT_FORMS_DEPLOY_VERSION,
+        tenant_id: w.pm.tenant.to_string(),
+        project_id: w.project.to_string(),
+        request_id: format!("istek-{}", Uuid::new_v4()),
+        idempotency_key: Uuid::new_v4().to_string(),
+        expected_versions: Default::default(),
+        input: json!({ "fourEyes": four_eyes }),
+    };
+    kentos_application::form_deployment::deploy(&w.db.app, &w.owner, deploy(true))
+        .await
+        .unwrap();
+    let (ed, ed_who) = (&w.editor, &w.editor_who);
+    let id = w.made(json!({ "Aciklama": "Vana sızdırıyor" }), 0.0).await;
+    w.write(
+        ed,
+        ed_who,
+        &id,
+        json!({ "Aciklama": "Vana sızdırıyor", "Durum": "gonderildi" }),
+    )
+    .await
+    .unwrap();
+    refused(
+        w.write(
+            ed,
+            ed_who,
+            &id,
+            json!({ "Aciklama": "Vana sızdırıyor", "Durum": "onaylandi" }),
+        )
+        .await,
+        "Dört göz",
+    );
+    w.write(
+        &other,
+        &other_who,
+        &id,
+        json!({ "Aciklama": "Vana sızdırıyor", "Durum": "onaylandi" }),
+    )
+    .await
+    .unwrap();
+    // Without dört göz the sender decides.
+    kentos_application::form_deployment::deploy(&w.db.app, &w.owner, deploy(false))
+        .await
+        .unwrap();
+    let next = w.made(json!({ "Aciklama": "Kapak kırık" }), 10.0).await;
+    w.write(
+        ed,
+        ed_who,
+        &next,
+        json!({ "Aciklama": "Kapak kırık", "Durum": "gonderildi" }),
+    )
+    .await
+    .unwrap();
+    w.write(
+        ed,
+        ed_who,
+        &next,
+        json!({ "Aciklama": "Kapak kırık", "Durum": "onaylandi" }),
     )
     .await
     .unwrap();

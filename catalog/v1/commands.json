@@ -1299,6 +1299,84 @@
       ]
     },
     {
+      "id": "project.forms.deploy",
+      "version": 1,
+      "title": "Formların dağıtımı",
+      "summary": "Bulut projesinin yayımlanmış formlarının dağıtımını bütün olarak yazar: hangi formu hangi Veri girişi kullanır (audiences: formun kimliği ve kişilerin kullanıcı kimlikleri; adı geçmeyen form her Veri girişinin) ve dört göz (fourEyes: gönderilmiş kaydın kararını onu gönderen veremez). Kitlesinde olmadığı form Veri girişine yoktur; bütün canlı formları onun olmayan katman ona kapalıdır. forms.publish ister; adı geçen formlar projenin olmalıdır.",
+      "aliases": [],
+      "effect": "project",
+      "hosts": [
+        "server"
+      ],
+      "headless": true,
+      "requires": [
+        "signedIn",
+        "cloudProject"
+      ],
+      "permissions": [
+        "forms.publish"
+      ],
+      "undo": "none",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "A project's form deployment, the input and the answer of `project.forms.deploy`.",
+        "properties": {
+          "audiences": {
+            "description": "The forms only some Veri girişi use, each with them; a form not named here is every Veri girişi's.",
+            "items": {
+              "$ref": "#/$defs/FormAudience"
+            },
+            "type": "array"
+          },
+          "fourEyes": {
+            "description": "Dört göz: the person whose step sent a record (into a state that is neither the first nor a draft) does not\ntake its decision (the next step).",
+            "type": "boolean"
+          }
+        },
+        "title": "FormDeployment",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "A project's form deployment, the input and the answer of `project.forms.deploy`.",
+        "properties": {
+          "audiences": {
+            "description": "The forms only some Veri girişi use, each with them; a form not named here is every Veri girişi's.",
+            "items": {
+              "$ref": "#/$defs/FormAudience"
+            },
+            "type": "array"
+          },
+          "fourEyes": {
+            "description": "Dört göz: the person whose step sent a record (into a state that is neither the first nor a draft) does not\ntake its decision (the next step).",
+            "type": "boolean"
+          }
+        },
+        "title": "FormDeployment",
+        "type": "object"
+      },
+      "examples": [
+        {
+          "title": "Hasar formu yalnız iki kişinin, dört göz açık",
+          "input": {
+            "audiences": [
+              {
+                "form": "hasar",
+                "users": [
+                  "0199aaaa-0000-7000-8000-000000000001",
+                  "0199aaaa-0000-7000-8000-000000000002"
+                ]
+              }
+            ],
+            "fourEyes": true
+          }
+        }
+      ]
+    },
+    {
       "id": "project.file.commit",
       "version": 1,
       "title": "Dosya revizyonunu kaydet",
@@ -157560,6 +157638,28 @@
       },
       "required": [
         "no"
+      ],
+      "type": "object"
+    },
+    "FormAudience": {
+      "additionalProperties": false,
+      "description": "The Veri girişi who use one form (docs/adr/0771 §1).",
+      "properties": {
+        "form": {
+          "description": "The form's id.",
+          "type": "string"
+        },
+        "users": {
+          "default": [],
+          "description": "The people's user ids (lowercase UUID texts with hyphens); none: no Veri girişi uses it.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "form"
       ],
       "type": "object"
     },

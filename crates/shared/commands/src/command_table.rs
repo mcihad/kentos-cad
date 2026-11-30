@@ -539,6 +539,7 @@ macro_rules! command_table {
             PROJECT_RESTORE(crate::PROJECT_RESTORE_VERSION) server: crate::EmptyInput => crate::ProjectCatalogChange;
             PROJECT_PURGE(crate::PROJECT_PURGE_VERSION) server: crate::ProjectPurge => crate::ProjectPurged;
             PROJECT_FAVORITE(crate::PROJECT_FAVORITE_VERSION) server: crate::ProjectFavorite => crate::ProjectCatalogChange;
+            PROJECT_FORMS_DEPLOY(crate::PROJECT_FORMS_DEPLOY_VERSION) server: crate::FormDeployment => crate::FormDeployment;
             PROJECT_CHECKPOINT_CREATE(crate::PROJECT_CHECKPOINT_CREATE_VERSION) server: crate::CheckpointCreate => crate::CheckpointChange;
             PROJECT_CHECKPOINT_DELETE(crate::PROJECT_CHECKPOINT_DELETE_VERSION) server: crate::CheckpointDelete => crate::CheckpointChange;
             PROJECT_CHECKPOINT_RESTORE(crate::PROJECT_CHECKPOINT_RESTORE_VERSION) server: crate::CheckpointRestore => crate::ProjectDuplicated;

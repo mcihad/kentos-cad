@@ -13433,6 +13433,28 @@
         ],
         "type": "object"
       },
+      "FormAudience": {
+        "additionalProperties": false,
+        "description": "The Veri girişi who use one form (docs/adr/0771 §1).",
+        "properties": {
+          "form": {
+            "description": "The form's id.",
+            "type": "string"
+          },
+          "users": {
+            "default": [],
+            "description": "The people's user ids (lowercase UUID texts with hyphens); none: no Veri girişi uses it.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "form"
+        ],
+        "type": "object"
+      },
       "FormBody": {
         "additionalProperties": false,
         "description": "A form's content: its items and the draft's revision (each kept change adds one).",
@@ -13572,6 +13594,24 @@
           "id",
           "text"
         ],
+        "type": "object"
+      },
+      "FormDeployment": {
+        "additionalProperties": false,
+        "description": "A project's form deployment, the input and the answer of `project.forms.deploy`.",
+        "properties": {
+          "audiences": {
+            "description": "The forms only some Veri girişi use, each with them; a form not named here is every Veri girişi's.",
+            "items": {
+              "$ref": "#/components/schemas/FormAudience"
+            },
+            "type": "array"
+          },
+          "fourEyes": {
+            "description": "Dört göz: the person whose step sent a record (into a state that is neither the first nor a draft) does not\ntake its decision (the next step).",
+            "type": "boolean"
+          }
+        },
         "type": "object"
       },
       "FormItem": {
@@ -47924,7 +47964,7 @@
         ]
       },
       "post": {
-        "description": "Tamamlanmış (`received`) bir yükleme projenin eki olur; yükleme bir kez alınır. Nesneleri değiştirebilen ister (`feature.write`); arşivlenmiş projede 409.",
+        "description": "Tamamlanmış (`received`) bir yükleme projenin eki olur; yükleme bir kez alınır. Nesneleri değiştirebilen ister (`feature.write`); Veri girişi yalnız fotoğraf (PNG, JPEG) ekler, formlarından birinin ek öğesi fotoğraf alıyorsa; kayıt ona `cloud:<kimlik>` ile başvurur. Arşivlenmiş projede 409.",
         "operationId": "postTenantsByTenantProjectsByProjectAttachments",
         "parameters": [
           {
@@ -48054,7 +48094,7 @@
         ]
       },
       "get": {
-        "description": "Ekin baytları (`project.download`). `ETag` dosyanın SHA-256'sıdır: `If-None-Match` ile değişmemişse 304. `Range` ile parça (206): yarıda kalan indirme sürdürülür, PDF/video telefonda parça parça açılır.",
+        "description": "Ekin baytları (`project.download`; Veri girişi kendi eklediği ve kapsamındaki kaydın tuttuğu fotoğrafı açar). `ETag` dosyanın SHA-256'sıdır: `If-None-Match` ile değişmemişse 304. `Range` ile parça (206): yarıda kalan indirme sürdürülür, PDF/video telefonda parça parça açılır.",
         "operationId": "getTenantsByTenantProjectsByProjectAttachmentsByAttachment",
         "parameters": [
           {
@@ -48807,6 +48847,66 @@
         "summary": "Revizyonu indir",
         "tags": [
           "Proje revizyonları"
+        ]
+      }
+    },
+    "/v1/tenants/{tenant}/projects/{project}/forms/deployment": {
+      "get": {
+        "description": "Hangi formu hangi Veri girişinin kullandığı ve dört göz; `project.forms.deploy` komutuyla yazılır. Formu tasarlayan ya da yayımlayan okur.",
+        "operationId": "getTenantsByTenantProjectsByProjectFormsDeployment",
+        "parameters": [
+          {
+            "description": "Kurumun kimliği (UUID); `GET /v1/me` üyeliklerinde.",
+            "in": "path",
+            "name": "tenant",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Projenin kimliği (UUID).",
+            "in": "path",
+            "name": "project",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FormDeployment"
+                }
+              }
+            },
+            "description": "Başarılı."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "410": {
+            "$ref": "#/components/responses/Gone"
+          },
+          "422": {
+            "$ref": "#/components/responses/Invalid"
+          }
+        },
+        "summary": "Formların dağıtımı",
+        "tags": [
+          "Projeler"
         ]
       }
     },

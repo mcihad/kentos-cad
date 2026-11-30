@@ -212,6 +212,7 @@ struct World {
     looker: ProjectAccess,
     ali: ProjectAccess,
     ali_who: tenancy::Access,
+    ayse: ProjectAccess,
     ids: Vec<String>,
 }
 
@@ -234,6 +235,7 @@ async fn world() -> Option<World> {
     let editor = open(&db, &editor_who, project).await;
     let looker = open(&db, &viewer, project).await;
     let ali_p = open(&db, &ali, project).await;
+    let ayse_p = open(&db, &ayse, project).await;
     set_forms(
         &db,
         &owner,
@@ -286,6 +288,7 @@ async fn world() -> Option<World> {
         looker,
         ali: ali_p,
         ali_who: ali,
+        ayse: ayse_p,
         ids,
     })
 }
@@ -1188,6 +1191,118 @@ async fn a_veri_girisi_keeps_its_field_photo_in_the_cloud_and_its_record_names_i
     assert!(
         matches!(&gone, Err(AppError::Invalid { message, .. }) if message.contains("bu projenin eki değil")),
         "{gone:?}"
+    );
+    w.db.close().await;
+}
+
+/// The envelope of `project.forms.deploy` with `input`.
+fn deploy_envelope(
+    who: &tenancy::Access,
+    project: Uuid,
+    input: Value,
+) -> kentos_contracts::CommandEnvelope {
+    kentos_contracts::CommandEnvelope {
+        command_name: kentos_contracts::PROJECT_FORMS_DEPLOY.into(),
+        version: kentos_contracts::PROJECT_FORMS_DEPLOY_VERSION,
+        tenant_id: who.tenant.to_string(),
+        project_id: project.to_string(),
+        request_id: format!("istek-{}", Uuid::new_v4()),
+        idempotency_key: Uuid::new_v4().to_string(),
+        expected_versions: Default::default(),
+        input,
+    }
+}
+
+/// docs/adr/0771: a form's audience: set by whoever publishes forms, read by them; a Veri girişi outside it does not
+/// have the form, and a layer whose every live form is not theirs is closed to them.
+#[tokio::test]
+async fn a_form_s_audience_leaves_it_out_for_a_veri_girisi_outside() {
+    let Some(w) = world().await else { return };
+    let db = &w.db;
+    let ali_id = w.ali_who.actor.user_id.to_string();
+    let deployment = json!({ "audiences": [{ "form": "hasar", "users": [ali_id] }] });
+    // An editor does not publish: refused; an unknown form: refused.
+    let by_editor = kentos_application::form_deployment::deploy(
+        &db.app,
+        &w.editor,
+        deploy_envelope(&w.editor_who, w.project, deployment.clone()),
+    )
+    .await;
+    assert!(
+        matches!(by_editor, Err(AppError::Forbidden(_))),
+        "{by_editor:?}"
+    );
+    let unknown = kentos_application::form_deployment::deploy(
+        &db.app,
+        &w.owner,
+        deploy_envelope(
+            &w.pm,
+            w.project,
+            json!({ "audiences": [{ "form": "yok", "users": [] }] }),
+        ),
+    )
+    .await;
+    assert!(
+        matches!(&unknown, Err(AppError::Invalid { message, .. }) if message.contains("“yok” kimlikli form yok")),
+        "{unknown:?}"
+    );
+    kentos_application::form_deployment::deploy(
+        &db.app,
+        &w.owner,
+        deploy_envelope(&w.pm, w.project, deployment.clone()),
+    )
+    .await
+    .unwrap();
+    let read = kentos_application::form_deployment::read(&db.app, &w.owner)
+        .await
+        .unwrap();
+    assert_eq!(serde_json::to_value(&read).unwrap(), deployment);
+    assert!(
+        kentos_application::form_deployment::read(&db.app, &w.ali)
+            .await
+            .is_err()
+    );
+    // Ali has the form: his records; Ayşe does not: the layer is closed to her.
+    let records = |who: ProjectAccess| {
+        let app = db.app.clone();
+        async move {
+            projects::features(&app, &who, None, 100)
+                .await
+                .unwrap()
+                .features
+                .len()
+        }
+    };
+    assert_eq!(records(w.ali.clone()).await, 2);
+    assert_eq!(records(w.ayse.clone()).await, 0);
+    let ayse_id = w.ids[2].clone();
+    let hers = projects::features_by_id(&db.app, &w.owner, &[Uuid::parse_str(&ayse_id).unwrap()])
+        .await
+        .unwrap()
+        .remove(0);
+    let ayse_who = kentos_application::tenancy::access(&db.app, &w.ayse.actor, w.ayse.tenant)
+        .await
+        .unwrap();
+    let write = changes::commit(
+        &db.app,
+        &w.ayse,
+        envelope(
+            &ayse_who,
+            w.project,
+            features(vec![FeatureChange::Update {
+                id: ayse_id.clone(),
+                entity: polygon("cizim", json!({ "Durum": "kotu", "Sorumlu": AYSE }), 40.0),
+            }]),
+            &[(ayse_id.as_str(), hers.version.as_str())],
+        ),
+    )
+    .await;
+    assert!(
+        matches!(
+            write,
+            Err(AppError::Forbidden(_)) | Err(AppError::NotFound(_))
+        ),
+        "{write:?}"
     );
     w.db.close().await;
 }

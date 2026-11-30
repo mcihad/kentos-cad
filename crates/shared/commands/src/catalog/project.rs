@@ -20,6 +20,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         project_restore(),
         project_purge(),
         project_favorite(),
+        project_forms_deploy(),
         project_file_commit(),
         project_convert(),
         project_import(),
@@ -364,6 +365,35 @@ fn project_favorite() -> CommandDescriptor {
             output: None,
         }],
         ..types::of(crate::PROJECT_FAVORITE)
+    }
+}
+
+// The forms' deployment (docs/adr/0771): who of the Veri girişi uses each form, and dört göz.
+fn project_forms_deploy() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Formların dağıtımı".into(),
+        summary: "Bulut projesinin yayımlanmış formlarının dağıtımını bütün olarak yazar: hangi formu hangi Veri girişi \
+                  kullanır (audiences: formun kimliği ve kişilerin kullanıcı kimlikleri; adı geçmeyen form her Veri \
+                  girişinin) ve dört göz (fourEyes: gönderilmiş kaydın kararını onu gönderen veremez). Kitlesinde \
+                  olmadığı form Veri girişine yoktur; bütün canlı formları onun olmayan katman ona kapalıdır. \
+                  forms.publish ister; adı geçen formlar projenin olmalıdır."
+            .into(),
+        aliases: vec![],
+        effect: CommandEffect::Project,
+        headless: true,
+        requires: vec![CommandRequirement::SignedIn, CommandRequirement::CloudProject],
+        permissions: vec![ProjectPermission::FormsPublish.name().into()],
+        undo: CommandUndo::None,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "Hasar formu yalnız iki kişinin, dört göz açık".into(),
+            input: json!({ "fourEyes": true, "audiences": [{ "form": "hasar", "users": [
+                "0199aaaa-0000-7000-8000-000000000001", "0199aaaa-0000-7000-8000-000000000002"
+            ] }] }),
+            output: None,
+        }],
+        ..types::of(crate::PROJECT_FORMS_DEPLOY)
     }
 }
 

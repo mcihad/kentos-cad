@@ -1,5 +1,5 @@
 //! A project's attachments and its picture (docs/adr/9000 §15): what a phone or an agent shows of a project in the
-//! cloud without a CAD view.
+//! cloud without a CAD view; and its forms' deployment (docs/adr/0771), read beside them.
 
 use axum::Json;
 use axum::extract::{Path, Query, State};
@@ -135,4 +135,19 @@ pub async fn project_preview(
         })
     };
     run.await.map_err(|e| Failure::with(e, &headers))
+}
+
+/// `GET …/projects/{project}/forms/deployment` (docs/adr/0771): who of the Veri girişi uses each form, and dört göz;
+/// for whoever designs or publishes forms.
+pub async fn form_deployment(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    caller: Caller,
+    Path((tenant, project)): Path<(String, String)>,
+) -> Result<Json<kentos_contracts::FormDeployment>, Failure> {
+    let run = async {
+        let a = project_access(&state, &caller, &tenant, &project).await?;
+        kentos_application::form_deployment::read(state.db()?, &a).await
+    };
+    run.await.map(Json).map_err(|e| Failure::with(e, &headers))
 }

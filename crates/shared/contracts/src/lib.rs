@@ -293,6 +293,8 @@ pub mod file_recover;
 pub mod file_shp;
 #[path = "gis/file_sld.rs"]
 pub mod file_sld;
+#[path = "core/form_deployment.rs"]
+pub mod form_deployment;
 #[path = "core/formats.rs"]
 pub mod formats;
 #[path = "gis/forms.rs"]
@@ -509,6 +511,7 @@ pub use zoning_plan::*;
 #[path = "gis/file_cad.rs"]
 mod file_cad;
 pub use file_cad::*;
+pub use form_deployment::*;
 pub use formats::*;
 pub use hatch::*;
 pub use identity::*;

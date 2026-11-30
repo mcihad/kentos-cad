@@ -367,6 +367,7 @@ async fn guard_forms(
     changes: &[FeatureChange],
     entry: bool,
     srid: u32,
+    four_eyes: bool,
 ) -> AppResult<FormsUsed> {
     let mut used = FormsUsed::default();
     let written: Vec<(usize, &str, &kentos_contracts::Entity)> = changes
@@ -568,6 +569,7 @@ async fn guard_forms(
                 .step(id, &old.entity, after, true)
                 .map_err(AppError::forbidden)?;
             if let Some(t) = taken {
+                four_eyes_hold(tx, access, id, &t, four_eyes).await?;
                 used.step(id, &t.form, t.release, &t.label, &t.from, &t.to);
             }
             judge
@@ -584,6 +586,7 @@ async fn guard_forms(
                     .step(id, &old.entity, after, false)
                     .map_err(|why| AppError::invalid_at(format!("features[{i}].entity"), why))?;
                 if let Some(t) = taken {
+                    four_eyes_hold(tx, access, id, &t, four_eyes).await?;
                     used.step(id, &t.form, t.release, &t.label, &t.from, &t.to);
                 }
                 judged
@@ -596,6 +599,26 @@ async fn guard_forms(
         }
     }
     Ok(used)
+}
+
+/// Dört göz (docs/adr/0771 §2): a decision on a sent record is not taken by the person whose step sent it.
+async fn four_eyes_hold(
+    tx: &mut Transaction<'static, Postgres>,
+    access: &ProjectAccess,
+    id: &str,
+    taken: &crate::form_guard::StepTaken,
+    four_eyes: bool,
+) -> AppResult<()> {
+    if !four_eyes || !taken.decision {
+        return Ok(());
+    }
+    if crate::form_deployment::last_stepper(tx, access, id).await? == Some(access.actor.user_id) {
+        return Err(AppError::forbidden(format!(
+            "Dört göz: kaydı “{}” durumuna siz gönderdiniz; “{}” adımını başka biri atar.",
+            taken.from, taken.label
+        )));
+    }
+    Ok(())
 }
 
 /// The envelope names the project it is sent to (`access`), in this tenant.
@@ -1301,15 +1324,19 @@ pub(crate) async fn commit_in(
     // The forms' guard (docs/adr/0411 §2, §4): a Veri girişi's change through its layer's published
     // form; anyone's write to a layer whose form enforces its rules, by them.
     let settings_after = patch.settings.as_ref().unwrap_or(&stored_settings);
+    // The forms' deployment (docs/adr/0771): a Veri girişi has the forms whose audience it is in; dört göz.
+    let deployment = crate::form_deployment::of(tx, access.tenant, access.project).await?;
+    let guarded = crate::form_deployment::for_caller(settings_after.clone(), &deployment, access);
     let forms_used = guard_forms(
         tx,
         access,
         &old_name,
-        settings_after,
+        &guarded,
         &tree,
         &input.features,
         entry,
         new_srid,
+        deployment.four_eyes,
     )
     .await?;
     // A record's cloud photo is the project's photo; a Veri girişi's new ones are its own (docs/adr/0770).

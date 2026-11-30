@@ -980,8 +980,8 @@ pub(crate) async fn reading_of(
     tx: &mut Transaction<'static, Postgres>,
     access: &ProjectAccess,
 ) -> AppResult<Reading> {
-    let (name, settings, layers): (String, Value, Value) = sqlx::query_as(
-        "select name, settings, layers from kentos.project where tenant_id = $1 and id = $2",
+    let (name, settings, layers, deployment): (String, Value, Value, Value) = sqlx::query_as(
+        "select name, settings, layers, form_deployment from kentos.project where tenant_id = $1 and id = $2",
     )
     .bind(access.tenant)
     .bind(access.project)
@@ -989,6 +989,9 @@ pub(crate) async fn reading_of(
     .await?;
     let settings: kentos_contracts::ProjectSettings = serde_json::from_value(settings)
         .map_err(|e| AppError::invalid(format!("Projenin ayarları okunamadı: {e}")))?;
+    // A Veri girişi has only the forms whose audience it is in (docs/adr/0771).
+    let deployment = serde_json::from_value(deployment).unwrap_or_default();
+    let settings = crate::form_deployment::for_caller(settings, &deployment, access);
     let tree: Vec<LayerNode> = serde_json::from_value(layers)
         .map_err(|e| AppError::invalid(format!("Proje katmanları okunamadı: {e}")))?;
     let variables = crate::form_guard::variables_for(&name, &settings, &access.actor);

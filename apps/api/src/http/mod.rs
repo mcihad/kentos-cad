@@ -299,6 +299,11 @@ pub fn router(state: AppState) -> Router {
             "/v1/tenants/{tenant}/projects/{project}/attachments",
             get(attachments::list).post(attachments::add),
         )
+        // The forms' deployment (docs/adr/0771): set by the command `project.forms.deploy`.
+        .route(
+            "/v1/tenants/{tenant}/projects/{project}/forms/deployment",
+            get(attachments::form_deployment),
+        )
         .route(
             "/v1/tenants/{tenant}/projects/{project}/attachments/{attachment}",
             get(attachments::download).delete(attachments::remove),

@@ -15,6 +15,7 @@
   "project.restore": "Projeyi çöp kutusundan geri yükle",
   "project.purge": "Projeyi kalıcı olarak sil",
   "project.favorite": "Favorilere ekle ya da çıkar",
+  "project.forms.deploy": "Formların dağıtımı",
   "project.file.commit": "Dosya revizyonunu kaydet",
   "project.convert": "Öbür saklama biçimine dönüştür",
   "project.import": "Dosyayı projeye aktar",

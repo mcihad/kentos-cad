@@ -427,6 +427,7 @@ COMMANDS: dict[str, Any] = {
     "project.duplicate": project.duplicate,
     "project.favorite": project.favorite,
     "project.file.commit": project.file.commit,
+    "project.forms.deploy": project.forms.deploy,
     "project.import": project.import_,
     "project.invitation.revoke": project.invitation.revoke,
     "project.invite": project.invite,
