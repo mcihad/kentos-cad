@@ -368,7 +368,7 @@ fn project_favorite() -> CommandDescriptor {
     }
 }
 
-// The forms' deployment (docs/adr/0771): who of the Veri girişi uses each form, and dört göz.
+// The forms' deployment (docs/adr/0884): who of the Veri girişi uses each form, and dört göz.
 fn project_forms_deploy() -> CommandDescriptor {
     CommandDescriptor {
         title: "Formların dağıtımı".into(),

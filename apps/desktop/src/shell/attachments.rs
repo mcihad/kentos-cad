@@ -154,7 +154,7 @@ pub enum Event {
     /// Aç: a photo in the viewer, a document or an address outside.
     Open(Slot, usize),
     Picked(Slot, Vec<PathBuf>),
-    /// The photos the cloud kept for an object (docs/adr/0770).
+    /// The photos the cloud kept for an object (docs/adr/0883).
     CloudAttached(crate::attachments_cloud::Attached),
     Decoded(String, Option<Arc<Picture>>),
     FormName(String),
@@ -372,7 +372,7 @@ impl App {
             if !self.cad.photos.ask(&key) {
                 continue;
             }
-            // A photo the cloud keeps is read from the server (docs/adr/0770).
+            // A photo the cloud keeps is read from the server (docs/adr/0883).
             if let Some(fetch) = self.cloud_photo_fetch(key.clone()) {
                 tasks.push(fetch.then(|(key, bytes)| match bytes {
                     Some(b) => off_thread(
@@ -575,7 +575,7 @@ impl App {
             Event::Relinked(slot, index, Some(path)) => self.relink_attachment(slot, index, &path),
             Event::Relinked(_, _, None) => {}
             Event::Picked(slot, paths) => {
-                // A database project of the cloud keeps the photos itself (docs/adr/0770).
+                // A database project of the cloud keeps the photos itself (docs/adr/0883).
                 let (paths, sent) = self.send_photos_to_cloud(slot, paths);
                 self.attach_files(slot, paths);
                 // A form showing the record counts its attachments again (docs/adr/0407 §1).

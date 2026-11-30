@@ -73,7 +73,7 @@ use row_checks::*;
 #[path = "changes/relations_kept.rs"]
 mod relations_kept;
 
-// A record's photo the cloud keeps (docs/adr/0770).
+// A record's photo the cloud keeps (docs/adr/0883).
 #[path = "changes/cloud_photos.rs"]
 mod cloud_photos;
 
@@ -601,7 +601,7 @@ async fn guard_forms(
     Ok(used)
 }
 
-/// Dört göz (docs/adr/0771 §2): a decision on a sent record is not taken by the person whose step sent it.
+/// Dört göz (docs/adr/0884 §2): a decision on a sent record is not taken by the person whose step sent it.
 async fn four_eyes_hold(
     tx: &mut Transaction<'static, Postgres>,
     access: &ProjectAccess,
@@ -1324,7 +1324,7 @@ pub(crate) async fn commit_in(
     // The forms' guard (docs/adr/0411 §2, §4): a Veri girişi's change through its layer's published
     // form; anyone's write to a layer whose form enforces its rules, by them.
     let settings_after = patch.settings.as_ref().unwrap_or(&stored_settings);
-    // The forms' deployment (docs/adr/0771): a Veri girişi has the forms whose audience it is in; dört göz.
+    // The forms' deployment (docs/adr/0884): a Veri girişi has the forms whose audience it is in; dört göz.
     let deployment = crate::form_deployment::of(tx, access.tenant, access.project).await?;
     let guarded = crate::form_deployment::for_caller(settings_after.clone(), &deployment, access);
     let forms_used = guard_forms(
@@ -1339,7 +1339,7 @@ pub(crate) async fn commit_in(
         deployment.four_eyes,
     )
     .await?;
-    // A record's cloud photo is the project's photo; a Veri girişi's new ones are its own (docs/adr/0770).
+    // A record's cloud photo is the project's photo; a Veri girişi's new ones are its own (docs/adr/0883).
     cloud_photos::check_cloud_photos(tx, access, &input.features, entry).await?;
     // A deleted parent leaves no child holding it against its relation's rule (docs/adr/0768).
     relations_kept::check_relations(tx, access, settings_after, &tree, &input.features).await?;

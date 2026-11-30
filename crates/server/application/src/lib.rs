@@ -127,7 +127,7 @@ pub const SERVER_COMMANDS: &[(&str, u32)] = &[
         kentos_contracts::PROJECT_FAVORITE,
         kentos_contracts::PROJECT_FAVORITE_VERSION,
     ),
-    // The forms' deployment (docs/adr/0771).
+    // The forms' deployment (docs/adr/0884).
     (
         kentos_contracts::PROJECT_FORMS_DEPLOY,
         kentos_contracts::PROJECT_FORMS_DEPLOY_VERSION,

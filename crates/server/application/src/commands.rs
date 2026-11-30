@@ -73,7 +73,7 @@ pub enum CommandOutcome {
     Imported(ProjectImported),
     /// A sheet template saved, deleted or shared (docs/sheet/design.md §13).
     SheetTemplate(kentos_sheet::cloud::SheetTemplateChanged),
-    /// The forms' deployment set (docs/adr/0771).
+    /// The forms' deployment set (docs/adr/0884).
     Deployment(kentos_contracts::FormDeployment),
 }
 

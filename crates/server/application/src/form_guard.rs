@@ -602,7 +602,7 @@ pub struct StepTaken {
     pub label: String,
     pub from: String,
     pub to: String,
-    /// A decision on a sent record: taken from a state that is neither the first nor a draft (docs/adr/0771 §2).
+    /// A decision on a sent record: taken from a state that is neither the first nor a draft (docs/adr/0884 §2).
     pub decision: bool,
 }
 

@@ -110,7 +110,7 @@ pub fn picture(bitmap: &Bitmap) -> Picture {
 pub enum Source {
     Data(String),
     File(PathBuf),
-    /// Bytes read already: a cloud photo's from the server (docs/adr/0770).
+    /// Bytes read already: a cloud photo's from the server (docs/adr/0883).
     Bytes(Arc<Vec<u8>>),
 }
 

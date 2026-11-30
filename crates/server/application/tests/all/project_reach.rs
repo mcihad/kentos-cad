@@ -1003,7 +1003,7 @@ async fn uploaded(
     open.id
 }
 
-/// docs/adr/0770: a Veri girişi brings a photo from the field: it uploads it as the project's attachment, its record
+/// docs/adr/0883: a Veri girişi brings a photo from the field: it uploads it as the project's attachment, its record
 /// names it (`cloud:<id>`), and it opens it again; another Veri girişi does not, nor names it in its own record. A
 /// file that is no photo, and a photo no record of the project holds, are refused.
 #[tokio::test]
@@ -1213,7 +1213,7 @@ fn deploy_envelope(
     }
 }
 
-/// docs/adr/0771: a form's audience: set by whoever publishes forms, read by them; a Veri girişi outside it does not
+/// docs/adr/0884: a form's audience: set by whoever publishes forms, read by them; a Veri girişi outside it does not
 /// have the form, and a layer whose every live form is not theirs is closed to them.
 #[tokio::test]
 async fn a_form_s_audience_leaves_it_out_for_a_veri_girisi_outside() {

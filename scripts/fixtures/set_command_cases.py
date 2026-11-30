@@ -832,11 +832,11 @@ cases.append({
     ],
 })
 
-# A photo the cloud keeps (docs/adr/0770): `cloud:<the project attachment's id>`, its bytes the server's; not looked
+# A photo the cloud keeps (docs/adr/0883): `cloud:<the project attachment's id>`, its bytes the server's; not looked
 # for in the library, the server judges it.
 BULUT = {"name": "Saha fotoğrafı", "asset": "cloud:0199bbbb-0000-7000-8000-000000000001"}
 cases.append({
-    "name": "Ekler: bulutta saklanan fotoğraf (cloud:) kitaplıkta aranmaz, yazılır (ADR 0770)",
+    "name": "Ekler: bulutta saklanan fotoğraf (cloud:) kitaplıkta aranmaz, yazılır (ADR 0883)",
     "setup": A_SETUP,
     "steps": [{"op": "execute", "input": {"uids": uids(2), "attachments": [TAPU, BULUT], "operation": "attachments"}, "result": done([2]),
                "expect": {"entities": {"2": attached(2, [TAPU, BULUT])}, "revision": "changed"}}],

@@ -8,7 +8,7 @@
 //! - A Veri girişi reads records through its forms alone: it lists none of the project's attachments; its records'
 //!   own attachments come with the records, as its forms' attachments items accept them (docs/adr/0743 §8).
 //! - A record's photo from the field is such an attachment, kept by the cloud and named by the record
-//!   (`cloud:<id>`, docs/adr/0770): a Veri girişi adds a photo (PNG or JPEG) when a live form of its takes photos,
+//!   (`cloud:<id>`, docs/adr/0883): a Veri girişi adds a photo (PNG or JPEG) when a live form of its takes photos,
 //!   and opens the ones it added and the ones a record within its reach holds where it reads photos.
 //! - Its bytes are written once under a key of its own; the project's removal for good takes them along.
 
@@ -115,7 +115,7 @@ pub async fn add(
     input: AttachmentCreate,
 ) -> AppResult<AttachmentView> {
     access.writable()?;
-    // A Veri girişi brings photos to its records (docs/adr/0770): checked with the upload's bytes below.
+    // A Veri girişi brings photos to its records (docs/adr/0883): checked with the upload's bytes below.
     let entry = access.through_forms() && !access.allows(ProjectPermission::FeatureWrite);
     if !entry {
         access.require(ProjectPermission::FeatureWrite)?;
@@ -195,11 +195,11 @@ pub async fn add(
     Ok(view_of(&row))
 }
 
-/// The media types a record's photo from the field is (docs/adr/0770).
+/// The media types a record's photo from the field is (docs/adr/0883).
 pub const PHOTOS: &[&str] = &["image/jpeg", "image/png"];
 
 /// One attachment and its bytes (`project.download`). A Veri girişi opens the photos it added and the ones a record
-/// within its reach holds where it reads photos (docs/adr/0770); any other is missing to it.
+/// within its reach holds where it reads photos (docs/adr/0883); any other is missing to it.
 pub async fn open(
     db: &Db,
     blobs: &Blobs,

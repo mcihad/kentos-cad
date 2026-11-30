@@ -1,4 +1,6 @@
-# ADR 0770: Saha fotoğrafı bulutta saklanır, kayıt ona başvurur
+# ADR 0883: Saha fotoğrafı bulutta saklanır, kayıt ona başvurur
+
+> Numara notu: bu ADR önce 0770 numarasıyla yazıldı. O numara mimarinin ADR'sindeydi (bağlı mahaller), 0883'e taşındı.
 
 Durum: Kabul edildi (30 Kasım 2026); sunucu dilimi, masaüstü dilimi (§6).
 Plan: plan/form.md FORM-WORK-07, FORM-WORK-08, FORM-ACL-05

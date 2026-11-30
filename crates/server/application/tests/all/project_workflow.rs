@@ -1,4 +1,4 @@
-//! A form's workflow on the server (docs/adr/0767, its audit 0769, dört göz 0771): a record's state changes only by one of the workflow's steps. A
+//! A form's workflow on the server (docs/adr/0767, its audit 0769, dört göz 0884): a record's state changes only by one of the workflow's steps. A
 //! Veri girişi takes the steps from the first state or a draft state (it sends; the centre decides); a locked record
 //! takes only a step's reason; a step that asks a valid record or a reason refuses one without. A writer the form
 //! does not judge (its rules not enforced) is free, as on every other path. Real database
@@ -356,7 +356,7 @@ async fn a_form_that_does_not_enforce_leaves_the_centre_free() {
     w.db.close().await;
 }
 
-/// docs/adr/0771 §2: with dört göz, the decision on a sent record is not its sender's: the editor who sent it does not
+/// docs/adr/0884 §2: with dört göz, the decision on a sent record is not its sender's: the editor who sent it does not
 /// approve it, another editor does. Without it, the sender may.
 #[tokio::test]
 async fn dort_goz_keeps_the_decision_from_the_one_who_sent() {

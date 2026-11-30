@@ -63,7 +63,7 @@ pub struct Target {
 pub enum Tab {
     People,
     Invites,
-    /// The forms' deployment (docs/adr/0771): only on the open project, for whoever publishes forms.
+    /// The forms' deployment (docs/adr/0884): only on the open project, for whoever publishes forms.
     Forms,
 }
 
@@ -147,7 +147,7 @@ pub struct Share {
     pub base: Option<String>,
     /// The search on its way; dropping it stops it.
     searching: Option<Handle>,
-    // ── Formlar (docs/adr/0771) ─────────────────────────────────────────
+    // ── Formlar (docs/adr/0884) ─────────────────────────────────────────
     /// None: no Formlar tab.
     pub deploying: Option<crate::cloud::share_forms::Deploying>,
 }
@@ -214,7 +214,7 @@ pub enum Event {
     /// Paylaş… on the catalog's selected project.
     Open,
     Tab(Tab),
-    /// Formlar's (docs/adr/0771).
+    /// Formlar's (docs/adr/0884).
     Forms(crate::cloud::share_forms::FormsEvent),
     Access {
         id: u64,

@@ -1,4 +1,4 @@
-//! Paylaş › Formlar (docs/adr/0771): the tab is there on the open project for whoever publishes forms and has
+//! Paylaş › Formlar (docs/adr/0884): the tab is there on the open project for whoever publishes forms and has
 //! published forms; its deployment is read when it opens, dört göz and a form's people are ticked, Kaydet sends
 //! `project.forms.deploy` and the server's answer is shown. Pictures by hand:
 //! `cargo test -p kentos-desktop --lib share_forms_tests::screens -- --ignored --nocapture`.

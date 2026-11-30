@@ -1,4 +1,4 @@
-//! A cloud project's photos kept by the cloud (docs/adr/0770): in a database project the photos chosen for an object
+//! A cloud project's photos kept by the cloud (docs/adr/0883): in a database project the photos chosen for an object
 //! (Öznitelikler's Ekler, a form's photos item) go to the server as the project's attachments and the object names
 //! them (`cloud:<id>`); the photos shown are read back from the server, checked against their SHA-256, and decoded
 //! off the UI thread like any other (attachments.rs). Documents are linked as before.

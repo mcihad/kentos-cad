@@ -1,4 +1,7 @@
-# ADR 0771: Formların dağıtımı sunucuda: kitle ve dört göz
+# ADR 0884: Formların dağıtımı sunucuda: kitle ve dört göz
+
+> Numara notu: bu ADR önce 0771 numarasıyla yazıldı. O numara mimarinin ADR'sindeydi (yapı parçaları), 0884'e taşındı.
+> Göç 0054'ün yorumu eski numarayı anar; uygulanmış göçün sağlama toplamı değişmesin diye dokunulmadı.
 
 Durum: Kabul edildi (30 Kasım 2026); sunucu dilimi ve masaüstünün Paylaş › Formlar sekmesi (§4).
 Plan: plan/form.md FORM-ACL-04, FORM-DEC-04 (A), FORM-DEC-12, FORM-WORK-03

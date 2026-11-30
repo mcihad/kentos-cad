@@ -330,7 +330,7 @@ impl Reach {
         }
     }
 
-    /// Whether the caller may bring photos to records (docs/adr/0770): anyone but a Veri girişi, and a Veri girişi
+    /// Whether the caller may bring photos to records (docs/adr/0883): anyone but a Veri girişi, and a Veri girişi
     /// when an attachments item of a live form takes photos on some layer.
     pub fn takes_photos(&self) -> bool {
         !self.caller.through_forms

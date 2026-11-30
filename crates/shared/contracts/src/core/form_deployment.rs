@@ -1,4 +1,4 @@
-//! How a cloud project's published forms are deployed (docs/adr/0771; plan/form.md FORM-ACL-04, FORM-DEC-04 A,
+//! How a cloud project's published forms are deployed (docs/adr/0884; plan/form.md FORM-ACL-04, FORM-DEC-04 A,
 //! FORM-DEC-12): the server's own record beside the project, not the drawing's: who of the Veri girişi uses each
 //! form, and whether a sent record's decision needs another person (dört göz). A local drawing has none.
 //!
@@ -27,7 +27,7 @@ pub struct FormDeployment {
     pub audiences: Vec<FormAudience>,
 }
 
-/// The Veri girişi who use one form (docs/adr/0771 §1).
+/// The Veri girişi who use one form (docs/adr/0884 §1).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

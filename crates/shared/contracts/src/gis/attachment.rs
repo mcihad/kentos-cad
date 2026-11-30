@@ -83,7 +83,7 @@ fn has_control(text: &str, allowed: &[char]) -> bool {
         .any(|c| c.is_control() && !allowed.contains(&c))
 }
 
-/// The prefix of an embedded photo the cloud keeps (docs/adr/0770): `cloud:<the project attachment's id>`. Its bytes
+/// The prefix of an embedded photo the cloud keeps (docs/adr/0883): `cloud:<the project attachment's id>`. Its bytes
 /// are the server's (`…/attachments/{id}`), not the project library's.
 pub const CLOUD_ASSET: &str = "cloud:";
 

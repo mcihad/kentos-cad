@@ -1,4 +1,4 @@
-//! A cloud project's form deployment (docs/adr/0771): who of the Veri girişi uses each published form, and whether a
+//! A cloud project's form deployment (docs/adr/0884): who of the Veri girişi uses each published form, and whether a
 //! sent record's decision needs another person (dört göz). The server's own record beside the project
 //! (`kentos.project.form_deployment`), set whole by `project.forms.deploy` (`forms.publish`) and read by whoever
 //! designs or publishes forms.

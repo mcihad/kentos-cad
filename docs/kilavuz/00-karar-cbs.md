@@ -3,13 +3,13 @@
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
 - **Formların dağıtımı sunucuda: kitle ve dört göz (30 Kasım 2026, FORM-ACL-04, FORM-DEC-12;
-  [ADR 0771](../adr/0771-form-deployment-audience-and-four-eyes.md)).**
+  [ADR 0884](../adr/0884-form-deployment-audience-and-four-eyes.md)).**
   - `project.forms.deploy` (`forms.publish`): formu kullanan Veri girişleri ve dört göz. Kitle dışındakine form geri
     çekilmiş sayılır; dört göz açıkken gönderilmiş kaydın kararını gönderen veremez (denetim satırındaki adımdan).
     Masaüstünde Paylaş › Formlar.
 
 - **Saha fotoğrafı bulutta saklanır, kayıt ona başvurur (30 Kasım 2026, FORM-WORK-07;
-  [ADR 0770](../adr/0770-field-photos-kept-by-the-cloud.md)).**
+  [ADR 0883](../adr/0883-field-photos-kept-by-the-cloud.md)).**
   - Fotoğraf projenin eki (sunucunun deposu), kayıt `asset: "cloud:<kimlik>"`; Veri girişi fotoğraf yükler ve kendi
     kapsamındakileri açar. `.kcad` ve sözleşme değişmez. Masaüstü bulut projesinde fotoğrafı yükler, sunucudan okur.
 

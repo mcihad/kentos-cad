@@ -1,4 +1,4 @@
-//! Cloud tests: a database project's photos kept by the cloud (docs/adr/0770). The photos chosen for an object go to
+//! Cloud tests: a database project's photos kept by the cloud (docs/adr/0883). The photos chosen for an object go to
 //! the server, the documents are linked as before; the photos the cloud kept are added to the object as `cloud:<id>`
 //! in one step; a cloud photo is read back from the server.
 

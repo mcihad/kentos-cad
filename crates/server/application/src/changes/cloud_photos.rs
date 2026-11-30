@@ -1,4 +1,4 @@
-//! A record's photo the cloud keeps (docs/adr/0770): an attachment `cloud:<id>` names one of the project's
+//! A record's photo the cloud keeps (docs/adr/0883): an attachment `cloud:<id>` names one of the project's
 //! attachments, and a commit that writes one is judged by it. The attachment must be the project's and a photo (PNG or
 //! JPEG); a Veri girişi names only the photos it added itself where its record did not hold them before, so a record
 //! cannot be made a way to read someone else's photo.

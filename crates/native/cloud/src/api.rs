@@ -35,7 +35,7 @@ use uuid::Uuid;
 use crate::failure::ApiFailure;
 use crate::runtime::run;
 
-// A cloud project's own attachments: a record's photo from the field (docs/adr/0770).
+// A cloud project's own attachments: a record's photo from the field (docs/adr/0883).
 mod attachments;
 // E-signing a dossier's files from the desktop (docs/adr/9002 §7).
 mod esign;

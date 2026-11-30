@@ -375,7 +375,7 @@ fn check(doc: &Document, input: &EntitiesSetProperties) -> Result<Checked, Stop>
         )));
     }
     // An embedded photo is an image of the project's library (docs/adr/0225 §1); one the cloud keeps is the server's
-    // to judge (`cloud:<id>`, docs/adr/0770).
+    // to judge (`cloud:<id>`, docs/adr/0883).
     for (k, a) in input.attachments.iter().flatten().enumerate() {
         if let Some(asset) = &a.asset
             && a.cloud_id().is_none()

@@ -989,7 +989,7 @@ pub(crate) async fn reading_of(
     .await?;
     let settings: kentos_contracts::ProjectSettings = serde_json::from_value(settings)
         .map_err(|e| AppError::invalid(format!("Projenin ayarları okunamadı: {e}")))?;
-    // A Veri girişi has only the forms whose audience it is in (docs/adr/0771).
+    // A Veri girişi has only the forms whose audience it is in (docs/adr/0884).
     let deployment = serde_json::from_value(deployment).unwrap_or_default();
     let settings = crate::form_deployment::for_caller(settings, &deployment, access);
     let tree: Vec<LayerNode> = serde_json::from_value(layers)

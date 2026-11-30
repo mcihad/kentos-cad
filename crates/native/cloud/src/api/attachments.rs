@@ -1,7 +1,7 @@
-//! A cloud project's own attachments as the desktop works with them (docs/adr/9000 §15, docs/adr/0770): a file from
+//! A cloud project's own attachments as the desktop works with them (docs/adr/9000 §15, docs/adr/0883): a file from
 //! this computer sent as an upload and kept as the project's attachment, and an attachment's bytes checked against
 //! their SHA-256. A record's photo from the field is such an attachment, named by the record (`cloud:<id>`). Beside
-//! them the project's forms' deployment (docs/adr/0771), read for the share window.
+//! them the project's forms' deployment (docs/adr/0884), read for the share window.
 //!
 //! - `POST /v1/uploads`, `PUT /v1/uploads/{id}?offset=N` (in parts of at most [`PART`] bytes);
 //! - `POST …/projects/{project}/attachments`, `GET …/projects/{project}/attachments/{attachment}`;
