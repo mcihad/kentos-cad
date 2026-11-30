@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Tarama deseni tasarlayıcısı (1 Aralık 2026, G30-35 kısmen; [ADR 9373](../adr/9373-hatch-pattern-designer.md)).**
+  - Yeni desen…, Düzenle…, Kopyala ve düzenle…: aileler satır satır, canlı önizleme; `cad.hatchpatterns.edit add/remove`.
+  - Kalan: seçimden desen, SVG ve raster karo türleri, kişisel kitaplık.
+
 - **Desen menüsü gruplu; Kullanıcı tanımlı aralık çizimde; Renk; desen penceresi kitaplığı sayar ve kopyalar (1 Aralık
   2026, G30-36 kısmen, G30-37; [ADR 9372](../adr/9372-hatch-pattern-groups-user-defined-lines-and-the-patterns-window.md)).**
   - Kullanıcı tanımlı: Çizgili/Çapraz `basis: world`, Ölçek = Aralık × 1000 / 3; Renk (N) taramanın kendi rengi.

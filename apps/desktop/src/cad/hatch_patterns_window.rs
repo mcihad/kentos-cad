@@ -37,6 +37,12 @@ const EXPORT: &str = "Dışa aktar…";
 const REMOVE: &str = "Sil";
 /// The library's pattern chosen copied into the project, where it can be changed (G30-37, docs/adr/9372).
 const COPY: &str = "Projeye kopyala";
+/// The pattern designer (G30-35, docs/adr/9373).
+const NEW: &str = "Yeni desen…";
+const EDIT: &str = "Düzenle…";
+const COPY_EDIT: &str = "Kopyala ve düzenle…";
+const SAVE: &str = "Kaydet";
+const CANCEL: &str = "Vazgeç";
 const CLOSE: &str = "Kapat";
 const ROW: f32 = 40.0;
 
@@ -68,6 +74,8 @@ pub struct Window {
     said: Option<(Kind, String)>,
     /// The library's pattern chosen in its list, by name (docs/adr/9372).
     pub library_chosen: Option<String>,
+    /// The pattern designer while it is open (docs/adr/9373).
+    pub editor: Option<crate::hatch_pattern_editor::Editor>,
 }
 
 #[derive(Debug, Clone)]
@@ -85,6 +93,13 @@ pub enum Event {
     /// Projeye kopyala: the library's pattern chosen becomes the project's, by its name (it then stands for the
     /// library's in Desen, docs/adr/0331 §1).
     CopyLibrary,
+    /// The designer (docs/adr/9373): a new pattern, the project's chosen one, the library's chosen one as a copy.
+    NewPattern,
+    EditPattern,
+    CopyEdit,
+    Editor(crate::hatch_pattern_editor::Edit),
+    SaveEditor,
+    CancelEditor,
 }
 
 pub fn msg(e: Event) -> Message {
@@ -199,6 +214,7 @@ impl App {
             unit: HatchPatternUnit::Mm,
             said: None,
             library_chosen: None,
+            editor: None,
         });
         self.show(&WINDOW);
     }
@@ -208,6 +224,51 @@ impl App {
             .as_ref()
             .map(|d| d.model.settings().hatch_patterns.clone())
             .unwrap_or_default()
+    }
+
+    /// The designer's Kaydet (docs/adr/9373): the pattern added, the edited one replaced; a renamed one added and its old
+    /// name taken away. The window goes back to the lists with it chosen.
+    fn save_pattern_editor(&mut self) -> Task<Message> {
+        let Some(editor) = self
+            .cad
+            .hatch_patterns_window
+            .as_ref()
+            .and_then(|w| w.editor.clone())
+        else {
+            return Task::none();
+        };
+        let def = match editor.read() {
+            Ok(def) => def,
+            Err(why) => {
+                self.warn(why);
+                return Task::none();
+            }
+        };
+        let name = def.name.clone();
+        let same = editor
+            .original
+            .as_deref()
+            .is_some_and(|o| kentos_commands::same_hatch_pattern_name(o, &name));
+        let mut add = Self::request(HatchPatternsOperation::Add);
+        add.pattern = Some(def);
+        add.replace = same;
+        if self.edit_hatch_patterns(add).is_none() {
+            return Task::none();
+        }
+        if let (Some(old), false) = (editor.original.as_deref(), same) {
+            let mut remove = Self::request(HatchPatternsOperation::Remove);
+            remove.name = Some(old.to_owned());
+            let _ = self.edit_hatch_patterns(remove);
+        }
+        let words =
+            format!("“{name}” deseni kaydedildi: Tarama'nın Desen menüsünde Proje'nin altında.");
+        if let Some(w) = self.cad.hatch_patterns_window.as_mut() {
+            w.editor = None;
+            w.chosen = Some(name);
+            w.said = Some((Kind::Ok, words.clone()));
+        }
+        self.say(Level::Success, words);
+        Task::none()
     }
 
     /// Runs the command, says what it refused; what it did.
@@ -247,6 +308,56 @@ impl App {
             return Task::none();
         }
         match event {
+            Event::NewPattern => {
+                if let Some(w) = self.cad.hatch_patterns_window.as_mut() {
+                    w.editor = Some(crate::hatch_pattern_editor::Editor::new());
+                }
+            }
+            Event::EditPattern => {
+                let chosen = self
+                    .cad
+                    .hatch_patterns_window
+                    .as_ref()
+                    .and_then(|w| w.chosen.clone());
+                let def = chosen.and_then(|n| {
+                    self.hatch_patterns()
+                        .into_iter()
+                        .find(|d| kentos_commands::same_hatch_pattern_name(&d.name, &n))
+                });
+                if let (Some(def), Some(w)) = (def, self.cad.hatch_patterns_window.as_mut()) {
+                    w.editor = Some(crate::hatch_pattern_editor::Editor::of(
+                        &def,
+                        Some(def.name.clone()),
+                    ));
+                }
+            }
+            Event::CopyEdit => {
+                let def = self
+                    .cad
+                    .hatch_patterns_window
+                    .as_ref()
+                    .and_then(|w| w.library_chosen.as_deref())
+                    .and_then(library_def);
+                if let (Some(def), Some(w)) = (def, self.cad.hatch_patterns_window.as_mut()) {
+                    w.editor = Some(crate::hatch_pattern_editor::Editor::of(&def, None));
+                }
+            }
+            Event::Editor(edit) => {
+                if let Some(e) = self
+                    .cad
+                    .hatch_patterns_window
+                    .as_mut()
+                    .and_then(|w| w.editor.as_mut())
+                {
+                    e.edit(edit);
+                }
+            }
+            Event::CancelEditor => {
+                if let Some(w) = self.cad.hatch_patterns_window.as_mut() {
+                    w.editor = None;
+                }
+            }
+            Event::SaveEditor => return self.save_pattern_editor(),
             Event::ChooseLibrary(name) => {
                 if let Some(w) = self.cad.hatch_patterns_window.as_mut() {
                     w.library_chosen = Some(name);
@@ -396,6 +507,28 @@ impl App {
         let Some(w) = &self.cad.hatch_patterns_window else {
             return text("").into();
         };
+        // The designer over the lists (docs/adr/9373).
+        if let Some(e) = &w.editor {
+            let body = crate::hatch_pattern_editor::view(
+                e,
+                |edit| msg(Event::Editor(edit)),
+                |def| Canvas::new(Sample::of(def)).width(Fill).height(Fill).into(),
+            );
+            let title = if e.original.is_some() {
+                "Tarama desenini düzenle"
+            } else {
+                "Yeni tarama deseni"
+            };
+            return Frame2::new(title)
+                .push(body)
+                .action(words::secondary(CANCEL, Some(msg(Event::CancelEditor))))
+                .action(words::primary(
+                    SAVE,
+                    e.read().is_ok().then(|| msg(Event::SaveEditor)),
+                ))
+                .width(900.0)
+                .modal(msg(Event::CancelEditor));
+        }
         let defs = self.hatch_patterns();
         let mut list = Column::new().spacing(1).padding(2);
         if defs.is_empty() {
@@ -457,6 +590,8 @@ impl App {
             |u: Unit| msg(Event::Unit(u.0)),
         );
         let actions = row![
+            words::secondary(NEW, Some(msg(Event::NewPattern))),
+            words::secondary(EDIT, w.chosen.is_some().then(|| msg(Event::EditPattern))),
             words::secondary(LOAD, Some(msg(Event::Load))),
             words::secondary(EXPORT, (!defs.is_empty()).then(|| msg(Event::Export))),
             words::secondary(REMOVE, w.chosen.is_some().then(|| msg(Event::Remove))),
@@ -524,7 +659,13 @@ impl App {
                     library.len()
                 )),
             ))
-            .push(row![words::secondary(COPY, w.library_chosen.is_some().then(|| msg(Event::CopyLibrary)))]);
+            .push(
+                row![
+                    words::secondary(COPY, w.library_chosen.is_some().then(|| msg(Event::CopyLibrary))),
+                    words::secondary(COPY_EDIT, w.library_chosen.is_some().then(|| msg(Event::CopyEdit))),
+                ]
+                .spacing(8),
+            );
         if let Some((kind, said)) = &w.said {
             body = body.push(words::summary(vec![words::text_line(*kind, said.clone())]));
         }
@@ -546,6 +687,11 @@ impl App {
         Ok(match control {
             Control::Press(REMOVE) => Some(msg(Event::Remove)),
             Control::Press(COPY) => Some(msg(Event::CopyLibrary)),
+            Control::Press(NEW) => Some(msg(Event::NewPattern)),
+            Control::Press(EDIT) => Some(msg(Event::EditPattern)),
+            Control::Press(COPY_EDIT) => Some(msg(Event::CopyEdit)),
+            Control::Press(SAVE) => Some(msg(Event::SaveEditor)),
+            Control::Press(CANCEL) => Some(msg(Event::CancelEditor)),
             Control::Press(CLOSE) => Some(msg(Event::Close)),
             other => return Err(format!("“{HATCH_PATTERNS_TITLE}” penceresinde {other} yok")),
         })
