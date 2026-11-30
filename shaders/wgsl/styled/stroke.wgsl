@@ -13,7 +13,7 @@ struct StrokeOut {
 fn turnOf(code: u32) -> f32 { return (f32(code) - 1024.0) * (3.14159265 / 1024.0); }
 // mt.y: the ends (bits 0, 1: the path's start and end take the caps), then the start's and the end's join codes.
 fn strokeVertex(vi: u32, seg: vec4f, mt: vec2f, low: vec4f) -> StrokeOut {
-  let halfW = max(st.a.x * weightK(), 1.0) * 0.5;
+  let halfW = max(st.a.x * weightK(), weightFloor()) * 0.5;
   let blur = max(st.b.x * unitK(), 1.0);
   let A = toPxLow(seg.xy, low.xy);
   let B = toPxLow(seg.zw, low.zw);

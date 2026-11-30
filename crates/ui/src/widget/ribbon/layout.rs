@@ -18,6 +18,9 @@ use crate::widget::dropdown::{Dropdown, Reaction};
 use crate::widget::key_tip::{KeyTip, Place, key_tip};
 use crate::widget::{Tip, tip};
 
+/// The word on the button of a group's seldom used tools (docs/adr/9368).
+pub const MORE: &str = "Diğer";
+
 /// Başlıklı araç grubu (panel). Altta ortalanmış grup adı bulunur.
 ///
 /// Düğmelerle ([`Group::tool`]) kurulan ya da kendi görünüşünü veren
@@ -252,8 +255,9 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
     /// Başlık satırının genişliği.
     fn foot_width(&self) -> f32 {
         let title = typography::measured_width(&self.title, foot_size(), false);
+        // Diğer ⌄ beside the name: its word, the chevron and their padding.
         let more = if self.more.is_some() {
-            3.0 + 10.0 + 10.0
+            6.0 + typography::measured_width(MORE, foot_size(), false) + 3.0 + 8.0 + 10.0
         } else {
             0.0
         };
@@ -312,14 +316,22 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
                 .wrapping(iced::widget::text::Wrapping::None)
                 .style(style::text::muted)
         };
+        // The group's name is a title only; its seldom used tools are behind a button named Diğer beside it
+        // (docs/adr/9368), not behind the name.
         let middle: Element<'a, Message> = match &self.more {
             Some(menu) => {
                 let menu = menu.clone();
                 let mut button = MenuButton::new(
                     container(
-                        row![title(), icon(Icon::ChevronDown).size(8.0).tone(Tone::Muted)]
-                            .spacing(3)
-                            .align_y(Center),
+                        row![
+                            text(MORE)
+                                .font(typography::ui())
+                                .size(foot_size())
+                                .wrapping(iced::widget::text::Wrapping::None),
+                            icon(Icon::ChevronDown).size(8.0).tone(Tone::Muted)
+                        ]
+                        .spacing(3)
+                        .align_y(Center),
                     )
                     .padding([0, 5])
                     .center_y(caption_height()),
@@ -328,9 +340,8 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
                 if let Some((more, _)) = &self.menu_ids {
                     button = button.id(more.clone());
                 }
-                // The tip over the ▾, as the web's (the chevron is its icon).
                 let chevron =
-                    5.0 + typography::measured_width(&self.title, foot_size(), false) + 3.0 + 4.0;
+                    5.0 + typography::measured_width(MORE, foot_size(), false) + 3.0 + 4.0;
                 let more = key_tip(
                     tip(
                         button,
@@ -340,7 +351,10 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
                     self.key_tips[1].clone(),
                     Place::Icon(chevron),
                 );
-                super::flashed(more, self.flash_more)
+                row![title(), super::flashed(more, self.flash_more)]
+                    .spacing(6)
+                    .align_y(Center)
+                    .into()
             }
             None => title().into(),
         };

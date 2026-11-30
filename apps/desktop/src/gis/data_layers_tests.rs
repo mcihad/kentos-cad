@@ -292,6 +292,7 @@ pub(crate) fn read_with(
         screen: false,
         hairlines: false,
         hold_weights: hold,
+        fixed_weights: false,
         origin: kentos_render_wgpu::scene::scene_origin(app.document.as_ref().expect("a drawing")),
         view_build: Default::default(),
         view_colors: Default::default(),

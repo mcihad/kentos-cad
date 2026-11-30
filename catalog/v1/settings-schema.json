@@ -1408,7 +1408,36 @@
       "version": 1,
       "group": "graphics",
       "title": "Çizgi kalınlığı",
-      "description": "Katman çizgileri kalınlıklarıyla çizilir. Kapalıyken hepsi ince çizilir.",
+      "description": "Katman çizgileri kalınlıklarıyla çizilir. Kapalıyken hepsi ince çizilir. Kalınlığın ekrandaki boyunu Çizgi kalınlığının boyu söyler.",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
+      "key": "graphics.lineWeightSize",
+      "type": "enum",
+      "default": "paper",
+      "choices": [
+        {
+          "value": "paper",
+          "label": "Kâğıt kalınlığı"
+        },
+        {
+          "value": "true",
+          "label": "Gerçek boy"
+        },
+        {
+          "value": "screen",
+          "label": "Ekranda sabit"
+        }
+      ],
+      "scope": "user",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "graphics",
+      "title": "Çizgi kalınlığının boyu",
+      "description": "Kâğıt kalınlığı: çizim ölçeğinde kâğıttaki genişliğiyle çizilir; daha yakında büyümez, uzakta incelir ama ince, orta ve kalın çizgiler 1, 1,5 ve 2,5 pikselden aşağı inmez. Gerçek boy: kalınlık çizimin bir parçasıdır (0,70 mm 1:1000'de 0,70 m), yakınlaştıkça büyür, en az 1 piksel. Ekranda sabit: her yakınlıkta kâğıttaki genişliği. Pafta ve çıktılar kâğıt genişliğini kullanır.",
       "sensitive": false,
       "apply": "live"
     },

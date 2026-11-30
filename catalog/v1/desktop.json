@@ -7405,7 +7405,7 @@
     },
     {
       "id": "view.annotationSize.legible",
-      "title": "Yazılar kaybolmasın",
+      "title": "Yazıların boyu: Kaybolmasın",
       "short": "Kaybolmasın",
       "icon": "annotationLegible",
       "description": "Yazılar gerçek boylarında; ekranda okunur boydan küçük kalan bu boyda ve birbirinin üstüne binmeden çizilir.",
@@ -7419,7 +7419,7 @@
     },
     {
       "id": "view.annotationSize.screen",
-      "title": "Yazılar ekranda sabit",
+      "title": "Yazıların boyu: Ekranda sabit",
       "short": "Ekranda sabit",
       "icon": "annotationScreen",
       "description": "Her yazı kâğıttaki boyunda çizilir; yakınlaştırınca büyümez. Binenler seyreltilir.",
@@ -7432,12 +7432,25 @@
     },
     {
       "id": "view.annotationSize.true",
-      "title": "Yazılar gerçek boyda",
+      "title": "Yazıların boyu: Gerçek boy",
       "short": "Gerçek boy",
       "icon": "annotationTrue",
       "description": "Yazılar çizimdeki gerçek boylarında; 5 pikselden küçük kalan çizilmez.",
       "aliases": [
         "GERCEKBOY"
+      ],
+      "shortcuts": [],
+      "category": "Görünüm",
+      "status": "implemented"
+    },
+    {
+      "id": "view.annotationSize.type",
+      "title": "Yazıların boyu: Türe göre",
+      "short": "Türe göre",
+      "icon": "annotationLegible",
+      "description": "CAD projesinde gerçek boy, CBS projesinde kaybolmasın: projenin türünün boyu.",
+      "aliases": [
+        "TUREGORE"
       ],
       "shortcuts": [],
       "category": "Görünüm",
@@ -7611,6 +7624,58 @@
         "KALINLIK",
         "LWT",
         "LWDISPLAY"
+      ],
+      "shortcuts": [],
+      "category": "Görünüm",
+      "status": "implemented"
+    },
+    {
+      "id": "view.lineWeightSize.paper",
+      "title": "Çizgi kalınlığı: Kâğıt kalınlığı",
+      "short": "Kâğıt kalınlığı",
+      "icon": "lineWeight",
+      "description": "Çizgi çizim ölçeğinde kâğıttaki genişliğiyle çizilir; daha yakında büyümez, uzakta incelir ama ince, orta ve kalın çizgiler ayırt edilir kalır.",
+      "aliases": [
+        "KAGITKALINLIK"
+      ],
+      "shortcuts": [],
+      "category": "Görünüm",
+      "status": "implemented"
+    },
+    {
+      "id": "view.lineWeightSize.screen",
+      "title": "Çizgi kalınlığı: Ekranda sabit",
+      "short": "Ekranda sabit",
+      "icon": "lineWeight",
+      "description": "Çizgi her yakınlıkta kâğıttaki genişliğiyle çizilir.",
+      "aliases": [
+        "KALINLIKSABIT"
+      ],
+      "shortcuts": [],
+      "category": "Görünüm",
+      "status": "implemented"
+    },
+    {
+      "id": "view.lineWeightSize.true",
+      "title": "Çizgi kalınlığı: Gerçek boy",
+      "short": "Gerçek boy",
+      "icon": "lineWeight",
+      "description": "Kalınlık çizimin bir parçası gibi çizilir (0,70 mm 1:1000'de 0,70 m): yakınlaştıkça büyür, en az 1 piksel.",
+      "aliases": [
+        "GERCEKKALINLIK"
+      ],
+      "shortcuts": [],
+      "category": "Görünüm",
+      "status": "implemented"
+    },
+    {
+      "id": "view.engineSettings",
+      "title": "Çizim motoru ayarları…",
+      "short": "Görünüş ayarları",
+      "icon": "settings",
+      "description": "Uygulama ayarlarını Çizim motoru bölümünde açar: renk kipi, yazıların boyu, sembol boyutu, dolgular ve çizgi kalınlığı.",
+      "aliases": [
+        "CIZIMMOTORU"
       ],
       "shortcuts": [],
       "category": "Görünüm",

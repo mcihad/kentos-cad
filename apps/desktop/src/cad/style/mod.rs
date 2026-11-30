@@ -60,31 +60,29 @@ pub(crate) static ROWS: &[CommandRow] = &[
         app.choose_color_mode(id);
     })
     .checked(|app, _id| app.settings.text("graphics.colorMode") == "gray"),
-    // Yazıların boyu (docs/adr/0205 §5).
+    // Yazıların boyu (docs/adr/0205 §5): the setting's four values, as Uygulama ayarları lists them (docs/adr/9368).
+    command_row!("view.annotationSize.type", |app, id| app
+        .choose_annotation_size(id))
+    .checked(|app, _id| app.settings.text("graphics.annotationSize") == "type"),
     command_row!("view.annotationSize.legible", |app, id| app
         .choose_annotation_size(id))
-    .checked(|app, _id| {
-        matches!(
-            app.label_size(),
-            kentos_interaction::spatial::LabelSize::Legible
-        )
-    }),
+    .checked(|app, _id| app.settings.text("graphics.annotationSize") == "legible"),
     command_row!("view.annotationSize.true", |app, id| app
         .choose_annotation_size(id))
-    .checked(|app, _id| {
-        matches!(
-            app.label_size(),
-            kentos_interaction::spatial::LabelSize::Print
-        )
-    }),
+    .checked(|app, _id| app.settings.text("graphics.annotationSize") == "true"),
     command_row!("view.annotationSize.screen", |app, id| app
         .choose_annotation_size(id))
-    .checked(|app, _id| {
-        matches!(
-            app.label_size(),
-            kentos_interaction::spatial::LabelSize::Screen { .. }
-        )
-    }),
+    .checked(|app, _id| app.settings.text("graphics.annotationSize") == "screen"),
+    // Çizgi kalınlığının boyu (docs/adr/9367).
+    command_row!("view.lineWeightSize.paper", |app, id| app
+        .choose_weight_size(id))
+    .checked(|app, _id| app.settings.text("graphics.lineWeightSize") == "paper"),
+    command_row!("view.lineWeightSize.true", |app, id| app
+        .choose_weight_size(id))
+    .checked(|app, _id| app.settings.text("graphics.lineWeightSize") == "true"),
+    command_row!("view.lineWeightSize.screen", |app, id| app
+        .choose_weight_size(id))
+    .checked(|app, _id| app.settings.text("graphics.lineWeightSize") == "screen"),
     command_row!("view.symbols.plot", |app, id| app.choose_symbol_size(id))
         .checked(|app, _id| app.settings.text("graphics.symbolSize") != "screen"),
     command_row!("view.symbols.screen", |app, id| app.choose_symbol_size(id))
@@ -242,6 +240,7 @@ impl Styles {
             glyphs: &[],
             screen_symbols: settings.text("graphics.symbolSize") == "screen",
             line_weights: settings.bool("graphics.lineWeights"),
+            weight_size: crate::viewport::WeightSize::of(&settings.text("graphics.lineWeightSize")),
             view_build: kentos_native_style::View {
                 position_low: true,
                 plot_precision: false,
@@ -315,10 +314,25 @@ impl crate::app::App {
         self.output(format!("Renk kipi: {words}"));
     }
 
+    /// Çizgi kalınlığının boyu (docs/adr/9367): how a line's paper width is drawn on the screen, a preference kept.
+    pub(crate) fn choose_weight_size(&mut self, id: &str) {
+        let (value, words) = match id {
+            "view.lineWeightSize.true" => ("true", "Gerçek boy"),
+            "view.lineWeightSize.screen" => ("screen", "Ekranda sabit"),
+            _ => ("paper", "Kâğıt kalınlığı"),
+        };
+        let _ = self
+            .settings
+            .choose(&[("graphics.lineWeightSize", serde_json::Value::from(value))]);
+        self.apply_settings();
+        self.output(format!("Çizgi kalınlığının boyu: {words}"));
+    }
+
     /// Yazıların boyu (docs/adr/0205 §5): how the drawing's text is sized on
     /// the screen, a preference kept.
     pub(crate) fn choose_annotation_size(&mut self, id: &str) {
         let (value, words) = match id {
+            "view.annotationSize.type" => ("type", "Türe göre"),
             "view.annotationSize.true" => ("true", "Gerçek boy"),
             "view.annotationSize.screen" => ("screen", "Ekranda sabit"),
             _ => ("legible", "Kaybolmasın"),

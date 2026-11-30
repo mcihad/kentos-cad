@@ -171,6 +171,30 @@ thread_local! {
     static ZOOM_SCALED: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
 }
 
+/// How a line's paper width is drawn on the model screen (`graphics.lineWeightSize`, docs/adr/9367).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum WeightSize {
+    /// Kâğıt kalınlığı: its paper width at the drawing scale, held zoomed in past it, thinner zoomed out down to a step
+    /// by its weight.
+    #[default]
+    Paper,
+    /// Gerçek boy: `w × scale / 1000` world units, growing as the view comes closer; a pixel at least.
+    True,
+    /// Ekranda sabit: its paper width at every zoom.
+    Screen,
+}
+
+impl WeightSize {
+    /// From the setting's value.
+    pub fn of(value: &str) -> Self {
+        match value {
+            "true" => Self::True,
+            "screen" => Self::Screen,
+            _ => Self::Paper,
+        }
+    }
+}
+
 /// What the drawing area draws the styled layers with (docs/adr/0090): the
 /// geometry store they are built next to, the style library and its
 /// pictures, and the view's symbol settings.
@@ -182,6 +206,8 @@ pub struct Styling<'a> {
     pub screen_symbols: bool,
     /// Kalınlık (`graphics.lineWeights`): off draws every line one pixel wide.
     pub line_weights: bool,
+    /// Çizgi kalınlığının boyu (`graphics.lineWeightSize`, docs/adr/9367).
+    pub weight_size: WeightSize,
     /// Görünüm kipleri (docs/adr/0195): what the layers leave out, and their colours.
     pub view_build: kentos_native_style::View,
     pub view_colors: kentos_native_style::color::ViewColors,

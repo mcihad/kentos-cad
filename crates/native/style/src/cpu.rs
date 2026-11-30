@@ -202,11 +202,31 @@ impl Style {
 
     /// `weightK`: picture pixels per unit of a line's width, a paper width held (docs/adr/0793 §1).
     fn weight_k(&self, view: &CpuView) -> f64 {
-        if self.flags[0] != 0 || self.held <= 0.0 {
+        if self.flags[0] != 0 || self.held == 0.0 {
             self.unit_k(view)
+        } else if self.held < 0.0 {
+            // Ekranda sabit (docs/adr/9367): the paper width at every zoom.
+            -self.held * view.dpr
         } else {
             view.px_per_m.min(self.held * view.dpr)
         }
+    }
+
+    /// `weightFloor`: a paper width's least zoomed out (docs/adr/9367), its width at the drawing scale up to a step
+    /// by its weight (1, 1.5, 2.5 logical px); a device pixel at least.
+    fn weight_floor(&self, view: &CpuView) -> f64 {
+        if self.flags[0] != 0 || self.held <= 0.0 {
+            return 1.0;
+        }
+        let p = self.a[0] * self.held;
+        let step: f64 = if p >= 2.2 {
+            2.5
+        } else if p >= 1.2 {
+            1.5
+        } else {
+            1.0
+        };
+        (step.min(p) * view.dpr).max(1.0)
     }
 
     /// `unitK`: picture pixels per unit of the batch.
@@ -417,7 +437,7 @@ fn rows_of(corners: &[[f64; 2]], w: u32, h: u32, mut each: impl FnMut(u32, u32))
 
 fn strokes(pixmap: &mut Pixmap, view: &CpuView, b: &StyledBatch, st: &Style, data: &[f64]) {
     let k = st.unit_k(view);
-    let half_w = (st.a[0] * st.weight_k(view)).max(1.0) * 0.5;
+    let half_w = (st.a[0] * st.weight_k(view)).max(st.weight_floor(view)) * 0.5;
     let blur = (st.b[0] * k).max(1.0);
     let cover = |t: f64| {
         let c = clamp01(t / blur + 0.5);
@@ -1308,6 +1328,54 @@ mod tests {
 
     use super::*;
     use crate::picture::{NoImages, Picture, TextOutline};
+
+    /// docs/adr/9367: a held width's pixels at three zooms by its mode. 0.35 and 0.70 mm at 1:1000 are 1.32 and 2.65
+    /// logical px held; zoomed out to 1:4000 Kâğıt kalınlığı keeps them apart (1.32, 2.5) where the world alone thins
+    /// both under a pixel; Ekranda sabit keeps them; Gerçek boy grows with the world.
+    #[test]
+    fn a_held_width_by_its_mode() {
+        let held = 1.0 / (crate::program::METRES_PER_PX * 1000.0);
+        let style = |w: f64, held: f64| Style {
+            pattern: Vec::new(),
+            color: [0.0; 4],
+            stroke: [0.0; 4],
+            dash0: [0.0; 4],
+            dash1: [0.0; 4],
+            rect: [0.0; 4],
+            a: [w, 0.0, 0.0, 0.0],
+            b: [0.0; 4],
+            c: [0.0; 4],
+            flags: [0; 4],
+            held,
+        };
+        let at = |px_per_m: f64| CpuView { px_per_m, ..view() };
+        let px = |s: &Style, v: &CpuView| (s.a[0] * s.weight_k(v)).max(s.weight_floor(v));
+        let (thin, thick) = (0.35, 0.70);
+        // Four times farther than the drawing scale: the world gives a quarter.
+        let far = at(held / 4.0);
+        let near = at(held * 10.0);
+        let paper = |w: f64| style(w, held);
+        let p35 = px(&paper(thin), &far);
+        let p70 = px(&paper(thick), &far);
+        assert!((p35 - thin * held).abs() < 1e-9, "{p35}");
+        assert!((p70 - 2.5).abs() < 1e-9, "{p70}");
+        assert!(
+            (px(&paper(thick), &near) - thick * held).abs() < 1e-9,
+            "held zoomed in"
+        );
+        let screen = |w: f64| style(w, -held);
+        assert!((px(&screen(thick), &far) - thick * held).abs() < 1e-9);
+        assert!((px(&screen(thick), &near) - thick * held).abs() < 1e-9);
+        let world = |w: f64| style(w, 0.0);
+        assert!(
+            (px(&world(thick), &near) - thick * held * 10.0).abs() < 1e-6,
+            "grows ten times"
+        );
+        assert!(
+            (px(&world(thick), &far) - 1.0).abs() < 1e-9,
+            "a pixel at least"
+        );
+    }
 
     /// A picture 40 × 40 of a 40 m square of ground at 1 m a pixel, north up: (x, y) metres land on
     /// (x, 40 − y).

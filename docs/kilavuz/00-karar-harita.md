@@ -2,6 +2,13 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Çizgi kalınlığının boyu; şeritte grubun adı yalnız başlık, seyrek araçlar Diğer ⌄'de (30 Kasım 2026, G30-26,
+  G30-28/29/30; [ADR 9367](../adr/9367-line-weight-size-paper-true-or-screen.md),
+  [ADR 9368](../adr/9368-ribbon-more-button-view-settings-and-same-choices.md)).**
+  - `graphics.lineWeightSize`: Kâğıt kalınlığı (uzakta 1/1,5/2,5 px kademeleri), Gerçek boy, Ekranda sabit; pafta
+    hep kâğıt genişliği. Görünüş'te Çizgi kalınlığı ▾, Yazıların boyu'nun dört değeri ayarlarla aynı adla.
+  - Görünüş'ün ayar düğmesi Çizim motoru'na açılır (`view.engineSettings`); Tam ekran Paneller'de görünür.
+
 - **Çoklu çizginin Kapat/Geri/Bitir'i önde; kapalı şeklin alanı söylenir; macOS kısayolları ⌘/⌥ (30 Kasım 2026,
   G30-21…25, G30-33; [ADR 9366](../adr/9366-polyline-options-areas-said-tags-mac-keys-and-colour-words.md)).**
   - Kapalı çoklu çizgi çevre ve alanı söyler, sonraki ilk adımda “son alan”; sıfır uzunlukta etiket yok.

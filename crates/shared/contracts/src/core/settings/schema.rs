@@ -680,8 +680,23 @@ fn settings() -> Vec<SettingDescriptor> {
             .hosts(&[Desktop])
             .text(
                 "Çizgi kalınlığı",
-                "Katman çizgileri kalınlıklarıyla çizilir. Kapalıyken hepsi ince çizilir.",
+                "Katman çizgileri kalınlıklarıyla çizilir. Kapalıyken hepsi ince çizilir. Kalınlığın ekrandaki boyunu Çizgi kalınlığının boyu söyler.",
             ),
+        // How a line's paper width is drawn on the model screen (docs/adr/9367): never what it holds.
+        choice(
+            "graphics.lineWeightSize",
+            "paper",
+            &[
+                ("paper", "Kâğıt kalınlığı"),
+                ("true", "Gerçek boy"),
+                ("screen", "Ekranda sabit"),
+            ],
+        )
+        .hosts(&[Desktop])
+        .text(
+            "Çizgi kalınlığının boyu",
+            "Kâğıt kalınlığı: çizim ölçeğinde kâğıttaki genişliğiyle çizilir; daha yakında büyümez, uzakta incelir ama ince, orta ve kalın çizgiler 1, 1,5 ve 2,5 pikselden aşağı inmez. Gerçek boy: kalınlık çizimin bir parçasıdır (0,70 mm 1:1000'de 0,70 m), yakınlaştıkça büyür, en az 1 piksel. Ekranda sabit: her yakınlıkta kâğıttaki genişliği. Pafta ve çıktılar kâğıt genişliğini kullanır.",
+        ),
         // How the drawing's text is sized on the screen (docs/adr/0205 §5): never what it holds.
         choice(
             "graphics.annotationSize",

@@ -252,6 +252,7 @@ fn look(doc: &Document) -> Look {
         screen: false,
         hairlines: false,
         hold_weights: false,
+        fixed_weights: false,
         origin: scene::scene_origin(doc),
         view_build: Default::default(),
         view_colors: Default::default(),
@@ -548,6 +549,7 @@ fn parts_draw_whole(n: usize) {
             library: &library,
             view: Default::default(),
             hold_weights: false,
+            fixed_weights: false,
             text_outlines: None,
         },
     )

@@ -404,7 +404,7 @@ impl Viewport {
                 .hash(&mut h);
             settings.highlight_width.to_bits().hash(&mut h);
             styling
-                .map(|s| (s.screen_symbols, s.line_weights))
+                .map(|s| (s.screen_symbols, s.line_weights, s.weight_size))
                 .hash(&mut h);
             (!self.fresh && graphics.zoom_scaled && ZOOM_SCALED.with(std::cell::Cell::get))
                 .then(|| h.finish())
@@ -557,8 +557,9 @@ impl Viewport {
             symbol_scale: self.symbol_scale(doc, s.screen_symbols) / self.camera.map_ratio,
             screen: s.screen_symbols,
             hairlines: !s.line_weights,
-            // Paper widths held on the model screen (docs/adr/0793 §1).
-            hold_weights: true,
+            // Paper widths held on the model screen (docs/adr/0793 §1), as Çizgi kalınlığının boyu says (docs/adr/9367).
+            hold_weights: s.weight_size != super::WeightSize::True,
+            fixed_weights: s.weight_size == super::WeightSize::Screen,
             origin: self.draw_origin(doc),
             view_build: kentos_native_style::View {
                 map: self.camera.map,

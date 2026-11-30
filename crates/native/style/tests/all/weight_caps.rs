@@ -36,6 +36,10 @@ fn batches() -> Batches {
 }
 
 fn caps(hold: bool, plot_scale: f64) -> Vec<f64> {
+    caps_of(hold, false, plot_scale)
+}
+
+fn caps_of(hold: bool, fixed: bool, plot_scale: f64) -> Vec<f64> {
     let palette = StylePalette {
         fg: "#E6E6E6".into(),
         fg_dim: "#8A8A8A".into(),
@@ -51,6 +55,7 @@ fn caps(hold: bool, plot_scale: f64) -> Vec<f64> {
             library: &library,
             view: Default::default(),
             hold_weights: hold,
+            fixed_weights: fixed,
             text_outlines: None,
         },
     )
@@ -68,4 +73,17 @@ fn a_paper_width_is_held_on_the_model_screen_only() {
     // At 1:100 a 0.25 mm pen, 0.025 m in the world, is held to 0.94 px: AutoCAD's model space shows it a pixel wide.
     let px = 0.025 * caps(true, 100.0)[0];
     assert!((px - 0.25 / 0.264_58).abs() < 1e-9, "{px}");
+}
+
+/// docs/adr/9367: Ekranda sabit holds the paper width with its sign turned, so the shaders keep it at every zoom; the
+/// widths not held stay unheld.
+#[test]
+fn ekranda_sabit_turns_the_held_width_s_sign() {
+    let held = 1.0 / (METRES_PER_PX * 1000.0);
+    assert_eq!(caps_of(true, true, 1000.0), [-held, 0.0, 0.0, -held]);
+    assert_eq!(
+        caps_of(false, true, 1000.0),
+        [0.0; 4],
+        "paper holds nothing"
+    );
 }

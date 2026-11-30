@@ -300,7 +300,9 @@ def scale_text(n):
 
 
 SCALE_CASES = [(False, 1000), (True, 1), (True, 75), (False, 100000), (False, 2500), (True, 1000)]
-RADIO_PREFIXES = ('view.renderer.', 'view.symbols.', 'workspace.')
+# Every one-of-several view menu the same mark (docs/adr/9368).
+RADIO_PREFIXES = ('view.renderer.', 'view.symbols.', 'view.colorMode.', 'view.annotationSize.', 'view.lineWeightSize.',
+                  'workspace.')
 
 
 def row_look(cid, checked):

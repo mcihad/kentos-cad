@@ -189,6 +189,7 @@ impl Section {
                 "graphics.scene3dQuality",
                 "graphics.symbolSize",
                 "graphics.lineWeights",
+                "graphics.lineWeightSize",
                 "graphics.colorMode",
                 "graphics.annotationSize",
                 "graphics.fills",
@@ -635,40 +636,10 @@ impl App {
     }
 
     fn engine_section<'a>(&'a self, f: &Fields<'a>) -> Element<'a, Message> {
+        // What the ribbon's Görünüş group sets comes first (docs/adr/9368): its launcher opens here and these are the
+        // first rows; the device's graphics and the 3D views after them.
         let form = Form::new()
             .label_width(170.0)
-            .section("Grafik (bu cihaz)")
-            .field("Hazır ayar", presets(f.draft))
-            .help("Hızlı, Dengeli ve Kaliteli yalnız aşağıdaki iki değeri doldurur; her biri ayrıca değiştirilebilir. Çizimin kaydını ve hassasiyetini değiştirmez.")
-            .field(
-                Fields::title("graphics.msaa"),
-                choices("graphics.msaa", &f.value("graphics.msaa")),
-            )
-            .help(Fields::help("graphics.msaa"))
-            .row(self.effective_note("graphics.msaa", &f.value("graphics.msaa")));
-        let form = f.switch_field(form, "graphics.hiDpi", None);
-        // The scaled picture while the wheel turns (docs/adr/1068): off unless asked.
-        let form = f
-            .switch_field(form, "graphics.wheelZoomScaled", None)
-            // The 3D views (docs/adr/8120): 3B görünüm and IFC modeli.
-            .section("3B görünüm")
-            .field(
-                Fields::title("graphics.scene3dQuality"),
-                choices(
-                    "graphics.scene3dQuality",
-                    &f.value("graphics.scene3dQuality"),
-                ),
-            )
-            .help(Fields::help("graphics.scene3dQuality"))
-            // The styled drawing (docs/adr/0090), as the web's Çizim motoru → Semboller ve çizgiler.
-            .section("Semboller ve çizgiler")
-            .field(
-                Fields::title("graphics.symbolSize"),
-                choices("graphics.symbolSize", &f.value("graphics.symbolSize")),
-            )
-            .help(Fields::help("graphics.symbolSize"));
-        let form = f
-            .switch_field(form, "graphics.lineWeights", None)
             // Görünüm kipleri (docs/adr/0195), as the web's Çizim motoru → Görünüm kipleri.
             .section("Görünüm kipleri")
             .field(
@@ -694,7 +665,8 @@ impl App {
         } else {
             form
         };
-        f.switch_field(form, "graphics.transparency", None)
+        let form = f
+            .switch_field(form, "graphics.transparency", None)
             .field(
                 Fields::title("graphics.highlightColor"),
                 choices(
@@ -708,6 +680,46 @@ impl App {
                 f.pixels("graphics.highlightWidth", 1.0),
             )
             .help(Fields::help("graphics.highlightWidth"))
+            // The styled drawing (docs/adr/0090), as the web's Çizim motoru → Semboller ve çizgiler.
+            .section("Semboller ve çizgiler")
+            .field(
+                Fields::title("graphics.symbolSize"),
+                choices("graphics.symbolSize", &f.value("graphics.symbolSize")),
+            )
+            .help(Fields::help("graphics.symbolSize"));
+        let form = f
+            .switch_field(form, "graphics.lineWeights", None)
+            // Çizgi kalınlığının boyu (docs/adr/9367).
+            .field(
+                Fields::title("graphics.lineWeightSize"),
+                choices(
+                    "graphics.lineWeightSize",
+                    &f.value("graphics.lineWeightSize"),
+                ),
+            )
+            .help(Fields::help("graphics.lineWeightSize"))
+            .section("Grafik (bu cihaz)")
+            .field("Hazır ayar", presets(f.draft))
+            .help("Hızlı, Dengeli ve Kaliteli yalnız aşağıdaki iki değeri doldurur; her biri ayrıca değiştirilebilir. Çizimin kaydını ve hassasiyetini değiştirmez.")
+            .field(
+                Fields::title("graphics.msaa"),
+                choices("graphics.msaa", &f.value("graphics.msaa")),
+            )
+            .help(Fields::help("graphics.msaa"))
+            .row(self.effective_note("graphics.msaa", &f.value("graphics.msaa")));
+        let form = f.switch_field(form, "graphics.hiDpi", None);
+        // The scaled picture while the wheel turns (docs/adr/1068): off unless asked.
+        f.switch_field(form, "graphics.wheelZoomScaled", None)
+            // The 3D views (docs/adr/8120): 3B görünüm and IFC modeli.
+            .section("3B görünüm")
+            .field(
+                Fields::title("graphics.scene3dQuality"),
+                choices(
+                    "graphics.scene3dQuality",
+                    &f.value("graphics.scene3dQuality"),
+                ),
+            )
+            .help(Fields::help("graphics.scene3dQuality"))
             .into()
     }
 

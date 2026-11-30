@@ -281,6 +281,11 @@ fn is_choice(id: &str) -> bool {
         || [
             "view.renderer.",
             "view.symbols.",
+            // Every one-of-several view menu the same mark (docs/adr/9368): Renk kipi, Yazıların boyu, Çizgi
+            // kalınlığının boyu as Sembol boyutu.
+            "view.colorMode.",
+            "view.annotationSize.",
+            "view.lineWeightSize.",
             "workspace.",
             "draft.overlap.",
         ]

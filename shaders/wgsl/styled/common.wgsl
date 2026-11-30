@@ -48,9 +48,22 @@ fn unitK() -> f32 { if (st.flags.x == 0u) { return frame.pxPerM; } return frame.
 // A line's width in device px per its unit (contract version 9, docs/adr/0793 §1): a paper width on the model screen
 // (origin.z, the logical px a world unit at the drawing scale) is held there, zoomed in past it the line keeps its paper
 // width instead of swelling with the world; zoomed out it thins with the world, a device pixel at least.
+// Ekranda sabit (docs/adr/9367): origin.z below 0 holds the paper width at every zoom.
 fn weightK() -> f32 {
-  if (st.flags.x != 0u || st.origin.z <= 0.0) { return unitK(); }
+  if (st.flags.x != 0u || st.origin.z == 0.0) { return unitK(); }
+  if (st.origin.z < 0.0) { return -st.origin.z * frame.dpr; }
   return min(frame.pxPerM, st.origin.z * frame.dpr);
+}
+// A paper width's least on the screen zoomed out (docs/adr/9367): its width at the drawing scale up to a step by its
+// weight (thin 1, middle 1.5, thick 2.5 logical px), so 0.35 and 0.70 mm stay told apart however far the view is;
+// a device pixel at least.
+fn weightFloor() -> f32 {
+  if (st.flags.x != 0u || st.origin.z <= 0.0) { return 1.0; }
+  let p = st.a.x * st.origin.z;
+  var step = 1.0;
+  if (p >= 1.2) { step = 1.5; }
+  if (p >= 2.2) { step = 2.5; }
+  return max(1.0, min(step, p) * frame.dpr);
 }
 fn fmod(x: f32, y: f32) -> f32 { return x - y * floor(x / y); }
 

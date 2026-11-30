@@ -31,6 +31,8 @@ pub struct Look {
     /// The model screen: a paper width zoomed in past the drawing scale keeps its paper width (docs/adr/0793 §1).
     /// Paper (a sheet's map, the PDF) leaves every width in the world.
     pub hold_weights: bool,
+    /// Ekranda sabit (docs/adr/9367): a held paper width kept at every zoom, not thinned zoomed out.
+    pub fixed_weights: bool,
     pub origin: Vec2,
     /// Görünüm kipleri (docs/adr/0195): what the build leaves out, and the colours.
     pub view_build: kentos_native_style::View,
@@ -362,6 +364,7 @@ pub fn build_whole(
                 library,
                 view: look.view_colors,
                 hold_weights: look.hold_weights,
+                fixed_weights: look.fixed_weights,
                 text_outlines: tables.text,
             },
         )

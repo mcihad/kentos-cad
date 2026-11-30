@@ -2733,6 +2733,7 @@
          {
           "label": "",
           "items": [
+           "view.annotationSize.type",
            "view.annotationSize.legible",
            "view.annotationSize.true",
            "view.annotationSize.screen"
@@ -2778,6 +2779,26 @@
         ]
        },
        {
+        "menu": "Çizgi kalınlığı",
+        "size": "small",
+        "blocks": [
+         {
+          "label": "",
+          "items": [
+           "view.lineWeights"
+          ]
+         },
+         {
+          "label": "Boyu",
+          "items": [
+           "view.lineWeightSize.paper",
+           "view.lineWeightSize.true",
+           "view.lineWeightSize.screen"
+          ]
+         }
+        ]
+       },
+       {
         "command": "view.fills",
         "size": "small"
        },
@@ -2790,12 +2811,9 @@
         "size": "small"
        }
       ],
-      "overflow": [
-       "view.lineWeights"
-      ],
       "launcher": {
-       "command": "tools.options",
-       "title": "Görünüm ayarları"
+       "command": "view.engineSettings",
+       "title": "Görünüş ayarları"
       }
      },
      {
@@ -2825,10 +2843,13 @@
        {
         "command": "view.magnifier",
         "size": "small"
+       },
+       {
+        "command": "view.fullscreen",
+        "size": "small"
        }
       ],
       "overflow": [
-       "view.fullscreen",
        "view.keyTips"
       ]
      },
@@ -4476,6 +4497,7 @@
          {
           "label": "",
           "items": [
+           "view.annotationSize.type",
            "view.annotationSize.legible",
            "view.annotationSize.true",
            "view.annotationSize.screen"
@@ -4492,6 +4514,26 @@
           "items": [
            "view.symbols.plot",
            "view.symbols.screen"
+          ]
+         }
+        ]
+       },
+       {
+        "menu": "Çizgi kalınlığı",
+        "size": "small",
+        "blocks": [
+         {
+          "label": "",
+          "items": [
+           "view.lineWeights"
+          ]
+         },
+         {
+          "label": "Boyu",
+          "items": [
+           "view.lineWeightSize.paper",
+           "view.lineWeightSize.true",
+           "view.lineWeightSize.screen"
           ]
          }
         ]
@@ -4517,12 +4559,9 @@
         "size": "small"
        }
       ],
-      "overflow": [
-       "view.lineWeights"
-      ],
       "launcher": {
-       "command": "tools.options",
-       "title": "Görünüm ayarları"
+       "command": "view.engineSettings",
+       "title": "Görünüş ayarları"
       }
      },
      {
@@ -4552,10 +4591,13 @@
        {
         "command": "view.magnifier",
         "size": "small"
+       },
+       {
+        "command": "view.fullscreen",
+        "size": "small"
        }
       ],
       "overflow": [
-       "view.fullscreen",
        "view.keyTips"
       ]
      }

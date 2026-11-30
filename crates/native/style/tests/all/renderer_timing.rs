@@ -159,6 +159,7 @@ fn build(
             library: &library,
             view: Default::default(),
             hold_weights: false,
+            fixed_weights: false,
             text_outlines: None,
         },
     )

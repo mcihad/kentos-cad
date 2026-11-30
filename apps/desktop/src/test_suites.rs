@@ -282,6 +282,9 @@ mod scale_summary_tests;
 #[path = "tests/map_drawing_tools_tests.rs"]
 mod map_drawing_tools_tests;
 #[cfg(test)]
+#[path = "tests/view_tab_tests.rs"]
+mod view_tab_tests;
+#[cfg(test)]
 #[path = "tests/features_window_tests.rs"]
 mod features_window_tests;
 #[cfg(test)]

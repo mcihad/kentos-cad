@@ -271,6 +271,7 @@ fn look(doc: &Document, screen_scale: f64) -> Look {
         screen: false,
         hairlines: false,
         hold_weights: false,
+        fixed_weights: false,
         origin: scene::scene_origin(doc),
         view_build: kentos_native_style::View {
             cad_phase: true,

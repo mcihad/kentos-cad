@@ -919,6 +919,7 @@ impl StyledCache {
                             library,
                             view: look.view_colors,
                             hold_weights: look.hold_weights,
+                            fixed_weights: look.fixed_weights,
                             text_outlines: text
                                 .as_deref()
                                 .map(|t| t as &dyn kentos_native_style::picture::ImageSource),

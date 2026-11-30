@@ -15453,7 +15453,7 @@
   {
    "id": "view.annotationSize.legible",
    "kind": "command",
-   "title": "Yazılar kaybolmasın",
+   "title": "Yazıların boyu: Kaybolmasın",
    "level": "session",
    "via": [],
    "operation": null,
@@ -15466,7 +15466,7 @@
   {
    "id": "view.annotationSize.screen",
    "kind": "command",
-   "title": "Yazılar ekranda sabit",
+   "title": "Yazıların boyu: Ekranda sabit",
    "level": "session",
    "via": [],
    "operation": null,
@@ -15479,7 +15479,20 @@
   {
    "id": "view.annotationSize.true",
    "kind": "command",
-   "title": "Yazılar gerçek boyda",
+   "title": "Yazıların boyu: Gerçek boy",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Görünüm; cad.session.* yok (plan §5.1).",
+   "scope": "shared",
+   "desktop": "implemented"
+  },
+  {
+   "id": "view.annotationSize.type",
+   "kind": "command",
+   "title": "Yazıların boyu: Türe göre",
    "level": "session",
    "via": [],
    "operation": null,
@@ -15604,6 +15617,19 @@
    "mcp": null,
    "note": "Görünüm; cad.session.* yok (plan §5.1).",
    "scope": "none",
+   "desktop": "implemented"
+  },
+  {
+   "id": "view.engineSettings",
+   "kind": "command",
+   "title": "Çizim motoru ayarları…",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Görünüm; cad.session.* yok (plan §5.1).",
+   "scope": "shared",
    "desktop": "implemented"
   },
   {
@@ -15734,6 +15760,45 @@
    "mcp": null,
    "note": "Görünüm; cad.session.* yok (plan §5.1).",
    "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
+   "id": "view.lineWeightSize.paper",
+   "kind": "command",
+   "title": "Çizgi kalınlığı: Kâğıt kalınlığı",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Görünüm; cad.session.* yok (plan §5.1).",
+   "scope": "shared",
+   "desktop": "implemented"
+  },
+  {
+   "id": "view.lineWeightSize.screen",
+   "kind": "command",
+   "title": "Çizgi kalınlığı: Ekranda sabit",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Görünüm; cad.session.* yok (plan §5.1).",
+   "scope": "shared",
+   "desktop": "implemented"
+  },
+  {
+   "id": "view.lineWeightSize.true",
+   "kind": "command",
+   "title": "Çizgi kalınlığı: Gerçek boy",
+   "level": "session",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Görünüm; cad.session.* yok (plan §5.1).",
+   "scope": "shared",
    "desktop": "implemented"
   },
   {

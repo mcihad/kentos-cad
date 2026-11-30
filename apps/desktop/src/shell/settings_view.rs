@@ -38,11 +38,15 @@ pub static SETTINGS: crate::dialogs::Plain =
         });
 
 /// The commands this file runs (command_rows.rs).
-pub(crate) static ROWS: &[CommandRow] =
-    &[command_row!("tools.options", |app, _id| app.open_settings())];
+pub(crate) static ROWS: &[CommandRow] = &[
+    command_row!("tools.options", |app, _id| app.open_settings()),
+    // Görünüş's launcher (docs/adr/9368): the settings at Çizim motoru, the group's own rows first.
+    command_row!("view.engineSettings", |app, _id| app
+        .open_settings_at(crate::settings_sections::Section::Engine)),
+];
 
 /// The settings the window shows, in its order.
-pub const KEYS: [&str; 68] = [
+pub const KEYS: [&str; 69] = [
     "drafting.ortho",
     "drafting.polar",
     "drafting.polarIncrement",
@@ -81,6 +85,7 @@ pub const KEYS: [&str; 68] = [
     "graphics.scene3dQuality",
     "graphics.symbolSize",
     "graphics.lineWeights",
+    "graphics.lineWeightSize",
     "graphics.colorMode",
     "graphics.annotationSize",
     "graphics.fills",

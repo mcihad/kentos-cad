@@ -211,20 +211,26 @@ def view_tab(cad):
           S("tool.viewTwist"), S("view.northUp")]),
         P("Koordinatlar", "ucsWorld", [S("ucs.world"), S("ucs.previous"), S("tool.ucsObject")],
           overflow=["tool.ucsTwoPoints", "tool.ucsOrigin", "tool.ucsRotate", "tool.ucsNamed", "view.twistUcs"]),
+        # Every value Uygulama ayarları offers, by its words there (docs/adr/9368); Çizgi kalınlığı in sight, its sizes
+        # under it (docs/adr/9367); the launcher opens the settings at these rows.
         P("Görünüş", "colorModeColor", [
             M("Tema", [("", ["view.theme.dark", "view.theme.light"])]),
             M("Renk kipi", [("", ["view.colorMode.color", "view.colorMode.mono", "view.colorMode.gray"])]),
-            M("Yazıların boyu", [("", ["view.annotationSize.legible", "view.annotationSize.true", "view.annotationSize.screen"])]),
+            M("Yazıların boyu", [("", ["view.annotationSize.type", "view.annotationSize.legible", "view.annotationSize.true",
+                                       "view.annotationSize.screen"])]),
             M("Sembol boyutu", [("", ["view.symbols.plot", "view.symbols.screen"])]),
+            M("Çizgi kalınlığı", [("", ["view.lineWeights"]),
+                                  ("Boyu", ["view.lineWeightSize.paper", "view.lineWeightSize.true",
+                                            "view.lineWeightSize.screen"])]),
             S("view.fills"), S("view.areaEdges"), S("view.transparency")],
-          overflow=["view.lineWeights"],
-          launcher=toCmd("tools.options", "Görünüm ayarları")),
+          launcher=toCmd("view.engineSettings", "Görünüş ayarları")),
         # Asistan (docs/adr/8056 §4): the user's own AI agent's panel.
         # Tam ekran is in the window's bar too: in the ▾, so the panel keeps two columns with Asistan and every CAD
         # tab keeps its words at 1440 px (docs/adr/8057 §3).
+        # Tam ekran in sight (docs/adr/9368); Şerit harf ipuçları under Diğer.
         P("Paneller", "panelRight", [S("view.rightPanel"), S("view.bottomPanel"), S("view.assistant"), S("view.coords"),
-          S("view.overview"), S("view.magnifier")],
-          overflow=["view.fullscreen", "view.keyTips"]),
+          S("view.overview"), S("view.magnifier"), S("view.fullscreen")],
+          overflow=["view.keyTips"]),
     ]
     if cad:
         # Kat görünümü (docs/adr/0715): which levels the plan shows, and Üst kat / Alt kat (docs/adr/0720 §5); the

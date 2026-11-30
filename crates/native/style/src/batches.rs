@@ -609,6 +609,8 @@ pub struct DecodeOptions<'a> {
     /// The model screen: paper widths held to their size at the drawing scale (docs/adr/0793 §1); a sheet's map and
     /// a picture leave them in the world.
     pub hold_weights: bool,
+    /// Ekranda sabit (docs/adr/9367): a held paper width kept at every zoom, not thinned zoomed out.
+    pub fixed_weights: bool,
     /// The host's faces, for text markers drawn as vectors on the model screen (`svg_marks`, docs/adr/9245): none
     /// keeps every text marker a bitmap.
     pub text_outlines: Option<&'a dyn crate::picture::ImageSource>,

@@ -26,13 +26,13 @@
     {"shot": "koselere-nokta-onizleme"},
     {"key": "Enter", "note": "Beş nokta etkin katmana tek adımda yazılır; kotlar köşelerden; Nokta'nın adı 206'ya geçer.", "expect": {"tool": "select", "entities": 9, "newest": {"kind": "point", "points": [[21, 9]], "label": "205", "attrs": {"Kod": "PK"}, "z": null}, "log": "success", "logged": ["Köşelere nokta: 5 nokta eklendi (201 – 205); 1 köşede zaten nokta vardı."], "canUndo": true}},
     {"shot": "koselere-nokta-sonuc"},
-    {"run": "tool.point", "expect": {"prompt": "Nokta: nokta konumunu belirtin [Ad (A): 206 / Kod (K): PK / Kot (Z): yok]"}},
+    {"run": "tool.point", "expect": {"prompt": "Nokta: nokta konumunu belirtin [Ad (A): 206 / Kod (K): PK / Kot (Z): yok / Katman (T): Nokta]"}},
     {"key": "A"},
     {"key": "Backspace"},
     {"key": "Enter"},
     {"key": "K"},
     {"key": "Backspace"},
-    {"key": "Enter", "note": "Ad ve kod kaldırılır: bellek başladığı gibi.", "expect": {"prompt": "Nokta: nokta konumunu belirtin [Ad (A): — / Kod (K): — / Kot (Z): yok]"}},
+    {"key": "Enter", "note": "Ad ve kod kaldırılır: bellek başladığı gibi.", "expect": {"prompt": "Nokta: nokta konumunu belirtin [Ad (A): — / Kod (K): — / Kot (Z): yok / Katman (T): Nokta]"}},
     {"key": "Esc", "expect": {"tool": "select"}},
     {"key": "Ctrl+Z", "note": "Tek adımda geri alınır.", "expect": {"entities": 4, "canRedo": true}}
   ]
