@@ -172,6 +172,7 @@ fn as_role(app: &mut App, role: ProjectRole, permissions: Vec<ProjectPermission>
         info,
         workspace: "Fen İşleri".into(),
         revision: None,
+        cut: false,
     }));
 }
 

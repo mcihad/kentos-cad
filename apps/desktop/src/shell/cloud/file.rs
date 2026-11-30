@@ -72,6 +72,12 @@ impl App {
                 self.warn(text);
                 return Task::none();
             }
+            SaveStep::ReadOnly if source.cut => {
+                self.warn(format!(
+                    "“{name}” size gizli alanları kesilmiş bir kopya olarak verildi; buluta kaydedilseydi gizli değerler projeden silinirdi. Değişiklikleri saklamak için Ayrı kopya olarak kaydet'i ya da Farklı kaydet'i kullanın."
+                ));
+                return Task::none();
+            }
             SaveStep::ReadOnly => {
                 self.warn(format!(
                     "“{name}” projesinde kaydetme yetkiniz yok (feature.write). Çizimi saklamak için Farklı kaydet ile yerel bir dosyaya kaydedin."
@@ -465,6 +471,7 @@ impl App {
             source: Kept::File {
                 revision: source.revision.clone(),
             },
+            cut: source.cut,
         };
         if let Err(e) = held.replica.reset(&opened) {
             let text = format!("{e} Proje bağlantısız açılırsa önceki revizyonla açılır.");

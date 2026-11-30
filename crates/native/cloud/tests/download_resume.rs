@@ -180,3 +180,43 @@ async fn a_cut_job_artifact_goes_on_with_a_range_and_the_job_routes_are_the_serv
         heads[3]
     );
 }
+
+/// A revision the server cut for this account (`x-kentos-cut: 1`, docs/adr/0743 §7) comes as its own bytes: checked
+/// against its own tag, said to be cut, and taken as the listed revision whatever the list's SHA-256 says.
+#[tokio::test]
+async fn a_cut_revision_comes_marked_and_counts_as_the_listed_one() {
+    let cut: Vec<u8> = (0..5_000u32).map(|i| (i % 241) as u8).collect();
+    let sha = hex_sha256(&cut);
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    let heads = Arc::new(Mutex::new(Vec::new()));
+    let (served, tag) = (cut.clone(), sha.clone());
+    let answers: Vec<Answer> = vec![Box::new(move |_| {
+        let mut r = format!(
+            "HTTP/1.1 200 OK\r\ncontent-length: {}\r\netag: \"{tag}\"\r\nx-kentos-revision: 4\r\nx-kentos-cut: 1\r\n\r\n",
+            served.len()
+        )
+        .into_bytes();
+        r.extend_from_slice(&served);
+        r
+    })];
+    tokio::spawn(serve(listener, answers, heads));
+    let cloud = Cloud::new(&format!("http://{addr}")).unwrap();
+    let got = cloud
+        .download_revision(Uuid::now_v7(), Uuid::now_v7(), 4, None)
+        .await
+        .unwrap();
+    assert_eq!(
+        (got.bytes, got.sha256.as_str(), got.cut),
+        (cut, sha.as_str(), true)
+    );
+    let whole = kentos_cloud::api::Download {
+        bytes: Vec::new(),
+        sha256: "aa".into(),
+        revision: None,
+        event_cursor: None,
+        cut: false,
+    };
+    assert!(whole.is_listed("aa") && !whole.is_listed("bb"));
+    assert!(kentos_cloud::api::Download { cut: true, ..whole }.is_listed("bb"));
+}

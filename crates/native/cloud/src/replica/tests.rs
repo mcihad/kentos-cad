@@ -76,6 +76,7 @@ fn opened(storage: ProjectStorage) -> Opened {
                 }),
             },
         },
+        cut: false,
     }
 }
 
@@ -325,6 +326,7 @@ fn a_file_project_keeps_its_revision_and_a_save_made_offline() {
     let back = replica.load().unwrap().unwrap();
     assert_eq!(back.source, o.source);
     assert_eq!(by_uid(&back.document), by_uid(&o.document));
+    assert!(!back.cut && back.can_write());
     assert_eq!(replica.kept_save().unwrap(), None);
     replica.keep_save(b"KCAD-baytlari", 3).unwrap();
     assert_eq!(
@@ -334,6 +336,21 @@ fn a_file_project_keeps_its_revision_and_a_save_made_offline() {
     replica.clear_save().unwrap();
     replica.clear_save().unwrap();
     assert_eq!(replica.kept_save().unwrap(), None);
+    let _ = fs::remove_dir_all(dir);
+}
+
+/// A revision cut for this account (docs/adr/0743 §7) opens from the device read-only too.
+#[test]
+fn a_cut_revision_opens_again_offline_read_only() {
+    let (dir, store) = store();
+    let o = Opened {
+        cut: true,
+        ..opened(ProjectStorage::File)
+    };
+    let mut replica = open(&store, &o);
+    replica.reset(&o).unwrap();
+    let back = replica.load().unwrap().unwrap();
+    assert!(back.cut && !back.can_write());
     let _ = fs::remove_dir_all(dir);
 }
 

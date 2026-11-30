@@ -23,18 +23,18 @@ use kentos_postgres::testing::TestDb;
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
-const MINIMAL: &[u8] = include_bytes!("../../../../../fixtures/kcad/v2/minimal.kcad");
+pub(crate) const MINIMAL: &[u8] = include_bytes!("../../../../../fixtures/kcad/v2/minimal.kcad");
 const DRAWING: &[u8] = include_bytes!("../../../../../fixtures/kcad/v2/drawing.kcad");
 const SAMPLE: &str = include_str!("../../../../../fixtures/document/v1/sample.json");
 
-fn sha(bytes: &[u8]) -> String {
+pub(crate) fn sha(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect()
 }
 
-async fn file_project(db: &TestDb, who: &Access, name: &str) -> Uuid {
+pub(crate) async fn file_project(db: &TestDb, who: &Access, name: &str) -> Uuid {
     let s = DocumentSnapshotV1::from_json(SAMPLE).unwrap();
     let input = ProjectCreate {
         dimension_sets: Vec::new(),
@@ -64,7 +64,7 @@ async fn file_project(db: &TestDb, who: &Access, name: &str) -> Uuid {
 }
 
 /// Opens an upload and sends `bytes` as its body.
-async fn upload(
+pub(crate) async fn upload(
     db: &TestDb,
     store: &Blobs,
     by: &ProjectAccess,
@@ -100,7 +100,7 @@ async fn send(
     files::finish_receive(&db.app, store, by, receiving).await
 }
 
-fn commit_envelope(by: &ProjectAccess, upload: Uuid, expected: &str) -> CommandEnvelope {
+pub(crate) fn commit_envelope(by: &ProjectAccess, upload: Uuid, expected: &str) -> CommandEnvelope {
     CommandEnvelope {
         command_name: PROJECT_FILE_COMMIT.into(),
         version: 1,
@@ -127,7 +127,7 @@ async fn cut_short(store: &Blobs, by: &ProjectAccess, upload: Uuid, revision: i6
         .unwrap();
 }
 
-async fn commit(
+pub(crate) async fn commit(
     db: &TestDb,
     store: &Blobs,
     envelope: CommandEnvelope,
@@ -219,11 +219,8 @@ async fn a_file_project_saves_verified_revisions_in_order() {
         ["3", "2", "1"]
     );
     assert_eq!(listed.revisions[2].created_by_name, "ayse");
-    let (info, mut file) = files::download(&db.app, &store, &by, 2).await.unwrap();
-    let mut bytes = Vec::new();
-    tokio::io::AsyncReadExt::read_to_end(&mut file, &mut bytes)
-        .await
-        .unwrap();
+    let (info, file) = files::download(&db.app, &store, &by, 2).await.unwrap();
+    let bytes = file.into_bytes().await.unwrap();
     assert_eq!((info.sha256, bytes.as_slice()), (sha(DRAWING), DRAWING));
     assert!(matches!(
         files::download(&db.app, &store, &by, 9).await,
@@ -412,11 +409,8 @@ async fn a_commit_cut_short_is_finished_or_cleared_by_the_next() {
         .await
         .unwrap();
     assert_eq!(one.revision, "1");
-    let (_, mut file) = files::download(&db.app, &store, &by, 1).await.unwrap();
-    let mut bytes = Vec::new();
-    tokio::io::AsyncReadExt::read_to_end(&mut file, &mut bytes)
-        .await
-        .unwrap();
+    let (_, file) = files::download(&db.app, &store, &by, 1).await.unwrap();
+    let bytes = file.into_bytes().await.unwrap();
     assert_eq!(bytes, MINIMAL);
 
     // Another upload committed instead: the stray object goes, the cut-short upload is gone.
@@ -495,13 +489,8 @@ async fn a_file_project_is_copied_with_its_newest_revision() {
         "older revisions are history, not copied"
     );
     assert_eq!(revisions.revisions[0].sha256, sha(DRAWING));
-    let read = |file: tokio::fs::File| async move {
-        let mut file = file;
-        let mut bytes = Vec::new();
-        tokio::io::AsyncReadExt::read_to_end(&mut file, &mut bytes)
-            .await
-            .unwrap();
-        bytes
+    let read = |copy: kentos_application::stored_copy::Copy| async move {
+        copy.into_bytes().await.unwrap()
     };
     let (_, file) = files::download(&db.app, &store, &c, 1).await.unwrap();
     assert_eq!(read(file).await, DRAWING);
@@ -627,80 +616,4 @@ fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
         }
     }
     found
-}
-
-/// docs/adr/0743 §5: a file project's picture for a reader who does not design forms is drawn from the revision cut by
-/// the forms the file itself holds (a revision does not bring its forms into the project's row): a text holding a
-/// marked value as words shows it hidden. The form designer's picture is whole, kept and tagged apart.
-#[tokio::test]
-async fn a_revisions_picture_is_cut_by_the_files_own_forms_for_who_does_not_design_them() {
-    let Some(db) = TestDb::create().await else {
-        return;
-    };
-    admin::create_tenant(&db.owner, "buro", "Harita Bürosu", 3)
-        .await
-        .unwrap();
-    let ayse = member(&db, "buro", "ayse", TenantRole::ProjectManager).await;
-    let veli = member(&db, "buro", "veli", TenantRole::Viewer).await;
-    let project = file_project(&db, &ayse, "Ada 12 dosyası").await;
-    let by = open(&db, &ayse, project).await;
-    common::share(&db, &by, &veli.actor, kentos_contracts::GrantRole::Viewer).await;
-    let looker = open(&db, &veli, project).await;
-    let store = blobs();
-    // A drawing whose first layer keeps `Malik`, marked `redact` by its form; a parcel holds the value and a text
-    // writes it.
-    let mut doc = kentos_kcad::decode(MINIMAL).unwrap();
-    let layer = doc.layers[0].id.clone();
-    doc.layers[0].fields =
-        serde_json::from_value(serde_json::json!([{ "name": "Malik", "kind": "text" }])).unwrap();
-    let body = serde_json::json!({ "revision": 1, "items": [
-        { "type": "field", "id": "malik", "field": "Malik", "redact": true }
-    ]});
-    let typed: kentos_contracts::FormBody = serde_json::from_value(body.clone()).unwrap();
-    doc.settings.forms = serde_json::from_value(serde_json::json!([{
-        "id": "tapu", "name": "Tapu", "layer": layer, "draft": body,
-        "releases": [{ "version": 1, "digest": kentos_contracts::body_digest(&typed), "body": body }]
-    }]))
-    .unwrap();
-    doc.entities.push(
-        serde_json::from_value(serde_json::json!({
-            "kind": "polygon", "id": 901, "layerId": layer, "attrs": { "Malik": "malik-0" },
-            "pts": [{ "x": 0.0, "y": 0.0 }, { "x": 10.0, "y": 0.0 }, { "x": 10.0, "y": 8.0 }]
-        }))
-        .unwrap(),
-    );
-    doc.entities.push(
-        serde_json::from_value(serde_json::json!({
-            "kind": "text", "id": 902, "layerId": layer, "attrs": {}, "p": { "x": 0.0, "y": 12.0 },
-            "text": "Sahibi: malik-0", "height": 2.5, "rotation": 0.0
-        }))
-        .unwrap(),
-    );
-    for _ in 0..2 {
-        doc.uids
-            .push(serde_json::from_value(serde_json::json!(Uuid::now_v7().to_string())).unwrap());
-    }
-    let bytes = kentos_kcad::encode(&doc).unwrap();
-    let up = upload(&db, &store, &by, &bytes).await.unwrap();
-    commit(&db, &store, commit_envelope(&by, up, "0"), &by)
-        .await
-        .unwrap();
-    let seen = kentos_application::preview::project(&db.app, &store, &looker, None, 400, None)
-        .await
-        .unwrap();
-    let svg = seen.picture.as_ref().unwrap().svg.clone();
-    assert!(!svg.contains("malik-0"), "{svg}");
-    let theirs = kentos_application::preview::project(&db.app, &store, &by, None, 400, None)
-        .await
-        .unwrap();
-    assert!(
-        theirs.picture.as_ref().unwrap().svg.contains("malik-0"),
-        "the designer's picture is whole"
-    );
-    assert_ne!(seen.tag, theirs.tag);
-    // Kept apart: the viewer's again is the cut one, from the kept picture.
-    let again = kentos_application::preview::project(&db.app, &store, &looker, None, 400, None)
-        .await
-        .unwrap();
-    assert!(!again.picture.unwrap().svg.contains("malik-0"));
 }

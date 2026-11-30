@@ -47,6 +47,7 @@ pub mod sharing;
 // The sheet template library (docs/sheet/design.md §13).
 pub mod sheet_templates;
 pub mod snapshot;
+pub mod stored_copy;
 pub mod tenancy;
 pub mod upload_parts;
 pub mod uploads;

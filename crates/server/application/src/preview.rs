@@ -684,25 +684,17 @@ fn counted(svg: String) -> Preview {
     }
 }
 
-async fn drawn_from(bytes: Vec<u8>, width: u32, cutting: Option<Cutting>) -> AppResult<Preview> {
+async fn drawn_from(
+    bytes: Vec<u8>,
+    width: u32,
+    cutter: Option<crate::stored_copy::Cutter>,
+) -> AppResult<Preview> {
     tokio::task::spawn_blocking(move || {
         kentos_kcad::read(&bytes)
             .map(|(_, mut doc)| {
-                if let Some(c) = cutting {
-                    // Cut by today's forms and by the copy's own: a field marked in either is hidden.
-                    let variables =
-                        crate::form_guard::variables_for(&doc.name, &doc.settings, &c.actor);
-                    let own = crate::form_guard::reach_with(
-                        &doc.settings,
-                        &doc.layers,
-                        &variables,
-                        c.caller,
-                    );
-                    let entities = std::mem::take(&mut doc.entities);
-                    doc.entities = crate::form_guard::cut_all(
-                        crate::form_guard::cut_all(entities, &c.reach),
-                        &own,
-                    );
+                // A stored copy's picture as its reader takes the copy (`stored_copy`).
+                if let Some(c) = cutter {
+                    c.cut(&mut doc);
                 }
                 svg(&doc, width)
             })
@@ -712,13 +704,6 @@ async fn drawn_from(bytes: Vec<u8>, width: u32, cutting: Option<Cutting>) -> App
     })
     .await
     .map_err(|e| AppError::Storage(std::io::Error::other(e)))?
-}
-
-/// A stored copy's picture for a reader who may not take it whole: the reach it is cut by, and who reads.
-struct Cutting {
-    reach: kentos_forms::reach::Reach,
-    caller: kentos_forms::reach::Caller,
-    actor: crate::identity::Actor,
 }
 
 /// The mark a cut picture's tag and kept name carry: the first 16 digits of its cut's stamp's SHA-256.
@@ -754,8 +739,8 @@ pub async fn project(
     let (storage, current, data_revision) = crate::files::file_state(&mut tx, access).await?;
     // A reader who does not design forms sees a cut copy's picture, tagged and kept apart (docs/adr/0743 §5).
     let reach = crate::projects::reading_of(&mut tx, access).await?.reach;
-    let caller = crate::projects::caller_of(access);
-    let mark = (!caller.designs).then(|| format!("-k{}", mark_of(&reach.stamp())));
+    let cutter = crate::stored_copy::Cutter::of(access, reach.clone());
+    let mark = (!cutter.never_cuts()).then(|| format!("-k{}", mark_of(&cutter.stamp())));
     let suffix = mark.clone().unwrap_or_default();
     match storage {
         ProjectStorage::File => {
@@ -792,12 +777,8 @@ pub async fn project(
                     picture: Some(counted(text)),
                 });
             }
-            let cutting = mark.is_some().then(|| Cutting {
-                reach: reach.clone(),
-                caller,
-                actor: access.actor.clone(),
-            });
-            let picture = drawn_from(blobs.read(&row.7).await?, width, cutting).await?;
+            let cutter = mark.is_some().then_some(cutter);
+            let picture = drawn_from(blobs.read(&row.7).await?, width, cutter).await?;
             // Kept for the next caller; a picture not kept is drawn again, nothing more.
             if let Ok(mut w) = blobs.create(&cache, picture.svg.len() as u64).await
                 && w.write(picture.svg.as_bytes()).await.is_ok()
@@ -819,9 +800,9 @@ pub async fn project(
             }
             // Cut as `snapshot::take` cuts it: only where a field is marked.
             let suffix = if reach.whole_copy_ok() {
-                ""
+                String::new()
             } else {
-                suffix.as_str()
+                format!("-k{}", mark_of(&reach.stamp()))
             };
             let tag = format!("\"d{data_revision}-w{width}{suffix}\"");
             if already_has(if_none_match, &tag) {

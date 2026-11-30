@@ -141,13 +141,12 @@ kaldırılsa da orada kalır.
   sayısı sızar. Ayrı bir olay günlüğü yazmak sonraya kaldı.
 - Sayfa imleci (`next`) bir sayfanın son satırıdır; kapsam dışı satırın kimlik sırası bu yolla seçilebilir, içeriği değil (ADR 0539'daki gibi).
 - Kapsamlı katmanın satırları okunup uygulamada yargılanır; çok büyük katmanda kapsam SQL'e çevrilmedikçe okuma maliyeti kapsam dışı satırları da içerir.
-- Saklı kopya reddi sert: bir alan işaretliyken Yönetici olmayan biri kontrol noktası ya da dosya revizyonu indiremez. Yolu: güncel hâli `.kcad` olarak indirmek (kesilmiş
-  gelir) ya da yöneticiden istemek.
+- ~~Saklı kopya reddi sert.~~ 30 Kasım 2026'dan beri dosya revizyonu ve kontrol noktası, form tasarlamayana kesilmiş verilir; kesik tabandan kayıt reddedilir (ADR 0743 §7). Çoğaltma, geri yükleme ve dönüştürme hâlâ reddedilir.
 
 ## Sonuç ve kabul
 
 - Veri girişine her okuma yolu aynı cevabı verir: sayı, sınır, olay, çakışma, liste değeri, sayfa; erişemediği kayıt ve okumadığı alan hiçbirinde izlenemez.
-- `redact` işaretli alan hiçbir sunucu dosyasına (kopya, dışa aktarma işi, önizleme resmi) girmez; değeri yazan yazı ve tablo da kesilir (ADR 0743 §6); saklı kopya yalnız onu kesmeden alabilen tarafa verilir.
+- `redact` işaretli alan hiçbir sunucu dosyasına (kopya, dışa aktarma işi, önizleme resmi) girmez; değeri yazan yazı ve tablo da kesilir (ADR 0743 §6); saklı kopya kesilerek verilir, kesik tabandan kayıt yok (ADR 0743 §7).
 - Kopya alınırken ya da iş çalışırken yetki ve işaretler değişirse kopya verilmez.
 
 ## Doğrulama

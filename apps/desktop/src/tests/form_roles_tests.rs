@@ -28,6 +28,7 @@ fn as_role(
         info,
         workspace: "Harita Bürosu".into(),
         revision: None,
+        cut: false,
     }));
 }
 

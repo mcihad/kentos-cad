@@ -19,6 +19,7 @@ use axum::response::{IntoResponse, Response};
 use http_body::Frame;
 use kentos_application::blobs::WriteError;
 use kentos_application::files;
+use kentos_application::stored_copy::Copy;
 use kentos_contracts::{FileRevisions, FileUpload, FileUploadBegin};
 use tokio::io::{AsyncRead, ReadBuf};
 use uuid::Uuid;
@@ -178,50 +179,75 @@ pub async fn download(
         let revision: i64 = revision.parse().ok().filter(|r| *r > 0).ok_or_else(|| {
             AppError::not_found(format!("“{}” projesinde böyle bir revizyon yok.", a.name))
         })?;
-        let (info, mut file) = files::download(state.db()?, &state.blobs, &a, revision).await?;
-        let size = u64::from(info.size);
-        let start = range_start(&headers).filter(|s| *s > 0);
-        if let Some(s) = start
-            && s >= size
-        {
-            let mut response = StatusCode::RANGE_NOT_SATISFIABLE.into_response();
-            if let Ok(v) = HeaderValue::from_str(&format!("bytes */{size}")) {
-                response.headers_mut().insert(header::CONTENT_RANGE, v);
-            }
-            return Ok(response);
-        }
-        if let Some(s) = start {
-            use tokio::io::AsyncSeekExt as _;
-            file.seek(std::io::SeekFrom::Start(s))
-                .await
-                .map_err(AppError::Storage)?;
-        }
-        let mut response = Body::new(FileBody::new(file)).into_response();
-        let h = response.headers_mut();
-        h.insert(header::ACCEPT_RANGES, HeaderValue::from_static("bytes"));
-        match start {
-            Some(s) => {
-                h.insert(header::CONTENT_LENGTH, HeaderValue::from(size - s));
-                if let Ok(v) = HeaderValue::from_str(&format!("bytes {s}-{}/{size}", size - 1)) {
-                    h.insert(header::CONTENT_RANGE, v);
-                }
-            }
-            None => {
-                h.insert(header::CONTENT_LENGTH, HeaderValue::from(size));
-            }
-        }
-        kcad_headers(
-            h,
-            &info.sha256,
+        let (info, copy) = files::download(state.db()?, &state.blobs, &a, revision).await?;
+        copy_response(
+            copy,
+            (u64::from(info.size), &info.sha256),
+            range_start(&headers).filter(|s| *s > 0),
             &info.revision,
             &format!("{}-r{}.kcad", a.name, info.revision),
-        );
-        if start.is_some() {
-            *response.status_mut() = StatusCode::PARTIAL_CONTENT;
-        }
-        Ok(response)
+        )
+        .await
     };
     run.await.map_err(|e| Failure::with(e, &headers))
+}
+
+/// A stored copy's answer (`whole`: the stored file's size and SHA-256): its bytes from `start` on (206 with
+/// `Content-Range`), its size and entity tag. A cut copy (docs/adr/0743 §7) is its own bytes, tagged by their SHA-256
+/// and marked `x-kentos-cut: 1`: a reading copy, not the stored one. It is the same bytes for the same caller while
+/// the forms stay, so a download cut short goes on from where it stopped either way.
+pub(crate) async fn copy_response(
+    copy: Copy,
+    whole: (u64, &str),
+    start: Option<u64>,
+    revision: &str,
+    name: &str,
+) -> Result<Response, AppError> {
+    let (size, sha256, cut) = match &copy {
+        Copy::Whole(_) => (whole.0, whole.1.to_owned(), false),
+        Copy::Cut { bytes, sha256 } => (bytes.len() as u64, sha256.clone(), true),
+    };
+    if let Some(s) = start
+        && s >= size
+    {
+        let mut response = StatusCode::RANGE_NOT_SATISFIABLE.into_response();
+        if let Ok(v) = HeaderValue::from_str(&format!("bytes */{size}")) {
+            response.headers_mut().insert(header::CONTENT_RANGE, v);
+        }
+        return Ok(response);
+    }
+    let from = start.unwrap_or(0);
+    let body = match copy {
+        Copy::Whole(mut file) => {
+            if from > 0 {
+                use tokio::io::AsyncSeekExt as _;
+                file.seek(std::io::SeekFrom::Start(from))
+                    .await
+                    .map_err(AppError::Storage)?;
+            }
+            Body::new(FileBody::new(file))
+        }
+        Copy::Cut { bytes, .. } => {
+            Body::from(Bytes::from(bytes).slice(usize::try_from(from).unwrap_or(usize::MAX)..))
+        }
+    };
+    let mut response = body.into_response();
+    let h = response.headers_mut();
+    h.insert(header::ACCEPT_RANGES, HeaderValue::from_static("bytes"));
+    h.insert(header::CONTENT_LENGTH, HeaderValue::from(size - from));
+    if let Some(s) = start
+        && let Ok(v) = HeaderValue::from_str(&format!("bytes {s}-{}/{size}", size - 1))
+    {
+        h.insert(header::CONTENT_RANGE, v);
+    }
+    kcad_headers(h, &sha256, revision, name);
+    if cut {
+        h.insert("x-kentos-cut", HeaderValue::from_static("1"));
+    }
+    if start.is_some() {
+        *response.status_mut() = StatusCode::PARTIAL_CONTENT;
+    }
+    Ok(response)
 }
 
 /// `GET …/projects/{project}/snapshot`: a database project as one KCAD v2

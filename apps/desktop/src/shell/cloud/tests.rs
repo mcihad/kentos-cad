@@ -187,7 +187,23 @@ fn opened_with(info: ProjectInfo, document: kentos_domain::Document) -> Opened {
         info,
         document,
         source,
+        cut: false,
     }
+}
+
+/// [`open`] with the server's revision cut for this account (docs/adr/0743 §7).
+pub(crate) fn open_cut(app: &mut App, info: ProjectInfo) {
+    app.cloud.open_hint = Some((info.name.clone(), info.storage));
+    let _ = app.start_cloud_open(uuid(TENANT), uuid(PROJECT));
+    let id = app.cloud.opening.as_ref().expect("opening").id;
+    let task = app.update(crate::cloud::msg(Event::Opened {
+        id,
+        result: Ok(Once::new(Opened {
+            cut: true,
+            ..opened(info)
+        })),
+    }));
+    drive(app, task);
 }
 
 /// Opens `info`'s project as the catalog would, the server's answer handed

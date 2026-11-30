@@ -625,7 +625,7 @@ impl App {
                 client.snapshot(tenant, project, Some(progress)).await?
             };
             // The list's SHA-256 too, besides the server's.
-            if listed.as_ref().is_some_and(|want| *want != got.sha256) {
+            if listed.as_ref().is_some_and(|want| !got.is_listed(want)) {
                 return Err(ApiFailure::new(
                     0,
                     "local",

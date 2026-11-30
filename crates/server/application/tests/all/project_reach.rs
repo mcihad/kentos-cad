@@ -545,7 +545,7 @@ fn attrs_in(bytes: &[u8]) -> Vec<serde_json::Map<String, Value>> {
 }
 
 #[tokio::test]
-async fn a_copy_is_cut_of_the_marked_fields_unless_its_taker_designs_forms_and_a_stored_one_is_withheld()
+async fn a_copy_is_cut_of_the_marked_fields_unless_its_taker_designs_forms_and_a_stored_one_is_cut_too()
  {
     let Some(w) = world().await else { return };
     let db = &w.db;
@@ -566,7 +566,8 @@ async fn a_copy_is_cut_of_the_marked_fields_unless_its_taker_designs_forms_and_a
         Err(AppError::Forbidden(_))
     ));
 
-    // A checkpoint is stored as it was written: the owner takes it, the viewer does not while a field is marked.
+    // A checkpoint is stored as it was written: the owner takes it so, the viewer cut while a field is marked
+    // (docs/adr/0743 §7).
     let store = blobs();
     let job = jobs::create(
         &db.app,
@@ -602,18 +603,23 @@ async fn a_copy_is_cut_of_the_marked_fields_unless_its_taker_designs_forms_and_a
             .as_str(),
     )
     .unwrap();
+    let (_, whole) = checkpoints::download(&db.app, &store, &w.owner, id)
+        .await
+        .unwrap();
+    assert!(!whole.is_cut());
+    let whole = attrs_in(&whole.into_bytes().await.unwrap());
+    assert!(whole.iter().all(|a| a.contains_key("Malik")), "{whole:?}");
+    let (_, cut) = checkpoints::download(&db.app, &store, &w.looker, id)
+        .await
+        .unwrap();
+    assert!(cut.is_cut());
+    let cut = attrs_in(&cut.into_bytes().await.unwrap());
     assert!(
-        checkpoints::download(&db.app, &store, &w.owner, id)
-            .await
-            .is_ok()
+        cut.iter()
+            .all(|a| !a.contains_key("Malik") && a["Durum"] == "iyi"),
+        "{cut:?}"
     );
-    let refused = checkpoints::download(&db.app, &store, &w.looker, id).await;
-    assert!(
-        matches!(&refused, Err(AppError::Forbidden(m)) if m.contains("örneklerde gizle")),
-        "{:?}",
-        refused.map(|_| ())
-    );
-    // Nothing marked: the same viewer takes it.
+    // Nothing marked today: the checkpoint's own forms marked it when it was made, so the viewer takes it cut still.
     set_forms(
         db,
         &w.owner,
@@ -630,11 +636,10 @@ async fn a_copy_is_cut_of_the_marked_fields_unless_its_taker_designs_forms_and_a
         )],
     )
     .await;
-    assert!(
-        checkpoints::download(&db.app, &store, &w.looker, id)
-            .await
-            .is_ok()
-    );
+    let (_, still) = checkpoints::download(&db.app, &store, &w.looker, id)
+        .await
+        .unwrap();
+    assert!(still.is_cut());
     w.db.close().await;
 }
 

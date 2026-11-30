@@ -1005,9 +1005,10 @@ pub(crate) fn caller_of(access: &ProjectAccess) -> Caller {
     }
 }
 
-/// A copy that is stored as it was written (a file project's revision, a checkpoint, what a duplicate, a
-/// restore or a conversion starts from) cannot be cut: whoever may not take every field gets none of
-/// them (docs/adr/0550 §3). Fine while no form marks a field `redact`, and for whoever designs forms.
+/// What a duplicate, a restore or a conversion starts from is a stored copy taken whole into a new project: whoever
+/// may not take every field starts none of them (docs/adr/0550 §3), since the new project would lack the values for
+/// good. Fine while no form marks a field `redact`, and for whoever designs forms. A revision or a checkpoint itself
+/// is downloaded cut instead (`stored_copy`, docs/adr/0743 §7).
 pub(crate) async fn require_whole_copy(
     tx: &mut Transaction<'static, Postgres>,
     access: &ProjectAccess,
@@ -1016,13 +1017,13 @@ pub(crate) async fn require_whole_copy(
         return Ok(());
     }
     Err(AppError::forbidden(
-        "Bu projede formların “örneklerde gizle” dediği alanlar var; olduğu gibi saklanan bir kopya (dosya revizyonu, kontrol noktası, çoğaltma, geri yükleme, dönüştürme) yalnız form tasarlayanlara verilir. Güncel hâlini .kcad olarak indirin: gizli alanlar kesilmiş gelir.",
+        "Bu projede formların “örneklerde gizle” dediği alanlar var; projeyi çoğaltmak, geri yüklemek ya da dönüştürmek yeni projeye bütün değerleri taşır ve yalnız form tasarlayanlara açıktır. Güncel hâlini ya da bir revizyonu indirebilirsiniz: gizli alanlar kesilmiş gelir.",
     ))
 }
 
-/// A stored copy (a file project's revision, a checkpoint) for `access` (docs/adr/8100): refused when the caller reads
-/// the künye's personal particulars cut and the copy carries any, read from its bytes as they are. A stored copy is not
-/// cut (docs/adr/0550 §3). The file is left at its start.
+/// A stored copy taken whole (an export job's file, a file into a dossier) for `access` (docs/adr/8100): refused when
+/// the caller reads the künye's personal particulars cut and the copy carries any, read from its bytes as they are. A
+/// revision or a checkpoint downloaded is cut instead (`stored_copy`). The file is left at its start.
 pub(crate) async fn require_particulars(
     access: &ProjectAccess,
     file: &mut tokio::fs::File,

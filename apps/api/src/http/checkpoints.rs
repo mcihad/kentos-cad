@@ -4,10 +4,9 @@
 //! project's command route.
 
 use axum::Json;
-use axum::body::Body;
 use axum::extract::{Path, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use kentos_application::{AppError, checkpoints};
 use kentos_contracts::ProjectCheckpoints;
 use uuid::Uuid;
@@ -15,7 +14,7 @@ use uuid::Uuid;
 use super::AppState;
 use super::auth::Caller;
 use super::error::Failure;
-use super::files::{FileBody, kcad_headers};
+use super::files::{copy_response, range_start};
 use super::projects::project_access;
 
 /// `GET …/projects/{project}/checkpoints`: newest first (`project.history`).
@@ -46,19 +45,16 @@ pub async fn download(
         let id = Uuid::parse_str(&checkpoint).map_err(|_| {
             AppError::not_found("Kontrol noktası bulunamadı; silinmiş olabilir. Listeyi yenileyin.")
         })?;
-        let (info, file) = checkpoints::download(state.db()?, &state.blobs, &a, id).await?;
-        let mut response = Body::new(FileBody::new(file)).into_response();
-        let h = response.headers_mut();
-        if let Ok(v) = axum::http::HeaderValue::from_str(&info.size) {
-            h.insert(axum::http::header::CONTENT_LENGTH, v);
-        }
-        kcad_headers(
-            h,
-            &info.sha256,
+        let (info, copy) = checkpoints::download(state.db()?, &state.blobs, &a, id).await?;
+        let size = info.size.parse().unwrap_or(0);
+        copy_response(
+            copy,
+            (size, &info.sha256),
+            range_start(&headers).filter(|s| *s > 0),
             &info.revision,
             &format!("{} - {}.kcad", a.name, info.name),
-        );
-        Ok(response)
+        )
+        .await
     };
     run.await.map_err(|e| Failure::with(e, &headers))
 }

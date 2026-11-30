@@ -99,6 +99,9 @@ struct Head {
     cursor: String,
     /// The revision it is (file projects).
     revision: Option<Revision>,
+    /// A file project's revision cut for this account (docs/adr/0743 §7): opened from here, read-only too.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    cut: bool,
 }
 
 /// The project as it was last listed.
@@ -385,6 +388,7 @@ impl Replica {
                 meta_version: opened.info.meta_version.clone(),
                 cursor: opened.info.event_cursor.clone(),
                 revision,
+                cut: opened.cut,
             },
         )
     }
@@ -411,6 +415,8 @@ impl Replica {
                 meta_version: base.meta_version.clone(),
                 cursor: base.cursor.clone(),
                 revision: None,
+                // A database project is read object by object, never cut.
+                cut: false,
             },
         )
     }
@@ -587,6 +593,7 @@ impl Replica {
             info,
             document,
             source,
+            cut: head.cut,
         }))
     }
 

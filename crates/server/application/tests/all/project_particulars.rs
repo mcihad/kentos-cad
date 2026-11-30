@@ -114,8 +114,20 @@ fn refused_for_the_kunye<T>(r: Result<T, AppError>) {
     }
 }
 
+/// A stored copy an İzleyici takes (docs/adr/0743 §7): cut, no particulars left in it.
+async fn cut_for_the_viewer<T>(r: Result<(T, kentos_application::stored_copy::Copy), AppError>) {
+    let (_, copy) = r.expect("a cut copy for the İzleyici");
+    assert!(copy.is_cut(), "the stored copy given whole");
+    let doc = kentos_kcad::decode(&copy.into_bytes().await.unwrap()).unwrap();
+    assert!(
+        !doc.settings.has_particulars()
+            && !doc.sheets.as_ref().is_some_and(|s| s.has_particulars()),
+        "particulars left in the cut copy"
+    );
+}
+
 #[tokio::test]
-async fn a_viewer_reads_the_kunye_cut_and_gets_no_stored_copy_that_carries_it() {
+async fn a_viewer_reads_the_kunye_cut_and_takes_a_stored_copy_cut_of_it() {
     let Some(db) = TestDb::create().await else {
         return;
     };
@@ -204,7 +216,7 @@ async fn a_viewer_reads_the_kunye_cut_and_gets_no_stored_copy_that_carries_it() 
             .await
             .is_ok()
     );
-    refused_for_the_kunye(checkpoints::download(&db.app, &store, &viewer, id).await);
+    cut_for_the_viewer(checkpoints::download(&db.app, &store, &viewer, id).await).await;
 
     // An export the owner asked for is made for her: the viewer does not take it.
     let export = jobs::create(&db.app, &by, job("project.export", json!({}), "e"), &limits)
@@ -290,7 +302,7 @@ async fn save(db: &TestDb, store: &Blobs, by: &ProjectAccess, bytes: &[u8], expe
 }
 
 #[tokio::test]
-async fn a_file_project_s_revision_that_carries_the_kunye_is_not_the_viewer_s() {
+async fn a_file_project_s_revision_that_carries_the_kunye_is_cut_for_the_viewer() {
     let Some(db) = TestDb::create().await else {
         return;
     };
@@ -314,15 +326,16 @@ async fn a_file_project_s_revision_that_carries_the_kunye_is_not_the_viewer_s() 
     save(&db, &store, &by, &plain, 0).await;
     save(&db, &store, &by, &given, 1).await;
     assert!(
-        files::download(&db.app, &store, &viewer, 1).await.is_ok(),
-        "no künye: the viewer's"
+        !files::download(&db.app, &store, &viewer, 1)
+            .await
+            .unwrap()
+            .1
+            .is_cut(),
+        "no künye: the viewer's whole"
     );
-    refused_for_the_kunye(files::download(&db.app, &store, &viewer, 2).await);
-    let (_, mut file) = files::download(&db.app, &store, &by, 2).await.unwrap();
-    let mut bytes = Vec::new();
-    tokio::io::AsyncReadExt::read_to_end(&mut file, &mut bytes)
-        .await
-        .unwrap();
+    cut_for_the_viewer(files::download(&db.app, &store, &viewer, 2).await).await;
+    let (_, file) = files::download(&db.app, &store, &by, 2).await.unwrap();
+    let bytes = file.into_bytes().await.unwrap();
     assert_eq!(
         sha(&bytes),
         sha(&given),

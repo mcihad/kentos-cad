@@ -81,6 +81,9 @@ pub struct CloudSource {
     /// A file project's revision the drawing stands on: a save is based on
     /// it. None for a database project and before a file project's first save.
     pub revision: Option<kentos_cloud::Revision>,
+    /// The revision came cut for this account: fields the forms keep from copies and particulars it may not read
+    /// are out. It is read-only: a save from it would drop them from the project.
+    pub cut: bool,
 }
 
 impl CloudSource {
@@ -96,6 +99,7 @@ impl CloudSource {
     /// Whether this account may change its objects (a file project: save revisions).
     pub fn can_write(&self) -> bool {
         !self.archived()
+            && !self.cut
             && self
                 .info
                 .access

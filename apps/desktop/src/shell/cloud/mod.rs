@@ -904,6 +904,7 @@ impl App {
             }
             Some(_) if id == "cloud.conflicts" => "Bekleyen çakışma yok: bulutla eşitleme temiz.".to_owned(),
             Some(c) if c.archived() => "Proje arşivlenmiş: değiştirilemez; önce arşivden çıkarın.".to_owned(),
+            Some(c) if c.cut => "Gizli alanları kesilmiş bir kopya: salt okunur; kaydedilseydi gizli değerler projeden silinirdi. Ayrı kopya olarak kaydedin ya da proje sahibinden form tasarlama yetkisi isteyin.".to_owned(),
             Some(_) => "Rolünüzün bu projede bu izni yok; proje sahibinden ya da yöneticisinden isteyin.".to_owned(),
         })
     }

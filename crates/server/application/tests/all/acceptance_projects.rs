@@ -122,12 +122,8 @@ async fn export(
         ProjectStorage::Database => Ok(snapshot::snapshot(&db.app, by).await?.bytes),
         ProjectStorage::File => {
             let current = files::list(&db.app, by).await?.current.unwrap();
-            let (_, mut file) =
-                files::download(&db.app, store, by, current.parse().unwrap()).await?;
-            let mut bytes = Vec::new();
-            tokio::io::AsyncReadExt::read_to_end(&mut file, &mut bytes)
-                .await
-                .unwrap();
+            let (_, file) = files::download(&db.app, store, by, current.parse().unwrap()).await?;
+            let bytes = file.into_bytes().await.unwrap();
             Ok(bytes)
         }
     }

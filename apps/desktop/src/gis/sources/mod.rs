@@ -1264,7 +1264,7 @@ impl App {
                     .download_revision(tenant, project, current, None)
                     .await
                     .map_err(|e| e.message.clone())?;
-                if listed.is_some_and(|want| want != got.sha256) {
+                if listed.is_some_and(|want| !got.is_listed(&want)) {
                     return Err("İndirilen dosya sunucudakiyle aynı değil (SHA-256 tutmuyor); dosya kullanılmadı. Bağlantınızı denetleyip yeniden deneyin.".to_owned());
                 }
                 got

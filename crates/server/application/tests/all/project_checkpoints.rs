@@ -79,13 +79,8 @@ async fn remove(
     .await
 }
 
-async fn read_all(file: tokio::fs::File) -> Vec<u8> {
-    let mut file = file;
-    let mut bytes = Vec::new();
-    tokio::io::AsyncReadExt::read_to_end(&mut file, &mut bytes)
-        .await
-        .unwrap();
-    bytes
+async fn read_all(copy: kentos_application::stored_copy::Copy) -> Vec<u8> {
+    copy.into_bytes().await.unwrap()
 }
 
 /// Every file under a folder.

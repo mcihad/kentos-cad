@@ -291,11 +291,8 @@ async fn a_database_project_becomes_a_file_project_of_one_moment() {
         ),
         (Some("1"), Some("2"))
     );
-    let (_, mut file) = files::download(&db.app, &store, &f, 1).await.unwrap();
-    let mut bytes = Vec::new();
-    tokio::io::AsyncReadExt::read_to_end(&mut file, &mut bytes)
-        .await
-        .unwrap();
+    let (_, file) = files::download(&db.app, &store, &f, 1).await.unwrap();
+    let bytes = file.into_bytes().await.unwrap();
     let kept = kentos_kcad::decode(&bytes).unwrap();
     assert_eq!(by_uid(&kept), by_uid(&source));
     // The source is still a database project with its two objects.

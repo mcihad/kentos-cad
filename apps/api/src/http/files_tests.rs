@@ -372,3 +372,63 @@ async fn a_database_project_downloads_as_one_kcad_file() {
     );
     db.close().await;
 }
+
+/// A stored copy cut for its caller (docs/adr/0743 §7) answers with its own bytes, tagged by their SHA-256 and marked
+/// `x-kentos-cut`, and goes on from a range like the stored file.
+#[tokio::test]
+async fn a_cut_copy_answers_with_its_own_bytes_tag_and_mark() {
+    use kentos_application::stored_copy::Copy;
+    let copy = || Copy::Cut {
+        bytes: MINIMAL.to_vec(),
+        sha256: sha(MINIMAL),
+    };
+    let answer = |r: axum::response::Response| async move {
+        let (parts, body) = r.into_parts();
+        let body = axum::body::to_bytes(body, usize::MAX).await.unwrap();
+        (parts.status, parts.headers, body)
+    };
+    let stored = (9_999, "kaydedilenin-ozeti");
+    let (status, headers, body) = answer(
+        super::files::copy_response(copy(), stored, None, "3", "Ada 7.kcad")
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert_eq!((status, &body[..]), (StatusCode::OK, MINIMAL));
+    assert_eq!(headers["x-kentos-cut"].to_str().unwrap(), "1");
+    assert_eq!(
+        headers[header::ETAG].to_str().unwrap(),
+        format!("\"{}\"", sha(MINIMAL))
+    );
+    assert_eq!(
+        headers[header::CONTENT_LENGTH].to_str().unwrap(),
+        MINIMAL.len().to_string()
+    );
+    let (status, headers, body) = answer(
+        super::files::copy_response(copy(), stored, Some(10), "3", "Ada 7.kcad")
+            .await
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(
+        (status, &body[..]),
+        (StatusCode::PARTIAL_CONTENT, &MINIMAL[10..])
+    );
+    assert_eq!(
+        headers[header::CONTENT_RANGE].to_str().unwrap(),
+        format!("bytes 10-{}/{}", MINIMAL.len() - 1, MINIMAL.len())
+    );
+    let (status, _, _) = answer(
+        super::files::copy_response(
+            copy(),
+            stored,
+            Some(MINIMAL.len() as u64),
+            "3",
+            "Ada 7.kcad",
+        )
+        .await
+        .unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::RANGE_NOT_SATISFIABLE);
+}

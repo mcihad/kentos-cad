@@ -262,6 +262,7 @@ fn opened(n: usize) -> Opened {
             versions: (0..n).map(|i| (uid(i), "1".to_string())).collect(),
             blocks: Vec::new(),
         },
+        cut: false,
     }
 }
 

@@ -133,6 +133,18 @@ pub struct Download {
     pub revision: Option<String>,
     /// A snapshot's event cursor of the same moment (docs/adr/0033).
     pub event_cursor: Option<String>,
+    /// A stored copy cut for this account (`x-kentos-cut`, docs/adr/0743 §7): the fields forms keep from it and the
+    /// künye's particulars it may not read are out. A reading copy: its bytes are not the revision's, and a save
+    /// from it would drop what it lacks, so it opens read-only.
+    pub cut: bool,
+}
+
+impl Download {
+    /// Whether it is the file a list gives as `listed` (its SHA-256). A cut copy is checked against the server's
+    /// tag for it alone: its bytes are its own.
+    pub fn is_listed(&self, listed: &str) -> bool {
+        self.cut || self.sha256 == listed
+    }
 }
 
 /// An enum of the contracts as its query text (`mine`, `updated` …).
@@ -309,6 +321,7 @@ impl Inner {
         let mut bytes: Vec<u8> = Vec::new();
         let mut tag: Option<String> = None;
         let (mut revision, mut event_cursor, mut total) = (None, None, 0u64);
+        let mut cut = false;
         let mut tries = 1u32;
         loop {
             let from = bytes.len() as u64;
@@ -352,6 +365,7 @@ impl Inner {
                 tag = this_tag;
                 revision = text("x-kentos-revision");
                 event_cursor = text("x-kentos-event-cursor");
+                cut = text("x-kentos-cut").as_deref() == Some("1");
                 total = res.content_length().unwrap_or(0);
                 bytes.reserve(usize::try_from(total).unwrap_or(0).min(1 << 28));
             }
@@ -387,6 +401,7 @@ impl Inner {
                 sha256,
                 revision,
                 event_cursor,
+                cut,
             }),
             Some(tag) => Err(ApiFailure::local(format!(
                 "İndirilen dosya bozuk geldi (SHA-256 {sha256}, sunucunun bildirdiği {tag}); yeniden indirin."

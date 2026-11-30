@@ -377,6 +377,37 @@ fn an_archived_project_opens_read_only_with_the_web_s_notice() {
         == "“Ada 101” arşivlenmiş bir proje: salt okunur açıldı; değişiklikler buluta kaydedilmez. Düzenlemek için arşivden çıkarılmalı ya da kopyası oluşturulmalı."));
 }
 
+/// A file project's revision the server cut for this account (docs/adr/0743 §7): read-only whatever the role, said
+/// on opening, and Kaydet says why it writes nothing to the cloud.
+#[test]
+fn a_cut_revision_opens_read_only_and_kaydet_says_why() {
+    let mut app = signed_in();
+    open_cut(
+        &mut app,
+        info(ProjectStorage::File, true, ProjectState::Active),
+    );
+    let source = app
+        .document
+        .as_ref()
+        .and_then(|d| d.cloud_source())
+        .expect("a cloud drawing");
+    assert!(source.cut && !source.can_write());
+    assert!(
+        said(&app)
+            .iter()
+            .any(|t| t
+                .contains("salt okunur açıldı: size verilen kopyada formların gizlediği alanlar")),
+        "{:?}",
+        said(&app)
+    );
+    let _ = app.save_cloud();
+    assert!(
+        last_said(&app).contains("gizli alanları kesilmiş bir kopya olarak verildi"),
+        "{}",
+        last_said(&app)
+    );
+}
+
 #[test]
 fn opening_asks_first_about_the_drawing_on_screen() {
     let mut app = signed_in();

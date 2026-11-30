@@ -437,6 +437,7 @@ impl App {
         };
         let (tenant, project) = (opened.tenant, opened.project);
         let archived = opened.archived();
+        let cut = opened.cut;
         // A Veri girişi edits records through forms only (docs/adr/0411 §2): said once, on opening.
         let entry = opened.info.access.role == kentos_commands::ProjectRole::Entry;
         let name = opened.info.name.clone();
@@ -457,6 +458,7 @@ impl App {
                 info: opened.info,
                 workspace,
                 revision,
+                cut,
             },
         );
         let session = doc.session;
@@ -468,6 +470,13 @@ impl App {
         }
         if let Some(note) = note {
             self.warn(note);
+        }
+        if cut {
+            self.warn(format!(
+                "“{name}” salt okunur açıldı: size verilen kopyada formların gizlediği alanlar (ve künyenin kişisel \
+                 bilgileri) yok; bu kopyadan kaydedilseydi projeden silinirlerdi. Değişiklik için Ayrı kopya olarak \
+                 kaydet'i kullanın ya da proje sahibinden form tasarlama yetkisi isteyin."
+            ));
         }
         if let Some(replica) = replica {
             self.cloud.held = Some(Held::new(session, tenant, project, replica));

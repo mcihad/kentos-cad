@@ -457,6 +457,25 @@ pub async fn commit(
             revision: Some(data_revision),
         });
     }
+    // Whoever takes the newest revision cut does not save over it: its save would drop what it never had.
+    if current > 0 {
+        let cutter = crate::stored_copy::Cutter::of(
+            &now,
+            crate::projects::reading_of(&mut tx, &now).await?.reach,
+        );
+        if !cutter.never_cuts() {
+            let base = revision(&mut tx, now.tenant, now.project, current)
+                .await?
+                .ok_or_else(|| {
+                    AppError::not_found(format!(
+                        "“{}” projesinin {current}. revizyonu yok.",
+                        now.name
+                    ))
+                })?;
+            let bytes = blobs.read(&base.7).await?;
+            crate::stored_copy::refuse_cut_base(cutter, bytes, &now.name).await?;
+        }
+    }
     let found = own_upload(&mut tx, &now, upload)
         .await?
         .ok_or_else(upload_gone)?;
@@ -668,19 +687,20 @@ pub(crate) async fn revision(
 }
 
 /// One committed revision and its bytes (`project.download`).
+///
+/// Whoever may not read all of it takes it cut (`stored_copy`, docs/adr/0743 §7): its bytes are not the revision's.
 pub async fn download(
     db: &kentos_postgres::Db,
     blobs: &Blobs,
     access: &ProjectAccess,
     revision: i64,
-) -> AppResult<(FileRevision, tokio::fs::File)> {
+) -> AppResult<(FileRevision, crate::stored_copy::Copy)> {
     access.live()?;
     access.require(ProjectPermission::Download)?;
     let mut tx = db.scoped(access.scope()).await?;
     let (storage, _, _) = file_state(&mut tx, access).await?;
     needs_file(storage, &access.name)?;
-    // A stored revision cannot be cut (docs/adr/0550 §3).
-    crate::projects::require_whole_copy(&mut tx, access).await?;
+    let today = crate::projects::reading_of(&mut tx, access).await?.reach;
     let row: Option<RevisionRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "{REVISION_SELECT} and r.revision = $3"
     )))
@@ -696,10 +716,10 @@ pub async fn download(
             access.name
         ))
     })?;
-    let mut file = blobs.open(&row.7).await?;
-    // The künye's personal particulars only to whoever works on the objects (docs/adr/8100).
-    crate::projects::require_particulars(access, &mut file).await?;
-    Ok((revision_of(row), file))
+    let file = blobs.open(&row.7).await?;
+    let cutter = crate::stored_copy::Cutter::of(access, today);
+    let copy = crate::stored_copy::for_caller(cutter, file).await?;
+    Ok((revision_of(row), copy))
 }
 
 /// What one round of [`cleanup`] removed.

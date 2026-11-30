@@ -516,18 +516,19 @@ pub async fn list(
 
 /// One checkpoint and its file (`project.history` and `project.download`):
 /// a snapshot's own object, or the revision a file project's checkpoint names.
+/// Whoever may not read all of it takes it cut (`stored_copy`).
 pub async fn download(
     db: &kentos_postgres::Db,
     blobs: &Blobs,
     access: &ProjectAccess,
     id: Uuid,
-) -> AppResult<(Checkpoint, tokio::fs::File)> {
+) -> AppResult<(Checkpoint, crate::stored_copy::Copy)> {
     access.live()?;
     access.require(ProjectPermission::History)?;
     access.require(ProjectPermission::Download)?;
     let mut tx = db.scoped(access.scope()).await?;
-    // A stored checkpoint cannot be cut (docs/adr/0550 §3).
-    crate::projects::require_whole_copy(&mut tx, access).await?;
+    // Whoever may not read all of it takes it cut (`stored_copy`, docs/adr/0743 §7).
+    let today = crate::projects::reading_of(&mut tx, access).await?.reach;
     let row: CheckpointRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "{CHECKPOINT_SELECT} and c.id = $3"
     )))
@@ -549,8 +550,8 @@ pub async fn download(
         .await?,
     };
     tx.commit().await?;
-    let mut file = blobs.open(&key).await?;
-    // The künye's personal particulars only to whoever works on the objects (docs/adr/8100).
-    crate::projects::require_particulars(access, &mut file).await?;
-    Ok((checkpoint_of(&row), file))
+    let file = blobs.open(&key).await?;
+    let cutter = crate::stored_copy::Cutter::of(access, today);
+    let copy = crate::stored_copy::for_caller(cutter, file).await?;
+    Ok((checkpoint_of(&row), copy))
 }

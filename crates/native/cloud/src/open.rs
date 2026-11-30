@@ -61,6 +61,8 @@ pub struct Opened {
     /// Clean and without history, every object under its persistent id.
     pub document: Document,
     pub source: Source,
+    /// A file project's revision cut for this account (docs/adr/0743 §7): it opens read-only.
+    pub cut: bool,
 }
 
 impl Opened {
@@ -69,8 +71,10 @@ impl Opened {
         self.info.state == ProjectState::Archived
     }
 
+    /// A permission to change it: none on an archived project, none on a cut copy (a save from it would drop what
+    /// it lacks).
     fn may(&self, p: ProjectPermission) -> bool {
-        !self.archived() && self.info.access.permissions.contains(&p)
+        !self.archived() && !self.cut && self.info.access.permissions.contains(&p)
     }
 
     /// Whether this account may change its objects (a file project: save revisions).
@@ -211,6 +215,7 @@ async fn database(
         info,
         document,
         source: Source::Database { versions, blocks },
+        cut: false,
     })
 }
 
@@ -231,6 +236,7 @@ async fn file(
             info,
             document,
             source: Source::File { revision: None },
+            cut: false,
         });
     };
     let number: u64 = current.parse().map_err(|_| {
@@ -255,7 +261,7 @@ async fn file(
     let got = cloud
         .download_revision(tenant, project, number, progress)
         .await?;
-    if got.sha256 != listed {
+    if !got.is_listed(&listed) {
         return Err(ApiFailure::local(format!(
             "“{}” projesinin {number}. revizyonu listedekinden başka geldi (SHA-256 {}, listede {listed}); yeniden açın.",
             info.name, got.sha256
@@ -263,6 +269,7 @@ async fn file(
         .with_code("corrupt"));
     }
     let name = info.name.clone();
+    let cut = got.cut;
     let bytes = got.bytes;
     let document = tokio::task::spawn_blocking(move || revision_drawing(&bytes, &name))
         .await
@@ -278,6 +285,7 @@ async fn file(
                 sha256: listed,
             }),
         },
+        cut,
     })
 }
 
@@ -426,9 +434,16 @@ mod tests {
             document: Document::from_snapshot_v2(snapshot(&info, project, Vec::new())).unwrap(),
             info,
             source: Source::File { revision: None },
+            cut: false,
         };
         let editor = opened(info.clone());
         assert!(editor.can_write() && !editor.can_edit_meta());
+        // A cut copy opens read-only, whatever the role.
+        let cut = Opened {
+            cut: true,
+            ..opened(info.clone())
+        };
+        assert!(!cut.can_write() && !cut.can_send_objects());
         let mut archived = info;
         archived.state = ProjectState::Archived;
         assert!(!opened(archived).can_write());

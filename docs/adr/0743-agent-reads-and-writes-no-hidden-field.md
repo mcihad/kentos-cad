@@ -131,7 +131,7 @@ resminde okunuyordu.
 - Önbellekler: sunucu işlerinin önbellek anahtarı kesimin damgasını ve isteyeni zaten taşır (`jobs.rs` `cache_of`,
   `jobs/audit.rs`); önizleme resmi bu dilimle aynı ayrımı aldı. Kesilmeden saklanan başka sunucu önbelleği yok.
 - Saklı kopyanın (kontrol noktası, dosya revizyonu) kesilerek verilmesi bu dilimde yok: kesilmiş bir revizyon
-  düzenleme tabanı olup yeniden yüklenirse gizli değerler sessizce düşer. Sahibin kararını bekler (aşağıda Kalan).
+  düzenleme tabanı olup yeniden yüklenirse gizli değerler sessizce düşer. §7'de yapıldı.
 
 **Doğrulama.**
 - `cargo test -p kentos-application --test all project_reach::a_text_or_a_table_holding_a_marked_value_is_cut_in_the_copy_and_the_picture`:
@@ -142,12 +142,65 @@ resminde okunuyordu.
 - İki sınama, yeni kesim kapatılınca kırmızı. Geçici PostGIS'te sunucu takımı (171), `kentos-forms`, `kentos-domain`,
   `kentos-headless`, `kentos-mcp` yeşil.
 
+### 7. Saklı kopya kesilerek verilir, kesik tabandan kayıt yok (30 Kasım 2026, CBS-38'in dokuzuncu dilimi)
+
+**Bulgu.** Bir alan işaretliyken form tasarlamayan biri dosya revizyonunu ve kontrol noktasını hiç indiremiyordu
+(ADR 0550 §3'ün “sert ret”i): dosya projesinde görüntüleyen projeyi açamıyordu. Ret yalnız projenin satırındaki bugünkü
+formlara bakıyordu; formu yalnız dosyanın içinde işaretli bir revizyon görüntüleyene bütün veriliyordu. Künyenin kişisel
+bilgilerini taşıyan saklı kopya da İzleyici'ye reddediliyordu. Kesilmiş bir kopyayı vermenin tehlikesi şuydu: düzenleyici
+onu açıp kaydederse, hiç görmediği değerler projeden silinir.
+
+**Sahibin kararı (30 Kasım 2026: “Sen yap uygun olanları”):** önerilen yol. Kopya kesilerek ve işaretlenerek verilir,
+masaüstü onu salt okunur açar, sunucu da kesik tabana dayanan kaydı reddeder.
+
+**Karar.**
+
+- Kural tek modüldedir (`kentos_application::stored_copy`). Form tasarlayan ve nesneleri yazabilen kişi saklı kopyayı
+  yazıldığı gibi alır. Başkasına kopya kesilir:
+  - bugünkü formların ya da kopyanın kendi formlarının işaretlediği alanlar çıkar (öznitelikten ve yazının, tablonun
+    sözcüklerinden; `form_guard::cut_all`, §6);
+  - nesneleri yazamayana künyenin kişisel bilgileri de çıkar (ADR 8100).
+  Kesilecek bir şey yoksa kopya yine yazıldığı gibi verilir.
+- Kesilmiş kopya `.kcad` olarak yeniden yazılır. ETag'i kendi baytlarının SHA-256'sıdır, `x-kentos-cut: 1` başlığını
+  taşır. Aynı kişiye aynı biçimler altında aynı baytlar verilir; yarıda kalan indirme `Range` ile sürer.
+- Bulut istemcisi (`kentos_cloud::Download::cut`, `is_listed`) kesik kopyayı listedeki SHA-256 ile değil, sunucunun
+  ona verdiği etiketle denetler. Açılan proje (`Opened::cut`, masaüstünde `CloudSource::cut`) rol ne olursa olsun salt
+  okunurdur. Bu, cihazdaki kopyadan çevrimdışı açılışta da böyledir (`Head::cut`). Açılışta neden söylenir. Kaydet
+  buluta yazmaz ve nedenini söyler; Ayrı kopya olarak kaydet ve Farklı kaydet açıktır.
+- Sunucu, `project.file.commit`'i, en yeni revizyonu kesik alacak kişiden reddeder (`stored_copy::refuse_cut_base`,
+  403). Böyle bir kayıt gizli değerleri silerdi. Kural istemciye güvenmez: Python ya da başka bir istemci de kesik
+  kopyayı geri yükleyemez. Bu projede revizyonu formları tasarlayanlar kaydeder. İlk revizyon tabansız olduğu için
+  serbesttir.
+- Çoğaltma, geri yükleme ve dönüştürme kesilmez, eskisi gibi reddedilir (`require_whole_copy`): bunlar yeni bir
+  projenin tabanıdır ve değerler orada sonsuza dek eksik kalırdı.
+- Önizleme aynı kesiciyi kullanır (§6). Resmin işaretine künyeyi görüp görmediği de girer.
+
+**Modüller ve kanallar.** Saklı kopya dosya projesinindir: CAD modülleri (Mimari, Harita, Yol) ve CBS'nin dosyaya
+saklanan projesi aynı yolu kullanır. Veritabanı projesinin kontrol noktası da aynı kurala tabidir. Masaüstü salt okunur
+açar. Python ve MCP saklı kopya indirmez; yalnız veritabanı projesinin kesilmiş görüntüsünü okurlar (`snapshot`). Kayıt
+reddi sunucudadır, her kanal için aynıdır.
+
+**Doğrulama.**
+- Sunucu, geçici PostGIS'te (`project_stored_copies`):
+  - Görüntüleyen, formu yalnız dosyanın içinde işaretli revizyonu kesik alır: `Malik` yok, yazıda `‹gizli›`, SHA-256
+    farklı, ikinci indirme aynı baytlar. Form tasarlayan yazıldığı gibi alır.
+  - Düzenleyicinin kesik tabandan kaydı reddedilir, revizyon kıpırdamaz. Form tasarlayan kaydeder; işaret kalkınca
+    düzenleyici de kaydeder. Bekçi kapatılınca bu sınama kırmızı.
+- `project_reach`: kontrol noktası görüntüleyene kesik gelir. Bugün işaret kalksa da kontrol noktasının kendi formları
+  hâlâ keser.
+- `project_particulars`: künyeli kontrol noktası ve revizyon İzleyici'ye kişisel bilgisiz kesik gelir.
+- `kentos-api`: kesik kopyanın yanıtı (kendi baytları, etiketi, `x-kentos-cut`, `Range`, 416). Dosya ve kontrol noktası
+  sınamaları.
+- `kentos-cloud`: kesik indirme işaretli gelir ve listelenen sayılır. Kesik açılış ve cihaz kopyası salt okunur.
+- Masaüstü `cloud::` (170): kesik revizyon salt okunur açılır, Kaydet nedenini söyler.
+
 ## Kalan
 
 - ~~Gizli alanın değerini zaten yazı olarak taşıyan nesneler (alanlı yazı, çizelge hücresi, Etiketleri yazıya çevir'in
   yazısı) kopyada da yazılarıyla kalır.~~ §5'te yapıldı (30 Kasım 2026).
-- Saklı kopyanın (kontrol noktası, dosya revizyonu) kesilmiş verilmesi: kesilmiş kopya düzenleme tabanı olursa
-  gizli değerler yeniden yüklemede düşer. Seçenekler: kopyaya kesik işareti ve masaüstünde salt okunur açılış, ya da
-  sunucunun kesik tabana dayanan kaydı reddetmesi. Sahibin kararı bekleniyor; bugün ret sürer (ADR 0550).
+- ~~Saklı kopyanın (kontrol noktası, dosya revizyonu) kesilmiş verilmesi.~~ §7'de yapıldı (30 Kasım 2026).
+- Form tasarlamayan düzenleyici, işaretli alanı olan dosya projesinde revizyon kaydedemez. Kaydedebilmesi için
+  sunucunun kesik kopyadan gelen kaydı tabanla birleştirmesi gerekir (kalıcı kimlikle nesne, sözcükle yazı); bu
+  yapılmadı.
 - Sözcük olarak alan adını içeren serbest bir metin içerik anahtarları dışında yazılırsa (bir katmanın adı) yanlış
   ret verir; söz yeri ve alanı söyler.

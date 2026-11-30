@@ -252,13 +252,10 @@ async fn a_backup_is_restored_into_a_new_server() {
     );
     let file_r = open(&restored, &pm, file).await;
     for revision in [1, 2] {
-        let (_, mut f) = files::download(&restored.app, &store2, &file_r, revision)
+        let (_, f) = files::download(&restored.app, &store2, &file_r, revision)
             .await
             .unwrap();
-        let mut got = Vec::new();
-        tokio::io::AsyncReadExt::read_to_end(&mut f, &mut got)
-            .await
-            .unwrap();
+        let got = f.into_bytes().await.unwrap();
         assert_eq!(got, if revision == 1 { MINIMAL } else { DRAWING });
     }
 

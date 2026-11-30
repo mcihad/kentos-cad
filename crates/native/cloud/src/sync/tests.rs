@@ -57,6 +57,7 @@ pub(super) fn opened(permissions: Vec<ProjectPermission>, state: ProjectState) -
             versions,
             blocks: Vec::new(),
         },
+        cut: false,
     }
 }
 
