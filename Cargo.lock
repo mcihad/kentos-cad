@@ -3781,6 +3781,7 @@ dependencies = [
  "kentos-geometry-core",
  "kentos-geopackage",
  "kentos-ifc",
+ "kentos-image-edit",
  "kentos-kcad",
  "kentos-launch",
  "kentos-maplibre",

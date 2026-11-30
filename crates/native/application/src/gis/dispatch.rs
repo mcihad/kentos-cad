@@ -57,6 +57,7 @@ macro_rules! gis_commands {
             CAD_DOMAINS_EXPORT => domains_export;
             CAD_FIELDS_MIGRATE => fields_migrate;
             CAD_ATTACHMENTS_INSPECT => attachments_inspect;
+            CAD_PHOTOS_EDIT => photos_edit;
             CAD_SCHEMA_DESCRIBE => schema_describe;
             CAD_FORMS_EXPORT => forms_export;
             CAD_FORMS_IMPORT => forms_import;

@@ -31,7 +31,7 @@ from .protocol import *  # noqa: F403
 from .types import *  # noqa: F403
 from .versions import *  # noqa: F403
 
-from . import addresses, annotations, arc, arch, areas, arrays, asbuilt, assets, attachments, bcf, beams, blocks, casework, changeset, circle, columns, constraints, constructions, crs, curves, datasets, delivery, dimensions, dimensionsets, domains, donut, drawing, elementtypes, elevations, entities, extract, field, fields, file, fonts, form, forms, gis, grids, hatches, hatchpatterns, ifc, images, inserts, joins, labels, layers, leaders, legends, levels, library, line, linearref, linetypes, map, masses, materials, meshes, modules, navigator, network, north, nurbs, objects, openings, openingtypes, options, orthophoto, parameters, parcels, pipes, plotstyles, point, pointclouds, points, polygon, polyline, processing, profiles, program, project, railings, ramps, rasters, readjustment, records, rectangle, relations, revcloud, review, revisions, road, roads, roofs, scenarios, schedules, schema, sections, sector, sensors, settings, shapes, sheets, site, slabs, snap, sources, spaces, stac, stairs, standards, styles, subnetworks, survey, tables, tags, templates, texts, time, topology, ucs, underlay, units, viewmarks, views, walls, xrefs, zoning  # noqa: E402  isort: skip
+from . import addresses, annotations, arc, arch, areas, arrays, asbuilt, assets, attachments, bcf, beams, blocks, casework, changeset, circle, columns, constraints, constructions, crs, curves, datasets, delivery, dimensions, dimensionsets, domains, donut, drawing, elementtypes, elevations, entities, extract, field, fields, file, fonts, form, forms, gis, grids, hatches, hatchpatterns, ifc, images, inserts, joins, labels, layers, leaders, legends, levels, library, line, linearref, linetypes, map, masses, materials, meshes, modules, navigator, network, north, nurbs, objects, openings, openingtypes, options, orthophoto, parameters, parcels, photos, pipes, plotstyles, point, pointclouds, points, polygon, polyline, processing, profiles, program, project, railings, ramps, rasters, readjustment, records, rectangle, relations, revcloud, review, revisions, road, roads, roofs, scenarios, schedules, schema, sections, sector, sensors, settings, shapes, sheets, site, slabs, snap, sources, spaces, stac, stairs, standards, styles, subnetworks, survey, tables, tags, templates, texts, time, topology, ucs, underlay, units, viewmarks, views, walls, xrefs, zoning  # noqa: E402  isort: skip
 
 __all__ = [
     "AcceptMapSurveyOperation",
@@ -105,6 +105,7 @@ __all__ = [
     "AdjustLeapfrog",
     "AdjustMapSurveyOperation",
     "AdjustObservation",
+    "AdjustPhotoEdit",
     "AdjustSight",
     "AdjustWork",
     "AdjustedGnssStation",
@@ -841,6 +842,7 @@ __all__ = [
     "CreateSpaceSeparatorOperation",
     "CreateTarget",
     "CreateTargetName",
+    "CropPhotoEdit",
     "CrossfallZero",
     "CrossingHatch",
     "CrossingHatchName",
@@ -2285,6 +2287,7 @@ __all__ = [
     "MigratedTexts",
     "MigrationLoss",
     "MigrationStep",
+    "MirrorPhotoEdit",
     "MirrorText",
     "MirrorTextName",
     "MirrorTransform",
@@ -2906,6 +2909,11 @@ __all__ = [
     "PerpendicularStation",
     "PhaseView",
     "PhaseViewName",
+    "PhotoAxis",
+    "PhotoAxisName",
+    "PhotoEdit",
+    "PhotoEdited",
+    "PhotosEdit",
     "PickedEntity",
     "PicturePaperItemKind",
     "PinLoss",
@@ -4510,6 +4518,7 @@ __all__ = [
     "TruckTrace",
     "TrueNorthDirection",
     "TurnLayer",
+    "TurnPhotoEdit",
     "TurnTextEdit",
     "TwoPointsUcsTo",
     "TypeIfcChange",
@@ -4909,6 +4918,7 @@ __all__ = [
     "orthophoto",
     "parameters",
     "parcels",
+    "photos",
     "pipes",
     "plotstyles",
     "point",

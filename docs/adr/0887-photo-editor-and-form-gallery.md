@@ -84,9 +84,56 @@ Tamsayı aritmetiğidir: her platformda aynı piksel.
 
   Güvenle yürünemeyen TIFF geri yazılmaz.
 
-### 4–6. Masaüstü (sonraki bölümler bu ADR'ye bu dilimde eklenir)
+### 4. Komut: `cad.photos.edit` v1
+
+- **Girdi:**
+  - nesne (`uid`) ve ekin sırası (`index`);
+  - düzenlemeler (1–64);
+  - çizimin dosyası (`drawing`; bağlı dosyanın göreli yolu yanında ve projenin arama yollarında aranır);
+  - kalite (JPEG, 1–100, öntanımlı 92);
+  - beklenen sürüm.
+- **Etki:** fotoğraf okunur, düzenlenir, kendi biçiminde yazılır. Düzenlenen hâli projenin kitaplığına "Ekler" altında,
+  içeriğinden kimlikli resim olarak girer (`images_edit::library_item`). Ek onu gösterir; adı ve notu kalır.
+  - Asıl fotoğraf (kitaplıktaki resim ya da dosya) değişmez.
+  - Tek geri alma adımı "Fotoğrafı düzenle".
+  - Kitaplığa giren resim geri alınca kalır; gömülen resim de böyledir (ADR 0092).
+- **Çıktı:**
+  - yazılan ek, kitaplık kimliği, biçim, boyut ve bayt sayısı;
+  - düzenlenen piksellerin SHA-256'sı (`pixels`; RGBA, biçimin sıkıştırmasından önce).
+  - Plan yazmadan aynısını söyler.
+- **Retler, sırasıyla:**
+  - `invalid_revision`, `revision_conflict`;
+  - `invalid_uid`, `entity_not_found`, `layer_locked`;
+  - `attachment_not_found`;
+  - `photo_in_cloud` (bulutta saklanan fotoğraf, ADR 0883: düzenlenen hâli bulut yoluyla gönderilir, §6);
+  - `unknown_asset`, `not_a_photo` (belge, adres);
+  - `invalid_file_path`, `file_not_found`, `import_unreadable`;
+  - `invalid_count`, `invalid_photo_edit`.
+
+  Yeni kodlar: `attachment_not_found`, `not_a_photo`, `photo_in_cloud`, `invalid_photo_edit`.
+- **Adı:** `cad.photos.edit`. Kataloğun kimlik kuralı (`alan.nesne.eylem`, küçük harf) `editPhoto`'yu kabul etmedi.
+
+### Modüller ve kanallar
+
+| | Var mı | Gerekçe |
+|---|---|---|
+| CBS, Mimari, Harita, Yol | var | nesne ekleri her modülde var (Ekle, Adres ekle); komut CBS özelliğinin arkasında, bütün programlar onu açar (`attachments_inspect`, `images_edit` gibi) |
+| Python | var | `kentos.cad.photos` (üretilen SDK); ortak durumlar Python çağrısı olarak da ayrıştırılır |
+| MCP, yapay zekâ ajanı | var | katalogdan; var olanı değiştirdiği için `DESTRUCTIVE` listesinde |
+| Eklenti | var | `run`/`call` ile; eklenti SDK'sının türleri değişmedi (`sdk_pack` yeşil) |
+| Bulut fotoğrafı | yok (komutta) | bayt sunucudadır; masaüstü aynı crate'le düzenleyip bulut yoluyla gönderir (§6) |
+
+### 5–6. Masaüstü (sonraki bölümler bu ADR'ye bu dilimde eklenir)
 
 ## Doğrulama
+
+- **Komut:** `fixtures/commands/v1/cad.photos.edit.json`, üreteci `scripts/fixtures/photos_edit_cases.py`; KentOS kodu
+  olmadan, Pillow ile, 33 durum:
+  - 13 düzenleme (PNG'de pikseller birebir, JPEG'de boyut, EXIF yönü 6 olan JPEG dik), geri alma, plan;
+  - 19 ret.
+  - Çekirdekte yeşil. Bir beklenti bozulunca kırmızı: koşucu dosyayı gerçekten okuyor.
+  - Yetenek sınaması: her ret kodu bir durumda.
+  - Python çağrıları, MCP (319), Python katalog sınamaları ve eklenti SDK'sı yeşil.
 
 - **Ortak durumlar:** `fixtures/image/v1/edit-cases.json`, üreteci `scripts/fixtures/image_edit_cases.py`; KentOS kodu
   olmadan, Pillow 13 ile.

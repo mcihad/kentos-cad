@@ -72,6 +72,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         forms::cad_domains_export(),
         layers::cad_fields_migrate(),
         forms::cad_attachments_inspect(),
+        forms::cad_photos_edit(),
         forms::cad_schema_describe(),
         forms::cad_forms_export(),
         forms::cad_forms_import(),

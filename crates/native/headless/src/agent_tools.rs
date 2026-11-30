@@ -254,6 +254,8 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.leaders.edit",
     "cad.tables.edit",
     "cad.texts.edit",
+    // It points a photo attachment at its edited copy (docs/adr/0887 §4).
+    "cad.photos.edit",
     // It takes an object's scales away (docs/adr/0323 §4).
     "cad.annotations.scales",
     // They cut, grow or round what is there; a trim takes objects away (docs/adr/0250).

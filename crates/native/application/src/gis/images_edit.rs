@@ -121,16 +121,22 @@ fn file_name(path: &str) -> String {
 }
 
 /// A file read for an image: where from, its bytes, format and size.
-struct Read {
+pub(crate) struct Read {
     at: String,
-    bytes: Vec<u8>,
+    pub(crate) bytes: Vec<u8>,
     format: &'static str,
     width: u32,
     height: u32,
 }
 
-/// `file` looked for (with the project's search paths when `search` is given) and read as a PNG or JPEG.
-fn read(file: &str, drawing: Option<&str>, search: &[String], at: &str) -> Result<Read, Stop> {
+/// `file` looked for (with the project's search paths when `search` is given) and read as a PNG or JPEG; a photo's
+/// file for `cad.photos.edit` too.
+pub(crate) fn read(
+    file: &str,
+    drawing: Option<&str>,
+    search: &[String],
+    at: &str,
+) -> Result<Read, Stop> {
     let text = file.trim();
     if text.is_empty() {
         return Err(refuse(

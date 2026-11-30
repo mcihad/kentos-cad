@@ -15,7 +15,10 @@ pub mod addresses_compare;
 pub mod addresses_normalize;
 #[cfg(feature = "mod-gis")]
 pub mod attachments_inspect;
+// Fotoğrafı düzenle (docs/adr/0887 §4): the shared editor's edits kept as a library picture the attachment names.
 pub mod csv_table;
+#[cfg(feature = "mod-gis")]
+pub mod photos_edit;
 // A save's clashes field by field (docs/adr/9148): the data writer every build has says them.
 pub mod data_clash;
 // An İfadeyle seç expression's part a data source answers itself (docs/adr/9109).

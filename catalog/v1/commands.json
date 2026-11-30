@@ -90615,6 +90615,276 @@
       ]
     },
     {
+      "id": "cad.photos.edit",
+      "version": 1,
+      "title": "Fotoğrafı düzenle",
+      "summary": "Bir nesnenin fotoğraf ekini düzenler ve saklar; tek geri alma adımı “Fotoğrafı düzenle”. edits sırayla yapılır (1–64): turn (saat yönünde çeyrek, -3..3), mirror (horizontal: sol-sağ, vertical: üst-alt), crop (x, y, width, height: o adımdaki fotoğrafın pikselleri), adjust (parlaklık ve kontrast, -100..100). Fotoğraf EXIF yönü uygulanarak dik okunur; düzenlenen hâli kendi biçiminde yazılır (PNG bütün, JPEG quality ile, verilmezse 92; EXIF'in çekim anı, konumu, kamerası kalır, yönü dik olur) ve projenin kitaplığına (Ekler) içeriğinden kimlikli resim olarak girer; ek onu gösterir, adı ve notu aynı kalır. Gömülü fotoğraf kitaplıktan, bağlı dosya diskten okunur (göreli yol drawing'in klasöründen); asıl fotoğraf değişmez. Kilitli katmanda, adreste, belgede ve bulutta saklanan fotoğrafta reddedilir. Plan yazmadan ne olacağını söyler.",
+      "aliases": [],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.photos.edit` v1 (docs/adr/0887 §4): an object's photo edited and kept: the edited copy goes\ninto the project's library (Ekler) and the attachment names it, its name and note kept; the photo it was (embedded\nor a file) is not changed. One undo step “Fotoğrafı düzenle”; the library's new picture stays after an undo, as a\npicture embedded does (docs/adr/0092).\n\nRefusals: `invalid_uid`, `entity_not_found`, `layer_locked`, `attachment_not_found`, `not_a_photo` (an address, a\ndocument), `photo_in_cloud` (a cloud project's photo, docs/adr/0883), `unknown_asset` (an embedded photo the library\nhas not), `invalid_file_path`, `file_not_found`, `import_unreadable` (a file or picture that does not read),\n`invalid_count` (no edit or more than 64), `invalid_photo_edit`, `invalid_revision`, `revision_conflict`.",
+        "properties": {
+          "drawing": {
+            "description": "The drawing's file, an absolute path: a linked photo's relative path is read beside it (and in the project's\nsearch paths).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "edits": {
+            "description": "The edits, in order: 1 to 64.",
+            "items": {
+              "$ref": "#/$defs/PhotoEdit"
+            },
+            "type": "array"
+          },
+          "expectedRevision": {
+            "description": "The document revision the input was prepared against, as decimal text.",
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "index": {
+            "description": "The attachment's place among the object's, from 0.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "index"
+          },
+          "quality": {
+            "description": "A JPEG's quality, 1–100; none: 92. A PNG is written whole.",
+            "format": "uint8",
+            "maximum": 255,
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "x-unit": "value"
+          },
+          "uid": {
+            "description": "The object (a lowercase UUID text with hyphens).",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uid",
+          "index",
+          "edits"
+        ],
+        "title": "PhotosEdit",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.photos.edit` v1, and what plan says (plan writes nothing: its `asset` is the id the\npicture will have).",
+        "properties": {
+          "asset": {
+            "description": "The library picture's id (its content's).",
+            "type": "string"
+          },
+          "attachment": {
+            "$ref": "#/$defs/Attachment",
+            "description": "The attachment as written: the edited picture embedded, its name and note kept."
+          },
+          "format": {
+            "description": "`png` or `jpeg`: the photo's own.",
+            "type": "string"
+          },
+          "height": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "px"
+          },
+          "index": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "index"
+          },
+          "pixels": {
+            "description": "The edited pixels' SHA-256 (RGBA, row by row from the top), lowercase hex: what the edits made, before the\nphoto's own format wrote them.",
+            "type": "string"
+          },
+          "revision": {
+            "description": "The document revision after it (plan: before it).",
+            "type": "string"
+          },
+          "size": {
+            "description": "The written bytes.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "bytes"
+          },
+          "uid": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "width": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "px"
+          }
+        },
+        "required": [
+          "uid",
+          "index",
+          "attachment",
+          "asset",
+          "format",
+          "width",
+          "height",
+          "size",
+          "pixels",
+          "revision"
+        ],
+        "title": "PhotoEdited",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.photos.edit` v1, and what plan says (plan writes nothing: its `asset` is the id the\npicture will have).",
+        "properties": {
+          "asset": {
+            "description": "The library picture's id (its content's).",
+            "type": "string"
+          },
+          "attachment": {
+            "$ref": "#/$defs/Attachment",
+            "description": "The attachment as written: the edited picture embedded, its name and note kept."
+          },
+          "format": {
+            "description": "`png` or `jpeg`: the photo's own.",
+            "type": "string"
+          },
+          "height": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "px"
+          },
+          "index": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "index"
+          },
+          "pixels": {
+            "description": "The edited pixels' SHA-256 (RGBA, row by row from the top), lowercase hex: what the edits made, before the\nphoto's own format wrote them.",
+            "type": "string"
+          },
+          "revision": {
+            "description": "The document revision after it (plan: before it).",
+            "type": "string"
+          },
+          "size": {
+            "description": "The written bytes.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "bytes"
+          },
+          "uid": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "width": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "px"
+          }
+        },
+        "required": [
+          "uid",
+          "index",
+          "attachment",
+          "asset",
+          "format",
+          "width",
+          "height",
+          "size",
+          "pixels",
+          "revision"
+        ],
+        "title": "PhotoEdited",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "invalid_uid",
+          "entity_not_found",
+          "layer_locked",
+          "attachment_not_found",
+          "not_a_photo",
+          "photo_in_cloud",
+          "unknown_asset",
+          "invalid_file_path",
+          "file_not_found",
+          "import_unreadable",
+          "invalid_count",
+          "invalid_photo_edit",
+          "invalid_revision",
+          "revision_conflict"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Fotoğrafı sağa döndür ve kırp",
+          "input": {
+            "drawing": "/home/kullanici/proje/kent.kcad",
+            "edits": [
+              {
+                "op": "turn",
+                "quarters": 1
+              },
+              {
+                "height": 900,
+                "op": "crop",
+                "width": 1200,
+                "x": 0,
+                "y": 200
+              }
+            ],
+            "index": 0,
+            "uid": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001"
+          }
+        },
+        {
+          "title": "Fotoğrafı aydınlat",
+          "input": {
+            "edits": [
+              {
+                "brightness": 20,
+                "contrast": 10,
+                "op": "adjust"
+              }
+            ],
+            "index": 1,
+            "uid": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001"
+          }
+        }
+      ]
+    },
+    {
       "id": "cad.schema.describe",
       "version": 1,
       "title": "Şemayı keşfet",
@@ -119355,6 +119625,30 @@
       "kind": "failed",
       "retryable": false,
       "meaning": "Nesnenin ekleri kurallarına uymuyor."
+    },
+    {
+      "code": "attachment_not_found",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Nesnenin bu sırada bir eki yok."
+    },
+    {
+      "code": "not_a_photo",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Ek bir fotoğraf değil: yalnız PNG ve JPEG düzenlenir."
+    },
+    {
+      "code": "photo_in_cloud",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Fotoğraf bulutta saklanıyor; düzenlenen hâli bulut projesinin içinden gönderilir."
+    },
+    {
+      "code": "invalid_photo_edit",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Fotoğraf düzenlemesi yapılamıyor: kırpılan alan fotoğrafın dışında ya da bir değer aralığının dışında."
     },
     {
       "code": "invalid_compose",
@@ -157643,7 +157937,7 @@
     },
     "FormAudience": {
       "additionalProperties": false,
-      "description": "The Veri girişi who use one form (docs/adr/0771 §1).",
+      "description": "The Veri girişi who use one form (docs/adr/0884 §1).",
       "properties": {
         "form": {
           "description": "The form's id.",
@@ -196573,6 +196867,131 @@
           "const": "renovation",
           "description": "Tadilat projesi (docs/adr/8039 §5): mevcut a plain outline, ilave hatched, iptal dashed, in one plan.",
           "type": "string"
+        }
+      ]
+    },
+    "PhotoAxis": {
+      "description": "Which way a photo is mirrored.",
+      "oneOf": [
+        {
+          "const": "horizontal",
+          "description": "Left and right swapped.",
+          "type": "string"
+        },
+        {
+          "const": "vertical",
+          "description": "Top and bottom swapped.",
+          "type": "string"
+        }
+      ]
+    },
+    "PhotoEdit": {
+      "description": "One edit of a photo (docs/adr/0887 §1), made on the photo as the edits before it left it.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "description": "Turned clockwise by quarter turns, -3 to 3 (-1: a quarter to the left).",
+          "properties": {
+            "op": {
+              "const": "turn",
+              "type": "string"
+            },
+            "quarters": {
+              "format": "int32",
+              "type": "integer",
+              "x-unit": "count"
+            }
+          },
+          "required": [
+            "op",
+            "quarters"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "axis": {
+              "$ref": "#/$defs/PhotoAxis"
+            },
+            "op": {
+              "const": "mirror",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "axis"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "The part kept, in pixels from the top left.",
+          "properties": {
+            "height": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer",
+              "x-unit": "px"
+            },
+            "op": {
+              "const": "crop",
+              "type": "string"
+            },
+            "width": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer",
+              "x-unit": "px"
+            },
+            "x": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer",
+              "x-unit": "px"
+            },
+            "y": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer",
+              "x-unit": "px"
+            }
+          },
+          "required": [
+            "op",
+            "x",
+            "y",
+            "width",
+            "height"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "description": "Brightness and contrast, each -100 to 100 (0 leaves it).",
+          "properties": {
+            "brightness": {
+              "format": "int32",
+              "type": "integer",
+              "x-unit": "percent"
+            },
+            "contrast": {
+              "format": "int32",
+              "type": "integer",
+              "x-unit": "percent"
+            },
+            "op": {
+              "const": "adjust",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "brightness",
+            "contrast"
+          ],
+          "type": "object"
         }
       ]
     },

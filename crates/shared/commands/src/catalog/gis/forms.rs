@@ -226,6 +226,46 @@ pub(super) fn cad_attachments_inspect() -> CommandDescriptor {
     }
 }
 
+// An object's photo edited and kept (docs/adr/0887 §4), held together by fixtures/commands/v1/cad.photos.edit.json.
+pub(super) fn cad_photos_edit() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Fotoğrafı düzenle".into(),
+        summary: "Bir nesnenin fotoğraf ekini düzenler ve saklar; tek geri alma adımı “Fotoğrafı düzenle”. edits sırayla yapılır (1–64): turn (saat yönünde çeyrek, -3..3), \
+                  mirror (horizontal: sol-sağ, vertical: üst-alt), crop (x, y, width, height: o adımdaki fotoğrafın pikselleri), adjust (parlaklık ve kontrast, \
+                  -100..100). Fotoğraf EXIF yönü uygulanarak dik okunur; düzenlenen hâli kendi biçiminde yazılır (PNG bütün, JPEG quality ile, verilmezse 92; \
+                  EXIF'in çekim anı, konumu, kamerası kalır, yönü dik olur) ve projenin kitaplığına (Ekler) içeriğinden kimlikli resim olarak girer; ek onu \
+                  gösterir, adı ve notu aynı kalır. Gömülü fotoğraf kitaplıktan, bağlı dosya diskten okunur (göreli yol drawing'in klasöründen); asıl fotoğraf \
+                  değişmez. Kilitli katmanda, adreste, belgede ve bulutta saklanan fotoğrafta reddedilir. Plan yazmadan ne olacağını söyler."
+            .into(),
+        aliases: vec![],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![
+            CommandExample {
+                title: "Fotoğrafı sağa döndür ve kırp".into(),
+                input: json!({ "uid": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001", "index": 0, "edits": [
+                    { "op": "turn", "quarters": 1 },
+                    { "op": "crop", "x": 0, "y": 200, "width": 1200, "height": 900 }
+                ], "drawing": "/home/kullanici/proje/kent.kcad" }),
+                output: None,
+            },
+            CommandExample {
+                title: "Fotoğrafı aydınlat".into(),
+                input: json!({ "uid": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4001", "index": 1, "edits": [
+                    { "op": "adjust", "brightness": 20, "contrast": 10 }
+                ] }),
+                output: None,
+            },
+        ],
+        ..types::of(crate::CAD_PHOTOS_EDIT)
+    }
+}
+
 // The data schema a page at a time (docs/adr/0443 §1), held together by fixtures/commands/v1/cad.schema.describe.json.
 pub(super) fn cad_schema_describe() -> CommandDescriptor {
     CommandDescriptor {

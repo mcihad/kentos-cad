@@ -309,6 +309,15 @@ codes! {
     INVALID_TEMPLATE = "invalid_template", Failed, false, "Şablonun parantezleri kapanmıyor ya da boş; ya da ifadesi derlenmiyor, $sıra veya $ölçek okuyor ya da başka katmanlara bakıyor.";
     /// An object's attachments against their rules.
     INVALID_ATTACHMENTS = "invalid_attachments", Failed, false, "Nesnenin ekleri kurallarına uymuyor.";
+    /// An attachment's place the object has none at (`cad.photos.edit`, docs/adr/0887).
+    ATTACHMENT_NOT_FOUND = "attachment_not_found", Failed, false, "Nesnenin bu sırada bir eki yok.";
+    /// An attachment that is not a PNG or a JPEG photo (an address, a document).
+    NOT_A_PHOTO = "not_a_photo", Failed, false, "Ek bir fotoğraf değil: yalnız PNG ve JPEG düzenlenir.";
+    /// A photo kept by the cloud (docs/adr/0883): its edited copy goes through the cloud, not the drawing.
+    PHOTO_IN_CLOUD = "photo_in_cloud", Failed, false, "Fotoğraf bulutta saklanıyor; düzenlenen hâli bulut projesinin içinden gönderilir.";
+    /// A photo edit that cannot be made: a crop outside, a turn, a brightness or a contrast out of range, a quality
+    /// outside 1–100, a photo too large.
+    INVALID_PHOTO_EDIT = "invalid_photo_edit", Failed, false, "Fotoğraf düzenlemesi yapılamıyor: kırpılan alan fotoğrafın dışında ya da bir değer aralığının dışında.";
     /// An opacity outside 0–1, or a mask against its rule (docs/adr/0226).
     INVALID_COMPOSE = "invalid_compose", Failed, false, "Saydamlık 0–1 aralığında değil ya da maske kuralına uymuyor.";
     /// A mask cutting into its own layer.

@@ -884,6 +884,26 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &[],
         targets: none,
     },
+    // Fotoğrafı düzenle (docs/adr/0887 §4).
+    Entry {
+        id: "cad.photos.edit",
+        refusals: &[
+            &[
+                "invalid_uid",
+                "entity_not_found",
+                "layer_locked",
+                "attachment_not_found",
+                "not_a_photo",
+                "photo_in_cloud",
+                "unknown_asset",
+            ],
+            &["invalid_file_path", "file_not_found", "import_unreadable"],
+            &["invalid_count", "invalid_photo_edit"],
+            REVISION,
+        ],
+        warnings: &[],
+        targets: none,
+    },
     Entry {
         id: "cad.schema.describe",
         refusals: &[&["invalid_count", "invalid_cursor", "layer_not_found"]],

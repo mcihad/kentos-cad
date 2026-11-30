@@ -47,6 +47,8 @@ kentos-style-library = { path = "../style-library" }
 kentos-sheet = { path = "../../shared/sheet", default-features = false }
 # DXF içe aktar (docs/adr/0257 §3): `file.import.dxf` reads the file with the shared reader, as the window does.
 kentos-formats = { path = "../../shared/formats" }
+# Fotoğrafı düzenle (docs/adr/0887 §4): a photo read upright, edited and written back by the shared editor.
+kentos-image-edit = { path = "../../shared/image-edit" }
 kentos-ifc = { path = "../../shared/ifc", optional = true }
 # The digital project regulation's rule catalog (docs/adr/8062): Mimari denetim's findings cite their annex and page.
 kentos-digital-project = { path = "../../shared/digital-project", optional = true }

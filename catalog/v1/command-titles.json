@@ -429,6 +429,7 @@
   "cad.domains.export": "Değer listelerini dışa aktar",
   "cad.fields.migrate": "Değerleri biçime çevir",
   "cad.attachments.inspect": "Ekleri incele",
+  "cad.photos.edit": "Fotoğrafı düzenle",
   "cad.schema.describe": "Şemayı keşfet",
   "cad.forms.export": "Formu dışa aktar",
   "cad.forms.import": "Formu içe aktar",

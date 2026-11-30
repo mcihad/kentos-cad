@@ -1,0 +1,210 @@
+{
+  "format": "kentos.command-cases",
+  "version": 1,
+  "command": "cad.photos.edit",
+  "commandVersion": 1,
+  "title": "Fotoğrafı düzenle",
+  "note": "Written by scripts/fixtures/photos_edit_cases.py from docs/adr/0887 §4 with Pillow, without KentOS code; do not edit by hand.",
+  "setup": {"format": "kentos.document", "version": 1, "name": "Ekler", "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad", "plotScale": 1000, "workspace": "gis"}, "origin": {"x": 500000.0, "y": 4400000.0}, "layers": [{"id": "bina", "name": "Bina", "type": "layer", "visible": true, "locked": false, "expanded": true, "style": {"color": "fg", "lineType": "continuous", "lineWeight": 0.25}, "children": []}, {"id": "kilitli", "name": "Kilitli", "type": "layer", "visible": true, "locked": true, "expanded": true, "style": {"color": "fg", "lineType": "continuous", "lineWeight": 0.25}, "children": []}], "activeLayer": "bina", "entities": [{"kind": "polygon", "id": 1, "layerId": "bina", "attrs": {}, "pts": [{"x": 500020.0, "y": 4400000.0}, {"x": 500030.0, "y": 4400000.0}, {"x": 500030.0, "y": 4400010.0}, {"x": 500020.0, "y": 4400010.0}], "attachments": [{"name": "Cephe", "asset": "foto-cephe", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}, {"kind": "point", "id": 2, "layerId": "kilitli", "attrs": {}, "p": {"x": 500040.0, "y": 4400005.0}, "attachments": [{"name": "Cephe", "asset": "foto-cephe"}]}], "styles": {"items": [{"kind": "asset", "id": "foto-cephe", "name": "Cephe", "path": ["Ekler"], "format": "png", "data": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAYAAAAECAYAAACtBE5DAAAALUlEQVR4nGNkZmf4r8Egz4COWRhsBBkYGAQZGBgEGxkYBOuhbBQJuCC6BAoGAHvtBd9IdO3BAAAAAElFTkSuQmCC", "width": 6, "height": 4}], "categories": []}},
+  "cases": [
+    {
+      "name": "gömülü PNG sağa döner: boyu yer değiştirir, pikseller birebir",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 0, "attachment": {"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, "asset": "$any", "format": "png", "width": 4, "height": 6, "size": "$any", "pixels": "6b7648f01b3352ce7b74aa227cfb6673f980c18e543f1ab367a254541d86a4b6", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": true, "revision": "changed", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "gömülü PNG sola döner",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "turn", "quarters": -1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 0, "attachment": {"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, "asset": "$any", "format": "png", "width": 4, "height": 6, "size": "$any", "pixels": "65f8c7153eb423fd6ddb9ddd65512b835a632f66b94045649d6e22fddd3785e3", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": true, "revision": "changed", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "yarım tur",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "turn", "quarters": 2}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 0, "attachment": {"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, "asset": "$any", "format": "png", "width": 6, "height": 4, "size": "$any", "pixels": "69527938d306fbddad061f5db9105fce7901a774334e43968fe2aecbccf580fd", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": true, "revision": "changed", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "soldan sağa aynalanır",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "mirror", "axis": "horizontal"}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 0, "attachment": {"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, "asset": "$any", "format": "png", "width": 6, "height": 4, "size": "$any", "pixels": "d4ec02f4c9174d37242263955ca0f430fe4a36af2395ec584cd219eb719e21c1", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": true, "revision": "changed", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "yukarıdan aşağıya aynalanır",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "mirror", "axis": "vertical"}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 0, "attachment": {"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, "asset": "$any", "format": "png", "width": 6, "height": 4, "size": "$any", "pixels": "aed4c3b1331ced2024b9912fc90adf2451b24b0ea68001f59871ee59d79613f6", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": true, "revision": "changed", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "kırpılır: o adımdaki piksellerle",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "crop", "x": 1, "y": 1, "width": 4, "height": 2}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 0, "attachment": {"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, "asset": "$any", "format": "png", "width": 4, "height": 2, "size": "$any", "pixels": "b914105115c21a58e1547f82f35208e7e11d43c04edcedeca97eb8eb25656d7b", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": true, "revision": "changed", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "parlaklık ve kontrast: saydamlık değişmez",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "adjust", "brightness": 25, "contrast": 40}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 0, "attachment": {"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, "asset": "$any", "format": "png", "width": 6, "height": 4, "size": "$any", "pixels": "e68fcb7f08c450db1e34d30b4ede80a9c9b306050a56e50247dca3db59978a1d", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": true, "revision": "changed", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "döndürülür, döndürülmüş hâlinden kırpılır, koyulaştırılır",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "turn", "quarters": 1}, {"op": "crop", "x": 0, "y": 1, "width": 3, "height": 4}, {"op": "adjust", "brightness": -30, "contrast": 0}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 0, "attachment": {"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, "asset": "$any", "format": "png", "width": 3, "height": 4, "size": "$any", "pixels": "81bd5358de3a0bee6558391deab1f3dfb76c7d0d58b74024e5f411a0ace27498", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": true, "revision": "changed", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "sıfır çeyrek: fotoğraf olduğu gibi yeniden saklanır",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "turn", "quarters": 0}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 0, "attachment": {"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, "asset": "$any", "format": "png", "width": 6, "height": 4, "size": "$any", "pixels": "ea7cb0db033495bfddbef27e440a6efc6e5cff2bb0c71a9e68f4b28143564018", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": true, "revision": "changed", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "geri alınınca ek eski fotoğrafı gösterir",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "mirror", "axis": "horizontal"}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 0, "attachment": {"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, "asset": "$any", "format": "png", "width": 6, "height": 4, "size": "$any", "pixels": "d4ec02f4c9174d37242263955ca0f430fe4a36af2395ec584cd219eb719e21c1", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": true, "revision": "changed", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}},
+        {"op": "undo", "returns": "Fotoğrafı düzenle", "expect": {"canRedo": true, "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "foto-cephe", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "bağlı JPEG çizimin klasöründen okunur, düzenlenen hâli gömülür; asıl dosya değişmez",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 1, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 1, "attachment": {"name": "Konum fotoğrafı", "asset": "$any"}, "asset": "$any", "format": "jpeg", "width": 6, "height": 8, "size": "$any", "pixels": "$any", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": true, "revision": "changed", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "foto-cephe", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "asset": "$any"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "EXIF yönü 6 olan JPEG dik okunur",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 2, "edits": [{"op": "turn", "quarters": 0}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 2, "attachment": {"name": "Yan çekilmiş", "asset": "$any"}, "asset": "$any", "format": "jpeg", "width": 4, "height": 8, "size": "$any", "pixels": "$any", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": true, "revision": "changed", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "foto-cephe", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "asset": "$any"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "JPEG kalitesi verilebilir",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 1, "edits": [{"op": "crop", "x": 0, "y": 0, "width": 4, "height": 3}], "drawing": "$fixture:image/v1/ekler.kcad", "quality": 60}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 1, "attachment": {"name": "Konum fotoğrafı", "asset": "$any"}, "asset": "$any", "format": "jpeg", "width": 4, "height": 3, "size": "$any", "pixels": "$any", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": true, "revision": "changed", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "foto-cephe", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "asset": "$any"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "plan yazmadan söyler",
+      "steps": [
+        {"op": "plan", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "completed", "output": {"uid": "$uidOf:1", "index": 0, "attachment": {"name": "Cephe", "asset": "$any", "note": "Kuzey cephesi"}, "asset": "$any", "format": "png", "width": 4, "height": 6, "size": "$any", "pixels": "6b7648f01b3352ce7b74aa227cfb6673f980c18e543f1ab367a254541d86a4b6", "revision": "$current"}, "warnings": []}, "expect": {"canUndo": false, "revision": "same", "fields": {"1": {"attachments": [{"name": "Cephe", "asset": "foto-cephe", "note": "Kuzey cephesi"}, {"name": "Konum fotoğrafı", "file": "../../exif/v1/konum.jpg"}, {"name": "Yan çekilmiş", "file": "yan.jpg"}, {"name": "Plan", "file": "../../attachments/v1/plan.pdf"}, {"name": "Belediye", "url": "https://example.org/kayit"}, {"name": "Saha", "asset": "cloud:0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4777"}, {"name": "Kayıp", "asset": "resim-0000000000000000"}, {"name": "Yok", "file": "yok.jpg"}, {"name": "Sahte", "file": "../../attachments/v1/sahte.jpg"}]}}}}
+      ]
+    },
+    {
+      "name": "sürüm sayı değil",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad", "expectedRevision": "x"}, "result": {"status": "failed", "error": {"code": "invalid_revision", "message": "$any", "path": "expectedRevision"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "sürüm eski",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad", "expectedRevision": "999"}, "result": {"status": "conflict", "error": {"code": "revision_conflict", "message": "Çizim bu komut hazırlandıktan sonra değişti; hiçbir şey yazılmadı. Komutu çizimin şimdiki hâline göre yeniden hazırlayın.", "path": "expectedRevision", "revision": "$current"}}}
+      ]
+    },
+    {
+      "name": "kimlik UUID değil",
+      "steps": [
+        {"op": "execute", "input": {"uid": "bina-1", "index": 0, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "invalid_uid", "message": "“bina-1” geçerli bir nesne kimliği değil; kimlik küçük harfli, tireli bir UUID'dir (01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f gibi).", "path": "uid"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "nesne çizimde yok",
+      "steps": [
+        {"op": "execute", "input": {"uid": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4999", "index": 0, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "entity_not_found", "message": "“0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d4999” kimlikli nesne çizimde yok: silinmiş ya da başka bir çizimin olabilir. Var olan bir nesnenin kimliğini verin.", "path": "uid"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "kilitli katmandaki nesnenin fotoğrafı değişmez",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:2", "index": 0, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "layer_locked", "message": "Nesne kilitli “Kilitli” katmanında; kilitli katmandaki nesnenin fotoğrafı değişmez. Katmanın kilidini açın.", "path": "uid"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "o sırada ek yok",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 9, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "attachment_not_found", "message": "Nesnenin 10. eki yok: 9 eki var (sıra 0'dan başlar).", "path": "index"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "belge fotoğraf değil",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 3, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "not_a_photo", "message": "“Plan” bir belge; yalnız PNG ve JPEG fotoğraflar düzenlenir.", "path": "index"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "adres fotoğraf değil",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 4, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "not_a_photo", "message": "“Belediye” bir adres; yalnız PNG ve JPEG fotoğraflar düzenlenir.", "path": "index"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "bulutta saklanan fotoğraf burada düzenlenmez",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 5, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "photo_in_cloud", "message": "“Saha” bulutta saklanan bir fotoğraf; düzenlenen hâli bulut projesinin içinden, fotoğrafın penceresinden gönderilir.", "path": "index"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "kitaplıkta olmayan fotoğraf",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 6, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "unknown_asset", "message": "“Kayıp” fotoğrafı projenin kitaplığında yok (resim-0000000000000000); eki yeniden ekleyin.", "path": "index"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "çizimin dosyası yokken göreli yol",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 1, "edits": [{"op": "turn", "quarters": 1}]}, "result": {"status": "failed", "error": {"code": "invalid_file_path", "message": "“../../exif/v1/konum.jpg” göreli bir yol, ama çizimin dosyası yok; mutlak yolu verin ya da çizimi önce kaydedin.", "path": "index"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "dosya yok",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 7, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "file_not_found", "message": "$any", "path": "index"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "adı JPEG ama içi değil",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 8, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "import_unreadable", "message": "sahte.jpg PNG ya da JPEG değil ya da bozuk; resim olarak okunamadı.", "path": "index"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "düzenleme yok",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "invalid_count", "message": "Bir çağrıda 1 ile 64 arasında düzenleme yapılır; 0 verildi.", "path": "edits"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "64'ten çok düzenleme",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}, {"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "invalid_count", "message": "Bir çağrıda 1 ile 64 arasında düzenleme yapılır; 65 verildi.", "path": "edits"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "kalite sıfır",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "turn", "quarters": 1}], "drawing": "$fixture:image/v1/ekler.kcad", "quality": 0}, "result": {"status": "failed", "error": {"code": "invalid_photo_edit", "message": "JPEG kalitesi 1 ile 100 arasında olmalı; 0 verildi.", "path": "quality"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "döndürülmüş fotoğrafın dışına taşan kırpma",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "turn", "quarters": 1}, {"op": "crop", "x": 0, "y": 0, "width": 6, "height": 4}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "invalid_photo_edit", "message": "2. düzenleme: kırpılan alan (0, 0; 6 × 4 piksel) fotoğrafın içinde değil; fotoğraf o adımda 4 × 6 piksel.", "path": "edits"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "parlaklık 100'ü aşar",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "adjust", "brightness": 101, "contrast": 0}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "invalid_photo_edit", "message": "1. düzenleme: parlaklık ve kontrast -100 ile 100 arasında olmalı (101, 0 verildi).", "path": "edits"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    },
+    {
+      "name": "bir seferde dört çeyrek",
+      "steps": [
+        {"op": "execute", "input": {"uid": "$uidOf:1", "index": 0, "edits": [{"op": "turn", "quarters": 4}], "drawing": "$fixture:image/v1/ekler.kcad"}, "result": {"status": "failed", "error": {"code": "invalid_photo_edit", "message": "1. düzenleme: döndürme -3 ile 3 çeyrek arasında olmalı (4 verildi).", "path": "edits"}}, "expect": {"canUndo": false, "revision": "same"}}
+      ]
+    }
+  ]
+}

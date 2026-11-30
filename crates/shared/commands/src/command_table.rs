@@ -40,6 +40,7 @@ macro_rules! command_table {
             CAD_DOMAINS_EXPORT(crate::CAD_DOMAINS_EXPORT_VERSION) desktop: crate::DomainsExport => crate::DomainsPackage, crate::DomainsPackage;
             CAD_FIELDS_MIGRATE(crate::CAD_FIELDS_MIGRATE_VERSION) desktop: crate::FieldsMigrate => crate::FieldsMigrated, crate::FieldsMigrated;
             CAD_ATTACHMENTS_INSPECT(crate::CAD_ATTACHMENTS_INSPECT_VERSION) desktop: crate::AttachmentsInspect => crate::AttachmentsInspected, crate::AttachmentsInspected;
+            CAD_PHOTOS_EDIT(crate::CAD_PHOTOS_EDIT_VERSION) desktop: crate::PhotosEdit => crate::PhotoEdited, crate::PhotoEdited;
             CAD_SCHEMA_DESCRIBE(crate::CAD_SCHEMA_DESCRIBE_VERSION) desktop: crate::SchemaDescribe => crate::SchemaDescribed, crate::SchemaDescribed;
             CAD_FORMS_EXPORT(crate::CAD_FORMS_EXPORT_VERSION) desktop: crate::FormsExport => crate::FormPackage, crate::FormPackage;
             CAD_FORMS_IMPORT(crate::CAD_FORMS_IMPORT_VERSION) desktop: crate::FormsImport => crate::FormsImported, crate::FormsImported;

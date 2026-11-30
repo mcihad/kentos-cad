@@ -6268,6 +6268,20 @@ PhaseViewName = Literal["all", "existing", "demolition", "proposed", "renovation
 """The names of :class:`PhaseView`, for a plain string."""
 
 
+class PhotoAxis(_StrEnum):
+    """Which way a photo is mirrored.
+
+    - ``horizontal``: Left and right swapped.
+    - ``vertical``: Top and bottom swapped.
+    """
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+
+
+PhotoAxisName = Literal["horizontal", "vertical"]
+"""The names of :class:`PhotoAxis`, for a plain string."""
+
+
 class PinLoss(_StrEnum):
     """Why a label pin went with no object to hold it (docs/adr/0533 §1).
 
@@ -12867,6 +12881,29 @@ class PerpendicularReference(_Union):
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> PerpendicularReference:
         return _variant(_PERPENDICULAR_REFERENCE, "PerpendicularReference", "kind", data).from_json(data)
+
+
+class PhotoEdit(_Union):
+    """One edit of a photo (docs/adr/0887 §1), made on the photo as the edits before it left it.
+
+    One of:
+
+    - :class:`TurnPhotoEdit` (``op: turn``)
+    - :class:`MirrorPhotoEdit` (``op: mirror``)
+    - :class:`CropPhotoEdit` (``op: crop``)
+    - :class:`AdjustPhotoEdit` (``op: adjust``)
+    """
+    __slots__ = ()
+    TAG: ClassVar[str] = "op"
+
+    @property
+    def op(self) -> str:
+        """The name of the variant (``op`` on the wire)."""
+        return self.TAG_VALUE
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PhotoEdit:
+        return _variant(_PHOTO_EDIT, "PhotoEdit", "op", data).from_json(data)
 
 
 class PipeGround(_Union):
@@ -44641,7 +44678,7 @@ class FormAnswerChange(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class FormAudience(_Model):
-    """The Veri girişi who use one form (docs/adr/0771 §1).
+    """The Veri girişi who use one form (docs/adr/0884 §1).
     Attributes:
         form: The form's id.
         users: The people's user ids (lowercase UUID texts with hyphens); none: no Veri girişi uses it.
@@ -78386,6 +78423,115 @@ class PerpendicularStation(_Model):
         return cls(
             along=float(data["along"]),
             offset=float(data["offset"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class PhotoEdited(_Model):
+    """Output of `cad.photos.edit` v1, and what plan says (plan writes nothing: its `asset` is the id the
+    picture will have).
+    Attributes:
+        index: Unit: index.
+        attachment: The attachment as written: the edited picture embedded, its name and note kept.
+        asset: The library picture's id (its content's).
+        format: `png` or `jpeg`: the photo's own.
+        width: Unit: px.
+        height: Unit: px.
+        size: The written bytes. Unit: bytes.
+        pixels: The edited pixels' SHA-256 (RGBA, row by row from the top), lowercase hex: what the edits made, before the
+            photo's own format wrote them.
+        revision: The document revision after it (plan: before it).
+    """
+    uid: str
+    index: int
+    attachment: Attachment
+    asset: str
+    format: str
+    width: int
+    height: int
+    size: int
+    pixels: str
+    revision: str
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uid"] = self.uid
+        out["index"] = self.index
+        out["attachment"] = self.attachment.to_json()
+        out["asset"] = self.asset
+        out["format"] = self.format
+        out["width"] = self.width
+        out["height"] = self.height
+        out["size"] = self.size
+        out["pixels"] = self.pixels
+        out["revision"] = self.revision
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PhotoEdited:
+        return cls(
+            uid=data["uid"],
+            index=data["index"],
+            attachment=Attachment.from_json(data["attachment"]),
+            asset=data["asset"],
+            format=data["format"],
+            width=data["width"],
+            height=data["height"],
+            size=data["size"],
+            pixels=data["pixels"],
+            revision=data["revision"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class PhotosEdit(_Model):
+    """Input of `cad.photos.edit` v1 (docs/adr/0887 §4): an object's photo edited and kept: the edited copy goes
+    into the project's library (Ekler) and the attachment names it, its name and note kept; the photo it was (embedded
+    or a file) is not changed. One undo step “Fotoğrafı düzenle”; the library's new picture stays after an undo, as a
+    picture embedded does (docs/adr/0092).
+
+    Refusals: `invalid_uid`, `entity_not_found`, `layer_locked`, `attachment_not_found`, `not_a_photo` (an address, a
+    document), `photo_in_cloud` (a cloud project's photo, docs/adr/0883), `unknown_asset` (an embedded photo the library
+    has not), `invalid_file_path`, `file_not_found`, `import_unreadable` (a file or picture that does not read),
+    `invalid_count` (no edit or more than 64), `invalid_photo_edit`, `invalid_revision`, `revision_conflict`.
+    Attributes:
+        uid: The object (a lowercase UUID text with hyphens).
+        index: The attachment's place among the object's, from 0. Unit: index.
+        edits: The edits, in order: 1 to 64.
+        drawing: The drawing's file, an absolute path: a linked photo's relative path is read beside it (and in the project's
+            search paths).
+        expected_revision: The document revision the input was prepared against, as decimal text.
+        quality: A JPEG's quality, 1–100; none: 92. A PNG is written whole. Unit: value.
+    """
+    uid: str
+    index: int
+    edits: list[PhotoEdit]
+    drawing: str | None | Unset = UNSET
+    expected_revision: str | None | Unset = UNSET
+    quality: int | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uid"] = self.uid
+        out["index"] = self.index
+        out["edits"] = [e0.to_json() for e0 in self.edits]
+        if self.drawing is not UNSET:
+            out["drawing"] = self.drawing
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.quality is not UNSET:
+            out["quality"] = self.quality
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PhotosEdit:
+        return cls(
+            uid=data["uid"],
+            index=data["index"],
+            edits=[PhotoEdit.from_json(e0) for e0 in data["edits"]],
+            drawing=data.get("drawing", UNSET),
+            expected_revision=data.get("expectedRevision", UNSET),
+            quality=data.get("quality", UNSET),
         )
 
 
@@ -143891,6 +144037,102 @@ class CirclePerpendicularReference(PerpendicularReference):
 
 
 @dataclass(kw_only=True, slots=True)
+class TurnPhotoEdit(PhotoEdit):
+    """Turned clockwise by quarter turns, -3 to 3 (-1: a quarter to the left).
+    Attributes:
+        quarters: Unit: count.
+    """
+    TAG_VALUE: ClassVar[str] = "turn"
+    quarters: int
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"op": "turn"}
+        out["quarters"] = self.quarters
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> TurnPhotoEdit:
+        return cls(
+            quarters=data["quarters"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class MirrorPhotoEdit(PhotoEdit):
+    TAG_VALUE: ClassVar[str] = "mirror"
+    axis: PhotoAxis | PhotoAxisName
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"op": "mirror"}
+        out["axis"] = _enum_out(self.axis)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> MirrorPhotoEdit:
+        return cls(
+            axis=_enum_in(PhotoAxis, data["axis"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class CropPhotoEdit(PhotoEdit):
+    """The part kept, in pixels from the top left.
+    Attributes:
+        x: Unit: px.
+        y: Unit: px.
+        width: Unit: px.
+        height: Unit: px.
+    """
+    TAG_VALUE: ClassVar[str] = "crop"
+    x: int
+    y: int
+    width: int
+    height: int
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"op": "crop"}
+        out["x"] = self.x
+        out["y"] = self.y
+        out["width"] = self.width
+        out["height"] = self.height
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> CropPhotoEdit:
+        return cls(
+            x=data["x"],
+            y=data["y"],
+            width=data["width"],
+            height=data["height"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class AdjustPhotoEdit(PhotoEdit):
+    """Brightness and contrast, each -100 to 100 (0 leaves it).
+    Attributes:
+        brightness: Unit: percent.
+        contrast: Unit: percent.
+    """
+    TAG_VALUE: ClassVar[str] = "adjust"
+    brightness: int
+    contrast: int
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"op": "adjust"}
+        out["brightness"] = self.brightness
+        out["contrast"] = self.contrast
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> AdjustPhotoEdit:
+        return cls(
+            brightness=data["brightness"],
+            contrast=data["contrast"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class SurfacePipeGround(PipeGround):
     """A terrain surface of a Harita or Yol project (its id or name): the cover all along the pipe."""
     TAG_VALUE: ClassVar[str] = "surface"
@@ -149900,6 +150142,9 @@ _PERFORMANCE_OPERATION: dict[str, type[PerformanceOperation]] = {"objects": Obje
 _PERPENDICULAR_REFERENCE: dict[str, type[PerpendicularReference]] = {"line": LinePerpendicularReference, "circle": CirclePerpendicularReference}
 
 
+_PHOTO_EDIT: dict[str, type[PhotoEdit]] = {"turn": TurnPhotoEdit, "mirror": MirrorPhotoEdit, "crop": CropPhotoEdit, "adjust": AdjustPhotoEdit}
+
+
 _PIPE_GROUND: dict[str, type[PipeGround]] = {"surface": SurfacePipeGround, "structures": StructuresPipeGround}
 
 
@@ -150089,6 +150334,7 @@ __all__ = [
     "AdjustLeapfrog",
     "AdjustMapSurveyOperation",
     "AdjustObservation",
+    "AdjustPhotoEdit",
     "AdjustSight",
     "AdjustWork",
     "AdjustedGnssStation",
@@ -150811,6 +151057,7 @@ __all__ = [
     "CreateSpaceSeparatorOperation",
     "CreateTarget",
     "CreateTargetName",
+    "CropPhotoEdit",
     "CrossfallZero",
     "CrossingHatch",
     "CrossingHatchName",
@@ -152237,6 +152484,7 @@ __all__ = [
     "MigratedTexts",
     "MigrationLoss",
     "MigrationStep",
+    "MirrorPhotoEdit",
     "MirrorText",
     "MirrorTextName",
     "MirrorTransform",
@@ -152851,6 +153099,11 @@ __all__ = [
     "PerpendicularStation",
     "PhaseView",
     "PhaseViewName",
+    "PhotoAxis",
+    "PhotoAxisName",
+    "PhotoEdit",
+    "PhotoEdited",
+    "PhotosEdit",
     "PickedEntity",
     "PicturePaperItemKind",
     "PinLoss",
@@ -154439,6 +154692,7 @@ __all__ = [
     "TruckTrace",
     "TrueNorthDirection",
     "TurnLayer",
+    "TurnPhotoEdit",
     "TurnTextEdit",
     "TwoPointsUcsTo",
     "TypeIfcChange",
