@@ -138,7 +138,8 @@ impl Hatch {
             // UR-003: the project's hatch layer when it names one.
             layer_id: crate::tool_layer::layer_for(cx.doc, kentos_commands::AnnotationTool::Hatch),
             look: NewLook {
-                color: cx.draft.color_text(),
+                // Renk's, else the ribbon's (docs/adr/9372).
+                color: options::own_colour(&m, cx.draft.color_text()),
                 line_weight: None,
                 attrs: cx.template_attrs(None),
                 label: cx.template_label(),

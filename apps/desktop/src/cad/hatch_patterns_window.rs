@@ -35,6 +35,8 @@ pub const HATCH_PATTERNS_TITLE: &str = "Tarama desenleri";
 const LOAD: &str = "PAT'tan yükle…";
 const EXPORT: &str = "Dışa aktar…";
 const REMOVE: &str = "Sil";
+/// The library's pattern chosen copied into the project, where it can be changed (G30-37, docs/adr/9372).
+const COPY: &str = "Projeye kopyala";
 const CLOSE: &str = "Kapat";
 const ROW: f32 = 40.0;
 
@@ -64,6 +66,8 @@ pub struct Window {
     pub unit: HatchPatternUnit,
     /// What the last write said, shown under the list.
     said: Option<(Kind, String)>,
+    /// The library's pattern chosen in its list, by name (docs/adr/9372).
+    pub library_chosen: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -76,6 +80,11 @@ pub enum Event {
     Exported(Option<std::path::PathBuf>),
     Remove,
     Close,
+    /// A library pattern chosen in its list.
+    ChooseLibrary(String),
+    /// Projeye kopyala: the library's pattern chosen becomes the project's, by its name (it then stands for the
+    /// library's in Desen, docs/adr/0331 §1).
+    CopyLibrary,
 }
 
 pub fn msg(e: Event) -> Message {
@@ -189,6 +198,7 @@ impl App {
             chosen: None,
             unit: HatchPatternUnit::Mm,
             said: None,
+            library_chosen: None,
         });
         self.show(&WINDOW);
     }
@@ -237,6 +247,36 @@ impl App {
             return Task::none();
         }
         match event {
+            Event::ChooseLibrary(name) => {
+                if let Some(w) = self.cad.hatch_patterns_window.as_mut() {
+                    w.library_chosen = Some(name);
+                }
+            }
+            Event::CopyLibrary => {
+                let Some(name) = self
+                    .cad
+                    .hatch_patterns_window
+                    .as_ref()
+                    .and_then(|w| w.library_chosen.clone())
+                else {
+                    return Task::none();
+                };
+                let Some(def) = library_def(&name) else {
+                    return Task::none();
+                };
+                let mut input = Self::request(HatchPatternsOperation::Add);
+                input.pattern = Some(def);
+                if self.edit_hatch_patterns(input).is_some() {
+                    let words = format!(
+                        "{name} projeye kopyalandı: Desen menüsünde Proje'nin altında; kitaplığınkinin yerine geçer."
+                    );
+                    if let Some(w) = self.cad.hatch_patterns_window.as_mut() {
+                        w.chosen = Some(name);
+                        w.said = Some((Kind::Ok, words.clone()));
+                    }
+                    self.say(Level::Success, words);
+                }
+            }
             Event::Choose(name) => {
                 if let Some(w) = self.cad.hatch_patterns_window.as_mut() {
                     w.chosen = Some(name);
@@ -359,10 +399,12 @@ impl App {
         let defs = self.hatch_patterns();
         let mut list = Column::new().spacing(1).padding(2);
         if defs.is_empty() {
+            // As many as Desen offers, counted from the library (G30-37).
+            let offered = kentos_geometry_core::tools::hatch::choices().len();
             list = list.push(
-                container(label::caption(
-                    "Projede kendi tarama deseni yok. PAT'tan yükle… ile bir PAT dosyasının desenlerini alın; kitaplığın 28 deseni her zaman vardır.",
-                ))
+                container(label::caption(format!(
+                    "Projede kendi tarama deseni yok. PAT'tan yükle… ile bir PAT dosyasının desenlerini alın ya da aşağıda kitaplıktan birini projeye kopyalayın; Desen menüsünde kitaplığın {offered} seçeneği her zaman vardır."
+                )))
                 .padding(10),
             );
         }
@@ -420,6 +462,47 @@ impl App {
             words::secondary(REMOVE, w.chosen.is_some().then(|| msg(Event::Remove))),
         ]
         .spacing(8);
+        // The library's PAT patterns (docs/adr/9372): each with its group and sample, Projeye kopyala.
+        let library = kentos_geometry_core::geom::hatch_pattern::library();
+        let mut lib = Column::new().spacing(1).padding(2);
+        for p in library {
+            let Some(def) = library_def(p.name) else {
+                continue;
+            };
+            let meta = format!(
+                "{} · {} aile",
+                kentos_geometry_core::tools::hatch::group_title(p.group),
+                p.lines.len()
+            );
+            let chosen = w.library_chosen.as_deref() == Some(p.name);
+            let face = row![
+                Elided::new(p.name.to_owned())
+                    .size(typography::body())
+                    .font(typography::ui())
+                    .width(typography::scaled(110.0)),
+                column_of(p.description.to_owned(), meta),
+                container(
+                    Canvas::new(Sample::of(&def))
+                        .width(Fill)
+                        .height(typography::scaled(28.0)),
+                )
+                .width(typography::scaled(120.0)),
+            ]
+            .spacing(10)
+            .align_y(Center)
+            .height(typography::scaled(ROW));
+            lib = lib.push(
+                button(face)
+                    .on_press(msg(Event::ChooseLibrary(p.name.to_owned())))
+                    .padding([2, 8])
+                    .width(Fill)
+                    .style(style::button::row(chosen)),
+            );
+        }
+        let library_table =
+            container(iced::widget::scrollable(lib).height(typography::scaled(200.0)))
+                .style(style::container::field_box)
+                .width(Fill);
         let mut body = Column::new()
             .spacing(12)
             .push(words::field(
@@ -432,7 +515,16 @@ impl App {
                 Element::from(unit),
                 Some("PAT dosyası birim söylemez: acadiso.pat mm, acad.pat inçtir; çizim birimiyle yazılmış dosya çizimin uzunluklarındadır.".to_owned()),
             ))
-            .push(actions);
+            .push(actions)
+            .push(words::field(
+                "Kitaplığın desenleri",
+                library_table,
+                Some(format!(
+                    "{} desen. Projeye kopyalanan desen projenin olur ve Desen menüsünde kitaplığınkinin yerine geçer; Çizgili, Çapraz, Dolu ve degradeler desen değil, menünün kendi seçenekleridir.",
+                    library.len()
+                )),
+            ))
+            .push(row![words::secondary(COPY, w.library_chosen.is_some().then(|| msg(Event::CopyLibrary)))]);
         if let Some((kind, said)) = &w.said {
             body = body.push(words::summary(vec![words::text_line(*kind, said.clone())]));
         }
@@ -453,10 +545,33 @@ impl App {
         }
         Ok(match control {
             Control::Press(REMOVE) => Some(msg(Event::Remove)),
+            Control::Press(COPY) => Some(msg(Event::CopyLibrary)),
             Control::Press(CLOSE) => Some(msg(Event::Close)),
             other => return Err(format!("“{HATCH_PATTERNS_TITLE}” penceresinde {other} yok")),
         })
     }
+}
+
+/// A library pattern as a project's: its name, its description, its families in paper millimetres.
+fn library_def(name: &str) -> Option<HatchPatternDef> {
+    let p = kentos_geometry_core::geom::hatch_pattern::library_pattern(name)?;
+    let lines = p
+        .lines
+        .iter()
+        .map(|l| kentos_commands::PatternLine {
+            angle: l.angle,
+            origin: l.origin,
+            offset: l.offset,
+            dashes: l.dashes.clone().unwrap_or_default(),
+        })
+        .collect();
+    Some(HatchPatternDef {
+        name: p.name.to_owned(),
+        description: p.description.to_owned(),
+        unit: HatchPatternUnit::Mm,
+        lines,
+        source: Some("KentOS kitaplığı".to_owned()),
+    })
 }
 
 fn column_of<'a>(description: String, meta: String) -> Element<'a, Message> {

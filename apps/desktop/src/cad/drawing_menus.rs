@@ -157,6 +157,8 @@ impl App {
             choices
                 .into_iter()
                 .fold(Menu::new(), |menu, c| match c.command {
+                    // A group's title (Desen's ANSI, ISO …, docs/adr/9372): no value.
+                    None if c.typed.is_empty() => menu.header(c.label),
                     // An entry that opens a window (“Yazı stilleri…”, docs/adr/0183 §4), apart.
                     Some(command) => menu
                         .separator()

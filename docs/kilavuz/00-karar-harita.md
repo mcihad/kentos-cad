@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Desen menüsü gruplu; Kullanıcı tanımlı aralık çizimde; Renk; desen penceresi kitaplığı sayar ve kopyalar (1 Aralık
+  2026, G30-36 kısmen, G30-37; [ADR 9372](../adr/9372-hatch-pattern-groups-user-defined-lines-and-the-patterns-window.md)).**
+  - Kullanıcı tanımlı: Çizgili/Çapraz `basis: world`, Ölçek = Aralık × 1000 / 3; Renk (N) taramanın kendi rengi.
+  - Kalan: MPYY gösterimlerinin taramaları ve Arka plan rengi.
+
 - **Kapalı çoklu çizginin içine tarama (1 Aralık 2026, G30-34; [ADR 9371](../adr/9371-hatch-inside-a-closed-polyline.md)).**
   - `Store::enclosing` çoklu çizgiyi alanın kuralıyla (`areas_of_entity`) tanır: kapalı ve ucu başına dönen; içinden
     geçen çizgi sayılmaz. İletiler “kapalı alan, kapalı çoklu çizgi, daire ya da kapalı eğri”.

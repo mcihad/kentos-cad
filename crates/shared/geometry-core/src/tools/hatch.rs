@@ -35,6 +35,8 @@ pub struct Choice {
     pub kind: Kind,
     /// The pattern type it writes (`lines`, `cross`, `solid`, `pattern`, `gradient`).
     pub class: &'static str,
+    /// Its group in Desen's menu (usage review G30-36, docs/adr/9372): Genel, ANSI, ISO, TS 5319, Degrade.
+    pub group: &'static str,
 }
 
 crate::json_struct!(out Choice { name, label, typed, icon, preview, class => "kind" });
@@ -109,6 +111,11 @@ pub fn choices() -> Vec<Choice> {
                 Kind::Library(_) => "pattern",
                 Kind::Gradient(_) => "gradient",
             },
+            group: match kind {
+                Kind::Library(i) => group_title(library()[i].group),
+                Kind::Gradient(_) => "Degrade",
+                _ => "Genel",
+            },
         };
     // A pattern's icon and wide sample by the same word (`hatchSwatchLINE`, `hatchPreviewLINE`).
     let drawn = |word: &str| (format!("hatchSwatch{word}"), format!("hatchPreview{word}"));
@@ -134,6 +141,28 @@ pub fn choices() -> Vec<Choice> {
         ));
     }
     out
+}
+
+/// A library group's title in Desen's menu (docs/adr/9372).
+pub fn group_title(group: &str) -> &'static str {
+    match group {
+        "ansi" => "ANSI",
+        "iso" => "ISO",
+        "ts" => "TS 5319",
+        _ => "Genel",
+    }
+}
+
+/// The first choice whose name or label holds `word` (its case aside, Turkish), when no name is it: a part of a name
+/// typed (“çelik”, “beton”) finds its pattern (docs/adr/9372).
+pub fn choice_holding(word: &str) -> Option<usize> {
+    let w = folded(word);
+    if w.chars().count() < 3 {
+        return None;
+    }
+    choices()
+        .iter()
+        .position(|c| folded(&c.name).contains(&w) || folded(&c.label).contains(&w))
 }
 
 /// The choice a typed name gives (its case aside, Turkish), if any; a

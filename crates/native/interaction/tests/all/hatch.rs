@@ -16,7 +16,7 @@ use kentos_interaction::Level;
 
 const HATCH: &str = include_str!("../../../../../fixtures/interaction/v1/hatch.kcad");
 
-const PROMPT: &str = "Tarama: taranacak yerin içine tıklayın [Desen (D): ANSI31 / Yazılar (Y): boş bırakılır / Ölçek (Ö): 1 / Açı (Ç): 0° / Ölçek tabanı (E): kâğıtta / Başlangıç (S): dünya / Ölçekli (L): kapalı / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B): kapalı nesne / Adalar (A): taranmaz / İlişkili (İ): açık]";
+const PROMPT: &str = "Tarama: taranacak yerin içine tıklayın [Desen (D): ANSI31 / Yazılar (Y): boş bırakılır / Ölçek (Ö): 1 / Açı (Ç): 0° / Ölçek tabanı (E): kâğıtta / Başlangıç (S): dünya / Ölçekli (L): kapalı / Renk (N): çizimdeki gibi / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B): kapalı nesne / Adalar (A): taranmaz / İlişkili (İ): açık]";
 
 fn bench() -> Bench {
     let mut b = Bench::on(HATCH);
@@ -210,6 +210,41 @@ fn islands_off_fill_the_whole_parcel() {
     assert_eq!(b.last_text(), Some("ANSI31 tarama eklendi: 320.00 m²"));
 }
 
+/// Usage review G30-36 (docs/adr/9372): Kullanıcı tanımlı çift, 2 m apart at 45°, with no Ölçek worked out; Renk the
+/// hatch's own colour; a part of a pattern's name finds it.
+#[test]
+fn user_defined_lines_go_by_their_spacing_in_the_drawing() {
+    let mut b = bench();
+    assert!(b.type_text("kullanıcıçift"));
+    assert!(b.session.prompt().text().contains("Desen (D): Kullanıcı tanımlı çift / Yazılar (Y): boş bırakılır / Aralık (R): 1 m / Açı (Ç): 0°"));
+    assert!(!b.session.prompt().text().contains("Ölçek"));
+    assert!(b.type_text("R"));
+    assert!(b.type_text("2"));
+    assert!(b.type_text("Ç"));
+    assert!(b.type_text("45"));
+    assert!(b.type_text("N"));
+    assert!(b.type_text("kırmızı"));
+    assert!(b.session.prompt().text().contains("Renk (N): Kırmızı"));
+    b.click(-20.0, 1.0);
+    let (_, _, (kind, angle, spacing), _) = newest(&b);
+    assert_eq!(kind, HatchPatternType::Cross);
+    assert!(near(angle, 45.0), "{angle}");
+    assert!(near(spacing, 2.0), "{spacing}");
+    assert_eq!(b.newest().base().color.as_deref(), Some("#E5484D"));
+    assert_eq!(
+        b.last_text(),
+        Some("Kullanıcı tanımlı çift tarama eklendi: 48.00 m²")
+    );
+    // A part of a name: ANSI32's “Çelik”.
+    assert!(b.type_text("çelik"));
+    assert!(
+        b.session
+            .prompt()
+            .text()
+            .starts_with("Tarama: taranacak yerin içine tıklayın [Desen (D): ANSI32 /")
+    );
+}
+
 /// Usage review G30-34 (docs/adr/9371): the polyline back at its start is a closed object, as its area is; Kapalı nesne
 /// fills it whole, the line work around it not counted.
 #[test]
@@ -246,7 +281,7 @@ fn by_lines_the_face_around_the_click_with_its_island() {
     assert!(b.type_text("B"));
     assert_eq!(
         b.session.prompt().text(),
-        "Tarama: taranacak yerin içine tıklayın [Desen (D): ANSI31 / Yazılar (Y): boş bırakılır / Ölçek (Ö): 1 / Açı (Ç): 0° / Ölçek tabanı (E): kâğıtta / Başlangıç (S): dünya / Ölçekli (L): kapalı / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B): çizgiler / Adalar (A): taranmaz / İlişkili (İ): açık / Sınır katmanı (K): tümü / Boşluk (G): 0]"
+        "Tarama: taranacak yerin içine tıklayın [Desen (D): ANSI31 / Yazılar (Y): boş bırakılır / Ölçek (Ö): 1 / Açı (Ç): 0° / Ölçek tabanı (E): kâğıtta / Başlangıç (S): dünya / Ölçekli (L): kapalı / Renk (N): çizimdeki gibi / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B): çizgiler / Adalar (A): taranmaz / İlişkili (İ): açık / Sınır katmanı (K): tümü / Boşluk (G): 0]"
     );
     b.click(8.0, -3.0);
     let (bx, holes, _, area) = newest(&b);
@@ -350,7 +385,7 @@ fn patterns_cycle_by_their_key_or_go_by_their_name() {
         b.session
             .prompt()
             .text()
-            .starts_with("Tarama: taranacak yerin içine tıklayın [Desen (D): Dolu / Yazılar (Y): boş bırakılır / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B):"),
+            .starts_with("Tarama: taranacak yerin içine tıklayın [Desen (D): Dolu / Yazılar (Y): boş bırakılır / Renk (N): çizimdeki gibi / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B):"),
         "{}",
         b.session.prompt().text()
     );
@@ -368,7 +403,7 @@ fn patterns_cycle_by_their_key_or_go_by_their_name() {
     b.start("hatch");
     assert_eq!(
         b.session.prompt().text(),
-        "Tarama: taranacak yerin içine tıklayın [Desen (D): Çapraz / Yazılar (Y): boş bırakılır / Ölçek (Ö): 1 / Açı (Ç): 0° / Ölçek tabanı (E): kâğıtta / Başlangıç (S): dünya / Ölçekli (L): kapalı / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B): çizgiler / Adalar (A): taranmaz / İlişkili (İ): açık / Sınır katmanı (K): tümü / Boşluk (G): 0]"
+        "Tarama: taranacak yerin içine tıklayın [Desen (D): Çapraz / Yazılar (Y): boş bırakılır / Ölçek (Ö): 1 / Açı (Ç): 0° / Ölçek tabanı (E): kâğıtta / Başlangıç (S): dünya / Ölçekli (L): kapalı / Renk (N): çizimdeki gibi / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B): çizgiler / Adalar (A): taranmaz / İlişkili (İ): açık / Sınır katmanı (K): tümü / Boşluk (G): 0]"
     );
 }
 

@@ -780,6 +780,8 @@ pub struct Memory {
     /// docs/adr/0332 §1: Saydamlık (0 to 0.9) and Sıra (`hatch_options::ORDERS`' place) of the next hatches.
     pub hatch_transparency: f64,
     pub hatch_order: u8,
+    /// Kullanıcı tanımlı and Renk (docs/adr/9372): lines a given distance apart in the drawing, and the hatch's colour.
+    pub hatch_spaced: crate::hatch_options::Spaced,
     /// Alan kesiştir's Kaynakları sil, Alan çıkar's Çıkarılanları sil and
     /// İçine tıklayarak alan's Adalar (`AreaIntersectTool.erase`,
     /// `AreaSubtractTool.eraseCutters`, `BoundaryTool.islands`).
@@ -1189,6 +1191,7 @@ impl Default for Memory {
             hatch_choice: kentos_geometry_core::tools::hatch::DEFAULT_CHOICE,
             hatch_scale: 1.0,
             hatch_angle: 0.0,
+            hatch_spaced: crate::hatch_options::Spaced::OFF,
             hatch_color2: 0xFF_FF_FF,
             hatch_inverted: false,
             hatch_by_lines: false,

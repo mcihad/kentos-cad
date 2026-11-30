@@ -7,7 +7,8 @@
 
 use kentos_commands::HatchPattern;
 use kentos_geometry_core::tools::hatch::{
-    COLOURS, Choice, Kind, Options, choice_named, choices, colour_of, pattern_of,
+    COLOURS, Choice, Kind, Options, USER_ANGLE, USER_SPACING_MM, choice_holding, choice_named,
+    choices, colour_of, pattern_of,
 };
 use kentos_geometry_core::tools::point_text::{parse_number, trim_white};
 use kentos_native_application::geometry::contract_pattern;
@@ -18,9 +19,42 @@ use crate::log::Level;
 use crate::prompt::Prompt;
 use crate::tool::{Context, Memory, OptionChoice};
 
+/// Kullanıcı tanımlı and Renk (usage review G30-36, docs/adr/9372): lines a given distance apart in the drawing (one
+/// way, or both at a right angle: çift), not by Ölçek on the paper; and the hatch's own colour (none: the ribbon's, else
+/// its layer's).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Spaced {
+    pub on: bool,
+    pub double: bool,
+    /// Metres between the lines.
+    pub spacing: f64,
+    /// 0xRRGGBB.
+    pub colour: Option<u32>,
+}
+
+impl Spaced {
+    pub const OFF: Spaced = Spaced {
+        on: false,
+        double: false,
+        spacing: 1.0,
+        colour: None,
+    };
+}
+
+/// Kullanıcı tanımlı's names in Desen's menu and prompt.
+pub const USER: &str = "Kullanıcı tanımlı";
+pub const USER_DOUBLE: &str = "Kullanıcı tanımlı çift";
+
+/// The widest Aralık: Ölçek's most (`MOST_SCALE`) of the user lines' 3 mm in the drawing.
+const MOST_SPACING: f64 = MOST_SCALE * USER_SPACING_MM / 1000.0;
+
 /// What an option asks for while it is asked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Asking {
+    /// Kullanıcı tanımlı's Aralık, metres (docs/adr/9372).
+    Spacing,
+    /// Renk: the hatch's own colour (docs/adr/9372).
+    OwnColour,
     Scale,
     Angle,
     Colour,
@@ -87,7 +121,12 @@ pub fn user_names(cx: &Context<'_>) -> Vec<String> {
 /// The name of the pattern a hatch is written with: the project pattern chosen, else the library's choice (what a
 /// success message names, as [`spec`] writes it).
 pub fn chosen_name(m: &Memory, user: &[String]) -> String {
-    user_of(m, user).map_or_else(|| choice(m).name, str::to_owned)
+    let s = m.hatch_spaced;
+    match user_of(m, user) {
+        Some(own) => own.to_owned(),
+        None if s.on => if s.double { USER_DOUBLE } else { USER }.to_owned(),
+        None => choice(m).name,
+    }
 }
 
 /// The project pattern chosen, by its name; none: the library's choice.
@@ -151,6 +190,7 @@ pub fn choice(m: &Memory) -> Choice {
         preview: "hatchPreviewSolid".into(),
         kind: Kind::Solid,
         class: "solid",
+        group: "Genel",
     })
 }
 
@@ -160,8 +200,22 @@ pub fn colour_text(m: &Memory) -> String {
 }
 
 /// The pattern as Tarama's command takes it (docs/adr/0254 §7): the
-/// session's choice by its name, and its options.
+/// session's choice by its name, and its options. Kullanıcı tanımlı is Çizgili or Çapraz at Ölçek in the drawing: its
+/// lines Aralık apart at Açı (docs/adr/9372).
 pub fn spec(m: &Memory, user: &[String]) -> kentos_commands::HatchPatternSpec {
+    let s = m.hatch_spaced;
+    if s.on {
+        return kentos_commands::HatchPatternSpec {
+            name: if s.double { "Çapraz" } else { "Çizgili" }.to_owned(),
+            scale: Some(s.spacing * 1000.0 / USER_SPACING_MM),
+            angle: Some(m.hatch_angle - USER_ANGLE),
+            second_color: Some(colour_text(m)),
+            inverted: Some(m.hatch_inverted),
+            basis: Some(kentos_commands::ScaleBasis::World),
+            origin: origin_spec(m),
+            annotative: None,
+        };
+    }
     let lined = lined(m, user);
     kentos_commands::HatchPatternSpec {
         name: chosen_name(m, user),
@@ -177,10 +231,20 @@ pub fn spec(m: &Memory, user: &[String]) -> kentos_commands::HatchPatternSpec {
 
 /// The pattern a hatch is written with at the drawing's plot scale (1:N).
 pub fn pattern(m: &Memory, plot_scale: f64) -> Option<HatchPattern> {
+    let s = m.hatch_spaced;
+    let (choice, scale, angle) = if s.on {
+        (
+            usize::from(s.double),
+            s.spacing * 1000.0 / (USER_SPACING_MM * plot_scale),
+            m.hatch_angle - USER_ANGLE,
+        )
+    } else {
+        (m.hatch_choice, m.hatch_scale, m.hatch_angle)
+    };
     contract_pattern(pattern_of(&Options {
-        choice: m.hatch_choice,
-        scale: m.hatch_scale,
-        angle: m.hatch_angle,
+        choice,
+        scale,
+        angle,
         color2: colour_text(m),
         inverted: m.hatch_inverted,
         plot_scale,
@@ -198,8 +262,18 @@ pub fn with_pattern_options(prompt: Prompt, m: &Memory, user: &[String]) -> Prom
     let own = user_of(m, user);
     let gradient = own.is_none() && matches!(c.kind, Kind::Gradient(_));
     let solid = own.is_none() && c.kind == Kind::Solid;
-    let mut prompt = prompt.option_with("Desen", "D", own.map_or(c.name, str::to_owned));
-    if gradient {
+    let s = m.hatch_spaced;
+    let name = match own {
+        Some(o) => o.to_owned(),
+        None if s.on && s.double => USER_DOUBLE.to_owned(),
+        None if s.on => USER.to_owned(),
+        None => c.name,
+    };
+    let mut prompt = prompt.option_with("Desen", "D", name);
+    if s.on {
+        // Kullanıcı tanımlı: Aralık in the drawing for Ölçek; Açı is its lines' own (docs/adr/9372).
+        prompt = prompt.option_with("Aralık", "R", format!("{} m", shortest(s.spacing)));
+    } else if gradient {
         prompt = prompt
             .option_with("İkinci renk", "R", colour_text(m))
             .option_with("Ters", "T", on(m.hatch_inverted));
@@ -209,8 +283,15 @@ pub fn with_pattern_options(prompt: Prompt, m: &Memory, user: &[String]) -> Prom
     if !solid {
         prompt = prompt.option_with("Açı", "Ç", format!("{}°", shortest(m.hatch_angle)));
     }
-    // docs/adr/0331: what Ölçek is of, where the lines are anchored, Ölçekli; and Özellik al.
-    if lined(m, user) {
+    // docs/adr/0331: what Ölçek is of, where the lines are anchored, Ölçekli; and Özellik al. Kullanıcı tanımlı is in
+    // the drawing, not scaled: its Başlangıç alone.
+    if s.on {
+        prompt = prompt.option_with(
+            "Başlangıç",
+            "S",
+            ORIGINS[usize::from(m.hatch_origin.min(6))],
+        );
+    } else if lined(m, user) {
         prompt = prompt
             .option_with(
                 "Ölçek tabanı",
@@ -229,6 +310,7 @@ pub fn with_pattern_options(prompt: Prompt, m: &Memory, user: &[String]) -> Prom
             .option_if(!m.hatch_world, "Ölçekli", "L", on(m.hatch_annotative));
     }
     prompt
+        .option_with("Renk", "N", own_colour_words(m))
         .option_with("Saydamlık", "M", percent(m))
         .option_with("Sıra", "O", ORDERS[usize::from(m.hatch_order.min(4))].0)
         .option("Özellik al", "Z")
@@ -258,9 +340,36 @@ pub fn with_region_options(prompt: Prompt, m: &Memory, tie: bool) -> Prompt {
     prompt
 }
 
+/// Renk's value: the colour's name or #RRGGBB, else “çizimdeki gibi” (the ribbon's colour, or the layer's).
+fn own_colour_words(m: &Memory) -> String {
+    match m.hatch_spaced.colour {
+        None => "çizimdeki gibi".to_owned(),
+        Some(c) => {
+            let hex = format!("#{:06X}", c & 0xFF_FF_FF);
+            COLOURS
+                .iter()
+                .find(|(_, h)| *h == hex)
+                .map_or(hex, |(name, _)| (*name).to_owned())
+        }
+    }
+}
+
+/// The colour a hatch is written with: Renk's, else `drawn` (the ribbon's).
+pub fn own_colour(m: &Memory, drawn: Option<String>) -> Option<String> {
+    m.hatch_spaced
+        .colour
+        .map(|c| format!("#{:06X}", c & 0xFF_FF_FF))
+        .or(drawn)
+}
+
 /// What a stage that asks says.
 pub fn asking_prompt(label: &'static str, asking: Asking) -> Prompt {
     match asking {
+        Asking::Spacing => Prompt::new(label, "çizgilerin arasını çizimde metre olarak yazın"),
+        Asking::OwnColour => Prompt::new(
+            label,
+            "taramanın rengini yazın (#RRGGBB ya da renk adı); boş: çizimdeki gibi",
+        ),
         Asking::Scale => Prompt::new(
             label,
             "desenin kâğıttaki ölçeğini yazın (1: kitaplığın büyüklüğü)",
@@ -387,13 +496,20 @@ pub fn option(key: &str, tie: bool, asking: &mut Option<Asking>, cx: &mut Contex
     let solid = !own && kind == Kind::Solid;
     let lined = lined(cx.memory, &user);
     let m = &mut *cx.memory;
+    let spaced = m.hatch_spaced.on;
     match key {
-        // Desen: the library's next; a project pattern chosen goes back to the library's.
+        // Desen: the library's next; a project pattern chosen goes back to the library's; Kullanıcı tanımlı to the
+        // library's next.
         "D" if own => m.hatch_user = None,
-        "D" => m.hatch_choice = (m.hatch_choice + 1) % choices().len(),
-        "Ö" if !gradient && !solid => *asking = Some(Asking::Scale),
+        "D" => {
+            m.hatch_spaced.on = false;
+            m.hatch_choice = (m.hatch_choice + 1) % choices().len();
+        }
+        "R" if spaced => *asking = Some(Asking::Spacing),
+        "N" => *asking = Some(Asking::OwnColour),
+        "Ö" if !gradient && !solid && !spaced => *asking = Some(Asking::Scale),
         "Ç" if !solid => *asking = Some(Asking::Angle),
-        "E" if lined => {
+        "E" if lined && !spaced => {
             m.hatch_world = !m.hatch_world;
             if m.hatch_world {
                 m.hatch_annotative = false;
@@ -406,7 +522,7 @@ pub fn option(key: &str, tie: bool, asking: &mut Option<Asking>, cx: &mut Contex
                 *asking = Some(Asking::Origin);
             }
         }
-        "L" if lined && !m.hatch_world => m.hatch_annotative = !m.hatch_annotative,
+        "L" if lined && !m.hatch_world && !spaced => m.hatch_annotative = !m.hatch_annotative,
         "Z" => *asking = Some(Asking::Inherit),
         "M" => *asking = Some(Asking::Transparency),
         "O" => m.hatch_order = (m.hatch_order + 1) % 5,
@@ -435,6 +551,34 @@ pub fn answer(asking: &mut Option<Asking>, text: &str, cx: &mut Context<'_>) -> 
     };
     let t = trim_white(text);
     match what {
+        Asking::Spacing => match parse_number(t) {
+            Some(n) if n > 0.0 && n <= MOST_SPACING => {
+                cx.memory.hatch_spaced.spacing = n;
+                *asking = None;
+            }
+            _ => cx.say(
+                Level::Warn,
+                format!(
+                    "Aralık sıfırdan büyük, en çok {} m bir sayı olmalı; “{t}” yazıldı.",
+                    shortest(MOST_SPACING)
+                ),
+            ),
+        },
+        Asking::OwnColour => {
+            let f = t.to_lowercase();
+            if t.is_empty() || f == "çizimdeki gibi" || f == "katmana göre" {
+                cx.memory.hatch_spaced.colour = None;
+                *asking = None;
+            } else if let Some(c) = colour_of(t) {
+                cx.memory.hatch_spaced.colour = u32::from_str_radix(&c[1..], 16).ok();
+                *asking = None;
+            } else {
+                cx.say(
+                    Level::Warn,
+                    format!("Renk #RRGGBB biçiminde ya da bir renk adı olmalı (kırmızı, yeşil …); “{t}” yazıldı."),
+                );
+            }
+        }
         Asking::Scale => match parse_number(t) {
             Some(n) if n > 0.0 && n <= MOST_SCALE => {
                 cx.memory.hatch_scale = n;
@@ -497,6 +641,21 @@ pub fn answer(asking: &mut Option<Asking>, text: &str, cx: &mut Context<'_>) -> 
 
 /// A pattern's name typed while nothing is asked (“ansi31”, “dolu”): whether it was one.
 pub fn typed_choice(text: &str, cx: &mut Context<'_>) -> bool {
+    // Kullanıcı tanımlı, one way or both (docs/adr/9372): Çizgili or Çapraz with Aralık in the drawing.
+    let folded = trim_white(text).to_lowercase().replace(' ', "");
+    if folded == "kullanıcı"
+        || folded == "kullanıcıtanımlı"
+        || folded == "kullanıcıçift"
+        || folded == "kullanıcıtanımlıçift"
+    {
+        let double = folded.ends_with("çift");
+        cx.memory.hatch_spaced.on = true;
+        cx.memory.hatch_spaced.double = double;
+        cx.memory.hatch_choice = usize::from(double);
+        cx.memory.hatch_user = None;
+        return true;
+    }
+    cx.memory.hatch_spaced.on = false;
     // A project pattern of the name first, as the command finds it (docs/adr/0331 §1).
     let user = user_names(cx);
     if let Some(k) = user
@@ -506,7 +665,8 @@ pub fn typed_choice(text: &str, cx: &mut Context<'_>) -> bool {
         cx.memory.hatch_user = u16::try_from(k).ok();
         return true;
     }
-    match choice_named(text) {
+    // A name, else a part of one (“çelik”, docs/adr/9372).
+    match choice_named(text).or_else(|| choice_holding(text)) {
         Some(k) => {
             cx.memory.hatch_choice = k;
             cx.memory.hatch_user = None;
@@ -516,31 +676,98 @@ pub fn typed_choice(text: &str, cx: &mut Context<'_>) -> bool {
     }
 }
 
+/// A group's title in a menu: an entry without a value.
+fn header(title: &str) -> OptionChoice {
+    OptionChoice {
+        label: title.to_owned(),
+        typed: String::new(),
+        icon: None,
+        preview: None,
+        checked: false,
+        command: None,
+    }
+}
+
+/// Desen's menu (docs/adr/0186 §4, 9372): the choices by their groups (Genel with Kullanıcı tanımlı, ANSI, ISO,
+/// TS 5319, Degrade), the project's own under Proje, and Desenleri yönet….
+fn pattern_menu(m: &Memory, user: &[String], own: Option<&str>) -> Vec<OptionChoice> {
+    let s = m.hatch_spaced;
+    let mut out = Vec::new();
+    // The groups in this order, each choice in its own order (the menu chooses by name, not by place).
+    let all = choices();
+    for group in ["Genel", "ANSI", "ISO", "TS 5319", "Degrade"] {
+        let mut first = true;
+        for (k, c) in all.iter().enumerate().filter(|(_, c)| c.group == group) {
+            if first {
+                out.push(header(group));
+                first = false;
+            }
+            out.push(OptionChoice {
+                label: c.label.clone(),
+                typed: c.typed.clone(),
+                icon: Some(icon_name(&c.icon)),
+                preview: Some(icon_name(&c.preview)),
+                checked: own.is_none() && !s.on && k == m.hatch_choice,
+                command: None,
+            });
+        }
+        // Kullanıcı tanımlı closes Genel.
+        if group == "Genel" {
+            out.extend(user_defined(s, own));
+        }
+    }
+    // The project's own, after the library's (docs/adr/0331 §1).
+    if !user.is_empty() {
+        out.push(header("Proje"));
+    }
+    out.extend(user.iter().map(|name| OptionChoice {
+        label: format!("{name} (proje)"),
+        typed: name.clone(),
+        icon: Some("hatchPatterns"),
+        preview: None,
+        checked: own == Some(name.as_str()),
+        command: None,
+    }));
+    out.push(OptionChoice {
+        label: "Desenleri yönet…".to_owned(),
+        typed: String::new(),
+        icon: Some("hatchPatterns"),
+        preview: None,
+        checked: false,
+        command: Some("hatchPatterns.manage"),
+    });
+    out
+}
+
+/// Kullanıcı tanımlı's two entries.
+fn user_defined(s: Spaced, own: Option<&str>) -> [OptionChoice; 2] {
+    let entry = |label: &str, typed: &str, double: bool| OptionChoice {
+        label: format!("{label} (aralık çizimde)"),
+        typed: typed.to_owned(),
+        icon: Some(if double {
+            "hatchSwatchCross"
+        } else {
+            "hatchSwatchLines"
+        }),
+        preview: Some(if double {
+            "hatchPreviewCross"
+        } else {
+            "hatchPreviewLines"
+        }),
+        checked: own.is_none() && s.on && s.double == double,
+        command: None,
+    };
+    [
+        entry(USER, "kullanıcı", false),
+        entry(USER_DOUBLE, "kullanıcıçift", true),
+    ]
+}
+
 /// Desen's and İkinci renk's menus.
 pub fn choices_of(key: &str, m: &Memory, user: &[String]) -> Vec<OptionChoice> {
     let own = user_of(m, user);
     match key {
-        "D" => choices()
-            .into_iter()
-            .enumerate()
-            .map(|(k, c)| OptionChoice {
-                label: c.label,
-                typed: c.typed,
-                icon: Some(icon_name(&c.icon)),
-                preview: Some(icon_name(&c.preview)),
-                checked: own.is_none() && k == m.hatch_choice,
-                command: None,
-            })
-            // The project's own, after the library's (docs/adr/0331 §1).
-            .chain(user.iter().map(|name| OptionChoice {
-                label: format!("{name} (proje)"),
-                typed: name.clone(),
-                icon: Some("hatchPatterns"),
-                preview: None,
-                checked: own == Some(name.as_str()),
-                command: None,
-            }))
-            .collect(),
+        "D" => pattern_menu(m, user, own),
         "S" => [
             "Dünya başlangıcı",
             "Sol alt",
