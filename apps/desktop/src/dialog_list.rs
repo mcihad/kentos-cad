@@ -51,6 +51,7 @@ pub(crate) static ALL: &[&dyn DialogWindow] = &[
     &crate::scene3d_window::SCENE3D,
     &crate::attachments::ATTACHMENT,
     &crate::attachments::PHOTO_VIEWER,
+    &crate::photo_editor::PHOTO_EDITOR,
     &crate::services::connections::CONNECTIONS,
     &crate::services::window::SERVICE_ADD,
     &crate::services::feed_window::FEED,

@@ -170,6 +170,7 @@ impl App {
             doc_tabs: Default::default(),
             info_card: None,
             photo_viewer: None,
+            photo_editor: None,
             attachment_form: None,
             form_clipboard: None,
             propose_window: None,

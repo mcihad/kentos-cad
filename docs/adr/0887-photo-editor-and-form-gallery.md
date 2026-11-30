@@ -123,7 +123,37 @@ Tamsayı aritmetiğidir: her platformda aynı piksel.
 | Eklenti | var | `run`/`call` ile; eklenti SDK'sının türleri değişmedi (`sdk_pack` yeşil) |
 | Bulut fotoğrafı | yok (komutta) | bayt sunucudadır; masaüstü aynı crate'le düzenleyip bulut yoluyla gönderir (§6) |
 
-### 5–6. Masaüstü (sonraki bölümler bu ADR'ye bu dilimde eklenir)
+### 5. Masaüstü: görüntüleyiciden düzenleyici
+
+- **Açılış:** fotoğraf görüntüleyicisine "Düzenle" düğmesi eklendi. Nesnenin katmanı kilitliyse, fotoğraf okunamıyorsa ya
+  da bulutta saklanıyorsa kapalıdır. Düğme "Fotoğrafı düzenle" penceresini açar (`cad/photo_editor.rs`).
+- **Okuma:** fotoğraf arka planda, crate'le dik okunur. En çok 1 280 piksellik bir kopyası gösterilir; her düzenleme o
+  kopyada hemen yeniden çizilir. Düzenlemeler fotoğrafın kendi piksellerinde tutulur; kırpma kopyaya oranla çevrilir.
+- **Araçlar:** Sola döndür, Sağa döndür, Yatay çevir, Dikey çevir.
+- **Kırpma:** "Kırp…" ile kutu fotoğrafın üstünde sürüklenerek çizilir; dışarıda kalan kısım karartılır. "Kırp" uygular,
+  "Kırpmayı bırak" vazgeçer.
+- **Parlaklık ve kontrast:** kaydırıcıyla, -100..100.
+- **Düğmeler:** Geri al (son düzenleme; önce parlaklık ve kontrast), Sıfırla, Vazgeç, Kaydet.
+- **Kaydet:** `cad.photos.edit`'i çalıştırır; başka hesap yazmaz. Pencere kapanır, durum satırı yeni boyutu ve asıl
+  fotoğrafın değişmediğini söyler. Ret pencerede kalır, nedeni yazılır.
+- **Her yerde dik:** görüntüleyicinin çözücüsü (`photo_view::decode`) artık crate'le okur. Telefonla dik çekilmiş
+  fotoğraf her yerde dik görünür: Öznitelikler, Bilgi kartı, görüntüleyici, form.
+
+### 6. Formda galeri
+
+- Formun ek öğesinde fotoğraflar küçük resim olarak dizilir (112 × 84, `Fit::Cover`); altlarında adları ve "Kaldır"
+  vardır. Sığmayınca şerit yatay kayar. Bilgi kartındaki şeridin aynısıdır.
+- Küçük resme tıklayınca görüntüleyici açılır, oradan "Düzenle". Belgeler ve adresler şeridin altında eskisi gibi
+  satırdır.
+- Açık formun kaydının fotoğrafları çözülecekler listesindedir (`wanted_photos`).
+- Küçük resim kabuğun ek modülünden gelir (`attachments::thumbnail`): modüllerin pencereleri CAD katmanına bağlanmaz
+  (bağımlılık tabanı).
+
+### Modüller (masaüstü)
+
+| | Var mı | Gerekçe |
+|---|---|---|
+| CBS, Mimari, Harita, Yol | var | görüntüleyici ve ekler kabuğundur, her modülde aynı; formun galerisi formu olan her katmanda |
 
 ## Doğrulama
 
@@ -158,3 +188,20 @@ Tamsayı aritmetiğidir: her platformda aynı piksel.
   - piksel boyutu yeni;
   - küçük resim bağı 0;
   - "KentOS" üretici yazısı yerinde.
+- **Masaüstü:**
+  - `attachments_tests::a_photo_is_turned_cropped_brightened_and_kept_from_the_viewer`: görüntüleyiciden Düzenle;
+    döndürme kenarları değiştirir; çizilen kutuyla kırpma; parlaklık; Kaydet.
+    - Ek kitaplıktaki düzenlenmiş kopyayı gösterir: boyutu doğru, "Ekler" altında, adı aynı.
+    - Asıl fotoğraf kitaplıkta kalır.
+    - Geri alma "Fotoğrafı düzenle" adımını geri alır.
+  - Ek, form, Bilgi kartı, ayarlar, katalog, modül, şerit ve bağımlılık tabanı sınamaları: 266 yeşil.
+  - Resimler (iki genişlik, iki tema): `ekler-goruntuleyici` (Düzenle), `ekler-duzenle` (sağa dönmüş, aydınlatılmış),
+    `ekler-duzenle-kirp` (kutu, dışı karartılmış), `form-agac` (galeri).
+
+## Kalan
+
+- Bulutta saklanan fotoğrafın düzenlenmesi. Masaüstü baytları sunucudan alıp crate'le düzenler, yeni ek olarak gönderir,
+  kaydı ona bağlar. Bu dilimde görüntüleyicinin Düzenle'si bulut fotoğrafında kapalı.
+- Fotoğrafın üstüne çizim ve not (QField'in eskizi, Survey123'ün açıklaması).
+- Kaydet, komutu arayüzün iş parçacığında çalıştırır. 12 megapiksellik bir JPEG'in yazılması üretim derlemesinde
+  yaklaşık yarım saniye sürer; ölçülüp gerekirse arka plana alınacak.

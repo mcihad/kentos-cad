@@ -103,6 +103,28 @@ fn viewer(app: &mut App) {
     app.photos_now();
 }
 
+/// Fotoğrafı düzenle on 101/5's façade (docs/adr/0887 §5): turned a quarter right and made brighter.
+fn photo_edit(app: &mut App) {
+    use crate::photo_editor::Event as Ed;
+    opened(app);
+    let task = app.attachment_event(Event::EditPhoto(Slot(1), 0));
+    crate::files_testing::drive(app, task);
+    for e in [Ed::Turn(1), Ed::Brightness(15), Ed::Contrast(10)] {
+        let task = app.attachment_event(Event::PhotoEditor(e));
+        crate::files_testing::drive(app, task);
+    }
+}
+
+/// Kırp being drawn over the turned façade: what is cut away dimmed.
+fn photo_crop(app: &mut App) {
+    use crate::photo_editor::Event as Ed;
+    photo_edit(app);
+    for e in [Ed::Crop(true), Ed::CropBox([0.12, 0.18, 0.86, 0.78])] {
+        let task = app.attachment_event(Event::PhotoEditor(e));
+        crate::files_testing::drive(app, task);
+    }
+}
+
 /// Adres ekle on 101/8, an address and its note typed.
 fn link(app: &mut App) {
     opened(app);
@@ -154,6 +176,8 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("ekler-kart", card),
         ("ekler-kart-foto", photo_card),
         ("ekler-goruntuleyici", viewer),
+        ("ekler-duzenle", photo_edit),
+        ("ekler-duzenle-kirp", photo_crop),
         ("ekler-adres", link),
         ("ekler-bilgi-karti", layer_card),
         ("ekler-konumlu", photo_import),

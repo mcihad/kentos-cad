@@ -116,19 +116,53 @@ pub enum Source {
 
 /// A photo's bytes read and decoded; none when they cannot be.
 pub fn decode(source: &Source) -> Option<Arc<Picture>> {
+    let bytes = bytes_of(source)?;
+    Some(Arc::new(raster_picture(&upright(&bytes)?)))
+}
+
+/// A photo's bytes, by where they are; none past the largest picture kept.
+pub fn bytes_of(source: &Source) -> Option<Vec<u8>> {
     let bytes = match source {
         Source::Data(url) => {
             let (_, data) = url.split_once(";base64,")?;
             kentos_sheet::template::base64_decode(data)?
         }
-        Source::File(path) => std::fs::read(path)
-            .ok()
-            .filter(|b| b.len() <= crate::pictures::MOST_BYTES)?,
-        Source::Bytes(b) => {
-            Some(b.as_ref().clone()).filter(|b| b.len() <= crate::pictures::MOST_BYTES)?
-        }
+        Source::File(path) => std::fs::read(path).ok()?,
+        Source::Bytes(b) => b.as_ref().clone(),
     };
-    crate::pictures::decode(&bytes).map(|b| Arc::new(picture(&b)))
+    (bytes.len() <= crate::pictures::MOST_BYTES).then_some(bytes)
+}
+
+/// A PNG's or a JPEG's pixels as they are seen: a phone's photo turned by its EXIF orientation (docs/adr/0887 §5).
+pub fn upright(bytes: &[u8]) -> Option<kentos_image_edit::Raster> {
+    kentos_image_edit::decode(bytes).ok().map(|p| p.raster)
+}
+
+/// A raster as a drawn picture.
+pub fn raster_picture(r: &kentos_image_edit::Raster) -> Picture {
+    picture(&Bitmap {
+        width: r.width,
+        height: r.height,
+        rgba: r.rgba.clone(),
+    })
+}
+
+/// A raster made at most `longest` pixels on its longer side, halved as the mip levels are.
+pub fn shrunk(r: kentos_image_edit::Raster, longest: u32) -> kentos_image_edit::Raster {
+    let (mut w, mut h, mut rgba) = (r.width.max(1), r.height.max(1), r.rgba);
+    while w.max(h) > longest {
+        (w, h, rgba) = half(w, h, &rgba);
+    }
+    kentos_image_edit::Raster {
+        width: w,
+        height: h,
+        rgba,
+    }
+}
+
+/// Where a picture `pw` × `ph` is drawn in a box `bw` × `bh` when it is fitted whole: x, y, width, height.
+pub fn contained(bw: f32, bh: f32, pw: f32, ph: f32) -> [f32; 4] {
+    fitted(Fit::Contain, pw, ph, bw, bh).0
 }
 
 /// A photo's place in the store.

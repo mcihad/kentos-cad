@@ -3124,6 +3124,7 @@ dependencies = [
  "kentos-geopackage",
  "kentos-headless",
  "kentos-ifc",
+ "kentos-image-edit",
  "kentos-imza-core",
  "kentos-imza-domain",
  "kentos-imza-pkcs11",

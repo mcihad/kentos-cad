@@ -686,6 +686,8 @@ pub struct App {
     pub(crate) info_card: Option<(kentos_domain::Slot, kentos_interaction::Vec2)>,
     /// The photo viewer (attachments.rs).
     pub(crate) photo_viewer: Option<crate::attachments::Viewer>,
+    /// Fotoğrafı düzenle (photo_editor.rs).
+    pub(crate) photo_editor: Option<crate::photo_editor::Editor>,
     /// Adres ekle and Eki düzenle (attachments.rs).
     pub(crate) attachment_form: Option<crate::attachments::Form>,
     pub(crate) form_clipboard:

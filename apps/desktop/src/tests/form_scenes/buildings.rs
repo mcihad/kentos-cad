@@ -204,6 +204,8 @@ pub(super) fn tree_editing(app: &mut App) {
     trees(app);
     app.selection.set([Slot(1)]);
     run(app, "data.formEdit");
+    // Its photos' gallery (docs/adr/0887 §6), decoded as the window decodes them after a message.
+    app.photos_now();
 }
 
 /// The second tree: no photo yet, and a name being typed: the layer's names offered.

@@ -108,6 +108,16 @@ pub(crate) fn kind_icon(k: AttachmentKind) -> &'static str {
     }
 }
 
+/// A photo's thumbnail `width` × `height` filling its box (`Fit::Cover`), or an empty box while it is read: the shell's
+/// picture for the modules' windows (a form's gallery, docs/adr/0887 §6).
+pub(crate) fn thumbnail<'a>(
+    picture: Option<Arc<Picture>>,
+    width: f32,
+    height: f32,
+) -> Element<'a, Message> {
+    photo_view::photo(picture, width, height, Fit::Cover)
+}
+
 /// A photo attachment's key in the store.
 pub(crate) fn photo_key(a: &Attachment) -> Option<String> {
     if let Some(asset) = &a.asset {
@@ -167,6 +177,9 @@ pub enum Event {
     ViewerSaveNote,
     ViewerOutside,
     ViewerClose,
+    /// Düzenle in the viewer: the photo in the editor (photo_editor.rs, docs/adr/0887 §5).
+    EditPhoto(Slot, usize),
+    PhotoEditor(crate::photo_editor::Event),
 }
 
 pub(crate) fn msg(e: Event) -> Message {
@@ -341,7 +354,7 @@ impl App {
     }
 
     /// Where a photo's bytes are, by its key.
-    fn photo_source(&self, key: &str) -> Option<Source> {
+    pub(crate) fn photo_source(&self, key: &str) -> Option<Source> {
         if let Some(id) = key.strip_prefix("asset:") {
             let doc = self.document.as_ref()?;
             return doc
@@ -430,6 +443,15 @@ impl App {
                 .and_then(photo_key)
         {
             keys.push(key);
+        }
+        // The open form's record's photos, its gallery's (docs/adr/0887 §6).
+        if let Some(slot) = self
+            .gis
+            .form_entry
+            .as_ref()
+            .and_then(|e| e.record_slot(&doc.model))
+        {
+            keys.extend(keys_of(slot));
         }
         keys
     }
@@ -651,6 +673,8 @@ impl App {
                 }
             }
             Event::ViewerSaveNote => self.viewer_save_note(),
+            Event::EditPhoto(slot, index) => return self.open_photo_editor(slot, index),
+            Event::PhotoEditor(e) => return self.photo_editor_event(e),
             Event::ViewerOutside => self.viewer_outside(),
             Event::ViewerClose => {
                 self.photo_viewer = None;
@@ -1068,6 +1092,11 @@ impl App {
             .action(words::secondary(
                 "Sonraki",
                 many.then(|| msg(Event::ViewerStep(1))),
+            ))
+            .action(words::secondary(
+                "Düzenle",
+                (editable && !missing && shown.attachment.cloud_id().is_none())
+                    .then(|| msg(Event::EditPhoto(v.slot, v.index))),
             ))
             .action(words::secondary(
                 "Dışarıda aç",

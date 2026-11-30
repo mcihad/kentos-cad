@@ -2,6 +2,13 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Fotoğraf düzenleyici ve formda galeri (30 Kasım 2026; [ADR 0887](../adr/0887-photo-editor-and-form-gallery.md)).**
+  - Ayrı crate `kentos-image-edit`: dik okuma (EXIF yönü), döndürme, aynalama, kırpma, parlaklık ve kontrast. Kendi
+    JPEG kodlayıcısı, EXIF korunur. Komut `cad.photos.edit`: düzenlenen hâl kitaplığa girer, ek onu gösterir; asıl
+    fotoğraf değişmez.
+  - Görüntüleyicinin "Düzenle"si düzenleyiciyi açar; formun ek öğesinde fotoğraflar yatay kayan küçük resim
+    galerisidir.
+
 - **Kaydedilen satır ekranda kalır; Bilgi'nin kaydı Öznitelikler'de; proje kaldığı yerde açılır (30 Kasım 2026;
   [ADR 0886](../adr/0886-cbs-saved-rows-inspector-and-start-view.md)).**
   - Kayıt katmanı hemen yeniden okutur, okuma bitene kadar yazılan nesne çizilir (`DataView::hold`).

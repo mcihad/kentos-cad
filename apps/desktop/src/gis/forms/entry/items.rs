@@ -585,6 +585,57 @@ impl App {
                 .style(muted),
             );
         }
+        // The photos as a gallery (docs/adr/0887 §6): a strip of pictures scrolled sideways when they do not fit, each
+        // opened in the viewer (where Düzenle is) by a click; the documents and addresses as lines under it.
+        let (photos, shown): (Vec<_>, Vec<_>) = shown.into_iter().partition(|v| v.key.is_some());
+        if !photos.is_empty() {
+            let mut strip = Row::new().spacing(8);
+            for v in &photos {
+                let picture = self.photo_picture(v.key.as_deref());
+                strip = strip.push(
+                    iced::widget::column![
+                        button(crate::attachments::thumbnail(picture, 112.0, 84.0))
+                            .on_press(e.msg(Event::AttachOpen(v.index)))
+                            .padding(0)
+                            .style(style::button::ghost),
+                        row![
+                            container(
+                                label::caption(v.attachment.name.clone())
+                                    .wrapping(iced::widget::text::Wrapping::None)
+                            )
+                            .width(Fill)
+                            .clip(true),
+                            words::ghost(
+                                "Kaldır",
+                                can.then(|| e.msg(Event::AttachRemove(v.index)))
+                            ),
+                        ]
+                        .spacing(2)
+                        .align_y(Center),
+                    ]
+                    .spacing(2)
+                    .width(112),
+                );
+            }
+            col = col.push(
+                iced::widget::scrollable(strip).direction(
+                    iced::widget::scrollable::Direction::Horizontal(
+                        iced::widget::scrollable::Scrollbar::new()
+                            .width(4)
+                            .scroller_width(4),
+                    ),
+                ),
+            );
+            // What each is, as its bytes say (docs/adr/0442 §7), by its name.
+            for v in &photos {
+                if let Some(f) = e.facts.as_ref().and_then(|all| all.get(v.index)) {
+                    col = col.push(
+                        label::caption(format!("{}: {}", v.attachment.name, facts_line(f)))
+                            .style(muted),
+                    );
+                }
+            }
+        }
         for v in shown {
             col = col.push(
                 row![

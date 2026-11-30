@@ -464,3 +464,59 @@ fn a_moved_linked_file_is_said_missing_and_linked_again_where_it_is() {
     assert_eq!(undo(&mut app).as_deref(), Some("Ekler"));
     assert_eq!(attachments(&app, Slot(4))[0].file.as_deref(), Some("rapor.txt"));
 }
+
+/// Fotoğrafı düzenle (docs/adr/0887 §5): Düzenle in the viewer opens the photo upright; a turn, a crop drawn over it
+/// and a brighter look are shown at once and kept by Kaydet through `cad.photos.edit`: the attachment names the edited
+/// copy in the library, its name kept; one undo step takes it back; the photo it was stays in the library.
+#[test]
+fn a_photo_is_turned_cropped_brightened_and_kept_from_the_viewer() {
+    use crate::photo_editor::Event as Ed;
+    let mut app = scene();
+    let before = attachments(&app, Slot(1));
+    let at = before
+        .iter()
+        .position(|a| a.kind() == AttachmentKind::Photo)
+        .expect("a photo");
+    let old = before[at].asset.clone().expect("embedded");
+    let _ = app.attachment_event(Event::Open(Slot(1), at));
+    let task = app.attachment_event(Event::EditPhoto(Slot(1), at));
+    drive(&mut app, task);
+    assert!(app.photo_viewer.is_none(), "the viewer gives way to the editor");
+    let (loaded, (w, h), _) = app.photo_editor_now().expect("the editor");
+    assert!(loaded && w > 0 && h > 0, "the photo is read");
+    let edit = |app: &mut App, e: Ed| {
+        let task = app.attachment_event(Event::PhotoEditor(e));
+        drive(app, task);
+    };
+    edit(&mut app, Ed::Turn(1));
+    assert_eq!(app.photo_editor_now().unwrap().1, (h, w), "turned: its sides swap");
+    // Kırp: the left half of the turned photo, its full height.
+    edit(&mut app, Ed::Crop(true));
+    edit(&mut app, Ed::CropBox([0.0, 0.0, 0.5, 1.0]));
+    edit(&mut app, Ed::CropApply);
+    let half = (h as f32 * 0.5).round() as u32;
+    assert_eq!(app.photo_editor_now().unwrap().1, (half, w));
+    edit(&mut app, Ed::Brightness(20));
+    assert_eq!(app.photo_editor_now().unwrap().2, 3, "turn, crop and the brightness");
+    edit(&mut app, Ed::Save);
+    assert!(app.photo_editor.is_none(), "saved: the window closes");
+    let after = attachments(&app, Slot(1));
+    let new = after[at].asset.clone().expect("embedded");
+    assert_ne!(new, old, "the attachment names the edited copy");
+    assert_eq!(after[at].name, before[at].name);
+    let doc = app.document.as_ref().expect("open");
+    let item = |id: &str| {
+        doc.model
+            .styles()
+            .items
+            .iter()
+            .find(|it| it.get("id").and_then(|v| v.as_str()) == Some(id))
+            .cloned()
+    };
+    let kept = item(&new).expect("in the library");
+    assert_eq!((kept["width"].as_u64(), kept["height"].as_u64()), (Some(u64::from(half)), Some(u64::from(w))));
+    assert_eq!(kept["path"], serde_json::json!(["Ekler"]));
+    assert!(item(&old).is_some(), "the photo it was stays");
+    assert_eq!(undo(&mut app).as_deref(), Some("Fotoğrafı düzenle"));
+    assert_eq!(attachments(&app, Slot(1))[at].asset.as_deref(), Some(old.as_str()));
+}
