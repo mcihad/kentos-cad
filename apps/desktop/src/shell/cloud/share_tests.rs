@@ -58,7 +58,7 @@ fn holder(user: &str, name: &str, role: Option<ProjectRole>) -> ProjectAccessHol
 }
 
 /// The owner (the account), Mehmet with an editor's grant, Selin with a data entry's, Zeynep by the policy.
-pub(super) fn people_of(app: &App) -> ProjectAccessList {
+pub(crate) fn people_of(app: &App) -> ProjectAccessList {
     let me = me(app);
     let mut owner = holder(&me, "Ayşe Yılmaz", Some(ProjectRole::Owner));
     owner.via = Some(AccessSource::Owner);

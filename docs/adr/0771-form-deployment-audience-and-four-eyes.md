@@ -1,6 +1,6 @@
 # ADR 0771: Formların dağıtımı sunucuda: kitle ve dört göz
 
-Durum: Kabul edildi (30 Kasım 2026); sunucu dilimi. Masaüstündeki dağıtım penceresi ayrı dilim (Kalan).
+Durum: Kabul edildi (30 Kasım 2026); sunucu dilimi ve masaüstünün Paylaş › Formlar sekmesi (§4).
 Plan: plan/form.md FORM-ACL-04, FORM-DEC-04 (A), FORM-DEC-12, FORM-WORK-03
 İlgili: ADR 0411 (form izinleri), 0550 (çözücü), 0767 (adımın yargısı), 0769 (denetim satırındaki adımlar)
 
@@ -50,6 +50,17 @@ Sahibin kararları (30 Kasım 2026):
   `steps`'inden okunur (ADR 0769, `form_deployment::last_stepper`). Reddedilen kişiye nedeni söylenir.
 - Kaydı sunucuda hiçbir adım bu duruma getirmediyse (örneğin yeni kayıt) kısıt yoktur.
 
+### 4. Masaüstü: Paylaş › Formlar
+
+- Bulut projesinin Paylaş penceresinde üçüncü sekme **Formlar** (`shell/cloud/share_forms.rs`). Şu durumda görünür:
+  pencere açık projede açılmış, hesap formları yayımlayabiliyor ve çizimde yayımlanmış form var.
+- Sekme açılınca dağıtım okunur (`kentos_cloud::Cloud::form_deployment`). Gösterilenler:
+  - dört göz anahtarı;
+  - her yayımlanmış form için “Her Veri girişi kullanır”;
+  - kaldırılırsa projenin Veri girişi rolündeki kişileri, tek tek işaretlenir.
+- **Kaydet** dağıtımı bütün olarak `project.forms.deploy` ile gönderir. Sunucunun cevabı sekmede gösterilir,
+  pencerenin satırı “Formların dağıtımı kaydedildi.” der. Ret pencerenin satırında söylenir.
+
 ### Modüller ve kanallar
 
 | | Var mı | Gerekçe |
@@ -59,7 +70,7 @@ Sahibin kararları (30 Kasım 2026):
 | Python | var | SDK'nın sunucu komutu (`kentos.cad.project.forms`) |
 | MCP, ajan | yok | sunucu komutlarını göndermezler; yerel ya da başsız belgede çalışırlar |
 | Eklenti | yok | eklenti belgeye yazar; dağıtım belgenin değil sunucunun kaydı |
-| Masaüstü | sonraki dilim | Formlar penceresinde bulut projesinin dağıtım bölümü (Kalan) |
+| Masaüstü | var | Paylaş › Formlar (§4) |
 
 ## Sonuçlar
 
@@ -77,9 +88,13 @@ Sahibin kararları (30 Kasım 2026):
     ikinci düzenleyici onaylar; dört göz kapalıyken gönderen onaylar.
 - Sunucu takımı (184), `kentos-commands` (katalog yeniden üretildi), `kentos-contracts`, API (yol açıklaması yeniden
   yazıldı), Python'un katalog sınamaları yeşil.
+- Masaüstü (`share_forms_tests`):
+  - sekme okur, dört gözü ve formun kişisini işaretler, gönderir, cevabı gösterir;
+  - yayımlama yetkisi ya da yayımlanmış form yokken sekme yok.
+  Paylaş ve bulut sınamaları ile kesişen sınamalar (289) yeşil. Resimler, iki tema ve iki genişlik:
+  `.run/shots/bulut-paylas-formlar-{1440x900,1100x650}[-acik].png`; bakıldı.
 
 ## Kalan
 
-- Masaüstünün dağıtım bölümü: dört göz anahtarı ve form başına kişi seçimi (projenin kişileri arasından).
 - Adım başına rol (FORM-DEC-12'nin ince hâli).
 - Görev ataması (bölge, süre) ve görev listesi (FORM-WORK-14).

@@ -6,6 +6,7 @@
   [ADR 0771](../adr/0771-form-deployment-audience-and-four-eyes.md)).**
   - `project.forms.deploy` (`forms.publish`): formu kullanan Veri girişleri ve dört göz. Kitle dışındakine form geri
     çekilmiş sayılır; dört göz açıkken gönderilmiş kaydın kararını gönderen veremez (denetim satırındaki adımdan).
+    Masaüstünde Paylaş › Formlar.
 
 - **Saha fotoğrafı bulutta saklanır, kayıt ona başvurur (30 Kasım 2026, FORM-WORK-07;
   [ADR 0770](../adr/0770-field-photos-kept-by-the-cloud.md)).**

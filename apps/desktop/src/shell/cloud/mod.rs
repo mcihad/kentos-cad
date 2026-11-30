@@ -44,6 +44,7 @@
 //! | `plan.rs` | what the catalog shows and offers: rows, the selected project, questions, lines |
 //! | `history.rs` | the history's rules: who may name, remove, download and restore |
 //! | `share.rs` | “Projeyi paylaş”: the people, their roles, the invitations |
+//! | `share_forms.rs` | its Formlar tab: who of the Veri girişi uses each form, dört göz |
 //! | `share_view.rs` | the share window: its tabs, forms, lists, the new link, its questions |
 //! | `share_plan.rs` | what the share window says and offers (fixtures/cloud/v1/share.json) |
 //! | `local_time.rs` | the device's local time for the lists' dates |
@@ -92,11 +93,15 @@ pub mod revisions;
 #[cfg(test)]
 mod revisions_tests;
 pub mod share;
+// Paylaş › Formlar: the forms' deployment (docs/adr/0771).
+pub mod share_forms;
+#[cfg(test)]
+mod share_forms_tests;
 pub mod share_plan;
 #[cfg(test)]
 mod share_plan_tests;
 #[cfg(test)]
-mod share_tests;
+pub(crate) mod share_tests;
 pub(crate) mod share_view;
 mod upload;
 pub(crate) mod view;

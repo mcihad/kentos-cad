@@ -107,6 +107,7 @@ impl App {
         body = match s.tab {
             Tab::People => body.push(self.people_panel(s)),
             Tab::Invites => body.push(invites_panel(s)),
+            Tab::Forms => body.push(self.share_forms_panel(s)),
         };
         let mut dialog = Dialog::new(plan::TITLE)
             .scroll(body)
@@ -235,15 +236,15 @@ fn tabs(s: &Share) -> Element<'_, Message> {
         ]
         .width(Length::Shrink)
     };
-    column![
-        row![
-            tab(plan::TAB_PEOPLE, Tab::People),
-            tab(plan::TAB_INVITES, Tab::Invites)
-        ]
-        .spacing(2),
-        horizontal_divider(),
+    let mut tabs = row![
+        tab(plan::TAB_PEOPLE, Tab::People),
+        tab(plan::TAB_INVITES, Tab::Invites)
     ]
-    .into()
+    .spacing(2);
+    if s.deploying.is_some() {
+        tabs = tabs.push(tab(crate::cloud::share_forms::TAB, Tab::Forms));
+    }
+    column![tabs, horizontal_divider()].into()
 }
 
 /// Kişi ekle: the people found as the words are typed, or nobody and the

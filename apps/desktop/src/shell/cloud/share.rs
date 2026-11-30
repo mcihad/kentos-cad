@@ -63,6 +63,8 @@ pub struct Target {
 pub enum Tab {
     People,
     Invites,
+    /// The forms' deployment (docs/adr/0771): only on the open project, for whoever publishes forms.
+    Forms,
 }
 
 /// A list the server gives: on its way, shown, or why it could not be read.
@@ -145,6 +147,9 @@ pub struct Share {
     pub base: Option<String>,
     /// The search on its way; dropping it stops it.
     searching: Option<Handle>,
+    // ── Formlar (docs/adr/0771) ─────────────────────────────────────────
+    /// None: no Formlar tab.
+    pub deploying: Option<crate::cloud::share_forms::Deploying>,
 }
 
 impl Share {
@@ -178,6 +183,7 @@ impl Share {
             copied: false,
             base: None,
             searching: None,
+            deploying: None,
         }
     }
 
@@ -208,6 +214,8 @@ pub enum Event {
     /// Paylaş… on the catalog's selected project.
     Open,
     Tab(Tab),
+    /// Formlar's (docs/adr/0771).
+    Forms(crate::cloud::share_forms::FormsEvent),
     Access {
         id: u64,
         result: Result<ProjectAccessList, ApiFailure>,
@@ -323,17 +331,21 @@ impl App {
                 }
                 Task::none()
             }
+            Event::Forms(e) => self.share_forms_event(e),
             Event::Tab(tab) => {
                 let Some(s) = self.cloud.share.as_mut() else {
                     return Task::none();
                 };
                 s.tab = tab;
                 s.found = None;
+                if tab == Tab::Forms {
+                    return self.share_forms_load();
+                }
                 if !s.may_share {
                     return Task::none();
                 }
                 focus(match tab {
-                    Tab::People => FIND_FIELD,
+                    Tab::People | Tab::Forms => FIND_FIELD,
                     Tab::Invites => EMAIL_FIELD,
                 })
             }
@@ -578,7 +590,11 @@ impl App {
             return Task::none();
         };
         let id = self.cloud.next_id();
-        self.cloud.share = Some(Share::new(id, target, over_catalog));
+        let deploying = self.share_forms_state(&target.project_id);
+        self.cloud.share = Some(Share {
+            deploying,
+            ..Share::new(id, target, over_catalog)
+        });
         Task::batch([
             Task::perform(client.access(tenant, project), move |result| {
                 msg(Event::Access { id, result })
@@ -659,7 +675,7 @@ impl App {
         }
         // Ready for the first person, or the first address (the web's `load().then(…)`).
         let field = (s.may_share).then_some(match s.tab {
-            Tab::People => FIND_FIELD,
+            Tab::People | Tab::Forms => FIND_FIELD,
             Tab::Invites => EMAIL_FIELD,
         });
         Task::batch([
@@ -1032,7 +1048,7 @@ impl App {
 }
 
 /// A product command on the window's project, with its own idempotency key.
-fn command(
+pub(crate) fn command(
     s: &Share,
     name: &str,
     version: u32,

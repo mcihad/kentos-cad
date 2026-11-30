@@ -63,7 +63,7 @@ fn cloud(event: Event) -> Message {
     crate::cloud::msg(event)
 }
 
-pub(super) fn primary(caption: &'static str, on: Option<Message>) -> Element<'static, Message> {
+pub(crate) fn primary(caption: &'static str, on: Option<Message>) -> Element<'static, Message> {
     button(label::body(caption))
         .on_press_maybe(on)
         .padding(kentos_ui::theme::metrics::action())

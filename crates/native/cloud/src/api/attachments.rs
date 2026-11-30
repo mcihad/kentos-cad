@@ -1,13 +1,15 @@
 //! A cloud project's own attachments as the desktop works with them (docs/adr/9000 §15, docs/adr/0770): a file from
 //! this computer sent as an upload and kept as the project's attachment, and an attachment's bytes checked against
-//! their SHA-256. A record's photo from the field is such an attachment, named by the record (`cloud:<id>`).
+//! their SHA-256. A record's photo from the field is such an attachment, named by the record (`cloud:<id>`). Beside
+//! them the project's forms' deployment (docs/adr/0771), read for the share window.
 //!
 //! - `POST /v1/uploads`, `PUT /v1/uploads/{id}?offset=N` (in parts of at most [`PART`] bytes);
-//! - `POST …/projects/{project}/attachments`, `GET …/projects/{project}/attachments/{attachment}`.
+//! - `POST …/projects/{project}/attachments`, `GET …/projects/{project}/attachments/{attachment}`;
+//! - `GET …/projects/{project}/forms/deployment` (written by the command `project.forms.deploy`).
 
 use std::future::Future;
 
-use kentos_contracts::{AttachmentCreate, AttachmentView, UploadBegin, UploadView};
+use kentos_contracts::{AttachmentCreate, AttachmentView, FormDeployment, UploadBegin, UploadView};
 use reqwest::{Method, header};
 use uuid::Uuid;
 
@@ -72,5 +74,14 @@ impl Cloud {
             let url = inner.project_url(tenant, project, &format!("/attachments/{attachment}"))?;
             inner.download(url, None, true).await
         })
+    }
+
+    /// The project's forms' deployment (`GET …/forms/deployment`): who of the Veri girişi uses each form, and dört göz.
+    pub fn form_deployment(
+        &self,
+        tenant: Uuid,
+        project: Uuid,
+    ) -> impl Future<Output = Result<FormDeployment, ApiFailure>> + Send + 'static {
+        self.get(self.inner.project_url(tenant, project, "/forms/deployment"))
     }
 }
