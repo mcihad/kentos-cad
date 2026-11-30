@@ -3,6 +3,16 @@
 /// The listed codes no shared case reaches, and why.
 pub(super) const UNREACHED: &[(&str, &str, &str)] = &[
     (
+        "cad.layers.session",
+        "write_uncertain",
+        "Bir COMMIT'in yanıtının kaybolması ortak durumda kurulamaz; kayıp yanıtlı sınama kaynağı (kentos_data::lossy) onu yapar: uygulamanın write_receipts.rs'i ve masaüstünün data_receipts_tests.rs'i (ADR 9126).",
+    ),
+    (
+        "cad.layers.session",
+        "write_found",
+        "Önceki yazımın işlem kaydında bulunması yanıtı kaybolmuş bir COMMIT ister; kayıp yanıtlı sınama kaynağıyla write_receipts.rs'te sınanır (ADR 9126).",
+    ),
+    (
         "cad.survey.baselines",
         "network_too_large",
         "Zarfı 30 milyon girdiyi aşan ağ (180 × 180 istasyonluk ızgara 35 milyon) bir ortak durumda taşınmaz; sınır geometry-core'un gnss::adjust'ında MAX_ENVELOPE ile denetlenir, gnss::tests::large_grids ölçer (ADR 4560).",

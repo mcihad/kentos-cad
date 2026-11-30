@@ -254,11 +254,9 @@ impl App {
         let mut waiting = counted(doc);
         for w in &mut waiting {
             w.failed = self.gis.data_edits.failed_of(&w.layer).map(str::to_owned);
-            w.uncertain = self
-                .gis
-                .data_edits
-                .uncertain
-                .get(&w.layer)
+            w.uncertain = doc
+                .model
+                .uncertain_write(&w.layer)
                 .map(|u| u.receipt.is_some());
         }
         waiting

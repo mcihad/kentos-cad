@@ -98,10 +98,9 @@ fn a_lost_answer_is_asked_by_its_receipt_and_the_row_is_not_written_twice() {
     kaynaga_yaz(&mut app);
     assert_eq!(rows(&path), 4, "the commit was made");
     assert!(
-        app.gis
-            .data_edits
-            .uncertain
-            .get(&layer)
+        app.document
+            .as_ref()
+            .and_then(|d| d.model.uncertain_write(&layer))
             .is_some_and(|u| u.receipt.is_some())
     );
     assert_eq!(
@@ -118,7 +117,11 @@ fn a_lost_answer_is_asked_by_its_receipt_and_the_row_is_not_written_twice() {
     kaynaga_yaz(&mut app);
     assert_eq!(rows(&path), 4, "one row");
     assert!(app.data_pending_words(0).is_none(), "nothing waits");
-    assert!(app.gis.data_edits.uncertain.is_empty());
+    assert!(
+        app.document
+            .as_ref()
+            .is_none_or(|d| d.model.uncertain_writes().is_empty())
+    );
     assert!(
         said(&app)
             .iter()
@@ -158,7 +161,10 @@ fn the_question_survives_the_program_closing_and_the_project_opened_again() {
     let doc = crate::document::Document::read(&file).expect("the file reads");
     let _ = again.update(Message::Opened(Some(Ok(Box::new(doc)))));
     assert!(
-        !again.gis.data_edits.uncertain.is_empty(),
+        again
+            .document
+            .as_ref()
+            .is_some_and(|d| !d.model.uncertain_writes().is_empty()),
         "{:#?}",
         said(&again)
     );
@@ -175,10 +181,9 @@ fn without_receipts_nothing_is_sent_again_until_yeniden_gonder() {
     kaynaga_yaz(&mut app);
     assert_eq!(rows(&path), 4);
     assert!(
-        app.gis
-            .data_edits
-            .uncertain
-            .get(&layer)
+        app.document
+            .as_ref()
+            .and_then(|d| d.model.uncertain_write(&layer))
             .is_some_and(|u| u.receipt.is_none())
     );
     // Kaynağa yaz does not send it again by itself.
@@ -307,10 +312,9 @@ fn on_postgresql_a_commit_cut_at_the_server_is_asked_by_its_receipt() {
     kaynaga_yaz(&mut app);
     assert_eq!(rows(), 4, "the commit was made");
     assert!(
-        app.gis
-            .data_edits
-            .uncertain
-            .get(&layer)
+        app.document
+            .as_ref()
+            .and_then(|d| d.model.uncertain_write(&layer))
             .is_some_and(|u| u.receipt.is_some()),
         "{:#?}",
         said(&app)
@@ -330,7 +334,9 @@ fn on_postgresql_a_commit_cut_at_the_server_is_asked_by_its_receipt() {
     let doc = crate::document::Document::read(&file).expect("the file reads");
     let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
     assert!(
-        !app.gis.data_edits.uncertain.is_empty(),
+        app.document
+            .as_ref()
+            .is_some_and(|d| !d.model.uncertain_writes().is_empty()),
         "the question comes back: {:#?}",
         said(&app)
     );

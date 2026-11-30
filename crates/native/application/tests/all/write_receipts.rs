@@ -1,7 +1,9 @@
 //! Write receipts (docs/adr/9126): a write's receipt goes in with its rows in one transaction, so a commit whose answer
 //! was lost is asked afterwards. Through the lossy test source over a GeoPackage: the commit made and its answer lost,
 //! the row is there once and the receipt gives its key; the connection ended before the commit, nothing and no
-//! receipt; a source whose receipts were never set up gets none and the failure says it cannot be asked.
+//! receipt; a source whose receipts were never set up gets none and the failure says it cannot be asked. The channels'
+//! save (`cad.layers.session`, Python and MCP) keeps such a write and asks by its receipt on the next save, as the
+//! desktop's Kaynağa yaz does.
 
 use kentos_commands::{
     CommandResult, LayerDataOperation, LayersData, LayersSession, SessionAction, Workspace,
@@ -222,4 +224,119 @@ fn a_source_without_receipts_gives_no_id_to_ask_by() {
         )
         .expect("the catalog");
     assert_eq!(made, 0, "no table made in the owner's file without asking");
+}
+
+/// `cad.layers.session`'s save of `layer`, as Python and MCP call it.
+fn save(
+    doc: &mut Document,
+    layer: &str,
+    force: bool,
+) -> CommandResult<kentos_commands::LayersSessionDone> {
+    kentos_native_application::layers_session::execute(
+        &mut ExecutionContext::new(doc),
+        LayersSession {
+            action: SessionAction::Save,
+            layers: Some(vec![layer.to_owned()]),
+            keys: None,
+            force: force.then_some(true),
+            choices: None,
+        },
+    )
+}
+
+/// The refusal's code and whether it says to try again.
+fn refused<T: std::fmt::Debug>(answer: CommandResult<T>) -> (String, bool) {
+    match answer {
+        CommandResult::Failed { error } => (error.code, error.retryable),
+        other => panic!("not refused: {other:?}"),
+    }
+}
+
+#[test]
+fn a_save_whose_answer_was_lost_is_asked_by_its_receipt_on_the_next() {
+    kentos_data_gpkg::register();
+    lossy::register();
+    let path = points("kanal");
+    let (mut doc, layer) = project_with_a_new_point(&path);
+    let data = data_write::writes_of(&doc, &layer)
+        .expect("being edited")
+        .data;
+    data_write::set_up_receipts(&data).expect("set up");
+    lossy::lose(&path.display().to_string(), Loss::AfterCommit);
+    assert_eq!(
+        refused(save(&mut doc, &layer, false)),
+        ("write_uncertain".to_owned(), true),
+        "kept with its receipt: the next save asks"
+    );
+    assert_eq!(count(&path), 3, "the commit was made");
+    assert!(
+        doc.uncertain_write(&layer)
+            .is_some_and(|u| u.receipt.is_some())
+    );
+    assert!(doc.data_modified(&layer), "its changes wait");
+    // Saved again: the receipt found, the row taken out of the drawing, nothing written a second time.
+    match save(&mut doc, &layer, false) {
+        CommandResult::Completed { warnings, .. } => {
+            assert!(
+                warnings.iter().any(|w| w.code == "write_found"),
+                "{warnings:?}"
+            );
+        }
+        other => panic!("not settled: {other:?}"),
+    }
+    assert_eq!(count(&path), 3, "one row");
+    assert!(doc.uncertain_write(&layer).is_none());
+    assert!(!doc.data_modified(&layer), "nothing waits");
+}
+
+#[test]
+fn a_save_that_never_reached_the_source_is_written_on_the_next() {
+    kentos_data_gpkg::register();
+    lossy::register();
+    let path = points("kanal-ulasmadi");
+    let (mut doc, layer) = project_with_a_new_point(&path);
+    let data = data_write::writes_of(&doc, &layer)
+        .expect("being edited")
+        .data;
+    data_write::set_up_receipts(&data).expect("set up");
+    lossy::lose(&path.display().to_string(), Loss::BeforeCommit);
+    assert_eq!(refused(save(&mut doc, &layer, false)).0, "write_uncertain");
+    assert_eq!(count(&path), 2, "nothing written");
+    match save(&mut doc, &layer, false) {
+        CommandResult::Completed { warnings, output } => {
+            assert!(
+                warnings.iter().all(|w| w.code != "write_found"),
+                "{warnings:?}"
+            );
+            assert_eq!(output.layers[0].added, 1, "{output:?}");
+        }
+        other => panic!("not written: {other:?}"),
+    }
+    assert_eq!(count(&path), 3, "written once now");
+    assert!(doc.uncertain_write(&layer).is_none());
+}
+
+#[test]
+fn without_receipts_a_lost_save_is_not_sent_again_until_force() {
+    kentos_data_gpkg::register();
+    lossy::register();
+    let path = points("kanal-kayitsiz");
+    let (mut doc, layer) = project_with_a_new_point(&path);
+    lossy::lose(&path.display().to_string(), Loss::AfterCommit);
+    assert_eq!(
+        refused(save(&mut doc, &layer, false)),
+        ("write_uncertain".to_owned(), false),
+        "no receipt to ask by: not to be tried again as it is"
+    );
+    assert_eq!(count(&path), 3);
+    // Not sent again by itself: the source may hold the row already.
+    assert_eq!(refused(save(&mut doc, &layer, false)).0, "write_uncertain");
+    assert_eq!(count(&path), 3, "not written twice");
+    // `force`: the owner looked at the source and sends it again (here it had committed: a second row).
+    assert!(matches!(
+        save(&mut doc, &layer, true),
+        CommandResult::Completed { .. }
+    ));
+    assert_eq!(count(&path), 4);
+    assert!(doc.uncertain_write(&layer).is_none());
 }

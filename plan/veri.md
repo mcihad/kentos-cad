@@ -308,7 +308,7 @@ numaraları raporunkidir.
   - Salt okunur form nedenini söyler (rol, arşiv, katman kilidi). Kaydet, iş akışı adımı, çoklu kayıt, alt kayıtlar
     aynı karardan geçer.
   - Bulutta kabul VY-93'te ([ADR 9194](../docs/adr/9194-form-roles-accepted-in-the-cloud.md)): gerçek sunucu, üç hesap.
-- [~] **VY-25 — Yazımın işlem kaydı; yanıtı kaybolan COMMIT sorulur (rapor 30, P0).**
+- [x] **VY-25 — Yazımın işlem kaydı; yanıtı kaybolan COMMIT sorulur (rapor 30, P0).**
   ([ADR 9126](../docs/adr/9126-write-receipts-and-uncertain-commits.md); terim [ADR 9175](../docs/adr/9175-transaction-record-wording.md))
   - `DataError::Uncertain`: PostGIS'te sunucudan gelmeyen COMMIT hatası; uygulamada `WriteFailure::Uncertain`, asla ret
     değil.
@@ -318,7 +318,10 @@ numaraları raporunkidir.
     kaydına sorar, bulunursa yazılanı çizimden çıkarır, bulunmazsa yazar. İşlem kaydı tutmayan kaynakta kendiliğinden
     göndermez, Yeniden gönder…
   - Kayıp yanıtlı sınama kaynağı (`kentos_data::lossy`) ile çekirdek ve masaüstü sınamaları.
-  - Kalan: Python ve MCP'de işlem kaydı. Gerçek PostgreSQL'deki kesintiler VY-81'de sınandı.
+  - 30 Kasım 2026 ([ADR 9126](../docs/adr/9126-write-receipts-and-uncertain-commits.md) §5): Python ve MCP'nin
+    `cad.layers.session` kaydı da işlem kaydıyla yazar, sonucu bilinmeyen yazımı çizimde tutar (`write_uncertain`) ve
+    bir sonraki kayıtta önce sorar (`write_found`); masaüstü aynı kaydı kullanır. Gerçek PostgreSQL'deki kesintiler
+    VY-81'de sınandı.
 - [x] **VY-26 — CBS projesi binanın komutlarını sunmaz (rapor 12'nin sızıntısı, P1).**
   ([ADR 9127](../docs/adr/9127-cbs-project-offers-no-building-commands.md))
   - kentos-cad'de CBS projesi açıkken yalnız Mimari'nin şeridindeki komut aramada çıkmaz, çalıştırılınca nedeniyle

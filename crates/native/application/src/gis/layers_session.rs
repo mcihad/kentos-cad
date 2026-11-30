@@ -3,6 +3,12 @@
 //! closing and taking are not undo steps; `delete` is one, journalled as a command's step; `save` writes each layer's
 //! changes in one transaction of its source, and a row written is not unwritten from here. `conflicts` says the clashes
 //! a save would meet, field by field; `save` with `choices` settles them as chosen and writes (docs/adr/9193).
+//!
+//! A save's write carries a receipt where the source keeps them (docs/adr/9126): a commit whose answer is lost is kept
+//! by the drawing with its receipt (`write_uncertain`), and the next save of those layers asks the source by it first,
+//! as the desktop's Kaynağa yaz does: committed, what it wrote is taken out of the drawing and said (`write_found`),
+//! nothing goes twice; not committed, the changes go now. One the source keeps no receipt of is not sent again until
+//! `force` says the owner looked at the source.
 
 use kentos_commands::{
     ClashChoice, ClashDeleted, ClashSide, CommandResult, CommandWarning, FieldConflict,
@@ -309,13 +315,31 @@ fn save(
     let choices = input.choices.as_deref();
     let settings = cx.doc.settings().clone();
     let grouping = settings.edit_grouping();
-    let groups = data_write::groups_of(cx.doc, layers, grouping);
     let mut out: Vec<SessionLayer> = Vec::with_capacity(layers.len());
     let mut failures: Vec<(String, WriteFailure)> = Vec::new();
     let mut settled: Vec<RowConflict> = Vec::new();
+    // Earlier writes of these layers whose answer was lost, asked first: nothing is written twice (docs/adr/9126).
+    let mut found: Vec<CommandWarning> = Vec::new();
+    let held = settle_uncertain(cx.doc, layers, force, &mut failures, &mut found);
+    for (id, why) in &held {
+        let mut s = state(cx.doc, id);
+        s.failed = Some(why.clone());
+        out.push(s);
+    }
+    let writable: Vec<String> = layers
+        .iter()
+        .filter(|l| !held.iter().any(|(h, _)| h == *l))
+        .cloned()
+        .collect();
+    let groups = data_write::groups_of(cx.doc, &writable, grouping);
     for group in groups {
         let mut group = group;
-        let mut result = data_write::write_group(&group, &settings, force);
+        let mut result = data_write::write_group_receipted(
+            &group,
+            &settings,
+            force,
+            Some(&data_write::new_receipt()),
+        );
         // The clashes met, settled as chosen (docs/adr/9193); the group's writes made again from the settled drawing
         // and written, the table checked once more.
         if let (Err(WriteFailure::Conflict(m, _, rows)), Some(choices)) = (&result, choices) {
@@ -360,7 +384,12 @@ fn save(
             result = if group.is_empty() {
                 Ok(Vec::new())
             } else {
-                data_write::write_group(&group, &settings, false)
+                data_write::write_group_receipted(
+                    &group,
+                    &settings,
+                    false,
+                    Some(&data_write::new_receipt()),
+                )
             };
         }
         match result {
@@ -388,6 +417,14 @@ fn save(
                 }
             }
             Err(failure) => {
+                // Its answer lost: kept with its receipt, for the next save to ask (docs/adr/9126).
+                if let WriteFailure::Uncertain(m, receipt) = &failure {
+                    cx.doc.keep_uncertain(data_write::uncertain_of(
+                        &group,
+                        m.clone(),
+                        receipt.clone(),
+                    ));
+                }
                 for w in &group {
                     let mut s = state(cx.doc, &w.layer);
                     s.failed = Some(failure.message().to_owned());
@@ -426,13 +463,20 @@ fn save(
             WriteFailure::Unreachable(m) => {
                 Stop::failed(error(codes::SOURCE_UNREACHABLE, m, Some(path))).into()
             }
-            // The commit's answer lost (docs/adr/9126): not retried by itself, the source may hold the rows already.
-            WriteFailure::Uncertain(m, _) => {
-                let words = format!(
-                    "{m} Değişiklikler katmanda duruyor; yeniden kaydetmeden önce kaynakta satırların yazılıp yazılmadığını \
-                     denetleyin: yeniden yazmak yeni satırları ikinci kez ekleyebilir."
-                );
-                Stop::failed(error(codes::SOURCE_UNREACHABLE, words, Some(path))).into()
+            // The commit's answer lost (docs/adr/9126): kept, asked by its receipt on the next save; without one, not
+            // sent again by itself.
+            WriteFailure::Uncertain(m, receipt) => {
+                let next = if receipt.is_some() {
+                    "Değişiklikler katmanda duruyor; bir sonraki kayıt önce kaynaktaki işlem kaydına bu yazımı sorar, \
+                     yazılmışsa ikinci kez yazmaz."
+                } else {
+                    "Değişiklikler katmanda duruyor. Bu kaynak işlem kaydı tutmadığı için kayıt kendiliğinden yeniden \
+                     gönderilmez: kaynakta satırları denetleyin; yazılmadıysa force: true ile yeniden gönderin, \
+                     yazıldıysa action: rollback ile bırakın."
+                };
+                let mut e = error(codes::WRITE_UNCERTAIN, format!("{m} {next}"), Some(path));
+                e.retryable = receipt.is_some();
+                Stop::failed(e).into()
             }
             WriteFailure::Refused(m, uid) => {
                 let mut e = error(codes::DATA_SAVE_FAILED, m, Some(path));
@@ -441,17 +485,109 @@ fn save(
             }
         };
     }
-    let warnings = failures
-        .into_iter()
-        .map(|(id, failure)| CommandWarning {
-            code: codes::DATA_SAVE_FAILED.into(),
-            message: failure.message().to_owned(),
-            path: Some(format!("layers[{}]", order(&id))),
-        })
-        .collect();
+    let mut warnings: Vec<CommandWarning> = found;
+    warnings.extend(failures.into_iter().map(|(id, failure)| CommandWarning {
+        code: codes::DATA_SAVE_FAILED.into(),
+        message: failure.message().to_owned(),
+        path: Some(format!("layers[{}]", order(&id))),
+    }));
     let mut output = done(doc, out, Vec::new());
     output.conflicts = settled;
     CommandResult::Completed { output, warnings }
+}
+
+/// The earlier writes of `layers` whose commit's answer was lost (docs/adr/9126), settled before anything is written:
+/// each asked by its receipt. One that committed is taken out of the drawing (its rows are in the table) and said in
+/// `found`; one that did not is forgotten and its changes go now. One without a receipt holds its layers back unless
+/// `force` says the owner looked at the source; one the source could not be asked about holds them too, its reason in
+/// `failures`. The layers held back, each with why.
+fn settle_uncertain(
+    doc: &mut Document,
+    layers: &[String],
+    force: bool,
+    failures: &mut Vec<(String, WriteFailure)>,
+    found: &mut Vec<CommandWarning>,
+) -> Vec<(String, String)> {
+    let mut writes: Vec<kentos_commands::UncertainWrite> = Vec::new();
+    for l in layers {
+        if let Some(u) = doc.uncertain_write(l)
+            && !writes.contains(u)
+        {
+            writes.push(u.clone());
+        }
+    }
+    let at = |l: &str| layers.iter().position(|x| x == l).unwrap_or(0);
+    let mut held: Vec<(String, String)> = Vec::new();
+    let mut hold =
+        |mine: Vec<String>, failure: WriteFailure, failures: &mut Vec<(String, WriteFailure)>| {
+            let why = failure.message().to_owned();
+            held.extend(mine.iter().map(|l| (l.clone(), why.clone())));
+            if let Some(first) = mine.into_iter().next() {
+                failures.push((first, failure));
+            }
+        };
+    for u in writes {
+        let ids = u.layers();
+        let mine: Vec<String> = ids.iter().filter(|l| layers.contains(l)).cloned().collect();
+        let first = mine.first().cloned().unwrap_or_default();
+        let data = doc.layers().get(&first).and_then(|n| n.data.clone());
+        let asked = match (&u.receipt, data) {
+            (None, _) if force => {
+                doc.forget_uncertain(&ids);
+                continue;
+            }
+            (None, _) => {
+                hold(
+                    mine,
+                    WriteFailure::Uncertain(u.words.clone(), None),
+                    failures,
+                );
+                continue;
+            }
+            (Some(_), None) => {
+                doc.forget_uncertain(&ids);
+                continue;
+            }
+            (Some(receipt), Some(data)) => data_write::receipt_keys(&data, receipt),
+        };
+        match asked {
+            Ok(Some(keys)) => {
+                let mut said = Vec::new();
+                for (layer, written) in kentos_domain::uncertain_written(&u, &keys) {
+                    let n = written.added.len() + written.changed.len() + written.deleted.len();
+                    let name = doc
+                        .layers()
+                        .get(&layer)
+                        .map_or_else(|| layer.clone(), |n| n.name.clone());
+                    match doc.data_saved(&layer, written) {
+                        Ok(()) => said.push(format!("“{name}”: {n} satır")),
+                        Err(why) => failures.push((layer, WriteFailure::Refused(why, None))),
+                    }
+                }
+                doc.forget_uncertain(&ids);
+                found.push(CommandWarning {
+                    code: codes::WRITE_FOUND.into(),
+                    message: format!(
+                        "Önceki yazım kaynağa ulaşmıştı (işlem kaydında bulundu): {}. İkinci kez yazılmadı.",
+                        said.join("; ")
+                    ),
+                    path: Some(format!("layers[{}]", at(&first))),
+                });
+            }
+            Ok(None) => doc.forget_uncertain(&ids),
+            Err(why) => {
+                hold(
+                    mine,
+                    WriteFailure::Unreachable(format!(
+                        "Önceki yazımın sonucu kaynağa sorulamadı: {why} Değişiklikler duruyor; bağlantı dönünce kayıt \
+                         yeniden sorar."
+                    )),
+                    failures,
+                );
+            }
+        }
+    }
+    held
 }
 
 /// The undo step a save's settled clashes make (docs/adr/9148 §4).

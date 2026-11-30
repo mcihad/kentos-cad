@@ -107,6 +107,8 @@ pub mod crs;
 pub mod data_layer;
 #[path = "gis/data_text.rs"]
 pub mod data_text;
+#[path = "gis/data_uncertain.rs"]
+pub mod data_uncertain;
 #[path = "gis/dataset.rs"]
 pub mod dataset;
 #[path = "arch/deliveries.rs"]
@@ -417,6 +419,7 @@ pub use covering::*;
 pub use crs::*;
 pub use data_layer::*;
 pub use data_text::*;
+pub use data_uncertain::*;
 pub use dataset::*;
 pub use deliveries::*;
 pub use dimension_set::*;

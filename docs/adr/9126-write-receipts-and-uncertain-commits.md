@@ -97,5 +97,42 @@
   **Yapıldı (23 Kasım 2026):** gerçek PostgreSQL'de sınandı, [ADR 9182](9182-postgresql-remainders-on-a-real-server.md).
 - Python ve MCP'nin `cad.layers.session` kaydı makbuz vermez: belirsiz kaydı ayrı sözlerle reddeder, yeniden denemeyi
   çağırana bırakır.
+  **Yapıldı (30 Kasım 2026):** §5.
 - Alan bazında çakışma kararı (rapor 26), silinmiş satırla sağlam satır (rapor 32), çevrimdışı bekleyenler (rapor 31)
-  ayrı adımlardır. Web (TODOS.md §0.2).
+  ayrı adımlardır.
+
+## §5 Python ve MCP'nin kaydı da işlem kaydıyla yazar ve önce sorar (30 Kasım 2026)
+
+**Bulgu.** Masaüstünün Kaynağa yaz'ı işlem kaydıyla yazıyor, sonucu bilinmeyen yazımı kendi belleğinde tutuyor, bir
+sonraki yazımda önce işlem kaydına soruyordu. Python ve MCP'nin yolu olan `cad.layers.session`'ın `save`'i ise işlem
+kaydı olmadan yazıyordu. Yanıtı kaybolan kaydı `source_unreachable` ile reddediyor, yeniden denemeyi çağırana
+bırakıyordu. Betik ya da ajan yeniden kaydedince yeni satırlar ikinci kez eklenebiliyordu. Masaüstünün Python konsolu
+aynı çizimde masaüstünün beklettiği yazımı da görmüyordu.
+
+**Karar.**
+
+- Sonucu bilinmeyen yazımın kaydı ortaktır (`kentos_contracts::UncertainWrite`: her katmanın gönderdikleri ve işlem
+  kaydının kimliği). Çizim onu, düzenleme oturumları gibi tutar: geri alma adımı değildir, dosyaya yazılmaz
+  (`Document::keep_uncertain`, `uncertain_write`, `forget_uncertain`). Katmanın değişikliklerini bırakmak ya da
+  oturumunu bitirmek onu da unutur. Masaüstü kendi haritasını bıraktı; günlüğü aynı kaydı yazıp okur, biçimi aynı.
+- `save` her yazımı işlem kaydıyla yapar (kaynak tutuyorsa; `data_write::new_receipt`). Yanıt kaybolunca yazım çizimde
+  kalır ve kayıt `write_uncertain` ile reddedilir. Kaynak işlem kaydı tutuyorsa `retryable` doğrudur: yeniden kaydetmek
+  güvenlidir.
+- Bir sonraki `save` önce bekleyen yazımı işlem kaydına sorar (masaüstünün kuralı, aynı işlevlerle). Yazılmışsa
+  yazdıkları çizimden çıkarılır, ikinci kez yazılmaz ve `write_found` uyarısıyla söylenir. Yazılmamışsa değişiklikler
+  şimdi yazılır. Kaynağa sorulamazsa katmanlar bekler.
+- İşlem kaydı tutmayan kaynakta yazım kendiliğinden yeniden gönderilmez. Masaüstünün Yeniden gönder'inin karşılığı
+  `force: true`'dur: sahip kaynağa bakmış ve yeniden göndermeyi seçmiştir.
+
+**Sınama.** Kayıp yanıtlı sınama kaynağıyla (`kentos_data::lossy`) uygulamada üç yeni durum (`write_receipts.rs`):
+- yanıt COMMIT'ten sonra kaybolur, ikinci kayıt bulur ve yazmaz;
+- COMMIT'e ulaşmaz, ikinci kayıt bir kez yazar;
+- işlem kaydı yoksa `force` olmadan yeniden göndermez.
+
+Üçü eski kodda kırmızıydı. Masaüstünün işlem kaydı sınamaları (7) ortak kayıtla geçiyor. Uygulama (714), MCP (318),
+başsız konak, Python (890) ve masaüstünün veri süzgeçleri yeşil. İki yeni kod ortak durumda kurulamaz (COMMIT'in
+yanıtının kaybolması), gerekçeleri `capabilities/unreached.rs`'te.
+
+| İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |
+|---|---|---|---|---|---|---|---|---|
+| Sonucu bilinmeyen yazım işlem kaydına sorulur | yok: veri katmanı türü yok | var: veri katmanının oturumu | var: aynı | var: Kaynağa yaz | var: `cad.layers.session` (`save`) | var: `kentos.cad.layers.session` | var: `run`, `document.write` izniyle | var: aynı komut (`destructiveHint`) |

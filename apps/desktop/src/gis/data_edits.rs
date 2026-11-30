@@ -10,11 +10,10 @@
 use std::collections::{BTreeMap, HashSet};
 
 use iced::{Element, Task};
-use kentos_commands::{CommandResult, Entity, LayersSession, LayersSessionDone, SessionAction};
+use kentos_commands::{CommandResult, LayersSession, LayersSessionDone, SessionAction};
 use kentos_native_application::ExecutionContext;
 use kentos_native_application::data_write::{self, LayerWrites, WriteFailure};
 use kentos_native_application::layers_session;
-use serde::{Deserialize, Serialize};
 
 use crate::app::{App, Dialog, Message, Then};
 
@@ -41,9 +40,6 @@ pub(crate) struct DataEdits {
     /// Why the last write of a layer's changes to its source did not go, by layer, while they wait (docs/adr/9123):
     /// the status bar's cell and Katman değişiklikleri say it; a write that goes, or the changes let go, clear it.
     pub(crate) failed: BTreeMap<String, String>,
-    /// A write whose commit's answer was lost (docs/adr/9126), by each layer it wrote: what it sent and its receipt.
-    /// The next Kaynağa yaz of those layers asks the source first; one without a receipt is not sent again by itself.
-    pub(crate) uncertain: BTreeMap<String, Uncertain>,
     /// When each data layer's source last answered (docs/adr/9163), milliseconds since 1970: a page of its table read,
     /// a save that went. It goes with the project's journal, so a project opened again offline says how old its check is.
     pub(crate) verified: BTreeMap<String, u64>,
@@ -56,99 +52,10 @@ pub(crate) fn now_ms() -> u64 {
         .map_or(0, |d| d.as_millis() as u64)
 }
 
-/// A write whose commit's answer was lost (docs/adr/9126): the source may hold it all or none of it. Kept with the
-/// project's journal on this device, so a project opened again still asks before it writes.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Uncertain {
-    /// The receipt that went in with the rows; none when the source keeps no receipts and cannot be asked.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub receipt: Option<String>,
-    pub words: String,
-    /// What each layer of the group sent.
-    pub sent: Vec<Sent>,
-}
-
-/// What one layer of an uncertain write sent: its new rows by object id, its changed rows, its deleted keys.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Sent {
-    pub layer: String,
-    pub table: String,
-    #[serde(default)]
-    pub added: Vec<(String, Entity)>,
-    #[serde(default)]
-    pub changed: Vec<(String, Entity)>,
-    #[serde(default)]
-    pub deleted: Vec<i64>,
-}
-
-impl Uncertain {
-    fn of(group: &[LayerWrites], words: String, receipt: Option<String>) -> Self {
-        let sent = group
-            .iter()
-            .map(|w| Sent {
-                layer: w.layer.clone(),
-                table: w.data.table.clone(),
-                added: w
-                    .changes
-                    .added
-                    .iter()
-                    .map(|(u, e)| (u.to_string(), (**e).clone()))
-                    .collect(),
-                changed: w
-                    .changes
-                    .changed
-                    .iter()
-                    .map(|c| (c.uid.to_string(), (*c.now).clone()))
-                    .collect(),
-                deleted: w.changes.deleted.clone(),
-            })
-            .collect();
-        Self {
-            receipt,
-            words,
-            sent,
-        }
-    }
-
-    pub(crate) fn layers(&self) -> Vec<String> {
-        self.sent.iter().map(|s| s.layer.clone()).collect()
-    }
-
-    /// What the write wrote, its receipt's keys given to its new rows: each layer's part, for the drawing to take out.
-    fn written(&self, keys: &data_write::ReceiptKeys) -> Vec<(String, kentos_domain::DataWritten)> {
-        let uid = |u: &str| kentos_domain::Uuid::parse_str(u).ok();
-        self.sent
-            .iter()
-            .map(|s| {
-                let given = keys.get(&s.table).cloned().unwrap_or_default();
-                let added = s
-                    .added
-                    .iter()
-                    .filter_map(|(u, e)| {
-                        let u = uid(u)?;
-                        let key = given.iter().find(|(g, _)| *g == u)?.1;
-                        Some((u, std::sync::Arc::new(e.clone()), key))
-                    })
-                    .collect();
-                let changed = s
-                    .changed
-                    .iter()
-                    .filter_map(|(u, e)| Some((uid(u)?, std::sync::Arc::new(e.clone()))))
-                    .collect();
-                (
-                    s.layer.clone(),
-                    kentos_domain::DataWritten {
-                        added,
-                        changed,
-                        deleted: s.deleted.clone(),
-                    },
-                )
-            })
-            .collect()
-    }
-}
+/// A write whose commit's answer was lost (docs/adr/9126): the shared record, kept by the drawing
+/// (`Document::keep_uncertain`) and with the project's journal on this device, so a project opened again still asks
+/// before it writes.
+pub use kentos_commands::UncertainWrite as Uncertain;
 
 impl DataEdits {
     /// Why the last write of `layer`'s changes did not go, while they wait.
@@ -446,9 +353,9 @@ impl App {
                     .collect();
                 match self.data_session(SessionAction::Rollback, modified.clone()) {
                     Ok(_) => {
+                        // The drawing's let-go forgets what waited for its answer too (docs/adr/9126).
                         for l in &modified {
                             self.gis.data_edits.failed.remove(l);
-                            self.gis.data_edits.uncertain.remove(l);
                             self.gis.data_edits.gone.remove(l);
                         }
                         self.journal_uncertain();
@@ -467,10 +374,10 @@ impl App {
             Event::Asked(ids, u, asked) => self.data_receipt_asked(ids, *u, *asked),
             Event::Resend(layers) => {
                 for l in &layers {
-                    if let Some(u) = self.gis.data_edits.uncertain.remove(l) {
-                        for other in u.layers() {
-                            self.gis.data_edits.uncertain.remove(&other);
-                        }
+                    if let Some(d) = self.document.as_mut()
+                        && let Some(ids) = d.model.uncertain_write(l).map(Uncertain::layers)
+                    {
+                        d.model.forget_uncertain(&ids);
                     }
                     self.gis.data_edits.failed.remove(l);
                 }
@@ -485,7 +392,6 @@ impl App {
         let names: Vec<String> = layers.iter().map(|l| self.data_layer_name(l)).collect();
         for l in &layers {
             self.gis.data_edits.failed.remove(l);
-            self.gis.data_edits.uncertain.remove(l);
         }
         match self.data_session(SessionAction::Stop, layers) {
             Ok(_) => self.output(format!("Düzenleme bitti: {}.", names.join(", "))),
@@ -540,7 +446,6 @@ impl App {
                 }
                 for l in &ask.layers {
                     self.gis.data_edits.failed.remove(l);
-                    self.gis.data_edits.uncertain.remove(l);
                 }
                 self.output(format!(
                     "Katman değişiklikleri geri alındı ({}): kaynak olduğu gibi kaldı.",
@@ -590,19 +495,24 @@ impl App {
         }
         let settings = doc.model.settings().clone();
         let groups = data_write::groups_of(&doc.model, &modified, settings.edit_grouping());
+        // Each group's earlier write whose answer was lost, while one waits (docs/adr/9126).
+        let waiting: Vec<Option<Uncertain>> = groups
+            .iter()
+            .map(|g| {
+                g.iter()
+                    .find_map(|w| doc.model.uncertain_write(&w.layer))
+                    .cloned()
+            })
+            .collect();
         let mut tasks = Vec::new();
-        for group in groups {
+        for (group, waiting) in groups.into_iter().zip(waiting) {
             let ids: Vec<String> = group.iter().map(|w| w.layer.clone()).collect();
             if ids.iter().any(|l| self.gis.data_edits.saving.contains(l)) {
                 continue;
             }
             // A write of these layers whose answer was lost (docs/adr/9126): the source is asked by its receipt first;
             // one without a receipt is not sent again until the owner says so.
-            if let Some(u) = ids
-                .iter()
-                .find_map(|l| self.gis.data_edits.uncertain.get(l))
-                .cloned()
-            {
+            if let Some(u) = waiting {
                 let Some(receipt) = u.receipt.clone() else {
                     let names: Vec<String> =
                         u.layers().iter().map(|l| self.data_layer_name(l)).collect();
@@ -642,7 +552,7 @@ impl App {
                 ) {
                     Ok(keys) => Ok(Ok((group, keys))),
                     Err(WriteFailure::Uncertain(words, receipt)) => {
-                        Err(Uncertain::of(&group, words, receipt))
+                        Err(data_write::uncertain_of(&group, words, receipt))
                     }
                     Err(failure) => Ok(Err(failure)),
                 },
@@ -664,7 +574,9 @@ impl App {
                 .data_edits
                 .failed
                 .insert(id.clone(), u.words.clone());
-            self.gis.data_edits.uncertain.insert(id.clone(), u.clone());
+        }
+        if let Some(d) = self.document.as_mut() {
+            d.model.keep_uncertain(u.clone());
         }
         self.gis.data_edits.after = None;
         let next = if u.receipt.is_some() {
@@ -698,14 +610,16 @@ impl App {
                 Task::none()
             }
             Ok(found) => {
+                if let Some(d) = self.document.as_mut() {
+                    d.model.forget_uncertain(&u.layers());
+                }
                 for l in u.layers() {
-                    self.gis.data_edits.uncertain.remove(&l);
                     self.gis.data_edits.failed.remove(&l);
                 }
                 match found {
                     Some(keys) => {
                         let mut said = Vec::new();
-                        for (layer, written) in u.written(&keys) {
+                        for (layer, written) in kentos_domain::uncertain_written(&u, &keys) {
                             let words = counts_words(written.added.len(), written.changed.len(), written.deleted.len());
                             let name = self.data_layer_name(&layer);
                             match self.document.as_mut().map(|d| d.model.data_saved(&layer, written)) {

@@ -79,6 +79,48 @@ pub struct Receipting {
     pub by: Option<String>,
 }
 
+/// The write of `group` whose commit's answer was lost (`words`, and its receipt's id when one went in), kept by the
+/// drawing until the source is asked ([`kentos_domain::Document::keep_uncertain`]): what each layer sent.
+pub fn uncertain_of(
+    group: &[LayerWrites],
+    words: String,
+    receipt: Option<String>,
+) -> kentos_commands::UncertainWrite {
+    let sent = group
+        .iter()
+        .map(|w| kentos_commands::SentRows {
+            layer: w.layer.clone(),
+            table: w.data.table.clone(),
+            added: w
+                .changes
+                .added
+                .iter()
+                .map(|(u, e)| (u.to_string(), (**e).clone()))
+                .collect(),
+            changed: w
+                .changes
+                .changed
+                .iter()
+                .map(|c| (c.uid.to_string(), (*c.now).clone()))
+                .collect(),
+            deleted: w.changes.deleted.clone(),
+        })
+        .collect();
+    kentos_commands::UncertainWrite {
+        receipt,
+        words,
+        sent,
+    }
+}
+
+/// A new write's receipt (docs/adr/9126): its lasting id, given before the write starts, and who writes.
+pub fn new_receipt() -> Receipting {
+    Receipting {
+        id: kentos_domain::Uuid::now_v7().to_string(),
+        by: crate::project_store::user(),
+    }
+}
+
 /// Where a data layer's source keeps write receipts: a database table's schema (`schema.table`, “public” without
 /// one); a file has one place ("").
 pub fn receipt_scope(data: &DataLayer) -> String {

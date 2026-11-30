@@ -90,6 +90,8 @@ pub struct Document {
     pub(crate) works_tables: bool,
     /// The data layers being edited (docs/adr/9103 §2, data_edits.rs): the session's, not the file's.
     pub(crate) data_edits: Arc<crate::data_edits::DataEdits>,
+    /// The writes whose commit's answer was lost (docs/adr/9126, data_uncertain.rs): the session's, not the file's.
+    pub(crate) data_uncertain: Arc<crate::data_uncertain::Uncertain>,
     /// How many times a data layer's changes were written to its table or let go: what is read from a table again when
     /// it moves.
     pub(crate) data_written: u64,
@@ -348,6 +350,7 @@ impl Document {
             isolation_version: self.isolation_version,
             works_tables: self.works_tables,
             data_edits: self.data_edits.clone(),
+            data_uncertain: self.data_uncertain.clone(),
             data_written: self.data_written,
             data_left: self.data_left.clone(),
         }

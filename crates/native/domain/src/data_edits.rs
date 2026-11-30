@@ -438,6 +438,8 @@ impl Document {
         let had = !edit.taken.is_empty() || !edit.deleted.is_empty();
         let remove: Vec<Uuid> = self.store.on_layer(layer).map(|s| s.uid).collect();
         let had = had || !remove.is_empty();
+        // What waited for its answer goes with the changes it sent (docs/adr/9126).
+        self.forget_uncertain(&[layer.to_owned()]);
         if had {
             self.data_written += 1;
         }
@@ -523,6 +525,7 @@ impl Document {
         }
         let remove: Vec<Uuid> = self.store.on_layer(layer).map(|s| s.uid).collect();
         Arc::make_mut(&mut self.data_edits).remove(layer);
+        self.forget_uncertain(&[layer.to_owned()]);
         self.forget_data_history(layer);
         if !remove.is_empty() {
             self.apply_external(External {

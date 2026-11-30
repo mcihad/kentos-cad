@@ -156,17 +156,9 @@ pub(crate) fn verified_of(
         .collect()
 }
 
-/// The uncertain writes of the edit sessions, one each (a write of several layers is kept under each of them).
-pub(crate) fn uncertain_of(
-    edits: &crate::data_edits::DataEdits,
-) -> Vec<crate::data_edits::Uncertain> {
-    let mut out: Vec<crate::data_edits::Uncertain> = Vec::new();
-    for u in edits.uncertain.values() {
-        if !out.contains(u) {
-            out.push(u.clone());
-        }
-    }
-    out
+/// The drawing's uncertain writes, one each (a write of several layers is kept under each of them; docs/adr/9126).
+pub(crate) fn uncertain_of(model: &kentos_domain::Document) -> Vec<crate::data_edits::Uncertain> {
+    model.uncertain_writes()
 }
 
 /// A `.kcad` file's place: its path with the links in it resolved. A file not written yet (a project's first save) is
@@ -453,8 +445,8 @@ impl App {
                     .data_edits
                     .failed
                     .insert(l.clone(), u.words.clone());
-                self.gis.data_edits.uncertain.insert(l, u.clone());
             }
+            doc.model.keep_uncertain(u.clone());
         }
         finish(doc, kept);
         if !uncertain.is_empty() {
@@ -486,10 +478,10 @@ impl App {
     /// once when the project keeps a journal (it was saved or opened from its place), so quitting does not lose them.
     pub(crate) fn journal_uncertain(&mut self) {
         let journals = self.gis.data_journal.clone();
-        let uncertain = uncertain_of(&self.gis.data_edits);
         let Some(doc) = self.document.as_mut() else {
             return;
         };
+        let uncertain = uncertain_of(&doc.model);
         let project = doc.model.project_id();
         let Some(kept) = doc.kept.as_mut() else {
             return;
@@ -541,7 +533,7 @@ impl App {
         gone.extend(left.iter().copied().filter(|u| !kept.gone.contains(u)));
         let mut written_kept = kept.clone();
         written_kept.gone = gone;
-        written_kept.uncertain = uncertain_of(&self.gis.data_edits);
+        written_kept.uncertain = uncertain_of(&model);
         written_kept.verified = verified_of(&self.gis.data_edits, &written_kept.layers);
         let project = model.project_id();
         if let Err(e) = journals.write(&written_kept, project) {

@@ -2,6 +2,13 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Python ve MCP'nin veri kaydı da işlem kaydıyla (30 Kasım 2026, VY-25;
+  [ADR 9126](../adr/9126-write-receipts-and-uncertain-commits.md) §5).**
+  - `cad.layers.session`'ın `save`'i işlem kaydıyla yazar. Yanıtı kaybolan yazımı çizim tutar (`write_uncertain`),
+    bir sonraki kayıt önce işlem kaydına sorar: yazılmışsa ikinci kez yazmaz (`write_found`).
+  - İşlem kaydı tutmayan kaynakta yeniden göndermek `force: true`'dur. Sonucu bilinmeyen yazımın kaydı ortaktır
+    (`UncertainWrite`); masaüstü de onu kullanır.
+
 - **Yeni CBS projesi her istemcide boş; taşınan bağlı katmanın bağı kalkar (30 Kasım 2026, AY-05;
   [ADR 9302](../adr/9302-cbs-new-project-simple.md) §4, [ADR 9196](../adr/9196-storage-by-project-kind.md) §7).**
   - Boş başlangıç (yalnız Açıklama) ortak taslaktadır: masaüstü, Python'un `Document.new`'i ve MCP'nin `drawing.new`'i

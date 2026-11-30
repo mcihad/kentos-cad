@@ -261,12 +261,14 @@ pub(super) const ENTRIES: &[Entry] = &[
             &["data_layer_not_editing", "data_edits_unsaved"],
             &[
                 "source_unreachable",
+                "write_uncertain",
                 "data_save_failed",
                 "rows_changed",
                 "clash_choice",
             ],
         ],
-        warnings: &["data_save_failed"],
+        // docs/adr/9126: an earlier write whose answer was lost, found by its receipt.
+        warnings: &["data_save_failed", "write_found"],
         targets: none,
     },
     // docs/adr/9101 §4: a data layer added, changed or removed.

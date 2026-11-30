@@ -78,6 +78,10 @@ codes! {
     TEXT_DETAILS_LEFT = "text_details_left", Warning, false, "Bazı yazıların stili, zemini, eğrisi, ölçekleri, nesne bağı ya da paragraf biçimi yazı tablosuna yazılmadı; metni, noktası, yüksekliği, açısı, hizası ve genişlik çarpanı yazıldı.";
     /// A bound layer moved into a data source (docs/adr/9196 §6): its bind to the file's table goes in the same step.
     BOUND_LINK_DROPPED = "bound_link_dropped", Warning, false, "Katmanın dosya tablosuyla bağı kaldırıldı: katman artık yeni tablosunu okur, o tabloya yazılmaz.";
+    /// A save whose commit's answer was lost (docs/adr/9126): its changes wait, the write is kept with its receipt.
+    WRITE_UNCERTAIN = "write_uncertain", Failed, false, "Yazımın sonucu bilinmiyor: kaynak COMMIT'in yanıtını vermedi. Değişiklikler katmanda duruyor; işlem kaydı tutan kaynakta bir sonraki kayıt önce ona sorar, tutmayanda kendiliğinden yeniden gönderilmez.";
+    /// An earlier write whose answer was lost, found in the source's transaction record: not written twice.
+    WRITE_FOUND = "write_found", Warning, false, "Önceki yazım kaynağa ulaşmıştı (işlem kaydında bulundu); ikinci kez yazılmadı.";
     /// A save the table refused (docs/adr/9103 §4): nothing of the layer was written, its changes wait in the drawing.
     DATA_SAVE_FAILED = "data_save_failed", FailedOrWarning, false, "Değişiklikler tabloya yazılamadı; tabloya hiçbir şey yazılmadı, değişiklikler katmanda bekliyor. Söylenen nedeni düzeltip yeniden kaydedin.";
 

@@ -79846,12 +79846,14 @@
           "data_layer_not_editing",
           "data_edits_unsaved",
           "source_unreachable",
+          "write_uncertain",
           "data_save_failed",
           "rows_changed",
           "clash_choice"
         ],
         "warnings": [
-          "data_save_failed"
+          "data_save_failed",
+          "write_found"
         ]
       },
       "examples": [
@@ -116773,6 +116775,18 @@
       "kind": "warning",
       "retryable": false,
       "meaning": "Katmanın dosya tablosuyla bağı kaldırıldı: katman artık yeni tablosunu okur, o tabloya yazılmaz."
+    },
+    {
+      "code": "write_uncertain",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Yazımın sonucu bilinmiyor: kaynak COMMIT'in yanıtını vermedi. Değişiklikler katmanda duruyor; işlem kaydı tutan kaynakta bir sonraki kayıt önce ona sorar, tutmayanda kendiliğinden yeniden gönderilmez."
+    },
+    {
+      "code": "write_found",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Önceki yazım kaynağa ulaşmıştı (işlem kaydında bulundu); ikinci kez yazılmadı."
     },
     {
       "code": "data_save_failed",
