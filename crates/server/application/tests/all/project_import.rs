@@ -93,23 +93,6 @@ async fn import(
     }
 }
 
-/// Every file under a folder.
-fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
-    let mut found = Vec::new();
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return found;
-    };
-    for e in entries.flatten() {
-        let p = e.path();
-        if p.is_dir() {
-            found.extend(walk(&p));
-        } else {
-            found.push(p);
-        }
-    }
-    found
-}
-
 #[tokio::test]
 async fn a_drawing_comes_into_a_new_project_whole() {
     let Some(db) = TestDb::create().await else {
@@ -173,7 +156,7 @@ async fn a_drawing_comes_into_a_new_project_whole() {
         done.meta_version
     );
     // The upload is gone with its bytes; the same command again is answered from the log.
-    assert!(walk(store.root()).is_empty());
+    assert!(common::stored(&store).await.is_empty());
     match run(&db.app, &store, &CatalogPolicy::default(), &by, envelope)
         .await
         .unwrap()

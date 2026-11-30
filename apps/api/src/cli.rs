@@ -351,7 +351,7 @@ pub async fn run(config: &Config, args: &Args) -> Result<(), String> {
                     .filter(|n| (1..=1000).contains(n))
                     .ok_or_else(|| format!("--keep 1 ile 1000 arasında bir sayı olmalı: {k}"))?,
             };
-            let blobs = kentos_application::blobs::Blobs::new(&config.blob_dir);
+            let blobs = config.blobs()?;
             let r = kentos_application::backup::take_into(url, &blobs, &root, keep).await?;
             println!(
                 "yedek alındı: {} ({}, göç {}, {} nesne: {} bağlandı, {} kopyalandı; döküm {} bayt)",
@@ -393,7 +393,7 @@ pub async fn run(config: &Config, args: &Args) -> Result<(), String> {
                 .as_deref()
                 .ok_or("KENTOS_DATABASE_OWNER_URL yok: önce `kentosd db-setup` çalıştırın.")?;
             let dir = std::path::PathBuf::from(args.required("dir")?);
-            let blobs = kentos_application::blobs::Blobs::new(&config.blob_dir);
+            let blobs = config.blobs()?;
             let m = kentos_application::backup::take(url, &blobs, &dir).await?;
             println!(
                 "yedek alındı: {} ({}, göç {}, {} nesne, döküm {} bayt)",
@@ -411,7 +411,7 @@ pub async fn run(config: &Config, args: &Args) -> Result<(), String> {
             let checked = match args.value("dir") {
                 Some(dir) => kentos_application::backup::check_folder(std::path::Path::new(dir))?,
                 None => {
-                    let blobs = kentos_application::blobs::Blobs::new(&config.blob_dir);
+                    let blobs = config.blobs()?;
                     kentos_application::backup::check(&owner_pool(config).await?, &blobs).await?
                 }
             };

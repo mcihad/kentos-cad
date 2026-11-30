@@ -875,7 +875,14 @@ pnpm kentosd -- <komut>  # yönetim CLI; yetkili hedefte bilinçli kullanılır
   DB bağlantı bilgilerini, OIDC sırlarını ve token'ları log'a/depoya yazmayın;
   migration/owner hesabını runtime hesabından ayırın. Dosya projelerinin nesne
   deposu `KENTOS_BLOB_DIR`'dir (yoksa env dosyasının yanında `.run/blobs`);
-  üretimde veritabanıyla birlikte yedeklenen diskte olmalıdır (ADR 0031).
+  üretimde veritabanıyla birlikte yedeklenen diskte olmalıdır (ADR 0031). `KENTOS_S3_BUCKET` (ve `KENTOS_S3_ENDPOINT`,
+  `_REGION`, `_PREFIX`, `_ACCESS_KEY_ID`, `_SECRET_ACCESS_KEY`, `_ALLOW_HTTP`) verilince saklanan nesneler S3 uyumlu
+  kovadadır, klasör yalnız gelen yüklemeleri tutar (ADR 0885). Kovayla sınama: geçici MinIO
+  (`docker run -d --rm --name kentos-test-s3 -p 127.0.0.1:55441:9000 -e MINIO_ROOT_USER=… -e MINIO_ROOT_PASSWORD=…
+  minio/minio server /data`, kova `curl --aws-sigv4 "aws:amz:us-east-1:s3" --user …:… -X PUT …/kentos-sinama`), sonra
+  `KENTOS_TEST_S3=required KENTOS_TEST_S3_BUCKET=… KENTOS_TEST_S3_ENDPOINT=… KENTOS_TEST_S3_ACCESS_KEY_ID=…
+  KENTOS_TEST_S3_SECRET_ACCESS_KEY=…` ile `cargo test -p kentos-application --test all`: her sınamanın deposu kovada
+  kendi önekindedir.
 - DB testleri için `KENTOS_TEST_ADMIN_URL`; DB zorunluluğu için
   `KENTOS_TEST_DB=required` kullanılır. Atlanan DB testi geçmiş test değildir.
   Kurulum/seed komutlarını üretime veya bilinmeyen veritabanına uygulamayın.

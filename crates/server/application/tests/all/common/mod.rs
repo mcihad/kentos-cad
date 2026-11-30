@@ -288,9 +288,52 @@ pub fn scattered_points(n: usize, salt: u64) -> ProjectChanges {
 }
 
 /// An object store of its own for a test (file projects, docs/adr/0031), in a
-/// temporary folder no other test uses.
+/// temporary folder no other test uses. With `KENTOS_TEST_S3_BUCKET` (and
+/// `KENTOS_TEST_S3_ENDPOINT`, `KENTOS_TEST_S3_ACCESS_KEY_ID`,
+/// `KENTOS_TEST_S3_SECRET_ACCESS_KEY`) the kept objects go to that bucket under
+/// a part of their own (docs/adr/0885): every test runs on the bucket too.
 pub fn blobs() -> kentos_application::blobs::Blobs {
-    kentos_application::blobs::Blobs::new(
-        std::env::temp_dir().join(format!("kentos-app-blobs-{}", Uuid::now_v7())),
-    )
+    let root = std::env::temp_dir().join(format!("kentos-app-blobs-{}", Uuid::now_v7()));
+    match test_bucket() {
+        Some(s3) => kentos_application::blobs::Blobs::with_s3(root, &s3).unwrap(),
+        None => kentos_application::blobs::Blobs::new(root),
+    }
+}
+
+/// The bucket the tests' stores use, each under its own part; none when none is named.
+pub fn test_bucket() -> Option<kentos_application::blobs::S3Config> {
+    let var = |k: &str| std::env::var(k).ok().filter(|v| !v.is_empty());
+    Some(kentos_application::blobs::S3Config {
+        bucket: var("KENTOS_TEST_S3_BUCKET")?,
+        endpoint: var("KENTOS_TEST_S3_ENDPOINT"),
+        region: None,
+        allow_http: true,
+        access_key_id: var("KENTOS_TEST_S3_ACCESS_KEY_ID"),
+        secret_access_key: var("KENTOS_TEST_S3_SECRET_ACCESS_KEY"),
+        prefix: Some(format!("sinama-{}", Uuid::now_v7())),
+    })
+}
+
+/// The keys a store holds: the files of its folder (but the bucket's objects brought down) and the bucket's objects.
+pub async fn stored(store: &kentos_application::blobs::Blobs) -> Vec<String> {
+    fn walk(root: &std::path::Path, dir: &std::path::Path, out: &mut Vec<String>) {
+        let Ok(entries) = std::fs::read_dir(dir) else {
+            return;
+        };
+        for e in entries.flatten() {
+            let p = e.path();
+            if p.is_dir() {
+                if p != root.join(".cache") {
+                    walk(root, &p, out);
+                }
+            } else if let Ok(rel) = p.strip_prefix(root) {
+                out.push(rel.to_string_lossy().into_owned());
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(store.root(), store.root(), &mut out);
+    out.extend(store.bucket_keys().await.unwrap());
+    out.sort();
+    out
 }

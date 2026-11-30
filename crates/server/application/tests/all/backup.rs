@@ -133,6 +133,13 @@ async fn rows(owner: &sqlx::PgPool) -> Vec<(String, i64)> {
     out
 }
 
+/// `bytes` kept in the store as `key`, as the server keeps an object (in its folder or its bucket).
+async fn put(store: &Blobs, key: &str, bytes: &[u8]) {
+    let mut w = store.create(key, bytes.len() as u64).await.unwrap();
+    w.write(bytes).await.unwrap();
+    w.finish().await.unwrap();
+}
+
 fn copy_tree(from: &std::path::Path, to: &std::path::Path) {
     std::fs::create_dir_all(to).unwrap();
     for e in std::fs::read_dir(from).unwrap() {
@@ -175,9 +182,7 @@ async fn a_backup_is_restored_into_a_new_server() {
     let input = Uuid::new_v4();
     let bytes = b"Ad,X,Y\nP1,1,2\n";
     let key = Blobs::job_input_key(live_p.tenant, live, input, &sha(bytes));
-    let path = store.local_path(&key).unwrap();
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    std::fs::write(&path, bytes).unwrap();
+    put(&store, &key, bytes).await;
     sqlx::query(
         "insert into kentos.job_input (tenant_id, project_id, id, created_by, name, size, sha256, blob_key, received_at)
          values ($1, $2, $3, $4, 'noktalar.csv', $5, $6, $7, now())",
@@ -196,9 +201,7 @@ async fn a_backup_is_restored_into_a_new_server() {
     let package = b"bir eklenti paketinin baytlari";
     let content = "c".repeat(64);
     let key = Blobs::extension_package_key(&content);
-    let path = store.local_path(&key).unwrap();
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    std::fs::write(&path, package).unwrap();
+    put(&store, &key, package).await;
     sqlx::query(
         "insert into kentos.extension_package (digest, size, sha256, object_key) values ($1, $2, $3, $4)",
     )
@@ -324,9 +327,7 @@ async fn backup_timing() {
         b[0] = n;
         let input = Uuid::new_v4();
         let key = Blobs::job_input_key(live_p.tenant, live, input, &sha(&b));
-        let path = store.local_path(&key).unwrap();
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(&path, &b).unwrap();
+        put(&store, &key, &b).await;
         sqlx::query(
             "insert into kentos.job_input (tenant_id, project_id, id, created_by, name, size, sha256, blob_key, received_at)
              values ($1, $2, $3, $4, 'girdi.bin', $5, $6, $7, now())",

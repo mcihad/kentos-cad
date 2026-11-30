@@ -11,6 +11,7 @@ mod acceptance_projects;
 mod access;
 mod backup;
 mod blocks;
+mod bucket_store;
 mod carriage;
 mod catalog;
 mod changes;

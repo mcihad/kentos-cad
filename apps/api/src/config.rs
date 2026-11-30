@@ -55,6 +55,12 @@ pub struct Config {
     /// Absent: `.run/blobs` beside the env file, for development; a server
     /// sets its own, on storage that is backed up with the database.
     pub blob_dir: PathBuf,
+    /// The S3-compatible bucket the kept objects live in (docs/adr/0885): `KENTOS_S3_BUCKET`, `KENTOS_S3_ENDPOINT`
+    /// (`https://s3.example.com`), `KENTOS_S3_REGION` (default `us-east-1`), `KENTOS_S3_ALLOW_HTTP` (plain `http://`, a
+    /// service on this computer alone), `KENTOS_S3_PREFIX` (the bucket's part for this server), `KENTOS_S3_ACCESS_KEY_ID` and `KENTOS_S3_SECRET_ACCESS_KEY` (absent: the
+    /// process's `AWS_*` or the machine's role). Absent: everything in `blob_dir`. With a bucket `blob_dir` holds the
+    /// uploads arriving and the objects brought down for a while.
+    pub s3: Option<kentos_application::blobs::S3Config>,
     /// The networks of the organisation the map services' proxy may reach
     /// besides the public internet (`KENTOS_PROXY_ALLOW`: `10.20.0.0/16, fd00::/8`;
     /// docs/adr/0208 §13). Absent: none.
@@ -354,6 +360,7 @@ impl Config {
                         .unwrap_or_else(|| std::path::Path::new("."))
                         .join(".run/blobs")
                 }),
+            s3: s3(get)?,
             proxy_allow: get("KENTOS_PROXY_ALLOW"),
             workers: match get("KENTOS_WORKERS") {
                 None => 1,
@@ -392,6 +399,71 @@ impl Config {
         config.delivery = delivery;
         config.signing = signing(|k| env::lookup(&config.vars, k))?;
         Ok(config)
+    }
+}
+
+/// The bucket of `KENTOS_S3_*` (docs/adr/0885), when one is named.
+fn s3(
+    get: impl Fn(&str) -> Option<String>,
+) -> Result<Option<kentos_application::blobs::S3Config>, String> {
+    let given = |k: &str| {
+        get(k)
+            .map(|v| v.trim().to_owned())
+            .filter(|v| !v.is_empty())
+    };
+    let Some(bucket) = given("KENTOS_S3_BUCKET") else {
+        if given("KENTOS_S3_ENDPOINT").is_some() || given("KENTOS_S3_ACCESS_KEY_ID").is_some() {
+            return Err("KENTOS_S3_* verilmiş ama KENTOS_S3_BUCKET yok: kovanın adını verin ya da öbürlerini kaldırın.".into());
+        }
+        return Ok(None);
+    };
+    let (access_key_id, secret_access_key) = (
+        given("KENTOS_S3_ACCESS_KEY_ID"),
+        given("KENTOS_S3_SECRET_ACCESS_KEY"),
+    );
+    if access_key_id.is_some() != secret_access_key.is_some() {
+        return Err(
+            "KENTOS_S3_ACCESS_KEY_ID ile KENTOS_S3_SECRET_ACCESS_KEY birlikte verilmeli.".into(),
+        );
+    }
+    let endpoint = given("KENTOS_S3_ENDPOINT");
+    let allow_http =
+        given("KENTOS_S3_ALLOW_HTTP").is_some_and(|v| matches!(v.as_str(), "1" | "true" | "yes"));
+    if endpoint
+        .as_deref()
+        .is_some_and(|e| e.starts_with("http://"))
+        && !allow_http
+    {
+        return Err("KENTOS_S3_ENDPOINT şifresiz (http://): kova bu bilgisayardaysa KENTOS_S3_ALLOW_HTTP=1 verin, değilse https:// kullanın.".into());
+    }
+    let prefix = given("KENTOS_S3_PREFIX").map(|p| p.trim_matches('/').to_owned());
+    if let Some(p) = prefix
+        .as_deref()
+        .filter(|p| !kentos_application::blobs::prefix_ok(p))
+    {
+        return Err(format!(
+            "KENTOS_S3_PREFIX geçersiz: “{p}”; harf, rakam ve - ile / ayrılmış parçalar olmalı (kentos/uretim)."
+        ));
+    }
+    Ok(Some(kentos_application::blobs::S3Config {
+        bucket,
+        prefix,
+        endpoint,
+        region: given("KENTOS_S3_REGION"),
+        allow_http,
+        access_key_id,
+        secret_access_key,
+    }))
+}
+
+impl Config {
+    /// The object store: `blob_dir`, and the bucket when one is named.
+    pub fn blobs(&self) -> Result<kentos_application::blobs::Blobs, String> {
+        match &self.s3 {
+            None => Ok(kentos_application::blobs::Blobs::new(&self.blob_dir)),
+            Some(s3) => kentos_application::blobs::Blobs::with_s3(&self.blob_dir, s3)
+                .map_err(|e| format!("S3 kovası “{}” kurulamadı: {e}", s3.bucket)),
+        }
     }
 }
 
@@ -439,6 +511,66 @@ mod tests {
         ] {
             let e = public_url(Some(bad)).unwrap_err();
             assert!(e.contains("KENTOS_PUBLIC_URL"), "{bad}: {e}");
+        }
+    }
+
+    /// The bucket (docs/adr/0885): none without `KENTOS_S3_BUCKET`; a key pair is whole or absent; plain http only when
+    /// allowed; a prefix of key parts. A setting that cannot be used stops the server with what to do.
+    #[test]
+    fn the_bucket_is_read_from_its_settings() {
+        let read = |pairs: &[(&str, &str)]| {
+            let vars: BTreeMap<String, String> = pairs
+                .iter()
+                .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
+                .collect();
+            s3(|k| vars.get(k).cloned())
+        };
+        assert_eq!(read(&[]).unwrap(), None);
+        let full = read(&[
+            ("KENTOS_S3_BUCKET", " kentos "),
+            ("KENTOS_S3_ENDPOINT", "http://127.0.0.1:9000"),
+            ("KENTOS_S3_ALLOW_HTTP", "1"),
+            ("KENTOS_S3_REGION", "eu-central-1"),
+            ("KENTOS_S3_PREFIX", "/kentos/uretim/"),
+            ("KENTOS_S3_ACCESS_KEY_ID", "anahtar"),
+            ("KENTOS_S3_SECRET_ACCESS_KEY", "gizli"),
+        ])
+        .unwrap()
+        .unwrap();
+        assert_eq!(
+            (
+                full.bucket.as_str(),
+                full.prefix.as_deref(),
+                full.region.as_deref(),
+                full.allow_http
+            ),
+            ("kentos", Some("kentos/uretim"), Some("eu-central-1"), true)
+        );
+        // The secret is never written out.
+        assert!(!format!("{full:?}").contains("gizli"));
+        for (bad, says) in [
+            (
+                vec![("KENTOS_S3_ENDPOINT", "https://s3.example.com")],
+                "KENTOS_S3_BUCKET",
+            ),
+            (
+                vec![("KENTOS_S3_BUCKET", "k"), ("KENTOS_S3_ACCESS_KEY_ID", "a")],
+                "birlikte",
+            ),
+            (
+                vec![
+                    ("KENTOS_S3_BUCKET", "k"),
+                    ("KENTOS_S3_ENDPOINT", "http://s3.example.com"),
+                ],
+                "KENTOS_S3_ALLOW_HTTP",
+            ),
+            (
+                vec![("KENTOS_S3_BUCKET", "k"), ("KENTOS_S3_PREFIX", "a/../b")],
+                "KENTOS_S3_PREFIX",
+            ),
+        ] {
+            let e = read(&bad).unwrap_err();
+            assert!(e.contains(says), "{bad:?}: {e}");
         }
     }
 

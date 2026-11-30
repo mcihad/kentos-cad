@@ -26,8 +26,8 @@ Buradan çıkanlar:
 
 1. **Saklama.** Saha fotoğrafı projenin ekidir (`kentos.project_attachment`, ADR 9000 §15). Yüklemeyle gelir
    (parçalı, sürdürülebilir), taranır ve baytlarından türü okunur. Baytları sunucunun nesne deposundadır (`Blobs`).
-   Bugün bu depo sunucunun klasörüdür (`KENTOS_BLOB_DIR`). S3 uyumlu depo ya da veritabanında saklama aynı çağrıların
-   arkasına girer (TODOS.md SYNC-03); fotoğrafın yolu bundan etkilenmez.
+   Bu depo sunucunun klasörüdür (`KENTOS_BLOB_DIR`) ya da, `KENTOS_S3_BUCKET` verilince, S3 uyumlu bir kovadır (ADR
+   0885). Veritabanında saklama da aynı çağrıların arkasına girer (TODOS.md SYNC-03); fotoğrafın yolu bundan etkilenmez.
 2. **Başvuru.** Kaydın eki fotoğrafa `asset: "cloud:<ekin kimliği>"` ile başvurur (`kentos_contracts::CLOUD_ASSET`,
    `Attachment::cloud_id`).
    - Ek gömülü bir fotoğraftır (`AttachmentKind::Photo`); okuma ve yazma kuralları (ADR 0743 §8, 0766 §2) aynen geçer.
@@ -95,4 +95,4 @@ Buradan çıkanlar:
 
 ## Kalan
 
-- S3 ya da veritabanı deposu (SYNC-03); fotoğrafın küçük resmi.
+- ~~S3 deposu~~ (ADR 0885); veritabanı deposu (SYNC-03, sahibin kararı); fotoğrafın küçük resmi.

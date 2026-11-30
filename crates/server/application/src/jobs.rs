@@ -1378,10 +1378,7 @@ async fn external(
     }
     let file = match &work.staged {
         Some(staged) => {
-            let path = match blobs.local_path(&staged.blob_key) {
-                Ok(p) => p,
-                Err(e) => return failed("storage", format!("Hazırlanan dosya okunamadı: {e}")),
-            };
+            // Asked first: a file gone is `gone` whether the store keeps it in its folder or its bucket.
             match blobs.len(&staged.blob_key).await {
                 Ok(n) if n == staged.size => {}
                 _ => {
@@ -1394,6 +1391,11 @@ async fn external(
                     );
                 }
             }
+            // A bucket's object is brought down for the worker, which reads it in place (docs/adr/0885).
+            let path = match blobs.fetch_local(&staged.blob_key).await {
+                Ok(p) => p,
+                Err(e) => return failed("storage", format!("Hazırlanan dosya okunamadı: {e}")),
+            };
             Some(StagedFile {
                 path,
                 name: staged.name.clone(),

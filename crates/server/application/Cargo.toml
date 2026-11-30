@@ -39,6 +39,9 @@ kentos-imza-domain = { path = "../../imza/domain" }
 kentos-imza-security = { path = "../../imza/security", features = ["issue"] }
 kentos-imza-signature = { path = "../../imza/signature" }
 sha2 = { workspace = true }
+# The object store kept in an S3-compatible bucket (docs/adr/0885): uploaded in parts, read in a stream.
+object_store = { workspace = true }
+futures-util = { workspace = true }
 tokio = { workspace = true, features = ["fs", "io-util"] }
 serde = { workspace = true }
 serde_json = { workspace = true }

@@ -295,7 +295,7 @@ async fn an_upload_is_checked_before_anything_is_kept() {
         other => panic!("expected a refusal, got {other:?}"),
     }
     // Nothing of those was kept in the store.
-    let kept = walk(store.root());
+    let kept = common::stored(&store).await;
     assert!(kept.is_empty(), "{kept:?}");
 
     // A project kept object by object takes an upload only to import it (docs/adr/0036), never
@@ -421,7 +421,11 @@ async fn a_commit_cut_short_is_finished_or_cleared_by_the_next() {
         .await
         .unwrap();
     assert_eq!(two.revision, "2");
-    assert_eq!(walk(store.root()).len(), 2, "revisions 1 and 2 only");
+    assert_eq!(
+        common::stored(&store).await.len(),
+        2,
+        "revisions 1 and 2 only"
+    );
     assert!(matches!(
         commit(&db, &store, commit_envelope(&by, abandoned, "2"), &by).await,
         Err(AppError::NotFound(_))
@@ -585,7 +589,7 @@ async fn the_cleanup_removes_expired_uploads_and_removed_projects() {
             .is_err()
     );
     // The committed revision stays until the project is removed for good.
-    assert_eq!(walk(store.root()).len(), 1);
+    assert_eq!(common::stored(&store).await.len(), 1);
     // Removed for good as the trash's retention removes it (migration 0005's function).
     sqlx::query("select kentos.remove_project($1, $2)")
         .bind(by.tenant)
@@ -597,23 +601,6 @@ async fn the_cleanup_removes_expired_uploads_and_removed_projects() {
         .await
         .unwrap();
     assert_eq!(done.purged, 1);
-    assert!(walk(store.root()).is_empty());
+    assert!(common::stored(&store).await.is_empty());
     db.close().await;
-}
-
-/// Every file under a folder.
-fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
-    let mut found = Vec::new();
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return found;
-    };
-    for e in entries.flatten() {
-        let p = e.path();
-        if p.is_dir() {
-            found.extend(walk(&p));
-        } else {
-            found.push(p);
-        }
-    }
-    found
 }

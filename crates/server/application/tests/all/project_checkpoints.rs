@@ -83,23 +83,6 @@ async fn read_all(copy: kentos_application::stored_copy::Copy) -> Vec<u8> {
     copy.into_bytes().await.unwrap()
 }
 
-/// Every file under a folder.
-fn walk(dir: &std::path::Path) -> Vec<std::path::PathBuf> {
-    let mut found = Vec::new();
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return found;
-    };
-    for e in entries.flatten() {
-        let p = e.path();
-        if p.is_dir() {
-            found.extend(walk(&p));
-        } else {
-            found.push(p);
-        }
-    }
-    found
-}
-
 #[tokio::test]
 async fn a_database_checkpoint_keeps_the_moment_it_was_made() {
     let Some(db) = TestDb::create().await else {
@@ -152,7 +135,7 @@ async fn a_database_checkpoint_keeps_the_moment_it_was_made() {
         (again.checkpoint.id.as_str(), again.replayed),
         (c.id.as_str(), true)
     );
-    assert_eq!(walk(store.root()).len(), 1);
+    assert_eq!(common::stored(&store).await.len(), 1);
 
     // The drawing goes on; the checkpoint keeps the moment it was made.
     changes::commit(
@@ -223,7 +206,7 @@ async fn a_database_checkpoint_keeps_the_moment_it_was_made() {
             .checkpoints
             .is_empty()
     );
-    assert!(walk(store.root()).is_empty());
+    assert!(common::stored(&store).await.is_empty());
     assert!(matches!(
         remove(&db, &store, &by, &c.id).await,
         Err(AppError::NotFound(_))
@@ -284,7 +267,7 @@ async fn names_and_notes_are_checked_and_archived_projects_take_none() {
         ("invalid", Some("fileRevision".into()))
     );
     // Nothing of those was kept.
-    assert!(walk(store.root()).is_empty());
+    assert!(common::stored(&store).await.is_empty());
     // An archived project changes nothing, its history neither.
     let archive = catalog_envelope(&by, PROJECT_ARCHIVE, json!({}), &[]);
     run(&db.app, &store, &CatalogPolicy::default(), &by, archive)
@@ -381,7 +364,7 @@ async fn a_file_checkpoint_names_a_revision() {
     }
     save(&db, &store, &by, MINIMAL, "0").await;
     save(&db, &store, &by, DRAWING, "1").await;
-    let files_before = walk(store.root()).len();
+    let files_before = common::stored(&store).await.len();
 
     // The newest when none is given; an earlier one when asked; nothing is copied.
     let newest = make(&db, &store, &by, json!({ "name": "Son hâl" }))
@@ -412,7 +395,7 @@ async fn a_file_checkpoint_names_a_revision() {
     .unwrap()
     .checkpoint;
     assert_eq!(first.revision, "1");
-    assert_eq!(walk(store.root()).len(), files_before);
+    assert_eq!(common::stored(&store).await.len(), files_before);
     match make(
         &db,
         &store,
@@ -496,7 +479,7 @@ async fn the_cleanup_removes_checkpoint_objects_of_no_checkpoint() {
         .await
         .unwrap();
     assert_eq!(done.purged, 1);
-    assert!(walk(store.root()).is_empty());
+    assert!(common::stored(&store).await.is_empty());
     db.close().await;
 }
 

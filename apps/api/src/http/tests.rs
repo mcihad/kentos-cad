@@ -31,6 +31,7 @@ pub(super) fn config() -> Config {
         event_retention: std::time::Duration::from_secs(7 * 24 * 3600),
         trash_retention: std::time::Duration::from_secs(30 * 24 * 3600),
         blob_dir: std::env::temp_dir().join("kentos-api-tests-blobs"),
+        s3: None,
         proxy_allow: None,
         workers: 0,
         job_limits: Default::default(),

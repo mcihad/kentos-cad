@@ -21,7 +21,7 @@
 ### Nesne deposu
 
 - Arayüz `kentos_application::blobs::Blobs`: nesne oluştur (yazılırken SHA-256 hesaplanır, bildirilen boydan fazlası kesilir), son anahtarına taşı, oku, sil, kalıcı silinen projenin nesnelerini sil.
-- **İlk arka uç sunucunun bir klasörüdür:** `KENTOS_BLOB_DIR`; verilmezse env dosyasının yanında `.run/blobs` (geliştirme). Üretimde klasör veritabanıyla birlikte yedeklenen bir diskte olmalıdır. S3 uyumlu arka uç aynı arayüzün arkasına sonra gelir (`SYNC-03`); yeni bağımlılık olduğu için sahibin onayıyla.
+- **İlk arka uç sunucunun bir klasörüdür:** `KENTOS_BLOB_DIR`; verilmezse env dosyasının yanında `.run/blobs` (geliştirme). Üretimde klasör veritabanıyla birlikte yedeklenen bir diskte olmalıdır. S3 uyumlu arka uç aynı arayüzün arkasına sonra gelir (`SYNC-03`); yeni bağımlılık olduğu için sahibin onayıyla. *30 Kasım 2026: geldi, `KENTOS_S3_*` ile saklanan nesneler kovada, yüklemeler klasörde ([ADR 0885](0885-object-store-in-an-s3-bucket.md)).*
 - Anahtarlar yalnız kimlik, sayı ve onaltılık özetten kurulur: `uploads/{kurum}/{proje}/{yükleme}` ve `revisions/{kurum}/{proje}/{revizyon}-{sha256}`. Başka bir şey içeren anahtar reddedilir, klasörün dışına çıkamaz.
 - Yazma diske işlenmeden (fsync) bildirilmez; son anahtara taşıma aynı klasör ağacında yeniden adlandırmadır, klasör de diske işlenir.
 
@@ -66,7 +66,7 @@
 - **Revizyon geçmişi işlemleri:** karşılaştırma, adlandırılmış checkpoint, yeni proje olarak geri yükleme (`SYNC-11`, `CLOUD-07`).
 - **Parçalı ve sürdürülebilir yükleme** ve 256 MiB'den büyük dosyalar (`SYNC-10`).
 - **Veritabanı projesinden dosya snapshot'ı** (`SYNC-05`).
-- **S3 uyumlu depo, kota, antivirüs taraması** (`SYNC-03`, `CLOUD-06`, `CLOUD-26`).
+- **S3 uyumlu depo, kota, antivirüs taraması** (`SYNC-03`, `CLOUD-06`, `CLOUD-26`). *S3 uyumlu depo ADR 0885'te.*
 
 ## Doğrulama (26 Eylül 2026, Linux)
 

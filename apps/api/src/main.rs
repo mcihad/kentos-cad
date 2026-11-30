@@ -218,7 +218,12 @@ async fn serve(config: Config) -> Result<(), String> {
         )?)),
         None => None,
     };
-    let blobs = Blobs::new(&config.blob_dir);
+    let blobs = config.blobs()?;
+    // A wrong bucket address or key is said now, not at the first save (docs/adr/0885).
+    blobs
+        .reachable()
+        .await
+        .map_err(|e| format!("Nesne deposuna ulaşılamadı ({}): {e}", blobs.place()))?;
     let proxy = http::proxy::Proxy::new(http::proxy::Reach::parse(config.proxy_allow.as_deref())?)?;
     let catalog = extension_catalog(&config, database.as_ref(), &blobs)?;
     if let Some(db) = &database {
@@ -366,7 +371,12 @@ async fn worker(config: Config) -> Result<(), String> {
     if !db.schema_ready().await.map_err(|e| e.to_string())? {
         return Err("Veritabanının şeması bu sürümün değil: `kentosd migrate` çalıştırın.".into());
     }
-    let blobs = Blobs::new(&config.blob_dir);
+    let blobs = config.blobs()?;
+    // A wrong bucket address or key is said now, not at the first save (docs/adr/0885).
+    blobs
+        .reachable()
+        .await
+        .map_err(|e| format!("Nesne deposuna ulaşılamadı ({}): {e}", blobs.place()))?;
     let catalog = extension_catalog(&config, Some(&db), &blobs)?;
     let audits = audit_source(&config, catalog.as_ref());
     let handles = spawn_workers(

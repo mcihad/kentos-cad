@@ -347,6 +347,8 @@ getrandom = "=0.4.3"
 # The PIN window's link to the local bridge's event stream.
 tokio-tungstenite = "=0.30.0"
 futures-util = "=0.3.34"
+# An S3-compatible object store for the server (docs/adr/0885): the Apache Arrow project's, its S3 part alone.
+object_store = { version = "=0.14.2", default-features = false, features = ["aws"] }
 # Tests only: the naga wgpu uses validates the shared WGSL (shaders/wgsl, REN-05).
 naga = { version = "=27.0.3", features = ["wgsl-in"] }
 # Tests only: waits on wgpu's futures in the renderer's GPU test (locked through rfd).

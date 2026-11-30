@@ -1,7 +1,11 @@
 //! The object store of file projects (docs/adr/0031, ADR 0012: content in
-//! an object store, catalog and permissions in PostgreSQL). This first store
-//! is a folder of the server (`KENTOS_BLOB_DIR`); an S3-compatible store can
-//! take its place behind the same calls later (TODOS.md SYNC-03).
+//! an object store, catalog and permissions in PostgreSQL). It is a folder of
+//! the server (`KENTOS_BLOB_DIR`), or that folder and an S3-compatible bucket
+//! (docs/adr/0885, TODOS.md SYNC-03) behind the same calls: then the folder is
+//! where uploads arrive and objects are written first, and every kept object
+//! (a revision, a checkpoint, an attachment, a job's file, a dossier's file, a
+//! package, a picture) lives in the bucket; `open` and `fetch_local` bring one
+//! down into the folder's `.cache` when a file is wanted.
 //!
 //! - An upload is written to `uploads/{tenant}/{project}/{upload}`, hashed
 //!   while it arrives and cut off past its declared size. It is temporary:
@@ -25,11 +29,26 @@ use sha2::{Digest, Sha256};
 use tokio::io::AsyncWriteExt;
 use uuid::Uuid;
 
-/// The folder the store keeps its objects in.
+// The bucket's calls (docs/adr/0885).
+#[path = "blobs/remote.rs"]
+mod remote;
+use remote::Remote;
+pub use remote::{S3Config, prefix_ok};
+
+/// The folder the store keeps its objects in, and the bucket that keeps the kept ones when there is one.
 #[derive(Clone, Debug)]
 pub struct Blobs {
     root: PathBuf,
+    remote: Option<Remote>,
 }
+
+/// Whether `key` is a kept object (not an upload arriving, not a package being written): what the bucket holds.
+fn is_kept(key: &str) -> bool {
+    !key.starts_with("uploads/") && !key.starts_with("extension-packages/staging/")
+}
+
+/// The folder a bucket's objects are brought down into, under the store's folder: no key has a `.` (`path`).
+const CACHE: &str = ".cache";
 
 /// Why an upload's bytes were not kept.
 #[derive(Debug)]
@@ -60,11 +79,99 @@ pub fn is_full(e: &io::Error) -> bool {
 
 impl Blobs {
     pub fn new(root: impl Into<PathBuf>) -> Self {
-        Self { root: root.into() }
+        Self {
+            root: root.into(),
+            remote: None,
+        }
+    }
+
+    /// The folder `root` for uploads and writes, and `bucket` for the kept objects (docs/adr/0885).
+    pub fn with_s3(root: impl Into<PathBuf>, bucket: &S3Config) -> io::Result<Self> {
+        Ok(Self {
+            root: root.into(),
+            remote: Some(Remote::new(bucket)?),
+        })
     }
 
     pub fn root(&self) -> &Path {
         &self.root
+    }
+
+    /// Whether the bucket answers (a store without one: always); asked when the server starts, so a wrong address or
+    /// key is said then, not at the first save.
+    pub async fn reachable(&self) -> io::Result<()> {
+        match &self.remote {
+            Some(r) => r.reach().await,
+            None => Ok(()),
+        }
+    }
+
+    /// The biggest object the bucket copies by one request, made `bytes`: a test's way to copy a big object without
+    /// writing gigabytes.
+    #[doc(hidden)]
+    pub fn copying_at_most(mut self, bytes: u64) -> Self {
+        if let Some(r) = self.remote.as_mut() {
+            r.copy_max = bytes;
+        }
+        self
+    }
+
+    /// Whether the kept objects are in a bucket.
+    pub fn is_remote(&self) -> bool {
+        self.remote.is_some()
+    }
+
+    /// Where the kept objects are, in words: the folder, or the bucket.
+    pub fn place(&self) -> String {
+        match &self.remote {
+            Some(r) => format!("S3 kovası “{}”", r.bucket()),
+            None => format!("klasör {}", self.root.display()),
+        }
+    }
+
+    /// The bucket, when `key` is a kept object and there is one.
+    fn kept(&self, key: &str) -> Option<&Remote> {
+        self.remote.as_ref().filter(|_| is_kept(key))
+    }
+
+    /// Where a kept object of the bucket is brought down to.
+    fn cached(&self, key: &str) -> io::Result<PathBuf> {
+        self.path(key).map(|_| self.root.join(CACHE).join(key))
+    }
+
+    /// Every key the bucket holds (none without a bucket): what a check of a restored server lists beside the rows.
+    pub async fn bucket_keys(&self) -> io::Result<Vec<String>> {
+        let Some(r) = &self.remote else {
+            return Ok(Vec::new());
+        };
+        Ok(r.list("").await?.into_iter().map(|o| o.key).collect())
+    }
+
+    /// `key`'s bytes written to the file `to` (a backup's copy): brought down from the bucket, or copied from the
+    /// folder. Flushed to the disk.
+    pub async fn fetch_to(&self, key: &str, to: &Path) -> io::Result<()> {
+        let from = self.path(key)?;
+        if let Some(r) = self.kept(key) {
+            return r.get_to_file(key, to).await;
+        }
+        if let Some(dir) = to.parent() {
+            tokio::fs::create_dir_all(dir).await?;
+        }
+        tokio::fs::copy(&from, to).await?;
+        tokio::fs::File::open(to).await?.sync_all().await
+    }
+
+    /// A file of the object `key` on this computer, for a process that reads it in place: the store's own file, or
+    /// the bucket's object brought down into the folder's cache (once; it never changes).
+    pub async fn fetch_local(&self, key: &str) -> io::Result<PathBuf> {
+        let Some(r) = self.kept(key) else {
+            return self.path(key);
+        };
+        let at = self.cached(key)?;
+        if !tokio::fs::try_exists(&at).await? {
+            r.get_to_file(key, &at).await?;
+        }
+        Ok(at)
     }
 
     pub fn upload_key(tenant: Uuid, project: Uuid, upload: Uuid) -> String {
@@ -130,9 +237,11 @@ impl Blobs {
         Ok(self.root.join(key))
     }
 
-    /// Starts writing an object; at most `declared` bytes are accepted.
+    /// Starts writing an object; at most `declared` bytes are accepted. A kept object goes to the bucket when it is
+    /// finished, written here first.
     pub async fn create(&self, key: &str, declared: u64) -> io::Result<BlobWriter> {
         let path = self.path(key)?;
+        let upload = self.kept(key).map(|r| (r.clone(), key.to_owned()));
         if let Some(dir) = path.parent() {
             tokio::fs::create_dir_all(dir).await?;
         }
@@ -148,11 +257,15 @@ impl Blobs {
             hasher: Sha256::new(),
             written: 0,
             declared,
+            upload,
         })
     }
 
     /// How many bytes an object has (0 when there is none yet): an upload in parts so far.
     pub async fn len(&self, key: &str) -> io::Result<u64> {
+        if let Some(r) = self.kept(key) {
+            return Ok(r.size(key).await?.unwrap_or(0));
+        }
         match tokio::fs::metadata(self.path(key)?).await {
             Ok(m) => Ok(m.len()),
             Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(0),
@@ -194,32 +307,64 @@ impl Blobs {
 
     /// An object's SHA-256 (lowercase hex), read in parts.
     pub async fn sha256(&self, key: &str) -> io::Result<String> {
+        self.measure(key).await.map(|(_, sha)| sha)
+    }
+
+    /// An object's size and SHA-256 (lowercase hex), read in parts (from the bucket in a stream).
+    pub async fn measure(&self, key: &str) -> io::Result<(u64, String)> {
         use tokio::io::AsyncReadExt as _;
-        let mut file = tokio::fs::File::open(self.path(key)?).await?;
+        let path = self.path(key)?;
         let mut hasher = Sha256::new();
-        let mut buf = vec![0u8; 1 << 20];
-        loop {
-            let n = file.read(&mut buf).await?;
-            if n == 0 {
-                break;
+        let size = match self.kept(key) {
+            Some(r) => r.each_part(key, |part| hasher.update(part)).await?,
+            None => {
+                let mut file = tokio::fs::File::open(path).await?;
+                let mut buf = vec![0u8; 1 << 20];
+                let mut size = 0u64;
+                loop {
+                    let n = file.read(&mut buf).await?;
+                    if n == 0 {
+                        break;
+                    }
+                    hasher.update(&buf[..n]);
+                    size += n as u64;
+                }
+                size
             }
-            hasher.update(&buf[..n]);
-        }
-        Ok(hasher
+        };
+        let hex = hasher
             .finalize()
             .iter()
             .map(|b| format!("{b:02x}"))
-            .collect())
+            .collect();
+        Ok((size, hex))
     }
 
     /// Reads an object whole.
     pub async fn read(&self, key: &str) -> io::Result<Vec<u8>> {
-        tokio::fs::read(self.path(key)?).await
+        let path = self.path(key)?;
+        match self.kept(key) {
+            Some(r) => r.bytes(key).await,
+            None => tokio::fs::read(path).await,
+        }
     }
 
-    /// Opens an object for streaming it out.
+    /// Opens an object for streaming it out. A bucket's object is brought down into a file of its own first, which
+    /// goes as soon as it is open (the open file stays readable).
     pub async fn open(&self, key: &str) -> io::Result<tokio::fs::File> {
-        tokio::fs::File::open(self.path(key)?).await
+        let path = self.path(key)?;
+        let Some(r) = self.kept(key) else {
+            return tokio::fs::File::open(path).await;
+        };
+        let at = self
+            .root
+            .join(CACHE)
+            .join("open")
+            .join(uuid::Uuid::now_v7().to_string());
+        r.get_to_file(key, &at).await?;
+        let file = tokio::fs::File::open(&at).await;
+        let _ = tokio::fs::remove_file(&at).await;
+        file
     }
 
     /// Gives an object its final key: a rename in the same folder tree, then
@@ -228,6 +373,9 @@ impl Blobs {
     /// revision's key is its content's hash) is promoted already; one at
     /// neither key is `NotFound`.
     pub async fn promote(&self, from: &str, to: &str) -> io::Result<()> {
+        if self.remote.is_some() && (is_kept(from) || is_kept(to)) {
+            return self.promote_remote(from, to).await;
+        }
         let (from, to) = (self.path(from)?, self.path(to)?);
         if let Some(dir) = to.parent() {
             tokio::fs::create_dir_all(dir).await?;
@@ -257,6 +405,16 @@ impl Blobs {
     /// old object's, and the cleanup takes an object still for an hour whose
     /// row is not written yet (it is, a moment after this) for an orphan.
     pub async fn share(&self, from: &str, to: &str) -> io::Result<()> {
+        if let Some(r) = self.kept(to) {
+            self.path(to)?;
+            if r.size(to).await?.is_some() {
+                return Ok(());
+            }
+            return match self.kept(from) {
+                Some(_) => self.copy_kept(r, from, to).await,
+                None => r.put_file(to, &self.path(from)?).await,
+            };
+        }
         let (from, to) = (self.path(from)?, self.path(to)?);
         let Some(dir) = to.parent().map(Path::to_path_buf) else {
             return Err(io::Error::other("nesne anahtarının klasörü yok"));
@@ -289,8 +447,81 @@ impl Blobs {
         Ok(())
     }
 
+    /// `promote` where the bucket holds one side: a written file goes up (and goes here), a kept object moves in the
+    /// bucket (a copy, then the old key goes), one coming back to an upload comes down. As for a folder, an object
+    /// already at its new key is promoted already; one at neither is `NotFound`.
+    async fn promote_remote(&self, from: &str, to: &str) -> io::Result<()> {
+        let Some(r) = self.remote.as_ref() else {
+            return Err(io::Error::other("nesne deposunun kovası yok"));
+        };
+        let (here, there) = (self.path(from)?, self.path(to)?);
+        match (is_kept(from), is_kept(to)) {
+            (false, true) => {
+                if tokio::fs::try_exists(&here).await? {
+                    r.put_file(to, &here).await?;
+                    tokio::fs::remove_file(&here).await
+                } else if r.size(to).await?.is_some() {
+                    Ok(())
+                } else {
+                    Err(io::Error::new(
+                        io::ErrorKind::NotFound,
+                        format!("nesne yok: {from}"),
+                    ))
+                }
+            }
+            (true, true) => match r.size(from).await? {
+                Some(_) => {
+                    self.copy_kept(r, from, to).await?;
+                    r.delete(from).await
+                }
+                None if r.size(to).await?.is_some() => Ok(()),
+                None => Err(io::Error::new(
+                    io::ErrorKind::NotFound,
+                    format!("nesne yok: {from}"),
+                )),
+            },
+            (true, false) => match r.size(from).await? {
+                Some(_) => {
+                    r.get_to_file(from, &there).await?;
+                    r.delete(from).await
+                }
+                None if tokio::fs::try_exists(&there).await? => Ok(()),
+                None => Err(io::Error::new(
+                    io::ErrorKind::NotFound,
+                    format!("nesne yok: {from}"),
+                )),
+            },
+            (false, false) => Err(io::Error::other("iki yerel anahtar kovaya gitmez")),
+        }
+    }
+
+    /// A kept object's bytes under a second key of the bucket: one copy request, or, past what one copies, brought
+    /// down into the folder and sent up again.
+    async fn copy_kept(&self, r: &Remote, from: &str, to: &str) -> io::Result<()> {
+        let size = r
+            .size(from)
+            .await?
+            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, format!("nesne yok: {from}")))?;
+        if size <= r.copy_max {
+            return r.copy(from, to).await;
+        }
+        let at = self
+            .root
+            .join(CACHE)
+            .join("open")
+            .join(uuid::Uuid::now_v7().to_string());
+        r.get_to_file(from, &at).await?;
+        let sent = r.put_file(to, &at).await;
+        let _ = tokio::fs::remove_file(&at).await;
+        sent
+    }
+
     /// Removes an object; one that is not there is already removed.
     pub async fn remove(&self, key: &str) -> io::Result<()> {
+        if let Some(r) = self.kept(key) {
+            r.delete(key).await?;
+            let _ = tokio::fs::remove_file(self.cached(key)?).await;
+        }
         match tokio::fs::remove_file(self.path(key)?).await {
             Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
             _ => Ok(()),
@@ -313,12 +544,27 @@ impl Blobs {
             .join("revisions")
             .join(tenant.to_string())
             .join(project.to_string());
-        let mut entries = match tokio::fs::read_dir(&dir).await {
-            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(0),
-            entries => entries?,
-        };
+        let keep_key = keep;
         let keep = self.path(keep)?;
         let mut removed = 0;
+        if let Some(r) = &self.remote {
+            for o in r.list(&format!("revisions/{tenant}/{project}")).await? {
+                let number = o
+                    .key
+                    .rsplit('/')
+                    .next()
+                    .and_then(|n| n.split_once('-'))
+                    .and_then(|(n, _)| n.parse::<i64>().ok());
+                if number.is_some_and(|n| n > newest) && o.key != keep_key {
+                    r.delete(&o.key).await?;
+                    removed += 1;
+                }
+            }
+        }
+        let mut entries = match tokio::fs::read_dir(&dir).await {
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(removed),
+            entries => entries?,
+        };
         while let Some(entry) = entries.next_entry().await? {
             let path = entry.path();
             let number = path
@@ -355,6 +601,18 @@ impl Blobs {
                 Err(e) if e.kind() != io::ErrorKind::NotFound => return Err(e),
                 _ => {}
             }
+            if let Some(r) = self.kept(&format!("{kind}/x")) {
+                for o in r.list(&format!("{kind}/{tenant}/{project}")).await? {
+                    r.delete(&o.key).await?;
+                }
+                let cached = self
+                    .root
+                    .join(CACHE)
+                    .join(kind)
+                    .join(tenant.to_string())
+                    .join(project.to_string());
+                let _ = tokio::fs::remove_dir_all(cached).await;
+            }
         }
         Ok(())
     }
@@ -374,6 +632,29 @@ impl Blobs {
             "attachments",
             "previews",
         ] {
+            // The bucket's: a project's newest object is its folder's change (docs/adr/0885).
+            if let Some(r) = self.kept(&format!("{kind}/x")) {
+                let mut newest: Vec<((Uuid, Uuid), SystemTime)> = Vec::new();
+                for o in r.list(kind).await? {
+                    let mut parts = o.key.split('/').skip(1);
+                    let (Some(t), Some(p)) = (parts.next(), parts.next()) else {
+                        continue;
+                    };
+                    let (Ok(t), Ok(p)) = (Uuid::parse_str(t), Uuid::parse_str(p)) else {
+                        continue;
+                    };
+                    match newest.iter_mut().find(|(k, _)| *k == (t, p)) {
+                        Some((_, at)) => *at = (*at).max(o.modified),
+                        None => newest.push(((t, p), o.modified)),
+                    }
+                }
+                for (k, at) in newest {
+                    let still = now.duration_since(at).is_ok_and(|d| d >= settled);
+                    if still && !found.contains(&k) {
+                        found.push(k);
+                    }
+                }
+            }
             let Ok(mut tenants) = tokio::fs::read_dir(self.root.join(kind)).await else {
                 continue;
             };
@@ -416,6 +697,19 @@ impl Blobs {
     async fn objects_in(&self, kind: &str, settled: Duration) -> io::Result<Vec<(Uuid, String)>> {
         let mut found = Vec::new();
         let now = SystemTime::now();
+        if let Some(r) = self.kept(&format!("{kind}/x")) {
+            for o in r.list(kind).await? {
+                let name = o.key.rsplit('/').next().unwrap_or_default();
+                let id = name
+                    .split_once('-')
+                    .and_then(|_| name.get(..36))
+                    .and_then(|id| Uuid::parse_str(id).ok());
+                let still = now.duration_since(o.modified).is_ok_and(|d| d >= settled);
+                if let (Some(id), true) = (id, still) {
+                    found.push((id, o.key.clone()));
+                }
+            }
+        }
         let Ok(mut tenants) = tokio::fs::read_dir(self.root.join(kind)).await else {
             return Ok(found);
         };
@@ -450,7 +744,9 @@ impl Blobs {
     /// that is no one's. Returns how many went.
     pub async fn sweep_uploads(&self, age: Duration) -> io::Result<usize> {
         let root = self.root.join("uploads");
-        tokio::task::spawn_blocking(move || sweep(&root, age))
+        // A bucket's object brought down for one reading, left by a crash between its download and its opening.
+        let opened = self.root.join(CACHE).join("open");
+        tokio::task::spawn_blocking(move || Ok(sweep(&root, age)? + sweep(&opened, age)?))
             .await
             .map_err(io::Error::other)?
     }
@@ -502,6 +798,8 @@ pub struct BlobWriter {
     hasher: Sha256,
     written: u64,
     declared: u64,
+    /// The bucket and key the object goes to when finished (docs/adr/0885).
+    upload: Option<(Remote, String)>,
 }
 
 impl BlobWriter {
@@ -528,6 +826,12 @@ impl BlobWriter {
         if let Err(e) = flushed {
             let _ = tokio::fs::remove_file(&self.path).await;
             return Err(e);
+        }
+        // A kept object goes to the bucket now; written here, it is no one's after.
+        if let Some((r, key)) = &self.upload {
+            let sent = r.put_file(key, &self.path).await;
+            let _ = tokio::fs::remove_file(&self.path).await;
+            sent?;
         }
         let digest = self.hasher.finalize();
         let hex = digest.iter().map(|b| format!("{b:02x}")).collect();

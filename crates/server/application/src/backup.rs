@@ -148,17 +148,20 @@ fn digest(from: &Path, copy: Option<&Path>) -> io::Result<(u64, String)> {
     Ok((size, hex(hasher.finalize())))
 }
 
+/// The kinds of objects a row names, by the first part of their keys.
+const KINDS: [&str; 5] = [
+    "revisions",
+    "checkpoints",
+    "jobs",
+    "job-inputs",
+    "extension-packages",
+];
+
 /// The keys of the objects under a store's folder (`revisions/…`, `checkpoints/…`, `jobs/…`, `job-inputs/…`,
 /// `extension-packages/…`; uploads are temporary and left out).
 fn keys_under(root: &Path) -> io::Result<BTreeSet<String>> {
     let mut out = BTreeSet::new();
-    for top in [
-        "revisions",
-        "checkpoints",
-        "jobs",
-        "job-inputs",
-        "extension-packages",
-    ] {
+    for top in KINDS {
         let mut stack = vec![root.join(top)];
         while let Some(dir) = stack.pop() {
             let entries = match std::fs::read_dir(&dir) {
@@ -206,11 +209,38 @@ fn check_in(root: &Path, named: &[Named]) -> io::Result<Checked> {
 pub async fn check(owner: &PgPool, blobs: &Blobs) -> Result<Checked, String> {
     let mut conn = owner.acquire().await.map_err(|e| e.to_string())?;
     let named = named(&mut conn).await.map_err(|e| e.to_string())?;
+    if blobs.is_remote() {
+        return check_bucket(blobs, &named).await;
+    }
     let root = blobs.root().to_path_buf();
     tokio::task::spawn_blocking(move || check_in(&root, &named))
         .await
         .map_err(|e| e.to_string())?
         .map_err(|e| format!("Nesne deposu okunamadı: {e}"))
+}
+
+/// [`check`] of a bucket (docs/adr/0885): each named object read in a stream for its size and SHA-256, nothing
+/// written to the disk; the bucket's other keys under the named kinds are said.
+async fn check_bucket(blobs: &Blobs, named: &[Named]) -> Result<Checked, String> {
+    let mut out = Checked::default();
+    for n in named {
+        match blobs.measure(&n.key).await {
+            Ok((size, sha)) if size as i64 == n.size && sha == n.sha256 => out.sound += 1,
+            Ok(_) => out.wrong.push(n.clone()),
+            Err(e) if e.kind() == io::ErrorKind::NotFound => out.missing.push(n.clone()),
+            Err(e) => return Err(format!("{} okunamadı: {e}", blobs.place())),
+        }
+    }
+    let keys: BTreeSet<&str> = named.iter().map(|n| n.key.as_str()).collect();
+    out.unnamed = blobs
+        .bucket_keys()
+        .await
+        .map_err(|e| format!("{} okunamadı: {e}", blobs.place()))?
+        .into_iter()
+        .filter(|k| KINDS.iter().any(|t| k.starts_with(&format!("{t}/"))))
+        .filter(|k| !keys.contains(k.as_str()))
+        .collect();
+    Ok(out)
 }
 
 /// Checks a backup's folder: its dump is the one its record names, each object it names is copied as named.
@@ -325,10 +355,13 @@ pub async fn take_with(
             String::from_utf8_lossy(&status.stderr).trim()
         ));
     }
-    // The objects, while the snapshot is held: linked or copied, and checked against their rows.
+    // The objects, while the snapshot is held: linked or copied, and checked against their rows. A bucket's are
+    // brought down into the backup (docs/adr/0885): it holds them whatever the bucket does after.
     let root = blobs.root().to_path_buf();
     let into = dir.join(OBJECTS);
-    let copied = {
+    let copied = if blobs.is_remote() {
+        carry_from_bucket(blobs, &objects, &into, earlier.as_ref()).await
+    } else {
         let objects = objects.clone();
         tokio::task::spawn_blocking(move || -> Result<Carried, String> {
             let from = Blobs::new(&root);
@@ -351,22 +384,9 @@ pub async fn take_with(
                 }
                 carried.copied += 1;
                 let src = from.local_path(&n.key).map_err(|e| e.to_string())?;
-                let (size, sha) = digest(&src, Some(&dst)).map_err(|e| {
-                    if e.kind() == io::ErrorKind::NotFound {
-                        format!(
-                            "{} ({}) depoda yok: yedek alınırken silinmiş olabilir; yedeği yeniden alın, \
-                             sürerse `kentosd backup check` ile deponun durumuna bakın.",
-                            n.key, n.table
-                        )
-                    } else {
-                        format!("{} kopyalanamadı: {e}", n.key)
-                    }
-                })?;
+                let (size, sha) = digest(&src, Some(&dst)).map_err(|e| not_copied(n, e))?;
                 if size as i64 != n.size || sha != n.sha256 {
-                    return Err(format!(
-                        "{} ({}) satırının söylediği değil: boyu {size}, SHA-256'sı {sha}.",
-                        n.key, n.table
-                    ));
+                    return Err(not_as_named(n, size, &sha));
                 }
             }
             Ok(carried)
@@ -392,6 +412,70 @@ pub async fn take_with(
     write_synced(&dir.join(MANIFEST), text.as_bytes())
         .map_err(|e| format!("{MANIFEST} yazılamadı: {e}"))?;
     Ok((manifest, carried))
+}
+
+/// Why an object named by a row did not come into the backup.
+fn not_copied(n: &Named, e: io::Error) -> String {
+    if e.kind() == io::ErrorKind::NotFound {
+        format!(
+            "{} ({}) depoda yok: yedek alınırken silinmiş olabilir; yedeği yeniden alın, \
+             sürerse `kentosd backup check` ile deponun durumuna bakın.",
+            n.key, n.table
+        )
+    } else {
+        format!("{} kopyalanamadı: {e}", n.key)
+    }
+}
+
+fn not_as_named(n: &Named, size: u64, sha: &str) -> String {
+    format!(
+        "{} ({}) satırının söylediği değil: boyu {size}, SHA-256'sı {sha}.",
+        n.key, n.table
+    )
+}
+
+/// [`take_with`]'s objects from a bucket (docs/adr/0885): each linked from the earlier backup as from a folder, or
+/// brought down into the backup and read back against its row.
+async fn carry_from_bucket(
+    blobs: &Blobs,
+    objects: &[Named],
+    into: &Path,
+    earlier: Option<&(PathBuf, Manifest)>,
+) -> Result<Carried, String> {
+    let to = Blobs::new(into);
+    let mut carried = Carried::default();
+    for n in objects {
+        let dst = to.local_path(&n.key).map_err(|e| e.to_string())?;
+        if let Some((folder, m)) = earlier
+            && m.objects
+                .iter()
+                .any(|o| o.key == n.key && o.size == n.size && o.sha256 == n.sha256)
+        {
+            let (folder, key, at, named) =
+                (folder.join(OBJECTS), n.key.clone(), dst.clone(), n.clone());
+            let done = tokio::task::spawn_blocking(move || linked(&folder, &key, &at, &named))
+                .await
+                .map_err(|e| e.to_string())?;
+            if done {
+                carried.linked += 1;
+                continue;
+            }
+        }
+        carried.copied += 1;
+        blobs
+            .fetch_to(&n.key, &dst)
+            .await
+            .map_err(|e| not_copied(n, e))?;
+        let at = dst.clone();
+        let (size, sha) = tokio::task::spawn_blocking(move || digest(&at, None))
+            .await
+            .map_err(|e| e.to_string())?
+            .map_err(|e| format!("{} okunamadı: {e}", n.key))?;
+        if size as i64 != n.size || sha != n.sha256 {
+            return Err(not_as_named(n, size, &sha));
+        }
+    }
+    Ok(carried)
 }
 
 /// Links `key` from an earlier backup's objects (`folder`) to `dst` and checks it reads as `n` says; false (nothing
