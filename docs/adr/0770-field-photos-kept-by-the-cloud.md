@@ -1,6 +1,6 @@
 # ADR 0770: Saha fotoğrafı bulutta saklanır, kayıt ona başvurur
 
-Durum: Kabul edildi (30 Kasım 2026); sunucu dilimi. Masaüstünün yükleme ve gösterme dilimi ayrı (Kalan).
+Durum: Kabul edildi (30 Kasım 2026); sunucu dilimi, masaüstü dilimi (§6).
 Plan: plan/form.md FORM-WORK-07, FORM-WORK-08, FORM-ACL-05
 İlgili: ADR 0766 §4 (gömülü fotoğraf projenin ayarındaydı), 0743 §8 (Veri girişinin okuduğu ekler), 9000 §15 (projenin
 ekleri), 0031 (nesne deposu), 9404 (dondurulmuş `.kcad`)
@@ -46,13 +46,24 @@ Buradan çıkanlar:
    - Veri girişi kayda yalnız kendi yüklediği fotoğrafı yeni bağlar. Kaydın zaten tuttukları kalır. Böylece kayıt,
      başkasının fotoğrafını açmanın yolu olamaz.
 
+6. **Masaüstü (`shell/attachments_cloud.rs`).** Bulutun veritabanı projesinde bir nesneye seçilen dosyalar
+   (Öznitelikler'in Ekler'i, formun fotoğraf öğesi) şöyle işlenir:
+   - Fotoğraflar (PNG, JPEG) buluta gönderilir: önce yükleme, sonra projenin eki (`kentos_cloud::Cloud::attach_file`).
+     Gelince nesneye `cloud:<kimlik>` olarak, tek adımda (“Ekler”) eklenir. Gönderilemeyen nedeniyle söylenir.
+   - Belgeler eskisi gibi bağlanır.
+   - Gösterilen bulut fotoğrafı sunucudan okunur (`attachment_file`, SHA-256'sıyla denetlenir) ve UI iş parçacığının
+     dışında çözülür. Listede “Bulutta saklanan fotoğraf” yazar.
+   - Dosya projesi ve yerel çizim eskisi gibi bağlar.
+   - Komutun kitaplık denetimi (`cad.entities.set`, `unknown_asset`) `cloud:` fotoğrafı kitaplıkta aramaz; onu sunucu
+     yargılar (§5). Bağımsız başvuruda yeni durum: 66 durum.
+
 ### Modüller ve kanallar
 
 | | Var mı | Gerekçe |
 |---|---|---|
 | CBS | var | Veri girişi ve formlar veritabanı projesinde |
 | Mimari, Harita, Yol | yok | dosya projesi; fotoğraf kitaplığa gömülür ya da bağlanır |
-| Masaüstü | sonraki dilim | formun ek öğesinden yükleme, başvuruyu yazma ve gösterme (Kalan) |
+| Masaüstü | var | formun ek öğesinden ve Ekler'den yükleme, başvuruyu yazma, sunucudan okuyup gösterme (§6) |
 | Python, MCP, ajan | yok | bu kanallar yerel ya da başsız belgede çalışır; buluta yazan aynı sunucu yollarından geçer |
 | Portal | sahibin işi | sunucu yolları hazır (`…/attachments`), portalın arayüzü sahibin kararıyla |
 
@@ -61,7 +72,7 @@ Buradan çıkanlar:
 - Veri girişi sahadan fotoğrafı buluta yükler, kaydına bağlar ve yeniden görür. Formun ek öğesindeki en az sayı
   (ADR 0766 Kalan) fotoğrafla karşılanabilir.
 - Projenin `.kcad` görüntüsü (`snapshot`) kaydın `cloud:` ekini taşır. Fotoğrafın baytları dosyada değil sunucudadır.
-  Yerel açılışta bu ek “bulunamadı” görünür; masaüstünün dilimi onu sunucudan okuyacak.
+  Masaüstü onu açık bulut projesinde sunucudan okur. Buluttan bağımsız açılan dosyada fotoğraf görünmez.
 - Fotoğrafı silen nesne yazar (`attachments::remove`). Silinen fotoğrafı anan kayıt yeniden yazılırken reddedilir
   (“bu projenin eki değil”).
 
@@ -73,9 +84,13 @@ Buradan çıkanlar:
   - Öbür Veri girişi açamaz (404).
   - Reddedilenler: başkasının fotoğrafını bağlamak, fotoğraf olmayan dosya, projede olmayan ek.
 - Sunucu takımı (182), `kentos-forms`, `kentos-contracts`, API'nin bulut dosyası sınamaları yeşil.
+- Masaüstü (`cloud::tests::photos`):
+  - veritabanı projesinde fotoğraf buluta gider, belge bağlanmaya kalır;
+  - gelen yanıt nesneye `cloud:` ekini tek adımda yazar, gönderilemeyen söylenir;
+  - gösterme sunucudan okur;
+  - dosya projesi eskisi gibi bağlar.
+- `cad.entities.set`'in ortak durumları uygulamada ve Python kanalında yeşil.
 
 ## Kalan
 
-- **Masaüstü:** formun ek öğesinde Fotoğraf ekle'nin bulut projesinde yüklemesi, başvuruyu yazması, fotoğrafın sunucudan
-  okunup gösterilmesi.
 - S3 ya da veritabanı deposu (SYNC-03); fotoğrafın küçük resmi.

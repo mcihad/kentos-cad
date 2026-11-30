@@ -367,3 +367,5 @@ pub(crate) use drafts::*;
 mod offline;
 
 mod renaming;
+// A database project's photos kept by the cloud (docs/adr/0770).
+mod photos;

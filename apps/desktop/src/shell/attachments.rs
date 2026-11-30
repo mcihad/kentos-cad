@@ -154,6 +154,8 @@ pub enum Event {
     /// Aç: a photo in the viewer, a document or an address outside.
     Open(Slot, usize),
     Picked(Slot, Vec<PathBuf>),
+    /// The photos the cloud kept for an object (docs/adr/0770).
+    CloudAttached(crate::attachments_cloud::Attached),
     Decoded(String, Option<Arc<Picture>>),
     FormName(String),
     FormUrl(String),
@@ -167,7 +169,7 @@ pub enum Event {
     ViewerClose,
 }
 
-fn msg(e: Event) -> Message {
+pub(crate) fn msg(e: Event) -> Message {
     Message::Attachment(e)
 }
 
@@ -241,7 +243,7 @@ pub(crate) fn open_in_system(path: &std::path::Path) -> std::io::Result<()> {
 }
 
 /// Runs `work` off the UI thread and hands its answer to the app.
-fn off_thread<T: Send + 'static>(
+pub(crate) fn off_thread<T: Send + 'static>(
     work: impl FnOnce() -> T + Send + 'static,
     done: impl FnOnce(T) -> Message + Send + 'static,
 ) -> Task<Message> {
@@ -297,7 +299,9 @@ impl App {
                         let missing = !path.exists();
                         (path, missing)
                     });
-                let source = if let Some(asset) = &a.asset {
+                let source = if a.cloud_id().is_some() {
+                    "Bulutta saklanan fotoğraf".to_owned()
+                } else if let Some(asset) = &a.asset {
                     let item = doc.model.styles().items.iter().find(|it| {
                         it.get("kind").and_then(|k| k.as_str()) == Some("asset")
                             && it.get("id").and_then(|k| k.as_str()) == Some(asset)
@@ -366,6 +370,17 @@ impl App {
         let mut tasks = Vec::new();
         for key in self.wanted_photos() {
             if !self.cad.photos.ask(&key) {
+                continue;
+            }
+            // A photo the cloud keeps is read from the server (docs/adr/0770).
+            if let Some(fetch) = self.cloud_photo_fetch(key.clone()) {
+                tasks.push(fetch.then(|(key, bytes)| match bytes {
+                    Some(b) => off_thread(
+                        move || photo_view::decode(&Source::Bytes(Arc::new(b))),
+                        move |picture| msg(Event::Decoded(key, picture)),
+                    ),
+                    None => Task::done(msg(Event::Decoded(key, None))),
+                }));
                 continue;
             }
             match self.photo_source(&key) {
@@ -560,10 +575,13 @@ impl App {
             Event::Relinked(slot, index, Some(path)) => self.relink_attachment(slot, index, &path),
             Event::Relinked(_, _, None) => {}
             Event::Picked(slot, paths) => {
+                // A database project of the cloud keeps the photos itself (docs/adr/0770).
+                let (paths, sent) = self.send_photos_to_cloud(slot, paths);
                 self.attach_files(slot, paths);
                 // A form showing the record counts its attachments again (docs/adr/0407 §1).
-                return self.refresh_entry();
+                return Task::batch([sent, self.refresh_entry()]);
             }
+            Event::CloudAttached(kept) => return self.cloud_photos_attached(kept),
             Event::AddLink(slot) => {
                 self.attachment_form = Some(Form {
                     mode: Mode::Link(slot),

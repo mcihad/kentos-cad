@@ -110,6 +110,8 @@ pub fn picture(bitmap: &Bitmap) -> Picture {
 pub enum Source {
     Data(String),
     File(PathBuf),
+    /// Bytes read already: a cloud photo's from the server (docs/adr/0770).
+    Bytes(Arc<Vec<u8>>),
 }
 
 /// A photo's bytes read and decoded; none when they cannot be.
@@ -122,6 +124,9 @@ pub fn decode(source: &Source) -> Option<Arc<Picture>> {
         Source::File(path) => std::fs::read(path)
             .ok()
             .filter(|b| b.len() <= crate::pictures::MOST_BYTES)?,
+        Source::Bytes(b) => {
+            Some(b.as_ref().clone()).filter(|b| b.len() <= crate::pictures::MOST_BYTES)?
+        }
     };
     crate::pictures::decode(&bytes).map(|b| Arc::new(picture(&b)))
 }

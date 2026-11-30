@@ -22,6 +22,7 @@ pub mod asked;
 // Asistan: the user's own AI agent (docs/adr/8056 §4).
 pub(crate) mod assistant;
 pub(crate) mod attachments;
+pub(crate) mod attachments_cloud;
 pub(crate) mod band_ghosts;
 pub(crate) mod bond_notice;
 pub mod bottom;
