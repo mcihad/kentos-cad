@@ -19,8 +19,10 @@ use crate::photo_view::{self, Picture};
 
 /// The window's title.
 pub const TITLE: &str = "Fotoğrafı düzenle";
-/// The longest side of the copy the edits are shown on.
+/// The longest side of the copy the edits are shown on at once.
 const PREVIEW: u32 = 1280;
+/// The longest side of the copy made off the thread for a zoomed look (within every graphics card's texture size).
+const DETAIL: u32 = 4096;
 
 /// The window as the shell knows it (dialogs.rs).
 pub static PHOTO_EDITOR: crate::dialogs::Plain =
@@ -30,14 +32,19 @@ pub static PHOTO_EDITOR: crate::dialogs::Plain =
             app.photo_editor = None;
         });
 
-/// The photo read: its size in pixels, the copy it is shown from and that copy as it was taken (Asıl hâli).
+/// The photo read: its size in pixels, the copy it is shown from and that copy as it was taken (Asıl hâli), and the
+/// larger copy a zoomed look is made from.
 #[derive(Clone)]
 pub(crate) struct Loaded {
     pub width: u32,
     pub height: u32,
-    small: Raster,
+    pub(crate) small: Raster,
     pub original: Arc<Picture>,
+    large: Arc<Raster>,
 }
+
+/// A look the zoomed copy is made for: the edits' generation and whether it is Asıl hâli.
+pub(crate) type Look = (u64, bool);
 
 /// The shape Kırp's box is held to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -113,6 +120,12 @@ pub(crate) struct Editor {
     pub(crate) preview: Option<Arc<Picture>>,
     /// The size the photo has now (after the edits), in its own pixels.
     pub(crate) size: (u32, u32),
+    /// Counts the edits' changes: a zoomed copy made for an older one is not shown.
+    pub(crate) generation: u64,
+    /// The zoomed copy and the look it was made for.
+    pub(crate) detail: Option<(Look, Arc<Picture>)>,
+    /// A zoomed copy is being made: one at a time.
+    pub(crate) detail_busy: bool,
 }
 
 impl std::fmt::Debug for Editor {
@@ -142,6 +155,10 @@ pub enum Event {
     Contrast(i32),
     /// Asıl hâli on or off.
     Original(bool),
+    /// The photo is zoomed past its shown copy: a larger one is wanted for the look now.
+    Detail,
+    /// The larger copy made off the thread, for the look it was asked for.
+    DetailMade(Look, Arc<Raster>),
     Undo,
     Reset,
     Save,
@@ -239,6 +256,30 @@ impl Editor {
         self.size =
             kentos_image_edit::size_after(l.width, l.height, &self.edits).unwrap_or(self.size);
         self.preview = Some(Arc::new(photo_view::raster_picture(&shown)));
+        self.generation += 1;
+    }
+
+    /// The look shown now.
+    pub(crate) fn look(&self) -> Look {
+        (self.generation, self.original)
+    }
+
+    /// The zoomed copy, when it is made for the look now.
+    pub(crate) fn detail_now(&self) -> Option<Arc<Picture>> {
+        self.detail
+            .as_ref()
+            .filter(|(look, _)| *look == self.look())
+            .map(|(_, p)| p.clone())
+    }
+
+    /// Whether a zoomed copy is to be asked for: the photo read and larger than its shown copy, none made for the look
+    /// now, none being made.
+    pub(crate) fn wants_detail(&self) -> bool {
+        self.loaded
+            .as_ref()
+            .is_some_and(|l| l.large.width > l.small.width)
+            && !self.detail_busy
+            && self.detail_now().is_none()
     }
 
     pub(crate) fn changed(&self) -> bool {
@@ -295,6 +336,9 @@ impl App {
             asking: false,
             preview: None,
             size: (0, 0),
+            generation: 0,
+            detail: None,
+            detail_busy: false,
         });
         self.photo_viewer = None;
         self.show(&PHOTO_EDITOR);
@@ -310,7 +354,7 @@ impl App {
                     .ok_or_else(|| "Fotoğraf okunamadı ya da bulunamadı.".to_owned())?;
                 let photo = kentos_image_edit::decode(&bytes).map_err(|e| e.to_string())?;
                 let (w, h) = (photo.raster.width, photo.raster.height);
-                Ok((w, h, photo_view::shrunk(photo.raster, PREVIEW)))
+                Ok((w, h, photo_view::shrunk(photo.raster, DETAIL)))
             },
             move |read| msg(Event::Loaded(slot, index, read)),
         )
@@ -334,13 +378,15 @@ impl App {
         match e {
             Event::Loaded(slot, index, read) if slot == ed.slot && index == ed.index => {
                 match read {
-                    Ok((width, height, small)) => {
+                    Ok((width, height, large)) => {
+                        let small = photo_view::shrunk(large.clone(), PREVIEW);
                         let original = Arc::new(photo_view::raster_picture(&small));
                         ed.loaded = Some(Loaded {
                             width,
                             height,
                             small,
                             original,
+                            large: Arc::new(large),
                         });
                         ed.size = (width, height);
                         ed.redraw();
@@ -391,6 +437,33 @@ impl App {
                 ed.cropping = None;
             }
             Event::Original(on) => ed.original = on,
+            Event::Detail => {
+                if !ed.wants_detail() {
+                    return Task::none();
+                }
+                let Some(l) = &ed.loaded else {
+                    return Task::none();
+                };
+                ed.detail_busy = true;
+                let look = ed.look();
+                let large = l.large.clone();
+                let k = f64::from(large.width) / f64::from(l.width.max(1));
+                let edits = if ed.original {
+                    Vec::new()
+                } else {
+                    ed.all_edits()
+                };
+                return crate::attachments::off_thread(
+                    move || Arc::new(on_copy(&large, &edits, k)),
+                    move |made| msg(Event::DetailMade(look, made)),
+                );
+            }
+            Event::DetailMade(look, made) => {
+                ed.detail_busy = false;
+                if look == ed.look() {
+                    ed.detail = Some((look, Arc::new(photo_view::raster_picture(&made))));
+                }
+            }
             Event::Brightness(v) => {
                 ed.brightness = v;
                 ed.redraw();

@@ -623,3 +623,186 @@ fn a_photo_is_cropped_to_a_ratio_and_closing_with_edits_asks() {
         "the photo is as it was"
     );
 }
+
+/// The views of the zooming pictures on the screen, with their bounds.
+struct Zooms(
+    std::sync::Arc<std::sync::Mutex<Vec<(kentos_ui::widget::picture::View, iced::Rectangle)>>>,
+);
+
+impl iced::advanced::widget::Operation for Zooms {
+    fn traverse(
+        &mut self,
+        operate: &mut dyn FnMut(&mut dyn iced::advanced::widget::Operation<()>),
+    ) {
+        operate(self);
+    }
+
+    fn custom(
+        &mut self,
+        _id: Option<&iced::advanced::widget::Id>,
+        bounds: iced::Rectangle,
+        state: &mut dyn std::any::Any,
+    ) {
+        if let Some(view) = state.downcast_ref::<kentos_ui::widget::picture::View>() {
+            self.0.lock().unwrap().push((*view, bounds));
+        }
+    }
+}
+
+/// Fotoğrafı düzenle zooms: the wheel over the photo zooms it about the pointer (the kit's zooming picture); past the
+/// shown copy's own pixels a larger copy is made off the thread and shown, and an edit makes it again for the new
+/// look. A photo larger than the shown copy stands in for a phone's (2048 × 1536 against 1280).
+#[test]
+fn the_photo_zooms_with_the_wheel_and_a_sharper_copy_is_made() {
+    use crate::photo_editor::Event as Ed;
+    use kentos_ui::snapshot::{Input, Snapshot};
+    let mut app = scene();
+    app.window_size = iced::Size::new(1440.0, 900.0);
+    let at = attachments(&app, Slot(1))
+        .iter()
+        .position(|a| a.kind() == AttachmentKind::Photo)
+        .expect("a photo");
+    let task = app.attachment_event(Event::EditPhoto(Slot(1), at));
+    drive(&mut app, task);
+    let (w, h) = (2048u32, 1536u32);
+    let rgba = (0..w * h)
+        .flat_map(|i| [(i % w % 256) as u8, (i / w % 256) as u8, 128, 255])
+        .collect();
+    let big = kentos_image_edit::Raster {
+        width: w,
+        height: h,
+        rgba,
+    };
+    let task = app.attachment_event(Event::PhotoEditor(Ed::Loaded(Slot(1), at, Ok((w, h, big)))));
+    drive(&mut app, task);
+    let mut snapshot = Snapshot::new(iced::Size::new(1440.0, 900.0)).expect("a renderer");
+    let mut update = |app: &mut App, m: Message| {
+        let task = app.update(m);
+        drive(app, task);
+    };
+    snapshot.settle(&mut app, App::view, &mut update);
+    let zooms = |snapshot: &mut Snapshot, app: &App| {
+        let found = Zooms(Default::default());
+        let kept = found.0.clone();
+        snapshot.operate(app.view(), Box::new(found));
+        let out = kept.lock().unwrap().clone();
+        out
+    };
+    let (view, bounds) = zooms(&mut snapshot, &app)[0];
+    assert_eq!(view.zoom, 1.0, "fitted at first");
+    assert!(
+        bounds.width > 700.0,
+        "the stage takes the width the panel leaves: {bounds:?}"
+    );
+    let ed = app.photo_editor.as_ref().expect("the editor");
+    assert!(ed.detail.is_none(), "fitted, the shown copy is enough");
+    let centre = iced::Point::new(bounds.center_x(), bounds.center_y());
+    snapshot.input(&mut app, App::view, &mut update, Input::Scroll(centre, 8.0));
+    let (view, _) = zooms(&mut snapshot, &app)[0];
+    assert!(view.zoom > 3.0, "the wheel zooms: {view:?}");
+    let ed = app.photo_editor.as_ref().expect("the editor");
+    let detail = ed
+        .detail_now()
+        .expect("zoomed past the copy: the larger copy is made");
+    assert_eq!((detail.width, detail.height), (w, h));
+    update(&mut app, crate::photo_editor::msg(Ed::Turn(1)));
+    assert!(
+        app.photo_editor.as_ref().unwrap().detail_now().is_none(),
+        "the edit: not the look now"
+    );
+    snapshot.settle(&mut app, App::view, &mut update);
+    let detail = app
+        .photo_editor
+        .as_ref()
+        .unwrap()
+        .detail_now()
+        .expect("made again for the turned photo");
+    assert_eq!((detail.width, detail.height), (h, w));
+}
+
+/// Fotoğrafı düzenle zoomed, for the owner (`.run/gui-evidence/foto-duzenle/`): the façade made eight times larger
+/// with its edges kept (a phone's photo stands in), zoomed with the wheel on its door; then Kırp's box over the zoomed
+/// photo. Dark and light.
+///
+/// ```text
+/// RUST_MIN_STACK=67108864 cargo test -p kentos-desktop --lib attachments_tests::photo_editor_screens -- --ignored --nocapture
+/// ```
+#[test]
+#[ignore = "pictures for the owner, run by hand"]
+fn photo_editor_screens() {
+    use crate::photo_editor::Event as Ed;
+    use kentos_ui::snapshot::{Input, Snapshot};
+    let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../../.run/gui-evidence/foto-duzenle");
+    std::fs::create_dir_all(&out).expect("a folder for the pictures");
+    for (theme, name) in [("dark", "koyu"), ("light", "acik")] {
+        let mut app = scene();
+        let _ = app
+            .settings
+            .choose(&[("appearance.theme", serde_json::Value::from(theme))]);
+        app.apply_settings();
+        app.window_size = iced::Size::new(1440.0, 900.0);
+        let list = attachments(&app, Slot(1));
+        let at = list
+            .iter()
+            .position(|a| a.kind() == AttachmentKind::Photo)
+            .expect("a photo");
+        let source = crate::attachments::photo_key(&list[at])
+            .and_then(|k| app.photo_source(&k))
+            .expect("its bytes");
+        let small = crate::photo_view::bytes_of(&source)
+            .and_then(|b| crate::photo_view::upright(&b))
+            .expect("the photo reads");
+        let k = 8u32;
+        let (w, h) = (small.width * k, small.height * k);
+        let mut rgba = Vec::with_capacity((w * h * 4) as usize);
+        for y in 0..h {
+            for x in 0..w {
+                let i = (((y / k) * small.width + x / k) * 4) as usize;
+                rgba.extend_from_slice(&small.rgba[i..i + 4]);
+            }
+        }
+        let big = kentos_image_edit::Raster {
+            width: w,
+            height: h,
+            rgba,
+        };
+        let task = app.attachment_event(Event::EditPhoto(Slot(1), at));
+        drive(&mut app, task);
+        let task =
+            app.attachment_event(Event::PhotoEditor(Ed::Loaded(Slot(1), at, Ok((w, h, big)))));
+        drive(&mut app, task);
+        let task = app.attachment_event(Event::PhotoEditor(Ed::Brightness(10)));
+        drive(&mut app, task);
+        let mut snapshot = Snapshot::new(iced::Size::new(1440.0, 900.0)).expect("a renderer");
+        let mut update = |app: &mut App, m: Message| {
+            let task = app.update(m);
+            drive(app, task);
+        };
+        snapshot.settle(&mut app, App::view, &mut update);
+        let shot = |snapshot: &mut Snapshot, app: &mut App, file: &str| {
+            let path = out.join(format!("{file}-{name}.png"));
+            snapshot
+                .render(app.view(), &app.theme())
+                .save(&path)
+                .expect("writes the picture");
+            println!("{}", path.display());
+        };
+        shot(&mut snapshot, &mut app, "sigdirilmis");
+        let found = Zooms(Default::default());
+        let kept = found.0.clone();
+        snapshot.operate(app.view(), Box::new(found));
+        let (_, bounds) = kept.lock().unwrap()[0];
+        // The door: left of the middle, low.
+        let door = iced::Point::new(
+            bounds.x + bounds.width * 0.45,
+            bounds.y + bounds.height * 0.55,
+        );
+        snapshot.input(&mut app, App::view, &mut update, Input::Scroll(door, 7.0));
+        shot(&mut snapshot, &mut app, "yakin");
+        let task = app.attachment_event(Event::PhotoEditor(Ed::Crop(true)));
+        drive(&mut app, task);
+        snapshot.settle(&mut app, App::view, &mut update);
+        shot(&mut snapshot, &mut app, "yakin-kirp");
+    }
+}

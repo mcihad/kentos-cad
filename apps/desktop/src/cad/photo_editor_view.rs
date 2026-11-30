@@ -9,7 +9,8 @@ use iced::{Center, Color, Element, Fill, Padding, Point, Rectangle, Renderer, Si
 use kentos_image_edit::{Axis, Edit};
 use kentos_ui::icon::{Icon, Tone, icon};
 use kentos_ui::theme::{Tokens, metrics};
-use kentos_ui::widget::{Confirm, Dialog, Pairs, Segmented, horizontal_divider, strip};
+use kentos_ui::widget::picture::Picture as Zoom;
+use kentos_ui::widget::{Confirm, Dialog, Pairs, Responsive, Segmented, horizontal_divider, strip};
 use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
@@ -22,8 +23,6 @@ use crate::photo_view::{self, Fit};
 const PANEL: f32 = 300.0;
 /// The room around the photo on its stage (the trim marks and the box's label stand in it).
 const MARGIN: f32 = 34.0;
-/// What the window keeps beside the stage and the panel: its own padding and the gap between them.
-const BESIDE: f32 = 72.0;
 
 fn glyph(name: &str) -> Icon {
     crate::icons::from_web(Some(name))
@@ -211,20 +210,19 @@ fn light<'a>(
 }
 
 impl App {
-    /// The stage's size for the window's size now: as large as the application's window lets it.
-    fn photo_stage_size(&self) -> (f32, f32, f32) {
+    /// The window's width and the stage's height for the application's window now: as large as it lets them.
+    fn photo_stage_size(&self) -> (f32, f32) {
         let width = (self.window_size.width - 96.0).clamp(760.0, 1240.0);
-        let stage_w = width - PANEL - BESIDE;
         let stage_h = (self.window_size.height - 250.0).clamp(340.0, 680.0);
-        (width, stage_w, stage_h)
+        (width, stage_h)
     }
 
     pub(crate) fn photo_editor_view(&self) -> Element<'_, Message> {
         let Some(ed) = &self.photo_editor else {
             return label::caption("").into();
         };
-        let (width, sw, sh) = self.photo_stage_size();
-        let row_ = row![stage(ed, sw, sh), panel(ed, sh)].spacing(16);
+        let (width, sh) = self.photo_stage_size();
+        let row_ = row![stage(ed, sh), panel(ed, sh)].spacing(16);
         let ready = ed.loaded.is_some();
         let cropping = ed.cropping.is_some();
         let changed = ready && ed.changed();
@@ -268,9 +266,11 @@ impl App {
     }
 }
 
-/// The photo on its stage, `sw` × `sh`: trim marks at its corners, Kırp's box over it while it is on.
-fn stage(ed: &Editor, sw: f32, sh: f32) -> Element<'_, Message> {
-    let ground = container(space()).width(sw).height(sh).style(|t: &Theme| {
+/// The photo on its stage, `sh` high and as wide as the panel leaves it, in the kit's zooming picture: the wheel zooms
+/// about the pointer, a drag pans (the middle button while Kırp's box takes the left), a double click fits; −, the zoom
+/// and + with Sığdır at its top right, shown whole from the start (the owner did not find the zoom behind the pill).
+fn stage(ed: &Editor, sh: f32) -> Element<'_, Message> {
+    let ground = |t: &Theme| {
         let t = Tokens::of(t);
         container::Style {
             background: Some(t.window.into()),
@@ -281,31 +281,50 @@ fn stage(ed: &Editor, sw: f32, sh: f32) -> Element<'_, Message> {
             },
             ..container::Style::default()
         }
-    });
-    let shown = if ed.original {
-        ed.loaded.as_ref().map(|l| l.original.clone())
-    } else {
-        ed.preview.clone()
     };
-    let Some(p) = shown else {
+    let content: Element<'_, Message> = if shown(ed).is_some() {
+        Zoom::new(Responsive::new(move |size| stage_at(ed, size)))
+            .bar_open()
+            .width(Fill)
+            .height(Fill)
+            .into()
+    } else {
         let says = match &ed.failed {
             Some(_) => "Fotoğraf açılamadı",
             None => "Fotoğraf okunuyor…",
         };
-        return stack![
-            ground,
-            container(label::muted(says))
-                .width(sw)
-                .height(sh)
-                .center_x(sw)
-                .center_y(sh)
-        ]
-        .into();
+        container(label::muted(says)).center(Fill).into()
     };
-    let (iw, ih) = (sw - 2.0 * MARGIN, sh - 2.0 * MARGIN);
-    let [x, y, w, h] = photo_view::contained(iw, ih, p.width as f32, p.height as f32);
+    container(content)
+        .padding(1)
+        .width(Fill)
+        .height(sh)
+        .style(ground)
+        .into()
+}
+
+/// The copy shown for the look now: as edited, or as taken (Asıl hâli).
+fn shown(ed: &Editor) -> Option<std::sync::Arc<crate::photo_view::Picture>> {
+    if ed.original {
+        ed.loaded.as_ref().map(|l| l.original.clone())
+    } else {
+        ed.preview.clone()
+    }
+}
+
+/// The stage laid out at `size` (the zoomed picture's, larger than the window's box when zoomed in): the photo fitted
+/// inside its margin, drawn from the larger copy once it is made for the look now; past the shown copy's own pixels
+/// the larger one is asked for.
+fn stage_at(ed: &Editor, size: Size) -> Element<'_, Message> {
+    let Some(copy) = shown(ed) else {
+        return space().into();
+    };
+    let (iw, ih) = (size.width - 2.0 * MARGIN, size.height - 2.0 * MARGIN);
+    let [x, y, w, h] = photo_view::contained(iw, ih, copy.width as f32, copy.height as f32);
     let at = Rectangle::new(Point::new(MARGIN + x, MARGIN + y), Size::new(w, h));
-    let photo = container(photo_view::photo(Some(p), w, h, Fit::Contain)).padding(Padding {
+    let past_copy = w > copy.width as f32;
+    let picture = ed.detail_now().filter(|_| past_copy).unwrap_or(copy);
+    let photo = container(photo_view::photo(Some(picture), w, h, Fit::Contain)).padding(Padding {
         top: at.y,
         left: at.x,
         ..Padding::ZERO
@@ -316,11 +335,13 @@ fn stage(ed: &Editor, sw: f32, sh: f32) -> Element<'_, Message> {
         ratio: ed.share_ratio(),
         size: ed.size,
         on_box,
+        detail: (past_copy && ed.wants_detail()).then(|| msg(Event::Detail)),
     };
     stack![
-        ground,
         photo,
-        canvas::Canvas::new(layer).width(sw).height(sh)
+        canvas::Canvas::new(layer)
+            .width(size.width)
+            .height(size.height)
     ]
     .into()
 }

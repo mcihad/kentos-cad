@@ -2,7 +2,8 @@
 //! on a table, trim marks at its corners; while Kırp is on, the box kept is drawn in the drawing's own grip language
 //! (DESIGN.md §8): a filled square at each corner, a diamond at each edge's middle, the thirds faint inside, what is cut
 //! away dimmed, and the box's size in pixels beside it as a measure's label. A corner or an edge is dragged, the box
-//! moved by its inside, a new one drawn outside it; a ratio holds it to its shape.
+//! moved by its inside, a new one drawn outside it; a ratio holds it to its shape. The stage is laid out at the zoomed
+//! picture's size, so the box and its grips stay sharp and the pointer's place is the content's own.
 
 use iced::widget::canvas::{self, Frame, Path, Stroke, Text};
 use iced::{Color, Pixels, Point, Rectangle, Renderer, Size, Theme, mouse};
@@ -186,6 +187,8 @@ pub(crate) struct Stage {
     pub size: (u32, u32),
     /// What a box drawn says.
     pub on_box: fn(Shares) -> Message,
+    /// Said once the stage is drawn past the shown copy's own pixels (zoomed in): a larger copy is wanted.
+    pub detail: Option<Message>,
 }
 
 impl canvas::Program<Message> for Stage {
@@ -199,6 +202,19 @@ impl canvas::Program<Message> for Stage {
         bounds: Rectangle,
         cursor: mouse::Cursor,
     ) -> Option<canvas::Action<Message>> {
+        // Zoomed past the shown copy: the larger one is asked for on the next quiet event (never a press: a crop
+        // begins there).
+        if let (Some(m), None) = (&self.detail, *grab) {
+            if matches!(
+                event,
+                iced::Event::Window(_)
+                    | iced::Event::Mouse(
+                        mouse::Event::CursorMoved { .. } | mouse::Event::WheelScrolled { .. }
+                    )
+            ) {
+                return Some(canvas::Action::publish(m.clone()));
+            }
+        }
         let rect = self.crop?;
         match event {
             iced::Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) => {

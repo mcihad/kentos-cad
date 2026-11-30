@@ -393,6 +393,8 @@ pub struct Picture<'a, Message> {
     id: Option<Id>,
     width: Length,
     height: Length,
+    /// The whole group shown with the cursor out too ([`Picture::bar_open`]).
+    bar_open: bool,
 }
 
 impl<'a, Message: Clone + 'a> Picture<'a, Message> {
@@ -405,7 +407,15 @@ impl<'a, Message: Clone + 'a> Picture<'a, Message> {
             id: None,
             width: Length::Fill,
             height: Length::Fill,
+            bar_open: false,
         }
+    }
+
+    /// The bar's whole group shown with the cursor out of the picture too, not only the zoom's pill: for content with
+    /// room around it at the bar's corner (a photo on its stage), where zooming is the window's first work.
+    pub fn bar_open(mut self) -> Self {
+        self.bar_open = true;
+        self
     }
 
     /// The picture's name: the saved file's.
@@ -1041,7 +1051,8 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for Picture<'a, M
         let hovered = if over_bar { state.hovered } else { None };
         // Out of the picture the bar is only the zoom's pill at its right end: the drawing is not covered, the pill says
         // it zooms and how far. The cursor in, the whole group opens (as a plotting library's mode bar).
-        let open = cursor.is_over(bounds)
+        let open = self.bar_open
+            || cursor.is_over(bounds)
             || state.pressed.is_some()
             || state.drag.is_some()
             || state.thumb.is_some();

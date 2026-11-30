@@ -137,7 +137,20 @@ Tamsayı aritmetiğidir: her platformda aynı piksel.
   kopyada hemen yeniden çizilir. Düzenlemeler fotoğrafın kendi piksellerinde tutulur; kırpma kopyaya oranla çevrilir.
 - **Düzen** (30 Kasım 2026, sahibin “resim düzenleme formu çok zayıf” sözüyle yeniden kuruldu;
   `cad/photo_editor_view.rs`): solda sahne, sağda 300 px araç paneli. Pencere uygulama penceresiyle büyür
-  (760–1 240 px); sahne kalan yeri alır. Panel sığmazsa kendi içinde kayar.
+  (760–1 240 px); sahne kalan yerin tamamını alır (`Fill`). İlk sürüm sahnenin genişliğini pencerenin iç payını
+  tahmin ederek hesaplıyordu; panelin sağında ~130 px boş kalıyordu (sahibin sözü: “sağ tarafta formun ciddi boşluk
+  var”). Panel sığmazsa kendi içinde kayar.
+- **Yakınlaştırma** (sahibin sözü: “uzaklaştırma ve yakınlaştırma göremedim”): sahne kitin yakınlaşan resmindedir
+  (`widget::picture::Picture`, çizim pencerelerinin görüntüleyicisi). Tekerlek imlecin altındaki noktayı yerinde
+  tutarak yakınlaştırır; sürükleme kaydırır (kırpma kutusu açıkken sol tuşu kutu aldığı için orta tuş); çift tık
+  sığdırır; yakınken altta ve sağda yer çubukları belirir. Sağ üstteki grup (−, yakınlık, +, Sığdır) bu pencerede
+  imleç dışarıdayken de bütün görünür: kite `Picture::bar_open` eklendi. Fotoğrafın çevresinde pay olduğundan grup
+  sığdırılmış fotoğrafı örtmez. Öbür pencereler eskisi gibi yalnız yakınlığı gösterir.
+- **Yakında keskinlik:** düzenlemeler en çok 1 280 piksellik kopyada hemen çizilir. Fotoğraf bu kopyanın kendi
+  pikselinden büyük gösterilince 4 096 piksellik bir kopya arka planda, aynı düzenlemelerle yapılır ve gösterilir.
+  4 096, her ekran kartının doku sınırının içindedir. Aynı anda tek iş yapılır; her düzenleme kopyanın kuşağını
+  artırır, eski kuşağın kopyası gösterilmez. Asıl hâli de ayrı bir görünüş sayılır. Sahne kitin içinde yakınlaşmış
+  boyuyla yerleşir: kutu, tutamaçlar ve kesim işaretleri yakında da incecik kalır.
 - **Sahne** (`cad/photo_stage.rs`): fotoğraf, pencere zemininin tonunda bir masanın üstünde kâğıt gibi durur; köşelerinde
   kesim işaretleri vardır. Kırpma kutusu çizim alanının tutamaç dilindedir (DESIGN.md §8): köşelerde dolu kare,
   kenar ortalarında baklava, içinde üçte bir çizgileri. Kesilecek yer sahnenin zemin tonuyla örtülür. Kutunun boyu
@@ -231,6 +244,12 @@ Tamsayı aritmetiğidir: her platformda aynı piksel.
       kalarak), taşıma, imlecin neyi tuttuğu. `photo_editor_view::tests`: Yapılanlar'ın sözleri, dik fotoğrafta oranın
       dönmesi.
     - Ortak süzgeçlerle 181 sınama yeşil; `make guard` yeşil.
+    - Yakınlaştırma: `attachments_tests::the_photo_zooms_with_the_wheel_and_a_sharper_copy_is_made`. Ekransız
+      pencerede (1440 × 900) sahne panelden kalan genişliği alır. Sığdırılmışken büyük kopya istenmez. Tekerlek 8
+      satır yakınlaştırır (yakınlık > 3), 2 048 × 1 536 piksellik kopya yapılır ve gösterilir. Döndürünce eski kopya
+      bırakılır, döndürülmüş fotoğraf için 1 536 × 2 048 yeniden yapılır. Kitin görüntüleyici sınamaları (12) yeşil.
+    - Yakın resimler: `attachments_tests::photo_editor_screens` (`.run/gui-evidence/foto-duzenle/`); cephe 8 kat
+      büyütülmüş, kapısına yakınlaşmış, üstünde kırpma kutusu; koyu ve açık.
     - Resimler: `ekler-duzenle`, `ekler-duzenle-kirp`, yeni `ekler-duzenle-oran` (dik fotoğrafta 2:3 kutu); 1440 ×
       900 ve 1100 × 650, koyu ve açık tema. İkonlar büyütülerek denetlendi; ilk “Dikey çevir” çizimi sola bakan oka
       benzediği için `mirror`'ın çapraz aynası seçildi.
