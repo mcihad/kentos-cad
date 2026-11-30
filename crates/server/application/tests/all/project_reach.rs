@@ -968,6 +968,230 @@ async fn a_veri_girisi_makes_a_record_through_its_form_within_its_scope() {
     w.db.close().await;
 }
 
+/// An upload of `bytes` named `name` by `who`, received whole; its id.
+async fn uploaded(
+    db: &TestDb,
+    store: &kentos_application::blobs::Blobs,
+    who: &kentos_application::identity::Actor,
+    name: &str,
+    bytes: &[u8],
+) -> String {
+    use sha2::{Digest, Sha256};
+    let sha: String = Sha256::digest(bytes)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    let open = kentos_application::uploads::begin(
+        &db.app,
+        who,
+        kentos_contracts::UploadBegin {
+            name: name.into(),
+            size: bytes.len() as u64,
+            sha256: sha,
+        },
+    )
+    .await
+    .unwrap();
+    let id = Uuid::parse_str(&open.id).unwrap();
+    let scanner = kentos_application::scan::Scanner::rules_only();
+    kentos_application::uploads::receive(&db.app, store, &scanner, who, id, 0, bytes)
+        .await
+        .unwrap();
+    open.id
+}
+
+/// docs/adr/0770: a Veri girişi brings a photo from the field: it uploads it as the project's attachment, its record
+/// names it (`cloud:<id>`), and it opens it again; another Veri girişi does not, nor names it in its own record. A
+/// file that is no photo, and a photo no record of the project holds, are refused.
+#[tokio::test]
+async fn a_veri_girisi_keeps_its_field_photo_in_the_cloud_and_its_record_names_it() {
+    let Some(w) = world().await else { return };
+    let db = &w.db;
+    let store = blobs();
+    set_forms(
+        db,
+        &w.owner,
+        &w.pm,
+        w.project,
+        vec![form_v(
+            "hasar",
+            "cizim",
+            json!([field("Durum"), field("Sorumlu"), marked("Malik")]),
+            Some("Sorumlu = @kullanici_eposta"),
+            false,
+            None,
+            Some(json!([
+                field("Durum"),
+                field("Sorumlu"),
+                marked("Malik"),
+                { "type": "attachments", "id": "fotolar", "accept": "photo" }
+            ])),
+        )],
+    )
+    .await;
+    let mut jpeg = vec![
+        0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, b'J', b'F', b'I', b'F', 0x00,
+    ];
+    jpeg.extend((0..2_000u32).map(|i| (i % 251) as u8));
+    // His photo becomes the project's attachment.
+    let upload = uploaded(db, &store, &w.ali_who.actor, "cephe.jpg", &jpeg).await;
+    let photo = kentos_application::attachments::add(
+        &db.app,
+        &store,
+        &w.ali,
+        kentos_contracts::AttachmentCreate {
+            upload_id: upload,
+            note: None,
+            revision: None,
+        },
+    )
+    .await
+    .unwrap();
+    // His record names it; he reads it back and opens the photo.
+    let id = Uuid::parse_str(&w.ids[0]).unwrap();
+    let his = projects::features_by_id(&db.app, &w.ali, &[id])
+        .await
+        .unwrap()
+        .remove(0);
+    let mut entity = his.entity.clone();
+    entity.base_mut().attachments = serde_json::from_value(json!([
+        { "name": "cephe.jpg", "asset": format!("cloud:{}", photo.id) }
+    ]))
+    .unwrap();
+    let done = changes::commit(
+        &db.app,
+        &w.ali,
+        envelope(
+            &w.ali_who,
+            w.project,
+            features(vec![FeatureChange::Update {
+                id: his.id.clone(),
+                entity,
+            }]),
+            &[(his.id.as_str(), his.version.as_str())],
+        ),
+    )
+    .await;
+    assert!(done.is_ok(), "{done:?}");
+    let (_, mut file) = kentos_application::attachments::open(&db.app, &store, &w.ali, &photo.id)
+        .await
+        .unwrap();
+    let mut got = Vec::new();
+    tokio::io::AsyncReadExt::read_to_end(&mut file, &mut got)
+        .await
+        .unwrap();
+    assert_eq!(got, jpeg);
+    // The editor (who downloads) opens it too.
+    assert!(
+        kentos_application::attachments::open(&db.app, &store, &w.editor, &photo.id)
+            .await
+            .is_ok()
+    );
+    // Ayşe, another Veri girişi: the record is not in her reach, the photo not hers.
+    let ayse_who = person(db, "ayse2", "ayse2@belediye.test").await;
+    share(db, &w.owner, &ayse_who.actor, GrantRole::Entry).await;
+    let ayse = open(db, &ayse_who, w.project).await;
+    assert!(matches!(
+        kentos_application::attachments::open(&db.app, &store, &ayse, &photo.id).await,
+        Err(AppError::NotFound(_))
+    ));
+    // Nor does Ali name a photo he did not add, nor bring a file that is no photo.
+    let other = uploaded(db, &store, &w.editor_who.actor, "plan.jpg", &jpeg).await;
+    let theirs = kentos_application::attachments::add(
+        &db.app,
+        &store,
+        &w.editor,
+        kentos_contracts::AttachmentCreate {
+            upload_id: other,
+            note: None,
+            revision: None,
+        },
+    )
+    .await
+    .unwrap();
+    let second = Uuid::parse_str(&w.ids[1]).unwrap();
+    let rec = projects::features_by_id(&db.app, &w.ali, &[second])
+        .await
+        .unwrap()
+        .remove(0);
+    let mut entity = rec.entity.clone();
+    entity.base_mut().attachments = serde_json::from_value(json!([
+        { "name": "plan.jpg", "asset": format!("cloud:{}", theirs.id) }
+    ]))
+    .unwrap();
+    let named = changes::commit(
+        &db.app,
+        &w.ali,
+        envelope(
+            &w.ali_who,
+            w.project,
+            features(vec![FeatureChange::Update {
+                id: rec.id.clone(),
+                entity,
+            }]),
+            &[(rec.id.as_str(), rec.version.as_str())],
+        ),
+    )
+    .await;
+    assert!(
+        matches!(&named, Err(AppError::Forbidden(m)) if m.contains("siz eklemediniz")),
+        "{named:?}"
+    );
+    let pdf = uploaded(
+        db,
+        &store,
+        &w.ali_who.actor,
+        "tutanak.pdf",
+        b"%PDF-1.4\n%%EOF\n",
+    )
+    .await;
+    let refused = kentos_application::attachments::add(
+        &db.app,
+        &store,
+        &w.ali,
+        kentos_contracts::AttachmentCreate {
+            upload_id: pdf,
+            note: None,
+            revision: None,
+        },
+    )
+    .await;
+    assert!(
+        matches!(&refused, Err(AppError::Forbidden(m)) if m.contains("yalnız fotoğraf")),
+        "{:?}",
+        refused.map(|_| ())
+    );
+    // A photo that is not the project's: refused for anyone.
+    let rec = projects::features_by_id(&db.app, &w.editor, &[second])
+        .await
+        .unwrap()
+        .remove(0);
+    let mut entity = rec.entity.clone();
+    entity.base_mut().attachments = serde_json::from_value(json!([
+        { "name": "yok.jpg", "asset": format!("cloud:{}", Uuid::now_v7()) }
+    ]))
+    .unwrap();
+    let gone = changes::commit(
+        &db.app,
+        &w.editor,
+        envelope(
+            &w.editor_who,
+            w.project,
+            features(vec![FeatureChange::Update {
+                id: rec.id.clone(),
+                entity,
+            }]),
+            &[(rec.id.as_str(), rec.version.as_str())],
+        ),
+    )
+    .await;
+    assert!(
+        matches!(&gone, Err(AppError::Invalid { message, .. }) if message.contains("bu projenin eki değil")),
+        "{gone:?}"
+    );
+    w.db.close().await;
+}
+
 #[tokio::test]
 async fn an_export_is_cut_for_its_asker_and_refused_when_the_reach_changed_while_it_ran() {
     let Some(w) = world().await else { return };

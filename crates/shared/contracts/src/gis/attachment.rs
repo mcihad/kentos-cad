@@ -83,7 +83,20 @@ fn has_control(text: &str, allowed: &[char]) -> bool {
         .any(|c| c.is_control() && !allowed.contains(&c))
 }
 
+/// The prefix of an embedded photo the cloud keeps (docs/adr/0770): `cloud:<the project attachment's id>`. Its bytes
+/// are the server's (`…/attachments/{id}`), not the project library's.
+pub const CLOUD_ASSET: &str = "cloud:";
+
 impl Attachment {
+    /// The id of the project attachment the cloud keeps its bytes as, for an embedded photo of the cloud
+    /// ([`CLOUD_ASSET`]); none for any other.
+    pub fn cloud_id(&self) -> Option<&str> {
+        self.asset
+            .as_deref()?
+            .strip_prefix(CLOUD_ASSET)
+            .filter(|id| !id.is_empty())
+    }
+
     /// What it is, by its source.
     pub fn kind(&self) -> AttachmentKind {
         if self.asset.is_some() {

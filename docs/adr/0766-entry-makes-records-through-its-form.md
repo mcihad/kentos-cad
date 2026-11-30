@@ -127,7 +127,7 @@ sözleşme portalın türlerine de üretilir; sahibin kararıyla ayrı bir dilim
 
 ## Kalan
 
-- **Sahadan yeni fotoğraf yükleme (§4):** kaydın ek sözleşmesine projenin ekine başvuran kaynak; portal türleri sahibin
-  kararıyla.
+- ~~**Sahadan yeni fotoğraf yükleme (§4).**~~ Sunucu dilimi ADR 0770'te (bulutta saklanan ek, `cloud:<kimlik>`);
+  masaüstü dilimi orada Kalan.
 - Formun ek öğesi en az sayı istiyor ve kayıt yalnız fotoğraf alıyorsa, Veri girişi bunu bugün yalnız kitaplıktaki
   fotoğrafla karşılar. Ön denetim bunu henüz söylemiyor.

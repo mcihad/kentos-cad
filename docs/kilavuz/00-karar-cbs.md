@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Saha fotoğrafı bulutta saklanır, kayıt ona başvurur (30 Kasım 2026, FORM-WORK-07;
+  [ADR 0770](../adr/0770-field-photos-kept-by-the-cloud.md)).**
+  - Fotoğraf projenin eki (sunucunun deposu), kayıt `asset: "cloud:<kimlik>"`; Veri girişi fotoğraf yükler ve kendi
+    kapsamındakileri açar. `.kcad` ve sözleşme değişmez. Masaüstü dilimi sırada.
+
 - **Denetim satırı formu, sürümünü ve adımı söyler (30 Kasım 2026, FORM-ACL-17;
   [ADR 0769](../adr/0769-audit-row-names-the-form-and-the-step.md)).**
   - `forms` ve `steps` anahtarları; kaydın değeri ve gerekçe girmez.

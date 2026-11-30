@@ -330,6 +330,15 @@ impl Reach {
         }
     }
 
+    /// Whether the caller may bring photos to records (docs/adr/0770): anyone but a Veri girişi, and a Veri girişi
+    /// when an attachments item of a live form takes photos on some layer.
+    pub fn takes_photos(&self) -> bool {
+        !self.caller.through_forms
+            || self.layers.iter().any(|(layer, b)| {
+                matches!(b, Binding::Live(_)) && self.media.get(layer).is_some_and(|m| m.photos)
+            })
+    }
+
     /// A `layer` record's attachments as the caller reads them, in their order.
     pub fn attachments(&self, layer: &str, list: &[Attachment]) -> Vec<Attachment> {
         list.iter()

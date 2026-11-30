@@ -7,6 +7,9 @@
 //!   who changes its objects adds and removes them (`feature.write`), not in an archived or deleted project.
 //! - A Veri girişi reads records through its forms alone: it lists none of the project's attachments; its records'
 //!   own attachments come with the records, as its forms' attachments items accept them (docs/adr/0743 §8).
+//! - A record's photo from the field is such an attachment, kept by the cloud and named by the record
+//!   (`cloud:<id>`, docs/adr/0770): a Veri girişi adds a photo (PNG or JPEG) when a live form of its takes photos,
+//!   and opens the ones it added and the ones a record within its reach holds where it reads photos.
 //! - Its bytes are written once under a key of its own; the project's removal for good takes them along.
 
 use kentos_contracts::{AttachmentCreate, AttachmentView, ProjectPermission, ScanState};
@@ -112,7 +115,11 @@ pub async fn add(
     input: AttachmentCreate,
 ) -> AppResult<AttachmentView> {
     access.writable()?;
-    access.require(ProjectPermission::FeatureWrite)?;
+    // A Veri girişi brings photos to its records (docs/adr/0770): checked with the upload's bytes below.
+    let entry = access.through_forms() && !access.allows(ProjectPermission::FeatureWrite);
+    if !entry {
+        access.require(ProjectPermission::FeatureWrite)?;
+    }
     let note = input
         .note
         .as_deref()
@@ -137,6 +144,22 @@ pub async fn add(
     }
     // The upload is the caller's own (the project's scope carries the caller): taken in the same transaction.
     let taken = crate::uploads::take(&mut tx, &access.actor, &input.upload_id).await?;
+    if entry {
+        if !PHOTOS.contains(&taken.scanned.media_type.as_str()) {
+            return Err(AppError::forbidden(
+                "Veri girişi projeye yalnız fotoğraf (PNG ya da JPEG) ekler; belgeyi ve öbür dosyaları proje yöneticisi ekler.",
+            ));
+        }
+        if !crate::projects::reading_of(&mut tx, access)
+            .await?
+            .reach
+            .takes_photos()
+        {
+            return Err(AppError::forbidden(
+                "Formlarınızın hiçbirinde fotoğraf alan bir ek öğesi yok; Veri girişi fotoğrafı formun ek öğesiyle ekler.",
+            ));
+        }
+    }
     let id = Uuid::now_v7();
     let key = key_of(access.tenant, access.project, id, &taken.sha256);
     let row: Row = sqlx::query_as(sqlx::AssertSqlSafe(format!(
@@ -172,7 +195,11 @@ pub async fn add(
     Ok(view_of(&row))
 }
 
-/// One attachment and its bytes (`project.download`).
+/// The media types a record's photo from the field is (docs/adr/0770).
+pub const PHOTOS: &[&str] = &["image/jpeg", "image/png"];
+
+/// One attachment and its bytes (`project.download`). A Veri girişi opens the photos it added and the ones a record
+/// within its reach holds where it reads photos (docs/adr/0770); any other is missing to it.
 pub async fn open(
     db: &Db,
     blobs: &Blobs,
@@ -180,7 +207,10 @@ pub async fn open(
     id: &str,
 ) -> AppResult<(AttachmentView, tokio::fs::File)> {
     access.live()?;
-    access.require(ProjectPermission::Download)?;
+    let entry = access.through_forms() && !access.allows(ProjectPermission::Download);
+    if !entry {
+        access.require(ProjectPermission::Download)?;
+    }
     let id = id_of(access, id)?;
     let mut tx = db.scoped(access.scope()).await?;
     let row: Row = sqlx::query_as(sqlx::AssertSqlSafe(format!("{SELECT} and id = $3")))
@@ -190,7 +220,19 @@ pub async fn open(
         .fetch_optional(&mut *tx)
         .await?
         .ok_or_else(|| missing(access))?;
+    let own: bool = sqlx::query_scalar(
+        "select created_by = $4 from kentos.project_attachment where tenant_id = $1 and project_id = $2 and id = $3",
+    )
+    .bind(access.tenant)
+    .bind(access.project)
+    .bind(id)
+    .bind(access.actor.user_id)
+    .fetch_one(&mut *tx)
+    .await?;
     tx.commit().await?;
+    if entry && !own && !held_within_reach(db, access, id).await? {
+        return Err(missing(access));
+    }
     let file = blobs.open(&row.5).await.map_err(|e| {
         if e.kind() == std::io::ErrorKind::NotFound {
             missing(access)
@@ -199,6 +241,35 @@ pub async fn open(
         }
     })?;
     Ok((view_of(&row), file))
+}
+
+/// Whether a record within the Veri girişi's reach holds the cloud photo `id` where it reads photos: the records that
+/// name it, read as it reads them (out of reach none, unread attachments cut).
+async fn held_within_reach(db: &Db, access: &ProjectAccess, id: Uuid) -> AppResult<bool> {
+    let asset = format!("{}{id}", kentos_contracts::CLOUD_ASSET);
+    let mut tx = db.scoped(access.scope()).await?;
+    let holders: Vec<Uuid> = sqlx::query_scalar(
+        "select id from kentos.feature
+          where tenant_id = $1 and project_id = $2 and attachments @> jsonb_build_array(jsonb_build_object('asset', $3::text))
+          limit 100",
+    )
+    .bind(access.tenant)
+    .bind(access.project)
+    .bind(&asset)
+    .fetch_all(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    if holders.is_empty() {
+        return Ok(false);
+    }
+    let read = crate::projects::features_by_id(db, access, &holders).await?;
+    Ok(read.iter().any(|r| {
+        r.entity
+            .base()
+            .attachments
+            .iter()
+            .any(|a| a.asset.as_deref() == Some(asset.as_str()))
+    }))
 }
 
 /// `DELETE …/attachments/{id}`.

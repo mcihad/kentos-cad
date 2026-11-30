@@ -73,6 +73,10 @@ use row_checks::*;
 #[path = "changes/relations_kept.rs"]
 mod relations_kept;
 
+// A record's photo the cloud keeps (docs/adr/0770).
+#[path = "changes/cloud_photos.rs"]
+mod cloud_photos;
+
 // What the forms judged of a commit, for its audit row (docs/adr/0769).
 #[path = "changes/forms_used.rs"]
 mod forms_used;
@@ -1308,6 +1312,8 @@ pub(crate) async fn commit_in(
         new_srid,
     )
     .await?;
+    // A record's cloud photo is the project's photo; a Veri girişi's new ones are its own (docs/adr/0770).
+    cloud_photos::check_cloud_photos(tx, access, &input.features, entry).await?;
     // A deleted parent leaves no child holding it against its relation's rule (docs/adr/0768).
     relations_kept::check_relations(tx, access, settings_after, &tree, &input.features).await?;
     // What a Veri girişi will need of each changed record's earlier copy to tell whether it had reached it
