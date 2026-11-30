@@ -442,7 +442,7 @@ impl Judge<'_> {
         before: &Entity,
         after: &Entity,
         through_forms: bool,
-    ) -> Result<Entity, String> {
+    ) -> Result<(Entity, Option<StepTaken>), String> {
         let layer = &after.base().layer_id;
         let mut forms: Vec<&ProjectForm> = self
             .settings
@@ -453,13 +453,13 @@ impl Judge<'_> {
             .collect();
         forms.sort_by_key(|f| !f.enforce);
         let Some(form) = forms.first() else {
-            return Ok(after.clone());
+            return Ok((after.clone(), None));
         };
         let release = form.releases.last().expect("a published form");
         let prepared = self.prepared(form, &release.body)?;
         let (b, a) = (&before.base().attrs, &after.base().attrs);
         let Some(seen) = prepared.step_seen(b, a)? else {
-            return Ok(after.clone());
+            return Ok((after.clone(), None));
         };
         if let Some(why) =
             prepared.step_refusal(&seen, b, a, &self.object(after, uid), through_forms)
@@ -468,7 +468,14 @@ impl Judge<'_> {
         }
         let mut judged = after.clone();
         judged.base_mut().attrs = prepared.without_step(&seen, b, a);
-        Ok(judged)
+        let taken = StepTaken {
+            form: form.id.clone(),
+            release: release.version,
+            label: seen.step.label.clone(),
+            from: seen.from.clone(),
+            to: seen.step.to.clone(),
+        };
+        Ok((judged, Some(taken)))
     }
 
     pub fn enforced(&self, uid: &str, before: Option<&Entity>, after: &Entity) -> Option<String> {
@@ -583,6 +590,16 @@ impl Judge<'_> {
             .map(|_| ())
             .map_err(|issues| format!("“{}” formu: {}", form.name, first_error(&issues)))
     }
+}
+
+/// A workflow step a write took (docs/adr/0767, 0769): the form and release that judged it, the step, its states.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StepTaken {
+    pub form: String,
+    pub release: u32,
+    pub label: String,
+    pub from: String,
+    pub to: String,
 }
 
 /// The first error's message, else the first issue's.

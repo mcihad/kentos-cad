@@ -1,4 +1,4 @@
-//! A form's workflow on the server (docs/adr/0767): a record's state changes only by one of the workflow's steps. A
+//! A form's workflow on the server (docs/adr/0767, its audit 0769): a record's state changes only by one of the workflow's steps. A
 //! Veri girişi takes the steps from the first state or a draft state (it sends; the centre decides); a locked record
 //! takes only a step's reason; a step that asks a valid record or a reason refuses one without. A writer the form
 //! does not judge (its rules not enforced) is free, as on every other path. Real database
@@ -234,6 +234,23 @@ async fn a_veri_girisi_sends_by_a_step_and_the_centre_decides() {
     )
     .await
     .unwrap();
+    // The audit row says by which form's release and which step (docs/adr/0769), no value of the record.
+    let detail: Value = sqlx::query_scalar(
+        "select detail from kentos.audit_event where project_id = $1 and action = 'project.changes' order by id desc limit 1",
+    )
+    .bind(w.project)
+    .fetch_one(&w.db.owner)
+    .await
+    .unwrap();
+    assert_eq!(
+        detail["forms"],
+        json!([{ "form": "ariza", "release": 1, "records": 1 }])
+    );
+    assert_eq!(
+        detail["steps"],
+        json!([{ "record": id, "form": "ariza", "release": 1, "step": "Gönder", "from": "taslak", "to": "gonderildi" }])
+    );
+    assert!(!detail.to_string().contains("Vana"), "{detail}");
     // Onayla from a sent record: not his.
     refused(
         w.write(

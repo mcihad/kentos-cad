@@ -73,6 +73,11 @@ use row_checks::*;
 #[path = "changes/relations_kept.rs"]
 mod relations_kept;
 
+// What the forms judged of a commit, for its audit row (docs/adr/0769).
+#[path = "changes/forms_used.rs"]
+mod forms_used;
+use forms_used::FormsUsed;
+
 /// Most object changes one command may carry; larger sets go in several commands.
 pub const MAX_CHANGES: usize = kentos_contracts::processing_job::PROJECT_CHANGES_MAX;
 
@@ -358,7 +363,8 @@ async fn guard_forms(
     changes: &[FeatureChange],
     entry: bool,
     srid: u32,
-) -> AppResult<()> {
+) -> AppResult<FormsUsed> {
+    let mut used = FormsUsed::default();
     let written: Vec<(usize, &str, &kentos_contracts::Entity)> = changes
         .iter()
         .enumerate()
@@ -381,7 +387,7 @@ async fn guard_forms(
                 "Bu katmanın yayımlanmış formu yok; Veri girişi kayıtları yalnız yayımlanmış formla düzenler.",
             ));
         }
-        return Ok(());
+        return Ok(used);
     }
     let mut read: Vec<String> = Vec::new();
     // The relations the forms' `ilişkili_toplam` reads (docs/adr/0761): their child layers too.
@@ -506,6 +512,7 @@ async fn guard_forms(
     let before = current_copies(tx, access, &ids).await?;
     for (i, id, after) in written {
         let old = Uuid::parse_str(id).ok().and_then(|u| before.get(&u));
+        used.count(settings, &after.base().layer_id, entry);
         if entry {
             let Some(old) = old else {
                 // A new record (docs/adr/0766 §1): a record's kind, the fields and attachments its forms take, within
@@ -553,9 +560,12 @@ async fn guard_forms(
                 }
             }
             // A workflow step is judged as the step; the rest of the record as any write (docs/adr/0767).
-            let judged = judge
+            let (judged, taken) = judge
                 .step(id, &old.entity, after, true)
                 .map_err(AppError::forbidden)?;
+            if let Some(t) = taken {
+                used.step(id, &t.form, t.release, &t.label, &t.from, &t.to);
+            }
             judge
                 .entry_write(id, &old.entity, &judged)
                 .map_err(AppError::forbidden)?;
@@ -565,9 +575,15 @@ async fn guard_forms(
             continue;
         }
         let judged = match old {
-            Some(old) => judge
-                .step(id, &old.entity, after, false)
-                .map_err(|why| AppError::invalid_at(format!("features[{i}].entity"), why))?,
+            Some(old) => {
+                let (judged, taken) = judge
+                    .step(id, &old.entity, after, false)
+                    .map_err(|why| AppError::invalid_at(format!("features[{i}].entity"), why))?;
+                if let Some(t) = taken {
+                    used.step(id, &t.form, t.release, &t.label, &t.from, &t.to);
+                }
+                judged
+            }
             None => after.clone(),
         };
         let after = &judged;
@@ -575,7 +591,7 @@ async fn guard_forms(
             return Err(AppError::invalid_at(format!("features[{i}].entity"), why));
         }
     }
-    Ok(())
+    Ok(used)
 }
 
 /// The envelope names the project it is sent to (`access`), in this tenant.
@@ -1281,7 +1297,7 @@ pub(crate) async fn commit_in(
     // The forms' guard (docs/adr/0411 §2, §4): a Veri girişi's change through its layer's published
     // form; anyone's write to a layer whose form enforces its rules, by them.
     let settings_after = patch.settings.as_ref().unwrap_or(&stored_settings);
-    guard_forms(
+    let forms_used = guard_forms(
         tx,
         access,
         &old_name,
@@ -1485,6 +1501,8 @@ pub(crate) async fn commit_in(
         if let Some(name) = &new_name {
             detail["rename"] = serde_json::json!({ "from": old_name, "to": name });
         }
+        // By which form and release the records went, and the workflow's steps (docs/adr/0769).
+        forms_used.write_into(&mut detail);
         if !block_plan.changes.is_empty() {
             let count = |op: FeatureOp| block_plan.changes.iter().filter(|c| c.1 == op).count();
             detail["blocks"] = serde_json::json!({
