@@ -221,7 +221,11 @@ def view_tab(cad):
             M("Sembol boyutu", [("", ["view.symbols.plot", "view.symbols.screen"])]),
             M("Çizgi kalınlığı", [("", ["view.lineWeights"]),
                                   ("Boyu", ["view.lineWeightSize.paper", "view.lineWeightSize.true",
-                                            "view.lineWeightSize.screen"])]),
+                                            "view.lineWeightSize.screen"]),
+                                  # Ekrandaki kalınlık çarpanı (docs/adr/9369).
+                                  ("Çarpan", ["view.lineWeightScale.half", "view.lineWeightScale.one",
+                                              "view.lineWeightScale.oneHalf", "view.lineWeightScale.two",
+                                              "view.lineWeightScale.three"])]),
             S("view.fills"), S("view.areaEdges"), S("view.transparency")],
           launcher=toCmd("view.engineSettings", "Görünüş ayarları")),
         # Asistan (docs/adr/8056 §4): the user's own AI agent's panel.

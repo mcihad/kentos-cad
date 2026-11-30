@@ -76,6 +76,12 @@ pub const MAX_PLOT_SCALE: f64 = 1_000_000.0;
 /// - `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1] (docs/adr/4900).
 /// - `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them
 ///   away and the tools draw on the active layer (usage review UR-003).
+/// - `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever
+///   the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an
+///   empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects
+///   holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem
+///   kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps
+///   its weight and is counted.
 /// - `standardDocs`: the entire ordered list of versioned drawing-standard
 ///   documents retained by the project; an empty list removes all bindings.
 ///   An ordered, byte-identical subset may remove unsupported existing
@@ -90,7 +96,7 @@ pub const MAX_PLOT_SCALE: f64 = 1_000_000.0;
 /// (`srid`, then `secondSrid`: not 0 and not in the registry), `invalid_arch`
 /// (two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or
 /// view without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,
-/// a layer the drawing has not or a group); then
+/// a layer the drawing has not or a group), `invalid_pens` (`pens_problem`); then
 /// `invalid_revision`, `revision_conflict` (status `conflict`);
 /// `project_type_locked` (an existing project type changed),
 /// `cad_work_needs_cad` (a work for a project that is not a CAD project), `cad_work_locked` (an existing work
@@ -175,6 +181,9 @@ pub struct SettingsSet {
     /// The layer each annotation tool draws on (usage review UR-003), whole; empty: the active layer for all.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tool_layers: Option<Vec<crate::ToolLayer>>,
+    /// The project's named pens (docs/adr/9369), whole; empty: none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pens: Option<Vec<crate::Pen>>,
     /// The document revision the input was prepared against, as decimal text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
@@ -196,8 +205,24 @@ pub struct SettingsChanged {
     /// The annotations a locked layer kept at the old height.
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub locked: u32,
+    /// The objects that took a pen's new weight (docs/adr/9369, the undo step “Kalem kalınlıkları”); absent: none.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub pen_objects: u32,
+    /// The layers that took a pen's new weight; absent: none.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub pen_layers: u32,
+    /// The objects at a pen's old weight a locked layer kept; absent: none.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub pen_locked: u32,
     /// The document's revision afterwards (plan: the one it was made
     /// against), as decimal text.
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }

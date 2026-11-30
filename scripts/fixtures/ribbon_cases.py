@@ -277,7 +277,10 @@ DRAW_COLORS = [
     {'name': 'Gri', 'value': '#8C9AAA'},
 ]
 LINE_TYPES = {'continuous': 'Sürekli', 'dashed': 'Kesikli', 'dashdot': 'Noktalı kesik', 'dotted': 'Noktalı'}
-LINE_WEIGHTS = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7]
+# The weights Kalınlık offers first (ADR 9369): the ISO 128 series of line widths, each about √2 times the one before;
+# DXF's other weights (group code 370) under Diğer kalınlıklar.
+LINE_WEIGHTS = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1.0, 1.4, 2.0]
+DXF_WEIGHTS = [0, 5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100, 106, 120, 140, 158, 200, 211]
 # The plot scales Ölçek offers (docs/adr/0205 §4): a CAD project's drawing scales, else the map scales (the new project
 # wizard's), with the current one in its place when it is none of them; each written as 1:N, N's thousands parted by a no-break space from 10 000 on.
 CAD_SCALES = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
@@ -301,7 +304,7 @@ def scale_text(n):
 
 SCALE_CASES = [(False, 1000), (True, 1), (True, 75), (False, 100000), (False, 2500), (True, 1000)]
 # Every one-of-several view menu the same mark (docs/adr/9368).
-RADIO_PREFIXES = ('view.renderer.', 'view.symbols.', 'view.colorMode.', 'view.annotationSize.', 'view.lineWeightSize.',
+RADIO_PREFIXES = ('view.renderer.', 'view.symbols.', 'view.colorMode.', 'view.annotationSize.', 'view.lineWeightSize.', 'view.lineWeightScale.',
                   'workspace.')
 
 
@@ -350,6 +353,7 @@ file = {
         'colors': DRAW_COLORS,
         'lineTypes': LINE_TYPES,
         'weights': [{'mm': num(w), 'text': f'{w:.2f} mm'} for w in LINE_WEIGHTS],
+        'moreWeights': [{'mm': num(h / 100), 'text': f'{h / 100:.2f} mm'} for h in DXF_WEIGHTS if h / 100 not in LINE_WEIGHTS],
         'scales': [
             {'cad': cad, 'current': cur, 'offered': [{'denominator': s, 'text': scale_text(s)} for s in project_scales(cad, cur)]}
             for cad, cur in SCALE_CASES

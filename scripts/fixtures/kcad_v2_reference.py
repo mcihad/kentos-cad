@@ -385,6 +385,8 @@ def settings(s):
                 "monitoringReviews": (opaque, False),
                 # Schema 255 (usage review UR-003): the layer each annotation tool draws on, as their JSON.
                 "toolLayers": (opaque, False),
+                # The extension `kentos.pens` (ADR 9369): the project's named pens, as their JSON; the header names it.
+                "pens": (opaque, False),
                 # Schema 101 (docs/adr/0598 §1): what the split and merged objects came from, as their JSON.
                 "lineage": (opaque, False),
                 # Schema 72 (docs/adr/0430): the project's value lists, as their JSON.
@@ -6706,6 +6708,24 @@ def build():
         broken_tooled = copy.deepcopy(tooled)
         change(broken_tooled["settings"]["toolLayers"])
         out[f"broken/tool-layers-{name}.kcad"] = container(document(broken_tooled))
+    # The extension `kentos.pens` (ADR 9369): the project's named pens, the header naming `kentos.pens`; without the name
+    # `pens` is an unknown field, and an empty list, a name twice (Turkish I as Turkish) and a weight twice are refused.
+    penned = copy.deepcopy(minimal)
+    penned["name"] = "Kalem kalınlıkları"
+    penned["settings"]["pens"] = [{"name": "İnce", "weight": 0.18}, {"name": "Orta", "weight": 0.35},
+                                  {"name": "Kalın", "weight": 0.7}, {"name": "Pafta çerçevesi", "weight": 1.4}]
+    out["pens.json"] = json_text(penned).encode("utf-8")
+    penned_data = document(penned)
+    assert penned_data.count(b"\x64pens") == 1
+    out["pens.kcad"] = container(penned_data, extensions=("kentos.pens",))
+    out["broken/pens-without-extension.kcad"] = container(penned_data)
+    for name, change in (
+            ("empty", lambda p: p.clear()),
+            ("name-twice", lambda p: p[1].update({"name": "ince"})),
+            ("weight-twice", lambda p: p[3].update({"weight": 0.7}))):
+        broken_penned = copy.deepcopy(penned)
+        change(broken_penned["settings"]["pens"])
+        out[f"broken/pens-{name}.kcad"] = container(document(broken_penned), extensions=("kentos.pens",))
     # Schema 256 (docs/adr/9198): a node left out of the mobile clients; schema 255 refuses it, and `show` (the default,
     # never written) and an unknown word are refused.
     phone = copy.deepcopy(minimal)
@@ -8404,9 +8424,14 @@ def bits(v):
     return v
 
 
+def extensions_of(content):
+    """The required extensions a drawing's header names (spec §3.6.1): `kentos.pens` when it names a pen (ADR 9369)."""
+    return ("kentos.pens",) if content["settings"].get("pens") else ()
+
+
 def normalized(content):
     """A drawing given by hand, with its typed float fields made floats (as the contract reads them)."""
-    return kcad.read(container(document(content)))[1]
+    return kcad.read(container(document(content), extensions=extensions_of(content)))[1]
 
 
 def check(files):
@@ -8438,7 +8463,7 @@ def check(files):
         elif len(doc["entities"]) != case["entities"]:
             problems.append(f"{name}: {len(doc['entities'])} nesne, beklenen {case['entities']}")
         # A 2.0 writer writes the same drawing to the same bytes; `rewrite: false` marks a file another writer version wrote.
-        if case.get("rewrite", True) and container(document(doc)) != data:
+        if case.get("rewrite", True) and container(document(doc), extensions=extensions_of(doc)) != data:
             problems.append(f"{name}: yeniden yazınca aynı baytlar çıkmıyor")
     listed = {c["file"] for c in expected["files"]}
     for rel in files:

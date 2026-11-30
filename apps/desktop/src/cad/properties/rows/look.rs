@@ -15,31 +15,30 @@ pub(super) fn color_text(current: Option<Option<&str>>) -> String {
     }
 }
 
-/// A line weight as the panel names it: “Çeşitli” for a mixed selection, “Katmana göre”, or “0.35 mm”.
-pub(super) fn weight_text(current: Option<Option<f64>>) -> String {
+/// A line weight as the panel names it: “Çeşitli” for a mixed selection, “Katmana göre”, “0.35 mm”, or a pen's
+/// “Orta · 0.35 mm” (docs/adr/9369).
+pub(super) fn weight_text(pens: &[kentos_commands::Pen], current: Option<Option<f64>>) -> String {
     match current {
         None => "Çeşitli".to_owned(),
         Some(None) => "Katmana göre".to_owned(),
-        Some(Some(w)) => weight_label(w),
+        Some(Some(w)) => crate::ribbon_panels::weights::weight_named(pens, w),
     }
 }
 
-/// Kalınlık ▾: by layer, then the weights, an imported one not in the list
-/// among them (docs/adr/0139).
-pub(super) fn weight_editor(ids: &[Slot], current: Option<Option<f64>>) -> Editor {
+/// Kalınlık ▾ (docs/adr/0139, 9369): by layer, the project's pens, the ISO 128 series, the one in use when it is none
+/// of them, DXF's other weights, and Diğer… for a typed one.
+pub(super) fn weight_editor(
+    pens: &[kentos_commands::Pen],
+    ids: &[Slot],
+    current: Option<Option<f64>>,
+) -> Editor {
     let set = |w: Option<f64>| {
         Message::Cad(crate::cad::Event::Properties(Event::Weight(
             ids.to_vec(),
             w,
         )))
     };
-    let mut weights = LINE_WEIGHTS.to_vec();
-    if let Some(Some(w)) = current
-        && !weights.contains(&w)
-    {
-        weights.push(w);
-        weights.sort_by(f64::total_cmp);
-    }
+    let choices = crate::ribbon_panels::weights::WeightChoices::of(pens, current.flatten());
     let mut items = vec![
         Choice::Pick {
             label: "Katmana göre".to_owned(),
@@ -52,17 +51,36 @@ pub(super) fn weight_editor(ids: &[Slot], current: Option<Option<f64>>) -> Edito
         },
         Choice::Separator,
     ];
-    items.extend(weights.into_iter().map(|w| Choice::Pick {
-        label: weight_label(w),
+    let pick = |w: f64| Choice::Pick {
+        label: crate::ribbon_panels::weights::weight_named(pens, w),
         swatch: None,
         icon: None,
         wide: false,
         chosen: current == Some(Some(w)),
         enabled: true,
         message: set(Some(w)),
-    }));
+    };
+    // The pens, the series with the one in use, then DXF's others: each group apart.
+    for group in [
+        choices.pens.iter().map(|(_, w)| *w).collect::<Vec<_>>(),
+        choices.series.iter().copied().chain(choices.own).collect(),
+        choices.more.clone(),
+    ] {
+        if !group.is_empty() {
+            items.extend(group.into_iter().map(pick));
+            items.push(Choice::Separator);
+        }
+    }
+    items.push(Choice::Action {
+        label: "Diğer…",
+        icon: "lineWeight",
+        message: Some(Message::WeightAsk(crate::weight_ask::Event::Open(
+            crate::weight_ask::Target::Objects(ids.to_vec()),
+            current.flatten(),
+        ))),
+    });
     Editor::Select {
-        text: weight_text(current),
+        text: weight_text(pens, current),
         swatch: None,
         icon: None,
         items,

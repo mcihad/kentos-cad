@@ -65,8 +65,13 @@ const PREALLOCATE: usize = 4096;
 /// The drawing in a payload whose container was checked; `watch` hears the
 /// project before its objects, then the objects as they are read, and may
 /// stop the reading (docs/adr/0030).
-pub(crate) fn payload(data: &[u8], watch: &mut dyn Watch) -> Result<DocumentSnapshotV2, KcadError> {
+pub(crate) fn payload(
+    data: &[u8],
+    extensions: &[String],
+    watch: &mut dyn Watch,
+) -> Result<DocumentSnapshotV2, KcadError> {
     let mut r = Reader::watched(data, watch);
+    r.extensions = extensions.to_vec();
     read_whole(&mut r)
 }
 
@@ -86,10 +91,12 @@ pub(crate) trait Check {
 /// the objects together, a service layer's objects, which the writer checked before writing.
 pub(crate) fn payload_checked(
     data: &[u8],
+    extensions: &[String],
     watch: &mut dyn Watch,
     check: &mut dyn Check,
 ) -> Result<DocumentSnapshotV2, KcadError> {
     let mut r = Reader::checking(data, watch, check);
+    r.extensions = extensions.to_vec();
     read_whole(&mut r)
 }
 
@@ -342,6 +349,8 @@ fn body(
     arch: u16,
 ) -> Result<DocumentSnapshotV2, KcadError> {
     let mut has = Features::of(schema);
+    // The required extensions the file names (spec §3.6.1): their fields are read only then.
+    has.pens = r.extensions.iter().any(|n| n == crate::header::PENS);
     has.gis = gis;
     let body_at = r.position();
     let mut name = None;

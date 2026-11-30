@@ -695,6 +695,7 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "invalid_epoch",
                 "invalid_refraction",
                 "invalid_tool_layers",
+                "invalid_pens",
                 "heights_need_system",
             ],
             REVISION,

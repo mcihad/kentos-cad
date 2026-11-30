@@ -26,6 +26,7 @@ from .types import (  # noqa: F401
     HeightReference,
     LengthStyle,
     LengthStyleName,
+    Pen,
     ProjectStandardDocument,
     SettingsChanged,
     SettingsSet,
@@ -83,7 +84,12 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
     zemin dahil 3 katı geçmeyen binada kat yüksekliğini 28/1-d'nin 4,50 m'siyle okur).
     Liste değişiminde mevcut kat ve tercihleri kopyalayın; arch iç içe yama değildir.
     Listeler öneridir; mevcut mahal adı/numarası/kullanımı değişmez, önek yalnız açık
-    seçimle başlangıca alınır. Ayarlar projenin düzenlemesidir, geri alma adımı
+    seçimle başlangıca alınır. pens projenin kalem kalınlıklarıdır, bütün olarak (en çok
+    64; name harf büyüklüğü dışında tek, weight kâğıtta 0–100 mm, başka kalemle aynı
+    değil; boş liste kaldırır): adıyla kalan bir kalemin kalınlığı değişince o eski
+    kalınlığı kendi kalınlığı olarak tutan nesneler ve o kalınlıkta çizilen katmanlar
+    yenisini alır, kalemlerle tek geri alma adımı “Kalem kalınlıkları”; kilitli
+    katmandaki nesne kalır ve sayılır. Ayarlar projenin düzenlemesidir, geri alma adımı
     değildir. Kullanıcının ve cihazın ayarları (tema, grafik, kısayollar) projenin
     değildir; bilinmeyen anahtar reddedilir. expectedRevision verilmişse ve çizim o
     sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
@@ -118,6 +124,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         length_style: LengthStyle | LengthStyleName | None | Unset = UNSET,
         map_srid: int | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
+        pens: Sequence[Pen] | None | Unset = UNSET,
         plot_scale: float | None | Unset = UNSET,
         project_type: Workspace | WorkspaceName | None | Unset = UNSET,
         refraction: float | None | Unset = UNSET,
@@ -171,7 +178,12 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         emsal harici sayar (PAİY 22/1-m), Denetim zemin dahil 3 katı geçmeyen binada kat
         yüksekliğini 28/1-d'nin 4,50 m'siyle okur). Liste değişiminde mevcut kat ve
         tercihleri kopyalayın; arch iç içe yama değildir. Listeler öneridir; mevcut mahal
-        adı/numarası/kullanımı değişmez, önek yalnız açık seçimle başlangıca alınır. Ayarlar
+        adı/numarası/kullanımı değişmez, önek yalnız açık seçimle başlangıca alınır. pens
+        projenin kalem kalınlıklarıdır, bütün olarak (en çok 64; name harf büyüklüğü dışında
+        tek, weight kâğıtta 0–100 mm, başka kalemle aynı değil; boş liste kaldırır): adıyla
+        kalan bir kalemin kalınlığı değişince o eski kalınlığı kendi kalınlığı olarak tutan
+        nesneler ve o kalınlıkta çizilen katmanlar yenisini alır, kalemlerle tek geri alma
+        adımı “Kalem kalınlıkları”; kilitli katmandaki nesne kalır ve sayılır. Ayarlar
         projenin düzenlemesidir, geri alma adımı değildir. Kullanıcının ve cihazın ayarları
         (tema, grafik, kısayollar) projenin değildir; bilinmeyen anahtar reddedilir.
         expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
@@ -201,6 +213,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
                 engineering and fractional feet and inches in an inch or foot drawing.
             map_srid: The map's system (docs/adr/0583 §3); 0 takes it away (the project's own). No coordinate changes. Unit: epsg.
             name:
+            pens: The project's named pens (docs/adr/9369), whole; empty: none.
             plot_scale: Unit: scale.
             project_type:
             refraction: The refraction coefficient k of trigonometric heights (docs/adr/0169 §3, 4900), within [−1, 1]: a measured one
@@ -239,6 +252,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             length_style=length_style,
             map_srid=map_srid,
             name=name,
+            pens=_opt(pens, lambda x: list(x)),
             plot_scale=plot_scale,
             project_type=project_type,
             refraction=refraction,
@@ -269,6 +283,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         length_style: LengthStyle | LengthStyleName | None | Unset = UNSET,
         map_srid: int | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
+        pens: Sequence[Pen] | None | Unset = UNSET,
         plot_scale: float | None | Unset = UNSET,
         project_type: Workspace | WorkspaceName | None | Unset = UNSET,
         refraction: float | None | Unset = UNSET,
@@ -297,6 +312,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             length_style=length_style,
             map_srid=map_srid,
             name=name,
+            pens=_opt(pens, lambda x: list(x)),
             plot_scale=plot_scale,
             project_type=project_type,
             refraction=refraction,
@@ -327,6 +343,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         length_style: LengthStyle | LengthStyleName | None | Unset = UNSET,
         map_srid: int | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
+        pens: Sequence[Pen] | None | Unset = UNSET,
         plot_scale: float | None | Unset = UNSET,
         project_type: Workspace | WorkspaceName | None | Unset = UNSET,
         refraction: float | None | Unset = UNSET,
@@ -355,6 +372,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             length_style=length_style,
             map_srid=map_srid,
             name=name,
+            pens=_opt(pens, lambda x: list(x)),
             plot_scale=plot_scale,
             project_type=project_type,
             refraction=refraction,
@@ -385,6 +403,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
         length_style: LengthStyle | LengthStyleName | None | Unset = UNSET,
         map_srid: int | None | Unset = UNSET,
         name: str | None | Unset = UNSET,
+        pens: Sequence[Pen] | None | Unset = UNSET,
         plot_scale: float | None | Unset = UNSET,
         project_type: Workspace | WorkspaceName | None | Unset = UNSET,
         refraction: float | None | Unset = UNSET,
@@ -418,6 +437,7 @@ class _SettingsSet(LocalCommand[SettingsSet, SettingsChanged, SettingsChanged]):
             length_style=length_style,
             map_srid=map_srid,
             name=name,
+            pens=_opt(pens, lambda x: list(x)),
             plot_scale=plot_scale,
             project_type=project_type,
             refraction=refraction,

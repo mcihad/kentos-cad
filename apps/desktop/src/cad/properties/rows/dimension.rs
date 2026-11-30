@@ -13,7 +13,7 @@ use kentos_interaction::{Format, dimension_layout, dist};
 use super::{Choice, Editor, Row, v};
 use crate::app::Message;
 use crate::properties::{DimensionOp, Event, Field, Part};
-use crate::ribbon_panels::{LINE_TYPES, LINE_WEIGHTS, line_colors, weight_text};
+use crate::ribbon_panels::{LINE_TYPES, line_colors, weight_text};
 
 const MIXED: &str = "Çeşitli";
 /// A line's colour when its look names none: the object's.
@@ -115,13 +115,8 @@ fn weight_row(
     let w = common(dims, |d| weight_of(d, part));
     let name = |w: Option<f64>| w.map_or_else(|| HAIRLINE.to_owned(), weight_text);
     let text = w.map_or_else(|| MIXED.to_owned(), name);
-    let mut weights = LINE_WEIGHTS.to_vec();
-    if let Some(Some(x)) = w
-        && !weights.contains(&x)
-    {
-        weights.push(x);
-        weights.sort_by(f64::total_cmp);
-    }
+    // The shared list (docs/adr/9369), the one in use among them.
+    let weights = crate::ribbon_panels::weights::WeightChoices::of(&[], w.flatten()).all();
     let pick = |value: Option<f64>| Choice::Pick {
         label: name(value),
         swatch: None,

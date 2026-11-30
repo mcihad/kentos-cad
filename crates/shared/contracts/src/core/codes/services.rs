@@ -134,6 +134,8 @@ codes! {
     INVALID_REFRACTION = "invalid_refraction", Failed, false, "Kırılma katsayısı k −1 ile 1 arasında olmalı (öntanımlı 0,13).";
     /// A project's tool layers that do not hold (usage review UR-003): a tool twice, a layer the drawing has not, a group.
     INVALID_TOOL_LAYERS = "invalid_tool_layers", Failed, false, "Araç katmanları geçersiz: bir araç iki kez ya da çizimde olmayan bir katman.";
+    /// A project's pens that do not hold (docs/adr/9369): a name empty or twice, a weight not from 0 to 100 mm or twice.
+    INVALID_PENS = "invalid_pens", Failed, false, "Kalem kalınlıkları geçersiz: adı boş ya da iki kez geçen, ya da kalınlığı 0–100 mm dışında ya da başka kalemle aynı bir kalem.";
     /// Approving an item whose typed layers break its profile (docs/adr/4880).
     APPROVAL_PROFILE = "approval_profile", Failed, false, "Öğenin tipli katmanlarında profiline uymayan nesne ya da eksik alan var; Profili denetle ile düzeltin, sonra onaylayın.";
     /// A class an item's profile names is not in the profile (docs/adr/4880).

@@ -611,6 +611,8 @@ pub struct DecodeOptions<'a> {
     pub hold_weights: bool,
     /// Ekranda sabit (docs/adr/9367): a held paper width kept at every zoom, not thinned zoomed out.
     pub fixed_weights: bool,
+    /// Ekrandaki kalınlık çarpanı (docs/adr/9369): a held width drawn this many times as wide; 1 as it is.
+    pub weight_scale: f64,
     /// The host's faces, for text markers drawn as vectors on the model screen (`svg_marks`, docs/adr/9245): none
     /// keeps every text marker a bitmap.
     pub text_outlines: Option<&'a dyn crate::picture::ImageSource>,

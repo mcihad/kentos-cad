@@ -1437,7 +1437,44 @@
       "version": 1,
       "group": "graphics",
       "title": "Çizgi kalınlığının boyu",
-      "description": "Kâğıt kalınlığı: çizim ölçeğinde kâğıttaki genişliğiyle çizilir; daha yakında büyümez, uzakta incelir ama ince, orta ve kalın çizgiler 1, 1,5 ve 2,5 pikselden aşağı inmez. Gerçek boy: kalınlık çizimin bir parçasıdır (0,70 mm 1:1000'de 0,70 m), yakınlaştıkça büyür, en az 1 piksel. Ekranda sabit: her yakınlıkta kâğıttaki genişliği. Pafta ve çıktılar kâğıt genişliğini kullanır.",
+      "description": "Kâğıt kalınlığı: çizim ölçeğinde kâğıttaki genişliğiyle çizilir; daha yakında büyümez, uzakta incelir ama ince, orta ve kalın çizgiler 1, 1.5 ve 2.5 pikselden aşağı inmez. Gerçek boy: kalınlık çizimin bir parçasıdır (0.70 mm 1:1000'de 0.70 m), yakınlaştıkça büyür, en az 1 piksel. Ekranda sabit: her yakınlıkta kâğıttaki genişliği. Pafta ve çıktılar kâğıt genişliğini kullanır.",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
+      "key": "graphics.lineWeightScale",
+      "type": "enum",
+      "default": "1",
+      "choices": [
+        {
+          "value": "0.5",
+          "label": "×0.5"
+        },
+        {
+          "value": "1",
+          "label": "×1"
+        },
+        {
+          "value": "1.5",
+          "label": "×1.5"
+        },
+        {
+          "value": "2",
+          "label": "×2"
+        },
+        {
+          "value": "3",
+          "label": "×3"
+        }
+      ],
+      "scope": "user",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "graphics",
+      "title": "Ekrandaki kalınlık çarpanı",
+      "description": "Kâğıt kalınlığında ve Ekranda sabit'te çizgiler ekranda bu kadar kat kalın çizilir; ince ve kalın kalemleri ayırmak için büyütün. Gerçek boyu, paftayı, çıktıyı ve kayıtlı kalınlığı değiştirmez.",
       "sensitive": false,
       "apply": "live"
     },

@@ -40,6 +40,10 @@ fn caps(hold: bool, plot_scale: f64) -> Vec<f64> {
 }
 
 fn caps_of(hold: bool, fixed: bool, plot_scale: f64) -> Vec<f64> {
+    caps_scaled(hold, fixed, 1.0, plot_scale)
+}
+
+fn caps_scaled(hold: bool, fixed: bool, weight_scale: f64, plot_scale: f64) -> Vec<f64> {
     let palette = StylePalette {
         fg: "#E6E6E6".into(),
         fg_dim: "#8A8A8A".into(),
@@ -56,6 +60,7 @@ fn caps_of(hold: bool, fixed: bool, plot_scale: f64) -> Vec<f64> {
             view: Default::default(),
             hold_weights: hold,
             fixed_weights: fixed,
+            weight_scale,
             text_outlines: None,
         },
     )
@@ -70,7 +75,7 @@ fn a_paper_width_is_held_on_the_model_screen_only() {
         assert_eq!(caps(true, scale), [held, 0.0, 0.0, held], "1:{scale}");
         assert_eq!(caps(false, scale), [0.0; 4], "1:{scale} on paper");
     }
-    // At 1:100 a 0.25 mm pen, 0.025 m in the world, is held to 0.94 px: AutoCAD's model space shows it a pixel wide.
+    // At 1:100 a 0.25 mm pen, 0.025 m in the world, is held to 0.94 px: a pixel wide on the model screen.
     let px = 0.025 * caps(true, 100.0)[0];
     assert!((px - 0.25 / 0.264_58).abs() < 1e-9, "{px}");
 }
@@ -85,5 +90,25 @@ fn ekranda_sabit_turns_the_held_width_s_sign() {
         caps_of(false, true, 1000.0),
         [0.0; 4],
         "paper holds nothing"
+    );
+}
+
+/// docs/adr/9369: Ekrandaki kalınlık çarpanı widens a held width, either sign; a width not held stays unheld, and a
+/// factor that is not a positive number counts as 1.
+#[test]
+fn the_screen_factor_widens_a_held_width() {
+    let held = 1.0 / (METRES_PER_PX * 1000.0);
+    assert_eq!(
+        caps_scaled(true, false, 2.0, 1000.0),
+        [2.0 * held, 0.0, 0.0, 2.0 * held]
+    );
+    assert_eq!(
+        caps_scaled(true, true, 1.5, 1000.0),
+        [-1.5 * held, 0.0, 0.0, -1.5 * held]
+    );
+    assert_eq!(caps_scaled(false, false, 3.0, 1000.0), [0.0; 4]);
+    assert_eq!(
+        caps_scaled(true, false, f64::NAN, 1000.0),
+        [held, 0.0, 0.0, held]
     );
 }

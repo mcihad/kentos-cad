@@ -12490,6 +12490,2692 @@
       ]
     },
     {
+      "name": "Kalem kalınlıkları: adlarıyla yazılır; nesne ve katman değişmez, geri alma adımı değildir",
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "Ayarlar",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000,
+          "workspace": "gis",
+          "drawingFont": "barlow",
+          "secondSrid": 4326
+        },
+        "origin": {
+          "x": 500000,
+          "y": 4400000
+        },
+        "layers": [
+          {
+            "id": "yazi",
+            "name": "Yazı",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "yazi",
+        "entities": [
+          {
+            "kind": "text",
+            "id": 1,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500000,
+              "y": 4400000
+            },
+            "text": "T1",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 2,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500010,
+              "y": 4400000
+            },
+            "text": "T2",
+            "height": 7.0,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 3,
+            "layerId": "kilitli",
+            "attrs": {},
+            "p": {
+              "x": 500020,
+              "y": 4400000
+            },
+            "text": "T3",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "line",
+            "id": 4,
+            "layerId": "yazi",
+            "attrs": {},
+            "a": {
+              "x": 500000,
+              "y": 4400010
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400010
+            }
+          },
+          {
+            "kind": "line",
+            "id": 5,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400020
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400020
+            }
+          },
+          {
+            "kind": "line",
+            "id": 6,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.7,
+            "a": {
+              "x": 500000,
+              "y": 4400030
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400030
+            }
+          },
+          {
+            "kind": "line",
+            "id": 7,
+            "layerId": "kilitli",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400040
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400040
+            }
+          },
+          {
+            "kind": "line",
+            "id": 8,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.5,
+            "a": {
+              "x": 500000,
+              "y": 4400050
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400050
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": [
+              {
+                "name": "İnce",
+                "weight": 0.25
+              },
+              {
+                "name": "Orta",
+                "weight": 0.35
+              },
+              {
+                "name": "Kalın",
+                "weight": 0.7
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "pens"
+              ],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "dirty": true,
+            "revision": "changed",
+            "canUndo": false,
+            "settings": {
+              "pens": [
+                {
+                  "name": "İnce",
+                  "weight": 0.25
+                },
+                {
+                  "name": "Orta",
+                  "weight": 0.35
+                },
+                {
+                  "name": "Kalın",
+                  "weight": 0.7
+                }
+              ]
+            },
+            "entities": {
+              "5": {
+                "kind": "line",
+                "id": 5,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.35,
+                "a": {
+                  "x": 500000,
+                  "y": 4400020
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400020
+                }
+              },
+              "6": {
+                "kind": "line",
+                "id": 6,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.7,
+                "a": {
+                  "x": 500000,
+                  "y": 4400030
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400030
+                }
+              },
+              "7": {
+                "kind": "line",
+                "id": 7,
+                "layerId": "kilitli",
+                "attrs": {},
+                "lineWeight": 0.35,
+                "a": {
+                  "x": 500000,
+                  "y": 4400040
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400040
+                }
+              },
+              "8": {
+                "kind": "line",
+                "id": 8,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.5,
+                "a": {
+                  "x": 500000,
+                  "y": 4400050
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400050
+                }
+              }
+            },
+            "nodes": {
+              "yazi": {
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                }
+              },
+              "kilitli": {
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kalemin kalınlığı değişir: o kalınlıktaki nesneler ve katmanlar yenisini tek adımda alır; kilitli katmandaki nesne kalır, ad harf büyüklüğünden bağımsız",
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "Ayarlar",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000,
+          "workspace": "gis",
+          "drawingFont": "barlow",
+          "secondSrid": 4326,
+          "pens": [
+            {
+              "name": "İnce",
+              "weight": 0.25
+            },
+            {
+              "name": "Orta",
+              "weight": 0.35
+            },
+            {
+              "name": "Kalın",
+              "weight": 0.7
+            }
+          ]
+        },
+        "origin": {
+          "x": 500000,
+          "y": 4400000
+        },
+        "layers": [
+          {
+            "id": "yazi",
+            "name": "Yazı",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "yazi",
+        "entities": [
+          {
+            "kind": "text",
+            "id": 1,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500000,
+              "y": 4400000
+            },
+            "text": "T1",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 2,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500010,
+              "y": 4400000
+            },
+            "text": "T2",
+            "height": 7.0,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 3,
+            "layerId": "kilitli",
+            "attrs": {},
+            "p": {
+              "x": 500020,
+              "y": 4400000
+            },
+            "text": "T3",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "line",
+            "id": 4,
+            "layerId": "yazi",
+            "attrs": {},
+            "a": {
+              "x": 500000,
+              "y": 4400010
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400010
+            }
+          },
+          {
+            "kind": "line",
+            "id": 5,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400020
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400020
+            }
+          },
+          {
+            "kind": "line",
+            "id": 6,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.7,
+            "a": {
+              "x": 500000,
+              "y": 4400030
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400030
+            }
+          },
+          {
+            "kind": "line",
+            "id": 7,
+            "layerId": "kilitli",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400040
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400040
+            }
+          },
+          {
+            "kind": "line",
+            "id": 8,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.5,
+            "a": {
+              "x": 500000,
+              "y": 4400050
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400050
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": [
+              {
+                "name": "ince",
+                "weight": 0.18
+              },
+              {
+                "name": "Orta",
+                "weight": 0.5
+              },
+              {
+                "name": "Kalın",
+                "weight": 0.7
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "pens"
+              ],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current",
+              "penObjects": 1,
+              "penLayers": 2,
+              "penLocked": 1
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "dirty": true,
+            "canUndo": true,
+            "settings": {
+              "pens": [
+                {
+                  "name": "ince",
+                  "weight": 0.18
+                },
+                {
+                  "name": "Orta",
+                  "weight": 0.5
+                },
+                {
+                  "name": "Kalın",
+                  "weight": 0.7
+                }
+              ]
+            },
+            "entities": {
+              "5": {
+                "kind": "line",
+                "id": 5,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.5,
+                "a": {
+                  "x": 500000,
+                  "y": 4400020
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400020
+                }
+              },
+              "6": {
+                "kind": "line",
+                "id": 6,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.7,
+                "a": {
+                  "x": 500000,
+                  "y": 4400030
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400030
+                }
+              },
+              "7": {
+                "kind": "line",
+                "id": 7,
+                "layerId": "kilitli",
+                "attrs": {},
+                "lineWeight": 0.35,
+                "a": {
+                  "x": 500000,
+                  "y": 4400040
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400040
+                }
+              },
+              "8": {
+                "kind": "line",
+                "id": 8,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.5,
+                "a": {
+                  "x": 500000,
+                  "y": 4400050
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400050
+                }
+              }
+            },
+            "nodes": {
+              "yazi": {
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.18
+                }
+              },
+              "kilitli": {
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.18
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Kalem kalınlıkları",
+          "expect": {
+            "settings": {
+              "pens": [
+                {
+                  "name": "İnce",
+                  "weight": 0.25
+                },
+                {
+                  "name": "Orta",
+                  "weight": 0.35
+                },
+                {
+                  "name": "Kalın",
+                  "weight": 0.7
+                }
+              ]
+            },
+            "entities": {
+              "5": {
+                "kind": "line",
+                "id": 5,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.35,
+                "a": {
+                  "x": 500000,
+                  "y": 4400020
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400020
+                }
+              }
+            },
+            "nodes": {
+              "yazi": {
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                }
+              },
+              "kilitli": {
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                }
+              }
+            }
+          }
+        },
+        {
+          "op": "redo",
+          "returns": "Kalem kalınlıkları",
+          "expect": {
+            "settings": {
+              "pens": [
+                {
+                  "name": "ince",
+                  "weight": 0.18
+                },
+                {
+                  "name": "Orta",
+                  "weight": 0.5
+                },
+                {
+                  "name": "Kalın",
+                  "weight": 0.7
+                }
+              ]
+            },
+            "entities": {
+              "5": {
+                "kind": "line",
+                "id": 5,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.5,
+                "a": {
+                  "x": 500000,
+                  "y": 4400020
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400020
+                }
+              }
+            },
+            "nodes": {
+              "yazi": {
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.18
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "İki kalem yer değiştirir: değişiklikten önceki kalınlıklar karar verir",
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "Ayarlar",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000,
+          "workspace": "gis",
+          "drawingFont": "barlow",
+          "secondSrid": 4326,
+          "pens": [
+            {
+              "name": "İnce",
+              "weight": 0.25
+            },
+            {
+              "name": "Orta",
+              "weight": 0.35
+            },
+            {
+              "name": "Kalın",
+              "weight": 0.7
+            }
+          ]
+        },
+        "origin": {
+          "x": 500000,
+          "y": 4400000
+        },
+        "layers": [
+          {
+            "id": "yazi",
+            "name": "Yazı",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "yazi",
+        "entities": [
+          {
+            "kind": "text",
+            "id": 1,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500000,
+              "y": 4400000
+            },
+            "text": "T1",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 2,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500010,
+              "y": 4400000
+            },
+            "text": "T2",
+            "height": 7.0,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 3,
+            "layerId": "kilitli",
+            "attrs": {},
+            "p": {
+              "x": 500020,
+              "y": 4400000
+            },
+            "text": "T3",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "line",
+            "id": 4,
+            "layerId": "yazi",
+            "attrs": {},
+            "a": {
+              "x": 500000,
+              "y": 4400010
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400010
+            }
+          },
+          {
+            "kind": "line",
+            "id": 5,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400020
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400020
+            }
+          },
+          {
+            "kind": "line",
+            "id": 6,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.7,
+            "a": {
+              "x": 500000,
+              "y": 4400030
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400030
+            }
+          },
+          {
+            "kind": "line",
+            "id": 7,
+            "layerId": "kilitli",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400040
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400040
+            }
+          },
+          {
+            "kind": "line",
+            "id": 8,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.5,
+            "a": {
+              "x": 500000,
+              "y": 4400050
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400050
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": [
+              {
+                "name": "İnce",
+                "weight": 0.25
+              },
+              {
+                "name": "Orta",
+                "weight": 0.7
+              },
+              {
+                "name": "Kalın",
+                "weight": 0.35
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "pens"
+              ],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current",
+              "penObjects": 2,
+              "penLocked": 1
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "canUndo": true,
+            "settings": {
+              "pens": [
+                {
+                  "name": "İnce",
+                  "weight": 0.25
+                },
+                {
+                  "name": "Orta",
+                  "weight": 0.7
+                },
+                {
+                  "name": "Kalın",
+                  "weight": 0.35
+                }
+              ]
+            },
+            "entities": {
+              "5": {
+                "kind": "line",
+                "id": 5,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.7,
+                "a": {
+                  "x": 500000,
+                  "y": 4400020
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400020
+                }
+              },
+              "6": {
+                "kind": "line",
+                "id": 6,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.35,
+                "a": {
+                  "x": 500000,
+                  "y": 4400030
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400030
+                }
+              },
+              "7": {
+                "kind": "line",
+                "id": 7,
+                "layerId": "kilitli",
+                "attrs": {},
+                "lineWeight": 0.35,
+                "a": {
+                  "x": 500000,
+                  "y": 4400040
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400040
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kalem plan: kaç nesne ve katmanın değişeceğini söyler; yazmaz",
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "Ayarlar",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000,
+          "workspace": "gis",
+          "drawingFont": "barlow",
+          "secondSrid": 4326,
+          "pens": [
+            {
+              "name": "İnce",
+              "weight": 0.25
+            },
+            {
+              "name": "Orta",
+              "weight": 0.35
+            },
+            {
+              "name": "Kalın",
+              "weight": 0.7
+            }
+          ]
+        },
+        "origin": {
+          "x": 500000,
+          "y": 4400000
+        },
+        "layers": [
+          {
+            "id": "yazi",
+            "name": "Yazı",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "yazi",
+        "entities": [
+          {
+            "kind": "text",
+            "id": 1,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500000,
+              "y": 4400000
+            },
+            "text": "T1",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 2,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500010,
+              "y": 4400000
+            },
+            "text": "T2",
+            "height": 7.0,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 3,
+            "layerId": "kilitli",
+            "attrs": {},
+            "p": {
+              "x": 500020,
+              "y": 4400000
+            },
+            "text": "T3",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "line",
+            "id": 4,
+            "layerId": "yazi",
+            "attrs": {},
+            "a": {
+              "x": 500000,
+              "y": 4400010
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400010
+            }
+          },
+          {
+            "kind": "line",
+            "id": 5,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400020
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400020
+            }
+          },
+          {
+            "kind": "line",
+            "id": 6,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.7,
+            "a": {
+              "x": 500000,
+              "y": 4400030
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400030
+            }
+          },
+          {
+            "kind": "line",
+            "id": 7,
+            "layerId": "kilitli",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400040
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400040
+            }
+          },
+          {
+            "kind": "line",
+            "id": 8,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.5,
+            "a": {
+              "x": 500000,
+              "y": 4400050
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400050
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "pens": [
+              {
+                "name": "ince",
+                "weight": 0.18
+              },
+              {
+                "name": "Orta",
+                "weight": 0.5
+              },
+              {
+                "name": "Kalın",
+                "weight": 0.7
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "pens"
+              ],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current",
+              "penObjects": 1,
+              "penLayers": 2,
+              "penLocked": 1
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same",
+            "settings": {
+              "pens": [
+                {
+                  "name": "İnce",
+                  "weight": 0.25
+                },
+                {
+                  "name": "Orta",
+                  "weight": 0.35
+                },
+                {
+                  "name": "Kalın",
+                  "weight": 0.7
+                }
+              ]
+            },
+            "entities": {
+              "5": {
+                "kind": "line",
+                "id": 5,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.35,
+                "a": {
+                  "x": 500000,
+                  "y": 4400020
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400020
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yeni adlı kalem eskisinin yerine geçmez: ad değişince çizim değişmez",
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "Ayarlar",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000,
+          "workspace": "gis",
+          "drawingFont": "barlow",
+          "secondSrid": 4326,
+          "pens": [
+            {
+              "name": "İnce",
+              "weight": 0.25
+            },
+            {
+              "name": "Orta",
+              "weight": 0.35
+            },
+            {
+              "name": "Kalın",
+              "weight": 0.7
+            }
+          ]
+        },
+        "origin": {
+          "x": 500000,
+          "y": 4400000
+        },
+        "layers": [
+          {
+            "id": "yazi",
+            "name": "Yazı",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "yazi",
+        "entities": [
+          {
+            "kind": "text",
+            "id": 1,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500000,
+              "y": 4400000
+            },
+            "text": "T1",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 2,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500010,
+              "y": 4400000
+            },
+            "text": "T2",
+            "height": 7.0,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 3,
+            "layerId": "kilitli",
+            "attrs": {},
+            "p": {
+              "x": 500020,
+              "y": 4400000
+            },
+            "text": "T3",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "line",
+            "id": 4,
+            "layerId": "yazi",
+            "attrs": {},
+            "a": {
+              "x": 500000,
+              "y": 4400010
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400010
+            }
+          },
+          {
+            "kind": "line",
+            "id": 5,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400020
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400020
+            }
+          },
+          {
+            "kind": "line",
+            "id": 6,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.7,
+            "a": {
+              "x": 500000,
+              "y": 4400030
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400030
+            }
+          },
+          {
+            "kind": "line",
+            "id": 7,
+            "layerId": "kilitli",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400040
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400040
+            }
+          },
+          {
+            "kind": "line",
+            "id": 8,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.5,
+            "a": {
+              "x": 500000,
+              "y": 4400050
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400050
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": [
+              {
+                "name": "Çok ince",
+                "weight": 0.25
+              },
+              {
+                "name": "Orta",
+                "weight": 0.35
+              },
+              {
+                "name": "Kalın",
+                "weight": 0.7
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "pens"
+              ],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "canUndo": false,
+            "settings": {
+              "pens": [
+                {
+                  "name": "Çok ince",
+                  "weight": 0.25
+                },
+                {
+                  "name": "Orta",
+                  "weight": 0.35
+                },
+                {
+                  "name": "Kalın",
+                  "weight": 0.7
+                }
+              ]
+            },
+            "nodes": {
+              "yazi": {
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kalem kalınlıkları boş liste: kalkar",
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "Ayarlar",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000,
+          "workspace": "gis",
+          "drawingFont": "barlow",
+          "secondSrid": 4326,
+          "pens": [
+            {
+              "name": "İnce",
+              "weight": 0.25
+            },
+            {
+              "name": "Orta",
+              "weight": 0.35
+            },
+            {
+              "name": "Kalın",
+              "weight": 0.7
+            }
+          ]
+        },
+        "origin": {
+          "x": 500000,
+          "y": 4400000
+        },
+        "layers": [
+          {
+            "id": "yazi",
+            "name": "Yazı",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "yazi",
+        "entities": [
+          {
+            "kind": "text",
+            "id": 1,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500000,
+              "y": 4400000
+            },
+            "text": "T1",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 2,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500010,
+              "y": 4400000
+            },
+            "text": "T2",
+            "height": 7.0,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 3,
+            "layerId": "kilitli",
+            "attrs": {},
+            "p": {
+              "x": 500020,
+              "y": 4400000
+            },
+            "text": "T3",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "line",
+            "id": 4,
+            "layerId": "yazi",
+            "attrs": {},
+            "a": {
+              "x": 500000,
+              "y": 4400010
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400010
+            }
+          },
+          {
+            "kind": "line",
+            "id": 5,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400020
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400020
+            }
+          },
+          {
+            "kind": "line",
+            "id": 6,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.7,
+            "a": {
+              "x": 500000,
+              "y": 4400030
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400030
+            }
+          },
+          {
+            "kind": "line",
+            "id": 7,
+            "layerId": "kilitli",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400040
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400040
+            }
+          },
+          {
+            "kind": "line",
+            "id": 8,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.5,
+            "a": {
+              "x": 500000,
+              "y": 4400050
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400050
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": []
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "pens"
+              ],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "canUndo": false,
+            "settings": {
+              "pens": null
+            },
+            "entities": {
+              "5": {
+                "kind": "line",
+                "id": 5,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.35,
+                "a": {
+                  "x": 500000,
+                  "y": 4400020
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400020
+                }
+              },
+              "6": {
+                "kind": "line",
+                "id": 6,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.7,
+                "a": {
+                  "x": 500000,
+                  "y": 4400030
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400030
+                }
+              },
+              "7": {
+                "kind": "line",
+                "id": 7,
+                "layerId": "kilitli",
+                "attrs": {},
+                "lineWeight": 0.35,
+                "a": {
+                  "x": 500000,
+                  "y": 4400040
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400040
+                }
+              },
+              "8": {
+                "kind": "line",
+                "id": 8,
+                "layerId": "yazi",
+                "attrs": {},
+                "lineWeight": 0.5,
+                "a": {
+                  "x": 500000,
+                  "y": 4400050
+                },
+                "b": {
+                  "x": 500050,
+                  "y": 4400050
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aynı kalemler bir şey değiştirmez",
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "Ayarlar",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000,
+          "workspace": "gis",
+          "drawingFont": "barlow",
+          "secondSrid": 4326,
+          "pens": [
+            {
+              "name": "İnce",
+              "weight": 0.25
+            },
+            {
+              "name": "Orta",
+              "weight": 0.35
+            },
+            {
+              "name": "Kalın",
+              "weight": 0.7
+            }
+          ]
+        },
+        "origin": {
+          "x": 500000,
+          "y": 4400000
+        },
+        "layers": [
+          {
+            "id": "yazi",
+            "name": "Yazı",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "kilitli",
+            "name": "Kilitli",
+            "type": "layer",
+            "visible": true,
+            "locked": true,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "yazi",
+        "entities": [
+          {
+            "kind": "text",
+            "id": 1,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500000,
+              "y": 4400000
+            },
+            "text": "T1",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 2,
+            "layerId": "yazi",
+            "attrs": {},
+            "p": {
+              "x": 500010,
+              "y": 4400000
+            },
+            "text": "T2",
+            "height": 7.0,
+            "rotation": 0
+          },
+          {
+            "kind": "text",
+            "id": 3,
+            "layerId": "kilitli",
+            "attrs": {},
+            "p": {
+              "x": 500020,
+              "y": 4400000
+            },
+            "text": "T3",
+            "height": 2.5,
+            "rotation": 0
+          },
+          {
+            "kind": "line",
+            "id": 4,
+            "layerId": "yazi",
+            "attrs": {},
+            "a": {
+              "x": 500000,
+              "y": 4400010
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400010
+            }
+          },
+          {
+            "kind": "line",
+            "id": 5,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400020
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400020
+            }
+          },
+          {
+            "kind": "line",
+            "id": 6,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.7,
+            "a": {
+              "x": 500000,
+              "y": 4400030
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400030
+            }
+          },
+          {
+            "kind": "line",
+            "id": 7,
+            "layerId": "kilitli",
+            "attrs": {},
+            "lineWeight": 0.35,
+            "a": {
+              "x": 500000,
+              "y": 4400040
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400040
+            }
+          },
+          {
+            "kind": "line",
+            "id": 8,
+            "layerId": "yazi",
+            "attrs": {},
+            "lineWeight": 0.5,
+            "a": {
+              "x": 500000,
+              "y": 4400050
+            },
+            "b": {
+              "x": 500050,
+              "y": 4400050
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": [
+              {
+                "name": "İnce",
+                "weight": 0.25
+              },
+              {
+                "name": "Orta",
+                "weight": 0.35
+              },
+              {
+                "name": "Kalın",
+                "weight": 0.7
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [],
+              "followed": 0,
+              "locked": 0,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "canUndo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "kalemin adı boş",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": [
+              {
+                "name": " ",
+                "weight": 0.25
+              }
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_pens",
+              "message": "Kalem kalınlıkları: 1. kalemin adı boş.",
+              "path": "pens"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same",
+            "settings": {
+              "srid": 5256,
+              "secondSrid": 4326,
+              "plotScale": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "kalemin adında boşluk",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": [
+              {
+                "name": "İnce ",
+                "weight": 0.25
+              }
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_pens",
+              "message": "Kalem kalınlıkları: 1. kalemin adının başında ya da sonunda boşluk var.",
+              "path": "pens"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same",
+            "settings": {
+              "srid": 5256,
+              "secondSrid": 4326,
+              "plotScale": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "kalemin adı uzun",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": [
+              {
+                "name": "KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK",
+                "weight": 0.25
+              }
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_pens",
+              "message": "Kalem kalınlıkları: 1. kalemin adı 64 karakterden uzun.",
+              "path": "pens"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same",
+            "settings": {
+              "srid": 5256,
+              "secondSrid": 4326,
+              "plotScale": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "kalemin kalınlığı 100 mm'den büyük",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": [
+              {
+                "name": "Kalın",
+                "weight": 100.5
+              }
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_pens",
+              "message": "Kalem kalınlıkları: “Kalın” kaleminin kalınlığı 0 ile 100 mm arasında değil.",
+              "path": "pens"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same",
+            "settings": {
+              "srid": 5256,
+              "secondSrid": 4326,
+              "plotScale": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "kalemin kalınlığı eksi",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": [
+              {
+                "name": "Kalın",
+                "weight": -0.1
+              }
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_pens",
+              "message": "Kalem kalınlıkları: “Kalın” kaleminin kalınlığı 0 ile 100 mm arasında değil.",
+              "path": "pens"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same",
+            "settings": {
+              "srid": 5256,
+              "secondSrid": 4326,
+              "plotScale": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "aynı ad iki kalemde (Türkçe I)",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": [
+              {
+                "name": "İnce",
+                "weight": 0.25
+              },
+              {
+                "name": "ince",
+                "weight": 0.35
+              }
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_pens",
+              "message": "Kalem kalınlıkları: “İnce” adı iki kalemde var.",
+              "path": "pens"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same",
+            "settings": {
+              "srid": 5256,
+              "secondSrid": 4326,
+              "plotScale": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "iki kalem aynı kalınlıkta",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": [
+              {
+                "name": "İnce",
+                "weight": 0.25
+              },
+              {
+                "name": "Orta",
+                "weight": 0.25
+              }
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_pens",
+              "message": "Kalem kalınlıkları: “İnce” ve “Orta” aynı kalınlıkta; her kalınlığın bir adı olur.",
+              "path": "pens"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same",
+            "settings": {
+              "srid": 5256,
+              "secondSrid": 4326,
+              "plotScale": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "65 kalem",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "pens": [
+              {
+                "name": "K0",
+                "weight": 0.0
+              },
+              {
+                "name": "K1",
+                "weight": 0.1
+              },
+              {
+                "name": "K2",
+                "weight": 0.2
+              },
+              {
+                "name": "K3",
+                "weight": 0.3
+              },
+              {
+                "name": "K4",
+                "weight": 0.4
+              },
+              {
+                "name": "K5",
+                "weight": 0.5
+              },
+              {
+                "name": "K6",
+                "weight": 0.6
+              },
+              {
+                "name": "K7",
+                "weight": 0.7
+              },
+              {
+                "name": "K8",
+                "weight": 0.8
+              },
+              {
+                "name": "K9",
+                "weight": 0.9
+              },
+              {
+                "name": "K10",
+                "weight": 1.0
+              },
+              {
+                "name": "K11",
+                "weight": 1.1
+              },
+              {
+                "name": "K12",
+                "weight": 1.2
+              },
+              {
+                "name": "K13",
+                "weight": 1.3
+              },
+              {
+                "name": "K14",
+                "weight": 1.4
+              },
+              {
+                "name": "K15",
+                "weight": 1.5
+              },
+              {
+                "name": "K16",
+                "weight": 1.6
+              },
+              {
+                "name": "K17",
+                "weight": 1.7
+              },
+              {
+                "name": "K18",
+                "weight": 1.8
+              },
+              {
+                "name": "K19",
+                "weight": 1.9
+              },
+              {
+                "name": "K20",
+                "weight": 2.0
+              },
+              {
+                "name": "K21",
+                "weight": 2.1
+              },
+              {
+                "name": "K22",
+                "weight": 2.2
+              },
+              {
+                "name": "K23",
+                "weight": 2.3
+              },
+              {
+                "name": "K24",
+                "weight": 2.4
+              },
+              {
+                "name": "K25",
+                "weight": 2.5
+              },
+              {
+                "name": "K26",
+                "weight": 2.6
+              },
+              {
+                "name": "K27",
+                "weight": 2.7
+              },
+              {
+                "name": "K28",
+                "weight": 2.8
+              },
+              {
+                "name": "K29",
+                "weight": 2.9
+              },
+              {
+                "name": "K30",
+                "weight": 3.0
+              },
+              {
+                "name": "K31",
+                "weight": 3.1
+              },
+              {
+                "name": "K32",
+                "weight": 3.2
+              },
+              {
+                "name": "K33",
+                "weight": 3.3
+              },
+              {
+                "name": "K34",
+                "weight": 3.4
+              },
+              {
+                "name": "K35",
+                "weight": 3.5
+              },
+              {
+                "name": "K36",
+                "weight": 3.6
+              },
+              {
+                "name": "K37",
+                "weight": 3.7
+              },
+              {
+                "name": "K38",
+                "weight": 3.8
+              },
+              {
+                "name": "K39",
+                "weight": 3.9
+              },
+              {
+                "name": "K40",
+                "weight": 4.0
+              },
+              {
+                "name": "K41",
+                "weight": 4.1
+              },
+              {
+                "name": "K42",
+                "weight": 4.2
+              },
+              {
+                "name": "K43",
+                "weight": 4.3
+              },
+              {
+                "name": "K44",
+                "weight": 4.4
+              },
+              {
+                "name": "K45",
+                "weight": 4.5
+              },
+              {
+                "name": "K46",
+                "weight": 4.6
+              },
+              {
+                "name": "K47",
+                "weight": 4.7
+              },
+              {
+                "name": "K48",
+                "weight": 4.8
+              },
+              {
+                "name": "K49",
+                "weight": 4.9
+              },
+              {
+                "name": "K50",
+                "weight": 5.0
+              },
+              {
+                "name": "K51",
+                "weight": 5.1
+              },
+              {
+                "name": "K52",
+                "weight": 5.2
+              },
+              {
+                "name": "K53",
+                "weight": 5.3
+              },
+              {
+                "name": "K54",
+                "weight": 5.4
+              },
+              {
+                "name": "K55",
+                "weight": 5.5
+              },
+              {
+                "name": "K56",
+                "weight": 5.6
+              },
+              {
+                "name": "K57",
+                "weight": 5.7
+              },
+              {
+                "name": "K58",
+                "weight": 5.8
+              },
+              {
+                "name": "K59",
+                "weight": 5.9
+              },
+              {
+                "name": "K60",
+                "weight": 6.0
+              },
+              {
+                "name": "K61",
+                "weight": 6.1
+              },
+              {
+                "name": "K62",
+                "weight": 6.2
+              },
+              {
+                "name": "K63",
+                "weight": 6.3
+              },
+              {
+                "name": "K64",
+                "weight": 6.4
+              }
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_pens",
+              "message": "Kalem kalınlıkları: 65 kalem var; bir proje en çok 64 kalem tanımlar.",
+              "path": "pens"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same",
+            "settings": {
+              "srid": 5256,
+              "secondSrid": 4326,
+              "plotScale": 1000
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "yerel projede elipsoit yüksekliği",
       "steps": [
         {

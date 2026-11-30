@@ -190,6 +190,7 @@ impl Section {
                 "graphics.symbolSize",
                 "graphics.lineWeights",
                 "graphics.lineWeightSize",
+                "graphics.lineWeightScale",
                 "graphics.colorMode",
                 "graphics.annotationSize",
                 "graphics.fills",
@@ -698,6 +699,15 @@ impl App {
                 ),
             )
             .help(Fields::help("graphics.lineWeightSize"))
+            // Ekrandaki kalınlık çarpanı (docs/adr/9369).
+            .field(
+                Fields::title("graphics.lineWeightScale"),
+                choices(
+                    "graphics.lineWeightScale",
+                    &f.value("graphics.lineWeightScale"),
+                ),
+            )
+            .help(Fields::help("graphics.lineWeightScale"))
             .section("Grafik (bu cihaz)")
             .field("Hazır ayar", presets(f.draft))
             .help("Hızlı, Dengeli ve Kaliteli yalnız aşağıdaki iki değeri doldurur; her biri ayrıca değiştirilebilir. Çizimin kaydını ve hassasiyetini değiştirmez.")

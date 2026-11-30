@@ -145,6 +145,8 @@ pub mod layer_rules;
 pub mod lean;
 #[path = "core/line_types.rs"]
 pub mod line_types;
+#[path = "core/line_weights.rs"]
+pub mod line_weights;
 #[path = "gis/lineage.rs"]
 pub mod lineage;
 #[path = "map/linear_events.rs"]
@@ -556,6 +558,7 @@ pub const CONTRACTS_VERSION: u32 = 1;
 
 #[path = "core/tool_layers.rs"]
 pub mod tool_layers;
+pub use line_weights::{Pen, pens_problem};
 pub use tool_layers::{AnnotationTool, ToolLayer, tool_layer, tool_layers_problem};
 #[path = "core/paper_scale.rs"]
 mod paper_scale;

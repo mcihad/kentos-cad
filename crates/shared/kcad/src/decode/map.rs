@@ -57,6 +57,18 @@ pub(super) fn tool_layers(
     Ok(v)
 }
 
+/// `pens` (the extension `kentos.pens`, docs/adr/9369): the project's named pens, checked as they are read.
+pub(super) fn pens(r: &mut Reader<'_>) -> Result<Vec<kentos_contracts::Pen>, KcadError> {
+    let (v, at): (Vec<kentos_contracts::Pen>, usize) = objects::json_part(r, "kalem kalınlıkları")?;
+    if v.is_empty() {
+        return Err(r.fail_at(Code::BadValue, at, "boş kalem kalınlıkları yazılmaz"));
+    }
+    if let Some(problem) = kentos_contracts::pens_problem(&v) {
+        return Err(r.fail_at(Code::BadValue, at, &problem));
+    }
+    Ok(v)
+}
+
 /// `monitoringReviews`: what the payload's schema lets it hold, checked as it is read.
 pub(super) fn monitoring_reviews(
     r: &mut Reader<'_>,

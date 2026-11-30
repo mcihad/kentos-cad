@@ -413,6 +413,10 @@ pub struct ProjectSettings {
     /// The layer each annotation tool draws on (usage review UR-003); absent: the active layer (`.kcad` schema 255).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tool_layers: Vec<crate::ToolLayer>,
+    /// The project's named pens (Kalem kalınlıkları, usage review G30-27, docs/adr/9369); absent: none (the `.kcad`
+    /// extension `kentos.pens`).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pens: Vec<crate::Pen>,
     /// The reviews the project keeps of its monitoring jobs (plan/map-cad.md MAP-19, docs/adr/5220); absent: none
     /// (`.kcad` schema 253).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

@@ -11,9 +11,15 @@ pub fn decode(out: Batches, o: &DecodeOptions) -> Result<StyledLayer, String> {
     let looks = Looks { o };
     // A paper width w mm is w × plot_scale / 1000 world units; at 1/(METRES_PER_PX × plot_scale) px a unit it is drawn
     // w mm wide, as the screen shows the drawing scale (docs/adr/0793 §1).
-    // Ekranda sabit is the held width with its sign turned (docs/adr/9367): the shaders keep it at every zoom.
+    // Ekranda sabit is the held width with its sign turned (docs/adr/9367): the shaders keep it at every zoom. The
+    // screen's weight factor widens a held width (docs/adr/9369); a width in the world it leaves alone.
     let held = if o.hold_weights && o.plot_scale > 0.0 {
-        let k = 1.0 / (crate::program::METRES_PER_PX * o.plot_scale);
+        let factor = if o.weight_scale.is_finite() && o.weight_scale > 0.0 {
+            o.weight_scale
+        } else {
+            1.0
+        };
+        let k = factor / (crate::program::METRES_PER_PX * o.plot_scale);
         if o.fixed_weights { -k } else { k }
     } else {
         0.0

@@ -126,6 +126,106 @@ def followers(scale):
     return out, locked
 
 
+PENS_STEP = "Kalem kalınlıkları"
+
+
+def pen_cases():
+    """ADR 9369: the project's named pens, whole. A pen kept by its name (Turkish I as Turkish, case aside) with another
+    weight takes the drawing with it: the objects holding its old weight as their own and the layers drawn at it take the
+    new one, with the pens in one undo step “Kalem kalınlıkları”; the weights before the change decide (two pens swap);
+    an object on a locked layer keeps its weight and is counted. Nothing following, the pens are a setting, no step."""
+    out = []
+    pens = [{"name": "İnce", "weight": 0.25}, {"name": "Orta", "weight": 0.35}, {"name": "Kalın", "weight": 0.7}]
+
+    def weighted(id_, layer, weight, y):
+        return {"kind": "line", "id": id_, "layerId": layer, "attrs": {}, "lineWeight": weight,
+                "a": {"x": X, "y": Y + y}, "b": {"x": X + 50, "y": Y + y}}
+
+    extra = [weighted(5, "yazi", 0.35, 20), weighted(6, "yazi", 0.7, 30), weighted(7, "kilitli", 0.35, 40),
+             weighted(8, "yazi", 0.5, 50)]
+    ids = IDS + [e["id"] for e in extra]
+    by_id = {str(e["id"]): e for e in extra}
+
+    def drawn(**over):
+        doc = setup(**over)
+        doc["entities"] += copy.deepcopy(extra)
+        return doc
+
+    def counted(changed, objects=0, layers=0, locked=0):
+        r = done(changed)
+        for key, n in (("penObjects", objects), ("penLayers", layers), ("penLocked", locked)):
+            if n:
+                r["output"][key] = n
+        return r
+
+    styled = lambda w: {"style": dict(STYLE, lineWeight=w)}
+    out.append({"name": "Kalem kalınlıkları: adlarıyla yazılır; nesne ve katman değişmez, geri alma adımı değildir",
+                "setup": drawn(),
+                "steps": [step("execute", {"pens": pens}, counted(["pens"]),
+                               {"ids": ids, "dirty": True, "revision": "changed", "canUndo": False,
+                                "settings": {"pens": pens}, "entities": by_id,
+                                "nodes": {"yazi": styled(0.25), "kilitli": styled(0.25)}})]})
+    moved = [{"name": "ince", "weight": 0.18}, {"name": "Orta", "weight": 0.5}, {"name": "Kalın", "weight": 0.7}]
+    taken = {"5": dict(by_id["5"], lineWeight=0.5)}
+    out.append({"name": "Kalemin kalınlığı değişir: o kalınlıktaki nesneler ve katmanlar yenisini tek adımda alır; "
+                        "kilitli katmandaki nesne kalır, ad harf büyüklüğünden bağımsız",
+                "setup": drawn(pens=pens),
+                "steps": [step("execute", {"pens": moved}, counted(["pens"], objects=1, layers=2, locked=1),
+                               {"ids": ids, "dirty": True, "canUndo": True,
+                                "settings": {"pens": moved},
+                                "entities": {**taken, "6": by_id["6"], "7": by_id["7"], "8": by_id["8"]},
+                                "nodes": {"yazi": styled(0.18), "kilitli": styled(0.18)}}),
+                          step("undo", returns=PENS_STEP,
+                               expect={"settings": {"pens": pens}, "entities": {"5": by_id["5"]},
+                                       "nodes": {"yazi": styled(0.25), "kilitli": styled(0.25)}}),
+                          step("redo", returns=PENS_STEP,
+                               expect={"settings": {"pens": moved}, "entities": taken,
+                                       "nodes": {"yazi": styled(0.18)}})]})
+    swapped = [{"name": "İnce", "weight": 0.25}, {"name": "Orta", "weight": 0.7}, {"name": "Kalın", "weight": 0.35}]
+    out.append({"name": "İki kalem yer değiştirir: değişiklikten önceki kalınlıklar karar verir",
+                "setup": drawn(pens=pens),
+                "steps": [step("execute", {"pens": swapped}, counted(["pens"], objects=2, locked=1),
+                               {"ids": ids, "canUndo": True, "settings": {"pens": swapped},
+                                "entities": {"5": dict(by_id["5"], lineWeight=0.7),
+                                             "6": dict(by_id["6"], lineWeight=0.35), "7": by_id["7"]}})]})
+    out.append({"name": "Kalem plan: kaç nesne ve katmanın değişeceğini söyler; yazmaz",
+                "setup": drawn(pens=pens),
+                "steps": [step("plan", {"pens": moved}, counted(["pens"], objects=1, layers=2, locked=1),
+                               {"ids": ids, "canUndo": False, "dirty": False, "revision": "same",
+                                "settings": {"pens": pens}, "entities": {"5": by_id["5"]}})]})
+    renamed = [{"name": "Çok ince", "weight": 0.25}, {"name": "Orta", "weight": 0.35}, {"name": "Kalın", "weight": 0.7}]
+    out.append({"name": "Yeni adlı kalem eskisinin yerine geçmez: ad değişince çizim değişmez",
+                "setup": drawn(pens=pens),
+                "steps": [step("execute", {"pens": renamed}, counted(["pens"]),
+                               {"ids": ids, "canUndo": False, "settings": {"pens": renamed},
+                                "nodes": {"yazi": styled(0.25)}})]})
+    out.append({"name": "Kalem kalınlıkları boş liste: kalkar",
+                "setup": drawn(pens=pens),
+                "steps": [step("execute", {"pens": []}, counted(["pens"]),
+                               {"ids": ids, "canUndo": False, "settings": {"pens": None}, "entities": by_id})]})
+    out.append({"name": "Aynı kalemler bir şey değiştirmez",
+                "setup": drawn(pens=pens),
+                "steps": [step("execute", {"pens": pens}, counted([]),
+                               {"ids": ids, "canUndo": False, "dirty": False, "revision": "same"})]})
+    for name, given, why in (
+            ("kalemin adı boş", [{"name": " ", "weight": 0.25}], "1. kalemin adı boş"),
+            ("kalemin adında boşluk", [{"name": "İnce ", "weight": 0.25}],
+             "1. kalemin adının başında ya da sonunda boşluk var"),
+            ("kalemin adı uzun", [{"name": "K" * 65, "weight": 0.25}], "1. kalemin adı 64 karakterden uzun"),
+            ("kalemin kalınlığı 100 mm'den büyük", [{"name": "Kalın", "weight": 100.5}],
+             "“Kalın” kaleminin kalınlığı 0 ile 100 mm arasında değil"),
+            ("kalemin kalınlığı eksi", [{"name": "Kalın", "weight": -0.1}],
+             "“Kalın” kaleminin kalınlığı 0 ile 100 mm arasında değil"),
+            ("aynı ad iki kalemde (Türkçe I)", [{"name": "İnce", "weight": 0.25}, {"name": "ince", "weight": 0.35}],
+             "“İnce” adı iki kalemde var"),
+            ("iki kalem aynı kalınlıkta", [{"name": "İnce", "weight": 0.25}, {"name": "Orta", "weight": 0.25}],
+             "“İnce” ve “Orta” aynı kalınlıkta; her kalınlığın bir adı olur"),
+            ("65 kalem", [{"name": f"K{i}", "weight": i / 10} for i in range(65)],
+             "65 kalem var; bir proje en çok 64 kalem tanımlar")):
+        out.append(refused(name, {"pens": given}, "invalid_pens", f"Kalem kalınlıkları: {why}.", "pens"))
+    return out
+
+
 def cases():
     out = []
     out.append({"name": "Ad ve ilk tür: proje ayarıdır, geri alma adımı değildir",
@@ -409,6 +509,7 @@ def cases():
                        "invalid_tool_layers",
                        "ölçü için verilen “olcu” çizimde bir katman değil; var olan bir katmanın kimliğini verin.",
                        "toolLayers[0].layer"))
+    out.extend(pen_cases())
     need = ("Koordinat sistemi olmayan yerel projede elipsoit yüksekliği ve koordinat epoku olmaz: ikisi de bir datumun "
             "elipsoidine ve zamanına bağlıdır. Önce projeye bir sistem atayın ya da ortometrik yüksekliği seçin.")
     out.append(refused("yerel projede elipsoit yüksekliği", {"srid": 0, "heights": {"kind": "ellipsoidal"}},

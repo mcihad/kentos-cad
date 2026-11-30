@@ -208,6 +208,8 @@ pub struct Styling<'a> {
     pub line_weights: bool,
     /// Çizgi kalınlığının boyu (`graphics.lineWeightSize`, docs/adr/9367).
     pub weight_size: WeightSize,
+    /// Ekrandaki kalınlık çarpanı (`graphics.lineWeightScale`, docs/adr/9369).
+    pub weight_scale: f64,
     /// Görünüm kipleri (docs/adr/0195): what the layers leave out, and their colours.
     pub view_build: kentos_native_style::View,
     pub view_colors: kentos_native_style::color::ViewColors,

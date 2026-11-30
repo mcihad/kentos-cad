@@ -207,6 +207,7 @@ fn document(name: String, layers: Vec<LayerNode>, entities: Vec<Entity>) -> Docu
             survey_adjustments: Vec::new(),
             monitoring_reviews: Vec::new(),
             tool_layers: Vec::new(),
+            pens: Vec::new(),
             named_ucs: Vec::new(),
             named_views: Vec::new(),
             view_templates: Vec::new(),
@@ -272,6 +273,7 @@ fn look(doc: &Document, screen_scale: f64) -> Look {
         hairlines: false,
         hold_weights: false,
         fixed_weights: false,
+        weight_scale: 1.0,
         origin: scene::scene_origin(doc),
         view_build: kentos_native_style::View {
             cad_phase: true,

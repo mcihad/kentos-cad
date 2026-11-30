@@ -603,6 +603,7 @@ fn built_layers_profile_unchecked(
         hairlines: false,
         hold_weights: false,
         fixed_weights: false,
+        weight_scale: 1.0,
         origin,
         view_build: kentos_native_style::View {
             plot_precision: true,

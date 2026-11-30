@@ -168,6 +168,8 @@ pub(super) fn units<'a>(
         .push(preview)
         .push(Banner::info(axes_words(&f)))
         .push(heights);
+    // Kalem kalınlıkları in every project (docs/adr/9369): CBS's drawing and annotation layers are weighted too.
+    let column = column.push(group("Kalem kalınlıkları", super::pens::view(&s.pens)));
     if crate::catalog::effective_mode(d.workspace).id == Workspace::Cad {
         column.push(group("Araç katmanları", tool_layers(s))).into()
     } else {

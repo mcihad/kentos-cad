@@ -54,13 +54,22 @@ impl App {
             menu = menu.submenu("Çizgi tipi", types).icon(icon("lineType"));
         }
         if has(LayerEntry::LineWeight) {
-            let weights = LINE_WEIGHTS.iter().fold(Menu::new(), |menu, w| {
-                menu.radio(
-                    weight_text(*w),
-                    (style.line_weight - w).abs() < 1e-9,
-                    event(Event::LineWeight(id.clone(), *w)),
-                )
-            });
+            // The shared list (docs/adr/9369): the project's pens, the series, DXF's others and Diğer….
+            let pens = self
+                .document
+                .as_ref()
+                .map(|d| d.settings().pens.clone())
+                .unwrap_or_default();
+            let weights = crate::ribbon_panels::weights::weight_items(
+                Menu::new(),
+                &pens,
+                Some(style.line_weight),
+                |w| event(Event::LineWeight(id.clone(), w)),
+                Some(Message::WeightAsk(crate::weight_ask::Event::Open(
+                    crate::weight_ask::Target::Layer(id.clone()),
+                    Some(style.line_weight),
+                ))),
+            );
             menu = menu.submenu("Kalınlık", weights).icon(icon("lineWeight"));
         }
         menu = menu.separator();

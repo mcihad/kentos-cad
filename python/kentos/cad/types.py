@@ -78325,6 +78325,32 @@ class PdfTaken(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class Pen(_Model):
+    """A pen of the project (Kalem kalınlıkları): a name the lists show beside its weight. A pen is its weight with a
+    name: an object or a layer holds the weight, and changing a pen's weight in `cad.settings.set` gives the objects and
+    layers at its old weight the new one.
+    Attributes:
+        name: Its name, unique in the project whatever the letters' case, 1 to 64 characters without white space around.
+        weight: Its weight on paper in millimetres, 0 to 100, no other pen's. Unit: paper-mm.
+    """
+    name: str
+    weight: float
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["name"] = self.name
+        out["weight"] = float(self.weight)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> Pen:
+        return cls(
+            name=data["name"],
+            weight=float(data["weight"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class PermitSheet(_Model):
     """A sheet of the set.
     Attributes:
@@ -87600,6 +87626,8 @@ class ProjectSettings(_Model):
         parcel_register: The parcel register (plan/map-cad.md MAP-08, docs/adr/4220): the documents that made and closed parcels, each
             parcel as its document made it and the boundaries the parcels share, apart from the areas that draw them;
             absent: none (`.kcad` schema 216).
+        pens: The project's named pens (Kalem kalınlıkları, usage review G30-27, docs/adr/9369); absent: none (the `.kcad`
+            extension `kentos.pens`).
         profile_files: The data profiles and mappings the project carries inside its file (docs/adr/0735): by name, a profile before a
             mapping of the same name; each its JSON document as text. The `profiller` folder beside the drawing's file holds
             others; of a name both have, the drawing's is the one read.
@@ -87681,6 +87709,7 @@ class ProjectSettings(_Model):
     named_views: list[NamedView] | Unset = UNSET
     networks: list[NetworkDef] | Unset = UNSET
     parcel_register: ParcelRegister | None | Unset = UNSET
+    pens: list[Pen] | Unset = UNSET
     profile_files: list[ProjectProfileFile] | Unset = UNSET
     relations: list[ProjectRelation] | Unset = UNSET
     review_notes: list[ReviewNote] | Unset = UNSET
@@ -87781,6 +87810,8 @@ class ProjectSettings(_Model):
             out["networks"] = [e0.to_json() for e0 in self.networks]
         if self.parcel_register is not UNSET:
             out["parcelRegister"] = None if self.parcel_register is None else self.parcel_register.to_json()
+        if self.pens is not UNSET:
+            out["pens"] = [e0.to_json() for e0 in self.pens]
         if self.profile_files is not UNSET:
             out["profileFiles"] = [e0.to_json() for e0 in self.profile_files]
         if self.relations is not UNSET:
@@ -87872,6 +87903,7 @@ class ProjectSettings(_Model):
             named_views=[NamedView.from_json(e0) for e0 in data["namedViews"]] if "namedViews" in data else UNSET,
             networks=[NetworkDef.from_json(e0) for e0 in data["networks"]] if "networks" in data else UNSET,
             parcel_register=UNSET if "parcelRegister" not in data else None if data["parcelRegister"] is None else ParcelRegister.from_json(data["parcelRegister"]),
+            pens=[Pen.from_json(e0) for e0 in data["pens"]] if "pens" in data else UNSET,
             profile_files=[ProjectProfileFile.from_json(e0) for e0 in data["profileFiles"]] if "profileFiles" in data else UNSET,
             relations=[ProjectRelation.from_json(e0) for e0 in data["relations"]] if "relations" in data else UNSET,
             review_notes=[ReviewNote.from_json(e0) for e0 in data["reviewNotes"]] if "reviewNotes" in data else UNSET,
@@ -100553,11 +100585,17 @@ class SettingsChanged(_Model):
         locked: The annotations a locked layer kept at the old height. Unit: count.
         revision: The document's revision afterwards (plan: the one it was made
             against), as decimal text.
+        pen_layers: The layers that took a pen's new weight; absent: none. Unit: count.
+        pen_locked: The objects at a pen's old weight a locked layer kept; absent: none. Unit: count.
+        pen_objects: The objects that took a pen's new weight (docs/adr/9369, the undo step “Kalem kalınlıkları”); absent: none. Unit: count.
     """
     changed: list[str]
     followed: int
     locked: int
     revision: str
+    pen_layers: int | Unset = UNSET
+    pen_locked: int | Unset = UNSET
+    pen_objects: int | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -100565,6 +100603,12 @@ class SettingsChanged(_Model):
         out["followed"] = self.followed
         out["locked"] = self.locked
         out["revision"] = self.revision
+        if self.pen_layers is not UNSET:
+            out["penLayers"] = self.pen_layers
+        if self.pen_locked is not UNSET:
+            out["penLocked"] = self.pen_locked
+        if self.pen_objects is not UNSET:
+            out["penObjects"] = self.pen_objects
         return out
 
     @classmethod
@@ -100574,6 +100618,9 @@ class SettingsChanged(_Model):
             followed=data["followed"],
             locked=data["locked"],
             revision=data["revision"],
+            pen_layers=data.get("penLayers", UNSET),
+            pen_locked=data.get("penLocked", UNSET),
+            pen_objects=data.get("penObjects", UNSET),
         )
 
 
@@ -100632,6 +100679,12 @@ class SettingsSet(_Model):
     - `refraction`: the refraction coefficient k of trigonometric heights, within [−1, 1] (docs/adr/4900).
     - `toolLayers`: the layer each annotation tool (dimension, text, hatch) draws on, whole; an empty list takes them
       away and the tools draw on the active layer (usage review UR-003).
+    - `pens`: the project's named pens (Kalem kalınlıkları, docs/adr/9369), whole, at most 64: a name (unique whatever
+      the case, 1 to 64 characters, no white space around) and a weight on paper (0 to 100 mm, no other pen's); an
+      empty list takes them away. A pen kept by its name with another weight takes the drawing with it: the objects
+      holding its old weight as their own and the layers drawn at it take the new one, in one undo step “Kalem
+      kalınlıkları” (the weights before the change decide, so two pens may swap); an object on a locked layer keeps
+      its weight and is counted.
     - `standardDocs`: the entire ordered list of versioned drawing-standard
       documents retained by the project; an empty list removes all bindings.
       An ordered, byte-identical subset may remove unsupported existing
@@ -100646,7 +100699,7 @@ class SettingsSet(_Model):
     (`srid`, then `secondSrid`: not 0 and not in the registry), `invalid_arch`
     (two levels of one id or name, a level's elevation or height, an `activeLevel` the levels lack, an active level or
     view without levels), `invalid_heights`, `invalid_epoch`, `invalid_refraction`, `invalid_tool_layers` (a tool twice,
-    a layer the drawing has not or a group); then
+    a layer the drawing has not or a group), `invalid_pens` (`pens_problem`); then
     `invalid_revision`, `revision_conflict` (status `conflict`);
     `project_type_locked` (an existing project type changed),
     `cad_work_needs_cad` (a work for a project that is not a CAD project), `cad_work_locked` (an existing work
@@ -100675,6 +100728,7 @@ class SettingsSet(_Model):
         length_style: How lengths are written (docs/adr/0262 §2): decimal, or architectural,
             engineering and fractional feet and inches in an inch or foot drawing.
         map_srid: The map's system (docs/adr/0583 §3); 0 takes it away (the project's own). No coordinate changes. Unit: epsg.
+        pens: The project's named pens (docs/adr/9369), whole; empty: none.
         plot_scale: Unit: scale.
         refraction: The refraction coefficient k of trigonometric heights (docs/adr/0169 §3, 4900), within [−1, 1]: a measured one
             written to the project (Poligon hesabı's Projeye yaz). Not an undo step, as every setting. Unit: 1.
@@ -100700,6 +100754,7 @@ class SettingsSet(_Model):
     length_style: LengthStyle | LengthStyleName | None | Unset = UNSET
     map_srid: int | None | Unset = UNSET
     name: str | None | Unset = UNSET
+    pens: list[Pen] | None | Unset = UNSET
     plot_scale: float | None | Unset = UNSET
     project_type: Workspace | WorkspaceName | None | Unset = UNSET
     refraction: float | None | Unset = UNSET
@@ -100742,6 +100797,8 @@ class SettingsSet(_Model):
             out["mapSrid"] = self.map_srid
         if self.name is not UNSET:
             out["name"] = self.name
+        if self.pens is not UNSET:
+            out["pens"] = None if self.pens is None else [e0.to_json() for e0 in self.pens]
         if self.plot_scale is not UNSET:
             out["plotScale"] = None if self.plot_scale is None else float(self.plot_scale)
         if self.project_type is not UNSET:
@@ -100777,6 +100834,7 @@ class SettingsSet(_Model):
             length_style=UNSET if "lengthStyle" not in data else None if data["lengthStyle"] is None else _enum_in(LengthStyle, data["lengthStyle"]),
             map_srid=data.get("mapSrid", UNSET),
             name=data.get("name", UNSET),
+            pens=UNSET if "pens" not in data else None if data["pens"] is None else [Pen.from_json(e0) for e0 in data["pens"]],
             plot_scale=UNSET if "plotScale" not in data else None if data["plotScale"] is None else float(data["plotScale"]),
             project_type=UNSET if "projectType" not in data else None if data["projectType"] is None else _enum_in(Workspace, data["projectType"]),
             refraction=UNSET if "refraction" not in data else None if data["refraction"] is None else float(data["refraction"]),
@@ -153083,6 +153141,7 @@ __all__ = [
     "PdfPaperPrintDevice",
     "PdfRegion",
     "PdfTaken",
+    "Pen",
     "PenCategory",
     "PenCategoryName",
     "PercentLengthenChange",

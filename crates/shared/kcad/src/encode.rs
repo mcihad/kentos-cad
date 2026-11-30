@@ -69,6 +69,16 @@ use names::{
 
 /// The payload of a drawing; `watch` hears the objects as they are written
 /// and may stop the writing (docs/adr/0030).
+/// The required extensions a drawing's payload uses (spec §3.6.1), for its header: `kentos.pens` when the project names
+/// a pen (docs/adr/9369); none otherwise, so every other drawing's bytes are as before.
+pub(crate) fn extensions(doc: &DocumentSnapshotV2) -> Vec<&'static str> {
+    if doc.settings.pens.is_empty() {
+        Vec::new()
+    } else {
+        vec![crate::header::PENS]
+    }
+}
+
 pub(crate) fn payload(
     doc: &DocumentSnapshotV2,
     objects: Objs<'_>,
@@ -646,6 +656,7 @@ impl<'d> Encoder<'d> {
             + usize::from(!s.survey_adjustments.is_empty())
             + usize::from(!s.monitoring_reviews.is_empty())
             + usize::from(!s.tool_layers.is_empty())
+            + usize::from(!s.pens.is_empty())
             + usize::from(!s.approved_sheet_templates.is_empty())
             + usize::from(!s.table_styles.is_empty())
             + usize::from(!s.standard_exceptions.is_empty())
@@ -679,7 +690,20 @@ impl<'d> Encoder<'d> {
                 e.json(&serde_json::to_value(a).unwrap_or_default())
             })?;
         }
-        // Schema 159 (plan/road.md Y2.2): a road project's terrain surfaces' definitions, as their JSON (after `arch`,
+        // The extension `kentos.pens` (docs/adr/9369): the project's named pens, as their JSON (after `arch`, before
+        // `road`, bytewise); the header names the extension when they are written (`extensions`).
+        if !s.pens.is_empty() {
+            self.key("pens");
+            self.at(Seg::Name("pens"), |e| {
+                if let Some(problem) = kentos_contracts::pens_problem(&s.pens) {
+                    return Err(e.fail(Code::BadValue, &problem));
+                }
+                let value = serde_json::to_value(&s.pens)
+                    .map_err(|err| e.fail(Code::BadValue, &err.to_string()))?;
+                e.plain(&value)
+            })?;
+        }
+        // Schema 159 (plan/road.md Y2.2): a road project's terrain surfaces' definitions, as their JSON (after `pens`,
         // before `srid`); a road project's only.
         if let Some(v) = &s.road {
             self.key("road");
@@ -1589,7 +1613,7 @@ mod tests {
                 objs: Objs::Plain(&doc.entities),
             };
             e.root_with(&doc, modules).expect("written");
-            crate::header::write(&e.w.out).expect("a file")
+            crate::header::write(&e.w.out, &[]).expect("a file")
         };
         // None: the file of schemas 2–253, byte for byte.
         assert_eq!(
@@ -1657,7 +1681,7 @@ mod tests {
                 objs: Objs::Plain(&furnished.entities),
             };
             e.root_with(&furnished, &one).expect("written");
-            crate::header::write(&e.w.out).expect("a file")
+            crate::header::write(&e.w.out, &[]).expect("a file")
         };
         let refused = crate::decode(&file).expect_err("architecture data 2 named 1");
         assert!(refused.message.contains("sürüm 2"), "{}", refused.message);
@@ -1687,7 +1711,7 @@ mod tests {
                 objs: Objs::Plain(&posted.entities),
             };
             e.root_with(&posted, &three).expect("written");
-            crate::header::write(&e.w.out).expect("a file")
+            crate::header::write(&e.w.out, &[]).expect("a file")
         };
         let refused = crate::decode(&file).expect_err("architecture data 4 named 3");
         assert!(refused.message.contains("sürüm 4"), "{}", refused.message);

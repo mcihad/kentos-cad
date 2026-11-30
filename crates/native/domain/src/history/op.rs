@@ -288,6 +288,11 @@ pub(crate) enum Op {
         before: f64,
         after: f64,
     },
+    /// The project's pens changed with the objects and layers that took their new weights, in one step (docs/adr/9369).
+    Pens {
+        before: Vec<kentos_contracts::Pen>,
+        after: Vec<kentos_contracts::Pen>,
+    },
     /// The drawing unit, home view and anchor changed with the scaled objects (ADR 0256).
     Units {
         before: UnitState,
@@ -584,6 +589,10 @@ impl Op {
             Op::PlotScale { before, after } => Op::PlotScale {
                 before: *after,
                 after: *before,
+            },
+            Op::Pens { before, after } => Op::Pens {
+                before: after.clone(),
+                after: before.clone(),
             },
             Op::Constraints { before, after } => Op::Constraints {
                 before: after.clone(),

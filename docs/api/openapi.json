@@ -24292,6 +24292,29 @@
         ],
         "type": "object"
       },
+      "Pen": {
+        "additionalProperties": false,
+        "description": "A pen of the project (Kalem kalınlıkları): a name the lists show beside its weight. A pen is its weight with a\nname: an object or a layer holds the weight, and changing a pen's weight in `cad.settings.set` gives the objects and\nlayers at its old weight the new one.",
+        "properties": {
+          "name": {
+            "description": "Its name, unique in the project whatever the letters' case, 1 to 64 characters without white space around.",
+            "type": "string"
+          },
+          "weight": {
+            "description": "Its weight on paper in millimetres, 0 to 100, no other pen's.",
+            "format": "double",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "type": "number",
+            "x-unit": "paper-mm"
+          }
+        },
+        "required": [
+          "name",
+          "weight"
+        ],
+        "type": "object"
+      },
       "PenCategory": {
         "description": "What a pen draws (docs/adr/0783 §1): the objects of a kind; `others` everything no category names.",
         "oneOf": [
@@ -27553,6 +27576,13 @@
               }
             ],
             "description": "The parcel register (plan/map-cad.md MAP-08, docs/adr/4220): the documents that made and closed parcels, each\nparcel as its document made it and the boundaries the parcels share, apart from the areas that draw them;\nabsent: none (`.kcad` schema 216)."
+          },
+          "pens": {
+            "description": "The project's named pens (Kalem kalınlıkları, usage review G30-27, docs/adr/9369); absent: none (the `.kcad`\nextension `kentos.pens`).",
+            "items": {
+              "$ref": "#/components/schemas/Pen"
+            },
+            "type": "array"
           },
           "plotScale": {
             "description": "Plot scale denominator (1:1000 → 1000).",

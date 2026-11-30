@@ -303,6 +303,9 @@ pub(crate) struct Features {
     pub(crate) layer_mobile: bool,
     /// Schema 257: a text linked to a point without a scale, its name (docs/adr/9314).
     pub(crate) name_links: bool,
+    /// The extension `kentos.pens` (docs/adr/9369): the project's named pens; set from the file's header, not the
+    /// schema.
+    pub(crate) pens: bool,
     /// Schema 209: a road drawing's record with its version and revision (docs/adr/2840).
     pub(crate) drawing_provenance: bool,
     /// Schema 210: a map work approval's objects' digests (docs/adr/2880).
@@ -677,6 +680,7 @@ impl Features {
             tool_layers: schema >= crate::SCHEMA_WITH_TOOL_LAYERS,
             layer_mobile: schema >= crate::SCHEMA_WITH_LAYER_MOBILE,
             name_links: schema >= crate::SCHEMA_WITH_NAME_LINKS,
+            pens: false,
             drawing_provenance: schema >= crate::SCHEMA_WITH_DRAWING_PROVENANCE,
             approved_objects: schema >= crate::SCHEMA_WITH_APPROVED_OBJECTS,
             approved_parts: schema >= crate::SCHEMA_WITH_APPROVED_PARTS,

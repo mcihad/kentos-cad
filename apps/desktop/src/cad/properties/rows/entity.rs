@@ -249,8 +249,8 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
     if e.draws_lines() {
         let weight = Some(base.line_weight);
         general.push(
-            Row::text("Çizgi kalınlığı", weight_text(weight))
-                .editor(edit(weight_editor(&ids, weight))),
+            Row::text("Çizgi kalınlığı", weight_text(&doc.settings().pens, weight))
+                .editor(edit(weight_editor(&doc.settings().pens, &ids, weight))),
         );
         // Its own line type, its scale and transparency (docs/adr/0260).
         general.push(

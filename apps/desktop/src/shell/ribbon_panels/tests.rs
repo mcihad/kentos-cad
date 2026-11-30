@@ -191,8 +191,8 @@ fn line_type_weight_and_scale_are_the_webs_fields() {
         (Some(LineType::Dashed), Some(0.35))
     );
     assert_eq!(line_type_text(app.draft.line_type), "Kesikli");
-    assert_eq!(weight_value_text(app.draft.line_weight), "0.35 mm");
-    assert_eq!(weight_value_text(None), "Katmana göre");
+    assert_eq!(weight_value_text(&[], app.draft.line_weight), "0.35 mm");
+    assert_eq!(weight_value_text(&[], None), "Katmana göre");
     let color = |text| kentos_interaction::DraftColor::new(text);
     assert_eq!(color_text(color("#4F8EF7")), "Mavi");
     // An object template's colour that is none of the drawing colours (docs/adr/0176 §3).
@@ -386,11 +386,22 @@ fn ozellikler_offers_the_webs_values() {
         })
         .collect();
     assert_eq!(serde_json::Value::from(types), fields["lineTypes"]);
-    let weights: Vec<serde_json::Value> = LINE_WEIGHTS
-        .iter()
-        .map(|&w| serde_json::json!({ "mm": w, "text": weight_text(w) }))
-        .collect();
-    assert_eq!(serde_json::Value::from(weights), fields["weights"]);
+    // docs/adr/9369: the ISO 128 series first, DXF's others under Diğer kalınlıklar.
+    let listed =
+        |ws: &[f64]| -> Vec<(f64, String)> { ws.iter().map(|&w| (w, weight_text(w))).collect() };
+    let read = |v: &serde_json::Value| -> Vec<(f64, String)> {
+        v.as_array()
+            .expect("weights")
+            .iter()
+            .map(|w| {
+                let mm = w["mm"].as_f64().expect("mm");
+                (mm, w["text"].as_str().expect("text").to_owned())
+            })
+            .collect()
+    };
+    let choices = super::weights::WeightChoices::of(&[], None);
+    assert_eq!(listed(&choices.series), read(&fields["weights"]));
+    assert_eq!(listed(&choices.more), read(&fields["moreWeights"]));
     // Ölçek: the project's type's scales with the current one (docs/adr/0205 §4).
     for c in fields["scales"].as_array().expect("scale cases") {
         let (cad, current) = (

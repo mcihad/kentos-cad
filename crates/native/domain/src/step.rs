@@ -742,6 +742,7 @@ fn report_of_ops(ops: &[Op]) -> StepReport {
             | Op::PatternTables { .. }
             | Op::ApprovedSheetTemplates { .. }
             | Op::PlotScale { .. }
+            | Op::Pens { .. }
             | Op::StyleTables(_) => {
                 if !report.parts.contains(&ProjectPart::Settings) {
                     report.parts.push(ProjectPart::Settings);

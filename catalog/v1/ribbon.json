@@ -2795,6 +2795,16 @@
            "view.lineWeightSize.true",
            "view.lineWeightSize.screen"
           ]
+         },
+         {
+          "label": "Çarpan",
+          "items": [
+           "view.lineWeightScale.half",
+           "view.lineWeightScale.one",
+           "view.lineWeightScale.oneHalf",
+           "view.lineWeightScale.two",
+           "view.lineWeightScale.three"
+          ]
          }
         ]
        },
@@ -4534,6 +4544,16 @@
            "view.lineWeightSize.paper",
            "view.lineWeightSize.true",
            "view.lineWeightSize.screen"
+          ]
+         },
+         {
+          "label": "Çarpan",
+          "items": [
+           "view.lineWeightScale.half",
+           "view.lineWeightScale.one",
+           "view.lineWeightScale.oneHalf",
+           "view.lineWeightScale.two",
+           "view.lineWeightScale.three"
           ]
          }
         ]

@@ -75,6 +75,7 @@ fn build(
             view: Default::default(),
             hold_weights: false,
             fixed_weights: false,
+            weight_scale: 1.0,
             text_outlines: None,
         },
     )

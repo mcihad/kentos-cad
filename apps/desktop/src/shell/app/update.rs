@@ -454,6 +454,7 @@ impl App {
 
             Message::SheetExportTo(kind, path) => self.sheet_export_to(kind, path),
             Message::RibbonPanel(event) => self.ribbon_panel_event(event),
+            Message::WeightAsk(event) => return self.weight_ask_event(event),
             Message::CommandInput(text) => self.command_input = text,
             Message::CommandSubmitted => {
                 let text = std::mem::take(&mut self.command_input);

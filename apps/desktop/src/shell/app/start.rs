@@ -196,6 +196,7 @@ impl App {
             key_tips: None,
             alt_armed: false,
             ribbon_peek: false,
+            weight_ask: None,
             removing_layer: None,
             bound_pending: None,
             settings,

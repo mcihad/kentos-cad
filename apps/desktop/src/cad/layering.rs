@@ -39,11 +39,10 @@ pub const TREE_LOCKED: &str = "Bu projede katman ağacını değiştirme yetkini
 /// Two presses on one row closer than this are a double click (KentOS UI's sash's).
 pub(crate) const DOUBLE_CLICK: Duration = Duration::from_millis(400);
 
-// The colours of the layer's colour menu after the theme's two inks, the line
-// types and weights: the web's `DRAW_COLORS`, `LINE_TYPE_LABEL` and
-// `LINE_WEIGHTS`, kept once for the desktop (ribbon_panels.rs).
+// The colours of the layer's colour menu after the theme's two inks and the line types, kept once for the desktop
+// (ribbon_panels.rs); the weights are ribbon_panels::weights's (docs/adr/9369).
 use crate::command_rows::{CommandRow, command_row};
-use crate::ribbon_panels::{DRAW_COLORS as COLORS, LINE_TYPES, LINE_WEIGHTS, weight_text};
+use crate::ribbon_panels::{DRAW_COLORS as COLORS, LINE_TYPES};
 
 /// The window as the shell knows it (dialogs.rs).
 pub static REMOVE_LAYER: crate::dialogs::Plain =

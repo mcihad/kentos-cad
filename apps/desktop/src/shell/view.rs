@@ -201,6 +201,8 @@ impl App {
         layers.extend(self.binding_view());
         // The rasters' pyramids and Raster oturt's resampling, with Durdur (rasters/jobs.rs).
         layers.extend(self.rasters_jobs_view());
+        // Çizgi kalınlığı's “Diğer…” over the window or panel that asked (weight_ask.rs).
+        layers.extend(self.weight_ask_view());
         layers.extend(self.opening_view());
         layers.extend(self.cloud_opening_view());
         // A stack even of the window alone: a panel or a dialog coming and going
@@ -286,6 +288,7 @@ fn is_choice(id: &str) -> bool {
             "view.colorMode.",
             "view.annotationSize.",
             "view.lineWeightSize.",
+            "view.lineWeightScale.",
             "workspace.",
             "draft.overlap.",
         ]

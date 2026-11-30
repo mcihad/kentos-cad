@@ -1518,15 +1518,11 @@ fn color_select<'a>(part: Part, value: Option<&str>) -> Element<'a, Message> {
 /// A weight of a dimension's line on paper: none (a hairline) or one of the
 /// drawing's weights.
 fn weight_select<'a>(part: Part, value: Option<f64>) -> Element<'a, Message> {
-    let weights = crate::ribbon_panels::LINE_WEIGHTS;
-    let mut values: Vec<Option<f64>> = std::iter::once(None)
+    // The shared list (docs/adr/9369), the one in use among them.
+    let weights = crate::ribbon_panels::weights::WeightChoices::of(&[], value).all();
+    let values: Vec<Option<f64>> = std::iter::once(None)
         .chain(weights.iter().map(|w| Some(*w)))
         .collect();
-    if let Some(v) = value
-        && !weights.contains(&v)
-    {
-        values.push(Some(v));
-    }
     let labels = values.iter().map(|w| match w {
         None => "Kılcal".to_owned(),
         Some(w) => crate::ribbon_panels::weight_text(*w),

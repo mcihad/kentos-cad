@@ -411,6 +411,7 @@ impl SheetMaps {
             hairlines: false,
             hold_weights: false,
             fixed_weights: false,
+            weight_scale: 1.0,
             origin,
             // CAD line types along the source curve, as the model and the PDF (docs/adr/1122).
             view_build: kentos_native_style::View {

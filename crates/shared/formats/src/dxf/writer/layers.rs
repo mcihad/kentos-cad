@@ -16,12 +16,6 @@ use super::Out;
 use super::template::{self, LAYER_TABLE, LAYER_ZERO, LTYPE_TABLE, MATERIAL, PLOT_STYLE};
 use crate::report::Report;
 
-/// DXF's line weights (hundredths of a millimetre); no other value is valid.
-const LINE_WEIGHTS: [i64; 24] = [
-    0, 5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100, 106, 120, 140, 158, 200,
-    211,
-];
-
 /// Characters DXF refuses in a symbol name.
 pub(super) const REFUSED: &[char] = &[
     '<', '>', '/', '\\', '"', ':', ';', '?', '*', '|', '=', '`', '\'',
@@ -194,18 +188,10 @@ fn pattern_record(
     references
 }
 
-/// The DXF weight nearest to `mm`, and whether it differs.
+/// The DXF weight nearest to `mm`, and whether it differs (the shared rule, docs/adr/9369).
 pub(super) fn line_weight(mm: f64) -> (i64, bool) {
-    if !(mm >= 0.0) || !mm.is_finite() {
-        return (-3, true);
-    }
-    let x = mm * 100.0;
-    let best = LINE_WEIGHTS
-        .iter()
-        .copied()
-        .min_by(|a, b| (*a as f64 - x).abs().total_cmp(&(*b as f64 - x).abs()))
-        .unwrap_or(25);
-    (best, (best as f64 - x).abs() > 1e-6)
+    kentos_contracts::line_weights::dxf_nearest(mm)
+        .map_or((-3, true), |(w, differs)| (i64::from(w), differs))
 }
 
 /// A name DXF accepts: refused and control characters as "_", no outer spaces, at most 255 characters.
@@ -589,7 +575,7 @@ mod tests {
     }
 
     #[test]
-    fn line_weights_snap_to_autocad_weights() {
+    fn line_weights_snap_to_dxf_weights() {
         assert_eq!(line_weight(0.35), (35, false));
         assert_eq!(line_weight(0.13), (13, false));
         assert_eq!(line_weight(0.7), (70, false));

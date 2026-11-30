@@ -1198,11 +1198,10 @@ pub fn encode_watched(
     doc: &DocumentSnapshotV2,
     watch: &mut dyn Watch,
 ) -> Result<Vec<u8>, KcadError> {
-    header::write(&encode::payload(
-        doc,
-        encode::Objs::Plain(&doc.entities),
-        watch,
-    )?)
+    header::write(
+        &encode::payload(doc, encode::Objs::Plain(&doc.entities), watch)?,
+        &encode::extensions(doc),
+    )
 }
 
 /// The file a drawing is saved as, read back before it is handed out: the
@@ -1248,15 +1247,19 @@ fn verified(
     objects: encode::Objs<'_>,
     watch: &mut dyn Watch,
 ) -> Result<Vec<u8>, KcadError> {
-    let bytes = header::write(&encode::payload(doc, objects, watch)?)?;
+    let bytes = header::write(
+        &encode::payload(doc, objects, watch)?,
+        &encode::extensions(doc),
+    )?;
     watch::report(watch, Step::Verifying)?;
     let mut check = Verify {
         objects,
         uids: &doc.uids,
         same: columns::Same::default(),
     };
-    let (_, payload) = header::read_watched(&bytes, watch).map_err(not_read_back)?;
-    let back = decode::payload_checked(payload, watch, &mut check).map_err(not_read_back)?;
+    let (head, payload) = header::read_watched(&bytes, watch).map_err(not_read_back)?;
+    let back = decode::payload_checked(payload, &head.extensions, watch, &mut check)
+        .map_err(not_read_back)?;
     if back.uids.len() != objects.len() {
         return Err(unverified("nesne sayısı"));
     }
@@ -1315,14 +1318,15 @@ pub fn decode(data: &[u8]) -> Result<DocumentSnapshotV2, KcadError> {
 /// project, the objects), which may stop it: then nothing is returned, so
 /// half a file never becomes a drawing (TODOS.md FILE-20).
 pub fn decode_watched(data: &[u8], watch: &mut dyn Watch) -> Result<DocumentSnapshotV2, KcadError> {
-    let (_, payload) = header::read_watched(data, watch)?;
-    decode::payload(payload, watch)
+    let (head, payload) = header::read_watched(data, watch)?;
+    decode::payload(payload, &head.extensions, watch)
 }
 
 /// The header and the drawing of a file (`kcad inspect`).
 pub fn read(data: &[u8]) -> Result<(Header, DocumentSnapshotV2), KcadError> {
     let (head, payload) = header::read(data)?;
-    Ok((head, decode::payload(payload, &mut Quiet)?))
+    let doc = decode::payload(payload, &head.extensions, &mut Quiet)?;
+    Ok((head, doc))
 }
 
 // ── The browser's typed boundary (docs/adr/0030) ────────────────────────

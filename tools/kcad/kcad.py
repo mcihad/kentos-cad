@@ -47,8 +47,10 @@ HASH_SIZE = 32
 MAX_PAYLOAD = 1 << 30
 MAX_EXTENSIONS = 64
 MAX_EXTENSION_NAME = 64
-# The required extensions this reader knows (spec §3.6.1); the document schema stopped at 257 (ADR 9404). None yet.
-KNOWN_EXTENSIONS = ()
+# The required extensions this reader knows (spec §3.6.1); the document schema stopped at 257 (ADR 9404).
+# `kentos.pens` (ADR 9369): the project's named pens, `settings.pens`.
+PENS_EXTENSION = "kentos.pens"
+KNOWN_EXTENSIONS = (PENS_EXTENSION,)
 EXTENSION_CHARS = set(b"abcdefghijklmnopqrstuvwxyz0123456789._-")
 
 # ── CBOR profile 1 (spec §5) ────────────────────────────────────────────
@@ -3354,6 +3356,7 @@ def read_header(data):
         "codec": codec,
         "payloadLength": payload_length,
         "sha256": bytes(data[size - HASH_SIZE :]).hex(),
+        "extensions": extensions,
     }
     return header, bytes(data[header_length : header_length + payload_length])
 
@@ -3482,8 +3485,10 @@ def view_id_of_name(name):
 class _Schema:
     """Checks the decoded payload and turns it into the contract's JSON form (`DocumentSnapshotV2`)."""
 
-    def __init__(self):
+    def __init__(self, extensions=()):
         self.path = []
+        # The required extensions the file names (spec §3.6.1): their fields are read only then.
+        self.pens = PENS_EXTENSION in extensions
         self.uids = []
         self.seen = set()
         # What the payload's schema lets an object hold: its own line weight (schema 3 and up), vertex elevations
@@ -4857,6 +4862,7 @@ class _Schema:
                 **({"surveyAdjustments": (self.kept_adjustments_, False)} if self.kept_adjustments else {}),
                 **({"monitoringReviews": (self.monitoring_reviews_, False)} if self.monitoring_reviews else {}),
                 **({"toolLayers": (self.tool_layers_, False)} if self.tool_layers else {}),
+                **({"pens": (self.pens_, False)} if self.pens else {}),
             }
         )(v)
         # A map's work structure is a map project's (docs/adr/1200 §2).
@@ -6884,6 +6890,31 @@ class _Schema:
             if t["tool"] in seen:
                 self.fail("bad_value", "bir aracın katmanı iki kez yazılmış")
             seen.add(t["tool"])
+        return lst
+
+    def pens_(self, v):
+        """The extension `kentos.pens` (ADR 9369): the project's named pens, never empty, at most 64: each a name (1 to 64
+        characters, no white space around, unique whatever the case, Turkish I as Turkish) and a weight on paper (a
+        float64 from 0 to 100 mm, no other pen's)."""
+        item = self.fields({"name": (self.text, True), "weight": (self.float, True)})
+        lst = self.array(item)(v)
+        if not lst:
+            self.fail("bad_value", "boş kalem kalınlıkları yazılmaz")
+        if len(lst) > 64:
+            self.fail("bad_value", f"{len(lst)} kalem var; bir proje en çok 64 kalem tanımlar")
+        names, weights = set(), set()
+        for p in lst:
+            name, weight = p["name"], p["weight"]
+            if not name.strip() or name.strip() != name or len(name) > 64:
+                self.fail("bad_value", "kalemin adı boş, uzun ya da başında/sonunda boşluk var")
+            if not (math.isfinite(weight) and 0.0 <= weight <= 100.0):
+                self.fail("bad_value", f"“{name}” kaleminin kalınlığı 0 ile 100 mm arasında değil")
+            if name_key(name) in names:
+                self.fail("bad_value", f"“{name}” adı iki kalemde var")
+            if weight in weights:
+                self.fail("bad_value", f"“{name}” kalemi başka bir kalemle aynı kalınlıkta")
+            names.add(name_key(name))
+            weights.add(weight)
         return lst
 
     def monitoring_reviews_(self, v):
@@ -14073,7 +14104,7 @@ def uuid_text(raw):
 def read(data):
     """Reads a whole file: (header, document in the contract's JSON form); raises KcadError."""
     header, payload = read_header(data)
-    return header, _Schema().root(decode_payload(payload))
+    return header, _Schema(header["extensions"]).root(decode_payload(payload))
 
 
 # ── Command line ────────────────────────────────────────────────────────

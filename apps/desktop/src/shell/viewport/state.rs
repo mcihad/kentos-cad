@@ -404,7 +404,14 @@ impl Viewport {
                 .hash(&mut h);
             settings.highlight_width.to_bits().hash(&mut h);
             styling
-                .map(|s| (s.screen_symbols, s.line_weights, s.weight_size))
+                .map(|s| {
+                    (
+                        s.screen_symbols,
+                        s.line_weights,
+                        s.weight_size,
+                        s.weight_scale.to_bits(),
+                    )
+                })
                 .hash(&mut h);
             (!self.fresh && graphics.zoom_scaled && ZOOM_SCALED.with(std::cell::Cell::get))
                 .then(|| h.finish())
@@ -560,6 +567,7 @@ impl Viewport {
             // Paper widths held on the model screen (docs/adr/0793 §1), as Çizgi kalınlığının boyu says (docs/adr/9367).
             hold_weights: s.weight_size != super::WeightSize::True,
             fixed_weights: s.weight_size == super::WeightSize::Screen,
+            weight_scale: s.weight_scale,
             origin: self.draw_origin(doc),
             view_build: kentos_native_style::View {
                 map: self.camera.map,

@@ -174,6 +174,10 @@ impl Document {
                 Arc::make_mut(&mut self.settings).plot_scale = *after;
                 return;
             }
+            Op::Pens { after, .. } => {
+                Arc::make_mut(&mut self.settings).pens = after.clone();
+                return;
+            }
             Op::Units { before, after } => {
                 Arc::make_mut(&mut self.settings).drawing_unit = after.drawing_unit;
                 self.home_view = after.home_view;

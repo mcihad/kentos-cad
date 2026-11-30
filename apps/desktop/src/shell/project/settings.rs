@@ -28,6 +28,8 @@ use crate::crs;
 use crate::document::Document;
 use crate::exchange::words;
 
+#[path = "settings/pens.rs"]
+pub(crate) mod pens;
 #[path = "settings/units.rs"]
 mod units;
 use units::units;
@@ -219,6 +221,8 @@ pub struct State {
     pub(super) unit_question: Option<super::unit_change::Question>,
     /// Araç katmanları' choices (UR-003): the drawing's layers, their ids and paths, in tree order.
     layers: Vec<(String, String)>,
+    /// Kalem kalınlıkları as typed (docs/adr/9369; pens.rs); Kaydet writes them through `cad.settings.set`.
+    pens: Vec<pens::Row>,
 }
 
 #[derive(Debug, Clone)]
@@ -271,6 +275,8 @@ pub enum Event {
     Survey(survey_form::Field, String),
     /// Değişkenler: a row changed (docs/adr/0214 §4).
     Variable(usize, super::variables::Edit),
+    /// Kalem kalınlıkları' rows (docs/adr/9369).
+    Pen(pens::Edit),
     /// Değişken ekle: a new row, the keyboard to its name.
     AddVariable,
     /// Mimari: a level's row changed, Kat ekle, the walls' detail (docs/adr/0339 §3).
@@ -377,6 +383,7 @@ impl State {
                 .into_iter()
                 .map(|n| (n.id.clone(), doc.model.layers().path(&n.id)))
                 .collect(),
+            pens: pens::rows(&doc.settings().pens),
         }
     }
 
@@ -400,6 +407,11 @@ impl State {
     /// Whether a variable's row has something to put right: Kaydet waits.
     fn variables_blocked(&self) -> bool {
         variable_form::read(&self.variables).blocked()
+    }
+
+    /// Whether Kalem kalınlıkları has something to put right: Kaydet waits.
+    fn pens_blocked(&self) -> bool {
+        pens::read(&self.pens).is_err()
     }
 
     /// Whether Mimari's levels have something to put right: Kaydet waits.
@@ -649,6 +661,7 @@ impl App {
                 d.length_style = (style != kentos_commands::LengthStyle::Decimal).then_some(style);
             }
             // The draft takes the rows that hold (docs/adr/0214 §4).
+            Event::Pen(edit) => pens::edit(&mut s.pens, edit),
             Event::Variable(i, edit) => {
                 super::variables::edit(&mut s.variables, i, edit);
                 d.variables = variable_form::read(&s.variables).variables;
@@ -875,6 +888,7 @@ impl App {
             || s.variables_blocked()
             || s.arch_blocked()
             || s.heights_blocked()
+            || s.pens_blocked()
         {
             return;
         }
@@ -970,6 +984,38 @@ impl App {
                 return;
             }
         }
+        // Kalem kalınlıkları through `cad.settings.set` (docs/adr/9369): the objects and layers at a pen's old weight
+        // take its new one, in one undo step.
+        let (Some(Window::Settings(s)), Some(doc)) = (&self.project, &mut self.document) else {
+            return;
+        };
+        if let Ok(pens) = pens::read(&s.pens)
+            && pens != doc.model.settings().pens
+        {
+            let result = kentos_native_application::settings_set::execute(
+                &mut kentos_native_application::ExecutionContext::new(&mut doc.model),
+                kentos_commands::SettingsSet {
+                    pens: Some(pens),
+                    ..Default::default()
+                },
+            );
+            match result {
+                kentos_commands::CommandResult::Completed { output, .. } => {
+                    if let Some(words) = pens::followed_words(&output) {
+                        self.say(Level::Success, words);
+                    }
+                }
+                kentos_commands::CommandResult::Failed { error }
+                | kentos_commands::CommandResult::Conflict { error }
+                | kentos_commands::CommandResult::NeedsInput { error } => {
+                    self.warn(error.message);
+                    return;
+                }
+                // A local command is never queued nor cancelled.
+                kentos_commands::CommandResult::Queued { .. }
+                | kentos_commands::CommandResult::Cancelled => {}
+            }
+        }
         let (Some(Window::Settings(s)), Some(doc)) = (&self.project, &mut self.document) else {
             return;
         };
@@ -982,6 +1028,8 @@ impl App {
         doc.model.set_name(&name);
         let mut settings = s.settings.clone();
         settings.arch = doc.model.settings().arch.clone();
+        // The pens as the command left them (above).
+        settings.pens = doc.model.settings().pens.clone();
         // Kotlar ve epok go through `cad.settings.set` after the system (docs/adr/0519 §5): they rest on it.
         settings.heights = doc.model.settings().heights.clone();
         settings.coordinate_epoch = doc.model.settings().coordinate_epoch;
@@ -1286,7 +1334,8 @@ impl App {
                         && !s.variables_blocked()
                         && !s.arch_blocked()
                         && waiting.is_none()
-                        && !s.heights_blocked())
+                        && !s.heights_blocked()
+                        && !s.pens_blocked())
                     .then(|| event(Event::Save)),
                 ))
                 .width(900.0)

@@ -274,6 +274,8 @@ pub enum Message {
     /// A choice in the ribbon's own panels: the current properties for new
     /// objects, the plot scale (ribbon_panels.rs).
     RibbonPanel(crate::ribbon_panels::Event),
+    /// Çizgi kalınlığı's “Diğer…” window (weight_ask.rs).
+    WeightAsk(crate::weight_ask::Event),
     CommandInput(String),
     CommandSubmitted,
     CommandRun(String),
@@ -734,6 +736,8 @@ pub struct App {
     pub(crate) alt_armed: bool,
     /// The folded ribbon's tab open over the drawing.
     pub(crate) ribbon_peek: bool,
+    /// Çizgi kalınlığı's “Diğer…” window while it is open (weight_ask.rs, docs/adr/9369).
+    pub(crate) weight_ask: Option<crate::weight_ask::WeightAsk>,
     /// The layer or group Katmanlar → Sil asks about (`Dialog::Own(crate::dialogs::Shown(&crate::layering::REMOVE_LAYER))`).
     pub removing_layer: Option<String>,
     /// The bound layer Kaynaktan oku asks about (bound.rs, `Dialog::Own(crate::dialogs::Shown(&crate::bound::SOURCE_DISCARD))`).

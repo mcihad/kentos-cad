@@ -2,6 +2,13 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Kalınlık listeleri DXF'in 24 değeri ve Diğer…; projenin kalem kalınlıkları; ekrandaki kalınlık çarpanı (1 Aralık
+  2026, G30-27; [ADR 9369](../adr/9369-line-weight-lists-own-weights-pens-and-screen-factor.md)).**
+  - Ortak `kentos_contracts::line_weights`: DXF'in 24 değeri, ISO 128 dizisi, en yakın DXF değeri, kalemler. Listeler
+    (Öznitelikler, şerit, katman, ölçü, stil) `ribbon_panels::weights`'ten; Diğer… (`weight_ask`) DXF notuyla.
+  - `settings.pens` ve `cad.settings.set`'in `pens`'i: kalınlığı değişen kalem nesneleri ve katmanları götürür (tek
+    adım “Kalem kalınlıkları”); .kcad'in ilk adlı uzantısı `kentos.pens`. `graphics.lineWeightScale` ekranda çarpar.
+
 - **Çizgi kalınlığının boyu; şeritte grubun adı yalnız başlık, seyrek araçlar Diğer ⌄'de (30 Kasım 2026, G30-26,
   G30-28/29/30; [ADR 9367](../adr/9367-line-weight-size-paper-true-or-screen.md),
   [ADR 9368](../adr/9368-ribbon-more-button-view-settings-and-same-choices.md)).**

@@ -69,8 +69,9 @@ pub(super) fn many_sections(
     if !lined.is_empty() {
         let lined_ids: Vec<Slot> = lined.iter().map(|e| Slot(e.base().id)).collect();
         rows.push(
-            Row::text("Çizgi kalınlığı", weight_text(weight))
-                .editor(edit(weight_editor(&lined_ids, weight))),
+            Row::text("Çizgi kalınlığı", weight_text(&doc.settings().pens, weight)).editor(edit(
+                weight_editor(&doc.settings().pens, &lined_ids, weight),
+            )),
         );
         // The look's parts (docs/adr/0260): the shared value, else Çeşitli. Compared as their written forms were: the
         // line type and its pattern by value (no number in them), the scale by its bits, a value's written form being

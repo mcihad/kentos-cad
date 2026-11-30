@@ -33,6 +33,8 @@ pub struct Look {
     pub hold_weights: bool,
     /// Ekranda sabit (docs/adr/9367): a held paper width kept at every zoom, not thinned zoomed out.
     pub fixed_weights: bool,
+    /// Ekrandaki kalınlık çarpanı (docs/adr/9369): a held width drawn this many times as wide.
+    pub weight_scale: f64,
     pub origin: Vec2,
     /// Görünüm kipleri (docs/adr/0195): what the build leaves out, and the colours.
     pub view_build: kentos_native_style::View,
@@ -365,6 +367,7 @@ pub fn build_whole(
                 view: look.view_colors,
                 hold_weights: look.hold_weights,
                 fixed_weights: look.fixed_weights,
+                weight_scale: look.weight_scale,
                 text_outlines: tables.text,
             },
         )

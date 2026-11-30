@@ -83,6 +83,21 @@ pub(crate) static ROWS: &[CommandRow] = &[
     command_row!("view.lineWeightSize.screen", |app, id| app
         .choose_weight_size(id))
     .checked(|app, _id| app.settings.text("graphics.lineWeightSize") == "screen"),
+    command_row!("view.lineWeightScale.half", |app, id| app
+        .choose_weight_scale(id))
+    .checked(|app, _id| app.settings.text("graphics.lineWeightScale") == "0.5"),
+    command_row!("view.lineWeightScale.one", |app, id| app
+        .choose_weight_scale(id))
+    .checked(|app, _id| app.settings.text("graphics.lineWeightScale") == "1"),
+    command_row!("view.lineWeightScale.oneHalf", |app, id| app
+        .choose_weight_scale(id))
+    .checked(|app, _id| app.settings.text("graphics.lineWeightScale") == "1.5"),
+    command_row!("view.lineWeightScale.two", |app, id| app
+        .choose_weight_scale(id))
+    .checked(|app, _id| app.settings.text("graphics.lineWeightScale") == "2"),
+    command_row!("view.lineWeightScale.three", |app, id| app
+        .choose_weight_scale(id))
+    .checked(|app, _id| app.settings.text("graphics.lineWeightScale") == "3"),
     command_row!("view.symbols.plot", |app, id| app.choose_symbol_size(id))
         .checked(|app, _id| app.settings.text("graphics.symbolSize") != "screen"),
     command_row!("view.symbols.screen", |app, id| app.choose_symbol_size(id))
@@ -241,6 +256,10 @@ impl Styles {
             screen_symbols: settings.text("graphics.symbolSize") == "screen",
             line_weights: settings.bool("graphics.lineWeights"),
             weight_size: crate::viewport::WeightSize::of(&settings.text("graphics.lineWeightSize")),
+            weight_scale: settings
+                .text("graphics.lineWeightScale")
+                .parse()
+                .unwrap_or(1.0),
             view_build: kentos_native_style::View {
                 position_low: true,
                 plot_precision: false,
@@ -315,6 +334,22 @@ impl crate::app::App {
     }
 
     /// Çizgi kalınlığının boyu (docs/adr/9367): how a line's paper width is drawn on the screen, a preference kept.
+    /// Ekrandaki kalınlık çarpanı from the ribbon (docs/adr/9369): the setting's value, said in the command line.
+    pub(crate) fn choose_weight_scale(&mut self, id: &str) {
+        let value = match id {
+            "view.lineWeightScale.half" => "0.5",
+            "view.lineWeightScale.oneHalf" => "1.5",
+            "view.lineWeightScale.two" => "2",
+            "view.lineWeightScale.three" => "3",
+            _ => "1",
+        };
+        let _ = self
+            .settings
+            .choose(&[("graphics.lineWeightScale", serde_json::Value::from(value))]);
+        self.apply_settings();
+        self.output(format!("Ekrandaki kalınlık çarpanı: ×{value}"));
+    }
+
     pub(crate) fn choose_weight_size(&mut self, id: &str) {
         let (value, words) = match id {
             "view.lineWeightSize.true" => ("true", "Gerçek boy"),

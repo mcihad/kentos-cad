@@ -257,6 +257,7 @@ fn builds_the_web_s_batches() {
                 },
                 hold_weights: false,
                 fixed_weights: false,
+                weight_scale: 1.0,
                 text_outlines: None,
             },
         )
@@ -429,6 +430,7 @@ fn a_layer_built_in_parts_draws_as_the_layer_built_whole() {
                     view: Default::default(),
                     hold_weights: false,
                     fixed_weights: false,
+                    weight_scale: 1.0,
                     text_outlines: None,
                 },
             )

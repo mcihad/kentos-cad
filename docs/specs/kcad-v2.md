@@ -112,7 +112,15 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 
 | Ad | Ne getirir | Hangi sürümle |
 |---|---|---|
-| — | henüz tanımlı uzantı yok | — |
+| `kentos.pens` | projenin adlı kalemleri, `settings.pens` ([ADR 9369](../adr/9369-line-weight-lists-own-weights-pens-and-screen-factor.md)) | KentOS, 30 Kasım 2026 |
+
+**`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
+karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
+float64, 0–100; başka kalemle aynı değil). Ayarlarda `arch`'tan sonra, `road`'dan önce (baytça) yazılır. Yazıcı adı
+listeye yalnız proje bir kalem tanımlarken yazar. Ad listede değilken `pens` bilinmeyen alandır
+(`broken/pens-without-extension.kcad`); boş liste, iki kez geçen ad ve aynı kalınlık `bad_value`
+(`broken/pens-empty.kcad`, `pens-name-twice.kcad`, `pens-weight-twice.kcad`). Örnek `pens.kcad`. Nesne ve katman
+kalınlığı kalemi anmaz, değeri tutar; kalem değerine ad verir.
 
 `scripts/dev/kcad_frozen.py` (`make guard`) Rust kodlayıcısında ya da bağımsız okuyucuda 257'den yeni bir şema
 sabitini reddeder.
@@ -137,7 +145,7 @@ Okuyucu şu sırayla denetler ve ilk tutmayan denetimin hata kodunu (§9) verir:
 9. SHA-256 tutmuyorsa `hash_mismatch`.
 10. `minor < minReaderMinor`, `flags ≠ 0`, `extensionCount > 64` ya da uzantı listesi bozuksa `bad_header`.
 11. `encoding ≠ 1` ise `unknown_encoding`; `codec ≠ 0` ise `unknown_codec`; `decodedLength ≠ payloadLength` ise `bad_header`.
-12. Listede okuyucunun bilmediği bir ad varsa `unknown_extension`; ileti bilinmeyen adları söyler (§3.6.1; bugün tanımlı uzantı yoktur).
+12. Listede okuyucunun bilmediği bir ad varsa `unknown_extension`; ileti bilinmeyen adları söyler (§3.6.1).
 13. Yük §5'e göre çözülür ve §6'ya göre denetlenir.
 
 - Özet (9) başlığın alanları yorumlanmadan önce denetlenir; bozuk bir başlık yanıltıcı bir hataya yol açmaz.

@@ -7660,9 +7660,74 @@
       "title": "Çizgi kalınlığı: Gerçek boy",
       "short": "Gerçek boy",
       "icon": "lineWeight",
-      "description": "Kalınlık çizimin bir parçası gibi çizilir (0,70 mm 1:1000'de 0,70 m): yakınlaştıkça büyür, en az 1 piksel.",
+      "description": "Kalınlık çizimin bir parçası gibi çizilir (0.70 mm 1:1000'de 0.70 m): yakınlaştıkça büyür, en az 1 piksel.",
       "aliases": [
         "GERCEKKALINLIK"
+      ],
+      "shortcuts": [],
+      "category": "Görünüm",
+      "status": "implemented"
+    },
+    {
+      "id": "view.lineWeightScale.half",
+      "title": "Çizgi kalınlığı: Ekranda ×0.5",
+      "short": "×0.5",
+      "icon": "lineWeight",
+      "description": "Kâğıt kalınlığında ve Ekranda sabit'te çizgiler ekranda ×0.5 kalın çizilir; Gerçek boyu, paftayı ve kayıtlı kalınlığı değiştirmez.",
+      "aliases": [
+        "KALINLIKYARIM"
+      ],
+      "shortcuts": [],
+      "category": "Görünüm",
+      "status": "implemented"
+    },
+    {
+      "id": "view.lineWeightScale.one",
+      "title": "Çizgi kalınlığı: Ekranda ×1",
+      "short": "×1",
+      "icon": "lineWeight",
+      "description": "Kâğıt kalınlığında ve Ekranda sabit'te çizgiler ekranda ×1 kalın çizilir; Gerçek boyu, paftayı ve kayıtlı kalınlığı değiştirmez.",
+      "aliases": [
+        "KALINLIKBIR"
+      ],
+      "shortcuts": [],
+      "category": "Görünüm",
+      "status": "implemented"
+    },
+    {
+      "id": "view.lineWeightScale.oneHalf",
+      "title": "Çizgi kalınlığı: Ekranda ×1.5",
+      "short": "×1.5",
+      "icon": "lineWeight",
+      "description": "Kâğıt kalınlığında ve Ekranda sabit'te çizgiler ekranda ×1.5 kalın çizilir; Gerçek boyu, paftayı ve kayıtlı kalınlığı değiştirmez.",
+      "aliases": [
+        "KALINLIKBUCUK"
+      ],
+      "shortcuts": [],
+      "category": "Görünüm",
+      "status": "implemented"
+    },
+    {
+      "id": "view.lineWeightScale.two",
+      "title": "Çizgi kalınlığı: Ekranda ×2",
+      "short": "×2",
+      "icon": "lineWeight",
+      "description": "Kâğıt kalınlığında ve Ekranda sabit'te çizgiler ekranda ×2 kalın çizilir; Gerçek boyu, paftayı ve kayıtlı kalınlığı değiştirmez.",
+      "aliases": [
+        "KALINLIKIKI"
+      ],
+      "shortcuts": [],
+      "category": "Görünüm",
+      "status": "implemented"
+    },
+    {
+      "id": "view.lineWeightScale.three",
+      "title": "Çizgi kalınlığı: Ekranda ×3",
+      "short": "×3",
+      "icon": "lineWeight",
+      "description": "Kâğıt kalınlığında ve Ekranda sabit'te çizgiler ekranda ×3 kalın çizilir; Gerçek boyu, paftayı ve kayıtlı kalınlığı değiştirmez.",
+      "aliases": [
+        "KALINLIKUC"
       ],
       "shortcuts": [],
       "category": "Görünüm",

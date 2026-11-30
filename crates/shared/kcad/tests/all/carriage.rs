@@ -161,6 +161,7 @@ fn settings_fields(s: &ProjectSettings) -> Vec<&'static str> {
         survey_adjustments: _,
         monitoring_reviews: _,
         tool_layers: _,
+        pens: _,
     } = s;
     vec![
         "srid",

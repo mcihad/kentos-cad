@@ -230,7 +230,13 @@ fn strict(
     root: &[(Item, Item)],
     document: &[(Item, Item)],
 ) -> Result<DocumentSnapshotV2, KcadError> {
-    crate::decode::payload(&payload(root, document), &mut Quiet)
+    // A damaged header's extension list cannot be trusted: every extension this reader knows is allowed, so what the
+    // file holds of them is kept.
+    let known: Vec<String> = crate::header::EXTENSIONS
+        .iter()
+        .map(|n| (*n).to_owned())
+        .collect();
+    crate::decode::payload(&payload(root, document), &known, &mut Quiet)
 }
 
 /// The object's id as hex: an object is `{kind: {…, uid: 16 bytes, …}}`.

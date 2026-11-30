@@ -179,6 +179,7 @@ fn drawing_with(
             survey_adjustments: Vec::new(),
             monitoring_reviews: Vec::new(),
             tool_layers: Vec::new(),
+            pens: Vec::new(),
             named_ucs: Vec::new(),
             named_views: Vec::new(),
             view_templates: Vec::new(),
@@ -253,6 +254,7 @@ fn look(doc: &Document) -> Look {
         hairlines: false,
         hold_weights: false,
         fixed_weights: false,
+        weight_scale: 1.0,
         origin: scene::scene_origin(doc),
         view_build: Default::default(),
         view_colors: Default::default(),
@@ -550,6 +552,7 @@ fn parts_draw_whole(n: usize) {
             view: Default::default(),
             hold_weights: false,
             fixed_weights: false,
+            weight_scale: 1.0,
             text_outlines: None,
         },
     )

@@ -64,6 +64,7 @@ impl Document {
                 | Op::Sheets { .. }
                 | Op::Units { .. }
                 | Op::PlotScale { .. }
+                | Op::Pens { .. }
                 | Op::Road(_)
                 | Op::Map(_)
                 | Op::Arch(_)

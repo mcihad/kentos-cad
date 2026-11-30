@@ -45,7 +45,7 @@ use crate::selecting::kind_title;
 pub(super) use dimension::is_y_axis;
 
 /// The colours the panel offers.
-use crate::ribbon_panels::{DRAW_COLORS, LINE_WEIGHTS, weight_text as weight_label};
+use crate::ribbon_panels::{DRAW_COLORS, weight_text as weight_label};
 
 /// The panel's content.
 #[derive(Clone)]

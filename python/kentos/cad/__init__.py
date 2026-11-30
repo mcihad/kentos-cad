@@ -2893,6 +2893,7 @@ __all__ = [
     "PdfPaperPrintDevice",
     "PdfRegion",
     "PdfTaken",
+    "Pen",
     "PenCategory",
     "PenCategoryName",
     "PercentLengthenChange",

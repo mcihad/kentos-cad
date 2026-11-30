@@ -54,6 +54,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
     let mut survey_adjustments = Vec::new();
     let mut monitoring_reviews = Vec::new();
     let mut tool_layers = Vec::new();
+    let mut pens = Vec::new();
     map(r, |r, key| {
         match key {
             "srid" => srid = Some(r.uint(u64::from(u32::MAX))? as u32),
@@ -116,6 +117,8 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
             }
             // Schema 255 (usage review UR-003): the layer each annotation tool draws on, read whole and checked.
             "toolLayers" if has.tool_layers => tool_layers = map::tool_layers(r)?,
+            // The extension `kentos.pens` (docs/adr/9369): the project's named pens, read whole and checked.
+            "pens" if has.pens => pens = map::pens(r)?,
             "surveyAdjustments" if has.kept_adjustments => {
                 survey_adjustments = map::survey_adjustments(r)?
             }
@@ -735,6 +738,7 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
         survey_adjustments,
         monitoring_reviews,
         tool_layers,
+        pens,
         source_bases,
         heights,
         coordinate_epoch,

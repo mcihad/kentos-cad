@@ -286,6 +286,7 @@ fn want(view: &crate::data_view::DataView, app: &crate::app::App, layer: &kentos
         hairlines: false,
         hold_weights: true,
         fixed_weights: false,
+        weight_scale: 1.0,
         origin: kentos_render_wgpu::scene::scene_origin(app.document.as_ref().expect("a drawing")),
         view_build: Default::default(),
         view_colors: Default::default(),

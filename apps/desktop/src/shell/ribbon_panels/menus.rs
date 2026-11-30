@@ -10,7 +10,7 @@ use kentos_ui::label;
 use kentos_ui::theme::{Tokens, typography};
 use kentos_ui::widget::Menu;
 
-use super::{DRAW_COLORS, Event, LINE_TYPES, LINE_WEIGHTS, weight_text};
+use super::{DRAW_COLORS, Event, LINE_TYPES};
 use crate::app::Message;
 
 /// A line of the layer field's menu.
@@ -111,13 +111,20 @@ pub(super) fn line_type_menu(current: Option<LineType>) -> Menu<Message> {
     )
 }
 
-pub(super) fn weight_menu(current: Option<f64>) -> Menu<Message> {
+/// Kalınlık ▾ (docs/adr/9369): by layer, the project's pens, the ISO 128 series, DXF's others and a typed one.
+pub(super) fn weight_menu(pens: &[kentos_commands::Pen], current: Option<f64>) -> Menu<Message> {
     let set = |w| Message::RibbonPanel(Event::Weight(w));
-    LINE_WEIGHTS.iter().fold(
+    super::weights::weight_items(
         Menu::new()
             .radio("Katmana göre", current.is_none(), set(None))
             .separator(),
-        |menu, w| menu.radio(weight_text(*w), current == Some(*w), set(Some(*w))),
+        pens,
+        current,
+        |w| set(Some(w)),
+        Some(Message::WeightAsk(crate::weight_ask::Event::Open(
+            crate::weight_ask::Target::Draft,
+            current,
+        ))),
     )
 }
 

@@ -209,7 +209,8 @@ fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
         || input.standard_docs.is_some()
         || input.coordinate_epoch.is_some()
         || input.refraction.is_some()
-        || input.tool_layers.is_some();
+        || input.tool_layers.is_some()
+        || input.pens.is_some();
     if !given {
         return Err(Stop::failed(error(
             codes::NOTHING_TO_SET,
@@ -370,6 +371,18 @@ fn check_input(doc: &Document, input: &SettingsSet) -> Result<(), Stop> {
                 ));
             }
         }
+    }
+    // docs/adr/9369: each pen named once, its weight a weight and no other pen's.
+    if let Some(why) = input
+        .pens
+        .as_deref()
+        .and_then(kentos_commands::pens_problem)
+    {
+        return Err(fail(
+            codes::INVALID_PENS,
+            format!("Kalem kalınlıkları: {why}."),
+            "pens",
+        ));
     }
     Ok(())
 }
@@ -535,6 +548,10 @@ fn next_settings(doc: &Document, input: &SettingsSet) -> Result<ProjectSettings,
     if let Some(list) = &input.tool_layers {
         s.tool_layers = list.clone();
     }
+    // docs/adr/9369: the pens, whole; the drawing follows them in `write`.
+    if let Some(list) = &input.pens {
+        s.pens = list.clone();
+    }
     if !s.has_system() {
         let ellipsoidal = s
             .heights
@@ -621,6 +638,105 @@ fn write_execute(
 /// The step a plot scale and the annotations that follow it make together: one undo gives both back.
 pub const PLOT_SCALE_STEP: &str = "Çizim ölçeği";
 
+/// The step the objects and layers taking their pens' new weights make (docs/adr/9369).
+pub const PENS_STEP: &str = "Kalem kalınlıkları";
+
+/// What the pens' new weights gave the drawing.
+#[derive(Default)]
+struct PensFollowed {
+    objects: usize,
+    layers: usize,
+    locked: usize,
+}
+
+/// Writes the pens `after`. The objects holding a pen's old weight as their own and the layers drawn at it take its new
+/// one (docs/adr/9369), with the pens in one step “Kalem kalınlıkları”, so one undo gives all back; a pen is matched by
+/// its name whatever the case. The weights before the change decide, so two pens may swap. An object on a locked layer
+/// keeps its weight and is counted. Nothing following, the pens alone are a project setting, outside the undo history.
+fn follow_pens(
+    doc: &mut Document,
+    before: &[kentos_commands::Pen],
+    after: Vec<kentos_commands::Pen>,
+) -> PensFollowed {
+    let moves: Vec<(f64, f64)> = before
+        .iter()
+        .filter_map(|b| {
+            let a = after
+                .iter()
+                .find(|a| kentos_commands::line_weights::same_pen_name(&a.name, &b.name))?;
+            (a.weight != b.weight).then_some((b.weight, a.weight))
+        })
+        .collect();
+    let to = |w: f64| moves.iter().find(|(from, _)| *from == w).map(|(_, to)| *to);
+    let mut out = PensFollowed::default();
+    let plain = |doc: &mut Document, pens: Vec<kentos_commands::Pen>| {
+        if doc.settings().pens != pens {
+            let mut s = doc.settings().clone();
+            s.pens = pens;
+            doc.set_settings(s);
+        }
+    };
+    if moves.is_empty() {
+        plain(doc, after);
+        return out;
+    }
+    // The objects by their new weight, read before anything is written.
+    let mut objects: Vec<(f64, Vec<String>)> = Vec::new();
+    for e in doc.entities() {
+        let Some(new) = e.base().line_weight.and_then(to) else {
+            continue;
+        };
+        if doc.layers().is_locked(&e.base().layer_id) {
+            out.locked += 1;
+            continue;
+        }
+        let Some(uid) = doc.uid(kentos_domain::Slot(e.base().id)) else {
+            continue;
+        };
+        match objects.iter_mut().find(|(w, _)| *w == new) {
+            Some((_, uids)) => uids.push(uid.to_string()),
+            None => objects.push((new, vec![uid.to_string()])),
+        }
+    }
+    let layers: Vec<(String, kentos_commands::LayerStyle)> = doc
+        .layers()
+        .nodes()
+        .iter()
+        .filter_map(|n| {
+            let new = to(n.style.line_weight)?;
+            let mut style = n.style.clone();
+            style.line_weight = new;
+            Some((n.id.clone(), style))
+        })
+        .collect();
+    if objects.is_empty() && layers.is_empty() {
+        plain(doc, after);
+        return out;
+    }
+    let group = doc.begin_group(PENS_STEP);
+    for (weight, uids) in objects {
+        let n = uids.len();
+        let mut input = kentos_commands::EntitiesSetProperties::new(
+            uids,
+            kentos_commands::PropertiesOperation::LineWeight,
+        );
+        input.line_weight = Some(Some(weight));
+        if let CommandResult::Completed { .. } =
+            crate::set::execute(&mut crate::ExecutionContext::new(doc), input)
+        {
+            out.objects += n;
+        }
+    }
+    for (id, style) in layers {
+        if doc.set_layer_style(&id, style, PENS_STEP) {
+            out.layers += 1;
+        }
+    }
+    doc.set_pens_in_step(after, PENS_STEP);
+    doc.end_group(group);
+    out
+}
+
 fn write(doc: &mut Document, input: &SettingsSet, next: ProjectSettings) -> SettingsChanged {
     let before = doc.settings().clone();
     let name_before = doc.name().to_owned();
@@ -629,8 +745,11 @@ fn write(doc: &mut Document, input: &SettingsSet, next: ProjectSettings) -> Sett
     }
     // The other settings first; the scale with the annotations that follow it (below).
     let to_scale = next.plot_scale;
+    // The pens with the objects and layers that follow them (below).
+    let to_pens = next.pens.clone();
     doc.set_settings(ProjectSettings {
         plot_scale: before.plot_scale,
+        pens: before.pens.clone(),
         ..next
     });
     let heights = doc.settings().annotation.clone().unwrap_or_default();
@@ -659,6 +778,7 @@ fn write(doc: &mut Document, input: &SettingsSet, next: ProjectSettings) -> Sett
         doc.end_group(group);
         followed
     };
+    let pens = follow_pens(doc, &before.pens, to_pens);
     let after = doc.settings().clone();
     let mut changed = Vec::new();
     let mut key = |differs: bool, name: &str| {
@@ -705,10 +825,14 @@ fn write(doc: &mut Document, input: &SettingsSet, next: ProjectSettings) -> Sett
         "refraction",
     );
     key(before.tool_layers != after.tool_layers, "toolLayers");
+    key(before.pens != after.pens, "pens");
     SettingsChanged {
         changed,
         followed: count(followed.written),
         locked: count(followed.locked),
+        pen_objects: count(pens.objects),
+        pen_layers: count(pens.layers),
+        pen_locked: count(pens.locked),
         revision: doc.revision().to_string(),
     }
 }

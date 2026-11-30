@@ -144,6 +144,24 @@ impl Document {
         true
     }
 
+    /// The project's pens written as a change of the open step or group (the objects and layers taking their new
+    /// weights are in the same one, so one undo gives all back, docs/adr/9369); outside one, an undo step of its own
+    /// named `label`. Unchanged pens record nothing.
+    pub fn set_pens_in_step(&mut self, pens: Vec<kentos_contracts::Pen>, label: &str) -> bool {
+        let before = self.settings.pens.clone();
+        if before == pens {
+            return false;
+        }
+        self.record(
+            vec![Op::Pens {
+                before,
+                after: pens,
+            }],
+            label,
+        );
+        true
+    }
+
     /// The drawing unit, the home view and the anchor as they are.
     pub fn unit_state(&self) -> UnitState {
         UnitState {

@@ -120,6 +120,8 @@ pub(crate) mod view_commands;
 pub(crate) mod view_place;
 pub mod views;
 pub(crate) mod views_recipe;
+/// Çizgi kalınlığı's “Diğer…” (docs/adr/9369).
+pub(crate) mod weight_ask;
 pub(crate) mod xrefs_review_view;
 pub(crate) mod xrefs_watch;
 pub(crate) mod xrefs_window;

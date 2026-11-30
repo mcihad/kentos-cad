@@ -10,8 +10,12 @@ use crate::watch::{HASH_CHUNK, Quiet, Step, Watch, report};
 
 /// The required extensions this reader knows (spec §3.6.1). The document schema stopped at 257 (docs/adr/9404): a new
 /// field of the shared document comes as a named extension, listed here with the condition its writer writes it on
-/// and the reader's check of it. None yet; a file naming any other is not opened (`unknown_extension`).
-pub const EXTENSIONS: &[&str] = &[];
+/// and the reader's check of it. A file naming any other is not opened (`unknown_extension`).
+pub const EXTENSIONS: &[&str] = &[PENS];
+
+/// `kentos.pens` (docs/adr/9369): the project's named pens, `settings.pens`. Written only when the project names a pen;
+/// without it in the list `pens` is an unknown field.
+pub const PENS: &str = "kentos.pens";
 
 /// `\x89KCAD\r\n\x1a\n` (§3.1).
 pub const MAGIC: [u8; 9] = [0x89, b'K', b'C', b'A', b'D', 0x0d, 0x0a, 0x1a, 0x0a];
@@ -45,10 +49,13 @@ pub struct Header {
     pub payload_length: u64,
     /// The SHA-256 of the header and the payload: the file's last 32 bytes.
     pub sha256: [u8; HASH_SIZE],
+    /// The required extensions the file names, in its order (§3.6.1).
+    pub extensions: Vec<String>,
 }
 
-/// The file around a payload, as a 2.0 writer writes it: no codec, no flags, no extensions.
-pub(crate) fn write(payload: &[u8]) -> Result<Vec<u8>, KcadError> {
+/// The file around a payload, as a 2.0 writer writes it: no codec, no flags, the required `extensions` the payload
+/// uses (§3.6.1; none for a drawing without them, whose bytes are as before).
+pub(crate) fn write(payload: &[u8], extensions: &[&str]) -> Result<Vec<u8>, KcadError> {
     let length = payload.len() as u64;
     if length > MAX_PAYLOAD {
         return Err(KcadError::new(
@@ -58,15 +65,21 @@ pub(crate) fn write(payload: &[u8]) -> Result<Vec<u8>, KcadError> {
             ),
         ));
     }
-    let mut out = Vec::with_capacity(FIXED_HEADER + payload.len() + HASH_SIZE);
+    let names: usize = extensions.iter().map(|n| 1 + n.len()).sum();
+    let header_length = FIXED_HEADER + names;
+    let mut out = Vec::with_capacity(header_length + payload.len() + HASH_SIZE);
     out.extend_from_slice(&MAGIC);
     out.extend_from_slice(&[MAJOR, MINOR, 0]);
-    out.extend_from_slice(&(FIXED_HEADER as u16).to_le_bytes());
+    out.extend_from_slice(&(header_length as u16).to_le_bytes());
     out.extend_from_slice(&[ENCODING_CBOR_PROFILE_1, CODEC_NONE]);
     out.extend_from_slice(&length.to_le_bytes());
     out.extend_from_slice(&length.to_le_bytes());
     out.extend_from_slice(&0u16.to_le_bytes());
-    out.extend_from_slice(&0u16.to_le_bytes());
+    out.extend_from_slice(&(extensions.len() as u16).to_le_bytes());
+    for name in extensions {
+        out.push(name.len() as u8);
+        out.extend_from_slice(name.as_bytes());
+    }
     out.extend_from_slice(payload);
     // In chunks, as the reader hashes: many short calls, which a browser's WebAssembly engine
     // optimises, not one long one it would run in its baseline code (docs/adr/0030).
@@ -295,6 +308,7 @@ pub(crate) fn read_watched<'d>(
             codec,
             payload_length,
             sha256,
+            extensions,
         },
         payload,
     ))

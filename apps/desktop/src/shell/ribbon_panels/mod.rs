@@ -71,9 +71,6 @@ pub(crate) const LINE_TYPES: [(LineType, &str); 4] = [
     (LineType::Dotted, "Noktalı"),
 ];
 
-/// Plot line weights in mm.
-pub(crate) const LINE_WEIGHTS: [f64; 6] = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7];
-
 /// What the fields' choices ask; the active layer goes through the layer
 /// tree's own event (`layering::Event::Activate`).
 #[derive(Debug, Clone)]
@@ -108,8 +105,11 @@ pub(crate) fn line_type_text(line_type: Option<LineType>) -> &'static str {
         .map_or("Katmana göre", |(_, name)| name)
 }
 
-fn weight_value_text(weight: Option<f64>) -> String {
-    weight.map_or_else(|| "Katmana göre".to_owned(), weight_text)
+fn weight_value_text(pens: &[kentos_commands::Pen], weight: Option<f64>) -> String {
+    weight.map_or_else(
+        || "Katmana göre".to_owned(),
+        |w| weights::weight_named(pens, w),
+    )
 }
 
 impl App {
@@ -417,7 +417,7 @@ impl App {
     /// Özellikler: the colour, line type and weight for new objects (the
     /// drawing scale is the status bar's, docs/adr/0622 §2).
     fn properties_group(&self, panel: &RibbonPanel) -> Option<Group<'static, Message>> {
-        self.document.as_ref()?;
+        let pens = self.document.as_ref()?.settings().pens.clone();
         let color = self.draft.color;
         let color_swatch = color.map(|value| self.drawing_color(value.as_str()));
         let swatches: Vec<Color> = DRAW_COLORS
@@ -432,13 +432,14 @@ impl App {
             _ => s(136.0),
         };
         let widths = [0, 1, 2].map(|level: Level| fields_width(level) + STACK_PAD * 2.0);
+        let (pens_menu, pens_shown, pens_folded) = (pens.clone(), pens.clone(), pens);
         let menus = {
             let swatches = swatches.clone();
             move || {
                 (
                     color_menu(color.as_ref().map(DraftColor::as_str), &swatches),
                     line_type_menu(line_type),
-                    weight_menu(weight),
+                    weight_menu(&pens_menu, weight),
                 )
             }
         };
@@ -467,7 +468,7 @@ impl App {
                         .body("Yeni nesnelerin çizgi tipi; “Katmana göre” katmanınkini kullanır. Seçili nesneleri değiştirmez: onlarınki Öznitelikler panelindedir."),
                 );
             let m = view_menus.clone();
-            let weights = Choice::new(weight_value_text(weight), move || m().2)
+            let weights = Choice::new(weight_value_text(&pens_shown, weight), move || m().2)
                 .label("Kalınlık")
                 .label_icon(glyph("lineWeight"))
                 .width(width)
@@ -486,7 +487,10 @@ impl App {
                 .submenu(format!("Renk: {}", color_text(color)), colors)
                 .submenu(format!("Çizgi tipi: {}", line_type_text(line_type)), types)
                 .submenu(
-                    format!("Çizgi kalınlığı: {}", weight_value_text(weight)),
+                    format!(
+                        "Çizgi kalınlığı: {}",
+                        weight_value_text(&pens_folded, weight)
+                    ),
                     weights,
                 )
         };
@@ -598,6 +602,7 @@ const STACK_PAD: f32 = 2.0;
 mod menus;
 #[cfg(test)]
 mod tests;
+pub(crate) mod weights;
 
 /// The new objects' look panel's title: its own while nothing is selected; with a selection, “Yeni nesneler”, so its
 /// colour, type and weight are not read as the selected objects' (theirs are in Öznitelikler).

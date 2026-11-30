@@ -108,6 +108,7 @@ pub fn default_settings(srid: u32) -> ProjectSettings {
         survey_adjustments: Vec::new(),
         monitoring_reviews: Vec::new(),
         tool_layers: Vec::new(),
+        pens: Vec::new(),
         named_ucs: Vec::new(),
         named_views: Vec::new(),
         forms: Vec::new(),
@@ -182,6 +183,7 @@ pub fn new_project(o: &NewProject) -> Result<DocumentSnapshotV1, String> {
             annotation: o.annotation.clone(),
             // UR-003: a CAD project's dimensions, texts and hatches go to their own layers (Ölçü, Yazı, Tarama).
             tool_layers: if cad { cad_tool_layers() } else { Vec::new() },
+            pens: Vec::new(),
             // A local drawing has no heights' system: they rest on nothing but itself.
             heights: o.heights.clone().filter(|_| !crs.is_local()),
             // A building's project starts on its ground floor (docs/adr/8007): the first wall has a level.

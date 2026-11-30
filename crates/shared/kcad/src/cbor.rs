@@ -153,6 +153,8 @@ pub(crate) enum Any<'a> {
 
 /// Reads a payload item by item, the schema (`decode.rs`) saying what comes next.
 pub(crate) struct Reader<'a> {
+    /// The required extensions the file names (spec §3.6.1), set by the decoder before reading.
+    pub(crate) extensions: Vec<String>,
     data: &'a [u8],
     pos: usize,
     /// Arrays and maps entered and not yet left.
@@ -167,6 +169,7 @@ pub(crate) struct Reader<'a> {
 impl<'a> Reader<'a> {
     pub fn new(data: &'a [u8]) -> Self {
         Self {
+            extensions: Vec::new(),
             data,
             pos: 0,
             depth: 0,
@@ -183,6 +186,7 @@ impl<'a> Reader<'a> {
         check: &'a mut dyn crate::decode::Check,
     ) -> Self {
         Self {
+            extensions: Vec::new(),
             watch: Some(watch),
             check: Some(check),
             ..Self::new(data)
@@ -203,6 +207,7 @@ impl<'a> Reader<'a> {
     /// A reader whose progress `watch` hears (and may stop).
     pub fn watched(data: &'a [u8], watch: &'a mut dyn Watch) -> Self {
         Self {
+            extensions: Vec::new(),
             watch: Some(watch),
             ..Self::new(data)
         }
