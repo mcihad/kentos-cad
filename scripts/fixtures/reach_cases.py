@@ -13,7 +13,10 @@ out (docs/adr/0550 §1), their expectations built here without KentOS code from 
   open; a reader and a form designer read everything;
 - what leaves (a file, a copy, a count, a statistic, a chart, an agent's answer) is the open fields; a whole copy
   of the project keeps the marked ones for a form designer; a copy stored as it was written is given only when no
-  field is marked or the caller designs forms.
+  field is marked or the caller designs forms;
+- a record's attachments (docs/adr/0743 §8): a reader and a form designer read them all; a Veri girişi reads none on a
+  closed layer, all on a free one, and on a live one those an attachments item of a live form's latest release
+  accepts: every one, only photos, or only what is not a photo (documents and addresses).
 
     python3 scripts/fixtures/reach_cases.py           # writes the file
     python3 scripts/fixtures/reach_cases.py --check   # compares it with the one on disk
@@ -46,8 +49,16 @@ def item(field, redact=False):
     return {"field": field, "redact": redact}
 
 
-def row(layer, **attrs):
-    return {"layer": layer, "attrs": {k: str(v) for k, v in attrs.items()}}
+def media(accept):
+    """An attachments item accepting `accept`: any, photo or document."""
+    return {"attachments": accept}
+
+
+def row(layer, attachments=None, **attrs):
+    r = {"layer": layer, "attrs": {k: str(v) for k, v in attrs.items()}}
+    if attachments is not None:
+        r["attachments"] = attachments
+    return r
 
 
 def holds(scope, attrs, names):
@@ -91,8 +102,11 @@ def expect(case, who):
     layers = {f["layer"] for f in published}
     live = {l: [f for f in published if f["layer"] == l and not f["withdrawn"]] for l in layers}
     closed = {l for l in layers if not live[l]}
-    shown = {l: {attr_of(l, i["field"]) for f in live[l] for i in latest(f) if attr_of(l, i["field"]) in names[l]}
+    shown = {l: {attr_of(l, i["field"]) for f in live[l] for i in latest(f)
+                 if "field" in i and attr_of(l, i["field"]) in names[l]}
              for l in layers if l not in closed}
+    accepts = {l: {i["attachments"] for f in live[l] for i in latest(f) if "attachments" in i}
+               for l in layers if l not in closed}
     marked = {}
     # A field marked `withheld` is marked with no form needed (docs/adr/0638 §5).
     for layer, fs in fields.items():
@@ -101,7 +115,7 @@ def expect(case, who):
                 marked.setdefault(layer, set()).add(f["name"])
     for f in forms:
         for it in f.get("draftItems", f["items"]) + (latest(f) if f["published"] else []):
-            if it["redact"]:
+            if it.get("redact"):
                 marked.setdefault(f["layer"], set()).add(attr_of(f["layer"], it["field"]))
 
     def level(layer, attr):
@@ -118,6 +132,14 @@ def expect(case, who):
             return True
         return any(holds(f.get("scope"), attrs, names[layer]) for f in live[layer])
 
+    def reads(layer, kind):
+        if not through or layer not in layers:
+            return True
+        if layer in closed:
+            return False
+        a = accepts[layer]
+        return "any" in a or ("photo" in a if kind == "photo" else "document" in a)
+
     universe = {l: sorted(set(names[l]) | {k for r in case["rows"] if r["layer"] == l for k in r["attrs"]})
                 for l in fields}
     levels = {l: {a: level(l, a) for a in universe[l]} for l in fields}
@@ -128,12 +150,15 @@ def expect(case, who):
     rows = []
     for r in case["rows"]:
         layer, attrs = r["layer"], r["attrs"]
-        rows.append({
+        out = {
             "sees": sees(layer, attrs),
             "readable": kept(layer, attrs, lambda lv: lv != "hidden"),
             "exportable": kept(layer, attrs, lambda lv: lv == "open"),
             "copy": dict(sorted(attrs.items())) if designs else kept(layer, attrs, lambda lv: lv == "open"),
-        })
+        }
+        if "attachments" in r:
+            out["attachments"] = [k for k in r["attachments"] if reads(layer, k)]
+        rows.append(out)
     limited = set()
     if through:
         limited |= closed
@@ -208,6 +233,25 @@ def cases():
     case("a record whose scope field is empty is not reached",
          [form("f1", "bina", [item("Sorumlu")], scope="Kat > 1")],
          [row("bina", Sorumlu="a"), row("bina", Sorumlu="b", Kat=2)])
+    # A record's attachments: a photo, a document, an address (docs/adr/0743 §8).
+    kinds = ["photo", "document", "link"]
+    attached = [row("bina", attachments=kinds, Sorumlu=EMAIL, Kat=3), row("yol", attachments=kinds, Ad="D-100")]
+    case("a live form without an attachments item: a Veri girişi reads no attachment, the others every one",
+         [form("f1", "bina", [item("Sorumlu"), item("Kat")])], attached)
+    case("an attachments item for photos: a Veri girişi reads the photos alone",
+         [form("f1", "bina", [item("Sorumlu"), media("photo")])], attached)
+    case("an attachments item for documents: documents and addresses, no photo",
+         [form("f1", "bina", [item("Sorumlu"), media("document")])], attached)
+    case("two live forms, one for photos and one for anything: every attachment",
+         [form("f1", "bina", [item("Sorumlu"), media("photo")]), form("f2", "bina", [item("Kat"), media("any")])],
+         attached)
+    case("a withdrawn form's attachments item counts no more; the live one's does",
+         [form("f1", "bina", [media("any")], withdrawn=True), form("f2", "bina", [item("Kat"), media("photo")])],
+         attached)
+    case("a closed layer gives no attachment; a layer no form binds gives every one",
+         [form("f1", "bina", [item("Sorumlu"), media("any")], withdrawn=True)], attached)
+    case("a later release that drops its attachments item takes them away",
+         [form("f1", "bina", [item("Sorumlu"), media("any")], later_items=[item("Sorumlu")])], attached)
     return out
 
 

@@ -275,12 +275,14 @@ pub fn reach_with(
     )
 }
 
-/// `e` as the caller of `reach` reads it: the attributes its forms hide left out (a Veri girişi's; for
-/// anyone else every attribute is read).
+/// `e` as the caller of `reach` reads it: the attributes its forms hide left out, and the attachments no attachments
+/// item of its forms accepts (a Veri girişi's, docs/adr/0743 §8; for anyone else everything is read).
 pub fn projected(mut e: Entity, reach: &Reach) -> Entity {
     let layer = e.base().layer_id.clone();
     let attrs = reach.readable(&layer, &e.base().attrs);
+    let attachments = reach.attachments(&layer, &e.base().attachments);
     e.base_mut().attrs = attrs;
+    e.base_mut().attachments = attachments;
     e
 }
 
@@ -351,9 +353,13 @@ pub fn layers_read(tree: &[LayerNode], reach: &Reach) -> Vec<kentos_contracts::F
 
 /// A Veri girişi's `after` with what it does not read kept from `stored` (docs/adr/0411 §6): the
 /// attributes its layer's forms do not show come from the stored copy; the ones they show are the
-/// writer's.
+/// writer's. The attachments it read back unchanged are the stored list as it is, the ones it does not read
+/// included (docs/adr/0743 §8); a changed list stays the writer's, for the guard to judge.
 pub fn merged(mut after: Entity, stored: &Entity, reach: &Reach) -> Entity {
     let layer = after.base().layer_id.clone();
+    if after.base().attachments == reach.attachments(&layer, &stored.base().attachments) {
+        after.base_mut().attachments = stored.base().attachments.clone();
+    }
     let attrs = &mut after.base_mut().attrs;
     attrs.retain(|k, _| reach.level(&layer, k).readable());
     for (k, v) in &stored.base().attrs {

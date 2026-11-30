@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Veri girişi kaydın eklerini formunun ek öğesiyle okur (30 Kasım 2026, CBS-38;
+  [ADR 0743](../adr/0743-agent-reads-and-writes-no-hidden-field.md) §8).**
+  - Ek öğesi yoksa ek yok; `photo` yalnız fotoğraf, `document` belge ve adres. Okuduğu gibi yazınca okumadığı ekler
+    korunur; projenin ek listesi Veri girişine kapalı. Kaynakta veritabanı rolü esas; onay akışı portal dışında yok.
+
 - **Saklı kopya kesilerek verilir, kesik tabandan kayıt yok (30 Kasım 2026, CBS-38;
   [ADR 0743](../adr/0743-agent-reads-and-writes-no-hidden-field.md) §7).**
   - Dosya revizyonu ve kontrol noktası form tasarlamayana kesik (`x-kentos-cut`); masaüstü salt okunur açar, sunucu

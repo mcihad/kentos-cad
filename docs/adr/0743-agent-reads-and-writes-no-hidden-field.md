@@ -194,11 +194,64 @@ reddi sunucudadır, her kanal için aynıdır.
 - `kentos-cloud`: kesik indirme işaretli gelir ve listelenen sayılır. Kesik açılış ve cihaz kopyası salt okunur.
 - Masaüstü `cloud::` (170): kesik revizyon salt okunur açılır, Kaydet nedenini söyler.
 
+### 8. Medya, kaynak, veri kümesi ve onay yetkileri (30 Kasım 2026, CBS-38'in onuncu dilimi)
+
+**Sahibin kararı (30 Kasım 2026: “Sen yap uygun olanları”):** yetkiler ikinci bir izin sistemiyle kurulmaz. Ortak
+çözücüye (`kentos_forms::reach`) yalnız bugün var olan ve açık bırakan iş eklenir; olmayan bir iş için yetki
+uydurulmaz.
+
+**Bulgu.** Kodda dört alanın durumu:
+- **Medya:** Veri girişi, kapsamındaki kaydın bütün eklerini (fotoğraf, belge, adres; adları ve notlarıyla) okuyordu.
+  Formunda ek öğesi olmasa da okuyordu; sayfa, kimlikle okuma, olay ve çakışma yolları eki kesmiyordu. Projenin kendi
+  eklerinin listesini de (rapor, pafta, kaynak dosya adları) `project.read` ile görüyordu.
+- **Kaynak:** doğrudan PostgreSQL ya da GeoPackage kaynağına kullanıcının kendi hesabıyla bağlanılır. Veritabanı
+  rolünün yetkisi esastır: ret (SQLSTATE 42501) açıklamasıyla `Denied` olur (`data-postgis/src/connect.rs:56`,
+  `postgis/src/lib.rs:702`). KentOS rolü veritabanının vermediği bir yazmayı açmaz. Eksik yok.
+- **Veri kümesi ve katman:** bulut projesinde veri kümesi projenin katmanıdır. Veri girişinin katman düzeyi zaten
+  çözücüdedir: canlı formu olan katman, bütün formları geri çekilmiş katman (hiçbir şey) ve hiç form bağlamayan
+  katman (serbest). Eksik yok.
+- **Onay:** portalın dosya adımları dışında kaydı onaylayan bir iş akışı yok. Portalınki kendi rollerindedir (ADR
+  9000). Korunacak bir iş olmadığı için yetki de yazılmadı. Kayıt onayı geldiğinde çözücüye bir izin olarak girer.
+
+**Karar (medya).**
+- Veri girişi, canlı katmandaki kaydın eklerinden yalnız formlarının ek öğesinin kabul ettiğini okur. Bu, canlı bir
+  formun son sürümündeki `attachments` öğesidir:
+  - `any` her eki verir;
+  - `photo` yalnız fotoğrafı verir;
+  - `document` fotoğraf olmayanı (belge ve adres) verir.
+- Kapalı katmanda hiçbir eki okumaz, form bağlamayan katmanda hepsini okur. Okuyucu ve form tasarlayan hepsini okur.
+- Kural çözücüdedir (`Reach::reads_attachment`, `attachments`). Damgaya da girer, böylece önbellek ve işin
+  `reach_changed`'i medya değişince de ayrılır. Sunucu kaydı okurken keser (`form_guard::projected`). Bu yol sayfayı,
+  kimlikle okumayı, olayları ve çakışmanın kaydını kapsar.
+- Veri girişi okuduğunu yazar (ADR 0411 §6). Okuduğu ekleri değiştirmeden geri gönderirse kaydın saklanan listesi
+  sırasıyla korunur (`form_guard::merged`); okumadığı ekler düşmez. Listeyi değiştirirse, eskisi gibi “ekleri
+  değişmez” reddi gelir.
+- Projenin kendi eklerinin listesi Veri girişine kapalıdır (403, nedeniyle). İndirmeyi (`project.download`) zaten
+  alamıyordu.
+
+**Modüller ve kanallar.** Veri girişi rolü CBS'nin veritabanı projesindedir; CAD modüllerinin (Mimari, Harita, Yol)
+dosya projesinde Veri girişi yoktur (ADR 0411 §5). Masaüstü, mobil, Python ve MCP kayıtları aynı sunucu yollarından
+okur ve yazar; kesim ve koruma sunucudadır, kanal kendi hesabını yapmaz.
+
+**Doğrulama.**
+- `python3 scripts/fixtures/reach_cases.py --check`: 26 ortak durum, 7'si yeni. Ek öğesi yok, fotoğraf, belge, iki
+  form, geri çekilmiş form, kapalı ve serbest katman, ek öğesini düşüren sonraki sürüm. Eski 19 durumun beklentisi
+  değişmedi. Kural kapatılınca `kentos-forms`'un sınaması kırmızı.
+- Sunucu, geçici PostGIS'te (`project_reach::a_veri_girisi_reads_attachments_through_an_attachments_item_and_its_write_keeps_the_rest`):
+  - ek öğesi yokken Veri girişi eki okumaz, görüntüleyen ikisini de okur;
+  - fotoğraf öğesiyle yalnız fotoğrafı okur;
+  - okuduğu gibi yazdığında belge yerinde kalır, öznitelik yazılır;
+  - projenin ek listesi ona 403'tür.
+  Birleştirme kapatılınca bu sınama kırmızı. Sunucu takımı (174) yeşil.
+
 ## Kalan
 
 - ~~Gizli alanın değerini zaten yazı olarak taşıyan nesneler (alanlı yazı, çizelge hücresi, Etiketleri yazıya çevir'in
   yazısı) kopyada da yazılarıyla kalır.~~ §5'te yapıldı (30 Kasım 2026).
 - ~~Saklı kopyanın (kontrol noktası, dosya revizyonu) kesilmiş verilmesi.~~ §7'de yapıldı (30 Kasım 2026).
+- Kayıt onayı: portalın dışında bir onay akışı yok (§8); gelince çözücüye izin olarak girer.
+- İstemciye katmanın okunan alanlarıyla birlikte hangi ek türlerini okuduğunu söylemek (`FeatureLayer`); bugün
+  kesilen ekin adı söylenmez.
 - Form tasarlamayan düzenleyici, işaretli alanı olan dosya projesinde revizyon kaydedemez. Kaydedebilmesi için
   sunucunun kesik kopyadan gelen kaydı tabanla birleştirmesi gerekir (kalıcı kimlikle nesne, sözcükle yazı); bu
   yapılmadı.

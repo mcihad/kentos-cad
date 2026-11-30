@@ -5574,6 +5574,1746 @@
           "wholeCopyOk": true
         }
       }
+    },
+    {
+      "name": "a live form without an attachments item: a Veri girişi reads no attachment, the others every one",
+      "email": "ali@k.test",
+      "fields": {
+        "bina": [
+          {
+            "name": "Sorumlu",
+            "kind": "text"
+          },
+          {
+            "name": "Malik",
+            "kind": "text"
+          },
+          {
+            "name": "Kat",
+            "kind": "integer"
+          },
+          {
+            "name": "Not",
+            "kind": "text"
+          }
+        ],
+        "yol": [
+          {
+            "name": "Ad",
+            "kind": "text"
+          },
+          {
+            "name": "Kod",
+            "kind": "text"
+          }
+        ]
+      },
+      "forms": [
+        {
+          "id": "f1",
+          "layer": "bina",
+          "items": [
+            {
+              "field": "Sorumlu",
+              "redact": false
+            },
+            {
+              "field": "Kat",
+              "redact": false
+            }
+          ],
+          "published": true,
+          "withdrawn": false
+        }
+      ],
+      "rows": [
+        {
+          "layer": "bina",
+          "attrs": {
+            "Sorumlu": "ali@k.test",
+            "Kat": "3"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        },
+        {
+          "layer": "yol",
+          "attrs": {
+            "Ad": "D-100"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        }
+      ],
+      "expect": {
+        "through_forms": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "hidden",
+              "Not": "hidden",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": []
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "reader": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "whole": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        }
+      }
+    },
+    {
+      "name": "an attachments item for photos: a Veri girişi reads the photos alone",
+      "email": "ali@k.test",
+      "fields": {
+        "bina": [
+          {
+            "name": "Sorumlu",
+            "kind": "text"
+          },
+          {
+            "name": "Malik",
+            "kind": "text"
+          },
+          {
+            "name": "Kat",
+            "kind": "integer"
+          },
+          {
+            "name": "Not",
+            "kind": "text"
+          }
+        ],
+        "yol": [
+          {
+            "name": "Ad",
+            "kind": "text"
+          },
+          {
+            "name": "Kod",
+            "kind": "text"
+          }
+        ]
+      },
+      "forms": [
+        {
+          "id": "f1",
+          "layer": "bina",
+          "items": [
+            {
+              "field": "Sorumlu",
+              "redact": false
+            },
+            {
+              "attachments": "photo"
+            }
+          ],
+          "published": true,
+          "withdrawn": false
+        }
+      ],
+      "rows": [
+        {
+          "layer": "bina",
+          "attrs": {
+            "Sorumlu": "ali@k.test",
+            "Kat": "3"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        },
+        {
+          "layer": "yol",
+          "attrs": {
+            "Ad": "D-100"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        }
+      ],
+      "expect": {
+        "through_forms": {
+          "levels": {
+            "bina": {
+              "Kat": "hidden",
+              "Malik": "hidden",
+              "Not": "hidden",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "reader": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "whole": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        }
+      }
+    },
+    {
+      "name": "an attachments item for documents: documents and addresses, no photo",
+      "email": "ali@k.test",
+      "fields": {
+        "bina": [
+          {
+            "name": "Sorumlu",
+            "kind": "text"
+          },
+          {
+            "name": "Malik",
+            "kind": "text"
+          },
+          {
+            "name": "Kat",
+            "kind": "integer"
+          },
+          {
+            "name": "Not",
+            "kind": "text"
+          }
+        ],
+        "yol": [
+          {
+            "name": "Ad",
+            "kind": "text"
+          },
+          {
+            "name": "Kod",
+            "kind": "text"
+          }
+        ]
+      },
+      "forms": [
+        {
+          "id": "f1",
+          "layer": "bina",
+          "items": [
+            {
+              "field": "Sorumlu",
+              "redact": false
+            },
+            {
+              "attachments": "document"
+            }
+          ],
+          "published": true,
+          "withdrawn": false
+        }
+      ],
+      "rows": [
+        {
+          "layer": "bina",
+          "attrs": {
+            "Sorumlu": "ali@k.test",
+            "Kat": "3"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        },
+        {
+          "layer": "yol",
+          "attrs": {
+            "Ad": "D-100"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        }
+      ],
+      "expect": {
+        "through_forms": {
+          "levels": {
+            "bina": {
+              "Kat": "hidden",
+              "Malik": "hidden",
+              "Not": "hidden",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "reader": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "whole": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        }
+      }
+    },
+    {
+      "name": "two live forms, one for photos and one for anything: every attachment",
+      "email": "ali@k.test",
+      "fields": {
+        "bina": [
+          {
+            "name": "Sorumlu",
+            "kind": "text"
+          },
+          {
+            "name": "Malik",
+            "kind": "text"
+          },
+          {
+            "name": "Kat",
+            "kind": "integer"
+          },
+          {
+            "name": "Not",
+            "kind": "text"
+          }
+        ],
+        "yol": [
+          {
+            "name": "Ad",
+            "kind": "text"
+          },
+          {
+            "name": "Kod",
+            "kind": "text"
+          }
+        ]
+      },
+      "forms": [
+        {
+          "id": "f1",
+          "layer": "bina",
+          "items": [
+            {
+              "field": "Sorumlu",
+              "redact": false
+            },
+            {
+              "attachments": "photo"
+            }
+          ],
+          "published": true,
+          "withdrawn": false
+        },
+        {
+          "id": "f2",
+          "layer": "bina",
+          "items": [
+            {
+              "field": "Kat",
+              "redact": false
+            },
+            {
+              "attachments": "any"
+            }
+          ],
+          "published": true,
+          "withdrawn": false
+        }
+      ],
+      "rows": [
+        {
+          "layer": "bina",
+          "attrs": {
+            "Sorumlu": "ali@k.test",
+            "Kat": "3"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        },
+        {
+          "layer": "yol",
+          "attrs": {
+            "Ad": "D-100"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        }
+      ],
+      "expect": {
+        "through_forms": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "hidden",
+              "Not": "hidden",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "reader": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "whole": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        }
+      }
+    },
+    {
+      "name": "a withdrawn form's attachments item counts no more; the live one's does",
+      "email": "ali@k.test",
+      "fields": {
+        "bina": [
+          {
+            "name": "Sorumlu",
+            "kind": "text"
+          },
+          {
+            "name": "Malik",
+            "kind": "text"
+          },
+          {
+            "name": "Kat",
+            "kind": "integer"
+          },
+          {
+            "name": "Not",
+            "kind": "text"
+          }
+        ],
+        "yol": [
+          {
+            "name": "Ad",
+            "kind": "text"
+          },
+          {
+            "name": "Kod",
+            "kind": "text"
+          }
+        ]
+      },
+      "forms": [
+        {
+          "id": "f1",
+          "layer": "bina",
+          "items": [
+            {
+              "attachments": "any"
+            }
+          ],
+          "published": true,
+          "withdrawn": true
+        },
+        {
+          "id": "f2",
+          "layer": "bina",
+          "items": [
+            {
+              "field": "Kat",
+              "redact": false
+            },
+            {
+              "attachments": "photo"
+            }
+          ],
+          "published": true,
+          "withdrawn": false
+        }
+      ],
+      "rows": [
+        {
+          "layer": "bina",
+          "attrs": {
+            "Sorumlu": "ali@k.test",
+            "Kat": "3"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        },
+        {
+          "layer": "yol",
+          "attrs": {
+            "Ad": "D-100"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        }
+      ],
+      "expect": {
+        "through_forms": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "hidden",
+              "Not": "hidden",
+              "Sorumlu": "hidden"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3"
+              },
+              "exportable": {
+                "Kat": "3"
+              },
+              "copy": {
+                "Kat": "3"
+              },
+              "attachments": [
+                "photo"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "reader": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "whole": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        }
+      }
+    },
+    {
+      "name": "a closed layer gives no attachment; a layer no form binds gives every one",
+      "email": "ali@k.test",
+      "fields": {
+        "bina": [
+          {
+            "name": "Sorumlu",
+            "kind": "text"
+          },
+          {
+            "name": "Malik",
+            "kind": "text"
+          },
+          {
+            "name": "Kat",
+            "kind": "integer"
+          },
+          {
+            "name": "Not",
+            "kind": "text"
+          }
+        ],
+        "yol": [
+          {
+            "name": "Ad",
+            "kind": "text"
+          },
+          {
+            "name": "Kod",
+            "kind": "text"
+          }
+        ]
+      },
+      "forms": [
+        {
+          "id": "f1",
+          "layer": "bina",
+          "items": [
+            {
+              "field": "Sorumlu",
+              "redact": false
+            },
+            {
+              "attachments": "any"
+            }
+          ],
+          "published": true,
+          "withdrawn": true
+        }
+      ],
+      "rows": [
+        {
+          "layer": "bina",
+          "attrs": {
+            "Sorumlu": "ali@k.test",
+            "Kat": "3"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        },
+        {
+          "layer": "yol",
+          "attrs": {
+            "Ad": "D-100"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        }
+      ],
+      "expect": {
+        "through_forms": {
+          "levels": {
+            "bina": {
+              "Kat": "hidden",
+              "Malik": "hidden",
+              "Not": "hidden",
+              "Sorumlu": "hidden"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": false,
+              "readable": {},
+              "exportable": {},
+              "copy": {},
+              "attachments": []
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [
+            "bina"
+          ],
+          "narrowsRows": true,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "reader": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "whole": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        }
+      }
+    },
+    {
+      "name": "a later release that drops its attachments item takes them away",
+      "email": "ali@k.test",
+      "fields": {
+        "bina": [
+          {
+            "name": "Sorumlu",
+            "kind": "text"
+          },
+          {
+            "name": "Malik",
+            "kind": "text"
+          },
+          {
+            "name": "Kat",
+            "kind": "integer"
+          },
+          {
+            "name": "Not",
+            "kind": "text"
+          }
+        ],
+        "yol": [
+          {
+            "name": "Ad",
+            "kind": "text"
+          },
+          {
+            "name": "Kod",
+            "kind": "text"
+          }
+        ]
+      },
+      "forms": [
+        {
+          "id": "f1",
+          "layer": "bina",
+          "items": [
+            {
+              "field": "Sorumlu",
+              "redact": false
+            },
+            {
+              "attachments": "any"
+            }
+          ],
+          "published": true,
+          "withdrawn": false,
+          "laterItems": [
+            {
+              "field": "Sorumlu",
+              "redact": false
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "layer": "bina",
+          "attrs": {
+            "Sorumlu": "ali@k.test",
+            "Kat": "3"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        },
+        {
+          "layer": "yol",
+          "attrs": {
+            "Ad": "D-100"
+          },
+          "attachments": [
+            "photo",
+            "document",
+            "link"
+          ]
+        }
+      ],
+      "expect": {
+        "through_forms": {
+          "levels": {
+            "bina": {
+              "Kat": "hidden",
+              "Malik": "hidden",
+              "Not": "hidden",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": []
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "reader": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        },
+        "whole": {
+          "levels": {
+            "bina": {
+              "Kat": "open",
+              "Malik": "open",
+              "Not": "open",
+              "Sorumlu": "open"
+            },
+            "yol": {
+              "Ad": "open",
+              "Kod": "open"
+            }
+          },
+          "rows": [
+            {
+              "sees": true,
+              "readable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "exportable": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "copy": {
+                "Kat": "3",
+                "Sorumlu": "ali@k.test"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            },
+            {
+              "sees": true,
+              "readable": {
+                "Ad": "D-100"
+              },
+              "exportable": {
+                "Ad": "D-100"
+              },
+              "copy": {
+                "Ad": "D-100"
+              },
+              "attachments": [
+                "photo",
+                "document",
+                "link"
+              ]
+            }
+          ],
+          "limited": [],
+          "narrowsRows": false,
+          "hasRedacted": false,
+          "wholeCopyOk": true
+        }
+      }
     }
   ]
 }

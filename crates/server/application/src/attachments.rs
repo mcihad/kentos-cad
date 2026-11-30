@@ -5,6 +5,8 @@
 //!   and kept with its scan's verdict and the media type its bytes were found to be.
 //! - Who reads the project lists them (`project.read`); who may download its files downloads them (`project.download`);
 //!   who changes its objects adds and removes them (`feature.write`), not in an archived or deleted project.
+//! - A Veri girişi reads records through its forms alone: it lists none of the project's attachments; its records'
+//!   own attachments come with the records, as its forms' attachments items accept them (docs/adr/0743 §8).
 //! - Its bytes are written once under a key of its own; the project's removal for good takes them along.
 
 use kentos_contracts::{AttachmentCreate, AttachmentView, ProjectPermission, ScanState};
@@ -85,6 +87,11 @@ fn id_of(access: &ProjectAccess, id: &str) -> AppResult<Uuid> {
 pub async fn list(db: &Db, access: &ProjectAccess) -> AppResult<Vec<AttachmentView>> {
     access.live()?;
     access.require(ProjectPermission::Read)?;
+    if access.through_forms() {
+        return Err(AppError::forbidden(
+            "Veri girişi projenin eklerini görmez; kayıtlarının eklerini formlarının ek öğesiyle okur.",
+        ));
+    }
     let mut tx = db.scoped(access.scope()).await?;
     let rows: Vec<Row> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "{SELECT} order by created_at desc, id desc"

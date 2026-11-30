@@ -16,9 +16,15 @@ fn form(f: &Value) -> ProjectForm {
         list.as_array()
             .expect("items")
             .iter()
-            .map(|i| {
-                json!({ "type": "field", "id": format!("i-{}", i["field"].as_str().unwrap()),
-                        "field": i["field"], "redact": i["redact"] })
+            .enumerate()
+            .map(|(n, i)| match i.get("attachments") {
+                Some(accept) => {
+                    json!({ "type": "attachments", "id": format!("i-ek-{n}"), "accept": accept })
+                }
+                None => {
+                    json!({ "type": "field", "id": format!("i-{}", i["field"].as_str().unwrap()),
+                                "field": i["field"], "redact": i["redact"] })
+                }
             })
             .collect()
     };
@@ -52,6 +58,17 @@ fn form(f: &Value) -> ProjectForm {
 
 fn attrs(v: &Value) -> Attrs {
     serde_json::from_value(v.clone()).expect("attributes")
+}
+
+/// An attachment of a kind the cases name: an embedded photo, a linked document, a web address.
+fn attachment(kind: &str) -> kentos_contracts::Attachment {
+    serde_json::from_value(match kind {
+        "photo" => json!({ "name": "cephe.jpg", "asset": "foto-1" }),
+        "document" => json!({ "name": "tapu.pdf", "file": "belgeler/tapu.pdf" }),
+        "link" => json!({ "name": "kayıt", "url": "https://kayit.k.test/1" }),
+        other => panic!("an attachment kind: {other}"),
+    })
+    .expect("an attachment")
 }
 
 fn level(name: &str) -> Level {
@@ -132,6 +149,25 @@ fn the_resolver_holds_to_the_shared_cases() {
                     attrs(&expected["copy"]),
                     "{at}: copy {r}"
                 );
+                if let Some(kinds) = r.get("attachments") {
+                    let list: Vec<_> = kinds
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|k| attachment(k.as_str().unwrap()))
+                        .collect();
+                    let want: Vec<_> = expected["attachments"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|k| attachment(k.as_str().unwrap()))
+                        .collect();
+                    assert_eq!(
+                        reach.attachments(layer, &list),
+                        want,
+                        "{at}: attachments {r}"
+                    );
+                }
             }
             let limited: Vec<String> = want["limited"]
                 .as_array()

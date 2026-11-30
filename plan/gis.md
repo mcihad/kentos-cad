@@ -660,7 +660,7 @@ birer birer çalıştırın.
 
   **Bağımlılık ve tamamlanma ölçütü:** CBS-04/11/12/15/35/38. İki editörün aynı kaydı, komşu parselleri veya üst/alt kaydı değiştirdiği senaryolar veri ezmeden çözülebilmeli. Dış QGIS edit'i, bağlantı kopması, yinelenen istek ve yetki iptali sınansın. Kullanıcı kendi taslağını dışa alabilsin; eski sürüme dayanan job sonucu yeni kaydın üzerine otomatik yazılmasın.
 
-- [ ] **CBS-38 — Mevcut yetki modelini yeni dataset/satır/alan/job kapsamına uygula — P0/P1**
+- [~] **CBS-38 — Mevcut yetki modelini yeni dataset/satır/alan/job kapsamına uygula — P0/P1**
 
   **Mevcut:** Proje/tenant/RLS ve PR'de form design/publish/use, entry rolü ve alan projection'ı var [K13/P25-C]. Bunları yok sayan ikinci izin sistemi kurulmaz; eksik görev/satır/alan ve dış kaynak kapsamı tamamlanır.
 
@@ -685,6 +685,8 @@ birer birer çalıştırın.
   *Sekizinci dilim (30 Kasım 2026; [ADR 0743](../docs/adr/0743-agent-reads-and-writes-no-hidden-field.md) §6): sunucunun kesilmiş kopyası (projenin `.kcad`'i, dışa aktarma işi, önizleme) gizli değeri yazının ve tablonun sözcüklerinden de keser (`form_guard::cut_all`, kural `kentos_forms::hidden_words`). Dosya projesinin önizlemesi form tasarlamayana revizyonun kesilmiş kopyasından çizilir (bugünkü ve dosyanın kendi formlarıyla), resim kesimin damgasıyla ayrı saklanır ve etiketlenir. Önbellekler: iş önbelleği damgayı ve isteyeni zaten taşıyordu, önizleme bu dilimle; kesilmeden saklanan başka önbellek yok. İki yeni sınama geçici PostGIS'te, yeni kesim kapatılınca kırmızı. Kalan: saklı kopyaların kesilerek verilmesi (kesik tabanın yeniden yüklenmesi veri düşürür; sahibin kararı), kaynak, dataset, medya ve onay yetkileri (sahibin yetki modeli kararı); tarih ve saatli alan.*
 
   *Dokuzuncu dilim (30 Kasım 2026; [ADR 0743](../docs/adr/0743-agent-reads-and-writes-no-hidden-field.md) §7): saklı kopya (dosya revizyonu, kontrol noktası) form tasarlamayana reddedilmez, kesilerek verilir (bugünkü ve kopyanın kendi formları, nesneleri yazamayana künye; `stored_copy`), `x-kentos-cut` ve kendi SHA-256'sıyla. Masaüstü kesik revizyonu salt okunur açar (cihaz kopyasından da), Kaydet nedenini söyler; sunucu kesik tabana dayanan dosya kaydını reddeder. Çoğaltma, geri yükleme, dönüştürme reddedilir. Kalan: kaynak, dataset, medya ve onay yetkileri; tarih ve saatli alan; form tasarlamayan düzenleyicinin işaretli dosya projesine kaydı (birleştirme).*
+
+  *Onuncu dilim (30 Kasım 2026; [ADR 0743](../docs/adr/0743-agent-reads-and-writes-no-hidden-field.md) §8): medya: Veri girişi kaydın eklerini yalnız formlarının ek öğesinin kabul ettiği kadar okur (`Reach::reads_attachment`; her ek, fotoğraf ya da belge ve adres; kapalı katmanda hiç, serbest katmanda hepsi), okuduğu gibi yazdığında okumadığı ekler korunur, projenin ek listesi ona kapalı. Kaynak (veritabanı rolü esas, 42501 `Denied`), veri kümesi ve katman (canlı, kapalı, serbest) zaten çözücüde; onay akışı portal dışında yok, yetkisi de yazılmadı. 26 ortak durum (7 yeni) bağımsız başvurudan; geçici PostGIS'te Veri girişinin ekleri. Kalan: kayıt onayı (akışı gelince), istemciye okunan ek türlerinin söylenmesi, tarih ve saatli alanın itilmesi, form tasarlamayan düzenleyicinin işaretli dosya projesine kaydı (birleştirme).*
 
 - [ ] **CBS-39 — Yerel arka plan işleminin yanına dayanıklı server job ve restore kabulü ekle — P1**
 

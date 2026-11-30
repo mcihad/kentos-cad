@@ -24,7 +24,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use kentos_contracts::{FormItem, LayerField, ProjectForm};
+use kentos_contracts::{
+    Attachment, AttachmentAccept, AttachmentKind, FormItem, LayerField, ProjectForm,
+};
 use kentos_expression::{Unit, Variable};
 
 use crate::record::{Attrs, Object};
@@ -106,6 +108,29 @@ enum Binding {
     Closed,
 }
 
+/// Which of a live layer's records' attachments a Veri girişi reads (docs/adr/0743 §8): what the attachments items of
+/// its live forms' latest releases accept.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct Media {
+    photos: bool,
+    /// Documents and addresses: whatever is not a photo.
+    others: bool,
+}
+
+impl Media {
+    fn accept(&mut self, items: &[(usize, &FormItem)]) {
+        for (_, item) in items {
+            if let FormItem::Attachments { accept, .. } = item {
+                match accept {
+                    AttachmentAccept::Any => (self.photos, self.others) = (true, true),
+                    AttachmentAccept::Photo => self.photos = true,
+                    AttachmentAccept::Document => self.others = true,
+                }
+            }
+        }
+    }
+}
+
 /// The layer field a form item names, when the layer has it.
 fn field_of<'a>(fields: &'a [LayerField], key: &str) -> Option<&'a LayerField> {
     fields.iter().find(|f| f.key() == key)
@@ -182,6 +207,8 @@ pub fn withheld_names<'a>(fields: impl IntoIterator<Item = &'a LayerField>) -> V
 pub struct Reach {
     caller: Caller,
     layers: BTreeMap<String, Binding>,
+    /// What each live layer's forms let a Veri girişi read of a record's attachments.
+    media: BTreeMap<String, Media>,
     redacted: BTreeMap<String, BTreeSet<String>>,
     scopes: Scopes,
 }
@@ -197,6 +224,7 @@ impl Reach {
         caller: Caller,
     ) -> Reach {
         let mut layers: BTreeMap<String, Binding> = BTreeMap::new();
+        let mut media: BTreeMap<String, Media> = BTreeMap::new();
         let mut redacted: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for form in forms {
             let fields = fields_of(&form.layer);
@@ -214,6 +242,10 @@ impl Reach {
             if form.withdrawn {
                 continue;
             }
+            media
+                .entry(form.layer.clone())
+                .or_default()
+                .accept(&release.body.walk());
             let Binding::Live(shown) = entry else {
                 *entry = Binding::Live(BTreeSet::new());
                 if let Binding::Live(shown) = entry {
@@ -226,6 +258,7 @@ impl Reach {
         Reach {
             caller,
             layers,
+            media,
             redacted,
             scopes: Scopes::new(forms, fields_of, variables, unit),
         }
@@ -274,6 +307,35 @@ impl Reach {
     /// Whether a live form writes `layer`'s records (docs/adr/0764 §1): one published and not withdrawn.
     pub fn through_live_form(&self, layer: &str) -> bool {
         matches!(self.layers.get(layer), Some(Binding::Live(_)))
+    }
+
+    /// Whether the caller reads a `layer` record's attachment of `kind` (docs/adr/0743 §8). A Veri girişi reads those
+    /// an attachments item of a live form accepts on a live layer, none on a closed one, every one on a layer no form
+    /// binds; anyone else every one.
+    pub fn reads_attachment(&self, layer: &str, kind: AttachmentKind) -> bool {
+        if !self.caller.through_forms {
+            return true;
+        }
+        match self.layers.get(layer) {
+            None => true,
+            Some(Binding::Closed) => false,
+            Some(Binding::Live(_)) => {
+                let m = self.media.get(layer).copied().unwrap_or_default();
+                if kind == AttachmentKind::Photo {
+                    m.photos
+                } else {
+                    m.others
+                }
+            }
+        }
+    }
+
+    /// A `layer` record's attachments as the caller reads them, in their order.
+    pub fn attachments(&self, layer: &str, list: &[Attachment]) -> Vec<Attachment> {
+        list.iter()
+            .filter(|a| self.reads_attachment(layer, a.kind()))
+            .cloned()
+            .collect()
     }
 
     /// `attrs` as the caller reads them: the hidden ones left out.
@@ -422,10 +484,11 @@ impl Reach {
     /// question except a scope's value for a record.
     pub fn stamp(&self) -> String {
         format!(
-            "through_forms={};designs={};shown={:?};redacted={:?};limited={:?};scoped={:?}",
+            "through_forms={};designs={};shown={:?};media={:?};redacted={:?};limited={:?};scoped={:?}",
             self.caller.through_forms,
             self.caller.designs,
             self.shown_fields(),
+            self.media,
             self.redacted,
             self.limited_layers(),
             self.scopes.scoped_layers(),

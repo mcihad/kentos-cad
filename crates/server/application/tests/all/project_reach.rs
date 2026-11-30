@@ -725,6 +725,119 @@ async fn a_text_or_a_table_holding_a_marked_value_is_cut_in_the_copy_and_the_pic
     w.db.close().await;
 }
 
+/// docs/adr/0743 §8: a Veri girişi reads a record's attachments only as an attachments item of its forms accepts them,
+/// and lists none of the project's own; its write keeps the ones it does not read, as they were.
+#[tokio::test]
+async fn a_veri_girisi_reads_attachments_through_an_attachments_item_and_its_write_keeps_the_rest()
+{
+    let Some(w) = world().await else { return };
+    let db = &w.db;
+    let id = Uuid::parse_str(&w.ids[0]).unwrap();
+    let read = |who: &ProjectAccess| {
+        let who = who.clone();
+        let app = db.app.clone();
+        async move {
+            projects::features_by_id(&app, &who, &[id])
+                .await
+                .unwrap()
+                .remove(0)
+        }
+    };
+    // The editor gives Ali's first record a photo and a document.
+    let mut record = read(&w.editor).await;
+    let both: Vec<kentos_contracts::Attachment> = serde_json::from_value(json!([
+        { "name": "cephe.jpg", "asset": "foto-1" },
+        { "name": "tapu.pdf", "file": "belgeler/tapu.pdf" }
+    ]))
+    .unwrap();
+    record.entity.base_mut().attachments = both.clone();
+    changes::commit(
+        &db.app,
+        &w.editor,
+        envelope(
+            &w.editor_who,
+            w.project,
+            features(vec![FeatureChange::Update {
+                id: record.id.clone(),
+                entity: record.entity.clone(),
+            }]),
+            &[(record.id.as_str(), record.version.as_str())],
+        ),
+    )
+    .await
+    .unwrap();
+    let names = |r: &kentos_contracts::FeatureRecord| -> Vec<String> {
+        r.entity
+            .base()
+            .attachments
+            .iter()
+            .map(|a| a.name.clone())
+            .collect()
+    };
+    // Its form has no attachments item: Ali reads none; the viewer reads both.
+    assert!(names(&read(&w.ali).await).is_empty());
+    assert_eq!(names(&read(&w.looker).await), ["cephe.jpg", "tapu.pdf"]);
+    // A form for photos: the photo alone.
+    set_forms(
+        db,
+        &w.owner,
+        &w.pm,
+        w.project,
+        vec![form_v(
+            "hasar",
+            "cizim",
+            json!([field("Durum"), field("Sorumlu"), marked("Malik")]),
+            Some("Sorumlu = @kullanici_eposta"),
+            false,
+            None,
+            Some(json!([
+                field("Durum"),
+                field("Sorumlu"),
+                marked("Malik"),
+                { "type": "attachments", "id": "fotolar", "accept": "photo" }
+            ])),
+        )],
+    )
+    .await;
+    let his = read(&w.ali).await;
+    assert_eq!(names(&his), ["cephe.jpg"]);
+    // He writes the record as he read it: the document he never read stays, in its place.
+    let mut entity = his.entity.clone();
+    entity
+        .base_mut()
+        .attrs
+        .insert("Durum".into(), "kotu".into());
+    let done = changes::commit(
+        &db.app,
+        &w.ali,
+        envelope(
+            &w.ali_who,
+            w.project,
+            features(vec![FeatureChange::Update {
+                id: his.id.clone(),
+                entity,
+            }]),
+            &[(his.id.as_str(), his.version.as_str())],
+        ),
+    )
+    .await;
+    assert!(done.is_ok(), "{done:?}");
+    let now = read(&w.editor).await;
+    assert_eq!(now.entity.base().attachments, both);
+    assert_eq!(now.entity.base().attrs["Durum"], "kotu");
+    // The project's own attachments are not his to list; the viewer lists them.
+    assert!(matches!(
+        kentos_application::attachments::list(&db.app, &w.ali).await,
+        Err(AppError::Forbidden(_))
+    ));
+    assert!(
+        kentos_application::attachments::list(&db.app, &w.looker)
+            .await
+            .is_ok()
+    );
+    w.db.close().await;
+}
+
 #[tokio::test]
 async fn an_export_is_cut_for_its_asker_and_refused_when_the_reach_changed_while_it_ran() {
     let Some(w) = world().await else { return };
