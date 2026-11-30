@@ -23,14 +23,19 @@ fn patch(scope: &str) -> ProjectPatch {
 }
 
 /// [`patch`] with other names for the three fields.
-fn patch_in([state, who, note]: [&str; 3], scope: &str) -> ProjectPatch {
+fn patch_in(names: [&str; 3], scope: &str) -> ProjectPatch {
+    patch_kinds(names, "text", scope)
+}
+
+/// [`patch_in`] with the third field of `kind` (`integer`: a number field, docs/adr/0649 §4).
+fn patch_kinds([state, who, note]: [&str; 3], kind: &str, scope: &str) -> ProjectPatch {
     let layers: Vec<LayerNode> = serde_json::from_value(json!([{
         "id": "cizim", "name": "Çizim", "type": "layer", "visible": true, "locked": false, "expanded": true,
         "style": { "color": "ink", "lineType": "continuous", "lineWeight": 0.25 }, "children": [],
         "fields": [
             { "name": state, "kind": "text" },
             { "name": who, "kind": "text" },
-            { "name": note, "kind": "text" }
+            { "name": note, "kind": kind }
         ]
     }]))
     .unwrap();
@@ -328,14 +333,19 @@ const NAMES: [&str; 3] = ["Hal", "Sorumlu", "Aciklama"];
 
 /// The form's release history ending with `scopes`' last: each a version after the one before.
 fn patch_of(scopes: &[&str]) -> ProjectPatch {
-    let mut p = patch_in(NAMES, scopes[scopes.len() - 1]);
+    patch_of_kinds(NAMES, "text", scopes)
+}
+
+/// [`patch_of`] over `names`, the third field of `kind`.
+fn patch_of_kinds(names: [&str; 3], kind: &str, scopes: &[&str]) -> ProjectPatch {
+    let mut p = patch_kinds(names, kind, scopes[scopes.len() - 1]);
     let s = p.settings.as_mut().unwrap();
     s.forms[0].releases = scopes
         .iter()
         .enumerate()
         .map(|(i, scope)| kentos_contracts::FormRelease {
             version: i as u32 + 1,
-            ..patch_in(NAMES, scope).settings.unwrap().forms[0].releases[0].clone()
+            ..patch_kinds(names, kind, scope).settings.unwrap().forms[0].releases[0].clone()
         })
         .collect();
     s.forms[0].draft = s.forms[0].releases.last().unwrap().body.clone();
@@ -472,6 +482,205 @@ async fn a_scope_sent_to_the_database_reaches_what_it_reaches_judged() {
         .await
         .unwrap();
     assert_eq!(left, records.len() as i64, "the quoted value was bound");
+}
+
+/// A number field's condition sent to the database (docs/adr/0649 §4) reaches what the scope judged alone reaches:
+/// each scope's records are worked out by hand, and the same scope with an `or` the database cannot check (so the
+/// whole layer is judged) gives the same records, page and count. A plain stored number is compared as a `float8`;
+/// a text the language reads as a number another way (` 4 `, `1e1`), a word or a comma are kept by the SQL and judged.
+/// (Measured first with the judged twin alone: it gave these records, and the sent scope gave the same.)
+#[tokio::test]
+async fn a_number_scope_sent_to_the_database_reaches_what_it_reaches_judged() {
+    // Kat as stored: plain numbers, a comma, spaces, an exponent, empty, none, a word.
+    let kat = [
+        Some("3"),
+        Some("1"),
+        Some("12.5"),
+        Some("3,5"),
+        Some(" 4 "),
+        Some(""),
+        None,
+        Some("1e1"),
+        Some("-0"),
+        Some("abc"),
+    ];
+    // By hand, by the language's rules (docs/adr/0100, 0214): a number field is read as `sayı(Kat)`, its text trimmed
+    // and read by the number grammar (an exponent too); a text that is no number (`3,5`, `abc`), an empty one and
+    // none are no number and hold no comparison.
+    reaches_alike(
+        "integer",
+        &kat,
+        &[
+            ("Kat > 2", &[0, 2, 4, 7]),
+            ("Kat = 3", &[0]),
+            ("Kat <= 1", &[1, 8]),
+            ("Kat arasında 2 ve 5", &[0, 4]),
+            ("Kat içinde (1, 3)", &[0, 1]),
+            ("Hal = 'iyi' ve Kat > 2", &[0, 2, 4]),
+        ],
+    )
+    .await;
+}
+
+/// A date field's condition sent the same way (docs/adr/0649 §4): a stored ISO date (`YYYY-AA-GG`) compared bytewise,
+/// which is the language's Turkish order for such texts; any other text kept by the SQL and judged.
+#[tokio::test]
+async fn a_date_scope_sent_to_the_database_reaches_what_it_reaches_judged() {
+    let tarih = [
+        Some("2024-06-01"),
+        Some("2023-12-31"),
+        Some("2024-01-15"),
+        Some("2024-6-1"),
+        Some(""),
+        None,
+        Some("2024-01-01"),
+        Some("abc"),
+    ];
+    // By hand: the language compares a date field's text in Turkish order (digits in order, before letters) and calls
+    // two texts equal when they are the same; an empty value or none holds no comparison.
+    reaches_alike(
+        "date",
+        &tarih,
+        &[
+            ("Kat > '2024-01-01'", &[0, 2, 3, 7]),
+            ("Kat = '2024-01-01'", &[6]),
+            ("Kat <= '2024-01-15'", &[1, 2, 6]),
+            ("Kat içinde ('2024-06-01', '2023-12-31')", &[0, 1]),
+            ("Hal = 'iyi' ve Kat > '2024-01-01'", &[0, 2]),
+            ("Kat boş", &[4, 5]),
+            ("Kat boş değil", &[0, 1, 2, 3, 6, 7]),
+        ],
+    )
+    .await;
+}
+
+/// A project whose layer has `Hal`, `Sorumlu` and `Kat` of `kind`, records with `values` in `Kat` (`Hal` `iyi` on the
+/// even ones), and each scope of `cases` published in turn: the Veri girişi reads and counts its records, sent and
+/// judged alike.
+async fn reaches_alike(kind: &str, values: &[Option<&str>], cases: &[(&str, &[usize])]) {
+    let Some(db) = TestDb::create().await else {
+        return;
+    };
+    const FIELDS: [&str; 3] = ["Hal", "Sorumlu", "Kat"];
+    admin::create_tenant(&db.owner, "buro", "Büro", 6)
+        .await
+        .unwrap();
+    let pm = common::member(&db, "buro", "yonetici", TenantRole::ProjectManager).await;
+    let editor = person(&db, "duzenleyici", "duzen@belediye.test").await;
+    let ali = person(&db, "ali", "ali@belediye.test").await;
+    let project = new_project(&db, &pm, "Kapsam").await;
+    let owner = open(&db, &pm, project).await;
+    share(&db, &owner, &editor.actor, GrantRole::Editor).await;
+    share(&db, &owner, &ali.actor, GrantRole::Entry).await;
+    let ed = open(&db, &editor, project).await;
+    let ali_p = open(&db, &ali, project).await;
+    let meta: i64 = sqlx::query_scalar("select meta_version from kentos.project where id = $1")
+        .bind(project)
+        .fetch_one(&db.owner)
+        .await
+        .unwrap();
+    let mut meta = meta.to_string();
+    let start = "Sorumlu = @kullanici_eposta";
+    let first = changes::commit(
+        &db.app,
+        &owner,
+        envelope(
+            &pm,
+            project,
+            ProjectChanges {
+                project: Some(patch_of_kinds(FIELDS, kind, &[start])),
+                ..features(Vec::new())
+            },
+            &[("@project", meta.as_str())],
+        ),
+    )
+    .await
+    .unwrap();
+    meta = first.meta_version;
+    let records: Vec<serde_json::Value> = values
+        .iter()
+        .enumerate()
+        .map(|(i, v)| {
+            let mut r = json!({ "Hal": if i % 2 == 0 { "iyi" } else { "kötü" }, "Sorumlu": "ali@belediye.test" });
+            if let Some(v) = v {
+                r["Kat"] = json!(v);
+            }
+            r
+        })
+        .collect();
+    let ids: Vec<String> = records.iter().map(|_| Uuid::new_v4().to_string()).collect();
+    changes::commit(
+        &db.app,
+        &ed,
+        envelope(
+            &editor,
+            project,
+            features(
+                ids.iter()
+                    .zip(&records)
+                    .enumerate()
+                    .map(|(i, (id, r))| FeatureChange::Create {
+                        id: id.clone(),
+                        entity: building(r.clone(), 20.0 * i as f64),
+                    })
+                    .collect(),
+            ),
+            &[],
+        ),
+    )
+    .await
+    .unwrap();
+    let mut history = vec![start.to_owned()];
+    for (scope, reached) in cases {
+        let mut want: Vec<String> = reached.iter().map(|i| ids[*i].clone()).collect();
+        want.sort();
+        // The scope as it is, then with an `or` the database cannot check: the whole layer judged.
+        for written in [
+            (*scope).to_owned(),
+            format!("({scope}) veya uzunluk(Hal) < 0"),
+        ] {
+            if history.last() != Some(&written) {
+                history.push(written.clone());
+                let scopes: Vec<&str> = history.iter().map(String::as_str).collect();
+                let done = changes::commit(
+                    &db.app,
+                    &owner,
+                    envelope(
+                        &pm,
+                        project,
+                        ProjectChanges {
+                            project: Some(patch_of_kinds(FIELDS, kind, &scopes)),
+                            ..features(Vec::new())
+                        },
+                        &[("@project", meta.as_str())],
+                    ),
+                )
+                .await
+                .unwrap_or_else(|e| panic!("{written}: {e:?}"));
+                meta = done.meta_version;
+            }
+            let mut read: Vec<String> = projects::features(&db.app, &ali_p, None, 100)
+                .await
+                .unwrap()
+                .features
+                .into_iter()
+                .map(|f| f.id)
+                .collect();
+            read.sort();
+            let got: Vec<usize> = ids
+                .iter()
+                .enumerate()
+                .filter(|(_, id)| read.contains(id))
+                .map(|(i, _)| i)
+                .collect();
+            assert_eq!(read, want, "{written}: {got:?}");
+            assert_eq!(
+                projects::info(&db.app, &ali_p).await.unwrap().feature_count,
+                reached.len().to_string(),
+                "{written}"
+            );
+        }
+    }
 }
 
 /// A project with an editor and a Veri girişi (Ali), the form's scope published over [`NAMES`].

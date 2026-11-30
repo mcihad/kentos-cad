@@ -87,6 +87,11 @@ fn condition_of(s: &Sent, typed: bool) -> Condition {
             column,
         ),
         Sent::Equals { column, text } => Condition::eq(column, Value::Text(text.clone())),
+        // Not given by the data layers (their dates are `ColumnSort::Other`); as the drivers compare a date.
+        Sent::DateOrder { column, op, date } => match op {
+            BinOp::Eq => Condition::eq(column, Value::Date(date.clone())),
+            _ => Condition::cmp(column, op_of(*op), Value::Date(date.clone())),
+        },
         Sent::Any(parts) => Condition::Or(parts.iter().map(|p| condition_of(p, typed)).collect()),
         // An empty text is empty too, except in a typed number column, which holds none.
         Sent::Empty {

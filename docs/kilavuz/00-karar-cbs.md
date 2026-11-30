@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Veri girişinin kapsamında sayı ve tarih koşulu da veritabanında (30 Kasım 2026, CBS-38;
+  [ADR 0649](../adr/0649-form-scope-in-sql-and-pooled-connections.md) §4).**
+  - Düz sayı metni `float8` olarak, ISO tarih metni bayt bayt karşılaştırılır; başka her dolu metin SQL'de tutulur ve
+    uygulamada yargılanır (kapsayan kural).
+
 - **Ajandan gizli alanın değeri yazıda ve çizelgede de saklı (30 Kasım 2026, CBS-38;
   [ADR 0743](../adr/0743-agent-reads-and-writes-no-hidden-field.md) §5).**
   - Yazının metninde ve tablonun hücrelerinde gizli değer, bütün sözcük olarak geçtiği yerde `‹gizli›` olur: ajanın

@@ -17,8 +17,8 @@
 - **Sonraya kalan:**
   - sayfaların (`GET …/features`) da kapsamla SQL'de süzülmesi (bugün sayfa okunup uygulamada yargılanır; sayfanın boş dönmesi bu
     yüzdendir, ADR 0539);
-  - sayı ve tarih alanlarının (bugün yalnız metin olarak okunan alanlar) koşullarının itilmesi: JSON'daki metnin sayıya çevrilmesi
-    satırın kendi hatasını doğurmamalı;
+  - ~~sayı ve tarih alanlarının (bugün yalnız metin olarak okunan alanlar) koşullarının itilmesi: JSON'daki metnin sayıya çevrilmesi
+    satırın kendi hatasını doğurmamalı;~~ §4'te yapıldı (30 Kasım 2026); tarih ve saatli alan (`dateTime`) gönderilmez;
   - kapsamın alanları için ifade dizini (`(properties->>'Sorumlu')`), kurumun büyüklüğü gösterince;
   - ayrı olay günlüğü, saklı kopyaların kesilebilmesi, kaynak, dataset, medya ve onay yetkileri, AI bağlamı ve önbellekler (ADR 0550).
 
@@ -62,6 +62,42 @@ Tek bağlantılı bir havuzda aynı bağlantı sırayla kurum A'nın onaylanan i
 kapsamsız bir sorguya ve kurum B'nin işlemine verilir. Her işlemin arasında üç ayar boştur; kapsamsız sorgu üyelik görmez; B yalnız
 kendi üyeliğini görür; bağlantının sunucu süreci (`pg_backend_pid`) baştan sona aynıdır. Sunucunun rolünün satır güvenliğini
 atlayamadığı ve sahip rolün üyesi olmadığı zaten sınanıyordu (`the_server_role_cannot_read_hashes_or_administer`).
+
+### §4 Sayı ve tarih alanının koşulu da gönderilir (30 Kasım 2026, CBS-38'in yedinci dilimi)
+
+Sunucu kaydın özniteliklerini JSON metni olarak tutar; dil sayı alanını `sayı(Kat)` ile okur. Metni kırpar, sayının
+dilbilgisiyle okur (`^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$`), doğru yuvarlanan bir çift duyarlıklı sayıya çevirir
+(ADR 0100). Sayı olmayan metin, boş metin ve olmayan değer sayı değildir; hiçbir karşılaştırmayı tutmaz. Tarih alanının
+ISO metnini Türkçe sırayla karşılaştırır (ADR 0412 §3).
+
+- **Sayı alanı.** Sütun, metin düz bir sayı olduğunda metnin `float8`'idir:
+  `(CASE WHEN (properties->>'Kat') ~ '^-?[0-9]{1,15}([.][0-9]{1,15})?$' THEN ((properties->>'Kat'))::float8 END)`.
+  - Böyle bir metni PostgreSQL ve dil aynı sayıya okur (ikisi de doğru yuvarlar). Gönderim modülünün sayı kuralları
+    (sıra, toleranstan geniş eşitlik penceresi, `arasında`, `içinde`) aynen geçerlidir.
+  - `CASE` dalı yalnız düz metinde dönüştürür, satırın kendi hatası doğmaz.
+- **Tarih alanı.** Sütun, metin ISO tarih (`YYYY-AA-GG`) olduğunda metnin kendisidir; ISO bir tarihle sırası ve
+  eşitliği bayt bayt (`COLLATE "C"`) gönderilir. Aynı biçimdeki iki metinde Türkçe sıra bayt sırasıdır: yerler hizalı,
+  rakamlar sırayla, tireler aynı yerde. Eşitlik de baytlarındır. ISO biçiminde olmayan tarih değeri (`'2024-1-1'`)
+  gönderilmez. Tarih ve saatli alanın biçimi değişkendir (saniye, kesir), o gönderilmez.
+- **Kapsayan kural korunur.** Kapsamın okuduğu bir sayı ya da tarih alanında düz olmayan dolu bir metin taşıyan kayıt
+  her zaman tutulur ve yargılanır: `… OR ((properties->>'Kat') IS NOT NULL AND (properties->>'Kat') !~ '…')`. Bu kayıtlar
+  ` 4 `, `1e1`, `3,5`, `abc` gibi metinlerdir; dil kimini sayı okur, kimini okumaz. Gönderilen kısım bu yüzden tam
+  değildir (`exact: false`).
+- **Gönderim modülü** (`kentos_expression::pushdown`, ADR 0581):
+  - Sayı türlü sütunda `sayı(alan)`'ı alanın kendisi gibi okur; yalnız sıra, eşitlik, `içinde` ve `arasında` için,
+    `boş` için değil. Dil sayı olmayan metni boş sayar.
+  - Yeni sütun türü `ColumnSort::Date` ve ağaç öğesi `Sent::DateOrder`. Veri katmanları tarihi bu türle vermez;
+    sürücü koşulundaki karşılığı yine yazıldı.
+- Yalnız PostgreSQL'de. SQLite'ta sütun türlüdür, sunucunun JSON metni değildir.
+
+**Doğrulama.**
+- `cargo test -p kentos-forms --lib scope`: sayı ve tarih alanının SQL'i ve değerleri, ISO olmayan tarihin
+  gönderilmemesi.
+- Geçici PostGIS'te `a_number_scope_sent_…` (6 kapsam, 10 kayıt) ve `a_date_scope_sent_…` (7 kapsam, 8 kayıt).
+  Kayıtlar elle çıkarıldı. Her kapsamın veritabanının denetleyemediği bir eşi de koşar (`(…) veya uzunluk(Hal) < 0`:
+  bütün katman yargılanır); sayfa ve sayı ikisinde aynıdır.
+- Düz olmayanı tutan koşul kapatılınca sayı sınaması kırmızı oluyor: ` 4 ` ve `1e1` kayboluyor.
+- Süre ölçülmedi. Bugüne kadar sayı alanlı kapsam bütün katmanı yargılıyordu: §Ölçümler'in 542 ms'lik yolu.
 
 ## Doğrulama
 

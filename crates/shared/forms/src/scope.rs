@@ -55,7 +55,21 @@ pub struct Scopes {
     layers: BTreeMap<String, Vec<Reach>>,
     /// Each scoped layer's fields the language reads as text: the ones a source may be sent an equality on.
     texts: BTreeMap<String, BTreeSet<String>>,
+    /// Each scoped layer's fields the language reads as numbers (integer, decimal): sent as numbers where the stored
+    /// text is a plain number, the rest kept for the scope to judge ([`PLAIN_NUMBER`]).
+    numbers: BTreeMap<String, BTreeSet<String>>,
+    /// Each scoped layer's date fields: sent as ISO dates where the stored text is one, the rest kept ([`ISO_DATE`]).
+    dates: BTreeMap<String, BTreeSet<String>>,
 }
+
+/// A stored date text the language and a bytewise comparison order alike (`YYYY-AA-GG`, docs/adr/0412 §3).
+pub const ISO_DATE: &str = "^[0-9]{4}-[0-9]{2}-[0-9]{2}$";
+
+/// A stored text PostgreSQL's `float8` and the language read as the same double (correctly rounded, docs/adr/0100):
+/// an optional minus, at most fifteen digits, an optional point and at most fifteen more. Every other text a number
+/// field holds (spaces, a sign, an exponent, a comma, a word) is kept by the SQL and judged: the language reads some
+/// of them as numbers and orders the rest as text.
+pub const PLAIN_NUMBER: &str = "^-?[0-9]{1,15}([.][0-9]{1,15})?$";
 
 /// What a layer's scopes read of a record (docs/adr/0738 §3): what a change's earlier copy must keep for a
 /// Veri girişi's reach of it to be told later.
@@ -91,6 +105,8 @@ impl Scopes {
     ) -> Scopes {
         let mut layers: BTreeMap<String, Vec<Reach>> = BTreeMap::new();
         let mut texts: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        let mut numbers: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        let mut dates: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         for form in forms.iter().filter(|f| !f.withdrawn) {
             let Some(release) = form.releases.last() else {
                 continue;
@@ -110,14 +126,38 @@ impl Scopes {
                     .map(|f| f.name.clone())
                     .collect()
             });
+            dates.entry(form.layer.clone()).or_insert_with(|| {
+                fields_of(&form.layer)
+                    .iter()
+                    .filter(|f| f.kind == LayerFieldKind::Date)
+                    .map(|f| f.name.clone())
+                    .collect()
+            });
+            numbers.entry(form.layer.clone()).or_insert_with(|| {
+                fields_of(&form.layer)
+                    .iter()
+                    .filter(|f| matches!(f.kind, LayerFieldKind::Integer | LayerFieldKind::Decimal))
+                    .map(|f| f.name.clone())
+                    .collect()
+            });
         }
-        Scopes { layers, texts }
+        Scopes {
+            layers,
+            texts,
+            numbers,
+            dates,
+        }
     }
 
     /// The SQL a source can check of `layer`'s scope (docs/adr/0649 §1); none: the layer is not scoped
-    /// (every record is within reach). `column` writes a field's SQL (quoted) and `taken` is how many
+    /// (every record is within reach). `column` writes a field's stored text in SQL (quoted) and `taken` is how many
     /// values the query binds before these. The forms' scopes are joined with `OR`: a record is within
     /// reach when one of them holds; a form whose scope has no part to send makes the whole layer judged.
+    ///
+    /// A number field's condition is sent on PostgreSQL (docs/adr/0649 §4): its column is the stored text as a
+    /// `float8` where the text is a plain number ([`PLAIN_NUMBER`]), and a record whose text in a field the scope
+    /// reads is anything else is kept as well, for the scope to judge. A date field's the same way: its column is the
+    /// stored text where it is an ISO date ([`ISO_DATE`]), compared bytewise.
     pub fn sql_of(
         &self,
         layer: &str,
@@ -130,10 +170,39 @@ impl Scopes {
             return None;
         }
         let texts = self.texts.get(layer);
+        let numbers = self
+            .numbers
+            .get(layer)
+            .filter(|_| dialect == Dialect::Postgres);
+        let dates = self
+            .dates
+            .get(layer)
+            .filter(|_| dialect == Dialect::Postgres);
+        // A field sent where its stored text has a shape, and the pattern of the shape.
+        let shaped = |name: &str| {
+            if numbers.is_some_and(|n| n.contains(name)) {
+                Some(PLAIN_NUMBER)
+            } else if dates.is_some_and(|d| d.contains(name)) {
+                Some(ISO_DATE)
+            } else {
+                None
+            }
+        };
         let columns = |name: &str| {
-            texts
-                .is_some_and(|t| t.contains(name))
-                .then(|| (column(name), ColumnSort::Text))
+            if texts.is_some_and(|t| t.contains(name)) {
+                return Some((column(name), ColumnSort::Text));
+            }
+            let c = column(name);
+            match shaped(name)? {
+                PLAIN_NUMBER => Some((
+                    format!("(CASE WHEN {c} ~ '{PLAIN_NUMBER}' THEN ({c})::float8 END)"),
+                    ColumnSort::Number,
+                )),
+                pattern => Some((
+                    format!("(CASE WHEN {c} ~ '{pattern}' THEN {c} END)"),
+                    ColumnSort::Date,
+                )),
+            }
         };
         let mut parts = Vec::new();
         let mut params = Vec::new();
@@ -144,9 +213,24 @@ impl Scopes {
             if p.sql.is_empty() {
                 return Some(ScopeSql::Judge);
             }
-            parts.push(p.sql);
+            // The records whose number or date fields the scope reads hold another text: kept, for the scope to judge.
+            let unplain: Vec<String> = e
+                .fields
+                .iter()
+                .filter_map(|f| {
+                    let pattern = shaped(f)?;
+                    let c = column(f);
+                    Some(format!("({c} IS NOT NULL AND {c} !~ '{pattern}')"))
+                })
+                .collect();
+            if unplain.is_empty() {
+                parts.push(p.sql);
+                exact &= p.exact;
+            } else {
+                parts.push(format!("({} OR {})", p.sql, unplain.join(" OR ")));
+                exact = false;
+            }
             params.extend(p.params);
-            exact &= p.exact;
         }
         Some(match parts.len() {
             0 => ScopeSql::Nothing,
@@ -247,7 +331,8 @@ mod tests {
 
     fn fields() -> Vec<LayerField> {
         serde_json::from_value(serde_json::json!([
-            { "name": "Sorumlu", "kind": "text" }, { "name": "Kat", "kind": "integer" }
+            { "name": "Sorumlu", "kind": "text" }, { "name": "Kat", "kind": "integer" },
+            { "name": "Tarih", "kind": "date" }
         ]))
         .unwrap()
     }
@@ -458,17 +543,34 @@ mod tests {
             "((properties->>'Sorumlu') = $4 OR ((properties->>'Sorumlu') = $5 OR (properties->>'Sorumlu') = $6))"
         );
         assert_eq!(p.params.len(), 3);
-        // A number field is read as a number: its stored text is not compared in SQL.
+        // A number field is read as a number (docs/adr/0649 §4): its plain stored text compared as a float8, any other
+        // text it holds kept for the scope to judge.
         let number = scopes(&[form("bina", Some("Kat > 3"), false)], "x@k.test");
+        let Some(ScopeSql::Where(p)) = number.sql_of("bina", &pg, Dialect::Postgres, 0) else {
+            panic!()
+        };
+        let plain = format!(
+            "(CASE WHEN (properties->>'Kat') ~ '{PLAIN_NUMBER}' THEN ((properties->>'Kat'))::float8 END)"
+        );
+        let unplain = format!(
+            "((properties->>'Kat') IS NOT NULL AND (properties->>'Kat') !~ '{PLAIN_NUMBER}')"
+        );
+        assert_eq!(p.sql, format!("({plain} > $1::float8 OR {unplain})"));
         assert_eq!(
-            number.sql_of("bina", &pg, Dialect::Postgres, 0),
+            p.params,
+            vec![kentos_expression::pushdown::Param::Number(3.0)]
+        );
+        assert!(!p.exact);
+        // Not on SQLite: a GeoPackage's column is typed, not a stored text.
+        assert_eq!(
+            number.sql_of("bina", &pg, Dialect::Sqlite, 0),
             Some(ScopeSql::Judge)
         );
         // One form with nothing to send makes the layer judged, whatever the other sends.
         let mixed = scopes(
             &[
                 form("bina", Some("Sorumlu = 'a@k.test'"), false),
-                form("bina", Some("Kat > 3"), false),
+                form("bina", Some("uzunluk(Sorumlu) > 3"), false),
             ],
             "x@k.test",
         );
@@ -488,8 +590,58 @@ mod tests {
         let Some(ScopeSql::Where(p)) = and.sql_of("bina", &pg, Dialect::Postgres, 0) else {
             panic!()
         };
+        assert_eq!(
+            p.sql,
+            format!("(((properties->>'Sorumlu') = $1 AND {plain} > $2::float8) OR {unplain})")
+        );
+        assert!(!p.exact);
+        let text_and = scopes(
+            &[form(
+                "bina",
+                Some("Sorumlu = 'a@k.test' and uzunluk(Sorumlu) > 3"),
+                false,
+            )],
+            "x@k.test",
+        );
+        let Some(ScopeSql::Where(p)) = text_and.sql_of("bina", &pg, Dialect::Postgres, 0) else {
+            panic!()
+        };
         assert_eq!(p.sql, "(properties->>'Sorumlu') = $1");
         assert!(!p.exact);
+    }
+
+    /// docs/adr/0649 §4: a date field's order and equality with an ISO date are sent bytewise on its ISO texts, its
+    /// other texts kept; a date that is not ISO-shaped is not sent.
+    #[test]
+    fn a_date_scope_is_sent_on_its_iso_texts() {
+        let s = scopes(
+            &[form("bina", Some("Tarih >= '2024-01-01'"), false)],
+            "x@k.test",
+        );
+        let Some(ScopeSql::Where(p)) = s.sql_of("bina", &pg, Dialect::Postgres, 0) else {
+            panic!("{:?}", s.sql_of("bina", &pg, Dialect::Postgres, 0));
+        };
+        let c = "(properties->>'Tarih')";
+        assert_eq!(
+            p.sql,
+            format!(
+                "((CASE WHEN {c} ~ '{ISO_DATE}' THEN {c} END) COLLATE \"C\" >= $1 OR ({c} IS NOT NULL AND {c} !~ '{ISO_DATE}'))"
+            )
+        );
+        assert_eq!(
+            p.params,
+            vec![kentos_expression::pushdown::Param::Text(
+                "2024-01-01".into()
+            )]
+        );
+        let loose = scopes(
+            &[form("bina", Some("Tarih >= '2024-1-1'"), false)],
+            "x@k.test",
+        );
+        assert_eq!(
+            loose.sql_of("bina", &pg, Dialect::Postgres, 0),
+            Some(ScopeSql::Judge)
+        );
     }
 
     #[test]

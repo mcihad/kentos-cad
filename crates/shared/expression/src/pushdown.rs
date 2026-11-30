@@ -11,6 +11,7 @@
 //! - equality between a text column and a text that does not read as a number;
 //! - `içinde` of such equalities, `arasında` of two numbers on a number column;
 //! - `boş` and `boş değil` on a number or text column;
+//! - an order or an equality between an ISO date column (a text the language orders as its bytes) and an ISO date;
 //! - `ve` of what can be sent (a part that cannot is left out), `veya` when
 //!   both sides can be.
 //!
@@ -40,6 +41,10 @@ pub enum ColumnSort {
     Number,
     /// Text.
     Text,
+    /// An ISO date's text (`YYYY-AA-GG`) or none. The language orders two such texts in Turkish order, which is their
+    /// bytes' order (the same places, the digits in order, the hyphens where they are), and calls them equal when
+    /// their bytes are: an order or an equality with an ISO date is sent, compared bytewise.
+    Date,
     /// Anything else (dates, true/false, bytes): nothing on it is sent.
     Other,
 }
@@ -134,6 +139,12 @@ pub enum Sent {
         column: String,
         text: String,
     },
+    /// An ISO date column against an ISO date (`op`: `<`, `<=`, `>`, `>=` or `=`), compared bytewise.
+    DateOrder {
+        column: String,
+        op: BinOp,
+        date: String,
+    },
     /// `içinde`: any of its parts (each an equality: a window or `Equals`).
     Any(Vec<Sent>),
     /// `boş` (`negated`: `boş değil`) on a number or text column: an empty text is empty too.
@@ -152,7 +163,7 @@ impl Sent {
             Sent::And(a, b) | Sent::Or(a, b) => a.bounds_numbers() || b.bounds_numbers(),
             Sent::Any(parts) => parts.iter().any(Sent::bounds_numbers),
             Sent::Order { .. } | Sent::Between { .. } => true,
-            Sent::Equals { .. } | Sent::Empty { .. } => false,
+            Sent::Equals { .. } | Sent::Empty { .. } | Sent::DateOrder { .. } => false,
         }
     }
 }
@@ -209,6 +220,15 @@ fn text_of(v: &Value) -> Option<String> {
     Some(t.to_string())
 }
 
+/// A literal as an ISO date to send (`YYYY-AA-GG`, ASCII digits).
+fn iso_date_of(v: &Value) -> Option<String> {
+    let Value::Text(t) = v else { return None };
+    let b = t.as_bytes();
+    let digits = |r: std::ops::Range<usize>| b[r].iter().all(u8::is_ascii_digit);
+    (b.len() == 10 && b[4] == b'-' && b[7] == b'-' && digits(0..4) && digits(5..7) && digits(8..10))
+        .then(|| t.to_string())
+}
+
 /// A literal node's value (a minus before a number folded in).
 fn literal(n: &Node) -> Option<Value<'static>> {
     match n {
@@ -234,6 +254,22 @@ impl Builder<'_, '_> {
         (self.columns)(name)
     }
 
+    /// The column an order or an equality reads: a field, or a number field as the language reads it (`sayı(alan)`,
+    /// its stored text read as a number) on a number column. Every number the column holds is that number, and what
+    /// is no number (no row, NaN, an infinity) is none to the language, so its every comparison is false there: the
+    /// SQL keeps at least what the language keeps. Not for `boş`: the language counts a text that is no number as
+    /// empty.
+    fn compared(&self, n: &Node) -> Option<(String, ColumnSort)> {
+        if let Node::Call(crate::library::Func::Number, args) = n
+            && let [inner] = args.as_slice()
+        {
+            return self
+                .column(inner)
+                .filter(|(_, sort)| *sort == ColumnSort::Number);
+        }
+        self.column(n)
+    }
+
     fn node(&self, n: &Node) -> Option<(Sent, bool)> {
         match n {
             Node::Bin(BinOp::And, a, b) => match (self.node(a), self.node(b)) {
@@ -251,9 +287,9 @@ impl Builder<'_, '_> {
             }
             Node::Bin(op @ (BinOp::Lt | BinOp::Le | BinOp::Gt | BinOp::Ge | BinOp::Eq), a, b) => {
                 // The field on the left: `100 < alan` is `alan > 100`.
-                let (col, lit, op) = match (self.column(a), literal(b)) {
+                let (col, lit, op) = match (self.compared(a), literal(b)) {
                     (Some(c), Some(l)) => (c, l, *op),
-                    _ => match (literal(a), self.column(b)) {
+                    _ => match (literal(a), self.compared(b)) {
                         (Some(l), Some(c)) => (c, l, flip(*op)),
                         _ => return None,
                     },
@@ -261,7 +297,7 @@ impl Builder<'_, '_> {
                 compare(col, &lit, op)
             }
             Node::In(x, items, false) => {
-                let col = self.column(x)?;
+                let col = self.compared(x)?;
                 let lits: Vec<Value<'static>> = items.iter().map(literal).collect::<Option<_>>()?;
                 let mut parts = Vec::with_capacity(lits.len());
                 let mut exact = true;
@@ -273,7 +309,7 @@ impl Builder<'_, '_> {
                 (!parts.is_empty()).then_some((Sent::Any(parts), exact))
             }
             Node::Between(x, low, high, false) => {
-                let (column, sort) = self.column(x)?;
+                let (column, sort) = self.compared(x)?;
                 if sort != ColumnSort::Number {
                     return None;
                 }
@@ -330,6 +366,14 @@ fn compare((column, sort): (String, ColumnSort), lit: &Value, op: BinOp) -> Opti
             },
             true,
         )),
+        ColumnSort::Date => Some((
+            Sent::DateOrder {
+                column,
+                op,
+                date: iso_date_of(lit)?,
+            },
+            true,
+        )),
         _ => None,
     }
 }
@@ -383,6 +427,21 @@ impl Writer {
             Sent::Equals { column, text } => {
                 let p = self.param(Param::Text(text.clone()));
                 format!("{column} = {p}")
+            }
+            Sent::DateOrder { column, op, date } => {
+                let p = self.param(Param::Text(date.clone()));
+                let sym = match op {
+                    BinOp::Lt => "<",
+                    BinOp::Le => "<=",
+                    BinOp::Gt => ">",
+                    BinOp::Ge => ">=",
+                    _ => "=",
+                };
+                // Bytewise: SQLite's own order, PostgreSQL's in the C collation.
+                match self.dialect {
+                    Dialect::Sqlite => format!("{column} {sym} {p}"),
+                    Dialect::Postgres => format!("{column} COLLATE \"C\" {sym} {p}"),
+                }
             }
             Sent::Any(parts) => {
                 let parts: Vec<String> = parts.iter().map(|p| self.sql(p)).collect();
