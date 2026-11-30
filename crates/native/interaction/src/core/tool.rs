@@ -967,6 +967,8 @@ pub struct Memory {
     pub block_y_scale: Option<f64>,
     pub block_rotation: f64,
     pub block_mirror: bool,
+    /// Blok ekle's Boyut (docs/adr/9375): the block's size read as paper millimetres at the drawing scale.
+    pub block_paper: bool,
     /// Blok ekle's Duvara hizala (docs/adr/0702): near a wall's face the block stands on it, its x along it.
     pub block_to_wall: bool,
     /// Topolojik temizlik's tolerance, metres, and its four works
@@ -1311,6 +1313,7 @@ impl Default for Memory {
             block_y_scale: None,
             block_rotation: 0.0,
             block_mirror: false,
+            block_paper: false,
             block_to_wall: false,
             topology_tolerance: crate::topology::FIRST_TOLERANCE,
             topology_works: crate::topology::FIRST_WORKS,

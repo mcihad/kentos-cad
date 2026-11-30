@@ -206,3 +206,33 @@ fn a_length_beyond_its_rule_is_said_in_the_pane() {
     };
     assert_eq!(placed.parameters.get("En"), Some(&ParamValue::Number(1.0)));
 }
+
+/// Usage review G30-39 (docs/adr/9375): Boyut kâğıtta reads the block's size as paper millimetres at the drawing scale
+/// (1:50 here: Ölçek times 50 goes into the insert), gerçek boy leaves it; a fixture's front clearance is not said
+/// outside an architecture project.
+#[test]
+fn boyut_kagitta_scales_the_block_by_the_drawing_scale() {
+    let mut b = bench("m");
+    assert!(b.session.prompt().text().contains("Boyut (Z): gerçek boy"));
+    assert!(b.type_text("Z"));
+    assert!(
+        b.session
+            .prompt()
+            .text()
+            .contains("Boyut (Z): kâğıtta (1:50)")
+    );
+    b.click(0.0, 0.0);
+    let kentos_commands::Entity::Insert(i) = b.newest() else {
+        panic!("an insert");
+    };
+    assert_eq!(i.scale, 50.0);
+    // The project here is no architecture project: no clearance line.
+    b.move_to(10.0, 10.0);
+    assert!(
+        tag(&b)
+            .iter()
+            .all(|l| !l.contains("engel") && !l.contains("Ön boşluk")),
+        "{:?}",
+        tag(&b)
+    );
+}

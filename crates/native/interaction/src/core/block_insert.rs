@@ -95,6 +95,10 @@ pub struct BlockInsert {
     ask: Option<Ask>,
     /// What the session remembered, and the block's name, as of the last call.
     seen: Option<(Memory, String)>,
+    /// The drawing's plot scale (1:N) as last seen: Boyut kâğıtta's factor (docs/adr/9375).
+    plot: f64,
+    /// An architecture project: a fixture's front clearance is said only there (docs/adr/9375).
+    arch: bool,
     /// The ghost at the cursor, as of the last pointer move.
     ghost: Vec<Stroke>,
     marks: Vec<Vec2>,
@@ -383,6 +387,8 @@ impl BlockInsert {
             .and_then(|id| cx.doc.block(id))
             .map_or_else(String::new, |b| b.name.clone());
         self.seen = Some((*cx.memory, name));
+        self.plot = cx.doc.settings().plot_scale;
+        self.arch = cx.doc.settings().cad_work == Some(kentos_commands::CadWork::Architecture);
         let revision = cx.doc.revision();
         if self.walls.is_none_or(|(r, _)| r != revision) {
             let any = cx.doc.entities().any(|e| matches!(e, Entity::Wall(_)));
@@ -404,13 +410,28 @@ impl BlockInsert {
         }
     }
 
+    /// The factors the block goes in with: Ölçek and Y ölçeği, times the plot scale when Boyut is kâğıtta (the block's
+    /// millimetres on paper, docs/adr/9375).
+    fn factors(m: &Memory, plot: f64) -> (f64, f64) {
+        let k = if m.block_paper && plot > 0.0 {
+            plot
+        } else {
+            1.0
+        };
+        (
+            m.block_scale * k,
+            m.block_y_scale.unwrap_or(m.block_scale) * k,
+        )
+    }
+
     /// The footprint the block places with the tool's factors, metres: its box's width and depth.
     fn footprint(&self) -> Option<(f64, f64)> {
         let (m, _) = self.seen.as_ref()?;
         let b = self.chosen.bbox?;
         let unit = self.chosen.unit_factor;
-        let x = (m.block_scale * unit).abs();
-        let y = (m.block_y_scale.unwrap_or(m.block_scale) * unit).abs();
+        let (sx, sy) = Self::factors(m, self.plot);
+        let x = (sx * unit).abs();
+        let y = (sy * unit).abs();
         Some(((b[2] - b[0]) * x, (b[3] - b[1]) * y))
     }
 
@@ -427,10 +448,11 @@ impl BlockInsert {
         };
         let m = &*cx.memory;
         let unit = self.chosen.unit_factor;
+        let (sx, sy) = Self::factors(m, cx.doc.settings().plot_scale);
         let shift = kentos_geometry_core::block::placement_xy(
             Vec2::new(0.0, 0.0),
-            m.block_scale * unit,
-            m.block_y_scale.unwrap_or(m.block_scale) * unit,
+            sx * unit,
+            sy * unit,
             turn_of(turn),
             m.block_mirror,
         );
@@ -528,6 +550,7 @@ impl BlockInsert {
             "Y" => self.ask = Some(Ask::YScale),
             "D" => self.ask = Some(Ask::Rotation),
             "A" => cx.memory.block_mirror = !cx.memory.block_mirror,
+            "Z" => cx.memory.block_paper = !cx.memory.block_paper,
             "H" => cx.memory.block_to_wall = !cx.memory.block_to_wall,
             "V" => return self.next_variant(),
             _ => return false,
@@ -574,8 +597,11 @@ impl BlockInsert {
             block: Some(block),
             name: None,
             at: wire(p),
-            scale: Some(m.block_scale),
-            y_scale: m.block_y_scale,
+            // Boyut kâğıtta: the factors times the plot scale, written as they are (docs/adr/9375).
+            scale: Some(Self::factors(m, cx.doc.settings().plot_scale).0),
+            y_scale: m
+                .block_y_scale
+                .map(|_| Self::factors(m, cx.doc.settings().plot_scale).1),
             rotation: Some(turn_of(turn)),
             mirror: m.block_mirror.then_some(true),
             layer_id: cx.doc.layers().active().to_owned(),
@@ -668,8 +694,9 @@ impl BlockInsert {
             .doc
             .block(block)
             .map_or(1.0, |b| blocks_insert::unit_factor(cx.doc, b));
-        let x = m.block_scale * unit;
-        let y = m.block_y_scale.unwrap_or(m.block_scale) * unit;
+        let (sx, sy) = Self::factors(&m, cx.doc.settings().plot_scale);
+        let x = sx * unit;
+        let y = sy * unit;
         let params = self
             .chosen
             .resolved
@@ -752,7 +779,8 @@ impl BlockInsert {
             more.push("aynalı".to_owned());
         }
         lines.push(more.join(" · "));
-        if self.chosen.fixture {
+        // The front clearance is a room's check: an architecture project's alone (G30-39).
+        if self.chosen.fixture && self.arch {
             lines.push(match self.clearance {
                 Some((_, _, length, what)) => format!("Ön boşluk {} · {what}", f.length(length)),
                 None => format!("Önde {} içinde engel yok", f.length(CLEARANCE_LIMIT)),
@@ -831,6 +859,16 @@ impl Tool for BlockInsert {
                 "Aynala",
                 "A",
                 if m.block_mirror { "açık" } else { "kapalı" },
+            )
+            // Boyut (docs/adr/9375): the block's own size, or its millimetres on paper at the drawing scale.
+            .option_with(
+                "Boyut",
+                "Z",
+                if m.block_paper {
+                    format!("kâğıtta (1:{})", fixed(self.plot, 0))
+                } else {
+                    "gerçek boy".to_owned()
+                },
             )
             .option("Yerleştirmeden bitir", "Enter")
     }
