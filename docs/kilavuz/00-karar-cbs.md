@@ -2,6 +2,14 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **İşlem sonucunun GeoPackage hedefi: çakışma dosyada mı tabloda mı (30 Kasım 2026, G30-01/02;
+  [ADR 9358](../adr/9358-processing-sink-clash-at-file-or-table-and-the-written-line.md)).**
+  - Yoldaki dosya ve tabloları Çalıştır'dan önce okunur; not çakışmayı dosyada ya da tabloda söyler, çıkışı düğmeyle
+    sunar (Bu dosyaya tablo ekle, Başka dosya seç…, “X” tablosunu değiştir). Kipler Yeni dosya, Dosyaya tablo ekle,
+    Tabloyu değiştir. Ret üzerine yazmaya yönlendirmez.
+  - Yazan çalıştırmadan sonra alt çubukta “Katman olarak ekle: <tablo>”, form başa döner; kart dosyanın öbür
+    tablolarını söyler.
+
 - **Fotoğraf düzenleyici ve formda galeri (30 Kasım 2026; [ADR 0887](../adr/0887-photo-editor-and-form-gallery.md)).**
   - Ayrı crate `kentos-image-edit`: dik okuma (EXIF yönü), döndürme, aynalama, kırpma, parlaklık ve kontrast. Kendi
     JPEG kodlayıcısı, EXIF korunur. Komut `cad.photos.edit`: düzenlenen hâl kitaplığa girer, ek onu gösterir; asıl

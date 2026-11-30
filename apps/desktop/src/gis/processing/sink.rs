@@ -9,6 +9,11 @@
 //! table's name there. A refusal is said in the window's words (the switch to turn on, the choice to make), the file
 //! told from the table by the provider's code. A written result offers Katman olarak ekle (its tables as data layers)
 //! and, for a file, Dosya konumunu aç. Every run here, written or refused, goes into İşlem geçmişi with its target.
+//!
+//! Before Çalıştır the form says what is at the file's path (docs/adr/9358): a file that is there and its tables are
+//! read, so a clash is told at the file (Yeni dosya over a file there) or at a table (a table of the same name), with
+//! the way out as buttons (Bu dosyaya tablo ekle, Başka dosya seç…, “X” tablosunu değiştir). After a run that wrote,
+//! the form goes back to its head where its card is, and the line beside the buttons offers Katman olarak ekle too.
 
 use crate::gis;
 use std::collections::BTreeSet;
@@ -71,6 +76,62 @@ pub(crate) struct LocalSink {
     pub asked: Option<Asked>,
     /// What the last run wrote: its card's actions.
     pub written: Option<Written>,
+    /// What is at the GeoPackage's path now (docs/adr/9358).
+    pub at: AtPath,
+}
+
+/// What is at the GeoPackage's path (docs/adr/9358): read when the path, the place, the mode or the file changes, so
+/// the form says before Çalıştır whether the run would clash with the file or with one of its tables.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) enum AtPath {
+    #[default]
+    Nothing,
+    /// A GeoPackage with these tables, as `gpkg_contents` names them.
+    File(Vec<String>),
+    /// A file there that is not read as a GeoPackage: why.
+    Unreadable(String),
+}
+
+/// What is at `path` now: nothing, a GeoPackage and its tables, or a file not read as one.
+fn look(path: &str) -> AtPath {
+    let path = path.trim();
+    let p = std::path::Path::new(path);
+    if path.is_empty() || !p.is_file() {
+        return AtPath::Nothing;
+    }
+    match kentos_geopackage::GeoPackage::open(p, false).and_then(|g| g.layers()) {
+        Ok(layers) => AtPath::File(layers.into_iter().map(|l| l.name).collect()),
+        Err(e) => AtPath::Unreadable(e.0),
+    }
+}
+
+/// The names of `names` the file's tables already have, by SQLite's rule (one name whatever its ASCII case).
+fn clashing<'a>(at: &AtPath, names: &'a [String]) -> Vec<&'a str> {
+    let AtPath::File(tables) = at else {
+        return Vec::new();
+    };
+    names
+        .iter()
+        .filter(|n| tables.iter().any(|t| t.eq_ignore_ascii_case(n.trim())))
+        .map(String::as_str)
+        .collect()
+}
+
+/// Names in quotes, joined: “A”, “B”.
+fn quoted<S: AsRef<str>>(names: &[S]) -> String {
+    names
+        .iter()
+        .map(|n| format!("“{}”", n.as_ref()))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// A path's file name.
+fn file_name(path: &str) -> String {
+    let path = path.trim();
+    std::path::Path::new(path)
+        .file_name()
+        .map_or_else(|| path.to_owned(), |n| n.to_string_lossy().into_owned())
 }
 
 /// Where a run wrote: the window's Sonucun yeri as it was, for Yeniden aç (docs/adr/9354).
@@ -105,6 +166,16 @@ impl LocalSink {
         self.overwrite = t.overwrite;
         self.address = t.address.clone();
         self.schema = t.schema.clone();
+        self.look();
+    }
+
+    /// What is at the GeoPackage's path read again (docs/adr/9358).
+    pub(crate) fn look(&mut self) {
+        self.at = if self.place == Place::File {
+            look(&self.path)
+        } else {
+            AtPath::Nothing
+        };
     }
 }
 
@@ -131,6 +202,18 @@ pub(crate) struct Written {
     pub tables: Vec<(String, u64)>,
     /// Katman olarak ekle was asked.
     pub added: bool,
+    /// The file's other tables, which the run did not touch (docs/adr/9358).
+    pub others: Vec<String>,
+}
+
+impl Written {
+    /// Katman olarak ekle naming what it adds (docs/adr/9358): the table, or how many.
+    pub(crate) fn add_label(&self) -> String {
+        match self.tables.as_slice() {
+            [(t, _)] => format!("Katman olarak ekle: {t}"),
+            many => format!("Katman olarak ekle: {} tablo", many.len()),
+        }
+    }
 }
 
 /// A run to a file or a database that wrote its result: what the line says, where, and what flowed through it.
@@ -156,6 +239,7 @@ impl Default for LocalSink {
             stop: None,
             asked: None,
             written: None,
+            at: AtPath::Nothing,
         }
     }
 }
@@ -182,9 +266,17 @@ fn ev(e: SinkEvent) -> Message {
     Message::Gis(gis::Event::Processing(Event::Sink(e)))
 }
 
+/// The modes to a database: its tables new, added or replaced.
 const MODES: [(SinkMode, &str); 3] = [
     (SinkMode::New, "Yeni"),
     (SinkMode::AddTables, "Tablo ekle"),
+    (SinkMode::ReplaceTables, "Tabloyu değiştir"),
+];
+
+/// The modes to a GeoPackage (docs/adr/9358): Yeni is a new file, said so.
+const FILE_MODES: [(SinkMode, &str); 3] = [
+    (SinkMode::New, "Yeni dosya"),
+    (SinkMode::AddTables, "Dosyaya tablo ekle"),
     (SinkMode::ReplaceTables, "Tabloyu değiştir"),
 ];
 
@@ -284,9 +376,10 @@ impl LocalSink {
     }
 }
 
-/// Sonucun yeri in the window's form: the drawing, a GeoPackage (its path, its tables' mode) or a database (its
-/// address, the schema).
-pub(crate) fn place_view(window: &ToolDialog) -> Element<'_, Message> {
+/// Sonucun yeri in the window's form: the drawing, a GeoPackage (its path, its tables' mode, what is there) or a
+/// database (its address, the schema). `tables`: the names the run writes (the output's Tablo adı), none in Toplu
+/// çalıştır where each row names its own.
+pub(crate) fn place_view<'a>(window: &'a ToolDialog, tables: &[String]) -> Element<'a, Message> {
     let s = &window.sink;
     let places = RadioGroup::new(s.place, |p| ev(SinkEvent::Place(p)))
         .option(Place::Drawing, "Çizime", "yeni katman, tek geri alma adımı")
@@ -304,9 +397,14 @@ pub(crate) fn place_view(window: &ToolDialog) -> Element<'_, Message> {
             .width(Fill)
     };
     let modes = || {
-        let at = MODES.iter().position(|(m, _)| *m == s.mode);
-        Select::new(MODES.iter().map(|(_, l)| Choice::new(*l)), at, |i| {
-            ev(SinkEvent::Mode(MODES.get(i).map_or(SinkMode::New, |m| m.0)))
+        let list = if s.place == Place::File {
+            &FILE_MODES
+        } else {
+            &MODES
+        };
+        let at = list.iter().position(|(m, _)| *m == s.mode);
+        Select::new(list.iter().map(|(_, l)| Choice::new(*l)), at, |i| {
+            ev(SinkEvent::Mode(list.get(i).map_or(SinkMode::New, |m| m.0)))
         })
         .prefix("Tablolar")
     };
@@ -339,6 +437,9 @@ pub(crate) fn place_view(window: &ToolDialog) -> Element<'_, Message> {
                 );
             }
             out = out.push(line);
+            if let Some(note) = file_note(s, tables) {
+                out = out.push(note);
+            }
         }
         Place::Database => {
             out = out.push(field(
@@ -364,6 +465,244 @@ pub(crate) fn place_view(window: &ToolDialog) -> Element<'_, Message> {
         }
     }
     out.into()
+}
+
+/// What the run would do to the file at the path, said before Çalıştır (docs/adr/9358): a clash at the file or at a
+/// table with the buttons out of it, or what is added beside what.
+fn file_note<'a>(s: &LocalSink, tables: &[String]) -> Option<Element<'a, Message>> {
+    use kentos_ui::icon::icon;
+    let (glyph, tone, text, actions) = note_words(s, tables)?;
+    let mut buttons = row![].spacing(6).align_y(Center);
+    for (text, e) in actions {
+        buttons = buttons.push(
+            button(label::caption(text))
+                .padding(kentos_ui::theme::metrics::action_small())
+                .style(style::button::secondary)
+                .on_press(ev(e)),
+        );
+    }
+    Some(
+        container(
+            column![
+                row![
+                    icon(glyph).size(14.0).tone(tone),
+                    label::caption(text).width(Fill)
+                ]
+                .spacing(6)
+                .align_y(iced::Alignment::Start),
+                buttons
+            ]
+            .spacing(8),
+        )
+        .padding(10)
+        .width(Fill)
+        .style(style::container::tile)
+        .into(),
+    )
+}
+
+/// The note's mark, tone, words and buttons (docs/adr/9358); none when there is nothing to say (a new file to a free
+/// path).
+pub(crate) fn note_words(
+    s: &LocalSink,
+    tables: &[String],
+) -> Option<(
+    kentos_ui::icon::Icon,
+    kentos_ui::icon::Tone,
+    String,
+    Vec<(String, SinkEvent)>,
+)> {
+    use kentos_ui::icon::{Icon, Tone};
+    let name = file_name(&s.path);
+    let taken = clashing(&s.at, tables);
+    let other_file = ("Başka dosya seç…".to_owned(), SinkEvent::ChoosePath);
+    let (glyph, tone, text, actions): (Icon, Tone, String, Vec<(String, SinkEvent)>) = match (
+        &s.at, s.mode,
+    ) {
+        (AtPath::Nothing, SinkMode::New) => return None,
+        (AtPath::Nothing, _) if s.path.trim().is_empty() => return None,
+        (AtPath::Nothing, _) => (
+            Icon::Warning,
+            Tone::Warning,
+            format!("{name} yok: tablo eklenecek GeoPackage'ı seçin ya da yeni dosya yazın."),
+            vec![
+                ("Yeni dosya yaz".to_owned(), SinkEvent::Mode(SinkMode::New)),
+                ("Dosya seç…".to_owned(), SinkEvent::ChoosePath),
+            ],
+        ),
+        (AtPath::Unreadable(why), _) => (
+            Icon::Error,
+            Tone::Danger,
+            format!("{name} GeoPackage olarak okunamadı: {why}. Başka dosya seçin."),
+            vec![other_file],
+        ),
+        (AtPath::File(there), SinkMode::New) if s.overwrite => (
+            Icon::Warning,
+            Tone::Danger,
+            format!(
+                "Varsa üzerine yaz açık: {name} bütün tablolarıyla ({}) silinip yeniden yazılır. Yalnız bu çalıştırmanın \
+                 tablosunu eklemek için Bu dosyaya tablo ekle'yi seçin.",
+                quoted(there)
+            ),
+            vec![(
+                "Bu dosyaya tablo ekle".to_owned(),
+                SinkEvent::Mode(SinkMode::AddTables),
+            )],
+        ),
+        (AtPath::File(there), SinkMode::New) => (
+            Icon::Warning,
+            Tone::Warning,
+            format!(
+                "Çakışma dosyada: {name} zaten var ({} tablo: {}). Yeni dosya bu dosyaya yazmaz; tabloyu bu dosyaya \
+                 ekleyin ya da başka dosya seçin.",
+                there.len(),
+                quoted(there)
+            ),
+            vec![
+                (
+                    "Bu dosyaya tablo ekle".to_owned(),
+                    SinkEvent::Mode(SinkMode::AddTables),
+                ),
+                other_file,
+            ],
+        ),
+        (AtPath::File(_), SinkMode::AddTables) if !taken.is_empty() => {
+            let one = taken.len() == 1;
+            (
+                Icon::Warning,
+                Tone::Warning,
+                format!(
+                    "Çakışma tabloda: {} {} {name} dosyasında var. Başka bir tablo adı yazın ya da yalnız {} \
+                     değiştirin; dosyanın öbür tabloları değişmez.",
+                    quoted(&taken),
+                    if one { "tablosu" } else { "tabloları" },
+                    if one { "bu tabloyu" } else { "bu tabloları" }
+                ),
+                vec![
+                    (
+                        if one {
+                            format!("“{}” tablosunu değiştir", taken[0])
+                        } else {
+                            format!("{} tabloyu değiştir", taken.len())
+                        },
+                        SinkEvent::Mode(SinkMode::ReplaceTables),
+                    ),
+                    other_file,
+                ],
+            )
+        }
+        (AtPath::File(there), SinkMode::AddTables) => {
+            let others: Vec<&String> = there.iter().collect();
+            (
+                Icon::Success,
+                Tone::Success,
+                format!(
+                    "{} {name} dosyasına eklenir; dosyadaki öbür tablolar ({}) değişmez.",
+                    quoted(tables),
+                    quoted(&others)
+                ),
+                Vec::new(),
+            )
+        }
+        (AtPath::File(there), SinkMode::ReplaceTables) => {
+            let kept: Vec<&String> = there
+                .iter()
+                .filter(|t| !tables.iter().any(|n| t.eq_ignore_ascii_case(n.trim())))
+                .collect();
+            let replaced = if taken.is_empty() {
+                format!("{} dosyada yok, eklenir", quoted(tables))
+            } else {
+                format!("{} yenisiyle değiştirilir", quoted(&taken))
+            };
+            let kept = if kept.is_empty() {
+                String::new()
+            } else {
+                format!("; öbür tablolar ({}) değişmez", quoted(&kept))
+            };
+            (
+                Icon::Warning,
+                Tone::Warning,
+                format!("{name}: {replaced}{kept}."),
+                Vec::new(),
+            )
+        }
+    };
+    Some((glyph, tone, text, actions))
+}
+
+/// The names the run writes as tables: each shown output layer's (its new name, or the chosen layer's name).
+pub(crate) fn output_tables(window: &ToolDialog, doc: &Document) -> Vec<String> {
+    use kentos_processing::values::LayerValue;
+    window
+        .tool
+        .parameters
+        .iter()
+        .filter(|p| matches!(p.kind, ParamKind::Layer { .. }))
+        .filter(|p| kentos_processing::parameters::is_visible(p, &window.values))
+        .filter_map(|p| {
+            let name = match window.values.get(&p.name).and_then(LayerValue::read) {
+                Some(LayerValue::New(n)) => n,
+                Some(LayerValue::Existing(id)) => doc.layers().get(&id)?.name.clone(),
+                None => match &p.default {
+                    Some(kentos_processing::DefaultValue::Value(v)) => {
+                        v.get("newName").and_then(Value::as_str)?.to_owned()
+                    }
+                    _ => return None,
+                },
+            };
+            let name = kentos_processing::text::trim_white(&name).to_owned();
+            (!name.is_empty()).then_some(name)
+        })
+        .collect()
+}
+
+/// What the line beside the buttons offers for a run to a file (docs/adr/9358): after it wrote, Katman olarak ekle
+/// naming its tables; after Yeni dosya was refused over a file there, Bu dosyaya tablo ekle; after a table of the
+/// same name was refused, that table's Değiştir.
+pub(crate) fn footer_actions<'a>(
+    window: &'a ToolDialog,
+    tables: &[String],
+) -> Vec<Element<'a, Message>> {
+    footer_words(window, tables)
+        .into_iter()
+        .map(|(text, e)| {
+            button(label::body(text))
+                .padding(kentos_ui::theme::metrics::action())
+                .style(style::button::ghost)
+                .on_press_maybe(e.map(ev))
+                .into()
+        })
+        .collect()
+}
+
+/// The line's buttons in words, with what each does (none: shown off).
+pub(crate) fn footer_words(
+    window: &ToolDialog,
+    tables: &[String],
+) -> Vec<(String, Option<SinkEvent>)> {
+    let s = &window.sink;
+    let small = |text: String, e: Option<SinkEvent>| (text, e);
+    match (&window.status, &s.written) {
+        (RunStatus::Ok { .. }, Some(w)) if w.added => {
+            vec![small("Katman olarak eklendi".to_owned(), None)]
+        }
+        (RunStatus::Ok { .. }, Some(w)) => vec![small(w.add_label(), Some(SinkEvent::AddLayer))],
+        (RunStatus::Error(_), _) if s.place == Place::File => {
+            let taken = clashing(&s.at, tables);
+            match (&s.at, s.mode) {
+                (AtPath::File(_), SinkMode::New) if !s.overwrite => vec![small(
+                    "Bu dosyaya tablo ekle".to_owned(),
+                    Some(SinkEvent::Mode(SinkMode::AddTables)),
+                )],
+                (AtPath::File(_), SinkMode::AddTables) if taken.len() == 1 => vec![small(
+                    format!("“{}” tablosunu değiştir", taken[0]),
+                    Some(SinkEvent::Mode(SinkMode::ReplaceTables)),
+                )],
+                _ => Vec::new(),
+            }
+        }
+        _ => Vec::new(),
+    }
 }
 
 /// Bütün tablo under a features input on a bound layer: read whole from its source, open when the result does not
@@ -462,6 +801,7 @@ pub(crate) fn run_to_sink(
                     file: false,
                     tables: Vec::new(),
                     added: false,
+                    others: Vec::new(),
                 },
                 |s| Written {
                     address: s.path.clone(),
@@ -472,6 +812,7 @@ pub(crate) fn run_to_sink(
                         .map(|t| (t.table.clone(), u64::from(t.rows)))
                         .collect(),
                     added: false,
+                    others: Vec::new(),
                 },
             );
             Ok(Ran {
@@ -502,11 +843,14 @@ fn refusal_words(e: &kentos_commands::CommandError, input: &ProcessingRun) -> St
         .and_then(|(_, r)| r.split_once('”'))
         .map(|(t, _)| t.to_owned());
     match e.code.as_str() {
+        // The clash is at the file: the way is to add the table to it or to choose another, not to write over it
+        // (docs/adr/9358).
         codes::FILE_EXISTS => format!(
-            "Bu GeoPackage zaten var: {name}. Başka dosya seçin ya da Varsa üzerine yaz'ı açın. Dosyaya dokunulmadı."
+            "Çakışma dosyada: {name} zaten var. Tabloyu bu dosyaya eklemek için Tablolar'da Dosyaya tablo ekle'yi \
+             seçin ya da başka dosya seçin. Dosyaya dokunulmadı."
         ),
         codes::FILE_NOT_FOUND => format!(
-            "{name} yok. Tablo eklenecek GeoPackage'ı seçin ya da Tablolar'da Yeni'yi seçin."
+            "{name} yok. Tablo eklenecek GeoPackage'ı seçin ya da Tablolar'da Yeni dosya'yı seçin."
         ),
         codes::TABLE_EXISTS => {
             let table = table.unwrap_or_default();
@@ -517,8 +861,8 @@ fn refusal_words(e: &kentos_commands::CommandError, input: &ProcessingRun) -> St
                 )
             } else {
                 format!(
-                    "“{table}” tablosu {name} dosyasında var. Tablolar'da Tabloyu değiştir'i seçin ya da başka bir tablo \
-                     adı yazın. Dosyaya dokunulmadı."
+                    "Çakışma tabloda: “{table}” tablosu {name} dosyasında var. Başka bir tablo adı yazın ya da yalnız \
+                     bu tablo için Tablolar'da Tabloyu değiştir'i seçin. Dosyaya dokunulmadı."
                 )
             }
         }
@@ -685,7 +1029,7 @@ pub(crate) fn written_card(w: &Written) -> Element<'_, Message> {
         .iter()
         .map(|(t, n)| format!("{t} ({n} satır)"))
         .collect();
-    let action = |text: &'static str, glyph: Icon, e: Option<SinkEvent>| {
+    let action = |text: String, glyph: Icon, e: Option<SinkEvent>| {
         button(
             row![icon(glyph).size(14.0), label::caption(text)]
                 .spacing(5)
@@ -697,20 +1041,35 @@ pub(crate) fn written_card(w: &Written) -> Element<'_, Message> {
     };
     let mut actions = row![].spacing(6).align_y(Center);
     actions = actions.push(if w.added {
-        action("Katman olarak eklendi", Icon::Success, None)
+        action("Katman olarak eklendi".to_owned(), Icon::Success, None)
     } else {
-        action(
-            "Katman olarak ekle",
-            Icon::Layers,
-            Some(SinkEvent::AddLayer),
-        )
+        action(w.add_label(), Icon::Layers, Some(SinkEvent::AddLayer))
     });
     if w.file {
         actions = actions.push(action(
-            "Dosya konumunu aç",
+            "Dosya konumunu aç".to_owned(),
             Icon::Open,
             Some(SinkEvent::Reveal),
         ));
+    }
+    let mut pairs = kentos_ui::widget::Pairs::new()
+        .spacing_x(10.0)
+        .spacing_y(2.0)
+        .push(
+            label::caption(if w.file { "Dosya" } else { "Veritabanı" }).style(style::text::muted),
+            label::caption(place).wrapping(iced::widget::text::Wrapping::WordOrGlyph),
+        )
+        .push(
+            label::caption("Yazılan tablolar").style(style::text::muted),
+            label::caption(tables.join(", ")),
+        );
+    // The file's other tables: what Katman olarak ekle does not add, the run not having touched them
+    // (docs/adr/9358).
+    if !w.others.is_empty() {
+        pairs = pairs.push(
+            label::caption("Dosyada ayrıca").style(style::text::muted),
+            label::caption(format!("{} (değişmedi)", w.others.join(", "))),
+        );
     }
     container(
         column![
@@ -725,18 +1084,7 @@ pub(crate) fn written_card(w: &Written) -> Element<'_, Message> {
             ]
             .spacing(6)
             .align_y(Center),
-            kentos_ui::widget::Pairs::new()
-                .spacing_x(10.0)
-                .spacing_y(2.0)
-                .push(
-                    label::caption(if w.file { "Dosya" } else { "Veritabanı" })
-                        .style(style::text::muted),
-                    label::caption(place).wrapping(iced::widget::text::Wrapping::WordOrGlyph),
-                )
-                .push(
-                    label::caption("Tablolar").style(style::text::muted),
-                    label::caption(tables.join(", "))
-                ),
+            pairs,
             actions,
         ]
         .spacing(8),
@@ -763,11 +1111,25 @@ impl App {
                 | SinkEvent::Schema(_)
         ) {
             s.written = None;
+            // A refusal of the target before is no longer the window's word: the note under the path says what this
+            // one would do (docs/adr/9358).
+            if matches!(window.status, RunStatus::Error(_)) {
+                window.status = RunStatus::Idle;
+            }
         }
         match e {
-            SinkEvent::Place(p) => s.place = p,
-            SinkEvent::Path(t) => s.path = t,
-            SinkEvent::Mode(m) => s.mode = m,
+            SinkEvent::Place(p) => {
+                s.place = p;
+                s.look();
+            }
+            SinkEvent::Path(t) => {
+                s.path = t;
+                s.look();
+            }
+            SinkEvent::Mode(m) => {
+                s.mode = m;
+                s.look();
+            }
             SinkEvent::Overwrite(v) => s.overwrite = v,
             SinkEvent::Address(t) => s.address = t,
             SinkEvent::Schema(t) => s.schema = t,
@@ -802,8 +1164,23 @@ impl App {
                 s.stop = None;
                 let asked = s.asked.take();
                 let record = asked.map(|a| (a.target.clone(), sink_record(a, &end)));
+                // The file changed (or not): what is there read again, the card told the tables it did not touch.
+                s.look();
+                let wrote = end.is_ok();
                 window.status = match end {
-                    Ok(ran) => {
+                    Ok(mut ran) => {
+                        if let AtPath::File(there) = &s.at {
+                            ran.written.others = there
+                                .iter()
+                                .filter(|t| {
+                                    !ran.written
+                                        .tables
+                                        .iter()
+                                        .any(|(w, _)| w.eq_ignore_ascii_case(t))
+                                })
+                                .cloned()
+                                .collect();
+                        }
                         s.written = Some(ran.written);
                         RunStatus::Ok {
                             text: ran.text,
@@ -823,6 +1200,13 @@ impl App {
                 if let Some((target, r)) = record {
                     let seq = self.gis.processing.runner.add_record(r).seq;
                     self.gis.processing.sink_targets.insert(seq, target);
+                }
+                // Written: the form back at its head, where the card's Katman olarak ekle is (docs/adr/9358).
+                if wrote {
+                    return iced::widget::operation::snap_to(
+                        super::window::FORM,
+                        iced::widget::scrollable::RelativeOffset::START,
+                    );
                 }
             }
             SinkEvent::AddLayer => {

@@ -559,7 +559,7 @@ fn sink_section(window: &super::dialog::ToolDialog) -> Element<'_, Message> {
         label::caption("Sonucun yeri")
             .font(typography::ui_strong())
             .style(style::text::muted),
-        super::sink::place_view(window)
+        super::sink::place_view(window, &[])
     ]
     .spacing(6);
     for b in &window.sink.bound {

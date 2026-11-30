@@ -103,7 +103,11 @@ impl App {
         let dialog = Dialog::new(window.tool.label.clone())
             .push(body)
             .push(horizontal_divider())
-            .push(footer(window, at_server))
+            .push(footer(
+                window,
+                at_server,
+                &super::sink::output_tables(window, &doc.model),
+            ))
             .width(WIDTH)
             .max_height(HEIGHT);
         Some((dialog, ev(Event::Close)))
@@ -188,7 +192,11 @@ fn form<'a>(
                     .font(typography::ui_strong())
                     .style(style::text::muted),
                 horizontal_divider(),
-                container(super::sink::place_view(window)).padding([12, 0]),
+                container(super::sink::place_view(
+                    window,
+                    &super::sink::output_tables(window, env.doc),
+                ))
+                .padding([12, 0]),
             ]
             .spacing(6),
         );
@@ -730,7 +738,7 @@ fn side_title<'a>(text: &'a str) -> Element<'a, Message> {
 
 /// Varsayılanlar, the status line (how the run goes or ended, or what to
 /// fix), Kapat or Durdur, and Çalıştır: the web's plan (plan.rs).
-fn footer<'a>(window: &'a ToolDialog, at_server: bool) -> Element<'a, Message> {
+fn footer<'a>(window: &'a ToolDialog, at_server: bool, tables: &[String]) -> Element<'a, Message> {
     let buttons = plan::footer_at(&window.status, at_server);
     let line = window.line();
     let reset = button(label::body("Varsayılanlar"))
@@ -780,6 +788,10 @@ fn footer<'a>(window: &'a ToolDialog, at_server: bool) -> Element<'a, Message> {
             Action::Undo => small("Geri al", Event::Undo),
             Action::Jobs => small("Sunucu işleri", Event::ServerJobs),
         });
+    }
+    // A run to a file: Katman olarak ekle after it wrote, the way out of a clash after a refusal (docs/adr/9358).
+    for action in super::sink::footer_actions(window, tables) {
+        status = status.push(action);
     }
     let close = button(label::body(buttons.close))
         .padding(kentos_ui::theme::metrics::action())

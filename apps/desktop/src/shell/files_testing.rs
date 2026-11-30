@@ -141,6 +141,33 @@ pub fn usage_shots(ur: &str, name: &str, prepare: impl Fn() -> App) {
     usage_shots_in(ur, name, |_| prepare());
 }
 
+/// As [`usage_shots`], the window's scrollables snapped to their end first (a form's last section in view).
+pub fn usage_shots_down(ur: &str, name: &str, prepare: impl Fn() -> App) {
+    use iced::Size;
+    let out = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join(format!("../../.run/gui-evidence/kullanim-{ur}"));
+    std::fs::create_dir_all(&out).expect("a folder");
+    for (theme, size) in [("light", Size::new(1440.0, 900.0)), ("dark", Size::new(1100.0, 760.0))] {
+        let mut app = prepare();
+        themed(&mut app, theme);
+        let _ = app.update(Message::WindowResized(size));
+        let mut snapshot = kentos_ui::snapshot::Snapshot::new(size).expect("a renderer");
+        let mut update = |app: &mut App, message| {
+            let _ = app.update(message);
+        };
+        snapshot.settle(&mut app, App::view, &mut update);
+        snapshot.operate(app.view(), Box::new(SnapDown));
+        snapshot.settle(&mut app, App::view, &mut update);
+        let _ = snapshot.render(app.view(), &app.theme());
+        let file = out.join(format!("{name}-{theme}.png"));
+        snapshot
+            .render(app.view(), &app.theme())
+            .save(&file)
+            .expect("writes");
+        println!("{}", file.display());
+    }
+}
+
 /// The app's theme set: `light` or `dark`.
 pub fn themed(app: &mut App, theme: &str) {
     let _ = app.settings.choose(&[("appearance.theme", serde_json::Value::from(theme))]);

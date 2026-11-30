@@ -285,7 +285,8 @@ fn a_file_there_is_said_in_the_windows_words_and_each_run_goes_into_the_history(
     };
     assert_eq!(
         why,
-        "Bu GeoPackage zaten var: sonuc.gpkg. Başka dosya seçin ya da Varsa üzerine yaz'ı açın. Dosyaya dokunulmadı."
+        "Çakışma dosyada: sonuc.gpkg zaten var. Tabloyu bu dosyaya eklemek için Tablolar'da Dosyaya tablo ekle'yi \
+         seçin ya da başka dosya seçin. Dosyaya dokunulmadı."
     );
     assert_eq!(
         std::fs::metadata(&out)
@@ -302,7 +303,7 @@ fn a_file_there_is_said_in_the_windows_words_and_each_run_goes_into_the_history(
     };
     assert!(
         why.starts_with(
-            "“Merkezler” tablosu sonuc.gpkg dosyasında var. Tablolar'da Tabloyu değiştir'i seçin"
+            "Çakışma tabloda: “Merkezler” tablosu sonuc.gpkg dosyasında var. Başka bir tablo adı yazın"
         ),
         "{why}"
     );
@@ -362,7 +363,7 @@ fn a_file_there_is_said_in_the_windows_words_and_each_run_goes_into_the_history(
     assert!(
         runs[3]
             .summary
-            .starts_with("Yazılmadı: Bu GeoPackage zaten var"),
+            .starts_with("Yazılmadı: Çakışma dosyada: sonuc.gpkg zaten var"),
         "{}",
         runs[3].summary
     );
@@ -554,6 +555,173 @@ fn a_result_moved_to_a_source_or_deleted_is_not_taken_for_undone() {
         app.run_gone(&r, 0).as_deref(),
         Some("Sonucu veri kaynağına taşındı: “Merkezler” katmanının satırları kaynağında.")
     );
+}
+
+/// G30-01 and G30-02 (docs/adr/9358): a file at the path is read before Çalıştır; Yeni dosya over it is said a clash
+/// at the file with Bu dosyaya tablo ekle, which adds a table of another name without the file being written over;
+/// a table of the same name is a clash at that table, its Değiştir naming it; after a run that wrote, the line beside
+/// the buttons offers Katman olarak ekle naming the table, and the card says the file's other tables.
+#[test]
+fn a_file_there_offers_adding_a_table_and_a_written_run_offers_its_layer_on_the_line() {
+    use super::sink::{AtPath, footer_words, note_words, output_tables};
+    let (mut app, dir) = scene("sonuc-tablo-ekle");
+    crate::data_layers::register();
+    let out = dir.join("sonuc.gpkg");
+    sink(&mut app, SinkEvent::Place(Place::File));
+    sink(&mut app, SinkEvent::Path(out.display().to_string()));
+    let tables = |app: &App| {
+        output_tables(
+            window(app),
+            &app.document.as_ref().expect("a drawing").model,
+        )
+    };
+    assert_eq!(window(&app).sink.at, AtPath::Nothing);
+    assert!(
+        note_words(&window(&app).sink, &tables(&app)).is_none(),
+        "a new file to a free path: nothing to say"
+    );
+    finish_asked(&mut app);
+    // Written: the line offers Katman olarak ekle naming its table; the file is read again.
+    let words: Vec<String> = footer_words(window(&app), &tables(&app))
+        .into_iter()
+        .map(|(t, _)| t)
+        .collect();
+    assert_eq!(words, ["Katman olarak ekle: Merkezler"]);
+    assert_eq!(window(&app).sink.at, AtPath::File(vec!["Merkezler".into()]));
+    // Another table name, Yeni dosya still: the clash is at the file, said before Çalıştır with the ways out.
+    event(
+        &mut app,
+        Event::LayerName("layer".into(), "Merkezler 2".into()),
+    );
+    assert_eq!(tables(&app), ["Merkezler 2"]);
+    let (_, _, text, actions) = note_words(&window(&app).sink, &tables(&app)).expect("a note");
+    assert!(
+        text.starts_with("Çakışma dosyada: sonuc.gpkg zaten var (1 tablo: “Merkezler”)."),
+        "{text}"
+    );
+    let labels: Vec<&str> = actions.iter().map(|(t, _)| t.as_str()).collect();
+    assert_eq!(labels, ["Bu dosyaya tablo ekle", "Başka dosya seç…"]);
+    // Run anyway: refused at the file, the line offering the same way.
+    finish_asked(&mut app);
+    assert!(
+        matches!(window(&app).status, RunStatus::Error(_)),
+        "{:?}",
+        window(&app).status
+    );
+    let words: Vec<String> = footer_words(window(&app), &tables(&app))
+        .into_iter()
+        .map(|(t, _)| t)
+        .collect();
+    assert_eq!(words, ["Bu dosyaya tablo ekle"]);
+    // Bu dosyaya tablo ekle: the refusal goes, the note says what is added beside what; the run adds the table and
+    // the first one stays.
+    let (_, e) = footer_words(window(&app), &tables(&app)).remove(0);
+    sink(&mut app, e.expect("a way"));
+    assert_eq!(window(&app).sink.mode, SinkMode::AddTables);
+    assert!(
+        matches!(window(&app).status, RunStatus::Idle),
+        "{:?}",
+        window(&app).status
+    );
+    let (_, _, text, _) = note_words(&window(&app).sink, &tables(&app)).expect("a note");
+    assert_eq!(
+        text,
+        "“Merkezler 2” sonuc.gpkg dosyasına eklenir; dosyadaki öbür tablolar (“Merkezler”) değişmez."
+    );
+    finish_asked(&mut app);
+    assert!(
+        matches!(window(&app).status, RunStatus::Ok { .. }),
+        "{:?}",
+        window(&app).status
+    );
+    let w = window(&app).sink.written.clone().expect("written");
+    assert_eq!(w.tables, [("Merkezler 2".to_owned(), 4)]);
+    assert_eq!(
+        w.others,
+        ["Merkezler"],
+        "the card says the table it did not touch"
+    );
+    let gp = kentos_geopackage::GeoPackage::open(&out, false).expect("the file");
+    let names: Vec<String> = gp
+        .layers()
+        .expect("its tables")
+        .into_iter()
+        .map(|l| l.name)
+        .collect();
+    assert_eq!(names, ["Merkezler", "Merkezler 2"]);
+    // The same name again: a clash at that table, its Değiştir naming it.
+    let (_, _, text, actions) = note_words(&window(&app).sink, &tables(&app)).expect("a note");
+    assert!(
+        text.starts_with("Çakışma tabloda: “Merkezler 2” tablosu sonuc.gpkg dosyasında var."),
+        "{text}"
+    );
+    assert_eq!(actions[0].0, "“Merkezler 2” tablosunu değiştir");
+    // Katman olarak ekle from the line: the table is a data layer of the drawing with its 4 rows.
+    let (_, e) = footer_words(window(&app), &tables(&app)).remove(0);
+    let task = app.update(Message::Gis(gis::Event::Processing(Event::Sink(
+        e.expect("add"),
+    ))));
+    crate::files_testing::drive(&mut app, task);
+    let words: Vec<String> = footer_words(window(&app), &tables(&app))
+        .into_iter()
+        .map(|(t, _)| t)
+        .collect();
+    assert_eq!(words, ["Katman olarak eklendi"]);
+    let model = &app.document.as_ref().expect("a drawing").model;
+    assert!(
+        model
+            .layers()
+            .leaves()
+            .iter()
+            .any(|l| l.name == "Merkezler 2" && l.data.is_some()),
+        "the written table added as a data layer"
+    );
+}
+
+/// The pictures of G30-01 and G30-02 (docs/adr/9358), into `.run/gui-evidence/kullanim-9358/`:
+///
+/// ```text
+/// cargo test -p kentos-desktop --lib processing::sink_tests::usage_pictures_9358 -- --ignored --nocapture
+/// ```
+#[test]
+#[ignore = "pictures"]
+fn usage_pictures_9358() {
+    let to_file = |tag: &str| {
+        let (mut app, dir) = scene(tag);
+        sink(&mut app, SinkEvent::Place(Place::File));
+        sink(
+            &mut app,
+            SinkEvent::Path(dir.join("sonuc.gpkg").display().to_string()),
+        );
+        finish_asked(&mut app);
+        event(
+            &mut app,
+            Event::LayerName("layer".into(), "Merkezler 2".into()),
+        );
+        app
+    };
+    use crate::files_testing::usage_shots_down;
+    usage_shots_down("9358", "01-cakisma-dosyada", || to_file("resim-9358-dosya"));
+    usage_shots_down("9358", "02-tablo-eklenir", || {
+        let mut app = to_file("resim-9358-ekle");
+        sink(&mut app, SinkEvent::Mode(SinkMode::AddTables));
+        app
+    });
+    usage_shots_down("9358", "03-cakisma-tabloda", || {
+        let mut app = to_file("resim-9358-tablo");
+        sink(&mut app, SinkEvent::Mode(SinkMode::AddTables));
+        event(
+            &mut app,
+            Event::LayerName("layer".into(), "Merkezler".into()),
+        );
+        app
+    });
+    crate::files_testing::usage_shots("9358", "04-yazildi", || {
+        let mut app = to_file("resim-9358-yazildi");
+        sink(&mut app, SinkEvent::Mode(SinkMode::AddTables));
+        finish_asked(&mut app);
+        app
+    });
 }
 
 /// The pictures of the second round's T30 and T31 (docs/adr/9354), into `.run/gui-evidence/kullanim-9354/`:
