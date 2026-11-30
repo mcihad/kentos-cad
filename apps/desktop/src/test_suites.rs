@@ -279,6 +279,9 @@ mod features_reconcile_areas_tests;
 #[path = "tests/scale_summary_tests.rs"]
 mod scale_summary_tests;
 #[cfg(test)]
+#[path = "tests/map_drawing_tools_tests.rs"]
+mod map_drawing_tools_tests;
+#[cfg(test)]
 #[path = "tests/features_window_tests.rs"]
 mod features_window_tests;
 #[cfg(test)]

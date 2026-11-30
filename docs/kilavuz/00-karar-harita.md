@@ -2,6 +2,12 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Nokta, Nokta katmanına; Mac'te ⌫ siler; Yay ve Elips'in yöntemi görünür (30 Kasım 2026, G30-15/16/17;
+  [ADR 9364](../adr/9364-map-point-layer-mac-backspace-and-named-methods.md)).**
+  - Standart Nokta katmanı varsa Nokta oraya yazar, satırda Katman (T); T etkin katmana geçer, oturum boyunca kalır.
+  - macOS'ta ⌫ seçimi siler (seçim varken, komut sürmezken). Yöntemli bölünmüş düğmenin yüzü “Yay · B-M-A” der,
+    listede işaretli; Yay'ın ilk istemi yöntemin adıyla başlar.
+
 - **KentOS Harita: iş yapısı ve kaynak kaydı (6 Kasım 2026; [plan/map-cad.md](../../plan/map-cad.md) MAP-01, [ADR 1200](../../docs/adr/1200-map-work-structure-and-provenance.md)).**
   Harita projesinin `settings.mapWork`'ü (`.kcad` şema 188): öğeler (kampanya, referans, çalışma, tasarım,
   denetim, teslim; katmanları ve varsa dosyası ile SHA-256 revizyonu) ve türetme kayıtları (nesneler, kaynak öğe,

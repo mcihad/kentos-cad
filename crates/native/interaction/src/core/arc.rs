@@ -120,6 +120,21 @@ pub const METHODS: [(&str, &str); 8] = [
     ("MBU", "Merkez, başlangıç, uzunluk"),
 ];
 
+/// A method's name as its menu says it (docs/adr/9364): the line names it before the first point.
+fn method_name(method: (Mode, Sub)) -> &'static str {
+    match method {
+        (Mode::StartCenter, Sub::End) => "Başlangıç, merkez, bitiş",
+        (Mode::StartCenter, Sub::Angle) => "Başlangıç, merkez, açı",
+        (Mode::StartCenter, Sub::Chord) => "Başlangıç, merkez, uzunluk",
+        (Mode::StartEnd, Sub::Angle) => "Başlangıç, bitiş, açı",
+        (Mode::StartEnd, Sub::Direction) => "Başlangıç, bitiş, yön",
+        (Mode::StartEnd, Sub::Radius) => "Başlangıç, bitiş, yarıçap",
+        (Mode::CenterStart, Sub::Angle) => "Merkez, başlangıç, açı",
+        (Mode::CenterStart, Sub::Chord) => "Merkez, başlangıç, uzunluk",
+        _ => "Üç nokta",
+    }
+}
+
 fn method_of(key: &str) -> Option<(Mode, Sub)> {
     Some(match key {
         "BMS" => (Mode::StartCenter, Sub::End),
@@ -538,12 +553,25 @@ impl Tool for Arc {
                 } else {
                     "başlangıç noktasını belirtin"
                 };
-                Prompt::new(LABEL, ask)
+                // Merkez first, chosen from the menu: the method named before the first point (docs/adr/9364).
+                match self.method.filter(|_| n == 0) {
+                    Some(m) => Prompt::new(LABEL, format!("{}: {ask}", method_name(m))),
+                    None => Prompt::new(LABEL, ask),
+                }
             }
             Mode::StartCenter | Mode::CenterStart => self.third_around_center(),
             Mode::StartEnd if n < 2 => Prompt::new(LABEL, "bitiş noktasını belirtin"),
             Mode::StartEnd => self.third_start_end(),
             Mode::Three => match n {
+                // A method chosen from the menu: named before its first point, so the second point's meaning is
+                // known (docs/adr/9364).
+                0 if self.method.is_some() => Prompt::new(
+                    LABEL,
+                    format!(
+                        "{}: başlangıç noktasını belirtin",
+                        self.method.map_or("", method_name)
+                    ),
+                ),
                 0 => Prompt::new(LABEL, "başlangıç noktasını belirtin")
                     .option("Merkez", "M")
                     .option("Devam", "D"),

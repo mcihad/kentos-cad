@@ -230,6 +230,25 @@ pub(crate) fn split_menu<'a>(entries: &[SplitEntry<'a>]) -> (Option<&'a str>, Ve
 /// The top of a split button: its name (a method does not rename it, a
 /// trailing “…” goes), what it says it does (`Daire: 3 nokta`) and the
 /// chosen method's own icon, when it has one (else its command's).
+/// A method's name short enough for a split button's face (docs/adr/9364): three or more steps by their initials
+/// (“Başlangıç, merkez, açı” → “B-M-A”), else the name itself (“Eliptik yay”).
+pub(crate) fn method_short(label: &str) -> String {
+    let parts: Vec<&str> = label
+        .split(',')
+        .map(str::trim)
+        .filter(|p| !p.is_empty())
+        .collect();
+    if parts.len() < 3 {
+        return label.trim_end_matches('…').to_owned();
+    }
+    parts
+        .iter()
+        .filter_map(|p| p.chars().next())
+        .map(|c| kentos_interaction::upper_tr(&c.to_string()))
+        .collect::<Vec<_>>()
+        .join("-")
+}
+
 pub(crate) fn split_face<'a>(e: &SplitEntry<'a>) -> (String, String, Option<&'a str>) {
     let label = e.title.strip_suffix('…').unwrap_or(e.title).to_owned();
     let option = e.option.is_some_and(|o| !o.is_empty());

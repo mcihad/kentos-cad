@@ -982,6 +982,9 @@ pub struct Memory {
     pub point_name: Name,
     pub point_code: Name,
     pub point_z: Option<f64>,
+    /// Nokta's Katman (docs/adr/9364): the active layer (true) instead of the drawing's standard Nokta layer, as chosen
+    /// for the session; without that layer the points go to the active one anyway.
+    pub point_active: bool,
     /// Etiketleri yazıya çevir's Örtüşenler de, Zemin, Katman (the active
     /// layer instead of the text layer) and Nesneye bağlı
     /// (`LabelsToTextTool.every`, `.mask`, `.active`, `.linked`; docs/adr/0175 §3).
@@ -1314,6 +1317,7 @@ impl Default for Memory {
             point_name: Name::EMPTY,
             point_code: Name::EMPTY,
             point_z: None,
+            point_active: false,
             labels_every: false,
             labels_mask: false,
             labels_active: false,

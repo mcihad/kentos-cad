@@ -614,6 +614,18 @@ impl App {
         task
     }
 
+    /// ⌫ on a Mac keyboard (docs/adr/9364): the selection deleted as Delete does, only with something selected and no
+    /// command running; a text field holding the keyboard keeps ⌫ for its characters (this is asked only when the
+    /// drawing has the keyboard). A key the user gave ⌫ comes first (keymap.rs).
+    fn backspace_erases(&self, chord: &str) -> Option<&'static str> {
+        (cfg!(target_os = "macos") || cfg!(test)).then_some(())?;
+        (chord == "Backspace"
+            && !self.selection.ids().is_empty()
+            && !self.session.is_running()
+            && self.offers("tool.erase"))
+        .then_some("tool.erase")
+    }
+
     /// The command a chord runs. Single keys reach only the commands the
     /// desktop runs (ADR 0017); while a command runs, + and − begin a value
     /// and zoom only when none runs (ADR 0018).
@@ -627,7 +639,10 @@ impl App {
         };
         // A module's program runs only its own commands' shortcuts (docs/adr/0802); the user's keys over the
         // catalog's (keymap.rs, docs/adr/9308).
-        let command = crate::keymap::active().command_for(chord, |id| self.offers(id))?;
+        let command = match crate::keymap::active().command_for(chord, |id| self.offers(id)) {
+            Some(c) => c,
+            None => return self.backspace_erases(chord),
+        };
         if !keys::is_chorded(chord) && command.standing != Standing::Runs {
             return None;
         }

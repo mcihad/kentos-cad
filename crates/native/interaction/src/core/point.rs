@@ -59,6 +59,9 @@ pub const SPOT_ID: &str = "spot";
 pub const SPOT_LABEL: &str = "Kot noktası ekle";
 /// The layer spot elevations go on.
 pub const SPOT_LAYER: &str = "kot";
+/// The standard layer Nokta writes to where the drawing has it (Harita's, docs/adr/9315, 9364): its points drawn with
+/// their symbol, apart from the drawing's lines; Katman (T) turns to the active layer for the session.
+pub const POINT_LAYER: &str = "nokta";
 /// Düzelt's undo step (docs/adr/0152 §3).
 pub const CORRECT_LABEL: &str = "Nokta düzelt";
 /// “The same place”, metres (docs/adr/0142).
@@ -203,6 +206,9 @@ pub struct Point {
     given_back: Option<Name>,
     /// The session's values and the project's units when last seen: what the prompt shows.
     seen: Option<(Memory, Format)>,
+    /// The layer the next point goes to and whether the drawing has the standard Nokta layer, when last seen
+    /// (docs/adr/9364).
+    target: Option<(String, bool)>,
     /// The options the program offers, when last seen: Ad, Kod and the question are a survey's
     /// (docs/adr/0802).
     offers: Offers,
@@ -224,6 +230,23 @@ impl Point {
     fn see(&mut self, cx: &Context<'_>) {
         self.seen = Some((*cx.memory, cx.format()));
         self.offers = cx.draft.offers;
+        let layers = cx.doc.layers();
+        let id = Self::target(cx);
+        let name = layers
+            .get(&id)
+            .map_or_else(|| id.clone(), |n| n.name.clone());
+        self.target = Some((name, layers.get(POINT_LAYER).is_some()));
+    }
+
+    /// The layer a point goes to (docs/adr/9364): the drawing's standard Nokta layer where it has one, unless the
+    /// active layer was chosen with Katman (T); else the active layer.
+    fn target(cx: &Context<'_>) -> String {
+        let layers = cx.doc.layers();
+        if !cx.memory.point_active && layers.get(POINT_LAYER).is_some() {
+            POINT_LAYER.to_owned()
+        } else {
+            layers.active().to_owned()
+        }
     }
 
     /// Whether the program offers Nokta's names: Ad, Kod and the question where a point already is
@@ -272,6 +295,11 @@ impl Point {
                 cx.view_changes.push(ask);
             }
             (Stage::Points, "Z") => self.stage = Stage::Z,
+            // Katman: the standard Nokta layer or the active one, kept for the session (docs/adr/9364).
+            (Stage::Points, "T") if cx.doc.layers().get(POINT_LAYER).is_some() => {
+                cx.memory.point_active = !cx.memory.point_active;
+                self.see(cx);
+            }
             _ => return false,
         }
         true
@@ -292,7 +320,7 @@ impl Point {
             ("", "")
         };
         let input = PointCreate {
-            layer_id: cx.doc.layers().active().to_owned(),
+            layer_id: Self::target(cx),
             p: wire(p),
             z: m.point_z,
             label: (!name.is_empty())
@@ -542,7 +570,12 @@ impl Tool for Point {
                 } else {
                     prompt
                 };
-                prompt.option_with("Kot", "Z", z)
+                let prompt = prompt.option_with("Kot", "Z", z);
+                // Where the points go, where there is a choice (docs/adr/9364).
+                match &self.target {
+                    Some((name, true)) => prompt.option_with("Katman", "T", name.clone()),
+                    _ => prompt,
+                }
             }
         }
     }

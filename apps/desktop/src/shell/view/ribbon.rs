@@ -513,11 +513,16 @@ impl App {
                 let (mut label, mut aria, icon) =
                     ribbon_plan::split_face(&crate::ribbon_bar::split_entry(top));
                 let active_entry = (*key).starts_with("arch");
+                // A tool's methods (one command, each an option): the method on top says itself on the face and is
+                // marked in the list, so the press is known before it (docs/adr/9364).
+                let methods = entries.iter().all(|e| e.id == top.id);
                 if active_entry {
                     label = top.label.trim_end_matches('…').to_owned();
                     aria = label.clone();
+                } else if methods && top.option.is_some_and(|o| !o.is_empty()) {
+                    label = format!("{label} · {}", ribbon_plan::method_short(top.label));
                 }
-                let current = active_entry
+                let current = (active_entry || methods)
                     .then(|| entries.iter().position(|e| std::ptr::eq(e, top)))
                     .flatten();
                 // A method with its own drawing shows it (Ölçülendirme's kinds); else the command's.

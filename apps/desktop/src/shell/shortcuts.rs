@@ -110,7 +110,11 @@ pub const MOUSE_ACTIONS: [(&str, &str); 25] = [
 ];
 
 /// Keys a running tool reads that no command is bound to (docs/adr/0268, 0271): their meaning, then the keys.
-pub const DRAWING_KEYS: [(&str, &str); 10] = [
+pub const DRAWING_KEYS: [(&str, &str); 11] = [
+    (
+        "Seçimi sil (Mac klavyesi; seçim varken ve komut sürmezken)",
+        "⌫",
+    ),
     (
         "Kenet adayları arasında ileri ve geri (imleç dururken)",
         "Tab / Shift+Tab",
