@@ -39,7 +39,10 @@ pub mod table_checks;
 pub use child_actions::{
     ChildEntry, ChildPermits, Offer, child_actions, related_offer, relation_offer,
 };
-pub use entry_writes::{EntryRefusal, entry_write_refusal};
+pub use entry_writes::{
+    EntryRefusal, entry_attachments_refusal, entry_create_refusal, entry_write_refusal,
+    not_a_record,
+};
 pub use generate::{generate, item_id_of, widget_of};
 pub use layer_rules::LayerRules;
 pub use lookup::{OtherLayer, PickMiss, World, WorldRelation, labels_of};

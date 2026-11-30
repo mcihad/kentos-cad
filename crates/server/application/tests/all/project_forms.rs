@@ -266,7 +266,24 @@ async fn the_forms_are_designed_published_and_guarded_on_the_server() {
         ),
     )
     .await;
-    assert!(matches!(new, Err(AppError::Forbidden(_))));
+    // A new record through the form's fields is the Veri girişi's to make (docs/adr/0766 §1); a deletion is not.
+    assert!(new.is_ok(), "{new:?}");
+    let made = new.unwrap();
+    let made_id = made.versions.keys().next().expect("the new record").clone();
+    let gone = changes::commit(
+        &db.app,
+        &entry,
+        envelope(
+            &clerk,
+            project,
+            features(vec![FeatureChange::Delete {
+                id: made_id.clone(),
+            }]),
+            &[(made_id.as_str(), made.versions[&made_id].as_str())],
+        ),
+    )
+    .await;
+    assert!(matches!(gone, Err(AppError::Forbidden(m)) if m.contains("kayıt silmez")));
     let edited = changes::commit(
         &db.app,
         &entry,

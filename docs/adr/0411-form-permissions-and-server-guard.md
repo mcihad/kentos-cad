@@ -43,7 +43,8 @@ Rollerin sırası Görüntüleyici < Yorumcu < **Veri girişi** < Düzenleyici <
 | Düzenleyici | + `feature.write`, işler, `forms.use` |
 | Yönetici, Sahip | + `project.edit`, paylaşma, `forms.design`, `forms.publish` (Sahip ayrıca silme, devretme) |
 
-Veri girişi `feature.write` almaz: nesne oluşturmaz, silmez, şekil değiştirmez. `project.changes`'te yalnız var olan bir
+Veri girişi `feature.write` almaz: nesne oluşturmaz, silmez, şekil değiştirmez. (30 Kasım 2026'dan beri formuyla kayıt
+açar ve formunun ek öğesinin aldığı ekleri ekler; silmez, şekil değiştirmez: ADR 0766.) `project.changes`'te yalnız var olan bir
 nesnenin özniteliklerini değiştirir; nesnenin katmanında yayımlanmış bir form olmalı ve değişiklik o formun yazma
 kuralından geçmeli (`Prepared::assess`: formun göstermediği, gizlediği ya da kilitlediği alan, hesaplanan alana başka değer,
 alanın kuralını bozan değer ve formun bütün denetimleri). Öznitelik dışındaki bir alan (geometri, katman, renk, etiket, ekler)
@@ -77,7 +78,8 @@ katmandan listeler, ilişkili kayıtlar) projenin kayıtlı nesnelerinden, deği
 
 Veri girişi rolüyle açılan veritabanı projesinde belgenin nesne kuralı `AttributesOnly`'dir (`kentos_domain::ObjectPolicy`):
 her komut adımının bütünlük denetimi (`faults`, ADR 0253 §8) yeni nesneyi, silmeyi ve öznitelik dışındaki her değişikliği
-nedeniyle reddeder, adım bütünüyle geri alınır. Formla düzenle, Öznitelikler ve Öznitelik tablosu öznitelikleri yazar.
+nedeniyle reddeder, adım bütünüyle geri alınır. (ADR 0766'dan beri formun yazdığı katmana yeni kayıt ve formun aldığı ek
+geçer; silme ve şekil değişikliği yine reddedilir.) Formla düzenle, Öznitelikler ve Öznitelik tablosu öznitelikleri yazar.
 Eşitleme `forms.use` sahibine de nesne değişikliklerini gönderir (`OpenedProject::can_send_objects`); dosya projesinin
 revizyonu yalnız yazanın. Rol açıkken değişince kural da değişir.
 

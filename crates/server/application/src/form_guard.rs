@@ -354,11 +354,25 @@ pub fn layers_read(tree: &[LayerNode], reach: &Reach) -> Vec<kentos_contracts::F
 /// A Veri girişi's `after` with what it does not read kept from `stored` (docs/adr/0411 §6): the
 /// attributes its layer's forms do not show come from the stored copy; the ones they show are the
 /// writer's. The attachments it read back unchanged are the stored list as it is, the ones it does not read
-/// included (docs/adr/0743 §8); a changed list stays the writer's, for the guard to judge.
+/// included (docs/adr/0743 §8); a changed list is the writer's with the stored ones it does not read after it
+/// (docs/adr/0766 §2), for the guard to judge what it added or removed.
 pub fn merged(mut after: Entity, stored: &Entity, reach: &Reach) -> Entity {
     let layer = after.base().layer_id.clone();
-    if after.base().attachments == reach.attachments(&layer, &stored.base().attachments) {
-        after.base_mut().attachments = stored.base().attachments.clone();
+    let kept = &stored.base().attachments;
+    if after.base().attachments == reach.attachments(&layer, kept) {
+        after.base_mut().attachments = kept.clone();
+    } else {
+        let unread: Vec<_> = kept
+            .iter()
+            .filter(|a| !reach.reads_attachment(&layer, a.kind()))
+            .cloned()
+            .collect();
+        let list = &mut after.base_mut().attachments;
+        for a in unread {
+            if !list.contains(&a) {
+                list.push(a);
+            }
+        }
     }
     let attrs = &mut after.base_mut().attrs;
     attrs.retain(|k, _| reach.level(&layer, k).readable());
@@ -456,20 +470,41 @@ impl Judge<'_> {
         None
     }
 
-    /// A Veri girişi's change of `before` to `after` (docs/adr/0411 §2): its attributes alone,
-    /// written through its layer's published form. Why not, when it may not.
+    /// A Veri girişi's change of `before` to `after` (docs/adr/0411 §2, 0766 §2): its attributes and its
+    /// attachments (their kinds judged apart, `kentos_forms::entry_attachments_refusal`), written through its layer's
+    /// published form. Why not, when it may not.
     pub fn entry_write(&self, uid: &str, before: &Entity, after: &Entity) -> Result<(), String> {
         let mut probe = after.clone();
         probe.base_mut().attrs = before.base().attrs.clone();
+        probe.base_mut().attachments = before.base().attachments.clone();
         probe.base_mut().id = before.base().id;
         let same = serde_json::to_value(&probe).ok() == serde_json::to_value(before).ok();
         if !same {
             return Err(
-                "Veri girişi yalnız kayıtların özniteliklerini formla düzenler; nesnenin şekli, katmanı, görünüşü, etiketi ve ekleri değişmez."
+                "Veri girişi yalnız kayıtların özniteliklerini ve eklerini formla düzenler; nesnenin şekli, katmanı, görünüşü ve etiketi değişmez."
                     .into(),
             );
         }
-        let layer = &before.base().layer_id;
+        self.through_form(uid, before.base().attrs.clone(), after, false)
+    }
+
+    /// A Veri girişi's new record `after` (docs/adr/0766 §1), judged by its layer's published form as a new record
+    /// (the form's defaults in its empty fields): why not, when the form refuses it. Its kind, fields and attachments
+    /// are `kentos_forms::entry_create_refusal`'s.
+    pub fn entry_create(&self, uid: &str, after: &Entity) -> Result<(), String> {
+        self.through_form(uid, Default::default(), after, true)
+            .map_err(|why| format!("Yeni kayıt formdan geçmedi: {why} Formu doldurup kaydedince yeniden gönderilir."))
+    }
+
+    /// `after`'s attributes written over `before` through its layer's published form (the enforcing one first).
+    fn through_form(
+        &self,
+        uid: &str,
+        before: kentos_forms::Attrs,
+        after: &Entity,
+        new: bool,
+    ) -> Result<(), String> {
+        let layer = &after.base().layer_id;
         let forms: Vec<&ProjectForm> = self
             .settings
             .forms
@@ -483,7 +518,7 @@ impl Judge<'_> {
             );
         };
         let fields = self.fields(layer);
-        let (b, a) = (&before.base().attrs, &after.base().attrs);
+        let (b, a) = (&before, &after.base().attrs);
         let keys: std::collections::BTreeSet<&String> = b.keys().chain(a.keys()).collect();
         let mut values = Vec::new();
         for key in keys {
@@ -504,7 +539,7 @@ impl Judge<'_> {
         let release = form.releases.last().expect("a published form");
         let prepared = self.prepared(form, &release.body)?;
         prepared
-            .apply(b, &values, &self.object(after, uid), false)
+            .apply(b, &values, &self.object(after, uid), new)
             .map(|_| ())
             .map_err(|issues| format!("“{}” formu: {}", form.name, first_error(&issues)))
     }

@@ -1,7 +1,7 @@
 {
  "format": "kentos.role-routes",
  "version": 1,
- "note": "ADR 0765: her proje rolünün sunucunun kendi komutlarıyla neyi yapabildiği, ADR 0015 ve 0411'in izin tablosundan ve ADR 0764'ün Veri girişi kuralından, KentOS kodu olmadan (scripts/fixtures/role_routes_cases.py). Reddedilen her işlem 403'tür ve hiçbir şey yazmaz.",
+ "note": "ADR 0765: her proje rolünün sunucunun kendi komutlarıyla neyi yapabildiği, ADR 0015 ve 0411'in izin tablosundan ve ADR 0764 ile 0766'nın Veri girişi kuralından, KentOS kodu olmadan (scripts/fixtures/role_routes_cases.py). Reddedilen her işlem 403'tür ve hiçbir şey yazmaz.",
  "roles": {
   "viewer": [
    "download",
@@ -45,9 +45,15 @@
  },
  "cases": [
   {
-   "name": "viewer: Bir bina ekler",
+   "name": "viewer: Formun gösterdiği alanlarla bir bina ekler",
    "role": "viewer",
    "operation": "create",
+   "allowed": false
+  },
+  {
+   "name": "viewer: Formun göstermediği Not alanıyla bir bina ekler",
+   "role": "viewer",
+   "operation": "createHidden",
    "allowed": false
   },
   {
@@ -105,9 +111,15 @@
    "allowed": false
   },
   {
-   "name": "commenter: Bir bina ekler",
+   "name": "commenter: Formun gösterdiği alanlarla bir bina ekler",
    "role": "commenter",
    "operation": "create",
+   "allowed": false
+  },
+  {
+   "name": "commenter: Formun göstermediği Not alanıyla bir bina ekler",
+   "role": "commenter",
+   "operation": "createHidden",
    "allowed": false
   },
   {
@@ -165,9 +177,15 @@
    "allowed": false
   },
   {
-   "name": "entry: Bir bina ekler",
+   "name": "entry: Formun gösterdiği alanlarla bir bina ekler",
    "role": "entry",
    "operation": "create",
+   "allowed": true
+  },
+  {
+   "name": "entry: Formun göstermediği Not alanıyla bir bina ekler",
+   "role": "entry",
+   "operation": "createHidden",
    "allowed": false
   },
   {
@@ -225,9 +243,15 @@
    "allowed": false
   },
   {
-   "name": "editor: Bir bina ekler",
+   "name": "editor: Formun gösterdiği alanlarla bir bina ekler",
    "role": "editor",
    "operation": "create",
+   "allowed": true
+  },
+  {
+   "name": "editor: Formun göstermediği Not alanıyla bir bina ekler",
+   "role": "editor",
+   "operation": "createHidden",
    "allowed": true
   },
   {
@@ -285,9 +309,15 @@
    "allowed": false
   },
   {
-   "name": "manager: Bir bina ekler",
+   "name": "manager: Formun gösterdiği alanlarla bir bina ekler",
    "role": "manager",
    "operation": "create",
+   "allowed": true
+  },
+  {
+   "name": "manager: Formun göstermediği Not alanıyla bir bina ekler",
+   "role": "manager",
+   "operation": "createHidden",
    "allowed": true
   },
   {

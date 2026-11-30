@@ -2,6 +2,12 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Veri girişi formuyla kayıt açar ve ek ekler (30 Kasım 2026, FORM-ACL-05;
+  [ADR 0766](../adr/0766-entry-makes-records-through-its-form.md)).**
+  - Formun yazdığı katmana, gösterdiği alanlarla, kapsamı içinde ve formdan geçen kayıt; ek yalnız ek öğesinin aldığı
+    türden; silme ve şekil değiştirme yok. ADR 0411 §2'nin "nesne oluşturmaz" kuralını değiştirir. Sahadan yeni
+    fotoğraf yükleme ayrı dilim (projenin ekine başvuran kaynak).
+
 - **Veri girişi kaydın eklerini formunun ek öğesiyle okur (30 Kasım 2026, CBS-38;
   [ADR 0743](../adr/0743-agent-reads-and-writes-no-hidden-field.md) §8).**
   - Ek öğesi yoksa ek yok; `photo` yalnız fotoğraf, `document` belge ve adres. Okuduğu gibi yazınca okumadığı ekler

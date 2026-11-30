@@ -112,3 +112,9 @@ dışına çıkaran yazma reddedilir. Masaüstü belge `@kullanici_eposta`'yı b
 - Formun salt okunur ya da hesaplanan alanının Veri girişince yazılması `entry_write`'ın formla uygulamasındadır
   (ADR 0411 §2); bu ADR yalnız görünmeyen alanı ekler.
 - Gerçek pencerede elle denenmedi.
+
+## Sonraki karar (30 Kasım 2026)
+
+ADR 0766: Veri girişi katmanın canlı formuyla yeni kayıt açar (alt kaydı, form ilişkinin alanını gösteriyorsa) ve formunun
+ek öğesinin aldığı ekleri ekler ya da kaldırır; silmez. Yazma kuralı (`entry_writes.rs`) ve bağımsız başvurusu
+(`child_writes_cases.py`) genişledi; silmenin reddi `noDelete` adını aldı.

@@ -1,15 +1,23 @@
 """Writes fixtures/forms/v1/child-writes.json: what a Veri girişi may do with a record's children through its
-form, and what it may write at all (docs/adr/0764), built here without KentOS code from the ADR's rule.
+form, and what it may write at all (docs/adr/0764, 0766), built here without KentOS code from the ADRs' rules.
 
 - `offers`: each action a related item offers and, for the record's user, whether and why not. A record not saved
   is asked first; then view and show are always allowed; then the record locked, the child layer locked, the role
-  writing nothing; a Veri girişi neither creates nor deletes; a Veri girişi changes (update, link, unlink) only the
-  children of a layer a live form writes (published, not withdrawn), and links or unlinks only when that form shows
-  the relation's field (a field item; a related item shows nothing).
+  writing nothing; a Veri girişi deletes nothing (`noDelete`); a Veri girişi makes and changes (create, update,
+  link, unlink) only the children of a layer a live form writes (published, not withdrawn), and makes, links or
+  unlinks only when that form shows the relation's field (a field item; a related item shows nothing): a new child
+  carries its link.
 - `writes`: a Veri girişi's change of a record's attributes. A field the layer's live forms show is readable: its
   absence is its removal. A field they do not show is hidden: the writer never read it, so its absence keeps it; a
   value it gives that differs from the stored one is a write of what it did not read. Nothing changed: allowed. A
   change on a layer no live form writes: `noForm`. Else the first hidden field written, in name order: `hidden`.
+- `creates` (ADR 0766 §1): a Veri girişi's new record. A layer no live form writes: `noForm`; then an object that is
+  no record (only a point, a line, a polyline, a polygon or a record without a shape is): `notARecord`; then the
+  first field the forms do not show, in name order: `hidden`; then the first attachment no attachments item accepts:
+  `attachment`.
+- `attachments` (ADR 0766 §2): a Veri girişi's change of a record's attachments. Nothing changed: allowed. A layer no
+  live form writes: `noForm`. Else the first added (in order), then the first removed, whose kind no attachments item
+  of the live forms' latest releases accepts (any: all; photo: photos; document: what is not a photo): `attachment`.
 
     python3 scripts/fixtures/child_writes_cases.py           # writes the file
     python3 scripts/fixtures/child_writes_cases.py --check   # compares it with the one on disk
@@ -36,6 +44,7 @@ FIELDS = {
     "malik": [{"name": "Ad", "kind": "text"}, {"name": "bina", "kind": "text"}],
     "eski": [{"name": "Ad", "kind": "text"}, {"name": "bina", "kind": "text"}],
     "kayit": [{"name": "X", "kind": "text"}, {"name": "Y", "kind": "text"}, {"name": "Z", "kind": "text"}],
+    "ariza": [{"name": "Durum", "kind": "text"}, {"name": "Not", "kind": "text"}],
 }
 
 
@@ -75,6 +84,9 @@ FORMS = [
     # Two live forms on one layer read together.
     form("kayit-1", "kayit", body(field("x", "X"))),
     form("kayit-2", "kayit", body(field("y", "Y"))),
+    # A fault report takes photos.
+    form("ariza-formu", "ariza", body(field("durum", "Durum"), {"type": "attachments", "id": "fotolar",
+                                                                "accept": "photo"})),
 ]
 
 
@@ -144,13 +156,13 @@ def refusal(action, p):
     if p.get("noWrites"):
         return "noWrites"
     if p.get("attributesOnly"):
-        if action in ("create", "delete"):
-            return "attributes"
+        if action == "delete":
+            return "noDelete"
         c = p.get("child")
         if c is not None:
-            if action in ("update", "link", "unlink") and not c["form"]:
+            if action in ("create", "update", "link", "unlink") and not c["form"]:
                 return "noForm"
-            if action in ("link", "unlink") and not c["showsField"]:
+            if action in ("create", "link", "unlink") and not c["showsField"]:
                 return "fieldHidden"
     return None
 
@@ -264,14 +276,120 @@ WRITES = [
 ]
 
 
+# ---- creates and attachments ----
+
+RECORDS = {"point", "line", "polyline", "polygon", "record"}
+
+
+def accepts(layer):
+    """What the layer's live forms' attachments items accept."""
+    out = set()
+    for f in FORMS:
+        if f["layer"] == layer and live(f):
+            for it in walk(f["releases"][-1]["body"]["items"]):
+                if it["type"] == "attachments":
+                    out.add(it.get("accept", "any"))
+    return out
+
+
+def reads(layer, kind):
+    a = accepts(layer)
+    return "any" in a or ("photo" in a if kind == "photo" else "document" in a)
+
+
+def attachment_rule(layer, before, after):
+    if before == after:
+        return None
+    if not isinstance(bound(layer), set):
+        return {"problem": "noForm"}
+    added = [a for a in after if a not in before]
+    removed = [a for a in before if a not in after]
+    for a in added + removed:
+        if not reads(layer, a["kind"]):
+            return {"problem": "attachment", "name": a["name"]}
+    return None
+
+
+def create_rule(layer, kind, attrs, attachments):
+    if not isinstance(bound(layer), set):
+        return {"problem": "noForm"}
+    if kind not in RECORDS:
+        return {"problem": "notARecord"}
+    w = write_rule(layer, {}, attrs)
+    if w is not None:
+        return w
+    return attachment_rule(layer, [], attachments)
+
+
+def ek(name, kind):
+    return {"name": name, "kind": kind}
+
+
+def create_case(name, layer, kind, attrs, attachments=()):
+    return {"name": name, "layer": layer, "kind": kind, "attrs": attrs, "attachments": list(attachments),
+            "expect": create_rule(layer, kind, attrs, list(attachments))}
+
+
+def attach_case(name, layer, before, after):
+    return {"name": name, "layer": layer, "before": before, "after": after,
+            "expect": attachment_rule(layer, before, after)}
+
+
+FOTO, BELGE, ADRES = ek("cephe.jpg", "photo"), ek("tutanak.pdf", "document"), ek("kayıt", "link")
+
+CREATES = [
+    create_case("arızanın gösterilen alanıyla yeni kayıt", "ariza", "point", {"Durum": "açık"}),
+    create_case("boş yeni kayıt da kayıttır", "ariza", "point", {}),
+    create_case("çokgen kayıt", "ariza", "polygon", {"Durum": "açık"}),
+    create_case("çizgi ve çoklu çizgi kayıttır", "ariza", "polyline", {"Durum": "açık"}),
+    create_case("şekilsiz kayıt", "ariza", "record", {"Durum": "açık"}),
+    create_case("yazı kayıt değildir", "ariza", "text", {"Durum": "açık"}),
+    create_case("blok kayıt değildir", "ariza", "insert", {}),
+    create_case("daire kayıt değildir", "ariza", "circle", {}),
+    create_case("gösterilmeyen not yazılamaz", "ariza", "point", {"Durum": "açık", "Not": "x"}),
+    create_case("bilinmeyen alan da gizlidir", "ariza", "point", {"Başka": "x"}),
+    create_case("formu fotoğraf alır: fotoğraflı yeni kayıt", "ariza", "point", {"Durum": "açık"}, [FOTO]),
+    create_case("formu belge almaz", "ariza", "point", {"Durum": "açık"}, [FOTO, BELGE]),
+    create_case("formu adres almaz", "ariza", "point", {}, [ADRES]),
+    create_case("ek öğesi olmayan formda fotoğraf da olmaz", "sayac", "point", {"No": "1"}, [FOTO]),
+    create_case("sayacın gösterilen alanları", "sayac", "point", {"No": "1", "Durum": "açık"}),
+    create_case("sayacın gizli bağı yeni kayıtta da yazılamaz", "sayac", "point", {"No": "1", "bina": "B-1"}),
+    create_case("abonenin bağı gösterilir", "abone", "point", {"Ad": "Ayşe", "bina": "B-1"}),
+    create_case("yayımlanmamış formun katmanına kayıt eklenmez", "malik", "point", {"Ad": "Ali"}),
+    create_case("yayından kalkmış formun katmanına kayıt eklenmez", "eski", "point", {}),
+    create_case("formsuz katman önce: kayıt olmayan nesne de formsuzdur", "malik", "text", {}),
+    create_case("iki formun alanları birlikte", "kayit", "point", {"X": "1", "Y": "2"}),
+    create_case("iki formun göstermediği alan", "kayit", "point", {"X": "1", "Z": "3"}),
+]
+
+ATTACHMENTS = [
+    attach_case("fotoğraf eklenir", "ariza", [], [FOTO]),
+    attach_case("fotoğraf kaldırılır", "ariza", [FOTO], []),
+    attach_case("hiçbir şey değişmedi", "ariza", [FOTO, BELGE], [FOTO, BELGE]),
+    attach_case("belge eklenemez", "ariza", [FOTO], [FOTO, BELGE]),
+    attach_case("okunmayan belge kaldırılamaz", "ariza", [FOTO, BELGE], [FOTO]),
+    attach_case("adres eklenemez", "ariza", [], [ADRES]),
+    attach_case("önce eklenen söylenir", "ariza", [BELGE], [ADRES]),
+    attach_case("sıranın değişmesi ekleme ya da kaldırma değildir", "ariza", [FOTO, ek("arka.jpg", "photo")],
+                [ek("arka.jpg", "photo"), FOTO]),
+    attach_case("ek öğesi olmayan formda fotoğraf eklenemez", "sayac", [], [FOTO]),
+    attach_case("yayımlanmamış formun katmanında ek değişmez", "malik", [], [FOTO]),
+    attach_case("formsuz katmanda değişiklik yoksa sorun yok", "malik", [FOTO], [FOTO]),
+    attach_case("fotoğrafın notu değişirse yeni ektir", "ariza", [FOTO], [dict(FOTO, note="ön cephe")]),
+]
+
+
 def document():
     return {"format": "kentos.child-writes", "version": 1,
-            "note": "ADR 0764: Veri girişinin alt kayıtla ve kaydın alanlarıyla yapabildikleri, KentOS kodu olmadan "
-                    "yazılmış başvurudan (scripts/fixtures/child_writes_cases.py). `offers`: ilişkili kayıtlar öğesinin "
-                    "her eylemi ve reddin türü (unsaved, record, childLocked, noWrites, attributes, noForm, "
-                    "fieldHidden; cümleleri çekirdeğindir). `writes`: Veri girişinin bir kaydın özniteliklerini "
-                    "değiştirmesi; formların göstermediği alanın yokluğu onu korur, farklı değeri yazmadır.",
-            "fields": FIELDS, "forms": FORMS, "offers": OFFERS, "writes": WRITES}
+            "note": "ADR 0764 ve 0766: Veri girişinin alt kayıtla ve kaydın alanlarıyla, yeni kayıtla ve eklerle "
+                    "yapabildikleri, KentOS kodu olmadan yazılmış başvurudan (scripts/fixtures/child_writes_cases.py). "
+                    "`offers`: ilişkili kayıtlar öğesinin her eylemi ve reddin türü (unsaved, record, childLocked, "
+                    "noWrites, noDelete, noForm, fieldHidden; cümleleri çekirdeğindir). `writes`: Veri girişinin bir "
+                    "kaydın özniteliklerini değiştirmesi; formların göstermediği alanın yokluğu onu korur, farklı değeri "
+                    "yazmadır. `creates`: yeni kayıt (noForm, notARecord, hidden, attachment). `attachments`: kaydın "
+                    "eklerinin değişmesi (noForm, attachment).",
+            "fields": FIELDS, "forms": FORMS, "offers": OFFERS, "writes": WRITES, "creates": CREATES,
+            "attachments": ATTACHMENTS}
 
 
 def main():
@@ -280,10 +398,11 @@ def main():
         if not OUT.exists() or OUT.read_text() != text:
             print(f"{OUT} güncel değil", file=sys.stderr)
             sys.exit(1)
-        print(f"{OUT}: {len(OFFERS)} sunma, {len(WRITES)} yazma durumu güncel")
+        print(f"{OUT}: {len(OFFERS)} sunma, {len(WRITES)} yazma, {len(CREATES)} yeni kayıt, {len(ATTACHMENTS)} ek "
+              "durumu güncel")
         return
     OUT.write_text(text)
-    print(f"{OUT}: {len(OFFERS)} sunma, {len(WRITES)} yazma durumu")
+    print(f"{OUT}: {len(OFFERS)} sunma, {len(WRITES)} yazma, {len(CREATES)} yeni kayıt, {len(ATTACHMENTS)} ek durumu")
 
 
 if __name__ == "__main__":

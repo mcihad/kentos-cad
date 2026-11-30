@@ -838,6 +838,136 @@ async fn a_veri_girisi_reads_attachments_through_an_attachments_item_and_its_wri
     w.db.close().await;
 }
 
+/// docs/adr/0766: a Veri girişi makes a record through its layer's live form, within its scope and with the fields
+/// it shows; a field it does not show, an object that is no record, a record out of its scope and a deletion are
+/// refused. It adds the attachments its form's attachments item takes, and no other.
+#[tokio::test]
+async fn a_veri_girisi_makes_a_record_through_its_form_within_its_scope() {
+    let Some(w) = world().await else { return };
+    let db = &w.db;
+    let make = |entity: Entity| {
+        let (app, ali, who, project) =
+            (db.app.clone(), w.ali.clone(), w.ali_who.clone(), w.project);
+        async move {
+            let id = Uuid::new_v4().to_string();
+            changes::commit(
+                &app,
+                &ali,
+                envelope(
+                    &who,
+                    project,
+                    features(vec![FeatureChange::Create {
+                        id: id.clone(),
+                        entity,
+                    }]),
+                    &[],
+                ),
+            )
+            .await
+            .map(|_| id)
+        }
+    };
+    let refused = |r: Result<String, AppError>, words: &str| match r {
+        Err(AppError::Forbidden(m)) => assert!(m.contains(words), "{m}"),
+        other => panic!("not refused for “{words}”: {other:?}"),
+    };
+    // His own new record: made, and his to read.
+    let id = make(polygon(
+        "cizim",
+        json!({ "Durum": "iyi", "Sorumlu": ALI }),
+        60.0,
+    ))
+    .await
+    .unwrap();
+    let mine = projects::features_by_id(&db.app, &w.ali, &[Uuid::parse_str(&id).unwrap()])
+        .await
+        .unwrap();
+    assert_eq!(attrs_of(&mine[0].entity)["Durum"], "iyi");
+    // Out of his scope, with a field his form does not show, an object that is no record: refused.
+    refused(
+        make(polygon(
+            "cizim",
+            json!({ "Durum": "iyi", "Sorumlu": AYSE }),
+            80.0,
+        ))
+        .await,
+        "kapsamının dışında",
+    );
+    refused(
+        make(polygon(
+            "cizim",
+            json!({ "Durum": "iyi", "Sorumlu": ALI, "Not": "saha" }),
+            90.0,
+        ))
+        .await,
+        "“Not” alanı",
+    );
+    let text: Entity = serde_json::from_value(json!({
+        "kind": "text", "id": 1, "layerId": "cizim", "attrs": { "Sorumlu": ALI },
+        "p": { "x": 486500.0, "y": 4420290.0 }, "text": "Hasar", "height": 2.5, "rotation": 0.0
+    }))
+    .unwrap();
+    refused(make(text).await, "yalnız kayıt ekler");
+    // A layer no form writes takes none of his records.
+    refused(
+        make(polygon("mahalle", json!({ "Ad": "Merkez" }), 100.0)).await,
+        "yayımlanmış formu yok",
+    );
+    // He deletes nothing, his own record either.
+    let gone = changes::commit(
+        &db.app,
+        &w.ali,
+        envelope(
+            &w.ali_who,
+            w.project,
+            features(vec![FeatureChange::Delete { id: id.clone() }]),
+            &[(id.as_str(), mine[0].version.as_str())],
+        ),
+    )
+    .await;
+    assert!(
+        matches!(&gone, Err(AppError::Forbidden(m)) if m.contains("kayıt silmez")),
+        "{gone:?}"
+    );
+    // A form whose attachments item takes documents: he adds an address, not a photo.
+    set_forms(
+        db,
+        &w.owner,
+        &w.pm,
+        w.project,
+        vec![form_v(
+            "hasar",
+            "cizim",
+            json!([field("Durum"), field("Sorumlu"), marked("Malik")]),
+            Some("Sorumlu = @kullanici_eposta"),
+            false,
+            None,
+            Some(json!([
+                field("Durum"),
+                field("Sorumlu"),
+                marked("Malik"),
+                { "type": "attachments", "id": "belgeler", "accept": "document" }
+            ])),
+        )],
+    )
+    .await;
+    let with = |list: Value| {
+        let mut e = polygon("cizim", json!({ "Durum": "iyi", "Sorumlu": ALI }), 110.0);
+        e.base_mut().attachments = serde_json::from_value(list).unwrap();
+        e
+    };
+    make(with(
+        json!([{ "name": "tutanak", "url": "https://belge.k.test/1" }]),
+    ))
+    .await
+    .unwrap();
+    refused(
+        make(with(json!([{ "name": "cephe.jpg", "asset": "foto-1" }]))).await,
+        "“cephe.jpg” eki",
+    );
+    w.db.close().await;
+}
+
 #[tokio::test]
 async fn an_export_is_cut_for_its_asker_and_refused_when_the_reach_changed_while_it_ran() {
     let Some(w) = world().await else { return };

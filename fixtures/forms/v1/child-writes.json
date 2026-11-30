@@ -1,7 +1,7 @@
 {
  "format": "kentos.child-writes",
  "version": 1,
- "note": "ADR 0764: Veri girişinin alt kayıtla ve kaydın alanlarıyla yapabildikleri, KentOS kodu olmadan yazılmış başvurudan (scripts/fixtures/child_writes_cases.py). `offers`: ilişkili kayıtlar öğesinin her eylemi ve reddin türü (unsaved, record, childLocked, noWrites, attributes, noForm, fieldHidden; cümleleri çekirdeğindir). `writes`: Veri girişinin bir kaydın özniteliklerini değiştirmesi; formların göstermediği alanın yokluğu onu korur, farklı değeri yazmadır.",
+ "note": "ADR 0764 ve 0766: Veri girişinin alt kayıtla ve kaydın alanlarıyla, yeni kayıtla ve eklerle yapabildikleri, KentOS kodu olmadan yazılmış başvurudan (scripts/fixtures/child_writes_cases.py). `offers`: ilişkili kayıtlar öğesinin her eylemi ve reddin türü (unsaved, record, childLocked, noWrites, noDelete, noForm, fieldHidden; cümleleri çekirdeğindir). `writes`: Veri girişinin bir kaydın özniteliklerini değiştirmesi; formların göstermediği alanın yokluğu onu korur, farklı değeri yazmadır. `creates`: yeni kayıt (noForm, notARecord, hidden, attachment). `attachments`: kaydın eklerinin değişmesi (noForm, attachment).",
  "fields": {
   "bina": [
    {
@@ -69,6 +69,16 @@
    },
    {
     "name": "Z",
+    "kind": "text"
+   }
+  ],
+  "ariza": [
+   {
+    "name": "Durum",
+    "kind": "text"
+   },
+   {
+    "name": "Not",
     "kind": "text"
    }
   ]
@@ -322,6 +332,47 @@
         "type": "field",
         "id": "y",
         "field": "Y"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "ariza-formu",
+   "name": "ariza-formu",
+   "layer": "ariza",
+   "draft": {
+    "revision": 1,
+    "items": [
+     {
+      "type": "field",
+      "id": "durum",
+      "field": "Durum"
+     },
+     {
+      "type": "attachments",
+      "id": "fotolar",
+      "accept": "photo"
+     }
+    ]
+   },
+   "releases": [
+    {
+     "version": 1,
+     "digest": "48ddc55fb29df64e86cc2346b4211b29",
+     "body": {
+      "revision": 1,
+      "items": [
+       {
+        "type": "field",
+        "id": "durum",
+        "field": "Durum"
+       },
+       {
+        "type": "attachments",
+        "id": "fotolar",
+        "accept": "photo"
        }
       ]
      }
@@ -609,7 +660,7 @@
    "expect": [
     {
      "action": "create",
-     "refused": "attributes"
+     "refused": null
     },
     {
      "action": "update",
@@ -617,7 +668,7 @@
     },
     {
      "action": "delete",
-     "refused": "attributes"
+     "refused": "noDelete"
     },
     {
      "action": "link",
@@ -661,7 +712,7 @@
    "expect": [
     {
      "action": "create",
-     "refused": "attributes"
+     "refused": "fieldHidden"
     },
     {
      "action": "update",
@@ -669,7 +720,7 @@
     },
     {
      "action": "delete",
-     "refused": "attributes"
+     "refused": "noDelete"
     },
     {
      "action": "link",
@@ -713,7 +764,7 @@
    "expect": [
     {
      "action": "create",
-     "refused": "attributes"
+     "refused": null
     },
     {
      "action": "update",
@@ -721,7 +772,7 @@
     },
     {
      "action": "delete",
-     "refused": "attributes"
+     "refused": "noDelete"
     },
     {
      "action": "link",
@@ -765,7 +816,7 @@
    "expect": [
     {
      "action": "create",
-     "refused": "attributes"
+     "refused": "noForm"
     },
     {
      "action": "update",
@@ -773,7 +824,7 @@
     },
     {
      "action": "delete",
-     "refused": "attributes"
+     "refused": "noDelete"
     },
     {
      "action": "link",
@@ -817,7 +868,7 @@
    "expect": [
     {
      "action": "create",
-     "refused": "attributes"
+     "refused": "noForm"
     },
     {
      "action": "update",
@@ -825,7 +876,7 @@
     },
     {
      "action": "delete",
-     "refused": "attributes"
+     "refused": "noDelete"
     },
     {
      "action": "link",
@@ -1449,6 +1500,502 @@
     "problem": "hidden",
     "field": "bina"
    }
+  }
+ ],
+ "creates": [
+  {
+   "name": "arızanın gösterilen alanıyla yeni kayıt",
+   "layer": "ariza",
+   "kind": "point",
+   "attrs": {
+    "Durum": "açık"
+   },
+   "attachments": [],
+   "expect": null
+  },
+  {
+   "name": "boş yeni kayıt da kayıttır",
+   "layer": "ariza",
+   "kind": "point",
+   "attrs": {},
+   "attachments": [],
+   "expect": null
+  },
+  {
+   "name": "çokgen kayıt",
+   "layer": "ariza",
+   "kind": "polygon",
+   "attrs": {
+    "Durum": "açık"
+   },
+   "attachments": [],
+   "expect": null
+  },
+  {
+   "name": "çizgi ve çoklu çizgi kayıttır",
+   "layer": "ariza",
+   "kind": "polyline",
+   "attrs": {
+    "Durum": "açık"
+   },
+   "attachments": [],
+   "expect": null
+  },
+  {
+   "name": "şekilsiz kayıt",
+   "layer": "ariza",
+   "kind": "record",
+   "attrs": {
+    "Durum": "açık"
+   },
+   "attachments": [],
+   "expect": null
+  },
+  {
+   "name": "yazı kayıt değildir",
+   "layer": "ariza",
+   "kind": "text",
+   "attrs": {
+    "Durum": "açık"
+   },
+   "attachments": [],
+   "expect": {
+    "problem": "notARecord"
+   }
+  },
+  {
+   "name": "blok kayıt değildir",
+   "layer": "ariza",
+   "kind": "insert",
+   "attrs": {},
+   "attachments": [],
+   "expect": {
+    "problem": "notARecord"
+   }
+  },
+  {
+   "name": "daire kayıt değildir",
+   "layer": "ariza",
+   "kind": "circle",
+   "attrs": {},
+   "attachments": [],
+   "expect": {
+    "problem": "notARecord"
+   }
+  },
+  {
+   "name": "gösterilmeyen not yazılamaz",
+   "layer": "ariza",
+   "kind": "point",
+   "attrs": {
+    "Durum": "açık",
+    "Not": "x"
+   },
+   "attachments": [],
+   "expect": {
+    "problem": "hidden",
+    "field": "Not"
+   }
+  },
+  {
+   "name": "bilinmeyen alan da gizlidir",
+   "layer": "ariza",
+   "kind": "point",
+   "attrs": {
+    "Başka": "x"
+   },
+   "attachments": [],
+   "expect": {
+    "problem": "hidden",
+    "field": "Başka"
+   }
+  },
+  {
+   "name": "formu fotoğraf alır: fotoğraflı yeni kayıt",
+   "layer": "ariza",
+   "kind": "point",
+   "attrs": {
+    "Durum": "açık"
+   },
+   "attachments": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    }
+   ],
+   "expect": null
+  },
+  {
+   "name": "formu belge almaz",
+   "layer": "ariza",
+   "kind": "point",
+   "attrs": {
+    "Durum": "açık"
+   },
+   "attachments": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    },
+    {
+     "name": "tutanak.pdf",
+     "kind": "document"
+    }
+   ],
+   "expect": {
+    "problem": "attachment",
+    "name": "tutanak.pdf"
+   }
+  },
+  {
+   "name": "formu adres almaz",
+   "layer": "ariza",
+   "kind": "point",
+   "attrs": {},
+   "attachments": [
+    {
+     "name": "kayıt",
+     "kind": "link"
+    }
+   ],
+   "expect": {
+    "problem": "attachment",
+    "name": "kayıt"
+   }
+  },
+  {
+   "name": "ek öğesi olmayan formda fotoğraf da olmaz",
+   "layer": "sayac",
+   "kind": "point",
+   "attrs": {
+    "No": "1"
+   },
+   "attachments": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    }
+   ],
+   "expect": {
+    "problem": "attachment",
+    "name": "cephe.jpg"
+   }
+  },
+  {
+   "name": "sayacın gösterilen alanları",
+   "layer": "sayac",
+   "kind": "point",
+   "attrs": {
+    "No": "1",
+    "Durum": "açık"
+   },
+   "attachments": [],
+   "expect": null
+  },
+  {
+   "name": "sayacın gizli bağı yeni kayıtta da yazılamaz",
+   "layer": "sayac",
+   "kind": "point",
+   "attrs": {
+    "No": "1",
+    "bina": "B-1"
+   },
+   "attachments": [],
+   "expect": {
+    "problem": "hidden",
+    "field": "bina"
+   }
+  },
+  {
+   "name": "abonenin bağı gösterilir",
+   "layer": "abone",
+   "kind": "point",
+   "attrs": {
+    "Ad": "Ayşe",
+    "bina": "B-1"
+   },
+   "attachments": [],
+   "expect": null
+  },
+  {
+   "name": "yayımlanmamış formun katmanına kayıt eklenmez",
+   "layer": "malik",
+   "kind": "point",
+   "attrs": {
+    "Ad": "Ali"
+   },
+   "attachments": [],
+   "expect": {
+    "problem": "noForm"
+   }
+  },
+  {
+   "name": "yayından kalkmış formun katmanına kayıt eklenmez",
+   "layer": "eski",
+   "kind": "point",
+   "attrs": {},
+   "attachments": [],
+   "expect": {
+    "problem": "noForm"
+   }
+  },
+  {
+   "name": "formsuz katman önce: kayıt olmayan nesne de formsuzdur",
+   "layer": "malik",
+   "kind": "text",
+   "attrs": {},
+   "attachments": [],
+   "expect": {
+    "problem": "noForm"
+   }
+  },
+  {
+   "name": "iki formun alanları birlikte",
+   "layer": "kayit",
+   "kind": "point",
+   "attrs": {
+    "X": "1",
+    "Y": "2"
+   },
+   "attachments": [],
+   "expect": null
+  },
+  {
+   "name": "iki formun göstermediği alan",
+   "layer": "kayit",
+   "kind": "point",
+   "attrs": {
+    "X": "1",
+    "Z": "3"
+   },
+   "attachments": [],
+   "expect": {
+    "problem": "hidden",
+    "field": "Z"
+   }
+  }
+ ],
+ "attachments": [
+  {
+   "name": "fotoğraf eklenir",
+   "layer": "ariza",
+   "before": [],
+   "after": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    }
+   ],
+   "expect": null
+  },
+  {
+   "name": "fotoğraf kaldırılır",
+   "layer": "ariza",
+   "before": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    }
+   ],
+   "after": [],
+   "expect": null
+  },
+  {
+   "name": "hiçbir şey değişmedi",
+   "layer": "ariza",
+   "before": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    },
+    {
+     "name": "tutanak.pdf",
+     "kind": "document"
+    }
+   ],
+   "after": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    },
+    {
+     "name": "tutanak.pdf",
+     "kind": "document"
+    }
+   ],
+   "expect": null
+  },
+  {
+   "name": "belge eklenemez",
+   "layer": "ariza",
+   "before": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    }
+   ],
+   "after": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    },
+    {
+     "name": "tutanak.pdf",
+     "kind": "document"
+    }
+   ],
+   "expect": {
+    "problem": "attachment",
+    "name": "tutanak.pdf"
+   }
+  },
+  {
+   "name": "okunmayan belge kaldırılamaz",
+   "layer": "ariza",
+   "before": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    },
+    {
+     "name": "tutanak.pdf",
+     "kind": "document"
+    }
+   ],
+   "after": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    }
+   ],
+   "expect": {
+    "problem": "attachment",
+    "name": "tutanak.pdf"
+   }
+  },
+  {
+   "name": "adres eklenemez",
+   "layer": "ariza",
+   "before": [],
+   "after": [
+    {
+     "name": "kayıt",
+     "kind": "link"
+    }
+   ],
+   "expect": {
+    "problem": "attachment",
+    "name": "kayıt"
+   }
+  },
+  {
+   "name": "önce eklenen söylenir",
+   "layer": "ariza",
+   "before": [
+    {
+     "name": "tutanak.pdf",
+     "kind": "document"
+    }
+   ],
+   "after": [
+    {
+     "name": "kayıt",
+     "kind": "link"
+    }
+   ],
+   "expect": {
+    "problem": "attachment",
+    "name": "kayıt"
+   }
+  },
+  {
+   "name": "sıranın değişmesi ekleme ya da kaldırma değildir",
+   "layer": "ariza",
+   "before": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    },
+    {
+     "name": "arka.jpg",
+     "kind": "photo"
+    }
+   ],
+   "after": [
+    {
+     "name": "arka.jpg",
+     "kind": "photo"
+    },
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    }
+   ],
+   "expect": null
+  },
+  {
+   "name": "ek öğesi olmayan formda fotoğraf eklenemez",
+   "layer": "sayac",
+   "before": [],
+   "after": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    }
+   ],
+   "expect": {
+    "problem": "attachment",
+    "name": "cephe.jpg"
+   }
+  },
+  {
+   "name": "yayımlanmamış formun katmanında ek değişmez",
+   "layer": "malik",
+   "before": [],
+   "after": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    }
+   ],
+   "expect": {
+    "problem": "noForm"
+   }
+  },
+  {
+   "name": "formsuz katmanda değişiklik yoksa sorun yok",
+   "layer": "malik",
+   "before": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    }
+   ],
+   "after": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    }
+   ],
+   "expect": null
+  },
+  {
+   "name": "fotoğrafın notu değişirse yeni ektir",
+   "layer": "ariza",
+   "before": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo"
+    }
+   ],
+   "after": [
+    {
+     "name": "cephe.jpg",
+     "kind": "photo",
+     "note": "ön cephe"
+    }
+   ],
+   "expect": null
   }
  ]
 }

@@ -210,6 +210,24 @@ async fn each_role_does_what_the_matrix_says() {
             )
             .await
             .map(|_| ()),
+            "createHidden" => changes::commit(
+                &db.app,
+                access,
+                envelope(
+                    who,
+                    project,
+                    features(vec![FeatureChange::Create {
+                        id: Uuid::new_v4().to_string(),
+                        entity: building(
+                            json!({ "Durum": "iyi", "Kat": "3", "Not": "saha" }),
+                            16.0,
+                        ),
+                    }]),
+                    &[],
+                ),
+            )
+            .await
+            .map(|_| ()),
             "editShown" => changes::commit(
                 &db.app,
                 access,

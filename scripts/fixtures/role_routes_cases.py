@@ -7,9 +7,10 @@ download would hold the fields its forms do not show) and never writes objects f
 runs jobs and uses forms; a manager also edits the project, shares it, designs and publishes forms. The tenant
 lets viewers download (its default).
 
-What each operation asks (docs/adr/0411, 0764): making, reshaping or deleting an object asks object writing;
-changing a record's attribute asks object writing, or forms for a Veri girişi when the layer's live form shows the
-field (a field the form does not show it may not write); changing the project (layer tree, settings) asks project
+What each operation asks (docs/adr/0411, 0764, 0766): making, reshaping or deleting an object asks object writing;
+a Veri girişi makes a record through the layer's live form instead when the fields it gives are the ones the form
+shows (ADR 0766), and changes a record's attribute the same way (a field the form does not show it may not write);
+it reshapes and deletes nothing; changing the project (layer tree, settings) asks project
 editing, and its forms' draft also asks form design, a new release form publishing; a download asks downloading;
 sharing asks sharing.
 
@@ -34,7 +35,8 @@ ROLES = {
 
 # Each operation: what it asks, and whether a Veri girişi's forms may stand in for object writing.
 OPERATIONS = [
-    ("create", "Bir bina ekler", {"feature.write"}, False),
+    ("create", "Formun gösterdiği alanlarla bir bina ekler", {"feature.write"}, True),
+    ("createHidden", "Formun göstermediği Not alanıyla bir bina ekler", {"feature.write"}, False),
     ("editShown", "Formun gösterdiği Durum alanını değiştirir", {"feature.write"}, True),
     ("editHidden", "Formun göstermediği Not alanını değiştirir", {"feature.write"}, False),
     ("editShape", "Binanın şeklini değiştirir", {"feature.write"}, False),
@@ -51,7 +53,8 @@ def allowed(role, needs, through_forms):
     have = ROLES[role]
     if needs <= have:
         return True
-    # A Veri girişi writes a shown attribute through the layer's live form instead of writing objects.
+    # A Veri girişi makes a record or writes a shown attribute through the layer's live form instead of writing
+    # objects.
     return through_forms and "forms.use" in have and "feature.write" not in have
 
 
@@ -63,7 +66,7 @@ def document():
                           "allowed": allowed(role, needs, through_forms)})
     return {"format": "kentos.role-routes", "version": 1,
             "note": "ADR 0765: her proje rolünün sunucunun kendi komutlarıyla neyi yapabildiği, ADR 0015 ve 0411'in "
-                    "izin tablosundan ve ADR 0764'ün Veri girişi kuralından, KentOS kodu olmadan "
+                    "izin tablosundan ve ADR 0764 ile 0766'nın Veri girişi kuralından, KentOS kodu olmadan "
                     "(scripts/fixtures/role_routes_cases.py). Reddedilen her işlem 403'tür ve hiçbir şey yazmaz.",
             "roles": {r: sorted(p) for r, p in ROLES.items()}, "cases": cases}
 

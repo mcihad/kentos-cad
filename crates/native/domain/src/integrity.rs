@@ -41,13 +41,17 @@ impl Document {
         out.extend(self.casework_faults(report));
         let cached: std::collections::HashSet<_> =
             report.dimension_set_cached.iter().copied().collect();
-        // A Veri girişi's project (docs/adr/0411 §5): existing records' attributes alone.
+        // A Veri girişi's project (docs/adr/0411 §5, 0766): records made and changed through its forms, their
+        // attributes and attachments alone, none deleted.
         if self.object_policy == crate::document::ObjectPolicy::AttributesOnly {
             for change in &report.objects {
                 let attributes_only = match (change.before.as_deref(), change.after.as_deref()) {
+                    // A new record is judged by its forms below.
+                    (None, Some(_)) => true,
                     (Some(before), Some(after)) => {
                         let mut probe = after.clone();
                         probe.base_mut().attrs = before.base().attrs.clone();
+                        probe.base_mut().attachments = before.base().attachments.clone();
                         if cached.contains(&change.uid)
                             && let (Entity::Dimension(p), Entity::Dimension(b)) =
                                 (&mut probe, before)
@@ -61,7 +65,7 @@ impl Document {
                 if !attributes_only {
                     out.push(Fault {
                         uid: change.uid,
-                        message: "Bu projede Veri girişi rolündesiniz: yalnız kayıtların özniteliklerini formla değiştirebilirsiniz; nesne eklenmez, silinmez, şekli ve görünüşü değişmez.".into(),
+                        message: "Bu projede Veri girişi rolündesiniz: kayıtları yalnız formla ekler ve değiştirirsiniz; kayıt silinmez, şekli ve görünüşü değişmez.".into(),
                         code: None,
                     });
                 }
@@ -227,17 +231,21 @@ impl Document {
 }
 
 impl Document {
-    /// A Veri girişi's writes its forms do not let (docs/adr/0764 §3): a record of a layer no live form
-    /// writes, a field its layer's live forms do not show.
+    /// A Veri girişi's writes its forms do not let (docs/adr/0764 §3, 0766): a record of a layer no live form
+    /// writes, a field its layer's live forms do not show, a new object that is no record, an attachment of a kind
+    /// no attachments item of them takes. The scope and the form's own judgment are the server's.
     fn entry_write_faults(&self, report: &StepReport) -> Vec<Fault> {
         let mut reach = None;
         let mut out = Vec::new();
         for change in &report.objects {
-            let (Some(before), Some(after)) = (change.before.as_deref(), change.after.as_deref())
-            else {
+            let Some(after) = change.after.as_deref() else {
                 continue;
             };
-            if before.base().attrs == after.base().attrs {
+            let before = change.before.as_deref();
+            if before.is_some_and(|b| {
+                b.base().attrs == after.base().attrs
+                    && b.base().attachments == after.base().attachments
+            }) {
                 continue;
             }
             let reach = reach.get_or_insert_with(|| {
@@ -249,13 +257,25 @@ impl Document {
                     kentos_forms::reach::Caller::through_forms(),
                 )
             });
-            let layer = &before.base().layer_id;
-            if let Some(why) = kentos_forms::entry_write_refusal(
-                reach,
-                layer,
-                &before.base().attrs,
-                &after.base().attrs,
-            ) {
+            let layer = &after.base().layer_id;
+            let refusal = match before {
+                None => kentos_forms::entry_create_refusal(reach, layer, after),
+                Some(before) => kentos_forms::entry_write_refusal(
+                    reach,
+                    layer,
+                    &before.base().attrs,
+                    &after.base().attrs,
+                )
+                .or_else(|| {
+                    kentos_forms::entry_attachments_refusal(
+                        reach,
+                        layer,
+                        &before.base().attachments,
+                        &after.base().attachments,
+                    )
+                }),
+            };
+            if let Some(why) = refusal {
                 let name = self
                     .layers
                     .get(layer)

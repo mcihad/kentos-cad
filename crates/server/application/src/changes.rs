@@ -504,11 +504,40 @@ async fn guard_forms(
         let old = Uuid::parse_str(id).ok().and_then(|u| before.get(&u));
         if entry {
             let Some(old) = old else {
-                return Err(AppError::forbidden(
-                    "Veri girişi nesne oluşturmaz; yalnız var olan kayıtları formla düzenler.",
-                ));
+                // A new record (docs/adr/0766 §1): a record's kind, the fields and attachments its forms take, within
+                // their scope, and whole by the form.
+                if let Some(reach) = &reach {
+                    let layer = &after.base().layer_id;
+                    if let Some(why) = kentos_forms::entry_create_refusal(reach, layer, after) {
+                        return Err(AppError::forbidden(
+                            why.message(&crate::form_guard::layer_name(tree, layer)),
+                        ));
+                    }
+                    if !crate::form_guard::in_reach(reach, tree, after, id) {
+                        return Err(AppError::forbidden(
+                            "Yeni kayıt formun kapsamının dışında kalır; kapsamın istediği değerlerle (örneğin sorumlu kişi) doldurup yeniden gönderin.",
+                        ));
+                    }
+                }
+                judge.entry_create(id, after).map_err(AppError::forbidden)?;
+                if let Some(why) = judge.enforced(id, None, after) {
+                    return Err(AppError::invalid_at(format!("features[{i}].entity"), why));
+                }
+                continue;
             };
             if let Some(reach) = &reach {
+                // The attachments it adds or removes are of the kinds its forms take (docs/adr/0766 §2).
+                let layer = &old.entity.base().layer_id;
+                if let Some(why) = kentos_forms::entry_attachments_refusal(
+                    reach,
+                    layer,
+                    &old.entity.base().attachments,
+                    &after.base().attachments,
+                ) {
+                    return Err(AppError::forbidden(
+                        why.message(&crate::form_guard::layer_name(tree, layer)),
+                    ));
+                }
                 // A record out of reach is not there for it; one it would take out of reach is refused.
                 if !crate::form_guard::in_reach(reach, tree, &old.entity, id) {
                     return Err(AppError::not_found("Kayıt bulunamadı."));
@@ -857,20 +886,22 @@ pub(crate) async fn commit_in(
         });
     }
     // 3. The rights, as they are now. Block definitions are the drawing's content, as its objects.
-    // A Veri girişi (`forms.use` without `feature.write`) changes existing records' attributes
-    // through a published form alone (docs/adr/0411 §2): judged with the forms below.
+    // A Veri girişi (`forms.use` without `feature.write`) makes records and changes their attributes and
+    // attachments through a published form alone, deleting none (docs/adr/0411 §2, 0766): judged with the forms
+    // below.
     let entry = !now.allows(ProjectPermission::FeatureWrite)
         && now.allows(ProjectPermission::FormsUse)
         && input.blocks.is_empty()
         && input.project.is_none();
     if entry {
-        if let Some(i) = input
-            .features
-            .iter()
-            .position(|c| !matches!(c, FeatureChange::Update { .. }))
-        {
+        if let Some(i) = input.features.iter().position(|c| {
+            !matches!(
+                c,
+                FeatureChange::Create { .. } | FeatureChange::Update { .. }
+            )
+        }) {
             return Err(AppError::forbidden(format!(
-                "Veri girişi nesne oluşturmaz ve silmez; yalnız var olan kayıtların özniteliklerini formla düzenler (değişiklik {}).",
+                "Veri girişi kayıt silmez; kayıtları yalnız formla ekler ve düzenler (değişiklik {}). Silmek için proje yöneticisine başvurun.",
                 i + 1
             )));
         }

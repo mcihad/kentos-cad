@@ -95,3 +95,8 @@ Kod değişmedi; bu ADR yalnız kanıtı ekler.
   (FORM-QA-07) ayrı maddedir. Ajanın okuduğu ADR 0738 ve 0743'te, satır kapsamı ADR 0539 ve 0649'da sınanır.
 - İş yollarının (`project.processing`, `project.import`, `project.atlas`) rolleri `jobs.rs`'te ayrı testlerde sınanır;
   bu matrise henüz girmedi.
+
+## Sonraki karar (30 Kasım 2026)
+
+ADR 0766'dan beri Veri girişi formun gösterdiği alanlarla kayıt açar; matrisin `create` işlemi ona açık, yeni
+`createHidden` (formun göstermediği alanla kayıt) kapalıdır. Matris 55 durumdur.

@@ -1,8 +1,9 @@
 //! The municipal report's 8th item, its last part (docs/adr/9180): one road layer and its form tried on the same data,
 //! end to end. Its durum takes only its list's values; kontrol_tarihi shows and is asked for only when durum is
 //! kontrol; its maintenance records are listed by the road's code and a new one gets the code; a Veri girişi changes
-//! the road's values but makes no maintenance record; a second release with a new value opens the road written under
-//! the first, its values kept, and takes the new value.
+//! the road's values and makes a maintenance record through the work layer's form, which shows the link (docs/adr/0766;
+//! it made none before); a second release with a new value opens the road written under the first, its values kept,
+//! and takes the new value.
 
 use kentos_commands::{ProjectPermission, ProjectRole, ProjectState, ProjectStorage};
 use serde_json::{Value, json};
@@ -262,7 +263,8 @@ fn the_road_form_holds_its_list_its_condition_its_works_the_role_and_a_new_relea
         "both works listed"
     );
 
-    // Rol kısıtı: a Veri girişi changes the road's values but makes no work.
+    // Rol kısıtı: a Veri girişi changes the road's values and makes a work through the work layer's live form, which
+    // shows the link (docs/adr/0766 §1).
     as_role(
         &mut app,
         ProjectRole::Entry,
@@ -282,8 +284,8 @@ fn the_road_form_holds_its_list_its_condition_its_works_the_role_and_a_new_relea
             .model
             .by_layer("bakim")
             .count(),
-        2,
-        "no work made"
+        3,
+        "a work made through its form"
     );
     open_road(&mut app);
     entry(&mut app, fe::Event::Value("durum".into(), "tamam".into()));

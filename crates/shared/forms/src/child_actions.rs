@@ -78,7 +78,7 @@ pub struct ChildPermits {
     pub child_locked: Option<String>,
     /// The account may not write objects (a cloud project's role).
     pub no_writes: bool,
-    /// A Veri girişi of a database project: existing records' attributes only (docs/adr/0411 §5).
+    /// A Veri girişi of a database project: records through its forms, none deleted (docs/adr/0411 §5, 0766).
     pub attributes_only: bool,
     /// A Veri girişi's child layer as its own forms write it (docs/adr/0764 §4); none for one who writes
     /// the project's objects freely.
@@ -159,9 +159,9 @@ fn refusal(action: RelatedAction, p: &ChildPermits) -> Option<String> {
     if p.no_writes {
         return Some("Bu projede rolünüz nesne yazmaya izin vermiyor.".to_owned());
     }
-    if p.attributes_only && matches!(action, A::Create | A::Delete) {
+    if p.attributes_only && action == A::Delete {
         return Some(
-            "Veri girişi rolü yalnız var olan kayıtların değerlerini değiştirir; alt kayıt oluşturamaz ya da silemez."
+            "Veri girişi rolü kayıt silemez; alt kaydı silmek için proje yöneticisine başvurun."
                 .to_owned(),
         );
     }
@@ -175,9 +175,10 @@ fn refusal(action: RelatedAction, p: &ChildPermits) -> Option<String> {
                 c.layer
             ));
         }
-        if matches!(action, A::Link | A::Unlink) && !c.shows_field {
+        // A new child carries its link (docs/adr/0766 §1): the field must be one its form shows.
+        if matches!(action, A::Create | A::Link | A::Unlink) && !c.shows_field {
             return Some(format!(
-                "“{}” alanı “{}” katmanının formunda yok; Veri girişi alt kaydı bağlayamaz ya da bağını koparamaz.",
+                "“{}” alanı “{}” katmanının formunda yok; Veri girişi alt kaydı ekleyemez, bağlayamaz ya da bağını koparamaz.",
                 c.field, c.layer
             ));
         }
@@ -279,7 +280,10 @@ mod tests {
             .filter(Offer::allowed)
             .map(|o| o.action)
             .collect();
-        assert_eq!(open, vec![A::Update, A::Link, A::Unlink, A::View, A::Show]);
+        assert_eq!(
+            open,
+            vec![A::Create, A::Update, A::Link, A::Unlink, A::View, A::Show]
+        );
         let unsaved = related_offer(None, &ChildPermits::default());
         assert!(unsaved.iter().all(|o| !o.allowed()));
     }
