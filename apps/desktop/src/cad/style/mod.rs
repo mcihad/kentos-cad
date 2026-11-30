@@ -14,8 +14,8 @@
 //! drawing, so everyone who opens the project sees them). The web keeps the
 //! same three sources (`style/library.ts`).
 
-#[cfg(test)]
 pub mod asset_picker;
+#[cfg(test)]
 mod bohhbuy_screens;
 pub mod designer;
 pub mod fields;
