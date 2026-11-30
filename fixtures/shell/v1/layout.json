@@ -20,7 +20,11 @@
   "ribbonSplits": {},
   "overview": false,
   "magnifier": false,
-  "magnifierZoom": 4
+  "magnifierZoom": 4,
+  "overviewX": 0,
+  "overviewY": 0,
+  "magnifierX": 0,
+  "magnifierY": 0
  },
  "fields": {
   "theme": {
@@ -110,6 +114,26 @@
    "kind": "number",
    "min": 2,
    "max": 16
+  },
+  "overviewX": {
+   "kind": "number",
+   "min": -8000,
+   "max": 8000
+  },
+  "overviewY": {
+   "kind": "number",
+   "min": -8000,
+   "max": 8000
+  },
+  "magnifierX": {
+   "kind": "number",
+   "min": -8000,
+   "max": 8000
+  },
+  "magnifierY": {
+   "kind": "number",
+   "min": -8000,
+   "max": 8000
   }
  },
  "limits": {
@@ -151,7 +175,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -174,7 +202,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -197,7 +229,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -220,7 +256,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -243,7 +283,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -266,7 +310,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -297,7 +345,11 @@
     },
     "overview": true,
     "magnifier": true,
-    "magnifierZoom": 8
+    "magnifierZoom": 8,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -320,7 +372,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -343,7 +399,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -366,7 +426,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -389,7 +453,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -419,7 +487,11 @@
     },
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -442,7 +514,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -465,7 +541,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -488,7 +568,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -511,7 +595,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -534,7 +622,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -557,7 +649,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -580,7 +676,11 @@
     "ribbonSplits": {},
     "overview": true,
     "magnifier": true,
-    "magnifierZoom": 16
+    "magnifierZoom": 16,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   },
   {
@@ -603,7 +703,11 @@
     "ribbonSplits": {},
     "overview": false,
     "magnifier": false,
-    "magnifierZoom": 4
+    "magnifierZoom": 4,
+    "overviewX": 0,
+    "overviewY": 0,
+    "magnifierX": 0,
+    "magnifierY": 0
    }
   }
  ],

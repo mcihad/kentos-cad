@@ -98,6 +98,20 @@ const NORTH_ROOM: f32 = 48.0;
 /// A view narrower than this has its strip shortened: the choosers narrower, the scale without its word.
 const NARROW: f32 = 470.0;
 
+/// The theme a view takes when it has none of its own (docs/adr/0523 §1).
+const LIKE_DRAWING: &str = "Tema: Çizimdeki gibi";
+
+/// What a view shows when it shows the open drawing.
+const OPEN_DRAWING: &str = "Açık çizim";
+
+/// The tip of what a view shows.
+fn source_tip() -> Tip {
+    Tip::new("Gösterilen").body(
+        "Görünümün gösterdiği çizim: açık çizim, açık çizimin geçmişinde birkaç adım öncesi ya da bir dosya. Etkin \
+         görünüm her zaman açık çizimi gösterir.",
+    )
+}
+
 /// A small pill over a view: a control or a fact, in the surface's colour.
 fn chip<'a>(content: Element<'a, Message>) -> Element<'a, Message> {
     container(content)
@@ -601,18 +615,35 @@ impl App {
         Task::none()
     }
 
-    /// The theme chooser of a view (docs/adr/0523 §1): Çizimdeki gibi, then the project's layer states.
+    /// The theme chooser of a view (docs/adr/0523 §1): “Tema: Çizimdeki gibi”, then the project's layer states, each
+    /// named by what it chooses (usage review G30-31, docs/adr/9370). A project without layer states has nothing to
+    /// choose: the theme is said, not offered as a list of one.
     fn theme_chooser<'a>(&'a self, view: Option<usize>) -> Element<'a, Message> {
         use kentos_ui::widget::select::{Choice, Select};
         let Some(doc) = &self.document else {
             return Space::new().into();
         };
         let states = &doc.settings().layer_states;
+        let tip_words = Tip::new("Tema").body(
+            "Görünümün katmanlarının görünürlüğü: çizimdeki gibi ya da projenin kayıtlı katman durumlarından biri. \
+             Katman durumu Katmanlar panelinin menüsündeki Katman durumları'ndan kaydedilir.",
+        );
+        if states.is_empty() {
+            return tip(
+                chip(
+                    label::caption(LIKE_DRAWING)
+                        .wrapping(iced::widget::text::Wrapping::None)
+                        .into(),
+                ),
+                tip_words,
+                iced::widget::tooltip::Position::Bottom,
+            );
+        }
         let theme = self.view_at(view).and_then(|v| v.theme.as_ref());
         let at = theme
             .and_then(|t| states.iter().position(|s| s.id == t.id))
             .map_or(0, |i| i + 1);
-        let choices = std::iter::once(Choice::new("Çizimdeki gibi".to_owned())).chain(
+        let choices = std::iter::once(Choice::new(LIKE_DRAWING.to_owned())).chain(
             states
                 .iter()
                 .map(|s| Choice::new(format!("Tema: {}", s.name))),
@@ -623,9 +654,11 @@ impl App {
                 state: i.checked_sub(1),
             }))
         });
-        container(pick)
-            .width(Length::Fixed(self.chooser_width(view)))
-            .into()
+        tip(
+            container(pick).width(Length::Fixed(self.chooser_width(view))),
+            tip_words,
+            iced::widget::tooltip::Position::Bottom,
+        )
     }
 
     /// What a view with this time shows now (docs/adr/0576 §1): its own moment's position of the slider's grid, or the
@@ -718,7 +751,14 @@ impl App {
         let pick = Select::new(choices, at, move |i| {
             Message::Cad(crate::cad::Event::Split(Event::Link(links[i])))
         });
-        container(pick).width(Length::Fixed(width)).into()
+        tip(
+            container(pick).width(Length::Fixed(width)),
+            Tip::new("Bağ").body(
+                "Öbür görünümlerin etkin görünümden neyi izlediği: hiçbir şey, merkezi ya da merkezi ve ölçeği. \
+                 Bütün görünümlerde aynıdır.",
+            ),
+            iced::widget::tooltip::Position::Bottom,
+        )
     }
 
     /// What the view `i` shows (docs/adr/0576 §3): the open drawing, its history some steps back, a file.
@@ -730,7 +770,7 @@ impl App {
         let held = doc.model.undo_labels();
         let steps = held.len().min(crate::split_revision::MOST_STEPS);
         let mut sources = vec![Source::Drawing];
-        let mut choices = vec![Choice::new("Açık çizim".to_owned())];
+        let mut choices = vec![Choice::new(OPEN_DRAWING.to_owned())];
         for n in 1..=steps {
             sources.push(Source::History(n));
             choices.push(Choice::new(format!(
@@ -753,9 +793,24 @@ impl App {
         let pick = Select::new(choices, at, move |k| {
             Message::Cad(crate::cad::Event::Split(Event::Source(i, sources[k])))
         });
-        container(pick)
-            .width(Length::Fixed(self.chooser_width(Some(i))))
-            .into()
+        tip(
+            container(pick).width(Length::Fixed(self.chooser_width(Some(i)))),
+            source_tip(),
+            iced::widget::tooltip::Position::Bottom,
+        )
+    }
+
+    /// What the active view shows: always the open drawing, said, not offered as a list of one (G30-31).
+    fn source_said<'a>(&'a self) -> Element<'a, Message> {
+        tip(
+            chip(
+                label::caption(OPEN_DRAWING)
+                    .wrapping(iced::widget::text::Wrapping::None)
+                    .into(),
+            ),
+            source_tip(),
+            iced::widget::tooltip::Position::Bottom,
+        )
     }
 
     /// × on a view that is not active.
@@ -770,20 +825,26 @@ impl App {
         )
     }
 
-    /// A view's controls at its top left (docs/adr/0523 §1, 0576): the theme and the scale, the time, and for a
-    /// view that is not active what it shows, what it follows, what it differs in and its ×.
+    /// A view's controls at its top left (docs/adr/0523 §1, 0576), the same rows in every view (usage review G30-31,
+    /// docs/adr/9370): what it shows and its scale (and the × of a view that is not active), its theme, its time, what
+    /// the views follow; then what a revision differs in.
     fn strip<'a>(&'a self, view: Option<usize>) -> Element<'a, Message> {
         let mut col = column![].spacing(4).padding(8);
         let Some(i) = view else {
             col = col.push(
-                row![self.theme_chooser(None), self.scale_chip(None)]
+                row![self.source_said(), self.scale_chip(None)]
                     .spacing(4)
                     .align_y(Center),
             );
+            col = col.push(self.theme_chooser(None));
             if let Some(time) = self.time_chip(None) {
                 col = col.push(time);
             }
-            return col.into();
+            col = col.push(self.link_chooser(None));
+            return match self.view_width(None) {
+                Some(w) => container(col).max_width((w - NORTH_ROOM).max(120.0)).into(),
+                None => col.into(),
+            };
         };
         let revision = self
             .cad

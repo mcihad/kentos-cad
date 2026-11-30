@@ -39,6 +39,10 @@ pub(crate) fn defaults() -> Map<String, Value> {
         "overview": false,
         "magnifier": false,
         "magnifierZoom": 4,
+        "overviewX": 0,
+        "overviewY": 0,
+        "magnifierX": 0,
+        "magnifierY": 0,
     }) else {
         unreachable!("an object")
     };
@@ -99,7 +103,7 @@ pub(crate) enum Rule {
 }
 
 /// Every field's rule, in the web's order.
-pub(crate) const FIELDS: [(&str, Rule); 17] = [
+pub(crate) const FIELDS: [(&str, Rule); 21] = [
     ("theme", Rule::Enum(&["dark", "light"])),
     ("rightVisible", Rule::Boolean),
     (
@@ -163,7 +167,18 @@ pub(crate) const FIELDS: [(&str, Rule); 17] = [
             max: Some(16.0),
         },
     ),
+    // Where each card was dragged (docs/adr/9370): its offset from its place, logical pixels.
+    ("overviewX", OFFSET),
+    ("overviewY", OFFSET),
+    ("magnifierX", OFFSET),
+    ("magnifierY", OFFSET),
 ];
+
+/// A card's offset from its place: the widest screens' width either way.
+const OFFSET: Rule = Rule::Number {
+    min: Some(-8000.0),
+    max: Some(8000.0),
+};
 
 /// A stored value read by its field's rule; `None` when it cannot be taken.
 fn read_field(rule: Rule, v: &Value) -> Option<Value> {

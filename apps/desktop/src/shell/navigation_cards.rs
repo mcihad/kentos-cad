@@ -20,8 +20,12 @@
 //!   pointer last was on the drawing and moves to the other side when the
 //!   pointer nears it.
 //!
-//! Both are the layout's (`overview`, `magnifier`, `magnifierZoom` in
-//! `yerlesim.json`), not the drawing's.
+//! - Each is dragged by its title row and kept where it was left (usage review G30-32, docs/adr/9370); the
+//!   magnifier's other side is then its mirror. It moves away as the pointer comes onto it too, not only near it; the
+//!   overview fades while the pointer works on the drawing near it, and is whole again under the pointer.
+//!
+//! Both are the layout's (`overview`, `magnifier`, `magnifierZoom`, and the cards' offsets `overviewX`, `overviewY`,
+//! `magnifierX`, `magnifierY` in `yerlesim.json`), not the drawing's.
 
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -31,6 +35,7 @@ use std::time::{Duration, Instant};
 use iced::futures::channel::oneshot;
 use iced::futures::{Stream, StreamExt, stream};
 use iced::widget::canvas::{self, Frame, Path, Stroke, Text};
+use iced::widget::mouse_area;
 use iced::widget::{button, column, container, row};
 use iced::{
     Background, Border, Center, Color, Element, Fill, Padding, Point, Rectangle, Renderer, Size,
@@ -94,7 +99,26 @@ pub struct Navigation {
     pictures: u64,
     /// Why the overview shows no picture.
     empty: &'static str,
+    /// A card dragged by its title row: which, and the pointer's last place in the drawing area (none until it moves).
+    dragging: Option<(Which, Option<Point>)>,
+    /// The pointer is on the overview's card (it is whole, not faded).
+    over_overview: bool,
+    /// The pointer's last place on a card's title row, in the drawing area: where a drag starts from.
+    on_title: Option<Point>,
 }
+
+/// A card.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Which {
+    Overview,
+    Lens,
+}
+
+/// How faded the overview is while the pointer works on the drawing near it.
+const FADED: f32 = 0.3;
+
+/// The title row's left padding.
+const TITLE_LEFT: f32 = 8.0;
 
 /// A data layer's row's dot in the overview, logical pixels.
 const DATA_DOT: f64 = 3.0;
@@ -116,6 +140,9 @@ impl Default for Navigation {
             pressed: false,
             pictures: 0,
             empty: EMPTY,
+            dragging: None,
+            over_overview: false,
+            on_title: None,
         }
     }
 }
@@ -133,6 +160,18 @@ pub enum Event {
     CloseLens,
     /// The overview's wait after a change is over.
     Due,
+    /// A card's title row pressed: it is dragged (docs/adr/9370).
+    Grab(Which),
+    /// The pointer moved on a card's title row, at this point of its name's place.
+    OnTitle(Which, Point),
+    /// The pointer moved while a card is dragged, in the drawing area.
+    Moved(Point),
+    /// The dragged card let go.
+    Drop,
+    /// The pointer came onto the magnifier: it moves to its other side.
+    LensEntered,
+    /// The pointer came onto the overview's card, or left it.
+    OverOverview(bool),
 }
 
 fn msg(event: Event) -> Message {
@@ -177,15 +216,29 @@ impl App {
             .keep("magnifier", Value::from(on), Instant::now());
     }
 
-    /// Where the cards stand in the drawing area now (§4).
+    /// Where the cards stand in the drawing area now (§4), moved as they were left (docs/adr/9370).
     fn cards(&self) -> Cards {
         let camera = &self.viewport.camera;
-        rule::cards(
+        let at = |x: &str, y: &str| (self.layout.number(x), self.layout.number(y));
+        rule::cards_moved(
             (camera.width, camera.height),
             f64::from(header()),
             self.work_mode() != kentos_commands::Workspace::Cad,
             self.overview_shown(),
+            at("overviewX", "overviewY"),
+            at("magnifierX", "magnifierY"),
         )
+    }
+
+    /// Whether the overview fades: the pointer works on the drawing near it, not on it, and nothing is dragged.
+    fn overview_faded(&self, cards: &Cards) -> bool {
+        let (Some(card), Some(at)) = (cards.overview, self.viewport.cursor) else {
+            return false;
+        };
+        let [x, y] = self.viewport.camera.world_to_screen(at);
+        !self.navigation.over_overview
+            && self.navigation.dragging.is_none()
+            && rule::is_near(&card, (x, y))
     }
 
     /// What the overview's picture depends on: the drawing and its layers,
@@ -294,7 +347,11 @@ impl App {
             self.navigation.at = Some(at);
             let [x, y] = self.viewport.camera.world_to_screen(at);
             let cards = self.cards();
-            self.navigation.side = rule::next_side(&cards, self.navigation.side, (x, y));
+            // Away from the pointer near its picture, not from one on its title row (docs/adr/9370).
+            if self.navigation.dragging.is_none() {
+                self.navigation.side =
+                    rule::next_side_by_picture(&cards, self.navigation.side, (x, y));
+            }
         }
         if !self.overview_shown() {
             return;
@@ -356,6 +413,74 @@ impl App {
                 }
             }
             Event::Due => {}
+            Event::Grab(which) => {
+                self.navigation.dragging = Some((which, self.navigation.on_title.take()));
+            }
+            Event::OnTitle(which, p) => {
+                // The name's place in the drawing area: the card's corner, its frame and the row's left padding.
+                let cards = self.cards();
+                let card = match which {
+                    Which::Overview => cards.overview,
+                    Which::Lens => Some(cards.lens(self.navigation.side)),
+                };
+                self.navigation.on_title = card.map(|c| {
+                    Point::new(
+                        c.card[0] as f32 + 1.0 + TITLE_LEFT + p.x,
+                        c.card[1] as f32 + 1.0 + p.y,
+                    )
+                });
+            }
+            Event::Moved(p) => {
+                let Some((which, last)) = self.navigation.dragging else {
+                    return;
+                };
+                self.navigation.dragging = Some((which, Some(p)));
+                let Some(last) = last else {
+                    return;
+                };
+                let (x, y) = match which {
+                    Which::Overview => ("overviewX", "overviewY"),
+                    // The magnifier's offset is its right card's: on the left it moves mirrored.
+                    Which::Lens => ("magnifierX", "magnifierY"),
+                };
+                let mirror = which == Which::Lens && self.navigation.side == Side::Left;
+                let dx = f64::from(p.x - last.x) * if mirror { -1.0 } else { 1.0 };
+                let dy = f64::from(p.y - last.y);
+                let now = Instant::now();
+                let (bx, by) = (self.layout.number(x), self.layout.number(y));
+                self.layout
+                    .keep(x, crate::layout_plan::number((bx + dx).round()), now);
+                self.layout
+                    .keep(y, crate::layout_plan::number((by + dy).round()), now);
+                // What is kept is what the card shows: an offset past the area's edge comes back to it.
+                let cards = self.cards();
+                let placed = rule::cards(
+                    (self.viewport.camera.width, self.viewport.camera.height),
+                    f64::from(header()),
+                    self.work_mode() != kentos_commands::Workspace::Cad,
+                    self.overview_shown(),
+                );
+                let (shown, from) = match which {
+                    Which::Overview => (cards.overview, placed.overview),
+                    Which::Lens => (Some(cards.right), Some(placed.right)),
+                };
+                if let (Some(shown), Some(from)) = (shown, from) {
+                    let kx = shown.card[0] - from.card[0];
+                    let ky = shown.card[1] - from.card[1];
+                    self.layout.keep(x, crate::layout_plan::number(kx), now);
+                    self.layout.keep(y, crate::layout_plan::number(ky), now);
+                }
+            }
+            Event::Drop => self.navigation.dragging = None,
+            Event::LensEntered => {
+                if self.navigation.dragging.is_none() {
+                    self.navigation.side = match self.navigation.side {
+                        Side::Right => Side::Left,
+                        Side::Left => Side::Right,
+                    };
+                }
+            }
+            Event::OverOverview(on) => self.navigation.over_overview = on,
         }
     }
 
@@ -432,6 +557,11 @@ impl App {
         let cards = self.cards();
         let head = header();
         let tokens = Tokens::of(&self.theme());
+        let alpha = if self.overview_faded(&cards) {
+            FADED
+        } else {
+            1.0
+        };
         if let Some(card) = cards.overview {
             let palette = crate::viewport::palette(self.canvas());
             let ground = palette.background.0;
@@ -455,11 +585,27 @@ impl App {
                 muted: tokens.muted,
                 middle: Point::new((camera.width / 2.0) as f32, (camera.height / 2.0) as f32),
                 twist: camera.twist,
+                alpha,
             })
             .width(OVERVIEW.0 as f32)
             .height(OVERVIEW.1 as f32);
-            let title = title_row("Genel bakış", Vec::new(), msg(Event::CloseOverview), head);
-            out.push(placed(card.card, column![title, body].into()));
+            let title = title_row(
+                "Genel bakış",
+                Vec::new(),
+                msg(Event::CloseOverview),
+                head,
+                Which::Overview,
+                alpha,
+            );
+            out.push(placed(
+                card.card,
+                column![title, body].into(),
+                alpha,
+                Some((
+                    msg(Event::OverOverview(true)),
+                    Some(msg(Event::OverOverview(false))),
+                )),
+            ));
         }
         if self.magnifier_shown() {
             let card = cards.lens(self.navigation.side);
@@ -477,7 +623,14 @@ impl App {
                         .into()
                 })
                 .collect();
-            let title = title_row("Büyüteç", zooms, msg(Event::CloseLens), head);
+            let title = title_row(
+                "Büyüteç",
+                zooms,
+                msg(Event::CloseLens),
+                head,
+                Which::Lens,
+                1.0,
+            );
             let body: Element<'_, Message> = match (self.navigation.at, &self.document) {
                 (Some(at), Some(doc)) => {
                     // On a map of another system the lens looks at the map too (docs/adr/0583 §3).
@@ -504,11 +657,30 @@ impl App {
                     })
                     .into(),
             };
-            let window = container(body)
-                .width(LENS.0 as f32)
-                .height(LENS.1 as f32)
-                .clip(true);
-            out.push(placed(card.card, column![title, window].into()));
+            // The pointer coming onto its picture sends it to its other side (G30-32): it never covers the point worked
+            // on; its title row stays, to be dragged.
+            let window = mouse_area(
+                container(body)
+                    .width(LENS.0 as f32)
+                    .height(LENS.1 as f32)
+                    .clip(true),
+            )
+            .on_enter(msg(Event::LensEntered));
+            out.push(placed(card.card, column![title, window].into(), 1.0, None));
+        }
+        // A card dragged by its title row: the whole area follows the pointer until it is let go.
+        if self.navigation.dragging.is_some() {
+            out.push(
+                mouse_area(
+                    container(iced::widget::Space::new())
+                        .width(Fill)
+                        .height(Fill),
+                )
+                .on_move(|p| msg(Event::Moved(p)))
+                .on_release(msg(Event::Drop))
+                .interaction(mouse::Interaction::Grabbing)
+                .into(),
+            );
         }
         out
     }
@@ -519,16 +691,26 @@ fn header() -> f32 {
     typography::scaled(HEADER).round()
 }
 
-/// A card's title row: its name, its own buttons and the close button.
+/// A card's title row: its name (pressed there, the card is dragged, docs/adr/9370), its own buttons and the close
+/// button; `alpha` fades it with its card.
 fn title_row<'a>(
     name: &'a str,
     extra: Vec<Element<'a, Message>>,
     close: Message,
     head: f32,
+    which: Which,
+    alpha: f32,
 ) -> Element<'a, Message> {
-    let mut line = row![container(label::caption(name)).width(Fill)]
-        .spacing(1)
-        .align_y(Center);
+    let handle = mouse_area(
+        container(label::caption(name))
+            .width(Fill)
+            .height(head)
+            .align_y(Center),
+    )
+    .on_move(move |p| msg(Event::OnTitle(which, p)))
+    .on_press(msg(Event::Grab(which)))
+    .interaction(mouse::Interaction::Grab);
+    let mut line = row![handle].spacing(1).align_y(Center);
     for e in extra {
         line = line.push(e);
     }
@@ -545,14 +727,14 @@ fn title_row<'a>(
             top: 0.0,
             right: 3.0,
             bottom: 0.0,
-            left: 8.0,
+            left: TITLE_LEFT,
         })
         .align_y(Center)
-        .style(|theme: &Theme| {
+        .style(move |theme: &Theme| {
             let t = Tokens::of(theme);
             let r = shape::md();
             container::Style {
-                background: Some(Background::Color(t.header)),
+                background: Some(Background::Color(t.header.scale_alpha(alpha))),
                 border: Border {
                     radius: iced::border::Radius {
                         top_left: r,
@@ -569,19 +751,25 @@ fn title_row<'a>(
 }
 
 /// A card at its place in the drawing area: its frame, a shadow and its
-/// content, the rest of the area free for the drawing's own events.
-fn placed(rect: [f64; 4], content: Element<'_, Message>) -> Element<'_, Message> {
+/// content, the rest of the area free for the drawing's own events. `alpha` fades it; `hover` is what the pointer
+/// coming onto it, and leaving it, says.
+fn placed(
+    rect: [f64; 4],
+    content: Element<'_, Message>,
+    alpha: f32,
+    hover: Option<(Message, Option<Message>)>,
+) -> Element<'_, Message> {
     let card = container(content)
         .width(rect[2] as f32)
         .height(rect[3] as f32)
         .padding(1)
-        .style(|theme: &Theme| {
+        .style(move |theme: &Theme| {
             let t = Tokens::of(theme);
             let r = shape::md();
             container::Style {
-                background: Some(Background::Color(t.surface)),
+                background: Some(Background::Color(t.surface.scale_alpha(alpha))),
                 border: Border {
-                    color: t.border_strong(),
+                    color: t.border_strong().scale_alpha(alpha),
                     width: 1.0,
                     radius: iced::border::Radius {
                         top_left: r,
@@ -590,10 +778,24 @@ fn placed(rect: [f64; 4], content: Element<'_, Message>) -> Element<'_, Message>
                         bottom_left: 0.0,
                     },
                 },
-                shadow: shape::shadow(Level::Float, &t),
+                shadow: if alpha < 1.0 {
+                    iced::Shadow::default()
+                } else {
+                    shape::shadow(Level::Float, &t)
+                },
                 ..container::Style::default()
             }
         });
+    let card: Element<'_, Message> = match hover {
+        Some((enter, exit)) => {
+            let mut area = mouse_area(card).on_enter(enter);
+            if let Some(exit) = exit {
+                area = area.on_exit(exit);
+            }
+            area.into()
+        }
+        None => card.into(),
+    };
     container(card)
         .padding(Padding {
             top: rect[1] as f32,
@@ -631,6 +833,8 @@ struct OverviewCanvas<'a> {
     middle: Point,
     /// The view's twist (docs/adr/0285 §2): its frame is the area turned on the ground.
     twist: f64,
+    /// Faded while the pointer works on the drawing near it (docs/adr/9370); 1 whole.
+    alpha: f32,
 }
 
 /// The pointer's state over the overview.
@@ -640,6 +844,8 @@ struct Gesture {
     last_press: Option<Instant>,
     cache: canvas::Cache,
     drawn: Cell<u64>,
+    /// The fade the cache was drawn at.
+    alpha: Cell<f32>,
 }
 
 impl canvas::Program<Message> for OverviewCanvas<'_> {
@@ -705,14 +911,19 @@ impl canvas::Program<Message> for OverviewCanvas<'_> {
         _cursor: mouse::Cursor,
     ) -> Vec<canvas::Geometry> {
         let number = self.drawn;
-        if state.drawn.get() != number {
+        if state.drawn.get() != number || state.alpha.get() != self.alpha {
             state.cache.clear();
             state.drawn.set(number);
+            state.alpha.set(self.alpha);
         }
         let picture = state.cache.draw(renderer, bounds.size(), |frame| {
-            frame.fill_rectangle(Point::ORIGIN, bounds.size(), self.ground);
+            frame.fill_rectangle(
+                Point::ORIGIN,
+                bounds.size(),
+                self.ground.scale_alpha(self.alpha),
+            );
             match self.picture {
-                Some(p) => runs(frame, p),
+                Some(p) => runs(frame, p, self.alpha),
                 None => frame.fill_text(Text {
                     content: self.empty.to_owned(),
                     position: Point::new(bounds.width / 2.0, bounds.height / 2.0),
@@ -727,7 +938,9 @@ impl canvas::Program<Message> for OverviewCanvas<'_> {
         });
         let mut over = Frame::new(renderer, bounds.size());
         if let Some(([u0, v0, u1, v1], cross)) = self.frame {
-            let stroke = Stroke::default().with_color(self.accent).with_width(1.5);
+            let stroke = Stroke::default()
+                .with_color(self.accent.scale_alpha(self.alpha))
+                .with_width(1.5);
             if cross {
                 let (x, y) = (((u0 + u1) / 2.0) as f32, ((v0 + v1) / 2.0) as f32);
                 over.stroke(
@@ -773,7 +986,7 @@ impl canvas::Program<Message> for OverviewCanvas<'_> {
 }
 
 /// The picture's pixels as runs of one colour along each row.
-fn runs(frame: &mut Frame, p: &Picture) {
+fn runs(frame: &mut Frame, p: &Picture, alpha: f32) {
     let k = 1.0 / p.dpr as f32;
     for j in 0..p.height {
         let row = &p.pixels[j * p.width * 4..(j + 1) * p.width * 4];
@@ -791,7 +1004,7 @@ fn runs(frame: &mut Frame, p: &Picture) {
             frame.fill_rectangle(
                 Point::new(start as f32 * k, j as f32 * k),
                 Size::new((i - start) as f32 * k, k),
-                Color::from_rgba8(px[0], px[1], px[2], f32::from(px[3]) / 255.0),
+                Color::from_rgba8(px[0], px[1], px[2], f32::from(px[3]) / 255.0 * alpha),
             );
         }
     }

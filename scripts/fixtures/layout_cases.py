@@ -43,6 +43,11 @@ DEFAULTS = {
     'overview': False,
     'magnifier': False,
     'magnifierZoom': 4,
+    # Where each card was dragged (ADR 9370): its offset from its place.
+    'overviewX': 0,
+    'overviewY': 0,
+    'magnifierX': 0,
+    'magnifierY': 0,
 }
 DOCK = {'min': 240, 'max': 560, 'maxShare': 0.5, 'reset': 312}
 LAYERS = {'min': 0.15, 'max': 0.85, 'reset': 0.5}
@@ -66,6 +71,10 @@ FIELDS = {
     'overview': {'kind': 'boolean'},
     'magnifier': {'kind': 'boolean'},
     'magnifierZoom': {'kind': 'number', 'min': 2, 'max': 16},
+    'overviewX': {'kind': 'number', 'min': -8000, 'max': 8000},
+    'overviewY': {'kind': 'number', 'min': -8000, 'max': 8000},
+    'magnifierX': {'kind': 'number', 'min': -8000, 'max': 8000},
+    'magnifierY': {'kind': 'number', 'min': -8000, 'max': 8000},
 }
 QUICK_FIXED = ['file.save', 'edit.undo', 'edit.redo']
 

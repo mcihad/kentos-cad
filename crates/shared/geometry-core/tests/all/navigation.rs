@@ -7,7 +7,9 @@ use std::collections::HashMap;
 use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::store::Store;
 use kentos_geometry_core::store::overview::{OverviewLayer, OverviewRequest, overview_picture_of};
-use kentos_geometry_core::tools::navigation::{Card, Side, cards, fit, next_side};
+use kentos_geometry_core::tools::navigation::{
+    Card, Side, cards, cards_moved, fit, is_near, mirrored, moved, next_side, next_side_by_picture,
+};
 use serde_json::{Value, json};
 
 fn cases() -> Value {
@@ -350,4 +352,59 @@ fn the_overview_draws_the_data_layers_outlines_under_the_drawing() {
         "the drawing over the outline"
     );
     assert_eq!(picture.fit, fit(&both, (240.0, 160.0)));
+}
+
+/// docs/adr/9370: a dragged card keeps its offset inside the area; a moved magnifier's other side is its mirror; a card
+/// not moved stands where the rule puts it.
+#[test]
+fn moved_cards_stay_inside_and_mirror() {
+    let area = (1000.0, 700.0);
+    let placed = cards(area, 24.0, false, true);
+    let still = cards_moved(area, 24.0, false, true, (0.0, 0.0), (0.0, 0.0));
+    assert_eq!(still, placed);
+    let c = moved(placed.right, (-100.0, 50.0), area);
+    assert_eq!(c.card[0], placed.right.card[0] - 100.0);
+    assert_eq!(c.card[1], placed.right.card[1] + 50.0);
+    assert_eq!(
+        c.content[1] - c.card[1],
+        placed.right.content[1] - placed.right.card[1]
+    );
+    // Past the edge: kept whole inside.
+    let far = moved(placed.right, (500.0, 5000.0), area);
+    assert_eq!(far.card[0] + far.card[2], area.0);
+    assert_eq!(far.card[1] + far.card[3], area.1);
+    let m = mirrored(c, area.0);
+    assert_eq!(m.card[0], area.0 - c.card[0] - c.card[2]);
+    let both = cards_moved(area, 24.0, false, true, (30.0, 40.0), (-100.0, 50.0));
+    assert_eq!(both.left, m);
+    assert_eq!(
+        both.overview.map(|o| (o.card[0], o.card[1])),
+        Some((38.0, 48.0))
+    );
+    assert!(is_near(
+        &both.right,
+        (both.right.card[0] - 10.0, both.right.card[1])
+    ));
+    assert!(!is_near(
+        &both.right,
+        (both.right.card[0] - 30.0, both.right.card[1])
+    ));
+}
+
+/// docs/adr/9370: the magnifier keeps away from the pointer on or near its picture, not from the pointer on its title
+/// row, where it is dragged.
+#[test]
+fn the_magnifier_stays_under_a_pointer_on_its_title_row() {
+    let c = cards((1000.0, 700.0), 24.0, false, false);
+    let r = c.right;
+    let on_title = (r.card[0] + 40.0, r.card[1] + 10.0);
+    let on_picture = (r.content[0] + 40.0, r.content[1] + 40.0);
+    let below = (r.content[0] + 40.0, r.content[1] + r.content[3] + 10.0);
+    assert_eq!(next_side_by_picture(&c, Side::Right, on_title), Side::Right);
+    assert_eq!(
+        next_side_by_picture(&c, Side::Right, on_picture),
+        Side::Left
+    );
+    assert_eq!(next_side_by_picture(&c, Side::Right, below), Side::Left);
+    assert_eq!(next_side_by_picture(&c, Side::Left, below), Side::Left);
 }

@@ -112,6 +112,81 @@ pub fn cards(area: (f64, f64), header: f64, gis: bool, overview: bool) -> Cards 
     }
 }
 
+/// A card moved by `by`, its kept offset from where [`cards`] puts it (usage review G30-32, docs/adr/9370), kept
+/// whole inside an area of `area` logical pixels.
+pub fn moved(c: Card, by: (f64, f64), area: (f64, f64)) -> Card {
+    let (w, h) = (c.card[2], c.card[3]);
+    let x = minimum(maximum(c.card[0] + by.0, 0.0), maximum(area.0 - w, 0.0));
+    let y = minimum(maximum(c.card[1] + by.1, 0.0), maximum(area.1 - h, 0.0));
+    shifted(c, x - c.card[0], y - c.card[1])
+}
+
+/// The card on the other side of an area `width` wide: as far from its left edge as `c` is from its right.
+pub fn mirrored(c: Card, width: f64) -> Card {
+    let x = width - c.card[0] - c.card[2];
+    shifted(c, x - c.card[0], 0.0)
+}
+
+fn shifted(c: Card, dx: f64, dy: f64) -> Card {
+    Card {
+        card: [c.card[0] + dx, c.card[1] + dy, c.card[2], c.card[3]],
+        content: [
+            c.content[0] + dx,
+            c.content[1] + dy,
+            c.content[2],
+            c.content[3],
+        ],
+    }
+}
+
+/// The cards with their kept offsets (docs/adr/9370): the overview moved by `overview`, the magnifier's right card by
+/// `lens`; a magnifier moved from its place has its other side where it would be mirrored, one not moved its usual
+/// left card.
+pub fn cards_moved(
+    area: (f64, f64),
+    header: f64,
+    gis: bool,
+    overview: bool,
+    overview_by: (f64, f64),
+    lens_by: (f64, f64),
+) -> Cards {
+    let placed = cards(area, header, gis, overview);
+    let right = moved(placed.right, lens_by, area);
+    let left = if lens_by == (0.0, 0.0) {
+        placed.left
+    } else {
+        mirrored(right, area.0)
+    };
+    Cards {
+        overview: placed.overview.map(|o| moved(o, overview_by, area)),
+        right,
+        left,
+    }
+}
+
+/// [`next_side`] by the magnifier's picture (docs/adr/9370): the pointer on or near its picture sends it to the other
+/// side, the pointer on its title row (to drag it) leaves it where it is.
+pub fn next_side_by_picture(cards: &Cards, side: Side, pointer: (f64, f64)) -> Side {
+    let flees = |c: &Card| {
+        let on_title = c.card[0] <= pointer.0
+            && pointer.0 <= c.card[0] + c.card[2]
+            && c.card[1] <= pointer.1
+            && pointer.1 < c.content[1];
+        near(&c.content, pointer) && !on_title
+    };
+    let other = side.other();
+    if flees(&cards.lens(side)) && !flees(&cards.lens(other)) {
+        other
+    } else {
+        side
+    }
+}
+
+/// Whether `p` is on or near (within [`NEAR`]) the card.
+pub fn is_near(c: &Card, p: (f64, f64)) -> bool {
+    near(&c.card, p)
+}
+
 fn near(r: &Rect, p: (f64, f64)) -> bool {
     r[0] - NEAR <= p.0
         && p.0 <= r[0] + r[2] + NEAR

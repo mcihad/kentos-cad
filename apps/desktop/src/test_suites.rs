@@ -288,6 +288,9 @@ mod view_tab_tests;
 #[path = "tests/line_weight_list_tests.rs"]
 mod line_weight_list_tests;
 #[cfg(test)]
+#[path = "tests/view_cards_tests.rs"]
+mod view_cards_tests;
+#[cfg(test)]
 #[path = "tests/features_window_tests.rs"]
 mod features_window_tests;
 #[cfg(test)]
