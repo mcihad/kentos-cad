@@ -37,7 +37,8 @@ pub struct Named {
     pub key: String,
     pub size: i64,
     pub sha256: String,
-    /// The table naming it: `project_file_revision`, `project_checkpoint`, `server_job`, `job_input`.
+    /// The table naming it: `project_file_revision`, `project_checkpoint`, `server_job`, `job_input`,
+    /// `extension_package`, `project_attachment`, `dossier_file`.
     pub table: String,
 }
 
@@ -83,8 +84,9 @@ impl Checked {
 }
 
 /// The objects the database's rows name: committed file revisions, checkpoints' snapshots, succeeded jobs' artifacts,
-/// received job inputs and the extension catalog's packages (docs/adr/8059 §13). An upload not committed is temporary
-/// and not named. Read as the owner (row-level security shows the server role one project at a time).
+/// received job inputs, the extension catalog's packages (docs/adr/8059 §13), the projects' attachments (field photos
+/// among them, docs/adr/0883) and the portal dossiers' files (docs/adr/9000 §7). An upload not committed is temporary
+/// and not named; a preview is drawn again from its revision. Read as the owner (row-level security shows the server role one project at a time).
 pub async fn named(owner: &mut sqlx::PgConnection) -> Result<Vec<Named>, sqlx::Error> {
     let rows: Vec<(String, i64, String, String)> = sqlx::query_as(
         "select blob_key, size, sha256, 'project_file_revision' from kentos.project_file_revision
@@ -97,6 +99,10 @@ pub async fn named(owner: &mut sqlx::PgConnection) -> Result<Vec<Named>, sqlx::E
          select blob_key, size, sha256, 'job_input' from kentos.job_input where received_at is not null
          union all
          select object_key, size, sha256, 'extension_package' from kentos.extension_package
+         union all
+         select blob_key, size, sha256, 'project_attachment' from kentos.project_attachment
+         union all
+         select blob_key, size, sha256, 'dossier_file' from kentos.dossier_file
          order by 1",
     )
     .fetch_all(owner)
@@ -149,12 +155,14 @@ fn digest(from: &Path, copy: Option<&Path>) -> io::Result<(u64, String)> {
 }
 
 /// The kinds of objects a row names, by the first part of their keys.
-const KINDS: [&str; 5] = [
+const KINDS: [&str; 7] = [
     "revisions",
     "checkpoints",
     "jobs",
     "job-inputs",
     "extension-packages",
+    "attachments",
+    "dossiers",
 ];
 
 /// The keys of the objects under a store's folder (`revisions/…`, `checkpoints/…`, `jobs/…`, `job-inputs/…`,

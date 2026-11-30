@@ -7,9 +7,12 @@ PostgreSQL's own `pg_restore --list`:
 
 - the record's format and fields;
 - the dump's size and SHA-256 are the record's, and pg_restore reads its table of contents, which holds the tables
-  the objects are named in (`project_file_revision`, `project_checkpoint`, `server_job`, `job_input`) and their data;
+  the objects are named in (`project_file_revision`, `project_checkpoint`, `server_job`, `job_input`,
+  `extension_package`, `project_attachment`, `dossier_file`) and their data;
 - every object the record names is under `nesneler/` with its size and SHA-256, under a key made only of ids,
-  numbers and hex (`revisions/…`, `checkpoints/…`, `jobs/…`, `job-inputs/…`), and the key's SHA-256 suffix is its own;
+  numbers and hex (`revisions/…`, `checkpoints/…`, `jobs/…`, `job-inputs/…`, `extension-packages/…`,
+  `attachments/…`, `dossiers/…`), and where the key ends in a SHA-256 (all but a package's, which ends in its content
+  digest, and a dossier file's) that is its own;
 - no file under `nesneler/` is unnamed.
 
     python3 scripts/ops/backup_check.py KLASÖR
@@ -23,8 +26,18 @@ import shutil
 import subprocess
 import sys
 
-TABLES = {"project_file_revision", "project_checkpoint", "server_job", "job_input"}
-ROOTS = {"revisions", "checkpoints", "jobs", "job-inputs"}
+TABLES = {
+    "project_file_revision",
+    "project_checkpoint",
+    "server_job",
+    "job_input",
+    "extension_package",
+    "project_attachment",
+    "dossier_file",
+}
+ROOTS = {"revisions", "checkpoints", "jobs", "job-inputs", "extension-packages", "attachments", "dossiers"}
+# The kinds whose key ends in `-<the row's SHA-256>`.
+HASHED = {"revisions", "checkpoints", "jobs", "job-inputs", "attachments"}
 PART = re.compile(r"^[A-Za-z0-9-]+$")
 
 
@@ -80,7 +93,7 @@ def check(folder):
             continue
         if o["table"] not in TABLES:
             problems.append(f"{key}: tablo {o['table']!r}")
-        if not parts[-1].endswith("-" + o["sha256"]):
+        if parts[0] in HASHED and not parts[-1].endswith("-" + o["sha256"]):
             problems.append(f"{key}: anahtarın SHA-256'sı satırınki değil")
         path = os.path.join(objects, *parts)
         if not os.path.exists(path):

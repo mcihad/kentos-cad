@@ -36,7 +36,12 @@ Sahip rolüyle, boş ya da olmayan bir klasöre:
 
 1. Salt okunur, `repeatable read` bir işlem açılır; `pg_export_snapshot()` anı sabitler.
 2. O anda satırların adladığı nesneler okunur: dosya revizyonları, kontrol noktası görüntüleri, başarıyla biten işlerin dosyaları,
-   alınmış iş girdileri. Henüz kesinleşmemiş yüklemeler geçicidir ve yedeğe girmez.
+   alınmış iş girdileri, eklenti paketleri, projelerin ekleri ve portal dosyaları. Henüz kesinleşmemiş yüklemeler geçicidir ve
+   yedeğe girmez; önizleme resmi revizyondan yeniden çizilir.
+   *30 Kasım 2026 düzeltmesi:* projelerin ekleri (`project_attachment`, saha fotoğrafları dahil, ADR 0883) ve portal dosyaları
+   (`dossier_file`, ADR 9000 §7) yedeğe girmiyordu; geri yüklenen sunucuda satırları kalır, baytları kaybolurdu. Bağımsız
+   denetleyici de eklenti paketini (ADR 8059 §13) tanımıyordu. İkisi de düzeltildi; nesne deposu kovadaysa yedek nesneleri
+   kovadan indirir (ADR 0885 §4).
 3. `pg_dump --format=custom --snapshot=…` aynı anı `veritabani.dump`'a yazar. Parola komut satırına değil, ortama verilir.
 4. Her nesne `nesneler/<anahtar>`'a kopyalanırken SHA-256'sı ve boyu hesaplanır, satırınkiyle karşılaştırılır. Tutmazsa ya da
    nesne yoksa yedek başarısızdır ve neden söylenir (anda silinmiş olabilir: yeniden alınır).
@@ -64,7 +69,8 @@ da farklı nesne ya da farklı döküm varsa komut sıfırdan farklı kodla bite
 
 Geçici PostGIS'te tatbikat (`KENTOS_TEST_DB=required cargo test -p kentos-application --test backup`):
 
-- veritabanı projesi (nesneleri ve kontrol noktası), iki revizyonlu ve kontrol noktalı dosya projesi, hazırlanmış iş girdisi;
+- veritabanı projesi (nesneleri ve kontrol noktası), iki revizyonlu ve kontrol noktalı dosya projesi, hazırlanmış iş girdisi,
+  eklenti paketi, projenin eki ve portal dosyası (yedi nesne);
 - yedek alınır, klasörü sağlamdır, dolu klasöre ikinci yedek reddedilir;
 - döküm yeni bir veritabanına `pg_restore` ile, nesneler yeni depoya; geri yüklenmiş sunucunun denetimi sağlamdır;
 - sekiz tablonun satır sayıları aynı; veritabanı projesinin nesneleri sunucu rolüyle aynı okunur (kimlikler ve sürümler dahil);
@@ -73,7 +79,7 @@ Geçici PostGIS'te tatbikat (`KENTOS_TEST_DB=required cargo test -p kentos-appli
   bulunur.
 
 Yedeğin klasörü KentOS kodu olmadan da denetlenir (`scripts/ops/backup_check.py`): `yedek.json`'un biçimi, dökümün boyu ve
-SHA-256'sı `hashlib`'le, dökümün içindekiler PostgreSQL'in kendi `pg_restore --list`'iyle (dört tablonun yapısı ve verisi), her
+SHA-256'sı `hashlib`'le, dökümün içindekiler PostgreSQL'in kendi `pg_restore --list`'iyle (yedi tablonun yapısı ve verisi), her
 nesne anahtarının kuralıyla ve SHA-256'sıyla, adlanmamış dosya. Tatbikatın yedeği `KENTOS_BACKUP_OUT` ile bırakılır ve betikten
 geçer.
 

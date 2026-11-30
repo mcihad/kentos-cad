@@ -213,12 +213,61 @@ async fn a_backup_is_restored_into_a_new_server() {
     .await
     .unwrap();
 
+    // A project's attachment (a field photo is one, docs/adr/0883) and a portal dossier's file (docs/adr/9000 §7).
+    let photo = b"\x89PNG saha fotografi";
+    let attachment = Uuid::new_v4();
+    let key = kentos_application::attachments::key_of(file_p.tenant, file, attachment, &sha(photo));
+    put(&store, &key, photo).await;
+    sqlx::query(
+        "insert into kentos.project_attachment (tenant_id, project_id, id, name, media_type, size, sha256, blob_key,
+                                                scan, created_by, created_by_name)
+         values ($1, $2, $3, 'saha.png', 'image/png', $4, $5, $6, 'clean', $7, 'Yönetici')",
+    )
+    .bind(file_p.tenant)
+    .bind(file)
+    .bind(attachment)
+    .bind(photo.len() as i64)
+    .bind(sha(photo))
+    .bind(&key)
+    .bind(pm.actor.user_id)
+    .execute(&db.owner)
+    .await
+    .unwrap();
+    let (dossier, sheet) = (Uuid::new_v4(), Uuid::new_v4());
+    let plan = b"%PDF basvuru dosyasi";
+    let key = Blobs::dossier_key(dossier, sheet);
+    put(&store, &key, plan).await;
+    sqlx::query(
+        "insert into kentos.dossier (id, tenant_id, professional_id, direction, kind, title, status, created_by)
+         values ($1, $2, $3, 'application', 'other', 'Yedek dosyası', 'draft', $3)",
+    )
+    .bind(dossier)
+    .bind(file_p.tenant)
+    .bind(pm.actor.user_id)
+    .execute(&db.owner)
+    .await
+    .unwrap();
+    sqlx::query(
+        "insert into kentos.dossier_file (id, dossier_id, side, purpose, name, media_type, size, sha256, blob_key,
+                                          added_by, added_by_name)
+         values ($1, $2, 'professional', 'attachment', 'plan.pdf', 'application/pdf', $3, $4, $5, $6, 'Yönetici')",
+    )
+    .bind(sheet)
+    .bind(dossier)
+    .bind(plan.len() as i64)
+    .bind(sha(plan))
+    .bind(&key)
+    .bind(pm.actor.user_id)
+    .execute(&db.owner)
+    .await
+    .unwrap();
+
     // The server as it is: every object named is there.
     let now = backup::check(&db.owner, &store).await.unwrap();
     assert!(now.sound(), "{now:?}");
     assert_eq!(
-        now.sound, 5,
-        "two revisions, a snapshot, an input and an extension package: {now:?}"
+        now.sound, 7,
+        "two revisions, a snapshot, an input, an extension package, an attachment and a dossier's file: {now:?}"
     );
 
     // The backup.
