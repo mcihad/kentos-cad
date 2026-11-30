@@ -20,7 +20,7 @@
 - CAD/GIS ortaklığında geometri, kimlik, sayısal politika, dosya ve yetki altyapısı korunmalıdır. Mimari çizim için GIS algoritmalarının yeniden geliştirilmesi bu planın önceliği değildir.
 - Tam BIM, 3D katı modelleme, render, yapısal hesap ve otomatik mevzuat uygunluk kararı ayrı kapsamdır. 2D nesnelerde kat/kot/yükseklik gibi geleceğe yararlı alanlar bulunabilir; bunlar tek başına 3D model veya mevzuat doğrulaması sayılmamalıdır.
 - Kesit ve görünüşün **elle 2D çizilmesi** temel hedefe dahildir. Kat planından tam otomatik kesit/görünüş üretimi, gerekli düşey veriler tanımlandıktan sonra ayrı ve açık bir ileri teslim olmalıdır.
-- Web ve masaüstünün yayımlanmış CAD yetenekleri aynı davranış sözleşmesini izlemelidir. Tarayıcıya özgü dosya/işletim sistemi sınırları açık capability olarak bildirilmeli; desteklenen veri işlemleri için Python/AI eşdeğerliği sağlanmalıdır.
+- Masaüstünün yayımlanmış CAD yetenekleri tek davranış sözleşmesini izler; platform sınırları açık capability olarak bildirilmeli (web uygulaması kaldırıldı, ([ADR 9402](../docs/adr/9402-web-and-wasm-removed.md))); desteklenen veri işlemleri için Python/AI eşdeğerliği sağlanmalıdır.
 
 ## 2. İnceleme yöntemi, mevcut temel ve kanıtlar
 
@@ -33,6 +33,9 @@
 - Bir araç adının bulunması bütün alt seçeneklerin API'de bulunduğunu kanıtlamaz. Bir API'nin son geometriyi yazabilmesi de o geometrinin nasıl hesaplanacağını kullanıcının veya AI'ın üstlenmesine gerek kalmadığını kanıtlamaz.
 
 ### 2.2 İncelenen ana kaynaklar
+
+Tablodaki `apps/web` dosyaları ADR 9402 ile silindi, son hâlleri `b00e8afb6`'dadır; web envanteri (`docs/inventory/web.*`)
+tek masaüstü kataloğuna (`catalog/v1/desktop.json`, BK-23) katıldı.
 
 | Kanıt | Kaynak ve incelemenin konusu |
 |---|---|
@@ -105,7 +108,6 @@
 | PDF altlık/içe alma | Resim/raster var; CAD PDF akışı ayrıca doğrulanmalı | Sayfa seçimi, vektör altlık ve kontrollü nesneye dönüştürme | P2 |
 | Çoklu belge | Genel yol haritasında açık [E20] | Belge sekmeleri, izolasyon, kopyalama ve otomasyon handle'ları | P1 |
 | AI Surface | Bileşen ve showcase var [E15] | Gerçek sağlayıcı/uygulama host'u, bağlam, plan, yürütme ve eval | P0–P1 |
-| Web Python | Mevcut ADR'lerde gelecek kapsam [E19–E20] | Worker transport ve aynı SDK semantiği | P1–P2 |
 
 ## 3. Tamlık tanımı ve değişmez mimari kurallar
 
@@ -135,9 +137,8 @@
 
 ### 3.3 Korunacak teknik yaklaşım
 
-- Hesap tek Rust kaynağından gelmeli; web dar WASM adapter'larını, masaüstü/headless native adapter'ları kullanmalıdır.
-- Web'in TS belge ve etkileşim katmanı korunmalıdır; web'e bütün masaüstü runtime'ı taşınmamalıdır.
-- Native `Document` ile web `CadDocument` ayrı uygulamalar olarak ortak sözleşme ve fixture'larla aynı davranışı sağlamalıdır.
+- Hesap tek Rust kaynağından gelmeli; masaüstü ve başsız konak native adapter'ları kullanır (web uygulaması ve WASM
+  kaldırıldı, ([ADR 9402](../docs/adr/9402-web-and-wasm-removed.md))).
 - Kalıcı mutation, ürün komutları ve belgenin transaction yolundan geçmelidir. Python/AI için alternatif bir iş kuralı veya doğrudan SQL/DOM yazma yolu açılmamalıdır.
 - UI birim, seçim, görünüm ve araç belleğini komut girdisinde somutlaştırmalıdır. Komut hangi nesnenin değişeceğini etkin seçimden tahmin etmemelidir.
 - Kullanıcı girdisi kaynak geometriden işlenmeli; ekran tessellation'ı veya ekran görüntüsü ölçünün otoritesi olmamalıdır.
@@ -685,18 +686,18 @@ Mevcut `kentos.cad` SDK'sı, üretilmiş wrapper/tipler, `.validate/.plan/.run`,
 - [x] **CAD-PY-34:** Ortam/paket yönetimi; lock, offline cache ve kurulu paket görünürlüğü sağlasın; proje açılışında otomatik paket kurma/kod çalıştırma olmasın. — *24 Kasım 2026: python-env personal.rs: uv.lock, çevrimdışı oluşturma, değişikliği önce yan klasörde önizleme, güncel olmayan paket listesi, önerilen paket kataloğu; Python kapalıyken hiçbir şey aranmaz/indirilmez, proje açılışı kod çalıştırmaz.*
 - [~] **CAD-PY-35:** Script dosya/ağ/secret erişim kapsamları ile CAD command yetkilerini ayır; ayrı Python sürecini güvenlik sandbox'ı gibi tanıtma. — *24 Kasım 2026: Eklentilerde izin sözleşmesi (ADR 8057: kiralama, ağ/yapay zekâya veri izni) ve kurum ilkesi var; kalan: konsol betiği için dosya/ağ/sır kapsamı (konsol sandbox değildir, bunu söyleyen metin yok).*
 
-### 18.3 Web Python ve host eşdeğerliği
+### 18.3 Python'un çalıştığı yerler ve eşdeğerlik
 
-- [ ] **CAD-PY-36:** Browser Python için worker tabanlı interpreter/transport kararı ver; mevcut Pyodide yönünü bundle, cancel, paket ve lisans açısından ölçerek doğrula. — *24 Kasım 2026: Web uygulaması iptal edildi (ADR 0228, 24 Kasım 2026); tarayıcı Python'u kapsam dışı.*
-- [ ] **CAD-PY-37:** Interpreter yalnız Python paneli veya betik gerektiğinde yüklensin; normal 2D açılış maliyetine eklenmesin. — *24 Kasım 2026: Web iptal edildi; masaüstünde yorumlayıcı yalnız Python sekmesi/betik gerektiğinde başlar (ADR 0132) ama web maddesi için kapsam dışı.*
-- [~] **CAD-PY-38:** Pure Python facade; native, desktop-session, browser-worker ve remote transport'ları aynı typed SDK arkasında ayırsın. — *24 Kasım 2026: Aynı tipli SDK arkasında başsız yerel oturum, masaüstü bağlantısı (host.py) ve uzak `Connection` (_remote.py) var; tarayıcı işçisi yok (web iptal).*
-- [ ] **CAD-PY-39:** Worker RPC request/run/job ID, typed error, transfer bütçesi, timeout/cancel ve belge revision taşısın. — *24 Kasım 2026: Web işçisi RPC'si web iptal edildi; kapsam dışı.*
-- [ ] **CAD-PY-40:** Browser stop/worker termination staged changeset'i iptal etsin; UI belgesi yarım iş almasın. — *24 Kasım 2026: Web iptal edildi; masaüstü karşılığı kapandı: Durdur açık grubu geri alır (CAD-PY-29).*
-- [ ] **CAD-PY-41:** Native wheel/socket/OS gerektiren paketlerde açık capability hatası ver; izinli remote alternatif varsa kullanıcı seçsin. — *24 Kasım 2026: Tarayıcı Python'u için; web iptal edildi, kapsam dışı.*
-- [~] **CAD-PY-42:** Ortak SDK senaryolarını headless, açık desktop ve web transport üzerinde çalıştır; desteklenen ürün işlerinde sonuç eşit olsun. — *24 Kasım 2026: Python, MCP ve masaüstünün ajan bağlantısı aynı kabul akışını koşar ve karşılaştırır (ADR 1004, 1011, 0798; python/tests/test_acceptance*.py); web iptal edildi.*
+- [x] **CAD-PY-36:** ~~Browser Python için worker tabanlı interpreter/transport kararı ver; mevcut Pyodide yönünü bundle, cancel, paket ve lisans açısından ölçerek doğrula.~~ — *24 Kasım 2026: Web uygulaması iptal edildi (ADR 0228, 24 Kasım 2026); tarayıcı Python'u kapsam dışı.* **30 Kasım 2026:** web uygulaması kaldırıldı ([ADR 9402](../docs/adr/9402-web-and-wasm-removed.md)); madde kalktı.
+- [x] **CAD-PY-37:** Interpreter yalnız Python paneli veya betik gerektiğinde yüklensin; normal 2D açılış maliyetine eklenmesin. — *24 Kasım 2026: Web iptal edildi; masaüstünde yorumlayıcı yalnız Python sekmesi/betik gerektiğinde başlar (ADR 0132) ama web maddesi için kapsam dışı.* **30 Kasım 2026:** web kaldırıldı (ADR 9402); masaüstünde yorumlayıcı yalnız gerekince başlar (ADR 0132).
+- [x] **CAD-PY-38:** Pure Python facade; native, desktop-session, browser-worker ve remote transport'ları aynı typed SDK arkasında ayırsın. — *24 Kasım 2026: Aynı tipli SDK arkasında başsız yerel oturum, masaüstü bağlantısı (host.py) ve uzak `Connection` (_remote.py) var; tarayıcı işçisi yok (web iptal).* **30 Kasım 2026:** web kaldırıldı (ADR 9402); kalanı yalnız tarayıcı işçisiydi.
+- [x] **CAD-PY-39:** ~~Worker RPC request/run/job ID, typed error, transfer bütçesi, timeout/cancel ve belge revision taşısın.~~ — *24 Kasım 2026: Web işçisi RPC'si web iptal edildi; kapsam dışı.* **30 Kasım 2026:** web uygulaması kaldırıldı ([ADR 9402](../docs/adr/9402-web-and-wasm-removed.md)); madde kalktı.
+- [x] **CAD-PY-40:** Browser stop/worker termination staged changeset'i iptal etsin; UI belgesi yarım iş almasın. — *24 Kasım 2026: Web iptal edildi; masaüstü karşılığı kapandı: Durdur açık grubu geri alır (CAD-PY-29).* **30 Kasım 2026:** web kaldırıldı (ADR 9402); masaüstü karşılığı CAD-PY-29'da kapandı.
+- [x] **CAD-PY-41:** ~~Native wheel/socket/OS gerektiren paketlerde açık capability hatası ver; izinli remote alternatif varsa kullanıcı seçsin.~~ — *24 Kasım 2026: Tarayıcı Python'u için; web iptal edildi, kapsam dışı.* **30 Kasım 2026:** web uygulaması kaldırıldı ([ADR 9402](../docs/adr/9402-web-and-wasm-removed.md)); madde kalktı.
+- [x] **CAD-PY-42:** Ortak SDK senaryolarını headless, açık desktop ve web transport üzerinde çalıştır; desteklenen ürün işlerinde sonuç eşit olsun. — *24 Kasım 2026: Python, MCP ve masaüstünün ajan bağlantısı aynı kabul akışını koşar ve karşılaştırır (ADR 1004, 1011, 0798; python/tests/test_acceptance*.py); web iptal edildi.* **30 Kasım 2026:** web kaldırıldı (ADR 9402); kalanı yalnız web taşımasıydı.
 - [~] **CAD-PY-43:** Örnekler; ofis şablonu kur, kat planı çiz, tüm kapı genişliğini değiştir, ölçüleri bağla, mahal çizelgesi üret ve toplu PDF/DXF çıkar. — *24 Kasım 2026: ADR 1083 ilk örnek, kabul betikleri (oda, daire, ev, tadilat; python/tests/test_acceptance*.py); kalan: kapı genişliği toplu değişikliği, mahal çizelgesi ve toplu PDF/DXF örneklerinin tek örnek paketi.*
 
-**Kabul:** Kullanıcı aynı kat planı iş akışını UI, masaüstü Python editörü ve bağımsız Python betiğinde tamamlayabilir. Stil/katman/pafta/PDF için UI'a dönme zorunluluğu yoktur. Web'de desteklenen aynı işler aynı facade üzerinden çalışır; platform sınırı açık biçimde bildirilir.
+**Kabul:** Kullanıcı aynı kat planı iş akışını UI, masaüstü Python editörü ve bağımsız Python betiğinde tamamlayabilir. Stil/katman/pafta/PDF için UI'a dönme zorunluluğu yoktur. Platform sınırı açık biçimde bildirilir.
 
 ## 19. CAD-AI — Gerçek AI Surface ve eksiksiz ajan erişimi — P0/P1
 
@@ -706,7 +707,7 @@ Mevcut `kentos.cad` SDK'sı, üretilmiş wrapper/tipler, `.validate/.plan/.run`,
 
 - [x] **CAD-AI-01:** Gerçek AI host'u oluştur; mevcut AI bileşenleri command/session/query/job servislerine bağlansın. — *24 Kasım 2026: kentos-agent (crates/native/agent) + masaüstü Asistan paneli ortak araç katmanına bağlı (crates/native/headless/src/agent_tools.rs; ADR 8056 §4).*
 - [x] **CAD-AI-02:** Sağlayıcı adapter arayüzü; request/stream/tool call/question/error/cancel/retry akışını UI/domain'den ayırsın. — *24 Kasım 2026: Dört tel biçimi, 13 sağlayıcı; istek, akış, araç çağrısı, hata, iptal ve yeniden deneme UI'dan ayrı crate'te sahte sunucuyla sınandı (crates/native/agent; ADR 8056 §4).*
-- [~] **CAD-AI-03:** Desktop ve web paneli; yeni konuşma, geçmiş, attachment, stop/retry, tool progress ve sonuç artifact akışını sunsun. — *24 Kasım 2026: Masaüstü Asistan paneli: yeni sohbet, Durdur, Yeniden dene, araç kartları, Kopyala (ADR 8056 §4); kalan: konuşma geçmişi, ek dosya, sonuç artifact'i; web iptal.*
+- [~] **CAD-AI-03:** Masaüstü paneli; yeni konuşma, geçmiş, attachment, stop/retry, tool progress ve sonuç artifact akışını sunsun. — *24 Kasım 2026: Masaüstü Asistan paneli: yeni sohbet, Durdur, Yeniden dene, araç kartları, Kopyala (ADR 8056 §4); kalan: konuşma geçmişi, ek dosya, sonuç artifact'i.*
 - [~] **CAD-AI-04:** Aktif drawing/document/session/revision açık bağlam olsun; kullanıcı belge değiştirirse eski istek yeni belgeye yazamasın. — *24 Kasım 2026: Ajan öndeki çizimde çalışır, `plan`/`execute` revizyona bağlıdır, çizim kapanınca koruyucu gider (ADR 8056 §2); kalan: kullanıcı belge değiştirince eski isteğin yazamamasının açık sınaması.*
 - [~] **CAD-AI-05:** Kullanıcının yazdığı bir sonraki taslak, iptal, ağ hatası ve kısmi stream durumunda korunsun; geç parçalar request ID ile reddedilsin. — *24 Kasım 2026: Durdurulan/başarısız turdan sonra sohbet son bütün adımda kalır, token sınırı turu böler (ADR 8056 §4, §6); kalan: yazılan taslağın ve kısmi akışın korunması ile geç parçaların istek kimliğiyle reddi açıkça sınanmadı.*
 - [~] **CAD-AI-06:** Provider/endpoint/credential/maliyet ayarları doğru kullanıcı/kurum kapsamına bağlı olsun; sırlar proje dosyasına veya log'a yazılmasın. — *24 Kasım 2026: Ajanlar ve anahtarlar kullanıcı dosyasında (0600), ayar dışa aktarımına girmez, günlükte ve hatada görünmez; token sınırları (ADR 8056 §4, §6); kalan: kurum kapsamlı sağlayıcı ayarı (yalnız ilke: ADR 8056 §7).*
@@ -734,7 +735,7 @@ Mevcut `kentos.cad` SDK'sı, üretilmiş wrapper/tipler, `.validate/.plan/.run`,
 - [~] **CAD-AI-25:** Uzun iş submit/status/progress/result/cancel ve devam eden iş listesiyle yönetilsin; stream bağlantısı kapanınca sonuç bilinmez olmasın. — *24 Kasım 2026: `start/job/cancel/wait` ve uzun komutlar iş olarak (agent_tools/long_calls.rs, ADR 0253 §9, ADR 8057 §27); kalan: devam eden işler listesi ve kompakt MCP profilinde `drawing.job.*` yok.*
 - [~] **CAD-AI-26:** File/cloud/format/plot işlemleri aynı yetkili katalog yolundan yürüsün; ekran dialog'larını otomasyonun tek yolu yapma. — *24 Kasım 2026: `file.export.dxf|pdf` katalog komutu (ADR 0253 §10), İşlemler `processing.*`; kalan: manifestte ürün komutsuz dosya/biçim/yazdırma öğeleri (docs/cad/manifest.md).*
 - [~] **CAD-AI-27:** MCP tools/resources/prompts ayrımını koru; protocol negotiation, transport, schema validation ve hata sonuçlarını desteklenen istemcilerle sınayıp sürümünü sabitle. — *24 Kasım 2026: crates/native/mcp: araçlar ve kaynaklar ayrı, `initialize` anlaşması (2025-03-26…2025-11-25 ve yeni profil, server.rs), şema denetimi ve hata sonuçları; kalan: `prompts` yok, desteklenen istemcilerle sınama ve sürüm sabitleme.*
-- [~] **CAD-AI-28:** Desktop attach dışında web/session attachment ve yetkili remote headless akışı tasarla; host capability gerçek destekten gelsin. — *24 Kasım 2026: Masaüstü bağlantısı (ADR 0137) ve bulut MCP araçları (crates/native/mcp/src/cloud.rs); kalan: yetkili uzak başsız akış tasarımı; web iptal.*
+- [~] **CAD-AI-28:** Masaüstü bağlantısı dışında yetkili uzak başsız akışı tasarla; host capability gerçek destekten gelsin. — *24 Kasım 2026: Masaüstü bağlantısı (ADR 0137) ve bulut MCP araçları (crates/native/mcp/src/cloud.rs); kalan: yetkili uzak başsız akış tasarımı.*
 - [~] **CAD-AI-29:** Session save/undo/group kısıtlarını açık yayımla; mevcut desktop attach'in kullanıcıya ayrılmış işlemleri için güvenilir host adapter tamamla. — *24 Kasım 2026: Bağlantı `save`/`undo`/`redo`'yu `desktop_user` diye reddeder ve belgeler (ADR 0137); kalan: kullanıcıya ayrılmış işler için güvenilir adaptör tamamlama.*
 
 ### 19.3 Yetki, veri güveni ve değerlendirme
@@ -800,7 +801,7 @@ Mevcut performance kayıtları korunmalı. Aşağıdaki rakamlar **yeni başlang
 - [~] **CAD-PERF-11:** HiDPI, MSAA, line joins/caps, subpixel thin lines, dash phase, text metrics ve seçili highlight görsel regresyonla denetlensin. — *24 Kasım 2026: perf::stability kaydırma ve ayrıntı geçişini piksel piksel karşılaştırır (ADR 1062–1068), gerçek pencere resimleri (docs/baseline); kalan: HiDPI, MSAA, çizgi uçları, çizgi tipi fazı ve yazı ölçüsü için ayrı regresyon.*
 - [ ] **CAD-PERF-12:** Çok sayıda pafta/viewport export memory peak'i sınırlı olsun; streaming/staged artifact üretimini mevcut PDF çekirdeğine uygun genişlet. — *24 Kasım 2026: Kanıt bulunamadı: çok pafta/görünüm dışa aktarımının bellek tepesi ölçülmedi.*
 - [~] **CAD-PERF-13:** Python batch/RPC ve AI query context için aktarım boyutu/süre limitleri ölçülsün; bütün çizim varsayılan prompt payload'ı olmasın. — *24 Kasım 2026: MCP sonucu 48 000 baytta kesilir, kompakt araç listesi 198 kat küçük (ADR 8056 §2, §4); kalan: Python toplu/RPC aktarım limitleri ölçümü.*
-- [ ] **CAD-PERF-14:** Desktop/web renderer farklılıkları golden'la tek başına değil, scene geometri/ölçü doğruluğuyla birlikte kontrol edilsin. — *24 Kasım 2026: Web iptal edildi (ADR 0228); yalnız masaüstü renderer'ı var, karşılaştırılacak ikinci renderer yok.*
+- [x] **CAD-PERF-14:** ~~Desktop/web renderer farklılıkları golden'la tek başına değil, scene geometri/ölçü doğruluğuyla birlikte kontrol edilsin.~~ — *24 Kasım 2026: Web iptal edildi (ADR 0228); yalnız masaüstü renderer'ı var, karşılaştırılacak ikinci renderer yok.* **30 Kasım 2026:** web uygulaması kaldırıldı ([ADR 9402](../docs/adr/9402-web-and-wasm-removed.md)); madde kalktı.
 
 **Kabul:** Performans raporu sabit donanım ve korpusla yeniden üretilebilir. Kaynak doğruluğunu veya görünür annotation'ı gizleyerek performans hedefi geçmiş sayılmaz.
 
@@ -818,7 +819,7 @@ Mevcut performance kayıtları korunmalı. Aşağıdaki rakamlar **yeni başlang
 - [~] **CAD-QA-10:** Geometri/field/table değeri bağımsız hesap veya elle doğrulanmış analitik örnekle sınansın; kendi çıktını golden yapıp doğruluk iddia etme. — *24 Kasım 2026: Komut dilimleri bağımsız başvuruyla sınanır (ezdxf, OCCT, QGIS üreticileri, fixtures/*/cases; CLAUDE.md §23.4); kalan: kuralın bütün geometri/alan/tablo değerlerine uygulandığının listesi.*
 - [~] **CAD-QA-11:** Plot testleri; gerçek sayfa boyu, fiziksel ölçek, font, hatch, lineweight, clip ve draw order'ı ayrı doğrulasın. — *24 Kasım 2026: Pafta PDF'inde kırpma yolları (ADR 1113) ve ölçek/kâğıt projeksiyonu (ADR 0589, 0595); kalan: sayfa boyu, font, tarama, çizgi kalınlığı ve çizim sırasının ayrı plot sınamaları.*
 - [x] **CAD-QA-12:** Transaction testleri; validate/plan no-write, failed no-write, cancel rollback, tek undo, redo ve stale revision kapsasın. — *24 Kasım 2026: `run_step` bütün-ya-hiç, doğrulama/plan yazmaz, iptalde geri alma, tek geri alma, eski revizyon reddi (ADR 0253 §1, §5; ADR 1004, 1011 kabulü).*
-- [~] **CAD-QA-13:** Runtime testleri; Python crash/stop, browser worker termination, desktop attachment lost ve multi-document target isolation içersin. — *24 Kasım 2026: Python çökme/durdurma (ADR 0132, 1011), masaüstü bağlantısı kaybı `desktop_gone` (ADR 0137), belge hedefi izolasyonu `no_document`; kalan: çok belgeli hedef izolasyonu sınaması; web işçisi iptal.*
+- [~] **CAD-QA-13:** Runtime testleri; Python crash/stop, desktop attachment lost ve multi-document target isolation içersin. — *24 Kasım 2026: Python çökme/durdurma (ADR 0132, 1011), masaüstü bağlantısı kaybı `desktop_gone` (ADR 0137), belge hedefi izolasyonu `no_document`; kalan: çok belgeli hedef izolasyonu sınaması.*
 - [~] **CAD-QA-14:** Yetki/prompt injection/idempotency testleri AI/Python/CLI host adapter'larında ortak çalışsın. — *24 Kasım 2026: İdempotency (ADR 0253 §6) ve yönerge/gizli alan eval'leri (ADR 0446, 0653, 0743); kalan: AI, Python ve CLI konak adaptörlerinde ortak çalışan yetki ve yönerge sınaması.*
 - [~] **CAD-QA-15:** Kapsam, correctness, performance, visual ve doğal dil eval raporlarını ayrı sun; birinin başarısı diğerini tamamlanmış göstermesin. — *24 Kasım 2026: Performans (docs/perf), eval (ADR 0446, 0653) ve kabul raporları ayrı; kalan: kapsam, doğruluk, performans, görsel ve doğal dil eval raporlarının tek çatı altında ayrı sunumu.*
 - [~] **CAD-QA-16:** Kabul hataları P0/P1/P2 olarak sınıflansın; veri kaybı, yanlış ölçü/ölçek, yanlış belgeye yazma ve yetki aşımı P0 kapısı olsun. — *24 Kasım 2026: P0/P1/P2 önceliği planlarda ve todos-new.md'de kullanılıyor; kalan: kabul hatası sınıflandırması ve P0 kapısının (veri kaybı, yanlış ölçü/ölçek, yanlış belge, yetki aşımı) yazılı kural olması.*
@@ -859,7 +860,7 @@ Her senaryo ilgili UI, yazılı command, Python ve AI yolundan çalıştırılma
 ### 23.2 Tamamlandı sayılma kapısı
 
 - [ ] İşin source contract ve model göçü tamamlandı.
-- [ ] Rust hesap, web adapter, native handler ve headless semantic yol aynı fixture'ı geçti.
+- [ ] Rust hesap, native handler ve headless semantic yol aynı fixture'ı geçti.
 - [ ] UI tool/command line/Python/AI bütün desteklenen seçenekleri sundu.
 - [ ] Read/validate/plan no-write, execute/undo/redo ve fail/cancel senaryoları geçti.
 - [ ] `.kcad`/cloud/asset/ilişki kalıcılığı doğrulandı.
@@ -882,7 +883,7 @@ Bu sıralama takvim/sprint sözü değildir. Süre tahmini, DWG/çözücü denem
 | F5 — İleri parametrik | Genel constraints, dynamic blocks, associative arrays ileri edit, PDF import | F1 graph/model + F2–F4 temel; solver POC erkenden | K07–K08; ileri düzenleme ve teşhis |
 | F6 — Üretim kabulü | Gerçek ofis drawing set, dış format teslimi, tam yüzey ve platform kabulü | Bütün fazlarda oluşan QA/PERF/eval kanıtı | %100 yayımlanmış işlem kapsamı + P0 hata yok |
 
-**Python/AI/CLI ayrı sona bırakılacak faz değildir.** F1'den itibaren her yeni capability'nin SDK ve AI karşılığı aynı teslimde çıkar. Gerçek AI Surface host'u ve Python runtime/transport altyapısı F1–F2'de kurulur. Web Python ve platform paketleme açık kalan işleri F6 öncesi kapatılır. F6, önceden yapılmış işleri bütün ürün olarak doğrular.
+**Python/AI/CLI ayrı sona bırakılacak faz değildir.** F1'den itibaren her yeni capability'nin SDK ve AI karşılığı aynı teslimde çıkar. Gerçek AI Surface host'u ve Python runtime/transport altyapısı F1–F2'de kurulur. Platform paketlemenin açık kalan işleri F6 öncesi kapatılır. F6, önceden yapılmış işleri bütün ürün olarak doğrular.
 
 Bağımlılık omurgası:
 
@@ -899,7 +900,7 @@ Bağımlılık omurgası:
 1. CAD operasyon/alt seçenek manifestini çıkar; UI–Python–AI kapsam farklarını üret. — ✅ **Bitti (12 Ekim; CADP-01, ADR 0244).**
 2. Pafta kaynakları ile eski envanter farkını düzelt; gerçek var/eksik durumunu belgele. — ✅ **Bitti (12 Ekim; CADP-02, ADR 0247).**
 3. Python/MCP `new drawing` birim parametrelerini ve mevcut API birim açıklamalarını eşitle. — ✅ **Bitti (12 Ekim; CADP-03, ADR 0245).**
-4. Semantik `offset` dikey dilimini UI/native/web/headless/Python/MCP ile kur. — ✅ **Bitti (12 Ekim; CADP-04, ADR 0246; web ADR 0228 gereği TODOS §0.2'de).**
+4. Semantik `offset` dikey dilimini UI/native/web/headless/Python/MCP ile kur. — ✅ **Bitti (12 Ekim; CADP-04, ADR 0246).**
 5. Aynı kalıpla `trim/extend/fillet` ve ilişkili ölçü oluşturmayı tamamla. — ✅ **Bitti (13 Ekim; CADP-05, ADR 0250).**
 6. Subentity ID ve reference migration/invalidasyon tasarımını yaz; bağımsız testlerle uygula. — ✅ **Bitti (12 Ekim; CADP-06/07, ADR 0249).**
 7. Dimension associativity, annotation monitor ve reassociate ilk dilimini çıkar. — ✅ **Bitti (12 Ekim; CADP-06/07, ADR 0249).**
@@ -920,7 +921,7 @@ Bu maddeler mevcut planı yazmak için kullanıcı yanıtı gerektiren sorular d
 - [x] **DEC-05:** Kağıt uzayı; mevcut sheet item modelinin CAD entity/viewport gereksinimleriyle entegrasyonunu belirle. — *24 Kasım 2026: Pafta kitabı proje dosyasında (ADR 0251) ve açık CAD görünümleri (ADR 0594-explicit-cad-viewports, 0592–0595) pafta öğeleriyle bütünleşik.*
 - [x] **DEC-06:** Mimari nesne; kaynak parametre ve generated display sahipliği, cleanup ve dependency güncelleme sırasını belirle. — *24 Kasım 2026: Mimari nesneler kendi kaynak türleridir; üretilen gösterim türevdir; izleyenler adımın içinde bağımlılık sırasıyla güncellenir (ADR 0339–0344, 0253 §1).*
 - [x] **DEC-07:** SHX/harici font; okuma/render/export/paketleme ve platform fallback çözümünü seç. — *24 Kasım 2026: Karar: SHX okunmaz/vektöre çevrilmez, KentOS'un kendi yazı tipleri kullanılır, yedek yazı tipi raporlanır (ADR 0324, apps/desktop/src/cad/font_report.rs).*
-- [ ] **DEC-08:** Web Python; interpreter/transport ve durdurma stratejisini benchmark ile seç. — *24 Kasım 2026: Web iptal edildi (ADR 0228); karar gerekmiyor.*
+- [x] **DEC-08:** ~~Web Python; interpreter/transport ve durdurma stratejisini benchmark ile seç.~~ — *24 Kasım 2026: Web iptal edildi (ADR 0228); karar gerekmiyor.* **30 Kasım 2026:** web uygulaması kaldırıldı ([ADR 9402](../docs/adr/9402-web-and-wasm-removed.md)); madde kalktı.
 - [ ] **DEC-09:** Masaüstü Python/MCP bağlantısı; Windows named pipe/uygun IPC ve Unix/macOS yaşam döngüsünü eşitle. — *24 Kasım 2026: Masaüstü bağlantısı Unix soketi; Windows adlandırılmış boru ve eşit yaşam döngüsü yok (mcp/src/desktop.rs, shell/python/link.rs `cfg(not(unix))`).*
 - [~] **DEC-10:** AutoCAD uyumluluk iddiası; hedef dosya sürümleri, entity/property kapsamı ve kabul korpusunu sabitle. — *24 Kasım 2026: Dosya biçimi ve özellik kabul matrisi var (docs/cad/exchange-support.md); kalan: hedef dosya sürümlerinin ve kabul korpusunun sabitlenmesi (CAD-QA-08, 09).*
 - [~] **DEC-11:** Ürün kalite kapıları; minimum donanım, performance toleransı ve AI eval hedeflerini ölçüm sonrası kalibre et. — *24 Kasım 2026: Performans hedefleri ölçülüp kalibre edildi (Apple M5; ADR 1062–1068); kalan: asgari donanım ve yapay zekâ eval hedefleri.*
@@ -929,7 +930,7 @@ Bu maddeler mevcut planı yazmak için kullanıcı yanıtı gerektiren sorular d
 ## 26. Geliştiren ajana uygulama notları
 
 - Önce mevcut dosyayı ve ilgili ADR'yi oku; mevcut CAD/GIS çekirdeklerini veya UI widget'larını gereksiz tekrar yazma.
-- Her dilim sözleşme/model → ortak hesap → web/native → semantic host → Python/AI → format/UI → kabul sırasıyla somut tamamlanmalı.
+- Her dilim sözleşme/model → ortak hesap → native → semantic host → Python/AI → format/UI → kabul sırasıyla somut tamamlanmalı.
 - Generated dosyalar elle düzenlenmemeli; kaynak sözleşme ve üreticiler güncellenmeli.
 - Yeni UI özelliği Python/AI karşılığı olmadan “tamamlandı” işaretlenmemeli. Tam ürün tesliminde `requires_ui` yalnız gerçek host sunumu için kullanılmalı.
 - Mevcut API'nin hazır geometri yazabilmesini yüksek seviyeli işlemin tamamlandığı kanıtı sayma.

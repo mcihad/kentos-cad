@@ -149,7 +149,7 @@ ADR'ler **9100**'den başlar.
 
 Sahibin sözü (21 Kasım 2026, VY-09'un raporundan sonra): “Hepsini düzelt eksikleri tamamla.” Kapsam: ADR 9100–9107'nin
 “Kalan” bölümlerinde yazılı her eksik ve testlerdeki kırıklar. Bilerek yapılmayanlar (sunucuda açık işlem, ADR 9104 §2)
-ve donmuş web işi (ADR 0228) kapsam dışıdır. Akış aynı: araştırma, ADR, kod, testler, gerçek pencere, commit ve push.
+kapsam dışıdır; web uygulaması kaldırıldı (ADR 9402). Akış aynı: araştırma, ADR, kod, testler, gerçek pencere, commit ve push.
 
 - [x] **VY-10 — Kırık testler.** Masaüstü: 2000 satır sınırını aşan `shell/exchange/gpkg_tests.rs` konularına göre
   bölündü (ADR 8054 §7); eklentinin form demosu ADR 1080'in kuralına göre beklenir. Headless: shapefile testi "nokta"
@@ -266,7 +266,7 @@ açarken çok ciddi ölçek problemleri var, … zoom yapılamıyor ve ekranda n
   - 13 bağımsız durum. Native, kamera, masaüstü, Python, MCP sınamaları. QGIS 4.2.2 ile karşılaştırma. Sahibin indirdiği
     Boston ve NGA dosyalarının kopyalarıyla resimler. Gerçek pencerede raster ve görünüş: Katman stili'nde kapatılan
     sınıf Kaydet'le tabloya yazıldı, QGIS onu çizmedi.
-  - Kalan (ADR 9117 §7): noktadan ibaret kutulu döşeme tablosu, başka sistemdeki döşemenin çevrilmesi, web.
+  - Kalan (ADR 9117 §7): noktadan ibaret kutulu döşeme tablosu, başka sistemdeki döşemenin çevrilmesi.
 
 ## Üçüncü tur: belediye kullanım değerlendirmesi (22 Kasım 2026)
 
@@ -281,7 +281,7 @@ numaraları raporunkidir.
   - İlk Kaydet, Veri kaynağına kaydet penceresinde dosyayı ve adı gösterir; Vazgeç hiçbir şey yazmaz. Python ve MCP'de
     yolsuz kayıt saklar (`kept`).
   - “Kaydet ve kapat” veri kaynağında saklanan projede de kayıttan sonra kapatır.
-  - Kalan: gerçek pencerede deneme, web.
+  - Kalan: gerçek pencerede deneme.
 - [x] **VY-22 — Proje kaydı ile kaynağa yazım ayrı (rapor 2, P0).**
   ([ADR 9123](../docs/adr/9123-project-save-and-source-writes-told-apart.md))
   - Kaynağa yazılmayan satırlar adın yanında amber rozet ve durum çubuğunda “Kaynağa yazılmadı: n katmanda m satır”
@@ -291,7 +291,7 @@ numaraları raporunkidir.
   - Kapatma sorusu: Kaynağa yaz, Taslak olarak tut, Değişiklikleri geri al, Vazgeç; her birinin etkisi yazılı. Formun
     Kaydet'i veri katmanında “bekliyor” der.
   - Günlüğün yeri ilk kayıtta da çözülmüş klasörle hesaplanır (bağlantılı klasörde bekleyenler açılışta geliyor).
-  - Kalan: CBS durum çubuğunun dar penceredeki taşması (rapor 12), çevrimdışı tabloda bekleyenler (rapor 31), web.
+  - Kalan: CBS durum çubuğunun dar penceredeki taşması (rapor 12), çevrimdışı tabloda bekleyenler (rapor 31).
 - [~] **VY-23 — Topoloji veri katmanının bütün tablosunu denetler (rapor 16, P0).**
   ([ADR 9124](../docs/adr/9124-topology-over-a-data-layers-table.md))
   - Kuralların andığı veri katmanının satırları kaynaktan bütün geometrisiyle okunur; çizimin tuttuğu satırlar
@@ -300,8 +300,7 @@ numaraları raporunkidir.
     nedeniyle reddedilir. Okunamayan kaynak “denetlenemedi”, hiç nesne yoksa “temiz sayılmaz”.
   - Raporun verisiyle masaüstü ve çekirdek sınamaları (2.000 m² tek bulgu, kenardan temas temiz, çizim katmanında
     aynı sonuç).
-  - Kalan: PostGIS durumu gerçek veritabanında koşturulmadı (Docker yanıt vermedi); kaynaktaki satırı kendiliğinden
-    alarak düzeltme; web.
+  - Kalan: kaynaktaki satırı kendiliğinden alarak düzeltme. Gerçek PostGIS'te VY-81'de sınandı.
 - [x] **VY-24 — Formla kayıt yazmak rolün kayıt iznine bağlı (rapor 25, P0).**
   ([ADR 9125](../docs/adr/9125-records-written-by-role-not-by-design-right.md))
   - `records_locked`: bulut projesinde `forms.use` ya da `feature.write`; arşiv ve izinsiz rol nedenini rolün adıyla
@@ -309,7 +308,6 @@ numaraları raporunkidir.
   - Salt okunur form nedenini söyler (rol, arşiv, katman kilidi). Kaydet, iş akışı adımı, çoklu kayıt, alt kayıtlar
     aynı karardan geçer.
   - Bulutta kabul VY-93'te ([ADR 9194](../docs/adr/9194-form-roles-accepted-in-the-cloud.md)): gerçek sunucu, üç hesap.
-  - Kalan: web.
 - [~] **VY-25 — Yazımın işlem kaydı; yanıtı kaybolan COMMIT sorulur (rapor 30, P0).**
   ([ADR 9126](../docs/adr/9126-write-receipts-and-uncertain-commits.md); terim [ADR 9175](../docs/adr/9175-transaction-record-wording.md))
   - `DataError::Uncertain`: PostGIS'te sunucudan gelmeyen COMMIT hatası; uygulamada `WriteFailure::Uncertain`, asla ret
@@ -320,207 +318,214 @@ numaraları raporunkidir.
     kaydına sorar, bulunursa yazılanı çizimden çıkarır, bulunmazsa yazar. İşlem kaydı tutmayan kaynakta kendiliğinden
     göndermez, Yeniden gönder…
   - Kayıp yanıtlı sınama kaynağı (`kentos_data::lossy`) ile çekirdek ve masaüstü sınamaları.
-  - Kalan: gerçek PostgreSQL'de kesintiler (Docker yanıt vermedi), Python/MCP'de işlem kaydı, web.
-- [~] **VY-26 — CBS projesi binanın komutlarını sunmaz (rapor 12'nin sızıntısı, P1).**
+  - Kalan: Python ve MCP'de işlem kaydı. Gerçek PostgreSQL'deki kesintiler VY-81'de sınandı.
+- [x] **VY-26 — CBS projesi binanın komutlarını sunmaz (rapor 12'nin sızıntısı, P1).**
   ([ADR 9127](../docs/adr/9127-cbs-project-offers-no-building-commands.md))
   - kentos-cad'de CBS projesi açıkken yalnız Mimari'nin şeridindeki komut aramada çıkmaz, çalıştırılınca nedeniyle
     reddedilir; Harita, CBS ve yolun komutları kalır.
   - CBS şeridinden bina IFC'si, UCS paneli ve Analiz'deki nokta bulutu araçları çıktı (bağlamsal sekmede ve aramada).
-  - Kalan: görünürlük matrisi, CBS alt şeridindeki CAD terimleri, raster ve ağ için bağlamsal araçlar, web.
-- [~] **VY-27 — Katmana bir basış hedefi seçer; veri katmanına oturumunda çizilir (rapor 4, P1).**
+  - Kalanı VY-84 yaptı: görünürlük matrisi, alt şeritte CAD terimi, raster ve ağın bağlamsal araçları.
+- [x] **VY-27 — Katmana bir basış hedefi seçer; veri katmanına oturumunda çizilir (rapor 4, P1).**
   ([ADR 9128](../docs/adr/9128-layer-target-and-data-layer-drawing.md))
   - CBS projesinde Katmanlar'da bir basış katmanı etkin yapar (CAD'de çift tıklama sürer).
   - Nesne yazan araç veri katmanında oturum kapalıyken, salt okunurken ya da geometri uymazken kapalı ve nedenli;
     çağrılınca Düzenlemeyi başlat düğmeli bildirim.
-  - Kalan: Düzenle sekmesinde sürekli hedef ve oturum denetimi, yetki gerekçesi, iki oturumda yanlış yazım sınaması, web.
-- [~] **VY-28 — Kaynak durumu veri katmanlarını sayar; tablo seçicisi aynı adlıları ayırır (rapor 5 ve 28, P1).**
+  - Kalanı VY-68 yaptı (Düzenle sekmesinde oturum, iki oturumun sınaması; PostGIS'te VY-81); bulut rolünün gerekçesi
+    VY-68'de açık.
+- [x] **VY-28 — Kaynak durumu veri katmanlarını sayar; tablo seçicisi aynı adlıları ayırır (rapor 5 ve 28, P1).**
   ([ADR 9129](../docs/adr/9129-data-layers-in-source-status-and-table-picker.md))
   - Kaynak durumu'nda veri katmanları: kaynak, erişim, oturum ve kaynağın gerçek satır sayısı (sorulana kadar
     “hesaplanmadı”); bağlı katman yokken boş kaynak denmez.
   - Denetçide “Veri katmanları” satırı; tablo başka katmandayken “Çizim hedefi”; Katman ▾'da aynı adlılar kaynakla,
     salt okunur işaretli.
-  - Kalan: alınmış kopya ve bağlı katmanla tek katalog, form başlığında salt okunur, on geçişlik yazım sınaması, web.
-- [~] **VY-29 — İstatistik ve Grafik veri katmanını kaynağından sayar (rapor 17, P1).**
+  - Kalanı VY-58 (form başlığında salt okunur, on geçiş; PostGIS'te VY-81) ve VY-91 (tek kaynak kataloğu) yaptı.
+- [x] **VY-29 — İstatistik ve Grafik veri katmanını kaynağından sayar (rapor 17, P1).**
   ([ADR 9130](../docs/adr/9130-statistics-and-charts-over-data-layers.md))
   - Veri katmanının satırları kaynaktan arka planda okunup saklanır (çizimin tuttukları o anki hâlleriyle); ortak
     okuyucu onları kullanır. Okunurken, okunamazken ve boşken ayrı sözler; bekleyen değişiklik söylenir.
   - Raporun bakım verisiyle sınama (5 dolu, 1 boş, toplam 500, ortalama 100, en az 0; durum 3 değer).
-  - Kalan: veri katmanında Seçililer ve Görünümdekiler, grafikten seçim, sağlayıcının toplamıyla sayım, web.
+  - Kalanı VY-55 (Seçililer, Görünümdekiler) ve VY-80 (grafikten seçim, kaynağın sayımı) yaptı.
 - [x] **VY-30 — Katman süzgeci veri katmanında kaynağın satırlarını sayar (rapor 19, P1).**
   ([ADR 9131](../docs/adr/9131-layer-filter-counts-a-data-layers-rows.md))
   - Önizleme ve bildirim kaynağın satırlarını sayar (okunurken söyler, okununca yeniden sayar); “3 / 6 satır görünür”.
-  - Kalan: sıfır eşleşmenin ayrı sınaması, web.
+  - Kalan: sıfır eşleşmenin ayrı sınaması.
 - [x] **VY-31 — Tablonun arama, ifade ve sırası katmanındır; katmanda olmayan alan söylenir (rapor 20, P1).**
   ([ADR 9132](../docs/adr/9132-table-conditions-by-layer.md))
   - Koşullar katmanın kimliği ve kaynağıyla saklanır, tablo katmana dönünce geri gelir; seçimle ya da etkin katmanla
     geçişte de izler.
   - `cad.layers.rows` katmanda olmayan alanı anan süzgeci `field_not_found` ile reddeder; çizim katmanının tablosu aynı
     sözü söyler. Reddedilen soru her iletide yeniden sorulmaz.
-  - Kalan: koşulları proje dosyasında saklamak (sahibin kararı), web.
+  - Kalan: koşulları proje dosyasında saklamak (sahibin kararı).
 - [x] **VY-32 — İfadeyle seç veri katmanında koşulu kaynağa sorar (rapor 18, P1).**
   ([ADR 9133](../docs/adr/9133-select-by-expression-on-data-layers.md))
   - Koşul `layers_rows` ile kaynakta sorulur; seçim biçimi tablonun anahtar seçimine uygulanır; tablo katmana gelir,
     harita çerçeveler, Seçime yakınlaştır veri satırlarını da çerçeveler.
   - Girdi satırı ve önizleme kaynağın satırlarını söyler; Durdur seçimi korur; CAD özellik süzgeci reddedilir.
-  - Kalan: Seçili kapsamı veri satırlarıyla, ölçülerde metre birimi, web.
+  - Kalan: Seçili kapsamı veri satırlarıyla, ölçülerde metre birimi.
 - [x] **VY-33 — Birleşik görünüm veri katmanlarının satırlarını kaynaklarından okur (rapor 21, P1).**
   ([ADR 9134](../docs/adr/9134-join-views-over-data-layers.md))
   - `joins_query::read_with`: veri katmanı tarafı kaynağın satırları (`data_row_uid`) ve çizimin tuttukları; masaüstü
     `data_rows`'tan arka planda okur, görünüm beklerken söyler; hücreler yalnız okunur.
   - Okunamayan kaynak, boş katman ve eşleşme yok ayrı sözler; `all_records` geometrisiz satırı tutar.
-  - Kalan: Kaynak tablosu seçeneğini veri sürücüsüne taşımak, kaynakta birleştirme ölçümü, web.
-- [~] **VY-34 — İlişki üst katmanın kendi kodunu anahtar alabilir (rapor 22, P1).**
+  - Kalan: Kaynak tablosu seçeneğini veri sürücüsüne taşımak, kaynakta birleştirme ölçümü.
+- [x] **VY-34 — İlişki üst katmanın kendi kodunu anahtar alabilir (rapor 22, P1).**
   ([ADR 9135](../docs/adr/9135-relation-parent-keys.md))
   - `ProjectRelation.parent_key` (CBS verisi 6); `ParentKey` tek kural: silme izleme, ilişkili kayıtlar, formun listesi ve
     sayımı, `ilişkili_toplam`, `cad.records.page`, formdan bağlama; benzersiz olmayan kodda çocuklar korunur.
   - İlişkiler penceresinde Üst anahtar ve Kaydet öncesi denetimler (benzersizlik, tür, bağlı, eşleşmeyen, NULL);
     İlişkiden kur anahtarla.
-  - Kalan: veri katmanı üzerindeki formun ilişkili listesini kaynaktan okumak, gerçek pencerede silme denemesi, web.
-- [~] **VY-35 — İşlemin tablosu dosyaya sütun türleriyle yazılır (rapor 23, P1).**
+  - Kalanı VY-64'te: ilişkili liste kaynaktan okunuyor; silmenin gerçek pencerede denenmesi orada açık.
+- [x] **VY-35 — İşlemin tablosu dosyaya sütun türleriyle yazılır (rapor 23, P1).**
   ([ADR 9136](../docs/adr/9136-typed-table-outputs.md))
   - Tablo çıktısında isteğe bağlı `kinds` ve `values`; GeoPackage yazıcısı INTEGER/REAL sütun ve düz değer yazar,
     türsüz rapor metin kalır; PostGIS aynı geçici dosyadan geçer.
   - Histogram türlerini söyler; SQLite ve GDAL ile doğrulandı.
-  - Kalan: öbür tablo veren araçların türleri, Kaydet ▾'ın sayıları, PostGIS sınamasının koşturulması, web.
+  - Kalanı VY-57 ve VY-89 yaptı (öbür araçların türleri, Kaydet ▾); PostGIS'te VY-81'de sınandı.
 - [x] **VY-36 — Bilgi yerel rasterin tıklanan hücresini söyler (rapor 24, P2).**
   ([ADR 9137](../docs/adr/9137-identify-on-local-rasters.md))
   - Bilgi'nin tıklamasında gösterilen rasterler arka planda sorulur; kart katman, bant değerleri (NoData ayrı), hücre ve
     Y, X söyler; kapsam dışı söylenir; nesne ile raster değeri arasında geçiş.
-  - Kalan: üst üste rasterlerin listesi, uzak rasterler, web.
+  - Kalan: üst üste rasterlerin listesi, uzak rasterler.
 - [~] **VY-37 — Proje tek adla görünür; yeni proje adını dosyasından alır (rapor 3, P1).**
   ([ADR 9138](../docs/adr/9138-one-project-name.md))
   - “Yeni proje” adlı proje kaydında dosyanın adını alır; `shown_name` denetçide ve açılış iletisinde; eski dosyalar dosya
     adıyla.
-  - Kalan: sihirbazın ad, amaç, CRS ve saklamayı bir arada sunan ilk sayfası, boş kent haritası, son projeler, web.
-- [~] **VY-38 — GeoPackage teslimi ne gittiğini söyler (rapor 6, P1).**
+  - Kalan: son projeler. Sihirbazın sayfası VY-83'te yapıldı, ADR 9302 ile sadeleşti (amaç ve boş kent haritası
+    kalktı).
+- [x] **VY-38 — GeoPackage teslimi ne gittiğini söyler (rapor 6, P1).**
   ([ADR 9139](../docs/adr/9139-geopackage-delivery.md))
   - Özet: katmanlar sayılarıyla, giden tablo/stil/ilişki, geometrisiz kalanlar, gitmeyen form/görünüm/çalışma alanı,
     kopya oluşu; salt okunur hedef `file_unwritable`; eğri türleri `gpkg_geom_<tür>` ile.
-  - Kalan: dosya seçildikten sonra onay, yarıda kesme sınaması, web.
-- [~] **VY-39 — PostGIS kataloğu aranırken yerinde durur (rapor 7, P1).**
+  - Kalanı VY-67 (seçilen dosyada onay), VY-77 (yarıda kesme) ve VY-90 yaptı.
+- [x] **VY-39 — PostGIS kataloğu aranırken yerinde durur (rapor 7, P1).**
   ([ADR 9140](../docs/adr/9140-postgis-catalog-steady.md))
   - Tablolar sabit yükseklikte kaydırılır, arama üstte kalır; seçilen tabloların kimlik satırı (anahtar, geometri,
     SRID, yazma hakkı).
-  - Kalan: şema ağacı, sık kullanılanlar, geometri sütunu adı ve kapsam, canlı rol/kesinti sınamaları, web.
-- [~] **VY-40 — Form tasarımcısı alanı olmayan katmanı söyler, alanı yerinde oluşturur (rapor 8, P1).**
+  - Kalanı VY-71 (şema ağacı, sık kullanılanlar) ve VY-82 (geometri sütunu, kapsam; gerçek PostgreSQL'de rol ve
+    kesinti) yaptı.
+- [x] **VY-40 — Form tasarımcısı alanı olmayan katmanı söyler, alanı yerinde oluşturur (rapor 8, P1).**
   ([ADR 9141](../docs/adr/9141-form-designer-new-field.md))
   - Paletin ve ağacın sözleri; Yeni alan `cad.layers.edit` ile katmana yazar ve forma koyar.
-  - Kalan: yayımlama denetiminin ayrı sözleri, yayımlama rolü, yol formunda bütün sınama, web.
-- [~] **VY-41 — Kapalı oturumda hücre yolunu söyler; tablo yüklenen satırı ayırır (rapor 9, P1).**
+  - Kalanı VY-60 (yayımlama denetiminin sözleri), VY-73 (yayımlama izni) ve VY-79 (yol formunda bütün sınama) yaptı.
+- [x] **VY-41 — Kapalı oturumda hücre yolunu söyler; tablo yüklenen satırı ayırır (rapor 9, P1).**
   ([ADR 9142](../docs/adr/9142-data-table-closed-cell-and-loaded-rows.md))
   - Çift tıklamada bildirim ve Düzenlemeyi başlat; satırda “(N yüklendi)”.
-  - Kalan: iki sağlayıcıda aynı araç düzeni, uçtan uca zincir ve değer örnekleri, web.
-- [~] **VY-42 — Katman stili uyan işleyicileri önce sunar; kategoriye girmeyenleri söyler (rapor 10, P1).**
+  - Kalanı VY-65 (iki sağlayıcıda aynı araç düzeni) ve VY-69 (uçtan uca zincir) yaptı.
+- [x] **VY-42 — Katman stili uyan işleyicileri önce sunar; kategoriye girmeyenleri söyler (rapor 10, P1).**
   ([ADR 9143](../docs/adr/9143-renderers-by-geometry-and-unclassed-values.md))
   - `fits`/`kinds`: geometriye göre sıra ve “uymayan” başlığı; kategorili tablonun altında uyarı ve iki düğme.
-  - Kalan: etiket önizlemesi, stil/QML kayıp bildirimi, değer değişiminde uçtan uca sınama, web.
-- [~] **VY-43 — İşlemin girdisi çizimi izler; boş girdide Çalıştır kapalı (rapor 11, P1).**
+  - Kalanı VY-63 (etiket örnekleri), VY-72 (stil dosyası kayıpları) ve VY-76 (değer değişiminde uçtan uca) yaptı.
+- [x] **VY-43 — İşlemin girdisi çizimi izler; boş girdide Çalıştır kapalı (rapor 11, P1).**
   ([ADR 9144](../docs/adr/9144-processing-inputs-follow-the-drawing.md))
   - Son değerlerden nesne girdileri ve sonuç adı çıkar; seçim ya da aracın varsayılanı; `input_empty` Çalıştır'ı kapatır.
-  - Kalan: türetilmiş ad, seçim satırı, iş kaydı, sınamalar, web.
-- [~] **VY-44 — Etiket denetimi adayları ve nedenleri söyler; Bilgi örtüşen nesneleri sayar (rapor 13, P1).**
+  - Kalanı VY-56 (seçim satırı), VY-78 (iş kaydı, Tampon'un sınamaları) ve VY-88 (türetilmiş ad) yaptı.
+- [x] **VY-44 — Etiket denetimi adayları ve nedenleri söyler; Bilgi örtüşen nesneleri sayar (rapor 13, P1).**
   ([ADR 9145](../docs/adr/9145-label-candidates-and-overlapping-hits.md))
   - `labelling/candidates.rs`: adaylar, örnek metin, ayrı nedenler, katmanda olmayan şablon alanı; Alan ekle.
   - Kartın altında katman ve kimlik; `ViewChange::InfoHits` ile “Bu noktada N nesne · i/N” ve Sonraki.
-  - Kalan: görüntüleme alanı, nesne ile veri satırının birlikte sayılması, etiket önizlemesi, veri katmanında etiket, web.
-- [~] **VY-45 — Topoloji yalnız okuduğu değişince eskir; tolerans karşılaştırmasıyla, kapsamıyla söylenir (rapor 14, P1).**
+  - Kalanı VY-59 (görüntüleme alanı), VY-66 (nesne ve veri satırı birlikte) ve VY-85 (etiket önizlemesi, veri
+    katmanında etiket) yaptı.
+- [x] **VY-45 — Topoloji yalnız okuduğu değişince eskir; tolerans karşılaştırmasıyla, kapsamıyla söylenir (rapor 14, P1).**
   ([ADR 9146](../docs/adr/9146-topology-staleness-by-inputs-and-scope.md))
   - `Checked.mark` ve `inputs_changed`: kural özeti, bağlı kaynak sürümü, kuralların katmanlarındaki şekil/katman.
   - `tolerance_words`: değerlerle karşılaştırma; sekmede “Kapsam: … · çizim sürümü N (şimdi M) · tolerans …”.
-  - Kalan: veri katmanı kaynağının dışarıdan değişimi, PostGIS sınaması, kurumun gerçek eşikleri, web.
-- [~] **VY-46 — Yeni pafta kapsamı önce seçilir, ölçeği söylenir; baskı denetimine belediye senaryoları (rapor 15, P1).**
+  - Kalanı VY-70 yaptı (dışarıdan değişim; PostGIS'te VY-81); kurumun gerçek eşikleri VY-70'te açık.
+- [x] **VY-46 — Yeni pafta kapsamı önce seçilir, ölçeği söylenir; baskı denetimine belediye senaryoları (rapor 15, P1).**
   ([ADR 9147](../docs/adr/9147-new-sheet-extent-and-print-checks.md))
   - `sheet-ui/new_extent.rs`: Görünüm, Katman, Çizimin tamamı, Sabit ölçek; `fit::map` ile ölçek ve söz.
   - Masaüstü katman kutuları; iki pafta/Türkçe harf, boş atlas ve lejant senaryoları.
-  - Kalan: resimli önizleme, sorusuz şablon, çevrimdışı servis ve dış kaynakla yeniden basım, çok sayfalı atlas kabulü, web.
+  - Kalanı VY-86 yaptı: resimli kapsam, sorusuz şablon, erişilemeyen katmanla yeniden basım, çok sayfalı atlas.
 - [~] **VY-47 — Kaynağa yazmada çakışma alan alan: ayrı alanlar birleşir, aynı alan seçilir (rapor 26, P1).**
   ([ADR 9148](../docs/adr/9148-field-level-write-conflicts.md))
   - `data_clash`: ilk/benim/tablodaki karşılaştırması ve birleştirme; `WriteFailure::Conflict` satır çakışmalarını taşır.
   - `data_conflict.rs` penceresi; `data_rebase`, `data_untake`, `data_let_go`; seçimden sonra yeniden kayıt ve denetim.
-  - Kalan: gerçek PostgreSQL'de iki oturum, Python/MCP'de alan alan seçim, uzun değerler, web.
-- [~] **VY-48 — Formla düzenle tablodan seçilen kaynak satırına ulaşır (rapor 27, P1).**
+  - Kalan: uzun değerler. Gerçek PostgreSQL'de iki oturum VY-81'de, Python ve MCP'de alan alan seçim VY-92'de
+    yapıldı.
+- [x] **VY-48 — Formla düzenle tablodan seçilen kaynak satırına ulaşır (rapor 27, P1).**
   ([ADR 9149](../docs/adr/9149-form-edit-from-a-table-row.md))
   - `forms/row_target.rs`: alınmışsa o nesne, düzenleniyorsa okunup alınır, kapalıysa Düzenlemeyi başlat, salt okunur söylenir.
   - Form başlığında anahtar; işlem aracında seçim yalnız ilk nesne girdisinin (ADR 9144 daraltıldı).
-  - Kalan: salt okunur satırın formda gösterilmesi, PostGIS sınaması, web.
+  - Kalanı VY-58 yaptı (salt okunur satır formda); PostGIS'te VY-81'de sınandı.
 - [x] **VY-49 — Rolün okumadığı alan boş gösterilmez, adıyla söylenir (rapor 29, P2).**
   ([ADR 9150](../docs/adr/9150-fields-the-role-does-not-read.md))
   - `features/role_fields.rs`: `withheld_fields` ortak çözümleyiciden; tabloda sütun yok, alt satır adını söylüyor; kartta satır yok.
   - NULL ile boş metin ve veri katmanının rol süzgeci VY-87'de; bulutta üç hesapla kabul VY-93'te
     ([ADR 9194](../docs/adr/9194-form-roles-accepted-in-the-cloud.md)).
-  - Kalan: web.
-- [~] **VY-50 — Kaynak okunamazken tablo bekleyen değişiklikleri gösterir (rapor 31, P1).**
+- [x] **VY-50 — Kaynak okunamazken tablo bekleyen değişiklikleri gösterir (rapor 31, P1).**
   ([ADR 9151](../docs/adr/9151-pending-rows-when-the-source-is-unread.md))
   - `features/pending_rows.rs`: değişen satır yerel ve önceki değerle, silinen anahtarıyla; “doğrulanmadı” sözü.
-  - Kalan: son doğrulama zamanı, gerçek PostgreSQL kesintisi, web.
-- [~] **VY-51 — Kaynakta silinen satırın taslağı bırakılınca sağlam satırlar yazılır (rapor 32, P1).**
+  - Kalanı VY-62 yaptı (son doğrulama zamanı); gerçek kesinti VY-81'de sınandı.
+- [x] **VY-51 — Kaynakta silinen satırın taslağı bırakılınca sağlam satırlar yazılır (rapor 32, P1).**
   ([ADR 9152](../docs/adr/9152-a-row-gone-in-the-source.md))
   - Pencerede yazılacak/bırakılacak sayı; tabloda “kaynakta silinmiş” satırlar; değişmeyen alan kaynağın değeri; geri almanın sayısı.
-  - Kalan: gerçek PostgreSQL'de deneme, yeni kayıt yetkisinin sorulması, web.
+  - Kalanı VY-61 yaptı (yeni kayıt yalnız ekleme yetkisiyle); gerçek PostgreSQL'de VY-81'de sınandı.
 - [~] **VY-52 — Birleşik görünüm çoklu ve yetim eşleşmeyi sayar; ilişki kaldırma etkisi önceden (ek kabul: ilişkiler).**
   ([ADR 9153](../docs/adr/9153-join-counts-and-relation-removal-preview.md))
   - Rapor satırında “birden çok kayıtla” ve “hiçbir kayıt bağlanmadı”; İlişkiler'de kaldırılacak ilişkinin etkisi.
-  - Kalan: yeniden adlandırma etkisi, alt kayıtların eski form sürümü, yol sınıfı kodlarıyla sınama, web.
-- [~] **VY-53 — Adres aramasında eşit adaylar mahalleleriyle söylenir (ek kabul: adres ve istatistik).**
+  - Kalan: yeniden adlandırma etkisi, alt kayıtların eski form sürümü, yol sınıfı kodlarıyla sınama.
+- [x] **VY-53 — Adres aramasında eşit adaylar mahalleleriyle söylenir (ek kabul: adres ve istatistik).**
   ([ADR 9154](../docs/adr/9154-address-ties-named-by-neighbourhood.md))
   - Belirsiz'de “2 aday aynı puanda (100): Cumhuriyet, Kızılay mahallelerinde; mahalleyi ekleyerek ayırın”.
-  - Kalan: veri katmanında seçili/görünümdeki satırlarla istatistik, tablo/grafik/dışa aktarım toplamlarının uçtan uca sınaması, web.
+  - Kalanı VY-55'te: veri katmanında seçili ve görünümdeki satırların istatistiği yapıldı, toplamların tek sınaması
+    orada açık.
 - [~] **VY-54 — Taşınan dosyanın veri katmanları bir kerede yeniden bağlanır (ek kabul: kurtarma ve taşınabilirlik).**
   ([ADR 9155](../docs/adr/9155-relink-data-layers-of-a-moved-file.md))
   - `data_relink.rs`: aynı adresteki bütün veri katmanları; anahtar/geometri/alan şeması denetimi; Kaynak durumunda düğme.
-  - Kalan: üç durumun tek pencerede bildirimi, kesinti/yedek sonrası sayım, kalıcı kimlikle denetim, web.
+  - Kalan: üç durumun tek pencerede bildirimi, kesinti/yedek sonrası sayım, kalıcı kimlikle denetim.
 - [~] **VY-55 — İstatistik ve Grafik veri katmanının seçili ve görünümdeki satırlarını sayar (rapor 17'nin kalanı).**
   ([ADR 9156](../docs/adr/9156-statistics-of-chosen-and-seen-data-rows.md))
   - Satırlar anahtar ve kutularıyla; Seçililer tablonun seçimi, Görünümdekiler görünümün kutusu.
-  - Kalan: tablo/grafik/dışa aktarım toplamının tek sınaması, kaynak satırlarının ölçüleri, web.
-- [~] **VY-56 — İşlemin girdisi seçimin katmanını ve katmanın sayısını söyler (rapor 11'in kalanı).**
+  - Kalan: tablo/grafik/dışa aktarım toplamının tek sınaması, kaynak satırlarının ölçüleri.
+- [x] **VY-56 — İşlemin girdisi seçimin katmanını ve katmanın sayısını söyler (rapor 11'in kalanı).**
   ([ADR 9157](../docs/adr/9157-processing-selection-names-its-layer.md))
   - “seçili, “Parsel” katmanından (katmanda 1 nesne)”; birden çok katmanda kaç katmandan.
-  - Kalan: türetilmiş ad, iş kaydının alanları, sınamalar, web.
-- [~] **VY-57 — Özet istatistik tablosu dosyaya sayı olarak yazılır (rapor 23'ün kalanı).**
+  - Kalanı VY-78 (iş kaydının alanları, sınamalar) ve VY-88 (türetilmiş ad) yaptı.
+- [x] **VY-57 — Özet istatistik tablosu dosyaya sayı olarak yazılır (rapor 23'ün kalanı).**
   ([ADR 9158](../docs/adr/9158-typed-summary-statistics-table.md))
   - Nesne/Değer INTEGER, toplam ve ölçüler REAL, boş hücre NULL; kesin metin pencerede kalır.
-  - Kalan: öbür tablo veren araçlar, Kaydet ▾ biçimleri, PostGIS sınaması, web.
+  - Kalanı VY-89 yaptı (öbür araçların türleri, Kaydet ▾); PostGIS'te VY-81'de sınandı.
 - [~] **VY-58 — Salt okunur bağlantının satırı formda yalnız görüntülenir (rapor 27 ve 28'in kalanı).**
   ([ADR 9159](../docs/adr/9159-read-only-row-in-its-form.md))
   - Satır kaynağından okunur, çizime alınmaz; başlık “fid 22 · salt okunur”, Kaydet yazmaz; on geçişlik yazım sınaması.
-  - Kalan: iki PostGIS bağlantısıyla on geçiş, salt okunur formda ilişkili kayıtlar, web.
+  - Kalan: salt okunur formda ilişkili kayıtlar. İki PostGIS bağlantısıyla on geçiş VY-81'de sınandı.
 - [~] **VY-59 — Bilgi kartının başlığı kaydı görüntüleme alanıyla adlandırır (rapor 13'ün kalanı).**
   ([ADR 9160](../docs/adr/9160-display-field-in-the-card-title.md))
   - Adı ad sözü olan alan, yoksa sözcüklerinde ad sözü olan; “ada/adres” değil; rolün okumadığı alan değil.
-  - Kalan: aynı tıklamada nesne ile veri satırı, etiket önizlemesi, veri katmanında etiket, yer bulucu, web.
+  - Kalan: yer bulucu. Nesne ile veri satırı VY-66'da, etiket önizlemesi ve veri katmanında etiket VY-85'te yapıldı.
 - [~] **VY-60 — Yayın denetimi formu durduran sorunları türleriyle ayrı söyler (rapor 8'in kalanı).**
   ([ADR 9161](../docs/adr/9161-publish-check-kind-by-kind.md))
   - Boş form, zorunlu alan, varsayılan değer, değer listesi, öbürleri; komutun reddi hepsini söyler, boş form yayınlanmaz.
-  - Kalan: yayımlayan rol, yol formunda bütün sınama, kodun katalog açıklaması, web.
+  - Kalan: kodun katalog açıklaması. Yayımlayan rol VY-73'te, yol formunda bütün sınama VY-79'da yapıldı.
 - [~] **VY-61 — Silinmiş satır yeni satır olarak yalnız ekleme yetkisiyle yazılır (rapor 32'nin kalanı).**
   ([ADR 9162](../docs/adr/9162-new-row-only-with-the-insert-right.md))
   - PostGIS INSERT/UPDATE/DELETE yetkilerini ayrı okur; yetkisiz bağlantıda silinmiş satırın taslağı bırakılır.
-  - Kalan: gerçek PostgreSQL'de ikinci hesapla deneme, sütun düzeyinde yetkiler, web.
+  - Kalan: sütun düzeyinde yetkiler. İkinci hesapla deneme VY-81'de yapıldı.
 - [~] **VY-62 — Bekleyen satırlar kaynağın son doğrulama zamanını söyler (rapor 31'in kalanı).**
   ([ADR 9163](../docs/adr/9163-last-verification-of-pending-rows.md))
   - Sayfa okunduğunda ve kaynağa yazıldığında zaman tutulur; günlükle gider, çevrimdışı açılışta “son doğrulama” der.
-  - Kalan: gerçek PostgreSQL kesintisi, satır başına alma anı, kaynak hatalarının Türkçesi, web.
+  - Kalan: satır başına alma anı, kaynak hatalarının Türkçesi. Gerçek kesinti VY-81'de sınandı.
 - [~] **VY-63 — Etiket penceresi aynı veriden örnekler gösterir (rapor 10'un kalanı).**
   ([ADR 9164](../docs/adr/9164-label-examples-on-the-same-data.md))
   - İlk ve en uzun metin, boş sayısı, görünür ölçekler ve şimdiki görünüm, kâğıtta yazı yüksekliği.
-  - Kalan: QML kayıpları, planlı→kontrol sınaması, kendi biçimiyle önizleme, kurallı sınıfların aralığı, web.
+  - Kalan: kurallı sınıfların aralığı. QML kayıpları VY-72'de, planlı→kontrol VY-76'da, haritanın biçimiyle örnek
+    VY-85'te yapıldı.
 - [~] **VY-64 — Formun ilişkili listesi veri katmanının satırlarını kaynaktan okur (rapor 22'nin kalanı).**
   ([ADR 9165](../docs/adr/9165-related-rows-from-the-source.md))
   - Üst anahtarla bağlı veri katmanı öğesi kaynaktan okunur; satırlar `kaynak:<anahtar>` ile dünyaya girer.
-  - Kalan: kaynak satırının formunu listeden açmak, 500'den çok satırda sayfalı okuma, silmenin gerçek pencerede denenmesi, web.
+  - Kalan: 500'den çok satırda sayfalı okuma, silmenin gerçek pencerede denenmesi. Kaynak satırını listeden açmak
+    VY-75'te yapıldı.
 - [~] **VY-65 — Veri katmanının tablo çubuğu çizim katmanınınkiyle aynı düzendedir (rapor 9'un kalanı).**
   ([ADR 9166](../docs/adr/9166-data-table-bar-like-the-drawings.md))
   - Aynı araçlar aynı sırada; Sütunlar, Dışa aktar, İncele, Alanlar çalışır; öbürleri kapalı, ipucunda neden ve sonraki adım.
-  - Kalan: uçtan uca zincir ve örnek değer sınaması, veri katmanında Form bölmesi ve kopyalama, web.
+  - Kalan: veri katmanında Form bölmesi ve kopyalama. Uçtan uca zincir VY-69'da yapıldı.
 - [~] **VY-66 — Bilgi aynı tıklamadaki nesneleri ve veri satırlarını birlikte sayar (rapor 13'ün kalanı).**
   ([ADR 9167](../docs/adr/9167-objects-and-data-rows-counted-together.md))
   - Nesnenin yanında veri katmanlarının satırları da sorulur; “1 nesne, 1 veri satırı · 1/2”, Sonraki satırlara geçer.
-  - Kalan: etiket önizlemesinin biçimi, veri katmanında etiket, bir katmandan birden çok satır, web.
-- [~] **VY-67 — Var olan GeoPackage'ın üstüne yazmadan önce silinen ve yazılan tablolar söylenir (rapor 6'nın kalanı).**
+  - Kalan: bir katmandan birden çok satır. Etiket önizlemesinin biçimi ve veri katmanında etiket VY-85'te yapıldı.
+- [x] **VY-67 — Var olan GeoPackage'ın üstüne yazmadan önce silinen ve yazılan tablolar söylenir (rapor 6'nın kalanı).**
   ([ADR 9168](../docs/adr/9168-writing-over-a-geopackage-asks.md))
   - Seçilen dosya varsa onay: silinen, yeniden yazılan ve yeni tablolar, stil tablosu, yazılan sayılar; Geri ya da Üstüne yaz.
-  - Kalan: yalnız hedef tablolara yazmak ya da eklemek, yarıda kesme sınaması, web.
+  - Kalanı VY-90 yaptı (yalnız bu tablolar, ekleme); yarıda kesme VY-77'de sınandı.
 - [~] **VY-68 — Düzenle sekmesi çizilen veri katmanının oturumunu sürekli gösterir (rapor 4'ün kalanı).**
   ([ADR 9169](../docs/adr/9169-session-in-the-edit-tab.md))
   - Katmanlar panelinde Düzenlemeyi başlat/bitir; salt okunur bağlantıda kapalı, ipucunda nedeni.
@@ -528,60 +533,60 @@ numaraları raporunkidir.
   - 24 Kasım ([ADR 9301](../docs/adr/9301-edit-session-on-the-ribbon.md)): oturum Düzenle'nin ilk paneli Düzenleme'de
     (Düzenlemeyi başlat/bitir büyük; Değişiklikleri kaydet, geri al, incele); katman menüsündeki öğeler ve Katmanlar
     panelindeki düğme kalktı. Geri al bir kez sorar.
-  - Kalan: iki oturumun PostGIS'te denenmesi, bulut rolünün gerekçesi (web iptal edildi).
+  - Kalan: bulut rolünün gerekçesi. İki oturum PostGIS'te VY-81'de sınandı.
 - [~] **VY-69 — Seçimi kaldır veri tablosunun seçimini de temizler; tablo zinciri uçtan uca sınanır (rapor 9'un kalanı).**
   ([ADR 9170](../docs/adr/9170-deselect-data-rows-and-the-table-chain.md))
   - Seç→kart→form→süz→temizle zincirinde katman ve anahtar korunur; 0 değerdir, NULL ve boş metin dilin tek boşudur; Türkçe sıra ve arama.
-  - Kalan: kodlu değer, NULL/boş metin işareti (29), PostGIS'te zincir, web.
+  - Kalan: PostGIS'te zincir. Kodlu değer ile NULL ve boş metin VY-87'de yapıldı.
 - [~] **VY-70 — Topoloji sonucu veri katmanının kaynağı dışarıda değişince eskir (rapor 14'ün kalanı).**
   ([ADR 9171](../docs/adr/9171-topology-old-after-an-outside-write.md))
   - Okunan kaynağın adresi, tablosu ve dosyanın parmak izi saklanır; değişince not ve tam Denetle.
-  - Kalan: PostGIS'in dışarıdaki yazımı, kendi yazımını ayırmak, kurum eşikleri, web.
-- [~] **VY-71 — PostGIS kataloğu şema ağacı ve sık kullanılan tablolarla (rapor 7'nin kalanı).**
+  - Kalan: kendi yazımını ayırmak, kurumun gerçek eşikleri. PostGIS'in dışarıdaki yazımı VY-81'de yapıldı.
+- [x] **VY-71 — PostGIS kataloğu şema ağacı ve sık kullanılan tablolarla (rapor 7'nin kalanı).**
   ([ADR 9172](../docs/adr/9172-catalog-schema-tree-and-favourites.md))
   - Şemalar açılıp kapanır, arama eşleşenleri açar; yıldızlı tablolar başta, bağlantının adıyla cihazda saklanır.
-  - Kalan: ilişkili öznitelik tabloları, geometri sütunu adı ve kapsam, canlı sınamalar, web.
+  - Kalanı VY-82 yaptı: ilişkili tablolar, geometri sütunu ve kapsam, gerçek PostgreSQL'de sınama.
 - [~] **VY-72 — Stil dosyası alışverişinde her kayıp ayrı satırda söylenir (rapor 10'un kalanı).**
   ([ADR 9173](../docs/adr/9173-style-file-losses-one-by-one.md))
   - QML ve SLD'nin yazma ve almasında başlık ve sayı, ardından her kayıp numaralı satırda; birleşik uyarı yinelenmez.
-  - Kalan: planlı→kontrol uçtan uca sınaması, kayıpların pencerede tablosu, web.
+  - Kalan: kayıpların pencerede tablosu. Planlı→kontrol uçtan uca VY-76'da yapıldı.
 - [~] **VY-73 — Masaüstü formu yayımlama iznini tasarlama izninden ayırır (rapor 8'in kalanı).**
   ([ADR 9174](../docs/adr/9174-the-publish-right-on-the-desktop.md))
   - `forms.publish` yoksa Yayınla kapalı ve nedeni rolün adıyla; taslak, yayından kaldırma ve kurallar tasarım izniyle.
-  - Kalan: yol formunda bütün sınama, tasarlayıp yayımlamayan hazır rol (sahibin kararı), web.
+  - Kalan: tasarlayıp yayımlamayan hazır rol (sahibin kararı). Yol formunda bütün sınama VY-79'da yapıldı.
 - [x] **VY-74 — Yazımın kaynaktaki izi “işlem kaydı”dır; düğme “İşlem kaydı tablosunu oluştur” (sahibin sözü).**
   ([ADR 9175](../docs/adr/9175-transaction-record-wording.md))
   - “Yazım makbuzu” ve “Yazım makbuzlarını kur” bırakıldı: makbuz ödeme ve teslim belgesidir, tablo oluşturulur.
   - Tablonun adı (`kentos_writes`) ve kodun İngilizce adları aynı; masaüstü sınaması düğmeyi ve tablonun oluşmasını
-    denetler. Web: TODOS.md §0.2.
+    denetler.
 - [~] **VY-75 — Kaynaktaki alt kayıt ilişkili listeden kendi formuyla açılır (rapor 22'nin kalanı).**
   ([ADR 9176](../docs/adr/9176-open-a-source-row-from-the-related-list.md))
   - Listede Aç, tabloda ve kartta aç simgesi; alt katmanın formu üst kaydın formunun üstünde açılır.
   - Alt katman düzenleniyor ve öğe izin veriyorsa satır oturuma alınır; değilse gösterilir, form nedenini söyler.
-  - Kalan: 500'den çok alt kayıtta sayfalı okuma, gösterilen kayıttan oturumu başlatıp yazılabilir açmak, web.
+  - Kalan: 500'den çok alt kayıtta sayfalı okuma, gösterilen kayıttan oturumu başlatıp yazılabilir açmak.
 - [x] **VY-76 — Yolun planlı → kontrol geçişinde sayaç, harita, kâğıt, tablo ve lejant tek kuralı izler (rapor 10'un
   kalanı).** ([ADR 9177](../docs/adr/9177-one-rule-when-a-value-changes.md))
   - Veri katmanının geometri sınıfı tablosundan: lejant (pencere ve pafta) veri katmanını gösterir, Katman stili yalnız
     uyan sembolü sunar.
   - Uçtan uca sınama: sayaç, ekran, kâğıt, tablo ve lejant Diğer değerler kapalı ve açıkken aynı şeyi söyler.
-  - Kalan: gerçek pencerede ve PostGIS'te deneme; web (TODOS.md §0.2).
-- [~] **VY-77 — GeoPackage teslimi yarıda kesilince dosya bütün kalır; öbür tabloları korumanın yolu söylenir (rapor
+  - Kalan: gerçek pencerede ve PostGIS'te deneme.
+- [x] **VY-77 — GeoPackage teslimi yarıda kesilince dosya bütün kalır; öbür tabloları korumanın yolu söylenir (rapor
   6'nın kalanı).** ([ADR 9178](../docs/adr/9178-a-killed-geopackage-delivery-stays-whole.md))
   - Gerçek süreç ölümüyle sınama: on SIGKILL'in her birinde adın altında bütün bir GeoPackage kalıyor.
   - Üstüne yaz onayı silinecek tabloların altında katmanın kendi dışa aktarmasını (Katmanı değiştir, Katmana ekle)
     söylüyor.
-  - Kalan: teslimde “yalnız bu tablolar” ve “ekle” (komut girdisi), uzun teslimin Durdur'u, web.
+  - Kalanı VY-90 yaptı: yalnız bu tablolar ve ekleme, teslimin Durdur'u.
 - [~] **VY-78 — Tampon'un durumları ayrı sınanır; iş kaydı çalıştırmayı sözle tutar (rapor 11'in kalanı).**
   ([ADR 9179](../docs/adr/9179-buffer-cases-and-the-run-in-words.md))
   - `RunRecord::words`: girdi çözüldüğü gibi, sayı birimiyle, seçenek adıyla, yazılan katman yeni ya da var olan;
     Geçmiş kartında.
   - Tampon geçersiz girdiyi söyler, onarmaz; metre, coğrafi, Durdur, papyon ve var olan ad ayrı sınanıyor.
-  - Kalan: girdiden türetilen sonuç adı (ortak durumlarla), geçersiz girdi sözünün öbür araçlara yayılması, web.
+  - Kalan: geçersiz girdi sözünün öbür araçlara yayılması. Girdiden türetilen ad VY-88'de yapıldı.
 - [x] **VY-79 — Yol formu aynı veride baştan sona sınanır; yeni alt kayıt üst kaydın kodunu alır (rapor 8'in
   kalanı).** ([ADR 9180](../docs/adr/9180-the-road-form-end-to-end.md))
   - Değer listesi, koşullu alan, alt bakım kayıtları, rol kısıtı ve sürüm yükseltmesi tek yolda birlikte sınanıyor.
   - Kusur: Yeni alt kayıt kimlik yazıyordu; artık ilişkinin üst anahtarının değerini (yolun kodu) yazıyor.
-  - Kalan: kısıtın kaynakta da uygulanması (GeoPackage, PostgreSQL), web (TODOS.md §0.2).
+  - Kalan: kısıtın kaynakta da uygulanması (GeoPackage, PostgreSQL).
 - [x] **VY-80 — İstatistik ve Grafik veri katmanını kaynağın kendi sayımıyla sayar (rapor 17'nin kalanı).**
   ([ADR 9181](../docs/adr/9181-statistics-counted-by-the-source.md))
   - Tümü'de her alan kaynağın `GROUP BY`'ıyla sayılır; satırlar okunmaz. Toplamı ve ortalamayı KentOS kesin ondalıkla
@@ -593,7 +598,7 @@ numaraları raporunkidir.
   - Değere ya da çubuğa basmak o satırları tabloda seçer (Shift ekler, Ctrl çıkarır). Satırları okunan yoldaki
     olmayan yuva kusuru düzeldi.
   - Kalan: Seçililer, Görünümdekiler ve iki alanlı grafiklerin kaynakta sayımı; sürüm derlemesinde ölçüm; gerçek
-    pencere; web.
+    pencere.
 - [~] **VY-81 — Değerlendirmenin PostgreSQL kalanları gerçek sunucuda sınanır.**
   ([ADR 9182](../docs/adr/9182-postgresql-remainders-on-a-real-server.md))
   - Sınama düzeneği `pg_testing.rs`: sınamanın tablosu ve hesabı, ikinci okuyucu; COMMIT'i sunucuya ulaşmadan ya da
@@ -602,14 +607,14 @@ numaraları raporunkidir.
     yetkisiz hesap).
   - 14: `Source::change_mark` (PostGIS'te tablonun istatistik sayaçları); topoloji sonucu dışarıdaki yazımla
     eskiyor, işaret sekme açıkken arka planda soruluyor.
-  - Kalan: öykünmesiz bağımsız sunucuda yineleme (7 → VY-82).
+  - Kalan: öykünmesiz bağımsız sunucuda yineleme. 7. madde VY-82'de yapıldı.
 - [x] **VY-82 — PostGIS kataloğu seçilen tablonun geometri sütununu, kapsamını ve ilişkili tablolarını söyler (rapor
   7'nin kalanı).** ([ADR 9183](../docs/adr/9183-catalog-column-extent-and-related-tables.md))
   - Katalog geometri sütununun adını ve yabancı anahtarla bağlı tabloları okur; seçilen tablonun kimliği bunları ve
     arayüzü bekletmeden sorulan kapsamı söyler.
   - İlişkili tablolar seçilen tablonun altında düğmeyle seçilir, geometrisiz tablolar listelenmiyorken de.
   - Gerçek PostgreSQL'de sınandı: anahtarsız görünüm, salt okunur hesap, kesinti ve yeniden listeleme.
-  - Kalan: gerçek pencerede deneme, web.
+  - Kalan: gerçek pencerede deneme.
 - [x] **VY-83 — CBS projesi tek sayfada kurulur: ad, amaç, konum ve saklama (rapor 3'ün kalanı).**
   ([ADR 9184](../docs/adr/9184-cbs-project-on-one-page.md))
   - 24 Kasım ([ADR 9302](../docs/adr/9302-cbs-new-project-simple.md)): sahibin sözüyle sadeleşti: sayfa ad ve konumdur;
@@ -620,7 +625,7 @@ numaraları raporunkidir.
   - Kurum şablonu arayüzü bekletmeden okunur: katmanları, stilleri ve kurum ayarları gelir; nesneleri, paftaları ve
     kendi işi gelmez; CAD projesi reddedilir.
   - GeoPackage ya da PostgreSQL seçilince proje hiçbir yere yazılmaz; ilk Kaydet Veri kaynağı'nı o yerle ve adıyla açar.
-  - Kalan: betikte amaç ve şablon, şablonun paftaları, gerçek pencere, web.
+  - Kalan: betikte amaç ve şablon, şablonun paftaları, gerçek pencere.
 - [x] **VY-84 — CBS'nin görünürlüğü katmana ve seçime göre; alt şeritte CAD terimi yok (rapor 12'nin kalanı).**
   ([ADR 9185](../docs/adr/9185-cbs-visibility-by-layer-and-selection.md))
   - Seçim yokken etkin katman bağlamsal sekmeyi açar: raster, nokta bulutu, ağın katmanı (yeni Ağ sekmesi, CBS).
@@ -628,14 +633,14 @@ numaraları raporunkidir.
   - CBS'nin alt şeridinde Kalınlık lambası yok (Çizgi kalınlığı Görünüm'de); çizimin sekmesi “Harita”.
   - Görünürlük matrisi: boş CBS, nokta, çizgi, alan, raster, nokta bulutu, ağ, salt okunur tablo, oturumdaki tablo,
     karışık seçim; CAD'den CBS'ye dönüş; IFC CBS'de erişilmez, binanın CAD projesinde erişilir.
-  - Kalan: yetki ve sağlayıcıya göre şeridin kendisi, CBS'ye özgü panel düzeni, gerçek pencere, web.
+  - Kalan: yetki ve sağlayıcıya göre şeridin kendisi, CBS'ye özgü panel düzeni, gerçek pencere.
 - [x] **VY-85 — Etiketler örneği haritanın biçimiyle çizer; veri katmanında örnekler ve Denetle (rapor 13'ün kalanı).**
   ([ADR 9186](../docs/adr/9186-label-example-and-data-layer-labelling.md))
   - “Haritada böyle görünür” şeridi ilk metni stilin rengi, halesi, zemini, gölgesi ve yazısıyla çizer; görünüş
     haritanın yerleşen etiketleriyle ortak işlevdendir (`placed_look`).
   - Veri katmanında örnekler tablonun ilk 64 satırından, arayüzü bekletmeden okunur; özet katmanı nesne saymaz.
   - Denetle veri katmanının etiketlerini görünümün okuduğu satırlarda sayar; okuma yokken nedenini söyler.
-  - Kalan: şeritte eğri ve çok satırlı etiket, gerçek pencere, web.
+  - Kalan: şeritte eğri ve çok satırlı etiket, gerçek pencere.
 - [x] **VY-86 — Yeni paftanın resimli kapsamı, sorusuz şablon, erişilemeyen katmanla yeniden basım, çok sayfalı atlas
   (rapor 15'in kalanı).** ([ADR 9187](../docs/adr/9187-sheet-extent-picture-reprint-and-atlas-acceptance.md))
   - Kapsam'ın resmi kâğıdı, ana haritanın çerçevesini, çizimin ve seçilen kutuyu haritanın göstereceği yerde çizer;
@@ -644,28 +649,27 @@ numaraları raporunkidir.
   - Ön denetim dosyası olmayan GeoPackage'ı, okunamayan kaynağı ve yanıt vermeyen servisi `layer_unreachable` uyarısıyla
     söyler; pafta yine basılır.
   - Yüz sayfalık atlas tek PDF; `pdfinfo` ve `gdalinfo` ile sayfa sayısı ve sayfaların yer bilgisi sınandı.
-  - Kalan: servisin önbellekteki karolarla basımının ayrımı, resimde dönüş ve genel bakış, gerçek pencere, web.
+  - Kalan: servisin önbellekteki karolarla basımının ayrımı, resimde dönüş ve genel bakış, gerçek pencere.
 - [x] **VY-87 — Hiç yazılmamış değer, boş metin ve kodlu değer ayrı görünür; veri katmanında rolün alan süzgeci (rapor 9
   ve 29'un kalanı).** ([ADR 9188](../docs/adr/9188-null-empty-text-and-codes-told-apart.md))
   - NULL tabloda soluk “NULL”, kartta “NULL”; boş metin boş, kartta “—”. Şablonsuz kart katmanın bildirdiği alanları
     da listeler.
   - Veri katmanının değer listeli alanı tabloda ve kartta etiketiyle görünür.
   - Formlar üzerinden çalışan çağıranın okumadığı alanlar veri katmanının tablosundan ve kartından çıkar, adıyla söylenir.
-  - Kalan: 29'un bulutta üç hesapla kabulü (25 ile), web.
+  - Kalan: 29'un bulutta üç hesapla kabulü (25 ile).
 - [x] **VY-88 — İşlemin yeni katmanı okuduğu girdiyle adlanır (rapor 11'in kalanı).**
   ([ADR 9189](../docs/adr/9189-result-named-after-its-input.md))
   - Ad kişi yazmadıkça “girdinin katmanı — araç ölçü”dür; seçim birkaç katmanınsa “Seçim”, tek katman olmayan girdide
     ad değişmez.
   - Yazılan ad, seçilen katman ve bilerek verilen değerler (Yeniden aç, model, toplu satır) türetilmez.
   - Betik ve MCP aracın adını kullanır; ortak durumlar değişmedi.
-  - Kalan: web.
 - [x] **VY-89 — Türünü söylemeyen aracın tablosu gösterdiği hücrelerden türlenir (rapor 23'ün kalanı).**
   ([ADR 9190](../docs/adr/9190-table-kinds-read-from-the-cells.md))
   - Her hücresi tam sayı olan sütun INTEGER, her hücresi aynı basamakta ondalık olan sütun REAL, öbürü metin; boş hücre
     NULL. Gruplu sayı, birim, tire, ondalık virgülü metin kalır.
   - Bölgesel istatistik ve uzaklık matrisi GeoPackage'da ve PostGIS'te türlü; `"Ortalama" > 100` ve sayısal sıra
     doğru. Toplu çalıştırma ve pencerenin Kaydet ▾'i aynı okumayı kullanır.
-  - Kalan: araçların yuvarlanmamış kendi değerleri, web.
+  - Kalan: araçların yuvarlanmamış kendi değerleri.
 - [x] **VY-90 — Var olan GeoPackage'a yalnız bu tablolar ya da ekleme; teslimin Durdur'u (rapor 6'nın kalanı).**
   ([ADR 9191](../docs/adr/9191-geopackage-delivery-into-a-file-that-is-there.md))
   - `file.export.gpkg`'nin `write`'ı: `file` (yerine yeni dosya), `tables` (yalnız yazılan tablolar; öbürleri, stilleri,
@@ -675,20 +679,19 @@ numaraları raporunkidir.
     bırakır.
   - Masaüstü teslimi ayrı iş parçacığında, ilerleme ve Durdur'la; onay üç yolu sorar, “Yalnız bu tabloları yeniden yaz”
     önce.
-  - Kalan: eklerken yeni alan, eklenen tabloların ilişki eşlemesi, web.
+  - Kalan: eklerken yeni alan, eklenen tabloların ilişki eşlemesi.
 - [x] **VY-91 — Tek kaynak kataloğu: veri katmanı, bağlı katman ve alınmış kopya aynı dosyanın altında (rapor 5'in
   kalanı).** ([ADR 9192](../docs/adr/9192-one-source-catalog.md))
   - Katman düğümünün `origin`'i (`.kcad` CBS verisi 7): içe almanın okuduğu biçim, dosya ya da adres, tablo, SHA-256,
     zaman. GeoPackage, CSV, FlatGeobuf, GML ve GeoParquet içe alması yazar, geri alma adımının içinde.
   - Kaynak durumu'nda Kaynaklar: her fiziksel kaynağın altında veri katmanı, bağlı katman ve alınmış kopya; kopya
     alındığı zamanı ve dosyanın sonra değişip değişmediğini söyler.
-  - Kalan: Shapefile, GeoJSON, KML ve veritabanı kopyalarının kaynağı; kaynaktan tazele; web.
+  - Kalan: Shapefile, GeoJSON, KML ve veritabanı kopyalarının kaynağı; kaynaktan tazele.
 - [x] **VY-92 — Python ve MCP çakışmaları alan alan okur ve seçimle kaydeder (rapor 26'nın kalanı).**
   ([ADR 9193](../docs/adr/9193-clash-choices-in-python-and-mcp.md))
   - `cad.layers.session`'ın `conflicts`'i kaydetmenin karşılaşacağı çakışmaları alan alan söyler, yazmaz.
   - `save`'in `choices`'ı alan, şekil ve silinmiş satır için tarafı seçer; satırlar masaüstüyle aynı adımla kurulur
     (`data_clash::settle`) ve yazılır. Seçilmeyen çakışma `rows_changed`, çakışmayan seçim `clash_choice`.
-  - Kalan: web.
 - [x] **VY-93 — Formların rolleri bulutta üç hesapla; proje sayfası rolü ve kayıtları gösterir (rapor 25 ve 29'un
   kalanı).** ([ADR 9194](../docs/adr/9194-form-roles-accepted-in-the-cloud.md))
   - Gerçek sunucu, geçici veritabanı, üç deneme hesabı (`apps/desktop/scripts/forms-roles-live.sh`): Veri girişi
@@ -699,4 +702,4 @@ numaraları raporunkidir.
     adı (`withheld`), kapsamın daraltması (`narrowed`).
   - Bulut portalında üç hesap giriş sayfasından girer, projeyi Projeler listesinden (rolüyle) açar; proje sayfasında
     Erişiminiz ve Kayıtlar; reddedilen çizim gerekçesiyle. Bilgi kartı kodu etiketiyle yazar.
-  - Kalan: portalda sayfalama, süzgeç ve formla yazma; önizlemenin küçük noktaları; gerçek pencerede deneme; web.
+  - Kalan: portalda sayfalama, süzgeç ve formla yazma; önizlemenin küçük noktaları; gerçek pencerede deneme.
