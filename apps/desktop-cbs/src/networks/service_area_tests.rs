@@ -50,6 +50,8 @@ fn objects(
 pub(super) fn at_35_m(app: &mut App) {
     send(app, Message::PromptOption("R"));
     typed(app, "35");
+    // Çıktı: the area, then the ways, then both (docs/adr/9360).
+    send(app, Message::PromptOption("Ç"));
     send(app, Message::PromptOption("Ç"));
     click(app, A.0, A.1);
 }
@@ -61,7 +63,7 @@ fn the_breaks_and_the_margin_stand_first_and_35_m_reach_what_the_network_reaches
     assert!(
         line.starts_with(
             "Hizmet alanı: tesise tıklayın ya da Y,X yazın [Aralıklar (R): 500 1000 1500 m / Kenar payı (K): \
-             50.000 m / Ağ (A): qa_yollar ağı / Maliyet (M): Uzunluk / Çizgiler (Ç): kapalı / Engel (E) / "
+             50.000 m / Ağ (A): qa_yollar ağı / Maliyet (M): Uzunluk / Çıktı (Ç): alan / Engel (E) / "
         ),
         "{line}"
     );
@@ -69,20 +71,19 @@ fn the_breaks_and_the_margin_stand_first_and_35_m_reach_what_the_network_reaches
     let rows = settings(&app);
     let shown: Vec<(&str, &str)> = rows.iter().map(|(l, v)| (l.as_str(), v.as_str())).collect();
     assert_eq!(
-        shown[..8],
+        shown[..7],
         [
             ("Ağ", "qa_yollar ağı"),
             ("Maliyet", "Uzunluk, metre"),
             ("Tolerans", f.length(0.01).as_str()),
             ("Bağlanma", "uçlarda"),
             ("Aralıklar (m)", "500 1000 1500"),
+            ("Çıktı", "Yaklaşık alan"),
             ("Kenar payı", f.length(50.0).as_str()),
-            ("Yaklaşık alan", "Açık"),
-            ("Ulaşılan yollar", "Kapalı"),
         ]
     );
     assert_eq!(
-        rows[8].1,
+        rows[7].1,
         format!(
             "Çıktılar: “Yaklaşık hizmet alanı” (Başlangıç (m), Bitiş (m)): ulaşılan yolların {} çevresi, yaklaşık.",
             f.length(50.0)
@@ -90,7 +91,7 @@ fn the_breaks_and_the_margin_stand_first_and_35_m_reach_what_the_network_reaches
     );
     at_35_m(&mut app);
     assert_eq!(settings(&app)[4].1, "35");
-    assert_eq!(settings(&app)[7].1, "Açık");
+    assert_eq!(settings(&app)[5].1, "İkisi");
     assert!(
         prompt(&app).contains("1 tesis; 3 çizgi, 1 alan"),
         "{}",

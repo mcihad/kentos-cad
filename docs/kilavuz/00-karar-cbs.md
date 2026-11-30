@@ -2,6 +2,9 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Hizmet alanının çıktısı tek seçim (30 Kasım 2026, G30-05; [ADR 9360](../adr/9360-service-area-outputs-one-choice.md)).**
+  Panelde Çıktı: Yaklaşık alan, Ulaşılan yollar, İkisi; satırda Ç sıradakine geçer. Yalnız yollarda Kenar payı sunulmaz.
+
 - **Veri karşılaştır kaynak kaydını bulur, farksızlığı söyler (30 Kasım 2026, G30-03/04;
   [ADR 9359](../adr/9359-data-compare-finds-source-records-and-says-no-difference.md)).**
   - Satır iki tarafın kaynak kaydını (veri katmanı, anahtar) taşır: basınca kayıt tabloda seçilir ve haritada

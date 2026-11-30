@@ -172,7 +172,7 @@ fn a_service_area_is_a_run_reopened_with_its_values_and_its_layer_keeps_what_mad
         prompt(&app)
     );
     let rows = settings(&app);
-    assert_eq!((rows[4].1.as_str(), rows[7].1.as_str()), ("35", "Açık"));
+    assert_eq!((rows[4].1.as_str(), rows[5].1.as_str()), ("35", "İkisi"));
 }
 
 #[test]

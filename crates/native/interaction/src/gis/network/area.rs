@@ -4,9 +4,9 @@
 //! buffers, Kenar payı wide; each band paler than the one inside it).
 //! Aralıklar (R) are rising numbers in the cost's unit; Yön (Y) from or to the
 //! facilities; Biçim (B) discs or rings; Birleşik (İ) one area a band for all
-//! facilities or one each; Çizgiler (Ç) writes the lines too. Enter writes
-//! the areas to Yaklaşık hizmet alanı (and the lines to Ulaşılan yollar) in one
-//! step. The breaks and Kenar payı come first on the line and stand in the
+//! facilities or one each; Çıktı (Ç) is the area, the reached ways or both (one choice, docs/adr/9360; Kenar payı
+//! is offered only with the area). Enter writes the areas to Yaklaşık hizmet alanı and the lines to Ulaşılan yollar,
+//! as chosen, in one step. The breaks and Kenar payı come first on the line and stand in the
 //! tool's settings from the start; the areas are said to be the lines'
 //! surroundings, the lines the reach (docs/adr/9333).
 
@@ -81,6 +81,75 @@ pub fn breaks_of(n: &NetworkDef, c: usize, kept: &[Values; 3]) -> Vec<f64> {
         default_breaks(kind).to_vec()
     } else {
         typed.as_slice().to_vec()
+    }
+}
+
+/// What Hizmet alanı writes (docs/adr/9360): the approximate area, the reached ways, or both; one choice, so the
+/// ways alone are one step away whatever was on before.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Outputs {
+    Areas,
+    Lines,
+    Both,
+}
+
+impl Outputs {
+    /// From the memory's two flags; none on (an old memory) reads as the area.
+    fn of(areas: bool, lines: bool) -> Self {
+        match (areas, lines) {
+            (true, true) => Self::Both,
+            (false, true) => Self::Lines,
+            _ => Self::Areas,
+        }
+    }
+
+    fn flags(self) -> (bool, bool) {
+        match self {
+            Self::Areas => (true, false),
+            Self::Lines => (false, true),
+            Self::Both => (true, true),
+        }
+    }
+
+    /// Ç's next: the area, the ways, both, the area again.
+    fn next(self) -> Self {
+        match self {
+            Self::Areas => Self::Lines,
+            Self::Lines => Self::Both,
+            Self::Both => Self::Areas,
+        }
+    }
+
+    fn key(self) -> &'static str {
+        match self {
+            Self::Areas => "areas",
+            Self::Lines => "lines",
+            Self::Both => "both",
+        }
+    }
+
+    fn read(key: &str) -> Option<Self> {
+        [Self::Areas, Self::Lines, Self::Both]
+            .into_iter()
+            .find(|o| o.key() == key || o.word() == key)
+    }
+
+    /// Its name in the pane.
+    fn word(self) -> &'static str {
+        match self {
+            Self::Areas => "Yaklaşık alan",
+            Self::Lines => "Ulaşılan yollar",
+            Self::Both => "İkisi",
+        }
+    }
+
+    /// Its value on the command line.
+    fn short(self) -> &'static str {
+        match self {
+            Self::Areas => "alan",
+            Self::Lines => "yollar",
+            Self::Both => "alan ve yollar",
+        }
     }
 }
 
@@ -295,12 +364,10 @@ impl NetArea {
                 m.network_separate = !m.network_separate;
                 return Some(Changed::Ask);
             }
+            // Çıktı (docs/adr/9360): one choice, each press the next: the area, the ways, both.
             "Ç" => {
-                m.network_lines = !m.network_lines;
-                // One output at least: the areas come back with the lines off (T35).
-                if !m.network_lines && !m.network_areas {
-                    m.network_areas = true;
-                }
+                let next = Outputs::of(m.network_areas, m.network_lines).next();
+                (m.network_areas, m.network_lines) = next.flags();
             }
             _ => return self.base.option(key, NetworkKind::Road, true, cx),
         }
@@ -371,7 +438,7 @@ impl NetArea {
         if !self.seen.areas && !self.seen.lines {
             cx.say(
                 Level::Warn,
-                format!("{LABEL}: yazılacak çıktı seçilmedi; Yaklaşık alan ya da Ulaşılan yollar anahtarını açın."),
+                format!("{LABEL}: yazılacak çıktı seçilmedi; Çıktı'da Yaklaşık alan, Ulaşılan yollar ya da İkisi'ni seçin."),
             );
             return;
         }
@@ -596,12 +663,21 @@ impl Tool for NetArea {
         // The breaks and the margin first (docs/adr/9333): a narrow line folds its last options into Diğer, and the
         // network and its cost stand in the tool's settings too. Engel before the shape's options, so that its
         // “sonraki tıklama” stays in sight.
-        let prompt = Prompt::new(LABEL, step)
-            .option_with("Aralıklar", "R", self.breaks_text())
-            .option_with("Kenar payı", "K", f.length(self.seen.trim))
+        let prompt = Prompt::new(LABEL, step).option_with("Aralıklar", "R", self.breaks_text());
+        // Kenar payı draws the area round the ways: with the ways alone it does nothing and is not offered.
+        let prompt = if self.seen.areas {
+            prompt.option_with("Kenar payı", "K", f.length(self.seen.trim))
+        } else {
+            prompt
+        };
+        let prompt = prompt
             .option_with("Ağ", "A", n.name.clone())
             .option_with("Maliyet", "M", cost)
-            .option_with("Çizgiler", "Ç", on(self.seen.lines));
+            .option_with(
+                "Çıktı",
+                "Ç",
+                Outputs::of(self.seen.areas, self.seen.lines).short(),
+            );
         let prompt = if self.base.barrier_next {
             prompt.option_with("Engel", "E", "sonraki tıklama")
         } else {
@@ -675,21 +751,29 @@ impl Tool for NetArea {
             breaks_label,
             breaks.join(" "),
         ));
-        rows.push(Setting::text(
-            "serviceTrim",
-            "Kenar payı",
-            format.length(self.seen.trim),
+        // Which outputs are written: one choice of three (docs/adr/9360), not two switches whose last one cannot be
+        // turned off.
+        let now = Outputs::of(self.seen.areas, self.seen.lines);
+        rows.push(Setting::choice(
+            "serviceOutputs",
+            "Çıktı",
+            crate::tool_settings::choices(
+                &[
+                    ("areas", Outputs::Areas.word()),
+                    ("lines", Outputs::Lines.word()),
+                    ("both", Outputs::Both.word()),
+                ],
+                now.key(),
+            ),
         ));
-        rows.push(Setting::toggle(
-            "serviceAreas",
-            "Yaklaşık alan",
-            self.seen.areas,
-        ));
-        rows.push(Setting::toggle(
-            "serviceLines",
-            "Ulaşılan yollar",
-            self.seen.lines,
-        ));
+        // Kenar payı draws the area round the ways: with the ways alone it is not offered.
+        if self.seen.areas {
+            rows.push(Setting::text(
+                "serviceTrim",
+                "Kenar payı",
+                format.length(self.seen.trim),
+            ));
+        }
         let mut out = Vec::new();
         if self.seen.areas {
             out.push(format!(
@@ -708,14 +792,15 @@ impl Tool for NetArea {
             ));
         }
         let text = if out.is_empty() {
-            "Çıktı seçilmedi: Yaklaşık alan ya da Ulaşılan yollar anahtarını açın.".to_owned()
+            "Çıktı seçilmedi: Çıktı'da Yaklaşık alan, Ulaşılan yollar ya da İkisi'ni seçin."
+                .to_owned()
         } else {
             format!("Çıktılar: {}.", out.join("; "))
         };
         rows.push(if out.is_empty() {
-            Setting::notice("serviceAreaNote", "Çıktı", text)
+            Setting::notice("serviceAreaNote", "Yazılacaklar", text)
         } else {
-            Setting::hint("serviceAreaNote", "Çıktı", text)
+            Setting::hint("serviceAreaNote", "Yazılacaklar", text)
         });
         rows
     }
@@ -745,30 +830,12 @@ impl Tool for NetArea {
                 }
                 true
             }
-            "serviceAreas" | "serviceLines" => {
-                let on = match value {
-                    "yes" => true,
-                    "no" => false,
-                    _ => return false,
+            "serviceOutputs" => {
+                let Some(o) = Outputs::read(value) else {
+                    return false;
                 };
                 let m = &mut cx.memory;
-                let other = if key == "serviceAreas" {
-                    m.network_lines
-                } else {
-                    m.network_areas
-                };
-                if !on && !other {
-                    cx.say(
-                        Level::Warn,
-                        format!("{LABEL}: en az bir çıktı yazılır; önce öbür çıktıyı açın."),
-                    );
-                    return false;
-                }
-                if key == "serviceAreas" {
-                    m.network_areas = on;
-                } else {
-                    m.network_lines = on;
-                }
+                (m.network_areas, m.network_lines) = o.flags();
                 self.look(cx);
                 true
             }
@@ -812,6 +879,8 @@ impl Tool for NetArea {
                 *slot = v;
             }
         }
+        // A record with neither output (written before Çıktı was one choice): the area.
+        (m.network_areas, m.network_lines) = Outputs::of(m.network_areas, m.network_lines).flags();
         if let Some(t) = values
             .get("trim")
             .and_then(Value::as_f64)

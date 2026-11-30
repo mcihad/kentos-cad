@@ -47,6 +47,10 @@ fn setting(app: &App, label: &str) -> String {
         .unwrap_or_else(|| panic!("no {label}"))
 }
 
+fn settings_labels(app: &App) -> Vec<String> {
+    settings(app).into_iter().map(|(l, _)| l).collect()
+}
+
 fn log(app: &App) -> Vec<String> {
     app.log.lines().map(|l| l.text.clone()).collect()
 }
@@ -96,8 +100,7 @@ fn the_pane_writes_the_breaks_the_margin_and_which_outputs_are_made() {
     let mut app = service_area();
     let f = app.format();
     assert_eq!(setting(&app, "Aralıklar (m)"), "500 1000 1500");
-    assert_eq!(setting(&app, "Yaklaşık alan"), "Açık");
-    assert_eq!(setting(&app, "Ulaşılan yollar"), "Kapalı");
+    assert_eq!(setting(&app, "Çıktı"), "Yaklaşık alan");
     // The breaks and the margin as typed in the pane, the unit shown after them taken as it is.
     set(&mut app, "serviceBreaks", "35 m");
     assert_eq!(setting(&app, "Aralıklar (m)"), "35");
@@ -116,28 +119,30 @@ fn the_pane_writes_the_breaks_the_margin_and_which_outputs_are_made() {
         "{:?}",
         log(&app)
     );
-    // Only the reached ways: their layer and column said before the run.
-    set(&mut app, "serviceLines", "yes");
-    set(&mut app, "serviceAreas", "no");
+    // Only the reached ways, in one choice whatever was on before (G30-05, docs/adr/9360): their layer and column
+    // said before the run; Kenar payı, which only draws the area, no longer offered.
+    set(&mut app, "serviceOutputs", "lines");
+    assert_eq!(setting(&app, "Çıktı"), "Ulaşılan yollar");
     assert_eq!(
-        setting(&app, "Çıktı"),
+        setting(&app, "Yazılacaklar"),
         "Çıktılar: “Ulaşılan yollar” (Aralık (m)): ağın ulaşılan parçaları."
     );
     assert!(
-        prompt(&app).contains("Çizgiler (Ç): açık"),
-        "the line's switch is the same setting: {}",
+        prompt(&app).contains("Çıktı (Ç): yollar"),
+        "the line's choice is the same setting: {}",
         prompt(&app)
     );
-    // The last output is not switched off.
-    set(&mut app, "serviceLines", "no");
-    assert_eq!(setting(&app, "Ulaşılan yollar"), "Açık");
+    assert!(!prompt(&app).contains("Kenar payı"), "{}", prompt(&app));
     assert!(
-        log(&app)
-            .iter()
-            .any(|l| l.contains("en az bir çıktı yazılır")),
+        !settings_labels(&app).iter().any(|l| l == "Kenar payı"),
         "{:?}",
-        log(&app)
+        settings_labels(&app)
     );
+    // Both, then the ways again, each one step.
+    set(&mut app, "serviceOutputs", "both");
+    assert_eq!(setting(&app, "Çıktı"), "İkisi");
+    assert!(settings_labels(&app).iter().any(|l| l == "Kenar payı"));
+    set(&mut app, "serviceOutputs", "lines");
     click(&mut app, A.0, A.1);
     typed(&mut app, "");
     assert!(
@@ -191,10 +196,16 @@ fn pictures() {
         );
         app
     });
+    // G30-05 (docs/adr/9360): Çıktı one choice, the ways alone, Kenar payı not offered.
+    crate::files_testing::usage_shots("9360", "01-yalniz-yollar", || {
+        let mut app = service_area();
+        set(&mut app, "serviceOutputs", "lines");
+        app
+    });
     crate::files_testing::usage_shots("9355", "02-hizmet-ayarlari", || {
         let mut app = service_area();
         set(&mut app, "serviceBreaks", "35 m");
-        set(&mut app, "serviceLines", "yes");
+        set(&mut app, "serviceOutputs", "lines");
         app
     });
 }
