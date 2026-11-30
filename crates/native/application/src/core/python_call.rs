@@ -262,8 +262,8 @@ mod tests {
     }
 }
 
-/// The text a hidden value is written as (docs/adr/0443 §2).
-pub const HIDDEN: &str = "‹gizli›";
+/// The text a hidden value is written as (docs/adr/0443 §2): the document core's, one for every cut.
+pub use kentos_domain::HIDDEN;
 
 /// The layer fields' keys and names the project's forms keep out of the recorder's examples, a table's
 /// file, a statistic, a chart and an atlas (a field item's `redact`, in any form's draft or release):

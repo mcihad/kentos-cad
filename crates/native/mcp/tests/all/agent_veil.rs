@@ -289,3 +289,50 @@ fn an_agent_neither_reads_a_hidden_field_nor_writes_one_to_a_file() {
     );
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A drawing's texts and tables hold what they write as words (docs/adr/0743 §5): a text that writes a value, a
+/// schedule's cells. Neither the agent's reads nor a file it writes carry a hidden value of theirs; the other words
+/// stay.
+#[test]
+fn a_text_or_a_table_tells_an_agent_no_hidden_value() {
+    let mut server = Server::new();
+    let (drawing, layer, _) = veiled_drawing(&mut server);
+    // Written with the values (an agent may write words: they are content, not read, docs/adr/0743 §1).
+    let made = done(
+        &mut server,
+        &drawing,
+        "cad.entities.create",
+        json!({ "layerId": layer, "objects": [
+            { "geometry": { "kind": "text", "p": { "x": 0.0, "y": 20.0 }, "text": "Sahibi: Ali Yılmaz",
+                            "height": 2.5, "rotation": 0.0 } },
+            { "geometry": { "kind": "table", "p": { "x": 0.0, "y": 40.0 }, "rotation": 0.0, "height": 1.25,
+                            "rows": [2.5, 2.5, 2.5], "columns": [8.0, 14.0],
+                            "cells": [["Ada", "Sahibi"], ["101", "Ali Yılmaz"], ["102", "Ayşe Kaya"]] } }
+        ] }),
+    );
+    assert!(made.is_object(), "{made}");
+    // Read: the text and the cells say ‹gizli› where the values stood.
+    let page = told(
+        &mut server,
+        "drawing.entities",
+        json!({ "drawing": drawing }),
+    );
+    let page = page.to_string();
+    assert!(page.contains(&format!("Sahibi: {HIDDEN}")), "{page}");
+    assert!(page.contains("\"101\""), "the other words stay: {page}");
+    // Written: the agent's DXF holds neither value.
+    let dir = std::env::temp_dir().join(format!("kentos-perde-yazi-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("a folder");
+    let dxf = dir.join("bina.dxf");
+    done(
+        &mut server,
+        &drawing,
+        "file.export.dxf",
+        json!({ "path": dxf.display().to_string() }),
+    );
+    let text = String::from_utf8_lossy(&std::fs::read(&dxf).expect("the file")).into_owned();
+    assert!(text.contains("Sahibi:"), "the text is in the file");
+    for secret in SECRETS {
+        assert!(!text.contains(secret), "“{secret}” in the file");
+    }
+}

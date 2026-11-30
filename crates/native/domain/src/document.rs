@@ -375,25 +375,64 @@ impl Document {
     }
 
     /// A [`Document::reading_copy`] without the fields `names` (docs/adr/0743 §2): their values gone from every
-    /// object and their definitions from every layer. What a file an agent writes is made from; the objects
-    /// that hold none of them stay shared.
+    /// object and their definitions from every layer. A text or a table holding one of their values as words (an
+    /// alanlı yazı, a schedule's cell, a label written as text) has it written hidden (`hide_words`, §5); such a
+    /// text keeps no letter formats or bound ranges, whose places its words no longer have. What a file an agent
+    /// writes is made from; the objects that hold none of them stay shared.
     pub fn reading_copy_without(&self, names: &[String]) -> Document {
         let mut copy = self.reading_copy();
         if names.is_empty() {
             return copy;
         }
         let hidden = |k: &str| names.iter().any(|n| n == k);
+        let values: std::collections::BTreeSet<String> = copy
+            .store
+            .iter()
+            .flat_map(|s| {
+                s.entity
+                    .base()
+                    .attrs
+                    .iter()
+                    .filter(|(k, v)| hidden(k) && !v.is_empty())
+                    .map(|(_, v)| v.clone())
+                    .collect::<Vec<_>>()
+            })
+            .collect();
         let cut: Vec<crate::store::Stored> = copy
             .store
             .iter()
-            .filter(|s| s.entity.base().attrs.keys().any(|k| hidden(k)))
-            .map(|s| {
+            .filter_map(|s| {
                 let mut entity = (*s.entity).clone();
-                entity.base_mut().attrs.retain(|k, _| !hidden(k));
-                crate::store::Stored {
+                let mut changed = false;
+                if entity.base().attrs.keys().any(|k| hidden(k)) {
+                    entity.base_mut().attrs.retain(|k, _| !hidden(k));
+                    changed = true;
+                }
+                match &mut entity {
+                    kentos_contracts::Entity::Text(t) => {
+                        let words = crate::hide_words(&t.text, &values);
+                        if words != t.text {
+                            t.text = words;
+                            t.paragraph.runs.clear();
+                            t.paragraph.fields.clear();
+                            changed = true;
+                        }
+                    }
+                    kentos_contracts::Entity::Table(t) => {
+                        for cell in t.cells.iter_mut().flatten() {
+                            let words = crate::hide_words(cell, &values);
+                            if words != *cell {
+                                *cell = words;
+                                changed = true;
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+                changed.then(|| crate::store::Stored {
                     uid: s.uid,
                     entity: Arc::new(entity),
-                }
+                })
             })
             .collect();
         for stored in cut {

@@ -6,7 +6,10 @@
 //! An answer is cut where its shapes hold a field's value: an attribute map (`attrs`, `values`) under the field's
 //! name; a join view's cells and sums under a column of the field; a reconciliation's two sides of the field; a
 //! statistic of the field. A value of a hidden field quoted in a text (“…”) is written as hidden too: a rule's
-//! words name the value they refuse. The command history's rule writes the journal's inputs (docs/adr/0443 §2).
+//! words name the value they refuse. A drawing's text or table holds what it writes as words (an alanlı yazı, a
+//! schedule's cell, a label written as text): a hidden value in its `text` or `cells` is hidden wherever it stands as
+//! whole words (`kentos_domain::hide_words`, docs/adr/0743 §5). The command history's rule writes the journal's inputs
+//! (docs/adr/0443 §2).
 //! What is cut is written [`HIDDEN`]; the summary names the hidden fields.
 //!
 //! **Every field** (docs/adr/8057 §103, PY-AI-13): an agent the user or the organisation sends no attribute value
@@ -306,17 +309,34 @@ impl Veil {
                 hide(&mut map, figure);
             }
         }
+        // A drawing's text or table: its words are what it writes (docs/adr/0743 §5).
+        let writes_words = matches!(
+            map.get("kind").and_then(Value::as_str),
+            Some("text" | "table")
+        );
         map.into_iter()
             .map(|(k, v)| {
                 let v = match v {
                     Value::Object(attrs) if k == "attrs" || k == "values" => {
                         Value::Object(self.cut_attrs(attrs))
                     }
+                    words if writes_words && (k == "text" || k == "cells") => self.cut_words(words),
                     other => self.cut_as(other, STRUCTURAL.contains(&k.as_str())),
                 };
                 (k, v)
             })
             .collect()
+    }
+
+    /// A text's or a table's words with every hidden value they hold as whole words hidden, quoted or not.
+    fn cut_words(&self, words: Value) -> Value {
+        match words {
+            Value::String(text) => Value::String(self.words(&self.quoted(&text))),
+            Value::Array(items) => {
+                Value::Array(items.into_iter().map(|v| self.cut_words(v)).collect())
+            }
+            other => self.cut(other),
+        }
     }
 
     /// An attribute map with the hidden fields' values hidden.

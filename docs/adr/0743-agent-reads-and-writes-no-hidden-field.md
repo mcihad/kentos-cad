@@ -81,9 +81,36 @@ Tek giriş `dispatch::call_envelope_for_agent` ve `Jobs::start_for_agent`; masa�
   tanımı ve değerleri çizimin sahibinindir.
 - Çizimi gizli alan tutmayan ajan için hiçbir şey değişmez.
 
+### 5. Yazı ve tablonun sözcükleri (30 Kasım 2026, CBS-38'in altıncı dilimi)
+
+**Bulgu.** §1–§4 ve ADR 0738 değeri öznitelik haritasında ve tırnak içinde kesiyordu. Değeri yazı olarak taşıyan
+nesnelerde kesmiyordu: alanlı yazı (bağlı aralığın değeri yazının metnindedir), çizelge hücresi ve Etiketleri yazıya
+çevir'in yazısı. Ajan nesne sayfasında `“Malik: Ali Yılmaz”`'ı okuyor, yazdırdığı DXF'te de buluyordu.
+
+**Karar.**
+
+- Çizimin yazısı ve tablosu (`kind` `text` ya da `table`) yazdığını sözcükle tutar. `text`'inde ve her `cells`
+  hücresinde gizli alanın bir değeri bütün sözcük olarak geçiyorsa `‹gizli›` yazılır, tırnak içinde olsun olmasın.
+  Kural “her alan gizli” kipinin kuralıdır (ADR 8057 §103): en az üç harf, en çok dört sözcük, önce en uzunu. Sözcük,
+  harf ve rakamlardan oluşan bir dizidir: `Ali Yılmazlar` ne `Ali Yılmaz`'ı ne `Yılmaz`'ı tutar.
+- Aynı kural ajanın dosyasının kopyasında da uygulanır (`Document::reading_copy_without`). Metni değişen yazı kopyada
+  harf biçimlerini ve bağlı aralıklarını bırakır, çünkü onların yerlerini artık tutmaz. Dosyaya düz metin gider.
+- Kural tek işlevdir (`kentos_domain::hide_words`); cevabı kesen ajan perdesi de, dosyanın kopyası da onu çağırır.
+  `‹gizli›` de belge çekirdeğindedir; Python'un kesimi de aynı işareti kullanır.
+- Başka nesnelerin metni (bir çokgenin `text` diye bir alanı olsa bile) bu kurala girmez. Rastlantıyla aynı sözcükleri
+  taşıyan bir yazı da kesilir (`Park` değeri `Park alanı`'nda). Gizlilik tamlıktan önce gelir.
+
+**Doğrulama.**
+- `python3 scripts/fixtures/agent_veil_cases.py --check`: 29 durum. Altısı yeni: yazıda değer, alanlı yazı ve tırnak,
+  yazıya çevrilmiş etiket, sözcüğün parçası, çizelge hücreleri, yazı olmayan nesne. Yenilerin dördü eski kodda
+  kırmızıydı.
+- `cargo test -p kentos-mcp --test all agent_veil`: ajanın nesne sayfasında ve DXF'inde gizli değer yok, öbür
+  sözcükler duruyor.
+- `kentos-domain`'in `hide_words` sınaması.
+
 ## Kalan
 
-- Gizli alanın değerini zaten yazı olarak taşıyan nesneler (alanlı yazı, çizelge hücresi, Etiketleri yazıya çevir'in
-  yazısı) kopyada da yazılarıyla kalır.
+- ~~Gizli alanın değerini zaten yazı olarak taşıyan nesneler (alanlı yazı, çizelge hücresi, Etiketleri yazıya çevir'in
+  yazısı) kopyada da yazılarıyla kalır.~~ §5'te yapıldı (30 Kasım 2026).
 - Sözcük olarak alan adını içeren serbest bir metin içerik anahtarları dışında yazılırsa (bir katmanın adı) yanlış
   ret verir; söz yeri ve alanı söyler.

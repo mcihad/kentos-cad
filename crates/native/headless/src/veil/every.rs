@@ -4,7 +4,7 @@
 use std::collections::BTreeSet;
 
 use kentos_domain::Document;
-use kentos_native_application::python_call::{HIDDEN, redacted_names};
+use kentos_native_application::python_call::redacted_names;
 
 use super::Veil;
 
@@ -18,12 +18,6 @@ pub const STRUCTURAL: [&str; 14] = [
 /// What a drawing's summary says to an agent sent no attribute value (`valuesWithheld`).
 pub const WITHHELD: &str = "Bu ajana öznitelik değerleri gönderilmiyor: kullanıcının ya da kurumun seçimi (Uygulama \
                             ayarları › Yapay zekâ › ajan › Gönderilen veri). Değerleri ekranda kullanıcı görür.";
-
-/// The fewest letters of a value a free text hides as words ([`Veil::everything`]).
-const LEAST_WORD: usize = 3;
-
-/// The most words a value hidden in a free text has (`Ali Veli`, `12/3 parsel`).
-const MOST_WORDS: usize = 4;
 
 impl Veil {
     /// Every field of `doc` hidden from an agent and every value they hold (docs/adr/8057 §103, PY-AI-13: the user's
@@ -72,62 +66,8 @@ impl Veil {
         self.everything
     }
 
-    /// A text with every value of [`LEAST_WORD`] letters and more it holds as whole words (up to [`MOST_WORDS`] of
-    /// them, with what stands between) written as hidden, the longest first.
+    /// A text with every hidden value it holds as whole words written as hidden (`kentos_domain::hide_words`).
     pub(super) fn words(&self, text: &str) -> String {
-        if self.values.is_empty() {
-            return text.to_owned();
-        }
-        // The text in runs: a word (letters and digits) or what stands between two.
-        let mut runs: Vec<(bool, &str)> = Vec::new();
-        let mut start = 0;
-        let mut word = None;
-        for (i, c) in text.char_indices() {
-            let is_word = c.is_alphanumeric();
-            if word != Some(is_word) {
-                if let Some(w) = word {
-                    runs.push((w, &text[start..i]));
-                }
-                start = i;
-                word = Some(is_word);
-            }
-        }
-        if let Some(w) = word {
-            runs.push((w, &text[start..]));
-        }
-        let mut out = String::with_capacity(text.len());
-        let mut i = 0;
-        while i < runs.len() {
-            if !runs[i].0 {
-                out.push_str(runs[i].1);
-                i += 1;
-                continue;
-            }
-            // The longest value starting at this word: one to MOST_WORDS words and what lies between them.
-            let mut taken = None;
-            let mut end = i;
-            let mut words = 0;
-            while end < runs.len() && words < MOST_WORDS {
-                if runs[end].0 {
-                    words += 1;
-                    let phrase: String = runs[i..=end].iter().map(|r| r.1).collect();
-                    if phrase.chars().count() >= LEAST_WORD && self.values.contains(&phrase) {
-                        taken = Some(end);
-                    }
-                }
-                end += 1;
-            }
-            match taken {
-                Some(last) => {
-                    out.push_str(HIDDEN);
-                    i = last + 1;
-                }
-                None => {
-                    out.push_str(runs[i].1);
-                    i += 1;
-                }
-            }
-        }
-        out
+        kentos_domain::hide_words(text, &self.values)
     }
 }

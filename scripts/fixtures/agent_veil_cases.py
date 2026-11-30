@@ -13,6 +13,10 @@ The rules (ADR 0738 §1):
 - a statistic (an object with `read` whose `field` is a hidden field): `read`, `skipped`, `sum`, `mean`, `min`,
   `max`, `std` are written ‹gizli›;
 - any text: a hidden value it quotes (“…”) is written ‹gizli› between the quotes;
+- a drawing's text or table (an object whose `kind` is `text` or `table`, docs/adr/0743 §5): in its `text` and in
+  every one of its `cells`, a hidden value of three letters or more that stands as whole words (a word: a run of
+  letters and digits; a value of up to four words with what lies between them) is written ‹gizli›, the longest first,
+  quoted or not;
 - everything else as it is.
 
 `--check` compares the file with what this writes; without it the file is written.
@@ -42,6 +46,50 @@ def text(s: str, values: set[str]) -> str:
         rest = "”" + tail
     out.append(rest)
     return "".join(out)
+
+
+LEAST_WORD = 3
+MOST_WORDS = 4
+
+
+def words(s: str, values: set[str]) -> str:
+    """`s` with every value of LEAST_WORD letters or more it holds as whole words written hidden, the longest first."""
+    runs: list[list] = []
+    for ch in s:
+        w = ch.isalnum()
+        if runs and runs[-1][0] == w:
+            runs[-1][1] += ch
+        else:
+            runs.append([w, ch])
+    out, i = [], 0
+    while i < len(runs):
+        if not runs[i][0]:
+            out.append(runs[i][1])
+            i += 1
+            continue
+        taken, end, n = None, i, 0
+        while end < len(runs) and n < MOST_WORDS:
+            if runs[end][0]:
+                n += 1
+                phrase = "".join(r[1] for r in runs[i:end + 1])
+                if len(phrase) >= LEAST_WORD and phrase in values:
+                    taken = end
+            end += 1
+        if taken is None:
+            out.append(runs[i][1])
+            i += 1
+        else:
+            out.append(HIDDEN)
+            i = taken + 1
+    return "".join(out)
+
+
+def cut_words(v, names: list[str], values: set[str]):
+    if isinstance(v, str):
+        return words(text(v, values), values)
+    if isinstance(v, list):
+        return [cut_words(x, names, values) for x in v]
+    return cut(v, names, values)
 
 
 def cut(v, names: list[str], values: set[str]):
@@ -80,10 +128,13 @@ def cut_object(d: dict, names: list[str], values: set[str]) -> dict:
     if "read" in d and d.get("field") in names:
         for k in ("read", "skipped", "sum", "mean", "min", "max", "std"):
             hide(d, k)
+    writes_words = d.get("kind") in ("text", "table")
     out = {}
     for k, v in d.items():
         if k in ("attrs", "values") and isinstance(v, dict):
             out[k] = {a: (HIDDEN if a in names and x is not None else cut(x, names, values)) for a, x in v.items()}
+        elif writes_words and k in ("text", "cells"):
+            out[k] = cut_words(v, names, values)
         else:
             out[k] = cut(v, names, values)
     return out
@@ -134,6 +185,19 @@ CASES = [
                         "summary": {"added": ["u1"]}, "planId": "p"}),
     ("Kaydın girdisi", {"calls": [{"command": "cad.entities.set", "input": {"attrs": {"TC": "12345678901"}}}]}),
     ("Sayılar ve mantıksal değerler", {"attrs": {"TC": 5, "Malik": True, "Kat": 3}}),
+    # A drawing's text or table writes its words (docs/adr/0743 §5).
+    ("Yazıda gizli değer", {"uid": "u5", "entity": {"kind": "text", "id": 5, "layerId": "yazi", "attrs": {},
+                                                    "p": {"x": 0.0, "y": 0.0}, "text": "Malik: Ali Yılmaz",
+                                                    "height": 2.5, "rotation": 0.0}}),
+    ("Alanlı yazı ve tırnak", {"entity": {"kind": "text", "id": 6, "text": "Ada 101 · “Ayşe Kaya” · TC 12345678901",
+                                          "fields": [{"start": 10, "end": 21}]}}),
+    ("Yazıya çevrilmiş etiket", {"entities": [{"uid": "u7", "entity": {"kind": "text", "id": 7, "text": "Ali Yılmaz\n12/3",
+                                                                    "labelOf": "u1", "labelScale": 1000}}]}),
+    ("Sözcüğün parçası kalır", {"entity": {"kind": "text", "id": 8, "text": "Ali Yılmazlar Sokağı"}}),
+    ("Çizelgenin hücreleri", {"entity": {"kind": "table", "id": 9, "layerId": "cizelge", "header": True,
+                                         "cells": [["Ada", "Malik", "TC"], ["101", "Ali Yılmaz", "12345678901"],
+                                                   ["102", "Ayşe Kaya (hisse 1/2)", ""]]}}),
+    ("Yazı olmayan nesnenin metni kalır", {"entity": {"kind": "polygon", "id": 10, "text": "Ali Yılmaz", "attrs": {}}}),
 ]
 
 

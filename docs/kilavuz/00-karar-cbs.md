@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Ajandan gizli alanın değeri yazıda ve çizelgede de saklı (30 Kasım 2026, CBS-38;
+  [ADR 0743](../adr/0743-agent-reads-and-writes-no-hidden-field.md) §5).**
+  - Yazının metninde ve tablonun hücrelerinde gizli değer, bütün sözcük olarak geçtiği yerde `‹gizli›` olur: ajanın
+    cevabında da yazdırdığı dosyada da. Kural tek işlev (`kentos_domain::hide_words`).
+
 - **Python ve MCP'nin veri kaydı da işlem kaydıyla (30 Kasım 2026, VY-25;
   [ADR 9126](../adr/9126-write-receipts-and-uncertain-commits.md) §5).**
   - `cad.layers.session`'ın `save`'i işlem kaydıyla yazar. Yanıtı kaybolan yazımı çizim tutar (`write_uncertain`),
