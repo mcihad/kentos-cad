@@ -24,15 +24,16 @@ use crate::library::StyleLibrary;
 use crate::program::{BuildOptions, ReadingUnit, build_layer};
 use crate::renderer::GeometryClass;
 
-/// Sample values for the attributes MPYY's parametric symbols read (`SAMPLE_ATTRS`).
+/// Sample values for the attributes MPYY's parametric symbols read (`SAMPLE_ATTRS`): the imar planı profile's decision
+/// area fields by their names (usage review G30-42, docs/adr/9376), and the parcel's and the road's.
 pub const SAMPLE_ATTRS: [(&str, &str); 10] = [
-    ("Kat", "4"),
+    ("Nizam", "A"),
+    ("KatAdedi", "4"),
     ("TAKS", "0.40"),
     ("KAKS", "1.60"),
-    ("Emsal", "1.60"),
-    ("Yençok", "12.50"),
-    ("Ön bahçe", "5"),
-    ("Yan bahçe", "3"),
+    ("Hmax", "12.50"),
+    ("OnCekme", "5"),
+    ("YanCekme", "3"),
     ("Parsel", "12"),
     ("Ada", "1245"),
     ("Genişlik", "15"),

@@ -2,6 +2,9 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **MPYY yapı düzeni sembolleri profilin alan adlarını okur (1 Aralık 2026, G30-42;
+  [ADR 9376](../adr/9376-mpyy-symbols-read-the-zoning-profile-fields.md)).**
+
 - **Blok ekle'de Boyut: gerçek boy / kâğıtta; ön boşluk yalnız Mimari'de (1 Aralık 2026, G30-39 kısmen;
   [ADR 9375](../adr/9375-block-insert-paper-size-and-clearance-in-architecture.md)).**
 

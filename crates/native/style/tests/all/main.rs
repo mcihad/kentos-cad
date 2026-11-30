@@ -11,6 +11,7 @@ mod generator_timing;
 mod kstil;
 mod legend;
 mod line_type_timing;
+mod mpyy_profile;
 mod object_templates;
 mod own_symbol_seen_through;
 mod phases;
