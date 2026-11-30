@@ -39,6 +39,8 @@ use crate::app::{App, Message};
 pub enum FileCmd {
     New,
     OpenFile,
+    /// Çizime SVG ekle (docs/adr/9362): a file's shapes into this drawing.
+    AddFile,
     OpenLibrary,
     Paste,
     AddReference,
@@ -54,6 +56,8 @@ pub enum FileCmd {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Purpose {
     Open,
+    /// Çizime SVG ekle: the file's shapes into this drawing.
+    Add,
     Reference,
     Trace,
 }
@@ -119,6 +123,9 @@ pub enum FileDialog {
 #[derive(Default)]
 pub struct FileState {
     pub source: Option<source::SourcePanel>,
+    /// The source panel closed with text not applied (docs/adr/9362): kept whole, given back when it opens again;
+    /// dropped only by Geri al or by applying.
+    pub kept_source: Option<source::SourcePanel>,
     pub reference: Option<reference::Reference>,
     pub dialog: Option<FileDialog>,
 }
@@ -134,7 +141,12 @@ pub fn file_menu(ed: &SvgEditor) -> Menu<Message> {
         .item("SVG dosyası aç…", cmd(FileCmd::OpenFile))
         .icon(Icon::Folder)
         .shortcut("Ctrl+O")
-        .detail("Yeni çizim olarak ya da bu çizime ekleyerek; dosyayı pencereye bırakmak da olur")
+        .detail("Yeni çizim olarak açar; bu çizime eklemek için Çizime SVG ekle")
+        .item("Çizime SVG ekle…", has.then(|| cmd(FileCmd::AddFile)))
+        .icon(crate::icons::from_web(Some("layerAdd")))
+        .detail(
+            "Dosyanın şekilleri bu tuvale sığdırılarak eklenir; dosyayı pencereye bırakmak da olur",
+        )
         .item("Kitaplıktan aç…", cmd(FileCmd::OpenLibrary))
         .icon(crate::icons::from_web(Some("styles")))
         .detail("Stil kitaplığındaki bir SVG çizimi (sistem çiziminin kopyası açılır)")
@@ -147,16 +159,18 @@ pub fn file_menu(ed: &SvgEditor) -> Menu<Message> {
         .item("Bitmap izle…", cmd(FileCmd::Trace))
         .icon(crate::icons::from_web(Some("spline")))
         .separator()
-        .item("Dışa aktar…", cmd(FileCmd::Export))
+        .item("SVG dosyasına aktar…", cmd(FileCmd::Export))
         .icon(Icon::Export)
         .shortcut("Ctrl+Shift+E")
+        .detail("Bağımsız SVG ya da PNG dosyası; kitaplık değişmez")
         .item("SVG’yi panoya kopyala", has.then(|| cmd(FileCmd::CopySvg)))
         .icon(crate::icons::from_web(Some("copy")))
         .detail("Sembol SVG’si (currentColor ve param(stroke) ile)")
         .separator()
-        .item("Farklı kaydet…", cmd(FileCmd::SaveAs))
+        .item("Kitaplığa kopya kaydet…", cmd(FileCmd::SaveAs))
         .icon(Icon::SaveAs)
         .shortcut("Ctrl+Shift+S")
+        .detail("Yeni ad ve kategoriyle kitaplıkta ayrı çizim")
         .item("Belge özellikleri…", cmd(FileCmd::DocProps))
         .icon(crate::icons::from_web(Some("settings")))
         .detail("Tuval ve görünüm kutusu, sembol boyu (mm), önizleme zemini")
@@ -299,8 +313,19 @@ impl SvgEditor {
 
     pub fn toggle_source(&mut self) {
         self.files.source = match self.files.source.take() {
+            // Closed with its text edited: kept, said (docs/adr/9362).
+            Some(s) if s.edited => {
+                self.files.kept_source = Some(s);
+                self.say(
+                    "Kaynakta uygulanmamış metin var: saklandı, kaynak yeniden açılınca geri gelir.".to_owned(),
+                );
+                None
+            }
             Some(_) => None,
-            None => Some(source::SourcePanel::new(self)),
+            None => Some(match self.files.kept_source.take() {
+                Some(kept) => kept,
+                None => source::SourcePanel::new(self),
+            }),
         };
     }
 }
@@ -323,7 +348,7 @@ impl App {
                 if !read::looks_like_svg(&text) {
                     ed.warn("Panoda SVG metni yok: bir çizimin kaynağını (<svg …>) kopyalayın.");
                 } else {
-                    import::open(ed, &text, "Pano");
+                    import::open(ed, &text, "Pano", false);
                 }
             }
             Event::Dropped(path) => {
@@ -374,6 +399,7 @@ impl App {
                 }
             }
             FileCmd::OpenFile => return pick_file(Purpose::Open),
+            FileCmd::AddFile => return pick_file(Purpose::Add),
             FileCmd::OpenLibrary => {
                 ed.files.dialog = Some(FileDialog::Library(library::Picker::default()));
             }
@@ -421,9 +447,9 @@ impl App {
             return Task::none();
         };
         match purpose {
-            Purpose::Open => {
+            Purpose::Open | Purpose::Add => {
                 let text = String::from_utf8_lossy(&bytes);
-                import::open(ed, &text, &base_name(name));
+                import::open(ed, &text, &base_name(name), purpose == Purpose::Open);
             }
             Purpose::Reference => reference::load(ed, name, &bytes, &self.cad.styles.images),
             Purpose::Trace => trace::open(ed, Some((name.to_owned(), bytes))),
@@ -440,7 +466,7 @@ impl App {
         let lower = name.to_ascii_lowercase();
         if lower.ends_with(".svg") || read::looks_like_svg(&String::from_utf8_lossy(&bytes)) {
             let text = String::from_utf8_lossy(&bytes).into_owned();
-            import::open(ed, &text, &base_name(name));
+            import::open(ed, &text, &base_name(name), false);
         } else if bytes.starts_with(&[0x89, b'P', b'N', b'G']) || bytes.starts_with(&[0xFF, 0xD8]) {
             ed.files.dialog = Some(FileDialog::Dropped(name.to_owned(), bytes));
         } else {
@@ -646,6 +672,7 @@ pub fn go_on(app: &mut App, pending: Pending) {
 fn pick_file(purpose: Purpose) -> Task<Message> {
     let (title, filter, exts): (&str, &str, &[&str]) = match purpose {
         Purpose::Open => ("SVG dosyası aç", "SVG", &["svg"]),
+        Purpose::Add => ("Çizime SVG ekle", "SVG", &["svg"]),
         Purpose::Reference | Purpose::Trace => (
             if purpose == Purpose::Reference {
                 "İzleme altlığı seç"

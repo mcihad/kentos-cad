@@ -2,6 +2,13 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **SVG düzenleyicisi: hedef görünür, görsel seçici, Türkçe XML hatası, saklanan kaynak taslağı (30 Kasım 2026,
+  G30-08/09/10/13/14; [ADR 9362](../adr/9362-svg-editor-targets-picker-errors-and-kept-source.md)).**
+  - Alt çubukta hedef rozeti, SVG dosyasına aktar…, Kitaplığa kopya…, Kitaplığa kaydet. Ortak küçük resimli seçici
+    (Bu proje, Kitaplığım, Sistem) düzenleyicide ve tasarımcının Kitaplıktan seç…'inde.
+  - XML hatası Türkçe ve Hataya git ile; düzelince kalkar. × ile kapanan uygulanmamış metin saklanır. Aç yeni çizim,
+    Çizime SVG ekle ayrı.
+
 - **Katman stilinde kaynak sayıları her açılışta; taslak ile harita ayrı adlarla (30 Kasım 2026, G30-06/07;
   [ADR 9361](../adr/9361-style-counts-from-the-source-and-the-draft-named-apart-from-the-map.md)).**
   - Pencere hangi yoldan açılırsa veri katmanının sayıları kaynaktan okunur; sayılmamış hücre `…`, `?`, `—` yazar,

@@ -262,6 +262,26 @@ impl App {
                 d.draft.path = model::path_of(&text);
                 d.path_text = text;
             }
+            Event::PickAsset(key) => {
+                d.picker = Some((key, crate::style::asset_picker::Filter::default()));
+            }
+            Event::PickerFilter(f) => {
+                if let Some((_, filter)) = &mut d.picker {
+                    *filter = f;
+                }
+            }
+            Event::PickerClose => d.picker = None,
+            Event::PickerChose(id) => {
+                if let Some((key, _)) = d.picker.take() {
+                    d.edit(Edit {
+                        at: d.selected,
+                        key: key.clone(),
+                        text: None,
+                        patch: Some(kentos_native_style::designer::set(&key, Value::from(id))),
+                        focus: None,
+                    });
+                }
+            }
             Event::Edit(e) => {
                 let focus = e.focus.clone();
                 d.edit(e);

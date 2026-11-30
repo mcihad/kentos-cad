@@ -7,8 +7,11 @@
 //! web's size (1320 × 860 at most, 92 % of the window's height) and stands
 //! over the window that opened it.
 
+use iced::Center;
 use iced::mouse::ScrollDelta;
-use iced::widget::{column, container, mouse_area, responsive, row, scrollable, space, stack};
+use iced::widget::{
+    button, column, container, mouse_area, responsive, row, scrollable, space, stack,
+};
 use iced::{Border, Color, Element, Fill, Length, Theme};
 use kentos_native_style::designer::{
     self as model, LayerPath, label as layer_label, texts, type_of,
@@ -80,10 +83,75 @@ impl App {
             })
             .into(),
         );
+        if let Some((key, filter)) = &d.picker {
+            layers.push(overlay::modal(
+                self.designer_picker(d, key, filter),
+                ev(Event::PickerClose),
+            ));
+        }
         if d.asking {
             layers.push(overlay::modal(question(d), ev(Event::Stay)));
         }
         stack(layers).into()
+    }
+
+    /// Kitaplıktan seç… (docs/adr/9362): the library's drawings and pictures as cards, narrowed by name and place; the
+    /// field's drawing marked.
+    fn designer_picker<'a>(
+        &'a self,
+        d: &'a Designer,
+        key: &str,
+        filter: &'a crate::style::asset_picker::Filter,
+    ) -> Element<'a, Message> {
+        let layer = model::layer_at(&d.draft.symbol, d.selected)
+            .cloned()
+            .unwrap_or_default();
+        let current = layer.get(key).and_then(Value::as_str).map(str::to_owned);
+        let used = current.clone();
+        let items = self.asset_items(filter, false, &|id| used.as_deref() == Some(id));
+        let count = items.len();
+        let list = self.asset_cards(&items, current.as_deref(), 380.0, |id| {
+            ev(Event::PickerChose(id))
+        });
+        let narrowed = filter.clone();
+        let bar = crate::style::asset_picker::filter_bar(
+            filter,
+            count,
+            "designer:assetsearch",
+            {
+                let f = narrowed.clone();
+                move |t| {
+                    ev(Event::PickerFilter(crate::style::asset_picker::Filter {
+                        query: t,
+                        ..f.clone()
+                    }))
+                }
+            },
+            move |s| {
+                ev(Event::PickerFilter(crate::style::asset_picker::Filter {
+                    source: s,
+                    ..narrowed.clone()
+                }))
+            },
+        );
+        kentos_ui::widget::Dialog::new("Kitaplıktan çizim seç")
+            .on_close(ev(Event::PickerClose))
+            .push(bar)
+            .push(list)
+            .footer(
+                row![
+                    label::caption("Çizime basın: sembolün bu katmanı onu kullanır.")
+                        .style(style::text::muted),
+                    space::horizontal(),
+                    button(label::body("Vazgeç"))
+                        .padding(kentos_ui::theme::metrics::action())
+                        .style(style::button::secondary)
+                        .on_press(ev(Event::PickerClose)),
+                ]
+                .align_y(Center),
+            )
+            .width(typography::from_default(760.0))
+            .into()
     }
 
     fn designer_window<'a>(

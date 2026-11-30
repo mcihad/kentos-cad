@@ -558,7 +558,7 @@ fn closing_with_changes_asks_and_the_answer_is_kept() {
 fn an_svg_is_imported_as_new_or_into_the_drawing_with_its_colours_chosen() {
     let (mut app, _dir) = open("icealim");
     let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><rect width="50" height="25" fill="#1d1d1b"/><circle cx="25" cy="37" r="10" fill="#e30613"/></svg>"##;
-    files::import::open(ed_mut(&mut app), svg, "iki");
+    files::import::open(ed_mut(&mut app), svg, "iki", false);
     let Some(FileDialog::Import(d)) = &ed(&app).files.dialog else {
         panic!("the import window");
     };
@@ -578,7 +578,7 @@ fn an_svg_is_imported_as_new_or_into_the_drawing_with_its_colours_chosen() {
         e.set_tool(ToolId::Rect);
         e.place([0.0, 0.0], [10.0, 10.0], false);
     }
-    files::import::open(ed_mut(&mut app), svg, "iki");
+    files::import::open(ed_mut(&mut app), svg, "iki", false);
     let Some(FileDialog::Import(d)) = &mut ed_mut(&mut app).files.dialog else {
         panic!("the import window");
     };
@@ -900,5 +900,216 @@ fn stil_yoneticisi_and_the_designer_open_the_editor_and_get_its_drawing() {
     assert_eq!(
         app.cad.styles.library.get(drawing).map(|(i, _)| i.format()),
         Some(Some("svg"))
+    );
+}
+
+/// G30-10 (docs/adr/9362): a refused source is said in Turkish (“Dikdörtgenin kapanış etiketi eksik …”) at its line
+/// and column, the parser's words kept as the detail; the drawing stays; Hataya git puts the cursor there; as the text
+/// is mended the warning follows it and goes once it reads.
+#[test]
+fn a_refused_source_is_said_in_turkish_and_the_warning_goes_once_mended() {
+    let (mut app, _dir) = open("kaynak-hata");
+    {
+        let e = ed_mut(&mut app);
+        e.set_tool(ToolId::Rect);
+        e.place([10.0, 10.0], [30.0, 30.0], false);
+    }
+    send(
+        &mut app,
+        Event::File(files::Event::Cmd(FileCmd::ToggleSource)),
+    );
+    let before = ed(&app).doc.text();
+    {
+        let s = ed_mut(&mut app).files.source.as_mut().expect("the source");
+        s.content = iced::widget::text_editor::Content::with_text("<svg><rect></svg>");
+        s.edited = true;
+    }
+    send(
+        &mut app,
+        Event::Do(super::Change(std::sync::Arc::new(|ed| ed.source_apply()))),
+    );
+    let s = ed(&app).files.source.as_ref().expect("the source");
+    let (note, warn) = s.note.clone().expect("a note");
+    assert!(warn);
+    assert_eq!(
+        note,
+        "Satır 1, sütun 12: Dikdörtgenin kapanış etiketi eksik: </svg> gelmeden önce </rect> yazın ya da öğeyi /> ile \
+         kapatın."
+    );
+    let err = s.error.clone().expect("the error kept");
+    assert!(
+        err.raw.contains("rect"),
+        "the parser's words as detail: {}",
+        err.raw
+    );
+    assert_eq!(ed(&app).doc.text(), before, "the drawing stays");
+    send(
+        &mut app,
+        Event::Do(super::Change(std::sync::Arc::new(|ed| {
+            ed.source_to_error()
+        }))),
+    );
+    let at = ed(&app)
+        .files
+        .source
+        .as_ref()
+        .expect("the source")
+        .content
+        .cursor()
+        .position;
+    assert_eq!((at.line, at.column), (0, 11));
+    // Mended by typing “/” before the rect's “>”: the warning goes.
+    {
+        let s = ed_mut(&mut app).files.source.as_mut().expect("the source");
+        s.content = iced::widget::text_editor::Content::with_text("<svg><rect>");
+    }
+    send(
+        &mut app,
+        Event::Do(super::Change(std::sync::Arc::new(|ed| {
+            if let Some(s) = ed.files.source.as_mut() {
+                s.content.move_to(iced::widget::text_editor::Cursor {
+                    position: iced::widget::text_editor::Position {
+                        line: 0,
+                        column: 10,
+                    },
+                    selection: None,
+                });
+            }
+            ed.source_action_for_test(iced::widget::text_editor::Action::Edit(
+                iced::widget::text_editor::Edit::Insert('/'),
+            ));
+        }))),
+    );
+    let s = ed(&app).files.source.as_ref().expect("the source");
+    assert_eq!(s.text(), "<svg><rect/>");
+    assert!(s.error.is_some(), "still unclosed svg: {:?}", s.note);
+    assert!(
+        s.note
+            .as_ref()
+            .is_some_and(|n| n.0.contains("</svg> eksik")),
+        "{:?}",
+        s.note
+    );
+    send(
+        &mut app,
+        Event::Do(super::Change(std::sync::Arc::new(|ed| {
+            if let Some(s) = ed.files.source.as_mut() {
+                s.content.move_to(iced::widget::text_editor::Cursor {
+                    position: iced::widget::text_editor::Position {
+                        line: 0,
+                        column: 12,
+                    },
+                    selection: None,
+                });
+            }
+            for c in "</svg>".chars() {
+                ed.source_action_for_test(iced::widget::text_editor::Action::Edit(
+                    iced::widget::text_editor::Edit::Insert(c),
+                ));
+            }
+        }))),
+    );
+    let s = ed(&app).files.source.as_ref().expect("the source");
+    assert!(s.error.is_none(), "{:?}", s.note);
+    assert!(
+        s.note.as_ref().is_some_and(|n| !n.1),
+        "the warning gone: {:?}",
+        s.note
+    );
+}
+
+/// G30-13 (docs/adr/9362): the source panel closed with its text not applied keeps it whole (a broken text too) and
+/// gives it back when opened again; closing the editor with it asks first.
+#[test]
+fn a_source_closed_unapplied_is_kept_and_given_back() {
+    let (mut app, _dir) = open("kaynak-sakla");
+    {
+        let e = ed_mut(&mut app);
+        e.set_tool(ToolId::Rect);
+        e.place([10.0, 10.0], [30.0, 30.0], false);
+    }
+    for draft in [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"5\" cy=\"5\" r=\"4\" fill=\"#ff0000\"/></svg>",
+        "<svg><rect></svg>",
+    ] {
+        send(
+            &mut app,
+            Event::File(files::Event::Cmd(FileCmd::ToggleSource)),
+        );
+        {
+            let s = ed_mut(&mut app).files.source.as_mut().expect("the source");
+            s.content = iced::widget::text_editor::Content::with_text(draft);
+            s.edited = true;
+        }
+        // The panel's ×.
+        send(
+            &mut app,
+            Event::File(files::Event::Cmd(FileCmd::ToggleSource)),
+        );
+        assert!(ed(&app).files.source.is_none());
+        assert!(ed(&app).files.kept_source.is_some());
+        send(
+            &mut app,
+            Event::File(files::Event::Cmd(FileCmd::ToggleSource)),
+        );
+        let s = ed(&app).files.source.as_ref().expect("given back");
+        assert_eq!(s.text(), draft);
+        assert!(s.edited);
+        assert!(ed(&app).files.kept_source.is_none());
+        // Dropped on purpose (as Geri al does) before the next draft.
+        ed_mut(&mut app).files.source = None;
+    }
+    send(
+        &mut app,
+        Event::File(files::Event::Cmd(FileCmd::ToggleSource)),
+    );
+    ed_mut(&mut app)
+        .files
+        .source
+        .as_mut()
+        .expect("the source")
+        .edited = true;
+    // Hidden again, the editor closing asks.
+    send(
+        &mut app,
+        Event::File(files::Event::Cmd(FileCmd::ToggleSource)),
+    );
+    app.svgedit_close_request();
+    assert!(matches!(ed(&app).question, Some(Question::Close)));
+}
+
+/// G30-14 and G30-08 (docs/adr/9362): SVG dosyası aç asks with Yeni çizim olarak aç first even over shapes;
+/// Çizime SVG ekle asks with Bu çizime ekle; the foot says where Kitaplığa kaydet writes.
+#[test]
+fn open_is_a_new_drawing_and_the_save_target_is_said() {
+    let (mut app, _dir) = open("ac-ekle");
+    assert_eq!(
+        super::view::target_words(ed(&app)),
+        "Hedef: Kitaplığım › Çizimlerim (yeni)"
+    );
+    {
+        let e = ed_mut(&mut app);
+        e.set_tool(ToolId::Rect);
+        e.place([10.0, 10.0], [30.0, 30.0], false);
+    }
+    let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="4" height="4"/></svg>"#;
+    files::import::open(ed_mut(&mut app), svg, "dosya", true);
+    let Some(FileDialog::Import(d)) = &ed(&app).files.dialog else {
+        panic!("the question");
+    };
+    assert!(d.new, "Aç is a new drawing");
+    ed_mut(&mut app).files.dialog = None;
+    files::import::open(ed_mut(&mut app), svg, "dosya", false);
+    let Some(FileDialog::Import(d)) = &ed(&app).files.dialog else {
+        panic!("the question");
+    };
+    assert!(!d.new, "Çizime SVG ekle adds");
+    ed_mut(&mut app).files.dialog = None;
+    ed_mut(&mut app).path_text = "Ağaçlar".into();
+    send(&mut app, Event::Name("Çam".into()));
+    ed_mut(&mut app).path_text = "Ağaçlar".into();
+    assert_eq!(
+        super::view::target_words(ed(&app)),
+        "Hedef: Kitaplığım › Ağaçlar (yeni)"
     );
 }

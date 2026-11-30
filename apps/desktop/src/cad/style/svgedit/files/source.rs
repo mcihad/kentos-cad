@@ -43,6 +43,9 @@ pub struct SourcePanel {
     spans: Vec<(String, usize, usize)>,
     pub edited: bool,
     pub note: Option<(String, bool)>,
+    /// The text's XML error after Uygula refused it (docs/adr/9362): Hataya git's place and the parser's words;
+    /// checked again as the text is edited, gone once the text reads.
+    pub error: Option<super::read::XmlError>,
     /// Its height once its top edge was dragged; until then
     /// it has two parts of the middle to the canvas's three.
     pub height: Option<f32>,
@@ -105,6 +108,7 @@ impl SourcePanel {
             spans,
             edited: false,
             note: None,
+            error: None,
             height: None,
         }
     }
@@ -140,10 +144,18 @@ impl SvgEditor {
             return;
         };
         let click = matches!(action, Action::Click(_));
+        let edit = action.is_edit();
         s.content.perform(action);
         let text = s.content.text();
         s.edited = text != s.generated;
-        if s.edited {
+        // A refused text is read again as it is mended: the error follows it and goes when the text reads
+        // (docs/adr/9362).
+        if edit && s.error.is_some() {
+            s.error = xml_error(&text);
+        }
+        if let Some(err) = &s.error {
+            s.note = Some((error_words(err), true));
+        } else if s.edited {
             s.note = Some((
                 "Düzenlendi: Uygula (Ctrl+Enter) ya da Geri al.".to_owned(),
                 false,
@@ -170,6 +182,12 @@ impl SvgEditor {
         }
     }
 
+    /// A text editor action as the panel takes it (the tests' typing).
+    #[cfg(test)]
+    pub(crate) fn source_action_for_test(&mut self, action: Action) {
+        self.source_action(action);
+    }
+
     /// Uygula: the text read back into the drawing, one undo step.
     pub(crate) fn source_apply(&mut self) {
         let Some(s) = self.files.source.as_mut() else {
@@ -185,12 +203,11 @@ impl SvgEditor {
                 },
                 selection: None,
             });
-            s.note = Some((
-                format!("Satır {}, sütun {}: {}", err.line, err.column, err.message),
-                true,
-            ));
+            s.note = Some((error_words(&err), true));
+            s.error = Some(err);
             return;
         }
+        s.error = None;
         let opts = kentos_svg_core::import::ImportOptions {
             symbol_color: kentos_svg_core::import::SymbolColor::Target(None),
             second_color: None,
@@ -242,9 +259,32 @@ impl SvgEditor {
             s.generated_at = 0;
             s.generated.clear();
             s.note = None;
+            s.error = None;
         }
         self.follow_source();
     }
+
+    /// Hataya git: the cursor at the refused text's error (docs/adr/9362).
+    pub(crate) fn source_to_error(&mut self) {
+        let Some(s) = self.files.source.as_mut() else {
+            return;
+        };
+        let Some(err) = &s.error else {
+            return;
+        };
+        s.content.move_to(text_editor::Cursor {
+            position: text_editor::Position {
+                line: err.line.saturating_sub(1),
+                column: err.column.saturating_sub(1),
+            },
+            selection: None,
+        });
+    }
+}
+
+/// An XML error as the panel says it: its place, then what to do.
+fn error_words(err: &super::read::XmlError) -> String {
+    format!("Satır {}, sütun {}: {}", err.line, err.column, err.message)
 }
 
 /// What a part of a line is.
@@ -497,37 +537,61 @@ pub fn view<'a>(ed: &'a SvgEditor, s: &'a SourcePanel) -> Element<'a, Message> {
         }
         None => space().into(),
     };
+    // The parser's own words as the note's tip; Hataya git puts the cursor at the error (docs/adr/9362).
+    let note: Element<'a, Message> = match &s.error {
+        Some(err) => kentos_ui::widget::tip(
+            note,
+            kentos_ui::widget::Tip::new("Ayrıştırıcının sözü").body(err.raw.clone()),
+            iced::widget::tooltip::Position::Top,
+        ),
+        None => note,
+    };
     let edited = s.edited;
-    let head = row![
+    // The note on a line of its own under the head: a refusal's words are read whole, the buttons stay in place.
+    let mut head = row![
         label::caption("SVG kaynağı").font(typography::ui_strong()),
-        container(note).width(Fill),
-        button(label::caption("Geri al"))
-            .padding(kentos_ui::theme::metrics::action_small())
-            .style(ui_style::button::secondary)
-            .on_press_maybe(edited.then(|| source_change(|ed| ed.source_revert()))),
-        button(
-            row![
-                icon(Icon::Check).size(13.0).tone(Tone::OnAccent),
-                label::caption("Uygula").style(ui_style::text::on_accent)
-            ]
-            .spacing(4)
-            .align_y(Center)
-        )
-        .padding(kentos_ui::theme::metrics::action_small())
-        .style(ui_style::button::primary)
-        .on_press_maybe(edited.then(|| source_change(|ed| ed.source_apply()))),
-        button(icon(crate::icons::from_web(Some("copy"))).size(14.0))
-            .padding(kentos_ui::theme::metrics::icon_small(14.0))
-            .style(ui_style::button::ghost)
-            .on_press(ev(EdEvent::File(Event::CopySource))),
-        button(icon(Icon::Close).size(14.0))
-            .padding(kentos_ui::theme::metrics::icon_small(14.0))
-            .style(ui_style::button::ghost)
-            .on_press(ev(EdEvent::File(Event::Cmd(FileCmd::ToggleSource)))),
+        space::horizontal(),
     ]
     .spacing(6)
     .align_y(Center);
-    container(column![head, body].spacing(6))
+    if s.error.is_some() {
+        head = head.push(
+            button(label::caption("Hataya git"))
+                .padding(kentos_ui::theme::metrics::action_small())
+                .style(ui_style::button::secondary)
+                .on_press(source_change(|ed| ed.source_to_error())),
+        );
+    }
+    let head = head.push(
+        row![
+            button(label::caption("Geri al"))
+                .padding(kentos_ui::theme::metrics::action_small())
+                .style(ui_style::button::secondary)
+                .on_press_maybe(edited.then(|| source_change(|ed| ed.source_revert()))),
+            button(
+                row![
+                    icon(Icon::Check).size(13.0).tone(Tone::OnAccent),
+                    label::caption("Uygula").style(ui_style::text::on_accent)
+                ]
+                .spacing(4)
+                .align_y(Center)
+            )
+            .padding(kentos_ui::theme::metrics::action_small())
+            .style(ui_style::button::primary)
+            .on_press_maybe(edited.then(|| source_change(|ed| ed.source_apply()))),
+            button(icon(crate::icons::from_web(Some("copy"))).size(14.0))
+                .padding(kentos_ui::theme::metrics::icon_small(14.0))
+                .style(ui_style::button::ghost)
+                .on_press(ev(EdEvent::File(Event::CopySource))),
+            button(icon(Icon::Close).size(14.0))
+                .padding(kentos_ui::theme::metrics::icon_small(14.0))
+                .style(ui_style::button::ghost)
+                .on_press(ev(EdEvent::File(Event::Cmd(FileCmd::ToggleSource)))),
+        ]
+        .spacing(6)
+        .align_y(Center),
+    );
+    container(column![head, note, body].spacing(6))
         .padding([6, 8])
         .width(Fill)
         .height(Length::Fill)

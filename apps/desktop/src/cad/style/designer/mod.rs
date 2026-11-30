@@ -151,6 +151,13 @@ pub enum Event {
     /// Yeni çizim… and Düzenle… for an image field: the SVG editor, whose Kaydet gives the field its drawing.
     DrawSvg(String, Option<String>),
     AssetPicked(String, Option<(String, Vec<u8>)>),
+    /// Kitaplıktan seç… for an image field: the library's cards (docs/adr/9362).
+    PickAsset(String),
+    /// The cards narrowed again (search, place).
+    PickerFilter(crate::style::asset_picker::Filter),
+    /// A card pressed: the field takes its drawing; the cards close.
+    PickerChose(String),
+    PickerClose,
     /// Ekle ▾ of an ƒ value's expression (`key`: the layer's key or `step.i.field`): a field, a
     /// variable or a function put where the text ends.
     ExprInsert {
@@ -245,6 +252,8 @@ pub struct Designer {
     under: Option<Dialog>,
     /// The preview's own pictures.
     pub thumbs: Thumbs,
+    /// Kitaplıktan seç… open for an image field: its key and how the cards are narrowed (docs/adr/9362).
+    pub picker: Option<(String, crate::style::asset_picker::Filter)>,
 }
 
 impl Designer {
@@ -269,6 +278,7 @@ impl Designer {
             asking: false,
             under,
             thumbs: Thumbs::with_limit(PICTURES),
+            picker: None,
         }
     }
 

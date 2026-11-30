@@ -91,7 +91,9 @@ impl ImportDialog {
 }
 
 /// SVG text into the import window (`openImportDialog`), or what went wrong.
-pub fn open(ed: &mut SvgEditor, text: &str, name: &str) {
+/// `new`: the confirmation's first choice (docs/adr/9362): SVG dosyası aç opens a new drawing, Çizime SVG ekle and a
+/// file dropped on a drawing with shapes add to it.
+pub fn open(ed: &mut SvgEditor, text: &str, name: &str, new: bool) {
     let opts = ImportOptions {
         symbol_color: SymbolColor::Target(None),
         second_color: None,
@@ -119,7 +121,7 @@ pub fn open(ed: &mut SvgEditor, text: &str, name: &str) {
         lost,
         symbol,
         second: None,
-        new: ed.doc.shapes.is_empty(),
+        new: new || ed.doc.shapes.is_empty(),
     }));
     ed.touch();
 }

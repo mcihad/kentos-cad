@@ -156,7 +156,10 @@ impl App {
             self.show(&crate::style::svgedit::SVG_EDITOR);
             return;
         }
-        if ed.dirty() && ed.savable() {
+        // Text in the source not applied (shown or kept, docs/adr/9362) is a change too: closing asks.
+        let source_draft =
+            ed.files.source.as_ref().is_some_and(|s| s.edited) || ed.files.kept_source.is_some();
+        if (ed.dirty() && ed.savable()) || source_draft {
             ed.question = Some(Question::Close);
             self.show(&crate::style::svgedit::SVG_EDITOR);
             return;

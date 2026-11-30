@@ -239,7 +239,7 @@ fn screens() {
             setup: |app| {
                 open(app);
                 let svg = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#1d1d1b"/><path d="M20 34l8 8 16-18" fill="none" stroke="#e30613" stroke-width="6"/><linearGradient id="g"/><rect x="4" y="4" width="10" height="10" fill="url(#g)"/></svg>"##;
-                files::import::open(ed(app), svg, "onay");
+                files::import::open(ed(app), svg, "onay", false);
             },
             click: None,
         },
@@ -302,6 +302,30 @@ fn screens() {
                 send(app, Event::Close);
             },
             click: None,
+        },
+        // docs/adr/9362: the source refused in Turkish with Hataya git; the file menu's Aç and Ekle; the foot's target.
+        Scene {
+            name: "kaynak-hata",
+            setup: |app| {
+                open(app);
+                three(app);
+                send(app, Event::File(files::Event::Cmd(FileCmd::ToggleSource)));
+                let e = ed(app);
+                if let Some(s) = e.files.source.as_mut() {
+                    s.content = iced::widget::text_editor::Content::with_text("<svg><rect></svg>");
+                    s.edited = true;
+                }
+                e.source_apply();
+            },
+            click: None,
+        },
+        Scene {
+            name: "dosya-ac-ekle",
+            setup: |app| {
+                open(app);
+                three(app);
+            },
+            click: Some("Dosya"),
         },
     ];
     let out = root().join(".run/shots");

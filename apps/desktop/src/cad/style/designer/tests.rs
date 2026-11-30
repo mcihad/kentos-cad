@@ -829,3 +829,44 @@ fn an_expression_s_problem_is_said_where_it_is() {
     assert!(said.contains("karakterde"), "{said}");
     assert!(expression_problem("yuvarla(", &fields).is_some());
 }
+
+/// G30-09 (docs/adr/9362): Çizim's Kitaplıktan seç… opens the library's drawings as cards, narrowed by name and by
+/// place (Bu proje, Kitaplığım, Sistem); a card pressed gives the layer its drawing and closes the cards.
+#[test]
+fn a_drawing_is_chosen_from_the_cards_by_place() {
+    let (mut app, _dir) = with_manager("kart");
+    sm(&mut app, ManagerEvent::NewSymbol("marker"));
+    de(&mut app, Event::Add("svg", None));
+    let at = designer(&app).selected;
+    assert_eq!(layers(&app)[at_index(at)]["type"], "svg");
+    de(&mut app, Event::PickAsset("asset".into()));
+    assert!(designer(&app).picker.is_some());
+    let system = crate::style::asset_picker::Filter {
+        query: String::new(),
+        source: Some(Source::System),
+    };
+    let items = app.asset_items(&system, false, &|_| false);
+    assert!(!items.is_empty(), "the system's drawings");
+    assert!(items.iter().all(|(_, s)| *s == Source::System));
+    let mine = crate::style::asset_picker::Filter {
+        query: String::new(),
+        source: Some(Source::User),
+    };
+    assert!(
+        app.asset_items(&mine, false, &|_| false)
+            .iter()
+            .all(|(_, s)| *s == Source::User)
+    );
+    let id = items[0].0.id().to_owned();
+    de(&mut app, Event::PickerFilter(system));
+    de(&mut app, Event::PickerChose(id.clone()));
+    assert!(designer(&app).picker.is_none(), "the cards close");
+    assert_eq!(layers(&app)[at_index(at)]["asset"], Value::from(id));
+}
+
+fn at_index(at: LayerPath) -> usize {
+    match at {
+        LayerPath::Top(i) => i,
+        other => panic!("a top layer: {other:?}"),
+    }
+}

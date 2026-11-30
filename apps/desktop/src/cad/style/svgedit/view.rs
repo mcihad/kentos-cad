@@ -298,10 +298,9 @@ fn source_sash<'a>(ed: &SvgEditor, s: &files::source::SourcePanel) -> Element<'a
     .into()
 }
 
-/// The foot: name and category, what the window said, Vazgeç, Farklı kaydet… and Kaydet.
-/// On a narrow window what it said takes its own line above, on both platforms (the web's
-/// foot squeezed it to a word or two); the line stays while nothing is said, so the canvas
-/// does not jump as messages come and go.
+/// The foot: name, category and where Kitaplığa kaydet writes, what the window said, Vazgeç, SVG dosyasına aktar…,
+/// Kitaplığa kopya… and Kitaplığa kaydet (docs/adr/9362). Below the widest windows the buttons take a line of their
+/// own, so neither they nor what was said are cut.
 fn footer<'a>(ed: &'a SvgEditor, narrow: bool) -> Element<'a, Message> {
     let field = |id: &str, hint: &str, value: &str, width: f32, on: fn(String) -> Event| {
         kentos_ui::widget::text_field(hint, value)
@@ -331,16 +330,10 @@ fn footer<'a>(ed: &'a SvgEditor, narrow: bool) -> Element<'a, Message> {
             .align_y(Center)
             .into()
         }
-        // A blank line's height.
-        None if narrow => label::body(" ").into(),
         None => space().into(),
     };
-    let (inline, above): (Element<'a, Message>, Option<Element<'a, Message>>) = if narrow {
-        (space::horizontal().into(), Some(status))
-    } else {
-        (container(status).width(Fill).into(), None)
-    };
-    let foot = row![
+    // Name, category and where Kitaplığa kaydet writes, always in sight by the name (docs/adr/9362).
+    let fields = row![
         row![
             label::body("Ad").style(style::text::muted),
             field("name", "", &ed.name, 180.0, Event::Name)
@@ -353,23 +346,48 @@ fn footer<'a>(ed: &'a SvgEditor, narrow: bool) -> Element<'a, Message> {
         ]
         .spacing(6)
         .align_y(Center),
-        inline,
+        tip(
+            container(label::caption(target_words(ed)).style(style::text::muted))
+                .padding([2, 8])
+                .style(style::container::badge),
+            Tip::new("Kitaplığa kaydet bu yere yazar".to_owned()),
+            iced::widget::tooltip::Position::Top,
+        ),
+    ]
+    .spacing(10)
+    .align_y(Center);
+    let buttons = row![
         button(label::body("Vazgeç"))
             .padding(kentos_ui::theme::metrics::action())
             .style(style::button::secondary)
             .on_press(ev(Event::Close)),
+        // A file of its own, apart from the library (docs/adr/9362).
         tip(
-            button(label::body("Farklı kaydet…"))
+            button(label::body("SVG dosyasına aktar…"))
+                .padding(kentos_ui::theme::metrics::action())
+                .style(style::button::secondary)
+                .on_press(ev(Event::File(files::Event::Cmd(files::FileCmd::Export)))),
+            Tip::new(
+                "Bilgisayara bağımsız bir SVG ya da PNG dosyası yazar; kitaplık değişmez (Ctrl+Shift+E)".to_owned()
+            ),
+            iced::widget::tooltip::Position::Top,
+        ),
+        tip(
+            button(label::body("Kitaplığa kopya…"))
                 .padding(kentos_ui::theme::metrics::action())
                 .style(style::button::secondary)
                 .on_press(ev(Event::File(files::Event::Cmd(files::FileCmd::SaveAs)))),
-            Tip::new("Yeni bir ad ve kategoriyle kitaplığa kaydeder (Ctrl+Shift+S)".to_owned()),
+            Tip::new(
+                "Yeni bir ad ve kategoriyle kitaplıkta ayrı bir çizim yapar; açık çizim yeni kayda bağlanır, eskisi \
+                 değişmez (Ctrl+Shift+S)"
+                    .to_owned()
+            ),
             iced::widget::tooltip::Position::Top,
         ),
         button(
             row![
                 icon(Icon::Check).size(14.0).tone(Tone::OnAccent),
-                label::body("Kaydet").style(style::text::on_accent)
+                label::body("Kitaplığa kaydet").style(style::text::on_accent)
             ]
             .spacing(6)
             .align_y(Center),
@@ -380,9 +398,40 @@ fn footer<'a>(ed: &'a SvgEditor, narrow: bool) -> Element<'a, Message> {
     ]
     .spacing(10)
     .align_y(Center);
-    match above {
-        Some(status) => column![status, foot].spacing(8).into(),
-        None => foot.into(),
+    // Wide: one line, what it said between; else the fields with what it said, the buttons on a line of their own.
+    if narrow {
+        column![
+            row![fields, container(status).width(Fill)]
+                .spacing(10)
+                .align_y(Center),
+            row![space::horizontal(), buttons].align_y(Center),
+        ]
+        .spacing(8)
+        .into()
+    } else {
+        row![fields, container(status).width(Fill), buttons]
+            .spacing(10)
+            .align_y(Center)
+            .into()
+    }
+}
+
+/// Where Kitaplığa kaydet writes (docs/adr/9362): the drawing's place in the library and its category, or that a new
+/// one is made in Kitaplığım (a new drawing, or a copy of a system drawing).
+pub(super) fn target_words(ed: &SvgEditor) -> String {
+    let category = ed.save_path();
+    let category = if category.is_empty() {
+        String::new()
+    } else {
+        format!(" › {}", category.join(" › "))
+    };
+    match &ed.original {
+        Some(o) if o.editable => format!(
+            "Hedef: {}{category}",
+            crate::style::asset_picker::place_word(o.source)
+        ),
+        Some(_) => format!("Hedef: Kitaplığım{category} (sistem çiziminin kopyası)"),
+        None => format!("Hedef: Kitaplığım{category} (yeni)"),
     }
 }
 
@@ -478,7 +527,7 @@ fn save_as<'a>(form: &files::SaveAs) -> Element<'a, Message> {
         crate::style::fields::hint("Kitaplığım bütün projelerde, Proje yalnızca bu projede görünür. Açık çizim artık yeni kayda bağlanır."),
     ]
     .spacing(12);
-    Dialog::new("Farklı kaydet")
+    Dialog::new("Kitaplığa kopya kaydet")
         .on_close(crate::style::svgedit::change(|ed| ed.files.dialog = None))
         .push(body)
         .footer(
@@ -691,7 +740,7 @@ impl App {
         Dialog::new(ed.title())
             .on_close(ev(Event::Close))
             .push(frame)
-            .footer(footer(ed, width < typography::from_default(1250.0)))
+            .footer(footer(ed, width < typography::from_default(1500.0)))
             .width(typography::unscaled(width))
             .max_height(typography::unscaled(height))
             .into()

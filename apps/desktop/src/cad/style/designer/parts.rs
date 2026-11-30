@@ -461,12 +461,18 @@ pub(super) fn asset_row<'a>(env: &Env<'_>, key: &'static str) -> Element<'a, Mes
         edit(at, key, None, Some(set(key, Value::from(id))))
     });
     let current_svg = env.assets.iter().any(|(id, _, svg)| id == value && *svg);
+    // The library's drawings by their pictures, narrowed to a place (docs/adr/9362).
     let mut buttons = row![small(
-        "Yeni çizim…",
-        "SVG çizim düzenleyicisinde yeni bir çizim yapar",
-        Some(ev(Event::DrawSvg(key.to_owned(), None)))
+        "Kitaplıktan seç…",
+        "Kitaplığın çizimlerini küçük resimleriyle gösterir; Bu proje, Kitaplığım ya da Sistem",
+        Some(ev(Event::PickAsset(key.to_owned())))
     )]
     .spacing(6);
+    buttons = buttons.push(small(
+        "Yeni çizim…",
+        "SVG çizim düzenleyicisinde yeni bir çizim yapar",
+        Some(ev(Event::DrawSvg(key.to_owned(), None))),
+    ));
     if current_svg {
         buttons = buttons.push(small(
             "Düzenle…",

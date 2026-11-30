@@ -140,6 +140,15 @@ fn screens() {
             setup: |app| new(app, "marker", &["svg"]),
             click: None,
         },
+        // docs/adr/9362: Çizim's Kitaplıktan seç…, the library's drawings by their pictures and places.
+        Scene {
+            name: "kitapliktan-sec",
+            setup: |app| {
+                new(app, "marker", &["svg"]);
+                de(app, Event::PickAsset("asset".into()));
+            },
+            click: None,
+        },
         Scene {
             name: "goruntu",
             setup: |app| new(app, "marker", &["raster"]),

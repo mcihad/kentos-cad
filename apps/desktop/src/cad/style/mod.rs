@@ -15,6 +15,7 @@
 //! same three sources (`style/library.ts`).
 
 #[cfg(test)]
+pub mod asset_picker;
 mod bohhbuy_screens;
 pub mod designer;
 pub mod fields;

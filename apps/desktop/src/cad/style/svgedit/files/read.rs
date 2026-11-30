@@ -17,9 +17,79 @@ const TEXTUAL: [&str; 3] = ["text", "style", "title"];
 /// A parse error with its line and column (1-based).
 #[derive(Clone, Debug, PartialEq)]
 pub struct XmlError {
+    /// What is wrong in the interface's words (docs/adr/9362): “Dikdörtgenin kapanış etiketi eksik …”.
     pub message: String,
+    /// The parser's own words, kept as the technical detail.
+    pub raw: String,
     pub line: usize,
     pub column: usize,
+}
+
+/// An SVG element's name with the genitive the sentence needs (“Dikdörtgenin”); an unknown element by its tag.
+fn element_of(tag: &str) -> String {
+    let name = tag.rsplit(':').next().unwrap_or(tag);
+    match name {
+        "rect" => "Dikdörtgenin".to_owned(),
+        "circle" => "Dairenin".to_owned(),
+        "ellipse" => "Elipsin".to_owned(),
+        "line" => "Çizginin".to_owned(),
+        "polyline" => "Çoklu çizginin".to_owned(),
+        "polygon" => "Çokgenin".to_owned(),
+        "path" => "Yolun (path)".to_owned(),
+        "g" => "Grubun".to_owned(),
+        "text" | "tspan" => "Yazının".to_owned(),
+        "svg" => "Çizimin (svg)".to_owned(),
+        "defs" => "Tanımların (defs)".to_owned(),
+        "use" => "Kullanımın (use)".to_owned(),
+        "image" => "Resmin".to_owned(),
+        "style" => "Stil bölümünün".to_owned(),
+        other => format!("<{other}> öğesinin"),
+    }
+}
+
+/// The parser's error in the interface's words (docs/adr/9362): what is missing or wrong and what to write.
+fn turkish(e: &roxmltree::Error) -> String {
+    use roxmltree::Error as E;
+    match e {
+        E::UnexpectedCloseTag(expected, actual, _) => format!(
+            "{} kapanış etiketi eksik: </{actual}> gelmeden önce </{expected}> yazın ya da öğeyi /> ile kapatın.",
+            element_of(expected)
+        ),
+        E::UnclosedRootNode | E::UnexpectedEndOfStream => {
+            "Metin bitti ama bir öğe kapanmadı: en dıştaki </svg> eksik olabilir.".to_owned()
+        }
+        E::NoRootNode => "Metinde çizim yok: <svg …> ile başlayan bir öğe yazın.".to_owned(),
+        E::DuplicatedAttribute(name, _) => {
+            format!("“{name}” özniteliği bir öğede iki kez yazılmış: birini silin.")
+        }
+        E::InvalidAttributeValue(_) => {
+            "Öznitelik değeri tırnak içinde değil ya da tırnağı kapanmamış: değeri “…” içine yazın."
+                .to_owned()
+        }
+        E::UnknownEntityReference(name, _) => {
+            format!("&{name}; bilinen bir karakter adı değil: karakterin kendisini yazın.")
+        }
+        E::MalformedEntityReference(_) => {
+            "& işaretinden sonra karakter adı ya da ; eksik: & yerine &amp; yazın.".to_owned()
+        }
+        E::UnknownNamespace(prefix, _) => {
+            format!(
+                "“{prefix}:” öneki tanımlı değil: xmlns:{prefix}=“…” ekleyin ya da öneki silin."
+            )
+        }
+        E::InvalidName(_) => {
+            "Geçersiz öğe ya da öznitelik adı: adlar harfle başlar, boşluk içermez.".to_owned()
+        }
+        E::UnexpectedDeclaration(_) => {
+            "<?xml …?> bildirimi yalnız metnin en başında olabilir.".to_owned()
+        }
+        E::InvalidComment(_) => "Açıklama (<!-- … -->) düzgün kapanmamış.".to_owned(),
+        E::NonXmlChar(c, _) => format!(
+            "Metinde XML'in almadığı bir karakter var (U+{:04X}): silin.",
+            *c as u32
+        ),
+        _ => "XML biçimi bozuk: işaretli yerdeki etiketi ve tırnakları denetleyin.".to_owned(),
+    }
 }
 
 /// The first XML error of a text, or none when it is well formed.
@@ -29,7 +99,8 @@ pub fn xml_error(text: &str) -> Option<XmlError> {
         Err(e) => {
             let pos = e.pos();
             Some(XmlError {
-                message: e.to_string(),
+                message: turkish(&e),
+                raw: e.to_string(),
                 line: pos.row as usize,
                 column: pos.col as usize,
             })
