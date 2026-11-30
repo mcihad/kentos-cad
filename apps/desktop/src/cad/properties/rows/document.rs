@@ -23,7 +23,7 @@ pub(super) fn document_section(doc: &Document, crs: bool) -> Section {
         rows.push(Row::figure("SRID", crate::crs::project_code(s)));
     }
     rows.extend([
-        Row::figure("Çizim ölçeği", format!("1:{}", s.plot_scale)),
+        Row::figure("Çizim ölçeği", crate::project::scale_label(s.plot_scale)),
         Row::figure("Nesne sayısı", doc.entity_count().to_string()),
         Row::text("Etkin katman", active),
     ]);

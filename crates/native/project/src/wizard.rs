@@ -254,8 +254,12 @@ fn layers(kind: Kind) -> &'static str {
     }
 }
 
-/// A scale as written: 1:25.000 with Turkish digit groups.
+/// A scale as written (docs/adr/9365): `1:1000`, `1:25 000` (a no-break space; no point that reads as a decimal one);
+/// a scale not whole keeps its decimals with a comma.
 pub fn scale_text(n: f64) -> String {
+    if n.is_finite() && n >= 1.0 && n.fract() == 0.0 && n < 1e15 {
+        return format!("1:{}", kentos_num::text::scale_number(n as u64));
+    }
     format!("1:{}", tr_number(n))
 }
 
@@ -832,14 +836,15 @@ mod tests {
     }
 
     #[test]
-    fn scales_are_written_in_turkish_groups() {
+    fn scales_are_written_without_a_point_between_their_digits() {
+        // docs/adr/9365: a point there reads as a decimal one; from 10 000 on a no-break space parts the thousands.
         assert_eq!(
             [1.0, 1000.0, 25_000.0, 1_000_000.0, 2.5, 0.125].map(scale_text),
             [
                 "1:1",
-                "1:1.000",
-                "1:25.000",
-                "1:1.000.000",
+                "1:1000",
+                "1:25\u{a0}000",
+                "1:1\u{a0}000\u{a0}000",
                 "1:2,5",
                 "1:0,125"
             ]

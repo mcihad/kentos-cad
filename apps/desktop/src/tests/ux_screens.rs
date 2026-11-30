@@ -302,7 +302,7 @@ fn scale_and_type() {
             save(&mut snapshot, &app, &out, &name);
             // The status bar's drawing scale, open.
             let name = format!("duzen-olcek-menu{suffix}");
-            if let Some(at) = crate::files_testing::find_text(&mut snapshot, &app, "1:1.000") {
+            if let Some(at) = crate::files_testing::find_text(&mut snapshot, &app, "1:1000") {
                 snapshot.input(&mut app, App::view, &mut update, Input::Click(at.center()));
             }
             save(&mut snapshot, &app, &out, &name);

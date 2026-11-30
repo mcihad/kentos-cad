@@ -278,7 +278,11 @@ impl Document {
                 ProjectValue::Name => Some(self.name.clone())
                     .filter(|n| !n.is_empty())
                     .ok_or(FieldBroken::NoValue),
-                ProjectValue::Scale => Ok(format!("1:{}", fixed(s.plot_scale, 0))),
+                // As every readout writes a scale (docs/adr/9365): no point between its digits.
+                ProjectValue::Scale => Ok(format!(
+                    "1:{}",
+                    kentos_num::text::scale_number(s.plot_scale.round().max(0.0) as u64)
+                )),
                 ProjectValue::Unit => Ok(unit_name(s.drawing_unit.unwrap_or_default()).to_owned()),
                 ProjectValue::Crs => Ok(match &s.custom_crs {
                     Some(c) => c.name.clone(),

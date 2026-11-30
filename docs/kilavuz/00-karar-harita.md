@@ -2,6 +2,13 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **CAD ekseni ayarlarda; Yay ve Elips açısı proje biriminde; ölçekte nokta yok (30 Kasım 2026, G30-18/19/20;
+  [ADR 9365](../adr/9365-cad-axes-in-settings-arc-angles-in-the-project-unit-and-scales-without-points.md)).**
+  - Birim ve ölçek'in açı açıklaması, önizlemesi ve bandı projenin `Format`'ından: CAD'de X,Y (X doğu), açı doğudan
+    saat yönünün tersine.
+  - Yay ve Elips yazılan açıyı proje biriminden okur, birimi söyler. Ölçekler `1:1000`, `1:25 000`
+    (`kentos_num::text::scale_number`).
+
 - **Nokta, Nokta katmanına; Mac'te ⌫ siler; Yay ve Elips'in yöntemi görünür (30 Kasım 2026, G30-15/16/17;
   [ADR 9364](../adr/9364-map-point-layer-mac-backspace-and-named-methods.md)).**
   - Standart Nokta katmanı varsa Nokta oraya yazar, satırda Katman (T); T etkin katmana geçer, oturum boyunca kalır.

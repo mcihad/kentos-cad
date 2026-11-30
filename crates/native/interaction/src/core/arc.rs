@@ -37,7 +37,7 @@ use kentos_native_application::{ExecutionContext, arc};
 use kentos_num::{PI, atan2};
 
 use crate::Vec2;
-use crate::format::{Format, degrees, fixed};
+use crate::format::Format;
 use crate::log::Level;
 use crate::points::{self, Taken, wire};
 use crate::prompt::{Prompt, upper_tr};
@@ -83,6 +83,8 @@ pub struct Arc {
     /// The ribbon's method (docs/adr/0287): the mode and the third input it
     /// gives every arc from its first point.
     method: Option<(Mode, Sub)>,
+    /// The project's units when last seen (docs/adr/9365): the angle's unit the line names.
+    format: Option<crate::format::Format>,
 }
 
 impl Default for Arc {
@@ -94,6 +96,7 @@ impl Default for Arc {
             cont_dir: None,
             cont_from: None,
             method: None,
+            format: None,
         }
     }
 }
@@ -102,9 +105,12 @@ fn at(p: Vec2) -> MeasuredPoint {
     MeasuredPoint::At { at: wire(p) }
 }
 
-/// Degrees typed into radians, as the core turned them.
-fn radians(degrees: f64) -> f64 {
-    (degrees * PI) / 180.0
+/// The angle's unit as the line names it (docs/adr/9365): the project's, degrees until seen.
+fn unit_word(format: Option<&crate::format::Format>) -> &'static str {
+    match format.map(|f| f.angle_unit) {
+        Some(kentos_commands::AngleUnit::Grad) => "g",
+        _ => "derece",
+    }
 }
 
 /// The ribbon's methods by their options (docs/adr/0287): what the arc is
@@ -243,7 +249,14 @@ impl Arc {
 
     /// What a typed number gives after the first two points: an angle in degrees, or a chord or a radius in
     /// the project's unit (docs/adr/0165 §2, 0266).
-    fn construction_typed(&self, n: f64, length: f64) -> CurveConstruction {
+    fn construction_typed(
+        &self,
+        n: f64,
+        length: f64,
+        format: &crate::format::Format,
+    ) -> CurveConstruction {
+        // An angle typed in the project's angle unit (docs/adr/9365): 100 is a quarter turn in grads.
+        let radians = |n: f64| format.angle_from_typed(n);
         let (p0, p1) = (self.d.pts[0], self.d.pts[1]);
         match self.mode {
             Mode::StartCenter | Mode::CenterStart => {
@@ -434,9 +447,9 @@ impl Arc {
             let format = cx.format();
             let sweep = or_full(norm_angle(g.a1 - g.a0));
             let line = format!(
-                "Yay eklendi: r = {}, açı {}°",
+                "Yay eklendi: r = {}, açı {}",
                 format.length(g.r),
-                fixed(degrees(sweep), 4)
+                format.angle(sweep)
             );
             cx.say(Level::Success, line);
         }
@@ -481,7 +494,10 @@ impl Arc {
         match self.sub {
             Sub::Angle => Prompt::new(
                 LABEL,
-                "yay açısını yazın ya da gösterin (derece, saat yönünün tersine)",
+                format!(
+                    "yay açısını yazın ya da gösterin ({}, saat yönünün tersine)",
+                    unit_word(self.format.as_ref())
+                ),
             )
             .option("Bitiş noktası", "N")
             .option("Kiriş", "U"),
@@ -496,10 +512,16 @@ impl Arc {
 
     fn third_start_end(&self) -> Prompt {
         match self.sub {
-            Sub::Angle => Prompt::new(LABEL, "yay açısını yazın ya da gösterin")
-                .option("Merkez", "M")
-                .option("Yön", "Y")
-                .option("Yarıçap", "R"),
+            Sub::Angle => Prompt::new(
+                LABEL,
+                format!(
+                    "yay açısını yazın ya da gösterin ({})",
+                    unit_word(self.format.as_ref())
+                ),
+            )
+            .option("Merkez", "M")
+            .option("Yön", "Y")
+            .option("Yarıçap", "R"),
             Sub::Direction => {
                 Prompt::new(LABEL, "başlangıçtaki teğet yönünü gösterin ya da açı yazın")
                     .option("Merkez", "M")
@@ -591,8 +613,14 @@ impl Tool for Arc {
         self.d.last()
     }
 
+    fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
+        self.format = Some(cx.format());
+        Flow::Stay
+    }
+
     fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         self.d.hover = Some(self.d.constrain(p, cx));
+        self.format = Some(cx.format());
     }
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
@@ -608,7 +636,9 @@ impl Tool for Arc {
         {
             // A chord or a radius is a length typed in the project's unit (docs/adr/0165 §2), or with its own
             // (docs/adr/0266); an angle is not.
-            let c = self.construction_typed(n, length);
+            let format = cx.format();
+            self.format = Some(format);
+            let c = self.construction_typed(n, length, &format);
             self.commit(&c, cx);
             return true;
         }
@@ -679,7 +709,7 @@ impl Tool for Arc {
                     at: h,
                     lines: vec![
                         format!("r {}", format.length(arc.r)),
-                        format!("Açı {}°", fixed(degrees(sweep), 2)),
+                        format!("Açı {}", format.angle(sweep)),
                     ],
                 });
             }

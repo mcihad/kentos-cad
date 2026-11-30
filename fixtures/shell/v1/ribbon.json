@@ -2049,27 +2049,27 @@
      },
      {
       "denominator": 1000,
-      "text": "1:1.000"
+      "text": "1:1000"
      },
      {
       "denominator": 2000,
-      "text": "1:2.000"
+      "text": "1:2000"
      },
      {
       "denominator": 5000,
-      "text": "1:5.000"
+      "text": "1:5000"
      },
      {
       "denominator": 10000,
-      "text": "1:10.000"
+      "text": "1:10 000"
      },
      {
       "denominator": 25000,
-      "text": "1:25.000"
+      "text": "1:25 000"
      },
      {
       "denominator": 50000,
-      "text": "1:50.000"
+      "text": "1:50 000"
      }
     ]
    },
@@ -2115,7 +2115,7 @@
      },
      {
       "denominator": 1000,
-      "text": "1:1.000"
+      "text": "1:1000"
      }
     ]
    },
@@ -2165,7 +2165,7 @@
      },
      {
       "denominator": 1000,
-      "text": "1:1.000"
+      "text": "1:1000"
      }
     ]
    },
@@ -2179,31 +2179,31 @@
      },
      {
       "denominator": 1000,
-      "text": "1:1.000"
+      "text": "1:1000"
      },
      {
       "denominator": 2000,
-      "text": "1:2.000"
+      "text": "1:2000"
      },
      {
       "denominator": 5000,
-      "text": "1:5.000"
+      "text": "1:5000"
      },
      {
       "denominator": 10000,
-      "text": "1:10.000"
+      "text": "1:10 000"
      },
      {
       "denominator": 25000,
-      "text": "1:25.000"
+      "text": "1:25 000"
      },
      {
       "denominator": 50000,
-      "text": "1:50.000"
+      "text": "1:50 000"
      },
      {
       "denominator": 100000,
-      "text": "1:100.000"
+      "text": "1:100 000"
      }
     ]
    },
@@ -2217,31 +2217,31 @@
      },
      {
       "denominator": 1000,
-      "text": "1:1.000"
+      "text": "1:1000"
      },
      {
       "denominator": 2000,
-      "text": "1:2.000"
+      "text": "1:2000"
      },
      {
       "denominator": 2500,
-      "text": "1:2.500"
+      "text": "1:2500"
      },
      {
       "denominator": 5000,
-      "text": "1:5.000"
+      "text": "1:5000"
      },
      {
       "denominator": 10000,
-      "text": "1:10.000"
+      "text": "1:10 000"
      },
      {
       "denominator": 25000,
-      "text": "1:25.000"
+      "text": "1:25 000"
      },
      {
       "denominator": 50000,
-      "text": "1:50.000"
+      "text": "1:50 000"
      }
     ]
    },
@@ -2287,7 +2287,7 @@
      },
      {
       "denominator": 1000,
-      "text": "1:1.000"
+      "text": "1:1000"
      }
     ]
    }

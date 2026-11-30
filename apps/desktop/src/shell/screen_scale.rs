@@ -229,7 +229,7 @@ mod tests {
         assert!((app.viewport.camera.screen_scale() - 1000.0).abs() < 1e-6);
         assert!(app.view_history.can_back(), "a navigation step");
         send(&mut app, Event::Type);
-        assert_eq!(app.scale_field.as_deref(), Some("1:1.000"));
+        assert_eq!(app.scale_field.as_deref(), Some("1:1000"));
         send(&mut app, Event::Edit("1:250".into()));
         send(&mut app, Event::Submit);
         assert_eq!(app.scale_field, None);
@@ -247,7 +247,7 @@ mod tests {
     #[test]
     fn a_scale_reads_one_way_on_both_sides_of_full_size() {
         assert_eq!(scale_words(68.4), "1:68");
-        assert_eq!(scale_words(2646.0), "1:2.646");
+        assert_eq!(scale_words(2646.0), "1:2646");
         assert_eq!(scale_words(1.0), "1:1");
         assert_eq!(scale_words(1.4), "1:1");
         assert_eq!(scale_words(0.99), "1:1", "just closer than full size");
@@ -258,7 +258,7 @@ mod tests {
         );
         assert_eq!(scale_words(0.2), "5:1");
         assert_eq!(scale_words(0.4), "3:1");
-        assert_eq!(scale_words(1.0 / 2646.0), "2.646:1", "the deepest zoom");
+        assert_eq!(scale_words(1.0 / 2646.0), "2646:1", "the deepest zoom");
         assert_eq!(scale_words(0.0), "—");
         assert_eq!(scale_words(f64::NAN), "—");
         // Within the camera's reach: 2 646:1 closest in.

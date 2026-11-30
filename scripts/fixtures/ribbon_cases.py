@@ -279,7 +279,7 @@ DRAW_COLORS = [
 LINE_TYPES = {'continuous': 'Sürekli', 'dashed': 'Kesikli', 'dashdot': 'Noktalı kesik', 'dotted': 'Noktalı'}
 LINE_WEIGHTS = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7]
 # The plot scales Ölçek offers (docs/adr/0205 §4): a CAD project's drawing scales, else the map scales (the new project
-# wizard's), with the current one in its place when it is none of them; each written as 1:N with N's digits grouped.
+# wizard's), with the current one in its place when it is none of them; each written as 1:N, N's thousands parted by a no-break space from 10 000 on.
 CAD_SCALES = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
 GIS_SCALES = [500, 1000, 2000, 5000, 10000, 25000, 50000]
 
@@ -292,7 +292,11 @@ def project_scales(cad, current):
 
 
 def scale_text(n):
-    return '1:' + f'{n:,}'.replace(',', '.')
+    # No point between a scale's digits (it reads as a decimal one); from 10 000 on its thousands parted by a no-break
+    # space (docs/adr/9365).
+    if n < 10000:
+        return f'1:{n}'
+    return '1:' + f'{n:,}'.replace(',', '\u00a0')
 
 
 SCALE_CASES = [(False, 1000), (True, 1), (True, 75), (False, 100000), (False, 2500), (True, 1000)]

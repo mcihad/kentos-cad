@@ -155,8 +155,8 @@ mod tests {
             r#"{"srid":5254,"lengthDecimals":3,"areaDecimals":2,"areaUnit":"m2","angleUnit":"grad","plotScale":1000,"survey":{"groundHeight":850}}"#,
         );
         let rows = rows(&tm30, Vec2::new(550_000.0, 4_540_000.0), Some(2345.4));
-        assert_eq!(value(&rows, "Çizim ölçeği").as_deref(), Some("1:1.000"));
-        assert_eq!(value(&rows, "Ekran").as_deref(), Some("1:2.345"));
+        assert_eq!(value(&rows, "Çizim ölçeği").as_deref(), Some("1:1000"));
+        assert_eq!(value(&rows, "Ekran").as_deref(), Some("1:2345"));
         let k = number(&value(&rows, "Projeksiyon ölçeği").expect("k"));
         assert!((k - 1.000_030_76).abs() <= 1e-8, "{k}");
         assert!(

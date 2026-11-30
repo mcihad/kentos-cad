@@ -15,6 +15,24 @@ pub fn thousands(n: u64) -> String {
     out
 }
 
+/// A scale's denominator as a scale is written (docs/adr/9365): no point between its digits, which would read as a
+/// decimal one in a project whose decimals are pointed; from 10 000 on its thousands parted by a no-break space:
+/// `1000`, `2858`, `25 000`, `1 000 000`. The same in every readout (the status bar, Öznitelikler, the settings, sheets).
+pub fn scale_number(n: u64) -> String {
+    let digits = n.to_string();
+    if n < 10_000 {
+        return digits;
+    }
+    let mut out = String::with_capacity(digits.len() + digits.len() / 3 * 2);
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push('\u{a0}');
+        }
+        out.push(c);
+    }
+    out
+}
+
 /// A whole number, rounded half away from zero, with its thousands parted by points and its sign: `-500000.4` →
 /// `-500.000`.
 pub fn thousands_signed(v: f64) -> String {
@@ -104,6 +122,14 @@ pub fn trim_white(text: &str) -> &str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_scale_has_no_point_between_its_digits() {
+        assert_eq!(scale_number(1000), "1000");
+        assert_eq!(scale_number(2858), "2858");
+        assert_eq!(scale_number(25_000), "25\u{a0}000");
+        assert_eq!(scale_number(1_000_000), "1\u{a0}000\u{a0}000");
+    }
 
     #[test]
     fn the_shortest_and_the_signed_with_a_comma() {

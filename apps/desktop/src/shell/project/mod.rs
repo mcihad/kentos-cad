@@ -48,7 +48,6 @@ pub(crate) use ask_type::TYPE_TITLE;
 
 use crate::app::{App, Message};
 use crate::catalog::catalog;
-use crate::crs::grouped;
 
 /// The window as the shell knows it (dialogs.rs).
 pub static PROJECT: crate::dialogs::Plain =
@@ -218,9 +217,9 @@ pub fn font_label(font: Option<kentos_commands::DrawingFont>) -> &'static str {
     font.unwrap_or(kentos_commands::DrawingFont::Barlow).label()
 }
 
-/// A plot scale as the web writes it: `1:1.000`.
+/// A plot scale as every readout writes it (docs/adr/9365): `1:1000`, `1:25 000`.
 pub fn scale_label(scale: f64) -> String {
-    format!("1:{}", grouped(scale))
+    kentos_project::wizard::scale_text(scale.round())
 }
 
 /// The project types as cards: the ones that

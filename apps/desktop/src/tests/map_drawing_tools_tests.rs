@@ -143,6 +143,20 @@ fn screens() {
         let _ = app.submit_line("500,500");
         app
     });
+    // G30-18 and G30-20 (docs/adr/9365): Birim ve ölçek in a Harita project, its words in the project's axes, its
+    // scale without a point.
+    crate::files_testing::usage_shots_in("9365", "01-birim-ve-olcek", |theme| {
+        use crate::project::settings::{Event as Settings, Section};
+        // A CAD project of the core's (Harita's sections are its own package's): the same CAD axes.
+        let mut app = app_with_drawing();
+        make_cad(&mut app);
+        crate::files_testing::themed(&mut app, theme);
+        let _ = app.update(Message::Run("file.settings"));
+        let _ = app.update(Message::Project(Box::new(crate::project::Event::Settings(
+            Settings::Section(Section::Units),
+        ))));
+        app
+    });
     crate::files_testing::usage_shots("9364", "02-yay-yontemi", || {
         let mut app = map_with_points();
         let _ = app.update(Message::SplitChosen {
@@ -153,4 +167,40 @@ fn screens() {
         });
         app
     });
+}
+
+/// G30-19 (docs/adr/9365): in a project whose angles are grads Yay reads a typed angle in grads (100 is a quarter turn)
+/// and names its unit; its result says the sweep in grads.
+#[test]
+fn the_arc_reads_its_angle_in_the_projects_unit() {
+    let mut app = map_with_points();
+    {
+        let doc = app.document.as_mut().expect("a drawing");
+        let mut settings = doc.settings().clone();
+        settings.angle_unit = kentos_commands::AngleUnit::Grad;
+        doc.model.set_settings(settings);
+    }
+    let _ = app.update(Message::RunMethod {
+        id: "tool.arc",
+        option: "BMA",
+        label: "Başlangıç, merkez, açı",
+    });
+    let _ = app.submit_line("510,500");
+    let _ = app.submit_line("500,500");
+    let line = app.session.prompt().text();
+    assert!(line.contains("(g, saat yönünün tersine)"), "{line}");
+    let _ = app.submit_line("100");
+    let model = &app.document.as_ref().expect("a drawing").model;
+    let arc = model
+        .entities()
+        .filter_map(|e| match e {
+            kentos_commands::Entity::Arc(a) => Some(a.clone()),
+            _ => None,
+        })
+        .last()
+        .expect("the arc");
+    let sweep = (arc.a1 - arc.a0).rem_euclid(std::f64::consts::TAU);
+    assert!((sweep - std::f64::consts::FRAC_PI_2).abs() < 1e-9, "a quarter turn: {sweep}");
+    let said = crate::files_testing::last_said(&app);
+    assert!(said.contains("açı 100.0000 g"), "{said}");
 }

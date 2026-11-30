@@ -23,7 +23,7 @@ use kentos_geometry_core::tools::drawing::ellipse_param_toward;
 use kentos_geometry_core::tools::point_input::midpoint;
 use kentos_geometry_core::tools::point_text::trim_white;
 use kentos_native_application::curves_construct::{curve, curve_at, ellipse_geom};
-use kentos_num::{PI, atan2};
+use kentos_num::atan2;
 
 use crate::Vec2;
 use crate::format::Format;
@@ -36,7 +36,6 @@ use crate::tool::{Context, Flow, Pointer, Preview, Stroke, Tag, Tool};
 pub const ID: &str = "ellipse";
 pub const LABEL: &str = "Elips";
 
-const DEG: f64 = PI / 180.0;
 /// Points a turn of a previewed ellipse.
 const PER_TURN: f64 = 128.0;
 
@@ -55,6 +54,8 @@ pub struct Ellipse {
     base: Option<CurveConstruction>,
     /// The arc's start: its polar angle from the major axis.
     start_t: Option<f64>,
+    /// The project's units when last seen (docs/adr/9365): angles typed and named in its unit.
+    format: Option<crate::format::Format>,
 }
 
 /// How the other half-axis was given.
@@ -69,6 +70,14 @@ enum Half {
 impl Ellipse {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// The angle's unit as the line names it: the project's, degrees until seen.
+    fn unit_word(&self) -> &'static str {
+        match self.format.map(|f| f.angle_unit) {
+            Some(kentos_commands::AngleUnit::Grad) => "g",
+            _ => "derece",
+        }
     }
 
     fn option(&mut self, key: &str) -> bool {
@@ -268,9 +277,12 @@ impl Tool for Ellipse {
             return Prompt::new(
                 LABEL,
                 if self.start_t.is_none() {
-                    "başlangıç açısını gösterin ya da yazın (büyük eksenden, derece)"
+                    format!(
+                        "başlangıç açısını gösterin ya da yazın (büyük eksenden, {})",
+                        self.unit_word()
+                    )
                 } else {
-                    "bitiş açısını gösterin ya da yazın"
+                    format!("bitiş açısını gösterin ya da yazın ({})", self.unit_word())
                 },
             );
         }
@@ -298,9 +310,15 @@ impl Tool for Ellipse {
                     "eksenin diğer ucunu belirtin"
                 },
             ),
-            _ if self.rotation_mode => {
-                Prompt::new(LABEL, "döndürme açısını yazın (0 ile 89.4 derece arası)")
-            }
+            _ if self.rotation_mode => Prompt::new(
+                LABEL,
+                match self.format.map(|f| f.angle_unit) {
+                    Some(kentos_commands::AngleUnit::Grad) => {
+                        "döndürme açısını yazın (0 ile 99.33 g arası)"
+                    }
+                    _ => "döndürme açısını yazın (0 ile 89.4 derece arası)",
+                },
+            ),
             _ => Prompt::new(LABEL, "diğer yarı ekseni gösterin ya da uzunluğunu yazın")
                 .option("Döndürme", "D"),
         }
@@ -314,8 +332,14 @@ impl Tool for Ellipse {
         self.d.last()
     }
 
+    fn activate(&mut self, cx: &mut Context<'_>) -> Flow {
+        self.format = Some(cx.format());
+        Flow::Stay
+    }
+
     fn pointer_move(&mut self, p: &Pointer, cx: &mut Context<'_>) {
         self.d.hover = Some(self.d.constrain(p, cx));
+        self.format = Some(cx.format());
     }
 
     fn pointer_down(&mut self, p: &Pointer, cx: &mut Context<'_>) {
@@ -328,14 +352,16 @@ impl Tool for Ellipse {
             return true;
         }
         let plain = points::plain_number(text);
+        // Angles typed in the project's angle unit (docs/adr/9365).
+        let typed = cx.format();
         if let (Some(n), Some(_)) = (plain, self.geom) {
-            self.angle(n * DEG, cx);
+            self.angle(typed.angle_from_typed(n), cx);
             return true;
         }
         if let (Some(n), 2) = (plain, self.d.pts.len()) {
             // Degrees into radians as the command takes them; the command refuses what makes no ellipse.
             let half = if self.rotation_mode {
-                Half::Rotation((n * PI) / 180.0)
+                Half::Rotation(typed.angle_from_typed(n))
             } else {
                 Half::Other(n)
             };
