@@ -66,7 +66,7 @@ impl Document {
                             .base()
                             .attrs
                             .get(&name)
-                            .is_some_and(|v| holds_id(v, &id))
+                            .is_some_and(|v| kentos_forms::relation_links::holds_code(v, &id))
                     })
                     .cloned()
                     .collect();
@@ -182,7 +182,9 @@ impl Document {
                         .get(&child.uid)
                         .cloned()
                         .or_else(|| child.entity.base().attrs.get(&name).cloned());
-                    let Some(value) = value.filter(|v| holds_id(v, &id)) else {
+                    let Some(value) =
+                        value.filter(|v| kentos_forms::relation_links::holds_code(v, &id))
+                    else {
                         continue;
                     };
                     if self.layers.is_locked(&r.child) {
@@ -272,7 +274,7 @@ impl Document {
                             .base()
                             .attrs
                             .get(name)
-                            .is_some_and(|v| holds_id(v, &id))
+                            .is_some_and(|v| kentos_forms::relation_links::holds_code(v, &id))
                 });
                 if has {
                     out.push((*uid, r.name.clone()));
@@ -311,10 +313,4 @@ pub struct RelationEffects {
     pub locked: Option<(String, String)>,
     /// The children that would change or go.
     pub children: usize,
-}
-
-/// Whether a reference field's value holds `id`: the id itself or one of a many-to-many field's ids
-/// (an id has no `;`).
-fn holds_id(value: &str, id: &str) -> bool {
-    value.split(';').any(|h| h.trim() == id)
 }

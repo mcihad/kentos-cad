@@ -69,6 +69,10 @@ mod commit_steps;
 mod row_checks;
 use row_checks::*;
 
+// A relation's delete rule (docs/adr/0768).
+#[path = "changes/relations_kept.rs"]
+mod relations_kept;
+
 /// Most object changes one command may carry; larger sets go in several commands.
 pub const MAX_CHANGES: usize = kentos_contracts::processing_job::PROJECT_CHANGES_MAX;
 
@@ -1288,6 +1292,8 @@ pub(crate) async fn commit_in(
         new_srid,
     )
     .await?;
+    // A deleted parent leaves no child holding it against its relation's rule (docs/adr/0768).
+    relations_kept::check_relations(tx, access, settings_after, &tree, &input.features).await?;
     // What a Veri girişi will need of each changed record's earlier copy to tell whether it had reached it
     // (docs/adr/0738 §3): kept with the event, never sent.
     let earlier = earlier_copies(tx, access, settings_after, &tree, &plan, &existing).await?;

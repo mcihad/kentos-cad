@@ -40,6 +40,7 @@ mod project_invitations;
 mod project_lifecycle;
 mod project_particulars;
 mod project_reach;
+mod project_relations_kept;
 mod project_roles;
 mod project_sheets;
 mod project_snapshot;

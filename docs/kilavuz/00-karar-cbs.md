@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **İlişkinin silme kuralı sunucuda da uygulanır (30 Kasım 2026, FORM-REL-05;
+  [ADR 0768](../adr/0768-relation-delete-rules-on-the-server.md)).**
+  - Üst kaydı silen komut, silinen kaydı tutan alt kayıt bırakamaz: `restrict` ret, `cascade`/`unlink` aynı komutta
+    takip. Bağ kuralı tek yerde (`kentos_forms::relation_links`), belge de onu kullanır.
+
 - **İş akışının adımı sunucuda yargılanır (30 Kasım 2026, FORM-WORK-03;
   [ADR 0767](../adr/0767-workflow-steps-judged-on-the-server.md)).**
   - Durum yalnız adımla değişir; Veri girişi ilk ya da taslak durumdan gönderir, kararı merkez verir; kilitli kayıtta

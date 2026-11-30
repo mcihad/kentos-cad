@@ -29,6 +29,7 @@ mod preflight;
 mod publish_check;
 pub mod reach;
 mod record;
+pub mod relation_links;
 mod relatives;
 mod requirements;
 pub mod scenario;
