@@ -283,10 +283,7 @@ impl App {
         }
         self.layer_properties_close(false);
         match action {
-            Action::Style => {
-                self.open_layer_style(Some(id));
-                Task::none()
-            }
+            Action::Style => self.open_layer_style_counted(Some(id)),
             Action::Fields => self.open_layer_fields(&id),
             Action::Forms => {
                 self.open_forms_for_layer(&id);

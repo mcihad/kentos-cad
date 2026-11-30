@@ -81,7 +81,10 @@ fn categories_from_values_are_applied_as_one_undo_step() {
     assert_eq!(w.categorized.categories[0].value, "7");
     assert_eq!(
         w.status(),
-        Some(("Değişiklikler henüz uygulanmadı.".into(), true))
+        Some((
+            "Taslak haritaya uygulanmadı: Haritaya uygula ya da Tamam.".into(),
+            true
+        ))
     );
     ls(&mut app, Event::Other(true));
     ls(&mut app, Event::Apply);
@@ -517,4 +520,39 @@ fn unclassed_screens() {
         ls(&mut app, Event::Kind(Kind::Categorized));
         app
     });
+}
+
+/// G30-07 (docs/adr/9361): the symbol window's write is Sembolü kullan and says the draft, the style window's is
+/// Haritaya uygula; until it, the window says the draft is not on the map. Haritaya bak puts the window aside to a bar
+/// with the map seen, the draft kept; Pencereye dön brings it back.
+#[test]
+fn the_draft_and_the_map_are_named_apart_and_the_map_is_seen_from_a_bar() {
+    let mut app = crate::files_testing::app_with_drawing();
+    ls(&mut app, Event::Open(Some("parsel".into())));
+    ls(&mut app, Event::Kind(Kind::Categorized));
+    ls(&mut app, Event::Expr(Field::Categories, "Parsel ".into()));
+    ls(&mut app, Event::Classify);
+    assert_eq!(
+        window(&app).status(),
+        Some((
+            "Taslak haritaya uygulanmadı: Haritaya uygula ya da Tamam.".into(),
+            true
+        ))
+    );
+    // Haritaya bak: the bar, the draft kept.
+    let peek = app
+        .layer_style_control(crate::traces::Control::Press("Haritaya bak"))
+        .expect("pressed")
+        .expect("a message");
+    let _ = app.update(peek);
+    assert!(window(&app).peek);
+    assert_eq!(window(&app).categorized.categories.len(), 1);
+    let apply = app
+        .layer_style_control(crate::traces::Control::Press("Haritaya uygula"))
+        .expect("pressed")
+        .expect("a message");
+    let _ = app.update(apply);
+    assert!(!window(&app).unapplied(), "on the map");
+    ls(&mut app, Event::Peek(false));
+    assert!(!window(&app).peek);
 }

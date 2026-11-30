@@ -67,7 +67,7 @@ pub static LAYER_STYLE: crate::dialogs::Plain =
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[command_row!("style.layerStyle", |app, _id| app
-    .open_layer_style(None))
+    .open_layer_style_counted(None))
 .enabled(|app, _id| {
     let doc = app.document.as_ref().map(|doc| &doc.model);
     doc.is_some_and(|d| {
@@ -312,6 +312,11 @@ pub enum Event {
         source_values::Then,
         Result<source_values::SourceValues, String>,
     ),
+    /// Sayıları yenile: a data layer's counts read again from its source; the classes, their names and symbols stay
+    /// (docs/adr/9361).
+    Recount,
+    /// Haritaya bak (true) or Pencereye dön (false): the window as a bar over the map, or whole again.
+    Peek(bool),
     ClassMin(usize, String),
     ClassMax(usize, String),
     ClassLabel(usize, String),
@@ -460,6 +465,10 @@ pub struct LayerStyleWindow {
     /// What the source said of a field, and whether a read is under way.
     pub(super) source: Option<source_values::SourceValues>,
     pub(super) reading: bool,
+    /// Why the last read of the source's values failed (docs/adr/9361): the counts are said not counted, not naught.
+    pub(super) unread: Option<String>,
+    /// Haritaya bak (docs/adr/9361): the window put aside to a bar so the map is seen after Haritaya uygula.
+    pub(super) peek: bool,
     /// The layer's fields' value lists (field → code → label, the second round's T23): a category made from a code is
     /// named by its label.
     pub(super) value_labels:
@@ -584,6 +593,8 @@ impl LayerStyleWindow {
             data: node.data.clone(),
             source: None,
             reading: false,
+            unread: None,
+            peek: false,
             value_labels: node
                 .fields
                 .iter()
@@ -758,7 +769,10 @@ impl LayerStyleWindow {
     /// What the footer says: that edits wait for Uygula, else the last word.
     pub fn status(&self) -> Option<(String, bool)> {
         if self.unapplied() {
-            return Some(("Değişiklikler henüz uygulanmadı.".into(), true));
+            return Some((
+                "Taslak haritaya uygulanmadı: Haritaya uygula ya da Tamam.".into(),
+                true,
+            ));
         }
         self.said.clone()
     }
@@ -926,6 +940,42 @@ impl LayerStyleWindow {
         )
     }
 
+    /// What a data layer's Nesne column says while its source has not counted the field asked (docs/adr/9361): …
+    /// while the read is under way, ? when it failed, — when nothing was asked (an expression, not a field); none when
+    /// the numbers stand (a drawing layer, or the source's counts for this field).
+    pub fn count_word(&self, field: &str) -> Option<&'static str> {
+        self.data.as_ref()?;
+        if self
+            .source
+            .as_ref()
+            .is_some_and(|s| s.field == field.trim())
+        {
+            return None;
+        }
+        Some(if self.reading {
+            "…"
+        } else if self.unread.is_some() {
+            "?"
+        } else {
+            "—"
+        })
+    }
+
+    /// The line under a data layer's classes saying how its counts stand (docs/adr/9361); none for a drawing layer.
+    pub fn count_note(&self, field: &str) -> Option<String> {
+        let word = self.count_word(field);
+        self.data.as_ref()?;
+        Some(match (word, &self.unread) {
+            (Some("…"), _) => "Nesne sayıları kaynaktan hesaplanıyor…".to_owned(),
+            (Some("?"), Some(why)) => format!("Nesne sayıları kaynaktan sayılamadı: {why}"),
+            (Some(_), _) => {
+                "Nesne sayıları yalnız tablonun bir alanı için kaynaktan sayılır; Sayıları yenile ile yeniden deneyin."
+                    .to_owned()
+            }
+            (None, _) => "Nesne sayıları kaynaktan sayıldı.".to_owned(),
+        })
+    }
+
     /// A data layer's classes counted from its source's numbers, as [`Self::source_category_tally`].
     pub fn source_class_tally(&self) -> Option<(Vec<usize>, usize)> {
         self.data.as_ref()?;
@@ -1038,6 +1088,9 @@ impl LayerStyleWindow {
     pub fn edit(&mut self, e: Event, src: &Source<'_>) {
         match e {
             Event::Compose(c) => self.compose_edit(c),
+            // Asked of the source by the app (open_layer_style_counted's read).
+            Event::Recount => {}
+            Event::Peek(on) => self.peek = on,
             // A kind the list does not offer here is not taken (docs/adr/0802).
             Event::Kind(k) => {
                 if self.kinds().contains(&k) {
@@ -1067,6 +1120,7 @@ impl LayerStyleWindow {
             }
             Event::SourceValues(then, read) => {
                 self.reading = false;
+                self.unread = read.as_ref().err().cloned();
                 match read {
                     Ok(values) => {
                         let more = values.more;
@@ -1675,6 +1729,13 @@ impl App {
     }
 
     /// Whether the style window is a data layer's: its classes' values come from its source (docs/adr/9110 §1).
+    /// Katman stili opened by any way (the menu, Katman özellikleri, the command) with a data layer's counts asked of
+    /// its source at once (docs/adr/9361): opening without the read left the Nesne column at naught.
+    pub(crate) fn open_layer_style_counted(&mut self, id: Option<String>) -> Task<Message> {
+        self.open_layer_style(id);
+        self.read_layer_style_values(source_values::Then::Show)
+    }
+
     fn layer_style_reads_source(&self) -> bool {
         self.cad
             .styles
@@ -1731,10 +1792,8 @@ impl App {
     pub(crate) fn layer_style_event(&mut self, event: Event) -> Task<Message> {
         let event = match event {
             Event::OpenBuilder(field) => return self.open_builder_for_layer_style(field),
-            Event::Open(id) => {
-                self.open_layer_style(id);
-                return self.read_layer_style_values(source_values::Then::Show);
-            }
+            Event::Open(id) => return self.open_layer_style_counted(id),
+            Event::Recount => return self.read_layer_style_values(source_values::Then::Show),
             // A data layer's classes are made from its source's values (docs/adr/9110 §1).
             Event::Classify if self.layer_style_reads_source() => {
                 return self.read_layer_style_values(source_values::Then::Classify);

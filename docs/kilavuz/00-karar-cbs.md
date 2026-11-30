@@ -2,6 +2,13 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Katman stilinde kaynak sayıları her açılışta; taslak ile harita ayrı adlarla (30 Kasım 2026, G30-06/07;
+  [ADR 9361](../adr/9361-style-counts-from-the-source-and-the-draft-named-apart-from-the-map.md)).**
+  - Pencere hangi yoldan açılırsa veri katmanının sayıları kaynaktan okunur; sayılmamış hücre `…`, `?`, `—` yazar,
+    sıfır değil; Sayıları yenile sınıflara dokunmaz.
+  - Sembol penceresinde Sembolü kullan (taslak), Katman stilinde Haritaya uygula; Haritaya bak pencereyi çubuğa
+    indirir. Kapanış sorusunda Düzenlemeye dön.
+
 - **Hizmet alanının çıktısı tek seçim (30 Kasım 2026, G30-05; [ADR 9360](../adr/9360-service-area-outputs-one-choice.md)).**
   Panelde Çıktı: Yaklaşık alan, Ulaşılan yollar, İkisi; satırda Ç sıradakine geçer. Yalnız yollarda Kenar payı sunulmaz.
 

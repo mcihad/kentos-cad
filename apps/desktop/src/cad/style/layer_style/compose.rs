@@ -277,9 +277,11 @@ impl crate::app::App {
                     .ok_or_else(|| format!("“Karışım kipi” listesinde “{words}” yok"))?;
                 Some(ev(Edit::Blend(mode)))
             }
-            Control::Press("Uygula") => Some(super::widgets::ev(Event::Apply)),
+            Control::Press("Haritaya uygula" | "Uygula") => Some(super::widgets::ev(Event::Apply)),
             Control::Press("Tamam") => Some(super::widgets::ev(Event::Done)),
             Control::Press("Vazgeç") => Some(super::widgets::ev(Event::Close)),
+            Control::Press("Haritaya bak") => Some(super::widgets::ev(Event::Peek(true))),
+            Control::Press("Pencereye dön") => Some(super::widgets::ev(Event::Peek(false))),
             Control::Fill("Saydamlık", text) => Some(ev(Edit::Transparency(text.to_owned()))),
             Control::Fill("Boy", text) => Some(ev(Edit::Size(text.to_owned()))),
             Control::Check(name, want) => {

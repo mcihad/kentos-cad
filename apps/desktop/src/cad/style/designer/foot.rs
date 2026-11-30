@@ -66,8 +66,10 @@ pub(super) fn footer(d: &Designer) -> Element<'_, Message> {
         }
         None => space().into(),
     };
+    // Into the layer style's draft, not onto the map (docs/adr/9361): named apart from the style window's Haritaya
+    // uygula.
     let save_words = if d.inline().is_some() {
-        "Uygula"
+        "Sembolü kullan"
     } else {
         "Kaydet"
     };
@@ -100,10 +102,10 @@ pub(super) fn question(d: &Designer) -> Element<'_, Message> {
     let inline = d.inline();
     let (title, state, save, without) = if inline.is_some() {
         (
-            "Uygulanmamış değişiklikler",
-            "uygulanmamış",
-            "Uygula",
-            "Uygulamadan",
+            "Kullanılmamış değişiklikler",
+            "stil taslağına alınmamış",
+            "Sembolü kullan",
+            "Kullanmadan",
         )
     } else {
         (

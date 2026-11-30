@@ -353,9 +353,10 @@ impl App {
                 if let Some(window) = &mut self.cad.styles.layer_style {
                     window.put_symbol(&at, class, Some(symbol));
                 }
+                // Into the draft only (docs/adr/9361): no word of the map or the project yet.
                 self.toast_saved(
-                    "Sembol katman stiline uygulandı",
-                    "Katman stili penceresinde Uygula ile çizime geçer.",
+                    "Sembol stil taslağına alındı",
+                    "Haritaya geçmesi için Katman stili penceresinde Haritaya uygula ya da Tamam'a basın.",
                 );
                 return true;
             }

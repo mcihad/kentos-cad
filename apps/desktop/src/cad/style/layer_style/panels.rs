@@ -160,6 +160,10 @@ impl App {
             super::compose::section(window, others)
         ]
         .spacing(16);
+        // Haritaya bak: a bar over the map instead of the window, the draft kept (docs/adr/9361).
+        if window.peek {
+            return peek_bar(&name, window.unapplied());
+        }
         let base = Dialog::new(title)
             .push(whom)
             .push(top)
@@ -268,6 +272,47 @@ fn objects_text(n: usize, window: &LayerStyleWindow) -> String {
     format!("{n} nesne: {what}")
 }
 
+/// The window put aside (Haritaya bak): a bar at the foot of the drawing area saying whose style it is and whether
+/// its draft is on the map, with Pencereye dön, Haritaya uygula and Tamam.
+fn peek_bar<'a>(name: &str, unapplied: bool) -> Element<'a, Message> {
+    let state = if unapplied {
+        "taslak haritaya uygulanmadı"
+    } else {
+        "haritada uygulanmış hâli"
+    };
+    let small = |text: &'static str, e: Event, primary: bool| {
+        button(label::body(text))
+            .padding(kentos_ui::theme::metrics::action())
+            .style(if primary {
+                style::button::primary
+            } else {
+                style::button::secondary
+            })
+            .on_press(ev(e))
+    };
+    let mut bar = row![
+        label::body(format!("Katman stili: {name} · {state}")).width(iced::Length::Shrink),
+        small("Pencereye dön", Event::Peek(false), false),
+    ]
+    .spacing(10)
+    .align_y(Center);
+    if unapplied {
+        bar = bar.push(small("Haritaya uygula", Event::Apply, false));
+    }
+    bar = bar.push(small("Tamam", Event::Done, true));
+    container(
+        container(bar)
+            .padding([10, 14])
+            .style(style::container::tile),
+    )
+    .width(Fill)
+    .height(Fill)
+    .align_x(iced::alignment::Horizontal::Center)
+    .align_y(iced::alignment::Vertical::Bottom)
+    .padding(iced::Padding::ZERO.bottom(72))
+    .into()
+}
+
 fn footer<'a>(window: &LayerStyleWindow) -> Element<'a, Message> {
     let status: Element<'a, Message> = match window.status() {
         Some((text, warn)) => row![
@@ -289,16 +334,26 @@ fn footer<'a>(window: &LayerStyleWindow) -> Element<'a, Message> {
     };
     row![
         container(status).width(Fill),
+        // Haritaya bak (docs/adr/9361): the window aside, the map seen; its bar brings it back.
+        tip(
+            button(label::body("Haritaya bak"))
+                .padding(kentos_ui::theme::metrics::action())
+                .style(style::button::ghost)
+                .on_press(ev(Event::Peek(true))),
+            Tip::new("Pencereyi bir çubuğa indirir, haritayı gösterir"),
+            Position::Top,
+        ),
         button(label::body("Vazgeç"))
             .padding(kentos_ui::theme::metrics::action())
             .style(style::button::secondary)
             .on_press(ev(Event::Close)),
+        // The window's own write is named for where it goes: the map (the symbol window's is Sembolü kullan).
         tip(
-            button(label::body("Uygula"))
+            button(label::body("Haritaya uygula"))
                 .padding(kentos_ui::theme::metrics::action())
                 .style(style::button::secondary)
                 .on_press(ev(Event::Apply)),
-            Tip::new("Haritada göster, pencere açık kalsın"),
+            Tip::new("Taslağı haritaya yazar, pencere açık kalır"),
             Position::Top,
         ),
         button(
@@ -349,7 +404,8 @@ fn question<'a>(name: &str) -> Element<'a, Message> {
     let actions = row![
         answer("Uygulamadan kapat", Event::Discard),
         space::horizontal(),
-        answer("Vazgeç", Event::Stay),
+        // Back to the window, named so: the footer's Vazgeç before it leaves, this one stays (docs/adr/9361).
+        answer("Düzenlemeye dön", Event::Stay),
         button(label::body("Uygula ve kapat").style(style::text::on_accent))
             .padding(kentos_ui::theme::metrics::action())
             .style(style::button::primary)
@@ -480,6 +536,25 @@ fn small_button<'a>(
         .into()
 }
 
+/// A count as the Nesne column shows it: the number, or the word for a data layer's count not there (docs/adr/9361).
+fn shown_count(word: Option<&'static str>, n: Option<usize>) -> String {
+    match word {
+        Some(w) => w.to_owned(),
+        None => n.unwrap_or(0).to_string(),
+    }
+}
+
+/// A data layer's counts line with Sayıları yenile.
+fn count_line<'a>(note: String) -> Element<'a, Message> {
+    row![
+        container(label::caption(note).style(style::text::muted)).width(Fill),
+        small_button(None, "Sayıları yenile", Some(ev(Event::Recount))),
+    ]
+    .spacing(8)
+    .align_y(Center)
+    .into()
+}
+
 fn categorized_panel<'a>(
     window: &LayerStyleWindow,
     env: &Env<'_>,
@@ -564,7 +639,10 @@ fn categorized_panel<'a>(
                         .width(Fill)
                 )
                 .width(Length::FillPortion(1)),
-                count(counts.get(i).copied().unwrap_or(0).to_string(), COUNT),
+                count(
+                    shown_count(window.count_word(&c.expr), counts.get(i).copied()),
+                    COUNT
+                ),
                 container(tool(
                     "trash",
                     "Kategoriyi sil",
@@ -588,13 +666,22 @@ fn categorized_panel<'a>(
             container(other_slots).width(slot_w),
             container(label::body(texts::OTHER).style(style::text::muted))
                 .width(Length::FillPortion(2)),
-            count(rest.to_string(), COUNT),
+            count(shown_count(window.count_word(&c.expr), Some(rest)), COUNT),
             space().width(fixed(DELETE)),
         ]
         .spacing(8)
         .align_y(Center),
     );
     out = out.push(table);
+    // A data layer's counts: how they stand, and Sayıları yenile (docs/adr/9361).
+    if let Some(note) = window.count_note(&c.expr) {
+        out = out.push(count_line(note));
+    }
+    let rest = if window.count_word(&c.expr).is_some() {
+        0
+    } else {
+        rest
+    };
     // Objects no category takes and Diğer değerler off: how many are not drawn, and the two ways to draw them
     // (docs/adr/9143).
     if rest > 0 && !other_on {
@@ -749,7 +836,7 @@ fn graduated_panel<'a>(
                 // The bound as the labels round it; the class keeps it whole until one is typed.
                 .unwrap_or_else(|| kentos_native_style::classify::rounded(v, 2))
         };
-        let n = counts.get(i).copied().unwrap_or(0);
+        let n = shown_count(window.count_word(&g.expr), counts.get(i).copied());
         table = table.push(
             row![
                 container(slots(env, SetAt::Class(i), &c.symbols, &c.label)).width(slot_w),
@@ -762,7 +849,7 @@ fn graduated_panel<'a>(
                 input("Etiket", &c.label)
                     .on_input(move |t| ev(Event::ClassLabel(i, t)))
                     .width(Fill),
-                count(n.to_string(), COUNT),
+                count(n.clone(), COUNT),
                 container(tool("trash", "Sınıfı sil", Some(ev(Event::RemoveClass(i)))))
                     .width(fixed(DELETE)),
             ]
@@ -771,6 +858,11 @@ fn graduated_panel<'a>(
         );
     }
     // What no class takes (no number, or outside every class): not drawn.
+    let rest = if window.count_word(&g.expr).is_some() {
+        0
+    } else {
+        rest
+    };
     if !g.classes.is_empty() && rest > 0 {
         table = table.push(row_line()).push(
             row![
@@ -787,6 +879,9 @@ fn graduated_panel<'a>(
         );
     }
     out = out.push(table);
+    if let Some(note) = window.count_note(&g.expr) {
+        out = out.push(count_line(note));
+    }
     out.push(help(if g.classes.is_empty() {
         texts::CLASSES_EMPTY_HELP
     } else {

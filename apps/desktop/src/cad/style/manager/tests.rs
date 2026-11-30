@@ -487,7 +487,10 @@ fn katman_stili_picks_from_the_library_and_keeps_its_own_symbols() {
     assert_eq!((&held["name"], &held["symbol"]), (&kept["name"], &own));
     assert_eq!(
         window.status(),
-        Some(("Değişiklikler henüz uygulanmadı.".into(), true))
+        Some((
+            "Taslak haritaya uygulanmadı: Haritaya uygula ya da Tamam.".into(),
+            true
+        ))
     );
     assert_eq!(
         last_said(&app),
