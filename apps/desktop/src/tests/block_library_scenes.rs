@@ -255,6 +255,44 @@ mod tests {
         assert!(block(&app, "klozet").is_none());
     }
 
+    /// Usage review G30-40 (docs/adr/9374): a library whose folder is gone is said in the list with Listeden çıkar beside
+    /// it, and taken away; a library kept in a folder writes its list there, a test's library (no folder) nowhere.
+    #[test]
+    fn a_missing_library_folder_is_said_and_taken_away() {
+        use iced::Size;
+        use kentos_ui::snapshot::{Input, Snapshot};
+        let dir = crate::files_testing::scratch("blok-kitapliklari");
+        let gone = dir.join("silinen-kitaplik");
+        let mut kept = blocks_library::Library::open(&dir);
+        assert!(kept.add(&gone));
+        assert!(dir.join("blok-kitapliklari.json").exists(), "kept in its folder");
+        let mut app = crate::files_testing::app_with_drawing();
+        app.cad.blocks_panel.library = kept;
+        // Kitaplık opens KentOS's own; ‹ Kitaplıklar goes back to the list.
+        let _ = app.update(Message::Run("block.library"));
+        let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(
+            crate::blocks_panel::Event::Library(blocks_library::Event::Builtin(false)),
+        )));
+        let size = Size::new(1440.0, 900.0);
+        let mut snapshot = Snapshot::new(size).expect("a renderer");
+        let mut update = |app: &mut App, m| {
+            let _ = app.update(m);
+        };
+        snapshot.settle(&mut app, App::view, &mut update);
+        let said = format!("Klasör bulunamadı: {}", gone.display());
+        assert!(!crate::files_testing::find_texts(&mut snapshot, &app, &said).is_empty(), "{said}");
+        crate::files_testing::evidence(&mut snapshot, &app, "kullanim-9374", "01-kitaplik-bulunamadi");
+        let remove = crate::files_testing::find_texts(&mut snapshot, &app, "Listeden çıkar");
+        let at = remove.first().copied().expect("Listeden çıkar beside it");
+        snapshot.input(&mut app, App::view, &mut update, Input::Click(at.center()));
+        assert!(app.cad.blocks_panel.library.roots.is_empty());
+        let reopened = blocks_library::Library::open(&dir);
+        assert!(reopened.roots.is_empty(), "taken away from the file too");
+        // A library made without a folder writes no file anywhere.
+        let mut alone = blocks_library::Library::default();
+        assert!(alone.add(&root()));
+    }
+
     /// The category of a library's block: the library's name, its folders and the drawing's name; the drawing as one
     /// block goes in its folder's.
     #[test]

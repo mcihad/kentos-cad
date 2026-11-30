@@ -797,14 +797,37 @@ impl App {
             .collect();
         let list = VirtualList::new(roots.len(), typography::scaled(ROW), move |i| {
             let root = roots[i].clone();
+            // A library whose folder is gone (a moved disk, a temporary folder, usage review G30-40): said, with
+            // Listeden çıkar beside it, not a dead entry.
+            let missing = !root.is_dir();
             let line = self.library_line(
-                icon(Icon::Folder).size(15.0).into(),
+                icon(if missing { Icon::Warning } else { Icon::Folder })
+                    .size(15.0)
+                    .into(),
                 name_of(&root),
-                Some(root.display().to_string()),
+                Some(if missing {
+                    format!("Klasör bulunamadı: {}", root.display())
+                } else {
+                    root.display().to_string()
+                }),
                 msg(Event::Go(Some(root.clone()))),
                 None,
             );
             let remove = root.clone();
+            let line: Element<'_, Message> = if missing {
+                row![
+                    line,
+                    crate::exchange::words::secondary(
+                        "Listeden çıkar",
+                        Some(msg(Event::RemoveRoot(root.clone())))
+                    )
+                ]
+                .spacing(6)
+                .align_y(Center)
+                .into()
+            } else {
+                line
+            };
             ContextMenu::new(line, move |_| {
                 Menu::new().item("Listeden çıkar", msg(Event::RemoveRoot(remove.clone())))
             })

@@ -49,7 +49,7 @@ pub enum Edit {
 }
 
 fn number_text(v: f64) -> String {
-    kentos_processing::text::js_number(v)
+    kentos_commands::table_formula::shortest(v)
 }
 
 impl Editor {

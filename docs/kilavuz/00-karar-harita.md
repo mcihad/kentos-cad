@@ -2,6 +2,9 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Klasörü olmayan blok kitaplığı söylenir ve listeden çıkarılır (1 Aralık 2026, G30-40;
+  [ADR 9374](../adr/9374-missing-block-library-folders.md)).**
+
 - **Tarama deseni tasarlayıcısı (1 Aralık 2026, G30-35 kısmen; [ADR 9373](../adr/9373-hatch-pattern-designer.md)).**
   - Yeni desen…, Düzenle…, Kopyala ve düzenle…: aileler satır satır, canlı önizleme; `cad.hatchpatterns.edit add/remove`.
   - Kalan: seçimden desen, SVG ve raster karo türleri, kişisel kitaplık.
