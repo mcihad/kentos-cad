@@ -79,6 +79,8 @@ impl ModuleProfile for Gis {
         match setting {
             AppSetting::Geographic | AppSetting::FormOnCreate | AppSetting::NewProjects => true,
             AppSetting::NewProjectType | AppSetting::NewProjectUnit => false,
+            // Where a new CBS project opens (docs/adr/0886 §4).
+            AppSetting::NewProjectStart => true,
             // The user's keys and names are the person's, every program's (docs/adr/9308).
             AppSetting::Shortcuts => true,
             // Labels are a CBS's (docs/adr/9316).

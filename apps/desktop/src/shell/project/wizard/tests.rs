@@ -634,34 +634,52 @@ fn cbs_page_screens() {
     });
 }
 
-/// A new CBS project opens where the app's settings say (a latitude, a longitude and a scale), in its own system; a
-/// province chosen in the wizard comes first, and a scale of 0 leaves it to the province or the work area.
+/// A new CBS project opens where the app's settings say (Y, X in the settings' system for new projects, and a scale);
+/// in another system the point is moved into it; a province chosen in the wizard comes first.
 #[test]
 fn a_cbs_project_opens_where_the_settings_say_unless_a_province_is_chosen() {
     let mut app = app_with_drawing();
+    // Kızılay in TUREF / TM33 (39.92° N, 32.85° E: 0.15° west of the meridian), at 1:2 000.
     let refused = app.settings.choose(&[
+        ("newProjects.srid", serde_json::json!(5255)),
         ("newProjects.startScale", serde_json::json!(2000)),
-        ("newProjects.startLat", serde_json::json!(39.92)),
-        ("newProjects.startLon", serde_json::json!(32.85)),
+        ("newProjects.startEast", serde_json::json!(487_200.0)),
+        ("newProjects.startNorth", serde_json::json!(4_419_500.0)),
     ]);
     assert!(refused.is_empty(), "{refused:?}");
+    let middle = |app: &App| {
+        let doc = app.document.as_ref().expect("a drawing");
+        let home = doc.model.home_view().expect("a home view");
+        (
+            doc.settings().srid,
+            (home.min_x + home.max_x) / 2.0,
+            (home.min_y + home.max_y) / 2.0,
+            home.max_x - home.min_x,
+        )
+    };
     open(&mut app);
     send(&mut app, Event::Type(Workspace::Gis));
     send(&mut app, Event::Next);
-    send(&mut app, Event::System(5255));
     send(&mut app, Event::Next);
-    let doc = app.document.as_ref().expect("a drawing");
-    assert_eq!(doc.settings().srid, 5255);
-    let home = doc.model.home_view().expect("a home view");
-    // A 50 cm sheet at 1:2 000 is 1 000 m wide.
-    assert!(((home.max_x - home.min_x) - 1000.0).abs() < 1e-6);
-    // Kızılay is 0.15° west of TM33's meridian at 39.92° N: about 12.8 km west of 500 000, some 4 419 km north.
-    let (east, north) = (
-        (home.min_x + home.max_x) / 2.0,
-        (home.min_y + home.max_y) / 2.0,
+    // In the settings' own system: the point as written; a 50 cm sheet at 1:2 000 is 1 000 m wide.
+    let (srid, east, north, width) = middle(&app);
+    assert_eq!(srid, 5255);
+    assert!(
+        (east - 487_200.0).abs() < 1e-6 && (north - 4_419_500.0).abs() < 1e-6,
+        "{east} {north}"
     );
-    assert!((486_000.0..488_500.0).contains(&east), "{east}");
-    assert!((4_415_000.0..4_425_000.0).contains(&north), "{north}");
+    assert!((width - 1000.0).abs() < 1e-6);
+
+    // In TM36 the same place lies 3.15° west of the meridian: about 269 km west of 500 000, some 5 km further north.
+    open(&mut app);
+    send(&mut app, Event::Type(Workspace::Gis));
+    send(&mut app, Event::Next);
+    send(&mut app, Event::System(5256));
+    send(&mut app, Event::Next);
+    let (srid, east, north, _) = middle(&app);
+    assert_eq!(srid, 5256);
+    assert!((225_000.0..238_000.0).contains(&east), "{east}");
+    assert!((4_420_000.0..4_430_000.0).contains(&north), "{north}");
 
     // A province chosen: the province's centre, as before.
     open(&mut app);
@@ -669,14 +687,7 @@ fn a_cbs_project_opens_where_the_settings_say_unless_a_province_is_chosen() {
     send(&mut app, Event::Next);
     send(&mut app, Event::Province(35));
     send(&mut app, Event::Next);
-    let home = app
-        .document
-        .as_ref()
-        .expect("a drawing")
-        .model
-        .home_view()
-        .expect("a home view");
-    let east = (home.min_x + home.max_x) / 2.0;
+    let (_, east, _, _) = middle(&app);
     assert!(
         (505_000.0..520_000.0).contains(&east),
         "İzmir's centre: {east}"

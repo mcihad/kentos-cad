@@ -289,16 +289,37 @@ pub fn start_view(crs: &System, plot_scale: f64, province: Option<&Province>) ->
     sheet_around(centre, plot_scale, crs.unit == "degree")
 }
 
-/// A new project's start at a point the app's settings name (`newProjects.startLat`, `startLon`, `startScale`): one
-/// sheet at `scale` around the latitude and longitude, in the system `srid`. None in a local system, at a scale of 0
-/// (the setting off), or where the point does not project.
-pub fn start_view_at(srid: u32, lat: f64, lon: f64, scale: f64) -> Option<Bounds> {
-    if !(scale > 0.0 && lat.is_finite() && lon.is_finite()) {
+/// A new project's start at a point the app's settings name (`newProjects.startEast`, `startNorth`, `startScale`): Y
+/// (east) and X (north) in the system `given` (the settings' system for new projects), one sheet at `scale` around
+/// the point in the project's system `srid`, the point moved between the two when they differ. None at a scale of 0
+/// (the setting off), in a local system, or where the point has no place in the project's system.
+pub fn start_view_at(srid: u32, given: u32, east: f64, north: f64, scale: f64) -> Option<Bounds> {
+    if !(scale > 0.0 && east.is_finite() && north.is_finite()) {
         return None;
     }
-    let crs = system(srid)?;
-    let at = project_lat_lon(crs, lat, lon)?;
-    Some(sheet_around(at, scale, crs.unit == "degree"))
+    let to = system(srid)?;
+    if to.is_local() {
+        return None;
+    }
+    let at = if given == srid {
+        Vec2 { x: east, y: north }
+    } else {
+        let from = system(given)?;
+        if from.is_local() {
+            return None;
+        }
+        let moved = kentos_geometry_core::crs::transform(
+            &from.transform_system()?,
+            &to.transform_system()?,
+            kentos_geometry_core::Vec2::new(east, north),
+        )?
+        .point;
+        Vec2 {
+            x: moved.x,
+            y: moved.y,
+        }
+    };
+    Some(sheet_around(at, scale, to.unit == "degree"))
 }
 
 /// One paper sheet (50 × 37.5 cm) at the plot scale around `p`: what a new,

@@ -231,3 +231,23 @@ fn screens() {
         );
     }
 }
+
+/// Yeni projeler with a new CBS project's start: the scale, then Y and X in the system above (docs/adr/0886 §4).
+#[test]
+#[ignore = "pictures for the owner, run by hand"]
+fn new_projects_screens() {
+    let out = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../.run/shots");
+    std::fs::create_dir_all(&out).expect("a folder for the pictures");
+    for (mode, suffix) in [("dark", ""), ("light", "-acik")] {
+        let saved = [
+            ("appearance.theme", Value::from(mode)),
+            ("newProjects.startScale", Value::from(2000)),
+            ("newProjects.startEast", Value::from(487_200.0)),
+            ("newProjects.startNorth", Value::from(4_419_500.0)),
+        ];
+        let (mut app, mut snapshot) = pictured(Size::new(1440.0, 900.0), &saved);
+        click(&mut app, &mut snapshot, "Yeni projeler");
+        snapshot.settle(&mut app, App::view, &mut update);
+        save(&mut snapshot, &app, &out, &format!("ayarlar-yeni-projeler{suffix}"));
+    }
+}

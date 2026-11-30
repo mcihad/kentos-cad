@@ -7,7 +7,8 @@
   - Kayıt katmanı hemen yeniden okutur, okuma bitene kadar yazılan nesne çizilir (`DataView::hold`).
   - Bilgi kartı açıkken Öznitelikler kartın kaydını gösterir; CBS'de alanlar en üstte. Düzenlenen veri katmanının
     satırı panelden yazılır (satır oturuma alınır); formun başka katmandan listesi panelde de seçilir.
-  - Yeni CBS projesinin başlangıç noktası ve ölçeği uygulama ayarıdır (`newProjects.startLat/startLon/startScale`).
+  - Yeni CBS projesinin başlangıç noktası (Y, X; Yeni projeler'in sisteminde) ve ölçeği uygulama ayarıdır
+    (`newProjects.startEast/startNorth/startScale`); başka sistemdeki projede nokta çevrilir.
   - Projenin son görünümü bu bilgisayarda saklanır (`son-gorunumler.json`), açılışta başlangıç görünümünden önce gelir.
 
 - **Formların dağıtımı sunucuda: kitle ve dört göz (30 Kasım 2026, FORM-ACL-04, FORM-DEC-12;

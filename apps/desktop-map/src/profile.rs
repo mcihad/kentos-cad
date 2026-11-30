@@ -79,7 +79,11 @@ impl ModuleProfile for Map {
     fn setting(&self, setting: AppSetting) -> bool {
         match setting {
             AppSetting::Geographic | AppSetting::FormOnCreate | AppSetting::NewProjects => true,
-            AppSetting::NewProjectType | AppSetting::NewProjectUnit => false,
+            // A map's drawing opens on its province's or work area's sheet; the start point is a CBS project's
+            // (docs/adr/0886 §4).
+            AppSetting::NewProjectType
+            | AppSetting::NewProjectUnit
+            | AppSetting::NewProjectStart => false,
             // The user's keys and names are the person's, every program's (docs/adr/9308).
             AppSetting::Shortcuts => true,
             // Labels are a CBS's (docs/adr/9316): a map's points have their names as texts.

@@ -149,6 +149,7 @@ fn surfaces_of(app: &App) -> Vec<String> {
         AppSetting::NewProjects,
         AppSetting::NewProjectType,
         AppSetting::NewProjectUnit,
+        AppSetting::NewProjectStart,
     ] {
         out.push(format!("{row:?} {}", app.shows_setting(row)));
     }
@@ -656,6 +657,7 @@ fn each_program_has_its_own_settings_sections() {
     }
     // Uygulama ayarları: Yeni projeler is not KentOS Mimari's; the type is kentos-cad's alone, and so is the unit
     // (a map's works are in metres). Kısayollar is every program's: the user's keys are the person's (docs/adr/9308).
+    // A new CBS project's start is the CBS program's and kentos-cad's (docs/adr/0886 §4).
     let rows = [
         AppSetting::Geographic,
         AppSetting::FormOnCreate,
@@ -663,9 +665,11 @@ fn each_program_has_its_own_settings_sections() {
         AppSetting::NewProjectType,
         AppSetting::NewProjectUnit,
         AppSetting::Shortcuts,
+        AppSetting::NewProjectStart,
     ];
-    let shortcuts = &rows[5..];
+    let shortcuts = &rows[5..6];
     let harita = [&rows[..3], shortcuts].concat();
+    let gis = [&rows[..3], &rows[5..]].concat();
     let yol = [
         AppSetting::Geographic,
         AppSetting::NewProjects,
@@ -675,7 +679,7 @@ fn each_program_has_its_own_settings_sections() {
         (None, &rows[..]),
         (MIMARI, shortcuts),
         (HARITA, &harita[..]),
-        (GIS, &harita[..]),
+        (GIS, &gis[..]),
         (Some(Module::Road), &yol[..]),
     ] {
         let app = started(program);

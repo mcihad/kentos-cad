@@ -67,6 +67,9 @@ pub enum AppSetting {
     NewProjectType,
     /// Yeni projeler › Çizim birimi (`newProjects.drawingUnit`): a map's works are in metres (docs/adr/0802).
     NewProjectUnit,
+    /// Yeni projeler › Yeni CBS projesinin başlangıcı (`newProjects.startScale`, `startEast`, `startNorth`; docs/adr/0886
+    /// §4): where a new CBS project opens; a CAD module's drawing opens on its province's or work area's sheet.
+    NewProjectStart,
     /// The Kısayollar section (settings_keys.rs, docs/adr/9308): the user's keys and names, the person's in every
     /// program.
     Shortcuts,

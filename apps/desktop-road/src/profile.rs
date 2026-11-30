@@ -75,9 +75,12 @@ impl ModuleProfile for Road {
             // The user's keys and names are the person's, every program's (docs/adr/9308).
             AppSetting::Geographic | AppSetting::NewProjects | AppSetting::Shortcuts => true,
             // Labels are a CBS's (docs/adr/9316): a road's points have their names as texts.
+            // A road's drawing opens on its province's or work area's sheet; the start point is a CBS project's
+            // (docs/adr/0886 §4).
             AppSetting::FormOnCreate
             | AppSetting::NewProjectType
             | AppSetting::NewProjectUnit
+            | AppSetting::NewProjectStart
             | AppSetting::PointLabels => false,
         }
     }

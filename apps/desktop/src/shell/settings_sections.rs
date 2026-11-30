@@ -102,7 +102,7 @@ impl Section {
                 "İmlecin hangi noktalara yapışacağı ve nesneleri ne kadar yakından yakalayacağı; bu oturumun çizim yardımcıları."
             }
             Self::NewProjects => {
-                "Oluşturacağınız her yeni projede başlangıçta önerilecek proje türü, çizim birimi, çizim yazı tipi ve koordinat sistemi."
+                "Oluşturacağınız her yeni projede başlangıçta önerilecek proje türü, çizim birimi, çizim yazı tipi ve koordinat sistemi; yeni CBS projesinin açıldığı nokta ve ölçek."
             }
             Self::Engine => {
                 "Çizim alanını ekran kartında çizerken kenar yumuşatma, çözünürlük, sembol boyutu ve çizgi kalınlığı. Bu cihaza özgüdür; menüler, paneller ve pencereler her zaman tam kalitede çizilir."
@@ -178,6 +178,9 @@ impl Section {
                 "newProjects.drawingUnit",
                 "newProjects.drawingFont",
                 "newProjects.srid",
+                "newProjects.startScale",
+                "newProjects.startEast",
+                "newProjects.startNorth",
             ],
             Self::Engine => &[
                 "graphics.msaa",
@@ -256,6 +259,19 @@ impl<'a> Fields<'a> {
         .width(120)
     }
 
+    /// A coordinate in metres to a millimetre, written with a point: wide enough for a northing.
+    fn coordinate(&self, key: &'static str) -> NumberInput<'a, Message> {
+        NumberInput::new(self.value(key).as_f64().unwrap_or(0.0), move |v| {
+            Message::Settings(Edit::Value(key, Value::from(v)))
+        })
+        .units(METRES)
+        .range(range(key))
+        .step(1.0)
+        .decimals(3)
+        .point()
+        .width(170)
+    }
+
     /// A screen scale's denominator, 0 no limit (the snap's scale range).
     fn scale(&self, key: &'static str) -> NumberInput<'a, Message> {
         NumberInput::new(self.value(key).as_f64().unwrap_or(0.0), move |v| {
@@ -303,6 +319,12 @@ impl App {
                 "Tema, vurgu rengi, yazı tipi, yazı boyutu, çizim zemini, artı imleç, fare yardımcıları, şeridin bağlamsal sekmeleri, sağ tık, komut satırının klasik CAD komut adları ve işlemlerin Python kodu."
             }
             // A map's programs: their works are in metres (docs/adr/0802).
+            Section::NewProjects
+                if !self.shows_setting(AppSetting::NewProjectUnit)
+                    && self.shows_setting(AppSetting::NewProjectStart) =>
+            {
+                "Oluşturacağınız her yeni projede başlangıçta önerilecek çizim yazı tipi ve koordinat sistemi; yeni CBS projesinin açıldığı nokta ve ölçek."
+            }
             Section::NewProjects if !self.shows_setting(AppSetting::NewProjectUnit) => {
                 "Oluşturacağınız her yeni projede başlangıçta önerilecek çizim yazı tipi ve koordinat sistemi."
             }
@@ -576,6 +598,26 @@ impl App {
                 ),
             )
             .help(Fields::help("newProjects.srid"));
+        // Where a new CBS project opens (docs/adr/0886 §4): the scale, then Y and X in the system above.
+        if self.shows_setting(AppSetting::NewProjectStart) {
+            form = form
+                .section("Yeni CBS projesinin başlangıcı")
+                .field(
+                    Fields::title("newProjects.startScale"),
+                    f.scale("newProjects.startScale"),
+                )
+                .help(Fields::help("newProjects.startScale"))
+                .field(
+                    Fields::title("newProjects.startEast"),
+                    f.coordinate("newProjects.startEast"),
+                )
+                .help(Fields::help("newProjects.startEast"))
+                .field(
+                    Fields::title("newProjects.startNorth"),
+                    f.coordinate("newProjects.startNorth"),
+                )
+                .help(Fields::help("newProjects.startNorth"));
+        }
         // The open project keeps its own system: said, with the way to it.
         if let Some(doc) = &self.document {
             let name = crate::crs::project_title(doc.settings());

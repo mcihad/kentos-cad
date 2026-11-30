@@ -88,9 +88,9 @@ pub struct State {
     status: Option<String>,
     /// The drawing Oluştur built, while the drawing on screen is left.
     pending: Option<Box<Document>>,
-    /// Where a new CBS project opens by the app's settings (`newProjects.startLat`, `startLon`, `startScale`): latitude,
-    /// longitude and scale; none while the scale is 0.
-    start: Option<(f64, f64, f64)>,
+    /// Where a new CBS project opens by the app's settings (`newProjects.startEast`, `startNorth`, `startScale`): Y, X,
+    /// the system they are written in (`newProjects.srid`) and the scale; none while the scale is 0.
+    start: Option<(f64, f64, u32, f64)>,
 }
 
 impl fmt::Debug for State {
@@ -165,8 +165,9 @@ impl State {
         let scale = s.number("newProjects.startScale");
         let start = (scale > 0.0).then(|| {
             (
-                s.number("newProjects.startLat"),
-                s.number("newProjects.startLon"),
+                s.number("newProjects.startEast"),
+                s.number("newProjects.startNorth"),
+                s.number("newProjects.srid") as u32,
                 scale,
             )
         });
@@ -242,9 +243,9 @@ impl State {
         let mut v1 = content::new_project(&options)?;
         if options.workspace == Workspace::Gis
             && options.province.is_none()
-            && let Some((lat, lon, scale)) = self.start
+            && let Some((east, north, given, scale)) = self.start
             && let Some(view) =
-                kentos_project::new_project::start_view_at(options.srid, lat, lon, scale)
+                kentos_project::new_project::start_view_at(options.srid, given, east, north, scale)
         {
             v1.home_view = Some(view);
         }

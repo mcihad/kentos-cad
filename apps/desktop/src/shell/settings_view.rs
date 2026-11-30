@@ -42,7 +42,7 @@ pub(crate) static ROWS: &[CommandRow] =
     &[command_row!("tools.options", |app, _id| app.open_settings())];
 
 /// The settings the window shows, in its order.
-pub const KEYS: [&str; 65] = [
+pub const KEYS: [&str; 68] = [
     "drafting.ortho",
     "drafting.polar",
     "drafting.polarIncrement",
@@ -106,6 +106,9 @@ pub const KEYS: [&str; 65] = [
     "newProjects.workspace",
     "newProjects.drawingUnit",
     "newProjects.drawingFont",
+    "newProjects.startScale",
+    "newProjects.startEast",
+    "newProjects.startNorth",
     // The user's keys and names (settings_keys.rs, docs/adr/9308).
     kentos_commands::SHORTCUTS_SETTING,
     kentos_commands::ALIASES_SETTING,

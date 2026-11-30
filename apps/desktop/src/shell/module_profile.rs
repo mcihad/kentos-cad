@@ -157,6 +157,7 @@ impl ModuleProfile for NoProject {
             | AppSetting::NewProjects
             | AppSetting::NewProjectType
             | AppSetting::NewProjectUnit
+            | AppSetting::NewProjectStart
             // The user's keys and names are the person's (docs/adr/9308).
             | AppSetting::Shortcuts
             | AppSetting::PointLabels => true,

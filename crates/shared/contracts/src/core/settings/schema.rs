@@ -593,7 +593,8 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Çizim yazı tipi",
                 "Yeni projelerin çizim yazı tipi; proje kendi yazı tipini saklar.",
             ),
-        // A new CBS project's first view: a point and a scale; 0 leaves it to the province or the zone's work area.
+        // A new CBS project's first view: a point (Y, X in the system above) and a scale; 0 leaves it to the province or
+        // the zone's work area.
         integer("newProjects.startScale", 0)
             .range(0.0, 100_000_000.0)
             .hosts(&[Desktop])
@@ -601,21 +602,21 @@ fn settings() -> Vec<SettingDescriptor> {
                 "CBS başlangıç ölçeği (1:N)",
                 "Yeni CBS projesi bu ölçekte, aşağıdaki noktanın çevresinde açılır. 0: sihirbazda seçilen ilin ya da koordinat sisteminin çalışma alanının ortasında, çizim ölçeğinde. Sihirbazda il seçilirse il önce gelir.",
             ),
-        number("newProjects.startLat", 0)
-            .range(-90.0, 90.0)
-            .unit("deg")
+        number("newProjects.startEast", 0)
+            .range(-100_000_000.0, 100_000_000.0)
+            .unit("m")
             .hosts(&[Desktop])
             .text(
-                "CBS başlangıç enlemi",
-                "Yeni CBS projesinin açıldığı noktanın enlemi (ondalık derece, örneğin 39,92). Proje hangi koordinat sistemindeyse nokta ona çevrilir.",
+                "CBS başlangıç noktası Y",
+                "Yeni CBS projesinin açıldığı noktanın Y'si (sağa), yukarıdaki koordinat sisteminde. Proje başka bir sistemde açılırsa nokta o sisteme çevrilir.",
             ),
-        number("newProjects.startLon", 0)
-            .range(-180.0, 180.0)
-            .unit("deg")
+        number("newProjects.startNorth", 0)
+            .range(-100_000_000.0, 100_000_000.0)
+            .unit("m")
             .hosts(&[Desktop])
             .text(
-                "CBS başlangıç boylamı",
-                "Yeni CBS projesinin açıldığı noktanın boylamı (ondalık derece, örneğin 32,85).",
+                "CBS başlangıç noktası X",
+                "Yeni CBS projesinin açıldığı noktanın X'i (yukarı), yukarıdaki koordinat sisteminde.",
             ),
         // ── Graphics ────────────────────────────────────────────────────
         integer("graphics.msaa", 4)

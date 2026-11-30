@@ -64,12 +64,17 @@ Kodda bulunanlar:
 
 ### 4. Yeni CBS projesinin başlangıcı uygulama ayarıdır
 
-- Ayarlar, Yeni projeler grubunda:
+- Ayarlar, Yeni projeler sayfasının "Yeni CBS projesinin başlangıcı" bölümünde:
   - `newProjects.startScale`: ölçek 1:N; 0 ayarı kapatır;
-  - `newProjects.startLat`, `newProjects.startLon`: ondalık derece.
-- Nokta projenin koordinat sistemine çevrilir, o ölçekte bir pafta görünür (`new_project::start_view_at`).
+  - `newProjects.startEast`, `newProjects.startNorth`: Y (sağa) ve X (yukarı), metre. Nokta, sayfanın kendi
+    koordinat sisteminde (`newProjects.srid`) yazılır (sahibin kararı, 30 Kasım 2026: Y, X; ilk sürüm enlem ve
+    boylamdı).
+- Proje o sistemde açılırsa nokta olduğu gibi kullanılır. Başka bir sistemde açılırsa nokta geometri çekirdeğinin
+  dönüşümüyle o sisteme çevrilir (`kentos_geometry_core::crs::transform`). O ölçekte bir pafta görünür
+  (`new_project::start_view_at`).
 - Sihirbazda il seçilirse il önce gelir (projeye özel açık seçim).
-- Enlem/boylam seçildi: nokta, yeni projenin sihirbazda seçilecek sisteminden bağımsız yazılabilir.
+- Sayfa yüzeyi `AppSetting::NewProjectStart`: CBS programı ve hepsi bir arada program gösterir; Mimari, Harita ve Yol
+  göstermez (matris sınaması).
 
 ### 5. Proje kaldığı yerde açılır
 
@@ -113,9 +118,12 @@ Kodda bulunanlar:
   - binanın Mahalle alanı 40 mahallenin adlarıyla seçilir, formun 12'lik sayfasının ötesi de;
   - kod yazılır.
 - `wizard::tests::a_cbs_project_opens_where_the_settings_say_unless_a_province_is_chosen`:
-  - Kızılay 1:2 000, TUREF/TM33: doğu 486 000–488 500, kuzey 4 415–4 425 km;
-  - genişlik 1 000 m;
+  - Kızılay TUREF/TM33'te (487 200; 4 419 500) 1:2 000; TM33 projesinde nokta olduğu gibi, genişlik 1 000 m;
+  - TM36 projesinde çevrilmiş: doğu 225 000–238 000 (meridyenin 3,15° batısı, yaklaşık 269 km), kuzey
+    4 420–4 430 km (bağımsız yaklaşık hesap);
   - il seçilince il.
+- `module_surface_tests`: başlangıç ayarının sayfası CBS'de ve hepsi bir arada programda, öbür modüllerde yok.
+- Resim: `ayarlar-yeni-projeler` (iki tema).
 - `viewport::tests::a_drawing_opened_again_comes_back_on_the_view_it_was_left_on`; `last_views` birim sınaması (en
   çok 50, en yeni önde, görünüm olmayan saklanmaz).
 - Masaüstü takımları: Öznitelikler, Bilgi kartı, formlar, ayarlar, katalog, modül, şerit, geçmiş metni, sihirbaz,
