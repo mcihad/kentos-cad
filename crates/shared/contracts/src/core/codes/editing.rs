@@ -118,7 +118,7 @@ codes! {
     /// No closed region around the point (Alan oluştur, Tarama).
     NOT_ENCLOSED = "not_enclosed", Failed, false, "Nokta kapalı bir bölgenin içinde değil.";
     /// An object of Çoklu tara that is not closed: left out, or the refusal when none is.
-    NOT_CLOSED = "not_closed", FailedOrWarning, false, "Nesne kapalı değil: alan, daire, tam elips ya da kapalı eğri taranır; bazılarında uyarı, hiçbirinde ret.";
+    NOT_CLOSED = "not_closed", FailedOrWarning, false, "Nesne kapalı değil: alan, kapalı çoklu çizgi, daire, tam elips ya da kapalı eğri taranır; bazılarında uyarı, hiçbirinde ret.";
     /// A pattern too dense for the region (Tarama).
     PATTERN_TOO_DENSE = "pattern_too_dense", Failed, false, "Desen bu bölge için çok sık; ölçeği büyütün ya da başka bir desen seçin.";
     /// A pattern's name the library does not have (Tarama).

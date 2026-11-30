@@ -210,6 +210,20 @@ fn islands_off_fill_the_whole_parcel() {
     assert_eq!(b.last_text(), Some("ANSI31 tarama eklendi: 320.00 m²"));
 }
 
+/// Usage review G30-34 (docs/adr/9371): the polyline back at its start is a closed object, as its area is; Kapalı nesne
+/// fills it whole, the line work around it not counted.
+#[test]
+fn a_click_in_a_polyline_back_at_its_start_fills_it() {
+    let mut b = bench();
+    let count = b.doc.entities().count();
+    b.click(8.0, 2.0);
+    assert_eq!(b.doc.entities().count(), count + 1);
+    let (bx, holes, _, area) = newest(&b);
+    assert_eq!((bx, holes), ([6.0, 0.0, 10.0, 4.0], 0));
+    assert!(near(area, 16.0), "{area}");
+    assert_eq!(b.last_text(), Some("ANSI31 tarama eklendi: 16.00 m²"));
+}
+
 #[test]
 fn no_closed_object_around_the_click_is_said() {
     let mut b = bench();
@@ -221,7 +235,7 @@ fn no_closed_object_around_the_click_is_said() {
     assert_eq!(
         b.last_text(),
         Some(
-            "Tıklanan noktayı çevreleyen kapalı bir alan, daire ya da kapalı eğri yok. Çizgilerle çevrili yerler için “Sınır: çizgiler” seçin."
+            "Tıklanan noktayı çevreleyen kapalı bir alan, kapalı çoklu çizgi, daire ya da kapalı eğri yok. Çizgilerle çevrili yerler için “Sınır: çizgiler” seçin."
         )
     );
 }

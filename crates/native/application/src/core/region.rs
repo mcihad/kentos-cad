@@ -841,7 +841,7 @@ pub(crate) fn regions(
                         if lines {
                             "Nokta çizgilerle kapalı bir bölgenin içinde değil. Bölgeyi saran çizgiler birleşmeli ya da kesişmeli.".into()
                         } else {
-                            "Noktayı çevreleyen kapalı bir alan, daire ya da kapalı eğri yok. Çizgilerle çevrili yerler için way: lines verin.".into()
+                            "Noktayı çevreleyen kapalı bir alan, kapalı çoklu çizgi, daire ya da kapalı eğri yok. Çizgilerle çevrili yerler için way: lines verin.".into()
                         },
                         &path,
                     ));
@@ -906,7 +906,7 @@ pub(crate) fn regions(
                 return Err(if warnings.len() == uids.len() {
                     refuse(
                         codes::NOT_CLOSED,
-                        "Nesnelerin hiçbiri kapalı değil: alan, daire, tam elips ya da kapalı eğri taranır.".into(),
+                        "Nesnelerin hiçbiri kapalı değil: alan, kapalı çoklu çizgi, daire, tam elips ya da kapalı eğri taranır.".into(),
                         "region.uids",
                     )
                 } else {

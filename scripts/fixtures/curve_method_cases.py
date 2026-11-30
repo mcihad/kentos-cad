@@ -947,15 +947,16 @@ def tool_cases():
     out.append(tool_case("Yay: başlangıç, M, merkez, bitiş", "arc", [C(10, 0), T("M"), C(0, 0), C(0, 5)],
                          r_arc((0, 0), 10, 0, PI / 2)))
     out.append(tool_case("Yay: BMS yöntemi", "arc", [T("BMS"), C(10, 0), C(0, 0), C(-5, 0)], r_arc((0, 0), 10, 0, PI)))
-    out.append(tool_case("Yay: BMA yöntemi, yazılan 90", "arc", [T("BMA"), C(10, 0), C(0, 0), T("90")],
+    # Typed angles are in the drawing's unit (ADR 9365): the drawing is in grads, a right angle 100.
+    out.append(tool_case("Yay: BMA yöntemi, yazılan 100 g", "arc", [T("BMA"), C(10, 0), C(0, 0), T("100")],
                          r_arc((0, 0), 10, 0, deg(90))))
     out.append(tool_case("Yay: BMU yöntemi, yazılan kiriş 10", "arc", [T("BMU"), C(10, 0), C(0, 0), T("10")],
                          r_arc((0, 0), 10, 0, 2 * asin(D("0.5")))))
     out.append(tool_case("Yay: BMU, çaptan uzun kiriş uyarır", "arc", [T("BMU"), C(10, 0), C(0, 0), T("25")],
                          {"warn": "Kiriş dairenin çapından uzun; en çok çap kadar bir kiriş verin."}))
-    out.append(tool_case("Yay: BSA yöntemi, yazılan 90", "arc", [T("BSA"), C(10, 0), C(0, 10), T("90")],
+    out.append(tool_case("Yay: BSA yöntemi, yazılan 100 g", "arc", [T("BSA"), C(10, 0), C(0, 10), T("100")],
                          r_arc_sweep((10, 0), (0, 10), deg(90))))
-    out.append(tool_case("Yay: BSY yöntemi, yazılan yön 90", "arc", [T("BSY"), C(10, 0), C(-10, 0), T("90")],
+    out.append(tool_case("Yay: BSY yöntemi, yazılan yön 100 g", "arc", [T("BSY"), C(10, 0), C(-10, 0), T("100")],
                          r_arc_sweep((10, 0), (-10, 0), direction_sweep((10, 0), (-10, 0), deg(90)))))
     out.append(tool_case("Yay: BSY yöntemi, tıklanan yön", "arc", [T("BSY"), C(10, 0), C(-10, 0), C(10, 5)],
                          r_arc_sweep((10, 0), (-10, 0), direction_sweep((10, 0), (-10, 0), PI / 2))))
@@ -967,7 +968,7 @@ def tool_cases():
                                   "yarıçap verin."}))
     out.append(tool_case("Yay: başlangıç, B, bitiş, M, tıklanan merkez", "arc",
                          [C(10, 0), T("B"), C(0, 10), T("M"), C(0, 0)], r_arc((0, 0), 10, 0, PI / 2)))
-    out.append(tool_case("Yay: MBA yöntemi, yazılan eksi 90", "arc", [T("MBA"), C(0, 0), C(10, 0), T("-90")],
+    out.append(tool_case("Yay: MBA yöntemi, yazılan eksi 100 g", "arc", [T("MBA"), C(0, 0), C(10, 0), T("-100")],
                          r_arc((0, 0), 10, -deg(90), 0)))
     out.append(tool_case("Yay: MBU yöntemi, yazılan eksi kiriş", "arc", [T("MBU"), C(0, 0), C(10, 0), T("-10")],
                          r_arc((0, 0), 10, 0, TAU - 2 * asin(D("0.5")))))
@@ -988,13 +989,13 @@ def tool_cases():
     out.append(tool_case("Elips: eksen uçları ve gösterilen yarı eksen", "ellipse", [C(0, 0), C(20, 0), C(10, 4)],
                          r_ellipse(c, m, k)))
     c, m, k = ellipse((0, 0), (0, 10), 10 * cos(deg(60)))
-    out.append(tool_case("Elips: Merkez, eksenin ucu, Döndürme 60", "ellipse",
-                         [T("M"), C(0, 0), C(0, 10), T("D"), T("60")], r_ellipse(c, m, k)))
-    out.append(tool_case("Elips: Döndürme 95 uyarır", "ellipse", [C(0, 0), C(20, 0), T("D"), T("95")],
+    out.append(tool_case("Elips: Merkez, eksenin ucu, Döndürme 66.66666667 g (60°)", "ellipse",
+                         [T("M"), C(0, 0), C(0, 10), T("D"), T("66.66666667")], r_ellipse(c, m, k)))
+    out.append(tool_case("Elips: Döndürme 100 g (90°) uyarır", "ellipse", [C(0, 0), C(20, 0), T("D"), T("100")],
                          {"warn": "Döndürme açısı 0 ile 89,4° (1,5603 radyan) arasında olmalı."}))
     c, m, k = ellipse((10, 0), (10, 0), 4)
-    out.append(tool_case("Elips: Yay, yazılan açılar 0 ve 90", "ellipse",
-                         [T("Y"), C(0, 0), C(20, 0), T("4"), T("0"), T("90")],
+    out.append(tool_case("Elips: Yay, yazılan açılar 0 ve 100 g", "ellipse",
+                         [T("Y"), C(0, 0), C(20, 0), T("4"), T("0"), T("100")],
                          r_ellipse(c, m, k, param(k, 0), param(k, deg(90)))))
     out.append(tool_case("Elips: Yay, gösterilen açılar", "ellipse",
                          [T("Y"), C(0, 0), C(20, 0), T("4"), C(20, 10), C(0, 10)],

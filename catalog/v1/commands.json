@@ -119197,7 +119197,7 @@
       "code": "not_closed",
       "kind": "failedOrWarning",
       "retryable": false,
-      "meaning": "Nesne kapalı değil: alan, daire, tam elips ya da kapalı eğri taranır; bazılarında uyarı, hiçbirinde ret."
+      "meaning": "Nesne kapalı değil: alan, kapalı çoklu çizgi, daire, tam elips ya da kapalı eğri taranır; bazılarında uyarı, hiçbirinde ret."
     },
     {
       "code": "pattern_too_dense",

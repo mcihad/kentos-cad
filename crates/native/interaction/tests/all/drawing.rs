@@ -84,7 +84,7 @@ fn an_elliptic_arc_asks_for_its_angles_and_zero_axes_warn() {
     assert!(b.type_text("2.5"));
     assert_eq!(
         b.session.prompt().text(),
-        "Elips: başlangıç açısını gösterin ya da yazın (büyük eksenden, derece)"
+        "Elips: başlangıç açısını gösterin ya da yazın (büyük eksenden, g)"
     );
     assert!(b.type_text("30"));
     assert!(b.type_text("30"));
@@ -94,7 +94,7 @@ fn an_elliptic_arc_asks_for_its_angles_and_zero_axes_warn() {
             "Eliptik yayın bitiş açısı başlangıcıyla aynı yerde olamaz; başka bir bitiş açısı verin."
         )
     );
-    assert!(b.type_text("180"));
+    assert!(b.type_text("200"));
     assert_eq!(
         b.last_text(),
         Some("Eliptik yay eklendi: 5.000 × 2.500 m (yarı eksenler)")

@@ -42,7 +42,8 @@ fn arc_start_centre_angle_stays_for_the_next_arcs() {
     b.click(10.0, 0.0);
     assert_eq!(b.session.prompt().text(), "Yay: yayın merkezini belirtin");
     b.click(0.0, 0.0);
-    assert!(b.type_text("90"));
+    // In the drawing's unit (docs/adr/9365): the bench's drawing is in grads.
+    assert!(b.type_text("100"));
     let (c, r, a0, a1) = arc(&b);
     assert_eq!(c, [0.0, 0.0]);
     assert!(
@@ -52,7 +53,7 @@ fn arc_start_centre_angle_stays_for_the_next_arcs() {
     // The next arc goes the same way.
     b.click(5.0, 0.0);
     b.click(0.0, 0.0);
-    assert!(b.type_text("180"));
+    assert!(b.type_text("200"));
     let (_, r, a0, a1) = arc(&b);
     assert!(near(r, 5.0) && near(a0, 0.0) && near(a1, PI), "{a0} {a1}");
 }
@@ -62,7 +63,11 @@ fn arc_start_centre_angle_stays_for_the_next_arcs() {
 fn arc_centre_start_chord() {
     let mut b = Bench::new("arc");
     assert!(b.type_text("MBU"));
-    assert_eq!(b.session.prompt().text(), "Yay: yayın merkezini belirtin");
+    // The method chosen says itself in the first prompt (docs/adr/9364).
+    assert_eq!(
+        b.session.prompt().text(),
+        "Yay: Merkez, başlangıç, uzunluk: yayın merkezini belirtin"
+    );
     b.click(0.0, 0.0);
     b.click(10.0, 0.0);
     assert!(b.type_text("10"));
@@ -97,7 +102,7 @@ fn arc_start_end_angle_and_start_centre_end() {
     assert!(b.type_text("BSA"));
     b.click(10.0, 0.0);
     b.click(0.0, 10.0);
-    assert!(b.type_text("90"));
+    assert!(b.type_text("100"));
     let (c, r, _, _) = arc(&b);
     assert!(
         near(c[0], 0.0) && near(c[1], 0.0) && near(r, 10.0),

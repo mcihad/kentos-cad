@@ -314,7 +314,7 @@ impl Store {
         out
     }
 
-    /// The smallest visible closed shape (polygon, circle, full ellipse, closed
+    /// The smallest visible closed shape (polygon, closed polyline, circle, full ellipse, closed
     /// spline) containing `p`, with its ring: the boundary a hatch fills.
     pub fn enclosing(&self, p: Vec2) -> Option<(f64, Vec<Vec2>)> {
         let mut best: Option<(f64, Vec<Vec2>, f64)> = None;
@@ -333,6 +333,11 @@ impl Store {
                 Shape::Polygon { pts, bulges, .. } => {
                     inside_polygon(e, p).then(|| polygon_ring(pts, bulges.as_deref()))
                 }
+                // A closed polyline, or an open one back at its start, as its area is (usage review G30-34,
+                // docs/adr/9371): its ring with its arcs, its last bulge the closing edge's.
+                Shape::Polyline { .. } => crate::ops::areas::areas_of_entity(e)
+                    .first()
+                    .map(|a| polygon_ring(&a.outer.pts, a.outer.bulges.as_deref())),
                 Shape::Circle { .. } => Some(entity_outline(e, 96.0)),
                 Shape::Ellipse {
                     c,

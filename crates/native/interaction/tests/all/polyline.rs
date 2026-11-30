@@ -33,13 +33,13 @@ fn prompts_are_the_web_s_text_and_options() {
     b.click(0.0, 0.0);
     assert_eq!(
         b.session.prompt().text(),
-        "Çoklu çizgi: sonraki noktayı belirtin [Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m / Geri (G)]"
+        "Çoklu çizgi: sonraki noktayı belirtin [Geri (G) / Yay (Y) / Uzunluk (U) / İzle (İ) / Akış (A) / Genişlik (E): 0.000 m]"
     );
     b.click(10.0, 0.0);
     assert_eq!(
         b.options(),
-        ["Y", "U", "İ", "A", "E", "K", "G", "Enter"],
-        "two points finish, or close"
+        ["K", "G", "Enter", "Y", "U", "İ", "A", "E"],
+        "two points finish, or close: first (docs/adr/9366)"
     );
     assert!(b.type_text("Y"));
     assert_eq!(

@@ -5478,7 +5478,7 @@
             "status": "failed",
             "error": {
               "code": "not_enclosed",
-              "message": "Noktayı çevreleyen kapalı bir alan, daire ya da kapalı eğri yok. Çizgilerle çevrili yerler için way: lines verin.",
+              "message": "Noktayı çevreleyen kapalı bir alan, kapalı çoklu çizgi, daire ya da kapalı eğri yok. Çizgilerle çevrili yerler için way: lines verin.",
               "path": "edit.region.at"
             }
           },

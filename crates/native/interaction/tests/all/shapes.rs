@@ -232,7 +232,7 @@ fn three_points_and_the_web_s_message() {
     assert!(near(r, 10.0) && near(a0, 0.0) && near(a1, std::f64::consts::PI));
     assert_eq!(
         b.last_text(),
-        Some("Yay eklendi: r = 10.000 m, açı 180.0000°")
+        Some("Yay eklendi: r = 10.000 m, açı 200.0000 g")
     );
 }
 
@@ -248,7 +248,8 @@ fn start_centre_then_an_angle_or_a_chord() {
         "Yay: bitiş noktasını belirtin [Açı (A) / Kiriş (U)]"
     );
     assert!(b.type_text("A"));
-    assert!(b.type_text("90"), "a typed included angle");
+    // In the drawing's unit (docs/adr/9365): grads.
+    assert!(b.type_text("100"), "a typed included angle");
     let (c, r, a0, a1) = arc(&b);
     assert_eq!(c, [0.0, 0.0]);
     assert!(near(r, 10.0) && near(a0, 0.0) && near(a1, std::f64::consts::FRAC_PI_2));

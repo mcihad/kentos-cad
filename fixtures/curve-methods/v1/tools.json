@@ -633,7 +633,7 @@
    }
   },
   {
-   "name": "Yay: BMA yöntemi, yazılan 90",
+   "name": "Yay: BMA yöntemi, yazılan 100 g",
    "tool": "arc",
    "objects": [],
    "steps": [
@@ -653,7 +653,7 @@
      ]
     },
     {
-     "type": "90"
+     "type": "100"
     }
    ],
    "expect": {
@@ -733,7 +733,7 @@
    }
   },
   {
-   "name": "Yay: BSA yöntemi, yazılan 90",
+   "name": "Yay: BSA yöntemi, yazılan 100 g",
    "tool": "arc",
    "objects": [],
    "steps": [
@@ -753,7 +753,7 @@
      ]
     },
     {
-     "type": "90"
+     "type": "100"
     }
    ],
    "expect": {
@@ -769,7 +769,7 @@
    }
   },
   {
-   "name": "Yay: BSY yöntemi, yazılan yön 90",
+   "name": "Yay: BSY yöntemi, yazılan yön 100 g",
    "tool": "arc",
    "objects": [],
    "steps": [
@@ -789,7 +789,7 @@
      ]
     },
     {
-     "type": "90"
+     "type": "100"
     }
    ],
    "expect": {
@@ -950,7 +950,7 @@
    }
   },
   {
-   "name": "Yay: MBA yöntemi, yazılan eksi 90",
+   "name": "Yay: MBA yöntemi, yazılan eksi 100 g",
    "tool": "arc",
    "objects": [],
    "steps": [
@@ -970,7 +970,7 @@
      ]
     },
     {
-     "type": "-90"
+     "type": "-100"
     }
    ],
    "expect": {
@@ -1255,7 +1255,7 @@
    }
   },
   {
-   "name": "Elips: Merkez, eksenin ucu, Döndürme 60",
+   "name": "Elips: Merkez, eksenin ucu, Döndürme 66.66666667 g (60°)",
    "tool": "ellipse",
    "objects": [],
    "steps": [
@@ -1278,7 +1278,7 @@
      "type": "D"
     },
     {
-     "type": "60"
+     "type": "66.66666667"
     }
    ],
    "expect": {
@@ -1298,7 +1298,7 @@
    }
   },
   {
-   "name": "Elips: Döndürme 95 uyarır",
+   "name": "Elips: Döndürme 100 g (90°) uyarır",
    "tool": "ellipse",
    "objects": [],
    "steps": [
@@ -1318,7 +1318,7 @@
      "type": "D"
     },
     {
-     "type": "95"
+     "type": "100"
     }
    ],
    "expect": {
@@ -1326,7 +1326,7 @@
    }
   },
   {
-   "name": "Elips: Yay, yazılan açılar 0 ve 90",
+   "name": "Elips: Yay, yazılan açılar 0 ve 100 g",
    "tool": "ellipse",
    "objects": [],
    "steps": [
@@ -1352,7 +1352,7 @@
      "type": "0"
     },
     {
-     "type": "90"
+     "type": "100"
     }
    ],
    "expect": {

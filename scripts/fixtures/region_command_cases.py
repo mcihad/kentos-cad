@@ -406,7 +406,7 @@ def at_point(x, y, **options):
 
 
 DOLU = {"name": "Dolu"}
-NOT_ENCLOSED_OBJECT = "Noktayı çevreleyen kapalı bir alan, daire ya da kapalı eğri yok. Çizgilerle çevrili yerler için way: lines verin."
+NOT_ENCLOSED_OBJECT = "Noktayı çevreleyen kapalı bir alan, kapalı çoklu çizgi, daire ya da kapalı eğri yok. Çizgilerle çevrili yerler için way: lines verin."
 NOT_ENCLOSED_LINES = "Nokta çizgilerle kapalı bir bölgenin içinde değil. Bölgeyi saran çizgiler birleşmeli ya da kesişmeli."
 
 
@@ -468,6 +468,7 @@ def hatch_cases():
                      {**face_tie(GAP_ROOM, [], (X + 115, Y + 4)), "gap": 0.25})],
                    warnings=[warning("gaps_closed", "1 boşluk kapatıldı (toplam 0.125 m, en uzunu 0.125 m); taranan alan 80.00 m².", "region.gap")]),
     ]
+    out += polyline_cases()
     out += pattern_extra_cases(p_in, n_in, inner_seed)
     out += look_cases(p_in)
     out += cutout_cases(p_in)
@@ -502,7 +503,7 @@ def hatch_cases():
         refused("Ek nokta sonlu değil", {**one, "region": at_point(*p_in, alsoAt=[P(X, Y)])}, "not_finite", not_finite_point("Ek noktanın", "x"),
                 "region.alsoAt[0].x", non_finite={"region.alsoAt[0].x": "NaN"}),
         refused("Çoklu tara: hiçbiri kapalı değil", {**one, "region": {"kind": "objects", "uids": [UID(26)]}}, "not_closed",
-                "Nesnelerin hiçbiri kapalı değil: alan, daire, tam elips ya da kapalı eğri taranır.", "region.uids"),
+                "Nesnelerin hiçbiri kapalı değil: alan, kapalı çoklu çizgi, daire, tam elips ya da kapalı eğri taranır.", "region.uids"),
         refused("Desen bölge için çok sık: 20 000'den çok çizgi", {**one, "pattern": {"name": "Çizgili", "scale": 0.0001}}, "pattern_too_dense",
                 "Desen bu bölge için çok sık; ölçeği ya da çizim ölçeğini büyütün ya da başka bir desen seçin.", "pattern"),
         refused("Kilitli katmana yazılmaz", {**one, "layerId": "kilitli"}, "layer_locked",
@@ -519,6 +520,37 @@ def hatch_cases():
          "result": completed({"created": [UID(NEXT)], "ids": [NEXT], "revision": "$current"})},
         {"op": "execute", "input": {**one, "expectedRevision": "$old"},
          "result": {"status": "conflict", "error": {"code": "revision_conflict", "message": CONFLICT, "path": "expectedRevision", "revision": "$current"}}}]})
+    return out
+
+
+# ── Kapalı çoklu çizgi (usage review G30-34, ADR 9371) ──────────────────────────────────────────────────────────────
+
+CLOSED_PL = (X + 160, Y, X + 172, Y + 10)
+LOOP_PL = (X + 180, Y, X + 190, Y + 10)
+POLYLINES = [
+    # A closed polyline, a line across it (no boundary of Kapalı nesne), and an open polyline back at its start.
+    {"kind": "polyline", "id": 34, "layerId": "yapi", "attrs": {}, "pts": [P(*p) for p in rect(*CLOSED_PL)], "closed": True},
+    line(35, (X + 166, Y - 2), (X + 166, Y + 12)),
+    {"kind": "polyline", "id": 36, "layerId": "yapi", "attrs": {}, "pts": [P(*p) for p in rect(*LOOP_PL)] + [P(*rect(*LOOP_PL)[0])]},
+]
+WITH_POLYLINES = {**SETUP, "entities": ENTITIES + POLYLINES}
+
+
+def polyline_cases():
+    """Kapalı nesne around a point inside a closed polyline (G30-34): the polyline's whole inside, a line across it not
+    counted; an open polyline whose ends meet is closed too, as its area is."""
+    ids = IDS + [34, 35, 36]
+    solid = pattern("Dolu")
+    out = []
+    for name, rect_, uid, at in (
+            ("Kapalı çoklu çizgi: içine tıklanır, onu kesen çizgi sayılmaz, bütün içi taranır", CLOSED_PL, 34, (X + 163, Y + 5)),
+            ("Uçları buluşan açık çoklu çizgi de kapalı nesnedir: alanı gibi", LOOP_PL, 36, (X + 185, Y + 5))):
+        made = hatch_entity(37, rect_, [], solid, tie(uid, [], at))
+        out.append({"name": name, "setup": WITH_POLYLINES, "steps": [{
+            "op": "execute", "input": {"region": at_point(*at), "pattern": DOLU, "layerId": "tarama"},
+            "result": completed({"created": [UID(37)], "ids": [37], "revision": "$current"}),
+            "expect": {"ids": ids + [37], "entities": {"37": made}, "revision": "changed", "canUndo": True, "canRedo": False,
+                       "dirty": True}}]})
     return out
 
 
