@@ -829,3 +829,59 @@ fn apply_screens() {
         app
     });
 }
+
+/// G30-11 (docs/adr/9363): the designer's preview on a GeoPackage layer's row chosen in its table (or on the map: the
+/// same table selection): an empty record first, not counted as tried; the row's values once read, named by its key,
+/// counted; the same row under the three roles; Boş kayıt leaves it aside.
+#[test]
+fn the_designers_preview_shows_the_row_chosen_with_its_values_under_each_role() {
+    use crate::forms::designer::{Event as Designer, PreviewFrom, PreviewRole};
+    let (mut app, id) = with_form("form-onizleme", false);
+    let designer = |app: &mut App, e: Designer| {
+        let task = app.update(crate::app::Message::Gis(crate::gis::Event::Forms(e)));
+        drive(app, task);
+    };
+    app.open_forms_for_layer(&id);
+    designer(&mut app, Designer::Preview(true));
+    let e = app.gis.form_preview.as_ref().expect("the preview");
+    assert!(!e.has_record() && e.row.is_none(), "an empty record");
+    assert!(
+        !app.gis.forms_window.as_ref().expect("open").tried,
+        "not a try"
+    );
+    // Kayıt seç…: the table at hand; the 22nd row chosen there, its values read from the source.
+    designer(&mut app, Designer::PickRecord);
+    assert!(
+        app.data_table_layer().is_some_and(|n| n.id == id),
+        "the table on the layer"
+    );
+    app.gis.features.data.choose_rows(&id, [22].into());
+    let task = app.data_selection_tasks();
+    drive(&mut app, task);
+    let e = app.gis.form_preview.as_ref().expect("the preview");
+    assert_eq!(e.row.as_ref().map(|(_, k)| *k), Some(22), "the row shown");
+    let address = node(&app, "parseller")
+        .and_then(|n| n.data.as_ref().map(|d| d.address.clone()))
+        .expect("its source");
+    assert_eq!(
+        e.value_of("kullanim"),
+        Some(kullanim(&address, 22)),
+        "the source's value"
+    );
+    assert!(
+        app.gis.forms_window.as_ref().expect("open").tried,
+        "a real record: tried"
+    );
+    for role in PreviewRole::ALL {
+        designer(&mut app, Designer::PreviewRole(role));
+        let e = app.gis.form_preview.as_ref().expect("the preview");
+        assert_eq!(e.row.as_ref().map(|(_, k)| *k), Some(22), "{role}");
+        assert_eq!(e.read_only, role == PreviewRole::Viewer, "{role}");
+    }
+    designer(&mut app, Designer::PreviewFrom(PreviewFrom::Empty));
+    let e = app.gis.form_preview.as_ref().expect("the preview");
+    assert!(
+        e.row.is_none() && !e.has_record(),
+        "Boş kayıt leaves the row aside"
+    );
+}

@@ -468,34 +468,80 @@ impl App {
         let Some(f) = self.project_forms().iter().find(|f| f.id == form).cloned() else {
             return Err("Form yok.".into());
         };
+        // Boş kayıt chosen in the designer: no record, whatever is selected (docs/adr/9363).
+        let empty = self
+            .gis
+            .forms_window
+            .as_ref()
+            .is_some_and(|w| w.preview_empty);
         let uid = self
             .selection
             .ids()
             .first()
-            .filter(|_| self.selection.len() == 1)
+            .filter(|_| self.selection.len() == 1 && !empty)
             .and_then(|slot| {
                 let e = doc.model.get(*slot)?;
                 (e.base().layer_id == f.layer).then(|| doc.model.uid(*slot))?
             })
             .map(|u| u.to_string());
+        // A data layer's row chosen in its table or on the map (docs/adr/9363): its values as the source holds them,
+        // when no object of the drawing is chosen.
+        let row: Option<(i64, kentos_commands::Entity)> = if empty || uid.is_some() {
+            None
+        } else {
+            self.selected_source_rows()
+                .filter(|(layer, _)| *layer == f.layer)
+                .and_then(|(_, rows)| rows.first())
+                .and_then(|r| Some((r.key, r.object.clone()?)))
+        };
         let (moment, user) = self.form_moment();
-        let screen = preview_screen(
-            &doc.model,
-            &f.id,
-            body,
-            uid.as_deref(),
-            moment.as_deref(),
-            user.as_deref(),
-        )
+        let screen = match &row {
+            Some((key, e)) => kentos_native_application::forms::preview_row_screen(
+                &doc.model,
+                &f.id,
+                body,
+                e,
+                *key,
+                moment.as_deref(),
+                user.as_deref(),
+                &Default::default(),
+            ),
+            None => preview_screen(
+                &doc.model,
+                &f.id,
+                body,
+                uid.as_deref(),
+                moment.as_deref(),
+                user.as_deref(),
+            ),
+        }
         .map_err(|e| e.message)?;
-        let kept = self.gis.form_preview.as_ref().map(|e| {
-            // The collapsed groups the designer opened.
-            let opened: BTreeSet<String> = collapsed_groups(&e.body.items)
-                .difference(&e.closed)
-                .cloned()
-                .collect();
-            (e.values.clone(), e.tab, e.touched.clone(), opened)
-        });
+        let key_field = doc
+            .model
+            .layers()
+            .get(&f.layer)
+            .and_then(|n| n.data.as_ref())
+            .map_or_else(|| "fid".to_owned(), |d| d.key.clone());
+        let row_key = row.as_ref().map(|(k, _)| (key_field, *k));
+        // Another record: what was typed on the last one is not carried over.
+        let same_record = self
+            .gis
+            .form_preview
+            .as_ref()
+            .is_some_and(|e| e.uid == uid.clone().unwrap_or_default() && e.row == row_key);
+        let kept = self
+            .gis
+            .form_preview
+            .as_ref()
+            .filter(|_| same_record)
+            .map(|e| {
+                // The collapsed groups the designer opened.
+                let opened: BTreeSet<String> = collapsed_groups(&e.body.items)
+                    .difference(&e.closed)
+                    .cloned()
+                    .collect();
+                (e.values.clone(), e.tab, e.touched.clone(), opened)
+            });
         let mut entry = self.entry_of(
             &f,
             body.clone(),
@@ -515,6 +561,7 @@ impl App {
         }
         // The designer sees every issue the rules give, touched or not.
         entry.tried = true;
+        entry.row = row_key;
         self.gis.form_preview = Some(entry);
         Ok(())
     }

@@ -191,6 +191,27 @@ impl std::fmt::Display for PreviewRole {
     }
 }
 
+/// Önizleme kaynağı (docs/adr/9363): an empty record, or the record chosen (a drawing object of the form's layer, or a
+/// row of its data layer chosen in the table or on the map).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PreviewFrom {
+    Empty,
+    Selected,
+}
+
+impl PreviewFrom {
+    pub const ALL: [PreviewFrom; 2] = [PreviewFrom::Empty, PreviewFrom::Selected];
+}
+
+impl std::fmt::Display for PreviewFrom {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            PreviewFrom::Empty => "Boş kayıt",
+            PreviewFrom::Selected => "Seçili kayıt",
+        })
+    }
+}
+
 /// A new form being made: its name and layer.
 #[derive(Debug, Clone, Default)]
 pub struct NewForm {
@@ -244,13 +265,18 @@ pub struct Window {
     pub(crate) new_field_kind: Option<kentos_commands::LayerFieldKind>,
     /// Yeni alan on a data layer (docs/adr/9318): the column its table would get, asked before it is added.
     pub(crate) column_ask: Option<ColumnAsk>,
+    /// The last column added to the source, said under Yeni alan apart from the form's draft (docs/adr/9363).
+    pub(crate) column_done: Option<String>,
     /// A field's sections in the third column (Genel, Değer, Kurallar, Denetimler, Diğer) folded or opened away from
     /// their default: Genel open, the rest folded.
     pub(crate) toggled_sections: std::collections::BTreeSet<&'static str>,
     /// The properties pane's offset: the designer comes back from Değer listeleri where it was (docs/adr/9322).
     pub(crate) properties_offset: f32,
-    /// Örnek kayıtla dene done: the preview was opened in this window (docs/adr/9325).
+    /// Örnek kayıtla dene done: the preview showed a real record (a drawing object or a source's row), or a scenario was
+    /// saved from it (docs/adr/9325, 9363); an empty record does not count.
     pub(crate) tried: bool,
+    /// Önizleme kaynağı: Boş kayıt chosen, the selected record left aside (docs/adr/9363).
+    pub(crate) preview_empty: bool,
     /// The role the preview shows the record to (docs/adr/9325).
     pub(crate) preview_role: PreviewRole,
 }
@@ -337,6 +363,10 @@ pub enum Event {
     PropertiesScrolled(f32),
     /// The preview's role (docs/adr/9325).
     PreviewRole(PreviewRole),
+    /// Önizleme kaynağı chosen (docs/adr/9363).
+    PreviewFrom(PreviewFrom),
+    /// Kayıt seç…: the form's layer's table opened, its chosen row the preview's record.
+    PickRecord,
     /// The section library (docs/adr/0441 §1): the chosen item kept under the name typed, a kept
     /// section put where the chosen item is.
     SectionName(String),
@@ -1256,8 +1286,9 @@ impl App {
         Task::none()
     }
 
-    /// The preview follows the copy (docs/adr/0403 §3).
-    fn refresh_preview(&mut self) {
+    /// The preview follows the copy (docs/adr/0403 §3), and the record chosen (a data layer's row as its values come,
+    /// docs/adr/9363).
+    pub(crate) fn refresh_preview(&mut self) {
         let Some(w) = self.gis.forms_window.as_ref() else {
             self.gis.form_preview = None;
             return;
@@ -1280,8 +1311,15 @@ impl App {
             e.read_why =
                 Some("Okuyan rolü kaydı okur; formda hiçbir şeyi değiştiremez.".to_owned());
         }
+        // Örnek kayıtla dene is done by a real record only (docs/adr/9363).
+        let real = self
+            .gis
+            .form_preview
+            .as_ref()
+            .is_some_and(|e| e.has_record() || e.row.is_some());
         if let Some(w) = self.gis.forms_window.as_mut() {
             w.preview_error = error;
+            w.tried |= real;
         }
     }
 

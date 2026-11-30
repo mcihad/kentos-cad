@@ -152,11 +152,29 @@ impl App {
     ) -> Stepped {
         match event {
             Event::PreviewRole(role) => w.preview_role = role,
+            Event::PreviewFrom(from) => w.preview_empty = from == super::PreviewFrom::Empty,
+            // Kayıt seç… (docs/adr/9363): the layer's table at hand; the row chosen in it is the record shown.
+            Event::PickRecord => {
+                w.preview_empty = false;
+                let layer = w.chosen.as_ref().and_then(|id| {
+                    self.project_forms()
+                        .iter()
+                        .find(|f| &f.id == id)
+                        .map(|f| f.layer.clone())
+                });
+                if let Some(layer) = layer {
+                    self.open_feature_table();
+                    let _ = self.features_event(crate::features::Event::Layer(layer));
+                    self.say(
+                        Level::Info,
+                        "Tabloda bir satır seçin: önizleme o kaydın değerleriyle açılır.",
+                    );
+                }
+            }
             Event::Preview(on) => {
                 w.changes = false;
                 w.flow = false;
                 w.previewing = on;
-                w.tried |= on;
                 if !on {
                     self.gis.form_preview = None;
                 }
@@ -234,6 +252,8 @@ impl App {
                                 kentos_forms::scenario::capture(&prepared, &name, values, new);
                             edited(&mut w, &|b| b.tests.push(test.clone()));
                             w.scenario_name.clear();
+                            // A scenario taken from the preview is a try (docs/adr/9363).
+                            w.tried = true;
                         }
                         Ok(_) => self.say(
                             Level::Warn,

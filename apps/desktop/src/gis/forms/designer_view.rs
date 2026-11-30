@@ -598,26 +598,70 @@ impl App {
     /// Yeni alan (docs/adr/9141): a name and a kind, Oluştur makes the layer's field and puts it on the form.
     fn new_field_row(&self, w: &crate::forms::designer::Window) -> Element<'_, Message> {
         // On a data layer (docs/adr/9318): the column its table gets, said before it is added.
+        // The layer's source in words: the GeoPackage's file, or the database's host and name (docs/adr/9363).
+        let source_of = |layer: &str| {
+            let d = self
+                .document
+                .as_ref()?
+                .model
+                .layers()
+                .get(layer)?
+                .data
+                .clone()?;
+            Some(if d.driver == "gpkg" {
+                let file = d
+                    .address
+                    .rsplit(['/', '\\'])
+                    .next()
+                    .unwrap_or(&d.address)
+                    .to_owned();
+                format!("{file} (GeoPackage dosyası)")
+            } else {
+                let at = d
+                    .address
+                    .split_once("://")
+                    .map_or(d.address.as_str(), |(_, r)| r);
+                let at = at.rsplit_once('@').map_or(at, |(_, h)| h);
+                format!("{at} (veritabanı)")
+            })
+        };
         if let Some(ask) = &w.column_ask {
             let rows = match ask.rows {
                 Some(0) => "Tabloda henüz satır yok.".to_owned(),
                 Some(n) => format!("Var olan {n} satırda bu alan boş kalır."),
                 None => "Var olan satırlarda bu alan boş kalır.".to_owned(),
             };
+            let source = source_of(&ask.layer).unwrap_or_else(|| "katmanın kaynağı".to_owned());
+            let pairs = kentos_ui::widget::Pairs::new()
+                .spacing_x(10.0)
+                .spacing_y(2.0)
+                .push(
+                    label::caption("Kaynak").style(muted),
+                    label::caption(source),
+                )
+                .push(
+                    label::caption("Tablo").style(muted),
+                    label::caption(ask.table.clone()),
+                )
+                .push(
+                    label::caption("Sütun").style(muted),
+                    label::caption(format!("{} · {}", ask.field.name, ask.field.kind.label())),
+                )
+                .push(
+                    label::caption("Ne zaman").style(muted),
+                    label::caption("Şimdi, form yayınından önce: onaylayınca kaynağa yazılır."),
+                );
             return Column::new()
                 .spacing(6)
                 .push(label::caption("Veri kaynağına sütun ekle").style(muted))
-                .push(label::body(format!(
-                    "“{}” tablosuna “{}” sütunu ({}) eklenecek. {rows}",
-                    ask.table,
-                    ask.field.name,
-                    ask.field.kind.label()
-                )))
+                .push(pairs)
+                .push(label::body(rows))
                 .push(
                     label::caption(
-                        "Tablodaki sütun geri alınmaz; katmanın alanı Ctrl+Z ile geri alınır.",
+                        "Form taslağından vazgeçseniz de sütun kaynakta kalır: tablodaki sütun geri alınmaz, \
+                         katmanın alanı Ctrl+Z ile geri alınır.",
                     )
-                    .style(muted),
+                    .style(style::text::warning),
                 )
                 .push(
                     row![
@@ -648,17 +692,42 @@ impl App {
             chosen,
             move |i| msg(Event::NewFieldKind(kinds[i])),
         );
-        Column::new()
-            .spacing(4)
-            .push(label::caption("Yeni alan").style(muted))
-            .push(name)
+        // On a data layer the field is a column of its source's table: the button says so (docs/adr/9363).
+        let data_layer = w
+            .chosen
+            .as_ref()
+            .and_then(|id| self.project_forms().iter().find(|f| &f.id == id))
+            .and_then(|f| source_of(&f.layer));
+        let mut col = Column::new().spacing(4).push(
+            label::caption(if data_layer.is_some() {
+                "Yeni alan (veri kaynağının tablosuna sütun)"
+            } else {
+                "Yeni alan"
+            })
+            .style(muted),
+        );
+        if let Some(done) = &w.column_done {
+            col = col.push(label::caption(done.clone()).style(style::text::info));
+        }
+        let create = (!w.new_field.trim().is_empty()).then(|| msg(Event::CreateField));
+        if data_layer.is_some() {
+            // The longer words on a line of their own: the kind's list keeps its width in the narrow column.
+            return col
+                .push(name)
+                .push(kind)
+                .push(
+                    button(label::body("Veri kaynağına sütun ekle…"))
+                        .on_press_maybe(create)
+                        .style(style::button::secondary),
+                )
+                .into();
+        }
+        col.push(name)
             .push(
                 row![
                     container(kind).width(Fill),
                     button(label::body("Oluştur"))
-                        .on_press_maybe(
-                            (!w.new_field.trim().is_empty()).then(|| msg(Event::CreateField))
-                        )
+                        .on_press_maybe(create)
                         .style(style::button::secondary),
                 ]
                 .spacing(6)

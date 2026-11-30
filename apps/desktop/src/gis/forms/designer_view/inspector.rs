@@ -1574,10 +1574,35 @@ impl App {
             return empty_inspector();
         };
         // The record shown and whose eyes it is seen through (docs/adr/9325); nothing typed here is written.
-        let sample = if !e.has_record() {
-            "Boş kayıt. Haritada bu katmandan bir nesne seçerseniz önizleme onun değerleriyle açılır."
+        // Which record it is (docs/adr/9363): a source's row by its layer and key, a drawing object, or none.
+        let layer_name = self
+            .document
+            .as_ref()
+            .and_then(|d| {
+                let f = self
+                    .project_forms()
+                    .iter()
+                    .find(|f| Some(&f.id) == w.chosen.as_ref())?;
+                d.model.layers().get(&f.layer).map(|n| n.name.clone())
+            })
+            .unwrap_or_default();
+        let sample = match (&e.row, e.has_record(), w.preview_empty) {
+            (Some((_, key)), _, _) => {
+                format!(
+                    "Örnek kayıt: “{layer_name}” katmanının {key} numaralı kaydı, kaynaktaki değerleriyle."
+                )
+            }
+            (None, true, _) => "Örnek kayıt: haritada seçili nesne, değerleriyle.".to_owned(),
+            (None, false, true) => "Boş kayıt: yeni bir kayıt nasıl açılırsa öyle.".to_owned(),
+            (None, false, false) => format!(
+                "Seçili kayıt yok: haritada ya da tabloda “{layer_name}” katmanından bir kayıt seçin ya da Kayıt seç…'e \
+                 basın. Şimdilik boş kayıt gösteriliyor."
+            ),
+        };
+        let from = if w.preview_empty {
+            crate::forms::designer::PreviewFrom::Empty
         } else {
-            "Örnek kayıt: haritada seçili nesne, değerleriyle."
+            crate::forms::designer::PreviewFrom::Selected
         };
         let role_words = match w.preview_role {
             crate::forms::designer::PreviewRole::Editor => {
@@ -1592,6 +1617,20 @@ impl App {
             }
         };
         let head = column![
+            row![
+                label::caption("Önizleme kaynağı").style(muted),
+                Segmented::new(crate::forms::designer::PreviewFrom::ALL, from, |f| {
+                    msg(Event::PreviewFrom(f))
+                }),
+            ]
+            .spacing(8)
+            .align_y(Center),
+            row![
+                words::secondary("Kayıt seç…", Some(msg(Event::PickRecord))),
+                label::caption("Katmanın tablosu açılır; seçilen satır önizlenir.").style(muted),
+            ]
+            .spacing(8)
+            .align_y(Center),
             label::caption(format!("{sample} Önizlemede yazılanlar kayda geçmez.")).style(muted),
             row![
                 label::caption("Rol").style(muted),

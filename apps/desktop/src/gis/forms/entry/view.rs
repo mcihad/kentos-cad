@@ -715,7 +715,13 @@ impl App {
     /// The designer's preview of its copy (docs/adr/0403 §3): what the record is, the pages, and
     /// what is wrong with it; nothing here writes.
     pub(crate) fn entry_preview<'a>(&'a self, e: &'a Entry) -> Element<'a, Message> {
-        let head = if e.uid.is_empty() {
+        let head = if let Some((field, key)) = &e.row {
+            // A source's row (docs/adr/9363).
+            format!(
+                "Kaynaktaki kayıt · {field} {key} · {}",
+                e.screen.object.layer
+            )
+        } else if e.uid.is_empty() {
             format!("Yeni kayıt · {}", e.screen.object.layer)
         } else {
             format!(

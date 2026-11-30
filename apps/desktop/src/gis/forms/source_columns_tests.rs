@@ -100,11 +100,19 @@ fn yeni_alan_on_a_data_layer_asks_then_adds_the_column_and_every_row_stays_read(
         )
     );
     assert!(
-        said(&app)
-            .iter()
-            .any(|t| t.contains("“saha_notu” sütunu “parseller” tablosuna eklendi")),
+        said(&app).iter().any(|t| t.starts_with(
+            "Sütun kaynakta oluşturuldu · Form alanı taslakta: “saha_notu” “parseller” tablosunda"
+        )),
         "{:#?}",
         said(&app)
+    );
+    // The source's change said apart from the form's draft under Yeni alan (G30-12, docs/adr/9363).
+    assert!(
+        w.column_done
+            .as_deref()
+            .is_some_and(|t| t.starts_with("Sütun kaynakta oluşturuldu · Form alanı taslakta")),
+        "{:?}",
+        w.column_done
     );
     // Every row read, the new field empty in each; nothing named missing.
     let node = node(&app, "parseller").expect("the layer").clone();
@@ -411,6 +419,46 @@ fn screens() {
         let task = app.update(Message::Gis(gis::Event::LayerFields(
             crate::layer_fields::Event::Refresh,
         )));
+        drive(&mut app, task);
+        app
+    });
+}
+
+/// The pictures of G30-11 and G30-12 (`.run/gui-evidence/kullanim-9363/`): the column asked with its source, table, type
+/// and when; the column made, said apart from the draft; the preview on the row chosen in the table.
+#[test]
+#[ignore = "pictures: cargo test -p kentos-desktop --lib source_columns_tests::screens_9363 -- --ignored --nocapture"]
+fn screens_9363() {
+    crate::drawing_fonts::load();
+    let designed = |tag: &str| {
+        let (mut app, _, layer) = bound(tag, 3);
+        let task = app.update(Message::Run("data.forms"));
+        drive(&mut app, task);
+        ev(&mut app, Event::NewForm);
+        ev(&mut app, Event::NewLayer(layer.clone()));
+        ev(&mut app, Event::NewName("Parsel formu".into()));
+        ev(&mut app, Event::Create);
+        (app, layer)
+    };
+    crate::files_testing::usage_shots("9363", "01-sutun-sorusu", || {
+        let (mut app, _) = designed("resim-9363-soru");
+        ev(&mut app, Event::NewFieldName("saha_notu".into()));
+        ev(&mut app, Event::CreateField);
+        app
+    });
+    crate::files_testing::usage_shots("9363", "02-sutun-eklendi", || {
+        let (mut app, _) = designed("resim-9363-eklendi");
+        ev(&mut app, Event::NewFieldName("saha_notu".into()));
+        ev(&mut app, Event::CreateField);
+        ev(&mut app, Event::ConfirmColumn);
+        app
+    });
+    crate::files_testing::usage_shots("9363", "03-secili-kayit-onizleme", || {
+        let (mut app, layer) = designed("resim-9363-onizleme");
+        ev(&mut app, Event::Preview(true));
+        ev(&mut app, Event::PickRecord);
+        app.gis.features.data.choose_rows(&layer, [2].into());
+        let task = app.data_selection_tasks();
         drive(&mut app, task);
         app
     });

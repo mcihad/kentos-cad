@@ -130,6 +130,8 @@ impl App {
                 | Event::StepValid(..)
                 | Event::StepReason(..) => App::forms_workflow_step,
                 Event::PreviewRole(..)
+                | Event::PreviewFrom(..)
+                | Event::PickRecord
                 | Event::Preview(..)
                 | Event::RemoveItem
                 | Event::Text(..)

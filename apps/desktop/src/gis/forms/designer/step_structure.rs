@@ -148,7 +148,10 @@ impl App {
                 edited(&mut w, &|b| place(b, chosen_item.as_deref(), item.clone()));
                 w.item = Some(id);
             }
-            Event::NewFieldName(text) => w.new_field = text,
+            Event::NewFieldName(text) => {
+                w.new_field = text;
+                w.column_done = None;
+            }
             Event::NewFieldKind(kind) => w.new_field_kind = Some(kind),
             Event::CreateField => {
                 // The layer's field made through the layer's fields (`cad.layers.edit`), then put on the form where the
@@ -274,13 +277,14 @@ impl App {
                         edited(&mut w, &|b| place(b, chosen_item.as_deref(), item.clone()));
                         w.item = Some(id);
                         w.new_field.clear();
-                        self.say(
-                            Level::Success,
-                            format!(
-                                "“{name}” sütunu “{}” tablosuna eklendi ve forma kondu; var olan satırlarda boş.",
-                                output.table
-                            ),
+                        // The source changed now, the form only in its draft: said apart (docs/adr/9363).
+                        let done = format!(
+                            "Sütun kaynakta oluşturuldu · Form alanı taslakta: “{name}” “{}” tablosunda, var olan \
+                             satırlarda boş; form yayınlanınca kayıt formunda görünür.",
+                            output.table
                         );
+                        w.column_done = Some(done.clone());
+                        self.say(Level::Success, done);
                     }
                     kentos_commands::CommandResult::Failed { error }
                     | kentos_commands::CommandResult::Conflict { error }

@@ -2,6 +2,13 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Form önizlemesi seçili kaynak satırıyla; sütun ekleme hedefi ve zamanıyla (30 Kasım 2026, G30-11/12;
+  [ADR 9363](../adr/9363-form-preview-of-a-source-row-and-the-column-asked-with-its-source.md)).**
+  - Önizleme kaynağı Boş kayıt · Seçili kayıt, Kayıt seç…; seçili veri satırı kaynaktaki değerleriyle önizlenir.
+    Örnek kayıtla dene yalnız gerçek kayıtla işaretlenir.
+  - Veri kaynağına sütun ekle… onayı kaynağı, tabloyu, türü ve zamanı söyler; sonuç “Sütun kaynakta oluşturuldu · Form
+    alanı taslakta”.
+
 - **SVG düzenleyicisi: hedef görünür, görsel seçici, Türkçe XML hatası, saklanan kaynak taslağı (30 Kasım 2026,
   G30-08/09/10/13/14; [ADR 9362](../adr/9362-svg-editor-targets-picker-errors-and-kept-source.md)).**
   - Alt çubukta hedef rozeti, SVG dosyasına aktar…, Kitaplığa kopya…, Kitaplığa kaydet. Ortak küçük resimli seçici

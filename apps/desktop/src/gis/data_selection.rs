@@ -143,6 +143,10 @@ impl App {
                     self.gis.data_selection.stale = false;
                     // An export's Seçili takes them (shell/exchange/source_rows.rs).
                     self.export_sources_read();
+                    // The form designer's preview on the chosen row (docs/adr/9363).
+                    if self.gis.forms_window.as_ref().is_some_and(|w| w.previewing) {
+                        self.refresh_preview();
+                    }
                 }
             }
         }

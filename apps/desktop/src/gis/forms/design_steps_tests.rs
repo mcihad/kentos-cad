@@ -43,7 +43,43 @@ fn the_steps_are_said_done_as_the_form_goes_to_its_release() {
     let mut app = opened();
     let w = app.gis.forms_window.as_ref().expect("the designer");
     assert!(w.dirty && !w.tried, "placed, not tried, not saved");
+    // An empty record is not a try (G30-11, docs/adr/9363).
     ev(&mut app, Event::Preview(true));
+    assert!(
+        app.gis.forms_window.as_ref().is_some_and(|w| !w.tried),
+        "an empty record does not do Örnek kayıtla dene"
+    );
+    // A record of the layer chosen: the preview shows it, the step is done.
+    let layer = app
+        .project_forms()
+        .first()
+        .map(|f| f.layer.clone())
+        .expect("the form");
+    let slot = {
+        let doc = app.document.as_mut().expect("open");
+        let done = kentos_native_application::registry::run(
+            &mut kentos_native_application::ExecutionContext::new(&mut doc.model),
+            "cad.entities.create",
+            kentos_commands::CallOp::Execute,
+            serde_json::json!({ "layerId": layer, "objects": [{ "geometry": {
+                "kind": "line", "a": { "x": 500.0, "y": 500.0 }, "b": { "x": 510.0, "y": 500.0 } } }] }),
+        )
+        .expect("runs");
+        assert_eq!(done["status"], "completed", "{done}");
+        let id = done["output"]["ids"][0].as_u64().expect("its id");
+        kentos_domain::Slot(u32::try_from(id).expect("a slot"))
+    };
+    app.selection.set([slot]);
+    ev(
+        &mut app,
+        Event::PreviewFrom(crate::forms::designer::PreviewFrom::Selected),
+    );
+    assert!(
+        app.gis
+            .form_preview
+            .as_ref()
+            .is_some_and(|e| e.has_record())
+    );
     assert!(
         app.gis.forms_window.as_ref().is_some_and(|w| w.tried),
         "Örnek kayıtla dene done"
