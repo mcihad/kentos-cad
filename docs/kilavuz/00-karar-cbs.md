@@ -2,6 +2,13 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Veri karşılaştır kaynak kaydını bulur, farksızlığı söyler (30 Kasım 2026, G30-03/04;
+  [ADR 9359](../adr/9359-data-compare-finds-source-records-and-says-no-difference.md)).**
+  - Satır iki tarafın kaynak kaydını (veri katmanı, anahtar) taşır: basınca kayıt tabloda seçilir ve haritada
+    çerçevelenir; ayrıntı alanları eski ve yeni değeriyle yan yana verir; Haritada göster, Tabloda aç.
+  - Fark yokken Farkları çizime yaz kapalı ve nedeni yazar; liste “Fark bulunmadı · N kayıt aynı” ve Tüm kayıtları
+    göster; karşılaştırılmadı ve karşılaştırılamadı ayrı söylenir.
+
 - **İşlem sonucunun GeoPackage hedefi: çakışma dosyada mı tabloda mı (30 Kasım 2026, G30-01/02;
   [ADR 9358](../adr/9358-processing-sink-clash-at-file-or-table-and-the-written-line.md)).**
   - Yoldaki dosya ve tabloları Çalıştır'dan önce okunur; not çakışmayı dosyada ya da tabloda söyler, çıkışı düğmeyle

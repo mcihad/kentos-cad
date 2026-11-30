@@ -4,6 +4,14 @@
 //! rows' words, the report, and Farkları çizime yaz, which
 //! writes the differences' copies into a “Karşılaştırma” group in one undo
 //! step “Veri karşılaştır”.
+//!
+//! A row is a source's record when its side is a data layer (docs/adr/9359): the outcome keeps each object's layer and
+//! key, so pressing a row frames that record on the map and chooses it in the layer's table (Öznitelikler shows it),
+//! Tabloda aç opens the table at it, and the row's detail lists every field by its name, the old and the new value
+//! side by side. With no difference the list says so with the way back to every row, and Farkları çizime yaz is off
+//! with its reason; not yet compared, could not compare and compared-without-differences are told apart.
+
+mod detail;
 
 use crate::gis;
 use std::collections::{BTreeSet, HashSet};
@@ -14,16 +22,13 @@ use iced::{Center, Element, Fill, Task};
 use kentos_commands::{CommandResult, EntitiesCreate, Entity, LayerNode, LayerNodeType};
 use kentos_domain::{NewLayer, Slot};
 use kentos_geometry_core::display::fixed_comma;
-use kentos_geometry_core::geometry::Bounds;
 use kentos_geometry_core::ops::compare::{self, Attrs, Matching, Member, Row, Settings, Status};
 use kentos_interaction::layer_move::new_object;
 use kentos_interaction::{Level, ViewChange};
 use kentos_native_application::{ExecutionContext, create};
-use kentos_ui::theme::Tokens;
+use kentos_ui::label;
 use kentos_ui::widget::select::{Choice, Select};
-use kentos_ui::widget::table::{self, Table};
 use kentos_ui::widget::{Dialog as Frame, Segmented};
-use kentos_ui::{label, style};
 
 use crate::app::{App, Dialog, Message};
 use crate::command_rows::{CommandRow, command_row};
@@ -85,6 +90,8 @@ pub struct Other {
     name: String,
     tree: Vec<LayerNode>,
     entities: Vec<Entity>,
+    /// Each object's source record (its data layer and key), none for a drawing object (docs/adr/9359).
+    keys: Vec<Option<(String, i64)>>,
     system: String,
 }
 
@@ -92,6 +99,7 @@ pub struct Other {
 /// a data layer's rows are its source's, not the drawing's objects); a source that cannot be read refuses, named.
 fn other_of(name: &str, model: &kentos_domain::Document) -> Result<Other, String> {
     let mut entities: Vec<Entity> = model.entities().cloned().collect();
+    let mut keys: Vec<Option<(String, i64)>> = vec![None; entities.len()];
     for node in model
         .layers()
         .leaves()
@@ -109,12 +117,16 @@ fn other_of(name: &str, model: &kentos_domain::Document) -> Result<Other, String
                     node.name
                 )
             })?;
-        entities.extend(read.rows.into_iter().map(|(_, e)| e));
+        for (key, e) in read.rows {
+            keys.push(Some((node.id.clone(), key)));
+            entities.push(e);
+        }
     }
     Ok(Other {
         name: name.to_owned(),
         tree: model.layers().nodes().to_vec(),
         entities,
+        keys,
         system: system_of(model.settings()),
     })
 }
@@ -123,6 +135,8 @@ fn other_of(name: &str, model: &kentos_domain::Document) -> Result<Other, String
 struct Side<'a> {
     tree: &'a [LayerNode],
     entities: Vec<&'a Entity>,
+    /// Each object's source record, in `entities`' order (docs/adr/9359).
+    keys: Vec<Option<(String, i64)>>,
     system: String,
     here: bool,
     name: String,
@@ -142,6 +156,9 @@ pub struct Outcome {
     new_tree: Vec<LayerNode>,
     old_here: bool,
     key: Option<String>,
+    /// Each side's objects' source records (a data layer and the row's key), in `old`'s and `new`'s order.
+    old_keys: Vec<Option<(String, i64)>>,
+    new_keys: Vec<Option<(String, i64)>>,
 }
 
 /// The window.
@@ -164,6 +181,10 @@ pub struct Window {
     /// The sides' dates as written (docs/adr/0210 §8): empty, every object.
     old_date: String,
     new_date: String,
+    /// The row chosen in the list, by its place among those shown: its detail under the list (docs/adr/9359).
+    chosen: Option<usize>,
+    /// Why the last Karşılaştır could not compare (a source not read, a setting): said in the list's place.
+    failed: Option<String>,
 }
 
 /// What a window opened for a purpose starts with (Zamanı karşılaştır,
@@ -200,8 +221,12 @@ pub enum Event {
     Field(String, bool),
     OnlyDiffs(bool),
     Compare,
-    /// A row of the list (its index among those shown): its object shown.
+    /// A row of the list (its index among those shown): chosen, its record shown on the map.
     Show(usize),
+    /// Haritada göster: the chosen row's record framed and chosen again.
+    Map,
+    /// Tabloda aç: the chosen row's layer's table, at its record.
+    Table,
     Copy,
     Save,
     Saved(Option<PathBuf>),
@@ -306,6 +331,23 @@ fn objects_under<'e>(
         .collect()
 }
 
+/// [`objects_under`] with each object's source record carried along.
+fn keyed<'e>(
+    tree: &[LayerNode],
+    all: Vec<(&'e Entity, Option<(String, i64)>)>,
+    node: &str,
+    at: Option<f64>,
+) -> Vec<(&'e Entity, Option<(String, i64)>)> {
+    let kept: HashSet<*const Entity> =
+        objects_under(tree, all.iter().map(|(e, _)| *e).collect(), node, at)
+            .into_iter()
+            .map(|e| e as *const Entity)
+            .collect();
+    all.into_iter()
+        .filter(|(e, _)| kept.contains(&(*e as *const Entity)))
+        .collect()
+}
+
 /// A date field's moment: none when empty, an error when it does not read.
 fn date_of(words: &str, field: &str) -> Result<Option<f64>, String> {
     match kentos_geometry_core::time::read(words.trim()) {
@@ -396,7 +438,11 @@ fn row_words(o: &Outcome, row: &Row, metres: &dyn Fn(f64) -> String) -> Vec<Stri
         }),
         match (&o.key, either) {
             (Some(k), Some(e)) => e.base().attrs.get(k).cloned().unwrap_or_default(),
-            _ => String::new(),
+            // Paired by location: the sources' records (docs/adr/9359).
+            _ => detail::record_words(
+                row.old.and_then(|i| o.old_keys[i].as_ref()),
+                row.new.and_then(|i| o.new_keys[i].as_ref()),
+            ),
         },
         a.map_or_else(String::new, |e| path_of(&o.old_tree, &e.base().layer_id)),
         b.map_or_else(String::new, |e| path_of(&o.new_tree, &e.base().layer_id)),
@@ -487,6 +533,8 @@ impl App {
             stale: false,
             old_date: preset.old_date,
             new_date: preset.new_date,
+            chosen: None,
+            failed: None,
         });
         self.dialog = Some(Dialog::Gis(gis::GisDialogKind::DataCompare));
     }
@@ -495,38 +543,48 @@ impl App {
     /// side's objects then.
     fn compare_sides<'a>(
         &'a self,
-        rows: Option<&'a kentos_domain::Document>,
+        copy: Option<&'a crate::exchange::source_copy::SourceCopy>,
     ) -> Option<(Side<'a>, Side<'a>)> {
         let (Some(w), Some(doc)) = (&self.gis.data_compare, &self.document) else {
             return None;
         };
-        let model = rows.unwrap_or(&doc.model);
+        let model = copy.map_or(&doc.model, |c| &c.doc);
         let here_tree = model.layers().nodes();
         let here_system = system_of(model.settings());
+        // A data layer's row in the open drawing's copy: its layer and key by the copy's slot (docs/adr/9359).
+        let here_key = |e: &Entity| copy.and_then(|c| c.rows.get(&e.base().id).cloned());
         let (old_tree, old_all, old_system, old_name): (
             &[LayerNode],
-            Vec<&Entity>,
+            Vec<(&Entity, Option<(String, i64)>)>,
             String,
             String,
         ) = match (&w.other, w.old_here) {
             (Some(o), false) => (
                 &o.tree,
-                o.entities.iter().collect(),
+                o.entities.iter().zip(o.keys.iter().cloned()).collect(),
                 o.system.clone(),
                 o.name.clone(),
             ),
             _ => (
                 here_tree,
-                model.entities().collect(),
+                model.entities().map(|e| (e, here_key(e))).collect(),
                 here_system.clone(),
                 "Bu çizim".to_owned(),
             ),
         };
         let old_at = date_of(&w.old_date, OLD_DATE).ok().flatten();
         let new_at = date_of(&w.new_date, NEW_DATE).ok().flatten();
+        let old_keyed = keyed(old_tree, old_all, &w.old_node, old_at);
+        let new_keyed = keyed(
+            here_tree,
+            model.entities().map(|e| (e, here_key(e))).collect(),
+            &w.new_node,
+            new_at,
+        );
         let old = Side {
             tree: old_tree,
-            entities: objects_under(old_tree, old_all, &w.old_node, old_at),
+            entities: old_keyed.iter().map(|(e, _)| *e).collect(),
+            keys: old_keyed.into_iter().map(|(_, k)| k).collect(),
             system: old_system,
             here: w.old_here || w.other.is_none(),
             name: old_name,
@@ -535,7 +593,8 @@ impl App {
         };
         let new = Side {
             tree: here_tree,
-            entities: objects_under(here_tree, model.entities().collect(), &w.new_node, new_at),
+            entities: new_keyed.iter().map(|(e, _)| *e).collect(),
+            keys: new_keyed.into_iter().map(|(_, k)| k).collect(),
             system: here_system,
             here: true,
             name: "Bu çizim".to_owned(),
@@ -587,7 +646,7 @@ impl App {
                 "“{name}” katmanının kaynağı okunamadı: {why}. Karşılaştırma yapılmadı."
             ));
         }
-        let Some((old, new)) = self.compare_sides(rows.as_ref().map(|r| &r.doc)) else {
+        let Some((old, new)) = self.compare_sides(rows.as_deref()) else {
             return Err("Açık çizim yok.".to_owned());
         };
         if let Some(why) = Self::compare_refused(&old, &new) {
@@ -640,6 +699,8 @@ impl App {
             new_tree: new.tree.to_vec(),
             old_here: old.here,
             key: settings.key,
+            old_keys: old.keys.clone(),
+            new_keys: new.keys.clone(),
         })
     }
 
@@ -815,72 +876,78 @@ impl App {
         true
     }
 
-    /// A row's object on the drawing: the new one, else the old one of this
-    /// drawing, selected; another drawing's only shown.
-    fn show_compare_row(&mut self, index: usize) -> Task<Message> {
-        let Some(o) = self
-            .gis
-            .data_compare
-            .as_ref()
-            .and_then(|w| w.outcome.as_ref())
-        else {
+    /// A row's record on the map (docs/adr/9359): the new side's, else the old one's of this drawing. A data layer's
+    /// row is chosen in its layer's table (the map outlines it, Öznitelikler shows it) and framed, its geometry changed
+    /// or not; a drawing object is selected and framed; another drawing's is only framed, said so. `table`: Tabloda aç,
+    /// the table showing the chosen row.
+    fn show_compare_row(&mut self, index: usize, table: bool) -> Task<Message> {
+        let Some(w) = self.gis.data_compare.as_ref() else {
             return Task::none();
         };
-        let only = self.gis.data_compare.as_ref().is_some_and(|w| w.only_diffs);
-        let Some(row) = o
-            .rows
-            .iter()
-            .filter(|r| !only || r.status != Status::Same)
-            .nth(index)
-            .cloned()
-        else {
+        let Some(o) = w.outcome.as_ref() else {
             return Task::none();
         };
-        let mine = row
-            .new
-            .map(|i| o.new[i].base().id)
-            .or_else(|| row.old.filter(|_| o.old_here).map(|i| o.old[i].base().id));
-        if let Some(id) = mine {
-            self.selection.set([Slot(id)]);
-            return self.run("view.zoomSelection");
-        }
-        // Another drawing's object: the view on the box around its coordinates.
-        if let Some(e) = row.old.map(|i| &o.old[i]) {
-            let mut b = Bounds {
-                min_x: f64::INFINITY,
-                min_y: f64::INFINITY,
-                max_x: f64::NEG_INFINITY,
-                max_y: f64::NEG_INFINITY,
-            };
-            fn take(v: &serde_json::Value, b: &mut Bounds) {
-                match v {
-                    serde_json::Value::Array(list) => list.iter().for_each(|x| take(x, b)),
-                    serde_json::Value::Object(map) => match (
-                        map.get("x").and_then(|x| x.as_f64()),
-                        map.get("y").and_then(|y| y.as_f64()),
-                    ) {
-                        (Some(x), Some(y)) => {
-                            b.min_x = b.min_x.min(x);
-                            b.min_y = b.min_y.min(y);
-                            b.max_x = b.max_x.max(x);
-                            b.max_y = b.max_y.max(y);
-                        }
-                        _ => map.values().for_each(|x| take(x, b)),
-                    },
-                    _ => {}
+        let Some(row) = detail::shown_rows(o, w.only_diffs).nth(index).cloned() else {
+            return Task::none();
+        };
+        let new = row.new.map(|i| (o.new[i].clone(), o.new_keys[i].clone()));
+        let old_here = row
+            .old
+            .filter(|_| o.old_here)
+            .map(|i| (o.old[i].clone(), o.old_keys[i].clone()));
+        let old_away = row.old.filter(|_| !o.old_here).map(|i| o.old[i].clone());
+        match new.or(old_here) {
+            Some((e, Some((layer, key)))) => {
+                self.gis.features.data.choose_rows(&layer, [key].into());
+                self.open_feature_table();
+                let _ = self.features_event(crate::features::Event::Layer(layer.clone()));
+                if table {
+                    let _ = self.features_event(crate::features::Event::Show(
+                        crate::features::Show::Selected,
+                    ));
                 }
+                if let Some(b) = detail::bounds_of(&e) {
+                    self.viewport.change(ViewChange::Fit {
+                        bounds: b,
+                        padding: 96.0,
+                    });
+                }
+                let name = self
+                    .document
+                    .as_ref()
+                    .and_then(|d| d.model.layers().get(&layer).map(|l| l.name.clone()))
+                    .unwrap_or_default();
+                self.say(
+                    Level::Info,
+                    format!(
+                        "“{name}” katmanının {key} numaralı kaydı haritada ve tabloda seçildi."
+                    ),
+                );
+                Task::none()
             }
-            if let Ok(json) = serde_json::to_value(e) {
-                take(&json, &mut b);
+            Some((e, None)) => {
+                self.selection.set([Slot(e.base().id)]);
+                if table {
+                    self.open_feature_table();
+                    let _ = self
+                        .features_event(crate::features::Event::Layer(e.base().layer_id.clone()));
+                }
+                self.run("view.zoomSelection")
             }
-            if b.min_x <= b.max_x {
-                self.viewport.change(ViewChange::Fit {
-                    bounds: b,
-                    padding: 96.0,
-                });
+            None => {
+                if let Some(b) = old_away.as_ref().and_then(detail::bounds_of) {
+                    self.viewport.change(ViewChange::Fit {
+                        bounds: b,
+                        padding: 96.0,
+                    });
+                }
+                self.say(
+                    Level::Info,
+                    "Silinen kayıt Eski verinin çizimindedir: yalnız yeri gösterildi; bu çizimde seçilemez.",
+                );
+                Task::none()
             }
         }
-        Task::none()
     }
 
     pub(crate) fn data_compare_event(&mut self, event: Event) -> Task<Message> {
@@ -901,6 +968,12 @@ impl App {
         );
         if input && let Some(w) = self.gis.data_compare.as_mut() {
             w.stale = w.outcome.is_some();
+        }
+        // Another list: the row chosen in it is no longer the same place.
+        if matches!(event, Event::OnlyDiffs(_) | Event::Compare)
+            && let Some(w) = self.gis.data_compare.as_mut()
+        {
+            w.chosen = None;
         }
         if matches!(event, Event::Copy | Event::Save | Event::Write)
             && self.gis.data_compare.as_ref().is_some_and(|w| w.stale)
@@ -1042,6 +1115,9 @@ impl App {
             }
             Event::Compare => match self.run_compare() {
                 Ok(outcome) => {
+                    if let Some(w) = self.gis.data_compare.as_mut() {
+                        w.failed = None;
+                    }
                     let said = counts_text(&outcome.rows);
                     // Nothing on either side to compare: a warning, not a success.
                     let level = if outcome.rows.is_empty() {
@@ -1055,9 +1131,29 @@ impl App {
                     }
                     self.say(level, format!("Karşılaştırıldı: {said}."));
                 }
-                Err(why) => self.warn(why),
+                Err(why) => {
+                    if let Some(w) = self.gis.data_compare.as_mut() {
+                        w.failed = Some(why.clone());
+                    }
+                    self.warn(why);
+                }
             },
-            Event::Show(i) => return self.show_compare_row(i),
+            Event::Show(i) => {
+                if let Some(w) = self.gis.data_compare.as_mut() {
+                    w.chosen = Some(i);
+                }
+                return self.show_compare_row(i, false);
+            }
+            Event::Map => {
+                if let Some(i) = self.gis.data_compare.as_ref().and_then(|w| w.chosen) {
+                    return self.show_compare_row(i, false);
+                }
+            }
+            Event::Table => {
+                if let Some(i) = self.gis.data_compare.as_ref().and_then(|w| w.chosen) {
+                    return self.show_compare_row(i, true);
+                }
+            }
             Event::Copy => {
                 if let Some(w) = &self.gis.data_compare
                     && let Some(o) = &w.outcome
@@ -1203,7 +1299,7 @@ impl App {
         .spacing(18);
         let rows = self.source_copy();
         let fields = self
-            .compare_sides(rows.as_ref().map(|r| &r.doc))
+            .compare_sides(rows.as_deref())
             .map(|(o, n)| fields_of(&[&o, &n]))
             .unwrap_or_default();
         let key_choices: Vec<Choice> = std::iter::once(Choice::new("Seçin"))
@@ -1310,66 +1406,8 @@ impl App {
             )]),
         };
         let format = self.format();
-        let shown: Vec<Vec<String>> = w.outcome.as_ref().map_or_else(Vec::new, |o| {
-            o.rows
-                .iter()
-                .filter(|r| !w.only_diffs || r.status != Status::Same)
-                .map(|r| row_words(o, r, &|m| format.length(m)))
-                .collect()
-        });
-        let statuses: Vec<Status> = w.outcome.as_ref().map_or_else(Vec::new, |o| {
-            o.rows
-                .iter()
-                .filter(|r| !w.only_diffs || r.status != Status::Same)
-                .map(|r| r.status)
-                .collect()
-        });
-        let widths: [f32; 7] = [200.0, 90.0, 70.0, 110.0, 110.0, 80.0, 120.0];
-        let heads = [
-            "Durum",
-            "Tür",
-            "Anahtar",
-            "Eski katman",
-            "Yeni katman",
-            "Konum farkı",
-            "Değişen alanlar",
-        ];
-        let columns = heads
-            .iter()
-            .zip(widths)
-            .map(|(h, wd)| table::Column::new(*h).width(wd));
-        let body = Table::new(columns)
-            .virtualized(shown.len(), move |i| {
-                let words = &shown[i];
-                let status = statuses[i];
-                let cells = words.iter().enumerate().map(move |(c, t)| {
-                    let cell = label::caption(t.clone());
-                    if c == 0 {
-                        cell.style(move |theme: &iced::Theme| {
-                            let tk = Tokens::of(theme);
-                            iced::widget::text::Style {
-                                color: Some(match status {
-                                    Status::Added => tk.success,
-                                    Status::Removed => tk.danger,
-                                    Status::Geometry | Status::Attributes | Status::Both => {
-                                        tk.warning
-                                    }
-                                    _ => tk.muted,
-                                }),
-                            }
-                        })
-                        .into()
-                    } else {
-                        cell.into()
-                    }
-                });
-                table::Row::new(cells).on_press(msg(Event::Show(i)))
-            })
-            .horizontal()
-            .height(240.0);
-        let list = container(body)
-            .style(style::container::field_box)
-            .width(Fill);
+        // The rows, or what stands in their place; the chosen row's detail under them (detail.rs, docs/adr/9359).
+        let list = detail::list(w, detail::shown_words(w, &|m| format.length(m)));
         let any = w.outcome.is_some();
         // Each side's date (docs/adr/0210 §8): empty, every object; a date, the temporal layers' objects shown then.
         let date = |value: &str, on: fn(String) -> Event| {
@@ -1402,7 +1440,7 @@ impl App {
         } else {
             summary
         };
-        let content = Column::new()
+        let mut content = Column::new()
             .spacing(12)
             .push(first)
             .push(dates)
@@ -1410,11 +1448,25 @@ impl App {
             .push(third)
             .push(summary)
             .push(list);
+        if let Some(d) = detail::detail(w) {
+            content = content.push(d);
+        }
+        // Farkları çizime yaz with nothing to write is off, its reason said beside the actions (docs/adr/9359).
+        let differences = w.outcome.as_ref().map_or(0, detail::writable);
+        if fresh && differences == 0 {
+            content = content.push(
+                label::caption("Farkları çizime yaz kapalı: yazılacak fark yok.")
+                    .style(kentos_ui::style::text::muted),
+            );
+        }
         Frame::new(COMPARE_TITLE)
             .push(content)
             .action(words::secondary(COPY, fresh.then(|| msg(Event::Copy))))
             .action(words::secondary(SAVE, fresh.then(|| msg(Event::Save))))
-            .action(words::secondary(WRITE, fresh.then(|| msg(Event::Write))))
+            .action(words::secondary(
+                WRITE,
+                (fresh && differences > 0).then(|| msg(Event::Write)),
+            ))
             .action(words::primary(CLOSE, Some(msg(Event::Close))))
             .width(920.0)
             .modal(msg(Event::Close))
@@ -1437,7 +1489,9 @@ impl App {
             Control::Check(ONLY, on) => (w.only_diffs != on).then(|| msg(Event::OnlyDiffs(on))),
             Control::Press(COMPARE) => Some(msg(Event::Compare)),
             Control::Press(COPY) => any.then(|| msg(Event::Copy)),
-            Control::Press(WRITE) => any.then(|| msg(Event::Write)),
+            Control::Press(WRITE) => (any
+                && w.outcome.as_ref().is_some_and(|o| detail::writable(o) > 0))
+            .then(|| msg(Event::Write)),
             Control::Press(CLOSE) => Some(msg(Event::Close)),
             Control::Press(words) if words == Pairing::Location.to_string() => {
                 Some(msg(Event::Pairing(Pairing::Location)))
@@ -1651,6 +1705,195 @@ mod tests {
             12,
             "both layers' rows"
         );
+    }
+
+    /// Two data layers on two copies of `bakim`, the second's B02 renamed: by location one row changed, five same.
+    fn changed_rows(tag: &str) -> (crate::app::App, Vec<String>) {
+        crate::data_layers::register();
+        let (a, b) = (
+            crate::data_layers_tests::municipal(&format!("{tag}-a")),
+            crate::data_layers_tests::municipal(&format!("{tag}-b")),
+        );
+        let gp = kentos_geopackage::GeoPackage::open(&b, true).expect("the file");
+        gp.connection()
+            .execute(
+                "UPDATE bakim SET mahalle = 'Mahalle A' WHERE kod = 'B02'",
+                [],
+            )
+            .expect("renamed");
+        drop(gp);
+        let mut app = app_with_drawing();
+        let ids = app
+            .add_data_layers(vec![
+                crate::data_layers::describe(&a.display().to_string(), "bakim").expect("described"),
+                crate::data_layers::describe(&b.display().to_string(), "bakim").expect("described"),
+            ])
+            .expect("added");
+        let _ = app.source_copy();
+        let task = app.data_rows_tasks();
+        crate::files_testing::drive(&mut app, task);
+        app.open_data_compare_with(super::Preset {
+            old_node: Some(ids[0].clone()),
+            new_node: Some(ids[1].clone()),
+            ..super::Preset::default()
+        });
+        (app, ids)
+    }
+
+    fn compare_event(app: &mut crate::app::App, e: super::Event) {
+        let task = app.update(Message::Gis(crate::gis::Event::DataCompare(e)));
+        crate::files_testing::drive(app, task);
+    }
+
+    /// G30-03 (docs/adr/9359): a changed row of a data layer keeps its source records; pressed, the new side's record
+    /// is chosen in its layer's table and framed (no “not in the drawing” word); its detail lists the fields old and
+    /// new side by side (M1 → Mahalle A); Tabloda aç shows the chosen row; the Anahtar column says the records.
+    #[test]
+    fn a_changed_row_finds_its_record_and_shows_old_and_new_values() {
+        let (mut app, ids) = changed_rows("karsilastir-fark");
+        compare_event(&mut app, super::Event::Compare);
+        assert_eq!(
+            crate::files_testing::last_said(&app),
+            "Karşılaştırıldı: 1 değişen, 5 aynı."
+        );
+        let w = app.gis.data_compare.as_ref().expect("open");
+        let o = w.outcome.as_ref().expect("compared");
+        let shown: Vec<_> = super::detail::shown_rows(o, w.only_diffs)
+            .cloned()
+            .collect();
+        assert_eq!(shown.len(), 1);
+        let r = &shown[0];
+        assert_eq!(r.fields, ["mahalle"]);
+        let (old, new) = (
+            o.old_keys[r.old.expect("old")].clone().expect("a record"),
+            o.new_keys[r.new.expect("new")].clone().expect("a record"),
+        );
+        assert_eq!(
+            (old.0.as_str(), new.0.as_str()),
+            (ids[0].as_str(), ids[1].as_str())
+        );
+        let words = super::row_words(o, r, &|m| m.to_string());
+        assert_eq!(
+            words[2],
+            format!("kayıt {}", new.1),
+            "the Anahtar column says the record"
+        );
+        let lines = super::detail::detail_lines(o, r);
+        let mahalle = lines.iter().find(|l| l.0 == "mahalle").expect("its field");
+        assert_eq!(
+            (mahalle.1.as_str(), mahalle.2.as_str(), mahalle.3),
+            ("M1", "Mahalle A", true)
+        );
+        assert!(
+            lines
+                .iter()
+                .any(|l| l.0 == "kod" && l.1 == "B02" && l.2 == "B02" && !l.3)
+        );
+        // Pressed: chosen in the new layer's table, the view on it.
+        let before = app.viewport.camera.visible_bounds();
+        compare_event(&mut app, super::Event::Show(0));
+        assert_eq!(app.gis.data_compare.as_ref().expect("open").chosen, Some(0));
+        assert!(
+            app.gis.features.data.any_selected_of(&ids[1]),
+            "the record chosen in its table"
+        );
+        assert_eq!(app.gis.features.layer.as_deref(), Some(ids[1].as_str()));
+        let said = crate::files_testing::last_said(&app);
+        assert!(
+            said.ends_with("numaralı kaydı haritada ve tabloda seçildi."),
+            "{said}"
+        );
+        assert_ne!(
+            format!("{:?}", app.viewport.camera.visible_bounds()),
+            format!("{before:?}"),
+            "the view framed the record"
+        );
+        compare_event(&mut app, super::Event::Table);
+        assert_eq!(app.gis.features.show, crate::features::Show::Selected);
+    }
+
+    /// G30-04 (docs/adr/9359): with no difference Farkları çizime yaz is off (its trace refused too), the list says
+    /// “Fark bulunmadı · 6 kayıt aynı.” with Tüm kayıtları göster; not yet compared and could not compare are told
+    /// apart.
+    #[test]
+    fn no_difference_turns_the_write_off_and_says_so_in_the_list() {
+        let (mut app, ids) = changed_rows("karsilastir-yok");
+        let w = app.gis.data_compare.as_ref().expect("open");
+        assert_eq!(
+            super::detail::empty_words(w).map(|(t, _)| t).as_deref(),
+            Some("Henüz karşılaştırılmadı: Eski ve Yeni veriyi seçip Karşılaştır'a basın.")
+        );
+        // The same layer both sides: refused, said in the list's place.
+        compare_event(&mut app, super::Event::NewNode(ids[0].clone()));
+        compare_event(&mut app, super::Event::Compare);
+        let w = app.gis.data_compare.as_ref().expect("open");
+        assert!(
+            super::detail::empty_words(w)
+                .is_some_and(|(t, _)| t.starts_with("Karşılaştırılamadı: Eski ve Yeni aynı")),
+            "{:?}",
+            super::detail::empty_words(w)
+        );
+        // The first layer against a copy of itself: no difference.
+        let a = app.data_compare_control(crate::traces::Control::Press(super::WRITE));
+        assert!(matches!(a, Ok(None)), "{a:?}");
+        let mut app = same_rows("karsilastir-ayni");
+        compare_event(&mut app, super::Event::Compare);
+        let w = app.gis.data_compare.as_ref().expect("open");
+        assert_eq!(
+            super::detail::writable(w.outcome.as_ref().expect("compared")),
+            0
+        );
+        assert_eq!(
+            super::detail::empty_words(w),
+            Some(("Fark bulunmadı · 6 kayıt aynı.".to_owned(), true))
+        );
+        let a = app.data_compare_control(crate::traces::Control::Press(super::WRITE));
+        assert!(matches!(a, Ok(None)), "Farkları çizime yaz is off: {a:?}");
+        compare_event(&mut app, super::Event::OnlyDiffs(false));
+        assert!(super::detail::empty_words(app.gis.data_compare.as_ref().expect("open")).is_none());
+    }
+
+    /// The pictures of G30-03 and G30-04 (docs/adr/9359), into `.run/gui-evidence/kullanim-9359/`.
+    #[test]
+    #[ignore = "pictures: cargo test -p kentos-desktop --lib data_compare::tests::screens_9359 -- --ignored --nocapture"]
+    fn screens_9359() {
+        crate::drawing_fonts::load();
+        crate::files_testing::usage_shots("9359", "01-fark-ayrintisi", || {
+            let (mut app, _) = changed_rows("karsilastir-resim-fark");
+            compare_event(&mut app, super::Event::Compare);
+            compare_event(&mut app, super::Event::Show(0));
+            app
+        });
+        crate::files_testing::usage_shots("9359", "02-fark-yok", || {
+            let mut app = same_rows("karsilastir-resim-ayni");
+            compare_event(&mut app, super::Event::Compare);
+            app
+        });
+    }
+
+    /// Two data layers on two equal copies of `bakim`, the window open on them.
+    fn same_rows(tag: &str) -> crate::app::App {
+        crate::data_layers::register();
+        let (a, b) = (
+            crate::data_layers_tests::municipal(&format!("{tag}-a")),
+            crate::data_layers_tests::municipal(&format!("{tag}-b")),
+        );
+        let mut app = app_with_drawing();
+        let ids = app
+            .add_data_layers(vec![
+                crate::data_layers::describe(&a.display().to_string(), "bakim").expect("described"),
+                crate::data_layers::describe(&b.display().to_string(), "bakim").expect("described"),
+            ])
+            .expect("added");
+        let _ = app.source_copy();
+        let task = app.data_rows_tasks();
+        crate::files_testing::drive(&mut app, task);
+        app.open_data_compare_with(super::Preset {
+            old_node: Some(ids[0].clone()),
+            new_node: Some(ids[1].clone()),
+            ..super::Preset::default()
+        });
+        app
     }
 
     /// The 9353 picture: two data layers compared by their rows.
