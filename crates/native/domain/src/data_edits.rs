@@ -359,7 +359,7 @@ impl Document {
         if !self.editing(layer) {
             return Ok(());
         }
-        self.data_written += 1;
+        self.wrote(layer);
         let now = |doc: &Document, uid: Uuid| {
             doc.store
                 .slot_of(uid)
@@ -441,7 +441,7 @@ impl Document {
         // What waited for its answer goes with the changes it sent (docs/adr/9126).
         self.forget_uncertain(&[layer.to_owned()]);
         if had {
-            self.data_written += 1;
+            self.wrote(layer);
         }
         if let Some(edit) = Arc::make_mut(&mut self.data_edits).get_mut(layer) {
             *edit = LayerEdit::default();
@@ -535,6 +535,20 @@ impl Document {
             .map_err(Refusal)?;
         }
         Ok(true)
+    }
+
+    /// Counts a write of `layer`'s changes to its table, or their letting go.
+    fn wrote(&mut self, layer: &str) {
+        self.data_written += 1;
+        *Arc::make_mut(&mut self.data_written_by)
+            .entry(layer.to_owned())
+            .or_default() += 1;
+    }
+
+    /// How many times `layer`'s changes were written to its table or let go: the scene reads its rows again after each
+    /// (a row a save wrote is drawn from the table, not from the drawing, once it is read).
+    pub fn data_written_on(&self, layer: &str) -> u64 {
+        self.data_written_by.get(layer).copied().unwrap_or(0)
     }
 
     /// How many times a data layer's changes were written ([`Document::data_saved`]) or let go

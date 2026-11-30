@@ -622,9 +622,9 @@ impl App {
                         for (layer, written) in kentos_domain::uncertain_written(&u, &keys) {
                             let words = counts_words(written.added.len(), written.changed.len(), written.deleted.len());
                             let name = self.data_layer_name(&layer);
-                            match self.document.as_mut().map(|d| d.model.data_saved(&layer, written)) {
-                                Some(Err(why)) => self.warn(why),
-                                _ => said.push(format!("“{name}”: {words}")),
+                            match self.take_saved(&layer, written) {
+                                Err(why) => self.warn(why),
+                                Ok(()) => said.push(format!("“{name}”: {words}")),
                             }
                         }
                         self.say(
@@ -661,12 +661,7 @@ impl App {
                         written.changed.len(),
                         written.deleted.len(),
                     );
-                    let taken = self
-                        .document
-                        .as_mut()
-                        .map(|d| d.model.data_saved(&w.layer, written))
-                        .unwrap_or(Ok(()));
-                    match taken {
+                    match self.take_saved(&w.layer, written) {
                         Ok(()) => {
                             self.gis.data_edits.failed.remove(&w.layer);
                             self.gis.data_edits.gone.remove(&w.layer);
@@ -744,6 +739,34 @@ impl App {
             return self.data_edits_then();
         }
         Task::none()
+    }
+
+    /// What a save of `layer` wrote taken out of the drawing (`Document::data_saved`); the objects it took out are drawn
+    /// as written until the scene has read the table again (data_view.rs), so a saved object stays on the screen.
+    fn take_saved(
+        &mut self,
+        layer: &str,
+        written: kentos_domain::DataWritten,
+    ) -> Result<(), String> {
+        let Some(d) = self.document.as_mut() else {
+            return Ok(());
+        };
+        let objects: Vec<(kentos_domain::Uuid, std::sync::Arc<kentos_commands::Entity>)> = written
+            .added
+            .iter()
+            .map(|(uid, e, _)| (*uid, e.clone()))
+            .chain(written.changed.iter().map(|(uid, e)| (*uid, e.clone())))
+            .collect();
+        d.model.data_saved(layer, written)?;
+        let left: Vec<kentos_commands::Entity> = objects
+            .into_iter()
+            .filter(|(uid, _)| d.model.slot_of(*uid).is_none())
+            .map(|(_, e)| (*e).clone())
+            .collect();
+        if !left.is_empty() {
+            crate::data_view::service().hold(layer, d.model.data_written_on(layer), &left);
+        }
+        Ok(())
     }
 
     /// Selects objects by their persistent ids (the object a refused save was about).

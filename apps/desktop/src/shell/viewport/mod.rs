@@ -342,6 +342,8 @@ pub struct Viewport {
     /// The opened drawing's box as its store has it (a block's insert by its
     /// pieces), for the fit an opening waits to make.
     opened_extent: Option<Bounds>,
+    /// The view the drawing was last left on, on this device (last_views.rs): before its start view.
+    opened_view: Option<kentos_commands::NamedView>,
     /// Bumped when a drawing is opened: its scene is built even if its changes count matches.
     generation: u64,
     id: ViewId,

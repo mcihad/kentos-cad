@@ -176,6 +176,8 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
             // The recent files, kept beside the program's other history.
             if let Some(folder) = recent::RecentFiles::default_folder() {
                 app.recent = recent::RecentFiles::open(&folder);
+                // The view each project was left on, beside them.
+                app.last_views = crate::last_views::LastViews::open(&folder);
                 // Kaynaklar's folders, beside them (docs/adr/0199 §7).
                 app.gis.sources.folders = sources::SourceFolders::open(&folder);
                 // Bloklar's libraries, beside them (docs/adr/0726 §1).

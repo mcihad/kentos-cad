@@ -120,8 +120,9 @@ impl App {
         }
     }
 
-    /// Goes on to `then`, the drawing left.
+    /// Goes on to `then`, the drawing left: its view kept for when it is opened again.
     pub(crate) fn proceed(&mut self, then: Then) -> Task<Message> {
+        self.remember_view();
         match then {
             Then::Open => self.open(),
             Then::Close(window) => {

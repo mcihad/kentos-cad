@@ -289,6 +289,18 @@ pub fn start_view(crs: &System, plot_scale: f64, province: Option<&Province>) ->
     sheet_around(centre, plot_scale, crs.unit == "degree")
 }
 
+/// A new project's start at a point the app's settings name (`newProjects.startLat`, `startLon`, `startScale`): one
+/// sheet at `scale` around the latitude and longitude, in the system `srid`. None in a local system, at a scale of 0
+/// (the setting off), or where the point does not project.
+pub fn start_view_at(srid: u32, lat: f64, lon: f64, scale: f64) -> Option<Bounds> {
+    if !(scale > 0.0 && lat.is_finite() && lon.is_finite()) {
+        return None;
+    }
+    let crs = system(srid)?;
+    let at = project_lat_lon(crs, lat, lon)?;
+    Some(sheet_around(at, scale, crs.unit == "degree"))
+}
+
 /// One paper sheet (50 × 37.5 cm) at the plot scale around `p`: what a new,
 /// empty project shows first. In a geographic system the sheet's metres are
 /// turned into degrees roughly; a start view needs no precision.

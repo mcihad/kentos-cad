@@ -16,6 +16,10 @@
 //! the drawing tools snap to them (data_labels.rs, docs/adr/9103 §5). A layer being edited is read whole, not
 //! simplified: a snap lands on the row's own vertices.
 //!
+//! A save of a layer's changes reads it again at once (its count of writes is part of what a read is for): the rows it
+//! wrote are drawn from the table. Until that read is whole the objects the save took out of the drawing are drawn as
+//! they were written ([`hold`](DataView::hold)), so a saved object never leaves the screen.
+//!
 //! A layer of texts (docs/adr/9114 §3) makes each row the text it says (its words, height, angle, alignment and width
 //! factor from its columns) and always keeps them: the drawing's texts are drawn from that document, as the drawing's
 //! own texts are, while the style engine draws no symbol for a text.
@@ -58,6 +62,8 @@ struct Key {
     /// The view's scale in quarter octaves: a zoom past a step reads again, so a closer view holds its own cover's rows
     /// and keeps its labels under [`LABEL_ROWS`] (the geometry is read whole at every step, docs/adr/9248).
     step: i64,
+    /// The layer's writes to its table (`Document::data_written_on`): a save reads the rows it wrote.
+    written: u64,
 }
 
 /// A read: what it is for, the box it covers (the project's system), its parts so far, its stop switch.
@@ -69,6 +75,9 @@ struct Read {
     cancel: Cancel,
     /// Its objects in a document of their own for the labels, once the read is whole.
     labels: Option<Box<kentos_domain::Document>>,
+    /// The style library and text faces it builds with: a held part is built alike.
+    library: Arc<StyleLibrary>,
+    text: Option<Arc<dyn kentos_native_style::picture::ImageSource + Send + Sync>>,
 }
 
 /// A layer's reads: the one drawn and the one under way.
@@ -78,6 +87,9 @@ struct Layer {
     going: Option<Read>,
     /// The last failure, said once.
     failed: Option<String>,
+    /// Objects a save took out of the drawing, drawn until a read after that save is whole: the layer's writes then
+    /// and their part.
+    held: Vec<(u64, Arc<StyledLayerPart>)>,
 }
 
 /// What a read's thread says back.
@@ -250,6 +262,24 @@ struct Job {
 
 /// A part of the rows drawn: their objects in a store of their own through the style engine.
 fn build(job: &Job, entities: &[Entity]) -> Option<Arc<StyledLayerPart>> {
+    build_with(
+        &job.layer,
+        &job.key,
+        &job.cover,
+        &job.library,
+        job.text.as_deref(),
+        entities,
+    )
+}
+
+fn build_with(
+    layer_id: &str,
+    key: &Key,
+    cover: &[f64; 4],
+    library: &StyleLibrary,
+    text: Option<&(dyn kentos_native_style::picture::ImageSource + Send + Sync)>,
+    entities: &[Entity],
+) -> Option<Arc<StyledLayerPart>> {
     if entities.is_empty() {
         return None;
     }
@@ -257,36 +287,33 @@ fn build(job: &Job, entities: &[Entity]) -> Option<Arc<StyledLayerPart>> {
     store.put_many(entities.iter().map(|e| {
         (
             f64::from(e.base().id),
-            job.layer.as_str(),
+            layer_id,
             false,
             kentos_processing::geometry::record(e).3,
         )
     }));
     let refs: Vec<&Entity> = entities.iter().collect();
     let names: HashMap<String, String> =
-        HashMap::from([(job.layer.clone(), job.key.node.name.clone())]);
+        HashMap::from([(layer_id.to_owned(), key.node.name.clone())]);
     let styles: HashMap<String, kentos_commands::LayerStyle> =
-        HashMap::from([(job.layer.clone(), job.key.node.style.clone())]);
+        HashMap::from([(layer_id.to_owned(), key.node.style.clone())]);
     let clip = Bounds {
-        min_x: job.cover[0],
-        min_y: job.cover[1],
-        max_x: job.cover[2],
-        max_y: job.cover[3],
+        min_x: cover[0],
+        min_y: cover[1],
+        max_x: cover[2],
+        max_y: cover[3],
     };
     let layer = kentos_plot::layers::build_whole(
         &store,
-        &job.library,
-        &job.key.node,
+        library,
+        &key.node,
         &refs,
-        &job.key.look,
+        &key.look,
         clip,
         kentos_plot::layers::LayerTables {
             names: &names,
             styles: &styles,
-            text: job
-                .text
-                .as_deref()
-                .map(|t| t as &dyn kentos_native_style::picture::ImageSource),
+            text: text.map(|t| t as &dyn kentos_native_style::picture::ImageSource),
         },
     )
     .ok()?;
@@ -502,16 +529,58 @@ impl DataView {
         std::mem::take(&mut *self.notices.lock().unwrap_or_else(PoisonError::into_inner))
     }
 
-    /// The parts to draw for a layer: the read drawn, else the read under way so far.
+    /// The parts to draw for a layer: the read drawn, else the read under way so far; and what a save held.
     pub fn parts(&self, layer: &str) -> Vec<Arc<StyledLayerPart>> {
         let layers = self.layers.lock().unwrap_or_else(PoisonError::into_inner);
         let Some(l) = layers.get(layer) else {
             return Vec::new();
         };
-        match (&l.drawn, &l.going) {
+        let mut parts = match (&l.drawn, &l.going) {
             (Some(d), _) => d.parts.clone(),
             (None, Some(g)) => g.parts.clone(),
             (None, None) => Vec::new(),
+        };
+        parts.extend(l.held.iter().map(|(_, p)| Arc::clone(p)));
+        parts
+    }
+
+    /// The objects a save of `layer` took out of the drawing, as written (`written`: the layer's writes with that save):
+    /// drawn with the layer's look until a read made after the save is whole, so they do not leave the screen while the
+    /// table is read again. Nothing is held for a layer not drawn yet.
+    pub fn hold(&self, layer: &str, written: u64, objects: &[Entity]) {
+        let mut layers = self.layers.lock().unwrap_or_else(PoisonError::into_inner);
+        let Some(l) = layers.get_mut(layer) else {
+            return;
+        };
+        let Some(r) = l.drawn.as_ref().or(l.going.as_ref()) else {
+            return;
+        };
+        // The objects' own box: a written object may lie past the last read's cover.
+        let mut cover = r.cover;
+        for e in objects {
+            let b = kentos_geometry_core::entity::entity_bounds(
+                &kentos_native_application::geometry::shape(e),
+            );
+            if b.min_x.is_finite() && b.max_x.is_finite() {
+                cover = [
+                    cover[0].min(b.min_x),
+                    cover[1].min(b.min_y),
+                    cover[2].max(b.max_x),
+                    cover[3].max(b.max_y),
+                ];
+            }
+        }
+        if let Some(part) = build_with(
+            layer,
+            &r.key,
+            &cover,
+            &r.library,
+            r.text.as_deref(),
+            objects,
+        ) {
+            l.held.push((written, part));
+            drop(layers);
+            self.generation.fetch_add(1, Ordering::Relaxed);
         }
     }
 
@@ -575,6 +644,9 @@ impl DataView {
                     {
                         l.drawn = l.going.take();
                         l.failed = None;
+                        // What a save held is in the table's rows now, read after it.
+                        let written = l.drawn.as_ref().map_or(0, |d| d.key.written);
+                        l.held.retain(|(w, _)| *w > written);
                         changed = true;
                     }
                 }
@@ -616,6 +688,7 @@ impl DataView {
         settled: bool,
         hidden: &dyn Fn(&str) -> BTreeSet<i64>,
         editing: &dyn Fn(&str) -> bool,
+        written: &dyn Fn(&str) -> u64,
     ) {
         self.drain();
         let shown: HashSet<&str> = nodes.iter().map(|n| n.id.as_str()).collect();
@@ -658,6 +731,7 @@ impl DataView {
                 hidden: Arc::new(hidden(&node.id)),
                 exact: editing(&node.id),
                 step,
+                written: written(&node.id),
             };
             let l = layers.entry(node.id.clone()).or_default();
             let covered = |r: &Read| r.key == key && inside(view, &r.cover);
@@ -673,6 +747,7 @@ impl DataView {
                     && r.key.look == key.look
                     && r.key.hidden == key.hidden
                     && r.key.exact == key.exact
+                    && r.key.written == key.written
             });
             if same_look && !settled {
                 continue;
@@ -688,6 +763,12 @@ impl DataView {
                 parts: Vec::new(),
                 cancel: Cancel::new(),
                 labels: None,
+                library: Arc::clone(&library),
+                text: self
+                    .text
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .clone(),
             };
             let job = Job {
                 layer: node.id.clone(),

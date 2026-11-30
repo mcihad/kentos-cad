@@ -273,3 +273,166 @@ fn a_cell_of_an_edited_layer_takes_its_row_and_writes_the_value_into_the_session
     assert!(app.gis.features.data.pending().is_empty(), "read once");
     let _ = std::fs::remove_file(&path);
 }
+
+/// The view asked as the drawing area asks it each frame: the layer's writes from the drawing, a view that has not
+/// stopped moving when `settled` is false.
+fn want(view: &crate::data_view::DataView, app: &crate::app::App, layer: &kentos_commands::LayerNode, settled: bool) {
+    let doc = &app.document.as_ref().expect("a drawing").model;
+    let look = kentos_plot::layers::Look {
+        line_types: Default::default(),
+        palette: kentos_native_style::StylePalette::graphite(),
+        symbol_scale: 1000.0,
+        screen: false,
+        hairlines: false,
+        hold_weights: true,
+        origin: kentos_render_wgpu::scene::scene_origin(app.document.as_ref().expect("a drawing")),
+        view_build: Default::default(),
+        view_colors: Default::default(),
+        phasing: Default::default(),
+        reading_unit: kentos_native_style::reading_unit(doc.settings()),
+    };
+    let bounds = kentos_geometry_core::geometry::Bounds { min_x: 486_380.0, min_y: 4_420_080.0, max_x: 487_150.0, max_y: 4_420_300.0 };
+    view.want(
+        &[layer],
+        doc.settings(),
+        doc.styles(),
+        &bounds,
+        1.0,
+        &look,
+        &kentos_native_style::library::StyleLibrary::default(),
+        settled,
+        &|l| doc.data_hidden(l),
+        &|l| doc.editing(l),
+        &|l| doc.data_written_on(l),
+    );
+}
+
+/// Waits until the view's drawn read is another than `before`; the objects it keeps (the layer is being edited).
+fn drawn_after(view: &crate::data_view::DataView, layer: &str, before: Option<u64>) -> usize {
+    let start = std::time::Instant::now();
+    let mut kept = 0;
+    loop {
+        if let Some((_, _, doc)) = view.take_labels().into_iter().find(|(l, _, _)| l == layer) {
+            kept = doc.len();
+        }
+        if view.drawn_read(layer).is_some() && view.drawn_read(layer) != before && kept > 0 {
+            return kept;
+        }
+        assert!(start.elapsed() < std::time::Duration::from_secs(30), "the read is drawn");
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+}
+
+/// A saved object stays on the screen: the save takes it out of the drawing, the view draws it as written at once and
+/// reads the table again without waiting for a pan or a zoom; once that read is whole the row is drawn from the table
+/// and what was held goes.
+#[test]
+fn a_saved_object_stays_on_the_screen_while_the_table_is_read_again() {
+    crate::data_layers::register();
+    let path = parcels("kalici", 40);
+    let address = path.display().to_string();
+    let mut app = app_with_drawing();
+    app.add_data_layers(vec![crate::data_layers::describe(&address, "parseller").expect("described")])
+        .expect("added");
+    let layer = node(&app, "parseller").expect("the layer").clone();
+    let id = layer.id.clone();
+    let _ = app.data_edits_event(Event::Start(id.clone()));
+    let view = crate::data_view::DataView::new();
+    want(&view, &app, &layer, true);
+    assert_eq!(drawn_after(&view, &id, None), 40, "the table's rows");
+    let first = view.drawn_read(&id);
+    let parts = view.parts(&id).len();
+
+    // A new row drawn and saved: it leaves the drawing, the layer counts a write.
+    assert!(matches!(draw(&mut app, &id, 486_400.0, 4_420_100.0), kentos_commands::CommandResult::Completed { .. }));
+    let model = &app.document.as_ref().expect("a drawing").model;
+    let written: Vec<kentos_commands::Entity> =
+        model.entities().filter(|e| e.base().layer_id == id).cloned().collect();
+    assert_eq!(written.len(), 1);
+    save(&mut app, &id);
+    let model = &app.document.as_ref().expect("a drawing").model;
+    assert_eq!(model.count(&id), 0, "the row is in the table now");
+    assert_eq!(model.data_written_on(&id), 1);
+
+    // The window holds what the save took out: drawn with the layer's look at once.
+    view.hold(&id, 1, &written);
+    assert_eq!(view.parts(&id).len(), parts + 1, "the saved object is drawn while the table is read");
+
+    // The next frame reads the table again although the view is still moving; the read whole, the row is the table's
+    // and nothing is held.
+    want(&view, &app, &layer, false);
+    assert_eq!(drawn_after(&view, &id, first), 41, "the new row read from the table");
+    assert_eq!(view.parts(&id).len(), parts, "what was held went");
+    let _ = std::fs::remove_file(&path);
+}
+
+/// Bilgi's row is Öznitelikler's record too: its fields with the row's values come first; while the layer is not being
+/// edited they are only shown, with how to start; while it is, a value written there takes the row into the session
+/// (read off the thread, as the table's cell does) and writes it, and the panel goes on with the row's object.
+#[test]
+fn bilgis_row_is_shown_and_written_in_the_inspector() {
+    use crate::properties::{Editor, Event as Properties, Field};
+    crate::data_layers::register();
+    let path = parcels("denetci", 40);
+    let address = path.display().to_string();
+    let mut app = app_with_drawing();
+    // A CBS project: a record's values come first.
+    {
+        let doc = app.document.as_mut().expect("a drawing");
+        let mut settings = doc.settings().clone();
+        settings.workspace = Some(kentos_commands::Workspace::Gis);
+        doc.model.set_settings(settings);
+    }
+    app.add_data_layers(vec![crate::data_layers::describe(&address, "parseller").expect("described")])
+        .expect("added");
+    let layer = node(&app, "parseller").expect("the layer").clone();
+    let id = layer.id.clone();
+    crate::tools_scenes::run(&mut app, "tool.identify");
+    let at = parcel_point(42.0, 42.0);
+    crate::tools_scenes::click(&mut app, [at.x - crate::tools_scenes::E, at.y - crate::tools_scenes::N]);
+    let settings = app.document.as_ref().expect("a drawing").model.settings().clone();
+    let (found, _) = crate::data_info::ask(std::slice::from_ref(&layer), &settings, at, 0.5);
+    let found = found.expect("a row under the point");
+    assert_eq!(found.key, 22);
+    let _ = app.data_info_event(crate::data_info::Event::Answered(1, vec![found], Vec::new(), Vec::new(), false));
+
+    let fields = |app: &crate::app::App| {
+        let doc = app.document.as_ref().expect("a drawing");
+        let panel = app.properties_panel(doc);
+        let ids: Vec<String> = panel.sections.iter().map(|s| s.id.to_string()).collect();
+        assert_eq!(panel.sections[0].id, "fields", "the values first: {ids:?}");
+        panel.sections[0].rows.clone()
+    };
+    let rows = fields(&app);
+    let shown: Vec<(&str, &str)> = rows.iter().filter(|r| !r.note).map(|r| (r.label.as_ref(), r.value.as_str())).collect();
+    assert_eq!(shown, [("ada", "101"), ("kullanim", "Park"), ("alan", shown[2].1)]);
+    assert!(rows.iter().all(|r| r.editor.is_none()), "not being edited: only shown");
+    assert!(rows.iter().any(|r| r.note && r.value.contains("Düzenlemeyi başlat")), "how to start is said");
+
+    // Being edited: each field has its editor, writing the row's field.
+    let _ = app.data_edits_event(Event::Start(id.clone()));
+    let rows = fields(&app);
+    let kullanim = rows.iter().find(|r| r.label == "kullanim").expect("kullanim");
+    assert!(matches!(&kullanim.editor, Some(Editor::Text(Field::DataRow(l, 22, f))) if *l == id && f == "kullanim"));
+    // A value written: the row is read to be taken after the update (here read and handed back), then written.
+    app.properties_event(Properties::Commit(Field::DataRow(id.clone(), 22, "kullanim".into()), "Okul".into()));
+    assert_eq!(app.gis.data_info.writes.len(), 1);
+    let _ = app.data_info_tasks();
+    assert!(app.gis.data_info.writes.is_empty());
+    let taken = data_write::rows_to_take(&layer, &settings, &[22], &|| false);
+    let write = crate::data_info::RowWrite { layer: id.clone(), key: 22, field: "kullanim".into(), value: Some("Okul".into()) };
+    let _ = app.data_info_event(crate::data_info::Event::Taken(1, write, taken));
+    let c = app.document.as_ref().expect("a drawing").model.data_changes(&id);
+    assert_eq!(c.changed.len(), 1);
+    assert_eq!(c.changed[0].now.base().attrs.get("kullanim").map(String::as_str), Some("Okul"));
+    // Taken now: the panel is the row's object's, its values first; the next value is written at once.
+    let rows = fields(&app);
+    let kullanim = rows.iter().find(|r| r.label == "kullanim").expect("kullanim");
+    assert_eq!(kullanim.value, "Okul");
+    assert!(matches!(&kullanim.editor, Some(Editor::Text(Field::Attribute(..)))));
+    app.properties_event(Properties::Commit(Field::DataRow(id.clone(), 22, "ada".into()), "999".into()));
+    assert!(app.gis.data_info.writes.is_empty(), "nothing read: the row is taken");
+    let c = app.document.as_ref().expect("a drawing").model.data_changes(&id);
+    assert_eq!(c.changed[0].now.base().attrs.get("ada").map(String::as_str), Some("999"));
+    let _ = std::fs::remove_file(&path);
+}

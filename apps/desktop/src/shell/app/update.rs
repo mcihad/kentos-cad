@@ -757,6 +757,8 @@ impl App {
                         }
                         self.recovery_saved();
                         self.remember_file();
+                        // Its view, so a crash later still opens it where it was saved (last_views.rs).
+                        self.remember_view();
                         // UR-001: “Kaydet ve …” goes on once its drawing is saved whole.
                         if let Some((session, then)) = self.save_then
                             && session == written.session

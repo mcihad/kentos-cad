@@ -52,15 +52,20 @@ pub(super) fn form_rows(settings: &kentos_commands::ProjectSettings, layer: &str
 /// else in a cell showing the value as the field displays it; a value the
 /// field refuses as written, why under it in the warning colour. Written
 /// through `cad.entities.set` (“Değiştir”), which checks the value by the
-/// same rules.
-pub(super) fn field_rows(
-    slot: Slot,
+/// same rules. `field_of` names what a field's editor writes (an object's
+/// attribute, a data layer's row's field); `lists` are the record's lists
+/// from other layers as its form offers them (docs/adr/0404), chosen like the
+/// field's own list.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn field_rows(
+    field_of: &dyn Fn(&str) -> Field,
     base: &kentos_commands::EntityBase,
     fields: &[kentos_commands::LayerField],
     subtypes: Option<&kentos_commands::LayerSubtypes>,
     groups: &[kentos_commands::FieldGroup],
     locked: bool,
     labels: &[(String, std::collections::BTreeMap<String, String>)],
+    lists: &[(String, Vec<(String, String)>)],
 ) -> Vec<Row> {
     use kentos_commands::{
         LayerFieldKind, LayerSubtypes, MULTIPLE_JOIN, check_value, display_value,
@@ -91,17 +96,25 @@ pub(super) fn field_rows(
             (Ok(v), None) => (v.clone(), display_value(f, v)),
             (Err(_), _) => (raw.clone(), raw.clone()),
         };
-        let field = Field::Attribute(slot, f.name.clone());
-        let listed =
-            f.kind == LayerFieldKind::Boolean || f.values.as_ref().is_some_and(|v| !v.is_empty());
-        // A value the bound table always makes itself is shown, not written (docs/adr/0754 §3).
-        let editor = if locked || lookup.is_some() || f.made_always() {
+        let field = field_of(&f.name);
+        // The record's list from another layer, as its form offers it (docs/adr/0404).
+        let offered = lists
+            .iter()
+            .find(|(name, _)| *name == f.name)
+            .map(|(_, l)| l);
+        let listed = offered.is_some()
+            || f.kind == LayerFieldKind::Boolean
+            || f.values.as_ref().is_some_and(|v| !v.is_empty());
+        // A value the bound table always makes itself is shown, not written (docs/adr/0754 §3); a list from another
+        // layer is written only from what the form offers for the record.
+        let editor = if locked || (lookup.is_some() && offered.is_none()) || f.made_always() {
             None
         } else if listed {
-            let pairs: Vec<(String, String)> = match &f.values {
+            let pairs: Vec<(String, String)> = match (offered, &f.values) {
+                (Some(list), _) => list.clone(),
                 // A retired value only for the record holding it (docs/adr/0418), narrowed to the
                 // record's subtype (docs/adr/0422).
-                Some(list) if !list.is_empty() => {
+                (None, Some(list)) if !list.is_empty() => {
                     kentos_commands::offered_on(subtypes, groups, fields, f, |n| {
                         base.attrs.get(n).cloned()
                     })
@@ -211,19 +224,28 @@ mod tests {
             let base: EntityBase =
                 serde_json::from_value(json!({ "id": 1, "layerId": "tesis", "attrs": attrs }))
                     .unwrap();
-            field_rows(Slot(0), &base, &fields, Some(&subtypes), &[], false, &[])
-                .into_iter()
-                .map(|r| {
-                    (
-                        if r.warn {
-                            r.value
-                        } else {
-                            r.label.into_owned()
-                        },
-                        r.warn,
-                    )
-                })
-                .collect()
+            field_rows(
+                &|n| Field::Attribute(Slot(0), n.to_owned()),
+                &base,
+                &fields,
+                Some(&subtypes),
+                &[],
+                false,
+                &[],
+                &[],
+            )
+            .into_iter()
+            .map(|r| {
+                (
+                    if r.warn {
+                        r.value
+                    } else {
+                        r.label.into_owned()
+                    },
+                    r.warn,
+                )
+            })
+            .collect()
         };
         assert_eq!(
             rows(json!({ "tur": "OKUL" })),

@@ -1097,3 +1097,44 @@ fn a_copied_group_is_pasted_with_fresh_ids_and_its_fields_rebound() {
 pub(super) fn pasted_id(app: &App) -> String {
     app.gis.forms_window.as_ref().unwrap().item.clone().unwrap()
 }
+
+/// Öznitelikler offers a field's list from another layer as its form offers it for the record (docs/adr/0404): the
+/// building's Mahalle is chosen from the forty neighbourhoods by their names, the code written; the list was only shown
+/// before.
+#[test]
+fn a_list_from_another_layer_is_chosen_in_the_inspector_as_in_the_form() {
+    use crate::properties::{Choice, Editor, Event as Properties, Field};
+    let mut app = crate::files_testing::app_with_drawing();
+    sources(&mut app);
+    let doc = &app.document.as_ref().unwrap().model;
+    let slot = doc
+        .by_layer_with_uids("bina")
+        .find(|(_, e)| e.base().attrs.get("Mahalle").is_some())
+        .and_then(|(uid, _)| doc.slot_of(uid))
+        .expect("the building in M07");
+    app.selection.set(vec![slot]);
+    let panel = app.properties_panel(app.document.as_ref().unwrap());
+    let row = panel
+        .sections
+        .iter()
+        .flat_map(|s| s.rows.iter())
+        .find(|r| r.label == "Mahalle")
+        .expect("the Mahalle row");
+    assert_eq!(row.value, "Cebeci", "M07 by its name");
+    let Some(Editor::Select { items, .. }) = &row.editor else {
+        panic!("a list to choose from, not only shown");
+    };
+    let picks: Vec<(&str, bool)> = items
+        .iter()
+        .filter_map(|c| match c {
+            Choice::Pick { label, chosen, .. } => Some((label.as_str(), *chosen)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(picks.len(), 41, "none and the forty, past the form's page of twelve");
+    assert!(picks.contains(&("Cebeci", true)));
+    // Chosen by its name: its code written.
+    app.properties_event(Properties::Commit(Field::Attribute(slot, "Mahalle".into()), "M12".into()));
+    let e = app.document.as_ref().unwrap().model.get(slot).cloned().unwrap();
+    assert_eq!(e.base().attrs.get("Mahalle").map(String::as_str), Some("M12"));
+}

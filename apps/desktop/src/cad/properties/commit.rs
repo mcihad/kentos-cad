@@ -776,8 +776,8 @@ pub(super) fn commit(
         | Field::RasterClear(s)
         | Field::CloudClear(s)
         | Field::Attribute(s, _) => *s,
-        // Taken above.
-        Field::SurveyPoint(..) | Field::WallWidth(_)
+        // Taken above; a data layer's row is the window's (`App::properties_event`).
+        Field::DataRow(..) | Field::SurveyPoint(..) | Field::WallWidth(_)
         | Field::WallOffset(_)
         | Field::WallHeight(_)
         | Field::CurtainSpacing(_)

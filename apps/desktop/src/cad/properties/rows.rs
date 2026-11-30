@@ -380,6 +380,86 @@ impl Kit<'_> {
 }
 
 /// What the panel shows for this selection, the rows `shown` says.
+/// A data layer's row Bilgi shows that the drawing does not hold: its layer's fields with the row's values, first;
+/// written while the layer is being edited (the row taken into its session, then the value written), else only shown,
+/// with how to start. Where the row is under them: its layer, its source, its key. The role's unread fields are left
+/// out and named.
+pub(crate) fn data_row_panel(
+    doc: &Document,
+    layer: &kentos_commands::LayerNode,
+    key: i64,
+    row: &Entity,
+    editing: bool,
+    withheld: &[String],
+) -> Panel {
+    let fields: Vec<kentos_commands::LayerField> = layer
+        .fields
+        .iter()
+        .filter(|f| !withheld.contains(&f.name))
+        .cloned()
+        .collect();
+    let labels = crate::features::lookup_labels(&doc.model, &layer.id, &fields);
+    let lists = if editing && !labels.is_empty() {
+        crate::features::record_lists(
+            &doc.model,
+            &layer.id,
+            &fields,
+            crate::features::ListsOf::Row(key, row),
+        )
+    } else {
+        Vec::new()
+    };
+    let mut values = field_rows(
+        &|name| Field::DataRow(layer.id.clone(), key, name.to_owned()),
+        row.base(),
+        &fields,
+        layer.subtypes.as_ref(),
+        &layer.contingents,
+        !editing,
+        &labels,
+        &lists,
+    );
+    if !withheld.is_empty() {
+        values.push(Row::text("Rolünüz okumuyor", withheld.join(", ")));
+    }
+    if !editing {
+        values.push(Row::note(
+            "Değiştirmek için katmanda Düzenlemeyi başlat'ı seçin.",
+        ));
+    }
+    let mut place = vec![Row::text("Katman", layer.name.clone())];
+    if let Some(data) = &layer.data {
+        place.push(Row::text("Kaynak", data.place_words()));
+        place.push(Row::text(data.key.clone(), key.to_string()));
+    }
+    Panel {
+        summary: Summary::One {
+            kind: kind_title(row.kind()),
+            label: None,
+            layer: Some((layer.style.color.clone(), layer.name.clone())),
+        },
+        meta: Some(format!(
+            "{} {key}",
+            layer.data.as_ref().map_or("", |d| d.key.as_str())
+        )),
+        sections: vec![
+            Section {
+                id: "fields".into(),
+                title: "Alanlar".into(),
+                rows: values,
+            },
+            Section {
+                id: "general".into(),
+                title: "Genel".into(),
+                rows: place,
+            },
+        ],
+        types: vec![(kind_title(row.kind()), 1)],
+        total: 1,
+        editable: usize::from(editing),
+    }
+}
+
 pub(crate) fn panel(
     doc: &Document,
     selected: &[Slot],

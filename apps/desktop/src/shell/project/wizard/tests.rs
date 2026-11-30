@@ -633,3 +633,52 @@ fn cbs_page_screens() {
         app
     });
 }
+
+/// A new CBS project opens where the app's settings say (a latitude, a longitude and a scale), in its own system; a
+/// province chosen in the wizard comes first, and a scale of 0 leaves it to the province or the work area.
+#[test]
+fn a_cbs_project_opens_where_the_settings_say_unless_a_province_is_chosen() {
+    let mut app = app_with_drawing();
+    let refused = app.settings.choose(&[
+        ("newProjects.startScale", serde_json::json!(2000)),
+        ("newProjects.startLat", serde_json::json!(39.92)),
+        ("newProjects.startLon", serde_json::json!(32.85)),
+    ]);
+    assert!(refused.is_empty(), "{refused:?}");
+    open(&mut app);
+    send(&mut app, Event::Type(Workspace::Gis));
+    send(&mut app, Event::Next);
+    send(&mut app, Event::System(5255));
+    send(&mut app, Event::Next);
+    let doc = app.document.as_ref().expect("a drawing");
+    assert_eq!(doc.settings().srid, 5255);
+    let home = doc.model.home_view().expect("a home view");
+    // A 50 cm sheet at 1:2 000 is 1 000 m wide.
+    assert!(((home.max_x - home.min_x) - 1000.0).abs() < 1e-6);
+    // Kızılay is 0.15° west of TM33's meridian at 39.92° N: about 12.8 km west of 500 000, some 4 419 km north.
+    let (east, north) = (
+        (home.min_x + home.max_x) / 2.0,
+        (home.min_y + home.max_y) / 2.0,
+    );
+    assert!((486_000.0..488_500.0).contains(&east), "{east}");
+    assert!((4_415_000.0..4_425_000.0).contains(&north), "{north}");
+
+    // A province chosen: the province's centre, as before.
+    open(&mut app);
+    send(&mut app, Event::Type(Workspace::Gis));
+    send(&mut app, Event::Next);
+    send(&mut app, Event::Province(35));
+    send(&mut app, Event::Next);
+    let home = app
+        .document
+        .as_ref()
+        .expect("a drawing")
+        .model
+        .home_view()
+        .expect("a home view");
+    let east = (home.min_x + home.max_x) / 2.0;
+    assert!(
+        (505_000.0..520_000.0).contains(&east),
+        "İzmir's centre: {east}"
+    );
+}

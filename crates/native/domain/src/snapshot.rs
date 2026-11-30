@@ -218,6 +218,7 @@ impl Document {
             data_edits: Default::default(),
             data_uncertain: Default::default(),
             data_written: 0,
+            data_written_by: Default::default(),
             data_left: Default::default(),
         }
         .with_held_sessions()

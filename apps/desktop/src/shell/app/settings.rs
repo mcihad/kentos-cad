@@ -320,6 +320,22 @@ impl App {
         self.set_theme(mode);
     }
 
+    /// The drawing's view kept for its place (last_views.rs): when it is left and when it is saved.
+    pub(crate) fn remember_view(&mut self) {
+        let Some(place) = self.document.as_ref().and_then(crate::last_views::place_of) else {
+            return;
+        };
+        let v = self.viewport.model_view();
+        self.last_views.keep(crate::last_views::Kept {
+            place,
+            x: v.center.x,
+            y: v.center.y,
+            width: v.width,
+            height: v.height,
+            twist: v.twist,
+        });
+    }
+
     /// Puts a drawing on screen: the one there before is left (its cloud
     /// project's copy written whole and let go), and so are the tool's draft,
     /// the selection and the geometry store, which belong to the drawing they
@@ -358,6 +374,18 @@ impl App {
         // on their tables (docs/adr/9101 §5), never a dot because of an object fallen to zero.
         let (first, _) = crate::selecting::extents_box(&doc, &mut self.spatial);
         self.viewport.opened(&doc, first);
+        // Opened again on this device: back on the view it was left on (last_views.rs).
+        if let Some(k) = crate::last_views::place_of(&doc).and_then(|p| self.last_views.of(&p)) {
+            self.viewport.open_on(kentos_commands::NamedView {
+                id: String::new(),
+                name: String::new(),
+                center: kentos_commands::Vec2 { x: k.x, y: k.y },
+                width: k.width,
+                height: k.height,
+                twist: k.twist,
+                recipe: None,
+            });
+        }
         // The views left belong to the drawing they were left on (docs/adr/0141).
         self.view_history.clear();
         self.cad.styles.follow_project(Some(doc.model.styles()));

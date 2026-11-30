@@ -95,6 +95,8 @@ pub struct Document {
     /// How many times a data layer's changes were written to its table or let go: what is read from a table again when
     /// it moves.
     pub(crate) data_written: u64,
+    /// The same count by layer: what the scene reads a data layer's rows again after (gis/data_view.rs).
+    pub(crate) data_written_by: Arc<std::collections::BTreeMap<String, u64>>,
     /// The objects that left the drawing because they were written to their tables or let go, in order (data_pending.rs).
     pub(crate) data_left: Arc<Vec<Uuid>>,
 }
@@ -352,6 +354,7 @@ impl Document {
             data_edits: self.data_edits.clone(),
             data_uncertain: self.data_uncertain.clone(),
             data_written: self.data_written,
+            data_written_by: self.data_written_by.clone(),
             data_left: self.data_left.clone(),
         }
     }

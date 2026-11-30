@@ -88,6 +88,9 @@ pub struct State {
     status: Option<String>,
     /// The drawing Oluştur built, while the drawing on screen is left.
     pending: Option<Box<Document>>,
+    /// Where a new CBS project opens by the app's settings (`newProjects.startLat`, `startLon`, `startScale`): latitude,
+    /// longitude and scale; none while the scale is 0.
+    start: Option<(f64, f64, f64)>,
 }
 
 impl fmt::Debug for State {
@@ -159,6 +162,14 @@ impl State {
             Some(_) => draft.steps().get(1).copied().unwrap_or(Step::Details),
             None => Step::Type,
         };
+        let scale = s.number("newProjects.startScale");
+        let start = (scale > 0.0).then(|| {
+            (
+                s.number("newProjects.startLat"),
+                s.number("newProjects.startLon"),
+                scale,
+            )
+        });
         Self {
             draft,
             limit,
@@ -166,6 +177,7 @@ impl State {
             query: String::new(),
             status: None,
             pending: None,
+            start,
         }
     }
 
@@ -223,8 +235,20 @@ impl State {
     /// only Açıklama for its texts and notes (a tree holds a layer at least); Veri ekle adds tables as data layers,
     /// Yeni katman makes new tables, the first Kaydet asks where the project file goes. The shared new project starts
     /// it so, for Python and MCP too.
+    ///
+    /// A CBS project with no province chosen opens where the app's settings say, when they say (`start`).
     fn document(&self) -> Result<Document, String> {
-        from_v1(content::new_project(&self.draft.options())?)
+        let options = self.draft.options();
+        let mut v1 = content::new_project(&options)?;
+        if options.workspace == Workspace::Gis
+            && options.province.is_none()
+            && let Some((lat, lon, scale)) = self.start
+            && let Some(view) =
+                kentos_project::new_project::start_view_at(options.srid, lat, lon, scale)
+        {
+            v1.home_view = Some(view);
+        }
+        from_v1(v1)
     }
 }
 

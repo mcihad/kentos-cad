@@ -2,6 +2,14 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Kaydedilen satır ekranda kalır; Bilgi'nin kaydı Öznitelikler'de; proje kaldığı yerde açılır (30 Kasım 2026;
+  [ADR 0886](../adr/0886-cbs-saved-rows-inspector-and-start-view.md)).**
+  - Kayıt katmanı hemen yeniden okutur, okuma bitene kadar yazılan nesne çizilir (`DataView::hold`).
+  - Bilgi kartı açıkken Öznitelikler kartın kaydını gösterir; CBS'de alanlar en üstte. Düzenlenen veri katmanının
+    satırı panelden yazılır (satır oturuma alınır); formun başka katmandan listesi panelde de seçilir.
+  - Yeni CBS projesinin başlangıç noktası ve ölçeği uygulama ayarıdır (`newProjects.startLat/startLon/startScale`).
+  - Projenin son görünümü bu bilgisayarda saklanır (`son-gorunumler.json`), açılışta başlangıç görünümünden önce gelir.
+
 - **Formların dağıtımı sunucuda: kitle ve dört göz (30 Kasım 2026, FORM-ACL-04, FORM-DEC-12;
   [ADR 0884](../adr/0884-form-deployment-audience-and-four-eyes.md)).**
   - `project.forms.deploy` (`forms.publish`): formu kullanan Veri girişleri ve dört göz. Kitle dışındakine form geri

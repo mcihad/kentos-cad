@@ -217,6 +217,7 @@ impl App {
             project: None,
             app_menu: None,
             recent: crate::recent::RecentFiles::memory(),
+            last_views: crate::last_views::LastViews::memory(),
             opening_recent: None,
             backdrop: crate::appearance::Backdrop::default(),
             typography: kentos_ui::theme::typography::current(),

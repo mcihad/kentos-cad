@@ -305,7 +305,7 @@ pub(crate) fn read_with(
         max_x: 487_150.0,
         max_y: 4_420_300.0,
     };
-    view.want(&[layer], doc.settings(), doc.styles(), &bounds, 1.0, &look, &library, true, &|_| Default::default(), &|_| editing);
+    view.want(&[layer], doc.settings(), doc.styles(), &bounds, 1.0, &look, &library, true, &|_| Default::default(), &|_| editing, &|_| 0);
     let start = std::time::Instant::now();
     let mut labels = None;
     while view.drawn_read(&layer.id).is_none() {

@@ -323,6 +323,9 @@ pub enum Field {
     TextAngle(Slot),
     /// An attribute, by its key.
     Attribute(Slot, String),
+    /// A field of a data layer's row Bilgi shows and the drawing does not hold (its layer, its key, the field's name):
+    /// written by taking the row into the layer's edit session first, as the table's cell does.
+    DataRow(String, i64, String),
     /// A dynamic block's insert's typed value, by its parameter's name (docs/adr/0319 §3).
     Parameter(Slot, String),
     /// An attribute of several objects, by its key (Ortak öznitelikler, docs/adr/0286).

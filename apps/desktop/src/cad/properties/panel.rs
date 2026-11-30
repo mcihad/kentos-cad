@@ -25,8 +25,12 @@ impl App {
             })
     }
 
-    /// The panel's content for the selection now.
+    /// The panel's content for the selection now; while Bilgi's card is open, for its record (Bilgi does not change the
+    /// selection, the panel shows what it shows).
     pub fn properties_panel(&self, doc: &Document) -> Panel {
+        if let Some(panel) = self.info_record_panel(doc) {
+            return panel;
+        }
         // An empty panel includes live source/file state. A single complex polyline/block is
         // expensive too: cache its geometric rows just like a large multi-selection.
         if self.selection.is_empty() {
@@ -46,6 +50,60 @@ impl App {
         let mut panel = panel;
         self.add_live_sections(&mut panel);
         panel
+    }
+
+    /// Bilgi's record while its card is open: an object's panel as when it is the selection, a data layer's row's
+    /// fields (the row's object once it is taken into the layer's session); none without a card, or while the card
+    /// shows a raster's value.
+    fn info_record_panel(&self, doc: &Document) -> Option<Panel> {
+        if self.gis.data_info.showing_raster {
+            return None;
+        }
+        let slot = match (self.info_card, &self.gis.data_info.card) {
+            (Some((slot, _)), _) => slot,
+            (None, Some(found)) => {
+                match doc
+                    .model
+                    .taken_uid(&found.layer, found.key)
+                    .and_then(|u| doc.model.slot_of(u))
+                {
+                    Some(slot) => slot,
+                    None => {
+                        let node = doc.model.layers().get(&found.layer)?;
+                        let editing = doc.model.editing(&found.layer)
+                            && !doc.model.layers().is_locked(&found.layer);
+                        return Some(rows::data_row_panel(
+                            doc,
+                            node,
+                            found.key,
+                            &found.object,
+                            editing,
+                            &self.withheld_fields(&found.layer),
+                        ));
+                    }
+                }
+            }
+            (None, None) => return None,
+        };
+        let kind = doc.model.get(slot)?.kind();
+        let shown = rows::Shown {
+            crs: self.shows_property_rows(crate::module_surfaces::PropertyRows::Crs),
+            widths: self.offers_tool_option(kentos_interaction::ToolOption::Widths),
+            mask: self.shows_property_rows(crate::module_surfaces::PropertyRows::Mask),
+            separators: self.shows_property_rows(crate::module_surfaces::PropertyRows::Separators),
+        };
+        let mut panel = rows::panel(
+            doc,
+            &[slot],
+            |ids| {
+                let ids: Vec<f64> = ids.iter().map(|s| f64::from(s.0)).collect();
+                self.spatial.store().measure(&ids)
+            },
+            shown,
+        );
+        panel.types = vec![(kind, 1)];
+        panel.total = 1;
+        Some(panel)
     }
 
     pub(super) fn work_out_panel(&self, doc: &Document) -> Panel {
@@ -855,6 +913,11 @@ impl App {
                     return;
                 }
             }
+        }
+        // A field of a row Bilgi shows: the row taken into its layer's edit session, then the value written.
+        if let Event::Commit(Field::DataRow(layer, key, name), text) = &event {
+            self.data_row_write(layer.clone(), *key, name.clone(), text);
+            return;
         }
         // Docs/adr/4600: Gerekçe typed in Öznitelikler › Topoloji is the tab's own words; the drawing does not change.
         if let Event::Commit(Field::TopologyReason, text) = &event {

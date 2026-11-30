@@ -53,6 +53,7 @@ pub(crate) mod input;
 pub mod keymap;
 pub mod keys;
 pub(crate) mod keytips;
+pub(crate) mod last_views;
 pub mod layer_entries;
 pub mod layout;
 pub mod layout_plan;

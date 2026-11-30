@@ -1362,6 +1362,75 @@ fn filter_passes(
     }
 }
 
+/// What a record is for its lists: an object of the drawing (its persistent id), or a data layer's row read from its
+/// source (its key and the row).
+pub(crate) enum ListsOf<'a> {
+    Object(&'a str),
+    Row(i64, &'a kentos_commands::Entity),
+}
+
+/// The record's lists from other layers as its layer's form offers them (docs/adr/0404, 0439): each such field's name
+/// with the codes and labels the form offers this record, a chain narrowed by the record's own values. None when the
+/// layer has no form with such a list, or the form cannot be read for the record.
+pub(crate) fn record_lists(
+    model: &kentos_domain::Document,
+    layer: &str,
+    fields: &[kentos_commands::LayerField],
+    record: ListsOf<'_>,
+) -> Vec<(String, Vec<(String, String)>)> {
+    let forms: Vec<&kentos_commands::ProjectForm> = model
+        .settings()
+        .forms
+        .iter()
+        .filter(|f| f.layer == layer)
+        .collect();
+    let Some(form) = forms
+        .iter()
+        .find(|f| !f.releases.is_empty())
+        .or(forms.first())
+    else {
+        return Vec::new();
+    };
+    let draft = form.releases.is_empty();
+    let body = form.releases.last().map_or(&form.draft, |r| &r.body);
+    let items: Vec<(String, String)> = body
+        .walk()
+        .into_iter()
+        .filter_map(|(_, item)| match item {
+            kentos_commands::FormItem::Field(f) if f.lookup.is_some() => {
+                let name = fields.iter().find(|x| x.key() == f.field)?.name.clone();
+                Some((f.id.clone(), name))
+            }
+            _ => None,
+        })
+        .collect();
+    if items.is_empty() {
+        return Vec::new();
+    }
+    use kentos_native_application::forms::{record_screen, row_screen};
+    let screen = match record {
+        ListsOf::Object(uid) => record_screen(model, &form.id, uid, draft, None, None),
+        ListsOf::Row(key, e) => {
+            row_screen(model, &form.id, e, key, None, None, &Default::default())
+        }
+    };
+    let Ok(screen) = screen else {
+        return Vec::new();
+    };
+    items
+        .into_iter()
+        .filter_map(|(id, name)| {
+            let offered = screen
+                .prepared
+                .options(&id, &screen.attrs, &screen.object)?;
+            Some((
+                name,
+                offered.into_iter().map(|c| (c.code, c.label)).collect(),
+            ))
+        })
+        .collect()
+}
+
 /// The fields of `layer` its form lists from other layers (docs/adr/0404, 0410 §4), each with its
 /// codes' labels: by the layer's form (a released one first) at its latest release, else its draft.
 pub(crate) fn lookup_labels(

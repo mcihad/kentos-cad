@@ -5,6 +5,10 @@
 //! the earlier answer stale. Every row under the click is a candidate (docs/adr/9341): the layers top first, in a
 //! table the nearest edge first, then the smallest area, equals by their key; the card goes on to them with Sonraki. The shown rasters under the point are asked with them (rasters/cell_info.rs,
 //! docs/adr/9137): with no row their first cell is the card, beside a row or an object the card offers it.
+//!
+//! The row shown is Öznitelikler's record too (properties/panel.rs): while its layer is being edited a field written
+//! there takes the row into the layer's edit session (read off the thread, as the table's cell takes it) and writes
+//! the value with `cad.entities.set`; once taken, the row's object is the panel's.
 
 use std::collections::HashMap;
 
@@ -53,6 +57,20 @@ pub struct State {
     pub showing_raster: bool,
     /// The objects under the last click on an object, the first the click's (docs/adr/9145).
     pub hits: Vec<kentos_domain::Slot>,
+    /// Öznitelikler's values for rows not taken yet, waiting to be read off the thread after the update.
+    pub writes: Vec<RowWrite>,
+    /// The last row read for a write: an answer to an earlier one is stale.
+    pub write_asked: u64,
+}
+
+/// A value Öznitelikler writes into a data layer's row: its layer, its key, the field's name and the value (none:
+/// emptied).
+#[derive(Debug, Clone, PartialEq)]
+pub struct RowWrite {
+    pub layer: String,
+    pub key: i64,
+    pub field: String,
+    pub value: Option<String>,
 }
 
 /// What the tables said.
@@ -75,6 +93,8 @@ pub enum Event {
         Vec<Found>,
         Vec<String>,
     ),
+    /// A row read to be taken for Öznitelikler's value: the read's number, the value, the row or why not.
+    Taken(u64, RowWrite, Result<Vec<(i64, Entity)>, String>),
 }
 
 fn message(event: Event) -> Message {
@@ -283,8 +303,92 @@ impl App {
         )
     }
 
+    /// Öznitelikler's value for the row `key` of `layer` Bilgi shows: written into the row's object when the layer's
+    /// session holds it, else the row is read to be taken first; refused with how to start while the layer is not
+    /// being edited.
+    pub(crate) fn data_row_write(&mut self, layer: String, key: i64, field: String, text: &str) {
+        let Some(doc) = self.document.as_ref() else {
+            return;
+        };
+        if !doc.model.editing(&layer) {
+            let name = self.data_layer_name(&layer);
+            self.warn(format!(
+                "“{name}” katmanı düzenlenmiyor: değeri yazmak için Katmanlar'da ya da şeritte Düzenlemeyi başlat'ı seçin."
+            ));
+            return;
+        }
+        let value = (!text.trim().is_empty()).then(|| text.to_owned());
+        let write = RowWrite {
+            layer,
+            key,
+            field,
+            value,
+        };
+        match doc.model.taken_uid(&write.layer, write.key) {
+            Some(uid) => self.write_taken_row(uid, &write),
+            None => self.gis.data_info.writes.push(write),
+        }
+    }
+
+    /// The value written into a taken row's object, as the table writes a cell (blank takes it away).
+    fn write_taken_row(&mut self, uid: kentos_domain::Uuid, write: &RowWrite) {
+        let input = kentos_commands::EntitiesSetProperties {
+            line_pattern: None,
+            line_type: None,
+            line_type_scale: None,
+            transparency: None,
+            wipeout: None,
+            uids: vec![uid.to_string()],
+            layer_id: None,
+            color: None,
+            line_weight: None,
+            symbol: None,
+            attrs: Some(
+                [(write.field.clone(), write.value.clone())]
+                    .into_iter()
+                    .collect(),
+            ),
+            label: None,
+            unlink: false,
+            name_text: false,
+            operation: kentos_commands::PropertiesOperation::Attributes,
+            expected_revision: None,
+            attachments: None,
+        };
+        let Some(doc) = self.document.as_mut() else {
+            return;
+        };
+        if let Err(why) = crate::features::write_attribute(&mut doc.model, input) {
+            self.warn(why);
+        }
+    }
+
     /// Bilgi's last click on no object of the drawing: the shown data layers asked off the thread, the top one first.
     pub(crate) fn data_info_tasks(&mut self) -> Task<Message> {
+        // Öznitelikler's value for a row not taken yet: the row read off the thread, then taken and written.
+        if let Some(write) = self.gis.data_info.writes.drain(..).next_back() {
+            let Some(doc) = self.document.as_ref() else {
+                return Task::none();
+            };
+            let Some(node) = doc.model.layers().get(&write.layer).cloned() else {
+                return Task::none();
+            };
+            let settings = doc.model.settings().clone();
+            self.gis.data_info.write_asked += 1;
+            let asked = self.gis.data_info.write_asked;
+            let key = write.key;
+            return crate::db_connections::off_thread(
+                move || {
+                    kentos_native_application::data_write::rows_to_take(
+                        &node,
+                        &settings,
+                        &[key],
+                        &|| false,
+                    )
+                },
+                move |rows| message(Event::Taken(asked, write, rows)),
+            );
+        }
         // A click on an object: the rasters and the data layers' rows under it, for the card to offer and count
         // (docs/adr/9137, 9167).
         let beside = self.gis.data_info.beside.drain(..).next_back();
@@ -350,6 +454,39 @@ impl App {
                     }
                     self.gis.data_info.cells = cells;
                     self.gis.data_info.rows = rows;
+                }
+            }
+            Event::Taken(asked, write, rows) => {
+                if asked != self.gis.data_info.write_asked {
+                    return Task::none();
+                }
+                let rows = match rows {
+                    Ok(rows) if !rows.is_empty() => rows,
+                    Ok(_) => {
+                        self.warn(format!("{} anahtarlı satır tabloda yok.", write.key));
+                        return Task::none();
+                    }
+                    Err(why) => {
+                        self.warn(why);
+                        return Task::none();
+                    }
+                };
+                let Some(doc) = self.document.as_mut() else {
+                    return Task::none();
+                };
+                // Taken meanwhile (another write): written into it.
+                let uid = match doc.model.taken_uid(&write.layer, write.key) {
+                    Some(uid) => Some(uid),
+                    None => match doc.model.take_data_rows(&write.layer, rows) {
+                        Ok(uids) => uids.into_iter().flatten().next(),
+                        Err(refusal) => {
+                            self.warn(refusal.0);
+                            return Task::none();
+                        }
+                    },
+                };
+                if let Some(uid) = uid {
+                    self.write_taken_row(uid, &write);
                 }
             }
         }

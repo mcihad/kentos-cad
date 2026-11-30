@@ -700,19 +700,36 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
     if !fields.is_empty() {
         let mut rows = form_rows(doc.model.settings(), &base.layer_id);
         let labels = crate::features::lookup_labels(&doc.model, &base.layer_id, &fields);
+        // The record's lists from other layers, chosen here as in its form (docs/adr/0404).
+        let uid = doc
+            .model
+            .uid(slot)
+            .map(|u| u.to_string())
+            .unwrap_or_default();
+        let lists = if locked || labels.is_empty() {
+            Vec::new()
+        } else {
+            crate::features::record_lists(
+                &doc.model,
+                &base.layer_id,
+                &fields,
+                crate::features::ListsOf::Object(&uid),
+            )
+        };
         let subtypes = layers.get(&base.layer_id).and_then(|n| n.subtypes.clone());
         let groups = layers
             .get(&base.layer_id)
             .map(|n| n.contingents.clone())
             .unwrap_or_default();
         rows.extend(field_rows(
-            slot,
+            &|name| Field::Attribute(slot, name.to_owned()),
             base,
             &fields,
             subtypes.as_ref(),
             &groups,
             locked,
             &labels,
+            &lists,
         ));
         sections.push(Section {
             id: "fields".into(),
@@ -759,5 +776,19 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
         });
     }
     building_first(e, &mut sections);
+    // A CBS project's record is its values first: the fields and the other attributes above the general rows and the
+    // geometry. A CAD project keeps its drawing's order.
+    if doc.settings().project_type() == Some(kentos_commands::Workspace::Gis) {
+        attributes_first(&mut sections);
+    }
     sections
+}
+
+/// The fields and the other attributes moved to the top, in their order.
+pub(super) fn attributes_first(sections: &mut Vec<Section>) {
+    let (mut first, rest): (Vec<Section>, Vec<Section>) = std::mem::take(sections)
+        .into_iter()
+        .partition(|s| matches!(s.id.as_ref(), "fields" | "attrs"));
+    first.extend(rest);
+    *sections = first;
 }

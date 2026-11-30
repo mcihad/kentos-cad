@@ -728,3 +728,41 @@ fn a_move_reads_the_live_camera_and_a_press_takes_it() {
         live.screen_to_world(130.0, 90.0)
     ));
 }
+
+/// A drawing opened again comes back on the view it was left on (last_views.rs), not on its start view: the view is
+/// kept when the drawing is left and when it is saved.
+#[test]
+fn a_drawing_opened_again_comes_back_on_the_view_it_was_left_on() {
+    use crate::app::App;
+    let (mut app, _) = App::boot(None);
+    let _ = app.update(Message::Opened(Some(Ok(Box::new(sample())))));
+    let _ = app.update(Message::Viewport(Event::Resized(Rectangle::new(
+        Point::ORIGIN,
+        Size::new(1000.0, 800.0),
+    ))));
+    let home = start_view(app.document.as_ref().expect("the sample")).expect("a start view");
+    // Moved away from the start view, then left.
+    let _ = app.update(Message::Viewport(Event::Panned {
+        by: Vector::new(-300.0, 120.0),
+        at: Point::new(1.0, 1.0),
+    }));
+    let left = app.viewport.camera.center;
+    assert!(
+        (left.x - (home.min_x + home.max_x) / 2.0).abs() > 1.0,
+        "moved"
+    );
+    let _ = app.proceed(crate::app::Then::CloseTab);
+    // Opened again: where it was left.
+    let _ = app.update(Message::Opened(Some(Ok(Box::new(sample())))));
+    let back = app.viewport.camera.center;
+    assert!(
+        (back.x - left.x).abs() < 1e-6 && (back.y - left.y).abs() < 1e-6,
+        "{back:?} {left:?}"
+    );
+    // A drawing never saved has no place: it opens on its start view.
+    let mut fresh = sample();
+    fresh.path = None;
+    let _ = app.update(Message::Opened(Some(Ok(Box::new(fresh)))));
+    let c = app.viewport.camera.center;
+    assert!((c.x - (home.min_x + home.max_x) / 2.0).abs() < 1e-6);
+}

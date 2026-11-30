@@ -16,6 +16,7 @@ impl Viewport {
             sized: false,
             fit_pending: false,
             opened_extent: None,
+            opened_view: None,
             generation: 0,
             id: NEXT_VIEW.fetch_add(1, Ordering::Relaxed),
             scene: RefCell::new(None),
@@ -223,6 +224,7 @@ impl Viewport {
         self.cursor = None;
         self.fit_pending = true;
         self.opened_extent = extent;
+        self.opened_view = None;
         // A drawing opens north up (UR2-046: the last drawing's turn went on in the next one): the start view it
         // keeps has no turn; a tab brought in front gets its own camera back after this (doc_tabs.rs).
         self.camera.twist = 0.0;
@@ -593,6 +595,7 @@ impl Viewport {
                 self.settling().is_none(),
                 &|layer| doc.model.data_hidden(layer),
                 &|layer| doc.model.editing(layer),
+                &|layer| doc.model.data_written_on(layer),
             );
         }
         // The renderer met a part whose numbers were on the GPU only, in buffers it no longer had (plan/render.md
@@ -1110,9 +1113,46 @@ impl Viewport {
         }
     }
 
-    /// The document's start view, else its extents; its origin when it has neither.
+    /// A drawing just opened goes back to the view it was last left on (last_views.rs), not to its start view; once the
+    /// area has its size when it has none yet.
+    pub fn open_on(&mut self, view: kentos_commands::NamedView) {
+        if self.sized && !self.fit_pending {
+            self.show_view(&view);
+        } else {
+            self.opened_view = Some(view);
+        }
+    }
+
+    /// The model's view to keep for the drawing: the camera's, or, while a sheet is shown, the model's camera kept
+    /// beside it.
+    pub fn model_view(&self) -> kentos_commands::NamedView {
+        let camera = self.sheet_saved_camera.as_ref().unwrap_or(&self.camera);
+        let (width, height) = camera.view_size();
+        let c = camera.world_center();
+        kentos_commands::NamedView {
+            id: String::new(),
+            name: String::new(),
+            center: kentos_commands::Vec2 { x: c.x, y: c.y },
+            width,
+            height,
+            twist: camera.twist,
+            recipe: None,
+        }
+    }
+
+    /// The view the drawing was last left on, else its start view, else its extents; its origin when it has none.
     pub(super) fn fit(&mut self, doc: &Document) {
         self.fit_pending = false;
+        if let Some(view) = self.opened_view.take() {
+            self.camera.twist = kentos_render_wgpu::normal_twist(view.twist);
+            self.camera.fit_size(
+                Vec2::new(view.center.x, view.center.y),
+                view.width,
+                view.height,
+                0.0,
+            );
+            return;
+        }
         match start_view(doc)
             .or(self.opened_extent)
             .or_else(|| scene::extents(doc))

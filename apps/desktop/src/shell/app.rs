@@ -775,6 +775,8 @@ pub struct App {
     pub app_menu: Option<crate::app_menu::State>,
     /// Drawings opened or saved lately (recent.rs); kept in a file when `main` opens its folder.
     pub recent: crate::recent::RecentFiles,
+    /// The view each project was last left on, on this device (last_views.rs).
+    pub last_views: crate::last_views::LastViews,
     /// The recent file to open once the drawing on screen is left (start.rs).
     pub opening_recent: Option<PathBuf>,
     /// The drawing area's background (Görünüm → Çizim zemini, appearance.rs).

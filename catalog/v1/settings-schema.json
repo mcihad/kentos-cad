@@ -1223,6 +1223,59 @@
       "apply": "live"
     },
     {
+      "key": "newProjects.startScale",
+      "type": "integer",
+      "default": 0,
+      "min": 0.0,
+      "max": 100000000.0,
+      "scope": "user",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "newProjects",
+      "title": "CBS başlangıç ölçeği (1:N)",
+      "description": "Yeni CBS projesi bu ölçekte, aşağıdaki noktanın çevresinde açılır. 0: sihirbazda seçilen ilin ya da koordinat sisteminin çalışma alanının ortasında, çizim ölçeğinde. Sihirbazda il seçilirse il önce gelir.",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
+      "key": "newProjects.startLat",
+      "type": "number",
+      "default": 0,
+      "min": -90.0,
+      "max": 90.0,
+      "unit": "deg",
+      "scope": "user",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "newProjects",
+      "title": "CBS başlangıç enlemi",
+      "description": "Yeni CBS projesinin açıldığı noktanın enlemi (ondalık derece, örneğin 39,92). Proje hangi koordinat sistemindeyse nokta ona çevrilir.",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
+      "key": "newProjects.startLon",
+      "type": "number",
+      "default": 0,
+      "min": -180.0,
+      "max": 180.0,
+      "unit": "deg",
+      "scope": "user",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "newProjects",
+      "title": "CBS başlangıç boylamı",
+      "description": "Yeni CBS projesinin açıldığı noktanın boylamı (ondalık derece, örneğin 32,85).",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
       "key": "graphics.msaa",
       "type": "integer",
       "default": 4,
