@@ -1,0 +1,508 @@
+{
+ "format": "kentos.image-edit-cases/1",
+ "source": {
+  "width": 7,
+  "height": 5,
+  "rgba": "05030bff0f030bff19030bff23030bff2d030bff37030bff41030bff05170bff0f1730ff191755ff23177aff2d179fff3717c4ff4117e9ff052b0bff0f2b55ff192b9fff232be9802d2b33ff372b7dff412bc7ff053f0bff0f3f7aff193fe9ff233f58ff2d3fc7ff373f36ff413fa5ff05530bff0f539fff195333ff2353c7ff2d535bff3753efff415383ff"
+ },
+ "cases": [
+  {
+   "name": "nothing",
+   "edits": [],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "05030bff0f030bff19030bff23030bff2d030bff37030bff41030bff05170bff0f1730ff191755ff23177aff2d179fff3717c4ff4117e9ff052b0bff0f2b55ff192b9fff232be9802d2b33ff372b7dff412bc7ff053f0bff0f3f7aff193fe9ff233f58ff2d3fc7ff373f36ff413fa5ff05530bff0f539fff195333ff2353c7ff2d535bff3753efff415383ff"
+   }
+  },
+  {
+   "name": "a quarter right",
+   "edits": [
+    {
+     "op": "turn",
+     "quarters": 1
+    }
+   ],
+   "expected": {
+    "width": 5,
+    "height": 7,
+    "rgba": "05530bff053f0bff052b0bff05170bff05030bff0f539fff0f3f7aff0f2b55ff0f1730ff0f030bff195333ff193fe9ff192b9fff191755ff19030bff2353c7ff233f58ff232be98023177aff23030bff2d535bff2d3fc7ff2d2b33ff2d179fff2d030bff3753efff373f36ff372b7dff3717c4ff37030bff415383ff413fa5ff412bc7ff4117e9ff41030bff"
+   }
+  },
+  {
+   "name": "half a turn",
+   "edits": [
+    {
+     "op": "turn",
+     "quarters": 2
+    }
+   ],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "415383ff3753efff2d535bff2353c7ff195333ff0f539fff05530bff413fa5ff373f36ff2d3fc7ff233f58ff193fe9ff0f3f7aff053f0bff412bc7ff372b7dff2d2b33ff232be980192b9fff0f2b55ff052b0bff4117e9ff3717c4ff2d179fff23177aff191755ff0f1730ff05170bff41030bff37030bff2d030bff23030bff19030bff0f030bff05030bff"
+   }
+  },
+  {
+   "name": "three quarters right",
+   "edits": [
+    {
+     "op": "turn",
+     "quarters": 3
+    }
+   ],
+   "expected": {
+    "width": 5,
+    "height": 7,
+    "rgba": "41030bff4117e9ff412bc7ff413fa5ff415383ff37030bff3717c4ff372b7dff373f36ff3753efff2d030bff2d179fff2d2b33ff2d3fc7ff2d535bff23030bff23177aff232be980233f58ff2353c7ff19030bff191755ff192b9fff193fe9ff195333ff0f030bff0f1730ff0f2b55ff0f3f7aff0f539fff05030bff05170bff052b0bff053f0bff05530bff"
+   }
+  },
+  {
+   "name": "a quarter left",
+   "edits": [
+    {
+     "op": "turn",
+     "quarters": -1
+    }
+   ],
+   "expected": {
+    "width": 5,
+    "height": 7,
+    "rgba": "41030bff4117e9ff412bc7ff413fa5ff415383ff37030bff3717c4ff372b7dff373f36ff3753efff2d030bff2d179fff2d2b33ff2d3fc7ff2d535bff23030bff23177aff232be980233f58ff2353c7ff19030bff191755ff192b9fff193fe9ff195333ff0f030bff0f1730ff0f2b55ff0f3f7aff0f539fff05030bff05170bff052b0bff053f0bff05530bff"
+   }
+  },
+  {
+   "name": "half a turn left",
+   "edits": [
+    {
+     "op": "turn",
+     "quarters": -2
+    }
+   ],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "415383ff3753efff2d535bff2353c7ff195333ff0f539fff05530bff413fa5ff373f36ff2d3fc7ff233f58ff193fe9ff0f3f7aff053f0bff412bc7ff372b7dff2d2b33ff232be980192b9fff0f2b55ff052b0bff4117e9ff3717c4ff2d179fff23177aff191755ff0f1730ff05170bff41030bff37030bff2d030bff23030bff19030bff0f030bff05030bff"
+   }
+  },
+  {
+   "name": "three quarters left",
+   "edits": [
+    {
+     "op": "turn",
+     "quarters": -3
+    }
+   ],
+   "expected": {
+    "width": 5,
+    "height": 7,
+    "rgba": "05530bff053f0bff052b0bff05170bff05030bff0f539fff0f3f7aff0f2b55ff0f1730ff0f030bff195333ff193fe9ff192b9fff191755ff19030bff2353c7ff233f58ff232be98023177aff23030bff2d535bff2d3fc7ff2d2b33ff2d179fff2d030bff3753efff373f36ff372b7dff3717c4ff37030bff415383ff413fa5ff412bc7ff4117e9ff41030bff"
+   }
+  },
+  {
+   "name": "mirrored left to right",
+   "edits": [
+    {
+     "op": "mirror",
+     "axis": "horizontal"
+    }
+   ],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "41030bff37030bff2d030bff23030bff19030bff0f030bff05030bff4117e9ff3717c4ff2d179fff23177aff191755ff0f1730ff05170bff412bc7ff372b7dff2d2b33ff232be980192b9fff0f2b55ff052b0bff413fa5ff373f36ff2d3fc7ff233f58ff193fe9ff0f3f7aff053f0bff415383ff3753efff2d535bff2353c7ff195333ff0f539fff05530bff"
+   }
+  },
+  {
+   "name": "mirrored top to bottom",
+   "edits": [
+    {
+     "op": "mirror",
+     "axis": "vertical"
+    }
+   ],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "05530bff0f539fff195333ff2353c7ff2d535bff3753efff415383ff053f0bff0f3f7aff193fe9ff233f58ff2d3fc7ff373f36ff413fa5ff052b0bff0f2b55ff192b9fff232be9802d2b33ff372b7dff412bc7ff05170bff0f1730ff191755ff23177aff2d179fff3717c4ff4117e9ff05030bff0f030bff19030bff23030bff2d030bff37030bff41030bff"
+   }
+  },
+  {
+   "name": "a crop inside",
+   "edits": [
+    {
+     "op": "crop",
+     "x": 1,
+     "y": 1,
+     "width": 4,
+     "height": 3
+    }
+   ],
+   "expected": {
+    "width": 4,
+    "height": 3,
+    "rgba": "0f1730ff191755ff23177aff2d179fff0f2b55ff192b9fff232be9802d2b33ff0f3f7aff193fe9ff233f58ff2d3fc7ff"
+   }
+  },
+  {
+   "name": "a crop of one pixel at the last corner",
+   "edits": [
+    {
+     "op": "crop",
+     "x": 6,
+     "y": 4,
+     "width": 1,
+     "height": 1
+    }
+   ],
+   "expected": {
+    "width": 1,
+    "height": 1,
+    "rgba": "415383ff"
+   }
+  },
+  {
+   "name": "a crop of the whole",
+   "edits": [
+    {
+     "op": "crop",
+     "x": 0,
+     "y": 0,
+     "width": 7,
+     "height": 5
+    }
+   ],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "05030bff0f030bff19030bff23030bff2d030bff37030bff41030bff05170bff0f1730ff191755ff23177aff2d179fff3717c4ff4117e9ff052b0bff0f2b55ff192b9fff232be9802d2b33ff372b7dff412bc7ff053f0bff0f3f7aff193fe9ff233f58ff2d3fc7ff373f36ff413fa5ff05530bff0f539fff195333ff2353c7ff2d535bff3753efff415383ff"
+   }
+  },
+  {
+   "name": "brighter",
+   "edits": [
+    {
+     "op": "adjust",
+     "brightness": 30,
+     "contrast": 0
+    }
+   ],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "525058ff5c5058ff665058ff705058ff7a5058ff845058ff8e5058ff526458ff5c647dff6664a2ff7064c7ff7a64ecff8464ffff8e64ffff527858ff5c78a2ff6678ecff7078ff807a7880ff8478caff8e78ffff528c58ff5c8cc7ff668cffff708ca5ff7a8cffff848c83ff8e8cf2ff52a058ff5ca0ecff66a080ff70a0ffff7aa0a8ff84a0ffff8ea0d0ff"
+   }
+  },
+  {
+   "name": "darker",
+   "edits": [
+    {
+     "op": "adjust",
+     "brightness": -45,
+     "contrast": 0
+    }
+   ],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000007ff00002cff000051ff000076ff000000ff000000ff00002cff00007680000000ff00000aff000054ff000000ff000007ff000076ff000000ff000054ff000000ff000032ff000000ff00002cff000000ff000054ff000000ff00007cff000010ff"
+   }
+  },
+  {
+   "name": "more contrast",
+   "edits": [
+    {
+     "op": "adjust",
+     "brightness": 0,
+     "contrast": 60
+    }
+   ],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "000000ff000000ff000000ff000000ff000000ff0b0000ff1b0000ff000000ff000000ff00003bff000076ff0000b2ff0b00edff1b00ffff000000ff00003bff0000b2ff0000ff80000005ff0b007bff1b00f2ff001800ff001876ff0018ffff001840ff0018f2ff0b180aff1b18bbff003800ff0038b2ff003805ff0038f2ff003845ff0b38ffff1b3885ff"
+   }
+  },
+  {
+   "name": "less contrast and brighter",
+   "edits": [
+    {
+     "op": "adjust",
+     "brightness": 15,
+     "contrast": -70
+    }
+   ],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "818083ff848083ff878083ff8a8083ff8d8083ff908083ff938083ff818683ff84868eff878699ff8a86a4ff8d86afff9086baff9386c6ff818c83ff848c99ff878cafff8a8cc6808d8c8fff908ca5ff938cbbff819283ff8492a4ff8792c6ff8a929aff8d92bbff909290ff9392b1ff819883ff8498afff87988fff8a98bbff8d989bff9098c7ff9398a7ff"
+   }
+  },
+  {
+   "name": "the most of both",
+   "edits": [
+    {
+     "op": "adjust",
+     "brightness": 100,
+     "contrast": 100
+    }
+   ],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "898595ff9d8595ffb18595ffc58595ffd98595ffed8595ffff8595ff89ad95ff9daddfffb1adffffc5adffffd9adffffedadffffffadffff89d595ff9dd5ffffb1d5ffffc5d5ff80d9d5e5ffedd5ffffffd5ffff89fd95ff9dfdffffb1fdffffc5fdffffd9fdffffedfdebfffffdffff89ff95ff9dffffffb1ffe5ffc5ffffffd9ffffffedffffffffffffff"
+   }
+  },
+  {
+   "name": "the least of both",
+   "edits": [
+    {
+     "op": "adjust",
+     "brightness": -100,
+     "contrast": -100
+    }
+   ],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff00000080000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff"
+   }
+  },
+  {
+   "name": "turned, then cropped in the turned pixels",
+   "edits": [
+    {
+     "op": "turn",
+     "quarters": 1
+    },
+    {
+     "op": "crop",
+     "x": 0,
+     "y": 2,
+     "width": 5,
+     "height": 3
+    }
+   ],
+   "expected": {
+    "width": 5,
+    "height": 3,
+    "rgba": "195333ff193fe9ff192b9fff191755ff19030bff2353c7ff233f58ff232be98023177aff23030bff2d535bff2d3fc7ff2d2b33ff2d179fff2d030bff"
+   }
+  },
+  {
+   "name": "cropped, then turned left",
+   "edits": [
+    {
+     "op": "crop",
+     "x": 2,
+     "y": 0,
+     "width": 5,
+     "height": 4
+    },
+    {
+     "op": "turn",
+     "quarters": -1
+    }
+   ],
+   "expected": {
+    "width": 4,
+    "height": 5,
+    "rgba": "41030bff4117e9ff412bc7ff413fa5ff37030bff3717c4ff372b7dff373f36ff2d030bff2d179fff2d2b33ff2d3fc7ff23030bff23177aff232be980233f58ff19030bff191755ff192b9fff193fe9ff"
+   }
+  },
+  {
+   "name": "mirrored, turned and brightened",
+   "edits": [
+    {
+     "op": "mirror",
+     "axis": "vertical"
+    },
+    {
+     "op": "turn",
+     "quarters": 1
+    },
+    {
+     "op": "adjust",
+     "brightness": 20,
+     "contrast": 10
+    }
+   ],
+   "expected": {
+    "width": 5,
+    "height": 7,
+    "rgba": "2c2932ff2c3f32ff2c5532ff2c6b32ff2c8132ff372932ff373f5bff375584ff376bacff3781d5ff422932ff423f84ff4255d5ff426bffff42815eff4d2932ff4d3facff4d55ff804d6b87ff4d81ffff582932ff583fd5ff58555eff586bffff58818aff632932ff633ffeff6355b0ff636b62ff6381ffff6e2932ff6e3fffff6e55ffff6e6bdcff6e81b6ff"
+   }
+  },
+  {
+   "name": "four quarters back where it was",
+   "edits": [
+    {
+     "op": "turn",
+     "quarters": 1
+    },
+    {
+     "op": "turn",
+     "quarters": 1
+    },
+    {
+     "op": "turn",
+     "quarters": 1
+    },
+    {
+     "op": "turn",
+     "quarters": 1
+    }
+   ],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "05030bff0f030bff19030bff23030bff2d030bff37030bff41030bff05170bff0f1730ff191755ff23177aff2d179fff3717c4ff4117e9ff052b0bff0f2b55ff192b9fff232be9802d2b33ff372b7dff412bc7ff053f0bff0f3f7aff193fe9ff233f58ff2d3fc7ff373f36ff413fa5ff05530bff0f539fff195333ff2353c7ff2d535bff3753efff415383ff"
+   }
+  },
+  {
+   "name": "both mirrors are half a turn",
+   "edits": [
+    {
+     "op": "mirror",
+     "axis": "horizontal"
+    },
+    {
+     "op": "mirror",
+     "axis": "vertical"
+    }
+   ],
+   "expected": {
+    "width": 7,
+    "height": 5,
+    "rgba": "415383ff3753efff2d535bff2353c7ff195333ff0f539fff05530bff413fa5ff373f36ff2d3fc7ff233f58ff193fe9ff0f3f7aff053f0bff412bc7ff372b7dff2d2b33ff232be980192b9fff0f2b55ff052b0bff4117e9ff3717c4ff2d179fff23177aff191755ff0f1730ff05170bff41030bff37030bff2d030bff23030bff19030bff0f030bff05030bff"
+   }
+  }
+ ],
+ "refused": [
+  {
+   "name": "a crop past the right edge",
+   "edits": [
+    {
+     "op": "crop",
+     "x": 4,
+     "y": 0,
+     "width": 4,
+     "height": 2
+    }
+   ],
+   "says": "fotoğrafın içinde değil"
+  },
+  {
+   "name": "a crop of no width",
+   "edits": [
+    {
+     "op": "crop",
+     "x": 1,
+     "y": 1,
+     "width": 0,
+     "height": 2
+    }
+   ],
+   "says": "fotoğrafın içinde değil"
+  },
+  {
+   "name": "a crop past the turned photo's bottom",
+   "edits": [
+    {
+     "op": "turn",
+     "quarters": 1
+    },
+    {
+     "op": "crop",
+     "x": 0,
+     "y": 0,
+     "width": 5,
+     "height": 8
+    }
+   ],
+   "says": "2. düzenleme"
+  },
+  {
+   "name": "a turn of four quarters at once",
+   "edits": [
+    {
+     "op": "turn",
+     "quarters": 4
+    }
+   ],
+   "says": "-3 ile 3"
+  },
+  {
+   "name": "a brightness past 100",
+   "edits": [
+    {
+     "op": "adjust",
+     "brightness": 101,
+     "contrast": 0
+    }
+   ],
+   "says": "-100 ile 100"
+  },
+  {
+   "name": "a contrast below -100",
+   "edits": [
+    {
+     "op": "adjust",
+     "brightness": 0,
+     "contrast": -101
+    }
+   ],
+   "says": "-100 ile 100"
+  }
+ ],
+ "orientations": [
+  {
+   "orientation": 1,
+   "width": 7,
+   "height": 5,
+   "rgba": "05030bff0f030bff19030bff23030bff2d030bff37030bff41030bff05170bff0f1730ff191755ff23177aff2d179fff3717c4ff4117e9ff052b0bff0f2b55ff192b9fff232be9802d2b33ff372b7dff412bc7ff053f0bff0f3f7aff193fe9ff233f58ff2d3fc7ff373f36ff413fa5ff05530bff0f539fff195333ff2353c7ff2d535bff3753efff415383ff"
+  },
+  {
+   "orientation": 2,
+   "width": 7,
+   "height": 5,
+   "rgba": "41030bff37030bff2d030bff23030bff19030bff0f030bff05030bff4117e9ff3717c4ff2d179fff23177aff191755ff0f1730ff05170bff412bc7ff372b7dff2d2b33ff232be980192b9fff0f2b55ff052b0bff413fa5ff373f36ff2d3fc7ff233f58ff193fe9ff0f3f7aff053f0bff415383ff3753efff2d535bff2353c7ff195333ff0f539fff05530bff"
+  },
+  {
+   "orientation": 3,
+   "width": 7,
+   "height": 5,
+   "rgba": "415383ff3753efff2d535bff2353c7ff195333ff0f539fff05530bff413fa5ff373f36ff2d3fc7ff233f58ff193fe9ff0f3f7aff053f0bff412bc7ff372b7dff2d2b33ff232be980192b9fff0f2b55ff052b0bff4117e9ff3717c4ff2d179fff23177aff191755ff0f1730ff05170bff41030bff37030bff2d030bff23030bff19030bff0f030bff05030bff"
+  },
+  {
+   "orientation": 4,
+   "width": 7,
+   "height": 5,
+   "rgba": "05530bff0f539fff195333ff2353c7ff2d535bff3753efff415383ff053f0bff0f3f7aff193fe9ff233f58ff2d3fc7ff373f36ff413fa5ff052b0bff0f2b55ff192b9fff232be9802d2b33ff372b7dff412bc7ff05170bff0f1730ff191755ff23177aff2d179fff3717c4ff4117e9ff05030bff0f030bff19030bff23030bff2d030bff37030bff41030bff"
+  },
+  {
+   "orientation": 5,
+   "width": 5,
+   "height": 7,
+   "rgba": "05030bff05170bff052b0bff053f0bff05530bff0f030bff0f1730ff0f2b55ff0f3f7aff0f539fff19030bff191755ff192b9fff193fe9ff195333ff23030bff23177aff232be980233f58ff2353c7ff2d030bff2d179fff2d2b33ff2d3fc7ff2d535bff37030bff3717c4ff372b7dff373f36ff3753efff41030bff4117e9ff412bc7ff413fa5ff415383ff"
+  },
+  {
+   "orientation": 6,
+   "width": 5,
+   "height": 7,
+   "rgba": "05530bff053f0bff052b0bff05170bff05030bff0f539fff0f3f7aff0f2b55ff0f1730ff0f030bff195333ff193fe9ff192b9fff191755ff19030bff2353c7ff233f58ff232be98023177aff23030bff2d535bff2d3fc7ff2d2b33ff2d179fff2d030bff3753efff373f36ff372b7dff3717c4ff37030bff415383ff413fa5ff412bc7ff4117e9ff41030bff"
+  },
+  {
+   "orientation": 7,
+   "width": 5,
+   "height": 7,
+   "rgba": "415383ff413fa5ff412bc7ff4117e9ff41030bff3753efff373f36ff372b7dff3717c4ff37030bff2d535bff2d3fc7ff2d2b33ff2d179fff2d030bff2353c7ff233f58ff232be98023177aff23030bff195333ff193fe9ff192b9fff191755ff19030bff0f539fff0f3f7aff0f2b55ff0f1730ff0f030bff05530bff053f0bff052b0bff05170bff05030bff"
+  },
+  {
+   "orientation": 8,
+   "width": 5,
+   "height": 7,
+   "rgba": "41030bff4117e9ff412bc7ff413fa5ff415383ff37030bff3717c4ff372b7dff373f36ff3753efff2d030bff2d179fff2d2b33ff2d3fc7ff2d535bff23030bff23177aff232be980233f58ff2353c7ff19030bff191755ff192b9fff193fe9ff195333ff0f030bff0f1730ff0f2b55ff0f3f7aff0f539fff05030bff05170bff052b0bff053f0bff05530bff"
+  }
+ ]
+}

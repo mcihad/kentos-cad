@@ -1,0 +1,20 @@
+[package]
+name = "kentos-image-edit"
+description = "Photos edited the same on every platform: read upright, turned, mirrored, cropped, brightened, written back keeping their EXIF"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Its own crate (docs/adr/0887): the desktop's photo editor, a command, Python and the server write the same pixels, and
+# another program may take it as it is. Pure: no interface, no file system; PNG through the workspace's png, JPEG read
+# by zune-jpeg and written by the crate's own baseline encoder (ITU-T T.81).
+
+[dependencies]
+kentos-num = { path = "../num" }
+png = { workspace = true }
+zune-jpeg = { workspace = true }
+serde = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

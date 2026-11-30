@@ -14,6 +14,8 @@ members = [
     "crates/shared/commands",
     "crates/shared/formats",
     "crates/shared/zip",
+    # Photos edited the same on every platform (docs/adr/0887): read upright, turned, mirrored, cropped, written back.
+    "crates/shared/image-edit",
     # Extension packages, .kek (docs/adr/8057, plan/eklenti.md): the manifest, the inspector, the packer; and the
     # registry of the packages a user installed.
     "crates/shared/extensions",
@@ -147,6 +149,7 @@ default-members = [
     "crates/shared/commands",
     "crates/shared/formats",
     "crates/shared/zip",
+    "crates/shared/image-edit",
     "crates/shared/extensions",
     "crates/native/extension-host",
     "crates/native/python-env",

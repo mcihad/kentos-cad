@@ -1,0 +1,113 @@
+# ADR 0887: Fotoğraf düzenleyici (ayrı crate) ve formda fotoğraf galerisi
+
+Durum: Kabul edildi (30 Kasım 2026); §1–§3 crate, §4–§6 masaüstü (aşağıda, her bölümün durumu yazılı)
+Plan: plan/form.md FORM-WORK-07 (ekler), FORM-MOBILE-16 (taşınabilir ek)
+İlgili: ADR 0225 (nesne ekleri ve fotoğraf görüntüleyici), 0407 §1 (formun ek öğesi), 0442 §7 (ekin baytlarından
+okunanlar: çekim anı, konum), 0883 (bulutta saklanan saha fotoğrafı), 9403 (sayısal temel)
+
+## Bağlam
+
+Sahibin isteği (30 Kasım 2026):
+- Fotoğraflar formda da görünsün; tıklanınca büyük hâli açılsın.
+- Döndürme, kırpma ve öbür işlemler yapılıp kaydedilebilsin.
+- Bunun için hafif bir resim düzenleyici, ayrı crate olarak konsun; başka projelerde de kullanılabilsin.
+- Formda fotoğraf çoksa yatay kaydırma ya da "devamı" düğmesiyle galeri olsun.
+
+Kodda bulunanlar:
+- Formun ek öğesi (`gis/forms/entry/items.rs` `attachments_box`) yalnız adları listeler (Aç, Kaldır). Küçük resim
+  yoktur.
+- Bilgi kartı ve Öznitelikler fotoğrafın küçük resmini gösterir; görüntüleyici büyük hâlini açar (ADR 0225).
+- Masaüstünün çözücüsü (`pictures::decode`) JPEG'in EXIF yönünü uygulamaz: telefonla dik çekilmiş fotoğraf yan
+  görünür.
+- Çalışma alanında PNG okuyup yazan `png`, JPEG okuyan `zune-jpeg` vardır. JPEG yazan bir kodlayıcı yoktur. Kilit
+  dosyasındaki `image` 0.25 yalnız iced'in içindedir ve kodlayıcıları kapalıdır.
+
+### Üreticilerin çözümleri
+
+- **Saha veri toplama uygulaması** (QField,
+  [How to use attachments](https://docs.qfield.org/how-to/pictures),
+  [project setup: pictures](https://docs.qfield.org/how-to/project-setup/pictures/)): çekilen fotoğrafın önizlemesinde
+  döndürme ve aynalama. Fotoğrafın üstüne çizim ve boş kâğıda eskiz ayrı araçlardır.
+- **Form tabanlı toplama uygulaması** (Survey123,
+  [Draw and annotate](https://doc.arcgis.com/en/survey123/capture/field-app/drawannotate.htm)): fotoğrafın üstüne
+  not çizme, karartma; döndürme bir menüde. Kırpma belgelenmemiş.
+- **JPEG:** ITU-T T.81 | ISO/IEC 10918-1 ([W3C'deki metni](https://www.w3.org/Graphics/JPEG/itu-t81.pdf)): temel kip;
+  Ek K.1 örnek nicemleme tabloları, Ek K.3 tipik Huffman tabloları; kalite ölçeği IJG kitaplığınınkiyle aynı.
+- **EXIF:** CIPA DC-008: IFD0'ın Orientation (0x0112) etiketi, Exif IFD'nin PixelXDimension/PixelYDimension
+  (0xA002/0xA003) etiketleri, IFD1'deki küçük resim.
+
+**KentOS kararı:** düzenleyici döndürme (çeyrek), aynalama, kırpma, parlaklık ve kontrast yapar. Fotoğrafın üstüne
+çizim sonraki iştir. Hesap ayrı bir crate'tedir, arayüzü yoktur; masaüstü onu çağırır, komut, Python ve sunucu da
+aynısını çağırabilir.
+
+## Karar
+
+### 1. `kentos-image-edit` (crates/shared/image-edit)
+
+- **Saflık:** arayüz yok, dosya sistemi yok. Bağımlılıkları `kentos-num`, `png`, `zune-jpeg` ve `serde`; hepsi
+  çalışma alanında. Yeni dış bağımlılık yok.
+- **`decode(bytes)`:** PNG ya da JPEG'in pikselleri (RGBA), JPEG'in EXIF yönü uygulanmış (dik). Biçimi, EXIF'in TIFF
+  baytları ve uygulanan yön de döner. En çok 100 milyon piksel.
+- **`Edit` (JSON'u: `{"op":"turn","quarters":1}`):**
+  - `turn` (çeyrek, -3..3; eksi sola);
+  - `mirror` (`horizontal`, `vertical`);
+  - `crop` (o adımdaki fotoğrafın pikselleri);
+  - `adjust` (parlaklık ve kontrast, -100..100).
+- **`apply`:** düzenlemeleri sırayla yapar; biri yapılamazsa hiçbiri yapılmaz ve hangisinin neden yapılamadığını söyler.
+- **`encode` ve `edit`:** fotoğraf geldiği biçimde yazılır: PNG olduğu gibi, JPEG kalite 92 ile.
+
+### 2. Parlaklık ve kontrast
+
+Her renk kanalı `v` şu olur:
+
+`128 + yuvarla((v − 128) × (100 + kontrast) / 100) + yuvarla(parlaklık × 255 / 100)`
+
+- Sonuç 0–255'e sıkıştırılır.
+- Yarımlar sıfırdan uzağa yuvarlanır.
+- Saydamlık kanalı değişmez.
+
+Tamsayı aritmetiğidir: her platformda aynı piksel.
+
+### 3. JPEG yazma ve EXIF
+
+- **Kodlayıcı (`jpeg.rs`):** crate'in kendisinindir:
+  - temel kip, YCbCr 4:2:0;
+  - renk dönüşümü IJG'nin tamsayı katsayılarıyla;
+  - DCT tanımı (A.3.3), `kentos_num::cos`'un doğru yuvarlanmış tablosuyla sabit sırada.
+
+  Aynı fotoğraf ve düzenlemeler her platformda aynı baytları verir.
+- **EXIF korunur, doğrulanır** (CIPA DC-008):
+  - yön 1 olur (pikseller zaten dik; görüntüleyici ikinci kez döndürmez);
+  - piksel boyutu yenisi olur;
+  - IFD1'in (bayat küçük resim) bağı kesilir;
+  - öbür her şey bayt bayt kalır: çekim anı, konum, kamera.
+
+  Güvenle yürünemeyen TIFF geri yazılmaz.
+
+### 4–6. Masaüstü (sonraki bölümler bu ADR'ye bu dilimde eklenir)
+
+## Doğrulama
+
+- **Ortak durumlar:** `fixtures/image/v1/edit-cases.json`, üreteci `scripts/fixtures/image_edit_cases.py`; KentOS kodu
+  olmadan, Pillow 13 ile.
+  - 23 düzenleme ve 6 ret: döndürme, aynalama, kırpma Pillow'un kendi işlemleriyle; parlaklık ve kontrast §2'nin
+    kuralı Python'da yazılarak.
+  - 8 EXIF yönü: Pillow'un `ImageOps.exif_transpose`'u.
+  - `cargo test -p kentos-image-edit`: hepsi piksel piksel aynı.
+- **JPEG:**
+  - Aynı resim her seferinde aynı baytlar.
+  - Başka bir çözücü (zune-jpeg) okur.
+  - `scripts/fixtures/image_edit_jpeg_check.py`: Pillow (libjpeg) KentOS'un JPEG'ini okur. Aynı resmin aynı kalitede
+    (92, 4:2:0) libjpeg JPEG'iyle karşılaştırma:
+
+    | Resim | KentOS | libjpeg |
+    |---|---|---|
+    | 37 × 23 | 27,39 dB, 904 B | 27,39 dB, 877 B |
+    | 640 × 480 | 40,09 dB, 16 666 B | 40,10 dB, 16 940 B |
+
+  - Sınamanın kalite alt sınırları libjpeg'in değerlerinden 0,5 dB aşağıdadır.
+- **EXIF:** yönü 6 olan JPEG dik okunur. Kırpılıp yazılınca:
+  - yönü 1;
+  - piksel boyutu yeni;
+  - küçük resim bağı 0;
+  - "KentOS" üretici yazısı yerinde.

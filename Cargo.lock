@@ -3487,6 +3487,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "kentos-image-edit"
+version = "0.1.0"
+dependencies = [
+ "kentos-num",
+ "png 0.18.1",
+ "serde",
+ "serde_json",
+ "zune-jpeg 0.5.15",
+]
+
+[[package]]
 name = "kentos-imza-agent"
 version = "0.1.0"
 dependencies = [
