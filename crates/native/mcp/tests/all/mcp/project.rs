@@ -323,10 +323,7 @@ fn a_layer_is_labelled_by_rules_and_a_label_pinned() {
         .as_str()
         .expect("a handle")
         .to_owned();
-    let layer = made["structuredContent"]["summary"]["activeLayer"]
-        .as_str()
-        .expect("a layer")
-        .to_owned();
+    let layer = drawing_layer(&mut server, &drawing);
     let written = call(
         &mut server,
         "cad.polygon.create",

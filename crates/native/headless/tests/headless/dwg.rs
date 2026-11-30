@@ -99,10 +99,7 @@ fn cad_exports_keep_shx_indices_and_write_matching_sidecars_without_mutating_the
 fn dwg_targets_share_the_command_path_and_preserve_atomic_file_effects() {
     let folder = scratch("dwg-commands");
     let mut s = new_drawing();
-    let layer = s.summary()["activeLayer"]
-        .as_str()
-        .expect("layer")
-        .to_owned();
+    let layer = drawing_layer(&mut s);
     let uid = created(
         &s.run("cad.polygon.create", None, Op::Execute, square(&layer))
             .expect("create"),
@@ -428,7 +425,7 @@ fn polyline_integrity_is_shared_by_dxf_dwg_plan_execute_and_atomic_exports() {
     }
     for feature in ["width", "bulge"] {
         let mut s = new_drawing();
-        let layer = s.summary()["activeLayer"].as_str().unwrap().to_owned();
+        let layer = drawing_layer(&mut s);
         let mut geometry =
             json!({"kind":"polyline","pts":[{"x":0.,"y":0.},{"x":3.,"y":4.}],"zs":[7.,8.]});
         if feature == "width" {

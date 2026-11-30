@@ -14,6 +14,8 @@ from kentos.cad.errors import KentosError, UnknownObject
 class Selection(unittest.TestCase):
     def test_a_drawing_without_a_window_keeps_its_own_selection(self) -> None:
         doc = cad.Document.new("Seçim", srid=5256)
+        # A new CBS project holds its Açıklama alone (docs/adr/9302): a drawing layer to draw on.
+        cad.layers.edit(doc, operation="add", name="Çizim", activate=True)
         layer = doc.active_layer
         a = cad.point.create(doc, layer_id=layer, p=(500000, 4400000)).uid
         b = cad.line.create(doc, layer_id=layer, a=(500000, 4400000), b=(500010, 4400000)).uid

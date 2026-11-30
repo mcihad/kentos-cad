@@ -59,9 +59,19 @@
 - Resim: `.run/gui-evidence/kullanim-9302/` (`once/` eski sayfa; `1-tek-sayfa`, `2-bos-proje`, açık 1440×900 ve koyu
   1100×760). Git'e eklenmez.
 
-## §4 Kalan
+## §4 Betiklerin yeni CBS projesi (yapıldı, 30 Kasım 2026)
 
-- **Betiklerin yeni CBS projesi.** Python'un `Document.new` ve MCP'nin `drawing.new`'i ortak taslaktan geçer ama
-  katman ağacını `new_project`'ten alır: CBS projesi bugün de Kadastro paftası ağacıyla (çizim katmanları) açılır.
-  Kural 4 gereği masaüstüyle aynı başlangıç (`cbs_start_layers`) olmalı. Python'un 51 `Document.new` çağrısı ve
-  başsız oturumun sınamaları öntanımlı katmanlara dayanıyor; ayrı dilimde ölçülerek çevrilir (plan/ayrim.md AY-05).
+- **Bulgu.** Python'un `Document.new` ve MCP'nin `drawing.new`'i ortak taslaktan geçiyordu, ama boş başlangıcı yalnız
+  masaüstü sihirbazı uyguluyordu. Betikte ve MCP'de CBS projesi Kadastro paftası ağacıyla, yani çizim katmanlarıyla
+  açılıyordu (kural 1 ve 4).
+- **Karar.** Boş başlangıç ortak taslağın kendisindedir (`kentos_project::new_project::new_project`): CBS projesi her
+  istemcide yalnız Açıklama ile açılır, etkin katman odur. Masaüstünün kendi kopyası kalktı.
+- **Aynı kuralla GeoPackage'ın proje olarak açılması** (ADR 9122): tabloları yeni CBS projesinin Açıklama'sının
+  altında açılır. Taslak çizim katmanı kalktı: CBS'de çizime yazılan nesne proje dosyasına kaydedilmez (kural 5).
+  Bağımsız üretecin kuralı (`scripts/fixtures/gpkg_open_cases.py`) ve beklenen katman adları buna göre değişti;
+  GeoPackage dosyaları bayt bayt aynı.
+- **Sınamalar.** Etkin katmana alan, çizgi ya da nokta çizen sınamalar artık önce bir çizim katmanı ekler
+  (`cad.layers.edit` `add`): başsız konakta 13, MCP'de 4, Python'da 8 sınama. Hepsi komutları sınıyor, CBS'yi değil.
+  Ortak taslağın kayıtlı çizimlerle karşılaştırması CBS durumlarında bu kararı yazar. Yeşil: `kentos-project`,
+  `kentos-headless`, `kentos-mcp` (318), Python (890), `kentos-native-application` (711), masaüstünün CBS, sihirbaz,
+  GeoPackage ve çapraz süzgeçleri, `kentos-desktop-cbs`, `kentos-cad`, `kentos-plot`.

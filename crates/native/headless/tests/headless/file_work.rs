@@ -6,10 +6,7 @@ use super::*;
 fn a_file_is_planned_without_writing_and_written_whole() {
     let dir = scratch("files");
     let mut s = new_drawing();
-    let layer = s.summary()["activeLayer"]
-        .as_str()
-        .expect("a layer")
-        .to_owned();
+    let layer = drawing_layer(&mut s);
     created(
         &s.run("cad.polygon.create", None, Op::Execute, square(&layer))
             .expect("runs"),
@@ -81,13 +78,14 @@ fn a_file_is_planned_without_writing_and_written_whole() {
     );
     // A drawing that would write another file: it differs; nothing is written.
     let mut changed = new_drawing();
+    let its_layer = drawing_layer(&mut changed);
     created(
         &changed
             .run(
                 "cad.point.create",
                 None,
                 Op::Execute,
-                json!({ "layerId": layer, "p": { "x": 9.0, "y": 9.0 } }),
+                json!({ "layerId": its_layer, "p": { "x": 9.0, "y": 9.0 } }),
             )
             .expect("runs"),
     );
@@ -150,10 +148,7 @@ fn a_file_is_planned_without_writing_and_written_whole() {
 #[test]
 fn a_millimetre_detail_on_tm_coordinates_survives_measure_edits_and_files() {
     let mut s = new_drawing();
-    let layer = s.summary()["activeLayer"]
-        .as_str()
-        .expect("a layer")
-        .to_owned();
+    let layer = drawing_layer(&mut s);
     let (x, y): (f64, f64) = (487_512.345_678, 4_412_345.678_901);
     let mm: f64 = 0.001;
     let corners = [(x, y), (x + mm, y), (x + mm, y + mm), (x, y + mm)];
@@ -267,10 +262,7 @@ fn a_block_is_written_to_a_file_and_read_into_another_drawing() {
     // brought into another drawing as one block; the objects named, with a base of their own; the refusals.
     let dir = scratch("wblock");
     let mut s = new_drawing();
-    let layer = s.summary()["activeLayer"]
-        .as_str()
-        .expect("a layer")
-        .to_owned();
+    let layer = drawing_layer(&mut s);
     let uid = created(
         &s.run("cad.polygon.create", None, Op::Execute, square(&layer))
             .expect("runs"),
@@ -489,10 +481,7 @@ fn constraints_are_said_not_written_to_dxf() {
     // DXF gets the geometry as solved; KentOS's constraints and parameters are not written (docs/adr/0338 §4).
     let dir = scratch("constraints-dxf");
     let mut s = new_drawing();
-    let layer = s.summary()["activeLayer"]
-        .as_str()
-        .expect("a layer")
-        .to_owned();
+    let layer = drawing_layer(&mut s);
     let line = s
         .call(json!({ "command": "cad.line.create", "input": {
             "layerId": layer, "a": { "x": 423500.0, "y": 4512300.0 }, "b": { "x": 423504.0, "y": 4512300.2 } } }))

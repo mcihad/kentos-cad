@@ -109,7 +109,7 @@ fn an_agent_sees_the_tiles_as_a_raster_and_its_save_writes_a_changed_look_once()
         .into_iter()
         .map(|(n, _)| n)
         .collect();
-    assert_eq!(names, ["Taslak", "parseller", "ortofoto"]);
+    assert_eq!(names, ["Açıklama", "parseller", "ortofoto"]);
 
     let path = copy("katmanlar.gpkg", "looks");
     let opened = call(&mut server, "drawing.open", json!({"path": path}));

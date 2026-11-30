@@ -165,10 +165,10 @@ fn check_built(case: &Value, built: &gpkg_open::Built) {
             None => {
                 assert!(
                     node.data.is_none(),
-                    "{file}: {} is a drawing layer",
+                    "{file}: {} is the Açıklama layer",
                     node.name
                 );
-                assert_eq!(node.id, gpkg_open::DRAFT_LAYER, "{file}");
+                assert_eq!(node.id, gpkg_open::START_LAYER, "{file}");
             }
             Some(table) => {
                 let data = node
@@ -229,7 +229,7 @@ fn check_built(case: &Value, built: &gpkg_open::Built) {
     }
     assert_eq!(
         built.document.layers().active(),
-        gpkg_open::DRAFT_LAYER,
+        gpkg_open::START_LAYER,
         "{file}"
     );
     if let Some(home) = case["home"].as_array() {

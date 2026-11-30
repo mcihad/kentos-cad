@@ -1,15 +1,15 @@
-//! The drawing a new project starts as (the web's `model/newProject.ts` and
-//! `model/standardLayers.ts`): an empty drawing with a CAD project's
-//! technical drawing layers or the standard layer tree of a cadastral sheet,
+//! The drawing a new project starts as: an empty drawing with a CAD project's
+//! technical drawing layers or a CBS project's Açıklama alone (docs/adr/9302),
 //! the chosen coordinate system, plot scale, type and typeface, and the
 //! default units. Its anchor is the zone's work-area
 //! centre, since no object exists yet to anchor
 //! it. It opens on its start view, which stays its home view (`start_view`,
 //! docs/adr/0165 §3).
 //!
-//! The web records the drawings its code builds for a few choices
-//! (fixtures/project/v1/new-project.json); the test below builds the same
-//! drawings here and compares them field by field.
+//! fixtures/project/v1/new-project.json records the drawings built for a few
+//! choices by an earlier, separate implementation; the test below builds the
+//! same drawings here and compares them field by field, with the later
+//! decisions written down where they differ.
 
 pub use kentos_num::text::shortest;
 use std::f64::consts::PI;
@@ -201,17 +201,17 @@ pub fn new_project(o: &NewProject) -> Result<DocumentSnapshotV1, String> {
         },
         origin: work_area_centre(crs),
         home_view: Some(start_view(crs, o.plot_scale, o.province.and_then(province))),
-        // A CAD project starts with technical drawing layers, Harita's with its Nokta layer too (docs/adr/9315), any
-        // other with a cadastral sheet's (docs/adr/0165 §3).
+        // A CAD project starts with technical drawing layers, Harita's with its Nokta layer too (docs/adr/9315); a CBS
+        // project empty, its Açıklama alone, in every client (docs/adr/9302): its layers come from sources.
         layers: if cad {
             cad_layers_for(o.cad_work)
         } else {
-            standard_layers(o.plot_scale)
+            cbs_start_layers()
         },
         active_layer: if cad {
             CAD_ACTIVE_LAYER
         } else {
-            STANDARD_ACTIVE_LAYER
+            CBS_START_LAYER
         }
         .to_owned(),
         entities: Vec::new(),
@@ -291,8 +291,7 @@ pub fn start_view(crs: &System, plot_scale: f64, province: Option<&Province>) ->
 
 /// One paper sheet (50 × 37.5 cm) at the plot scale around `p`: what a new,
 /// empty project shows first. In a geographic system the sheet's metres are
-/// turned into degrees roughly; a start view needs no precision (the web's
-/// `sheetAround`).
+/// turned into degrees roughly; a start view needs no precision.
 pub fn sheet_around(p: Vec2, plot_scale: f64, degrees: bool) -> Bounds {
     let k = if degrees { 1.0 / 111_320.0 } else { 1.0 };
     let w = 0.25 * plot_scale * k;
@@ -650,7 +649,7 @@ mod tests {
     }
 
     #[test]
-    fn a_new_project_is_the_drawing_the_web_records() {
+    fn a_new_project_is_the_recorded_drawing() {
         let file: Value = serde_json::from_str(FIXTURE).expect("the fixture reads");
         assert_eq!(file["format"], "kentos.new-project");
         let cases = file["cases"].as_array().expect("cases");
@@ -681,14 +680,14 @@ mod tests {
                 cad_work: None,
                 heights: None,
             };
-            let mut want: DocumentSnapshotV1 =
-                serde_json::from_value(case["snapshot"].clone()).expect("the web's drawing reads");
+            let mut want: DocumentSnapshotV1 = serde_json::from_value(case["snapshot"].clone())
+                .expect("the recorded drawing reads");
             // The one thing the desktop adds to the shared record (usage review UR-003): a CAD project's
             // dimensions, texts and hatches go to its named layers.
             if workspace == Workspace::Cad {
                 want.settings.tool_layers = cad_tool_layers();
             }
-            // docs/adr/9311: the standard tree's labels start off, their styles kept; the web's record labels them.
+            // docs/adr/9311: the standard tree's labels start off, their styles kept; the record labels them.
             fn labels_off(nodes: &mut [kentos_contracts::LayerNode]) {
                 for n in nodes {
                     if n.style.label.is_some() && n.style.labels.is_none() {
@@ -698,6 +697,11 @@ mod tests {
                 }
             }
             labels_off(&mut want.layers);
+            // docs/adr/9302: a CBS project starts empty, its Açıklama alone; the record has a cadastral sheet's tree.
+            if workspace == Workspace::Gis {
+                want.layers = cbs_start_layers();
+                want.active_layer = CBS_START_LAYER.to_owned();
+            }
             let got = new_project(&options).expect("builds");
             assert_eq!(got, want, "{options:?}");
         }

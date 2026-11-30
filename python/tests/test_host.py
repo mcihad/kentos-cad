@@ -22,6 +22,8 @@ class Desktop:
 
     def __init__(self) -> None:
         self.drawing = cad.Document.new("Konsol", srid=5256)
+        # A new CBS project holds its Açıklama alone (docs/adr/9302): a drawing layer to draw on.
+        cad.layers.edit(self.drawing, operation="add", name="Çizim", activate=True)
         self.session = self.drawing._session
         self.groups: list[str] = []
         self.process = subprocess.Popen(

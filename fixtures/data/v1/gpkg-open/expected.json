@@ -10,7 +10,7 @@
    "notes": [],
    "layers": [
     {
-     "name": "Taslak",
+     "name": "Açıklama",
      "table": null
     },
     {
@@ -102,7 +102,7 @@
    ],
    "layers": [
     {
-     "name": "Taslak",
+     "name": "Açıklama",
      "table": null
     },
     {
@@ -155,7 +155,7 @@
    ],
    "layers": [
     {
-     "name": "Taslak",
+     "name": "Açıklama",
      "table": null
     },
     {
@@ -196,7 +196,7 @@
    ],
    "layers": [
     {
-     "name": "Taslak",
+     "name": "Açıklama",
      "table": null
     },
     {
@@ -227,7 +227,7 @@
    ],
    "layers": [
     {
-     "name": "Taslak",
+     "name": "Açıklama",
      "table": null
     },
     {
@@ -255,7 +255,7 @@
    ],
    "layers": [
     {
-     "name": "Taslak",
+     "name": "Açıklama",
      "table": null
     },
     {
@@ -277,7 +277,7 @@
   },
   {
    "file": "bos.gpkg",
-   "say": "Tablosuz GeoPackage: yalnız Taslak katmanıyla açılır",
+   "say": "Tablosuz GeoPackage: yalnız Açıklama katmanıyla açılır",
    "opens": "built",
    "project": "bos",
    "srid": 0,
@@ -286,7 +286,7 @@
    ],
    "layers": [
     {
-     "name": "Taslak",
+     "name": "Açıklama",
      "table": null
     }
    ],
@@ -301,7 +301,7 @@
    "notes": [],
    "layers": [
     {
-     "name": "Taslak",
+     "name": "Açıklama",
      "table": null
     },
     {
@@ -336,14 +336,14 @@
   },
   {
    "file": "yalniz-ortofoto.gpkg",
-   "say": "Yalnız döşeme tablosu: sistemi onun, Taslak'ın altında raster",
+   "say": "Yalnız döşeme tablosu: sistemi onun, Açıklama'nın altında raster",
    "opens": "built",
    "project": "yalniz-ortofoto",
    "srid": 5256,
    "notes": [],
    "layers": [
     {
-     "name": "Taslak",
+     "name": "Açıklama",
      "table": null
     },
     {
@@ -371,7 +371,7 @@
    "notes": [],
    "layers": [
     {
-     "name": "Taslak",
+     "name": "Açıklama",
      "table": null
     },
     {

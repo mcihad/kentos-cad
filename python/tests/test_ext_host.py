@@ -300,6 +300,8 @@ class Kentos:
 
     def __init__(self, package: str, imported: str, pycache: str) -> None:
         self.drawing = cad.Document.new("Eklenti", srid=5256)
+        # A new CBS project holds its Açıklama alone (docs/adr/9302): a drawing layer to draw on.
+        cad.layers.edit(self.drawing, operation="add", name="Çizim", activate=True)
         self.session = self.drawing._session
         env = dict(os.environ, KENTOS_TEST_IMPORTED=imported)
         self.process = subprocess.Popen(

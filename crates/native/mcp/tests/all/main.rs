@@ -25,6 +25,21 @@ pub(crate) fn call(server: &mut Server, name: &str, args: Value) -> Value {
         .clone()
 }
 
+/// A drawing layer added to `drawing` to draw on: a new CBS project holds its Açıklama alone (docs/adr/9302), on
+/// which no geometry is written.
+pub(crate) fn drawing_layer(server: &mut Server, drawing: &str) -> String {
+    let added = call(
+        server,
+        "cad.layers.edit",
+        json!({ "drawing": drawing, "operation": "add" }),
+    );
+    assert_eq!(added["isError"], false, "{added}");
+    added["structuredContent"]["output"]["layer"]
+        .as_str()
+        .expect("its id")
+        .to_owned()
+}
+
 /// [`call`] whose result must be complete (not a task the server keeps).
 pub(crate) fn called(server: &mut Server, name: &str, args: Value) -> Value {
     let result = call(server, name, args);

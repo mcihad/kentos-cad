@@ -6,8 +6,8 @@
 //! - its system is the one most of its geometry tables are in, of the systems a project can have, the first in the
 //!   file's order on a tie; none of them, no system ("Yerel"), said;
 //! - its layers are the tables as data layers (their rows stay in the file), points first, then lines, areas, other
-//!   geometry, then tables without geometry, each group in the file's order, under the Taslak drawing layer a new
-//!   project starts on; another program's style table is not a layer;
+//!   geometry, then tables without geometry, each group in the file's order, under the Açıklama layer every new CBS
+//!   project starts with (docs/adr/9302: texts and notes, no geometry); another program's style table is not a layer;
 //! - a table's default style (`layer_styles`: the one marked default, else the latest written) is its layer's look,
 //!   and a table's KentOS dataset description its layer's;
 //! - its tile tables (pictures, gridded coverages) are rasters linked to the table, each on a drawing layer of its own
@@ -30,8 +30,8 @@ use kentos_domain::{Document, NewLayer};
 use crate::ExecutionContext;
 use crate::data_describe::{self, Described};
 
-/// The drawing layer a new project starts on, kept over the tables' layers.
-pub const DRAFT_LAYER: &str = kentos_project::new_project::STANDARD_ACTIVE_LAYER;
+/// The layer a new CBS project starts with (texts and notes), kept over the tables' layers.
+pub const START_LAYER: &str = kentos_project::new_project::CBS_START_LAYER;
 /// Another program's table of its layers' styles: read for the looks, never a layer.
 pub const STYLE_TABLE: &str = kentos_geopackage::styles::STYLES_TABLE;
 
@@ -172,7 +172,7 @@ fn system_of(tables: &[Described], tiles: &[GpkgTileSet]) -> (u32, Vec<Note>) {
             0,
             vec![note(
                 "no_tables",
-                "Dosyada tablo yok; proje yalnız Taslak katmanıyla açıldı. Yeni katman, tablosunu bu dosyada açar.",
+                "Dosyada tablo yok; proje yalnız Açıklama katmanıyla açıldı. Yeni katman, tablosunu bu dosyada açar.",
             )],
         );
     }
@@ -323,9 +323,9 @@ fn build(path: &Path, address: &str, name: &str) -> Result<Built, String> {
             cad_work: None,
             heights: None,
         })?;
-    // The tables are its layers: of a new project's tree only the layer it starts drawing on stays.
-    snapshot.layers.retain(|n| n.id == DRAFT_LAYER);
-    snapshot.active_layer = DRAFT_LAYER.to_owned();
+    // The tables are its layers, under the new CBS project's Açıklama (docs/adr/9302).
+    snapshot.layers.retain(|n| n.id == START_LAYER);
+    snapshot.active_layer = START_LAYER.to_owned();
     if let Some(home) = home_of(&tables, &tiles, &snapshot.settings) {
         snapshot.home_view = Some(home);
     }

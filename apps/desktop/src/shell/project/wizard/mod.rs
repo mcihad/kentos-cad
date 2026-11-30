@@ -221,15 +221,10 @@ impl State {
     /// The project Oluştur makes. A CBS project starts empty (docs/adr/9302, the owner's word of 24 November 2026: a
     /// new project comes empty, its layers are added from sources, and saving asks where): no data or drawing layer,
     /// only Açıklama for its texts and notes (a tree holds a layer at least); Veri ekle adds tables as data layers,
-    /// Yeni katman makes new tables, the first Kaydet asks where the project file goes.
+    /// Yeni katman makes new tables, the first Kaydet asks where the project file goes. The shared new project starts
+    /// it so, for Python and MCP too.
     fn document(&self) -> Result<Document, String> {
-        let d = &self.draft;
-        let mut v1 = content::new_project(&d.options())?;
-        if d.kind == Kind::Gis {
-            v1.layers = kentos_project::new_project::cbs_start_layers();
-            v1.active_layer = kentos_project::new_project::CBS_START_LAYER.to_owned();
-        }
-        from_v1(v1)
+        from_v1(content::new_project(&self.draft.options())?)
     }
 }
 

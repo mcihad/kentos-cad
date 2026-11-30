@@ -41,7 +41,7 @@ class GeoPackageOpened(unittest.TestCase):
             self.assertFalse(info.project["kept"], info.project)
             self.assertEqual(opened["notes"], [])
             self.assertEqual(
-                [layer.name for layer in doc.all_layers()], ["Taslak", "kuyular", "yollar", "binalar", "bos", "malikler"]
+                [layer.name for layer in doc.all_layers()], ["Açıklama", "kuyular", "yollar", "binalar", "bos", "malikler"]
             )
             # Opening and looking write nothing: the file is byte for byte what it was, no project in it.
             self.assertEqual(hashlib.sha256(gpkg.read_bytes()).hexdigest(), before)
@@ -92,7 +92,7 @@ class GeoPackageRastersAndLooks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as elsewhere:
             gpkg = copy("ortofotolu.gpkg", tmp)
             doc = cad.Document.open(gpkg)
-            self.assertEqual([layer.name for layer in doc.all_layers()], ["Taslak", "parseller", "ortofoto"])
+            self.assertEqual([layer.name for layer in doc.all_layers()], ["Açıklama", "parseller", "ortofoto"])
             raster = next(r.entity for r in doc.entities(kinds="raster"))
             self.assertEqual(Path(raster.file).resolve(), gpkg.resolve())
             self.assertEqual((raster.tiles.table, raster.tiles.zoom), ("ortofoto", 1))

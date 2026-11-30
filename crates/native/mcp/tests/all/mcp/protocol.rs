@@ -320,10 +320,11 @@ fn refusals_a_model_can_act_on_are_results_and_malformed_requests_are_errors() {
     );
 
     // Unsaved work is not thrown away unasked.
+    let layer = drawing_layer(&mut server, &drawing);
     call(
         &mut server,
         "cad.point.create",
-        json!({ "drawing": drawing, "layerId": made["structuredContent"]["summary"]["activeLayer"], "p": {"x": 1.0, "y": 2.0} }),
+        json!({ "drawing": drawing, "layerId": layer, "p": {"x": 1.0, "y": 2.0} }),
     );
     let kept = call(&mut server, "drawing.close", json!({ "drawing": drawing }));
     assert_eq!(kept["structuredContent"]["error"]["code"], "unsaved");
@@ -963,10 +964,7 @@ fn a_model_writes_by_the_protocol_with_requests_stamps_jobs_and_a_journal() {
         .as_str()
         .expect("a handle")
         .to_owned();
-    let layer = made["structuredContent"]["summary"]["activeLayer"]
-        .as_str()
-        .expect("a layer")
-        .to_owned();
+    let layer = drawing_layer(&mut server, &handle);
     let args =
         json!({ "drawing": handle, "layerId": layer, "pts": square(), "requestId": "model:1" });
     let first = call(&mut server, "cad.polygon.create", args.clone());

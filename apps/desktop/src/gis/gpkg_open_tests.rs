@@ -60,7 +60,7 @@ fn ac_on_a_file_of_no_project_opens_it_unchanged_and_the_first_kaydet_keeps_it_t
     assert_eq!(offered.name, "katmanlar");
     assert_eq!(offered.file(), Some(path.clone()));
     assert!(doc.path.is_none() && !doc.dirty(), "no file of its own, nothing to save");
-    assert_eq!(layer_names(&app), ["Taslak", "kuyular", "yollar", "binalar", "bos", "malikler"]);
+    assert_eq!(layer_names(&app), ["Açıklama", "kuyular", "yollar", "binalar", "bos", "malikler"]);
     assert_eq!(doc.model.settings().srid, 5256);
     let said: Vec<String> = app.log.lines().map(|l| l.text.clone()).collect();
     assert!(
@@ -216,7 +216,7 @@ fn ac_on_a_file_with_tiles_opens_them_as_a_raster_found_where_the_file_is_carrie
     let mut app = empty_app();
     let task = app.start_opening(path.clone(), Purpose::File);
     drive(&mut app, task);
-    assert_eq!(layer_names(&app), ["Taslak", "parseller", "ortofoto"], "the raster under the tables");
+    assert_eq!(layer_names(&app), ["Açıklama", "parseller", "ortofoto"], "the raster under the tables");
     let address = kentos_native_application::gpkg_open::address_of(&path);
     assert_eq!(raster_file(&app), Some(address), "linked to the file itself");
     let said: Vec<String> = app.log.lines().map(|l| l.text.clone()).collect();

@@ -113,6 +113,19 @@ fn new_drawing() -> Session {
     drawing_of(Workspace::Gis)
 }
 
+/// A drawing layer added to draw on: a new CBS project holds its Açıklama alone (docs/adr/9302), on which no
+/// geometry is written.
+fn drawing_layer(s: &mut Session) -> String {
+    let answer = s
+        .call(json!({ "command": "cad.layers.edit", "input": { "operation": "add" } }))
+        .expect("adds");
+    assert_eq!(answer["status"], "completed", "{answer}");
+    answer["output"]["layer"]
+        .as_str()
+        .expect("its id")
+        .to_owned()
+}
+
 fn drawing_of(workspace: Workspace) -> Session {
     Session::new(&NewDrawing {
         name: "Ada 101".into(),

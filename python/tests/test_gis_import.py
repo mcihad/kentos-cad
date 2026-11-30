@@ -33,8 +33,10 @@ class GisImportTests(unittest.TestCase):
         self.assertIs(took.moved, cad.UNSET)
         self.assertEqual(took.declared.source.value, "prj")
         self.assertEqual(doc.undo(), "Shapefile: katmanlar.zip")
-        # One layer of the archive, by its path, onto a layer of the drawing.
-        layer = doc.layers()[0].id
+        # One layer of the archive, by its path, onto a layer of the drawing (a new CBS project's Açıklama takes no
+        # points, docs/adr/9302: one is added).
+        cad.layers.edit(doc, operation="add", name="Noktalar", activate=True)
+        layer = doc.active_layer
         one = cad.file.import_.shp(doc, path=path("katmanlar.zip"), entry="veri/nokta", layer=layer)
         self.assertEqual(one.source_layers, ["nokta"])
         self.assertEqual(one.layers, [])

@@ -8,7 +8,8 @@ says it), and every expectation is worked out here from the ADR's rules, without
 - the project's system is the system most of its geometry tables are in, of the systems a project can have
   (fixtures/crs/v1/registry.json), the first in the file's order on a tie; none of them: no system (0, "Yerel");
 - its layers: the tables as data layers, points first, then lines, areas, other geometry, then tables without
-  geometry, each group in the file's order, under a Taslak drawing layer; the style table is not a layer;
+  geometry, each group in the file's order, under the Açıklama layer every new CBS project starts with
+  (docs/adr/9302: texts and notes, no geometry); the style table is not a layer;
 - a table's default style (`useAsDefault`, else the latest written) is its layer's look;
 - its tile tables (docs/adr/9117) are rasters linked to the table at its finest zoom, each on a drawing layer of its
   own named after it, under the other layers; they vote on the system after the geometry tables.
@@ -297,7 +298,7 @@ def group(t):
 
 def layers_of(tables, styled, tiles=()):
     order = sorted((t for t in tables if t["table"] != STYLE_TABLE), key=group)  # stable: the file's order in a group
-    out = [{"name": "Taslak", "table": None}]
+    out = [{"name": "Açıklama", "table": None}]
     rasters = [{"name": t["table"], "table": None, "raster": {"table": t["table"], "zoom": t["zoom"]}} for t in tiles]
     for t in order:
         out.append({
@@ -444,7 +445,7 @@ def derece():
 
 def bos():
     g = Gpkg(OUT / "bos.gpkg")
-    case = built("bos.gpkg", g, "Tablosuz GeoPackage: yalnız Taslak katmanıyla açılır")
+    case = built("bos.gpkg", g, "Tablosuz GeoPackage: yalnız Açıklama katmanıyla açılır")
     g.close()
     return case
 
@@ -463,7 +464,7 @@ def ortofotolu():
 def yalniz_ortofoto():
     g = Gpkg(OUT / "yalniz-ortofoto.gpkg")
     g.tiles("hava", 5256, X0, Y0, [(0, 1, 1, 1.0)])
-    case = built("yalniz-ortofoto.gpkg", g, "Yalnız döşeme tablosu: sistemi onun, Taslak'ın altında raster")
+    case = built("yalniz-ortofoto.gpkg", g, "Yalnız döşeme tablosu: sistemi onun, Açıklama'nın altında raster")
     g.close()
     return case
 

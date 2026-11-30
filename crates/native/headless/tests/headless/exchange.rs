@@ -1281,10 +1281,7 @@ fn gis_files_are_taken_in_by_their_commands() {
 #[test]
 fn explicit_selection_is_atomic_and_never_an_edit() {
     let mut s = new_drawing();
-    let active = s.summary()["activeLayer"]
-        .as_str()
-        .expect("active")
-        .to_owned();
+    let active = drawing_layer(&mut s);
     let uid = created(
         &s.run("cad.polygon.create", None, Op::Execute, square(&active))
             .expect("created"),

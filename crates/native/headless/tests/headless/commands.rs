@@ -8,10 +8,7 @@ use super::*;
 #[test]
 fn a_cbs_projects_file_takes_no_drawing_layers_objects() {
     let mut s = new_drawing();
-    let active = s.summary()["activeLayer"]
-        .as_str()
-        .expect("an active layer")
-        .to_owned();
+    let active = drawing_layer(&mut s);
     let uid = created(
         &s.run("cad.polygon.create", None, Op::Execute, square(&active))
             .expect("runs"),
@@ -107,10 +104,7 @@ fn a_polygon_is_made_measured_moved_to_a_layer_saved_and_read_back() {
 #[test]
 fn a_group_is_one_undo_step_and_a_cancelled_one_leaves_nothing() {
     let mut s = new_drawing();
-    let layer = s.summary()["activeLayer"]
-        .as_str()
-        .expect("a layer")
-        .to_owned();
+    let layer = drawing_layer(&mut s);
 
     s.begin_group("Betik").expect("opens");
     for _ in 0..3 {
@@ -216,10 +210,7 @@ fn every_command_marked_desktop_runs_here_and_the_catalog_lists_them_all() {
 #[test]
 fn pages_follow_the_drawing_and_a_cursor_reads_on() {
     let mut s = new_drawing();
-    let layer = s.summary()["activeLayer"]
-        .as_str()
-        .expect("a layer")
-        .to_owned();
+    let layer = drawing_layer(&mut s);
     let mut uids = Vec::new();
     for _ in 0..5 {
         uids.push(created(
@@ -421,10 +412,7 @@ fn a_measure_says_its_basis_and_a_batch_sums() {
         s.summary()["conventions"]["polar"],
         json!({ "zero": "north", "turn": "cw" })
     );
-    let layer = s.summary()["activeLayer"]
-        .as_str()
-        .expect("a layer")
-        .to_owned();
+    let layer = drawing_layer(&mut s);
     let (x, y) = (500_000.0, 4_400_000.0);
     let square = created(
         &s.run(
@@ -456,10 +444,7 @@ fn a_measure_says_its_basis_and_a_batch_sums() {
 #[test]
 fn a_call_answers_with_its_summary_and_a_page_gives_each_object_its_stamp() {
     let mut s = new_drawing();
-    let layer = s.summary()["activeLayer"]
-        .as_str()
-        .expect("a layer")
-        .to_owned();
+    let layer = drawing_layer(&mut s);
     let answer = s
         .call(json!({ "command": "cad.polygon.create", "input": square(&layer), "requestId": "betik:1" }))
         .expect("answers");
@@ -484,15 +469,15 @@ fn a_call_answers_with_its_summary_and_a_page_gives_each_object_its_stamp() {
         .expect("answers");
     assert_eq!(again["replayed"], true);
     assert_eq!(s.summary()["objects"], 1);
-    // The journal has the row, and replays on a new drawing.
+    // The journal has the row after the layer's, and replays on a new drawing.
     let journal = s.journal();
     assert_eq!(journal["format"], "kentos.replay/1");
-    assert_eq!(journal["calls"][0]["seq"].as_u64(), Some(call));
+    assert_eq!(journal["calls"][1]["seq"].as_u64(), Some(call));
     let mut other = new_drawing();
     let report = other.replay(journal).expect("replays");
     assert_eq!(
         (report["same"].as_u64(), report["failed"].as_u64()),
-        (Some(1), Some(0))
+        (Some(2), Some(0))
     );
     assert_eq!(other.summary()["objects"], 1);
 }
@@ -500,10 +485,7 @@ fn a_call_answers_with_its_summary_and_a_page_gives_each_object_its_stamp() {
 #[test]
 fn a_command_runs_as_a_job_and_its_write_comes_in() {
     let mut s = new_drawing();
-    let layer = s.summary()["activeLayer"]
-        .as_str()
-        .expect("a layer")
-        .to_owned();
+    let layer = drawing_layer(&mut s);
     let started = s
         .start(json!({ "command": "cad.polygon.create", "input": square(&layer) }))
         .expect("starts");

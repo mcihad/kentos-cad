@@ -6,6 +6,7 @@
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
+use crate::drawing_layer;
 use kentos_mcp::{LEGACY, MODERN, Server};
 use kentos_num::hypot;
 use serde_json::{Value, json};

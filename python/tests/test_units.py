@@ -103,6 +103,8 @@ class MeasureBasis(unittest.TestCase):
 
     def test_on_the_ellipsoid_in_a_projected_system(self) -> None:
         doc = cad.Document.new(srid=5256)
+        # A new CBS project holds its Açıklama alone (docs/adr/9302): a drawing layer to draw on.
+        cad.layers.edit(doc, operation="add", name="Çizim", activate=True)
         x, y = 500_000.0, 4_400_000.0
         sq = cad.polygon.create(doc, layer_id=doc.active_layer, pts=[(x, y), (x + 100, y), (x + 100, y + 100), (x, y + 100)])
         m = doc.measure(sq.uid, method="ellipsoid")
