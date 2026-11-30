@@ -146,6 +146,12 @@ impl Document {
                 Arc::make_mut(&mut self.settings).review_notes = after.as_ref().clone();
                 return;
             }
+            Op::SourceLinks { after, .. } => {
+                let settings = Arc::make_mut(&mut self.settings);
+                settings.sources = after.0.clone();
+                settings.source_bases = after.1.clone();
+                return;
+            }
             Op::PatternTables { after, .. } => {
                 Arc::make_mut(&mut self.settings).line_types = after.0.clone();
                 Arc::make_mut(&mut self.settings).hatch_patterns = after.1.clone();

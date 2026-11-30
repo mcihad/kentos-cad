@@ -81511,7 +81511,8 @@
           "unwritable_objects"
         ],
         "warnings": [
-          "text_details_left"
+          "text_details_left",
+          "bound_link_dropped"
         ]
       },
       "examples": [
@@ -116766,6 +116767,12 @@
       "kind": "warning",
       "retryable": false,
       "meaning": "Bazı yazıların stili, zemini, eğrisi, ölçekleri, nesne bağı ya da paragraf biçimi yazı tablosuna yazılmadı; metni, noktası, yüksekliği, açısı, hizası ve genişlik çarpanı yazıldı."
+    },
+    {
+      "code": "bound_link_dropped",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Katmanın dosya tablosuyla bağı kaldırıldı: katman artık yeni tablosunu okur, o tabloya yazılmaz."
     },
     {
       "code": "data_save_failed",

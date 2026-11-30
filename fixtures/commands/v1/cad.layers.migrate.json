@@ -34,6 +34,19 @@
       "kind": "both"
      }
     }
+   ],
+   "sources": [
+    {
+     "id": "kaynak-1",
+     "kind": "geopackage",
+     "path": "$fixture:data/v1/satirlar.gpkg",
+     "table": "parseller",
+     "layer": "bagli",
+     "revision": "26d12a64f6f35fb6bf219124f8809af778fddf7abf60dd1a8fb987b0bca35824",
+     "digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+     "srid": 5256,
+     "writable": true
+    }
    ]
   },
   "origin": {
@@ -276,6 +289,31 @@
     },
     "children": [],
     "geometry": "point"
+   },
+   {
+    "id": "bagli",
+    "name": "Bağlı",
+    "type": "layer",
+    "visible": true,
+    "locked": false,
+    "expanded": true,
+    "style": {
+     "color": "ink",
+     "lineType": "continuous",
+     "lineWeight": 0.25
+    },
+    "children": [],
+    "geometry": "point",
+    "fields": [
+     {
+      "name": "no",
+      "kind": "integer"
+     },
+     {
+      "name": "durum",
+      "kind": "text"
+     }
+    ]
    },
    {
     "id": "veri",
@@ -528,8 +566,47 @@
     }
    },
    {
-    "kind": "polyline",
+    "kind": "point",
     "id": 13,
+    "layerId": "bagli",
+    "attrs": {
+     "no": "1",
+     "durum": "Sağlam"
+    },
+    "p": {
+     "x": 600000.0,
+     "y": 4410000.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 14,
+    "layerId": "bagli",
+    "attrs": {
+     "no": "2",
+     "durum": "Bakımda"
+    },
+    "p": {
+     "x": 600010.0,
+     "y": 4410005.0
+    }
+   },
+   {
+    "kind": "point",
+    "id": 15,
+    "layerId": "bagli",
+    "attrs": {
+     "no": "3",
+     "durum": "Arızalı"
+    },
+    "p": {
+     "x": 600020.0,
+     "y": 4410010.0
+    }
+   },
+   {
+    "kind": "polyline",
+    "id": 16,
     "layerId": "hatlar",
     "attrs": {
      "no": "1",
@@ -548,7 +625,7 @@
    },
    {
     "kind": "polyline",
-    "id": 14,
+    "id": 17,
     "layerId": "hatlar",
     "attrs": {
      "no": "2",
@@ -571,7 +648,7 @@
    },
    {
     "kind": "polygon",
-    "id": 15,
+    "id": 18,
     "layerId": "alanlar",
     "attrs": {
      "no": "1",
@@ -598,7 +675,7 @@
    },
    {
     "kind": "polygon",
-    "id": 16,
+    "id": 19,
     "layerId": "alanlar",
     "attrs": {
      "no": "2",
@@ -625,7 +702,7 @@
    },
    {
     "kind": "point",
-    "id": 17,
+    "id": 20,
     "layerId": "kilitli",
     "attrs": {},
     "p": {
@@ -635,7 +712,7 @@
    },
    {
     "kind": "point",
-    "id": 18,
+    "id": 21,
     "layerId": "yazili",
     "attrs": {
      "no": "1"
@@ -647,7 +724,7 @@
    },
    {
     "kind": "text",
-    "id": 19,
+    "id": 22,
     "layerId": "yazili",
     "attrs": {},
     "p": {
@@ -660,7 +737,7 @@
    },
    {
     "kind": "text",
-    "id": 20,
+    "id": 23,
     "layerId": "yazilar",
     "attrs": {},
     "p": {
@@ -673,7 +750,7 @@
    },
    {
     "kind": "text",
-    "id": 21,
+    "id": 24,
     "layerId": "yazilar",
     "attrs": {},
     "p": {
@@ -688,7 +765,7 @@
    },
    {
     "kind": "point",
-    "id": 22,
+    "id": 25,
     "layerId": "olculu",
     "attrs": {},
     "p": {
@@ -698,7 +775,7 @@
    },
    {
     "kind": "dimension",
-    "id": 23,
+    "id": 26,
     "layerId": "olculu",
     "attrs": {},
     "a": {
@@ -714,7 +791,7 @@
    },
    {
     "kind": "point",
-    "id": 24,
+    "id": 27,
     "layerId": "zeminli",
     "attrs": {},
     "p": {
@@ -724,7 +801,7 @@
    },
    {
     "kind": "text",
-    "id": 25,
+    "id": 28,
     "layerId": "zeminli",
     "attrs": {},
     "p": {
@@ -885,7 +962,10 @@
        22,
        23,
        24,
-       25
+       25,
+       26,
+       27,
+       28
       ],
       "revision": "changed"
      }
@@ -994,6 +1074,142 @@
         }
        }
       ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Bağlı katman taşınır; dosya tablosuyla bağı aynı adımda kalkar, geri alınca döner",
+   "steps": [
+    {
+     "op": "execute",
+     "input": {
+      "layer": "bagli",
+      "target": "gpkg",
+      "path": "$tmp:tasi/bagli.gpkg"
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "layer": "bagli",
+       "table": "bagli",
+       "address": "$tmp:tasi/bagli.gpkg",
+       "written": 3,
+       "geometry": "POINT",
+       "revision": "$current"
+      },
+      "warnings": [
+       {
+        "code": "bound_link_dropped",
+        "message": "“Bağlı” katmanının “satirlar.gpkg” dosyasındaki “parseller” tablosuyla bağı kaldırıldı: katman artık yeni tablosunu okur, o tabloya yazılmaz.",
+        "path": "layer"
+       }
+      ]
+     },
+     "expect": {
+      "settings": {
+       "sources": null
+      }
+     }
+    },
+    {
+     "op": "execute",
+     "command": "cad.layers.rows",
+     "input": {
+      "layer": "bagli",
+      "count": true,
+      "limit": 1000,
+      "geometry": true
+     },
+     "result": {
+      "status": "completed",
+      "output": {
+       "fields": [
+        "no",
+        "durum"
+       ],
+       "rows": [
+        {
+         "key": 1,
+         "attrs": {
+          "no": "1",
+          "durum": "Sağlam"
+         },
+         "wkt": "POINT (600000 4410000)"
+        },
+        {
+         "key": 2,
+         "attrs": {
+          "no": "2",
+          "durum": "Bakımda"
+         },
+         "wkt": "POINT (600010 4410005)"
+        },
+        {
+         "key": 3,
+         "attrs": {
+          "no": "3",
+          "durum": "Arızalı"
+         },
+         "wkt": "POINT (600020 4410010)"
+        }
+       ],
+       "offset": 0,
+       "total": 3,
+       "checked": "source"
+      },
+      "warnings": []
+     }
+    },
+    {
+     "op": "undo",
+     "returns": "Katmanı kaynağa taşı",
+     "expect": {
+      "ids": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9,
+       10,
+       11,
+       12,
+       13,
+       14,
+       15,
+       16,
+       17,
+       18,
+       19,
+       20,
+       21,
+       22,
+       23,
+       24,
+       25,
+       26,
+       27,
+       28
+      ],
+      "settings": {
+       "sources": [
+        {
+         "id": "kaynak-1",
+         "kind": "geopackage",
+         "path": "$fixture:data/v1/satirlar.gpkg",
+         "table": "parseller",
+         "layer": "bagli",
+         "revision": "26d12a64f6f35fb6bf219124f8809af778fddf7abf60dd1a8fb987b0bca35824",
+         "digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+         "srid": 5256,
+         "writable": true
+        }
+       ]
+      }
      }
     }
    ]

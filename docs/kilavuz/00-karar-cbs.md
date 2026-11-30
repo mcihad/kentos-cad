@@ -2,6 +2,14 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Yeni CBS projesi her istemcide boş; taşınan bağlı katmanın bağı kalkar (30 Kasım 2026, AY-05;
+  [ADR 9302](../adr/9302-cbs-new-project-simple.md) §4, [ADR 9196](../adr/9196-storage-by-project-kind.md) §7).**
+  - Boş başlangıç (yalnız Açıklama) ortak taslaktadır: masaüstü, Python'un `Document.new`'i ve MCP'nin `drawing.new`'i
+    aynı projeyi açar. GeoPackage'ın proje olarak açılması da Açıklama'yla başlar; Taslak çizim katmanı yoktur.
+  - Çizen betik ve sınama önce katman ekler (`cad.layers.edit` `add`) ya da veri katmanına yazar.
+  - `cad.layers.migrate` bağlı katmanın dosya tablosuyla bağını aynı geri alma adımında kaldırır ve
+    `bound_link_dropped` ile söyler; geri al katmanı, nesneleri ve bağı birlikte getirir (`Op::SourceLinks`).
+
 - **Etiketler ve Katman stili pencereleri (27 Kasım 2026, T22–T27;
   [ADR 9357](../adr/9357-labels-and-layer-style-windows-second-round.md)).**
   - Kurallı sınıf listesi esner, araçları, Ad ve Koşul altta sabit. Etiketler'in son düğmesi “Tamam”; Uygula tek

@@ -213,8 +213,8 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "unwritable_objects",
             ],
         ],
-        // docs/adr/9114 §2: a text's details its table has no column for.
-        warnings: &["text_details_left"],
+        // docs/adr/9114 §2: a text's details its table has no column for; docs/adr/9196 §6: a bound layer's bind dropped.
+        warnings: &["text_details_left", "bound_link_dropped"],
         targets: none,
     },
     // docs/adr/9107 §7: a new layer made as a new table of a data source.

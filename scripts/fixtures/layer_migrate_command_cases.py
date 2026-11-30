@@ -52,7 +52,7 @@ def layer(lid, name, **more):
 
 def entities():
     out, eid = [], 1
-    for lid in ("direkler", "suzgecli", "gruptaki", "su_vanalari"):
+    for lid in ("direkler", "suzgecli", "gruptaki", "su_vanalari", "bagli"):
         for i, (no, durum) in enumerate(POLES):
             out.append({"kind": "point", "id": eid, "layerId": lid, "attrs": {"no": str(no), "durum": durum},
                         "p": p(10 * i, 5 * i)})
@@ -95,6 +95,11 @@ def entities():
 NETWORK = {"id": "hat-agi", "name": "Hat ağı", "kind": "road", "edges": [{"layer": "hatlar"}], "connect": "ends",
            "tolerance": 0.01, "direction": {"kind": "both"}}
 
+# An older CBS project's bound layer (docs/adr/9196 §6): Bağlı is the working copy of a GeoPackage's table.
+LINK = {"id": "kaynak-1", "kind": "geopackage", "path": "$fixture:data/v1/satirlar.gpkg", "table": "parseller",
+        "layer": "bagli", "revision": "26d12a64f6f35fb6bf219124f8809af778fddf7abf60dd1a8fb987b0bca35824",
+        "digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", "srid": 5256, "writable": True}
+
 # Every object's id: what undo brings back.
 ALL_IDS = list(range(1, len(entities()) + 1))
 
@@ -103,7 +108,8 @@ SETUP = {
     "version": 1,
     "name": "Katmanı kaynağa taşı",
     "settings": {"srid": 5256, "lengthDecimals": 3, "areaDecimals": 2, "areaUnit": "m2", "angleUnit": "grad",
-                 "plotScale": 1000, "workspace": "gis", "drawingFont": "barlow", "networks": [NETWORK]},
+                 "plotScale": 1000, "workspace": "gis", "drawingFont": "barlow", "networks": [NETWORK],
+                 "sources": [LINK]},
     "origin": {"x": X0, "y": Y0},
     "layers": [
         layer("0", "0"),
@@ -118,6 +124,7 @@ SETUP = {
         layer("olculu", "Ölçülü", geometry="point"),
         layer("zeminli", "Zeminli", geometry="point"),
         layer("bos", "Boş", geometry="point"),
+        layer("bagli", "Bağlı", geometry="point", fields=FIELDS),
         layer("veri", "Parseller", geometry="area",
               data={"driver": "gpkg", "address": "$fixture:data/v1/satirlar.gpkg", "table": "parseller", "key": "fid",
                     "geometry": {"column": "geom", "typeName": "POLYGON", "srid": 5256}},
@@ -232,6 +239,17 @@ def cases():
              "result": completed({"fields": ["no", "durum"], "rows": line_rows(), "offset": 0, "total": 2,
                                   "checked": "source"}),
              "expect": {"networks": [NETWORK]}}]),
+        case("Bağlı katman taşınır; dosya tablosuyla bağı aynı adımda kalkar, geri alınca döner", [
+            {**step(gpkg("bagli", "bagli.gpkg"),
+                    migrated("bagli", tmp("bagli.gpkg"), 3, "POINT", "bagli", warnings=[{
+                        "code": "bound_link_dropped",
+                        "message": "“Bağlı” katmanının “satirlar.gpkg” dosyasındaki “parseller” tablosuyla bağı "
+                                   "kaldırıldı: katman artık yeni tablosunu okur, o tabloya yazılmaz.",
+                        "path": "layer"}])),
+             "expect": {"settings": {"sources": None}}},
+            rows_step("bagli", pole_rows()),
+            {"op": "undo", "returns": "Katmanı kaynağa taşı",
+             "expect": {"ids": ALL_IDS, "settings": {"sources": [LINK]}}}]),
         case("Alan katmanı", [step(gpkg("alanlar", "alan.gpkg"), migrated("alanlar", tmp("alan.gpkg"), 2, "POLYGON", "alanlar")),
                               rows_step("alanlar", area_rows())]),
         case("Verilen tablo adı", [step(gpkg("direkler", "ad.gpkg", table="direk_2026"),

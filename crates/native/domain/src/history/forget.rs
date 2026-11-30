@@ -57,6 +57,7 @@ impl Document {
                 | Op::ImportMetadata { .. }
                 | Op::TemplateSettings { .. }
                 | Op::ReviewNotes { .. }
+                | Op::SourceLinks { .. }
                 | Op::PatternTables { .. }
                 | Op::ApprovedSheetTemplates { .. }
                 | Op::StyleTables(_)

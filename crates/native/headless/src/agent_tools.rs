@@ -544,6 +544,8 @@ pub const DESTRUCTIVE: &[&str] = &[
     "cad.layers.session",
     // It adds columns to a data layer's table, which stay there; a refresh takes fields off the layer (docs/adr/9318).
     "cad.layers.columns",
+    // It takes a layer's objects out of the drawing into a table, and a bound layer's bind away (docs/adr/9196 §6).
+    "cad.layers.migrate",
     // It writes over the form's answers or takes them away (docs/adr/8077).
     "cad.form.answer",
     // It writes over a delivery's answer or takes a record away (docs/adr/8099).

@@ -282,10 +282,36 @@ bağlamada ve bulutta uygular.
 
 ## §6 Kalan
 
-- Python ve MCP'de yeni CBS projesi (`NewDrawing`) veri yeri sormaz: katmanları çizim katmanıdır ve kayıt onların
-  nesnelerini kaydetmez; `cad.layers.migrate` ile taşınır. Sihirbazın veri yerinin betik karşılığı ayrı bir dilimdir.
-- Bağlı katmanın taşınması (`cad.layers.migrate`) bağını kaldırmaz; eski projelerdedir (§2.4).
+- Python ve MCP'de yeni CBS projesi artık masaüstündeki gibi boş açılır (30 Kasım 2026,
+  [ADR 9302](9302-cbs-new-project-simple.md) §4).
+- Bağlı katmanın taşınması bağını kaldırır (30 Kasım 2026, §7).
 - CBS projesinde bir işlemin (İşlemler) yeni çıktı katmanı proje dosyasına yazılır; kayıt onu sorar. Çıktı bugün de
   bir tabloya yazılabilir (çıktının yeri); içe almadaki gibi kendiliğinden veri yerine gitmesi ayrı bir dilimdir.
 - `workspace: gis` taşıyan örnekler (378) yalnız kaydedildiklerinde kuralla karşılaşır; kaydedenlerin sınamaları
   çevrildi, öbürleri olduğu gibi okunur.
+
+## §7 Taşınan bağlı katmanın bağı aynı adımda kalkar (30 Kasım 2026)
+
+**Bulgu.** Eski bir CBS projesinin bağlı katmanı kaydı reddettirir; çıkış yolu Veri kaynağına taşı'dır
+(`cad.layers.migrate`). Taşıma katmanı yeni tablonun veri katmanı yapıyordu, ama projenin kaynak bağlarında
+(`settings.sources`) katmanın dosya tablosuyla bağı kalıyordu. Aynı katmanın iki kaynağı olurdu: okuduğu yeni tablo ve
+Kaynağa yaz'ın yazacağı eski tablo (CLAUDE.md §15: aynı veriye iki yazılabilir otorite kurulmaz).
+
+**Karar.**
+
+- Taşıma bağlı katmanın bağını ve tabanını (`source_bases`) nesneleriyle aynı geri alma adımında kaldırır. Dosyanın
+  tablosuna dokunulmaz.
+- Komut bunu `bound_link_dropped` uyarısıyla söyler: katmanın adı, dosya ve tablo. Önizleme de söyler.
+- Kaynak bağları ayardadır, ayarlar geri alma geçmişinin dışındadır. Bağın değişmesi bu yüzden kendi geri alma işlemiyle
+  yazılır (`Op::SourceLinks`, `Document::set_source_links`; inceleme notlarının yolu). Geri al, katmanı, nesnelerini
+  ve bağını birlikte getirir.
+- Taşıma ajanın var olanı değiştiren komutlarına girdi (`agent_tools::DESTRUCTIVE`, MCP'nin `destructiveHint`'i):
+  çizimin nesnelerini tabloya çıkarır, bağı kaldırır. Bu bayrak önceden de eksikti.
+
+**Sınama.** `cad.layers.migrate`'in ortak durumu (üreteç `scripts/fixtures/layer_migrate_command_cases.py`, 34 durum):
+bağlı katman taşınır, uyarı gelir, bağ yoktur; satırları yeni tablodan okunur; geri alınca nesneleri ve bağı döner.
+Masaüstünde ve Python'da geçer; yetenek sınaması yeni kodu durumda görür.
+
+| İş | Mimari | Harita | Yol | CBS | MCP | Python | Eklenti | Yapay zekâ ajanı |
+|---|---|---|---|---|---|---|---|---|
+| Taşınan bağlı katmanın bağı kalkar | yok: bağlı katman ve veri kaynağına taşıma CBS'nindir | yok (arayüzde): Harita'nın bağlı katmanı teslimdir, nesneleri projede kalır (§2); komut çağrılırsa aynı kuralla | yok (arayüzde): aynı | var: Veri kaynağına taşı… | var: `cad.layers.migrate` | var: `kentos.cad.layers.migrate` | var: `run`, `document.write` izniyle | var: aynı komut (`destructiveHint`) |

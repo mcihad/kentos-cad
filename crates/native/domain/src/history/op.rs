@@ -13,6 +13,12 @@ use crate::identity::Uuid;
 use crate::store::Stored;
 use crate::units::UnitState;
 
+/// The bound layers' links and their bases, as the settings keep them.
+pub type SourceLinks = (
+    Vec<kentos_contracts::SourceLink>,
+    Vec<kentos_contracts::SourceBase>,
+);
+
 /// What a layer is drawn from or took its objects from (docs/adr/0208):
 /// none, a map service, a source, or a table read as
 /// it is now (a data layer, docs/adr/9101 §2).
@@ -262,6 +268,12 @@ pub(crate) enum Op {
     ReviewNotes {
         before: std::sync::Arc<Vec<kentos_contracts::ReviewNote>>,
         after: std::sync::Arc<Vec<kentos_contracts::ReviewNote>>,
+    },
+    /// The bound layers' links and their bases (docs/adr/9196 §6), before and after: a bind a layer's move into a data
+    /// source dropped comes back with the layer on undo.
+    SourceLinks {
+        before: std::sync::Arc<SourceLinks>,
+        after: std::sync::Arc<SourceLinks>,
     },
     TemplateSettings {
         before: Box<crate::template_settings::TemplateSettings>,
@@ -546,6 +558,10 @@ impl Op {
                 after: before.clone(),
             },
             Op::ReviewNotes { before, after } => Op::ReviewNotes {
+                before: after.clone(),
+                after: before.clone(),
+            },
+            Op::SourceLinks { before, after } => Op::SourceLinks {
                 before: after.clone(),
                 after: before.clone(),
             },

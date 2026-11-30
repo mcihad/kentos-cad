@@ -11,6 +11,10 @@
 //!
 //! A table there already (docs/adr/9339) is refused unless `existing` says to make it again (`replaceLayer`) or to add
 //! the rows to it (`append`); the texts' table beside it goes the same way.
+//!
+//! A bound layer (an older CBS project's working copy of a file's table, docs/adr/9196 §6) moves the same way, and its
+//! bind goes in the same step, said as `bound_link_dropped`: the layer reads its new table, nothing writes to the file's
+//! any more, so one set of rows is never written from two places. Undone, the bind is back with the layer.
 
 use kentos_commands::{
     CommandResult, CommandWarning, CreateTarget, DataLayer, Entity, ExportExisting, ExportFormat,
@@ -476,6 +480,8 @@ fn write_execute(
         .into();
     };
     let (parent, index) = cx.doc.layers().place_of(&id).unwrap_or((None, 0));
+    let mut warnings = warnings;
+    warnings.extend(dropped_binds(cx.doc, &id, &old.name));
     let mut output = LayersMigrated {
         layer: String::new(),
         table: table.clone(),
@@ -550,6 +556,22 @@ fn read_in_place(
     let objects: Vec<Slot> = doc.by_layer(id).map(|e| Slot(e.base().id)).collect();
     let family = data.family();
     doc.transact(LABEL, |doc| {
+        // A bound layer's bind and its base go with its objects, in the same step: the layer reads its table now.
+        let settings = doc.settings();
+        let (gone, links): (Vec<_>, Vec<_>) = settings
+            .sources
+            .iter()
+            .cloned()
+            .partition(|s| s.layer == id);
+        if !gone.is_empty() {
+            let bases = settings
+                .source_bases
+                .iter()
+                .filter(|b| !gone.iter().any(|s| s.id == b.source))
+                .cloned()
+                .collect();
+            doc.set_source_links(links, bases, LABEL);
+        }
         doc.remove(&objects);
         doc.set_layer_service(
             id,
@@ -565,6 +587,28 @@ fn read_in_place(
         Ok(())
     })
     .map_err(|r: kentos_domain::Refusal| r.0)
+}
+
+/// What the move says of the binds of layer `id` (named `name`) it drops: the file and the table each bound it to.
+fn dropped_binds(doc: &Document, id: &str, name: &str) -> Vec<CommandWarning> {
+    doc.settings()
+        .sources
+        .iter()
+        .filter(|s| s.layer == id)
+        .map(|s| {
+            let file = std::path::Path::new(&s.path)
+                .file_name()
+                .map_or_else(|| s.path.clone(), |f| f.to_string_lossy().into_owned());
+            CommandWarning {
+                code: codes::BOUND_LINK_DROPPED.into(),
+                message: format!(
+                    "“{name}” katmanının “{file}” dosyasındaki “{}” tablosuyla bağı kaldırıldı: katman artık yeni tablosunu okur, o tabloya yazılmaz.",
+                    s.table
+                ),
+                path: Some("layer".into()),
+            }
+        })
+        .collect()
 }
 
 /// The step's name.
