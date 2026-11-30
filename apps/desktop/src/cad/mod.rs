@@ -64,6 +64,8 @@ pub(crate) mod object_info;
 pub(crate) mod paragraph_editor;
 pub(crate) mod parameters_window;
 pub(crate) mod photo_editor;
+pub(crate) mod photo_editor_view;
+pub(crate) mod photo_stage;
 pub(crate) mod photo_view;
 pub(crate) mod pictures;
 pub(crate) mod platform_window;

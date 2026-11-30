@@ -31,6 +31,12 @@ Kodda bulunanlar:
 - **Form tabanlı toplama uygulaması** (Survey123,
   [Draw and annotate](https://doc.arcgis.com/en/survey123/capture/field-app/drawannotate.htm)): fotoğrafın üstüne
   not çizme, karartma; döndürme bir menüde. Kırpma belgelenmemiş.
+- **Fotoğraf uygulaması** (Apple Photos,
+  [Crop, extend, reframe and straighten](https://support.apple.com/guide/photos/pht13f0918f0/mac)): kırpmada oran
+  yan çubuktan seçilir (Kare, Özel); çevirme kırpma kipindedir; Esc kırpmadan çıkar. Asıl oran ve serbest kırpma
+  [MacMost'un anlatımında](https://macmost.com/10-tips-for-cropping-in-the-mac-photos-app.html).
+- **Görüntü düzenleyici** (GIMP, [Crop tool](https://docs.gimp.org/en/gimp-tool-crop.html)): sabit oran, kutunun
+  içinde üçte bir ve orta çizgi kılavuzları; oran durum çubuğunda yazar.
 - **JPEG:** ITU-T T.81 | ISO/IEC 10918-1 ([W3C'deki metni](https://www.w3.org/Graphics/JPEG/itu-t81.pdf)): temel kip;
   Ek K.1 örnek nicemleme tabloları, Ek K.3 tipik Huffman tabloları; kalite ölçeği IJG kitaplığınınkiyle aynı.
 - **EXIF:** CIPA DC-008: IFD0'ın Orientation (0x0112) etiketi, Exif IFD'nin PixelXDimension/PixelYDimension
@@ -129,11 +135,31 @@ Tamsayı aritmetiğidir: her platformda aynı piksel.
   da bulutta saklanıyorsa kapalıdır. Düğme "Fotoğrafı düzenle" penceresini açar (`cad/photo_editor.rs`).
 - **Okuma:** fotoğraf arka planda, crate'le dik okunur. En çok 1 280 piksellik bir kopyası gösterilir; her düzenleme o
   kopyada hemen yeniden çizilir. Düzenlemeler fotoğrafın kendi piksellerinde tutulur; kırpma kopyaya oranla çevrilir.
-- **Araçlar:** Sola döndür, Sağa döndür, Yatay çevir, Dikey çevir.
-- **Kırpma:** "Kırp…" ile kutu fotoğrafın üstünde sürüklenerek çizilir; dışarıda kalan kısım karartılır. "Kırp" uygular,
-  "Kırpmayı bırak" vazgeçer.
-- **Parlaklık ve kontrast:** kaydırıcıyla, -100..100.
-- **Düğmeler:** Geri al (son düzenleme; önce parlaklık ve kontrast), Sıfırla, Vazgeç, Kaydet.
+- **Düzen** (30 Kasım 2026, sahibin “resim düzenleme formu çok zayıf” sözüyle yeniden kuruldu;
+  `cad/photo_editor_view.rs`): solda sahne, sağda 300 px araç paneli. Pencere uygulama penceresiyle büyür
+  (760–1 240 px); sahne kalan yeri alır. Panel sığmazsa kendi içinde kayar.
+- **Sahne** (`cad/photo_stage.rs`): fotoğraf, pencere zemininin tonunda bir masanın üstünde kâğıt gibi durur; köşelerinde
+  kesim işaretleri vardır. Kırpma kutusu çizim alanının tutamaç dilindedir (DESIGN.md §8): köşelerde dolu kare,
+  kenar ortalarında baklava, içinde üçte bir çizgileri. Kesilecek yer sahnenin zemin tonuyla örtülür. Kutunun boyu
+  piksel olarak ölçü etiketi gibi yazar.
+- **Panel**, bir fotoğrafın düzeltilme sırasıyla:
+  - **Fotoğraf:** adı, asıl boyutu, değiştiyse yeni boyutu (ad–değer çiftleri).
+  - **Döndür ve çevir:** Sola döndür, Sağa döndür, Yatay çevir, Dikey çevir; ikonlu ve yazılı düğmeler, 2 × 2.
+  - **Kırp:** oran (Serbest, Asıl, 1:1, 4:3, 3:2, 16:9; dik fotoğrafta 3:4, 2:3, 9:16) ve “Kırpmaya başla”. Kutu
+    seçilen orana göre fotoğrafın en büyük ortalanmış kutusu olarak açılır (her yandan %5 pay). Köşe ya da kenar
+    sürüklenir, kutu içinden tutulup taşınır, dışında sürüklemek yeni kutu çizer. Oran sürüklerken de korunur, kutu
+    fotoğrafın dışına taşmaz. “Uygula” keser, “Bırak” ve Esc vazgeçer. Kutu açıkken öbür araçlar bekler ve bunu
+    söyler.
+  - **Işık:** Parlaklık ve Kontrast, -100..100. Kaydırıcının rayında 0 ortadadır; doluluk 0'dan değere uzanır. Her
+    birinin yanında değeri ve kendi Sıfırla düğmesi vardır.
+  - **Yapılanlar:** düzenlemeler yapıldığı sırayla, ikonuyla ve sözle (“Sağa döndürüldü”, “Kırpıldı: 1200 × 800
+    piksel”, “Işık: parlaklık +20, kontrast -10”); sonuncusu belirgindir. Altında Geri al (son düzenleme; önce ışık)
+    ve Sıfırla durur.
+- **Alt çubuk:** solda “Asıl hâli” (fotoğrafı düzenlemeden önceki hâliyle gösterir; yeniden basınca döner), sağda
+  Vazgeç ve Kaydet. Yeni bir düzenleme düzenlenmiş hâli yeniden gösterir.
+- **Kapanış:** kaydedilmemiş düzenleme varken Vazgeç, × ve Esc “Kaydedilmemiş değişiklikler”i sorar (DESIGN.md §7.9:
+  kendi kaydı olan düzenleyici): Kaydetmeden kapat, Vazgeç, Kaydet ve kapat. Kutu açıkken Esc önce kutuyu bırakır.
+- **İkonlar:** kataloğa `rotateLeft`, `mirrorVertical` (var olan `mirror`'ın çapraz aynası) ve `compare` eklendi.
 - **Kaydet:** `cad.photos.edit`'i çalıştırır; başka hesap yazmaz. Pencere kapanır, durum satırı yeni boyutu ve asıl
   fotoğrafın değişmediğini söyler. Ret pencerede kalır, nedeni yazılır.
 - **Her yerde dik:** görüntüleyicinin çözücüsü (`photo_view::decode`) artık crate'le okur. Telefonla dik çekilmiş
@@ -197,11 +223,24 @@ Tamsayı aritmetiğidir: her platformda aynı piksel.
   - Ek, form, Bilgi kartı, ayarlar, katalog, modül, şerit ve bağımlılık tabanı sınamaları: 266 yeşil.
   - Resimler (iki genişlik, iki tema): `ekler-goruntuleyici` (Düzenle), `ekler-duzenle` (sağa dönmüş, aydınlatılmış),
     `ekler-duzenle-kirp` (kutu, dışı karartılmış), `form-agac` (galeri).
+  - Yeni düzen (30 Kasım 2026):
+    - `attachments_tests::a_photo_is_cropped_to_a_ratio_and_closing_with_edits_asks`: 4:3 kutu fotoğrafı 4:3'e ve
+      en büyük kutuya keser; Esc kutuyu bırakır, pencere kalır; kaydedilmemiş düzenlemeyle Vazgeç sorar, “Vazgeç”
+      kalır, “Kaydetmeden kapat” kapatır ve fotoğraf olduğu gibi kalır.
+    - `photo_stage::tests`: oranın en büyük kutusu, köşe ve kenar sürükleme (serbest ve oranlı, fotoğrafın içinde
+      kalarak), taşıma, imlecin neyi tuttuğu. `photo_editor_view::tests`: Yapılanlar'ın sözleri, dik fotoğrafta oranın
+      dönmesi.
+    - Ortak süzgeçlerle 181 sınama yeşil; `make guard` yeşil.
+    - Resimler: `ekler-duzenle`, `ekler-duzenle-kirp`, yeni `ekler-duzenle-oran` (dik fotoğrafta 2:3 kutu); 1440 ×
+      900 ve 1100 × 650, koyu ve açık tema. İkonlar büyütülerek denetlendi; ilk “Dikey çevir” çizimi sola bakan oka
+      benzediği için `mirror`'ın çapraz aynası seçildi.
 
 ## Kalan
 
 - Bulutta saklanan fotoğrafın düzenlenmesi. Masaüstü baytları sunucudan alıp crate'le düzenler, yeni ek olarak gönderir,
   kaydı ona bağlar. Bu dilimde görüntüleyicinin Düzenle'si bulut fotoğrafında kapalı.
 - Fotoğrafın üstüne çizim ve not (QField'in eskizi, Survey123'ün açıklaması).
+- Düzenleyicinin kendi tuşları (Enter ile Uygula, ok tuşlarıyla kutuyu ya da kaydırıcıyı oynatma) yok; kaydırıcılar
+  klavyeyle odak almıyor.
 - Kaydet, komutu arayüzün iş parçacığında çalıştırır. 12 megapiksellik bir JPEG'in yazılması üretim derlemesinde
   yaklaşık yarım saniye sürer; ölçülüp gerekirse arka plana alınacak.

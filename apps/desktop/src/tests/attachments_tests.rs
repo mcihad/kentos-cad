@@ -165,7 +165,10 @@ fn files_are_linked_beside_the_drawing_and_a_photo_is_embedded() {
     assert_eq!(list[0].file.as_deref(), Some("foto/cephe.jpg"));
     assert_eq!(list[0].name, "cephe.jpg");
     assert_eq!(list[0].kind(), AttachmentKind::Photo);
-    assert_eq!(last_said(&app), "“cephe.jpg” bağlandı: dosya çizime kopyalanmadı; çizimi taşırken onu da taşıyın.");
+    assert_eq!(
+        last_said(&app),
+        "“cephe.jpg” bağlandı: dosya çizime kopyalanmadı; çizimi taşırken onu da taşıyın."
+    );
     // Göm: the photo in the project's library under Ekler, the attachment embedded, one step.
     let _ = app.attachment_event(Event::Embed(Slot(4), 0));
     let list = attachments(&app, Slot(4));
@@ -448,21 +451,41 @@ fn a_moved_linked_file_is_said_missing_and_linked_again_where_it_is() {
             .map(|r| r.value.clone())
             .collect()
     };
-    assert!(notes(&app).iter().any(|n| n == "Bağlı: çizimle taşıyın."), "{:?}", notes(&app));
+    assert!(
+        notes(&app).iter().any(|n| n == "Bağlı: çizimle taşıyın."),
+        "{:?}",
+        notes(&app)
+    );
     let moved = dir.join("rapor-yeni.txt");
     std::fs::rename(&doc_path, &moved).expect("renamed");
     let views = app.attachment_views(Slot(4));
-    assert_eq!(views[0].linked.as_ref().map(|(_, missing)| *missing), Some(true));
-    assert!(notes(&app).iter().any(|n| n == "Bulunamadı: Yeni yol seç…"), "{:?}", notes(&app));
+    assert_eq!(
+        views[0].linked.as_ref().map(|(_, missing)| *missing),
+        Some(true)
+    );
+    assert!(
+        notes(&app).iter().any(|n| n == "Bulunamadı: Yeni yol seç…"),
+        "{:?}",
+        notes(&app)
+    );
     app.picker = Picker::File(moved.clone());
     let task = app.attachment_event(Event::Relink(Slot(4), 0));
     drive(&mut app, task);
     let list = attachments(&app, Slot(4));
     assert_eq!(list[0].file.as_deref(), Some("rapor-yeni.txt"));
     assert_eq!(list[0].name, "rapor.txt", "its name kept");
-    assert_eq!(app.attachment_views(Slot(4))[0].linked.as_ref().map(|(_, m)| *m), Some(false));
+    assert_eq!(
+        app.attachment_views(Slot(4))[0]
+            .linked
+            .as_ref()
+            .map(|(_, m)| *m),
+        Some(false)
+    );
     assert_eq!(undo(&mut app).as_deref(), Some("Ekler"));
-    assert_eq!(attachments(&app, Slot(4))[0].file.as_deref(), Some("rapor.txt"));
+    assert_eq!(
+        attachments(&app, Slot(4))[0].file.as_deref(),
+        Some("rapor.txt")
+    );
 }
 
 /// Fotoğrafı düzenle (docs/adr/0887 §5): Düzenle in the viewer opens the photo upright; a turn, a crop drawn over it
@@ -481,7 +504,10 @@ fn a_photo_is_turned_cropped_brightened_and_kept_from_the_viewer() {
     let _ = app.attachment_event(Event::Open(Slot(1), at));
     let task = app.attachment_event(Event::EditPhoto(Slot(1), at));
     drive(&mut app, task);
-    assert!(app.photo_viewer.is_none(), "the viewer gives way to the editor");
+    assert!(
+        app.photo_viewer.is_none(),
+        "the viewer gives way to the editor"
+    );
     let (loaded, (w, h), _) = app.photo_editor_now().expect("the editor");
     assert!(loaded && w > 0 && h > 0, "the photo is read");
     let edit = |app: &mut App, e: Ed| {
@@ -489,7 +515,11 @@ fn a_photo_is_turned_cropped_brightened_and_kept_from_the_viewer() {
         drive(app, task);
     };
     edit(&mut app, Ed::Turn(1));
-    assert_eq!(app.photo_editor_now().unwrap().1, (h, w), "turned: its sides swap");
+    assert_eq!(
+        app.photo_editor_now().unwrap().1,
+        (h, w),
+        "turned: its sides swap"
+    );
     // Kırp: the left half of the turned photo, its full height.
     edit(&mut app, Ed::Crop(true));
     edit(&mut app, Ed::CropBox([0.0, 0.0, 0.5, 1.0]));
@@ -497,7 +527,11 @@ fn a_photo_is_turned_cropped_brightened_and_kept_from_the_viewer() {
     let half = (h as f32 * 0.5).round() as u32;
     assert_eq!(app.photo_editor_now().unwrap().1, (half, w));
     edit(&mut app, Ed::Brightness(20));
-    assert_eq!(app.photo_editor_now().unwrap().2, 3, "turn, crop and the brightness");
+    assert_eq!(
+        app.photo_editor_now().unwrap().2,
+        3,
+        "turn, crop and the brightness"
+    );
     edit(&mut app, Ed::Save);
     assert!(app.photo_editor.is_none(), "saved: the window closes");
     let after = attachments(&app, Slot(1));
@@ -514,9 +548,78 @@ fn a_photo_is_turned_cropped_brightened_and_kept_from_the_viewer() {
             .cloned()
     };
     let kept = item(&new).expect("in the library");
-    assert_eq!((kept["width"].as_u64(), kept["height"].as_u64()), (Some(u64::from(half)), Some(u64::from(w))));
+    assert_eq!(
+        (kept["width"].as_u64(), kept["height"].as_u64()),
+        (Some(u64::from(half)), Some(u64::from(w)))
+    );
     assert_eq!(kept["path"], serde_json::json!(["Ekler"]));
     assert!(item(&old).is_some(), "the photo it was stays");
     assert_eq!(undo(&mut app).as_deref(), Some("Fotoğrafı düzenle"));
-    assert_eq!(attachments(&app, Slot(1))[at].asset.as_deref(), Some(old.as_str()));
+    assert_eq!(
+        attachments(&app, Slot(1))[at].asset.as_deref(),
+        Some(old.as_str())
+    );
+}
+
+/// Fotoğrafı düzenle's Kırp held to 4:3 lays out the largest 4:3 box and crops the photo to 4:3; Esc while the box is
+/// out lets the box go; with an edit unsaved, Vazgeç asks (Kaydedilmemiş değişiklikler): Vazgeç stays, Kaydetmeden
+/// kapat closes and keeps the photo as it was.
+#[test]
+fn a_photo_is_cropped_to_a_ratio_and_closing_with_edits_asks() {
+    use crate::photo_editor::{Answer, Event as Ed, Ratio};
+    let mut app = scene();
+    let before = attachments(&app, Slot(1));
+    let at = before
+        .iter()
+        .position(|a| a.kind() == AttachmentKind::Photo)
+        .expect("a photo");
+    let old = before[at].asset.clone();
+    let task = app.attachment_event(Event::EditPhoto(Slot(1), at));
+    drive(&mut app, task);
+    let edit = |app: &mut App, e: Ed| {
+        let task = app.attachment_event(Event::PhotoEditor(e));
+        drive(app, task);
+    };
+    let (_, (w, h), _) = app.photo_editor_now().expect("the editor");
+    edit(&mut app, Ed::Ratio(Ratio::FourThree));
+    edit(&mut app, Ed::Crop(true));
+    edit(&mut app, Ed::Cancel);
+    assert!(
+        app.photo_editor.is_some(),
+        "Esc lets the box go, the window stays"
+    );
+    assert_eq!(app.photo_editor_now().unwrap().2, 0, "nothing cropped");
+    edit(&mut app, Ed::Crop(true));
+    edit(&mut app, Ed::CropApply);
+    let (_, (cw, ch), n) = app.photo_editor_now().unwrap();
+    assert_eq!(n, 1, "one crop");
+    let (long, short) = (f64::from(cw.max(ch)), f64::from(cw.min(ch)));
+    assert!(
+        (long / short - 4.0 / 3.0).abs() < 0.01,
+        "{cw} × {ch} is 4:3"
+    );
+    assert!(cw <= w && ch <= h);
+    let (sx, sy) = (f64::from(cw) / f64::from(w), f64::from(ch) / f64::from(h));
+    assert!(
+        (sx - 0.9).abs() < 0.01 || (sy - 0.9).abs() < 0.01,
+        "the largest box less its margin: {cw} × {ch} of {w} × {h}"
+    );
+    edit(&mut app, Ed::Cancel);
+    assert!(
+        app.photo_editor.as_ref().is_some_and(|e| e.asking),
+        "unsaved: Vazgeç asks"
+    );
+    edit(&mut app, Ed::Answer(Answer::Stay));
+    assert!(
+        app.photo_editor.as_ref().is_some_and(|e| !e.asking),
+        "Vazgeç stays"
+    );
+    edit(&mut app, Ed::Cancel);
+    edit(&mut app, Ed::Answer(Answer::Discard));
+    assert!(app.photo_editor.is_none(), "Kaydetmeden kapat closes");
+    assert_eq!(
+        attachments(&app, Slot(1))[at].asset,
+        old,
+        "the photo is as it was"
+    );
 }

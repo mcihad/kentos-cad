@@ -61,7 +61,9 @@ fn properties(app: &mut App) {
     app.selection.set([Slot(1)]);
     fold_layers(app);
     for id in ["general", "geometry"] {
-        let _ = app.update(Message::Cad(crate::cad::Event::Properties(crate::properties::Event::Toggle(id))));
+        let _ = app.update(Message::Cad(crate::cad::Event::Properties(
+            crate::properties::Event::Toggle(id),
+        )));
     }
     app.photos_now();
     hover(app, [-28.0, -18.0]);
@@ -125,6 +127,16 @@ fn photo_crop(app: &mut App) {
     }
 }
 
+/// Kırp held to 3:2 on the turned façade: the box laid out to the ratio, turned with the standing photo (2:3).
+fn photo_ratio(app: &mut App) {
+    use crate::photo_editor::{Event as Ed, Ratio};
+    photo_edit(app);
+    for e in [Ed::Ratio(Ratio::ThreeTwo), Ed::Crop(true)] {
+        let task = app.attachment_event(Event::PhotoEditor(e));
+        crate::files_testing::drive(app, task);
+    }
+}
+
 /// Adres ekle on 101/8, an address and its note typed.
 fn link(app: &mut App) {
     opened(app);
@@ -178,6 +190,7 @@ pub(crate) fn scenes() -> Vec<Scene> {
         ("ekler-goruntuleyici", viewer),
         ("ekler-duzenle", photo_edit),
         ("ekler-duzenle-kirp", photo_crop),
+        ("ekler-duzenle-oran", photo_ratio),
         ("ekler-adres", link),
         ("ekler-bilgi-karti", layer_card),
         ("ekler-konumlu", photo_import),

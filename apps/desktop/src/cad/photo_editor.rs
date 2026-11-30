@@ -1,31 +1,26 @@
 //! Fotoğrafı düzenle (docs/adr/0887 §5): the photo viewer's Düzenle opens an object's photo in a light editor: turned
-//! a quarter left or right, mirrored, cropped by dragging a box over it, brighter or darker, more or less contrast.
-//! The photo is read upright off the interface's thread (`kentos_image_edit`), shown from a copy at most `PREVIEW` pixels
-//! on its longer side; each edit is redrawn at once on that copy, the edits kept in the photo's own pixels. Kaydet sends
-//! them to `cad.photos.edit`, the command every channel uses: the edited photo is kept in the project's library and the
-//! attachment names it; Geri al takes the last edit back, Sıfırla all of them; the photo it was is never changed.
+//! a quarter left or right, mirrored, cropped to a box with grips, free or held to a ratio, brighter or darker, more or
+//! less contrast. The photo is read upright off the interface's thread (`kentos_image_edit`), shown from a copy at most
+//! `PREVIEW` pixels on its longer side; each edit is redrawn at once on that copy, the edits kept in the photo's own
+//! pixels and listed in the order made. Kaydet sends them to `cad.photos.edit`, the command every channel uses: the
+//! edited photo is kept in the project's library and the attachment names it; Geri al takes the last edit back,
+//! Sıfırla all of them; the photo it was is never changed. The window's look is `photo_editor_view`, its stage
+//! `photo_stage`.
 
 use std::sync::Arc;
 
-use iced::widget::canvas::{self, Frame, Path, Stroke};
-use iced::widget::{column, container, row, slider, stack};
-use iced::{Center, Color, Element, Fill, Point, Rectangle, Renderer, Size, Task, Theme, mouse};
+use iced::Task;
 use kentos_domain::Slot;
 use kentos_image_edit::{Axis, Edit, Raster};
-use kentos_ui::theme::Tokens;
-use kentos_ui::widget::Dialog as Frame_;
-use kentos_ui::{label, style};
 
 use crate::app::{App, Message};
-use crate::exchange::words;
-use crate::photo_view::{self, Fit, Picture};
+use crate::photo_stage::{self, Shares};
+use crate::photo_view::{self, Picture};
 
 /// The window's title.
 pub const TITLE: &str = "Fotoğrafı düzenle";
 /// The longest side of the copy the edits are shown on.
 const PREVIEW: u32 = 1280;
-/// The box the photo is shown in.
-const BOX: (f32, f32) = (860.0, 500.0);
 
 /// The window as the shell knows it (dialogs.rs).
 pub static PHOTO_EDITOR: crate::dialogs::Plain =
@@ -35,30 +30,89 @@ pub static PHOTO_EDITOR: crate::dialogs::Plain =
             app.photo_editor = None;
         });
 
-/// The photo read: its size in pixels and the copy it is shown from.
+/// The photo read: its size in pixels, the copy it is shown from and that copy as it was taken (Asıl hâli).
 #[derive(Clone)]
-struct Loaded {
-    width: u32,
-    height: u32,
+pub(crate) struct Loaded {
+    pub width: u32,
+    pub height: u32,
     small: Raster,
+    pub original: Arc<Picture>,
+}
+
+/// The shape Kırp's box is held to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Ratio {
+    Free,
+    /// The photo's own shape as it is now.
+    Photo,
+    Square,
+    FourThree,
+    ThreeTwo,
+    SixteenNine,
+}
+
+impl Ratio {
+    pub const ALL: [Ratio; 6] = [
+        Ratio::Free,
+        Ratio::Photo,
+        Ratio::Square,
+        Ratio::FourThree,
+        Ratio::ThreeTwo,
+        Ratio::SixteenNine,
+    ];
+
+    /// The long side per the short one; none for Serbest and the photo's own.
+    fn sides(self) -> Option<(f32, f32)> {
+        match self {
+            Ratio::Free | Ratio::Photo => None,
+            Ratio::Square => Some((1.0, 1.0)),
+            Ratio::FourThree => Some((4.0, 3.0)),
+            Ratio::ThreeTwo => Some((3.0, 2.0)),
+            Ratio::SixteenNine => Some((16.0, 9.0)),
+        }
+    }
+
+    /// Its words on a photo taller than wide (`tall`): the ratio turns with the photo, “3:4” on a standing one.
+    pub fn words(self, tall: bool) -> String {
+        match (self, self.sides()) {
+            (Ratio::Free, _) => "Serbest".into(),
+            (Ratio::Photo, _) => "Asıl".into(),
+            (_, Some((a, b))) if tall && a != b => format!("{b}:{a}"),
+            (_, Some((a, b))) => format!("{a}:{b}"),
+            (_, None) => String::new(),
+        }
+    }
+}
+
+/// An answer to Kaydedilmemiş değişiklikler.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Answer {
+    Discard,
+    Stay,
+    Save,
 }
 
 /// The editor's state.
 pub(crate) struct Editor {
-    slot: Slot,
-    index: usize,
-    name: String,
-    loaded: Option<Loaded>,
-    failed: Option<String>,
+    pub(crate) slot: Slot,
+    pub(crate) index: usize,
+    pub(crate) name: String,
+    pub(crate) loaded: Option<Loaded>,
+    pub(crate) failed: Option<String>,
     /// The turns, mirrors and crops made, in the photo's own pixels.
-    edits: Vec<Edit>,
-    brightness: i32,
-    contrast: i32,
-    /// Kırp's box while it is drawn: its corners as shares (0–1) of the photo shown.
-    cropping: Option<Option<[f32; 4]>>,
-    preview: Option<Arc<Picture>>,
+    pub(crate) edits: Vec<Edit>,
+    pub(crate) brightness: i32,
+    pub(crate) contrast: i32,
+    /// Kırp's box while it is on, as shares (0–1) of the photo shown.
+    pub(crate) cropping: Option<Shares>,
+    pub(crate) ratio: Ratio,
+    /// Asıl hâli: the photo shown as it was taken.
+    pub(crate) original: bool,
+    /// Kaydedilmemiş değişiklikler is asked.
+    pub(crate) asking: bool,
+    pub(crate) preview: Option<Arc<Picture>>,
     /// The size the photo has now (after the edits), in its own pixels.
-    size: (u32, u32),
+    pub(crate) size: (u32, u32),
 }
 
 impl std::fmt::Debug for Editor {
@@ -78,20 +132,25 @@ pub enum Event {
     Loaded(Slot, usize, Result<(u32, u32, Raster), String>),
     Turn(i32),
     Mirror(Axis),
-    /// Kırp: the box drawn (on) or let go (off).
+    /// Kırp: on (the box laid out to the ratio) or let go.
     Crop(bool),
-    /// The box being drawn, as shares of the photo shown.
+    /// The box as it is dragged, as shares of the photo shown.
     CropBox([f32; 4]),
     CropApply,
+    Ratio(Ratio),
     Brightness(i32),
     Contrast(i32),
+    /// Asıl hâli on or off.
+    Original(bool),
     Undo,
     Reset,
     Save,
+    /// Vazgeç, ×, Esc: a crop under way is let go first; unsaved edits ask.
     Cancel,
+    Answer(Answer),
 }
 
-fn msg(e: Event) -> Message {
+pub(crate) fn msg(e: Event) -> Message {
     crate::attachments::msg(crate::attachments::Event::PhotoEditor(e))
 }
 
@@ -159,7 +218,7 @@ fn command_edit(e: &Edit) -> kentos_commands::PhotoEdit {
 
 impl Editor {
     /// The edits Kaydet sends: the turns, mirrors and crops, then brightness and contrast when they are not 0.
-    fn all_edits(&self) -> Vec<Edit> {
+    pub(crate) fn all_edits(&self) -> Vec<Edit> {
         let mut out = self.edits.clone();
         if self.brightness != 0 || self.contrast != 0 {
             out.push(Edit::Adjust {
@@ -182,111 +241,27 @@ impl Editor {
         self.preview = Some(Arc::new(photo_view::raster_picture(&shown)));
     }
 
-    fn changed(&self) -> bool {
+    pub(crate) fn changed(&self) -> bool {
         !self.edits.is_empty() || self.brightness != 0 || self.contrast != 0
     }
-}
 
-/// Kırp's layer over the photo: the box drawn by dragging, what is cut away dimmed.
-struct CropLayer {
-    /// Where the photo is drawn in the box.
-    shown: Rectangle,
-    rect: Option<[f32; 4]>,
-}
-
-impl CropLayer {
-    fn share(&self, p: Point) -> [f32; 2] {
-        [
-            ((p.x - self.shown.x) / self.shown.width).clamp(0.0, 1.0),
-            ((p.y - self.shown.y) / self.shown.height).clamp(0.0, 1.0),
-        ]
-    }
-}
-
-impl canvas::Program<Message> for CropLayer {
-    /// Where the drag began, as shares.
-    type State = Option<[f32; 2]>;
-
-    fn update(
-        &self,
-        start: &mut Option<[f32; 2]>,
-        event: &iced::Event,
-        bounds: Rectangle,
-        cursor: mouse::Cursor,
-    ) -> Option<canvas::Action<Message>> {
-        let at = cursor.position_in(bounds)?;
-        match event {
-            iced::Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) => {
-                let s = self.share(at);
-                *start = Some(s);
-                Some(
-                    canvas::Action::publish(msg(Event::CropBox([s[0], s[1], s[0], s[1]])))
-                        .and_capture(),
-                )
+    /// The box's width per height in shares of the photo shown, for the ratio chosen; none: free.
+    pub(crate) fn share_ratio(&self) -> Option<f32> {
+        let (w, h) = (self.size.0.max(1) as f32, self.size.1.max(1) as f32);
+        match self.ratio {
+            Ratio::Free => None,
+            Ratio::Photo => Some(1.0),
+            r => {
+                let (a, b) = r.sides()?;
+                let px = if h > w { b / a } else { a / b };
+                Some(px * h / w)
             }
-            iced::Event::Mouse(mouse::Event::CursorMoved { .. }) => {
-                let s = (*start)?;
-                let e = self.share(at);
-                Some(
-                    canvas::Action::publish(msg(Event::CropBox([s[0], s[1], e[0], e[1]])))
-                        .and_capture(),
-                )
-            }
-            iced::Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)) => {
-                start.take()?;
-                Some(canvas::Action::capture())
-            }
-            _ => None,
         }
     }
 
-    fn draw(
-        &self,
-        _start: &Option<[f32; 2]>,
-        renderer: &Renderer,
-        theme: &Theme,
-        bounds: Rectangle,
-        _cursor: mouse::Cursor,
-    ) -> Vec<canvas::Geometry> {
-        let mut frame = Frame::new(renderer, bounds.size());
-        let Some([x0, y0, x1, y1]) = self.rect else {
-            return vec![frame.into_geometry()];
-        };
-        let s = self.shown;
-        let (left, right) = (x0.min(x1), x0.max(x1));
-        let (top, bottom) = (y0.min(y1), y0.max(y1));
-        let (l, r) = (s.x + left * s.width, s.x + right * s.width);
-        let (t, b) = (s.y + top * s.height, s.y + bottom * s.height);
-        let dim = Color::from_rgba(0.0, 0.0, 0.0, 0.5);
-        for (x, y, w, h) in [
-            (s.x, s.y, s.width, t - s.y),
-            (s.x, b, s.width, s.y + s.height - b),
-            (s.x, t, l - s.x, b - t),
-            (r, t, s.x + s.width - r, b - t),
-        ] {
-            if w > 0.0 && h > 0.0 {
-                frame.fill_rectangle(Point::new(x, y), Size::new(w, h), dim);
-            }
-        }
-        let accent = Tokens::of(theme).accent;
-        frame.stroke(
-            &Path::rectangle(Point::new(l, t), Size::new(r - l, b - t)),
-            Stroke::default().with_width(2.0).with_color(accent),
-        );
-        vec![frame.into_geometry()]
-    }
-
-    fn mouse_interaction(
-        &self,
-        _start: &Option<[f32; 2]>,
-        bounds: Rectangle,
-        cursor: mouse::Cursor,
-    ) -> mouse::Interaction {
-        if cursor.is_over(bounds) {
-            mouse::Interaction::Crosshair
-        } else {
-            mouse::Interaction::default()
-        }
+    /// Whether the photo now stands taller than wide.
+    pub(crate) fn tall(&self) -> bool {
+        self.size.1 > self.size.0
     }
 }
 
@@ -315,6 +290,9 @@ impl App {
             brightness: 0,
             contrast: 0,
             cropping: None,
+            ratio: Ratio::Free,
+            original: false,
+            asking: false,
             preview: None,
             size: (0, 0),
         });
@@ -342,14 +320,27 @@ impl App {
         let Some(ed) = &mut self.photo_editor else {
             return Task::none();
         };
+        // A new edit shows the photo as edited again.
+        if matches!(
+            e,
+            Event::Turn(_)
+                | Event::Mirror(_)
+                | Event::Brightness(_)
+                | Event::Contrast(_)
+                | Event::Undo
+        ) {
+            ed.original = false;
+        }
         match e {
             Event::Loaded(slot, index, read) if slot == ed.slot && index == ed.index => {
                 match read {
                     Ok((width, height, small)) => {
+                        let original = Arc::new(photo_view::raster_picture(&small));
                         ed.loaded = Some(Loaded {
                             width,
                             height,
                             small,
+                            original,
                         });
                         ed.size = (width, height);
                         ed.redraw();
@@ -366,19 +357,28 @@ impl App {
                 ed.edits.push(Edit::Mirror { axis });
                 ed.redraw();
             }
-            Event::Crop(on) => ed.cropping = on.then_some(None),
+            Event::Crop(on) => {
+                ed.cropping = on.then(|| photo_stage::fitted(ed.share_ratio()));
+                ed.original = false;
+            }
             Event::CropBox(b) => {
                 if ed.cropping.is_some() {
-                    ed.cropping = Some(Some(b));
+                    ed.cropping = Some(b);
+                }
+            }
+            Event::Ratio(r) => {
+                ed.ratio = r;
+                if ed.cropping.is_some() {
+                    ed.cropping = Some(photo_stage::fitted(ed.share_ratio()));
                 }
             }
             Event::CropApply => {
-                if let Some(Some([x0, y0, x1, y1])) = ed.cropping {
+                if let Some([x0, y0, x1, y1]) = ed.cropping {
                     let (w, h) = ed.size;
                     let px = |v: f32, n: u32| ((v * n as f32).round() as u32).min(n);
                     let (l, r) = (px(x0.min(x1), w), px(x0.max(x1), w));
                     let (t, b) = (px(y0.min(y1), h), px(y0.max(y1), h));
-                    if r > l && b > t {
+                    if r > l && b > t && (l, t, r, b) != (0, 0, w, h) {
                         ed.edits.push(Edit::Crop {
                             x: l,
                             y: t,
@@ -390,6 +390,7 @@ impl App {
                 }
                 ed.cropping = None;
             }
+            Event::Original(on) => ed.original = on,
             Event::Brightness(v) => {
                 ed.brightness = v;
                 ed.redraw();
@@ -412,12 +413,24 @@ impl App {
                 ed.brightness = 0;
                 ed.contrast = 0;
                 ed.cropping = None;
+                ed.original = false;
                 ed.redraw();
             }
-            Event::Save => return self.save_photo_edits(),
-            Event::Cancel => {
+            Event::Save => {
+                ed.asking = false;
+                return self.save_photo_edits();
+            }
+            Event::Cancel if ed.asking => ed.asking = false,
+            Event::Cancel if ed.cropping.is_some() => ed.cropping = None,
+            Event::Cancel if ed.changed() && ed.loaded.is_some() => ed.asking = true,
+            Event::Cancel | Event::Answer(Answer::Discard) => {
                 self.photo_editor = None;
                 self.dialog = None;
+            }
+            Event::Answer(Answer::Stay) => ed.asking = false,
+            Event::Answer(Answer::Save) => {
+                ed.asking = false;
+                return self.save_photo_edits();
             }
         }
         Task::none()
@@ -468,109 +481,6 @@ impl App {
             _ => {}
         }
         Task::none()
-    }
-
-    pub(crate) fn photo_editor_view(&self) -> Element<'_, Message> {
-        let Some(ed) = &self.photo_editor else {
-            return label::caption("").into();
-        };
-        let (bw, bh) = BOX;
-        let cropping = ed.cropping.is_some();
-        let picture: Element<'_, Message> = match &ed.preview {
-            Some(p) => {
-                let [x, y, w, h] = photo_view::contained(bw, bh, p.width as f32, p.height as f32);
-                let layer = CropLayer {
-                    shown: Rectangle::new(Point::new(x, y), Size::new(w, h)),
-                    rect: ed.cropping.flatten(),
-                };
-                let mut on = stack![photo_view::photo(Some(p.clone()), bw, bh, Fit::Contain)];
-                if cropping {
-                    on = on.push(canvas::Canvas::new(layer).width(bw).height(bh));
-                }
-                on.into()
-            }
-            None => container(label::muted(if ed.failed.is_some() {
-                "Fotoğraf açılamadı"
-            } else {
-                "Fotoğraf okunuyor…"
-            }))
-            .width(bw)
-            .height(bh)
-            .center_x(bw)
-            .center_y(bh)
-            .into(),
-        };
-        let ready = ed.loaded.is_some();
-        let tool = |words_: &'static str, e: Event| {
-            words::secondary(words_, (ready && !cropping).then(|| msg(e)))
-        };
-        let tools = if cropping {
-            row![
-                label::body("Kırpılacak alanı fotoğrafın üstünde sürükleyerek seçin."),
-                iced::widget::Space::new().width(Fill),
-                words::secondary("Kırpmayı bırak", Some(msg(Event::Crop(false)))),
-                words::primary("Kırp", ed.cropping.flatten().map(|_| msg(Event::CropApply))),
-            ]
-        } else {
-            row![
-                tool("Sola döndür", Event::Turn(-1)),
-                tool("Sağa döndür", Event::Turn(1)),
-                tool("Yatay çevir", Event::Mirror(Axis::Horizontal)),
-                tool("Dikey çevir", Event::Mirror(Axis::Vertical)),
-                tool("Kırp…", Event::Crop(true)),
-            ]
-        }
-        .spacing(8)
-        .align_y(Center);
-        let slider_row = |title: &'static str, value: i32, on: fn(i32) -> Event| {
-            row![
-                container(label::body(title)).width(90),
-                slider(-100..=100, value, move |v| msg(on(v))).width(Fill),
-                container(label::mono(format!("{value:+}"))).width(48),
-            ]
-            .spacing(10)
-            .align_y(Center)
-        };
-        let (w, h) = ed.size;
-        let mut body = column![
-            tools,
-            container(picture).width(Fill).center_x(Fill),
-            slider_row("Parlaklık", ed.brightness, Event::Brightness),
-            slider_row("Kontrast", ed.contrast, Event::Contrast),
-            row![
-                label::strong(ed.name.clone()),
-                label::mono(if ready {
-                    format!("{w} × {h} piksel")
-                } else {
-                    String::new()
-                }),
-                container(label::muted(
-                    "Asıl fotoğraf değişmez; düzenlenen hâli projeye kaydedilir."
-                ))
-                .width(Fill),
-            ]
-            .spacing(12)
-            .align_y(Center),
-        ]
-        .spacing(10);
-        if let Some(why) = &ed.failed {
-            body = body.push(label::caption(why.clone()).style(style::text::danger));
-        }
-        let changed = ready && ed.changed() && !cropping;
-        Frame_::new(TITLE)
-            .push(body)
-            .action(words::secondary(
-                "Geri al",
-                changed.then(|| msg(Event::Undo)),
-            ))
-            .action(words::secondary(
-                "Sıfırla",
-                changed.then(|| msg(Event::Reset)),
-            ))
-            .action(words::secondary("Vazgeç", Some(msg(Event::Cancel))))
-            .action(words::primary("Kaydet", changed.then(|| msg(Event::Save))))
-            .width(920.0)
-            .modal(msg(Event::Cancel))
     }
 }
 
