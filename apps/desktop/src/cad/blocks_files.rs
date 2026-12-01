@@ -288,20 +288,27 @@ impl App {
         self.cad.blocks_panel.library_shown = true;
         self.cad.blocks_panel.library.at = None;
         self.cad.blocks_panel.library.open = None;
-        self.cad.blocks_panel.library.builtin = true;
+        // The module's first library opened (docs/adr/9386): Mimari's furniture, Harita's map signs.
+        self.cad.blocks_panel.library.builtin = self.block_libraries().first().copied();
     }
 
-    /// KentOS temel blokları › Tanımlarını çizime al: the built-in library's definitions in one undo step, those whose
-    /// names the drawing has left as they are.
+    /// A library KentOS gives › Tanımlarının hepsini çizime al: the shown library's definitions in one undo step,
+    /// those whose names the drawing has left as they are.
     pub(crate) fn blocks_take_builtin(&mut self) {
+        let library = self
+            .cad
+            .blocks_panel
+            .library
+            .builtin
+            .unwrap_or("kentos-temel");
         let edit = BlocksEdit {
-            name: Some("kentos-temel".into()),
+            name: Some(library.into()),
             ..input(BlockEditOperation::Import)
         };
         let Some(done) = self.blocks_command(edit) else {
             return;
         };
-        let mut words = format!("KentOS blok kitaplığı: {} blok alındı", done.added.len());
+        let mut words = format!("KentOS kitaplığı: {} blok alındı", done.added.len());
         if !done.skipped.is_empty() {
             words.push_str(&format!(
                 "; çizimde adı olan {} blok olduğu gibi kaldı ({})",

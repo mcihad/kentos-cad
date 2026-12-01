@@ -64,6 +64,9 @@ pub trait ModuleProfile: Sync {
     fn thematic(&self) -> bool;
     /// The system style library's branches Stil yöneticisi and the symbol pickers leave out.
     fn library_hidden(&self) -> &'static [&'static str];
+    /// The block libraries KentOS gives that Kitaplık lists, in order (docs/adr/9386): Mimari's furniture and
+    /// fixtures, the map signs of Harita and Yol; none in CBS.
+    fn block_libraries(&self) -> &'static [&'static str];
     /// The project tree's title and its words while it is empty (road_project_panel.rs, docs/adr/1720): Harita's tree of
     /// its surfaces, Yol's of its sources; a module without the panel says Yol's.
     fn project_tree(&self) -> (&'static str, &'static str);
@@ -221,6 +224,10 @@ impl ModuleProfile for NoProject {
 
     fn library_hidden(&self) -> &'static [&'static str] {
         &[]
+    }
+
+    fn block_libraries(&self) -> &'static [&'static str] {
+        &["kentos-temel", "kentos-harita"]
     }
 
     fn project_tree(&self) -> (&'static str, &'static str) {

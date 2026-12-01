@@ -39139,7 +39139,7 @@
             ]
           },
           "name": {
-            "description": "`rename`: the new name.",
+            "description": "`rename`: the new name; `import`: the name of a library KentOS gives instead of `library`: `kentos-temel`\n(furniture and fixtures), `kentos-ofis`, `kentos-harita` (map signs at their size on paper).",
             "type": [
               "string",
               "null"

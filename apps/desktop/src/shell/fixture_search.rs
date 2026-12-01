@@ -56,35 +56,54 @@ pub struct Fixture {
 
 /// The library's furniture and fixtures, read once.
 pub(crate) fn fixtures() -> &'static [Fixture] {
-    static ALL: OnceLock<Vec<Fixture>> = OnceLock::new();
+    library_blocks(TEMEL)
+}
+
+/// The library of furniture and fixtures.
+const TEMEL: &str = "kentos-temel";
+
+/// The blocks Kitaplık lists of KentOS's library `library` (docs/adr/9386), read once: the furniture and fixtures of
+/// kentos-temel (its doors, windows and marks have their own tools), every block of another.
+pub(crate) fn library_blocks(library: &str) -> &'static [Fixture] {
+    type Libraries = Vec<(&'static str, Vec<Fixture>)>;
+    static ALL: OnceLock<Libraries> = OnceLock::new();
     ALL.get_or_init(|| {
-        let text = kentos_native_application::blocks_library::BUILTIN_LIBRARIES[0].1;
-        let file: Value = serde_json::from_str(text).unwrap_or_default();
-        file["blocks"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|b| {
-                let name = b["name"].as_str()?.to_owned();
-                let category = b["card"]["category"].as_str()?.to_owned();
-                if !KINDS.iter().any(|k| category.starts_with(&format!("{k}/"))) {
-                    return None;
-                }
-                let tags = b["card"]["tags"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .filter_map(|t| t.as_str().map(fold_turkish))
-                    .collect();
-                Some(Fixture {
-                    folded: vec![fold_turkish(&name), fold_turkish(&category)],
-                    name,
-                    category,
-                    tags,
-                })
-            })
+        kentos_native_application::blocks_library::BUILTIN_LIBRARIES
+            .iter()
+            .map(|(name, text)| (*name, read_library(name, text)))
             .collect()
     })
+    .iter()
+    .find(|(name, _)| *name == library)
+    .map_or(&[], |(_, blocks)| blocks.as_slice())
+}
+
+fn read_library(library: &str, text: &str) -> Vec<Fixture> {
+    let file: Value = serde_json::from_str(text).unwrap_or_default();
+    file["blocks"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|b| {
+            let name = b["name"].as_str()?.to_owned();
+            let category = b["card"]["category"].as_str()?.to_owned();
+            if library == TEMEL && !KINDS.iter().any(|k| category.starts_with(&format!("{k}/"))) {
+                return None;
+            }
+            let tags = b["card"]["tags"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|t| t.as_str().map(fold_turkish))
+                .collect();
+            Some(Fixture {
+                folded: vec![fold_turkish(&name), fold_turkish(&category)],
+                name,
+                category,
+                tags,
+            })
+        })
+        .collect()
 }
 
 /// The library's words `query` means (folded): itself, and what a word people say for it means. A word begun with at
@@ -122,22 +141,24 @@ pub(crate) fn search(query: &str) -> Vec<(f64, &'static Fixture)> {
     if words.first().is_none_or(|q| q.chars().count() < 2) {
         return Vec::new();
     }
-    ranked(&words)
+    ranked(fixtures(), &words)
 }
 
-pub(crate) fn library_matches(query: &str) -> Vec<&'static Fixture> {
+/// The blocks of KentOS's library `library` Kitaplık lists for `query`, the best first; all with none.
+pub(crate) fn library_matches(library: &str, query: &str) -> Vec<&'static Fixture> {
+    let blocks = library_blocks(library);
     let words = meant(query.trim());
     if words.is_empty() {
-        return fixtures().iter().collect();
+        return blocks.iter().collect();
     }
-    ranked(&words)
+    ranked(blocks, &words)
         .into_iter()
         .map(|(_, fixture)| fixture)
         .collect()
 }
 
-fn ranked(words: &[String]) -> Vec<(f64, &'static Fixture)> {
-    let mut found: Vec<(f64, &'static Fixture)> = fixtures()
+fn ranked(blocks: &'static [Fixture], words: &[String]) -> Vec<(f64, &'static Fixture)> {
+    let mut found: Vec<(f64, &'static Fixture)> = blocks
         .iter()
         .filter_map(|f| {
             let (name, category) = (&f.folded[0], &f.folded[1]);
@@ -175,6 +196,16 @@ impl App {
     /// A fixture of the library placed (docs/adr/8024): the drawing's block of its name, or the library's definition
     /// taken in alone (Blokları al, one undo step); Blok ekle starts with it.
     pub(crate) fn place_fixture(&mut self, name: &str) -> iced::Task<crate::app::Message> {
+        self.place_library_block(TEMEL, name)
+    }
+
+    /// A block of KentOS's library `library` placed, as [`Self::place_fixture`]; a map sign (docs/adr/9386) with
+    /// Boyut kâğıtta and Ölçekli on, at its size on paper at the drawing scale.
+    pub(crate) fn place_library_block(
+        &mut self,
+        library: &str,
+        name: &str,
+    ) -> iced::Task<crate::app::Message> {
         let Some(doc) = self.document.as_ref() else {
             return iced::Task::none();
         };
@@ -182,7 +213,12 @@ impl App {
         let id = match own {
             Some(id) => id,
             None => {
-                let text = kentos_native_application::blocks_library::BUILTIN_LIBRARIES[0].1;
+                let Some((_, text)) = kentos_native_application::blocks_library::BUILTIN_LIBRARIES
+                    .iter()
+                    .find(|(n, _)| *n == library)
+                else {
+                    return iced::Task::none();
+                };
                 let mut file: Value = serde_json::from_str(text).unwrap_or_default();
                 let key = fold_turkish(name);
                 if let Some(blocks) = file["blocks"].as_array_mut() {
@@ -206,7 +242,14 @@ impl App {
                 id
             }
         };
-        let to_wall = if self.memory.block_to_wall {
+        let sign = library == kentos_native_application::blocks_library::MAP_SIGNS;
+        if sign {
+            self.memory.block_paper = true;
+            self.memory.block_annotative = true;
+        }
+        let to_wall = if sign {
+            " Kâğıtta ölçülü, Ölçekli konur. Yerleştirme noktasına tıklayın."
+        } else if self.memory.block_to_wall {
             " Duvarın yanına tıklayın: arkası duvara oturur, önü odaya bakar."
         } else {
             " Yerleştirme noktasına tıklayın."
@@ -261,7 +304,7 @@ mod tests {
     #[test]
     fn the_library_lists_by_category_alias_and_single_letter() {
         let rows = |q| {
-            library_matches(q)
+            library_matches(TEMEL, q)
                 .into_iter()
                 .map(|f| f.name.as_str())
                 .collect::<Vec<_>>()

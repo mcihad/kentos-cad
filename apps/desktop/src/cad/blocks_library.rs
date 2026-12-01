@@ -1,5 +1,5 @@
-//! Bloklar › Kitaplık (docs/adr/0726 §1): the device's block libraries, folders of DWG, DXF and KCAD drawings, as
-//! AutoCAD's Blocks palette shows its Libraries. A library shows its folders and drawings in the natural order; a
+//! Bloklar › Kitaplık (docs/adr/0726 §1): the device's block libraries, folders of DWG, DXF and KCAD drawings, under
+//! the libraries KentOS gives that the project's module lists (docs/adr/9386). A library shows its folders and drawings in the natural order; a
 //! drawing opened shows itself as one block (Dosyanın tamamı) and its blocks with their pictures, real sizes and
 //! units, read off the drawing's thread. Yerleştir takes a block in through `file.import.block` with the library's
 //! category (the library's name, the folders down to the file and the file's name) and starts Blok ekle with it. A
@@ -58,21 +58,54 @@ impl FixturePicture {
     }
 }
 
-fn builtin_pictures() -> &'static HashMap<String, FixturePicture> {
-    static PICTURES: OnceLock<HashMap<String, FixturePicture>> = OnceLock::new();
-    PICTURES.get_or_init(|| {
-        let libraries = kentos_native_application::standard_libraries::Libraries::builtin();
-        let Some(library) = libraries.blocks.first() else {
-            return HashMap::new();
-        };
-        let definitions: Vec<_> = library.blocks.iter().cloned().map(Arc::new).collect();
-        let mut store = kentos_geometry_core::store::Store::new();
-        store.set_blocks(kentos_native_application::blocks::core_blocks(&definitions));
-        definitions
-            .iter()
-            .map(|b| (b.name.clone(), FixturePicture::from_store(&store, b)))
-            .collect()
-    })
+/// The pictures of the blocks of KentOS's library `library`, by name.
+fn builtin_pictures(library: &str) -> Option<&'static HashMap<String, FixturePicture>> {
+    type Pictures = HashMap<String, HashMap<String, FixturePicture>>;
+    static PICTURES: OnceLock<Pictures> = OnceLock::new();
+    PICTURES
+        .get_or_init(|| {
+            let libraries = kentos_native_application::standard_libraries::Libraries::builtin();
+            libraries
+                .blocks
+                .iter()
+                .map(|library| {
+                    let definitions: Vec<_> =
+                        library.blocks.iter().cloned().map(Arc::new).collect();
+                    let mut store = kentos_geometry_core::store::Store::new();
+                    store.set_blocks(kentos_native_application::blocks::core_blocks(&definitions));
+                    let pictures = definitions
+                        .iter()
+                        .map(|b| (b.name.clone(), FixturePicture::from_store(&store, b)))
+                        .collect();
+                    (library.name.clone(), pictures)
+                })
+                .collect()
+        })
+        .get(library)
+}
+
+/// What Kitaplık says of a library KentOS gives.
+struct BuiltinWords {
+    title: &'static str,
+    /// After the count of its blocks.
+    holds: &'static str,
+    none_found: &'static str,
+}
+
+fn builtin_words(library: &str) -> BuiltinWords {
+    if library == kentos_native_application::blocks_library::MAP_SIGNS {
+        BuiltinWords {
+            title: "KentOS harita işaretleri",
+            holds: "işaret: direk, rögar, vana, ağaç, kontrol noktası; kâğıtta ölçülü",
+            none_found: "Aramayla eşleşen işaret bulunamadı.",
+        }
+    } else {
+        BuiltinWords {
+            title: "KentOS temel blokları",
+            holds: "blok: mobilya, donatı",
+            none_found: "Aramayla eşleşen donatı bulunamadı.",
+        }
+    }
 }
 
 const FORMAT: &str = "kentos.block-libraries";
@@ -110,8 +143,8 @@ pub struct Library {
     read: HashMap<PathBuf, Reading>,
     units: HashMap<PathBuf, DrawingUnit>,
     query: String,
-    /// KentOS's own library shown (UR-024): its blocks listed, each placed alone.
-    pub(crate) builtin: bool,
+    /// The library KentOS gives that is shown (UR-024, docs/adr/9386): its blocks listed, each placed alone.
+    pub(crate) builtin: Option<&'static str>,
 }
 
 /// A drawing being read, read, or not readable.
@@ -169,13 +202,13 @@ pub enum Event {
     Unit(PathBuf, DrawingUnit),
     /// Yerleştir: a block of the drawing by its name, or the whole drawing.
     Place(PathBuf, Option<String>),
-    /// KentOS'un temel blokları: the built-in library's definitions taken into the drawing at once, one undo step
-    /// (UR-024: asked for by its own button, never by looking at the library).
+    /// The shown library of KentOS's definitions taken into the drawing at once, one undo step (UR-024: asked for by
+    /// its own button, never by looking at the library).
     TakeBuiltin,
-    /// KentOS's own library shown or left.
-    Builtin(bool),
-    /// One of KentOS's blocks placed: its definition alone taken in, Blok ekle started with it.
-    PlaceBuiltin(String),
+    /// One of KentOS's libraries shown, or left (none).
+    Builtin(Option<&'static str>),
+    /// A block of KentOS's library placed: its definition alone taken in, Blok ekle started with it.
+    PlaceBuiltin(&'static str, String),
 }
 
 fn msg(e: Event) -> Message {
@@ -402,8 +435,8 @@ impl App {
             }
             Event::Search(t) => self.cad.blocks_panel.library.query = t,
             Event::TakeBuiltin => self.blocks_take_builtin(),
-            Event::Builtin(on) => self.cad.blocks_panel.library.builtin = on,
-            Event::PlaceBuiltin(name) => return self.place_fixture(&name),
+            Event::Builtin(shown) => self.cad.blocks_panel.library.builtin = shown,
+            Event::PlaceBuiltin(library, name) => return self.place_library_block(library, &name),
             Event::AddRoot => {
                 return Task::perform(
                     async {
@@ -574,7 +607,7 @@ impl App {
         let body: Element<'_, Message> = match (&lib.open, &lib.at) {
             (Some(file), _) => self.library_file_view(file),
             (None, Some(folder)) => self.library_folder_view(folder),
-            (None, None) if lib.builtin => self.library_builtin_view(),
+            (None, None) if let Some(name) = lib.builtin => self.library_builtin_view(name),
             (None, None) => self.library_roots_view(),
         };
         column![bar, crumbs, body].into()
@@ -673,16 +706,31 @@ impl App {
         }
     }
 
-    /// KentOS temel blokları (UR-024): its blocks by category, the search narrowing them; a click places one, its
-    /// definition alone taken in; Tanımlarının hepsini çizime al takes the whole library as one undo step.
-    fn library_builtin_view(&self) -> Element<'_, Message> {
+    /// The library KentOS gives that Kitaplık shows (docs/adr/9386); none: the libraries, a folder or a drawing.
+    pub fn shown_block_library(&self) -> Option<&'static str> {
         let lib = &self.cad.blocks_panel.library;
-        let shown = crate::fixture_search::library_matches(&lib.query);
+        lib.builtin
+            .filter(|_| lib.open.is_none() && lib.at.is_none())
+    }
+
+    /// A library KentOS gives (UR-024, docs/adr/9386): its blocks by category, the search narrowing them; a click
+    /// places one, its definition alone taken in; Tanımlarının hepsini çizime al takes the whole library as one undo
+    /// step. A map sign's size is said at the drawing scale, as Blok ekle puts it.
+    fn library_builtin_view(&self, library: &'static str) -> Element<'_, Message> {
+        let lib = &self.cad.blocks_panel.library;
+        let shown = crate::fixture_search::library_matches(library, &lib.query);
         let format = self.format();
+        let words = builtin_words(library);
+        // A map sign is drawn at its size on paper: the drawing scale makes it its size on the ground.
+        let paper = (library == kentos_native_application::blocks_library::MAP_SIGNS).then(|| {
+            self.document
+                .as_ref()
+                .map_or(1000.0, |d| d.model.settings().plot_scale)
+        });
         let head = container(
             row![
                 button(label::caption("‹ Kitaplıklar"))
-                    .on_press(msg(Event::Builtin(false)))
+                    .on_press(msg(Event::Builtin(None)))
                     .padding(kentos_ui::theme::metrics::action_small())
                     .style(style::button::ghost),
                 iced::widget::Space::new().width(Fill),
@@ -697,7 +745,7 @@ impl App {
         .width(Fill);
         if shown.is_empty() {
             let empty = column![
-                label::caption("Aramayla eşleşen donatı bulunamadı."),
+                label::caption(words.none_found),
                 button(label::caption("Aramayı temizle"))
                     .on_press(msg(Event::Search(String::new())))
                     .style(style::button::ghost),
@@ -716,7 +764,7 @@ impl App {
                 local.map(|(_, b)| FixturePicture::from_store(self.spatial.store(), b));
             let picture = local_picture
                 .as_ref()
-                .or_else(|| builtin_pictures().get(&f.name));
+                .or_else(|| builtin_pictures(library).and_then(|p| p.get(&f.name)));
             let category = local.map_or(Some(f.category.as_str()), |(_, b)| {
                 b.card.as_ref()?.category.as_deref()
             });
@@ -727,14 +775,18 @@ impl App {
             let bounds = picture.and_then(|p| p.bounds);
             let unit = local.map_or(1., |(d, b)| {
                 kentos_native_application::blocks_insert::unit_factor(d, b)
-            });
+            }) * paper.unwrap_or(1.0);
             let size = bounds.map(|[x0, y0, x1, y1]| {
-                format!(
+                let mut size = format!(
                     "{} × {} {}",
                     format.plain((x1 - x0) * unit),
                     format.plain((y1 - y0) * unit),
                     format.length_unit_label()
-                )
+                );
+                if let Some(n) = paper {
+                    size.push_str(&format!(" ({})", kentos_interaction::annotative::ratio(n)));
+                }
+                size
             });
             let side = typography::scaled(THUMB);
             let thumb = Thumb {
@@ -749,6 +801,8 @@ impl App {
             let meta = size.map_or_else(|| family.clone(), |s| format!("{s} · {family}"));
             let hint = if wall_side {
                 "Nokta, blok tabanını gösterir. Renkli kenar duvara bakar."
+            } else if paper.is_some() {
+                "Nokta, işaretin yerini gösterir. Kâğıtta ölçülüdür: çizim ölçeğinde ve Ölçekli konur."
             } else {
                 "Nokta, blok tabanını gösterir."
             };
@@ -756,7 +810,7 @@ impl App {
                 picture.into(),
                 f.name.clone(),
                 Some(meta),
-                msg(Event::PlaceBuiltin(f.name.clone())),
+                msg(Event::PlaceBuiltin(library, f.name.clone())),
                 Some(("Yerleştir".to_owned(), format!("{family} · {hint}"))),
             )
         })
@@ -766,17 +820,22 @@ impl App {
 
     fn library_roots_view(&self) -> Element<'_, Message> {
         let lib = &self.cad.blocks_panel.library;
-        // KentOS's own library (UR-024): opened to look and place one by one; looking changes no drawing.
-        let builtin = self.library_line(
-            icon(Icon::Folder).size(15.0).into(),
-            "KentOS temel blokları".to_owned(),
-            Some(format!(
-                "{} blok: mobilya, donatı",
-                crate::fixture_search::fixtures().len()
-            )),
-            msg(Event::Builtin(true)),
-            None,
-        );
+        // The libraries KentOS gives that the module lists (UR-024, docs/adr/9386): opened to look and place one by
+        // one; looking changes no drawing.
+        let builtin = Column::with_children(self.block_libraries().iter().map(|&library| {
+            let words = builtin_words(library);
+            self.library_line(
+                icon(Icon::Folder).size(15.0).into(),
+                words.title.to_owned(),
+                Some(format!(
+                    "{} {}",
+                    crate::fixture_search::library_blocks(library).len(),
+                    words.holds
+                )),
+                msg(Event::Builtin(Some(library))),
+                None,
+            )
+        }));
         if lib.roots.is_empty() {
             return column![
                 builtin,

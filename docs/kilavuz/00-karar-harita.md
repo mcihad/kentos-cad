@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **KentOS harita işaretleri: BÖHHBÜY Ek-3 ölçüsünde 18 işaret bloğu (direk, rögar, vana, ağaç, kontrol noktaları,
+  taşlar) kâğıtta ölçülü ve Ölçekli konur; Kitaplık modülün profilinden (`block_libraries`): Mimari mobilya, Harita
+  ve Yol harita işaretleri (1 Aralık 2026, G30-39; [ADR 9386](../adr/9386-map-sign-block-library-by-module.md)).**
+
 - **Ölçekli blok yerleştirme: Boyut kâğıtta açıkken Ölçekli (L) bloğu çizim ölçeğine bağlar, ölçek değişince
   kâğıttaki boyu korunur; `.kcad`'in adlı uzantısı `kentos.annotative-inserts` (1 Aralık 2026, G30-39;
   [ADR 9385](../adr/9385-annotative-block-inserts.md)).**

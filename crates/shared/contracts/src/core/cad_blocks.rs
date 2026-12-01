@@ -272,7 +272,8 @@ pub struct BlocksEdit {
     /// The definition; every operation but `purge`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub block: Option<BlockId>,
-    /// `rename`: the new name.
+    /// `rename`: the new name; `import`: the name of a library KentOS gives instead of `library`: `kentos-temel`
+    /// (furniture and fixtures), `kentos-ofis`, `kentos-harita` (map signs at their size on paper).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
     /// `redefine`: the objects it is made of now, by persistent id.

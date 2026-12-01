@@ -191,6 +191,11 @@ impl ModuleProfile for Gis {
         &[]
     }
 
+    fn block_libraries(&self) -> &'static [&'static str] {
+        // Kitaplık and Blok ekle are the CAD modules' (a CBS project draws its points with symbols).
+        &[]
+    }
+
     fn project_tree(&self) -> (&'static str, &'static str) {
         (
             "Yol projesi",

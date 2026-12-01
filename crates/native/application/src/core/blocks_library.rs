@@ -19,7 +19,8 @@ use crate::checks::{self, Stop, error};
 use crate::codes;
 
 /// The block libraries KentOS gives (docs/adr/0318 §4), by name: its own drawings, free to give out. `kentos-ofis`
-/// carries publication identities an office standard's block references resolve against (docs/adr/1100 §2).
+/// carries publication identities an office standard's block references resolve against (docs/adr/1100 §2);
+/// `kentos-harita` the large-scale map's point signs at their size on paper (docs/adr/9386).
 pub const BUILTIN_LIBRARIES: &[(&str, &str)] = &[
     (
         "kentos-temel",
@@ -29,7 +30,14 @@ pub const BUILTIN_LIBRARIES: &[(&str, &str)] = &[
         "kentos-ofis",
         include_str!("../../../../../catalog/v1/blocks/kentos-ofis.kblok"),
     ),
+    (
+        MAP_SIGNS,
+        include_str!("../../../../../catalog/v1/blocks/kentos-harita.kblok"),
+    ),
 ];
+
+/// The library of map signs (docs/adr/9386): every block of it is drawn at its size on paper.
+pub const MAP_SIGNS: &str = "kentos-harita";
 
 /// The undo steps' names.
 pub const DUPLICATE: &str = "Blok kopyala";

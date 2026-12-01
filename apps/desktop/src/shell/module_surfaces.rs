@@ -311,6 +311,12 @@ impl App {
         self.surfaces().map_or(&[], |s| s.library_hidden())
     }
 
+    /// The block libraries KentOS gives that Kitaplık lists here (docs/adr/9386); every one with no project.
+    pub fn block_libraries(&self) -> &'static [&'static str] {
+        self.surfaces()
+            .map_or(&["kentos-temel", "kentos-harita"], |s| s.block_libraries())
+    }
+
     /// Whether the program names the axes as a CAD does, X east and Y north (KentOS Mimari, KentOS Harita,
     /// kentos-cad with a CAD drawing), or as a CBS, Y east and X north (docs/adr/0165 §4).
     pub(crate) fn cad_axes(&self) -> bool {

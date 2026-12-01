@@ -199,6 +199,11 @@ impl ModuleProfile for Map {
         &[]
     }
 
+    fn block_libraries(&self) -> &'static [&'static str] {
+        // The map's point signs at their size on paper; the furniture is Mimari's.
+        &["kentos-harita"]
+    }
+
     fn project_tree(&self) -> (&'static str, &'static str) {
         (
             "Proje ağacı",

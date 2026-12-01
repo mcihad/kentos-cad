@@ -190,6 +190,11 @@ impl ModuleProfile for Road {
         &[]
     }
 
+    fn block_libraries(&self) -> &'static [&'static str] {
+        // The survey's signs along the road (poles, manholes, km stones); no furniture.
+        &["kentos-harita"]
+    }
+
     fn project_tree(&self) -> (&'static str, &'static str) {
         (
             "Yol projesi",

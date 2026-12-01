@@ -1,0 +1,1534 @@
+{
+ "format": "kentos.blocks",
+ "version": 5,
+ "blocks": [
+  {
+   "id": "0192f5b1-0000-7000-8000-000000002001",
+   "name": "Telefon direği",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "circle",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.0005
+    },
+    {
+     "kind": "polyline",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "pts": [
+      {
+       "x": -6.25e-05,
+       "y": 0.0
+      },
+      {
+       "x": 6.25e-05,
+       "y": 0.0
+      }
+     ],
+     "bulges": [
+      1.0,
+      1.0
+     ],
+     "closed": true,
+     "widths": [
+      [
+       0.000125,
+       0.000125
+      ],
+      [
+       0.000125,
+       0.000125
+      ]
+     ]
+    },
+    {
+     "kind": "line",
+     "id": 3,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": 0.0,
+      "y": 0.0005
+     },
+     "b": {
+      "x": 0.0,
+      "y": 0.0055
+     }
+    },
+    {
+     "kind": "line",
+     "id": 4,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": -0.0005,
+      "y": 0.0042
+     },
+     "b": {
+      "x": 0.0005,
+      "y": 0.005
+     }
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 2001: 1 mm çaplı daire (direğin yeri), 5 mm sap, ucuna yakın eğik kısa çizgi; 0,2 mm. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Direkler",
+    "tags": [
+     "direk",
+     "telefon"
+    ],
+    "version": 1
+   }
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000002002",
+   "name": "Elektrik direği",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "circle",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.0005
+    },
+    {
+     "kind": "polyline",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "pts": [
+      {
+       "x": -6.25e-05,
+       "y": 0.0
+      },
+      {
+       "x": 6.25e-05,
+       "y": 0.0
+      }
+     ],
+     "bulges": [
+      1.0,
+      1.0
+     ],
+     "closed": true,
+     "widths": [
+      [
+       0.000125,
+       0.000125
+      ],
+      [
+       0.000125,
+       0.000125
+      ]
+     ]
+    },
+    {
+     "kind": "line",
+     "id": 3,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": 0.0,
+      "y": 0.0005
+     },
+     "b": {
+      "x": 0.0,
+      "y": 0.0055
+     }
+    },
+    {
+     "kind": "line",
+     "id": 4,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": 0.0,
+      "y": 0.0055
+     },
+     "b": {
+      "x": 0.002,
+      "y": 0.0055
+     }
+    },
+    {
+     "kind": "line",
+     "id": 5,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": 0.002,
+      "y": 0.0055
+     },
+     "b": {
+      "x": 0.002,
+      "y": 0.0051
+     }
+    },
+    {
+     "kind": "polyline",
+     "id": 6,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "pts": [
+      {
+       "x": 0.0017,
+       "y": 0.0051
+      },
+      {
+       "x": 0.0023,
+       "y": 0.0051
+      },
+      {
+       "x": 0.002,
+       "y": 0.0046
+      }
+     ],
+     "closed": true
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 2002: 1 mm çaplı daire, 5 mm sap, ucunda 2 mm kol ve kolun ucunda küçük üçgen (izolatör); 0,2 mm. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Direkler",
+    "tags": [
+     "direk",
+     "elektrik"
+    ],
+    "version": 1
+   }
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000002003",
+   "name": "Cadde ve sokak lambası",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "circle",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.0005
+    },
+    {
+     "kind": "polyline",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "pts": [
+      {
+       "x": -6.25e-05,
+       "y": 0.0
+      },
+      {
+       "x": 6.25e-05,
+       "y": 0.0
+      }
+     ],
+     "bulges": [
+      1.0,
+      1.0
+     ],
+     "closed": true,
+     "widths": [
+      [
+       0.000125,
+       0.000125
+      ],
+      [
+       0.000125,
+       0.000125
+      ]
+     ]
+    },
+    {
+     "kind": "line",
+     "id": 3,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": 0.0,
+      "y": 0.0005
+     },
+     "b": {
+      "x": 0.0,
+      "y": 0.0055
+     }
+    },
+    {
+     "kind": "arc",
+     "id": 4,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "c": {
+      "x": 0.0,
+      "y": 0.0065
+     },
+     "r": 0.001,
+     "a0": 3.141592653589793,
+     "a1": 6.283185307179586
+    },
+    {
+     "kind": "line",
+     "id": 5,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": -0.001,
+      "y": 0.0065
+     },
+     "b": {
+      "x": 0.001,
+      "y": 0.0065
+     }
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 2003: 1 mm çaplı daire, 5 mm sap, ucunda 2 mm çaplı yarım daire (lamba); 0,2 mm. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Direkler",
+    "tags": [
+     "lamba",
+     "aydınlatma",
+     "direk"
+    ],
+    "version": 1
+   }
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000002030",
+   "name": "Bayrak direği",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "circle",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.00075
+    },
+    {
+     "kind": "polyline",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "pts": [
+      {
+       "x": -6.25e-05,
+       "y": 0.0
+      },
+      {
+       "x": 6.25e-05,
+       "y": 0.0
+      }
+     ],
+     "bulges": [
+      1.0,
+      1.0
+     ],
+     "closed": true,
+     "widths": [
+      [
+       0.000125,
+       0.000125
+      ],
+      [
+       0.000125,
+       0.000125
+      ]
+     ]
+    },
+    {
+     "kind": "line",
+     "id": 3,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": 0.00075,
+      "y": 0.0
+     },
+     "b": {
+      "x": 0.00075,
+      "y": 0.004
+     }
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 2030: 1,5 mm çaplı daire, yanından 4 mm direk; 0,2 mm. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Direkler",
+    "tags": [
+     "bayrak",
+     "direk"
+    ],
+    "version": 1
+   }
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000000825",
+   "name": "Pilon",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "polyline",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.16,
+     "pts": [
+      {
+       "x": -0.002,
+       "y": -0.002
+      },
+      {
+       "x": 0.002,
+       "y": -0.002
+      },
+      {
+       "x": 0.002,
+       "y": 0.002
+      },
+      {
+       "x": -0.002,
+       "y": 0.002
+      }
+     ],
+     "closed": true
+    },
+    {
+     "kind": "line",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.16,
+     "a": {
+      "x": -0.002,
+      "y": -0.002
+     },
+     "b": {
+      "x": 0.002,
+      "y": 0.002
+     }
+    },
+    {
+     "kind": "line",
+     "id": 3,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.16,
+     "a": {
+      "x": -0.002,
+      "y": 0.002
+     },
+     "b": {
+      "x": 0.002,
+      "y": -0.002
+     }
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 0825: 4 × 4 mm kare, köşeden köşeye çarpı; 0,16 mm. Tabanı 1 m²'den büyük enerji direkleri. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Direkler",
+    "tags": [
+     "pilon",
+     "enerji",
+     "direk"
+    ],
+    "version": 1
+   }
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000002027",
+   "name": "Rögar kapağı",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "circle",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.001
+    },
+    {
+     "kind": "line",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": -0.001,
+      "y": 0.0
+     },
+     "b": {
+      "x": 0.001,
+      "y": 0.0
+     }
+    },
+    {
+     "kind": "line",
+     "id": 3,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": 0.0,
+      "y": -0.001
+     },
+     "b": {
+      "x": 0.0,
+      "y": 0.001
+     }
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 2027: 2 mm çaplı, içi artılı daire; 0,2 mm. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Altyapı",
+    "tags": [
+     "rögar",
+     "kanalizasyon",
+     "menhol"
+    ],
+    "version": 1
+   }
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000000621",
+   "name": "Havalandırma bacası",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "polyline",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "pts": [
+      {
+       "x": -0.001,
+       "y": -0.001
+      },
+      {
+       "x": 0.001,
+       "y": -0.001
+      },
+      {
+       "x": 0.001,
+       "y": 0.001
+      },
+      {
+       "x": -0.001,
+       "y": 0.001
+      }
+     ],
+     "closed": true
+    },
+    {
+     "kind": "polyline",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "pts": [
+      {
+       "x": -7.5e-05,
+       "y": 0.0
+      },
+      {
+       "x": 7.5e-05,
+       "y": 0.0
+      }
+     ],
+     "bulges": [
+      1.0,
+      1.0
+     ],
+     "closed": true,
+     "widths": [
+      [
+       0.00015,
+       0.00015
+      ],
+      [
+       0.00015,
+       0.00015
+      ]
+     ]
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 0621: 2 × 2 mm kare, ortasında nokta; 0,2 mm. Toprak altı su yolları ve kanalizasyonun bacası. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Altyapı",
+    "tags": [
+     "baca",
+     "havalandırma",
+     "kanalizasyon"
+    ],
+    "version": 1
+   }
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000000827",
+   "name": "Vana",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "circle",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.16,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.0015
+    },
+    {
+     "kind": "line",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.16,
+     "a": {
+      "x": -0.0010607,
+      "y": -0.0010607
+     },
+     "b": {
+      "x": 0.0010607,
+      "y": 0.0010607
+     }
+    },
+    {
+     "kind": "line",
+     "id": 3,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.16,
+     "a": {
+      "x": -0.0010607,
+      "y": 0.0010607
+     },
+     "b": {
+      "x": 0.0010607,
+      "y": -0.0010607
+     }
+    },
+    {
+     "kind": "line",
+     "id": 4,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.16,
+     "a": {
+      "x": 0.0,
+      "y": -0.0015
+     },
+     "b": {
+      "x": 0.0,
+      "y": -0.0045
+     }
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 0827: 3 mm çaplı, içi çarpılı daire, altında 3 mm sap; 0,16 mm. Vananın cinsi altına 1,6 mm yazılır. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Altyapı",
+    "tags": [
+     "vana",
+     "su",
+     "doğal gaz"
+    ],
+    "version": 1
+   },
+   "attributes": [
+    {
+     "tag": "CİNS",
+     "prompt": "Vananın cinsi",
+     "p": {
+      "x": 0.0,
+      "y": -0.0056
+     },
+     "height": 0.0016,
+     "rotation": 0.0,
+     "align": "middleCenter"
+    }
+   ]
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000002036",
+   "name": "Yangın vanası",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "line",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": 0.0,
+      "y": -0.0027
+     },
+     "b": {
+      "x": 0.0,
+      "y": 0.0013
+     }
+    },
+    {
+     "kind": "line",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": 0.0,
+      "y": 0.0013
+     },
+     "b": {
+      "x": -0.00141,
+      "y": 0.00271
+     }
+    },
+    {
+     "kind": "line",
+     "id": 3,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": 0.0,
+      "y": 0.0013
+     },
+     "b": {
+      "x": 0.00141,
+      "y": 0.00271
+     }
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 2036: 4 mm sap ve 2 mm iki kol (Y); 0,2 mm. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Altyapı",
+    "tags": [
+     "yangın",
+     "vana",
+     "hidrant",
+     "yangın musluğu"
+    ],
+    "version": 1
+   }
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000001424",
+   "name": "Tek ağaç",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "circle",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.00075
+    },
+    {
+     "kind": "line",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": 0.0,
+      "y": -0.00075
+     },
+     "b": {
+      "x": 0.0015,
+      "y": -0.00075
+     }
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 1424: 1,5 mm çaplı daire, altından sağa 1,5 mm kuyruk; 0,2 mm. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Bitki örtüsü",
+    "tags": [
+     "ağaç",
+     "tek",
+     "yapraklı"
+    ],
+    "version": 1
+   }
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000001422",
+   "name": "Büyük münferit ağaç (iğne yapraklı)",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "line",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "b": {
+      "x": 0.0,
+      "y": 0.007
+     }
+    },
+    {
+     "kind": "polyline",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "pts": [
+      {
+       "x": -0.0008,
+       "y": 0.0056
+      },
+      {
+       "x": 0.0,
+       "y": 0.007
+      },
+      {
+       "x": 0.0008,
+       "y": 0.0056
+      }
+     ]
+    },
+    {
+     "kind": "polyline",
+     "id": 3,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "pts": [
+      {
+       "x": -0.001,
+       "y": 0.0032
+      },
+      {
+       "x": 0.0,
+       "y": 0.005
+      },
+      {
+       "x": 0.001,
+       "y": 0.0032
+      }
+     ]
+    },
+    {
+     "kind": "circle",
+     "id": 4,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.0002
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 1422: 7 mm gövde, üstünde üst üste iki ok ucu, ayağında ağacın yerini gösteren küçük daire; 0,2 mm. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Bitki örtüsü",
+    "tags": [
+     "ağaç",
+     "iğne yapraklı",
+     "münferit",
+     "çam"
+    ],
+    "version": 1
+   }
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000002401",
+   "name": "Nirengi noktası",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "polyline",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "pts": [
+      {
+       "x": 0.0,
+       "y": 0.002
+      },
+      {
+       "x": 0.001732051,
+       "y": -0.001
+      },
+      {
+       "x": -0.001732051,
+       "y": -0.001
+      }
+     ],
+     "closed": true
+    },
+    {
+     "kind": "polyline",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "pts": [
+      {
+       "x": -7.5e-05,
+       "y": 0.0
+      },
+      {
+       "x": 7.5e-05,
+       "y": 0.0
+      }
+     ],
+     "bulges": [
+      1.0,
+      1.0
+     ],
+     "closed": true,
+     "widths": [
+      [
+       0.00015,
+       0.00015
+      ],
+      [
+       0.00015,
+       0.00015
+      ]
+     ]
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 2401: 3 mm yüksek eşkenar üçgen, ortasında nokta; 0,2 mm. Üstüne numarası, altına kotu: numarası 2 mm, kotu 1,5 mm yazılır. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Kontrol noktaları",
+    "tags": [
+     "nirengi",
+     "kontrol noktası"
+    ],
+    "version": 1
+   },
+   "attributes": [
+    {
+     "tag": "NO",
+     "prompt": "Noktanın numarası",
+     "p": {
+      "x": 0.0,
+      "y": 0.0036
+     },
+     "height": 0.002,
+     "rotation": 0.0,
+     "align": "middleCenter"
+    },
+    {
+     "tag": "KOT",
+     "prompt": "Noktanın kotu",
+     "p": {
+      "x": 0.0,
+      "y": -0.0023
+     },
+     "height": 0.0015,
+     "rotation": 0.0,
+     "align": "middleCenter"
+    }
+   ]
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000002402",
+   "name": "Poligon noktası",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "circle",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.00125
+    },
+    {
+     "kind": "polyline",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "pts": [
+      {
+       "x": -7.5e-05,
+       "y": 0.0
+      },
+      {
+       "x": 7.5e-05,
+       "y": 0.0
+      }
+     ],
+     "bulges": [
+      1.0,
+      1.0
+     ],
+     "closed": true,
+     "widths": [
+      [
+       0.00015,
+       0.00015
+      ],
+      [
+       0.00015,
+       0.00015
+      ]
+     ]
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 2402: 2,5 mm çaplı daire, ortasında nokta; 0,2 mm. Üstüne numarası, altına kotu: numarası 2 mm, kotu 1,5 mm yazılır. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Kontrol noktaları",
+    "tags": [
+     "poligon",
+     "kontrol noktası"
+    ],
+    "version": 1
+   },
+   "attributes": [
+    {
+     "tag": "NO",
+     "prompt": "Noktanın numarası",
+     "p": {
+      "x": 0.0,
+      "y": 0.0029
+     },
+     "height": 0.002,
+     "rotation": 0.0,
+     "align": "middleCenter"
+    },
+    {
+     "tag": "KOT",
+     "prompt": "Noktanın kotu",
+     "p": {
+      "x": 0.0,
+      "y": -0.0025
+     },
+     "height": 0.0015,
+     "rotation": 0.0,
+     "align": "middleCenter"
+    }
+   ]
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000002403",
+   "name": "Yardımcı poligon noktası",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "circle",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.001
+    },
+    {
+     "kind": "polyline",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "pts": [
+      {
+       "x": -7.5e-05,
+       "y": 0.0
+      },
+      {
+       "x": 7.5e-05,
+       "y": 0.0
+      }
+     ],
+     "bulges": [
+      1.0,
+      1.0
+     ],
+     "closed": true,
+     "widths": [
+      [
+       0.00015,
+       0.00015
+      ],
+      [
+       0.00015,
+       0.00015
+      ]
+     ]
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 2403: 2 mm çaplı daire, ortasında nokta; 0,2 mm. Üstüne numarası, altına kotu: numarası 2 mm, kotu 1,5 mm yazılır. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Kontrol noktaları",
+    "tags": [
+     "poligon",
+     "yardımcı",
+     "kontrol noktası"
+    ],
+    "version": 1
+   },
+   "attributes": [
+    {
+     "tag": "NO",
+     "prompt": "Noktanın numarası",
+     "p": {
+      "x": 0.0,
+      "y": 0.0026
+     },
+     "height": 0.002,
+     "rotation": 0.0,
+     "align": "middleCenter"
+    },
+    {
+     "tag": "KOT",
+     "prompt": "Noktanın kotu",
+     "p": {
+      "x": 0.0,
+      "y": -0.0023
+     },
+     "height": 0.0015,
+     "rotation": 0.0,
+     "align": "middleCenter"
+    }
+   ]
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000002404",
+   "name": "Nivelman noktası",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "circle",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.0015
+    },
+    {
+     "kind": "circle",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.0008
+    },
+    {
+     "kind": "polyline",
+     "id": 3,
+     "layerId": "",
+     "attrs": {},
+     "pts": [
+      {
+       "x": -7.5e-05,
+       "y": 0.0
+      },
+      {
+       "x": 7.5e-05,
+       "y": 0.0
+      }
+     ],
+     "bulges": [
+      1.0,
+      1.0
+     ],
+     "closed": true,
+     "widths": [
+      [
+       0.00015,
+       0.00015
+      ],
+      [
+       0.00015,
+       0.00015
+      ]
+     ]
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 2404: 3 mm çaplı iç içe iki daire (içteki 1,6 mm), ortasında nokta; 0,2 mm. Üstüne numarası, altına kotu: numarası 2 mm, kotu 1,5 mm yazılır. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Kontrol noktaları",
+    "tags": [
+     "nivelman",
+     "röper",
+     "kontrol noktası"
+    ],
+    "version": 1
+   },
+   "attributes": [
+    {
+     "tag": "NO",
+     "prompt": "Noktanın numarası",
+     "p": {
+      "x": 0.0,
+      "y": 0.0031
+     },
+     "height": 0.002,
+     "rotation": 0.0,
+     "align": "middleCenter"
+    },
+    {
+     "tag": "KOT",
+     "prompt": "Noktanın kotu",
+     "p": {
+      "x": 0.0,
+      "y": -0.0028
+     },
+     "height": 0.0015,
+     "rotation": 0.0,
+     "align": "middleCenter"
+    }
+   ]
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000002405",
+   "name": "Duvar madeni röperi",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "arc",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.0015,
+     "a0": 0.0,
+     "a1": 3.141592653589793
+    },
+    {
+     "kind": "line",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "a": {
+      "x": -0.0015,
+      "y": 0.0
+     },
+     "b": {
+      "x": 0.0015,
+      "y": 0.0
+     }
+    },
+    {
+     "kind": "polyline",
+     "id": 3,
+     "layerId": "",
+     "attrs": {},
+     "pts": [
+      {
+       "x": -7.5e-05,
+       "y": 0.0004
+      },
+      {
+       "x": 7.5e-05,
+       "y": 0.0004
+      }
+     ],
+     "bulges": [
+      1.0,
+      1.0
+     ],
+     "closed": true,
+     "widths": [
+      [
+       0.00015,
+       0.00015
+      ],
+      [
+       0.00015,
+       0.00015
+      ]
+     ]
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 2405: 3 mm çaplı yarım daire, içinde nokta; 0,2 mm; tabanı duvarın yüzüne oturur. Üstüne numarası, sağına kotu: numarası 2 mm, kotu 1,5 mm yazılır. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Kontrol noktaları",
+    "tags": [
+     "röper",
+     "duvar",
+     "kontrol noktası"
+    ],
+    "version": 1
+   },
+   "attributes": [
+    {
+     "tag": "NO",
+     "prompt": "Noktanın numarası",
+     "p": {
+      "x": 0.0,
+      "y": 0.0028
+     },
+     "height": 0.002,
+     "rotation": 0.0,
+     "align": "middleCenter"
+    },
+    {
+     "tag": "KOT",
+     "prompt": "Noktanın kotu",
+     "p": {
+      "x": 0.0019,
+      "y": 0.0006
+     },
+     "height": 0.0015,
+     "rotation": 0.0,
+     "align": "middleLeft"
+    }
+   ]
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000002022",
+   "name": "Hudut taşı (devlet)",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "circle",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.4,
+     "c": {
+      "x": 0.0,
+      "y": 0.0
+     },
+     "r": 0.0015
+    },
+    {
+     "kind": "line",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.4,
+     "a": {
+      "x": -0.0015,
+      "y": 0.0
+     },
+     "b": {
+      "x": 0.0015,
+      "y": 0.0
+     }
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 2022: 3 mm çaplı, ortasından çizgi geçen daire; 0,4 mm. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Sınır ve yol taşları",
+    "tags": [
+     "hudut",
+     "sınır taşı",
+     "devlet"
+    ],
+    "version": 1
+   }
+  },
+  {
+   "id": "0192f5b1-0000-7000-8000-000000002035",
+   "name": "Km taşı veya levhası",
+   "base": {
+    "x": 0.0,
+    "y": 0.0
+   },
+   "entities": [
+    {
+     "kind": "polyline",
+     "id": 1,
+     "layerId": "",
+     "attrs": {},
+     "lineWeight": 0.2,
+     "pts": [
+      {
+       "x": -0.0,
+       "y": -0.00212132
+      },
+      {
+       "x": 0.00212132,
+       "y": -0.0
+      },
+      {
+       "x": 0.0,
+       "y": 0.00212132
+      },
+      {
+       "x": -0.00212132,
+       "y": 0.0
+      }
+     ],
+     "closed": true
+    },
+    {
+     "kind": "polyline",
+     "id": 2,
+     "layerId": "",
+     "attrs": {},
+     "pts": [
+      {
+       "x": -7.5e-05,
+       "y": 0.0
+      },
+      {
+       "x": 7.5e-05,
+       "y": 0.0
+      }
+     ],
+     "bulges": [
+      1.0,
+      1.0
+     ],
+     "closed": true,
+     "widths": [
+      [
+       0.00015,
+       0.00015
+      ],
+      [
+       0.00015,
+       0.00015
+      ]
+     ]
+    }
+   ],
+   "description": "BÖHHBÜY Ek-3 2035: Kenarı 3 mm eşkenar dörtgen, ortasında nokta; 0,2 mm. Kâğıt ölçüsündedir: Boyut kâğıtta ile çizim ölçeğinde konur, Ölçekli açıkken ölçek değişince kâğıttaki boyunu korur.",
+   "units": "m",
+   "card": {
+    "category": "Harita/Sınır ve yol taşları",
+    "tags": [
+     "kilometre",
+     "taş",
+     "levha",
+     "yol"
+    ],
+    "version": 1
+   }
+  }
+ ]
+}

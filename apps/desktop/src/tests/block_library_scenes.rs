@@ -271,7 +271,7 @@ mod tests {
         // Kitaplık opens KentOS's own; ‹ Kitaplıklar goes back to the list.
         let _ = app.update(Message::Run("block.library"));
         let _ = app.update(Message::Cad(crate::cad::Event::BlocksPanel(
-            crate::blocks_panel::Event::Library(blocks_library::Event::Builtin(false)),
+            crate::blocks_panel::Event::Library(blocks_library::Event::Builtin(None)),
         )));
         let size = Size::new(1440.0, 900.0);
         let mut snapshot = Snapshot::new(size).expect("a renderer");

@@ -179,10 +179,11 @@ fn surfaces_of(app: &App) -> Vec<String> {
         out.push(format!("{id} {}", app.shows_format(id)));
     }
     out.push(format!(
-        "parcels {} thematic {} hidden {:?} sheet {:?} cloud {:?} upload {:?} calc {:?}",
+        "parcels {} thematic {} hidden {:?} blocks {:?} sheet {:?} cloud {:?} upload {:?} calc {:?}",
         app.shows_parcel_rows(),
         app.shows_thematic_renderers(),
         app.library_hidden(),
+        app.block_libraries(),
         app.sheet_project_type(),
         app.cloud_kind(),
         app.upload_kind(),
@@ -1453,6 +1454,29 @@ fn katman_stili_lists_the_thematic_renderers_in_a_gis() {
         expected.push(Kind::Inverted);
         assert_eq!(kinds, expected);
     });
+}
+
+/// Kitaplık lists the block libraries KentOS gives by the module (usage review G30-39, docs/adr/9386): Mimari the
+/// furniture and fixtures, Harita and Yol the map signs, CBS none (no Kitaplık), kentos-cad with no project both;
+/// block.library opens the first.
+#[test]
+fn kitaplik_lists_the_module_s_block_libraries() {
+    for (program, libraries) in [
+        (None, &["kentos-temel", "kentos-harita"][..]),
+        (MIMARI, &["kentos-temel"][..]),
+        (HARITA, &["kentos-harita"][..]),
+        (Some(Module::Road), &["kentos-harita"][..]),
+        (GIS, &[][..]),
+    ] {
+        let mut app = drawn(program);
+        assert_eq!(app.block_libraries(), libraries, "{program:?}");
+        let _ = app.update(Message::Run("block.library"));
+        assert_eq!(
+            app.shown_block_library(),
+            libraries.first().copied(),
+            "{program:?}"
+        );
+    }
 }
 
 /// Stil yöneticisi in KentOS Mimari has no MPYY (a zoning plan's legends): not in the tree, the list or a search;

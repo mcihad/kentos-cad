@@ -551,7 +551,8 @@ class _BlocksEdit(LocalCommand[BlocksEdit, BlocksEdited, BlocksEditPlan]):
             expected_revision: The document revision the input was prepared against, as decimal text.
             layer_id: `redefine` with `replace`: the layer the insert goes on.
             library: `import`: a `kentos.blocks` file's text.
-            name: `rename`: the new name.
+            name: `rename`: the new name; `import`: the name of a library KentOS gives instead of `library`: `kentos-temel`
+                (furniture and fixtures), `kentos-ofis`, `kentos-harita` (map signs at their size on paper).
             publication: `card`: publisher-assigned family/type/release; absent keeps it.
             remove_tags: `sync`: tags whose values are taken off the inserts though no attribute has them.
             rename_nested: `attributes`, `update`, `sync`: explicitly carry the rename map through inserts owned by other

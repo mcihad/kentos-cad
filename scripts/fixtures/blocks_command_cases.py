@@ -975,13 +975,27 @@ edit.append({
     ],
 })
 
+# The map signs at their size on paper (docs/adr/9386): every block of the library, by its name.
+with open("catalog/v1/blocks/kentos-harita.kblok", encoding="utf-8") as _f:
+    MAP_SIGNS = json.load(_f)["blocks"]
+edit.append({
+    "name": "Blokları al: KentOS'un harita işaretleri adıyla",
+    "steps": [
+        {"op": "execute", "input": {"operation": "import", "name": "kentos-harita"},
+         "result": library_done(added=[b["id"] for b in MAP_SIGNS]),
+         "expect": {"blockIds": {b["name"]: b["id"] for b in MAP_SIGNS if b["name"] in ("Elektrik direği", "Rögar kapağı",
+                                                                                          "Nirengi noktası")},
+                    "canUndo": True, "revision": "changed"}},
+    ],
+})
+
 edit.append({
     "name": "Blokları al: metin yok, biçim değil, sürüm değil, bilinmeyen bloğu yerleştiren tanım",
     "steps": [
         {"op": "execute", "input": {"operation": "import"},
          "result": failed("no_library", "Alınacak blok dosyasının metnini (library) ya da KentOS kitaplığının adını (name: kentos-temel) verin.", "library"), "expect": NOTHING},
         {"op": "execute", "input": {"operation": "import", "name": "kentos-ileri"},
-         "result": failed("invalid_library", "“kentos-ileri” adında KentOS blok kitaplığı yok. Kitaplıklar: kentos-temel, kentos-ofis.", "name"), "expect": NOTHING},
+         "result": failed("invalid_library", "“kentos-ileri” adında KentOS blok kitaplığı yok. Kitaplıklar: kentos-temel, kentos-ofis, kentos-harita.", "name"), "expect": NOTHING},
         {"op": "execute", "input": {"operation": "import", "library": blocks_file([], fmt="kentos.style")},
          "result": failed("invalid_library", BAD_FILE.format("biçimi kentos.blocks değil"), "library"), "expect": NOTHING},
         {"op": "execute", "input": {"operation": "import", "library": blocks_file([], version=6)},

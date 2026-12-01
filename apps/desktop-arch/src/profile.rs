@@ -199,6 +199,11 @@ impl ModuleProfile for Architecture {
         &["MPYY"]
     }
 
+    fn block_libraries(&self) -> &'static [&'static str] {
+        // The plan's furniture and fixtures; the map signs are Harita's.
+        &["kentos-temel"]
+    }
+
     fn project_tree(&self) -> (&'static str, &'static str) {
         (
             "Yol projesi",
