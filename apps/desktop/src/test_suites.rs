@@ -300,6 +300,9 @@ mod hatch_pattern_tile_tests;
 #[path = "tests/hatch_tile_pattern_tests.rs"]
 mod hatch_tile_pattern_tests;
 #[cfg(test)]
+#[path = "tests/hatch_pattern_personal_tests.rs"]
+mod hatch_pattern_personal_tests;
+#[cfg(test)]
 #[path = "tests/plan_hatches_tests.rs"]
 mod plan_hatches_tests;
 #[cfg(test)]

@@ -50,6 +50,7 @@ pub(super) fn cad_hatch_patterns_edit() -> CommandDescriptor {
                   kutunun dışı kesilir ve tile_outside ile söylenir; unit drawing (varsayılan, çizimin uzunlukları), mm ya da inch (kâğıtta, çizim ölçeğiyle okunur); aynı adlı desen replace ile değişir. \
                   Karolu desen (pattern.tile, ailesiz): kind svg (kitaplığın SVG çizimi taramanın renginde, spacing [x, y] aralıkla, stagger ile her ikinci sıra yarım kaydırılmış) ya da raster (PNG ya da JPEG görüntü kenar kenara), asset kitaplıktaki kimliği, size desenin biriminde eni; \
                   çizim türüne uymazsa tile_asset_kind, projenin ve KentOS'un kitaplığında yoksa tile_asset_not_found uyarısıyla kimliğiyle yazılır; PAT'a yazılmaz, DXF'e SVG karolar blok yerleştirmesi olarak gider. \
+                  Desenin category'si / ile ayrılan bir yoldur (Arazi/Sulak alan; parçalar boş olmaz, başında ve sonunda boşluk olmaz); Tarama'nın Desen menüsü projenin desenlerini kategorilerine göre gruplar. \
                   Projenin desenleri kitaplığınkilerden önce aranır: cad.entities.hatch'in pattern.name'i ve Tarama'nın Desen menüsü. Tablo proje ayarıdır: değiştirmek çizimi kirli yapar, geri alma adımı değildir. \
                   expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),

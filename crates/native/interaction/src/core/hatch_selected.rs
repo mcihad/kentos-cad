@@ -44,6 +44,8 @@ pub struct HatchSelected {
     memory: Memory,
     /// The project's own patterns' names, as of the last call (docs/adr/0331 §1).
     user: Vec<String>,
+    /// The project's patterns' categories, as `user` (docs/adr/9389).
+    categories: Vec<Option<String>>,
 }
 
 fn ring_points(r: &Ring) -> Vec<Vec2> {
@@ -144,6 +146,7 @@ impl Stages for HatchSelected {
     fn see(&mut self, cx: &Context<'_>) {
         self.memory = *cx.memory;
         self.user = options::user_names(cx);
+        self.categories = options::user_categories(cx);
     }
 
     /// The selection's closed objects; none: said, and the tool leaves.
@@ -286,7 +289,7 @@ impl Stages for HatchSelected {
     }
 
     fn option_choices(&self, key: &str) -> Vec<OptionChoice> {
-        options::choices_of(key, &self.memory, &self.user)
+        options::choices_of(key, &self.memory, &self.user, &self.categories)
     }
 
     fn choose_option(&mut self, key: &str, typed: &str, cx: &mut Context<'_>) -> bool {

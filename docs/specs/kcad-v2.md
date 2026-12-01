@@ -118,6 +118,7 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 | `kentos.hatch-backgrounds` | taramanın arka plan rengi, nesnenin `background`'u ([ADR 9382](../adr/9382-mpyy-hatches-and-hatch-background.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.annotative-inserts` | blok yerleştirmesinin ölçekleri, nesnenin `annotative`'i ([ADR 9385](../adr/9385-annotative-block-inserts.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.hatch-tiles` | karolu desenin çizimi, taramanın deseninin ve projenin deseninin `tile`'ı ([ADR 9388](../adr/9388-svg-and-raster-tile-hatch-patterns.md)) | KentOS, 1 Aralık 2026 |
+| `kentos.hatch-pattern-categories` | projenin deseninin kategorisi, `category` ([ADR 9389](../adr/9389-hatch-pattern-categories-and-personal-library.md)) | KentOS, 1 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
@@ -169,6 +170,12 @@ yazılmaz. Yazıcı adı listeye yalnız bir tarama ya da projenin bir deseni ka
 bilinmeyen alandır (`broken/hatch-tiles-without-extension.kcad`, önce ayarlarınki); aileli karo ve aralıklı görüntü karosu
 `bad_value` (`hatch-tiles-with-lines`, `-raster-spacing`). Örnek `hatch-tiles.kcad`. Sütunlu aktarımda taramanın ek JSON
 nesnesinin (OPT[6]) `tile` anahtarı; çekirdeğin şekil paketinde tür 39.
+
+**`kentos.hatch-pattern-categories`:** projenin desenlerinin (`settings.hatchPatterns`) `category`'si `/` ile ayrılan
+bir yoldur (`Arazi/Sulak alan`): parçaları boş değil, başında ve sonunda boşluk yok, tümü en çok 100 harf. Yazıcı adı
+listeye yalnız bir desenin kategorisi varken yazar. Ad listede değilken `category` bilinmeyen alandır
+(`broken/hatch-pattern-categories-without-extension.kcad`); boş parça `bad_value` (`-empty-part`). Örnek
+`hatch-pattern-categories.kcad`.
 
 `scripts/dev/kcad_frozen.py` (`make guard`) Rust kodlayıcısında ya da bağımsız okuyucuda 257'den yeni bir şema
 sabitini reddeder.

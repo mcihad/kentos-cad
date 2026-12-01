@@ -25,6 +25,8 @@ pub struct CadState {
     pub(crate) blocks: crate::blocks::Blocks,
     /// The Bloklar panel (blocks_panel.rs).
     pub(crate) blocks_panel: crate::blocks_panel::PanelState,
+    /// The personal hatch patterns' file (docs/adr/9389), set when the program starts; none in a test.
+    pub(crate) personal_patterns: Option<std::path::PathBuf>,
     /// Blok öznitelikleri's window, while it is open or away for a point (block_attributes.rs).
     pub(crate) block_attributes: Option<crate::block_attributes::Window>,
     pub(crate) block_card: Option<crate::block_card::Window>,

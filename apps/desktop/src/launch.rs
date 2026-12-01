@@ -182,6 +182,8 @@ fn run(program: Option<Module>, path: Option<PathBuf>) -> ExitCode {
                 app.gis.sources.folders = sources::SourceFolders::open(&folder);
                 // Bloklar's libraries, beside them (docs/adr/0726 §1).
                 app.cad.blocks_panel.library = blocks_library::Library::open(&folder);
+                // The personal hatch patterns, in the user's folder (docs/adr/9389).
+                app.cad.personal_patterns = kentos_launch::install::user_patterns();
                 // What the modules keep beside them: Malzemeler's library folders (docs/adr/0791).
                 for parts in crate::module_parts::all() {
                     parts.device(&mut app, &folder);

@@ -278,6 +278,14 @@ def patterns_problem(defs):
             return f"“{name}” tarama deseninin adı virgül içeremez ve en çok {MAX_NAME} harf olur"
         if any(same_name(o["name"], name) for o in defs[:i]):
             return f"“{name}” tarama deseni iki kez var"
+        # A category (docs/adr/9389): parts by /, each trimmed and not empty, at most 100 letters in all.
+        c = d.get("category")
+        if c is not None:
+            if len(c) > 100:
+                return f"“{name}” tarama deseninin kategorisi en çok 100 harf olur"
+            if any(not p or p.strip() != p for p in c.split("/")):
+                return (f"“{name}” tarama deseninin kategorisinin her parçası (/ ile ayrılır) boş olmamalı, başında ve "
+                        "sonunda boşluk olmamalı")
         if "tile" in d:
             if d.get("lines"):
                 return f"“{name}” karolu tarama deseninin çizgi ailesi olmaz"
@@ -458,6 +466,16 @@ def commands():
                                   {"operation": "remove", "name": "ESKI"}, {}), "setup": setup()})
     out += tile_cases(T, layers, entities, setup, done, refused)
     out += tile_pattern_cases(T, setup, done, refused)
+    # Categories (docs/adr/9389): a pattern added in a category of two parts; an empty part and spaces refused.
+    sorted_ = {"name": "SAZLIK", "unit": "mm", "category": "Arazi/Sulak alan",
+               "lines": [{"angle": 0.0, "origin": [0.0, 0.0], "offset": [0.0, 3.0], "dashes": [2.0, -1.0]}]}
+    out.append(wrote("Ekle: kategorili desen", {"operation": "add", "pattern": sorted_},
+                     done(changed=True, added=["SAZLIK"]), PROJECT_PATTERNS + [sorted_]))
+    for title, category in (("ekle: kategorinin boş parçası", "Arazi//Sulak alan"),
+                            ("ekle: kategorinin parçasında boşluk", "Arazi / Sulak alan")):
+        bad = {**sorted_, "category": category}
+        out.append(refused(title, {"operation": "add", "pattern": bad}, "invalid_hatch_pattern",
+                           "Tarama deseni geçersiz: " + patterns_problem([bad]) + ".", "pattern"))
     return {"format": "kentos.command-cases", "version": 1, "command": "cad.hatchpatterns.edit", "commandVersion": 1,
             "title": "Tarama desenleri",
             "note": "Written by scripts/fixtures/hatch_pattern_file_cases.py from the PAT format's documentation, the contract's rules and docs/adr/0331 and 9387; do not edit by hand.",

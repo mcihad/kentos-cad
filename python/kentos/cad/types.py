@@ -49606,11 +49606,14 @@ class HatchPatternDef(_Model):
     """A project's own hatch pattern (docs/adr/0331 §1): a PAT file's or a user's, its families as written.
     Attributes:
         name: One of its kind among the project's, letters' case aside; no comma.
+        category: Its category, a path by `/` (`Arazi/Bitki örtüsü`, docs/adr/9389): Desen's menu and the patterns window group by
+            it. Absent: none.
         lines: Its line families; none for a tile pattern.
         source: The file it came from (`kentos.pat`).
         tile: A tile pattern's drawing laid out in rows (docs/adr/9388) instead of line families.
     """
     name: str
+    category: str | None | Unset = UNSET
     description: str | Unset = UNSET
     lines: list[PatternLine] | Unset = UNSET
     source: str | None | Unset = UNSET
@@ -49620,6 +49623,8 @@ class HatchPatternDef(_Model):
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["name"] = self.name
+        if self.category is not UNSET:
+            out["category"] = self.category
         if self.description is not UNSET:
             out["description"] = self.description
         if self.lines is not UNSET:
@@ -49635,6 +49640,7 @@ class HatchPatternDef(_Model):
     def from_json(cls, data: Mapping[str, Any]) -> HatchPatternDef:
         return cls(
             name=data["name"],
+            category=data.get("category", UNSET),
             description=data.get("description", UNSET),
             lines=[PatternLine.from_json(e0) for e0 in data["lines"]] if "lines" in data else UNSET,
             source=data.get("source", UNSET),

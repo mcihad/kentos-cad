@@ -58,7 +58,16 @@ impl std::fmt::Display for Unit {
     }
 }
 
-fn unit_words(u: HatchPatternUnit) -> &'static str {
+/// A pattern's size in words: its families, or its tile's kind (docs/adr/9388).
+pub(crate) fn pattern_size_words(d: &HatchPatternDef) -> String {
+    match d.tile.as_ref().map(|t| t.kind) {
+        Some(kentos_commands::PatternTileKind::Svg) => "SVG karo".to_owned(),
+        Some(kentos_commands::PatternTileKind::Raster) => "görüntü karo".to_owned(),
+        None => format!("{} aile", d.lines.len()),
+    }
+}
+
+pub(crate) fn unit_words(u: HatchPatternUnit) -> &'static str {
     match u {
         HatchPatternUnit::Mm => "mm (kâğıtta)",
         HatchPatternUnit::Inch => "inç (kâğıtta)",
@@ -78,6 +87,28 @@ pub struct Window {
     pub library_chosen: Option<String>,
     /// The pattern designer while it is open (docs/adr/9373).
     pub editor: Option<crate::hatch_pattern_editor::Editor>,
+    /// The list under the project's: KentOS's library or the personal one (docs/adr/9389).
+    pub lower: Lower,
+    /// The personal library's patterns as read when the window opened, or why its file does not read.
+    pub personal: Result<Vec<HatchPatternDef>, String>,
+    /// The personal pattern chosen in its list, by name.
+    pub personal_chosen: Option<String>,
+}
+
+/// The list under the project's patterns (docs/adr/9389).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Lower {
+    Library,
+    Personal,
+}
+
+impl std::fmt::Display for Lower {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Lower::Library => "KentOS kitaplığı",
+            Lower::Personal => "Kişisel kitaplık",
+        })
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -101,6 +132,10 @@ pub enum Event {
     CopyEdit,
     /// Seçimden desen oluştur (docs/adr/9387): the pattern the selected line work makes, opened in the designer.
     FromSelection,
+    /// KentOS kitaplığı or Kişisel kitaplık under the project's list (docs/adr/9389).
+    Lower(Lower),
+    /// The personal library's choices and buttons (docs/adr/9389).
+    Personal(crate::hatch_patterns_personal::Personal),
     Editor(crate::hatch_pattern_editor::Edit),
     SaveEditor,
     CancelEditor,
@@ -141,12 +176,12 @@ impl DialogWindow for HatchPatternsWindow {
 
 /// A pattern's sample: its families cut to the box by the core (`pattern_pieces`), the widest apart about seven pixels in
 /// a list's row, a tile's width in the designer's preview.
-struct Sample {
+pub(crate) struct Sample {
     pattern: kentos_geometry_core::entity::HatchPattern,
 }
 
 impl Sample {
-    fn of(def: &HatchPatternDef) -> Self {
+    pub(crate) fn of(def: &HatchPatternDef) -> Self {
         Self::spaced(def, 7.0)
     }
 
@@ -226,11 +261,16 @@ impl App {
             said: None,
             library_chosen: None,
             editor: None,
+            lower: Lower::Library,
+            personal: crate::hatch_patterns_personal::read_personal(
+                self.cad.personal_patterns.as_deref(),
+            ),
+            personal_chosen: None,
         });
         self.show(&WINDOW);
     }
 
-    fn hatch_patterns(&self) -> Vec<HatchPatternDef> {
+    pub(crate) fn hatch_patterns(&self) -> Vec<HatchPatternDef> {
         self.document
             .as_ref()
             .map(|d| d.model.settings().hatch_patterns.clone())
@@ -470,7 +510,10 @@ impl App {
     }
 
     /// Runs the command, says what it refused; what it did.
-    fn edit_hatch_patterns(&mut self, input: HatchPatternsEdit) -> Option<HatchPatternsEdited> {
+    pub(crate) fn edit_hatch_patterns(
+        &mut self,
+        input: HatchPatternsEdit,
+    ) -> Option<HatchPatternsEdited> {
         let doc = self.document.as_mut()?;
         match hatch_patterns_edit::execute(&mut ExecutionContext::new(&mut doc.model), input) {
             CommandResult::Completed { output, .. } => Some(output),
@@ -487,7 +530,7 @@ impl App {
         }
     }
 
-    fn request(operation: HatchPatternsOperation) -> HatchPatternsEdit {
+    pub(crate) fn request(operation: HatchPatternsOperation) -> HatchPatternsEdit {
         HatchPatternsEdit {
             operation,
             pat: None,
@@ -514,6 +557,12 @@ impl App {
                 }
             }
             Event::FromSelection => self.hatch_pattern_from_selection(),
+            Event::Lower(lower) => {
+                if let Some(w) = self.cad.hatch_patterns_window.as_mut() {
+                    w.lower = lower;
+                }
+            }
+            Event::Personal(e) => self.hatch_personal_event(e),
             Event::EditPattern => {
                 let chosen = self
                     .cad
@@ -752,8 +801,9 @@ impl App {
             );
         }
         for d in &defs {
-            let families = format!("{} aile", d.lines.len());
+            let families = pattern_size_words(d);
             let meta = [
+                d.category.as_deref().unwrap_or(""),
                 unit_words(d.unit),
                 d.source.as_deref().unwrap_or(""),
                 families.as_str(),
@@ -787,7 +837,7 @@ impl App {
                     .style(style::button::row(chosen)),
             );
         }
-        let table = container(iced::widget::scrollable(list).height(typography::scaled(190.0)))
+        let table = container(iced::widget::scrollable(list).height(typography::scaled(150.0)))
             .style(style::container::field_box)
             .width(Fill);
         let unit = Segmented::new(
@@ -857,7 +907,7 @@ impl App {
             );
         }
         let library_table =
-            container(iced::widget::scrollable(lib).height(typography::scaled(200.0)))
+            container(iced::widget::scrollable(lib).height(typography::scaled(150.0)))
                 .style(style::container::field_box)
                 .width(Fill);
         let mut body = Column::new()
@@ -874,21 +924,31 @@ impl App {
             ))
             .push(actions)
             .push(from_selection)
-            .push(words::field(
-                "Kitaplığın desenleri",
-                library_table,
-                Some(format!(
-                    "{} desen. Projeye kopyalanan desen projenin olur ve Desen menüsünde kitaplığınkinin yerine geçer; Çizgili, Çapraz, Dolu ve degradeler desen değil, menünün kendi seçenekleridir.",
-                    library.len()
-                )),
-            ))
-            .push(
-                row![
-                    words::secondary(COPY, w.library_chosen.is_some().then(|| msg(Event::CopyLibrary))),
-                    words::secondary(COPY_EDIT, w.library_chosen.is_some().then(|| msg(Event::CopyEdit))),
-                ]
-                .spacing(8),
-            );
+            // KentOS's library or the personal one (docs/adr/9389).
+            .push(Element::from(Segmented::new(
+                [Lower::Library, Lower::Personal],
+                w.lower,
+                |l: Lower| msg(Event::Lower(l)),
+            )));
+        body = match w.lower {
+            Lower::Library => body
+                .push(words::field(
+                    "Kitaplığın desenleri",
+                    library_table,
+                    Some(format!(
+                        "{} desen. Projeye kopyalanan desen projenin olur ve Desen menüsünde kitaplığınkinin yerine geçer; Çizgili, Çapraz, Dolu ve degradeler desen değil, menünün kendi seçenekleridir.",
+                        library.len()
+                    )),
+                ))
+                .push(
+                    row![
+                        words::secondary(COPY, w.library_chosen.is_some().then(|| msg(Event::CopyLibrary))),
+                        words::secondary(COPY_EDIT, w.library_chosen.is_some().then(|| msg(Event::CopyEdit))),
+                    ]
+                    .spacing(8),
+                ),
+            Lower::Personal => body.push(self.personal_section(w)),
+        };
         if let Some((kind, said)) = &w.said {
             body = body.push(words::summary(vec![words::text_line(*kind, said.clone())]));
         }
@@ -942,10 +1002,11 @@ fn library_def(name: &str) -> Option<HatchPatternDef> {
         lines,
         source: Some("KentOS kitaplığı".to_owned()),
         tile: None,
+        category: None,
     })
 }
 
-fn column_of<'a>(description: String, meta: String) -> Element<'a, Message> {
+pub(crate) fn column_of<'a>(description: String, meta: String) -> Element<'a, Message> {
     let mut c = Column::new().spacing(1).width(Fill);
     if !description.is_empty() {
         c = c.push(

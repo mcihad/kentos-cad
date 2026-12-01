@@ -6878,6 +6878,22 @@ def build():
         change(broken_tiled["entities"][0]["pattern"])
         data = document_unchecked(broken_tiled)
         out[f"broken/hatch-tiles-{name}.kcad"] = container(data, extensions=("kentos.hatch-tiles",))
+    # The extension `kentos.hatch-pattern-categories` (ADR 9389): two project patterns, one in a category of two parts;
+    # without the name `category` is an unknown field; an empty part is refused.
+    sorted_ = copy.deepcopy(minimal)
+    sorted_["name"] = "Kategorili desenler"
+    sorted_["settings"]["hatchPatterns"] = [
+        {"name": "SAZLIK", "unit": "mm", "category": "Arazi/Sulak alan",
+         "lines": [{"angle": 0.0, "origin": [0.0, 0.0], "offset": [0.0, 3.0], "dashes": [2.0, -1.0]}]},
+        {"name": "DUZ", "unit": "mm", "lines": [{"angle": 45.0, "origin": [0.0, 0.0], "offset": [0.0, 2.0]}]}]
+    out["hatch-pattern-categories.json"] = json_text(sorted_).encode("utf-8")
+    sorted_data = document(sorted_)
+    out["hatch-pattern-categories.kcad"] = container(sorted_data, extensions=("kentos.hatch-pattern-categories",))
+    out["broken/hatch-pattern-categories-without-extension.kcad"] = container(sorted_data)
+    broken_sorted = copy.deepcopy(sorted_)
+    broken_sorted["settings"]["hatchPatterns"][0]["category"] = "Arazi//Sulak alan"
+    out["broken/hatch-pattern-categories-empty-part.kcad"] = container(document_unchecked(broken_sorted),
+                                                                       extensions=("kentos.hatch-pattern-categories",))
     # The extension `kentos.annotative-inserts` (ADR 9385): a block insert sized on paper at 1:1000, drawn at 1:500 too
     # with a point of its own there; without the name `annotative` is an unknown field.
     scaled = copy.deepcopy(minimal)
@@ -8604,6 +8620,8 @@ def extensions_of(content):
             + (("kentos.hatch-backgrounds",) if any("background" in e for e in objects) else ())
             + (("kentos.hatch-tiles",) if any(e["kind"] == "hatch" and "tile" in e["pattern"] for e in objects)
                or any("tile" in d for d in content["settings"].get("hatchPatterns", [])) else ())
+            + (("kentos.hatch-pattern-categories",)
+               if any("category" in d for d in content["settings"].get("hatchPatterns", [])) else ())
             + (("kentos.annotative-inserts",) if any(e["kind"] == "insert" and "annotative" in e for e in objects)
                else ()))
 

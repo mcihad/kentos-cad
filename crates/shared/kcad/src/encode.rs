@@ -71,7 +71,8 @@ use names::{
 /// a pen (docs/adr/9369), `kentos.symbol-places` when a point has its own symbol size (docs/adr/9377),
 /// `kentos.symbol-of` when a point's symbol reads another object (docs/adr/9378), `kentos.hatch-backgrounds` when a
 /// hatch has a background (docs/adr/9382), `kentos.hatch-tiles` when a hatch or a project pattern is a tile pattern
-/// (docs/adr/9388), `kentos.annotative-inserts` when an insert has scales (docs/adr/9385); none otherwise, so every
+/// (docs/adr/9388), `kentos.hatch-pattern-categories` when a project pattern has a category (docs/adr/9389),
+/// `kentos.annotative-inserts` when an insert has scales (docs/adr/9385); none otherwise, so every
 /// other drawing's bytes are as before.
 pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'static str> {
     let mut out = Vec::new();
@@ -104,6 +105,15 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
         || doc.settings.hatch_patterns.iter().any(|d| d.tile.is_some())
     {
         out.push(crate::header::HATCH_TILES);
+    }
+    // A project pattern's category (docs/adr/9389).
+    if doc
+        .settings
+        .hatch_patterns
+        .iter()
+        .any(|d| d.category.is_some())
+    {
+        out.push(crate::header::PATTERN_CATEGORIES);
     }
     // An insert with scales (docs/adr/9385).
     let scaled = |e: &Entity| matches!(e, Entity::Insert(i) if i.annotative.is_some());

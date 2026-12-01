@@ -369,6 +369,7 @@ impl App {
                 lens_spots: Default::default(),
                 terrain_work: Default::default(),
                 template_work: Default::default(),
+                personal_patterns: None,
             },
         };
         // The modules' start: KentOS Mimari's wall tools on a hatched style (docs/adr/8007).

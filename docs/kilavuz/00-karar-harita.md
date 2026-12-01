@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Desenin kategorisi (Desen menüsünde Proje › kategori) ve kişisel desen kitaplığı (`<kullanıcı>/desenler/
+  kisisel.kdesen`; Tarama desenleri › Kişisel kitaplık: kaydet, projeye kopyala, sil); `.kcad`'in adlı uzantısı
+  `kentos.hatch-pattern-categories` (1 Aralık 2026, G30-35;
+  [ADR 9389](../adr/9389-hatch-pattern-categories-and-personal-library.md)).**
+
 - **SVG ve görüntü karolu desen: kitaplığın SVG çizimi sıra sıra (aralık, kaydırma) ya da görüntüsü kenar kenara;
   stil motorunun desen ve görüntü dolgusuyla çizilir; DXF'e SVG karolar blok yerleştirmesi, görüntü karo sınır olarak
   gider; `.kcad`'in adlı uzantısı `kentos.hatch-tiles` (1 Aralık 2026, G30-35;

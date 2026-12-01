@@ -8,7 +8,8 @@
 //!   `fonts` (font files and their licences), `eklentiler` (the extensions KentOS brings, the sample Python
 //!   processing tool among them), `betikler` (sample Python scripts).
 //! - **The user's folder** ([`user_root`]): what the user installs, writes and keeps (`kentos-cad` in the system's
-//!   application data folder): `eklentiler`, `fonts`, `betikler`, `python`.
+//!   application data folder): `eklentiler`, `fonts`, `betikler`, `python`, `desenler` (the personal hatch patterns,
+//!   docs/adr/9389).
 //!
 //! `KENTOS_RESOURCES_DIR` and `KENTOS_USER_DIR` point elsewhere (tests, real-window sessions).
 
@@ -20,6 +21,10 @@ pub const FONTS: &str = "fonts";
 pub const EXTENSIONS: &str = "eklentiler";
 /// The resources' folder for sample Python scripts; the user's for their own.
 pub const SCRIPTS: &str = "betikler";
+/// The user's folder for their personal hatch patterns (docs/adr/9389).
+pub const PATTERNS: &str = "desenler";
+/// The personal hatch patterns' file in it: a `kentos.hatch-patterns` file.
+pub const PERSONAL_PATTERNS: &str = "kisisel.kdesen";
 /// The file that marks a checkout's resources folder (`paket/README.md`).
 const CHECKOUT_MARK: &str = "README.md";
 
@@ -160,6 +165,11 @@ pub fn font_files(dir: &Path) -> Vec<PathBuf> {
 /// The user's own Python scripts.
 pub fn user_scripts() -> Option<PathBuf> {
     user_root().map(|u| u.join(SCRIPTS))
+}
+
+/// The user's personal hatch patterns (docs/adr/9389): `desenler/kisisel.kdesen`, which may not be there yet.
+pub fn user_patterns() -> Option<PathBuf> {
+    user_root().map(|u| u.join(PATTERNS).join(PERSONAL_PATTERNS))
 }
 
 #[cfg(test)]

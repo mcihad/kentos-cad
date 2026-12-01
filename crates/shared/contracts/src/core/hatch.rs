@@ -238,6 +238,32 @@ pub struct HatchPatternDef {
     /// A tile pattern's drawing laid out in rows (docs/adr/9388) instead of line families.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tile: Option<PatternTile>,
+    /// Its category, a path by `/` (`Arazi/Bitki örtüsü`, docs/adr/9389): Desen's menu and the patterns window group by
+    /// it. Absent: none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub category: Option<String>,
+}
+
+/// The longest a pattern's category may be, all its parts together.
+pub const MAX_PATTERN_CATEGORY: usize = 100;
+
+/// What is wrong with a pattern's category (docs/adr/9389), said so a reader can fix it; none: it holds. Parts by `/`,
+/// each trimmed and not empty, at most [`MAX_PATTERN_CATEGORY`] letters in all.
+pub fn pattern_category_problem(category: &str) -> Option<String> {
+    if category.chars().count() > MAX_PATTERN_CATEGORY {
+        return Some(format!(
+            "kategorisi en çok {MAX_PATTERN_CATEGORY} harf olur"
+        ));
+    }
+    if category
+        .split('/')
+        .any(|part| part.is_empty() || part.trim() != part)
+    {
+        return Some(
+            "kategorisinin her parçası (/ ile ayrılır) boş olmamalı, başında ve sonunda boşluk olmamalı".to_owned(),
+        );
+    }
+    None
 }
 
 /// Whether two pattern names are the same one (letters' case aside).
@@ -268,6 +294,9 @@ pub fn hatch_patterns_problem(defs: &[HatchPatternDef]) -> Option<String> {
             .any(|o| same_hatch_pattern_name(&o.name, name))
         {
             return Some(format!("“{name}” tarama deseni iki kez var"));
+        }
+        if let Some(why) = d.category.as_deref().and_then(pattern_category_problem) {
+            return Some(format!("“{name}” tarama deseninin {why}"));
         }
         // A tile pattern (docs/adr/9388): its tile, no families.
         if let Some(tile) = &d.tile {

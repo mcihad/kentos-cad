@@ -317,6 +317,8 @@ pub(crate) struct Features {
     pub(crate) annotative_inserts: bool,
     /// The extension `kentos.hatch-tiles` (docs/adr/9388): a tile pattern's drawing; set from the header.
     pub(crate) hatch_tiles: bool,
+    /// The extension `kentos.hatch-pattern-categories` (docs/adr/9389): a project pattern's category; from the header.
+    pub(crate) pattern_categories: bool,
     /// Schema 209: a road drawing's record with its version and revision (docs/adr/2840).
     pub(crate) drawing_provenance: bool,
     /// Schema 210: a map work approval's objects' digests (docs/adr/2880).
@@ -697,6 +699,7 @@ impl Features {
             hatch_backgrounds: false,
             annotative_inserts: false,
             hatch_tiles: false,
+            pattern_categories: false,
             drawing_provenance: schema >= crate::SCHEMA_WITH_DRAWING_PROVENANCE,
             approved_objects: schema >= crate::SCHEMA_WITH_APPROVED_OBJECTS,
             approved_parts: schema >= crate::SCHEMA_WITH_APPROVED_PARTS,

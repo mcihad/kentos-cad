@@ -74,6 +74,8 @@ pub struct Hatch {
     memory: Memory,
     /// The project's own patterns' names, as of the last call (docs/adr/0331 §1).
     user: Vec<String>,
+    /// The project's patterns' categories, as `user` (docs/adr/9389).
+    categories: Vec<Option<String>>,
     /// The UCS's turn, degrees (docs/adr/0261 §4).
     turn: f64,
 }
@@ -93,6 +95,7 @@ impl Hatch {
     fn see(&mut self, cx: &Context<'_>) {
         self.memory = *cx.memory;
         self.user = options::user_names(cx);
+        self.categories = options::user_categories(cx);
         self.turn = cx.ucs_degrees();
         self.plot_scale = cx.doc.settings().plot_scale;
         self.boundary_name = self.boundary.as_deref().map(|id| {
@@ -408,7 +411,7 @@ impl Tool for Hatch {
     }
 
     fn option_choices(&self, key: &str) -> Vec<OptionChoice> {
-        options::choices_of(key, &self.memory, &self.user)
+        options::choices_of(key, &self.memory, &self.user, &self.categories)
     }
 
     fn choose_option(&mut self, key: &str, typed: &str, cx: &mut Context<'_>) -> bool {

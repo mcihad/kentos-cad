@@ -21398,6 +21398,994 @@
           }
         }
       ]
+    },
+    {
+      "name": "Ekle: kategorili desen",
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "Katman ağacı",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000,
+          "workspace": "cad",
+          "drawingFont": "barlow",
+          "hatchPatterns": [
+            {
+              "name": "TUGLA",
+              "description": "Tuğla örgü",
+              "unit": "mm",
+              "lines": [
+                {
+                  "angle": 0.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.0,
+                    6.35
+                  ]
+                },
+                {
+                  "angle": 90.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    6.35,
+                    6.35
+                  ],
+                  "dashes": [
+                    6.35,
+                    -6.35
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "PARKE",
+              "unit": "drawing",
+              "source": "ofis.pat",
+              "lines": [
+                {
+                  "angle": 0.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.2,
+                    0.1
+                  ],
+                  "dashes": [
+                    0.3,
+                    -0.1
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "ESKI",
+              "unit": "inch",
+              "lines": [
+                {
+                  "angle": 45.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.125
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "origin": {
+          "x": 500000,
+          "y": 4400000
+        },
+        "layers": [
+          {
+            "id": "tarama",
+            "name": "Tarama",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "tarama",
+        "entities": [
+          {
+            "kind": "hatch",
+            "id": 1,
+            "layerId": "tarama",
+            "attrs": {},
+            "ring": [
+              {
+                "x": 500000,
+                "y": 4400000
+              },
+              {
+                "x": 500010,
+                "y": 4400000
+              },
+              {
+                "x": 500010,
+                "y": 4400008
+              },
+              {
+                "x": 500000,
+                "y": 4400008
+              }
+            ],
+            "pattern": {
+              "type": "pattern",
+              "angle": 0.0,
+              "spacing": 1.0,
+              "name": "TUGLA",
+              "scale": 0.1,
+              "lines": [
+                {
+                  "angle": 0.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.0,
+                    6.35
+                  ]
+                },
+                {
+                  "angle": 90.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    6.35,
+                    6.35
+                  ],
+                  "dashes": [
+                    6.35,
+                    -6.35
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        },
+        "blocks": [
+          {
+            "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d2101",
+            "name": "Ağaç",
+            "base": {
+              "x": 0,
+              "y": 0
+            },
+            "entities": [
+              {
+                "kind": "circle",
+                "id": 1,
+                "layerId": "0",
+                "attrs": {},
+                "c": {
+                  "x": 0,
+                  "y": 0
+                },
+                "r": 1.5
+              }
+            ]
+          },
+          {
+            "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d2102",
+            "name": "Lamba",
+            "base": {
+              "x": 0,
+              "y": 0
+            },
+            "entities": [
+              {
+                "kind": "circle",
+                "id": 1,
+                "layerId": "0",
+                "attrs": {},
+                "c": {
+                  "x": 0,
+                  "y": 0
+                },
+                "r": 0.25
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "operation": "add",
+            "pattern": {
+              "name": "SAZLIK",
+              "unit": "mm",
+              "category": "Arazi/Sulak alan",
+              "lines": [
+                {
+                  "angle": 0.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.0,
+                    3.0
+                  ],
+                  "dashes": [
+                    2.0,
+                    -1.0
+                  ]
+                }
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": true,
+              "added": [
+                "SAZLIK"
+              ],
+              "replaced": [],
+              "skipped": [],
+              "removed": [],
+              "problems": [],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "revision": "same"
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "operation": "add",
+            "pattern": {
+              "name": "SAZLIK",
+              "unit": "mm",
+              "category": "Arazi/Sulak alan",
+              "lines": [
+                {
+                  "angle": 0.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.0,
+                    3.0
+                  ],
+                  "dashes": [
+                    2.0,
+                    -1.0
+                  ]
+                }
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": true,
+              "added": [
+                "SAZLIK"
+              ],
+              "replaced": [],
+              "skipped": [],
+              "removed": [],
+              "problems": [],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "settings": {
+              "hatchPatterns": [
+                {
+                  "name": "TUGLA",
+                  "description": "Tuğla örgü",
+                  "unit": "mm",
+                  "lines": [
+                    {
+                      "angle": 0.0,
+                      "origin": [
+                        0.0,
+                        0.0
+                      ],
+                      "offset": [
+                        0.0,
+                        6.35
+                      ]
+                    },
+                    {
+                      "angle": 90.0,
+                      "origin": [
+                        0.0,
+                        0.0
+                      ],
+                      "offset": [
+                        6.35,
+                        6.35
+                      ],
+                      "dashes": [
+                        6.35,
+                        -6.35
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "PARKE",
+                  "unit": "drawing",
+                  "source": "ofis.pat",
+                  "lines": [
+                    {
+                      "angle": 0.0,
+                      "origin": [
+                        0.0,
+                        0.0
+                      ],
+                      "offset": [
+                        0.2,
+                        0.1
+                      ],
+                      "dashes": [
+                        0.3,
+                        -0.1
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "ESKI",
+                  "unit": "inch",
+                  "lines": [
+                    {
+                      "angle": 45.0,
+                      "origin": [
+                        0.0,
+                        0.0
+                      ],
+                      "offset": [
+                        0.0,
+                        0.125
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "SAZLIK",
+                  "unit": "mm",
+                  "category": "Arazi/Sulak alan",
+                  "lines": [
+                    {
+                      "angle": 0.0,
+                      "origin": [
+                        0.0,
+                        0.0
+                      ],
+                      "offset": [
+                        0.0,
+                        3.0
+                      ],
+                      "dashes": [
+                        2.0,
+                        -1.0
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "dirty": true,
+            "canUndo": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "ekle: kategorinin boş parçası",
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "Katman ağacı",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000,
+          "workspace": "cad",
+          "drawingFont": "barlow",
+          "hatchPatterns": [
+            {
+              "name": "TUGLA",
+              "description": "Tuğla örgü",
+              "unit": "mm",
+              "lines": [
+                {
+                  "angle": 0.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.0,
+                    6.35
+                  ]
+                },
+                {
+                  "angle": 90.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    6.35,
+                    6.35
+                  ],
+                  "dashes": [
+                    6.35,
+                    -6.35
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "PARKE",
+              "unit": "drawing",
+              "source": "ofis.pat",
+              "lines": [
+                {
+                  "angle": 0.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.2,
+                    0.1
+                  ],
+                  "dashes": [
+                    0.3,
+                    -0.1
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "ESKI",
+              "unit": "inch",
+              "lines": [
+                {
+                  "angle": 45.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.125
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "origin": {
+          "x": 500000,
+          "y": 4400000
+        },
+        "layers": [
+          {
+            "id": "tarama",
+            "name": "Tarama",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "tarama",
+        "entities": [
+          {
+            "kind": "hatch",
+            "id": 1,
+            "layerId": "tarama",
+            "attrs": {},
+            "ring": [
+              {
+                "x": 500000,
+                "y": 4400000
+              },
+              {
+                "x": 500010,
+                "y": 4400000
+              },
+              {
+                "x": 500010,
+                "y": 4400008
+              },
+              {
+                "x": 500000,
+                "y": 4400008
+              }
+            ],
+            "pattern": {
+              "type": "pattern",
+              "angle": 0.0,
+              "spacing": 1.0,
+              "name": "TUGLA",
+              "scale": 0.1,
+              "lines": [
+                {
+                  "angle": 0.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.0,
+                    6.35
+                  ]
+                },
+                {
+                  "angle": 90.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    6.35,
+                    6.35
+                  ],
+                  "dashes": [
+                    6.35,
+                    -6.35
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        },
+        "blocks": [
+          {
+            "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d2101",
+            "name": "Ağaç",
+            "base": {
+              "x": 0,
+              "y": 0
+            },
+            "entities": [
+              {
+                "kind": "circle",
+                "id": 1,
+                "layerId": "0",
+                "attrs": {},
+                "c": {
+                  "x": 0,
+                  "y": 0
+                },
+                "r": 1.5
+              }
+            ]
+          },
+          {
+            "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d2102",
+            "name": "Lamba",
+            "base": {
+              "x": 0,
+              "y": 0
+            },
+            "entities": [
+              {
+                "kind": "circle",
+                "id": 1,
+                "layerId": "0",
+                "attrs": {},
+                "c": {
+                  "x": 0,
+                  "y": 0
+                },
+                "r": 0.25
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "operation": "add",
+            "pattern": {
+              "name": "SAZLIK",
+              "unit": "mm",
+              "category": "Arazi//Sulak alan",
+              "lines": [
+                {
+                  "angle": 0.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.0,
+                    3.0
+                  ],
+                  "dashes": [
+                    2.0,
+                    -1.0
+                  ]
+                }
+              ]
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_hatch_pattern",
+              "message": "Tarama deseni geçersiz: “SAZLIK” tarama deseninin kategorisinin her parçası (/ ile ayrılır) boş olmamalı, başında ve sonunda boşluk olmamalı.",
+              "path": "pattern"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same",
+            "layers": [
+              {
+                "id": "tarama",
+                "name": "Tarama",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ekle: kategorinin parçasında boşluk",
+      "setup": {
+        "format": "kentos.document",
+        "version": 1,
+        "name": "Katman ağacı",
+        "settings": {
+          "srid": 5256,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000,
+          "workspace": "cad",
+          "drawingFont": "barlow",
+          "hatchPatterns": [
+            {
+              "name": "TUGLA",
+              "description": "Tuğla örgü",
+              "unit": "mm",
+              "lines": [
+                {
+                  "angle": 0.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.0,
+                    6.35
+                  ]
+                },
+                {
+                  "angle": 90.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    6.35,
+                    6.35
+                  ],
+                  "dashes": [
+                    6.35,
+                    -6.35
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "PARKE",
+              "unit": "drawing",
+              "source": "ofis.pat",
+              "lines": [
+                {
+                  "angle": 0.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.2,
+                    0.1
+                  ],
+                  "dashes": [
+                    0.3,
+                    -0.1
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "ESKI",
+              "unit": "inch",
+              "lines": [
+                {
+                  "angle": 45.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.0,
+                    0.125
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "origin": {
+          "x": 500000,
+          "y": 4400000
+        },
+        "layers": [
+          {
+            "id": "tarama",
+            "name": "Tarama",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "tarama",
+        "entities": [
+          {
+            "kind": "hatch",
+            "id": 1,
+            "layerId": "tarama",
+            "attrs": {},
+            "ring": [
+              {
+                "x": 500000,
+                "y": 4400000
+              },
+              {
+                "x": 500010,
+                "y": 4400000
+              },
+              {
+                "x": 500010,
+                "y": 4400008
+              },
+              {
+                "x": 500000,
+                "y": 4400008
+              }
+            ],
+            "pattern": {
+              "type": "pattern",
+              "angle": 0.0,
+              "spacing": 1.0,
+              "name": "TUGLA",
+              "scale": 0.1,
+              "lines": [
+                {
+                  "angle": 0.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.0,
+                    6.35
+                  ]
+                },
+                {
+                  "angle": 90.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    6.35,
+                    6.35
+                  ],
+                  "dashes": [
+                    6.35,
+                    -6.35
+                  ]
+                }
+              ]
+            }
+          }
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        },
+        "blocks": [
+          {
+            "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d2101",
+            "name": "Ağaç",
+            "base": {
+              "x": 0,
+              "y": 0
+            },
+            "entities": [
+              {
+                "kind": "circle",
+                "id": 1,
+                "layerId": "0",
+                "attrs": {},
+                "c": {
+                  "x": 0,
+                  "y": 0
+                },
+                "r": 1.5
+              }
+            ]
+          },
+          {
+            "id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d2102",
+            "name": "Lamba",
+            "base": {
+              "x": 0,
+              "y": 0
+            },
+            "entities": [
+              {
+                "kind": "circle",
+                "id": 1,
+                "layerId": "0",
+                "attrs": {},
+                "c": {
+                  "x": 0,
+                  "y": 0
+                },
+                "r": 0.25
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "operation": "add",
+            "pattern": {
+              "name": "SAZLIK",
+              "unit": "mm",
+              "category": "Arazi / Sulak alan",
+              "lines": [
+                {
+                  "angle": 0.0,
+                  "origin": [
+                    0.0,
+                    0.0
+                  ],
+                  "offset": [
+                    0.0,
+                    3.0
+                  ],
+                  "dashes": [
+                    2.0,
+                    -1.0
+                  ]
+                }
+              ]
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_hatch_pattern",
+              "message": "Tarama deseni geçersiz: “SAZLIK” tarama deseninin kategorisinin her parçası (/ ile ayrılır) boş olmamalı, başında ve sonunda boşluk olmamalı.",
+              "path": "pattern"
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same",
+            "layers": [
+              {
+                "id": "tarama",
+                "name": "Tarama",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          }
+        }
+      ]
     }
   ]
 }

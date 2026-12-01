@@ -51,10 +51,13 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
     kitaplıktaki kimliği, size desenin biriminde eni; çizim türüne uymazsa
     tile_asset_kind, projenin ve KentOS'un kitaplığında yoksa tile_asset_not_found
     uyarısıyla kimliğiyle yazılır; PAT'a yazılmaz, DXF'e SVG karolar blok yerleştirmesi
-    olarak gider. Projenin desenleri kitaplığınkilerden önce aranır:
-    cad.entities.hatch'in pattern.name'i ve Tarama'nın Desen menüsü. Tablo proje
-    ayarıdır: değiştirmek çizimi kirli yapar, geri alma adımı değildir. expectedRevision
-    verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
+    olarak gider. Desenin category'si / ile ayrılan bir yoldur (Arazi/Sulak alan;
+    parçalar boş olmaz, başında ve sonunda boşluk olmaz); Tarama'nın Desen menüsü
+    projenin desenlerini kategorilerine göre gruplar. Projenin desenleri
+    kitaplığınkilerden önce aranır: cad.entities.hatch'in pattern.name'i ve Tarama'nın
+    Desen menüsü. Tablo proje ayarıdır: değiştirmek çizimi kirli yapar, geri alma adımı
+    değildir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey
+    yazılmaz, sonuç conflict olur.
     """
     __slots__ = ()
     id = "cad.hatchpatterns.edit"
@@ -108,11 +111,13 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
         (PNG ya da JPEG görüntü kenar kenara), asset kitaplıktaki kimliği, size desenin
         biriminde eni; çizim türüne uymazsa tile_asset_kind, projenin ve KentOS'un
         kitaplığında yoksa tile_asset_not_found uyarısıyla kimliğiyle yazılır; PAT'a
-        yazılmaz, DXF'e SVG karolar blok yerleştirmesi olarak gider. Projenin desenleri
-        kitaplığınkilerden önce aranır: cad.entities.hatch'in pattern.name'i ve Tarama'nın
-        Desen menüsü. Tablo proje ayarıdır: değiştirmek çizimi kirli yapar, geri alma adımı
-        değildir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey
-        yazılmaz, sonuç conflict olur.
+        yazılmaz, DXF'e SVG karolar blok yerleştirmesi olarak gider. Desenin category'si /
+        ile ayrılan bir yoldur (Arazi/Sulak alan; parçalar boş olmaz, başında ve sonunda
+        boşluk olmaz); Tarama'nın Desen menüsü projenin desenlerini kategorilerine göre
+        gruplar. Projenin desenleri kitaplığınkilerden önce aranır: cad.entities.hatch'in
+        pattern.name'i ve Tarama'nın Desen menüsü. Tablo proje ayarıdır: değiştirmek çizimi
+        kirli yapar, geri alma adımı değildir. expectedRevision verilmişse ve çizim o
+        sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
 
         Args:
             doc: The drawing it works on.

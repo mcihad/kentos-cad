@@ -400,7 +400,7 @@ Programın çalışırken okuduğu her dosya aşağıdaki yerlerden birindedir v
 | `paket/betikler/` | `<kaynak>/betikler/` | örnek Python betikleri |
 | `catalog/standards/` | `<kaynak>/catalog/standards/` | standart kural paketleri (Python) |
 | SDK tekerleği, uv | `<program>/tools/` (macOS: tekerlek `<kaynak>/python/`, uv `<program>/`) | Python ortamı |
-| — | `<kullanıcı>/eklentiler/`, `fonts/`, `betikler/`, `python/` | kullanıcının kurdukları ve yazdıkları |
+| — | `<kullanıcı>/eklentiler/`, `fonts/`, `betikler/`, `python/`, `desenler/` | kullanıcının kurdukları ve yazdıkları; `desenler/kisisel.kdesen` kişisel tarama desenleri (ADR 9389) |
 
 - **Python işlem aracı** eklenti olarak yazılır: tanımı `tools/<id>.tool.json` (`modules`, `category`), işi
   `@ext.processing`. Örneği `paket/eklentiler/ornek-isleme/`'dir (ADR 9310).

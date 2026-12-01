@@ -121,6 +121,16 @@ pub fn user_names(cx: &Context<'_>) -> Vec<String> {
         .collect()
 }
 
+/// The project's patterns' categories, as [`user_names`] lists them (docs/adr/9389).
+pub fn user_categories(cx: &Context<'_>) -> Vec<Option<String>> {
+    cx.doc
+        .settings()
+        .hatch_patterns
+        .iter()
+        .map(|d| d.category.clone())
+        .collect()
+}
+
 /// The name of the pattern a hatch is written with: the project pattern chosen, else the plan legend's, else the
 /// library's choice (what a success message names, as [`spec`] writes it).
 pub fn chosen_name(m: &Memory, user: &[String]) -> String {
@@ -847,7 +857,12 @@ fn header(title: &str) -> OptionChoice {
 
 /// Desen's menu (docs/adr/0186 §4, 9372): the choices by their groups (Genel with Kullanıcı tanımlı, ANSI, ISO,
 /// TS 5319, Degrade), the project's own under Proje, and Desenleri yönet….
-fn pattern_menu(m: &Memory, user: &[String], own: Option<&str>) -> Vec<OptionChoice> {
+fn pattern_menu(
+    m: &Memory,
+    user: &[String],
+    categories: &[Option<String>],
+    own: Option<&str>,
+) -> Vec<OptionChoice> {
     let s = m.hatch_spaced;
     let mut out = Vec::new();
     // The groups in this order, each choice in its own order (the menu chooses by name, not by place).
@@ -878,18 +893,31 @@ fn pattern_menu(m: &Memory, user: &[String], own: Option<&str>) -> Vec<OptionCho
             out.extend(user_defined(s, own));
         }
     }
-    // The project's own, after the library's (docs/adr/0331 §1).
-    if !user.is_empty() {
-        out.push(header("Proje"));
+    // The project's own, after the library's (docs/adr/0331 §1), by their categories (docs/adr/9389): those of none
+    // under Proje first, then each category under Proje › its parts, in the order first met.
+    let mut groups: Vec<(Option<&str>, Vec<&String>)> = Vec::new();
+    for (k, name) in user.iter().enumerate() {
+        let category = categories.get(k).and_then(|c| c.as_deref());
+        match groups.iter_mut().find(|(c, _)| *c == category) {
+            Some(group) => group.1.push(name),
+            None => groups.push((category, vec![name])),
+        }
     }
-    out.extend(user.iter().map(|name| OptionChoice {
-        label: format!("{name} (proje)"),
-        typed: name.clone(),
-        icon: Some("hatchPatterns"),
-        preview: None,
-        checked: own == Some(name.as_str()),
-        command: None,
-    }));
+    groups.sort_by_key(|(c, _)| c.is_some());
+    for (category, names) in groups {
+        out.push(header(&category.map_or_else(
+            || "Proje".to_owned(),
+            |c| format!("Proje › {}", c.replace('/', " › ")),
+        )));
+        out.extend(names.into_iter().map(|name| OptionChoice {
+            label: format!("{name} (proje)"),
+            typed: name.clone(),
+            icon: Some("hatchPatterns"),
+            preview: None,
+            checked: own == Some(name.as_str()),
+            command: None,
+        }));
+    }
     out.push(OptionChoice {
         label: "Desenleri yönet…".to_owned(),
         typed: String::new(),
@@ -949,10 +977,15 @@ fn user_defined(s: Spaced, own: Option<&str>) -> [OptionChoice; 2] {
 }
 
 /// Desen's and İkinci renk's menus.
-pub fn choices_of(key: &str, m: &Memory, user: &[String]) -> Vec<OptionChoice> {
+pub fn choices_of(
+    key: &str,
+    m: &Memory,
+    user: &[String],
+    categories: &[Option<String>],
+) -> Vec<OptionChoice> {
     let own = user_of(m, user);
     match key {
-        "D" => pattern_menu(m, user, own),
+        "D" => pattern_menu(m, user, categories, own),
         "S" => [
             "Dünya başlangıcı",
             "Sol alt",

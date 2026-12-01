@@ -15958,6 +15958,13 @@
       "HatchPatternDef": {
         "description": "A project's own hatch pattern (docs/adr/0331 §1): a PAT file's or a user's, its families as written.",
         "properties": {
+          "category": {
+            "description": "Its category, a path by `/` (`Arazi/Bitki örtüsü`, docs/adr/9389): Desen's menu and the patterns window group by\nit. Absent: none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "description": {
             "type": "string"
           },

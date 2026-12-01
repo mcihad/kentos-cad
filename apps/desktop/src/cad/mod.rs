@@ -41,6 +41,7 @@ pub(crate) mod grade_reference;
 pub(crate) mod grade_surface;
 pub(crate) mod grade_window;
 pub(crate) mod hatch_pattern_editor;
+pub(crate) mod hatch_patterns_personal;
 pub(crate) mod hatch_patterns_window;
 pub(crate) mod history;
 pub mod hover_card;

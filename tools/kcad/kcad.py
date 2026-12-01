@@ -58,10 +58,12 @@ SYMBOL_OF_EXTENSION = "kentos.symbol-of"
 HATCH_BACKGROUNDS_EXTENSION = "kentos.hatch-backgrounds"
 # `kentos.hatch-tiles` (ADR 9388): a tile pattern's drawing, `tile` on a hatch's pattern and a project pattern.
 HATCH_TILES_EXTENSION = "kentos.hatch-tiles"
+# `kentos.hatch-pattern-categories` (ADR 9389): a project pattern's category, `category`.
+PATTERN_CATEGORIES_EXTENSION = "kentos.hatch-pattern-categories"
 # `kentos.annotative-inserts` (ADR 9385): an insert's scales, `annotative`.
 ANNOTATIVE_INSERTS_EXTENSION = "kentos.annotative-inserts"
 KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION,
-                    ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION)
+                    ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION, PATTERN_CATEGORIES_EXTENSION)
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -3526,6 +3528,7 @@ class _Schema:
         self.symbol_of = SYMBOL_OF_EXTENSION in extensions
         self.hatch_backgrounds = HATCH_BACKGROUNDS_EXTENSION in extensions
         self.hatch_tiles = HATCH_TILES_EXTENSION in extensions
+        self.pattern_categories = PATTERN_CATEGORIES_EXTENSION in extensions
         self.annotative_inserts = ANNOTATIVE_INSERTS_EXTENSION in extensions
         self.uids = []
         self.seen = set()
@@ -8545,7 +8548,9 @@ class _Schema:
         read = self.fields({"name": (self.text, True), "description": (self.text, False), "unit": (self.enum(("mm", "inch", "drawing")), True),
                             "lines": (self.array(family), not self.hatch_tiles), "source": (self.text, False),
                             # The extension `kentos.hatch-tiles` (ADR 9388): a tile pattern, its tile and no families.
-                            **({"tile": (self.pattern_tile, False)} if self.hatch_tiles else {})})
+                            **({"tile": (self.pattern_tile, False)} if self.hatch_tiles else {}),
+                            # The extension `kentos.hatch-pattern-categories` (ADR 9389): its category, a path by /.
+                            **({"category": (self.text, False)} if self.pattern_categories else {})})
         all_ = self.array(read)(v)
         if not all_:
             self.fail("bad_value", "boş liste yazılmaz; tarama deseni yoksa alan hiç yazılmaz")
@@ -8560,6 +8565,9 @@ class _Schema:
             seen.add(name.lower())
             if "description" in d and not d["description"]:
                 self.fail("bad_value", "boş açıklama yazılmaz")
+            c = d.get("category")
+            if c is not None and (len(c) > 100 or any(not p or p != p.strip() for p in c.split("/"))):
+                self.fail("bad_value", f"“{name}” tarama deseninin kategorisi geçersiz")
             if "tile" in d:
                 if "lines" in d:
                     self.fail("bad_value", f"“{name}” karolu tarama deseninin çizgi ailesi olmaz")

@@ -63,6 +63,8 @@ pub struct Editor {
     pub size: String,
     pub spacing: [String; 2],
     pub stagger: bool,
+    /// Its category, a path by `/` (docs/adr/9389); empty: none.
+    pub category: String,
 }
 
 /// An edit of the editor.
@@ -82,6 +84,7 @@ pub enum Edit {
     Size(String),
     Spacing(usize, String),
     Stagger(bool),
+    Category(String),
 }
 
 fn number_text(v: f64) -> String {
@@ -107,6 +110,7 @@ impl Editor {
             size: "4".into(),
             spacing: [String::new(), String::new()],
             stagger: false,
+            category: String::new(),
         }
     }
 
@@ -127,6 +131,7 @@ impl Editor {
             size: tile.map_or_else(|| "4".to_owned(), |t| number_text(t.size)),
             spacing,
             stagger: tile.is_some_and(|t| t.stagger),
+            category: def.category.clone().unwrap_or_default(),
             original,
             name: def.name.clone(),
             description: def.description.clone(),
@@ -197,7 +202,15 @@ impl Editor {
             Edit::Size(t) => self.size = t,
             Edit::Spacing(k, t) => self.spacing[k.min(1)] = t,
             Edit::Stagger(on) => self.stagger = on,
+            Edit::Category(t) => self.category = t,
         }
+    }
+
+    /// The category typed, its parts trimmed; none when empty (docs/adr/9389).
+    fn category_value(&self) -> Option<String> {
+        let parts: Vec<&str> = self.category.split('/').map(str::trim).collect();
+        let joined = parts.join("/");
+        (!joined.trim_matches('/').is_empty()).then_some(joined)
     }
 
     /// The tile the fields give (docs/adr/9388), or what to put right first.
@@ -238,6 +251,7 @@ impl Editor {
                 lines: Vec::new(),
                 source: None,
                 tile: Some(self.tile()?),
+                category: self.category_value(),
             };
             return match hatch_patterns_problem(std::slice::from_ref(&def)) {
                 Some(why) => Err(format!("Desen: {why}.")),
@@ -280,6 +294,7 @@ impl Editor {
             lines,
             source: None,
             tile: None,
+            category: self.category_value(),
         };
         match hatch_patterns_problem(std::slice::from_ref(&def)) {
             Some(why) => Err(format!("Desen: {why}.")),
@@ -371,6 +386,18 @@ pub fn view<'a>(
                 Unit(e.unit),
                 move |u: Unit| on(Edit::Unit(u.0)),
             )),
+        ]
+        .spacing(8)
+        .align_y(iced::Center),
+        // Its category (docs/adr/9389): Desen's menu groups the project's patterns by it.
+        row![
+            label::caption("Kategori").width(typography::scaled(90.0)),
+            field(
+                "Örneğin Arazi/Bitki örtüsü",
+                &e.category,
+                260.0,
+                Box::new(move |t| on(Edit::Category(t)))
+            ),
         ]
         .spacing(8)
         .align_y(iced::Center),

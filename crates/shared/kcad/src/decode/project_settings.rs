@@ -341,6 +341,14 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
                         "boş liste yazılmaz; tarama deseni yoksa alan hiç yazılmaz",
                     ));
                 }
+                // A category only with the extension `kentos.hatch-pattern-categories` (docs/adr/9389).
+                if !has.pattern_categories && defs.iter().any(|d| d.category.is_some()) {
+                    return Err(r.fail_at(
+                        Code::UnknownField,
+                        at,
+                        "tarama deseninin “category” alanı kentos.hatch-pattern-categories uzantısı olmadan yazılmaz",
+                    ));
+                }
                 // A tile pattern only with the extension `kentos.hatch-tiles` (docs/adr/9388).
                 if !has.hatch_tiles && defs.iter().any(|d| d.tile.is_some()) {
                     return Err(r.fail_at(

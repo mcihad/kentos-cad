@@ -238,6 +238,7 @@ pub(crate) fn made(doc: &Document, input: &HatchPatternsEdit) -> Result<Made, St
             .collect(),
         source: None,
         tile: None,
+        category: None,
     };
     if let Some(problem) = hatch_patterns_problem(std::slice::from_ref(&def)) {
         return Err(fail(

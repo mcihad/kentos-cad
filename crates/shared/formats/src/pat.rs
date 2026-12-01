@@ -146,6 +146,7 @@ pub fn read_pat(text: &str, unit: HatchPatternUnit, source: &str) -> PatRead {
             lines: c.lines,
             source: Some(source.to_owned()),
             tile: None,
+            category: None,
         });
     };
     for (i, raw) in text.lines().enumerate() {
