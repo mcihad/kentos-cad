@@ -112,9 +112,10 @@ fn split_entries_keep_their_methods() {
             .map(|e| (e.id, e.label, e.option))
             .collect::<Vec<_>>()
     };
+    // Daire's family (usage review G30-44): the circle's methods first, its other circles after them.
     let circle = "tool.circle";
     assert_eq!(
-        of(circle),
+        of(circle)[..6],
         [
             (circle, "Merkez, yarıçap", None),
             (circle, "2 nokta", Some("2N")),
@@ -124,6 +125,11 @@ fn split_entries_keep_their_methods() {
             // The additions' (docs/adr/0287).
             (circle, "Merkez, çap", Some("MÇ")),
         ]
+    );
+    assert!(
+        of(circle)[6..]
+            .iter()
+            .all(|(id, _, option)| *id != circle && option.is_none())
     );
     let arc = "tool.arc";
     assert_eq!(
@@ -228,22 +234,18 @@ fn the_catalog_file_holds() {
             c.status == kentos_commands::UiStatus::Implemented
         );
     }
-    // Adres (docs/adr/0622 §3): Adres ara in CBS's Harita › Sorgu and CAD's Ekle › Adres, the
-    // address data in CBS's Analiz › Adres.
+    // Adres (docs/adr/0622 §3): Adres ara in CBS's Harita › Sorgu and a CAD map's Ölçme › Sorgu, the address data
+    // in CBS's Analiz › Adres.
     use kentos_commands::Workspace;
     let holds = |mode: Workspace, tab: &str, panel: &str, id: &str| {
         catalog
             .tabs_in(mode)
             .find(|t| t.id == tab)
             .and_then(|t| t.panels.iter().find(|p| p.label == panel))
-            .is_some_and(|p| {
-                p.items
-                    .iter()
-                    .any(|i| matches!(i, Item::Command { id: c, .. } if *c == id))
-            })
+            .is_some_and(|p| p.commands().contains(&id))
     };
     assert!(holds(Workspace::Gis, "map", "Sorgu", "address.search"));
-    assert!(holds(Workspace::Cad, "insert", "Adres", "address.search"));
+    assert!(holds(Workspace::Cad, "survey", "Sorgu", "address.search"));
     assert!(holds(Workspace::Gis, "analysis", "Adres", "address.data"));
     // A project not asked its type shows CBS's ribbon.
     assert!(catalog.tabs().any(|t| t.id == "map"));
@@ -252,7 +254,7 @@ fn the_catalog_file_holds() {
 /// The running commands that have no place of their own: they run by their name, their key or a place the program
 /// builds itself (the account's menu, a tool's own bar). A new command is placed in the ribbon, or is added here on
 /// purpose; one that gets a place leaves the list.
-const BY_NAME: [&str; 20] = [
+const BY_NAME: [&str; 22] = [
     "analysis.slope",
     "arch.colorPlan.off",
     "arch.moduleAddMembers",
@@ -273,6 +275,10 @@ const BY_NAME: [&str; 20] = [
     "tool.scheduleFinishes",
     "view.endObjectIsolation",
     "view.isolateObjects",
+    // The theme is Uygulama ayarları' and the window's corner's (view.theme.toggle): the desktop never showed
+    // Görünüm's Tema list (usage review G30-46).
+    "view.theme.dark",
+    "view.theme.light",
 ];
 
 /// Every command that runs has a place (docs/adr/0622 §3): a tab of some project type's ribbon, a contextual tab,

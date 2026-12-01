@@ -2,6 +2,18 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Şeridin ızgarası ve dengesi (1 Aralık 2026, G30-44, G30-48;
+  [ADR 9390](../adr/9390-ribbon-grid-corner-and-tab-balance.md)).**
+  - Grup büyük düğmelerden ve üçlü dolu sütunlardan oluşur; artan küçük düğmeler büyük çizilir, sütunun düğmeleri en
+    genişi kadardır. Grubun adı ortadadır; seyrek araçlar ve grubun ayarı sağ alt köşedeki tek ⌄'dedir.
+  - Seyrek araçlar türlerinin ailesindedir (Çizgi ▾, Nokta ▾, Daire ▾ …). Bir programda tek aracı kalan aile düz
+    düğmedir; ailenin girişi bir CAD işine (`works`) ya da proje türüne (`modes`) ait olabilir.
+  - Sekme en çok 40 komut taşır. Mimari, Mimari ve Belge ve teslim olarak ikiye bölündü; modülün sekmesi Giriş'ten
+    sonra gelir. Eklentiler Yönet'tedir, projeden çıkan her şey Çıktı'dadır. CBS'ye Değiştir ve Yönet sekmeleri geldi.
+  - Dar sekme satırında önce proje adı kısalır ve arama büyütece döner; sekmeler en son “+N” düğmesine taşar.
+  - Kurallar katalogdan denetlenir (`scripts/dev/ribbon_rules.py`, `make guard`): 40 komut, tek düğmelik grup, yarım
+    sütun, aynı sekmede aynı ad, bölümsüz uzun liste, iki seçenekli açılır menü.
+
 - **`.kcad` belge şeması 257'de dondu (29 Kasım 2026; [ADR 9404](../adr/9404-kcad-schema-frozen.md), BK-60).**
   - Yeni şema numarası yazılmaz (`make guard`, `scripts/dev/kcad_frozen.py`). Bir modülün ya da eklentinin yeni verisi
     kendi modül sürümünü yükseltir (belirtim §6.1); paylaşılan belgenin yeni alanı ya da nesne türü adlı bir zorunlu

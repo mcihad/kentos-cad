@@ -43,7 +43,7 @@ fn setting(app: &mut App, tool: &'static str, key: &'static str, value: &str) {
 }
 
 /// The finished ground floor with its walls styled (Dış duvar 25 round it, İç duvar 15 between the rooms) and a 1. kat
-/// 3.06 m up, nothing drawn on it yet; Mimari in front.
+/// 3.06 m up, nothing drawn on it yet; Belge ve teslim in front (its Belgele, usage review G30-48).
 fn styled(app: &mut App) {
     interior(app);
     let walls: Vec<(String, f64)> = {
@@ -73,7 +73,7 @@ fn styled(app: &mut App) {
         doc.model.set_settings(settings);
     }
     view(app);
-    app.tab = "arch";
+    app.tab = "archDocs";
     app.command_expanded = true;
     app.selection.clear();
     hover(app, [14.0, 11.0]);
@@ -179,9 +179,9 @@ pub(crate) fn scenes() -> Vec<Scene> {
     ]
 }
 
-/// The Mimari tab's Belgele menus: İşaret ▾ (Kesit, Görünüş, Detay, Kuzey oku), the panel's ▾ (Revizyon işaretle and
-/// Revizyon listesi since docs/adr/8015), Çizelge ▾ (with Malzeme lejandı); the Kot's Öznitelikler scrolled to its
-/// Kot, Kat and Fark.
+/// Belge ve teslim's Belgele menus: İşaret ▾ (Kesit, Görünüş, Detay, Kuzey oku), the panel's corner (Revizyon
+/// işaretle and Revizyon listesi since docs/adr/8015), Çizelge ▾ (with Malzeme lejandı); the Kot's Öznitelikler
+/// scrolled to its Kot, Kat and Fark.
 pub(crate) fn pointed() -> Vec<Pointed> {
     vec![
         ("isaret-kot-oznitelik", kot_selected, |s, app| {

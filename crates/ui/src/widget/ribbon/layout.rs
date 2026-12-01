@@ -18,8 +18,10 @@ use crate::widget::dropdown::{Dropdown, Reaction};
 use crate::widget::key_tip::{KeyTip, Place, key_tip};
 use crate::widget::{Tip, tip};
 
-/// The word on the button of a group's seldom used tools (docs/adr/9368).
-pub const MORE: &str = "Diğer";
+/// The header of a group's seldom used tools in its corner's panel and its folded panel (G30-44, G30-45).
+pub const MORE_TOOLS: &str = "Diğer araçlar";
+/// The corner button's side: the chevron and its room.
+const CORNER: f32 = 16.0;
 
 /// Başlıklı araç grubu (panel). Altta ortalanmış grup adı bulunur.
 ///
@@ -38,6 +40,8 @@ pub struct Group<'a, Message> {
     keep: bool,
     labels: bool,
     more: Option<Rc<dyn Fn() -> Menu<Message> + 'a>>,
+    /// How many commands are under the corner (its tip says so); none: not said.
+    more_count: Option<usize>,
     launcher: Option<(Message, String)>,
     /// Başlatıcının simgesi: açtığı komutunki; yoksa genel çapraz ok.
     launcher_icon: Option<Icon>,
@@ -45,7 +49,8 @@ pub struct Group<'a, Message> {
     flash_more: bool,
     flash_folded: bool,
     /// Harf ipuçları: tek düğmeye katlanmışken, ▾'in ve pencere açıcının.
-    key_tips: [Option<KeyTip>; 3],
+    /// The key tips on the folded button and on the corner.
+    key_tips: [Option<KeyTip>; 2],
     /// ▾'in ve tek düğmeye katlanmış hâlin menüsünün kimliği (klavyeyle açılır).
     menu_ids: Option<(widget::Id, widget::Id)>,
 }
@@ -81,11 +86,12 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
             // Başlıklar her zaman görünür (DESIGN.md §7.3.1): yalnız ikon seviyesi yok.
             labels: true,
             more: None,
+            more_count: None,
             launcher: None,
             launcher_icon: None,
             flash_more: false,
             flash_folded: false,
-            key_tips: [None, None, None],
+            key_tips: [None, None],
             menu_ids: None,
         }
     }
@@ -173,13 +179,21 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
         if self.labels && level == 2 { 1 } else { level }
     }
 
-    /// Seyrek araçlar: başlığın yanındaki ▾ ile açılır.
+    /// Seyrek araçlar: grubun sağ alt köşesindeki ⌄ ile açılır (kullanım
+    /// incelemesi G30-44).
     pub fn more(mut self, menu: impl Fn() -> Menu<Message> + 'a) -> Self {
         self.more = Some(Rc::new(menu));
         self
     }
 
-    /// Yeri gösterilen komut seyrek araçlarda: ▾ kısa süre vurgu
+    /// Köşenin altındaki seyrek araçların sayısı: köşenin ipucu söyler
+    /// (“12 araç daha”).
+    pub fn more_count(mut self, count: usize) -> Self {
+        self.more_count = Some(count);
+        self
+    }
+
+    /// Yeri gösterilen komut seyrek araçlarda: köşe düğmesi kısa süre vurgu
     /// çerçevesiyle çizilir.
     pub fn flash_more(mut self, flash: bool) -> Self {
         self.flash_more = flash;
@@ -193,32 +207,28 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
         self
     }
 
-    /// Başlığın sağındaki pencere açıcı (↘).
-    /// Harf ipuçları: `folded` tek düğmeye katlanmış hâlin, `more` ▾'in,
-    /// `launcher` pencere açıcının.
-    pub fn key_tips(
-        mut self,
-        folded: Option<KeyTip>,
-        more: Option<KeyTip>,
-        launcher: Option<KeyTip>,
-    ) -> Self {
-        self.key_tips = [folded, more, launcher];
+    /// Harf ipuçları: tek düğmeye katlanmış hâlinde (`folded`) ve köşe
+    /// düğmesinde (`corner`: seyrek araçlar ve grubun ayarı, G30-44).
+    pub fn key_tips(mut self, folded: Option<KeyTip>, corner: Option<KeyTip>) -> Self {
+        self.key_tips = [folded, corner];
         self
     }
 
-    /// ▾'in (`more`) ve tek düğmeye katlanmış hâlin (`folded`) menülerinin
+    /// Köşenin (`more`) ve tek düğmeye katlanmış hâlin (`folded`) menülerinin
     /// kimlikleri: klavyeyle açılırlar ([`open_menu`](crate::widget::context_menu::open_menu)).
     pub fn menu_ids(mut self, more: impl Into<widget::Id>, folded: impl Into<widget::Id>) -> Self {
         self.menu_ids = Some((more.into(), folded.into()));
         self
     }
 
+    /// Grubun ayarı: köşe panelinin sonunda “<ad>…” satırı (G30-49; her
+    /// grupta aynı yerde, ayrı bir işaret yok).
     pub fn launcher(mut self, message: Message, title: impl Into<String>) -> Self {
         self.launcher = Some((message, title.into()));
         self
     }
 
-    /// Başlatıcının simgesi: neyi açtığını gösteren (ayarlar, katman stili); verilmezse genel çapraz ok.
+    /// Ayar satırının simgesi: neyi açtığını gösteren (ayarlar, katman stili); verilmezse genel çapraz ok.
     pub fn launcher_icon(mut self, icon: Icon) -> Self {
         self.launcher_icon = Some(icon);
         self
@@ -252,17 +262,17 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
         body.max(self.foot_width()) + PANEL_PAD * 2.0 + 1.0
     }
 
-    /// Başlık satırının genişliği.
+    /// Başlık satırının genişliği: ortada ad, sağ köşede düğme; ad ortada
+    /// kalsın diye köşenin yeri iki yanda da ayrılır.
     fn foot_width(&self) -> f32 {
         let title = typography::measured_width(&self.title, foot_size(), false);
-        // Diğer ⌄ beside the name: its word, the chevron and their padding.
-        let more = if self.more.is_some() {
-            6.0 + typography::measured_width(MORE, foot_size(), false) + 3.0 + 8.0 + 10.0
-        } else {
-            0.0
-        };
-        let launcher = if self.launcher.is_some() { 16.0 } else { 0.0 };
-        title + more + FOOT_PAD * 2.0 + launcher
+        let corner = if self.has_corner() { CORNER * 2.0 } else { 0.0 };
+        title + FOOT_PAD * 2.0 + corner
+    }
+
+    /// Whether the group has a corner button: seldom used tools or settings under it.
+    fn has_corner(&self) -> bool {
+        self.more.is_some() || self.launcher.is_some()
     }
 
     /// Tek düğmeye katlanmış hâlinin genişliği.
@@ -306,91 +316,87 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
         .into()
     }
 
-    /// Başlık satırı: ortada ad (seyrek araçlar varsa ▾ ile menü), sağda
-    /// pencere açıcı.
+    /// Başlık satırı: ortada ad; sağ köşede, grubun seyrek araçları ya da
+    /// ayarı varsa, onları açan ⌄ (kullanım incelemesi G30-44, G30-49): grubun
+    /// görünür komutları, seyrek araçları ve ayarı tek panelde. Ad her grupta
+    /// ortadadır, köşe düğmesi olsun olmasın.
     fn foot(&self) -> Element<'a, Message> {
-        let title = || {
-            text(self.title.clone())
-                .font(typography::ui())
-                .size(foot_size())
-                .wrapping(iced::widget::text::Wrapping::None)
-                .style(style::text::muted)
-        };
-        // The group's name is a title only; its seldom used tools are behind a button named Diğer beside it
-        // (docs/adr/9368), not behind the name.
-        let middle: Element<'a, Message> = match &self.more {
-            Some(menu) => {
-                let menu = menu.clone();
-                let mut button = MenuButton::new(
-                    container(
-                        row![
-                            text(MORE)
-                                .font(typography::ui())
-                                .size(foot_size())
-                                .wrapping(iced::widget::text::Wrapping::None),
-                            icon(Icon::ChevronDown).size(8.0).tone(Tone::Muted)
-                        ]
-                        .spacing(3)
-                        .align_y(Center),
-                    )
-                    .padding([0, 5])
-                    .center_y(caption_height()),
-                    move || menu(),
-                );
-                if let Some((more, _)) = &self.menu_ids {
-                    button = button.id(more.clone());
-                }
-                let chevron =
-                    5.0 + typography::measured_width(MORE, foot_size(), false) + 3.0 + 4.0;
-                let more = key_tip(
+        let title = text(self.title.clone())
+            .font(typography::ui())
+            .size(foot_size())
+            .wrapping(iced::widget::text::Wrapping::None)
+            .style(style::text::muted);
+        let corner: Element<'a, Message> = if self.has_corner() {
+            let menu = self.corner_menu();
+            let mut button = MenuButton::new(
+                container(icon(Icon::ChevronDown).size(9.0).tone(Tone::Muted))
+                    .center(CORNER)
+                    .height(caption_height()),
+                move || menu(),
+            );
+            if let Some((more, _)) = &self.menu_ids {
+                button = button.id(more.clone());
+            }
+            let said = match (
+                self.more.is_some(),
+                self.more_count,
+                self.launcher.is_some(),
+            ) {
+                (true, Some(n), false) => format!("{n} araç daha"),
+                (true, Some(n), true) => format!("{n} araç daha ve grubun ayarı"),
+                (true, None, false) => "Diğer araçlar".to_owned(),
+                (true, None, true) => "Diğer araçlar ve grubun ayarı".to_owned(),
+                (false, _, _) => "Grubun ayarı".to_owned(),
+            };
+            key_tip(
+                super::flashed(
                     tip(
                         button,
-                        Tip::new(format!("{}: diğer araçlar", self.title)),
+                        Tip::new(format!("{}: {said}", self.title))
+                            .body("Grubun bütün araçları tek panelde."),
                         tooltip::Position::Bottom,
                     ),
-                    self.key_tips[1].clone(),
-                    Place::Icon(chevron),
-                );
-                row![title(), super::flashed(more, self.flash_more)]
-                    .spacing(6)
-                    .align_y(Center)
-                    .into()
-            }
-            None => title().into(),
-        };
-        let launcher: Element<'a, Message> = match &self.launcher {
-            Some((message, name)) => key_tip(
-                tip(
-                    button(
-                        icon(self.launcher_icon.unwrap_or(Icon::Maximize))
-                            .size(10.0)
-                            .tone(Tone::Muted),
-                    )
-                    .on_press(message.clone())
-                    .padding(crate::theme::metrics::icon_small(10.0))
-                    .style(style::button::ribbon(style::button::Ribbon::Idle)),
-                    Tip::new(name.clone()),
-                    tooltip::Position::Bottom,
+                    self.flash_more,
                 ),
-                self.key_tips[2].clone(),
-                Place::Icon(7.0),
-            ),
-            None => space::horizontal().width(0).into(),
+                self.key_tips[1].clone(),
+                Place::Icon(CORNER / 2.0),
+            )
+        } else {
+            space::horizontal().width(0).into()
         };
         row![
             space::horizontal().width(Fill),
-            middle,
-            container(launcher).width(Fill).align_x(iced::Right),
+            title,
+            container(corner).width(Fill).align_x(iced::Right),
         ]
         .height(caption_height())
         .align_y(Center)
         .into()
     }
 
+    /// The corner's panel: the group's own commands under its name, its seldom used ones under Diğer araçlar, then its
+    /// settings (G30-44, G30-49): one panel, no menu inside a menu.
+    fn corner_menu(&self) -> Rc<dyn Fn() -> Menu<Message> + 'a> {
+        let folded = self.folded_menu();
+        let launcher = self.launcher.clone();
+        let glyph = self.launcher_icon.unwrap_or(Icon::Maximize);
+        Rc::new(move || {
+            let menu = folded();
+            match &launcher {
+                Some((message, name)) => menu
+                    .separator()
+                    .item(name.clone(), message.clone())
+                    .icon(glyph),
+                None => menu,
+            }
+        })
+    }
+
     /// Adını taşıyan tek düğme; tıklayınca panelin araçları menüde açılır.
     fn folded(&self) -> Element<'a, Message> {
         let width = self.folded_width();
-        let menu = self.folded_menu();
+        // The same panel as the corner's: the group's tools, its seldom used ones and its settings (G30-45).
+        let menu = self.corner_menu();
         let face = container(
             column![
                 icon(self.icon)
@@ -449,11 +455,11 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
         let title = self.title.to_string();
         let more = self.more.clone();
         match &self.content {
-            // Kendi menüsü, ardından ▾'in araçları.
+            // Kendi menüsü, ardından seyrek araçları aynı panelde başlığıyla (G30-45: alt menü yok).
             Content::Custom { menu, .. } => match more {
                 Some(more) => {
                     let menu = menu.clone();
-                    Rc::new(move || menu().separator().submenu("Diğer araçlar", more()))
+                    Rc::new(move || menu().separator().header(MORE_TOOLS).append(more()))
                 }
                 None => menu.clone(),
             },
@@ -466,7 +472,7 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
                             tool.menu_entry(menu)
                         });
                     match &more {
-                        Some(more) => menu.separator().submenu("Diğer araçlar", more()),
+                        Some(more) => menu.separator().header(MORE_TOOLS).append(more()),
                         None => menu,
                     }
                 })
@@ -485,61 +491,89 @@ fn foot_size() -> f32 {
 /// ikon, 3 tek düğme.
 pub type Level = u8;
 
-/// Düğmeleri seviyede dizer: büyükler (öncü, etiketler göründükçe) tek
-/// başına, küçükler sütunda üçer.
+/// A piece of a group's row: a large button alone, or a column of three small ones in one form.
+enum Piece<'b, 'a, Message> {
+    Large(&'b Button<'a, Message>),
+    Column(Form, Vec<&'b Button<'a, Message>>),
+}
+
+/// The group's row at the level (usage review G30-44): a large button stands alone, small ones stand three to a column,
+/// and every column is full. A run of small buttons that would leave one or two over gives its first one or two the
+/// large form, so no column is half empty.
+fn pieces<'b, 'a, Message: Clone>(
+    tools: &'b [Button<'a, Message>],
+    level: Level,
+) -> Vec<Piece<'b, 'a, Message>> {
+    let small = if level >= 2 { Form::Icon } else { Form::Small };
+    let mut pieces = Vec::new();
+    let mut at = 0;
+    while at < tools.len() {
+        if tools[at].large_at(level) {
+            pieces.push(Piece::Large(&tools[at]));
+            at += 1;
+            continue;
+        }
+        let end = tools[at..]
+            .iter()
+            .position(|tool| tool.large_at(level))
+            .map_or(tools.len(), |n| at + n);
+        let spare = (end - at) % 3;
+        pieces.extend(tools[at..at + spare].iter().map(Piece::Large));
+        pieces.extend(
+            tools[at + spare..end]
+                .chunks(3)
+                .map(|column| Piece::Column(small, column.iter().collect())),
+        );
+        at = end;
+    }
+    pieces
+}
+
+/// A column's width: its widest button's, which every button of it takes.
+fn column_width<Message: Clone>(form: Form, column: &[&Button<'_, Message>]) -> f32 {
+    column
+        .iter()
+        .map(|tool| tool.width(form))
+        .fold(0.0, f32::max)
+}
+
+/// Düğmeleri seviyede dizer: büyükler tek başına, küçükler dolu sütunlarda
+/// üçer; bir sütunun düğmeleri aynı genişliktedir (G30-44).
 fn tools_row<'a, Message: Clone + 'a>(
     tools: &[Button<'a, Message>],
     level: Level,
 ) -> Element<'a, Message> {
-    let mut row = iced::widget::Row::new().spacing(ITEM_GAP);
-    let mut column: Vec<Element<'a, Message>> = Vec::new();
-    let flush = |row: iced::widget::Row<'a, Message>, column: &mut Vec<Element<'a, Message>>| {
-        if column.is_empty() {
-            return row;
-        }
-        row.push(Column::with_children(column.drain(..)).spacing(ROW_GAP))
-    };
-    for tool in tools {
-        if tool.large_at(level) {
-            row = flush(row, &mut column);
-            row = row.push(tool.render(Form::Large));
-            continue;
-        }
-        column.push(tool.render(if level >= 2 { Form::Icon } else { Form::Small }));
-        if column.len() == 3 {
-            row = flush(row, &mut column);
-        }
-    }
-    flush(row, &mut column).into()
+    pieces(tools, level)
+        .into_iter()
+        .fold(
+            iced::widget::Row::new().spacing(ITEM_GAP),
+            |row, piece| match piece {
+                Piece::Large(tool) => row.push(tool.render(Form::Large)),
+                Piece::Column(form, column) => {
+                    let width = column_width(form, &column);
+                    row.push(
+                        Column::with_children(
+                            column.iter().map(|tool| tool.render_in(form, Some(width))),
+                        )
+                        .spacing(ROW_GAP),
+                    )
+                }
+            },
+        )
+        .into()
 }
 
 /// [`tools_row`]'un genişliği.
 fn tools_width<Message: Clone>(tools: &[Button<'_, Message>], level: Level) -> f32 {
-    let (mut total, mut column, mut in_column, mut items) = (0.0_f32, 0.0_f32, 0_u32, 0_u32);
-    for tool in tools {
-        if tool.large_at(level) {
-            if in_column > 0 {
-                total += column;
-                items += 1;
-                (column, in_column) = (0.0, 0);
-            }
-            total += tool.width(Form::Large);
-            items += 1;
-            continue;
-        }
-        column = column.max(tool.width(if level >= 2 { Form::Icon } else { Form::Small }));
-        in_column += 1;
-        if in_column == 3 {
-            total += column;
-            items += 1;
-            (column, in_column) = (0.0, 0);
-        }
-    }
-    if in_column > 0 {
-        total += column;
-        items += 1;
-    }
-    total + ITEM_GAP * items.saturating_sub(1) as f32
+    let pieces = pieces(tools, level);
+    let total: f32 = pieces
+        .iter()
+        .map(|piece| match piece {
+            Piece::Large(tool) => tool.width(Form::Large),
+            Piece::Column(form, column) => column_width(*form, column),
+        })
+        .sum();
+    total + ITEM_GAP * pieces.len().saturating_sub(1) as f32
 }
 
 impl<'a, Message: Clone + 'a> From<Group<'a, Message>> for Element<'a, Message> {
@@ -1018,24 +1052,79 @@ fn grid<'a>(tiles: &[Tile], selected: Option<usize>) -> Element<'a, usize> {
 mod tests {
     use super::*;
 
+    fn small(label: &str) -> Button<'static, ()> {
+        Button::<()>::small(Icon::Button, label.to_owned()).on_press(())
+    }
+
+    /// The forms of a group's row, large as L and a column as its size.
+    fn shape(tools: &[Button<'_, ()>], level: Level) -> String {
+        pieces(tools, level)
+            .iter()
+            .map(|piece| match piece {
+                Piece::Large(_) => "L".to_owned(),
+                Piece::Column(_, column) => column.len().to_string(),
+            })
+            .collect::<Vec<_>>()
+            .join(" ")
+    }
+
     /// A panel's lead (Ölçülendirme) stays large while the panel shows its
     /// labels; a large button is small from level 1 (DESIGN.md §7.3.1).
     #[test]
     fn a_lead_button_stays_large_while_labels_show() {
         let lead = || Button::<()>::lead(Icon::Button, "Ölçülendirme");
-        let large = Button::<()>::large(Icon::Button, "Ölçülendirme");
-        let small = Button::<()>::small(Icon::Button, "Ölçülendirme");
+        let large = || Button::<()>::large(Icon::Button, "Ölçülendirme");
         assert!(lead().large_at(0) && lead().large_at(1) && !lead().large_at(2));
-        assert!(large.large_at(0) && !large.large_at(1));
-        assert_eq!(tools_width(&[lead()], 1), tools_width(&[lead()], 0));
-        assert_eq!(tools_width(&[large], 1), tools_width(&[small], 1));
-        // Among icons it is one as well.
-        let icon = Button::<()>::small(Icon::Button, "Ölçülendirme");
-        assert_eq!(tools_width(&[lead()], 2), tools_width(&[icon], 2));
+        assert!(large().large_at(0) && !large().large_at(1));
+        let row = |first: Button<'static, ()>| {
+            vec![first, small("Uzat"), small("Kırp"), small("Kopyala")]
+        };
+        assert_eq!(shape(&row(lead()), 1), "L 3");
+        assert_eq!(
+            shape(&row(large()), 1),
+            "L 3",
+            "four small: the first takes the large form"
+        );
+        assert_eq!(shape(&row(large()), 0), "L 3");
+        assert_eq!(tools_width(&row(lead()), 1), tools_width(&row(lead()), 0));
+    }
+
+    /// Every column is full (usage review G30-44): one or two small buttons over a run of threes take the large form,
+    /// the first ones of the run.
+    #[test]
+    fn every_column_of_small_buttons_is_full() {
+        let row = |n: usize| {
+            (0..n)
+                .map(|i| small(&format!("Araç {i}")))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(shape(&row(1), 1), "L");
+        assert_eq!(shape(&row(2), 1), "L L");
+        assert_eq!(shape(&row(3), 1), "3");
+        assert_eq!(shape(&row(4), 1), "L 3");
+        assert_eq!(shape(&row(5), 1), "L L 3");
+        assert_eq!(shape(&row(7), 1), "L 3 3");
+        // A large button between runs: each run is full on its own.
+        let mut mixed = row(2);
+        mixed.push(Button::<()>::large(Icon::Button, "Duvar"));
+        mixed.extend(row(4));
+        assert_eq!(shape(&mixed, 0), "L L L L 3");
+    }
+
+    /// A column's buttons are as wide as its widest (G30-44): their right edges and icons line up.
+    #[test]
+    fn a_column_is_as_wide_as_its_widest_button() {
+        let names = ["Kes", "Döndürülmüş dikdörtgen", "Uzat"];
+        let tools: Vec<_> = names.iter().map(|n| small(n)).collect();
+        let widest = tools
+            .iter()
+            .map(|t| t.width(Form::Small))
+            .fold(0.0, f32::max);
+        assert!((tools_width(&tools, 1) - widest).abs() < 0.01);
     }
 
     /// A small split button is as wide as the face it shows and no wider (the owner's rule of 24 November 2026: no
-    /// space between buttons): its column ends where its longest name does, not where its family's longest would.
+    /// space between buttons): its column ends where its longest name does.
     #[test]
     fn a_small_split_is_as_wide_as_its_own_face() {
         let split = |label: &str| {
@@ -1043,8 +1132,9 @@ mod tests {
                 .on_press(())
                 .menu(Menu::new)
         };
-        let short = tools_width(&[split("Dikdörtgen")], 1);
-        let long = tools_width(&[split("Döndürülmüş dikdörtgen")], 1);
+        let column = |label: &str| vec![split(label), split("Daire"), split("Yay")];
+        let short = tools_width(&column("Dikdörtgen"), 1);
+        let long = tools_width(&column("Döndürülmüş dikdörtgen"), 1);
         assert!(short < long, "{short} {long}");
         // Its face, its arrow and their paddings: the name's own width and a fixed rest.
         let name = |s: &str| typography::measured_width(s, typography::caption(), false);

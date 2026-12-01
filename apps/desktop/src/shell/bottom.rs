@@ -125,7 +125,7 @@ impl BottomTab {
             BottomTab::Search => plan::TAB_SEARCH,
             BottomTab::Address => plan::TAB_ADDRESS,
             BottomTab::Topology => plan::TAB_TOPOLOGY,
-            BottomTab::Audit => "Denetim",
+            BottomTab::Audit => "Mimari denetim",
             BottomTab::ExtAudit => "Eklenti denetimi",
             BottomTab::CadInspection => crate::cad_inspection::TAB,
             BottomTab::ServiceInfo => plan::TAB_SERVICE_INFO,
@@ -826,15 +826,20 @@ mod tests {
     #[test]
     fn python_konsolu_is_in_the_ribbon_and_opens_the_python_tab() {
         use crate::catalog::{Item, PYTHON_CONSOLE, catalog};
-        for (mode, tab) in [
-            (kentos_commands::Workspace::Cad, "manage"),
-            (kentos_commands::Workspace::Gis, "analysis"),
+        // Yönet › Otomasyon ve eklentiler in both project types (usage review G30-48).
+        for mode in [
+            kentos_commands::Workspace::Cad,
+            kentos_commands::Workspace::Gis,
         ] {
             let komut = catalog()
                 .tabs_in(mode)
-                .find(|t| t.id == tab)
-                .and_then(|t| t.panels.iter().find(|p| p.label == "Otomasyon"))
-                .unwrap_or_else(|| panic!("{mode:?}: {tab} › Otomasyon"));
+                .find(|t| t.id == "manage")
+                .and_then(|t| {
+                    t.panels
+                        .iter()
+                        .find(|p| p.label == "Otomasyon ve eklentiler")
+                })
+                .unwrap_or_else(|| panic!("{mode:?}: Yönet › Otomasyon ve eklentiler"));
             assert!(
                 komut
                     .items

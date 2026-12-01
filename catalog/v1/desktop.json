@@ -5548,7 +5548,7 @@
     {
       "id": "tool.symbolPlace",
       "title": "Sembol yerleştir",
-      "short": "Yerleştir",
+      "short": "Sembol yerleştir",
       "icon": "symbolPlace",
       "description": "Kitaplıktaki bir nokta sembolünü tıklanan yerlere koyar; boyutu kâğıtta mm ya da gerçek boyda m, dönüşü derece ya da iki noktayla verilir. Kitaplık sembolü olarak bağlı kalır, çizim olarak ya da blok olarak da konabilir.",
       "aliases": [
@@ -5562,7 +5562,7 @@
     {
       "id": "symbols.library",
       "title": "Sembol kitaplığı…",
-      "short": "Kitaplık",
+      "short": "Sembol kitaplığı",
       "icon": "styles",
       "description": "Yerleştirilecek nokta sembolünü kategorileri, araması ve resimleriyle kitaplıktan seçer; seçince Sembol yerleştir başlar.",
       "aliases": [
@@ -8398,8 +8398,8 @@
     },
     {
       "id": "cad.inspect",
-      "title": "CAD denetimi…",
-      "short": "Çizim denetimi",
+      "title": "Geometri denetimi…",
+      "short": "Geometri denetimi",
       "icon": "audit",
       "description": "Sınırdaki açıklık, yinelenen kenar, kesişim, tarama bağları ve ölçü/kılavuzların kaynak ilişkilerini çizimi değiştirmeden denetler. Gerçek ölçü ile elle yazılmış değeri ayırır. Kapsam ve milimetre eşiği seçilir; bulgular sahnede gösterilir. Kaynak onarımı ve yeniden bağlama ayrı araçlarla yapılır.",
       "aliases": [
@@ -8987,7 +8987,7 @@
     },
     {
       "id": "tool.audit",
-      "title": "Denetle",
+      "title": "Çizimi denetle",
       "icon": "audit",
       "description": "Çizimi denetler: nesnesi silinmiş bağlı yazıları, ilişkili taramaları ve ölçüleri, projede olmayan yazı ve ölçü stillerine bağlı nesneleri bulur ve çizimde gösterir; kullanılmayan katman, grup, blok ve stilleri sayar. Enter bozuk nesneleri tek adımda onarır (bağ kopar, stil Standart olur); Y ve Ö kullanılmayan yazı ve ölçü stillerini de temizler. Kilitli katmandakiler onarılmaz, söylenir.",
       "aliases": [
@@ -9360,7 +9360,7 @@
     {
       "id": "block.library",
       "title": "KentOS blok kitaplığı",
-      "short": "Kitaplık",
+      "short": "Blok kitaplığı",
       "icon": "blockLibrary",
       "description": "KentOS'un kendi çizdiği blokları çizime alır: dinamik kapı ve pencere, masa, dolap ve öbür mobilya, ıslak hacim, kot ve kuzey işaretleri, kesit işareti ve antet; çizimde adı olan blok olduğu gibi kalır, tek adımda (cad.blocks.edit import, name kentos-temel).",
       "aliases": [
@@ -16001,7 +16001,8 @@
               "DIMALIGNED",
               "DAL"
             ],
-            "icon": "dimAligned"
+            "icon": "dimAligned",
+            "group": "Ölçü türü"
           },
           {
             "command": "tool.dimension",
@@ -16014,7 +16015,8 @@
               "DIMLINEAR",
               "DLI"
             ],
-            "icon": "dimLinear"
+            "icon": "dimLinear",
+            "group": "Ölçü türü"
           },
           {
             "command": "tool.dimension",
@@ -16027,7 +16029,8 @@
               "DIMANGULAR",
               "DAN"
             ],
-            "icon": "dimAngular"
+            "icon": "dimAngular",
+            "group": "Ölçü türü"
           },
           {
             "command": "tool.dimension",
@@ -16040,7 +16043,8 @@
               "DIMRADIUS",
               "DRA"
             ],
-            "icon": "dimRadius"
+            "icon": "dimRadius",
+            "group": "Ölçü türü"
           },
           {
             "command": "tool.dimension",
@@ -16053,7 +16057,8 @@
               "DIMDIAMETER",
               "DDI"
             ],
-            "icon": "dimDiameter"
+            "icon": "dimDiameter",
+            "group": "Ölçü türü"
           },
           {
             "command": "tool.dimension",
@@ -16066,7 +16071,8 @@
               "DIMORDINATE",
               "DOR"
             ],
-            "icon": "dimOrdinate"
+            "icon": "dimOrdinate",
+            "group": "Ölçü türü"
           },
           {
             "command": "tool.dimension",
@@ -16079,7 +16085,8 @@
               "DIMARC",
               "DAR"
             ],
-            "icon": "dimArcLength"
+            "icon": "dimArcLength",
+            "group": "Ölçü türü"
           },
           {
             "command": "tool.dimension",
@@ -16092,7 +16099,8 @@
               "DIMJOGGED",
               "DJO"
             ],
-            "icon": "dimJogged"
+            "icon": "dimJogged",
+            "group": "Ölçü türü"
           },
           {
             "command": "tool.dimension",
@@ -16104,7 +16112,8 @@
               "SEMT",
               "SEMTOLCU"
             ],
-            "icon": "dimAzimuth"
+            "icon": "dimAzimuth",
+            "group": "Ölçü türü"
           },
           {
             "command": "tool.dimension",
@@ -16117,22 +16126,26 @@
               "EGIMOLCU",
               "SLOPE"
             ],
-            "icon": "dimSlope"
+            "icon": "dimSlope",
+            "group": "Ölçü türü"
           },
           {
             "command": "tool.dimContinue",
             "title": "Zincir ölçü",
-            "label": "Zincir ölçü"
+            "label": "Zincir ölçü",
+            "group": "Art arda"
           },
           {
             "command": "tool.dimBaseline",
             "title": "Baz ölçü",
-            "label": "Baz ölçü"
+            "label": "Baz ölçü",
+            "group": "Art arda"
           },
           {
             "command": "tool.quickDimension",
             "title": "Hızlı ölçü",
-            "label": "Hızlı ölçü"
+            "label": "Hızlı ölçü",
+            "group": "Art arda"
           }
         ],
         "key": "dimension",

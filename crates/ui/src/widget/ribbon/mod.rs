@@ -38,7 +38,7 @@ pub use layout::{Choice, Field, Gallery, Group, Level, Preview, Row, Stack, Tile
 
 use iced::widget::text::{Fragment, IntoFragment};
 use iced::widget::{
-    Column, button, column, container, responsive, row, scrollable, space, tooltip,
+    Column, button, column, container, responsive, row, scrollable, space, text, tooltip,
 };
 use iced::{Element, Fill, Length, Padding, Right};
 
@@ -758,8 +758,17 @@ struct TabSpec<Message> {
     layout_id: Option<iced::advanced::widget::Id>,
 }
 
-/// The ⋯ button's width: its glyph and padding.
-const MORE_TAB: f32 = 34.0;
+/// The button of the tabs a narrow strip leaves out: “+3” and its chevron (usage review G30-48), as wide as a
+/// two-digit count would make it.
+fn more_tab_width() -> f32 {
+    typography::measured_width("+99", typography::body(), true) + 4.0 + 9.0 + 20.0
+}
+
+/// A tab's width in the strip, as it is drawn open (the widest): the app's layout of its tab row reads it to give the
+/// tabs their room before the trailing controls shrink (usage review G30-48).
+pub fn tab_width(label: &str) -> f32 {
+    typography::measured_width(label, typography::body(), true) + 22.0
+}
 
 impl<Message> TabSpec<Message> {
     /// Its width as drawn: the name, its padding, a contextual tab's gap and count.
@@ -844,7 +853,7 @@ fn fitted_tabs<'a, Message: Clone + 'a>(
             |row, spec| row.push(tab_element(spec, collapsed)),
         )
     };
-    let shown = match tab_fit::plan(&widths, &keep, MORE_TAB, width) {
+    let shown = match tab_fit::plan(&widths, &keep, more_tab_width(), width) {
         None => return tabs::active_tabs(all().into(), selected, selected_name.to_owned()),
         Some(shown) if shown.iter().all(|s| *s) => return all().into(),
         Some(shown) => shown,
@@ -860,13 +869,28 @@ fn fitted_tabs<'a, Message: Clone + 'a>(
         .map(|(n, _)| n.as_str())
         .collect::<Vec<_>>()
         .join(", ");
+    let hidden_count = hidden.len();
+    // How many tabs are left out, on the button itself (usage review G30-48: “+3”, not a bare ⋯).
+    let count = format!("+{}", hidden.len());
     let more = move || {
         let hidden = hidden.clone();
         let menu = MenuButton::new(
-            container(icon(Icon::More).size(14.0))
-                .padding([0, 10])
-                .height(tab_height())
+            container(
+                row![
+                    text(count.clone())
+                        .font(typography::ui_strong())
+                        .size(typography::body())
+                        .wrapping(iced::widget::text::Wrapping::None),
+                    icon(Icon::ChevronDown)
+                        .size(9.0)
+                        .tone(crate::icon::Tone::Muted),
+                ]
+                .spacing(4)
                 .align_y(iced::Center),
+            )
+            .padding([0, 10])
+            .height(tab_height())
+            .align_y(iced::Center),
             move || {
                 hidden.iter().fold(Menu::new(), |menu, (name, on_press)| {
                     menu.item(name.clone(), on_press.clone())
@@ -876,7 +900,7 @@ fn fitted_tabs<'a, Message: Clone + 'a>(
         underlined(
             tip(
                 menu,
-                Tip::new("Diğer sekmeler").body(names.clone()),
+                Tip::new(format!("{} sekme daha", hidden_count)).body(names.clone()),
                 tooltip::Position::Bottom,
             ),
             Length::Shrink,

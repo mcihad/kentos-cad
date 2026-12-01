@@ -112,14 +112,18 @@ fn cad_drawing(work: Option<CadWork>) -> App {
 
 #[test]
 fn each_work_shows_its_own_tabs_and_panels() {
-    // A building: Mimari, no Plan and no Ölçme (docs/adr/0802); its Sorgu is the last of Görünüm's panels.
+    // A building: Mimari and Belge ve teslim, no Plan and no Ölçme (docs/adr/0802); its queries are Görünüm's
+    // first panel's, Gezinme ve sorgu (usage review G30-44).
     let app = cad_drawing(Some(CadWork::Architecture));
     let tabs = ids(app.ribbon_tabs());
     assert!(
-        tabs.contains(&"arch") && !tabs.contains(&"plan") && !tabs.contains(&"survey"),
+        tabs.contains(&"arch")
+            && tabs.contains(&"archDocs")
+            && !tabs.contains(&"plan")
+            && !tabs.contains(&"survey"),
         "{tabs:?}"
     );
-    assert_eq!(panels(&app, "view").last(), Some(&"Sorgu"));
+    assert_eq!(panels(&app, "view").first(), Some(&"Gezinme ve sorgu"));
     // A map: Plan and the whole Ölçme, no Mimari; Görünüm has no Sorgu, Ölçme starts with it.
     let app = cad_drawing(Some(CadWork::Map));
     let tabs = ids(app.ribbon_tabs());
@@ -128,17 +132,10 @@ fn each_work_shows_its_own_tabs_and_panels() {
         "{tabs:?}"
     );
     assert!(!panels(&app, "view").contains(&"Sorgu"));
+    // Five groups, each its work's whole (usage review G30-44).
     assert_eq!(
         panels(&app, "survey"),
-        [
-            "Sorgu",
-            "Saha",
-            "GNSS arşivi",
-            "Poligon ve alım",
-            "Kestirme ve dengeleme",
-            "Noktalar",
-            "Oturtma"
-        ]
+        ["Sorgu", "Saha ve GNSS", "Poligon ve hesap", "Noktalar", "Oturtma"]
     );
     // A CAD drawing not asked its work: the whole CAD ribbon, as before.
     let app = cad_drawing(None);
@@ -146,7 +143,7 @@ fn each_work_shows_its_own_tabs_and_panels() {
         ids(app.ribbon_tabs()),
         ids(catalog().tabs_in(Workspace::Cad))
     );
-    assert_eq!(panels(&app, "survey").len(), 7);
+    assert_eq!(panels(&app, "survey").len(), 5);
     // CBS is as it was.
     let app = app_with_drawing();
     assert_eq!(app.work_mode(), Workspace::Gis);
@@ -1405,25 +1402,27 @@ fn the_drawing_standard_is_kentos_mimaris() {
         &["layer.impact", "profile.window"],
         &standard,
     );
-    let standart = |module: Module, tab: &'static str| {
+    // Yönet › Denetim ve temizlik's Denetimler ▾ (usage review G30-47): the standard's check and its applying are a
+    // building's rows; Değişikliğin etkisi is a style's, under Stiller's corner.
+    let audits = |module: Module| {
         with_app(
             || program(Some(module)),
-            |app| panel_commands(app, tab, "Standart"),
+            |app| panel_commands(app, "manage", "Denetim ve temizlik"),
         )
     };
+    let mimari = audits(Module::Architecture).expect("Yönet › Denetim ve temizlik");
+    assert!(standard.iter().all(|id| mimari.contains(id)), "{mimari:?}");
+    let harita = audits(Module::Map).expect("Yönet › Denetim ve temizlik");
+    assert!(standard.iter().all(|id| !harita.contains(id)), "{harita:?}");
+    for module in [Module::Architecture, Module::Map] {
+        let styles = with_app(|| program(Some(module)), |app| panel_commands(app, "manage", "Stiller"));
+        assert!(styles.expect("Yönet › Stiller").contains(&"layer.impact"), "{module:?}");
+    }
+    // CBS's is Yönet › Denetim, with Parsel alan denetimi (docs/adr/9348).
+    let denetim = with_app(|| program(Some(Module::Gis)), |app| panel_commands(app, "manage", "Denetim"));
     assert_eq!(
-        standart(Module::Architecture, "manage").expect("Yönet › Standart"),
-        ["standards.check", "standards.apply", "layer.impact"]
-    );
-    assert_eq!(
-        standart(Module::Map, "manage").expect("Yönet › Standart"),
-        ["layer.impact"]
-    );
-    // CBS's is Veri › Denetim, with Parsel alan denetimi (docs/adr/9348).
-    let denetim = with_app(|| program(Some(Module::Gis)), |app| panel_commands(app, "data", "Denetim"));
-    assert_eq!(
-        denetim.expect("Veri › Denetim"),
-        ["profile.window", "map.catalogReport", "zoning.check", "parcels.check", "lineTypes.manage", "layer.impact"]
+        denetim.expect("Yönet › Denetim"),
+        ["profile.window", "map.catalogReport", "zoning.check", "parcels.check", "readjustment.distribute"]
     );
 }
 
@@ -1467,8 +1466,8 @@ fn kentos_gis_has_no_text_styles_and_no_yaz_ve_tara() {
 }
 
 /// KentOS Mimari has no tab of surveying: its queries (Mesafe ölç, Alan hesapla, Koordinat oku, Açı ölç, Bilgi) are
-/// Görünüm's Sorgu, one button that runs the last used as AutoCAD's Home › Utilities › Measure (Giriş has no room
-/// for a panel at 1440 px), and Komut ara says so. KentOS Harita keeps its Ölçme, Sorgu first.
+/// one button beside Görünüm's zooms, Gezinme ve sorgu (usage review G30-44: no group of one button), which runs the
+/// last used, and Komut ara says so. KentOS Harita keeps its Ölçme, Sorgu first.
 #[test]
 fn kentos_mimari_has_no_olcme_and_its_queries_are_gorunums() {
     let query = [
@@ -1484,18 +1483,16 @@ fn kentos_mimari_has_no_olcme_and_its_queries_are_gorunums() {
             let tabs = ids(app.ribbon_tabs());
             assert!(!tabs.contains(&"survey"), "{tabs:?}");
             assert!(!app.ribbon_tabs().any(|t| t.label == "Ölçme"));
-            assert_eq!(
-                panel_commands(app, "view", "Sorgu").expect("Görünüm › Sorgu"),
-                query
-            );
+            let both = panel_commands(app, "view", "Gezinme ve sorgu").expect("Görünüm › Gezinme ve sorgu");
+            assert!(query.iter().all(|id| both.contains(id)), "{both:?}");
             let sorgu = app
                 .ribbon_tabs()
                 .find(|t| t.id == "view")
-                .and_then(|t| t.panels.iter().find(|p| p.label == "Sorgu"))
-                .expect("Görünüm › Sorgu");
+                .and_then(|t| t.panels.iter().find(|p| p.label == "Gezinme ve sorgu"))
+                .expect("Görünüm › Gezinme ve sorgu");
             assert!(
-                matches!(sorgu.items.as_slice(), [Item::Split { key, entries, .. }]
-                    if *key == "archQuery" && entries[0].title == "Mesafe ölç"),
+                sorgu.items.iter().any(|item| matches!(item, Item::Split { key, entries, .. }
+                    if *key == "archQuery" && entries[0].title == "Mesafe ölç")),
                 "one split: {:?}",
                 sorgu.items
             );
@@ -1509,7 +1506,7 @@ fn kentos_mimari_has_no_olcme_and_its_queries_are_gorunums() {
                 .iter()
                 .find(|r| r.title == "Mesafe ölç")
                 .expect("Komut ara finds Mesafe ölç");
-            assert_eq!(row.detail, "Görünüm › Sorgu");
+            assert_eq!(row.detail, "Görünüm › Gezinme ve sorgu");
             let _ = app.update(Message::Run("tool.measure"));
             assert_eq!(app.session.tool_id(), "measure");
         },
@@ -1529,44 +1526,44 @@ fn kentos_mimari_has_no_olcme_and_its_queries_are_gorunums() {
     );
 }
 
-/// Ekle's picture panel is named for what it holds: KentOS Mimari's pictures and point clouds, no raster; KentOS
-/// Harita's pictures, rasters and point clouds; STAC is KentOS GIS's.
+/// Ekle's pictures and point clouds are attached as drawings are, in Dış başvuru (usage review G30-44: no group of
+/// two buttons): KentOS Mimari has no raster; KentOS Harita's rasters are a group of their own; STAC is KentOS GIS's.
 #[test]
-fn ekle_s_picture_panel_is_named_for_what_it_holds() {
-    let (named, rasters) = with_app(
+fn ekle_s_pictures_are_attached_and_a_map_s_rasters_are_their_own() {
+    let (attached, rasters) = with_app(
         || program(Some(Module::Architecture)),
         |app| {
             (
-                panel_commands(app, "insert", "Resim ve nokta bulutu"),
-                panel_commands(app, "insert", "Resim ve raster"),
+                panel_commands(app, "insert", "Dış başvuru ve ekler"),
+                panel_commands(app, "insert", "Harita ve raster"),
             )
         },
     );
     assert_eq!(
-        named.expect("Mimari's panel"),
-        ["tool.imageInsert", "pointcloud.add", "tool.imageClip"]
+        attached.expect("Mimari's Dış başvuru ve ekler"),
+        [
+            "xref.attach",
+            "tool.imageInsert",
+            "pointcloud.add",
+            "xref.manager",
+            "tool.xclip",
+            "tool.imageClip",
+            "attachment.add",
+            "attachment.addLink"
+        ]
     );
     assert_eq!(rasters, None);
     let harita = with_app(
         || program(Some(Module::Map)),
-        |app| panel_commands(app, "insert", "Resim ve raster"),
+        |app| panel_commands(app, "insert", "Harita ve raster"),
     )
-    .expect("Harita's panel");
-    for id in [
-        "tool.imageInsert",
-        "raster.add",
-        "pointcloud.add",
-        "raster.georef",
-        "raster.gpkgRead",
-    ] {
+    .expect("Harita's Harita ve raster");
+    for id in ["raster.add", "raster.georef", "raster.mosaic", "raster.gpkgRead"] {
         assert!(harita.contains(&id), "{id}");
     }
     assert!(!harita.contains(&"raster.stac"));
-    // A CAD drawing not asked its work shows the whole panel by its own name.
-    let whole = with_app(
-        || cad_drawing(None),
-        |app| panel_commands(app, "insert", "Resim ve raster"),
-    );
+    // A CAD drawing not asked its work shows every group.
+    let whole = with_app(|| cad_drawing(None), |app| panel_commands(app, "insert", "Harita ve raster"));
     assert!(whole.is_some_and(|ids| ids.contains(&"raster.add")));
 }
 

@@ -5,7 +5,7 @@
 //!   the quick access bar's usable buttons and a letter or two on each tab;
 //!   typing a tab's letters opens it and gives its usable controls theirs,
 //!   in reading order (panels left to right; in each, its buttons, then its
-//!   ▾ and its launcher). A tip typed in full runs its control: a button
+//!   corner: its seldom used tools and its settings). A tip typed in full runs its control: a button
 //!   runs, a menu opens from the keyboard. The rules (letters, tips, keys)
 //!   are keytips.rs's; the tips go to what the ribbon shows at the window's
 //!   width, fitted by the ribbon's own rule. A click anywhere, the window
@@ -45,9 +45,8 @@ pub(crate) enum TipKey {
     SplitArrow(&'static str),
     /// A drop-down button (by its label).
     Menu(&'static str),
-    /// A panel's ▾, launcher and folded button (by the panel's label).
+    /// A panel's corner (its seldom used tools and its settings, G30-44) and its folded button (by the panel's label).
     More(&'static str),
-    Launcher(&'static str),
     Folded(&'static str),
     /// One of the user's models in the Modeller panel (by its id).
     Model(String),
@@ -264,20 +263,16 @@ impl App {
                     ));
                 }
             }
-            if !panel.overflow.is_empty() {
+            // The corner: the panel's seldom used tools and its settings in one panel (G30-44).
+            let settings = panel
+                .launcher
+                .as_ref()
+                .is_some_and(|launcher| crate::view::launch(launcher).is_some());
+            if !panel.overflow.is_empty() || settings {
                 out.push((
                     TipKey::More(panel.label),
                     texts::panel_more(panel.label),
                     TipAction::Menu(more_id(panel.label)),
-                ));
-            }
-            if let Some(launcher) = &panel.launcher
-                && let Some(message) = crate::view::launch(launcher)
-            {
-                out.push((
-                    TipKey::Launcher(panel.label),
-                    launcher.title.to_owned(),
-                    TipAction::Run(message),
                 ));
             }
         }
@@ -605,7 +600,12 @@ mod tests {
             app.key_tips.as_ref().map(|t| t.level),
             Some(Level::Controls)
         );
-        let line = tip(&app, TipKey::Command("tool.line")).expect("Çizgi has a tip");
+        // Çizgi is its family's button (usage review G30-44): its top runs the line, its arrow lists the family.
+        let line = tip(&app, TipKey::SplitTop("lines")).expect("Çizgi has a tip");
+        assert!(
+            tip(&app, TipKey::SplitArrow("lines")).is_some(),
+            "Çizgi ▾ has a tip"
+        );
         for c in line.chars() {
             letter(&mut app, &c.to_string());
         }

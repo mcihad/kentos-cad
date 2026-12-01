@@ -170,8 +170,11 @@ pub struct Panel {
     /// The icon of the button the panel folds into when the window is narrow.
     pub icon: Icon,
     pub items: Vec<Item>,
-    /// Seldom used commands: under the ▾ beside the panel's title.
+    /// Seldom used commands: under the corner of the panel (usage review G30-44).
     pub overflow: Vec<&'static str>,
+    /// The section title before each of `overflow`'s commands that starts one (G30-45, the catalog's
+    /// `{"header": …}`); none where the list goes on.
+    pub overflow_heads: Vec<Option<&'static str>>,
     /// Keeps its large buttons until the tab's other panels show icons only.
     pub keep: bool,
     /// The corner button of the title (↘): another tab, or a command.
@@ -283,6 +286,9 @@ pub struct Entry {
     /// The method's own icon (Ölçülendirme's kinds);
     /// none: its command's.
     pub icon: Option<&'static str>,
+    /// The section of a family's list it reads under (a tool's methods under the tool's name, Ölçülendirme's kinds
+    /// under Ölçü türü; usage review G30-45); none: no title over it.
+    pub group: Option<&'static str>,
 }
 
 /// The catalog: commands by id and the ribbon.
@@ -686,8 +692,8 @@ struct RawPanel {
     roles: Vec<String>,
 }
 
-/// A seldom used command under a panel's ▾: its id, or its id and the CAD works (and project types) it shows for
-/// (docs/adr/0802).
+/// A seldom used command under a panel's corner: its id, or its id and the CAD works (and project types) it shows
+/// for (docs/adr/0802); or a section's title over the commands after it (usage review G30-45).
 #[derive(Deserialize, Clone)]
 #[serde(untagged)]
 enum RawOverflow {
@@ -699,26 +705,23 @@ enum RawOverflow {
         #[serde(default)]
         modes: Vec<String>,
     },
+    Header {
+        header: String,
+    },
 }
 
 impl RawOverflow {
     fn works(&self) -> &[String] {
         match self {
-            RawOverflow::Id(_) => &[],
+            RawOverflow::Id(_) | RawOverflow::Header { .. } => &[],
             RawOverflow::Entry { works, .. } => works,
         }
     }
 
     fn modes(&self) -> &[String] {
         match self {
-            RawOverflow::Id(_) => &[],
+            RawOverflow::Id(_) | RawOverflow::Header { .. } => &[],
             RawOverflow::Entry { modes, .. } => modes,
-        }
-    }
-
-    fn command(self) -> String {
-        match self {
-            RawOverflow::Id(id) | RawOverflow::Entry { command: id, .. } => id,
         }
     }
 }
@@ -799,6 +802,12 @@ struct RawSplit {
     /// The CAD works it shows for (docs/adr/0802: a split by key takes them from its `entryWorks`); none: every work.
     #[serde(default)]
     works: Vec<String>,
+    /// The project types it shows in (an entry a CBS family does not offer); none: every type.
+    #[serde(default)]
+    modes: Vec<String>,
+    /// The section it reads under in the family's list (usage review G30-45).
+    #[serde(default)]
+    group: Option<String>,
 }
 
 #[derive(Deserialize, Clone)]

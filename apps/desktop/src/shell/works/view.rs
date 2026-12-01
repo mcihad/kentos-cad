@@ -136,7 +136,7 @@ impl App {
             list = list.push(work_row(work));
         }
         let note = label::caption(
-            "Kendi penceresi açıkken çalışan işler (Topoloji, Dizi, CAD denetimi …) o pencerede durdurulur; \
+            "Kendi penceresi açıkken çalışan işler (Topoloji, Dizi, Geometri denetimi …) o pencerede durdurulur; \
              kataloğun sunucu işleri Katalog bölmesindedir.",
         );
         // The bar beside the rows, not over them: over them it hid the rows' Durdur (the real window, three works).

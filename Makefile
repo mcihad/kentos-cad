@@ -221,9 +221,11 @@ GUARDS := "node scripts/arch/deps.mjs" \
 	"python3 scripts/dev/removed_paths.py" \
 	"python3 scripts/dev/platform_math.py" \
 	"python3 scripts/dev/kcad_frozen.py" \
+	"python3 scripts/dev/ribbon_rules.py" \
+	"python3 scripts/ui/ribbon.py --check" \
 	"cargo fmt --all -- --check -l"
 
-guard: ## Derleme istemeyen bütün bekçiler: bağımlılık yönü, kaynak boyu, modül bağları, CAD manifesti, kaldırılanlar, platform matematiği, .kcad şemasının donması, biçim (ADR 9400, 9402, 9403, 9404)
+guard: ## Derleme istemeyen bütün bekçiler: bağımlılık yönü, kaynak boyu, modül bağları, CAD manifesti, kaldırılanlar, platform matematiği, .kcad şemasının donması, şeridin kuralları, biçim (ADR 9390, 9400, 9402, 9403, 9404)
 	@fail=0; \
 	for step in $(GUARDS); do \
 	  echo "• $$step"; $$step || fail=1; \

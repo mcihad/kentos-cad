@@ -248,8 +248,18 @@ mod tests {
         let mut cad = app();
         cad.program = Some(kentos_launch::Module::Architecture);
         let menu = format!("{:?}", cad.select_filter_menu());
-        assert!(menu.contains("Header(\"Seçilebilir türler\")"), "{menu}");
-        assert!(menu.contains("Header(\"Mimari nesneler\")"), "{menu}");
+        // The kinds by what they are (usage review G30-45: a list of 17 reads by its sections).
+        for header in [
+            "Nokta, çizgi ve alan",
+            "Açıklama",
+            "Blok ve resim",
+            "Mimari nesneler",
+        ] {
+            assert!(
+                menu.contains(&format!("Header(\"{header}\")")),
+                "{header}: {menu}"
+            );
+        }
         for kind in KINDS {
             let name = kind_title(kind);
             assert!(
@@ -295,7 +305,10 @@ mod tests {
         let (blocks, checklist) = ribbon_menu();
         assert!(checklist, "Seçim süzgeci ▾ is a checklist");
         let titles: Vec<&str> = blocks.iter().map(|(title, _)| *title).collect();
-        assert_eq!(titles, ["", "Seçilebilir türler", ""]);
+        assert_eq!(
+            titles,
+            ["", "Nokta, çizgi ve alan", "Açıklama", "Blok ve resim", ""]
+        );
         assert_eq!(blocks[0].1, ["edit.selectFilter"]);
         // The cell's list, row for row: kentos-cad's CBS ribbon before any drawing.
         let app = app();
@@ -308,7 +321,16 @@ mod tests {
             .iter()
             .map(|(title, _)| *title)
             .collect();
-        assert_eq!(titles, ["Seçilebilir türler", "Mimari nesneler", ""]);
+        assert_eq!(
+            titles,
+            [
+                "Nokta, çizgi ve alan",
+                "Açıklama",
+                "Blok ve resim",
+                "Mimari nesneler",
+                ""
+            ]
+        );
         let ids: Vec<&str> = blocks
             .iter()
             .flat_map(|(_, ids)| ids.iter().copied())

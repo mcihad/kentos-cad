@@ -107,17 +107,11 @@ fn the_contextual_tab_follows_the_selection_and_the_active_layer() {
     // An empty CBS project on a vector layer: its own tabs, no contextual tab.
     assert_eq!(context(&app), None);
     let tabs: Vec<&str> = app.ribbon_tabs().map(|t| t.id).collect();
+    // Değiştir and Yönet as a drawing's (usage review G30-48), the extensions in Yönet.
     assert_eq!(
         tabs,
         [
-            "file",
-            "map",
-            "edit",
-            "data",
-            "analysis",
-            "survey",
-            "view",
-            "extensions",
+            "file", "map", "edit", "modify", "data", "analysis", "survey", "view", "manage",
             "output"
         ]
     );

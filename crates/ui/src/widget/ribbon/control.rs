@@ -5,7 +5,7 @@ use std::rc::Rc;
 use iced::advanced::widget;
 use iced::widget::text::{Fragment, IntoFragment, Wrapping};
 use iced::widget::{button, column, container, row, text, tooltip};
-use iced::{Center, Element, Fill, Padding};
+use iced::{Center, Element, Fill, Length, Padding};
 
 use super::{ICON, LARGE_ICON, LARGE_WEIGHT, content_height, row_height, tab_height};
 use crate::icon::{Icon, Tone, icon};
@@ -292,15 +292,23 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
 
     /// Düğmeyi verilen biçimde çizer.
     pub(crate) fn render(&self, form: Form) -> Element<'a, Message> {
+        self.render_in(form, None)
+    }
+
+    /// Düğmeyi verilen biçimde çizer; küçük düğme `width` verildiyse o
+    /// genişliktedir: bir sütunun düğmeleri en genişinin genişliğini alır,
+    /// sağ kenarları ve ikonları hizalı durur (kullanım incelemesi G30-44).
+    pub(crate) fn render_in(&self, form: Form, width: Option<f32>) -> Element<'a, Message> {
+        let width = width.filter(|_| form == Form::Small);
         let face_tip = self.key_tips.0.clone();
         let content = match (&self.menu, &self.on_press) {
-            (Some(menu), Some(message)) => self.split(form, message.clone(), menu.clone()),
+            (Some(menu), Some(message)) => self.split(form, message.clone(), menu.clone(), width),
             (Some(menu), None) => key_tip(
-                self.dropdown(form, menu.clone()),
+                self.dropdown(form, menu.clone(), width),
                 face_tip,
                 self.place(form),
             ),
-            (None, _) => key_tip(self.plain(form), face_tip, self.place(form)),
+            (None, _) => key_tip(self.plain(form, width), face_tip, self.place(form)),
         };
         let content = super::flashed(content, self.flash);
 
@@ -362,7 +370,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         }
     }
 
-    fn plain(&self, form: Form) -> Element<'a, Message> {
+    fn plain(&self, form: Form, column: Option<f32>) -> Element<'a, Message> {
         let width = self.width(form);
         let face = match form {
             Form::Large => button(
@@ -385,6 +393,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                     .height(Fill)
                     .align_y(Center),
             )
+            .width(column.map_or(Length::Shrink, Length::Fixed))
             .height(row_height())
             .padding(Padding {
                 left: SMALL_LEFT,
@@ -407,6 +416,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         form: Form,
         message: Message,
         menu: Rc<dyn Fn() -> Menu<Message> + 'a>,
+        column: Option<f32>,
     ) -> Element<'a, Message> {
         let chevron = || icon(Icon::ChevronDown).size(CHEVRON).tone(Tone::Muted);
         let open = move || menu();
@@ -479,10 +489,15 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                         ..Padding::ZERO
                     })
                     .style(style::button::ribbon(self.state));
+                let arrow = CHEVRON + ARROW_PAD * 2.0;
                 let main: Element<'a, Message> = if form == Form::Icon {
                     main.width(typography::scaled(ICON_ONLY - 2.0)).into()
                 } else {
-                    main.into()
+                    match column {
+                        // The face takes the column's width less its arrow: the arrows stand in a line.
+                        Some(width) => main.width((width - arrow).max(0.0)).into(),
+                        None => main.into(),
+                    }
                 };
                 let main_place = if form == Form::Icon {
                     Place::Icon(typography::scaled(ICON_ONLY - 2.0) / 2.0)
@@ -512,6 +527,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         &self,
         form: Form,
         menu: Rc<dyn Fn() -> Menu<Message> + 'a>,
+        column: Option<f32>,
     ) -> Element<'a, Message> {
         let chevron = || icon(Icon::ChevronDown).size(CHEVRON).tone(Tone::Muted);
         let open = move || menu();
@@ -533,6 +549,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                     .spacing(GAP)
                     .align_y(Center),
             )
+            .width(column.map_or(Length::Shrink, Length::Fixed))
             .center_y(row_height())
             .padding(Padding {
                 left: SMALL_LEFT,

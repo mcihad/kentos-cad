@@ -1529,7 +1529,7 @@
   {
    "id": "cad.inspect",
    "kind": "command",
-   "title": "CAD denetimi…",
+   "title": "Geometri denetimi…",
    "level": "semantic",
    "via": [
     "cad.drawing.inspect",
@@ -2992,7 +2992,7 @@
    "python": "Connection: road.drainage.query, Connection: road.drainage.draw",
    "mcp": "road.drainage.query, road.drainage.draw",
    "note": "Önizle road.drainage.query ile okur (hiçbir şey yazılmaz); Planda çiz road.drainage.draw ile yazar (plan/road.md Y16.3, ADR 0929 §3).",
-   "scope": "cad",
+   "scope": "shared",
    "desktop": "implemented"
   },
   {
@@ -3969,7 +3969,7 @@
    "python": null,
    "mcp": null,
    "note": null,
-   "scope": "none",
+   "scope": "shared",
    "desktop": "pending"
   },
   {
@@ -4339,7 +4339,7 @@
    "python": null,
    "mcp": null,
    "note": null,
-   "scope": "none",
+   "scope": "shared",
    "desktop": "pending"
   },
   {
@@ -11015,7 +11015,7 @@
   {
    "id": "tool.audit",
    "kind": "command",
-   "title": "Denetle",
+   "title": "Çizimi denetle",
    "level": "semantic",
    "via": [
     "cad.drawing.audit"
@@ -16183,7 +16183,7 @@
    "python": null,
    "mcp": null,
    "note": "Görünüm; cad.session.* yok (plan §5.1).",
-   "scope": "shared",
+   "scope": "none",
    "desktop": "implemented"
   },
   {
@@ -16196,7 +16196,7 @@
    "python": null,
    "mcp": null,
    "note": "Görünüm; cad.session.* yok (plan §5.1).",
-   "scope": "shared",
+   "scope": "none",
    "desktop": "implemented"
   },
   {

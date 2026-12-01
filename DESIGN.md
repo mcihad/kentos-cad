@@ -245,7 +245,7 @@ Kaldırıldı (2 Ekim, [ADR 0155](docs/adr/0155-web-ribbon-only.md)): menüler �
 
 ### 7.1.1 Uygulama menüsü
 
-Şeridin sekme satırındaki KentOS logosuna tıklayınca açılır; AutoCAD'in uygulama menüsünün karşılığıdır (`ui/appmenu/AppMenu.ts`, ilk kullanımda yüklenir).
+Şeridin sekme satırındaki KentOS logosuna tıklayınca açılır (`ui/appmenu/AppMenu.ts`, ilk kullanımda yüklenir).
 
 - **Panel:** logonun altında, ~780 px genişliğinde, `--c-popover` zeminli, `--r-lg` köşeli ve `--shadow-pop` gölgeli. **Başlık:** 28 px logo, lacivert “KentOS” ve ikincil “CAD”, altında çizimin adı (kaydedilmemişse sonunda •); başlığın zemini laciverten saydama hafif bir geçiştir.
 - **Sol sütun:** Yeni, Aç, Kaydet, Farklı kaydet, İçe aktar ▸, Dışa aktar ▸, Bulut ▸, Yazdır ve pafta, Proje ayarları. Satırda 34 px zeminli simge, ad (600) ve altında durumu söyleyen üçüncül satır (Kaydet'te dosyanın adı ya da “İlk kayıtta yer sorulur”, Bulut'ta hesap ya da açık proje); sağda kısayol ya da ›.
@@ -271,33 +271,94 @@ Kaldırıldı (2 Ekim, [ADR 0155](docs/adr/0155-web-ribbon-only.md)): geçerli �
 
 ### 7.3.1 Şerit
 
-Tek kabuktur ([ADR 0155](docs/adr/0155-web-ribbon-only.md)). Sekmeleri menü modelinden ve araç kataloğundan türer (CLAUDE.md §4.5): her araç ve komut şeritte vardır, yeni bir araç kendiliğinden çıkar.
+Tek kabuktur ([ADR 0155](docs/adr/0155-web-ribbon-only.md)). Sekmeleri katalogdan gelir (`catalog/v1/ribbon.json`,
+`scripts/ui/ribbon.py`); her modülün programı kendi işlerinin sekmelerini gösterir ([ADR 0802](docs/adr/0802-strict-module-separation.md)).
+Düzenin kuralları [ADR 9390](docs/adr/9390-ribbon-grid-corner-and-tab-balance.md)'dadır ve `make guard` onları katalogdan
+denetler (`scripts/dev/ribbon_rules.py`).
 
-- **Sekme satırı** (`--menubar-h`, `--c-menubar` zemini): logo ve KentOS; **hızlı erişim** (Kaydet, Geri al, Yinele her zaman; şeritteki bir düğmeye sağ tıklayarak eklenen komutlar ve ▾ özelleştir menüsü); sekmeler; ortada proje adı ve kaydedilmemiş noktası; sağda **Komut ara** kutusu (`Alt+Q`), koordinat sistemi (tıklayınca Proje ayarları → Koordinat sistemi), **Tam ekran** (dört köşe dışa; tam ekrandayken içe, Esc de çıkar), Yardım (?) ve daraltma düğmesi.
-- **Sekmeler** projenin türünündür (§7.3.2): CAD'de Dosya, Giriş, Ekle, Açıklama, Değiştir, Görünüm, Yönet, Çıktı; CBS'de Dosya, Giriş, Harita, Veri, Düzenle, Analiz, Ölçme, Görünüm, Çıktı. Açık sekme ana metin rengi, 600 ağırlık ve 2 px amber alt çizgidir (dok sekmeleriyle aynı, §7.5). Giriş gündelik araçları, pano, seçim, katmanlar ve geçerli özellikleri bir arada tutar; öbür sekmeler menülerin bloklarını türün işine göre toplar (Düzen'in geçmişi hızlı erişimde).
-- **Bağlamsal Seçim sekmesi:** yalnız seçili nesne varken sekmelerin sonunda görünür; seçimin rengindedir (amber metin, üstte amber çizgi, sayı yumuşak amber hapta). İçinde seçimin özeti (büyük amber sayı, “nesne seçili”, türlere göre sayılar), seçime uygulanan dönüştürme, dizi, nesne, alan, pano ve sembol komutları vardır. Seçim bitince kaybolur ve önceki sekmeye dönülür; kendiliğinden açılmaz.
-- **Çalışan araç noktası:** çalışan araç açık olmayan bir sekmede de bulunuyorsa o sekmenin sağ üstünde 5 px amber nokta vardır; ipucu aracın adını söyler.
-- **Alt kenar:** 1 px çizgi; altında yalnız çizim alanına düşen hafif gölge (`--shadow-bar`, §5.4), yan paneller gölgesizdir. Daraltılmışken sekme satırının altındadır.
-- **Paneller:** sekme başına başlıklı gruplar; aralarında 1 px çizgi, altta küçük (`--fs-2xs`) üçüncül başlık; varsa sağında pencere açıcı (↘: katman stili, proje ayarları, uygulama ayarlarının ilgili bölümü; Giriş'in araç panellerinde o ailenin sekmesi).
-- **Düğmeler:** büyük (28 px simge, altında en çok iki satır etiket), küçük (16 px simge ve tek satır etiket, sütunda üç tane); yalnız simge yalnız hızlı erişimdedir. **Şeridin panellerinde başlık her zaman görünür** (sahibin kuralı, 7 Kasım 2026: “Sadece ikon olmasın ribon üzerinde, muhakkak başlık da gözüksün”). Açılır düğmenin etiketi ▾ taşır. Etiket komutun kısa adıdır, sondaki “…” yazılmaz; tam ad ve kısayol ipucundadır.
-- **Boyut anlamdan gelir, sıradan değil** (AutoCAD ve Netcad gibi): panelin **ana araçları** büyüktür (katalogda `primary`: Çizgi, Çoklu çizgi, Daire, Yay; Taşı, Kopyala, Döndür; Ötele, Buda; Köşe yuvarla; Yazı, Ölçü, Kılavuz, Tarama; Blok ekle; alan birleştir/kesiştir/çıkar/böl; Parsel, Kot noktası; araç olmayan komutlarda `PRIMARY_COMMANDS`: Yapıştır, Yeni, Aç, Kaydet, Tümünü göster, Stil yöneticisi …), geri kalanı küçüktür. Bir ana araç, sıkışık olmayan her panelde aynı boydadır. Panelde en çok dört büyük düğme olur; tek istisna CAD Giriş'inin Çizim panelidir: Çizgi, Çoklu çizgi, Nokta, Daire, Yay ve Kapalı alan büyüktür (sahibin isteği, 24 Kasım 2026: “alan ve yay çizme de büyük ikon olsun”). Ana aracı olmayan bir ya da iki öğeli panelin düğmeleri büyüktür. Panelin **öncüsü** (katalogda `lead`: Açıklama'nın Ölçülendirme'si, sahibin isteği 1 Ekim 2026) panel küçük etiketli düğmelere indiğinde de büyük kalır; panel katlanınca menüdeki yerini alır. Giriş'in Değiştir paneli AutoCAD'in Modify paneli gibi **sıkışıktır** (`compact`): hepsi küçük. CBS'nin Düzenle sekmesinde Oluştur'un dört büyük aracı katmanın nesne türleridir: Nokta, Çizgi, Çoklu çizgi, Kapalı alan (sahibin isteği, 24 Kasım 2026). Sekmenin ilk paneli Düzenleme'dir: büyük Düzenlemeyi başlat (oturum açıkken yanar ve “Düzenlemeyi bitir” der), Değişiklikleri kaydet, geri al ve incele; veri katmanının oturumu katmanın sağ tuş menüsünde yoktur ([ADR 9301](docs/adr/9301-edit-session-on-the-ribbon.md)). Sıra: Düzenleme, Oluştur, Değiştir, Alan işlemleri, Şablonlar, Katmanlar; Katmanlar en sağdadır (sahibin isteği, 24 Kasım 2026), dar pencerede ilk o katlanır.
-- **Bölünmüş düğme (aile ve yöntemler):** bir araç ailesi (`family`: Dikdörtgen / Döndürülmüş dikdörtgen / Düzgün çokgen; Yardımcı çizgi / Işın; Dik in / Dik çık; Dizi / Kutupsal dizi; Köşe yuvarla / Pah) ve yöntemleri olan bir araç (`methods`: Daire ▾ merkez-yarıçap, 2 nokta, 3 nokta, TTY, TTT; Yay ▾ 3 nokta, merkez, devam) tek düğmedir. Üst parça (büyükte simge) son seçileni çalıştırır; alt parça (büyükte etiket ve ▾, küçükte ▾) listeyi açar. Kendi simgesi olan yöntem (ölçü türleri) listede o simgeyle görünür; seçilince düğmenin yüzü de onu gösterir. Yöntem aracı o seçenekle başlatır (istemde tuşa basılmış gibi). Son seçim oturum boyunca hatırlanır. İki parça üzerine gelince ayrı ayrı aydınlanır, çevresinde ince çizgi çıkar; ailenin aracı çalışırken üst parça dolu amberdir.
-  - **Kendi adı kadar yer tutar (24 Kasım 2026, sahibin kuralı: düğmeler arasında boşluk kalmaz):** küçük bölünmüş düğme yüzündeki adın genişliğindedir. Ailenin en uzun adı kadar yer ayırmak (20 Kasım, UR2-004) Dikdörtgen ve Köşe yuvarla sütunlarının yanında her sekmede boşluk bırakıyordu; kaldırıldı. Listeden daha uzun adlı bir üye seçilince yalnız ondan sonraki düğmeler yer açar; ana araçlar yerinde kalır, çünkü korunan panel öbürleri katlanmadan küçülmez (aşağıda). Çalışan araç, nasıl başlamış olursa olsun (kısayol, komut satırı), düğmenin üstünde görünür; bitince son seçim döner (UR2-002). Kısayol yalnız komutu olduğu gibi başlatan satırda yazılır; yöntem satırı (komut + seçenek) kısayol göstermez (UR2-003).
-- **Panelin Diğer ⌄'si (seyrek araçlar):** az kullanılan araçlar (`rare`: Halka, Revizyon bulutu, Uzat-kısalt, Köşe ekle/sil, Çizgiye çevir) panelde durmaz; panel başlığının yanındaki **Diğer ⌄** düğmesiyle açılan listededir (AutoCAD'in panel genişletmesi). Panelin adı yalnız başlıktır, tıklanınca bir şey açmaz ([ADR 9368](docs/adr/9368-ribbon-more-button-view-settings-and-same-choices.md)). Türün şeridi panelin Diğer'ine komut da koyar: CAD'in Giriş'inde Çizim'in Diğer'i öbür çizim araçlarını (Çizim sekmesi yoktur), Ölçme'ninki hesap pencerelerini taşır. Arama onları bulur ve Diğer'i gösterir.
-- **Durumlar:** çalışan araç **dolu amber** (hızlı erişimde yumuşak amber, çünkü dolu amber tek olmalı); açık anahtar komut (Kenetleme, Katman paneli) yumuşak amber; devre dışı %38; yapılmamış özelliğin simgesi %62 ve ipucunda “Geliştirme aşamasında”. Aramada bulunan düğme bir an 2 px amber çerçeve alır.
-- **Pencere daralınca** paneller sağdan sola, her biri bir adım inerek küçülür: büyük → küçük etiketli → panelin adını ve simgesini taşıyan tek düğme (tıklayınca panel altında açılır). Yalnız simge basamağı yoktur (7 Kasım 2026'ya kadar vardı): dar pencerede bir panel etiketsiz ikonlara inmez, adıyla katlanır. Genişlik kazandırmayan adım atlanır. Son adımdan artan yer geri verilir: önce Çizim ve Değiştir, sonra soldan sağa her panel hâlâ sığan en büyük hâline döner; dar pencerede de adıyla görünen düğme çoğalır. Sekmenin ana araçları (korunan paneller: Giriş'te Çizim ve Değiştir, CBS'nin Düzenle'sinde Oluştur ve Değiştir) büyük düğmelerini öbür paneller tek düğmeye katlanana kadar korur; sonra küçük etiketliye iner, en son katlanır (sahibin kuralı, 24 Kasım 2026: “ribonda en önemli araçlar genelde büyük olur”). Önceki kural ana araçları başka bir paneli katlamaktan önce küçültüyordu: 1440 px'te Çizim'in araçları küçük, 1100 px'te büyüktü. Sekme satırı da adım adım yer açar: önce “KentOS” yazısı ve `Alt+Q` etiketi, sonra koordinat sisteminin adı, en sonda arama kutusu büyütece döner. 1100 px'te her sekme sığar; hiçbir düğme kesilmez ya da kaydırmaya kalmaz.
-- **Daraltma:** `Ctrl+F1`, sekmeye çift tık ya da sağdaki ⌃ düğmesi şeridi sekme satırına indirir; çizim büyür. Daraltılmışken bir sekmeye tıklamak şeridi çizimin **üstünde** açar (gölgeli, `--shadow-pop`); bir komut çalışınca, dışarı tıklayınca ya da Esc ile kapanır.
-- **Komut ara:** komutun adını ya da komut satırı takma adını (ör. `L`, `CIZGI`) arar; satırda simge, ad, şeritteki yeri (“Giriş › Çizim”) ya da “Geliştirme aşamasında”, kısayol ve “Şeritte göster” düğmesi vardır. Enter ilkini çalıştırır, Alt+Enter yerini gösterir, Esc temizler.
-- **Klavye:** sekmelerde ←/→, Home/End; ↓ panellere iner; panellerde oklar düğmeler arasında gezer, Esc sekmeye döner. Düğmeye fareyle tıklamak odağı almaz: Enter son komutu yinelemeye devam eder.
-- Hareket yoktur: açılma, daralma ve panel küçülmesi anlıktır (§12).
-- **Masaüstü** (KentOS UI, ADR 0051): aynı sığdırma kuralı ve seviyeler; genişlikler yazı ölçümünden hesaplanır. Katlanmış panel tıklayınca araçlarını menüde açar (aileler alt menü, seyrek araçlar “Diğer araçlar”). Düğmeler kataloğun ölçülerindedir ve kataloğun ikonlarını taşır (envanterden, [ADR 0054](docs/adr/0054-desktop-draws-the-web-icons.md)): satır 24 px, büyük ikon 28 px ve sabit 1,55 px çizgi; ikon dinlenirken ikincil, üzerine gelince ana renk; çalışan araç dolu vurgu, açık anahtar yumuşak vurgu. Görünüm sekmesinde çizimin panellerinden sonra arayüzün kendi grupları durur: Tema (Koyu, Aydınlık, Gece, Yüksek karşıtlık; on vurgu ve özel renk), Çizim zemini (temaya uy, arduvaz, siyah, kâğıt), Yazı tipi (IBM Plex Sans, Inter, Plus Jakarta Sans), Eş aralıklı (IBM Plex Mono, JetBrains Mono) ve Yazı boyutu (11–18 px). Web'in Tema ve Çizim motoru menüleri masaüstünde yoktur.
+- **Sekme satırı** (`--menubar-h`, `--c-menubar` zemini): logo ve KentOS; **hızlı erişim** (Kaydet, Geri al, Yinele her
+  zaman; şeritteki bir düğmeye sağ tıklayarak eklenen komutlar ve ▾ özelleştir menüsü); sekmeler; proje adı ve
+  kaydedilmemiş noktası; **Menülerde ara** kutusu (`Alt+Q`), koordinat sistemi (tıklayınca Proje ayarları → Koordinat
+  sistemi), **Tam ekran**, Yardım (?) ve daraltma düğmesi.
+- **Sekmeler** projenin türünündür (§7.3.2). Modülün kendi sekmeleri Giriş'ten hemen sonra gelir (Mimari, Belge ve
+  teslim; Arazi, Plan, Ölçme; Arazi, Güzergâh, Koridor, Ölçme). Açık sekme ana metin rengi, 600 ağırlık ve 2 px amber
+  alt çizgidir (dok sekmeleriyle aynı, §7.5).
+- **Sekmenin yükü:** bir sekmede görünür düğmeler (bölünmüş düğme ve açılır menü birer) ile grupların köşe listelerindeki
+  komutlar toplam 40'ı geçmez. Bir sekmede aynı ad iki kez geçmez.
+- **Bağlamsal sekmeler:** yalnız seçili nesne varken sekmelerin sonunda görünür; seçimin rengindedir (amber metin, üstte
+  amber çizgi, sayı yumuşak amber hapta). Seçim bitince kaybolur ve önceki sekmeye dönülür.
+- **Çalışan araç noktası:** çalışan araç açık olmayan bir sekmede de bulunuyorsa o sekmenin sağ üstünde 5 px amber nokta
+  vardır; ipucu aracın adını söyler.
+- **Alt kenar:** 1 px çizgi; altında yalnız çizim alanına düşen hafif gölge (`--shadow-bar`, §5.4), yan paneller
+  gölgesizdir.
+- **Gruplar:** sekme başına başlıklı gruplar; aralarında 1 px çizgi. Grubun adı altta, ortada, küçük (`--fs-2xs`) ve
+  üçüncül renktedir; her grupta ortadadır. Grubun seyrek araçları ya da ayarı varsa, başlık hizasında sağ alt köşede
+  tek bir ⌄ durur. Açtığı panelde sırayla grubun görünür araçları (grubun adı altında), seyrek araçlar (katalogdaki
+  bölümleriyle) ve en sonda grubun ayarı vardır. İpucu kaç araç olduğunu söyler (“12 araç daha ve grubun ayarı”).
+  Tek düğmelik grup yoktur.
+- **Izgara:** bir grup büyük düğmelerden ve üçlü dolu küçük sütunlardan oluşur. Küçük düğme dizisinin bir ya da iki
+  artanı dizinin başında büyük çizilir; katalog her modülde kendisi dolu yazılır. Bir sütunun küçük düğmeleri sütunun en
+  geniş düğmesi kadardır, ikonları ve sağ kenarları hizalıdır.
+- **Düğmeler:** büyük (28 px simge, altında en çok iki satır etiket), küçük (16 px simge ve tek satır etiket, sütunda üç
+  tane); yalnız simge yalnız hızlı erişimdedir. **Şeridin gruplarında etiket her zaman görünür** (sahibin kuralı, 7 Kasım
+  2026: “Sadece ikon olmasın ribon üzerinde, muhakkak başlık da gözüksün”). Etiket komutun kısa adıdır, sondaki “…”
+  yazılmaz; tam ad ve kısayol ipucundadır.
+- **Boyut anlamdan gelir, sıradan değil:** grubun ana araçları büyüktür, geri kalanı küçüktür. Bir ana araç her grupta
+  aynı boydadır. Grupta en çok dört büyük düğme olur. Tek istisna CAD Giriş'inin Çizim grubudur: Çizgi, Çoklu çizgi,
+  Nokta, Daire, Yay ve Kapalı alan büyüktür (sahibin isteği, 24 Kasım 2026: “alan ve yay çizme de büyük ikon olsun”).
+  Grubun **öncüsü** (Açıklama'nın Ölçülendirme'si) grup küçük etiketli düğmelere indiğinde de büyük kalır. Giriş'in
+  Değiştir grubu sıkışıktır: hepsi küçük. CBS'nin Düzenle sekmesinde Oluştur'un dört büyük aracı katmanın nesne
+  türleridir: Nokta, Çizgi, Çoklu çizgi, Kapalı alan. Sekmenin ilk grubu Düzenleme'dir ([ADR
+  9301](docs/adr/9301-edit-session-on-the-ribbon.md)); Katmanlar en sağdadır, dar pencerede ilk o katlanır.
+- **Bölünmüş düğme (aile ve yöntemler):** bir türün araçları (Çizgi ▾: paralel, dik in ve çık, teğet, ışın, yardımcı
+  çizgi; Nokta ▾: böl, ara ve kesişim noktası, dördüncü köşe; Daire ▾: yöntemleri, halka, dilim) ve yöntemleri olan bir
+  araç (Yay ▾: 3 nokta, merkez, devam) tek düğmedir. Seyrek araçlar köşe listesinde değil, türlerinin düğmesinin
+  listesindedir. Bir aracın yöntemleri listede aracın adı altında bir bölümdür. Üst parça (büyükte simge) son seçileni
+  çalıştırır; alt parça (büyükte etiket ve ▾, küçükte ▾) listeyi açar. Kendi simgesi olan yöntem (ölçü türleri) listede o
+  simgeyle görünür. Yöntem aracı o seçenekle başlatır (istemde tuşa basılmış gibi). Son seçim oturum boyunca hatırlanır.
+  Bir programda tek aracı kalan aile o aracın düz düğmesidir. Kısayol yalnız komutu olduğu gibi başlatan satırda yazılır;
+  yöntem satırı (komut + seçenek) kısayol göstermez (UR2-003).
+- **Durumlar:** çalışan araç **dolu amber** (hızlı erişimde yumuşak amber, çünkü dolu amber tek olmalı); açık anahtar
+  komut yumuşak amber; devre dışı %38; yapılmamış özelliğin simgesi %62 ve ipucunda “Geliştirme aşamasında”. Aramada
+  bulunan düğme bir an 2 px amber çerçeve alır.
+- **Pencere daralınca** gruplar sağdan sola, her biri bir adım inerek küçülür: büyük → küçük etiketli → grubun adını ve
+  simgesini taşıyan tek düğme. Katlanmış grubun paneli köşenin panelidir: araçları, seyrek araçları bölüm olarak ve ayarı;
+  alt menü yoktur. Yalnız simge basamağı yoktur. Genişlik kazandırmayan adım atlanır. Son adımdan artan yer geri verilir:
+  önce korunan gruplar, sonra soldan sağa her grup hâlâ sığan en büyük hâline döner. Sekmenin ana araçları (korunan
+  gruplar: Giriş'te Çizim ve Değiştir, CBS'nin Düzenle'sinde Düzenleme ve Oluştur) büyük düğmelerini öbür gruplar tek
+  düğmeye katlanana kadar korur (sahibin kuralı, 24 Kasım 2026). 1440 px'te bir sekmede en çok bir grup katlanır; 1024
+  px'te her sekme kaydırmasız sığar.
+- **Sekme satırı daralınca** sekmeler yerini en son verir: önce proje adı “…” ile kısalır, `Alt+Q` etiketi ve koordinat
+  sisteminin adı gider, Menülerde ara büyütece döner. Ancak ondan sonra sığmayan sekmeler sayılı taşma düğmesine (“+4 ⌄”)
+  gider; ipucu hangileri olduğunu söyler. Açık, bağlamsal ve programın kendi sekmesi görünür kalır.
+- **Daraltma:** `Ctrl+F1`, sekmeye çift tık ya da sağdaki ⌃ düğmesi şeridi sekme satırına indirir; çizim büyür.
+  Daraltılmışken bir sekmeye tıklamak şeridi çizimin **üstünde** açar (gölgeli, `--shadow-pop`); bir komut çalışınca,
+  dışarı tıklayınca ya da Esc ile kapanır.
+- **Menülerde ara:** komutun adını ya da komut satırı takma adını (ör. `L`, `CIZGI`) arar; satırda simge, ad, şeritteki
+  yeri (“Giriş › Çizim”) ya da “Geliştirme aşamasında”, kısayol ve “Şeritte göster” düğmesi vardır. Enter ilkini
+  çalıştırır, Alt+Enter yerini gösterir, Esc temizler.
+- **Harf ipuçları:** F6 ya da tek başına Alt sekmelere ve hızlı erişime harf verir; sekmenin harfi açar ve onun
+  düğmelerine, bölünmüş düğmenin iki parçasına ve grupların köşelerine harf verir.
+- Hareket yoktur: açılma, daralma ve grup küçülmesi anlıktır (§12).
+- **Masaüstü** (KentOS UI, ADR 0051): genişlikler yazı ölçümünden hesaplanır. Düğmeler kataloğun ölçülerindedir ve
+  kataloğun ikonlarını taşır ([ADR 0054](docs/adr/0054-desktop-draws-the-web-icons.md)): satır 24 px, büyük ikon 28 px ve
+  sabit 1,55 px çizgi; ikon dinlenirken ikincil, üzerine gelince ana renk. Görünüm sekmesinde çizimin gruplarından sonra
+  arayüzün kendi grupları durur: Tema (Koyu, Aydınlık, Gece, Yüksek karşıtlık; on vurgu ve özel renk), Çizim zemini,
+  Yazı tipi, Eş aralıklı ve Yazı boyutu.
 
 ### 7.3.2 Proje türleri
 
 Bir proje ya **CAD** (teknik çizim) ya **CBS** (coğrafi bilgi sistemi) türündedir ([ADR 0165](docs/adr/0165-project-types-cad-gis.md), `app/workspaces.ts`, CLAUDE.md §4.12); Hibrit yoktur. Tür proje ayarıdır (`settings.workspace`); sahne, eksen ve açı düzeni ve şerit türe göredir, veri değişmez. Şeridinde olmayan komutlar komut satırından ve kısayoluyla iki türde de çalışır. Her türün kendi şeridi vardır (`app/ribbon.ts`: `CAD_RIBBON_TABS`, `GIS_RIBBON_TABS`):
 
-- **CAD** (AutoCAD'in 2B çizim düzeni): Giriş'te Pano, Seçim, Çizim (Elips, Eğri ve Nokta da; ▾: öbür çizim araçları), Değiştir (sıkışık), Açıklama, Katmanlar, Blok, Özellikler ve Ölçme (▾: hesap pencereleri); Ekle'de blok (Blok ekle önde), içe aktarma ve metin dosyası; Açıklama'da AutoCAD'in Annotate'i gibi her tür bir panel: Yazı (metin dosyası, Bul ve değiştir), Ölçü, Kılavuz, Tarama, İşaretleme; Değiştir'de bütün değiştirme araçları; Yönet'te Temizlik (Çizimi temizle, Topolojik temizlik, Blokları temizle), Araçlar menüsünün komut, çizim yardımcıları, stil ve uygulama blokları ve Yardım; Çıktı'da pafta, yazdırma ve dışa aktarma. Harita, Koordinat ve İşlemler menüleri, parsel ve arazi araçları şeritte yoktur.
-- **CBS** (ArcGIS Pro, QGIS ve Netcad'e yakın): Giriş'te Pano, Seçim, Çizim, Değiştir, Açıklama, Harita, Katmanlar ve Özellikler; Harita'da yakınlaştırma, koordinat sistemi, parsel, ölçme ve stil; Veri'de katman, dosya alışverişi, koordinatlar, öznitelik ve blok (çizimin kitaplığı); Düzenle'de çizim, yazı ve değiştirme araçları ve çizim yardımcıları; Analiz'de işlem araçları, modeller, arazi ve komut; Ölçme'de hesap pencereleri, noktalar ve oturtma; Görünüm'de uygulama ve yardım; Çıktı'da pafta, lejant ve dışa aktarma. Yardımcı çizgi, şekil, ölçü, tarama, dizi ve köşe araçları şeritte yoktur.
+- **CAD** (teknik çizim): Dosya, Giriş, modülün sekmeleri (Mimari ve Belge ve teslim; Arazi, Plan ve Ölçme; Arazi,
+  Güzergâh, Koridor ve Ölçme), Ekle, Açıklama, Değiştir, Görünüm, Yönet, Çıktı. Giriş gündelik çizim, değiştirme ve
+  açıklama araçlarını, katmanları ve geçerli özellikleri bir arada tutar; Değiştir bütün değiştirme araçlarını; Yönet
+  stilleri, denetimleri, veriyi, otomasyonu ve eklentileri; Çıktı paftaları ve projeden çıkan her şeyi (yazdırma, yayın,
+  dışa aktarma, paket).
+- **CBS** (coğrafi bilgi sistemi): Dosya, Harita (gezinme, katman ekleme, seçim, sorgu, etiket, koordinat sistemi),
+  Düzenle (düzenleme oturumu, çizim, şablonlar, katmanlar), Değiştir (değiştirme araçları, pano, alan işlemleri), Veri
+  (katman, tablo, form, veri yapısı, ekler), Analiz, Ölçme, Görünüm, Yönet (kaynak, topoloji, denetim, stil, otomasyon ve
+  eklentiler), Çıktı.
 
 Duyurulan türler (3D Plan, Afet Analizi) “Yakında” yazar ve seçilemez. Türü sorulmamış proje (türlerden önce yazılan ya da eski Hibrit modunu taşıyan dosya) CBS gibi gösterilir.
 
@@ -528,7 +589,7 @@ Uygulama bir şeyi yapmadan önce sorduğunda **tek yol budur** (`ui/widgets/con
 
 ### 7.16 İfade oluşturucu
 
-İfade alan her alanın yanındaki **ε** düğmesi (simge düğmesi, ipucu “İfade oluşturucu…”) açar; QGIS'in ifade penceresinin karşılığıdır. Açıldığı pencerenin üstünde durur (`Dialog` `stack`). Masaüstü `apps/desktop/src/gis/expression/`; dil hizmetleri tek çekirdektir (`kentos_expression::editor`, [ADR 0100](docs/adr/0100-expression-engine.md) §5).
+İfade alan her alanın yanındaki **ε** düğmesi (simge düğmesi, ipucu “İfade oluşturucu…”) açar. Açıldığı pencerenin üstünde durur (`Dialog` `stack`). Masaüstü `apps/desktop/src/gis/expression/`; dil hizmetleri tek çekirdektir (`kentos_expression::editor`, [ADR 0100](docs/adr/0100-expression-engine.md) §5).
 
 - **Pencere:** 1180 px (yazı ölçeğiyle), 720 px yükseklik; başlık “İfade oluşturucu · <alanın adı>”. Üç sütun: solda düzenleyici, ortada ağaç (248), sağda yardım (300). Yan sütunlar `--c-panel-head`, düzenleyici alan tonunda; sütunlar ince çizgiyle ayrılır.
 - **İşleç düğmeleri** düzenleyicinin üstünde tek sırada: `=` `!=` `<` `>` `+` `-` `*` `/` `^` `||` `(` `)` ve `ve` `veya` `değil` (sözcükler anahtar sözcük renginde). Tıklamak imlecin yerine ekler; işleç iki yanında birer boşlukla gelir, orada zaten boşluk varsa ikilenmez. Düğme odağı almaz, düzenleyicinin seçimi kalır.
@@ -549,7 +610,7 @@ Uygulama bir şeyi yapmadan önce sorduğunda **tek yol budur** (`ui/widgets/con
   - **Denetçi:** seçili düğüm yardımın üstünde, ince çizgiyle ayrılır: tür (üçüncül), başlık ve tür etiketi, düzenlenecek şey (sayı ya da metin kutusu, doğru/yanlış, alan, `$` değeri ya da işlev listesi, aynı türden işleçler, `değil` / `benzer` anahtarları), sorunlar, girişler ve “Düğümü sil”.
   - **Alt çubuk** Akış'ta: “Sürükle: bağla · Delete: düğümü sil · Ctrl+Z: geri al · Ctrl+Enter: Tamam”.
   - **İlk görünüm** okunur ölçekte (en az 0,72): sığmıyorsa Sonuç tarafı görünür.
-- **Masaüstünde** (KentOS UI) aynı üç sütun ve alt çubuk; pencere 980 px (yazı ölçeğiyle). Satır kırılmaz: uzun satırda düzenleyici QGIS'teki gibi yatay kayar ve imleç görünür tutulur. Ağaç satırlarının başında türün işareti sözdizimi renginde (alan ▦, değişken $, işlev ƒ, işleç ≡). Önizlemenin nesne adımlayıcısının yanında hedef ikonlu **Sahneden seç** (ADR 0088): pencereler kenara çekilir, çizimde bir nesne tıklanınca önizleme ona geçer; ifadenin nesnelerinden değilse komut satırı söyler, Esc vazgeçer. Akış'ta sekmeler KentOS UI sekme şeridi, tuval Iced tuvali; ağacın satırı basılı tutulup tuvale götürülür (`TreeView::on_carry`), Akış'ta pencere 1240 × 800.
+- **Masaüstünde** (KentOS UI) aynı üç sütun ve alt çubuk; pencere 980 px (yazı ölçeğiyle). Satır kırılmaz: uzun satırda düzenleyici yatay kayar ve imleç görünür tutulur. Ağaç satırlarının başında türün işareti sözdizimi renginde (alan ▦, değişken $, işlev ƒ, işleç ≡). Önizlemenin nesne adımlayıcısının yanında hedef ikonlu **Sahneden seç** (ADR 0088): pencereler kenara çekilir, çizimde bir nesne tıklanınca önizleme ona geçer; ifadenin nesnelerinden değilse komut satırı söyler, Esc vazgeçer. Akış'ta sekmeler KentOS UI sekme şeridi, tuval Iced tuvali; ağacın satırı basılı tutulup tuvale götürülür (`TreeView::on_carry`), Akış'ta pencere 1240 × 800.
 
 ### 7.17 İstatistik ve Grafik
 

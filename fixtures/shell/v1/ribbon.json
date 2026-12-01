@@ -66,6 +66,14 @@
     "label": "Giriş"
    },
    {
+    "id": "arch",
+    "label": "Mimari"
+   },
+   {
+    "id": "archDocs",
+    "label": "Belge ve teslim"
+   },
+   {
     "id": "terrain",
     "label": "Arazi"
    },
@@ -98,20 +106,12 @@
     "label": "Değiştir"
    },
    {
-    "id": "arch",
-    "label": "Mimari"
-   },
-   {
     "id": "view",
     "label": "Görünüm"
    },
    {
     "id": "manage",
     "label": "Yönet"
-   },
-   {
-    "id": "extensions",
-    "label": "Eklentiler"
    },
    {
     "id": "output",
@@ -222,6 +222,10 @@
     "label": "Düzenle"
    },
    {
+    "id": "modify",
+    "label": "Değiştir"
+   },
+   {
     "id": "data",
     "label": "Veri"
    },
@@ -238,8 +242,8 @@
     "label": "Görünüm"
    },
    {
-    "id": "extensions",
-    "label": "Eklentiler"
+    "id": "manage",
+    "label": "Yönet"
    },
    {
     "id": "output",

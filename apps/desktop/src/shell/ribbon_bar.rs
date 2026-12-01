@@ -147,6 +147,7 @@ pub(crate) fn split_list(
         None => Menu::new(),
     };
     let mut said = Vec::new();
+    let mut group = None;
     entries
         .iter()
         .zip(rows)
@@ -155,6 +156,12 @@ pub(crate) fn split_list(
             let Some(command) = catalog().get(entry.id) else {
                 return menu;
             };
+            // A section's title over its first row (a family's tool with its methods, G30-45).
+            let menu = match entry.group.filter(|g| group != Some(*g)) {
+                Some(title) => menu.separator().header(title),
+                None => menu,
+            };
+            group = entry.group;
             let is_off = matches!(off.get(k), Some(Some(_)));
             let run = (command.standing == crate::catalog::Standing::Runs && !is_off).then_some(
                 Message::SplitChosen {

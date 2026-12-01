@@ -46,6 +46,7 @@ impl Catalog {
                     description: m.description.map(leak),
                     aliases: leak_list(m.aliases),
                     icon: m.icon.map(leak),
+                    group: None,
                 }
             })
             .collect();
@@ -140,30 +141,30 @@ impl Catalog {
                 kinds: leak_list(kinds),
                 panels: panels
                     .into_iter()
-                    .map(|panel| Panel {
-                        label: leak(panel.label),
-                        icon: icons::from_web(panel.icon.as_deref()),
-                        items: panel
-                            .items
-                            .into_iter()
-                            .map(|raw| item(resolve(raw, splits)))
-                            .collect(),
-                        overflow: panel
-                            .overflow
-                            .into_iter()
-                            .map(|o| leak(o.command()))
-                            .collect(),
-                        keep: panel.keep,
-                        roles: leak_list(panel.roles),
-                        launcher: panel.launcher.map(|l| Launcher {
-                            title: leak(l.title),
-                            target: match (l.tab, l.command) {
-                                (Some(tab), _) => LauncherTarget::Tab(leak(tab)),
-                                (None, command) => {
-                                    LauncherTarget::Command(leak(command.unwrap_or_default()))
-                                }
-                            },
-                        }),
+                    .map(|panel| {
+                        let (overflow, overflow_heads) = corner(panel.overflow);
+                        Panel {
+                            label: leak(panel.label),
+                            icon: icons::from_web(panel.icon.as_deref()),
+                            items: panel
+                                .items
+                                .into_iter()
+                                .map(|raw| item(resolve(raw, splits)))
+                                .collect(),
+                            overflow,
+                            overflow_heads,
+                            keep: panel.keep,
+                            roles: leak_list(panel.roles),
+                            launcher: panel.launcher.map(|l| Launcher {
+                                title: leak(l.title),
+                                target: match (l.tab, l.command) {
+                                    (Some(tab), _) => LauncherTarget::Tab(leak(tab)),
+                                    (None, command) => {
+                                        LauncherTarget::Command(leak(command.unwrap_or_default()))
+                                    }
+                                },
+                            }),
+                        }
                     })
                     .collect(),
             }
@@ -293,7 +294,9 @@ pub(super) fn place_methods(tabs: &mut [Tab], methods: &[Entry]) {
                         if entries.iter().any(|e| e.id == m.id && e.option == m.option) {
                             continue;
                         }
-                        entries.insert(last + 1, m.clone());
+                        // Under the section of the tool's own entry (a family's tool with methods, G30-45).
+                        let group = entries[last].group;
+                        entries.insert(last + 1, Entry { group, ..m.clone() });
                     }
                 }
                 Item::Command { id, size } => {
@@ -312,6 +315,7 @@ pub(super) fn place_methods(tabs: &mut [Tab], methods: &[Entry]) {
                             description: None,
                             aliases: &[],
                             icon: None,
+                            group: None,
                         });
                     }
                     entries.extend(own.iter().map(|m| (*m).clone()));
@@ -393,7 +397,7 @@ pub(super) fn cut(
             split,
             ..
         } => {
-            split.retain(|e| shows(&e.works, work));
+            split.retain(|e| shows(&e.works, work) && in_mode(&e.modes, mode));
             keeps(works, modes) && !split.is_empty()
         }
         RawItem::Menu {
@@ -464,6 +468,14 @@ pub(super) fn item(raw: RawItem) -> Item {
             id: leak(command),
             size: size(&s),
         },
+        // A family the program shows with one tool is that tool's plain button (usage review G30-44): no list of
+        // one; a tool with methods becomes their split again (`place_methods`).
+        RawItem::Split { split, size: s, .. } if split.len() == 1 && split[0].option.is_none() => {
+            Item::Command {
+                id: leak(split[0].command.clone()),
+                size: size(&s),
+            }
+        }
         RawItem::Split {
             split,
             key,
@@ -482,6 +494,7 @@ pub(super) fn item(raw: RawItem) -> Item {
                         description: s.description.map(leak),
                         aliases: leak_list(s.aliases),
                         icon: s.icon.map(leak),
+                        group: s.group.map(leak),
                     }
                 })
                 .collect(),
@@ -550,6 +563,23 @@ pub(super) fn line_note(
     } else {
         format!("{standing} {description}")
     })
+}
+
+/// A panel's corner list: its commands and the section title before each that starts one; a title with no command
+/// after it in this program goes.
+pub(super) fn corner(raw: Vec<RawOverflow>) -> (Vec<&'static str>, Vec<Option<&'static str>>) {
+    let (mut ids, mut heads) = (Vec::new(), Vec::new());
+    let mut pending = None;
+    for entry in raw {
+        match entry {
+            RawOverflow::Header { header } => pending = Some(leak(header)),
+            RawOverflow::Id(id) | RawOverflow::Entry { command: id, .. } => {
+                ids.push(leak(id));
+                heads.push(pending.take());
+            }
+        }
+    }
+    (ids, heads)
 }
 
 pub(super) fn leak(text: String) -> &'static str {

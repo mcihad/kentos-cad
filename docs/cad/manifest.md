@@ -17,14 +17,14 @@ Satırlar arayüzün komutları, araçları ve araçların yöntemleridir; tamam
 
 | Düzey | cad | shared | none | gis | Toplam |
 |---|---|---|---|---|---|
-| semantic | 300 | 256 | 49 | 52 | 657 |
+| semantic | 299 | 257 | 49 | 52 | 657 |
 | geometry | 1 | 5 | 1 | 2 | 9 |
 | processing | 0 | 132 | 25 | 2 | 159 |
-| none | 0 | 14 | 5 | 2 | 21 |
+| none | 0 | 16 | 3 | 2 | 21 |
 | query | 12 | 32 | 2 | 9 | 55 |
-| session | 24 | 83 | 58 | 11 | 176 |
+| session | 24 | 81 | 60 | 11 | 176 |
 | host | 6 | 25 | 14 | 1 | 46 |
-| **toplam** | 343 | 547 | 154 | 79 | 1123 |
+| **toplam** | 342 | 548 | 154 | 79 | 1123 |
 
 Kapsam: `cad` yalnız CAD şeridinde, `gis` yalnız CBS şeridinde, `shared` ikisinde, `none` hiçbir şeritte (kısayol, menü,
 komut satırı).
@@ -56,12 +56,12 @@ CBS'ye özgü olmayan 1044 satırdan 40'i: geometry 7, none 19, processing 3, qu
 | `file.export.gpx` | GPX… | shared | — |  |
 | `file.export.kml` | KML/KMZ… | shared | — |  |
 | `file.export.ncn` | Koordinat listesi (NCN, TXT, CSV)… | shared | — |  |
-| `file.export.pdf` | PDF pafta… | none | — |  |
+| `file.export.pdf` | PDF pafta… | shared | — |  |
 | `file.import.gnss` | GNSS (GPX, NMEA)… | shared | — |  |
 | `file.import.ncn` | Koordinat listesi (NCN, TXT, CSV)… | shared | — |  |
 | `file.import.ncz` | NCZ… | shared | — |  |
 | `file.import.photos` | Konumlu fotoğraflar… | shared | — |  |
-| `file.print` | Yazdır ve pafta çıktısı… | none | — |  |
+| `file.print` | Yazdır ve pafta çıktısı… | shared | — |  |
 | `file.saveSelection` | Seçilenleri dosyaya kaydet… | shared | — |  |
 | `file.takeFrom` | Başka çizimden al… | shared | — |  |
 | `map.profile` | Boy kesit al… | none | — |  |

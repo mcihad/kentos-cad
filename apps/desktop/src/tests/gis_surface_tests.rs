@@ -68,7 +68,11 @@ fn the_cbs_ribbon_carries_no_building_export_ucs_or_point_cloud_analysis() {
         !file.contains(&"arch.ifcExport") && !file.contains(&"arch.ifcExportCut"),
         "{file:?}"
     );
-    assert!(file.contains(&"file.export.gpkg"), "the map's exports stay");
+    // The map's exports are Çıktı's (usage review G30-48: what leaves the project).
+    assert!(
+        tab_commands(&app, "output").contains(&"file.export.gpkg"),
+        "the map's exports stay"
+    );
     let view = tab_commands(&app, "view");
     assert!(
         !view

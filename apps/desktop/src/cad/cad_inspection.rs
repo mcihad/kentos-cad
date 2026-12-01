@@ -28,7 +28,7 @@ use std::sync::{
 pub(crate) static ROWS: &[CommandRow] =
     &[command_row!("cad.inspect", |app, _id| app.open_cad_inspection())];
 
-pub(crate) const TAB: &str = "CAD denetimi";
+pub(crate) const TAB: &str = "Geometri denetimi";
 const SCOPES: [&str; 3] = ["Görünür çizim", "Seçili nesneler", "Etkin katman"];
 
 #[derive(Debug)]

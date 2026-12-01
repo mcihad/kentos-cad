@@ -10,7 +10,7 @@
 //! - **Its Durdur is its own:** the stop its own window, notice or tab has, with the same outcome (what it wrote taken
 //!   back, its log, its notice). An agent's job is stopped without being written first; the agent hears `cancelled`
 //!   when it next asks, Asistan's call too.
-//! - **Not here:** work held by a window of its own while it runs (Topoloji, Dizi, CAD denetimi …: the window shows it
+//! - **Not here:** work held by a window of its own while it runs (Topoloji, Dizi, Geometri denetimi …: the window shows it
 //!   and has its Durdur), and the catalog's jobs, which run on the server and are listed in its pane.
 
 mod sources;

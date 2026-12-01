@@ -66,12 +66,11 @@ impl App {
         } else {
             self.shown_tab()
         };
-        // A narrow window fits its tabs to the strip, whatever tab is open: the tabs that do not fit go into a ⋯ menu,
-        // the open, contextual and the program's own tab stay in sight (docs/adr/8005). Only an architecture tab did,
-        // so kentos-cad's fourteen tabs ran off the window at 1100 px with the selection's Duvar out of sight.
-        if self.window_size.width < typography::scaled(1200.0) {
-            ribbon = ribbon.scrolling_tabs(typography::scaled(160.0));
-        }
+        // The tab row's room (usage review G30-48): the tabs keep their whole width while the controls after them
+        // (the drawing's name, Menülerde ara, the coordinate system, Tam ekran, Yardım) can give way; then the name is
+        // cut short and Menülerde ara becomes its magnifier, and only then do the tabs that do not fit go into “+N”,
+        // the open, contextual and the program's own tab in sight (docs/adr/8005).
+        ribbon = ribbon.scrolling_tabs(self.tab_row_end_width());
         let own_tab = self.program.and_then(program_tab);
         let mut tab_tips = Vec::new();
         for tab in self.ribbon_tabs() {
@@ -166,6 +165,27 @@ impl App {
     /// system, Tam ekran and Yardım. In a narrow window the row gives way as
     /// the web's (`Ribbon.fitBar`): the coordinate system's name first (its
     /// icon stays), then the drawing's name is cut.
+    /// The width the controls after the tabs take: what the tabs leave of the window when they all fit, else their
+    /// least (a short name, Menülerde ara's magnifier, the coordinate system's mark, Tam ekran and Yardım).
+    fn tab_row_end_width(&self) -> f32 {
+        let s = typography::scaled;
+        let mut labels: Vec<&str> = self.ribbon_tabs().map(|t| t.label).collect();
+        labels.extend(self.extension_tabs().map(|t| t.label.as_str()));
+        let mut tabs: f32 = labels
+            .iter()
+            .map(|l| kentos_ui::widget::ribbon::tab_width(l))
+            .sum();
+        if let Some(tab) = self.context_tab() {
+            // A contextual tab's gap and count beside its name.
+            tabs += kentos_ui::widget::ribbon::tab_width(tab.label) + s(34.0);
+        }
+        // The logo's button, the quick access bar with its ▾, the fold's button and the edges: an estimate that errs
+        // wide, so the tabs never take the controls' least.
+        let lead = s(128.0) + (self.quick_bar().len() as f32 + 1.0) * s(28.0) + s(30.0) + s(16.0);
+        let least = s(210.0);
+        (self.window_size.width - lead - tabs).max(least)
+    }
+
     pub(super) fn tab_row_end(&self) -> Element<'static, Message> {
         let title = self.document.as_ref().map(|doc| {
             // A cloud project with its workspace (docs/adr/0041).
@@ -237,6 +257,13 @@ impl App {
             // Focused in a tight row, the box takes the name's room, never the buttons'.
             let named_crs = if crs_named { crs_name_width } else { 0.0 };
             let room = size.width - crs_icon - named_crs - buttons - 8.0;
+            // The drawing's name cut short with “…” in a tight row (usage review G30-48), never cut mid-letter.
+            let search_now = if compact {
+                kentos_ui::theme::typography::scaled(28.0) + 4.0
+            } else {
+                search_width
+            };
+            let name = shortened(&name, room - search_now - 12.0, glyph);
             let search = kentos_ui::widget::SearchBox::new(
                 query.clone(),
                 "Menülerde ara…",
@@ -323,14 +350,15 @@ impl App {
                 .key_tips(
                     self.key_tip(&TipKey::Folded(panel.label)),
                     self.key_tip(&TipKey::More(panel.label)),
-                    self.key_tip(&TipKey::Launcher(panel.label)),
                 );
             if !panel.overflow.is_empty() {
                 let ids = panel.overflow.clone();
                 let checked = self.checks(&ids);
-                let heads = self.overflow_heads(&ids);
+                let heads = self.overflow_heads(panel);
                 let off = self.rows_off(&ids);
-                group = group.more(move || headed_menu_of(&ids, &checked, &heads, &off, None));
+                group = group
+                    .more_count(ids.len())
+                    .more(move || headed_menu_of(&ids, &checked, &heads, &off, None));
             }
             return Some(group);
         }
@@ -344,7 +372,6 @@ impl App {
             .key_tips(
                 self.key_tip(&TipKey::Folded(panel.label)),
                 self.key_tip(&TipKey::More(panel.label)),
-                self.key_tip(&TipKey::Launcher(panel.label)),
             );
         let mut any = false;
         for item in &panel.items {
@@ -385,9 +412,11 @@ impl App {
         if !panel.overflow.is_empty() {
             let ids = panel.overflow.clone();
             let checked = self.checks(&ids);
-            let heads = self.overflow_heads(&ids);
+            let heads = self.overflow_heads(panel);
             let off = self.rows_off(&ids);
-            group = group.more(move || headed_menu_of(&ids, &checked, &heads, &off, None));
+            group = group
+                .more_count(ids.len())
+                .more(move || headed_menu_of(&ids, &checked, &heads, &off, None));
         }
         if let Some(launcher) = &panel.launcher
             && let Some(message) = launch(launcher)
@@ -430,7 +459,12 @@ impl App {
     /// A ▾ list's headers (docs/adr/0221 §9): when its
     /// commands are the tools of two İşlemler categories or more, each
     /// category's name before its first tool there.
-    pub(crate) fn overflow_heads(&self, ids: &[&'static str]) -> Vec<Option<&'static str>> {
+    pub(crate) fn overflow_heads(&self, panel: &RibbonPanel) -> Vec<Option<&'static str>> {
+        // The catalog's own sections first (usage review G30-45: Mimari › Proje's corner by its work).
+        if panel.overflow_heads.iter().any(Option::is_some) {
+            return panel.overflow_heads.clone();
+        }
+        let ids = &panel.overflow;
         let tools = self.gis.processing.registry.tools();
         let category = |id: &str| {
             let tool = id.strip_prefix("processing.run.")?;
@@ -672,4 +706,18 @@ pub(crate) fn block_heads(
         }
     }
     heads
+}
+
+/// A name in `room` pixels of `glyph`-wide letters: whole, or its start and “…” (at least four letters).
+fn shortened(name: &str, room: f32, glyph: f32) -> String {
+    let fits = (room / glyph).floor().max(0.0) as usize;
+    let count = name.chars().count();
+    if count <= fits {
+        return name.to_owned();
+    }
+    let keep = fits.saturating_sub(1).max(4).min(count);
+    format!(
+        "{}…",
+        name.chars().take(keep).collect::<String>().trim_end()
+    )
 }

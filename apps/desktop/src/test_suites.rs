@@ -525,6 +525,9 @@ mod raster_scenes;
 #[path = "tests/renderer_scenes.rs"]
 mod renderer_scenes;
 #[cfg(test)]
+#[path = "tests/ribbon_grid_tests.rs"]
+mod ribbon_grid_tests;
+#[cfg(test)]
 #[path = "tests/ribbon_tests.rs"]
 mod ribbon_tests;
 #[cfg(test)]

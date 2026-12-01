@@ -1,6 +1,6 @@
 //! Açılışta sağlık denetimi (docs/adr/1009; plan/cad-advanced.md CAD-ADV-18): with `appearance.openHealthCheck` on,
 //! a CAD drawing just opened is checked for the health group's candidates (docs/adr/1005) off the UI thread, read only,
-//! for at most `BUDGET` (and the inspection's own work limit). What it found goes to CAD denetimi as that panel's
+//! for at most `BUDGET` (and the inspection's own work limit). What it found goes to Geometri denetimi as that panel's
 //! result, and one line to Komut geçmişi says how many and whether it was cut. The same file at the same size,
 //! modification time and revision opened again in this session takes the last answer instead of checking again.
 //! Opening another drawing stops a check still running; its late answer is dropped.
@@ -87,12 +87,12 @@ pub(crate) fn words(found: &DrawingInspected, again: bool) -> String {
         )
     } else {
         format!(
-            "Açılış sağlık denetimi: {n} aday ({} nesne incelendi); çizim değiştirilmedi. Ayrıntı CAD denetimi sekmesinde.",
+            "Açılış sağlık denetimi: {n} aday ({} nesne incelendi); çizim değiştirilmedi. Ayrıntı Geometri denetimi sekmesinde.",
             found.examined
         )
     };
     if found.truncated {
-        line.push_str(" Süre ya da iş sınırına ulaşıldı: sonuç kısmi; tam denetim için CAD denetimi'nde Denetle'ye basın.");
+        line.push_str(" Süre ya da iş sınırına ulaşıldı: sonuç kısmi; tam denetim için Geometri denetimi'nde Denetle'ye basın.");
     }
     if again {
         line.push_str(" Dosya ve revizyon değişmediği için önceki sonuç kullanıldı.");
@@ -191,7 +191,7 @@ impl App {
     }
 }
 
-/// The pictures of docs/adr/1009: a drawing opened with the check on (Komut geçmişi's line, CAD denetimi's candidates
+/// The pictures of docs/adr/1009: a drawing opened with the check on (Komut geçmişi's line, Geometri denetimi's candidates
 /// on the drawing) and the switch in Ayarlar. `KENTOS_SHOTS_ONLY=acilis-saglik,acilis-saglik-ayar cargo test -p
 /// kentos-desktop --lib tools_screens::screens -- --ignored --nocapture`.
 #[cfg(test)]
@@ -365,7 +365,7 @@ mod tests {
         assert_eq!(
             said(&app),
             [
-                "Açılış sağlık denetimi: 1 aday (2 nesne incelendi); çizim değiştirilmedi. Ayrıntı CAD denetimi sekmesinde."
+                "Açılış sağlık denetimi: 1 aday (2 nesne incelendi); çizim değiştirilmedi. Ayrıntı Geometri denetimi sekmesinde."
             ]
         );
         let doc = app.document.as_ref().expect("a drawing");

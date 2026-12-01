@@ -142,9 +142,9 @@ fn panels_step_down_from_the_right_and_giris_keeps_its_drawing_tools() {
 }
 
 /// CBS's Düzenle draws a layer's four kinds of object with four large tools, Nokta, Çizgi, Çoklu çizgi and Kapalı alan
-/// (the owner's word of 24 November 2026), large at 1440 px: Oluştur is one of the tab's kept panels. At 1100 px the
-/// session's Düzenlemeyi başlat stays large and the four go small with their names (docs/adr/9301): nothing is drawn on
-/// a closed layer.
+/// (the owner's word of 24 November 2026), large at 1440 px: Oluştur is one of the tab's kept panels. The changes are
+/// Değiştir's tab since the usage review (G30-48), so at 1100 px the session's Düzenlemeyi başlat and the four stay
+/// large too (docs/adr/9301): nothing is drawn on a closed layer.
 #[test]
 fn cbs_draws_a_layers_four_kinds_with_large_tools() {
     use crate::catalog::{Item, Size};
@@ -156,20 +156,24 @@ fn cbs_draws_a_layers_four_kinds_with_large_tools() {
     let tab = app.ribbon_tabs().find(|t| t.id == "edit").expect("Düzenle");
     let shown: Vec<_> = tab.panels.iter().filter(|p| app.ribbon_group("edit", p).is_some()).collect();
     let at = shown.iter().position(|p| p.label == "Oluştur").expect("Oluştur");
+    // Each kind its family's large button (usage review G30-44): Nokta ▾, Çizgi ▾ and Kapalı alan ▾ hold their kind's
+    // other ways to draw.
     let large: Vec<&str> = shown[at]
         .items
         .iter()
         .filter_map(|i| match i {
             Item::Command { id, size: Size::Large } => Some(*id),
+            Item::Split { entries, size: Size::Large, .. } => Some(entries[0].id),
             _ => None,
         })
         .collect();
     assert_eq!(large, ["tool.point", "tool.line", "tool.polyline", "tool.polygon"]);
+    // Both kept panels stay large at 1440 and 1100 px; Katmanlar folds first.
     let session = shown.iter().position(|p| p.label == "Düzenleme").expect("Düzenleme");
-    for (width, drawing) in [(1440.0, 0), (1100.0, 1)] {
+    for width in [1440.0, 1100.0] {
         let (levels, overflow) = fitted(&app, "edit", width);
         assert!(!overflow, "{width}: {levels:?}");
-        assert_eq!((levels[session], levels[at]), (0, drawing), "Düzenleme and Oluştur at {width} px: {levels:?}");
+        assert_eq!((levels[session], levels[at]), (0, 0), "Düzenleme and Oluştur at {width} px: {levels:?}");
     }
 }
 
@@ -179,7 +183,7 @@ fn the_view_tab_leaves_the_look_to_the_settings_and_drops_the_webs_engine() {
     let app = app_with_drawing();
     let tab = catalog().tabs().find(|t| t.id == "view").expect("Görünüm");
     // Its own panels only: the theme's tiles, the typefaces and the ground are Uygulama ayarları'
-    // (docs/adr/0622 §3); the theme's commands stay in Görünüş ▸ Tema.
+    // (docs/adr/0622 §3); the theme is the settings' and the window corner's, no list of two (G30-46).
     let shown = tab
         .panels
         .iter()
@@ -195,7 +199,7 @@ fn the_view_tab_leaves_the_look_to_the_settings_and_drops_the_webs_engine() {
             _ => None,
         })
         .collect();
-    assert!(menus.contains(&"Tema"), "{menus:?}");
+    assert!(!menus.contains(&"Tema"), "{menus:?}");
     assert!(!menus.contains(&"Çizim motoru"), "the web's engine: {menus:?}");
     assert!(!menus.contains(&"Proje türü"), "a project keeps its type: {menus:?}");
 }

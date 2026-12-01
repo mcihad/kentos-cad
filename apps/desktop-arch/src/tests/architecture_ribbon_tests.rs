@@ -22,24 +22,24 @@ fn architectural_tabs_fit_small_and_large_text_without_losing_named_access() {
         .iter()
         .map(|p| p.label)
         .collect();
+    // The model's tools; the documents and deliveries are Belge ve teslim's (usage review G30-48).
     assert_eq!(
         names,
-        [
-            "Duvar",
-            "Yerleştir",
-            "Mahal",
-            "Donatı",
-            "Düzenle",
-            "Belgele",
-            "Proje"
-        ]
+        ["Duvar", "Yerleştir", "Mahal ve donatı", "Düzenle", "Proje"]
     );
     for size in [13, 18] {
         let _ = app
             .settings
             .choose(&[("appearance.textSize", serde_json::json!(size))]);
         app.apply_settings();
-        for id in ["arch", "ctx.wall", "ctx.opening", "ctx.space", "ctx.arch"] {
+        for id in [
+            "arch",
+            "archDocs",
+            "ctx.wall",
+            "ctx.opening",
+            "ctx.space",
+            "ctx.arch",
+        ] {
             let tab = catalog()
                 .tabs_in(kentos_commands::Workspace::Cad)
                 .chain(catalog().contextual_in(kentos_commands::Workspace::Cad))
@@ -70,8 +70,9 @@ fn architectural_tabs_fit_small_and_large_text_without_losing_named_access() {
 }
 
 /// docs/adr/8015 (M15, ADV-09): Mimari's tab counted. At most 30 buttons show, a family or a menu holds at most six,
-/// a panel at most four large ones (DESIGN.md §7.3.1); the large ones are Duvar ▾, Kapı, Pencere, Mahal ▾, Donatı ▾
-/// and Ölçü ▾; Kat ▾ carries Üst kat, Alt kat and Kat görünümü.
+/// a panel at most four large ones (DESIGN.md §7.3.1); the large ones are Duvar ▾, Oda, Kapı, Pencere and Mahal ▾
+/// (Ölçü ▾ is Belge ve teslim's, the kitchen a small button of Mahal ve donatı; usage review G30-48); Kat ▾ carries
+/// Üst kat, Alt kat and Kat görünümü.
 #[test]
 fn mimari_s_tab_shows_at_most_thirty_buttons_and_its_main_tools_large() {
     use crate::catalog::{Item, Size};
@@ -103,7 +104,7 @@ fn mimari_s_tab_shows_at_most_thirty_buttons_and_its_main_tools_large() {
     }
     assert_eq!(
         large,
-        ["Duvar", "Oda", "Kapı", "Pencere", "Mahal", "Donatı"],
+        ["Duvar", "Oda", "Kapı", "Pencere", "Mahal"],
         "{large:?}"
     );
     let kat = tab

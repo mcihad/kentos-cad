@@ -401,6 +401,16 @@ impl<Message> Menu<Message> {
         self
     }
 
+    /// Bir başka menünün satırları, bu menünün sonunda (ör. şerit grubunun
+    /// köşe düğmesinde görünür komutlardan sonra gizli komutlar ve ayarları).
+    pub fn append(mut self, other: Menu<Message>) -> Self {
+        self.items.extend(other.items);
+        if self.unhighlight.is_none() {
+            self.unhighlight = other.unhighlight;
+        }
+        self
+    }
+
     /// Komut grupları arasına çizgi. Menünün başında ya da art arda
     /// eklenen çizgiler yok sayılır.
     pub fn separator(mut self) -> Self {
