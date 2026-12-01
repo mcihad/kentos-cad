@@ -66,8 +66,9 @@ pub struct Document {
     /// Within a step: objects whose associative dimensions follow them by where
     /// their points are, onto the objects listed (`relocate_ties`, docs/adr/0296).
     pub(crate) relocated: std::collections::BTreeMap<Uuid, Vec<Uuid>>,
-    /// What a step may do to the objects (docs/adr/0411 §5): a Veri girişi's cloud project changes
-    /// existing records' attributes alone. Not the file's: the host sets it from the account's role.
+    /// What a step may do to the objects (docs/adr/0411 §5, 0766 §3): a Veri girişi's cloud project makes records
+    /// through their layer's live form and changes records' attributes and attachments alone. Not the file's: the
+    /// host sets it from the account's role.
     pub(crate) object_policy: ObjectPolicy,
     /// Of those, the objects whose ends a point on none of the objects follows by its place (Buda, docs/adr/0320 §2).
     pub(crate) relocated_ends: std::collections::BTreeSet<Uuid>,
@@ -107,7 +108,8 @@ pub enum ObjectPolicy {
     /// Anything.
     #[default]
     Free,
-    /// Existing objects' attributes alone: no object added or removed, nothing else of one changed.
+    /// A Veri girişi's (docs/adr/0766): a new record on a layer a live form writes, with the fields its forms show;
+    /// existing objects' attributes and attachments alone. No object removed, nothing else of one changed.
     AttributesOnly,
 }
 

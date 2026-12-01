@@ -1,6 +1,7 @@
-//! A Veri girişi's drawing (docs/adr/0411 §5): with the document's `AttributesOnly` policy a command
-//! changes existing records' attributes alone; adding, moving or deleting an object is taken back
-//! whole with the reason.
+//! A Veri girişi's drawing (docs/adr/0411 §5, 0766 §3): with the document's `AttributesOnly` policy a
+//! command makes a record on a layer a live form writes and changes existing records' attributes; an
+//! object that is no record, a record its forms do not let, a move and a deletion are taken back whole
+//! with the reason.
 
 use kentos_commands::DocumentSnapshotV1;
 use kentos_domain::{Document, ObjectPolicy, Slot};
@@ -44,32 +45,54 @@ fn run(doc: &mut Document, command: &str, input: Value) -> Value {
 }
 
 #[test]
-fn a_data_entry_changes_attributes_alone() {
+fn a_data_entry_makes_records_but_never_moves_or_deletes() {
     let mut doc = drawing();
     let uid = doc.uid(Slot(1)).expect("an id").to_string();
     let revision = doc.revision();
-    // A new object, a move and a deletion are taken back whole.
-    for (command, input) in [
+    // Taken back whole with the reason: an object that is no record, a record on a layer no live form
+    // writes, a record with a field its forms do not show (docs/adr/0766 §1), a move and a deletion.
+    for (command, input, said) in [
+        (
+            "cad.circle.create",
+            json!({ "layerId": "a", "c": { "x": 5, "y": 5 }, "r": 1 }),
+            "Veri girişi “A” katmanına daire ya da yay eklemez",
+        ),
         (
             "cad.point.create",
-            json!({ "layerId": "a", "p": { "x": 5, "y": 5 } }),
+            json!({ "layerId": "b", "p": { "x": 5, "y": 5 } }),
+            "“B” katmanının yayımlanmış formu yok",
+        ),
+        (
+            "cad.point.create",
+            json!({ "layerId": "a", "p": { "x": 5, "y": 5 }, "attrs": { "Gizli": "x" } }),
+            "“Gizli” alanı “A” katmanının formlarında yok",
         ),
         (
             "cad.entities.transform",
             json!({ "uids": [uid], "transform": { "kind": "move", "dx": 1, "dy": 0 } }),
+            "Veri girişi rolündesiniz",
         ),
-        ("cad.entities.delete", json!({ "uids": [uid] })),
+        (
+            "cad.entities.delete",
+            json!({ "uids": [uid] }),
+            "Veri girişi rolündesiniz",
+        ),
     ] {
         let answer = run(&mut doc, command, input);
         assert_eq!(answer["status"], "failed", "{command}: {answer}");
-        assert!(
-            answer["error"]["message"]
-                .as_str()
-                .is_some_and(|m| m.contains("Veri girişi")),
-            "{command}: {answer}"
-        );
+        let message = answer["error"]["message"].as_str().unwrap_or_default();
+        assert!(message.contains(said), "{command}: {message}");
         assert_eq!(doc.revision(), revision, "{command} wrote nothing");
     }
+    // A record on the form's layer with the fields it shows is made (docs/adr/0766 §1).
+    let count = doc.len();
+    let answer = run(
+        &mut doc,
+        "cad.point.create",
+        json!({ "layerId": "a", "p": { "x": 5, "y": 5 }, "attrs": { "Ad": "N9" } }),
+    );
+    assert_eq!(answer["status"], "completed", "{answer}");
+    assert_eq!(doc.len(), count + 1);
     // The record's attributes are written.
     let answer = run(
         &mut doc,

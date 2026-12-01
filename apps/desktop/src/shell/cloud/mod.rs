@@ -622,7 +622,8 @@ pub fn access_of(info: &ProjectInfo) -> (bool, bool) {
 
 impl App {
     /// What the drawing's steps may do to its objects by the account's role (docs/adr/0411 §5): a
-    /// Veri girişi's database project changes existing records' attributes alone.
+    /// Veri girişi's database project makes records through their forms and changes records' attributes and
+    /// attachments alone; it moves and deletes none (docs/adr/0766 §3).
     pub(crate) fn apply_role_policy(&mut self) {
         let Some(doc) = self.document.as_mut() else {
             return;

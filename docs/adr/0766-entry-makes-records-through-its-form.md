@@ -131,3 +131,16 @@ sözleşme portalın türlerine de üretilir; sahibin kararıyla ayrı bir dilim
   masaüstü dilimi orada Kalan.
 - Formun ek öğesi en az sayı istiyor ve kayıt yalnız fotoğraf alıyorsa, Veri girişi bunu bugün yalnız kitaplıktaki
   fotoğrafla karşılar. Ön denetim bunu henüz söylemiyor.
+
+## Sonraki not (1 Aralık 2026): kaçan sınama
+
+Bu ADR'nin commit'i (de1e789d5) `kentos-native-application`'ın sınamalarını koşmamıştı. Oradaki
+`object_policy::a_data_entry_changes_attributes_alone` eski kuralı tutuyordu: `AttributesOnly` belgede formun yazdığı
+katmana `cad.point.create`'in reddedilmesini bekliyordu. `integrity.rs` §3'ün kuralıyla yeni kaydı geçirdiğinden sınama
+de1e789d5'ten beri `main`'de kırmızıydı. Kod bu ADR'ye uyuyor; sınama kurala göre yeniden yazıldı
+(`a_data_entry_makes_records_but_never_moves_or_deletes`):
+- Reddedilenler: formun yazdığı katmana daire (`NotARecord`), formu olmayan katmana nokta (`NoForm`), formun göstermediği
+  alanla nokta (`Hidden`), taşıma ve silme. Her biri nedeniyle reddedilir, belge yazılmaz.
+- Formun yazdığı katmana formun gösterdiği alanla nokta açılır. Var olan kaydın özniteliği yazılır.
+
+`ObjectPolicy::AttributesOnly`'nin ve masaüstünün `apply_role_policy`'sinin belge yorumları da yeni kurala çevrildi.
