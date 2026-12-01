@@ -1,5 +1,5 @@
 //! Long menus (usage review G30-45, docs/adr/9391): the commands last run come first in a list of more than twelve,
-//! every row is found by its typed names too, and the kit lays such a list out in columns under its search row.
+//! every row is found by its typed names too, and the kit lays such a list out in one column under its search row.
 //! `screens` draws Mimari › Proje's corner panel whole, narrowed by typing and with the pointer in its second column,
 //! CBS's Veri ekle ▾ and the drawing's right-click menu, into `.run/gui-evidence/kullanim-9391/`.
 
@@ -123,7 +123,8 @@ fn screens() {
     crate::tools_screens::open_ribbon_menu(&mut snapshot, &mut gis, "Veri ekle");
     snapshot.settle(&mut gis, App::view, &mut update);
     save(&mut snapshot, &gis, "03-veri-ekle");
-    // The longest lists at 1372 × 760: Seçim süzgeci's 33 kinds and Ölçülendirme's family, in columns on the screen.
+    // The longest lists at 1372 × 760: Seçim süzgeci's 33 kinds and Ölçülendirme's family, one column each (a list
+    // taller than the window scrolls).
     let size = Size::new(1372.0, 760.0);
     for (tab, name, open) in [
         ("modify", "04-secim-suzgeci", "Seçim süzgeci"),
@@ -178,13 +179,41 @@ fn screens() {
         snapshot.input(&mut app, App::view, &mut update, Input::Move(point));
     }
     save(&mut snapshot, &app, "08-sag-tik-secili");
+    // The owner's picture again: İmar sembolü's right-click menu, Tür's list open beside its row.
+    let (mut snapshot, mut app) = zoning_menu();
+    if let Some(kind) = crate::files_testing::find_texts(&mut snapshot, &app, "Tür: Yerleşim")
+        .into_iter()
+        .filter(|at| at.y > 150.0)
+        .min_by(|a, b| a.y.total_cmp(&b.y))
+    {
+        let point = iced::Point::new(kind.x + 4.0, kind.center_y());
+        snapshot.input(&mut app, App::view, &mut update, Input::Move(point));
+        snapshot.settle(&mut app, App::view, &mut update);
+    }
+    save(&mut snapshot, &app, "10-imar-sembolu-sag-tik");
+    // Proje's corner panel: Kat's list opens beside its row.
+    let size = Size::new(1372.0, 820.0);
+    let mut app = mimari();
+    let _ = app.update(Message::WindowResized(size));
+    let mut snapshot = Snapshot::new(size).expect("a renderer");
+    proje_open(&mut snapshot, &mut app);
+    if let Some(kat) = crate::files_testing::find_texts(&mut snapshot, &app, "Kat")
+        .into_iter()
+        .filter(|at| at.y > 150.0)
+        .min_by(|a, b| a.y.total_cmp(&b.y))
+    {
+        let point = iced::Point::new(kat.x + 4.0, kat.center_y());
+        snapshot.input(&mut app, App::view, &mut update, Input::Move(point));
+        snapshot.settle(&mut app, App::view, &mut update);
+    }
+    save(&mut snapshot, &app, "11-proje-kat-alt-menu");
 }
 
-/// In a menu of two columns the row under the pointer lights, in either column: the second column once lit the row
-/// above the pointer, and its first row did not light at all. Proje's corner panel and the drawing's right-click menu
-/// with a selection (its second column starts at a line).
+/// The row under the pointer lights and no other: in Proje's corner panel and in the drawing's right-click menu with a
+/// selection. In two columns the second once lit the row above the pointer; every menu is one column now
+/// (docs/adr/9391).
 #[test]
-fn the_row_under_the_pointer_lights_in_every_column() {
+fn the_row_under_the_pointer_lights() {
     let size = Size::new(1372.0, 820.0);
     let mut update = |app: &mut App, message: Message| {
         let _ = app.update(message);
@@ -246,4 +275,59 @@ fn each_lights(snapshot: &mut Snapshot, app: &mut App, labels: &[&str]) {
         assert_ne!(pixel(&lit, x, y), pixel(&still, x, y), "{label}: its row lights");
         assert_eq!(pixel(&lit, x, y - 28.0), pixel(&still, x, y - 28.0), "{label}: the row above stays");
     }
+}
+
+/// A right-click menu is one column without a search row however long: the drawing's menu while İmar sembolü runs in
+/// Harita, its tool's commands over the drawing aids. Tür's list opens beside its row: in the owner's picture of 1
+/// December it opened past a second column, the pointer crossing the aids' rows on its way (docs/adr/9391).
+#[test]
+fn a_right_click_menu_is_one_column_and_a_submenu_opens_beside_its_row() {
+    let (mut snapshot, mut app) = zoning_menu();
+    let mut update = |app: &mut App, message: Message| {
+        let _ = app.update(message);
+    };
+    // The menu's row: the topmost below the ribbon (the command line's chips say the same words at the bottom).
+    let in_menu = |snapshot: &mut Snapshot, app: &App, label: &str| {
+        crate::files_testing::find_texts(snapshot, app, label)
+            .into_iter()
+            .filter(|at| at.y > 150.0)
+            .min_by(|a, b| a.y.total_cmp(&b.y))
+            .unwrap_or_else(|| panic!("{label} in the menu"))
+    };
+    assert!(
+        crate::files_testing::find_text(&mut snapshot, &app, "Bu listede aramak için yazın").is_none(),
+        "no search row"
+    );
+    let cancel = in_menu(&mut snapshot, &app, "İptal");
+    let aids = in_menu(&mut snapshot, &app, "Kenetleme");
+    assert!((cancel.x - aids.x).abs() < 1.0 && aids.y > cancel.y, "one column: {cancel:?} {aids:?}");
+    let kind = in_menu(&mut snapshot, &app, "Tür: Yerleşim");
+    snapshot.input(&mut app, App::view, &mut update, Input::Move(iced::Point::new(kind.x + 4.0, kind.center_y())));
+    snapshot.settle(&mut app, App::view, &mut update);
+    let taks = in_menu(&mut snapshot, &app, "TAKS");
+    // Right of its row, its first row level with Tür.
+    assert!(taks.x > kind.x + kind.width - 40.0 && taks.x < kind.x + kind.width + 80.0, "{kind:?} {taks:?}");
+}
+
+/// Harita's Plan tab at 1372 × 900 with İmar sembolü running and the drawing's right-click menu open.
+fn zoning_menu() -> (Snapshot, App) {
+    let size = Size::new(1372.0, 900.0);
+    let mut app = crate::ribbon_grid_tests::module_app(
+        kentos_commands::Workspace::Cad,
+        Some(kentos_commands::CadWork::Map),
+    );
+    app.tab = "plan";
+    let _ = app.update(Message::WindowResized(size));
+    let mut snapshot = Snapshot::new(size).expect("a renderer");
+    let mut update = |app: &mut App, message: Message| {
+        let _ = app.update(message);
+    };
+    snapshot.settle(&mut app, App::view, &mut update);
+    let _ = app.update(Message::Run("tool.zoningSign"));
+    snapshot.settle(&mut app, App::view, &mut update);
+    let area = app.viewport.bounds;
+    let at = iced::Point::new(area.x + area.width * 0.35, area.y + area.height * 0.2);
+    snapshot.input(&mut app, App::view, &mut update, Input::RightClick(at));
+    snapshot.settle(&mut app, App::view, &mut update);
+    (snapshot, app)
 }

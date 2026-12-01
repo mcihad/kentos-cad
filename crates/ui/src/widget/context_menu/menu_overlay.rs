@@ -420,6 +420,7 @@ impl<Message: Clone> overlay::Overlay<Message, Theme, Renderer> for Overlay<'_, 
             // Alt menünün ilk komutu üst komutla aynı hizada; sağa sığmazsa
             // sola açılır. Sola açılmış bir alt menünün altındakiler de sola
             // açılır: üstteki panellerin üstüne binmesinler.
+            // Beside its row: every menu is one column, its rows reach its sides (docs/adr/9391).
             let right = above_at.x + above.size().width - SUBMENU_OVERLAP;
             let left = above_at.x - sub_size.width + SUBMENU_OVERLAP;
             let fits_right = right + sub_size.width <= bounds.width;

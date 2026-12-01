@@ -267,12 +267,14 @@ Kaldırıldı (2 Ekim, [ADR 0155](docs/adr/0155-web-ribbon-only.md)): menüler �
 - **İşaret listesi** (art arda işaretlenen türler: Seçim süzgeci, Kenet türleri, Çakışma'nın katmanları; [ADR 0187](docs/adr/0187-selection-extras.md) 8 Ekim eki): yukarıdaki kuralın istisnasıdır. Her satır komutun kısa adını (“Nokta”, “Uç nokta”) ve simgesini onay sütununun yanında gösterir, başlıklı blok başlığıyla başlar, satır seçilince menü açık kalır ve işaretler yerinde yenilenir; toplu satırlar (“Bütün türler”, “Hiçbir tür”) da açık bırakır. Esc, dışarı tıklamak ya da sıradan bir satır kapatır. Şerit menüsünde `SubmenuSpec.checklist`, satırda `MenuItem.stay` (masaüstünde KentOS UI `Menu::stay`).
 - Devre dışı öğeler soluk görünür ama listede kalır; kullanıcı özelliğin varlığını görür.
 - Ekran kenarına sığmazsa yukarıya ya da sola açılır.
-- **Uzun menü** (12'den çok komut, [ADR 9391](docs/adr/9391-long-menus-columns-search-recent.md)) iki, 24'ten çokta üç
-  sütunda açılır; bir bölüm sütunlara bölünmez, sütunun başına çizgi çizilmez. Başında menünün kendi arama satırı durur
+- **Her menü tek sütundur** (sahibin kararı, 1 Aralık 2026; [ADR 9391](docs/adr/9391-long-menus-columns-search-recent.md)):
+  iki sütun bir menünün kendi komutlarıyla çizim yardımcılarını ayırıyor, alt menüye giden imleç öbür sütunun
+  satırlarından geçiyordu. Alt menü satırının yanında, satırla aynı hizada açılır; pencereden uzun menü kayar.
+- **Uzun liste** (düğmeden açılan, 12'den çok komut): başında listenin kendi arama satırı durur
   (büyüteç ve “Bu listede aramak için yazın”): menü açıkken yazılanlar listeyi o harfleri söyleyen satırlara indirir
   (Türkçe harfler katlanır, takma adlar da sayılır), kalanların bölüm başlıkları üstlerinde kalır, ilk kalan vurgulanır;
   Esc önce yazılanı temizler. Uzun listede o listenin son çalıştırılan beş komutu en üstte “Son kullanılanlar”
-  başlığıyla durur.
+  başlığıyla durur. Sağ tık menüsünde arama satırı yoktur: imlecin yanında okunur.
 
 ### 7.3 Araç çubuğu
 
@@ -384,7 +386,7 @@ gövde metnindedir; yazı ölçeğiyle büyürler (`typography::scaled`).
 | Açılır işaret | dolu üçgen ▾ (10 px kutuda 7 × 4 px), adın renginde; listeyi açan her düğmede ve hep bir kelimenin yanında (katlanmış grup, hızlı erişim, sekme taşması, marka menüsü de). Seçim kutusunun ⌄'i alanın kendisinindir |
 | Bölünmüş düğme | küçükte gövdeyle ▾ arasında 1 px dikey çizgi, ▾'nin iki yanında 3 px; büyükte çizgi yok, ▾ adın altında, iki yarı ayrı aydınlanır |
 | Yalnız menü açan düğme | ▾ adın sağında, çizgisiz |
-| Uzun menü | 12'den çok komutta iki ya da üç sütun, sütunlar arası 8 px; başında arama satırı |
+| Menü | her menü tek sütun; alt menü satırının yanında; düğmeden açılan 12'den uzun listenin başında arama satırı, sağ tık menüsünde yok |
 | Çalışan araç | dolu vurgu zemini |
 | Anahtar | basılı görünmez: ikonun sağ alt köşesinde 6 px nokta, açıkken dolu vurgu, kapalıyken soluk halka |
 | Pasif | %38 soluk, ipucu nedenini ve çaresini söyler |

@@ -91,8 +91,8 @@ mod menu_overlay;
 use menu_overlay::*;
 #[path = "context_menu/long_menu.rs"]
 mod long_menu;
-use long_menu::{COLUMN_GAP, Query, search_row};
 pub use long_menu::{LONG, fold};
+use long_menu::{Query, search_row};
 
 // Metni taşıyan ölçüler 12 piksellik gövde metninde tasarlandı ve yazı
 // boyutuyla büyür.
@@ -181,8 +181,8 @@ fn detail_height(detail: &str) -> f32 {
     (top + typography::body() * 1.3 + 2.0 + lines as f32 * caption * DETAIL_LEADING + bottom).ceil()
 }
 
-/// A panel's rows as laid out, one per item: a container around a column of its search row (a long menu's) and a row
-/// of columns (two or three in a long menu, [`Menu::column_starts`]).
+/// A panel's rows as laid out, one per item: a container around a column of its search row (a long list's) and the
+/// column of its rows.
 fn rows(panel: Layout<'_>) -> impl Iterator<Item = Layout<'_>> {
     panel
         .children()
@@ -190,7 +190,6 @@ fn rows(panel: Layout<'_>) -> impl Iterator<Item = Layout<'_>> {
         .and_then(|outer| outer.children().last())
         .into_iter()
         .flat_map(|body| body.children())
-        .flat_map(|column| column.children())
 }
 
 /// The row under `position` in a panel as laid out.
@@ -202,18 +201,8 @@ fn row_at(panel: Layout<'_>, position: Point) -> Option<usize> {
 fn row_top(panel: &layout::Node, index: usize) -> Option<f32> {
     let outer = panel.children().first()?;
     let body = outer.children().last()?;
-    let mut left = index;
-    for column in body.children() {
-        match column.children().get(left) {
-            Some(row) => {
-                return Some(
-                    outer.bounds().y + body.bounds().y + column.bounds().y + row.bounds().y,
-                );
-            }
-            None => left -= column.children().len(),
-        }
-    }
-    None
+    let row = body.children().get(index)?;
+    Some(outer.bounds().y + body.bounds().y + row.bounds().y)
 }
 
 fn header_height() -> f32 {
@@ -1213,9 +1202,10 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for ContextMenu<'
 
         let menu = match state.anchor {
             Some(anchor) => {
-                // A long menu opens under its search row, narrowed to what is typed (usage review G30-45).
+                // Every menu is one column (the owner's word, docs/adr/9391). A long list opened from a button opens
+                // under its search row, narrowed to what is typed (usage review G30-45); a right-click menu has none.
                 let built = (self.menu)(Point::ORIGIN + anchor).trimmed();
-                let searchable = built.is_long();
+                let searchable = searchable(self.trigger, &built);
                 let menu = if searchable && !state.query.is_empty() {
                     built.filtered(&state.query.text())
                 } else {
@@ -1305,9 +1295,14 @@ impl<'a, Message: Clone + 'a> From<ContextMenu<'a, Message>> for Element<'a, Mes
     }
 }
 
-/// Menü kutusu; `highlighted` komut vurgulanır.
-/// A menu's box: its rows in one column, a long menu's in two or three under its search row (`search`, usage review
-/// G30-45); a column does not start with a line.
+/// Whether a menu opens under a search row: a list of more than [`LONG`] commands opened from a button; never a
+/// right-click menu, read at the pointer (docs/adr/9391).
+fn searchable<Message: Clone>(trigger: Trigger, menu: &Menu<Message>) -> bool {
+    trigger == Trigger::Primary && menu.is_long()
+}
+
+/// Menü kutusu; `highlighted` komut vurgulanır. One column (docs/adr/9391), a long list's under its search row (`search`,
+/// usage review G30-45).
 fn panel<'a, Message: Clone + 'a>(
     menu: &Menu<Message>,
     highlighted: Option<usize>,
@@ -1320,30 +1315,18 @@ fn panel<'a, Message: Clone + 'a>(
         previews: menu.has_previews(),
         details: menu.has_details(),
     };
-    let starts = menu.column_starts();
-    let inner = menu.width() - PADDING * 2.0;
-    let mut body = iced::widget::Row::new().spacing(COLUMN_GAP);
-    for (k, &start) in starts.iter().enumerate() {
-        let end = starts.get(k + 1).copied().unwrap_or(menu.items.len());
-        let rows = menu.items[start..end].iter().enumerate().map(|(i, item)| {
-            // A column does not start with a line. Its place is kept by a space of no size of its own: a column
-            // drops a child of a fixed zero height, and every row after it would then answer the hover of the
-            // one below (the second column lit the row above the pointer).
-            if k > 0 && i == 0 && matches!(item, Item::Separator) {
-                return iced::widget::Space::new().into();
-            }
-            item_row(item, highlighted == Some(start + i), columns)
-        });
-        body = body.push(Column::with_children(rows).width(inner));
-    }
-    let count = starts.len() as f32;
+    let rows = menu
+        .items
+        .iter()
+        .enumerate()
+        .map(|(i, item)| item_row(item, highlighted == Some(i), columns));
     let mut outer = Column::new();
     if let Some(query) = search {
         outer = outer.push(search_row(&query));
     }
-    container(outer.push(body))
+    container(outer.push(Column::with_children(rows).width(menu.width() - PADDING * 2.0)))
         .padding(PADDING)
-        .width(inner * count + COLUMN_GAP * (count - 1.0) + PADDING * 2.0)
+        .width(menu.width())
         .style(boxed)
         .into()
 }

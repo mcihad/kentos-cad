@@ -1,5 +1,5 @@
-//! A long menu (usage review G30-45, docs/adr/9391): more than twelve commands read in two or three columns, their
-//! sections whole, under a search row of the menu's own. What is typed while it is open narrows it to the rows that
+//! A long menu (usage review G30-45, docs/adr/9391): a list of more than twelve commands opened from a button reads in
+//! one column, as every menu does (the owner's word), under a search row of the menu's own. What is typed while it is open narrows it to the rows that
 //! say the letters: Turkish letters fold (ı and i, ş and s …), and a command's typed names count (`CIZGI`, `L`).
 //! The app puts the commands last run first, under their own title; they stay in their sections too.
 
@@ -9,8 +9,6 @@ use super::*;
 pub const LONG: usize = 12;
 /// The most letters a search keeps.
 const QUERY_MAX: usize = 32;
-/// The gap between a long menu's columns.
-pub(super) const COLUMN_GAP: f32 = 8.0;
 
 /// The letters typed into a long menu's search: in the menu's state, which is copied, so a fixed buffer.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -176,52 +174,6 @@ impl<Message: Clone> Menu<Message> {
             items.push(title);
         }
     }
-
-    /// Where each column starts (item indices): one column for a short menu; two, or three past 24 commands, for a
-    /// long one, each about as tall, a section never cut (a section: a title or a line, and the rows after it).
-    pub(super) fn column_starts(&self) -> Vec<usize> {
-        if !self.is_long() {
-            return vec![0];
-        }
-        let count = if self.commands() > 2 * LONG { 3 } else { 2 };
-        // The sections: where each starts and how tall it is.
-        let mut sections: Vec<(usize, f32)> = Vec::new();
-        for (index, item) in self.items.iter().enumerate() {
-            let starts = index == 0 || matches!(item, Item::Header(_) | Item::Separator);
-            // A title right after a line or another title starts with them (Diğer araçlar over its first section).
-            let joined =
-                index > 0 && matches!(self.items[index - 1], Item::Separator | Item::Header(_));
-            if starts && !(matches!(item, Item::Header(_)) && joined) {
-                sections.push((index, 0.0));
-            }
-            if let Some(last) = sections.last_mut() {
-                last.1 += item.height();
-            }
-        }
-        // A list of one section splits by its rows.
-        if sections.len() < count {
-            let per = self.items.len().div_ceil(count);
-            return (0..count)
-                .map(|k| k * per)
-                .filter(|&i| i < self.items.len())
-                .collect();
-        }
-        let total: f32 = sections.iter().map(|(_, h)| h).sum();
-        let target = total / count as f32;
-        let mut starts = vec![0];
-        let mut height = 0.0;
-        for (k, (index, h)) in sections.iter().enumerate() {
-            // A new column once this one has its share and enough sections are left for the rest.
-            let left = sections.len() - k;
-            let needed = count - starts.len();
-            if k > 0 && starts.len() < count && (height + h / 2.0 > target || left <= needed) {
-                starts.push(*index);
-                height = 0.0;
-            }
-            height += h;
-        }
-        starts
-    }
 }
 
 impl<Message> Item<Message> {
@@ -337,28 +289,12 @@ mod tests {
         assert!(!q.push("\u{8}"), "a control key is no letter");
     }
 
-    /// More than twelve commands is long: two columns, three past 24, each section whole.
+    /// More than twelve commands is long.
     #[test]
-    fn a_long_menu_takes_columns_by_its_sections() {
+    fn more_than_twelve_commands_is_long() {
         let short = Menu::new().item("Çizgi", 1_u8).item("Daire", 1_u8);
         assert!(!short.is_long());
-        assert_eq!(short.column_starts(), [0]);
-        let menu = long();
-        assert!(menu.is_long());
-        let starts = menu.column_starts();
-        assert_eq!(starts.len(), 2, "{starts:?}");
-        // The second column starts at a section: a line before Değiştir or Açıklama.
-        assert!(
-            matches!(menu.items[starts[1]], Item::Separator),
-            "{:?}",
-            labels(&menu)
-        );
-        // Past 24 commands: three columns.
-        let mut big = long();
-        for k in 0..10 {
-            big = big.item(format!("Ek {k}"), 1_u8);
-        }
-        assert_eq!(big.column_starts().len(), 3);
+        assert!(long().is_long());
     }
 
     /// Typing narrows the menu: a row by its label (letters folded) or a typed name, its section's title over it; a

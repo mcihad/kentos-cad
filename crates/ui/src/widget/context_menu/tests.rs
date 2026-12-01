@@ -395,9 +395,8 @@ fn empty_menus_are_detected() {
 }
 
 #[cfg(feature = "snapshot")]
-/// A long menu in columns keeps one laid-out row per item, so the row under the pointer is the row drawn there: the
-/// line a column does not start with was dropped from the layout once, and every row of the second column answered
-/// the hover of the one below it.
+/// A long menu is one column (docs/adr/9391) with one laid-out row per item, so the row under the pointer is the row
+/// drawn there, under its search row too.
 #[test]
 fn a_long_menus_rows_line_up_with_its_items() {
     use crate::snapshot::Snapshot;
@@ -413,14 +412,9 @@ fn a_long_menus_rows_line_up_with_its_items() {
     let menu = section(menu, "Program", 7, 4);
     let menu = section(menu, "Modüller", 11, 3);
     let menu = section(menu, "Görünüm", 14, 1).trimmed();
-    let starts = menu.column_starts();
-    assert_eq!(starts.len(), 2);
-    assert!(
-        matches!(menu.items[starts[1]], Item::Separator),
-        "the second column starts at a line"
-    );
+    assert!(menu.is_long());
 
-    let snapshot = Snapshot::new(Size::new(800.0, 600.0)).expect("a renderer");
+    let snapshot = Snapshot::new(Size::new(800.0, 900.0)).expect("a renderer");
     let mut element = panel(
         &menu,
         None,
@@ -436,10 +430,29 @@ fn a_long_menus_rows_line_up_with_its_items() {
     let layout = Layout::new(&node);
     let laid: Vec<Rectangle> = rows(layout).map(|row| row.bounds()).collect();
     assert_eq!(laid.len(), menu.items.len());
+    assert_eq!(node.size().width, menu.width(), "one column");
     for (index, (row, item)) in laid.iter().zip(&menu.items).enumerate() {
+        assert!(
+            (row.x - laid[0].x).abs() < 0.5,
+            "row {index} in the one column"
+        );
         if matches!(item, Item::Command(_)) {
             assert_eq!(row.height, item_height(), "row {index} is a command's");
             assert_eq!(row_at(layout, row.center()), Some(index));
         }
     }
+}
+
+/// Only a long list opened from a button has a search row; a right-click menu never, however long (docs/adr/9391).
+#[test]
+fn only_a_long_list_opened_from_a_button_searches() {
+    let long = (1..=20_u8)
+        .fold(Menu::new().header("Araç"), |m, i| {
+            m.item(format!("Komut {i}"), i)
+        })
+        .trimmed();
+    let short = Menu::new().item("Çizgi", 1_u8);
+    assert!(searchable(Trigger::Primary, &long));
+    assert!(!searchable(Trigger::Secondary, &long));
+    assert!(!searchable(Trigger::Primary, &short));
 }

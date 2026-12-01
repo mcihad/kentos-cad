@@ -1,6 +1,8 @@
 # ADR 9391: Uzun menüler: sütunlar, menünün kendi araması ve son kullanılanlar
 
 - **Durum:** kabul edildi (2026-12-01). Kaynak: kullanım incelemesi, 30 Kasım 2026 (`gis-eksik-30-11-2026.md`, G30-45).
+  Kısmen değişti aynı gün: sahibin kararıyla her menü tek sütundur, sağ tık menüsünde arama yoktur (sondaki
+  “Değişiklik”).
 - **İlgili:**
   - [ADR 9390](9390-ribbon-grid-corner-and-tab-balance.md): grubun köşe paneli, katalogdaki bölümler, aileler.
   - [ADR 9342](9342-file-menu-prerequisites-and-add-data-groups.md): açılır menünün başlıklı blokları.
@@ -106,3 +108,45 @@ Sahip iki sütunlu menülerde imlecin bazı satırları vurgulamadığını bild
     boşaltır. Eski satırla bu sınama kırmızıdır.
 - **Resimler:** `.run/gui-evidence/kullanim-9391/06-ikinci-sutunda-imlec.png`, `08-sag-tik-secili.png`,
   `09-ikinci-sutun-vurgu.png`.
+
+## Değişiklik (1 Aralık 2026): her menü tek sütun, alt menü satırının yanında
+
+Sahip, Harita › Plan'da İmar sembolü çalışırken açılan sağ tık menüsünün resmini gönderdi. Menü hem görünüşte hem
+çalışmada kötüydü:
+
+- **Dengesiz:** 19 komutluk sağ tık menüsü uzun sayılmış, iki sütuna bölünmüştü. Aracın kendi komutları (Onayla, İptal,
+  Tür, Boyut…) solda 8 satır, çizim yardımcıları (Kenetleme, Orto…) sağda 11 satırdı. Üstünde gereksiz bir arama
+  satırı vardı.
+- **Alt menüye ulaşılamıyordu:** Tür'ün alt menüsü satırının yanında değil, iki sütunlu panelin sağında açılıyordu.
+  İmleç ona giderken ikinci sütunun satırlarından geçiyor, alt menü kapanıyordu.
+
+Sahibin kararı: menüler tek sütun olur.
+
+1. **Her menü tek sütundur:** şeridin uzun listeleri de, sağ tık menüleri de. Sütunları kuran hesap
+   (`Menu::column_starts`) kalktı. Pencereden uzun menü eskisi gibi kayar. Seçim süzgeci'nin 33 türü kayan tek bir
+   sütundur.
+2. **Arama satırı yalnız düğmeden açılan uzun listededir** (köşe paneli, aileler, açılır düğmeler). Sağ tık menüsünde
+   yoktur (`searchable`): o menü imlecin yanında okunur. “Son kullanılanlar” yalnız uzun listede durur, eskisi gibi.
+3. **Alt menü satırının yanında açılır:** tek sütunda satırın kenarı panelin kenarıdır. Sağda yer yoksa solda açılır.
+
+| Modül | Var mı | Gerekçe |
+|---|---|---|
+| Mimari, Harita, Yol, CBS | var | Menü kitin ortak bileşenidir |
+
+| Kanal | Var mı | Gerekçe |
+|---|---|---|
+| Python, MCP, yapay zekâ ajanı, eklenti | yok | Bu iş menünün çizimidir; komutlar değişmedi |
+
+Doğrulama:
+
+- Kit:
+  - `a_long_menus_rows_line_up_with_its_items`: uzun menü tek sütun, her öğenin bir satırı var;
+  - `only_a_long_list_opened_from_a_button_searches`: arama yalnız düğmeden açılan uzun listede.
+- Masaüstü:
+  - `a_right_click_menu_is_one_column_and_a_submenu_opens_beside_its_row`: Harita › Plan'da İmar sembolü çalışırken sağ
+    tık menüsü tek sütun ve aramasız; Tür'ün alt menüsü satırının sağında;
+  - `the_row_under_the_pointer_lights`: imlecin altındaki satır yanar, başkası yanmaz.
+- Resimler: `.run/gui-evidence/kullanim-9391/`:
+  - `10-imar-sembolu-sag-tik.png`: sahibin resmindeki durum;
+  - `11-proje-kat-alt-menu.png`: Proje'nin köşe paneli, Kat'ın alt menüsü;
+  - `12-tek-sutun.png`: ikisi yan yana.

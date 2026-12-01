@@ -25,9 +25,10 @@
   seçilen yol büyükte soluk ikinci satırda, küçükte ipucunda ve ikonda; her liste seçileni ✓ ile gösterir; büyük
   düğmelerin adı aynı çizgiden başlar (1 Aralık 2026, G30-46; [ADR 9392](../adr/9392-ribbon-button-kinds-and-chosen-way.md)).**
 
-- **Uzun menü (12'den çok komut) iki ya da üç sütunda, bölümleri bütün, başında menünün kendi araması (Türkçe harf
-  katlanır, takma adlar sayılır, Esc önce temizler) ve uzun listede son çalıştırılan beş komut “Son kullanılanlar”
-  başlığıyla (1 Aralık 2026, G30-45; [ADR 9391](../adr/9391-long-menus-columns-search-recent.md)).**
+- **Her menü tek sütun (sahibin kararı); alt menü satırının yanında. Düğmeden açılan uzun listede (12'den çok komut)
+  başında listenin kendi araması (Türkçe harf katlanır, takma adlar sayılır, Esc önce temizler) ve son çalıştırılan beş
+  komut “Son kullanılanlar” başlığıyla; sağ tık menüsünde arama yok (1 Aralık 2026, G30-45; [ADR
+  9391](../adr/9391-long-menus-columns-search-recent.md)).**
 
 - **Şeridin ızgarası ve dengesi (1 Aralık 2026, G30-44, G30-48;
   [ADR 9390](../adr/9390-ribbon-grid-corner-and-tab-balance.md)).**
