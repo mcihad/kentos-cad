@@ -67,18 +67,26 @@ use names::{
     workspace,
 };
 
-/// The payload of a drawing; `watch` hears the objects as they are written
-/// and may stop the writing (docs/adr/0030).
 /// The required extensions a drawing's payload uses (spec §3.6.1), for its header: `kentos.pens` when the project names
-/// a pen (docs/adr/9369); none otherwise, so every other drawing's bytes are as before.
-pub(crate) fn extensions(doc: &DocumentSnapshotV2) -> Vec<&'static str> {
-    if doc.settings.pens.is_empty() {
-        Vec::new()
-    } else {
-        vec![crate::header::PENS]
+/// a pen (docs/adr/9369), `kentos.symbol-places` when a point has its own symbol size (docs/adr/9377); none otherwise,
+/// so every other drawing's bytes are as before.
+pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'static str> {
+    let mut out = Vec::new();
+    if !doc.settings.pens.is_empty() {
+        out.push(crate::header::PENS);
     }
+    // A point's own symbol size and turn (docs/adr/9377), in the drawing or a block definition.
+    let placed = |e: &Entity| e.base().look.symbol_place.is_some();
+    if (0..objects.len()).any(|i| objects.get(i).is_some_and(placed))
+        || doc.blocks.iter().any(|b| b.entities.iter().any(placed))
+    {
+        out.push(crate::header::SYMBOL_PLACES);
+    }
+    out
 }
 
+/// The payload of a drawing; `watch` hears the objects as they are written
+/// and may stop the writing (docs/adr/0030).
 pub(crate) fn payload(
     doc: &DocumentSnapshotV2,
     objects: Objs<'_>,

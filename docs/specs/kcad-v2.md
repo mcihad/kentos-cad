@@ -113,6 +113,7 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 | Ad | Ne getirir | Hangi sürümle |
 |---|---|---|
 | `kentos.pens` | projenin adlı kalemleri, `settings.pens` ([ADR 9369](../adr/9369-line-weight-lists-own-weights-pens-and-screen-factor.md)) | KentOS, 30 Kasım 2026 |
+| `kentos.symbol-places` | noktanın kendi sembol boyu ve dönüşü, nesnenin `symbolPlace`'i ([ADR 9377](../adr/9377-place-a-library-symbol.md)) | KentOS, 1 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
@@ -121,6 +122,17 @@ listeye yalnız proje bir kalem tanımlarken yazar. Ad listede değilken `pens` 
 (`broken/pens-without-extension.kcad`); boş liste, iki kez geçen ad ve aynı kalınlık `bad_value`
 (`broken/pens-empty.kcad`, `pens-name-twice.kcad`, `pens-weight-twice.kcad`). Örnek `pens.kcad`. Nesne ve katman
 kalınlığı kalemi anmaz, değeri tutar; kalem değerine ad verir.
+
+**`kentos.symbol-places`:** nesnenin `symbolPlace`'i kendi sembolü (`symbol`) olan bir noktanın sembolünü kendi
+boyunda ve dönüşüyle çizer: `{ size, unit, angle? }`. `size` float64, 0'dan büyük; `unit` `paper` (kâğıtta mm,
+en çok 1000; çizim ölçeği yere çevirir) ya da `world` (metre, en çok 100 000); `angle` derece, doğudan saat
+yönünün tersine, sembolün kendi dönüşüne eklenir, 0 ise yazılmaz. Anahtarlar profilin sırasıyla (uzunluk, sonra
+bayt): `size`, `unit`, `angle`. Çizimin ve blok tanımlarının noktalarında olur. Yazıcı adı listeye yalnız bir
+nesne onu taşırken yazar. Ad listede değilken `symbolPlace` bilinmeyen alandır
+(`broken/symbol-places-without-extension.kcad`); çizgide, sembolü olmayan noktada, 0 boyda, bilinmeyen birimde ve
+yazılmış 0 dönüşte `bad_value` (`symbol-places-on-a-line`, `-without-symbol`, `-size-zero`, `-unknown-unit`,
+`-angle-zero`). Örnek `symbol-places.kcad`. Sütunlu aktarımda (§ nesnelerin sütunları) görünüşün `256` biti:
+birim (0 kâğıt, 1 yer) bir tam sayı, boy ve dönüş iki float.
 
 `scripts/dev/kcad_frozen.py` (`make guard`) Rust kodlayıcısında ya da bağımsız okuyucuda 257'den yeni bir şema
 sabitini reddeder.

@@ -157,6 +157,7 @@ macro_rules! command_table {
             CAD_UNDERLAY_EDIT(crate::CAD_UNDERLAY_EDIT_VERSION) desktop: crate::UnderlayEdit => crate::UnderlayEdited, crate::UnderlayEdited;
             CAD_UNDERLAY_CHECK(crate::CAD_UNDERLAY_CHECK_VERSION) desktop: crate::UnderlayCheck => crate::UnderlayChecked, crate::UnderlayChecked;
             CAD_ZONING_PARCEL(crate::CAD_ZONING_PARCEL_VERSION) desktop: crate::ZoningParcel => crate::ZoningParcelDecided, crate::ZoningParcelDecided;
+            CAD_SYMBOLS_PLACE(crate::CAD_SYMBOLS_PLACE_VERSION) desktop: crate::SymbolsPlace => crate::SymbolsPlaced, crate::SymbolsPlacePlan;
             CAD_NORTH_CREATE(crate::CAD_NORTH_CREATE_VERSION) desktop: crate::NorthCreate => crate::NorthCreated, crate::NorthPlan;
             CAD_REVISIONS_MARK(crate::CAD_REVISIONS_MARK_VERSION) desktop: crate::RevisionsMark => crate::RevisionMarked, crate::RevisionPlan;
             CAD_LEGENDS_MATERIALS(crate::CAD_LEGENDS_MATERIALS_VERSION) desktop: crate::LegendsMaterials => crate::LegendMade, crate::LegendPlan;

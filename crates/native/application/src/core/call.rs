@@ -123,7 +123,7 @@ where
     let normalized = serde_json::to_value(&input).unwrap_or(Value::Null);
     let base = cx.doc.revision();
     let parts = (state.summary || state.plan.is_some()).then(|| PartStamps::of(cx.doc));
-    let (store, job) = (cx.store, cx.job);
+    let (store, job, library) = (cx.store, cx.job, cx.library);
     let relax = state.relax;
     // A plan's write on its reading copy stays dry inside the step: it writes no file (docs/adr/0532 §4).
     let dry = state.dry;
@@ -138,6 +138,7 @@ where
                     ..CallState::default()
                 }),
                 job,
+                library,
             };
             match write(&mut inner, input) {
                 CommandResult::Completed {

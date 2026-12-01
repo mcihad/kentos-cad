@@ -82,6 +82,8 @@ pub(super) enum Val<'d> {
     Json(serde_json::Value),
     /// An area's mask (docs/adr/0310): `{ frame }`.
     Wipeout(kentos_contracts::Wipeout),
+    /// A point's own symbol size and turn (docs/adr/9377): `{ size, unit, angle? }`.
+    SymbolPlace(kentos_contracts::SymbolPlace),
     /// A text's curve (§6.6, docs/adr/0196): its vertices and bulges.
     TextPath(&'d kentos_contracts::TextPath),
     /// A table's cells, row by row (§6.6, docs/adr/0184).
@@ -299,6 +301,17 @@ impl<'d> Encoder<'d> {
         }
         if let Some(w) = look.wipeout {
             f.push(("wipeout", Val::Wipeout(w)));
+        }
+        // A point's own symbol size and turn (docs/adr/9377): the header names `kentos.symbol-places`.
+        if let Some(problem) =
+            kentos_contracts::symbol_place_problem(look, kind, base.symbol.is_some())
+        {
+            self.path.push(Seg::Name(kind));
+            self.path.push(Seg::Name("symbolPlace"));
+            return Err(self.fail(Code::BadValue, &problem));
+        }
+        if let Some(p) = look.symbol_place {
+            f.push(("symbolPlace", Val::SymbolPlace(p)));
         }
         match entity {
             Entity::Point(e) => {
@@ -960,6 +973,20 @@ impl<'d> Encoder<'d> {
                 self.open(1, true)?;
                 self.key("frame");
                 self.w.bool(w.frame);
+                self.close();
+                Ok(())
+            }
+            // Keys length first, then bytewise: size, unit, angle.
+            Val::SymbolPlace(p) => {
+                self.open(2 + usize::from(p.angle != 0.0), true)?;
+                self.key("size");
+                self.at(Seg::Name("size"), |e| e.float(p.size))?;
+                self.key("unit");
+                self.w.text(p.unit.name());
+                if p.angle != 0.0 {
+                    self.key("angle");
+                    self.at(Seg::Name("angle"), |e| e.float(p.angle))?;
+                }
                 self.close();
                 Ok(())
             }

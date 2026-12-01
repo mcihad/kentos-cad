@@ -3,6 +3,7 @@ import type { Attachment } from "./Attachment";
 import type { LabelPin } from "./LabelPin";
 import type { LineType } from "./LineType";
 import type { LookPart } from "./LookPart";
+import type { SymbolPlace } from "./SymbolPlace";
 import type { Vec2 } from "./Vec2";
 import type { ViewMarkBreak } from "./ViewMarkBreak";
 import type { ViewMarkForm } from "./ViewMarkForm";
@@ -75,7 +76,13 @@ byLayer?: Array<LookPart>,
  * An area's mask: it fills with the drawing's background and covers
  * what is drawn before it; only an area has it.
  */
-wipeout?: Wipeout, form: ViewMarkForm, 
+wipeout?: Wipeout, 
+/**
+ * Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
+ * turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
+ * own size, unturned, as every other object of it.
+ */
+symbolPlace?: SymbolPlace, form: ViewMarkForm, 
 /**
  * A section's cut line (2 or more points); an elevation's bubble, a detail's circle's middle (one point).
  */

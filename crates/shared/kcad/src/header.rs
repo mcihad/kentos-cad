@@ -11,11 +11,16 @@ use crate::watch::{HASH_CHUNK, Quiet, Step, Watch, report};
 /// The required extensions this reader knows (spec §3.6.1). The document schema stopped at 257 (docs/adr/9404): a new
 /// field of the shared document comes as a named extension, listed here with the condition its writer writes it on
 /// and the reader's check of it. A file naming any other is not opened (`unknown_extension`).
-pub const EXTENSIONS: &[&str] = &[PENS];
+pub const EXTENSIONS: &[&str] = &[PENS, SYMBOL_PLACES];
 
 /// `kentos.pens` (docs/adr/9369): the project's named pens, `settings.pens`. Written only when the project names a pen;
 /// without it in the list `pens` is an unknown field.
 pub const PENS: &str = "kentos.pens";
+
+/// `kentos.symbol-places` (docs/adr/9377): a point's own symbol size and turn, `symbolPlace` on the drawing's and the
+/// block definitions' points. Written only when an object has one; without it in the list `symbolPlace` is an unknown
+/// field.
+pub const SYMBOL_PLACES: &str = "kentos.symbol-places";
 
 /// `\x89KCAD\r\n\x1a\n` (§3.1).
 pub const MAGIC: [u8; 9] = [0x89, b'K', b'C', b'A', b'D', 0x0d, 0x0a, 0x1a, 0x0a];

@@ -7,7 +7,9 @@
 //! - the BÖHHBÜY library: the 277 signs of the large-scale map regulation's Ek-3, sign by sign (docs/adr/9120),
 //!   written by `scripts/style/bohhbuy_library.py` (`--check` as above).
 //!
-//! Read once, on first use.
+//! Read once, on first use. Below the product commands (docs/adr/9377): `cad.symbols.place` draws a system symbol as
+//! drawing objects from it; the files stay beside the style page (`crates/native/style/assets/`), which re-exports this
+//! module under its old path.
 
 use std::sync::OnceLock;
 
@@ -16,11 +18,11 @@ use serde_json::Value;
 use crate::library::{Item, StyleLibrary};
 
 /// The basic and MPYY items, as the web writes them.
-const FILE: &str = include_str!("../assets/system-library.kstil");
+const FILE: &str = include_str!("../../style/assets/system-library.kstil");
 /// The general library's items (`genel.*`, `kent.*`).
-const GENERAL: &str = include_str!("../assets/general-library.kstil");
+const GENERAL: &str = include_str!("../../style/assets/general-library.kstil");
 /// The BÖHHBÜY library's items (`bohhbuy.*`).
-const BOHHBUY: &str = include_str!("../assets/bohhbuy-library.kstil");
+const BOHHBUY: &str = include_str!("../../style/assets/bohhbuy-library.kstil");
 
 struct System {
     items: Vec<Item>,
@@ -53,6 +55,11 @@ fn read() -> System {
 fn system() -> &'static System {
     static SYSTEM: OnceLock<System> = OnceLock::new();
     SYSTEM.get_or_init(read)
+}
+
+/// A system item by its id, without copying the library (`cad.symbols.place`, docs/adr/9377).
+pub fn item(id: &str) -> Option<&'static Item> {
+    system().items.iter().find(|i| i.id() == id)
 }
 
 /// A library holding the system items (and no user or project items yet).

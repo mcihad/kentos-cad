@@ -97,6 +97,7 @@ pub mod style;
 pub(crate) mod style_impact;
 pub(crate) mod sub_object;
 pub(crate) mod surface_analysis_window;
+pub(crate) mod symbol_place;
 pub(crate) mod table_style_window;
 pub mod table_write;
 pub mod tables;

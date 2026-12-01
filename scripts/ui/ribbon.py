@@ -376,6 +376,8 @@ CAD = [
             S("block.edit")],
           overflow=["block.find", "array.find", "block.insertFile", "block.attributes", "block.sync", "block.freeze", "block.card", "block.schedule",
             "block.writeFile", "block.redefineFromFile", "block.import", "block.export", "block.purge"]),
+        # Sembol yerleştir (docs/adr/9377): the library's point symbols at a size and a turn of their own.
+        P("Sembol", "symbolPlace", [L("tool.symbolPlace"), S("symbols.library")]),
         P("Şablonlar", "templates", [B("templates")], launcher=toCmd("template.panel", "Şablonlar paneli")),
         P("Dış başvuru", "xrefAttach", [L("xref.attach"), S("xref.manager"), S("tool.xclip")]),
         # Rasters, basemaps, map services, a database's tables and addresses are a map's, as in CBS (docs/adr/0802); a

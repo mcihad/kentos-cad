@@ -1,6 +1,6 @@
 """KentOS's general symbol library (docs/adr/9118): point, line and area symbols for every kind of map, by theme, written
 as crates/native/style/assets/general-library.kstil, the format the desktop's style files read. The desktop ships it in
-the system library beside the basic symbols and MPYY's (crates/native/style/src/system.rs): read-only, copyable.
+the system library beside the basic symbols and MPYY's (crates/native/style-library/src/system.rs): read-only, copyable.
 
     python3 scripts/style/general_library.py            # writes the file
     python3 scripts/style/general_library.py --check    # fails when the file is not what this script writes

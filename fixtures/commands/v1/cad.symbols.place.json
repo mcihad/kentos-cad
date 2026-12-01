@@ -1,0 +1,2602 @@
+{
+  "format": "kentos.command-cases",
+  "version": 1,
+  "command": "cad.symbols.place",
+  "commandVersion": 1,
+  "title": "Sembol yerleştir",
+  "note": "Written by scripts/fixtures/symbol_place_cases.py from docs/adr/9377; do not edit by hand.",
+  "setup": {
+    "format": "kentos.document",
+    "version": 1,
+    "name": "Sembol yerleştir",
+    "settings": {
+      "srid": 5256,
+      "lengthDecimals": 3,
+      "areaDecimals": 2,
+      "areaUnit": "m2",
+      "angleUnit": "deg",
+      "plotScale": 100,
+      "workspace": "cad",
+      "drawingFont": "barlow"
+    },
+    "origin": {
+      "x": 487000,
+      "y": 4420000
+    },
+    "layers": [
+      {
+        "id": "isaret",
+        "name": "İşaret",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "kilitli",
+        "name": "Kilitli",
+        "type": "layer",
+        "visible": true,
+        "locked": true,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "gizli",
+        "name": "Gizli",
+        "type": "layer",
+        "visible": false,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "grup",
+        "name": "Grup",
+        "type": "group",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "ink",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": [
+          {
+            "id": "alt",
+            "name": "Alt",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "ink",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "activeLayer": "isaret",
+    "entities": [
+      {
+        "kind": "line",
+        "id": 3,
+        "layerId": "isaret",
+        "attrs": {},
+        "a": {
+          "x": 487000,
+          "y": 4420000
+        },
+        "b": {
+          "x": 487010,
+          "y": 4420000
+        }
+      }
+    ],
+    "styles": {
+      "items": [
+        {
+          "kind": "symbol",
+          "id": "proje.isaret.kare",
+          "name": "Kare işaret",
+          "path": [
+            "Proje"
+          ],
+          "symbol": {
+            "type": "marker",
+            "layers": [
+              {
+                "type": "shape",
+                "shape": "square",
+                "size": 4,
+                "fill": "#FF0000",
+                "stroke": "#000000",
+                "strokeWidth": 0.4
+              },
+              {
+                "type": "text",
+                "text": {
+                  "expr": "[No]",
+                  "fallback": "?"
+                },
+                "size": 2,
+                "color": "#000000",
+                "offset": [
+                  0,
+                  -3
+                ],
+                "anchor": "top"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "symbol",
+          "id": "proje.isaret.resimli",
+          "name": "Resimli işaret",
+          "path": [
+            "Proje"
+          ],
+          "symbol": {
+            "type": "marker",
+            "layers": [
+              {
+                "type": "shape",
+                "shape": "square",
+                "size": 2,
+                "fill": "#00FF00"
+              },
+              {
+                "type": "raster",
+                "asset": "proje.resim",
+                "size": 2
+              }
+            ]
+          }
+        },
+        {
+          "kind": "symbol",
+          "id": "proje.isaret.ok",
+          "name": "Yarım kare",
+          "path": [
+            "Proje"
+          ],
+          "symbol": {
+            "type": "marker",
+            "layers": [
+              {
+                "type": "svg",
+                "asset": "proje.svg.yari",
+                "size": 10,
+                "fill": "#3E8E41"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "asset",
+          "id": "proje.svg.yari",
+          "name": "yari",
+          "path": [
+            "Proje"
+          ],
+          "format": "svg",
+          "data": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"currentColor\" d=\"M0 0H100V50H0Z\"/></svg>",
+          "width": 100,
+          "height": 100
+        }
+      ],
+      "categories": []
+    }
+  },
+  "cases": [
+    {
+      "name": "Ağaç, kâğıtta 3 mm, 30° dönük; adım “Sembol yerleştir”",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3,
+            "angle": 30
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {},
+                "symbol": "genel.nokta.doga.agac",
+                "symbolPlace": {
+                  "size": 3,
+                  "unit": "paper",
+                  "angle": 30
+                },
+                "p": {
+                  "x": 487010,
+                  "y": 4420010
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aynı sembolün iki yeri",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              },
+              {
+                "x": 487030,
+                "y": 4420010
+              }
+            ],
+            "size": 6
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid",
+                "$uid"
+              ],
+              "ids": [
+                4,
+                5
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4,
+              5
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {},
+                "symbol": "genel.nokta.doga.agac",
+                "symbolPlace": {
+                  "size": 6,
+                  "unit": "paper"
+                },
+                "p": {
+                  "x": 487010,
+                  "y": 4420010
+                }
+              },
+              "5": {
+                "kind": "point",
+                "id": 5,
+                "layerId": "isaret",
+                "attrs": {},
+                "symbol": "genel.nokta.doga.agac",
+                "symbolPlace": {
+                  "size": 6,
+                  "unit": "paper"
+                },
+                "p": {
+                  "x": 487030,
+                  "y": 4420010
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gerçek boyda 2,5 m",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 2.5,
+            "unit": "world"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {},
+                "symbol": "genel.nokta.doga.agac",
+                "symbolPlace": {
+                  "size": 2.5,
+                  "unit": "world"
+                },
+                "p": {
+                  "x": 487010,
+                  "y": 4420010
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saat yönünde 90°",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3,
+            "angle": -90
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {},
+                "symbol": "genel.nokta.doga.agac",
+                "symbolPlace": {
+                  "size": 3,
+                  "unit": "paper",
+                  "angle": -90
+                },
+                "p": {
+                  "x": 487010,
+                  "y": 4420010
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Değerler noktanın öznitelikleri olur",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "proje.isaret.kare",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3,
+            "attrs": {
+              "No": "12"
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "No": "12"
+                },
+                "symbol": "proje.isaret.kare",
+                "symbolPlace": {
+                  "size": 3,
+                  "unit": "paper"
+                },
+                "p": {
+                  "x": 487010,
+                  "y": 4420010
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Renk verilmiş",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3,
+            "color": "#E5484D"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "color": "#E5484D",
+                "attrs": {},
+                "symbol": "genel.nokta.doga.agac",
+                "symbolPlace": {
+                  "size": 3,
+                  "unit": "paper"
+                },
+                "p": {
+                  "x": 487010,
+                  "y": 4420010
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projenin kitaplığındaki sembol",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "proje.isaret.ok",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 8
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {},
+                "symbol": "proje.isaret.ok",
+                "symbolPlace": {
+                  "size": 8,
+                  "unit": "paper"
+                },
+                "p": {
+                  "x": 487010,
+                  "y": 4420010
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kitaplıkta olmayan kimlik uyarıyla yazılır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "yok.sembol",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "symbol_not_found",
+                "message": "“yok.sembol” sembolü projenin ve KentOS'un kitaplığında bulunamadı; kimliğiyle yazıldı.",
+                "path": "symbol"
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {},
+                "symbol": "yok.sembol",
+                "symbolPlace": {
+                  "size": 3,
+                  "unit": "paper"
+                },
+                "p": {
+                  "x": 487010,
+                  "y": 4420010
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gizli katmana uyarıyla",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "gizli",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "layer_hidden",
+                "message": "“Gizli” katmanı gizli; çizilen nesne görünmeyecek.",
+                "path": "layerId"
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "gizli",
+                "attrs": {},
+                "symbol": "genel.nokta.doga.agac",
+                "symbolPlace": {
+                  "size": 3,
+                  "unit": "paper"
+                },
+                "p": {
+                  "x": 487010,
+                  "y": 4420010
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grubun içindeki katmana",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "alt",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "alt",
+                "attrs": {},
+                "symbol": "genel.nokta.doga.agac",
+                "symbolPlace": {
+                  "size": 3,
+                  "unit": "paper"
+                },
+                "p": {
+                  "x": 487010,
+                  "y": 4420010
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çizim olarak: kare dolgu, çerçeve ve yazı; 1:100'de kâğıtta 8 mm",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "proje.isaret.kare",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 8,
+            "as": "drawing"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid",
+                "$uid",
+                "$uid"
+              ],
+              "ids": [
+                4,
+                5,
+                6
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4,
+              5,
+              6
+            ],
+            "entities": {
+              "4": {
+                "kind": "hatch",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#ff0000",
+                "ring": [
+                  {
+                    "x": 487009.6,
+                    "y": 4420009.6
+                  },
+                  {
+                    "x": 487010.4,
+                    "y": 4420009.6
+                  },
+                  {
+                    "x": 487010.4,
+                    "y": 4420010.4
+                  },
+                  {
+                    "x": 487009.6,
+                    "y": 4420010.4
+                  }
+                ],
+                "pattern": {
+                  "type": "solid",
+                  "angle": 0,
+                  "spacing": 1
+                },
+                "id": 4
+              },
+              "5": {
+                "kind": "polyline",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#000000",
+                "lineWeight": 0.8,
+                "pts": [
+                  {
+                    "x": 487009.6,
+                    "y": 4420009.6
+                  },
+                  {
+                    "x": 487010.4,
+                    "y": 4420009.6
+                  },
+                  {
+                    "x": 487010.4,
+                    "y": 4420010.4
+                  },
+                  {
+                    "x": 487009.6,
+                    "y": 4420010.4
+                  }
+                ],
+                "closed": true,
+                "id": 5
+              },
+              "6": {
+                "kind": "text",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#000000",
+                "p": {
+                  "x": 487010,
+                  "y": 4420009.4
+                },
+                "text": "?",
+                "height": 0.4,
+                "rotation": 0,
+                "align": "topCenter",
+                "id": 6
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çizim olarak 90° dönük, değişken yazı verilen değerle",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "proje.isaret.kare",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 8,
+            "angle": 90,
+            "attrs": {
+              "No": "7"
+            },
+            "as": "drawing"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid",
+                "$uid",
+                "$uid"
+              ],
+              "ids": [
+                4,
+                5,
+                6
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4,
+              5,
+              6
+            ],
+            "entities": {
+              "4": {
+                "kind": "hatch",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#ff0000",
+                "ring": [
+                  {
+                    "x": 487010.4,
+                    "y": 4420009.6
+                  },
+                  {
+                    "x": 487010.4,
+                    "y": 4420010.4
+                  },
+                  {
+                    "x": 487009.6,
+                    "y": 4420010.4
+                  },
+                  {
+                    "x": 487009.6,
+                    "y": 4420009.6
+                  }
+                ],
+                "pattern": {
+                  "type": "solid",
+                  "angle": 0,
+                  "spacing": 1
+                },
+                "id": 4
+              },
+              "5": {
+                "kind": "polyline",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#000000",
+                "lineWeight": 0.8,
+                "pts": [
+                  {
+                    "x": 487010.4,
+                    "y": 4420009.6
+                  },
+                  {
+                    "x": 487010.4,
+                    "y": 4420010.4
+                  },
+                  {
+                    "x": 487009.6,
+                    "y": 4420010.4
+                  },
+                  {
+                    "x": 487009.6,
+                    "y": 4420009.6
+                  }
+                ],
+                "closed": true,
+                "id": 5
+              },
+              "6": {
+                "kind": "text",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#000000",
+                "p": {
+                  "x": 487010.6,
+                  "y": 4420010
+                },
+                "text": "7",
+                "height": 0.4,
+                "rotation": 90,
+                "align": "topCenter",
+                "id": 6
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çizim olarak gerçek boyda 2 m",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "proje.isaret.kare",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 2,
+            "unit": "world",
+            "as": "drawing"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid",
+                "$uid",
+                "$uid"
+              ],
+              "ids": [
+                4,
+                5,
+                6
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4,
+              5,
+              6
+            ],
+            "entities": {
+              "4": {
+                "kind": "hatch",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#ff0000",
+                "ring": [
+                  {
+                    "x": 487009,
+                    "y": 4420009
+                  },
+                  {
+                    "x": 487011,
+                    "y": 4420009
+                  },
+                  {
+                    "x": 487011,
+                    "y": 4420011
+                  },
+                  {
+                    "x": 487009,
+                    "y": 4420011
+                  }
+                ],
+                "pattern": {
+                  "type": "solid",
+                  "angle": 0,
+                  "spacing": 1
+                },
+                "id": 4
+              },
+              "5": {
+                "kind": "polyline",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#000000",
+                "lineWeight": 2,
+                "pts": [
+                  {
+                    "x": 487009,
+                    "y": 4420009
+                  },
+                  {
+                    "x": 487011,
+                    "y": 4420009
+                  },
+                  {
+                    "x": 487011,
+                    "y": 4420011
+                  },
+                  {
+                    "x": 487009,
+                    "y": 4420011
+                  }
+                ],
+                "closed": true,
+                "id": 5
+              },
+              "6": {
+                "kind": "text",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#000000",
+                "p": {
+                  "x": 487010,
+                  "y": 4420008.5
+                },
+                "text": "?",
+                "height": 1,
+                "rotation": 0,
+                "align": "topCenter",
+                "id": 6
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çizim olarak renk her nesnenin olur",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "proje.isaret.kare",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 8,
+            "color": "#0000FF",
+            "as": "drawing"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid",
+                "$uid",
+                "$uid"
+              ],
+              "ids": [
+                4,
+                5,
+                6
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4,
+              5,
+              6
+            ],
+            "entities": {
+              "4": {
+                "kind": "hatch",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#0000FF",
+                "ring": [
+                  {
+                    "x": 487009.6,
+                    "y": 4420009.6
+                  },
+                  {
+                    "x": 487010.4,
+                    "y": 4420009.6
+                  },
+                  {
+                    "x": 487010.4,
+                    "y": 4420010.4
+                  },
+                  {
+                    "x": 487009.6,
+                    "y": 4420010.4
+                  }
+                ],
+                "pattern": {
+                  "type": "solid",
+                  "angle": 0,
+                  "spacing": 1
+                },
+                "id": 4
+              },
+              "5": {
+                "kind": "polyline",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#0000FF",
+                "lineWeight": 0.8,
+                "pts": [
+                  {
+                    "x": 487009.6,
+                    "y": 4420009.6
+                  },
+                  {
+                    "x": 487010.4,
+                    "y": 4420009.6
+                  },
+                  {
+                    "x": 487010.4,
+                    "y": 4420010.4
+                  },
+                  {
+                    "x": 487009.6,
+                    "y": 4420010.4
+                  }
+                ],
+                "closed": true,
+                "id": 5
+              },
+              "6": {
+                "kind": "text",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#0000FF",
+                "p": {
+                  "x": 487010,
+                  "y": 4420009.4
+                },
+                "text": "?",
+                "height": 0.4,
+                "rotation": 0,
+                "align": "topCenter",
+                "id": 6
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çizim olarak SVG çizimi kutuya oturur, sembolün rengiyle",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "proje.isaret.ok",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 10,
+            "as": "drawing"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "hatch",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#3e8e41",
+                "ring": [
+                  {
+                    "x": 487009.5,
+                    "y": 4420010.5
+                  },
+                  {
+                    "x": 487010.5,
+                    "y": 4420010.5
+                  },
+                  {
+                    "x": 487010.5,
+                    "y": 4420010
+                  },
+                  {
+                    "x": 487009.5,
+                    "y": 4420010
+                  }
+                ],
+                "pattern": {
+                  "type": "solid",
+                  "angle": 0,
+                  "spacing": 1
+                },
+                "id": 4
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resim katmanının çizimi yok: uyarı ve leftOut",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "proje.isaret.resimli",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 4,
+            "as": "drawing"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "leftOut": [
+                "resim katmanı"
+              ],
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "symbol_part_left_out",
+                "message": "Sembolün çizim nesnesi olmayan parçaları çizilmedi: resim katmanı.",
+                "path": "symbol"
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "hatch",
+                "layerId": "isaret",
+                "attrs": {},
+                "color": "#00ff00",
+                "ring": [
+                  {
+                    "x": 487009.8,
+                    "y": 4420009.8
+                  },
+                  {
+                    "x": 487010.2,
+                    "y": 4420009.8
+                  },
+                  {
+                    "x": 487010.2,
+                    "y": 4420010.2
+                  },
+                  {
+                    "x": 487009.8,
+                    "y": 4420010.2
+                  }
+                ],
+                "pattern": {
+                  "type": "solid",
+                  "angle": 0,
+                  "spacing": 1
+                },
+                "id": 4
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blok olarak: tanım aynı adımda eklenir, her yere döndürülerek yerleştirilir",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "proje.isaret.kare",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              },
+              {
+                "x": 487030,
+                "y": 4420010
+              }
+            ],
+            "size": 8,
+            "angle": 45,
+            "as": "block"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid",
+                "$uid"
+              ],
+              "ids": [
+                4,
+                5
+              ],
+              "block": "$any",
+              "added": true,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4,
+              5
+            ],
+            "blocks": [
+              {
+                "name": "Sembol proje.isaret.kare 8 mm",
+                "base": {
+                  "x": 0,
+                  "y": 0
+                },
+                "entities": [
+                  {
+                    "kind": "hatch",
+                    "layerId": "isaret",
+                    "attrs": {},
+                    "color": "#ff0000",
+                    "ring": [
+                      {
+                        "x": -0.4,
+                        "y": -0.4
+                      },
+                      {
+                        "x": 0.4,
+                        "y": -0.4
+                      },
+                      {
+                        "x": 0.4,
+                        "y": 0.4
+                      },
+                      {
+                        "x": -0.4,
+                        "y": 0.4
+                      }
+                    ],
+                    "pattern": {
+                      "type": "solid",
+                      "angle": 0,
+                      "spacing": 1
+                    },
+                    "id": 1
+                  },
+                  {
+                    "kind": "polyline",
+                    "layerId": "isaret",
+                    "attrs": {},
+                    "color": "#000000",
+                    "lineWeight": 0.8,
+                    "pts": [
+                      {
+                        "x": -0.4,
+                        "y": -0.4
+                      },
+                      {
+                        "x": 0.4,
+                        "y": -0.4
+                      },
+                      {
+                        "x": 0.4,
+                        "y": 0.4
+                      },
+                      {
+                        "x": -0.4,
+                        "y": 0.4
+                      }
+                    ],
+                    "closed": true,
+                    "id": 2
+                  },
+                  {
+                    "kind": "text",
+                    "layerId": "isaret",
+                    "attrs": {},
+                    "color": "#000000",
+                    "p": {
+                      "x": 0,
+                      "y": -0.6000000000000001
+                    },
+                    "text": "?",
+                    "height": 0.4,
+                    "rotation": 0,
+                    "align": "topCenter",
+                    "id": 3
+                  }
+                ],
+                "description": "Sembol yerleştir: “proje.isaret.kare”"
+              }
+            ],
+            "entities": {
+              "4": {
+                "kind": "insert",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {},
+                "block": "$any",
+                "p": {
+                  "x": 487010,
+                  "y": 4420010
+                },
+                "scale": 1,
+                "rotation": 0.7853981633974483
+              },
+              "5": {
+                "kind": "insert",
+                "id": 5,
+                "layerId": "isaret",
+                "attrs": {},
+                "block": "$any",
+                "p": {
+                  "x": 487030,
+                  "y": 4420010
+                },
+                "scale": 1,
+                "rotation": 0.7853981633974483
+              }
+            }
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "Sembol yerleştir",
+          "expect": {
+            "ids": [
+              3
+            ],
+            "blocks": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "İkinci yerleştirme aynı boyda çizimin bloğunu kullanır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "proje.isaret.kare",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 8,
+            "as": "block"
+          },
+          "result": "$any"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "proje.isaret.kare",
+            "at": [
+              {
+                "x": 487050,
+                "y": 4420000
+              }
+            ],
+            "size": 8,
+            "as": "block"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                5
+              ],
+              "block": "$any",
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3,
+              4,
+              5
+            ],
+            "blocks": [
+              {
+                "name": "Sembol proje.isaret.kare 8 mm",
+                "base": {
+                  "x": 0,
+                  "y": 0
+                },
+                "entities": [
+                  {
+                    "kind": "hatch",
+                    "layerId": "isaret",
+                    "attrs": {},
+                    "color": "#ff0000",
+                    "ring": [
+                      {
+                        "x": -0.4,
+                        "y": -0.4
+                      },
+                      {
+                        "x": 0.4,
+                        "y": -0.4
+                      },
+                      {
+                        "x": 0.4,
+                        "y": 0.4
+                      },
+                      {
+                        "x": -0.4,
+                        "y": 0.4
+                      }
+                    ],
+                    "pattern": {
+                      "type": "solid",
+                      "angle": 0,
+                      "spacing": 1
+                    },
+                    "id": 1
+                  },
+                  {
+                    "kind": "polyline",
+                    "layerId": "isaret",
+                    "attrs": {},
+                    "color": "#000000",
+                    "lineWeight": 0.8,
+                    "pts": [
+                      {
+                        "x": -0.4,
+                        "y": -0.4
+                      },
+                      {
+                        "x": 0.4,
+                        "y": -0.4
+                      },
+                      {
+                        "x": 0.4,
+                        "y": 0.4
+                      },
+                      {
+                        "x": -0.4,
+                        "y": 0.4
+                      }
+                    ],
+                    "closed": true,
+                    "id": 2
+                  },
+                  {
+                    "kind": "text",
+                    "layerId": "isaret",
+                    "attrs": {},
+                    "color": "#000000",
+                    "p": {
+                      "x": 0,
+                      "y": -0.6000000000000001
+                    },
+                    "text": "?",
+                    "height": 0.4,
+                    "rotation": 0,
+                    "align": "topCenter",
+                    "id": 3
+                  }
+                ],
+                "description": "Sembol yerleştir: “proje.isaret.kare”"
+              }
+            ]
+          },
+          "within": 1e-09
+        }
+      ]
+    },
+    {
+      "name": "Plan: yazılacak noktalar (yuvası 0); hiçbir şey yazılmaz",
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3,
+            "angle": 30
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "entities": [
+                {
+                  "kind": "point",
+                  "id": 0,
+                  "layerId": "isaret",
+                  "attrs": {},
+                  "symbol": "genel.nokta.doga.agac",
+                  "symbolPlace": {
+                    "size": 3,
+                    "unit": "paper",
+                    "angle": 30
+                  },
+                  "p": {
+                    "x": 487010,
+                    "y": 4420010
+                  }
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yer yok",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [],
+            "size": 3
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "Sembolün konacağı 1 ile 10000 arası yer verin; 0 verildi.",
+              "path": "at"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yeri sonlu değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3
+          },
+          "nonFinite": {
+            "at[0].x": "NaN"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Sembolün yerinin doğu (Y) değeri sonlu bir sayı değil (NaN ya da sonsuz). Koordinatı sonlu bir sayıyla verin.",
+              "path": "at[0].x"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Boy sonlu değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3
+          },
+          "nonFinite": {
+            "size": "NaN"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Sembolün boyu sonlu bir sayı değil (NaN ya da sonsuz). Boyu sonlu bir sayıyla verin.",
+              "path": "size"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dönüş sonlu değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3,
+            "angle": 1
+          },
+          "nonFinite": {
+            "angle": "Infinity"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Sembolün dönüşü sonlu bir sayı değil (NaN ya da sonsuz). Dönüşü derece olarak sonlu bir sayıyla verin.",
+              "path": "angle"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Boy sıfır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 0
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_symbol_size",
+              "message": "Sembolün boyu 0'dan büyük ve en çok 1000 mm (kâğıtta) olmalı; 0 verildi.",
+              "path": "size"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kâğıtta 1000 mm'den büyük",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 1500
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_symbol_size",
+              "message": "Sembolün boyu 0'dan büyük ve en çok 1000 mm (kâğıtta) olmalı; 1500 verildi.",
+              "path": "size"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gerçek boyda 100 000 m'den büyük",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 200000,
+            "unit": "world"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_symbol_size",
+              "message": "Sembolün boyu 0'dan büyük ve en çok 100000 m olmalı; 200000 verildi.",
+              "path": "size"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çizgi sembolü konmaz",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "temel.cizgi.surekli",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_a_point_symbol",
+              "message": "Yalnız nokta sembolü (işaret) yerleştirilir; çizgi ve alan sembolleri bir nesneye verilir.",
+              "path": "symbol"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Çizim olarak kitaplıkta olmayan sembol",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "yok.sembol",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3,
+            "as": "drawing"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "unknown_symbol",
+              "message": "“yok.sembol” sembolü projenin kitaplığında da KentOS'un kitaplığında da yok; kitaplıktan bir sembol seçin.",
+              "path": "symbol"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Blok olarak kitaplıkta olmayan sembol",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "yok.sembol",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3,
+            "as": "block"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "unknown_symbol",
+              "message": "“yok.sembol” sembolü projenin kitaplığında da KentOS'un kitaplığında da yok; kitaplıktan bir sembol seçin.",
+              "path": "symbol"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Beklenen sürüm sayı değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3,
+            "expectedRevision": "on iki"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_revision",
+              "message": "Beklenen sürüm “on iki” geçerli bir sürüm değil; sürüm “12” gibi bir tamsayı yazısıdır. Sürümü belgeden ya da komutun planından alın.",
+              "path": "expectedRevision"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Olmayan katman",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "yok",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_not_found",
+              "message": "“yok” kimlikli katman çizimde yok. Var olan bir katmanın kimliğini verin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grup katman değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "grup",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_a_layer",
+              "message": "“Grup” bir katman grubu; nesne yalnız katmana eklenir. Grubun içinden bir katman seçin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kilitli katman",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kilitli",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "“Kilitli” katmanı kilitli. Kilidi Katmanlar panelinden açın ya da başka bir katmanı etkinleştirin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Beklenen sürüm geçmişte kaldıysa conflict, hiçbir şey yazılmaz",
+      "steps": [
+        {
+          "op": "captureRevision",
+          "as": "old"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487010,
+                "y": 4420010
+              }
+            ],
+            "size": 3
+          },
+          "result": "$any"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "symbol": "genel.nokta.doga.agac",
+            "at": [
+              {
+                "x": 487030,
+                "y": 4420000
+              }
+            ],
+            "size": 3,
+            "expectedRevision": "$old"
+          },
+          "result": {
+            "status": "conflict",
+            "error": {
+              "code": "revision_conflict",
+              "message": "Çizim bu komut hazırlandıktan sonra değişti; hiçbir şey yazılmadı. Komutu çizimin şimdiki hâline göre yeniden hazırlayın.",
+              "path": "expectedRevision",
+              "revision": "$current"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

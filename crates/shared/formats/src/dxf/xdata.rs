@@ -11,6 +11,7 @@
 //! 1002 {  1000 label    <string>                 1002 }   the object's label (parcel number, point name)
 //! 1002 {  1000 attr     <string> <string>        1002 }   one GIS attribute: key, value (an INSERT's ATTRIBs hold its block's, docs/adr/0144 §7)
 //! 1002 {  1000 symbol   <string>                 1002 }   the library symbol drawn for it
+//! 1002 {  1000 symbolplace <json>                1002 }   a point's own symbol size and turn as KentOS holds it (docs/adr/9377)
 //! 1002 {  1000 color    <string>                 1002 }   the colour as the app names it ("fg", "#7fb2e5")
 //! 1002 {  1000 weight   1040 <mm>                1002 }   the object's own line weight, exactly (370 holds the nearest DXF one)
 //! 1002 {  1000 hole     1005 <handle>            1002 }   a ring of the polygon with that handle
@@ -86,6 +87,8 @@ pub struct Meta {
     /// A hatch's pattern or gradient as the contract's JSON (docs/adr/0186
     /// §9): the families, the angle and scale DXF's groups round.
     pub hatch: Option<String>,
+    /// A point's own symbol size and turn as the contract's JSON (`look.symbolPlace`, docs/adr/9377).
+    pub symbol_place: Option<String>,
     /// An insert's turn in radians (its 50 holds degrees).
     pub turn: Option<f64>,
     /// The object's elevations are data even when they are all 0: a DXF
@@ -392,6 +395,9 @@ pub fn groups(meta: &Meta) -> Vec<(i32, String)> {
     if let Some(h) = &meta.hatch {
         item("hatch", &mut out, |o| string(h, o));
     }
+    if let Some(p) = &meta.symbol_place {
+        item("symbolplace", &mut out, |o| string(p, o));
+    }
     if let Some(d) = &meta.dimension {
         item("dimension", &mut out, |o| {
             string(&d.style, o);
@@ -632,6 +638,7 @@ pub fn read(groups: &[(i32, String)]) -> Option<Meta> {
             "layout" => m.layout = text(a).or(m.layout),
             "fields" => m.fields = text(a).or(m.fields),
             "hatch" => m.hatch = text(a).or(m.hatch),
+            "symbolplace" => m.symbol_place = text(a).or(m.symbol_place),
             "noteturn" => m.note_turn = real(a).or(m.note_turn),
             "arrowsize" => m.arrow_size = real(a).or(m.arrow_size),
             "dimension" => m.dimension = dimension(&values).or(m.dimension),
@@ -690,6 +697,7 @@ mod tests {
             label: Some("attr".into()),
             attrs,
             symbol: Some("mpyy.konut".into()),
+            symbol_place: Some(r#"{"size":3.0,"unit":"paper","angle":30.0}"#.into()),
             color: Some("fg-dim".into()),
             line_weight: Some(0.1 + 0.23),
             hole_of: Some(0x2F),

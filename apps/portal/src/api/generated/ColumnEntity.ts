@@ -8,6 +8,7 @@ import type { LabelPin } from "./LabelPin";
 import type { LineType } from "./LineType";
 import type { LookPart } from "./LookPart";
 import type { Member } from "./Member";
+import type { SymbolPlace } from "./SymbolPlace";
 import type { Vec2 } from "./Vec2";
 import type { Wipeout } from "./Wipeout";
 
@@ -77,6 +78,12 @@ byLayer?: Array<LookPart>,
  * what is drawn before it; only an area has it.
  */
 wipeout?: Wipeout, 
+/**
+ * Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
+ * turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
+ * own size, unturned, as every other object of it.
+ */
+symbolPlace?: SymbolPlace, 
 /**
  * Its reference point (docs/adr/0725 §2): its centre, or the point of its box its `anchor` names; where its grids
  * cross when it stands on them.

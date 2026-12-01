@@ -50,7 +50,12 @@ MAX_EXTENSION_NAME = 64
 # The required extensions this reader knows (spec §3.6.1); the document schema stopped at 257 (ADR 9404).
 # `kentos.pens` (ADR 9369): the project's named pens, `settings.pens`.
 PENS_EXTENSION = "kentos.pens"
-KNOWN_EXTENSIONS = (PENS_EXTENSION,)
+# `kentos.symbol-places` (ADR 9377): a point's own symbol size and turn, `symbolPlace`.
+SYMBOL_PLACES_EXTENSION = "kentos.symbol-places"
+KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION)
+# A placed symbol's largest size: paper mm, ground metres (ADR 9377).
+MAX_SYMBOL_PAPER_MM = 1000.0
+MAX_SYMBOL_WORLD_M = 100000.0
 EXTENSION_CHARS = set(b"abcdefghijklmnopqrstuvwxyz0123456789._-")
 
 # ── CBOR profile 1 (spec §5) ────────────────────────────────────────────
@@ -3489,6 +3494,7 @@ class _Schema:
         self.path = []
         # The required extensions the file names (spec §3.6.1): their fields are read only then.
         self.pens = PENS_EXTENSION in extensions
+        self.symbol_places = SYMBOL_PLACES_EXTENSION in extensions
         self.uids = []
         self.seen = set()
         # What the payload's schema lets an object hold: its own line weight (schema 3 and up), vertex elevations
@@ -8771,6 +8777,10 @@ class _Schema:
             if "wipeout" in fields and kind != "polygon":
                 self.path.append("wipeout")
                 self.fail("bad_value", f"maske yalnız alanda olur; bu nesne bir {kind}")
+            # A symbol's own size and turn: a point's with its own symbol (ADR 9377).
+            if "symbolPlace" in fields and (kind != "point" or "symbol" not in fields):
+                self.path.append("symbolPlace")
+                self.fail("bad_value", "sembolün kendi boyu ve dönüşü yalnız kendi sembolü olan noktada olur")
             if kind == "dimension":
                 self.dimension_rules(fields)
             # A scale never comes without its object; from schema 257 an object alone is a point's name (docs/adr/9314).
@@ -13581,7 +13591,23 @@ class _Schema:
             **({"wipeout": (self.fields({"frame": (self.bool, True)}), False)} if self.wipeouts else {}),
             # Its own project line type (schema 56, docs/adr/0313 §1).
             **({"linePattern": (self.text, False)} if self.patterns else {}),
+            # A point's own symbol size and turn (the extension `kentos.symbol-places`, ADR 9377).
+            **({"symbolPlace": (self.symbol_place_, False)} if self.symbol_places else {}),
         }
+
+    def symbol_place_(self, v):
+        """A point's own symbol size and turn (ADR 9377): its size above 0, at most 1000 paper mm or 100000 m, its unit
+        `paper` or `world`, its angle (degrees, written only when not 0) a finite float64."""
+        place = self.fields({"size": (self.float, True), "unit": (self.enum(("paper", "world")), True),
+                             "angle": (self.float, False)})(v)
+        most = MAX_SYMBOL_PAPER_MM if place["unit"] == "paper" else MAX_SYMBOL_WORLD_M
+        if not (math.isfinite(place["size"]) and 0 < place["size"] <= most):
+            self.fail("bad_value", f"sembolün boyu {place['size']}; 0'dan büyük, en çok {most} olmalı")
+        if "angle" in place and not math.isfinite(place["angle"]):
+            self.fail("bad_value", "sembolün dönüşü sonlu bir sayı olmalı")
+        if place.get("angle") == 0:
+            self.fail("bad_value", "sembolün dönüşü 0 ise yazılmaz")
+        return place
 
     def order(self, v):
         """An object's drawing order (schema 48): a 32-bit whole number."""

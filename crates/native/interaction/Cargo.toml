@@ -20,6 +20,8 @@ linker_messages = "allow"
 [dependencies]
 # The numeric base (docs/adr/9403): correctly rounded functions, the same on every platform.
 kentos-num = { path = "../../shared/num" }
+# The style library's system items (Sembol yerleştir finds a symbol by a word of its name, docs/adr/9377).
+kentos-style-library = { path = "../style-library" }
 # The read-only viewer core (docs/adr/8054 §8); its modules are re-exported here under their old paths.
 kentos-scene-query = { path = "../scene-query" }
 kentos-commands = { path = "../../shared/commands", default-features = false }

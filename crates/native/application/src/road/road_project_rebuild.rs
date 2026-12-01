@@ -40,6 +40,7 @@ pub(crate) fn in_share<T>(
         store: cx.store,
         call,
         job: Some(&share),
+        library: cx.library,
     };
     let out = f(&mut inner);
     let call = inner.call.take();

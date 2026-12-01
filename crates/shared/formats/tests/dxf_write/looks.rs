@@ -1355,3 +1355,52 @@ fn an_island_over_the_seed_does_not_lose_the_tie() {
         .any(|e| matches!(e, Entity::Hatch(h) if h.assoc.is_some()));
     assert!(tied, "{:?}", r.report);
 }
+
+/// A placed symbol's own size and turn (docs/adr/9377) goes out in KentOS's data with its point and comes back; on a
+/// point without its own symbol a reader drops it.
+#[test]
+fn a_placed_symbol_s_size_and_turn_come_back() {
+    let placed = |symbol: Option<&str>, place| {
+        Entity::Point(PointEntity {
+            base: with("kot", |b| {
+                b.symbol = symbol.map(str::to_owned);
+                b.look.symbol_place = place;
+            }),
+            p: tm(10.0, 20.0),
+            z: None,
+            parts: None,
+        })
+    };
+    let tree = kentos_contracts::SymbolPlace {
+        size: 3.0,
+        unit: kentos_contracts::SymbolSizeUnit::Paper,
+        angle: 30.0,
+    };
+    let pole = kentos_contracts::SymbolPlace {
+        size: 2.5,
+        unit: kentos_contracts::SymbolSizeUnit::World,
+        angle: 0.0,
+    };
+    let sent = vec![
+        placed(Some("genel.nokta.doga.agac"), Some(tree)),
+        placed(Some("genel.nokta.altyapi.elektrik-diregi"), Some(pole)),
+    ];
+    let (text, _) = write(&input(sent));
+    assert!(text.contains("symbolplace"));
+    let back = read(&text);
+    let places: Vec<_> = back
+        .entities
+        .iter()
+        .map(|e| (e.base().symbol.clone(), e.base().look.symbol_place))
+        .collect();
+    assert_eq!(
+        places,
+        [
+            (Some("genel.nokta.doga.agac".into()), Some(tree)),
+            (
+                Some("genel.nokta.altyapi.elektrik-diregi".into()),
+                Some(pole)
+            ),
+        ]
+    );
+}

@@ -600,6 +600,70 @@ pub fn picture(svg: &str, glyphs: Glyphs<'_>) -> Option<Picture> {
     Some(Picture::Vector { view, nodes })
 }
 
+/// SVG colours given by the symbol (`applySvgParams`): `param(fill)` and
+/// `param(stroke)`, each optionally followed by a default colour, and
+/// `currentColor`.
+pub fn apply_svg_params(svg: &str, fill: Option<&str>, stroke: Option<&str>) -> String {
+    let lower = svg.to_ascii_lowercase();
+    let bytes = svg.as_bytes();
+    let lb = lower.as_bytes();
+    let mut out = String::with_capacity(svg.len());
+    let mut i = 0;
+    let mut last = 0;
+    let space = |b: u8| matches!(b, b' ' | b'\t' | b'\n' | b'\r' | b'\x0c' | b'\x0b');
+    while i < bytes.len() {
+        if !lb[i..].starts_with(b"param(") {
+            i += 1;
+            continue;
+        }
+        let mut j = i + 6;
+        while j < bytes.len() && space(bytes[j]) {
+            j += 1;
+        }
+        let which_fill = if lb[j..].starts_with(b"fill") {
+            j += 4;
+            true
+        } else if lb[j..].starts_with(b"stroke") {
+            j += 6;
+            false
+        } else {
+            i += 1;
+            continue;
+        };
+        while j < bytes.len() && space(bytes[j]) {
+            j += 1;
+        }
+        if j >= bytes.len() || bytes[j] != b')' {
+            i += 1;
+            continue;
+        }
+        j += 1;
+        // The optional default: whitespace, '#', three to eight hex digits (as many as there are).
+        let mut default: Option<&str> = None;
+        let mut k = j;
+        while k < bytes.len() && space(bytes[k]) {
+            k += 1;
+        }
+        if k > j && k < bytes.len() && bytes[k] == b'#' {
+            let mut e = k + 1;
+            while e < bytes.len() && e - (k + 1) < 8 && bytes[e].is_ascii_hexdigit() {
+                e += 1;
+            }
+            if e - (k + 1) >= 3 {
+                default = Some(&svg[k..e]);
+                j = e;
+            }
+        }
+        out.push_str(&svg[last..i]);
+        let chosen = if which_fill { fill } else { stroke };
+        out.push_str(chosen.or(default).unwrap_or("#000000"));
+        i = j;
+        last = j;
+    }
+    out.push_str(&svg[last..]);
+    out.replace("currentColor", fill.or(stroke).unwrap_or("#000000"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -21,6 +21,7 @@ macro_rules! core_commands {
             CAD_POLYLINE_CREATE => polyline;
             CAD_ENTITIES_DELETE => delete;
             CAD_POINT_CREATE => point;
+            CAD_SYMBOLS_PLACE => symbols_place;
             CAD_DONUT_CREATE => donut_create;
             CAD_CIRCLE_CREATE => circle;
             CAD_ARC_CREATE => arc;

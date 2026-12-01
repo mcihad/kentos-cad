@@ -239,6 +239,7 @@ tools! {
     perpendicular::IN_ID => Perpendicular::perpendicular_in(),
     perpendicular::OUT_ID => Perpendicular::perpendicular_out(),
     donut::ID => crate::donut::Donut::new(),
+    crate::symbol_place::ID => crate::symbol_place::SymbolPlace::new(),
     revcloud::ID => crate::revcloud::RevCloud::new(),
     point::SPOT_ID => Point::spot(),
     divide::ID => crate::divide::Divide::new(),

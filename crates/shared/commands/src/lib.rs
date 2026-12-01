@@ -328,6 +328,8 @@ pub mod cad_subnetworks;
 pub mod cad_survey;
 #[path = "map/cad_survey_adjust.rs"]
 pub mod cad_survey_adjust;
+#[path = "core/cad_symbol_place.rs"]
+pub mod cad_symbol_place;
 #[path = "arch/cad_symbols.rs"]
 pub mod cad_symbols;
 #[path = "core/cad_tables.rs"]
@@ -629,6 +631,7 @@ pub use cad_styles::*;
 pub use cad_subnetworks::*;
 pub use cad_survey::*;
 pub use cad_survey_adjust::*;
+pub use cad_symbol_place::*;
 pub use cad_tables::*;
 pub use cad_tags::*;
 pub use cad_templates::*;

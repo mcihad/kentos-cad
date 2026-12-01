@@ -7,6 +7,7 @@ import type { LabelPin } from "./LabelPin";
 import type { LineType } from "./LineType";
 import type { LookPart } from "./LookPart";
 import type { Member } from "./Member";
+import type { SymbolPlace } from "./SymbolPlace";
 import type { Vec2 } from "./Vec2";
 import type { WallJustify } from "./WallJustify";
 import type { Wipeout } from "./Wipeout";
@@ -77,6 +78,12 @@ byLayer?: Array<LookPart>,
  * what is drawn before it; only an area has it.
  */
 wipeout?: Wipeout, 
+/**
+ * Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
+ * turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
+ * own size, unturned, as every other object of it.
+ */
+symbolPlace?: SymbolPlace, 
 /**
  * Its axis: straight stretches from point to point, at least two points.
  */

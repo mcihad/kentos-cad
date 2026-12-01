@@ -71,6 +71,10 @@ pub const UNITS: &[(&str, &str)] = &[
     ),
     ("paper-um", "Kâğıtta mikrometre; 1000 µm = 1 mm."),
     (
+        "symbol-size",
+        "Yerleştirilen sembolün boyu: yanındaki unit paper ise kâğıtta milimetre (çizim ölçeğiyle yere çevrilir), world ise metre.",
+    ),
+    (
         "mdeg",
         "Derecenin binde biri; kâğıtta saat yönünde pozitif.",
     ),

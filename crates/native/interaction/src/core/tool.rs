@@ -971,6 +971,8 @@ pub struct Memory {
     pub block_paper: bool,
     /// Blok ekle's Duvara hizala (docs/adr/0702): near a wall's face the block stands on it, its x along it.
     pub block_to_wall: bool,
+    /// Sembol yerleştir's symbol, size, unit, turn and form (docs/adr/9377).
+    pub symbol_place: crate::symbol_place::Kept,
     /// Topolojik temizlik's tolerance, metres, and its four works
     /// (`TopologyTool.tolerance`, `.works`; docs/adr/0148 §3).
     pub topology_tolerance: f64,
@@ -1071,31 +1073,8 @@ pub struct ImageFile {
     pub height: u32,
 }
 
-// The short texts and number lists [`Memory`] keeps (kept.rs).
-pub use crate::kept::{Name, Values};
-
-/// The annotation tools' heights typed in one drawing, paper mm, by
-/// [`AnnotationKind`] (docs/adr/0205 §2); none: the project's.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Heights([Option<f64>; 7]);
-
-impl Heights {
-    /// What `kind`'s tool was given in this drawing; none while it is the project's.
-    pub fn get(&self, kind: AnnotationKind) -> Option<f64> {
-        self.0[kind as usize]
-    }
-
-    /// `kind`'s tool given `mm` (none: the project's again).
-    pub fn set(&mut self, kind: AnnotationKind, mm: Option<f64>) {
-        self.0[kind as usize] = mm;
-    }
-
-    /// `kind`'s height as a prompt writes it: the one held (a tool's seen
-    /// memory holds them all, `Context::seen_memory`), else its default.
-    pub fn mm(&self, kind: AnnotationKind) -> f64 {
-        self.get(kind).unwrap_or_else(|| kind.default_mm())
-    }
-}
+// The short texts, number lists and annotation heights [`Memory`] keeps (kept.rs).
+pub use crate::kept::{Heights, Name, Values};
 
 impl Memory {
     /// Another drawing opened: the heights typed in the last one are
@@ -1314,6 +1293,7 @@ impl Default for Memory {
             block_rotation: 0.0,
             block_mirror: false,
             block_paper: false,
+            symbol_place: crate::symbol_place::Kept::default(),
             block_to_wall: false,
             topology_tolerance: crate::topology::FIRST_TOLERANCE,
             topology_works: crate::topology::FIRST_WORKS,

@@ -281,7 +281,8 @@ pub(super) fn object(
             | LOOK_BY_LAYER
             | LOOK_WIPEOUT
             | LOOK_FRAME
-            | LOOK_PATTERN;
+            | LOOK_PATTERN
+            | LOOK_SYMBOL_PLACE;
         if bits & !known != 0 || (bits & LOOK_FRAME != 0 && bits & LOOK_WIPEOUT == 0) {
             return Err(broken(&format!(
                 "{}. nesnenin görünüşünün bayrakları {bits:#x}",
@@ -327,6 +328,23 @@ pub(super) fn object(
         }
         if bits & LOOK_PATTERN != 0 {
             look.line_pattern = Some(c.text(|| place("linePattern"))?);
+        }
+        if bits & LOOK_SYMBOL_PLACE != 0 {
+            let unit = match c.int()? {
+                0 => kentos_contracts::SymbolSizeUnit::Paper,
+                1 => kentos_contracts::SymbolSizeUnit::World,
+                u => {
+                    return Err(broken(&format!(
+                        "{}. nesnenin sembol boyunun birimi {u}",
+                        i + 1
+                    )));
+                }
+            };
+            look.symbol_place = Some(kentos_contracts::SymbolPlace {
+                unit,
+                size: c.float()?,
+                angle: c.float()?,
+            });
         }
     }
     let mut attrs = BTreeMap::new();

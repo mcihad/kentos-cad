@@ -26,6 +26,10 @@ pub struct ExecutionContext<'a> {
     /// A job's progress and stop, when the command runs as one (jobs.rs,
     /// docs/adr/0253 §9).
     pub(crate) job: Option<&'a Progress>,
+    /// The host's style library (its system, user and project items), when it gives it (`with_library`): a command
+    /// that draws a library symbol as objects (`cad.symbols.place`, docs/adr/9377) finds a user's symbol in it. Without
+    /// it the project's library and KentOS's are read.
+    pub(crate) library: Option<&'a kentos_style_library::library::StyleLibrary>,
 }
 
 impl<'a> ExecutionContext<'a> {
@@ -34,6 +38,7 @@ impl<'a> ExecutionContext<'a> {
             doc,
             store: None,
             call: None,
+            library: None,
             job: None,
         }
     }
@@ -44,6 +49,7 @@ impl<'a> ExecutionContext<'a> {
             doc,
             store: Some(store),
             call: None,
+            library: None,
             job: None,
         }
     }
@@ -61,8 +67,23 @@ impl<'a> ExecutionContext<'a> {
             doc,
             store,
             call: None,
+            library: None,
             job: None,
         }
+    }
+
+    /// The context with the host's style library (docs/adr/9377): what `cad.symbols.place` finds a symbol in first.
+    pub fn with_library(
+        mut self,
+        library: &'a kentos_style_library::library::StyleLibrary,
+    ) -> Self {
+        self.library = Some(library);
+        self
+    }
+
+    /// The host's style library, when it gave one.
+    pub fn library(&self) -> Option<&'a kentos_style_library::library::StyleLibrary> {
+        self.library
     }
 
     /// Whether the job this command runs as was asked to stop (docs/adr/0253

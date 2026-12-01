@@ -984,6 +984,17 @@
               "null"
             ]
           },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
+          },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
             "format": "double",
@@ -2666,6 +2677,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "tag": {
             "description": "Its number (\"K101\").",
@@ -4788,6 +4810,17 @@
               "null"
             ]
           },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
+          },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
             "format": "double",
@@ -5239,6 +5272,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "tag": {
             "type": [
@@ -6019,6 +6063,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
@@ -7995,6 +8050,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "text": {
             "type": [
@@ -10619,6 +10685,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "t0": {
             "format": "double",
@@ -15066,6 +15143,17 @@
               "null"
             ]
           },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
+          },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
             "format": "double",
@@ -15513,6 +15601,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
@@ -16507,6 +16606,17 @@
               "null"
             ]
           },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
+          },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
             "format": "double",
@@ -16768,6 +16878,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
@@ -19526,6 +19647,17 @@
               "null"
             ]
           },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
+          },
           "text": {
             "description": "The note, one line; absent: the arrow alone, no landing and no note.\nNever empty: no note is the field's absence.",
             "type": [
@@ -19847,6 +19979,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
@@ -20478,6 +20621,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
@@ -22166,6 +22320,17 @@
               "null"
             ]
           },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
+          },
           "tangents": {
             "description": "The fit points' start and end tangent directions; null where none was given.",
             "items": {
@@ -22817,6 +22982,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
@@ -23801,6 +23977,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
@@ -25240,6 +25427,17 @@
               "null"
             ]
           },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
+          },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
             "format": "double",
@@ -25461,6 +25659,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
@@ -28269,6 +28478,17 @@
               "null"
             ]
           },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
+          },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
             "format": "double",
@@ -28507,6 +28727,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
@@ -28771,6 +29002,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "tiles": {
             "anyOf": [
@@ -29281,6 +29523,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
@@ -30921,6 +31174,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "thickness": {
             "description": "Its build-up's thickness (kaplama, çıta, tahta, mertek), metres, measured upright; absent: 0.25.",
@@ -33152,6 +33416,17 @@
               "null"
             ]
           },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
+          },
           "thickness": {
             "description": "Metres, above 0 and at most 5.",
             "format": "double",
@@ -33916,6 +34191,17 @@
               "null"
             ]
           },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
+          },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
             "format": "double",
@@ -34198,6 +34484,17 @@
               "null"
             ]
           },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
+          },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
             "format": "double",
@@ -34457,6 +34754,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",
@@ -36849,6 +37157,47 @@
         ],
         "type": "object"
       },
+      "SymbolPlace": {
+        "description": "A placed symbol's size and turn (docs/adr/9377).",
+        "properties": {
+          "angle": {
+            "description": "Its turn, degrees counter-clockwise from east (the drawing's angles), added to the symbol's own; absent: 0.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "deg"
+          },
+          "size": {
+            "description": "The symbol's size: its largest part's, as the library's own size measures it; above 0, at most\n[`MAX_SYMBOL_PAPER_MM`] paper mm or [`MAX_SYMBOL_WORLD_M`] metres.",
+            "format": "double",
+            "type": "number",
+            "x-unit": "symbol-size"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/SymbolSizeUnit",
+            "default": "paper",
+            "description": "What `size` is in."
+          }
+        },
+        "required": [
+          "size"
+        ],
+        "type": "object"
+      },
+      "SymbolSizeUnit": {
+        "description": "What a placed symbol's size is measured in (docs/adr/9377).",
+        "oneOf": [
+          {
+            "const": "paper",
+            "description": "Millimetres on paper: the drawing scale makes them ground (1:1000, 3 mm → 3 m); a symbol of the paper, as\nthe symbol sizes' Çizim ölçeğinde draws every symbol.",
+            "type": "string"
+          },
+          {
+            "const": "world",
+            "description": "Metres on the ground (gerçek boy): the same at every drawing scale.",
+            "type": "string"
+          }
+        ]
+      },
       "TableAlign": {
         "description": "A column's alignment; its cells sit in the middle of their rows.",
         "enum": [
@@ -37267,6 +37616,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "tableStyle": {
             "description": "The project's table style it follows, by its id (docs/adr/1126 §3, `.kcad` schema 185): what the table does\nnot set itself the style gives its drawing (`styled`); absent: none.",
@@ -37937,6 +38297,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "text": {
             "description": "Its words: its template filled with its object's values, which the document writes.",
@@ -38684,6 +39055,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "text": {
             "type": "string"
@@ -40106,6 +40488,17 @@
               "null"
             ]
           },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
+          },
           "target": {
             "anyOf": [
               {
@@ -41123,6 +41516,17 @@
               "string",
               "null"
             ]
+          },
+          "symbolPlace": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SymbolPlace"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`\nturned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's\nown size, unturned, as every other object of it."
           },
           "transparency": {
             "description": "How transparent it is, 0 to 0.9; absent: its source's (none for a layer).",

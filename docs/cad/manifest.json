@@ -10044,6 +10044,19 @@
    "desktop": "implemented"
   },
   {
+   "id": "symbols.library",
+   "kind": "command",
+   "title": "Sembol kitaplığı…",
+   "level": "host",
+   "via": [],
+   "operation": null,
+   "python": null,
+   "mcp": null,
+   "note": "Stil yöneticisi nokta sembolü seçer; seçilen Sembol yerleştir'i başlatır (ADR 9377).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
    "id": "table.blockSchedule",
    "kind": "command",
    "title": "Blok çizelgesi tablosu",
@@ -14537,6 +14550,21 @@
    "python": "kentos.cad.arch.shadows",
    "mcp": "cad.arch.shadows",
    "note": "Gün, saatler, saat dilimi, gerekirse enlem ve boylam ve gölge katmanı komuta verilir; komut eski gölgeleri kaldırır ve yenilerini tek adımda çizer, önizleme planından (ADR 8177 §3).",
+   "scope": "cad",
+   "desktop": "implemented"
+  },
+  {
+   "id": "tool.symbolPlace",
+   "kind": "tool",
+   "title": "Sembol yerleştir",
+   "level": "semantic",
+   "via": [
+    "cad.symbols.place"
+   ],
+   "operation": null,
+   "python": "kentos.cad.symbols.place",
+   "mcp": "cad.symbols.place",
+   "note": "Sembol, yer, boy (kâğıtta ya da gerçek), dönüş ve biçim (sembol, çizim, blok) komuta verilir; önizleme komutun çizim planından (ADR 9377).",
    "scope": "cad",
    "desktop": "implemented"
   },

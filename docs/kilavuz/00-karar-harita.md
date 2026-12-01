@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Sembol yerleştir: kitaplığın nokta sembolü kendi boyu ve dönüşüyle, sembol, çizim ya da blok olarak; `.kcad`'in
+  ikinci adlı uzantısı `kentos.symbol-places` (1 Aralık 2026, G30-38;
+  [ADR 9377](../adr/9377-place-a-library-symbol.md)).**
+
 - **MPYY yapı düzeni sembolleri profilin alan adlarını okur (1 Aralık 2026, G30-42;
   [ADR 9376](../adr/9376-mpyy-symbols-read-the-zoning-profile-fields.md)).**
 

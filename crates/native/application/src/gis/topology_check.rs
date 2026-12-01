@@ -959,6 +959,7 @@ mod tests {
             store: None,
             call: None,
             job: Some(&progress),
+            library: None,
         };
         assert!(
             matches!(
@@ -974,6 +975,7 @@ mod tests {
             store: None,
             call: None,
             job: Some(&progress),
+            library: None,
         };
         match plan(&cx, &TopologyCheck::default()) {
             CommandResult::Completed { output, .. } => assert_eq!(output.total, 3),

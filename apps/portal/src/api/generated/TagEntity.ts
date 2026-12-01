@@ -3,6 +3,7 @@ import type { Attachment } from "./Attachment";
 import type { LabelPin } from "./LabelPin";
 import type { LineType } from "./LineType";
 import type { LookPart } from "./LookPart";
+import type { SymbolPlace } from "./SymbolPlace";
 import type { TagBreak } from "./TagBreak";
 import type { TagShape } from "./TagShape";
 import type { Vec2 } from "./Vec2";
@@ -74,6 +75,12 @@ byLayer?: Array<LookPart>,
  * what is drawn before it; only an area has it.
  */
 wipeout?: Wipeout, 
+/**
+ * Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
+ * turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
+ * own size, unturned, as every other object of it.
+ */
+symbolPlace?: SymbolPlace, 
 /**
  * The object it tags, by its persistent id.
  */

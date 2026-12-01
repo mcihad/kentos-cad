@@ -33,7 +33,7 @@
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
 
-pub use kentos_style_library::{file, library, object_template};
+pub use kentos_style_library::{file, library, object_template, shapes, svg, system};
 
 pub mod batches;
 pub mod bitmap;
@@ -52,11 +52,10 @@ pub mod preview;
 pub mod program;
 pub mod raster;
 pub mod renderer;
-pub mod shapes;
+#[cfg(test)]
+mod shapes_tests;
 pub mod simple;
-pub mod svg;
 pub mod svg_marks;
-pub mod system;
 pub mod table;
 pub mod tally;
 pub mod template_form;

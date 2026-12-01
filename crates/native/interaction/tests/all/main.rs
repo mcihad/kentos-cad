@@ -94,6 +94,7 @@ mod sources;
 mod splitting;
 mod sun_shadow;
 mod survey_points;
+mod symbol_place;
 mod symbols;
 mod tag_grips;
 mod tag_settings;

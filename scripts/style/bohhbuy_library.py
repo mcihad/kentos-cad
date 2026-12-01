@@ -1,7 +1,7 @@
 """KentOS's BÖHHBÜY library (docs/adr/9120): the signs of Ek-3 “Harita özel işaretleri” of the Büyük Ölçekli Harita ve
 Harita Bilgileri Üretim Yönetmeliği (RG 26.06.2018/30460 Mük.), sign by sign, written as
 crates/native/style/assets/bohhbuy-library.kstil, the format the desktop's style files read. The desktop ships it in the
-system library beside Temel, MPYY, Genel and Kent (crates/native/style/src/system.rs): read-only, copyable.
+system library beside Temel, MPYY, Genel and Kent (crates/native/style-library/src/system.rs): read-only, copyable.
 
     python3 scripts/style/bohhbuy_library.py           # writes the file
     python3 scripts/style/bohhbuy_library.py --check   # fails when the file is not what this script writes

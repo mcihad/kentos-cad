@@ -97,6 +97,102 @@ pub struct ObjectLook {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub wipeout: Option<Wipeout>,
+    /// Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
+    /// turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
+    /// own size, unturned, as every other object of it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub symbol_place: Option<SymbolPlace>,
+}
+
+/// What a placed symbol's size is measured in (docs/adr/9377).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum SymbolSizeUnit {
+    /// Millimetres on paper: the drawing scale makes them ground (1:1000, 3 mm → 3 m); a symbol of the paper, as
+    /// the symbol sizes' Çizim ölçeğinde draws every symbol.
+    #[default]
+    Paper,
+    /// Metres on the ground (gerçek boy): the same at every drawing scale.
+    World,
+}
+
+impl SymbolSizeUnit {
+    /// Its name in the contract and the file.
+    pub fn name(self) -> &'static str {
+        match self {
+            SymbolSizeUnit::Paper => "paper",
+            SymbolSizeUnit::World => "world",
+        }
+    }
+
+    /// The unit of `name`; none for another word.
+    pub fn from_name(name: &str) -> Option<Self> {
+        [SymbolSizeUnit::Paper, SymbolSizeUnit::World]
+            .into_iter()
+            .find(|u| u.name() == name)
+    }
+}
+
+/// A placed symbol's size and turn (docs/adr/9377).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct SymbolPlace {
+    /// The symbol's size: its largest part's, as the library's own size measures it; above 0, at most
+    /// [`MAX_SYMBOL_PAPER_MM`] paper mm or [`MAX_SYMBOL_WORLD_M`] metres.
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "symbol-size")))]
+    pub size: f64,
+    /// What `size` is in.
+    #[serde(default)]
+    pub unit: SymbolSizeUnit,
+    /// Its turn, degrees counter-clockwise from east (the drawing's angles), added to the symbol's own; absent: 0.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "deg")))]
+    pub angle: f64,
+}
+
+fn is_zero(v: &f64) -> bool {
+    *v == 0.0
+}
+
+/// The largest placed symbol on paper, mm: an A0 sheet's short side is 841.
+pub const MAX_SYMBOL_PAPER_MM: f64 = 1000.0;
+/// The largest placed symbol on the ground, m.
+pub const MAX_SYMBOL_WORLD_M: f64 = 100_000.0;
+
+/// What is wrong with an object's placed symbol (`look.symbolPlace`), said so a reader can fix it; none: it is right
+/// (docs/adr/9377). `kind`: the object's name in the contract; `has_symbol`: whether it has its own symbol.
+pub fn symbol_place_problem(look: &ObjectLook, kind: &str, has_symbol: bool) -> Option<String> {
+    let place = look.symbol_place?;
+    if kind != "point" {
+        return Some(format!(
+            "Sembolün kendi boyu ve dönüşü yalnız noktada olur; bu nesne bir {kind}."
+        ));
+    }
+    if !has_symbol {
+        return Some(
+            "Sembolün boyu ve dönüşü var ama noktanın kendi sembolü yok: önce sembolünü verin."
+                .into(),
+        );
+    }
+    let (most, unit) = match place.unit {
+        SymbolSizeUnit::Paper => (MAX_SYMBOL_PAPER_MM, "mm (kâğıtta)"),
+        SymbolSizeUnit::World => (MAX_SYMBOL_WORLD_M, "m"),
+    };
+    if !(place.size.is_finite() && place.size > 0.0 && place.size <= most) {
+        return Some(format!(
+            "Sembolün boyu 0'dan büyük ve en çok {most} {unit} olmalı; {} verildi.",
+            place.size
+        ));
+    }
+    if !place.angle.is_finite() {
+        return Some("Sembolün dönüşü bir sayı olmalı (derece).".into());
+    }
+    None
 }
 
 /// An area's mask (docs/adr/0310 §1).
@@ -113,6 +209,16 @@ impl ObjectLook {
     /// Whether it says nothing (an object as before docs/adr/0260).
     pub fn is_empty(&self) -> bool {
         *self == Self::default()
+    }
+
+    /// Whether it says nothing of the parts a `.kcad` schema brought (48 and on): its symbol size and turn come with
+    /// the named extension `kentos.symbol-places` (docs/adr/9377, 9404), so a drawing holding only them keeps its
+    /// schema.
+    pub fn is_empty_in_schema(&self) -> bool {
+        Self {
+            symbol_place: None,
+            ..self.clone()
+        } == Self::default()
     }
 }
 
@@ -307,6 +413,54 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_placed_symbol_is_a_point_s_with_a_symbol_of_its_own() {
+        let placed = |size: f64, unit: SymbolSizeUnit, angle: f64| ObjectLook {
+            symbol_place: Some(SymbolPlace { size, unit, angle }),
+            ..ObjectLook::default()
+        };
+        assert_eq!(
+            symbol_place_problem(&placed(3.0, SymbolSizeUnit::Paper, 30.0), "point", true),
+            None
+        );
+        assert_eq!(
+            symbol_place_problem(&placed(2.5, SymbolSizeUnit::World, 0.0), "point", true),
+            None
+        );
+        assert!(
+            symbol_place_problem(&placed(3.0, SymbolSizeUnit::Paper, 0.0), "line", true).is_some()
+        );
+        assert!(
+            symbol_place_problem(&placed(3.0, SymbolSizeUnit::Paper, 0.0), "point", false)
+                .is_some()
+        );
+        for bad in [0.0, -1.0, f64::NAN, MAX_SYMBOL_PAPER_MM + 1.0] {
+            assert!(
+                symbol_place_problem(&placed(bad, SymbolSizeUnit::Paper, 0.0), "point", true)
+                    .is_some()
+            );
+        }
+        assert_eq!(
+            symbol_place_problem(&placed(5000.0, SymbolSizeUnit::World, 0.0), "point", true),
+            None
+        );
+        assert!(
+            symbol_place_problem(
+                &placed(3.0, SymbolSizeUnit::Paper, f64::INFINITY),
+                "point",
+                true
+            )
+            .is_some()
+        );
+        assert_eq!(
+            symbol_place_problem(&ObjectLook::default(), "line", false),
+            None
+        );
+        // The file's words: the angle left out when 0.
+        let json = serde_json::to_string(&placed(3.0, SymbolSizeUnit::Paper, 0.0)).unwrap();
+        assert_eq!(json, r#"{"symbolPlace":{"size":3.0,"unit":"paper"}}"#);
+    }
+
+    #[test]
     fn a_look_is_checked_by_its_rules() {
         let ok = ObjectLook {
             line_pattern: None,
@@ -316,6 +470,7 @@ mod tests {
             order: Some(-3),
             by_layer: vec![],
             wipeout: None,
+            symbol_place: None,
         };
         assert_eq!(look_problem(&ok, false, false, false), None);
         // A mask is an area's only (docs/adr/0310).

@@ -187,6 +187,7 @@ pub mod stretch;
 pub mod style_tables;
 pub mod styles_edit;
 pub mod styles_impact;
+pub mod symbols_place;
 pub mod table_export;
 pub mod table_fault;
 pub mod table_make;

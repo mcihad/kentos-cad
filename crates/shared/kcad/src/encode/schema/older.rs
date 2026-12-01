@@ -878,7 +878,7 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
         return SCHEMA_WITH_UCS;
     }
     // Schema 48 (docs/adr/0260): an object's look, a block definition's too, or a layer not printed.
-    let looks = |list: Objs<'_>| list.iter().any(|e| !e.base().look.is_empty());
+    let looks = |list: Objs<'_>| list.iter().any(|e| !e.base().look.is_empty_in_schema());
     if looks(objs)
         || doc.blocks.iter().any(|b| looks(Objs::Plain(&b.entities)))
         || unprinted(&doc.layers)

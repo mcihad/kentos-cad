@@ -211,6 +211,8 @@ mod fence;
 pub mod find_replace;
 #[path = "viewer_tools/measured.rs"]
 pub mod measured;
+#[path = "core/symbol_place.rs"]
+pub mod symbol_place;
 /// Numbers as the user reads them: the project crate's (the headless host formats the same).
 mod format {
     pub use kentos_project::format::*;

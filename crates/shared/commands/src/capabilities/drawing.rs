@@ -554,6 +554,18 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["layer_hidden"],
         targets: none,
     },
+    // Sembol yerleştir (docs/adr/9377).
+    Entry {
+        id: "cad.symbols.place",
+        refusals: &[
+            &["invalid_input", "not_finite", "invalid_symbol_size"],
+            REVISION,
+            LAYER,
+            &["unknown_symbol", "not_a_point_symbol"],
+        ],
+        warnings: &["layer_hidden", "symbol_not_found", "symbol_part_left_out"],
+        targets: none,
+    },
     Entry {
         id: "cad.donut.create",
         refusals: &[

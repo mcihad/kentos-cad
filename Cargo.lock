@@ -3658,6 +3658,7 @@ dependencies = [
  "kentos-num",
  "kentos-project",
  "kentos-scene-query",
+ "kentos-style-library",
  "serde",
  "serde_json",
 ]
@@ -4155,8 +4156,12 @@ version = "0.1.0"
 dependencies = [
  "kentos-contracts",
  "kentos-geometry-core",
+ "kentos-num",
  "kentos-style-core",
+ "kentos-svg-core",
+ "roxmltree 0.21.2",
  "serde_json",
+ "tiny-skia",
 ]
 
 [[package]]

@@ -473,6 +473,10 @@ impl Writer<'_> {
             label: base.label.clone(),
             attrs: base.attrs.clone(),
             symbol: base.symbol.clone(),
+            symbol_place: base
+                .look
+                .symbol_place
+                .and_then(|p| serde_json::to_string(&p).ok()),
             color: base
                 .color
                 .as_ref()
@@ -497,6 +501,7 @@ impl Writer<'_> {
             meta.label = None;
             meta.attrs = Default::default();
             meta.symbol = None;
+            meta.symbol_place = None;
             groups = xdata::groups(&meta);
             // The vertices without an elevation are the last thing to go.
             if xdata::size(&groups) > xdata::MAX_BYTES && !meta.no_z.is_empty() {

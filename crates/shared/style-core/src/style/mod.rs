@@ -20,6 +20,7 @@ pub mod inverted;
 mod line_lod;
 pub mod model;
 pub mod place;
+pub mod placed;
 pub mod prim;
 pub mod resolve;
 pub mod rules;

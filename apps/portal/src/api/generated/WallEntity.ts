@@ -5,6 +5,7 @@ import type { CurtainGrid } from "./CurtainGrid";
 import type { LabelPin } from "./LabelPin";
 import type { LineType } from "./LineType";
 import type { LookPart } from "./LookPart";
+import type { SymbolPlace } from "./SymbolPlace";
 import type { Vec2 } from "./Vec2";
 import type { WallCaps } from "./WallCaps";
 import type { WallComponent } from "./WallComponent";
@@ -81,7 +82,13 @@ byLayer?: Array<LookPart>,
  * An area's mask: it fills with the drawing's background and covers
  * what is drawn before it; only an area has it.
  */
-wipeout?: Wipeout, pts: Array<Vec2>, bulges?: Array<number>, 
+wipeout?: Wipeout, 
+/**
+ * Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
+ * turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
+ * own size, unturned, as every other object of it.
+ */
+symbolPlace?: SymbolPlace, pts: Array<Vec2>, bulges?: Array<number>, 
 /**
  * Its path's last vertex joins its first: a ring of wall.
  */

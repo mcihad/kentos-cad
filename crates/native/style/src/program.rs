@@ -214,9 +214,9 @@ struct Interned {
     color_index: HashMap<String, i32>,
     refs: Vec<String>,
     ref_index: HashMap<String, i32>,
-    /// Own symbols seen through (`own_seen_through`): the id each is known by here, its library symbol's and how
-    /// transparent its object is.
-    seen_through: HashMap<String, (String, f64)>,
+    /// Own symbols seen through or placed (`own_derived`): the id each is known by here, its library symbol's, how
+    /// transparent its object is and its own size and turn (docs/adr/9219, 9377).
+    seen_through: HashMap<String, (String, Option<f64>, Option<kentos_contracts::SymbolPlace>)>,
     /// The simple look's set by colour and line weight (its bits).
     simple: HashMap<(String, u64), i32>,
     /// An object's own stroke's set by colour, weight, stroke and pattern (docs/adr/0260, 0313).
@@ -323,11 +323,25 @@ impl Interned {
     /// the style core sees it through (`seen_through`), under an id of its own. An object's transparency was kept for
     /// its simple look and lost with a symbol of its own: an NCZ's protection band drawn with the zoning legend's
     /// filled symbol hid the railway's line under it.
-    fn own_seen_through(&mut self, id: &str, t: f64) -> i32 {
-        let key = format!("{id}#saydam{t}");
+    ///
+    /// A point's own symbol size and turn (`look.symbolPlace`, docs/adr/9377) so too: the library symbol as the core
+    /// places it (`placed`), each size and turn under an id of its own.
+    fn own_derived(
+        &mut self,
+        id: &str,
+        t: Option<f64>,
+        place: Option<kentos_contracts::SymbolPlace>,
+    ) -> i32 {
+        let mut key = id.to_owned();
+        if let Some(p) = place {
+            key.push_str(&format!("#yer{}{}{}", p.size, p.unit.name(), p.angle));
+        }
+        if let Some(t) = t {
+            key.push_str(&format!("#saydam{t}"));
+        }
         self.seen_through
             .entry(key.clone())
-            .or_insert_with(|| (id.to_owned(), t));
+            .or_insert_with(|| (id.to_owned(), t, place));
         self.own(&key)
     }
 
@@ -342,13 +356,26 @@ impl Interned {
     }
 }
 
-/// `symbol` as its object's transparency `t` draws it, by the style core (`seen_through`, docs/adr/9219).
-fn seen_through(symbol: &Value, t: f64) -> Option<Value> {
-    let core = Json::parse(&symbol.to_string()).ok()?;
-    serde_json::from_str(&json_text(
-        &kentos_style_core::style::seen_through::seen_through(&core, t),
-    ))
-    .ok()
+/// `symbol` as its object's own size and turn and its transparency `t` draw it, by the style core (`placed`,
+/// `seen_through`; docs/adr/9377, 9219).
+fn derived(
+    symbol: &Value,
+    t: Option<f64>,
+    place: Option<kentos_contracts::SymbolPlace>,
+) -> Option<Value> {
+    let mut core = Json::parse(&symbol.to_string()).ok()?;
+    if let Some(p) = place {
+        core = kentos_style_core::style::placed::placed(
+            &core,
+            p.size,
+            p.unit == kentos_contracts::SymbolSizeUnit::World,
+            p.angle,
+        );
+    }
+    if let Some(t) = t {
+        core = kentos_style_core::style::seen_through::seen_through(&core, t);
+    }
+    serde_json::from_str(&json_text(&core)).ok()
 }
 
 /// A layer's bands with masks (docs/adr/0310 §2): the objects come in their drawing order, and within each order a
@@ -597,10 +624,19 @@ pub fn layer_call(
                     )
                 }
                 _ => match &base.symbol {
-                    Some(id) => match base.look.transparency.filter(|t| *t > 0.0) {
-                        Some(t) => (MODE_OWN, it.own_seen_through(id, t)),
-                        None => (MODE_OWN, it.own(id)),
-                    },
+                    Some(id) => {
+                        let t = base.look.transparency.filter(|t| *t > 0.0);
+                        // A point's own size and turn (docs/adr/9377); another object's is refused when written.
+                        let place = base
+                            .look
+                            .symbol_place
+                            .filter(|_| matches!(e, Entity::Point(_)));
+                        if t.is_none() && place.is_none() {
+                            (MODE_OWN, it.own(id))
+                        } else {
+                            (MODE_OWN, it.own_derived(id, t, place))
+                        }
+                    }
                     None if style.renderer.is_none() => (MODE_SET, s),
                     None => (MODE_RENDERER, 0),
                 },
@@ -619,11 +655,11 @@ pub fn layer_call(
         }
         if let Some(sym) = opts.library.symbol(&id) {
             symbols.insert(id, sym.clone());
-        } else if let Some((source, t)) = it.seen_through.get(&id)
+        } else if let Some((source, t, place)) = it.seen_through.get(&id)
             && let Some(sym) = opts
                 .library
                 .symbol(source)
-                .and_then(|s| seen_through(s, *t))
+                .and_then(|s| derived(s, *t, *place))
         {
             symbols.insert(id, sym);
         }

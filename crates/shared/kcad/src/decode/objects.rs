@@ -784,6 +784,41 @@ fn wipeout(r: &mut Reader<'_>) -> Result<kentos_contracts::Wipeout, KcadError> {
     })
 }
 
+/// A point's own symbol size and turn (docs/adr/9377): `{ size, unit, angle? }`, checked by the contract's rule when
+/// the object is built.
+fn symbol_place(r: &mut Reader<'_>) -> Result<kentos_contracts::SymbolPlace, KcadError> {
+    let (mut size, mut unit, mut angle) = (None, None, 0.0);
+    map(r, |r, key| {
+        match key {
+            "size" => size = Some(r.float()?),
+            "unit" => {
+                unit = Some(super::named(
+                    r,
+                    &[
+                        kentos_contracts::SymbolSizeUnit::Paper,
+                        kentos_contracts::SymbolSizeUnit::World,
+                    ]
+                    .map(|u| (u.name(), u)),
+                )?)
+            }
+            // Written only when not 0: one way to write a placement.
+            "angle" => {
+                angle = r.float()?;
+                if angle == 0.0 {
+                    return Err(r.fail(Code::BadValue, "sembolün dönüşü 0 ise yazılmaz"));
+                }
+            }
+            _ => return Err(unknown(r)),
+        }
+        Ok(())
+    })?;
+    Ok(kentos_contracts::SymbolPlace {
+        size: required(r, size, "size")?,
+        unit: required(r, unit, "unit")?,
+        angle,
+    })
+}
+
 fn hatch_assoc(r: &mut Reader<'_>, faces: bool, gaps: bool) -> Result<HatchAssoc, KcadError> {
     let at = r.position();
     let (mut seed, mut outer, mut islands, mut cutouts) = (None, None, Vec::new(), Vec::new());

@@ -29,6 +29,18 @@ pub(super) fn build(
             return Err(r.fail(Code::BadValue, &problem));
         }
     }
+    // Only a point with its own symbol has a symbol size and turn (docs/adr/9377).
+    if look.symbol_place.is_some() {
+        let name = KINDS
+            .iter()
+            .find(|(_, k)| *k == kind)
+            .map_or("?", |(n, _)| n);
+        if let Some(problem) =
+            kentos_contracts::symbol_place_problem(&look, name, f.symbol.is_some())
+        {
+            return Err(r.fail(Code::BadValue, &problem));
+        }
+    }
     let base = EntityBase {
         look,
         id: slot,

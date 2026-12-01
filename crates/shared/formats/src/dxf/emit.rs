@@ -391,6 +391,12 @@ fn apply_meta(meta: &Meta, e: &mut Entity) {
     if meta.symbol.is_some() {
         b.symbol.clone_from(&meta.symbol);
     }
+    // A point's own symbol size and turn (docs/adr/9377); only a point with its own symbol keeps it (below).
+    b.look.symbol_place = meta
+        .symbol_place
+        .as_deref()
+        .and_then(|t| serde_json::from_str::<kentos_contracts::SymbolPlace>(t).ok())
+        .or(b.look.symbol_place);
     if let (Some(app), Some(read)) = (&meta.color, &b.color)
         && aci::from_app(app).0.read_back() == *read
     {
@@ -411,6 +417,12 @@ fn apply_meta(meta: &Meta, e: &mut Entity) {
         && let Entity::Text(t) = e
     {
         t.mask = true;
+    }
+    // A symbol's own size and turn stays only on a point with its own symbol (docs/adr/9377).
+    let kind = e.kind();
+    let b = e.base_mut();
+    if kentos_contracts::symbol_place_problem(&b.look, kind, b.symbol.is_some()).is_some() {
+        b.look.symbol_place = None;
     }
     // A text in KentOS's own face its 41 widened for Arial (docs/adr/8046 §2): its own width factor back.
     if let (Some(f), Entity::Text(t)) = (meta.fit, &mut *e)

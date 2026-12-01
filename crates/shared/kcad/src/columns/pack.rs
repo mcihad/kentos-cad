@@ -161,6 +161,7 @@ impl Packer {
                 (LOOK_WIPEOUT, look.wipeout.is_some()),
                 (LOOK_FRAME, look.wipeout.is_some_and(|w| w.frame)),
                 (LOOK_PATTERN, look.line_pattern.is_some()),
+                (LOOK_SYMBOL_PLACE, look.symbol_place.is_some()),
             ]
             .iter()
             .filter(|(_, on)| *on)
@@ -188,6 +189,11 @@ impl Packer {
             }
             if let Some(p) = &look.line_pattern {
                 self.text(p);
+            }
+            if let Some(p) = look.symbol_place {
+                self.int(u32::from(p.unit == kentos_contracts::SymbolSizeUnit::World));
+                self.float(p.size);
+                self.float(p.angle);
             }
         }
         for (key, value) in attrs {

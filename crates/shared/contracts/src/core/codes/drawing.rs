@@ -462,6 +462,18 @@ codes! {
     INVALID_SCALE = "invalid_scale", Failed, false, "Ölçek sıfırdan büyük olmalı: yerleştirmenin ya da ölçekli açıklamanın (en çok 1:1 000 000).";
     /// A block the drawing does not define.
     UNKNOWN_BLOCK = "unknown_block", Failed, false, "Adı geçen blok çizimde tanımlı değil.";
+
+    // ── Placed symbols (docs/adr/9377) ──────────────────────────────────
+    /// A symbol neither the project's library nor KentOS's has, placed as a drawing or a block.
+    UNKNOWN_SYMBOL = "unknown_symbol", Failed, false, "Sembol projenin kitaplığında da KentOS'un kitaplığında da yok; kitaplıktan bir sembol seçin.";
+    /// A line or area symbol, or one sized by an expression, placed at a point.
+    NOT_A_POINT_SYMBOL = "not_a_point_symbol", Failed, false, "Yalnız kendi boyu olan nokta sembolü yerleştirilir; çizgi ve alan sembolleri bir nesneye verilir.";
+    /// A placed symbol's size out of its range.
+    INVALID_SYMBOL_SIZE = "invalid_symbol_size", Failed, false, "Sembolün boyu 0'dan büyük olmalı: kâğıtta en çok 1000 mm, gerçek boyda en çok 100 000 m.";
+    /// A placed symbol's id neither library has, written as the library's symbol all the same.
+    SYMBOL_NOT_FOUND = "symbol_not_found", Warning, false, "Sembol projenin ve KentOS'un kitaplığında bulunamadı; kimliğiyle yazıldı. Kitaplığınızda yoksa nokta katmanının görünüşüyle çizilir.";
+    /// A symbol's part that has no drawing object (a picture), left out of its drawing.
+    SYMBOL_PART_LEFT_OUT = "symbol_part_left_out", Warning, false, "Sembolün çizim nesnesi karşılığı olmayan bir parçası (resim) çizilmedi.";
     /// A block name empty or only white space.
     EMPTY_NAME = "empty_name", Failed, false, "Ad boş ya da yalnız boşluk.";
     /// A block name the drawing already has, Turkish case folded.

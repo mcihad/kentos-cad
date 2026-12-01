@@ -387,6 +387,7 @@ mod tests {
                 store: None,
                 call: None,
                 job: Some(&progress),
+                library: None,
             };
             let answer = if stop_plan {
                 match plan(&cx, &recipe) {
@@ -413,6 +414,7 @@ mod tests {
             store: None,
             call: None,
             job: Some(&progress),
+            library: None,
         };
         match execute(&mut cx, recipe) {
             CommandResult::Completed { output, .. } => {

@@ -241,7 +241,8 @@ const ATT_NOTE: u32 = 8;
 /// (its place in `LineType::ALL`), scale, transparency and order (floats) and its by-layer parts (a mask in
 /// `LookPart::ALL`'s order) as it has them. An area's mask (docs/adr/0310) is two bits alone: `LOOK_WIPEOUT` and,
 /// with its frame drawn, `LOOK_FRAME`. Its own line type with a pattern (docs/adr/0313 §1) is `LOOK_PATTERN`, the
-/// name a text after the rest.
+/// name a text after the rest. A point's own symbol size and turn (docs/adr/9377) is `LOOK_SYMBOL_PLACE`: its unit
+/// (0 paper, 1 world) an int, its size and angle floats, after the pattern's name.
 const LOOK: u32 = 64;
 const LOOK_TYPE: u32 = 1;
 const LOOK_SCALE: u32 = 2;
@@ -251,6 +252,7 @@ const LOOK_BY_LAYER: u32 = 16;
 const LOOK_WIPEOUT: u32 = 32;
 const LOOK_FRAME: u32 = 64;
 const LOOK_PATTERN: u32 = 128;
+const LOOK_SYMBOL_PLACE: u32 = 256;
 /// A kind's optional fields, in the order the module's table names them.
 const OPT: [u32; 19] = [
     1 << 8,

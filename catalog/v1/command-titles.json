@@ -29,6 +29,7 @@
   "cad.polyline.create": "Çoklu çizgi oluştur",
   "cad.entities.delete": "Nesneleri sil",
   "cad.point.create": "Nokta oluştur",
+  "cad.symbols.place": "Sembol yerleştir",
   "cad.circle.create": "Daire oluştur",
   "cad.arc.create": "Yay oluştur",
   "cad.entities.transform": "Nesneleri dönüştür",

@@ -13,4 +13,12 @@ kentos-contracts = { path = "../../shared/contracts", default-features = false }
 kentos-style-core = { path = "../../shared/style-core" }
 kentos-geometry-core = { path = "../../shared/geometry-core" }
 serde_json = { workspace = true }
+# A library drawing read as the renderer reads it (docs/adr/9377): the SVG core's path, colour and transform readers,
+# the XML parser and the shapes' outlines, moved here from the style page so `cad.symbols.place` draws a symbol as
+# drawing objects from the same reading. All three were the style page's already: nothing new in the lockfile.
+kentos-svg-core = { path = "../../shared/svg-core" }
+roxmltree = { workspace = true }
+tiny-skia = { workspace = true }
+# The numeric base (docs/adr/9403): a symbol's turn.
+kentos-num = { path = "../../shared/num" }
 

@@ -125,6 +125,8 @@ pub enum PickTarget {
     Selection,
     /// Şablon düzenleyici's symbol (template_editor.rs, docs/adr/0176 §4).
     Template,
+    /// Sembol yerleştir's symbol (symbol_place.rs, docs/adr/9377): the tool starts with it.
+    Place,
 }
 
 /// The window in pick mode (`PickOptions`).

@@ -2084,6 +2084,8 @@ def dimension_refs(refs):
 
 
 LOOK_PARTS = ("color", "lineType", "lineWeight", "transparency")
+# Whether the writer keeps a placed symbol's rule (ADR 9377); off only while a broken fixture is written.
+SYMBOL_PLACE_RULES = [True]
 
 
 def look_rule(e, in_block):
@@ -2098,6 +2100,10 @@ def look_rule(e, in_block):
     assert all(p not in e for p in parts), "kendi değeri olan parça katmana göre olamaz"
     # Schema 54 (docs/adr/0310): an area's mask; only an area has it.
     assert "wipeout" not in e or (e["kind"] == "polygon" and set(e["wipeout"]) == {"frame"} and type(e["wipeout"]["frame"]) is bool), "maske yalnız alanda, { frame }"
+    # The extension `kentos.symbol-places` (ADR 9377): a point's own symbol size and turn, its angle written when not 0.
+    place = e.get("symbolPlace")
+    assert not SYMBOL_PLACE_RULES[0] or place is None or (e["kind"] == "point" and "symbol" in e and set(place) <= {"size", "unit", "angle"}
+                             and place["unit"] in ("paper", "world") and place.get("angle", 1) != 0), "sembol boyu yalnız sembollü noktada"
 
 
 def entity(e, uid, index):
@@ -2132,6 +2138,9 @@ def entity(e, uid, index):
         "wipeout": (lambda w: cmap({"frame": boolean(w["frame"])}), False),
         # Schema 56 (docs/adr/0313 §1): its own project line type by its name.
         "linePattern": (text, False),
+        # The extension `kentos.symbol-places` (ADR 9377): a point's own symbol size, its unit and its turn.
+        "symbolPlace": (lambda s: cmap({"size": f64(s["size"]), "unit": text(s["unit"]),
+                                        **({"angle": f64(s["angle"])} if "angle" in s else {})}), False),
         **KINDS[kind],
     }
     look_rule(e, uid is None)
@@ -2526,6 +2535,15 @@ def arch_data_version(d):
         (1, performance),
     ]
     return next((version for version, holds in rules if holds()), 0)
+
+
+def document_unchecked(d):
+    """`document` without the placed symbol's rule (ADR 9377): what a broken fixture breaks it with."""
+    SYMBOL_PLACE_RULES[0] = False
+    try:
+        return document(d)
+    finally:
+        SYMBOL_PLACE_RULES[0] = True
 
 
 def document(d):
@@ -6726,6 +6744,43 @@ def build():
         broken_penned = copy.deepcopy(penned)
         change(broken_penned["settings"]["pens"])
         out[f"broken/pens-{name}.kcad"] = container(document(broken_penned), extensions=("kentos.pens",))
+    # The extension `kentos.symbol-places` (ADR 9377): points placed with their own symbol size and turn, one in a block
+    # definition too, the header naming `kentos.symbol-places`; without the name `symbolPlace` is an unknown field, and
+    # one on a line, one on a point without a symbol, a size of 0, an unknown unit and an angle of 0 written are refused.
+    placed = copy.deepcopy(minimal)
+    placed["name"] = "Sembol yerleştir"
+    tree = {"symbol": "genel.nokta.doga.agac"}
+    placed["entities"] = [
+        {"kind": "point", "id": 1, "layerId": "0", "attrs": {}, **tree, "symbolPlace": {"size": 3.0, "unit": "paper", "angle": 30.0},
+         "p": {"x": 500001.25, "y": 4400002.5}},
+        {"kind": "point", "id": 2, "layerId": "0", "attrs": {}, **tree, "symbolPlace": {"size": 6.0, "unit": "paper"},
+         "p": {"x": 500011.25, "y": 4400002.5}},
+        {"kind": "point", "id": 3, "layerId": "0", "attrs": {}, "symbol": "genel.nokta.altyapi.elektrik-diregi",
+         "symbolPlace": {"size": 2.5, "unit": "world", "angle": -90.0}, "p": {"x": 500021.25, "y": 4400002.5}},
+    ]
+    placed["uids"] = ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e10", "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e11",
+                      "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e12"]
+    out["symbol-places.json"] = json_text(placed).encode("utf-8")
+    placed_data = document(placed)
+    assert placed_data.count(b"\x6bsymbolPlace") == 3
+    out["symbol-places.kcad"] = container(placed_data, extensions=("kentos.symbol-places",))
+    out["broken/symbol-places-without-extension.kcad"] = container(placed_data)
+    line_placed = copy.deepcopy(placed)
+    line_placed["entities"][2] = {"kind": "line", "id": 3, "layerId": "0", "attrs": {}, "symbol": "genel.nokta.altyapi.elektrik-diregi",
+                                  "symbolPlace": {"size": 2.5, "unit": "world"}, "a": {"x": 500021.25, "y": 4400002.5},
+                                  "b": {"x": 500031.25, "y": 4400002.5}}
+    for name, broken_placed in (
+            ("on-a-line", line_placed),
+            ("without-symbol", {**placed, "entities": [{k: v for k, v in e.items() if k != "symbol" or e["id"] != 2}
+                                                       for e in placed["entities"]]}),
+            ("size-zero", {**placed, "entities": [{**e, "symbolPlace": {**e["symbolPlace"], "size": 0.0}} if e["id"] == 1 else e
+                                                  for e in placed["entities"]]}),
+            ("unknown-unit", {**placed, "entities": [{**e, "symbolPlace": {**e["symbolPlace"], "unit": "inch"}} if e["id"] == 1 else e
+                                                     for e in placed["entities"]]}),
+            ("angle-zero", {**placed, "entities": [{**e, "symbolPlace": {**e["symbolPlace"], "angle": 0.0}} if e["id"] == 2 else e
+                                                   for e in placed["entities"]]})):
+        data = document_unchecked(broken_placed)
+        out[f"broken/symbol-places-{name}.kcad"] = container(data, extensions=("kentos.symbol-places",))
     # Schema 256 (docs/adr/9198): a node left out of the mobile clients; schema 255 refuses it, and `show` (the default,
     # never written) and an unknown word are refused.
     phone = copy.deepcopy(minimal)
@@ -8425,8 +8480,11 @@ def bits(v):
 
 
 def extensions_of(content):
-    """The required extensions a drawing's header names (spec §3.6.1): `kentos.pens` when it names a pen (ADR 9369)."""
-    return ("kentos.pens",) if content["settings"].get("pens") else ()
+    """The required extensions a drawing's header names (spec §3.6.1): `kentos.pens` when it names a pen (ADR 9369),
+    `kentos.symbol-places` when a point has its own symbol size (ADR 9377)."""
+    objects = list(content["entities"]) + [e for b in content.get("blocks", []) for e in b.get("entities", [])]
+    return ((("kentos.pens",) if content["settings"].get("pens") else ())
+            + (("kentos.symbol-places",) if any("symbolPlace" in e for e in objects) else ()))
 
 
 def normalized(content):

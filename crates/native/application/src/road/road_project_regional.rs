@@ -189,6 +189,7 @@ pub(crate) fn redraw_regional(
             store: None,
             call: None,
             job: cx.job,
+            library: cx.library,
         };
         run_drawing(&mut on_copy, &d.id, &d.command, &d.input, &slots)
             .map_err(|(refused, _)| refused)?

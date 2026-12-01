@@ -279,6 +279,11 @@ impl App {
                 self.cad.styles.manager = None;
                 self.template_symbol_picked(Some(id));
             }
+            PickTarget::Place => {
+                self.cad.styles.manager = None;
+                self.dialog = None;
+                let _ = self.symbol_to_place_picked(&id);
+            }
         }
     }
 }

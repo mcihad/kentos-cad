@@ -351,6 +351,10 @@ fn body(
     let mut has = Features::of(schema);
     // The required extensions the file names (spec §3.6.1): their fields are read only then.
     has.pens = r.extensions.iter().any(|n| n == crate::header::PENS);
+    has.symbol_places = r
+        .extensions
+        .iter()
+        .any(|n| n == crate::header::SYMBOL_PLACES);
     has.gis = gis;
     let body_at = r.position();
     let mut name = None;

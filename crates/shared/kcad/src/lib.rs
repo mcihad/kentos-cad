@@ -1200,7 +1200,7 @@ pub fn encode_watched(
 ) -> Result<Vec<u8>, KcadError> {
     header::write(
         &encode::payload(doc, encode::Objs::Plain(&doc.entities), watch)?,
-        &encode::extensions(doc),
+        &encode::extensions(doc, encode::Objs::Plain(&doc.entities)),
     )
 }
 
@@ -1249,7 +1249,7 @@ fn verified(
 ) -> Result<Vec<u8>, KcadError> {
     let bytes = header::write(
         &encode::payload(doc, objects, watch)?,
-        &encode::extensions(doc),
+        &encode::extensions(doc, objects),
     )?;
     watch::report(watch, Step::Verifying)?;
     let mut check = Verify {

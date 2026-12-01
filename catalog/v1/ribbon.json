@@ -1301,6 +1301,20 @@
       ]
      },
      {
+      "label": "Sembol",
+      "icon": "symbolPlace",
+      "items": [
+       {
+        "command": "tool.symbolPlace",
+        "size": "large"
+       },
+       {
+        "command": "symbols.library",
+        "size": "small"
+       }
+      ]
+     },
+     {
       "label": "Şablonlar",
       "icon": "templates",
       "items": [

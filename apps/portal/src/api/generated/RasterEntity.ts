@@ -8,6 +8,7 @@ import type { RasterGeoref } from "./RasterGeoref";
 import type { RasterSample } from "./RasterSample";
 import type { RasterStyle } from "./RasterStyle";
 import type { RasterTiles } from "./RasterTiles";
+import type { SymbolPlace } from "./SymbolPlace";
 import type { Wipeout } from "./Wipeout";
 
 /**
@@ -76,6 +77,12 @@ byLayer?: Array<LookPart>,
  * what is drawn before it; only an area has it.
  */
 wipeout?: Wipeout, 
+/**
+ * Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
+ * turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
+ * own size, unturned, as every other object of it.
+ */
+symbolPlace?: SymbolPlace, 
 /**
  * `[x₀, a, b, y₀, c, d]`: column i and row j (pixel corners, 0, 0 the
  * upper left) lie at x = x₀ + a·i + b·j, y = y₀ + c·i + d·j (the affine

@@ -83,6 +83,7 @@ pub(crate) static ROWS: &[&[CommandRow]] = &[
     crate::font_report::ROWS,
     crate::grade_window::ROWS,
     crate::hatch_patterns_window::ROWS,
+    crate::symbol_place::ROWS,
     crate::layer_commands::ROWS,
     crate::layer_list::ROWS,
     crate::layer_purge::ROWS,

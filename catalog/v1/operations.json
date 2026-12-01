@@ -760,6 +760,10 @@
         "cad.layers.labels"
       ]
     },
+    "symbols.library": {
+      "level": "host",
+      "note": "Stil yöneticisi nokta sembolü seçer; seçilen Sembol yerleştir'i başlatır (ADR 9377)."
+    },
     "style.assign": {
       "level": "semantic",
       "via": [
@@ -3834,6 +3838,13 @@
         "cad.blocks.insert"
       ],
       "was": "cad.entities.create"
+    },
+    "symbolPlace": {
+      "level": "semantic",
+      "via": [
+        "cad.symbols.place"
+      ],
+      "note": "Sembol, yer, boy (kâğıtta ya da gerçek), dönüş ve biçim (sembol, çizim, blok) komuta verilir; önizleme komutun çizim planından (ADR 9377)."
     },
     "rectangle": {
       "level": "semantic",

@@ -11,6 +11,7 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_polyline_create(),
         cad_entities_delete(),
         cad_point_create(),
+        cad_symbols_place(),
         cad_circle_create(),
         cad_arc_create(),
         cad_entities_transform(),
@@ -326,6 +327,63 @@ fn cad_point_create() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_POINT_CREATE)
+    }
+}
+
+// Sembol yerleştir (docs/adr/9377), held by fixtures/commands/v1/cad.symbols.place.json.
+fn cad_symbols_place() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Sembol yerleştir".into(),
+        summary: "Kitaplıktaki bir nokta sembolünü verilen yerlere, her biri kendi boyu ve dönüşüyle koyar; tek geri alma adımı “Sembol yerleştir”. \
+                  symbol kitaplık öğesinin kimliğidir (genel.nokta.doga.agac): önce projenin kitaplığında, sonra KentOS'unkinde aranır. \
+                  size sembolün en büyük parçasının boyudur: unit paper ise kâğıtta mm (çizim ölçeğiyle yere çevrilir: 1:1000'de 3 mm 3 m), world ise metre. \
+                  angle derece, doğudan saat yönünün tersine, sembolün kendi dönüşüne eklenir. \
+                  as symbol (yok sayılırsa): her yer için sembolün kimliğini ve kendi boyunu, dönüşünü (look.symbolPlace) taşıyan bir nokta; kitaplıktaki sembol değişince o da değişir, attrs noktanın öznitelikleri olur ve sembolün değişken yazıları onları okur. \
+                  as drawing: sembolün çizgileri, dolu alanları (dolu tarama) ve yazıları her yere ölçeklenip döndürülerek ayrı ayrı düzenlenebilir nesneler olarak yazılır; değişken yazılar attrs'tan bir kez okunur. \
+                  as block: aynı nesneler sembolün kimliği ve boyuyla adlanan tek bir blok olur (çizimde o adda blok varsa o kullanılır, yoksa aynı adımda eklenir: added) ve her yere döndürülerek yerleştirilir. \
+                  Resim katmanının çizim nesnesi yoktur: çizilmez, symbol_part_left_out uyarısı ve leftOut söyler. \
+                  Ret sırası: invalid_input (yer yok ya da 10 000'den çok), not_finite (yerler, boy, dönüş), invalid_symbol_size, invalid_revision, revision_conflict, katman (layer_not_found, not_a_layer, layer_locked), unknown_symbol (çizim ya da blok olarak, kitaplıkta olmayan sembol), not_a_point_symbol (çizgi ya da alan sembolü, ya da boyu ifadeyle verilen). \
+                  Uyarılar: layer_hidden; symbol_not_found (sembol olarak, kitaplıkta bulunamayan kimlik yine de yazılır); symbol_part_left_out. \
+                  Plan yazılacak nesneleri (id 0) ve eklenecek bloğu verir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
+            .into(),
+        aliases: vec!["sembol koy".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![
+            CommandExample {
+                title: "Ağaç, 1:1000'de kâğıtta 3 mm, 30° dönük".into(),
+                input: json!({
+                    "layerId": "agac",
+                    "symbol": "genel.nokta.doga.agac",
+                    "at": [{ "x": 423510.25, "y": 4512300.5 }],
+                    "size": 3.0,
+                    "angle": 30.0
+                }),
+                output: Some(json!({
+                    "uids": ["01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e60"],
+                    "ids": [12],
+                    "revision": "38"
+                })),
+            },
+            CommandExample {
+                title: "Direk, 2,5 m gerçek boyda, çizim olarak".into(),
+                input: json!({
+                    "layerId": "elektrik",
+                    "symbol": "genel.nokta.altyapi.elektrik-diregi",
+                    "at": [{ "x": 423520.0, "y": 4512310.0 }, { "x": 423560.0, "y": 4512310.0 }],
+                    "size": 2.5,
+                    "unit": "world",
+                    "as": "drawing"
+                }),
+                output: None,
+            },
+        ],
+        ..types::of(crate::CAD_SYMBOLS_PLACE)
     }
 }
 

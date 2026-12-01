@@ -3,7 +3,12 @@
 //! `cad.library.edit` (docs/adr/0314 §3) and the desktop's style page (`kentos_native_style`, which re-exports these
 //! modules under their old paths) keep one rule.
 
+pub mod drawing;
 pub mod file;
 pub mod library;
 pub mod number;
 pub mod object_template;
+pub mod picture;
+pub mod shapes;
+pub mod svg;
+pub mod system;
