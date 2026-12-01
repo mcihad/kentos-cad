@@ -34,7 +34,7 @@ mod tab_fit;
 mod tabs;
 
 pub use control::{AppButton, Button};
-pub use layout::{Choice, Field, Gallery, Group, Level, Preview, Row, Stack, Tile};
+pub use layout::{Choice, Field, Gallery, Group, Level, Preview, RECENT, Row, Stack, Tile};
 
 use iced::widget::text::{Fragment, IntoFragment};
 use iced::widget::{

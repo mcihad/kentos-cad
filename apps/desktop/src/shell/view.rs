@@ -305,7 +305,7 @@ pub(crate) fn menu_of(
     off: &[Option<String>],
     menu: Option<&str>,
 ) -> Menu<Message> {
-    headed_menu_of(ids, checked, &[], off, menu)
+    headed_menu_of(ids, checked, &[], off, menu, &[])
 }
 
 impl App {
@@ -351,47 +351,74 @@ pub(crate) fn row_title<'a>(title: &'a str, menu: Option<&str>) -> &'a str {
 }
 
 /// [`menu_of`] with a header (a category's name) before the rows `heads` names (docs/adr/0221 §9); `menu`: the
-/// drop-down's own name, which its rows do not say again ([`row_title`]).
-fn headed_menu_of(
+/// drop-down's own name, which its rows do not say again ([`row_title`]). A long one (more than twelve rows) starts
+/// with its commands last run (`recent`, usage review G30-45).
+pub(crate) fn headed_menu_of(
     ids: &[&'static str],
     checked: &[Option<bool>],
     heads: &[Option<&'static str>],
     off: &[Option<String>],
     menu_name: Option<&str>,
+    recent: &[&'static str],
 ) -> Menu<Message> {
     let mut menu = Menu::new();
     let mut said = Vec::new();
-    let ticks = checked.iter().copied().chain(std::iter::repeat(None));
-    for (k, (id, checked)) in ids.iter().zip(ticks).enumerate() {
+    if ids.len() > kentos_ui::widget::context_menu::LONG && !recent.is_empty() {
+        menu = menu.header(kentos_ui::widget::ribbon::RECENT);
+        for id in recent {
+            if let Some(k) = ids.iter().position(|i| i == id) {
+                menu = command_row(menu, k, ids, checked, off, menu_name, &mut said);
+            }
+        }
+        menu = menu.separator();
+    }
+    for k in 0..ids.len() {
         if let Some(Some(title)) = heads.get(k) {
             menu = menu.separator().header(*title);
         }
-        let Some(command) = catalog().get(id) else {
-            continue;
-        };
-        // Tam ekran on says how to leave it (CBS review, docs/adr/9337).
-        let title = if command.id == "view.fullscreen" && checked == Some(true) {
-            "Tam ekrandan çık"
-        } else {
-            row_title(command.title, menu_name)
-        };
-        let is_off = matches!(off.get(k), Some(Some(_)));
-        let run = enabled(command).filter(|_| !is_off);
-        menu = match checked {
-            Some(on) if is_choice(command.id) => menu.radio(title, on, run).icon(command.icon),
-            // A switch's row has its icon beside its tick (CBS review, docs/adr/9337): Tam ekran, Çizgi kalınlığını
-            // göster, Mevcut durum.
-            Some(on) if !command.id.starts_with("tool.") => {
-                menu.check(title, on, run).icon(command.icon)
-            }
-            _ => menu.item(title, run).icon(command.icon),
-        };
-        if let Some(keys) = crate::keymap::first_key(command) {
-            menu = menu.shortcut(keys);
-        }
-        menu = row_off(menu, off.get(k), &mut said).0;
+        menu = command_row(menu, k, ids, checked, off, menu_name, &mut said);
     }
     menu
+}
+
+/// Row `k` of a ribbon list: its command's words, icon and tick, its key, its typed names for the search, off as its
+/// button would be.
+fn command_row(
+    menu: Menu<Message>,
+    k: usize,
+    ids: &[&'static str],
+    checked: &[Option<bool>],
+    off: &[Option<String>],
+    menu_name: Option<&str>,
+    said: &mut Vec<String>,
+) -> Menu<Message> {
+    let checked = checked.get(k).copied().flatten();
+    let Some(command) = catalog().get(ids[k]) else {
+        return menu;
+    };
+    // Tam ekran on says how to leave it (CBS review, docs/adr/9337).
+    let title = if command.id == "view.fullscreen" && checked == Some(true) {
+        "Tam ekrandan çık"
+    } else {
+        row_title(command.title, menu_name)
+    };
+    let is_off = matches!(off.get(k), Some(Some(_)));
+    let run = enabled(command).filter(|_| !is_off);
+    let mut menu = match checked {
+        Some(on) if is_choice(command.id) => menu.radio(title, on, run).icon(command.icon),
+        // A switch's row has its icon beside its tick (CBS review, docs/adr/9337): Tam ekran, Çizgi kalınlığını
+        // göster, Mevcut durum.
+        Some(on) if !command.id.starts_with("tool.") => {
+            menu.check(title, on, run).icon(command.icon)
+        }
+        _ => menu.item(title, run).icon(command.icon),
+    };
+    // A long list's search finds a row by its typed names too (usage review G30-45).
+    menu = menu.keywords(command.aliases.iter().copied());
+    if let Some(keys) = crate::keymap::first_key(command) {
+        menu = menu.shortcut(keys);
+    }
+    row_off(menu, off.get(k), said).0
 }
 
 /// A list ticked one row after another (the web's `checklistItem`,

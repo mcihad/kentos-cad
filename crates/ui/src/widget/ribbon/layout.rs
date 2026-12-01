@@ -20,6 +20,8 @@ use crate::widget::{Tip, tip};
 
 /// The header of a group's seldom used tools in its corner's panel and its folded panel (G30-44, G30-45).
 pub const MORE_TOOLS: &str = "Diğer araçlar";
+/// The header of the commands last run, first in a long menu (G30-45).
+pub const RECENT: &str = "Son kullanılanlar";
 /// The corner button's side: the chevron and its room.
 const CORNER: f32 = 16.0;
 
@@ -40,6 +42,8 @@ pub struct Group<'a, Message> {
     keep: bool,
     labels: bool,
     more: Option<Rc<dyn Fn() -> Menu<Message> + 'a>>,
+    /// The group's commands last run: first in a long corner or folded panel (usage review G30-45).
+    recent: Option<Rc<dyn Fn() -> Menu<Message> + 'a>>,
     /// How many commands are under the corner (its tip says so); none: not said.
     more_count: Option<usize>,
     launcher: Option<(Message, String)>,
@@ -86,6 +90,7 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
             // Başlıklar her zaman görünür (DESIGN.md §7.3.1): yalnız ikon seviyesi yok.
             labels: true,
             more: None,
+            recent: None,
             more_count: None,
             launcher: None,
             launcher_icon: None,
@@ -183,6 +188,13 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
     /// incelemesi G30-44).
     pub fn more(mut self, menu: impl Fn() -> Menu<Message> + 'a) -> Self {
         self.more = Some(Rc::new(menu));
+        self
+    }
+
+    /// Grubun son çalıştırılan komutları: uzun köşe ve katlanmış panelinde en
+    /// üstte, “Son kullanılanlar” başlığıyla (kullanım incelemesi G30-45).
+    pub fn recent(mut self, menu: impl Fn() -> Menu<Message> + 'a) -> Self {
+        self.recent = Some(Rc::new(menu));
         self
     }
 
@@ -380,8 +392,18 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
         let folded = self.folded_menu();
         let launcher = self.launcher.clone();
         let glyph = self.launcher_icon.unwrap_or(Icon::Maximize);
+        let recent = self.recent.clone();
         Rc::new(move || {
             let menu = folded();
+            // A long panel's commands last run first (G30-45); a short one is read at a glance.
+            let menu = match recent.as_ref().map(|recent| recent()) {
+                Some(recent) if menu.is_long() && !recent.is_empty() => Menu::new()
+                    .header(RECENT)
+                    .append(recent)
+                    .separator()
+                    .append(menu),
+                _ => menu,
+            };
             match &launcher {
                 Some((message, name)) => menu
                     .separator()
@@ -459,7 +481,7 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
             Content::Custom { menu, .. } => match more {
                 Some(more) => {
                     let menu = menu.clone();
-                    Rc::new(move || menu().separator().header(MORE_TOOLS).append(more()))
+                    Rc::new(move || seldom(menu().separator(), more()))
                 }
                 None => menu.clone(),
             },
@@ -472,13 +494,23 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
                             tool.menu_entry(menu)
                         });
                     match &more {
-                        Some(more) => menu.separator().header(MORE_TOOLS).append(more()),
+                        Some(more) => seldom(menu.separator(), more()),
                         None => menu,
                     }
                 })
             }
             Content::Fixed(_) => Rc::new(Menu::new),
         }
+    }
+}
+
+/// A panel's seldom used tools after its own: under Diğer araçlar, or under their own sections' titles when they have
+/// them (the catalog's, G30-45).
+fn seldom<Message: Clone>(menu: Menu<Message>, more: Menu<Message>) -> Menu<Message> {
+    if more.starts_with_header() {
+        menu.append(more)
+    } else {
+        menu.header(MORE_TOOLS).append(more)
     }
 }
 

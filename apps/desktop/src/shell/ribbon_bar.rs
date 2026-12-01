@@ -184,6 +184,8 @@ pub(crate) fn split_list(
                 Some(hint) => menu.hint(hint),
                 None => menu,
             };
+            // A long family's search finds a row by its own typed names and its command's (usage review G30-45).
+            let menu = menu.keywords(entry.aliases.iter().chain(command.aliases).copied());
             // A shortcut starts its command as it is, so only the command's own row shows it: a method row is the command
             // with an option given (UR2-003: Shift+L beside Merkez and Eliptik yay started neither).
             let menu = match crate::keymap::first_key(command).filter(|_| entry.option.is_none()) {
@@ -420,7 +422,8 @@ mod tests {
                         .iter()
                         .filter(|e| e.id == entry.id && e.option.is_none())
                         .count();
-                    let shown = menu.matches(&format!("{keys:?}")).count();
+                    // The row's shortcut field (its typed names for the search carry the same letters).
+                    let shown = menu.matches(&format!("shortcut: Some({keys:?})")).count();
                     assert!(
                         shown <= plain,
                         "{key}: {keys} shown {shown} times for {plain} plain rows: {menu}"

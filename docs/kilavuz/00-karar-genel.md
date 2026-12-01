@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Uzun menü (12'den çok komut) iki ya da üç sütunda, bölümleri bütün, başında menünün kendi araması (Türkçe harf
+  katlanır, takma adlar sayılır, Esc önce temizler) ve uzun listede son çalıştırılan beş komut “Son kullanılanlar”
+  başlığıyla (1 Aralık 2026, G30-45; [ADR 9391](../adr/9391-long-menus-columns-search-recent.md)).**
+
 - **Şeridin ızgarası ve dengesi (1 Aralık 2026, G30-44, G30-48;
   [ADR 9390](../adr/9390-ribbon-grid-corner-and-tab-balance.md)).**
   - Grup büyük düğmelerden ve üçlü dolu sütunlardan oluşur; artan küçük düğmeler büyük çizilir, sütunun düğmeleri en

@@ -419,7 +419,10 @@ impl App {
         match message {
             #[cfg(target_os = "macos")]
             Message::Accessibility(event) => return self.accessibility_event(event),
-            Message::Run(id) | Message::RunKept(id) => return self.run(id),
+            Message::Run(id) | Message::RunKept(id) => {
+                self.note_recent(id);
+                return self.run(id);
+            }
             Message::DrawTemplate(id) => return self.draw_template(&id),
             Message::ApplyTemplate(id) => self.apply_template(&id),
             Message::ActiveLevel(level) => self.choose_level(level),
@@ -427,6 +430,7 @@ impl App {
             Message::ToolSetting(event) => return self.tool_setting(event),
             Message::LevelView(view) => self.choose_level_view(view),
             Message::RunMethod { id, option, label } => {
+                self.note_recent(id);
                 return self.run_method(id, option, label);
             }
             Message::SplitChosen {
@@ -434,7 +438,10 @@ impl App {
                 id,
                 option,
                 label,
-            } => return self.split_chosen(key, id, option, label),
+            } => {
+                self.note_recent(id);
+                return self.split_chosen(key, id, option, label);
+            }
             Message::QuickAccess(id, on) => self.quick_access_changed(&id, on),
             Message::ShortcutsSearch(text) => self.shortcuts_query = text,
             Message::Swallowed => {}

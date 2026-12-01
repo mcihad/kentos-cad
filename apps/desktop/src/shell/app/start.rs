@@ -67,6 +67,7 @@ impl App {
             layer_query: String::new(),
             ribbon_search: String::new(),
             ribbon_flash: None,
+            recent_runs: Vec::new(),
             ribbon_flash_model: None,
             layers_keyboard: false,
             layer_reveal: None,

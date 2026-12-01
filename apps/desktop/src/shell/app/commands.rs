@@ -108,6 +108,23 @@ impl App {
         Task::none()
     }
 
+    /// A command run from the ribbon, a menu or a key: first among the recent ones (usage review G30-45), twelve kept.
+    pub(crate) fn note_recent(&mut self, id: &'static str) {
+        self.recent_runs.retain(|r| *r != id);
+        self.recent_runs.insert(0, id);
+        self.recent_runs.truncate(12);
+    }
+
+    /// The commands of `ids` last run, the latest first, five at most: a long menu's first rows.
+    pub(crate) fn recent_of(&self, ids: &[&'static str]) -> Vec<&'static str> {
+        self.recent_runs
+            .iter()
+            .filter(|r| ids.contains(r))
+            .take(5)
+            .copied()
+            .collect()
+    }
+
     /// A command the catalog says runs (catalog/v1/desktop.json) reached a dispatcher that has no arm for it: the
     /// program's fault, said aloud. A feature's dispatcher ends with this, so a command listed without its arm does
     /// not pass as done (the programs' test runs every command and looks for these words).

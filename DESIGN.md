@@ -264,6 +264,12 @@ Kaldırıldı (2 Ekim, [ADR 0155](docs/adr/0155-web-ribbon-only.md)): menüler �
 - **İşaret listesi** (art arda işaretlenen türler: Seçim süzgeci, Kenet türleri, Çakışma'nın katmanları; [ADR 0187](docs/adr/0187-selection-extras.md) 8 Ekim eki): yukarıdaki kuralın istisnasıdır. Her satır komutun kısa adını (“Nokta”, “Uç nokta”) ve simgesini onay sütununun yanında gösterir, başlıklı blok başlığıyla başlar, satır seçilince menü açık kalır ve işaretler yerinde yenilenir; toplu satırlar (“Bütün türler”, “Hiçbir tür”) da açık bırakır. Esc, dışarı tıklamak ya da sıradan bir satır kapatır. Şerit menüsünde `SubmenuSpec.checklist`, satırda `MenuItem.stay` (masaüstünde KentOS UI `Menu::stay`).
 - Devre dışı öğeler soluk görünür ama listede kalır; kullanıcı özelliğin varlığını görür.
 - Ekran kenarına sığmazsa yukarıya ya da sola açılır.
+- **Uzun menü** (12'den çok komut, [ADR 9391](docs/adr/9391-long-menus-columns-search-recent.md)) iki, 24'ten çokta üç
+  sütunda açılır; bir bölüm sütunlara bölünmez, sütunun başına çizgi çizilmez. Başında menünün kendi arama satırı durur
+  (büyüteç ve “Bu listede aramak için yazın”): menü açıkken yazılanlar listeyi o harfleri söyleyen satırlara indirir
+  (Türkçe harfler katlanır, takma adlar da sayılır), kalanların bölüm başlıkları üstlerinde kalır, ilk kalan vurgulanır;
+  Esc önce yazılanı temizler. Uzun listede o listenin son çalıştırılan beş komutu en üstte “Son kullanılanlar”
+  başlığıyla durur.
 
 ### 7.3 Araç çubuğu
 

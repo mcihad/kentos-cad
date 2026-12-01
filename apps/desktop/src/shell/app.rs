@@ -517,6 +517,9 @@ pub struct App {
     /// for a moment (ribbon_search.rs).
     pub(crate) ribbon_search: String,
     pub(crate) ribbon_flash: Option<&'static str>,
+    /// The commands last run from the ribbon, a menu or a key, the latest first: a long menu lists its own first
+    /// (usage review G30-45).
+    pub(crate) recent_runs: Vec<&'static str>,
     /// One of the user's models shown by Komut ara (its id).
     pub(crate) ribbon_flash_model: Option<String>,
     /// The layer tree has the keyboard: a row was pressed and nothing else

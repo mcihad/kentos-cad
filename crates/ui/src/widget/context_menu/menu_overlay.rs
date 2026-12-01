@@ -18,6 +18,8 @@ pub(super) struct Overlay<'a, 'b, Message> {
     pub(super) state: &'b mut State,
     /// The app's menu tells it when it closes ([`ContextMenu::controlled`]).
     pub(super) on_close: Option<Message>,
+    /// A long menu: what is typed narrows it (usage review G30-45).
+    pub(super) searchable: bool,
 }
 
 impl<'b, Message: Clone> Overlay<'_, 'b, Message> {
@@ -143,8 +145,7 @@ impl<'b, Message: Clone> Overlay<'_, 'b, Message> {
         let Some(row) = visible
             .children()
             .next()
-            .and_then(|panel| panel.children().next())
-            .and_then(|column| column.children().nth(index))
+            .and_then(|panel| rows(panel).nth(index))
             .map(|row| row.bounds())
         else {
             return;
@@ -261,6 +262,43 @@ impl<'b, Message: Clone> Overlay<'_, 'b, Message> {
 }
 
 impl<Message: Clone> Overlay<'_, '_, Message> {
+    /// What is typed into a long menu's search (usage review G30-45): letters narrow it, Backspace takes one back,
+    /// Esc clears it before it closes the menu, a space joins words once something is typed; the first row left is
+    /// lit, so Enter runs it. False for a key the menu's other keys take.
+    pub(super) fn typed(
+        &mut self,
+        key: keyboard::Key<&str>,
+        text: Option<&str>,
+        modifiers: keyboard::Modifiers,
+        shell: &mut Shell<'_, Message>,
+    ) -> bool {
+        use keyboard::Key;
+        use keyboard::key::Named;
+        if modifiers.command() || modifiers.control() {
+            return false;
+        }
+        let query = &mut self.state.query;
+        let changed = match key {
+            Key::Named(Named::Backspace) => query.pop(),
+            Key::Named(Named::Escape) if !query.is_empty() => {
+                *query = Query::default();
+                true
+            }
+            Key::Named(Named::Space) if !query.is_empty() => query.push(" "),
+            Key::Character(_) => text.is_some_and(|text| query.push(text)),
+            _ => false,
+        };
+        if changed {
+            self.state.hovered = None;
+            self.state.from_keyboard = true;
+            self.state.submenu = [None; DEPTH];
+            self.state.scroll = 0.0;
+            shell.invalidate_layout();
+            shell.request_redraw();
+        }
+        changed
+    }
+
     /// Back from a submenu to the row it opened from: false when none is lit.
     pub(super) fn back(&mut self, shell: &mut Shell<'_, Message>) -> bool {
         let Some(Target::Sub(level, _)) = self.state.hovered else {
@@ -601,8 +639,15 @@ impl<Message: Clone> overlay::Overlay<Message, Theme, Renderer> for Overlay<'_, 
                 }
                 shell.capture_event();
             }
-            Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) => {
-                if self.key(key.as_ref(), shell) {
+            Event::Keyboard(keyboard::Event::KeyPressed {
+                key,
+                text,
+                modifiers,
+                ..
+            }) => {
+                if self.searchable && self.typed(key.as_ref(), text.as_deref(), *modifiers, shell) {
+                    shell.capture_event();
+                } else if self.key(key.as_ref(), shell) {
                     shell.capture_event();
                     self.keep_in_view(layout, shell);
                 }

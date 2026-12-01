@@ -358,9 +358,9 @@ impl App {
                 let off = self.rows_off(&ids);
                 group = group
                     .more_count(ids.len())
-                    .more(move || headed_menu_of(&ids, &checked, &heads, &off, None));
+                    .more(move || headed_menu_of(&ids, &checked, &heads, &off, None, &[]));
             }
-            return Some(group);
+            return Some(self.with_recent(group, panel));
         }
         let mut group = Group::new(panel.label)
             .icon(panel.icon)
@@ -416,8 +416,9 @@ impl App {
             let off = self.rows_off(&ids);
             group = group
                 .more_count(ids.len())
-                .more(move || headed_menu_of(&ids, &checked, &heads, &off, None));
+                .more(move || headed_menu_of(&ids, &checked, &heads, &off, None, &[]));
         }
+        group = self.with_recent(group, panel);
         if let Some(launcher) = &panel.launcher
             && let Some(message) = launch(launcher)
         {
@@ -459,6 +460,25 @@ impl App {
     /// A ▾ list's headers (docs/adr/0221 §9): when its
     /// commands are the tools of two İşlemler categories or more, each
     /// category's name before its first tool there.
+    /// The group's commands last run, first in its long corner and folded panels (usage review G30-45).
+    fn with_recent(
+        &self,
+        group: Group<'static, Message>,
+        panel: &RibbonPanel,
+    ) -> Group<'static, Message> {
+        let recent = self.recent_of(&panel.commands());
+        if recent.is_empty() {
+            return group;
+        }
+        let off = self.rows_off(&recent);
+        group.recent(move || {
+            let mut said = Vec::new();
+            (0..recent.len()).fold(Menu::new(), |menu, k| {
+                super::command_row(menu, k, &recent, &[], &off, None, &mut said)
+            })
+        })
+    }
+
     pub(crate) fn overflow_heads(&self, panel: &RibbonPanel) -> Vec<Option<&'static str>> {
         // The catalog's own sections first (usage review G30-45: Mimari › Proje's corner by its work).
         if panel.overflow_heads.iter().any(Option::is_some) {
@@ -662,7 +682,10 @@ impl App {
                 // Its titled blocks under their headers (Veri ekle's Vektör, Raster ve bulut …; the CBS review of 27
                 // November, 9th item): a menu of more than one titled block reads by them, not as one long list.
                 let heads = block_heads(&members, blocks);
-                let menu = move || headed_menu_of(&members, &checked, &heads, &off, Some(name));
+                // A long drop-down's commands last run first (usage review G30-45).
+                let recent = self.recent_of(&members);
+                let menu =
+                    move || headed_menu_of(&members, &checked, &heads, &off, Some(name), &recent);
                 Some(with_family(button, ids, label, menu))
             }
             Item::Builtin(_) => None,

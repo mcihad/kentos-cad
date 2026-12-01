@@ -89,6 +89,10 @@ use crate::widget::elided::Elided;
 #[path = "context_menu/menu_overlay.rs"]
 mod menu_overlay;
 use menu_overlay::*;
+#[path = "context_menu/long_menu.rs"]
+mod long_menu;
+use long_menu::{COLUMN_GAP, Query, search_row};
+pub use long_menu::{LONG, fold};
 
 // Metni taşıyan ölçüler 12 piksellik gövde metninde tasarlandı ve yazı
 // boyutuyla büyür.
@@ -177,20 +181,39 @@ fn detail_height(detail: &str) -> f32 {
     (top + typography::body() * 1.3 + 2.0 + lines as f32 * caption * DETAIL_LEADING + bottom).ceil()
 }
 
-/// The row under `position` in a panel as laid out: a container around a
-/// column of rows, one per item.
-fn row_at(panel: Layout<'_>, position: Point) -> Option<usize> {
-    let column = panel.children().next()?;
-    column
+/// A panel's rows as laid out, one per item: a container around a column of its search row (a long menu's) and a row
+/// of columns (two or three in a long menu, [`Menu::column_starts`]).
+fn rows(panel: Layout<'_>) -> impl Iterator<Item = Layout<'_>> {
+    panel
         .children()
-        .position(|row| row.bounds().contains(position))
+        .next()
+        .and_then(|outer| outer.children().last())
+        .into_iter()
+        .flat_map(|body| body.children())
+        .flat_map(|column| column.children())
+}
+
+/// The row under `position` in a panel as laid out.
+fn row_at(panel: Layout<'_>, position: Point) -> Option<usize> {
+    rows(panel).position(|row| row.bounds().contains(position))
 }
 
 /// The top of row `index` in a panel's node, from the panel's top.
 fn row_top(panel: &layout::Node, index: usize) -> Option<f32> {
-    let column = panel.children().first()?;
-    let row = column.children().get(index)?;
-    Some(column.bounds().y + row.bounds().y)
+    let outer = panel.children().first()?;
+    let body = outer.children().last()?;
+    let mut left = index;
+    for column in body.children() {
+        match column.children().get(left) {
+            Some(row) => {
+                return Some(
+                    outer.bounds().y + body.bounds().y + column.bounds().y + row.bounds().y,
+                );
+            }
+            None => left -= column.children().len(),
+        }
+    }
+    None
 }
 
 fn header_height() -> f32 {
@@ -242,6 +265,10 @@ struct Command<Message> {
     hint: Option<String>,
     /// Chosen, it leaves the menu open ([`Menu::stay`]).
     stay: bool,
+    /// Other names a long menu's search finds it by (a command's typed names, [`Menu::keywords`]).
+    keywords: Vec<String>,
+    /// A row that only says something (a search with nothing found).
+    muted: bool,
 }
 
 impl<Message> Item<Message> {
@@ -294,6 +321,8 @@ impl<Message> Menu<Message> {
             danger: false,
             hint: None,
             stay: false,
+            keywords: Vec::new(),
+            muted: false,
         }));
         self
     }
@@ -319,6 +348,8 @@ impl<Message> Menu<Message> {
             danger: false,
             hint: None,
             stay: false,
+            keywords: Vec::new(),
+            muted: false,
         }));
         self
     }
@@ -345,6 +376,8 @@ impl<Message> Menu<Message> {
             danger: false,
             hint: None,
             stay: false,
+            keywords: Vec::new(),
+            muted: false,
         }));
         self
     }
@@ -490,6 +523,14 @@ impl<Message> Menu<Message> {
     /// yayınlanır, menü uygulamanın yeni durumuyla yeniden kurulur; işareti
     /// o durumdan gelir. Esc, dışarı tıklamak ya da başka bir komut menüyü
     /// kapatır.
+    /// Other names the last command is found by in a long menu's search (a command's typed names: `CIZGI`, `L`).
+    pub fn keywords<S: Into<String>>(mut self, words: impl IntoIterator<Item = S>) -> Self {
+        if let Some(Item::Command(command)) = self.items.last_mut() {
+            command.keywords = words.into_iter().map(Into::into).collect();
+        }
+        self
+    }
+
     pub fn stay(mut self) -> Self {
         if let Some(Item::Command(command)) = self.items.last_mut() {
             command.stay = true;
@@ -897,6 +938,8 @@ struct State {
     scroll: f32,
     /// Sol düğme menünün içinde basıldı: bırakılınca komut çalışır.
     pressed_inside: bool,
+    /// What is typed into a long menu's search (usage review G30-45).
+    query: Query,
 }
 
 impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for ContextMenu<'a, Message> {
@@ -1174,7 +1217,14 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for ContextMenu<'
 
         let menu = match state.anchor {
             Some(anchor) => {
-                let menu = (self.menu)(Point::ORIGIN + anchor).trimmed();
+                // A long menu opens under its search row, narrowed to what is typed (usage review G30-45).
+                let built = (self.menu)(Point::ORIGIN + anchor).trimmed();
+                let searchable = built.is_long();
+                let menu = if searchable && !state.query.is_empty() {
+                    built.filtered(&state.query.text())
+                } else {
+                    built
+                };
 
                 let main_highlight = match state.hovered {
                     Some(Target::Main(index)) => Some(index),
@@ -1184,7 +1234,13 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for ContextMenu<'
 
                 // The main box is drawn in a layer that clips it to the window,
                 // its shadow outside that layer (`draw`); the submenus draw their own.
-                let main = panel(&menu, main_highlight, style::container::popover_flat);
+                let search = searchable.then_some(state.query);
+                let main = panel(
+                    &menu,
+                    main_highlight,
+                    style::container::popover_flat,
+                    search,
+                );
                 let mut subs = Vec::new();
                 let mut above = &menu;
                 for level in 0..DEPTH {
@@ -1197,7 +1253,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for ContextMenu<'
                         // A deeper submenu's row stays lit in the one it opened from.
                         _ => state.submenu.get(level + 1).copied().flatten(),
                     };
-                    subs.push(panel(sub, highlight, style::container::popover));
+                    subs.push(panel(sub, highlight, style::container::popover, None));
                     above = sub;
                 }
 
@@ -1229,6 +1285,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, Renderer> for ContextMenu<'
                     sub_trees,
                     state,
                     on_close: self.controlled.as_ref().map(|(_, message)| message.clone()),
+                    searchable,
                 })))
             }
             None => {
@@ -1253,10 +1310,13 @@ impl<'a, Message: Clone + 'a> From<ContextMenu<'a, Message>> for Element<'a, Mes
 }
 
 /// Menü kutusu; `highlighted` komut vurgulanır.
-fn panel<'a, Message: 'a>(
+/// A menu's box: its rows in one column, a long menu's in two or three under its search row (`search`, usage review
+/// G30-45); a column does not start with a line.
+fn panel<'a, Message: Clone + 'a>(
     menu: &Menu<Message>,
     highlighted: Option<usize>,
     boxed: fn(&Theme) -> container::Style,
+    search: Option<Query>,
 ) -> Element<'a, Message> {
     let columns = Columns {
         swatches: menu.has_swatches(),
@@ -1264,15 +1324,27 @@ fn panel<'a, Message: 'a>(
         previews: menu.has_previews(),
         details: menu.has_details(),
     };
-    let rows = menu
-        .items
-        .iter()
-        .enumerate()
-        .map(|(index, item)| item_row(item, highlighted == Some(index), columns));
-
-    container(Column::with_children(rows))
+    let starts = menu.column_starts();
+    let inner = menu.width() - PADDING * 2.0;
+    let mut body = iced::widget::Row::new().spacing(COLUMN_GAP);
+    for (k, &start) in starts.iter().enumerate() {
+        let end = starts.get(k + 1).copied().unwrap_or(menu.items.len());
+        let rows = menu.items[start..end].iter().enumerate().map(|(i, item)| {
+            if k > 0 && i == 0 && matches!(item, Item::Separator) {
+                return space::vertical().height(0).into();
+            }
+            item_row(item, highlighted == Some(start + i), columns)
+        });
+        body = body.push(Column::with_children(rows).width(inner));
+    }
+    let count = starts.len() as f32;
+    let mut outer = Column::new();
+    if let Some(query) = search {
+        outer = outer.push(search_row(&query));
+    }
+    container(outer.push(body))
         .padding(PADDING)
-        .width(menu.width())
+        .width(inner * count + COLUMN_GAP * (count - 1.0) + PADDING * 2.0)
         .style(boxed)
         .into()
 }
@@ -1553,399 +1625,5 @@ fn detail_row<'a, Message: 'a>(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn sample() -> Menu<u8> {
-        Menu::new()
-            .separator()
-            .header("Görünüm")
-            .item("Yakınlaştır", 1_u8)
-            .shortcut("Z")
-            .item("Devre dışı", None)
-            .separator()
-            .separator()
-            .submenu("Opaklık", Menu::new().check("%100", true, 2_u8))
-            .item("Sil", 3_u8)
-            .danger()
-            .separator()
-    }
-
-    #[test]
-    fn a_swatch_reserves_its_column_for_the_whole_menu() {
-        let plain = Menu::new()
-            .item("Katmana göre", 1_u8)
-            .radio("Kırmızı", true, 2_u8);
-        assert!(!plain.has_swatches());
-        let colours = plain.swatch(Color::from_rgb8(0xe5, 0x48, 0x4d));
-        assert!(colours.has_swatches());
-        let Some(Item::Command(red)) = colours.items.last() else {
-            panic!("the last command");
-        };
-        assert!(red.radio && red.checked == Some(true) && red.swatch.is_some());
-    }
-
-    #[test]
-    fn radios_with_icons_give_the_icons_a_column_and_a_wider_menu() {
-        // Long enough a label that neither menu is at its least width.
-        const LONG: &str = "Taban çizgisinin sağında, yazının sonunda";
-        let bare = Menu::new()
-            .radio("Sol üst", false, 1_u8)
-            .radio(LONG, true, 2_u8);
-        assert!(!bare.has_radio_icons());
-        let pictured = Menu::new()
-            .radio("Sol üst", false, 1_u8)
-            .radio(LONG, true, 2_u8)
-            .icon(Icon::Check);
-        assert!(pictured.has_radio_icons());
-        assert!(bare.width() > typography::scaled(MIN_WIDTH));
-        assert!(pictured.width() > bare.width());
-        // A check with an icon too: its ✓ beside the icon, not over it (the snap kinds).
-        let ticks = Menu::new().check(LONG, true, 1_u8).icon(Icon::Check);
-        assert!(ticks.has_radio_icons());
-        assert!(
-            !Menu::new()
-                .item(LONG, 1_u8)
-                .icon(Icon::Check)
-                .has_radio_icons()
-        );
-    }
-
-    #[test]
-    fn a_wide_sample_takes_its_column_and_a_taller_row() {
-        // Long enough a label that neither menu is at its least width.
-        const LONG: &str = "ANSI31 (demir, tuğla, taş duvar)";
-        let pictured = Menu::new()
-            .radio(LONG, true, 1_u8)
-            .icon(Icon::Check)
-            .radio("Dolu", false, 2_u8);
-        let wide = Menu::new()
-            .radio(LONG, true, 1_u8)
-            .icon(Icon::Check)
-            .preview(Icon::Grid)
-            .radio("Dolu", false, 2_u8);
-        assert!(wide.has_previews() && !pictured.has_previews());
-        assert!(wide.width() > pictured.width());
-        // A pattern's longest description is read whole beside its sample.
-        let longest = Menu::new()
-            .radio("ANSI37 (kurşun, çinko, magnezyum, yalıtım)", false, 1_u8)
-            .preview(Icon::Grid);
-        assert!(longest.width() < typography::scaled(PREVIEW_MAX_WIDTH));
-        // The sampled row is taller; the next is found below it.
-        assert_eq!(wide.items[0].height(), typography::scaled(PREVIEW_ROW));
-        assert_eq!(wide.items[1].height(), item_height());
-        let below = PADDING + typography::scaled(PREVIEW_ROW) + 1.0;
-        assert_eq!(wide.item_at(below), Some(1));
-        assert_eq!(pictured.item_at(below), Some(1));
-        assert_eq!(wide.item_at(PADDING + item_height() + 1.0), Some(0));
-    }
-
-    #[test]
-    fn separators_are_not_doubled_or_leading() {
-        let menu = sample().trimmed();
-
-        assert!(!matches!(menu.items.first(), Some(Item::Separator)));
-        assert!(!matches!(menu.items.last(), Some(Item::Separator)));
-        assert_eq!(
-            menu.items
-                .iter()
-                .filter(|item| matches!(item, Item::Separator))
-                .count(),
-            1
-        );
-    }
-
-    #[test]
-    fn rows_are_found_by_height() {
-        let menu = sample().trimmed();
-
-        // Başlık, iki komut, bölücü, alt menü, komut.
-        assert_eq!(menu.item_at(PADDING + 1.0), Some(0));
-        assert_eq!(menu.item_at(PADDING + header_height() + 1.0), Some(1));
-        assert_eq!(
-            menu.item_at(PADDING + header_height() + item_height() * 2.0 + 1.0),
-            Some(3)
-        );
-        assert_eq!(
-            menu.offset(4),
-            PADDING + header_height() + item_height() * 2.0 + SEPARATOR_HEIGHT
-        );
-        assert_eq!(menu.item_at(-1.0), None);
-    }
-
-    #[test]
-    fn keyboard_skips_headers_separators_and_disabled_commands() {
-        let menu = sample().trimmed();
-
-        assert_eq!(menu.step(None, true), Some(1));
-        assert_eq!(menu.step(Some(1), true), Some(4));
-        assert_eq!(menu.step(Some(5), true), Some(1));
-        assert_eq!(menu.step(Some(1), false), Some(5));
-        assert!(menu.submenu_of(4).is_some());
-        assert!(menu.submenu_of(1).is_none());
-    }
-
-    #[test]
-    fn control_click_is_a_secondary_click_on_macos_only() {
-        let left = Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left));
-        let right = Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Right));
-        let control = keyboard::Modifiers::CTRL;
-
-        assert!(control_click(&left, control, true));
-        // Diğer sistemlerde Control + tık seçime ekler; menü açmaz.
-        assert!(!control_click(&left, control, false));
-        assert!(!control_click(&left, keyboard::Modifiers::empty(), true));
-        // Komut (⌘) + tık macOS'ta seçime ekler.
-        assert!(!control_click(&left, keyboard::Modifiers::LOGO, true));
-        // Sağ tık zaten sağ tıktır; çevrilmez.
-        assert!(!control_click(&right, control, true));
-    }
-
-    #[cfg(feature = "snapshot")]
-    /// A menu taller than the window (the expression field's İşlevler):
-    /// the release of the click that opened it picks nothing though the
-    /// menu covers the button, a click begun in it picks the row under
-    /// it, and the wheel brings later rows up.
-    #[test]
-    fn a_long_menu_scrolls_and_the_opening_click_picks_nothing() {
-        use crate::snapshot::Snapshot;
-
-        let mut snapshot = Snapshot::new(Size::new(400.0, 300.0)).expect("a renderer");
-        let mut picked: Vec<u8> = Vec::new();
-        fn view(_: &Vec<u8>) -> Element<'_, u8> {
-            container(MenuButton::new(label::body("İşlevler"), || {
-                (0..60_u8).fold(Menu::new(), |m, i| m.item(format!("işlev{i}()"), i))
-            }))
-            .padding(iced::Padding {
-                top: 120.0,
-                left: 20.0,
-                ..iced::Padding::default()
-            })
-            .into()
-        }
-        let mut update = |p: &mut Vec<u8>, m: u8| p.push(m);
-        let moved = |x: f32, y: f32| {
-            Event::Mouse(mouse::Event::CursorMoved {
-                position: Point::new(x, y),
-            })
-        };
-        let press = Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left));
-        let release = Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left));
-        let click = |x, y| [moved(x, y), press.clone(), release.clone()];
-
-        // Opened on the button: the menu covers it, and its release picks nothing.
-        snapshot.step(&mut picked, view, &mut update, &click(40.0, 128.0));
-        assert!(picked.is_empty(), "{picked:?}");
-        // A click begun in the menu picks the row under it.
-        snapshot.step(&mut picked, view, &mut update, &click(60.0, 40.0));
-        assert_eq!(picked.len(), 1, "{picked:?}");
-        let first = picked[0];
-        // Opened again and scrolled: the same place is a later row.
-        snapshot.step(&mut picked, view, &mut update, &click(40.0, 128.0));
-        snapshot.step(
-            &mut picked,
-            view,
-            &mut update,
-            &[
-                moved(60.0, 40.0),
-                Event::Mouse(mouse::Event::WheelScrolled {
-                    delta: mouse::ScrollDelta::Lines { x: 0.0, y: -5.0 },
-                }),
-            ],
-        );
-        snapshot.step(&mut picked, view, &mut update, &click(60.0, 40.0));
-        assert_eq!(picked.len(), 2, "{picked:?}");
-        assert!(picked[1] > first, "{picked:?}");
-    }
-
-    #[test]
-    fn a_command_that_stays_leaves_the_menu_open_with_its_new_tick() {
-        use crate::snapshot::{Input, Snapshot};
-        use iced::keyboard::key::Named;
-        use std::sync::{Arc, Mutex};
-
-        // Two kinds, ticked or not, and every message sent.
-        type State = (u8, Vec<u8>);
-        fn view(s: &State) -> Element<'_, u8> {
-            let ticks = s.0;
-            container(MenuButton::new(label::body("Türler"), move || {
-                Menu::new()
-                    .check("Nokta", ticks & 1 != 0, 0_u8)
-                    .stay()
-                    .check("Çizgi", ticks & 2 != 0, 1_u8)
-                    .stay()
-                    .item("Kapat", 9_u8)
-            }))
-            .padding(iced::Padding {
-                top: 20.0,
-                left: 20.0,
-                ..iced::Padding::default()
-            })
-            .into()
-        }
-        /// Where a text of the open menu is drawn (`operate` reaches its rows).
-        fn row(snapshot: &mut Snapshot, state: &State, caption: &str) -> Option<Point> {
-            struct Find(String, Arc<Mutex<Option<Rectangle>>>);
-            impl widget::Operation for Find {
-                fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn widget::Operation)) {
-                    operate(self);
-                }
-                fn text(&mut self, _id: Option<&widget::Id>, bounds: Rectangle, text: &str) {
-                    if text == self.0
-                        && let Ok(mut found) = self.1.lock()
-                    {
-                        *found = Some(bounds);
-                    }
-                }
-            }
-            let found = Arc::new(Mutex::new(None));
-            snapshot.operate(
-                view(state),
-                Box::new(Find(caption.to_owned(), found.clone())),
-            );
-            let at = found.lock().ok().and_then(|f| *f);
-            at.map(|r| r.center())
-        }
-        let mut update = |s: &mut State, m: u8| {
-            if m < 8 {
-                s.0 ^= 1 << m;
-            }
-            s.1.push(m);
-        };
-        let mut snapshot = Snapshot::new(Size::new(400.0, 300.0)).expect("a renderer");
-        let mut state: State = (0b11, Vec::new());
-
-        snapshot.input(
-            &mut state,
-            view,
-            &mut update,
-            Input::Click(Point::new(30.0, 28.0)),
-        );
-        // By the mouse: both kinds unticked from one opening of the menu.
-        for caption in ["Nokta", "Çizgi"] {
-            let at = row(&mut snapshot, &state, caption).expect("the menu is open");
-            snapshot.input(&mut state, view, &mut update, Input::Click(at));
-        }
-        assert_eq!(state, (0, vec![0, 1]));
-
-        // By the keys: Çizgi is lit, Yukarı lights Nokta, Enter ticks it again.
-        for key in [Named::ArrowUp, Named::Enter] {
-            snapshot.input(&mut state, view, &mut update, Input::Key(key));
-        }
-        assert_eq!(state, (0b01, vec![0, 1, 0]));
-
-        // A plain command still closes it: its rows are gone, the keys after it reach nothing.
-        for key in [Named::ArrowDown, Named::ArrowDown, Named::Enter] {
-            snapshot.input(&mut state, view, &mut update, Input::Key(key));
-        }
-        assert_eq!(state, (0b01, vec![0, 1, 0, 9]));
-        assert_eq!(row(&mut snapshot, &state, "Nokta"), None);
-        for key in [Named::ArrowDown, Named::Enter] {
-            snapshot.input(&mut state, view, &mut update, Input::Key(key));
-        }
-        assert_eq!(state.1, vec![0, 1, 0, 9]);
-    }
-
-    #[test]
-    fn a_submenu_of_a_submenu_opens_by_the_mouse_and_the_keys() {
-        use crate::snapshot::{Input, Snapshot};
-        use iced::keyboard::key::Named;
-        use std::sync::{Arc, Mutex};
-
-        fn view(_: &Vec<u8>) -> Element<'_, u8> {
-            container(MenuButton::new(label::body("Katman"), || {
-                Menu::new().item("Gizle", 9_u8).submenu(
-                    "Görünüş",
-                    Menu::new()
-                        .submenu("Renk", Menu::new().item("Kırmızı", 1_u8).item("Mavi", 2_u8))
-                        .submenu(
-                            "Kalınlık",
-                            Menu::new().submenu("İnce", Menu::new().item("0,13", 3_u8)),
-                        ),
-                )
-            }))
-            .padding(iced::Padding {
-                top: 20.0,
-                left: 20.0,
-                ..iced::Padding::default()
-            })
-            .into()
-        }
-        fn row(snapshot: &mut Snapshot, picked: &Vec<u8>, caption: &str) -> Option<Point> {
-            struct Find(String, Arc<Mutex<Option<Rectangle>>>);
-            impl widget::Operation for Find {
-                fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn widget::Operation)) {
-                    operate(self);
-                }
-                fn text(&mut self, _id: Option<&widget::Id>, bounds: Rectangle, text: &str) {
-                    if text == self.0
-                        && let Ok(mut found) = self.1.lock()
-                    {
-                        *found = Some(bounds);
-                    }
-                }
-            }
-            let found = Arc::new(Mutex::new(None));
-            snapshot.operate(
-                view(picked),
-                Box::new(Find(caption.to_owned(), found.clone())),
-            );
-            let at = found.lock().ok().and_then(|f| *f);
-            at.map(|r| r.center())
-        }
-        let mut update = |p: &mut Vec<u8>, m: u8| p.push(m);
-        let mut snapshot = Snapshot::new(Size::new(600.0, 300.0)).expect("a renderer");
-        let mut picked: Vec<u8> = Vec::new();
-        let open = Input::Click(Point::new(30.0, 28.0));
-
-        // By the mouse: Görünüş, then Renk, then Mavi in the third panel.
-        snapshot.input(&mut picked, view, &mut update, open.clone());
-        for caption in ["Görünüş", "Renk"] {
-            let at = row(&mut snapshot, &picked, caption).expect(caption);
-            snapshot.input(&mut picked, view, &mut update, Input::Move(at));
-        }
-        let mavi = row(&mut snapshot, &picked, "Mavi").expect("the third level is open");
-        snapshot.input(&mut picked, view, &mut update, Input::Move(mavi));
-        snapshot.input(&mut picked, view, &mut update, Input::Click(mavi));
-        assert_eq!(picked, vec![2]);
-
-        // A fourth panel too: Görünüş › Kalınlık › İnce › 0,13.
-        snapshot.input(&mut picked, view, &mut update, open.clone());
-        for caption in ["Görünüş", "Kalınlık", "İnce"] {
-            let at = row(&mut snapshot, &picked, caption).expect(caption);
-            snapshot.input(&mut picked, view, &mut update, Input::Move(at));
-        }
-        let thin = row(&mut snapshot, &picked, "0,13").expect("the fourth panel is open");
-        snapshot.input(&mut picked, view, &mut update, Input::Move(thin));
-        snapshot.input(&mut picked, view, &mut update, Input::Click(thin));
-        assert_eq!(picked, vec![2, 3]);
-
-        // By the keys: down to Görünüş (right on Gizle runs nothing), right twice, Escape back a level, right again,
-        // down to Mavi, Enter.
-        snapshot.input(&mut picked, view, &mut update, open);
-        for key in [
-            Named::ArrowDown,
-            Named::ArrowRight,
-            Named::ArrowDown,
-            Named::ArrowRight,
-            Named::ArrowRight,
-            Named::Escape,
-            Named::ArrowRight,
-            Named::ArrowDown,
-            Named::Enter,
-        ] {
-            snapshot.input(&mut picked, view, &mut update, Input::Key(key));
-        }
-        assert_eq!(picked, vec![2, 3, 2]);
-    }
-
-    #[test]
-    fn empty_menus_are_detected() {
-        assert!(Menu::<u8>::new().separator().is_empty());
-        assert!(!Menu::<u8>::new().header("Başlık").is_empty());
-        assert!(
-            (typography::scaled(MIN_WIDTH)..=typography::scaled(MAX_WIDTH))
-                .contains(&Menu::new().item("Uzun bir komut adı", 1_u8).width())
-        );
-    }
-}
+#[path = "context_menu/tests.rs"]
+mod tests;
