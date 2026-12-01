@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **NCZ planının yerleşim ve yapılaşma akıllı nesneleri imar işareti olarak alınır (MPYY işaretli nokta, değerleri imar
+  planı profilinin alanları, gerçek boyda); karar katmanı varsa içe aktarmanın ardından Sembolleri bağla ile karar
+  alanına bağlanır (1 Aralık 2026, G30-43; [ADR 9379](../adr/9379-ncz-smart-objects-as-zoning-signs.md)).**
+
 - **İmar sembolü: yerleşim ve yapılaşma işaretleri karar alanına bağlı, değerlerini ondan okur; alan değişince aynı
   adımda değişir, silinince gider; Sembolleri bağla; denetimde dört bulgu; `.kcad`'in üçüncü adlı uzantısı
   `kentos.symbol-of` (1 Aralık 2026, G30-41; [ADR 9378](../adr/9378-zoning-signs-bound-to-decision-areas.md)).**

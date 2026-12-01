@@ -45,8 +45,8 @@ use kentos_domain::Slot;
 use kentos_formats::import;
 use kentos_formats::watch::{STOPPED, Steps};
 use kentos_interaction::{Format, Level};
-use kentos_native_application::ExecutionContext;
 use kentos_native_application::file_import::{self, CadFormat, ReadDxf};
+use kentos_native_application::{ExecutionContext, zoning_signs, zoning_signs_bind};
 use kentos_ui::label;
 use kentos_ui::widget::progress::{self, Task as Job, TaskList};
 use kentos_ui::widget::select::{Choice, Select};
@@ -918,8 +918,7 @@ impl App {
                 output.dimension_styles as usize,
             ),
         };
-        self.import_done(&name, chosen, &slots, &made, &skipped);
-        Task::none()
+        self.import_done(&name, chosen, &slots, &made, &skipped)
     }
 
     /// Writes `result` by `plan`: at once when small, else a frame at a time
@@ -973,7 +972,7 @@ impl App {
                         renamed: &applied.renamed,
                         styles: applied.styles,
                     };
-                    self.import_done(&name, chosen, &applied.slots, &made, &skipped);
+                    return self.import_done(&name, chosen, &applied.slots, &made, &skipped);
                 }
             }
             return Task::none();
@@ -1067,6 +1066,7 @@ impl App {
                         &made,
                         &job.skipped,
                     );
+                    return self.bind_imported_signs(&job.name, &job.work.slots);
                 }
             }
             Err(error) => {
@@ -1099,9 +1099,41 @@ impl App {
         slots: &[Slot],
         made: &Made<'_>,
         skipped: &[ReportItem],
-    ) {
+    ) -> Task<Message> {
         self.zoom_to(slots);
         self.import_said(name, chosen, slots.len(), made, skipped);
+        self.bind_imported_signs(name, slots)
+    }
+
+    /// An imported plan's zoning signs bound to the decision areas they stand in (docs/adr/9379), where the open
+    /// module offers Sembolleri bağla: through its command, an undo step of its own after the import's. Without the
+    /// zoning profile's decision layer the signs keep their own values, and the log says how to bind them later.
+    fn bind_imported_signs(&mut self, name: &str, slots: &[Slot]) -> Task<Message> {
+        const BIND: &str = "zoning.bindSymbols";
+        let Some(doc) = &self.document else {
+            return Task::none();
+        };
+        let signs = slots
+            .iter()
+            .filter(|s| {
+                doc.model
+                    .get(**s)
+                    .is_some_and(zoning_signs_bind::is_zoning_sign)
+            })
+            .count();
+        if signs == 0 || !self.offers(BIND) {
+            return Task::none();
+        }
+        if zoning_signs::decision_layer_of(&doc.model).is_none() {
+            self.say(
+                Level::Info,
+                format!(
+                    "“{name}” içindeki {signs} imar işareti kendi değerlerini okuyor; imar planı profili uygulanıp karar alanları çizilince Plan › İmar planı › Bağla onları karar alanlarına bağlar."
+                ),
+            );
+            return Task::none();
+        }
+        self.run(BIND)
     }
 
     /// What went in, said in the message log.

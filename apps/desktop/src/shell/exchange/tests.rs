@@ -1257,7 +1257,7 @@ fn frame(app: &mut App) {
 }
 
 #[test]
-fn an_ncz_goes_in_with_its_smart_objects_drawn_as_symbols() {
+fn an_ncz_goes_in_with_its_smart_objects_drawn_as_symbols_and_zoning_signs() {
     let mut app = app_with_drawing();
     app.picker = Picker::File(fixture("ncz/07-akilli-nesneler.ncz"));
     let before = count(&app);
@@ -1273,8 +1273,8 @@ fn an_ncz_goes_in_with_its_smart_objects_drawn_as_symbols() {
     let model = &app.document.as_ref().expect("open").model;
     assert_eq!(
         model.len() - before,
-        41,
-        "ten symbols drawn, an unknown class a point"
+        24,
+        "nine zoning signs (docs/adr/9379), the roads, note and name drawn, an unknown class a point"
     );
     let group = model
         .layers()
@@ -1293,20 +1293,37 @@ fn an_ncz_goes_in_with_its_smart_objects_drawn_as_symbols() {
             "SM_FONKADI"
         ]
     );
-    // The settlement symbol's circle carries its values.
+    // A settlement is a zoning sign: the system library's building order sign, its values the zoning profile's fields.
     let layer = &group.children[0].id;
-    let circle = model
+    let sign = model
         .by_layer(layer)
-        .find(|e| matches!(e, Entity::Circle(_)))
-        .expect("a circle");
-    let attrs = &circle.base().attrs;
+        .find(|e| matches!(e, Entity::Point(_)))
+        .expect("a sign");
+    assert_eq!(
+        sign.base().symbol.as_deref(),
+        Some("mpyy.uip.yapi-duzeni.kat-adedi")
+    );
+    let attrs = &sign.base().attrs;
     assert_eq!(
         attrs.get("Akıllı nesne").map(String::as_str),
         Some("Yerleşim")
     );
-    assert_eq!(attrs.get("Nizam").map(String::as_str), Some("AYRIK"));
-    assert_eq!(attrs.get("Ön bahçe").map(String::as_str), Some("5"));
-    assert!(last_said(&app).contains("41 nesne"), "{}", last_said(&app));
+    assert_eq!(attrs.get("Nizam").map(String::as_str), Some("A"));
+    assert_eq!(attrs.get("OnCekme").map(String::as_str), Some("5"));
+    assert!(
+        app.log.lines().any(|l| l.text.contains("24 nesne")),
+        "{}",
+        last_said(&app)
+    );
+    // No decision layer: the signs read their own values, and the log says how to bind them.
+    assert!(
+        said(
+            &app,
+            "“07-akilli-nesneler.ncz” içindeki 9 imar işareti kendi değerlerini okuyor"
+        ),
+        "{}",
+        last_said(&app)
+    );
     let _ = app.update(Message::Run("edit.undo"));
     assert_eq!(count(&app), before, "one undo step");
 }

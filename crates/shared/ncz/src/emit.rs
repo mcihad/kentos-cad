@@ -12,7 +12,8 @@
 //! | Circle | a circle, centre and radius (not the plugin's 72 chords) |
 //! | Arc | an arc, its ends from the plugin's own reading of the angles |
 //! | Text | a text on its baseline, height and rotation |
-//! | NCZ 8 smart object | its symbol: circles, lines and texts, turned and scaled as the object; its values as attributes of the symbol's first object |
+//! | NCZ 8 settlement, construction | zoning signs (`zoning_signs`, docs/adr/9379): points with the system library's MPYY sign, its values the zoning profile's fields, as large and turned as the object |
+//! | other NCZ 8 smart object | its symbol: circles, lines and texts, turned and scaled as the object; its values as attributes of the symbol's first object |
 //! | other smart objects | a point (no rectangle) or an area, the token as an attribute |
 //!
 //! A point keeps its height, and a line, a polyline and an area the height of
@@ -31,7 +32,8 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use kentos_contracts::{
     ArcEntity, Bounds, CircleEntity, Entity, EntityBase, ImportLayer, ImportResult, LineEntity,
-    LineType, NczReadOptions, PathEntity, PointEntity, TextAlign, TextEntity, Vec2,
+    LineType, NczReadOptions, PathEntity, PointEntity, SymbolPlace, SymbolSizeUnit, TextAlign,
+    TextEntity, Vec2,
 };
 use kentos_formats::math::{TAU, cos, hypot, norm_angle, rad, sin, sin_cos_deg};
 use kentos_formats::report::Report;
@@ -41,6 +43,7 @@ use kentos_geometry_core::text::{Font, width_em};
 use crate::format::{self, Header, Kind, Outcome, RAD_TO_DEG, SmartClass};
 use crate::sheet::{self, Kept, Zone};
 use crate::symbols::{self, Anchor, Stroke};
+use crate::zoning_signs;
 use crate::{attributes, crs};
 
 /// Objects read at most, unless the caller says otherwise.
@@ -209,6 +212,10 @@ struct Emitter {
     flat_rotation: u32,
     drawn: BTreeMap<SmartClass, u32>,
     undrawn: BTreeMap<SmartClass, u32>,
+    /// Smart objects read as zoning signs, by class: the objects and the signs they made.
+    signed: BTreeMap<SmartClass, (u32, u32)>,
+    /// Constructions whose least TAKS or KAKS no sign holds.
+    minimums: u32,
     unsized_objects: u32,
     bounds: Option<Bounds>,
     /// The zone the file's MPROJ names, for its sheets' frames; or why there is none.
@@ -298,6 +305,8 @@ impl Emitter {
             flat_rotation: 0,
             drawn: BTreeMap::new(),
             undrawn: BTreeMap::new(),
+            signed: BTreeMap::new(),
+            minimums: 0,
             unsized_objects: 0,
             bounds: None,
             zone: Err(Kept::Unsaid),
@@ -817,6 +826,9 @@ impl Emitter {
             0.0
         };
         let place = Place::new(at, size, rotation);
+        if self.signs(e, layer, &b, at, size, rotation) {
+            return Ok(());
+        }
         *self.drawn.entry(e.smart).or_default() += 1;
         // The first object carries the values; the rest only draw.
         let mut plain = b.clone();
@@ -929,6 +941,57 @@ impl Emitter {
         Ok(())
     }
 
+    /// A settlement or construction as the zoning signs it says (docs/adr/9379): each a point with the system
+    /// library's MPYY sign, its values the zoning profile's fields, as large on the ground as the NCZ draws the object
+    /// and turned as it is. False when the object says nothing a sign holds: its symbol is drawn.
+    fn signs(
+        &mut self,
+        e: &format::Entity,
+        layer: usize,
+        b: &EntityBase,
+        at: Vec2,
+        size: f64,
+        rotation: f64,
+    ) -> bool {
+        let signs = zoning_signs::signs(e, size);
+        if signs.is_empty() {
+            return false;
+        }
+        let seen = self.signed.entry(e.smart).or_default();
+        seen.0 += 1;
+        seen.1 += signs.len() as u32;
+        if zoning_signs::drops_minimum(e) {
+            self.minimums += 1;
+        }
+        // The offsets are metres already: turned, not scaled.
+        let turn = Place::new(at, 1.0, rotation);
+        for sign in signs {
+            let p = turn.apply(sign.offset);
+            // A point's bounds are its point, its symbol's size aside, as every point's.
+            self.grow(p);
+            let mut base = b.clone();
+            base.attrs = sign.attrs;
+            base.attrs
+                .insert("Akıllı nesne".to_owned(), e.smart.name().to_owned());
+            base.symbol = Some(sign.symbol.to_owned());
+            base.look.symbol_place = Some(SymbolPlace {
+                size: sign.size,
+                unit: SymbolSizeUnit::World,
+                angle: rotation,
+            });
+            self.push_smart(
+                layer,
+                Entity::Point(PointEntity {
+                    base,
+                    p,
+                    z: None,
+                    parts: None,
+                }),
+            );
+        }
+        true
+    }
+
     /// The report's lines for what the reference counts or lets fall.
     fn tally(&mut self, header: &Header, tables: &[attributes::Table]) {
         for (&(what, why), &(n, at)) in &self.skipped {
@@ -997,6 +1060,28 @@ impl Emitter {
             };
             self.report
                 .note_n(&format!("Akıllı nesne ({})", class.name()), how, 0, n);
+        }
+        for (class, &(objects, signs)) in &self.signed {
+            let what = match class {
+                SmartClass::Settlement => "Yerleşim işareti (nizam, kat adedi, bahçe mesafeleri)",
+                _ => "TAKS, KAKS, Emsal ya da Yençok işareti",
+            };
+            self.report.note_n(
+                &format!("Akıllı nesne ({})", class.name()),
+                &format!(
+                    "imar işareti olarak alındı: {signs} {what}; değerleri imar planı profilinin alanları, Sembolleri bağla ile durdukları karar alanına bağlanabilir"
+                ),
+                0,
+                objects,
+            );
+        }
+        if self.minimums > 0 {
+            self.report.note_n(
+                "En az TAKS, en az KAKS",
+                "imar planı profilinde alanı olmadığından işarete alınmadı; yapılaşmanın üst değerleri alındı",
+                0,
+                self.minimums,
+            );
         }
         for (class, &n) in &self.undrawn {
             self.report.note_n(

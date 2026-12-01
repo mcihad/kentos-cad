@@ -25,7 +25,7 @@
 use crate::format::{Entity, SmartClass};
 
 /// The symbol's radius at an object size of one, in metres.
-const R: f64 = 10.0;
+pub(crate) const R: f64 = 10.0;
 
 /// Where a text sits on its point.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -69,7 +69,7 @@ pub struct Symbol {
 
 /// The value of property `name` when the object shows it: present, not
 /// switched off by its `chk…IsNull`, not empty.
-fn shown(e: &Entity, name: &str) -> Option<String> {
+pub(crate) fn shown(e: &Entity, name: &str) -> Option<String> {
     let p = e.properties.iter().find(|p| p.name == name)?;
     if p.null {
         return None;
@@ -80,7 +80,7 @@ fn shown(e: &Entity, name: &str) -> Option<String> {
 
 /// The value of property `name` whatever its switch says: the symbol's own
 /// settings (`choiceType`, `numberOfDecimalPlace`) have none.
-fn setting<'e>(e: &'e Entity, name: &str) -> Option<&'e str> {
+pub(crate) fn setting<'e>(e: &'e Entity, name: &str) -> Option<&'e str> {
     e.properties
         .iter()
         .find(|p| p.name == name)
@@ -88,7 +88,7 @@ fn setting<'e>(e: &'e Entity, name: &str) -> Option<&'e str> {
 }
 
 /// `value` as a number, `.` or `,` for the decimal point.
-fn number(value: &str) -> Option<f64> {
+pub(crate) fn number(value: &str) -> Option<f64> {
     let v = value.replace(',', ".");
     // Rust's parser takes what the C++ `from_chars` took and no more: no
     // leading `+`, no spaces.
@@ -100,16 +100,15 @@ fn number(value: &str) -> Option<f64> {
 
 /// `value` with `decimals` places, as the writing program prints a TAKS or a road width
 /// (`0.4` is `0.40`); the value as written when it is not a number.
-fn fixed(value: &str, decimals: usize) -> String {
+pub(crate) fn fixed(value: &str, decimals: usize) -> String {
     match number(value) {
         Some(v) => format!("{v:.prec$}", prec = decimals.min(6)),
         None => value.to_owned(),
     }
 }
 
-/// The web's `foldTurkish`, enough for three words: upper case, Turkish
-/// letters as plain ones.
-fn fold(text: &str) -> String {
+/// Upper case, Turkish letters as plain ones: enough to read an order's word.
+pub(crate) fn fold(text: &str) -> String {
     text.trim()
         .to_uppercase()
         .chars()
@@ -215,15 +214,18 @@ fn settlement(e: &Entity) -> Option<Symbol> {
     })
 }
 
+/// The places a construction writes its numbers with (`numberOfDecimalPlace`, 0 to 6); two when it says none.
+pub(crate) fn places(e: &Entity) -> usize {
+    match setting(e, "numberOfDecimalPlace").and_then(number) {
+        Some(d) if (0.0..=6.0).contains(&d) => d as usize,
+        _ => 2,
+    }
+}
+
 /// `Yapılaşma`: TAKS over KAKS in a split circle, or Emsal, Hmax and Yençok
 /// as lines of text.
 fn construction(e: &Entity) -> Option<Symbol> {
-    let mut decimals = 2usize;
-    if let Some(d) = setting(e, "numberOfDecimalPlace").and_then(number)
-        && (0.0..=6.0).contains(&d)
-    {
-        decimals = d as usize;
-    }
+    let decimals = places(e);
     let pair = |value: &str, minimum: &str| -> String {
         let Some(v) = shown(e, value) else {
             return String::new();

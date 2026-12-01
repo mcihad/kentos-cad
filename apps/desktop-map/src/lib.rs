@@ -253,6 +253,9 @@ mod survey_velocity_tests;
 #[path = "tests/zoning_draft_window_tests.rs"]
 mod zoning_draft_window_tests;
 #[cfg(test)]
+#[path = "tests/zoning_import_tests.rs"]
+mod zoning_import_tests;
+#[cfg(test)]
 #[path = "tests/zoning_signs_tests.rs"]
 mod zoning_signs_tests;
 #[cfg(test)]

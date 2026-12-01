@@ -321,3 +321,14 @@ pub fn command(app: &mut App, name: &str, input: serde_json::Value) -> serde_jso
     assert_eq!(answer["status"], "completed", "{name}: {answer}");
     answer
 }
+
+/// Imports the drawing at `path` through `command` (`file.import.ncz` …) as the user does: the window opens on the file
+/// and its İçe aktar runs, every task driven to its end.
+pub fn import_drawing(app: &mut App, command: &'static str, path: PathBuf) {
+    app.picker = crate::app::Picker::File(path);
+    let task = app.run(command);
+    drive(app, task);
+    let run = crate::exchange::Event::DrawingImport(crate::exchange::drawing_import::Event::Run);
+    let task = app.update(Message::Exchange(Box::new(run)));
+    drive(app, task);
+}
