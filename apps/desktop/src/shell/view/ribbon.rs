@@ -580,26 +580,31 @@ impl App {
                 // one of it shown by Komut ara outlines the split.
                 let running = ids.iter().any(|id| self.running(id));
                 let flash = self.ribbon_flash.is_some_and(|id| ids.contains(&id));
-                let (mut label, mut aria, icon) =
-                    ribbon_plan::split_face(&crate::ribbon_bar::split_entry(top));
-                let active_entry = (*key).starts_with("arch");
-                // A tool's methods (one command, each an option): the method on top says itself on the face and is
-                // marked in the list, so the press is known before it (docs/adr/9364).
+                let (_, _, icon) = ribbon_plan::split_face(&crate::ribbon_bar::split_entry(top));
+                // The family's name on the face, whatever is chosen (usage review G30-46): the button keeps its
+                // width. The chosen way is quiet under a large one's name, in a small one's tip and icon, and ✓ in
+                // the list, so the press is known before it (docs/adr/9364).
+                let family = entries[0].title.trim_end_matches('…');
+                let label = family.to_owned();
+                let first = std::ptr::eq(top, &entries[0]);
                 let methods = entries.iter().all(|e| e.id == top.id);
-                if active_entry {
-                    label = top.label.trim_end_matches('…').to_owned();
-                    aria = label.clone();
-                } else if methods && top.option.is_some_and(|o| !o.is_empty()) {
-                    label = format!("{label} · {}", ribbon_plan::method_short(top.label));
-                }
-                let current = (active_entry || methods)
-                    .then(|| entries.iter().position(|e| std::ptr::eq(e, top)))
-                    .flatten();
+                let way = (!first).then(|| {
+                    if methods {
+                        ribbon_plan::method_short(top.label)
+                    } else {
+                        top.label.trim_end_matches('…').to_owned()
+                    }
+                });
+                let aria = match &way {
+                    Some(_) => ribbon_plan::texts::method(family, top.label.trim_end_matches('…')),
+                    None => family.to_owned(),
+                };
+                let current = entries.iter().position(|e| std::ptr::eq(e, top));
                 // A method with its own drawing shows it (Ölçülendirme's kinds); else the command's.
                 let icon = icon.map_or(command.icon, |name| crate::icons::from_web(Some(name)));
                 // As wide as the face it shows (the owner's rule of 24 November 2026): reserving the family's longest
                 // name left empty room beside Dikdörtgen and Köşe yuvarla in every tab.
-                let face = sized(*size, icon, label);
+                let face = sized(*size, icon, label).subline(way);
                 // Pressing the top runs its entry and keeps the choice as it is.
                 let run = enabled(command)
                     .filter(|_| self.available(command.id))

@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use iced::advanced::widget;
 use iced::widget::text::{Fragment, IntoFragment, Wrapping};
-use iced::widget::{button, column, container, row, text, tooltip};
+use iced::widget::{button, column, container, row, rule, text, tooltip};
 use iced::{Center, Element, Fill, Length, Padding};
 
 use super::{ICON, LARGE_ICON, LARGE_WEIGHT, content_height, row_height, tab_height};
@@ -81,6 +81,8 @@ pub struct Button<'a, Message> {
     /// A small button drawn with its icon only (a narrow custom panel).
     icon_only: bool,
     layout_id: Option<widget::Id>,
+    /// A large split's chosen way, quiet under its name beside its arrow ([`Button::subline`]).
+    subline: Option<String>,
 }
 
 impl<'a, Message: Clone + 'a> Clone for Button<'a, Message> {
@@ -99,6 +101,7 @@ impl<'a, Message: Clone + 'a> Clone for Button<'a, Message> {
             flash: self.flash,
             icon_only: self.icon_only,
             layout_id: self.layout_id.clone(),
+            subline: self.subline.clone(),
         }
     }
 }
@@ -135,7 +138,16 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             flash: false,
             icon_only: false,
             layout_id: None,
+            subline: None,
         }
+    }
+
+    /// A large split's chosen way (a method, a family's tool), quiet under its name beside the arrow (usage review
+    /// G30-46): the name stays the family's, so the button keeps its width as the choice changes. A small split says it
+    /// in its tip and icon; a name of two lines leaves no room for it.
+    pub fn subline(mut self, way: Option<String>) -> Self {
+        self.subline = way;
+        self
     }
 
     /// Düğmeye menü ekler. `on_press` da verilmişse düğme bölünür: ikon
@@ -267,11 +279,14 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         let menu_only = self.menu.is_some() && self.on_press.is_none();
         let arrow = CHEVRON + ARROW_PAD * 2.0;
         match form {
+            // A menu-only button's arrow stands beside its name (G30-46).
+            Form::Large if menu_only => large_width(self.label_width() + 3.0 + CHEVRON),
             Form::Large => large_width(self.label_width()),
             Form::Small => {
                 let face = SMALL_LEFT + ICON + GAP + self.label_width();
+                // A split's face, the line between (1) and its arrow.
                 if split {
-                    face + 5.0 + arrow
+                    face + 5.0 + 1.0 + arrow
                 } else if menu_only {
                     face + GAP + CHEVRON + SMALL_RIGHT
                 } else {
@@ -280,7 +295,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             }
             Form::Icon => {
                 if split {
-                    s(ICON_ONLY - 2.0) + arrow
+                    s(ICON_ONLY - 2.0) + 1.0 + arrow
                 } else if menu_only {
                     SMALL_LEFT + ICON + 2.0 + CHEVRON + SMALL_LEFT
                 } else {
@@ -370,19 +385,52 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         }
     }
 
+    /// A large button's icon in its zone: as high as a split's upper part and its line, the icon at its top (usage
+    /// review G30-49: every large name starts on one line).
+    fn icon_zone(&self) -> Element<'a, Message> {
+        container(self.glyph(Form::Large))
+            .center_x(Fill)
+            .height(large_split_top() + 2.0)
+            .padding(Padding {
+                top: typography::scaled(6.0),
+                ..Padding::ZERO
+            })
+            .into()
+    }
+
+    /// A large split's chosen way as drawn under its name: quiet and small, cut to the button's width; none when the
+    /// name takes two lines.
+    fn way(&self, width: f32) -> Option<Element<'a, Message>> {
+        let way = self.subline.clone()?;
+        let one_line = !self.label.contains('\n') && self.label_width() <= width - LARGE_PAD * 2.0;
+        // As wide as it is, never wider than the button beside its arrow: a long one ends in “…”.
+        let room = width - CHEVRON - 2.0 - 4.0;
+        let size = typography::caption() - 1.0;
+        let own = typography::measured_width(&way, size, false).ceil() + 1.0;
+        one_line.then(|| {
+            crate::widget::elided::Elided::new(way)
+                .font(typography::ui())
+                .size(size)
+                .width(own.min(room))
+                .style(style::text::muted)
+                .into()
+        })
+    }
+
     fn plain(&self, form: Form, column: Option<f32>) -> Element<'a, Message> {
         let width = self.width(form);
         let face = match form {
+            // The icon in the same zone as a split's upper part, so every large button's name starts on one line
+            // (usage review G30-49).
             Form::Large => button(
-                column![self.glyph(form), self.caption(true)]
-                    .spacing(typography::scaled(4.0))
+                column![self.icon_zone(), self.caption(true)]
                     .align_x(Center)
                     .width(Fill),
             )
             .width(width)
             .height(content_height())
             .padding(Padding {
-                top: typography::scaled(6.0),
+                top: 0.0,
                 right: LARGE_PAD,
                 bottom: 2.0,
                 left: LARGE_PAD,
@@ -428,7 +476,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         match form {
             Form::Large => {
                 let width = self.width(form);
-                let top = (content_height() * 0.54).round();
+                let top = large_split_top();
                 let column = column![
                     key_tip(
                         button(container(self.glyph(form)).center_x(Fill).padding(Padding {
@@ -443,18 +491,31 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                         face_tip,
                         Place::Icon(width / 2.0),
                     ),
+                    // A thin line between the parts: a split is told from a menu-only button at a glance
+                    // (usage review G30-46).
+                    container(rule::horizontal(1).style(style::field::hairline))
+                        .width(width)
+                        .padding([0.0, 8.0]),
                     // The label stands under the lit part, on the ribbon's own
                     // ground: its colour stays the idle one while the tool runs,
                     // as on the web (`.rsplit[data-active]` fills `.rsplit__main` only).
+                    // The chosen way, quiet beside the arrow, when the name keeps to one line.
                     key_tip(
                         with_id(MenuButton::new(
                             container(
-                                column![self.caption_in(true, State::Idle), chevron()]
-                                    .spacing(1)
-                                    .align_x(Center)
+                                column![
+                                    self.caption_in(true, State::Idle),
+                                    match self.way(width) {
+                                        Some(way) =>
+                                            row![way, chevron()].spacing(2).align_y(Center).into(),
+                                        None => Element::from(chevron()),
+                                    }
+                                ]
+                                .spacing(1)
+                                .align_x(Center)
                             )
                             .center_x(width)
-                            .height(content_height() - top)
+                            .height(content_height() - top - 1.0)
                             .padding(Padding {
                                 top: 1.0,
                                 ..Padding::ZERO
@@ -495,7 +556,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                 } else {
                     match column {
                         // The face takes the column's width less its arrow: the arrows stand in a line.
-                        Some(width) => main.width((width - arrow).max(0.0)).into(),
+                        Some(width) => main.width((width - arrow - 1.0).max(0.0)).into(),
                         None => main.into(),
                     }
                 };
@@ -506,6 +567,10 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                 };
                 hover_edge(row![
                     key_tip(main, face_tip, main_place),
+                    // A thin line between the face and its arrow (G30-46): a split at a glance.
+                    container(rule::vertical(1).style(style::field::hairline))
+                        .height(row_height())
+                        .padding([5.0, 0.0]),
                     key_tip(
                         with_id(MenuButton::new(
                             container(chevron())
@@ -532,17 +597,19 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         let chevron = || icon(Icon::ChevronDown).size(CHEVRON).tone(Tone::Muted);
         let open = move || menu();
         let content: Element<'a, Message> = match form {
+            // Its arrow beside its name, no line (G30-46): the whole button opens the list. Its name on the line every
+            // large button's starts on (G30-49).
             Form::Large => container(
-                column![self.glyph(form), self.caption(true), chevron()]
-                    .spacing(typography::scaled(3.0))
-                    .align_x(Center),
+                column![
+                    self.icon_zone(),
+                    row![self.caption(true), chevron()]
+                        .spacing(3)
+                        .align_y(Center)
+                ]
+                .align_x(Center),
             )
             .center_x(self.width(form))
             .height(content_height())
-            .padding(Padding {
-                top: typography::scaled(6.0),
-                ..Padding::ZERO
-            })
             .into(),
             Form::Small => container(
                 row![self.glyph(form), self.caption(false), chevron()]
@@ -568,6 +635,11 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             None => menu.into(),
         }
     }
+}
+
+/// The upper part of a large split, its icon's zone: every large button's icon zone is as high (G30-49).
+fn large_split_top() -> f32 {
+    (content_height() * 0.54).round()
 }
 
 /// Büyük düğmenin genişliği: etiketin en uzun satırına göre, en dar ve en

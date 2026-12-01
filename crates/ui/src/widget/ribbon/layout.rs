@@ -1155,6 +1155,30 @@ mod tests {
         assert!((tools_width(&tools, 1) - widest).abs() < 0.01);
     }
 
+    /// A split keeps its width whatever way is chosen (usage review G30-46): its face is the family's name, the way
+    /// quiet under it; a menu-only button keeps room for its arrow beside its name.
+    #[test]
+    fn a_split_keeps_its_width_whatever_way_is_chosen() {
+        let split = |way: Option<&str>| {
+            Button::<()>::large(Icon::Button, "Daire")
+                .on_press(())
+                .menu(Menu::new)
+                .subline(way.map(str::to_owned))
+        };
+        for form in [Form::Large, Form::Small] {
+            let plain = split(None).width(form);
+            for way in ["3 nokta", "Teğet, teğet, yarıçap"] {
+                assert!((split(Some(way)).width(form) - plain).abs() < 0.01, "{way}");
+            }
+        }
+        let menu = Button::<()>::large(Icon::Button, "Denetimler").menu(Menu::new);
+        let bare = Button::<()>::large(Icon::Button, "Denetimler").on_press(());
+        assert!(
+            menu.width(Form::Large) > bare.width(Form::Large),
+            "its arrow beside its name"
+        );
+    }
+
     /// A small split button is as wide as the face it shows and no wider (the owner's rule of 24 November 2026: no
     /// space between buttons): its column ends where its longest name does.
     #[test]

@@ -464,9 +464,9 @@ mod tests {
         }
     }
 
-    /// UR2-004 under the owner's rule of 24 November 2026 (no room kept between buttons, the main tools large): at one
-    /// window width, Düzgün çokgen chosen from Dikdörtgen's list is named on its face and leaves Çizim's large tools
-    /// where they were; the buttons after it make room for the longer name, no panel's large tools go small for it.
+    /// UR2-004 and the usage review's G30-46: at one window width, Düzgün çokgen chosen from Dikdörtgen's list leaves
+    /// the face saying Dikdörtgen (the member is its tip's and its icon's), so no button moves: neither Çizim's large
+    /// tools nor the family's own face.
     #[test]
     fn choosing_a_method_leaves_the_main_tools_in_place() {
         use kentos_ui::snapshot::Snapshot;
@@ -514,21 +514,22 @@ mod tests {
             } else {
                 crate::files_testing::evidence(&mut snapshot, &app, "ur2-004", "acilis");
             }
-            let face =
+            let member =
                 crate::files_testing::find_text(&mut snapshot, &app, "Düzgün çokgen").is_some();
-            let places = ["Çizgi", "Çoklu çizgi", "Nokta"].map(|caption| {
+            let places = ["Çizgi", "Çoklu çizgi", "Nokta", "Dikdörtgen", "Elips"].map(|caption| {
                 crate::files_testing::find_text(&mut snapshot, &app, caption)
                     .map(|r| (r.x, r.y, r.width))
             });
-            (face, places)
+            (member, places)
         };
-        let ((named_before, before), (named_after, after)) = (places(false), places(true));
+        let ((member_before, before), (member_after, after)) = (places(false), places(true));
         assert!(before.iter().all(Option::is_some), "{before:?}");
-        assert!(
-            !named_before && named_after,
-            "the face names the member chosen"
+        // The face keeps the family's name (usage review G30-46): the member chosen is its tip's and its icon's.
+        assert!(!member_before && !member_after, "the face says Dikdörtgen");
+        assert_eq!(
+            before, after,
+            "Çizim's tools and the family's own face stay where they were"
         );
-        assert_eq!(before, after, "Çizim's large tools stay where they were");
     }
 
     #[test]

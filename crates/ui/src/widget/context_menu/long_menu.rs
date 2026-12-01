@@ -241,7 +241,6 @@ impl<Message> Command<Message> {
             shortcut: None,
             on_press: None,
             checked: None,
-            radio: false,
             swatch: None,
             preview: None,
             highlight: None,

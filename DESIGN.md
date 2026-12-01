@@ -258,7 +258,9 @@ Kaldırıldı (2 Ekim, [ADR 0155](docs/adr/0155-web-ribbon-only.md)): menüler �
 
 ### 7.2 Açılır menü (PopupMenu)
 
-- **Satır düzeni:** onay sütunu (✓ ya da radyo noktası), simge ya da renk örneği, etiket, ipucu (sayı, birim), kısayol ve alt menü oku.
+- **Satır düzeni:** onay sütunu (✓), simge ya da renk örneği, etiket, ipucu (sayı, birim), kısayol ve alt menü oku. Her
+  liste seçileni aynı işaretle gösterir: işaretlenebilir satır da bir gruptan tek seçilen satır da ✓ alır ([ADR
+  9392](docs/adr/9392-ribbon-button-kinds-and-chosen-way.md)).
 - **İki satırlı öğe** (`MenuItem.detail`): adın altında ne yaptığını ve nasıl kullanıldığını söyleyen üçüncül renkte bir satır; simge 22 px'e büyür. Adından anlaşılmayan yöntemler için kullanılır (ör. Nokta hesabı).
 - Açma ve kapama durumu olan komutlarda simge yerine onay sütunu gösterilir. Araç komutları eylem olarak simgeyle gösterilir.
 - **İşaret listesi** (art arda işaretlenen türler: Seçim süzgeci, Kenet türleri, Çakışma'nın katmanları; [ADR 0187](docs/adr/0187-selection-extras.md) 8 Ekim eki): yukarıdaki kuralın istisnasıdır. Her satır komutun kısa adını (“Nokta”, “Uç nokta”) ve simgesini onay sütununun yanında gösterir, başlıklı blok başlığıyla başlar, satır seçilince menü açık kalır ve işaretler yerinde yenilenir; toplu satırlar (“Bütün türler”, “Hiçbir tür”) da açık bırakır. Esc, dışarı tıklamak ya da sıradan bir satır kapatır. Şerit menüsünde `SubmenuSpec.checklist`, satırda `MenuItem.stay` (masaüstünde KentOS UI `Menu::stay`).
@@ -320,10 +322,17 @@ denetler (`scripts/dev/ribbon_rules.py`).
   çizgi; Nokta ▾: böl, ara ve kesişim noktası, dördüncü köşe; Daire ▾: yöntemleri, halka, dilim) ve yöntemleri olan bir
   araç (Yay ▾: 3 nokta, merkez, devam) tek düğmedir. Seyrek araçlar köşe listesinde değil, türlerinin düğmesinin
   listesindedir. Bir aracın yöntemleri listede aracın adı altında bir bölümdür. Üst parça (büyükte simge) son seçileni
-  çalıştırır; alt parça (büyükte etiket ve ▾, küçükte ▾) listeyi açar. Kendi simgesi olan yöntem (ölçü türleri) listede o
-  simgeyle görünür. Yöntem aracı o seçenekle başlatır (istemde tuşa basılmış gibi). Son seçim oturum boyunca hatırlanır.
-  Bir programda tek aracı kalan aile o aracın düz düğmesidir. Kısayol yalnız komutu olduğu gibi başlatan satırda yazılır;
-  yöntem satırı (komut + seçenek) kısayol göstermez (UR2-003).
+  çalıştırır; alt parça (büyükte ad ve ▾, küçükte ▾) listeyi açar. Gövdeyle ok arasında ince bir çizgi vardır (küçükte
+  dikey, büyükte iki yarı arasında yatay): bölünmüş düğme yalnız menü açan düğmeden bir bakışta ayrılır ([ADR
+  9392](docs/adr/9392-ribbon-button-kinds-and-chosen-way.md)). Yüzde ne seçilirse seçilsin ailenin adı durur, düğmenin
+  genişliği değişmez; ilk giriş seçili değilse büyük düğmede seçilen yol adın altında soluk ve küçük yazılır (“3 nokta
+  ⌄”), küçükte ipucunda ve ikondadır. Kendi simgesi olan yöntem (ölçü türleri) listede o simgeyle görünür. Yöntem aracı o
+  seçenekle başlatır (istemde tuşa basılmış gibi). Son seçim oturum boyunca hatırlanır, listede ✓ alır. Bir programda tek
+  aracı kalan aile o aracın düz düğmesidir. Kısayol yalnız komutu olduğu gibi başlatan satırda yazılır; yöntem satırı
+  (komut + seçenek) kısayol göstermez (UR2-003).
+- **Yalnız menü açan düğme** çizgisizdir; ok adın sağındadır (büyükte de: Denetimler ⌄), bütün düğme listeyi açar.
+- **Etiketin çizgisi:** her büyük düğmenin ikonu bölünmüş düğmenin üst yarısı kadar bir bölgededir; bütün büyük
+  düğmelerin adı aynı çizgiden başlar.
 - **Durumlar:** çalışan araç **dolu amber** (hızlı erişimde yumuşak amber, çünkü dolu amber tek olmalı); açık anahtar
   komut yumuşak amber; devre dışı %38; yapılmamış özelliğin simgesi %62 ve ipucunda “Geliştirme aşamasında”. Aramada
   bulunan düğme bir an 2 px amber çerçeve alır.

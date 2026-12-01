@@ -27,7 +27,7 @@ fn a_swatch_reserves_its_column_for_the_whole_menu() {
     let Some(Item::Command(red)) = colours.items.last() else {
         panic!("the last command");
     };
-    assert!(red.radio && red.checked == Some(true) && red.swatch.is_some());
+    assert!(red.checked == Some(true) && red.swatch.is_some());
 }
 
 #[test]

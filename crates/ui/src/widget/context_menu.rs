@@ -252,8 +252,6 @@ struct Command<Message> {
     shortcut: Option<String>,
     on_press: Option<Message>,
     checked: Option<bool>,
-    /// One of a group: a dot instead of ✓ when chosen.
-    radio: bool,
     /// A colour sample before the label (a layer's, a colour's).
     swatch: Option<Color>,
     /// A wide sample in place of the icon (a hatch pattern's).
@@ -314,7 +312,6 @@ impl<Message> Menu<Message> {
             shortcut: None,
             on_press: on_press.into(),
             checked: None,
-            radio: false,
             swatch: None,
             preview: None,
             highlight: None,
@@ -341,7 +338,6 @@ impl<Message> Menu<Message> {
             shortcut: None,
             on_press: on_press.into(),
             checked: Some(checked),
-            radio: false,
             swatch: None,
             preview: None,
             highlight: None,
@@ -355,7 +351,8 @@ impl<Message> Menu<Message> {
     }
 
     /// Bir gruptan tek seçilen komut (katman, renk, desen); seçiliyse ikon
-    /// sütununda vurgu renginde bir nokta gösterilir.
+    /// sütununda ✓ gösterilir, işaretlenebilir komut gibi (kullanım incelemesi
+    /// G30-46: her menü seçileni aynı işaretle gösterir).
     pub fn radio(
         mut self,
         label: impl Into<String>,
@@ -369,7 +366,6 @@ impl<Message> Menu<Message> {
             shortcut: None,
             on_press: on_press.into(),
             checked: Some(chosen),
-            radio: true,
             swatch: None,
             preview: None,
             highlight: None,
@@ -1382,12 +1378,11 @@ fn item_row<'a, Message: 'a>(
     };
     let (mark, text, shortcut, submenu, enabled, danger, sample) = match item {
         Item::Command(command) => (
-            // A check shows its ✓ when on, a radio its dot, else its own icon
-            // (e.g. a snap kind's marker); in a menu of radios with icons the
-            // icon has a column of its own.
-            match (command.checked, command.radio) {
-                (Some(true), true) => Mark::Dot,
-                (Some(true), false) => Mark::Icon(Icon::Check),
+            // The chosen one of a check or of a group shows its ✓ (usage review G30-46: every menu marks its
+            // choice the same way), else its own icon (e.g. a snap kind's marker); in a menu of radios with icons
+            // the icon has a column of its own.
+            match command.checked {
+                Some(true) => Mark::Icon(Icon::Check),
                 _ if radio_icons || previews => Mark::None,
                 _ => command.icon.map_or(Mark::None, Mark::Icon),
             },
@@ -1463,7 +1458,6 @@ fn item_row<'a, Message: 'a>(
         // DESIGN.md §6: a menu's icons are 16, as the web's (`.menu__icon`); its ✓ is 14.
         Mark::Icon(Icon::Check) => icon(Icon::Check).size(14.0).into(),
         Mark::Icon(glyph) => icon(glyph).size(ICON_SLOT).into(),
-        Mark::Dot => dot(),
         Mark::None => space::horizontal().width(ICON_SLOT).into(),
     };
 
@@ -1529,19 +1523,6 @@ fn item_row<'a, Message: 'a>(
         .into()
 }
 
-/// A chosen radio's mark: a small dot in the accent.
-fn dot<'a, Message: 'a>() -> Element<'a, Message> {
-    container(space::horizontal())
-        .width(6)
-        .height(6)
-        .style(move |theme: &Theme| container::Style {
-            background: Some(Tokens::of(theme).accent.into()),
-            border: iced::border::rounded(crate::theme::shape::radius(3.0)),
-            ..container::Style::default()
-        })
-        .into()
-}
-
 /// A command with a detail line: a larger icon,
 /// the label over the detail in a fixed column, the shortcut at the right.
 #[allow(clippy::too_many_arguments)]
@@ -1562,13 +1543,13 @@ fn detail_row<'a, Message: 'a>(
         DETAIL_ICON_SLOT
     };
     let slot: Element<'a, Message> = match mark {
-        Mark::Icon(glyph) => icon(glyph).size(DETAIL_ICON).into(),
-        // A chosen radio's dot, beside the first line.
-        Mark::Dot => container(dot())
+        // A chosen row's ✓, as a check's (G30-46).
+        Mark::Icon(Icon::Check) => container(icon(Icon::Check).size(14.0))
             .center_x(mark_width.min(DETAIL_ICON))
             .height(typography::body() * 1.3)
             .align_y(Center)
             .into(),
+        Mark::Icon(glyph) => icon(glyph).size(DETAIL_ICON).into(),
         Mark::None => space::horizontal()
             .width(mark_width.min(DETAIL_ICON))
             .into(),

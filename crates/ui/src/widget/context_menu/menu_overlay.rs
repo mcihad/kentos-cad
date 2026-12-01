@@ -701,6 +701,5 @@ pub(super) fn control_click(event: &Event, modifiers: keyboard::Modifiers, macos
 #[derive(Clone, Copy)]
 pub(super) enum Mark {
     Icon(Icon),
-    Dot,
     None,
 }
