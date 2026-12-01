@@ -788,6 +788,7 @@ impl Packer {
                     lines,
                     gradient,
                     origin,
+                    tile,
                 } = &**pattern;
                 self.points(ring);
                 let at = HATCH_PATTERNS.iter().position(|x| x == kind).unwrap_or(0);
@@ -853,12 +854,17 @@ impl Packer {
                     || gap.is_some()
                     || origin.is_some()
                     || annotative.is_some()
+                    || tile.is_some()
                 {
                     flags |= OPT[6];
                     let mut more = serde_json::Map::new();
                     // Schema 71 (docs/adr/0331): the pattern's own origin and the hatch's scales.
                     if let Some(o) = origin {
                         more.insert("origin".into(), serde_json::to_value(o).unwrap_or_default());
+                    }
+                    // A tile pattern's drawing (docs/adr/9388).
+                    if let Some(t) = tile {
+                        more.insert("tile".into(), serde_json::to_value(t).unwrap_or_default());
                     }
                     if let Some(a) = annotative {
                         more.insert(

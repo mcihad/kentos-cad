@@ -125,6 +125,34 @@ impl<'d> Encoder<'d> {
         Ok(())
     }
 
+    /// A tile pattern's drawing (docs/adr/9388): kind (4), size (4), asset (5), spacing (7) and stagger (7) when they
+    /// are given.
+    fn pattern_tile(&mut self, t: &'d kentos_contracts::PatternTile) -> Result<(), KcadError> {
+        self.open(
+            3 + usize::from(t.spacing.is_some()) + usize::from(t.stagger),
+            true,
+        )?;
+        self.key("kind");
+        self.w.text(match t.kind {
+            kentos_contracts::PatternTileKind::Svg => "svg",
+            kentos_contracts::PatternTileKind::Raster => "raster",
+        });
+        self.key("size");
+        self.at(Seg::Name("size"), |e| e.float(t.size))?;
+        self.key("asset");
+        self.at(Seg::Name("asset"), |e| e.text(&t.asset))?;
+        if let Some([x, y]) = t.spacing {
+            self.key("spacing");
+            self.at(Seg::Name("spacing"), |e| e.point(&Vec2 { x, y }))?;
+        }
+        if t.stagger {
+            self.key("stagger");
+            self.w.bool(true);
+        }
+        self.close();
+        Ok(())
+    }
+
     /// A reference (docs/adr/0249 §4): uid (3), path (4) when it names a piece inside a block
     /// (docs/adr/0263 §3), place (5), broken (6) when it broke; the place an `along` place's t (1)
     /// first, then its kind (4) and its numbers, part (4), ring (4), index (5), as its kind has them.
@@ -1503,12 +1531,18 @@ impl<'d> Encoder<'d> {
                     + usize::from(p.scale.is_some())
                     + usize::from(p.lines.is_some())
                     + usize::from(p.gradient.is_some())
-                    + usize::from(p.origin.is_some());
+                    + usize::from(p.origin.is_some())
+                    + usize::from(p.tile.is_some());
                 self.open(n, true)?;
-                // name (4), type (4), angle (5), lines (5), scale (5), origin (6), spacing (7), gradient (8).
+                // name (4), tile (4), type (4), angle (5), lines (5), scale (5), origin (6), spacing (7), gradient (8).
                 if let Some(name) = &p.name {
                     self.key("name");
                     self.at(Seg::Name("name"), |e| e.text(name))?;
+                }
+                // The extension `kentos.hatch-tiles` (docs/adr/9388).
+                if let Some(t) = &p.tile {
+                    self.key("tile");
+                    self.at(Seg::Name("tile"), |e| e.pattern_tile(t))?;
                 }
                 self.key("type");
                 self.w.text(hatch_pattern(p.kind));

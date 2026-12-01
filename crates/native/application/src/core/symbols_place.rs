@@ -216,6 +216,7 @@ fn objects(
                             lines: None,
                             gradient: None,
                             origin: None,
+                            tile: None,
                         },
                         assoc: None,
                         boundary: None,

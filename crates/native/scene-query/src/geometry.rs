@@ -546,6 +546,20 @@ pub fn core_pattern(p: &ContractPattern) -> HatchPattern {
             color2: g.color2.clone(),
         }),
         origin: p.origin.as_ref().map(v),
+        tile: p
+            .tile
+            .as_ref()
+            .map(|t| kentos_geometry_core::entity::PatternTile {
+                kind: match t.kind {
+                    kentos_commands::PatternTileKind::Svg => "svg",
+                    kentos_commands::PatternTileKind::Raster => "raster",
+                }
+                .to_owned(),
+                asset: t.asset.clone(),
+                size: t.size,
+                spacing: t.spacing,
+                stagger: t.stagger.then_some(true),
+            }),
     }
 }
 
@@ -576,6 +590,20 @@ pub fn contract_pattern(p: HatchPattern) -> Option<ContractPattern> {
             None => None,
         },
         origin: p.origin.map(|o| Point { x: o.x, y: o.y }),
+        tile: match p.tile {
+            Some(t) => Some(Box::new(kentos_commands::PatternTile {
+                kind: match t.kind.as_str() {
+                    "svg" => kentos_commands::PatternTileKind::Svg,
+                    "raster" => kentos_commands::PatternTileKind::Raster,
+                    _ => return None,
+                },
+                asset: t.asset,
+                size: t.size,
+                spacing: t.spacing,
+                stagger: t.stagger == Some(true),
+            })),
+            None => None,
+        },
     })
 }
 

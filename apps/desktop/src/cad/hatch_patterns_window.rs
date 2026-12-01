@@ -167,6 +167,7 @@ impl Sample {
             lines: Some(def.lines.clone()),
             gradient: None,
             origin: None,
+            tile: None,
         };
         Self {
             pattern: core_pattern(&pattern),
@@ -336,6 +337,136 @@ impl App {
             }
             self.warn(words);
         }
+    }
+
+    /// The library drawings a tile of `kind` may take (docs/adr/9388): the project's own first, then KentOS's; SVG
+    /// drawings for an SVG tile, PNG and JPEG images for a raster one.
+    fn tile_assets(
+        &self,
+        kind: crate::hatch_pattern_editor::Kind,
+    ) -> Vec<crate::hatch_pattern_editor::AssetChoice> {
+        use crate::hatch_pattern_editor::{AssetChoice, Kind};
+        let fits = |format: Option<&str>| match kind {
+            Kind::Svg => format == Some("svg"),
+            Kind::Raster => matches!(format, Some("png" | "jpeg")),
+            Kind::Lines => false,
+        };
+        let mut out = Vec::new();
+        for i in self
+            .document
+            .as_ref()
+            .map(|d| d.model.styles().items.as_slice())
+            .unwrap_or_default()
+        {
+            let field = |k: &str| i.get(k).and_then(serde_json::Value::as_str);
+            if field("kind") == Some("asset") && fits(field("format")) {
+                out.push(AssetChoice {
+                    id: field("id").unwrap_or_default().to_owned(),
+                    label: format!("{} · Proje", field("name").unwrap_or_default()),
+                });
+            }
+        }
+        for i in kentos_native_style::system::items() {
+            if i.kind() == kentos_native_style::library::ItemKind::Asset && fits(i.format()) {
+                out.push(AssetChoice {
+                    id: i.id().to_owned(),
+                    label: format!("{} · {}", i.name(), i.path().join(" › ")),
+                });
+            }
+        }
+        out
+    }
+
+    /// A tile pattern's preview (docs/adr/9388): its drawing in a few rows, an SVG's marks at their spacing in the
+    /// text's colour, every other row shifted when it is staggered; a raster image edge to edge.
+    fn tile_preview(&self, tile: &kentos_commands::PatternTile) -> Element<'_, Message> {
+        let item = self
+            .document
+            .as_ref()
+            .and_then(|d| {
+                d.model
+                    .styles()
+                    .items
+                    .iter()
+                    .find(|i| {
+                        i.get("id").and_then(serde_json::Value::as_str) == Some(tile.asset.as_str())
+                    })
+                    .cloned()
+            })
+            .or_else(|| kentos_native_style::system::item(&tile.asset).map(|i| i.value().clone()));
+        let data = item
+            .as_ref()
+            .and_then(|i| i.get("data"))
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or_default();
+        let [sx, sy] = tile.spacing.unwrap_or([tile.size, tile.size]);
+        // About three rows in the box.
+        let k = 36.0 / sx.max(sy).max(tile.size);
+        let px = (tile.size * k) as f32;
+        let mut rows = Column::new();
+        match tile.kind {
+            kentos_commands::PatternTileKind::Svg => {
+                let bytes = data.as_bytes().to_vec();
+                for j in 0..4 {
+                    let shift = if tile.stagger && j % 2 == 1 {
+                        sx * k / 2.0
+                    } else {
+                        0.0
+                    };
+                    let mut line = iced::widget::Row::new()
+                        .spacing(((sx - tile.size) * k).max(0.0) as f32)
+                        .padding(iced::Padding::ZERO.left(shift as f32));
+                    for _ in 0..14 {
+                        line = line.push(
+                            iced::widget::svg(iced::widget::svg::Handle::from_memory(
+                                bytes.clone(),
+                            ))
+                            .width(px)
+                            .height(px)
+                            .style(|t: &Theme, _| {
+                                iced::widget::svg::Style {
+                                    color: Some(Tokens::of(t).text),
+                                }
+                            }),
+                        );
+                    }
+                    rows = rows.push(line.height(((sy * k) as f32).max(px)));
+                }
+            }
+            kentos_commands::PatternTileKind::Raster => {
+                let picture =
+                    kentos_native_style::bitmap::data_url(data).and_then(|(mime, bytes)| {
+                        if mime.contains("jpeg") {
+                            kentos_native_style::bitmap::jpeg(&bytes)
+                        } else {
+                            kentos_native_style::bitmap::png(&bytes)
+                        }
+                    });
+                if let Some(kentos_native_style::picture::Picture::Bitmap {
+                    width,
+                    height,
+                    rgba,
+                }) = picture
+                {
+                    let handle = iced::widget::image::Handle::from_rgba(width, height, rgba);
+                    let tall = px * height as f32 / width.max(1) as f32;
+                    for _ in 0..4 {
+                        let mut line = iced::widget::Row::new();
+                        for _ in 0..14 {
+                            line = line
+                                .push(iced::widget::image(handle.clone()).width(px).height(tall));
+                        }
+                        rows = rows.push(line);
+                    }
+                }
+            }
+        }
+        container(rows.clip(true))
+            .width(Fill)
+            .height(Fill)
+            .clip(true)
+            .padding(4)
+            .into()
     }
 
     /// Runs the command, says what it refused; what it did.
@@ -582,13 +713,16 @@ impl App {
             let body = crate::hatch_pattern_editor::view(
                 e,
                 |edit| msg(Event::Editor(edit)),
-                // A few repeats of a tile's pattern in sight (docs/adr/9387): the widest family 28 pixels apart.
-                |def| {
-                    Canvas::new(Sample::spaced(def, 28.0))
+                // A few repeats of a tile's pattern in sight (docs/adr/9387): the widest family 28 pixels apart; a tile
+                // pattern its drawing in rows (docs/adr/9388).
+                |def| match &def.tile {
+                    Some(tile) => self.tile_preview(tile),
+                    None => Canvas::new(Sample::spaced(def, 28.0))
                         .width(Fill)
                         .height(Fill)
-                        .into()
+                        .into(),
                 },
+                self.tile_assets(e.kind),
             );
             let title = if e.original.is_some() {
                 "Tarama desenini düzenle"
@@ -807,6 +941,7 @@ fn library_def(name: &str) -> Option<HatchPatternDef> {
         unit: HatchPatternUnit::Mm,
         lines,
         source: Some("KentOS kitaplığı".to_owned()),
+        tile: None,
     })
 }
 

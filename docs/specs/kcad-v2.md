@@ -117,6 +117,7 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 | `kentos.symbol-of` | noktanın sembolünün okuduğu nesne, nesnenin `symbolOf`'u ([ADR 9378](../adr/9378-zoning-signs-bound-to-decision-areas.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.hatch-backgrounds` | taramanın arka plan rengi, nesnenin `background`'u ([ADR 9382](../adr/9382-mpyy-hatches-and-hatch-background.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.annotative-inserts` | blok yerleştirmesinin ölçekleri, nesnenin `annotative`'i ([ADR 9385](../adr/9385-annotative-block-inserts.md)) | KentOS, 1 Aralık 2026 |
+| `kentos.hatch-tiles` | karolu desenin çizimi, taramanın deseninin ve projenin deseninin `tile`'ı ([ADR 9388](../adr/9388-svg-and-raster-tile-hatch-patterns.md)) | KentOS, 1 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
@@ -158,6 +159,16 @@ görünüşün 1024 biti: renk metni.
 tanımlarının yerleştirmelerinde. Yazıcı adı listeye yalnız ölçekli bir yerleştirme varken yazar. Ad listede değilken
 `annotative` bilinmeyen alandır (`broken/annotative-inserts-without-extension.kcad`). Örnek `annotative-inserts.kcad`.
 Sütunlu aktarımda yerleştirme kümesinin isteğe bağlı 6. alanı: JSON metni.
+
+**`kentos.hatch-tiles`:** taramanın deseninin (`pattern`) ve projenin desenlerinin (`settings.hatchPatterns`)
+`tile`'ı karolu desenin çizimidir: `{ kind, size, asset, spacing?, stagger? }`, anahtarlar bu sırayla. `kind` `svg` ya da
+`raster`; `asset` stil kitaplığındaki öğenin kimliği (boş değil, başında ve sonunda boşluk yok, en çok 200 harf); `size`
+desenin biriminde çizimin eni (0'dan büyük, en çok 10⁶); `spacing` yalnız SVG'de, x ve y aralığı (her biri 0'dan büyük);
+`stagger` yalnız SVG'de ve doğruyken yazılır. Karolu desenin çizgi ailesi (`lines`) olmaz; projenin deseninde `lines`
+yazılmaz. Yazıcı adı listeye yalnız bir tarama ya da projenin bir deseni karoluyken yazar. Ad listede değilken `tile`
+bilinmeyen alandır (`broken/hatch-tiles-without-extension.kcad`, önce ayarlarınki); aileli karo ve aralıklı görüntü karosu
+`bad_value` (`hatch-tiles-with-lines`, `-raster-spacing`). Örnek `hatch-tiles.kcad`. Sütunlu aktarımda taramanın ek JSON
+nesnesinin (OPT[6]) `tile` anahtarı; çekirdeğin şekil paketinde tür 39.
 
 `scripts/dev/kcad_frozen.py` (`make guard`) Rust kodlayıcısında ya da bağımsız okuyucuda 257'den yeni bir şema
 sabitini reddeder.

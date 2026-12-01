@@ -601,7 +601,10 @@ PROJECT_PATTERNS = [
     {"name": "TUGLA", "description": "Tuğla", "unit": "mm", "lines": TUGLA_LINES},
     {"name": "PARKE", "unit": "drawing", "lines": PARKE_LINES},
     # A project pattern of a library pattern's name is found first.
-    {"name": "ANSI31", "unit": "inch", "lines": INCH_LINES, "source": "acad.pat"},
+    {"name": "ANSI31", "unit": "inch", "lines": INCH_LINES, "source": "ofis.pat"},
+    # A tile pattern (docs/adr/9388): the general library's tree drawing in rows, no families.
+    {"name": "AGACLIK", "unit": "mm", "tile": {"kind": "svg", "asset": "genel.svg.agac", "size": 4.0,
+                                               "spacing": [8.0, 7.0], "stagger": True}},
 ]
 WITH_PATTERNS = {**SETUP, "settings": {**SETUP["settings"], "hatchPatterns": PROJECT_PATTERNS}}
 
@@ -661,6 +664,10 @@ def pattern_extra_cases(p_in, n_in, inner_seed):
                             [(PARCEL, [BUILDING], own_pattern("ANSI31", INCH_LINES, 1.0 * (25.4 * PLOT_SCALE / 1000.0)), None)]), WITH_PATTERNS),
         on_setup(hatch_case("Projenin deseni çizimde: inç çizimin inçi", lone, {"name": "ANSI31", "scale": 4, "basis": "world"},
                             [(PARCEL, [BUILDING], own_pattern("ANSI31", INCH_LINES, 4.0 * (25.4 * 1 / 1000.0)), None)]), WITH_PATTERNS),
+        on_setup(hatch_case("Projenin karolu deseni: tarama karoyu taşır, ailesi yok", lone, {"name": "agaclik", "scale": 2, "angle": 15},
+                            [(PARCEL, [BUILDING], {"type": "pattern", "angle": turn_of(15.0), "spacing": 1, "name": "AGACLIK",
+                                                   "scale": 2.0 * (PLOT_SCALE / 1000.0), "tile": PROJECT_PATTERNS[3]["tile"]},
+                              None)]), WITH_PATTERNS),
         refused("Ölçekli ve çizimde birlikte olmaz", {"region": lone, "pattern": {"name": "ANSI31", "basis": "world", "annotative": True}, "layerId": "tarama"},
                 "not_annotative", "Ölçekli taramanın deseni kâğıttaki ölçüsüyle çizilir; çizimdeki ölçekle (basis: world) ölçekli olmaz.", "pattern.annotative"),
         refused("Dolu tarama ölçekli olmaz", {"region": lone, "pattern": {"name": "Dolu", "annotative": True}, "layerId": "tarama"},

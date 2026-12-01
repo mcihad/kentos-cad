@@ -2,6 +2,7 @@
 import type { HatchGradient } from "./HatchGradient";
 import type { HatchPatternType } from "./HatchPatternType";
 import type { PatternLine } from "./PatternLine";
+import type { PatternTile } from "./PatternTile";
 import type { Vec2 } from "./Vec2";
 
 export type HatchPattern = { type: HatchPatternType, 
@@ -34,4 +35,9 @@ gradient?: HatchGradient,
  * Where its lines are anchored in the world (docs/adr/0331 §2): every family goes through
  * it as the definition says instead of through the world's origin. Absent: the world's origin.
  */
-origin?: Vec2, };
+origin?: Vec2, 
+/**
+ * A tile pattern's drawing laid out in rows instead of line families (docs/adr/9388), its numbers in the
+ * definition's unit (`scale` metres each); a pattern has families or a tile.
+ */
+tile?: PatternTile, };

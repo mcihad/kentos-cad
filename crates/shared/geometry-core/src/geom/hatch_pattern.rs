@@ -891,6 +891,7 @@ mod ts_5319_tests {
             lines: Some(library_pattern("SN55").expect("SN55").lines.clone()),
             gradient: None,
             origin: None,
+            tile: None,
         };
         let ring = [
             Vec2::new(0.0, 0.0),

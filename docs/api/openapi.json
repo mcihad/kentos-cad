@@ -15933,6 +15933,17 @@
             "type": "number",
             "x-unit": "length"
           },
+          "tile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PatternTile"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A tile pattern's drawing laid out in rows instead of line families (docs/adr/9388), its numbers in the\ndefinition's unit (`scale` metres each); a pattern has families or a tile."
+          },
           "type": {
             "$ref": "#/components/schemas/HatchPatternType"
           }
@@ -15951,6 +15962,7 @@
             "type": "string"
           },
           "lines": {
+            "description": "Its line families; none for a tile pattern.",
             "items": {
               "$ref": "#/components/schemas/PatternLine"
             },
@@ -15967,14 +15979,24 @@
               "null"
             ]
           },
+          "tile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PatternTile"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A tile pattern's drawing laid out in rows (docs/adr/9388) instead of line families."
+          },
           "unit": {
             "$ref": "#/components/schemas/HatchPatternUnit",
             "default": "mm"
           }
         },
         "required": [
-          "name",
-          "lines"
+          "name"
         ],
         "type": "object"
       },
@@ -24536,6 +24558,60 @@
           "style"
         ],
         "type": "object"
+      },
+      "PatternTile": {
+        "additionalProperties": false,
+        "description": "A tile pattern (docs/adr/9388): the style library's drawing `asset` (an SVG drawing or a raster image, by its id)\n`size` wide; an SVG's marks `spacing` apart along x and y (absent: as far as its size), every other row shifted half\na spacing when `stagger`. Its numbers are in its pattern's unit.",
+        "properties": {
+          "asset": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/PatternTileKind"
+          },
+          "size": {
+            "format": "double",
+            "type": "number",
+            "x-unit": "pattern"
+          },
+          "spacing": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": [
+              "array",
+              "null"
+            ],
+            "x-unit": "pattern"
+          },
+          "stagger": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "kind",
+          "asset",
+          "size"
+        ],
+        "type": "object"
+      },
+      "PatternTileKind": {
+        "description": "What a tile pattern lays out (docs/adr/9388).",
+        "oneOf": [
+          {
+            "const": "svg",
+            "description": "A style library's SVG drawing, in the hatch's colour, its marks `spacing` apart.",
+            "type": "string"
+          },
+          {
+            "const": "raster",
+            "description": "A style library's raster image, edge to edge, its proportions kept.",
+            "type": "string"
+          }
+        ]
       },
       "PatternUnit": {
         "description": "Where a pattern's lengths are measured.",

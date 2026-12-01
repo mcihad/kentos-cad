@@ -145,6 +145,7 @@ pub fn read_pat(text: &str, unit: HatchPatternUnit, source: &str) -> PatRead {
             unit,
             lines: c.lines,
             source: Some(source.to_owned()),
+            tile: None,
         });
     };
     for (i, raw) in text.lines().enumerate() {
@@ -234,7 +235,8 @@ fn short(x: f64) -> String {
 /// The patterns as a PAT file.
 pub fn write_pat(patterns: &[HatchPatternDef]) -> String {
     let mut out = String::new();
-    for p in patterns {
+    // A tile pattern (docs/adr/9388) has no line families a PAT file holds: left out.
+    for p in patterns.iter().filter(|p| p.tile.is_none()) {
         out.push('*');
         out.push_str(&p.name);
         if !p.description.is_empty() {

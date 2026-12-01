@@ -174,6 +174,7 @@ fn gradient(m: Tf, h: &Hatch, own: Option<&str>, t: &mut Taken) {
             color2,
         }),
         origin: None,
+        tile: None,
     };
 }
 
@@ -366,6 +367,7 @@ pub fn pattern_of(m: Tf, h: &Hatch, own: Option<&str>) -> Taken {
         lines: Some(lines),
         gradient: None,
         origin: None,
+        tile: None,
     };
     t
 }
@@ -598,6 +600,7 @@ mod tests {
                 color2: "#FFFFFF".into(),
             }),
             origin: None,
+            tile: None,
         };
         let json = serde_json::to_string(&kept).expect("json");
         // DXF has no inverted linear gradient: it reads the linear one half round.

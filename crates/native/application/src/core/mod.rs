@@ -123,6 +123,7 @@ pub mod fonts_report;
 pub(crate) mod hatch_notes;
 pub(crate) mod hatch_pattern_tile;
 pub mod hatch_patterns_edit;
+pub mod hatch_tiles_export;
 pub mod hatches_edit;
 pub mod import_apply;
 pub mod import_merge;

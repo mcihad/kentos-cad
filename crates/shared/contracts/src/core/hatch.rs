@@ -119,6 +119,78 @@ pub struct HatchPattern {
     #[cfg_attr(feature = "ts", ts(optional))]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
     pub origin: Option<Vec2>,
+    /// A tile pattern's drawing laid out in rows instead of line families (docs/adr/9388), its numbers in the
+    /// definition's unit (`scale` metres each); a pattern has families or a tile.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub tile: Option<Box<PatternTile>>,
+}
+
+/// What a tile pattern lays out (docs/adr/9388).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "lowercase")]
+pub enum PatternTileKind {
+    /// A style library's SVG drawing, in the hatch's colour, its marks `spacing` apart.
+    Svg,
+    /// A style library's raster image, edge to edge, its proportions kept.
+    Raster,
+}
+
+/// A tile pattern (docs/adr/9388): the style library's drawing `asset` (an SVG drawing or a raster image, by its id)
+/// `size` wide; an SVG's marks `spacing` apart along x and y (absent: as far as its size), every other row shifted half
+/// a spacing when `stagger`. Its numbers are in its pattern's unit.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct PatternTile {
+    pub kind: PatternTileKind,
+    pub asset: String,
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "pattern")))]
+    pub size: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "pattern")))]
+    pub spacing: Option<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[cfg_attr(feature = "ts", ts(as = "Option<bool>", optional))]
+    pub stagger: bool,
+}
+
+/// The longest a tile's asset id may be.
+pub const MAX_TILE_ASSET: usize = 200;
+
+impl PatternTile {
+    /// What is wrong with it, said so a reader can fix it; none: it holds. An asset named, a size and spacing above 0
+    /// and finite, a raster image with no spacing or stagger of its own.
+    pub fn problem(&self) -> Option<String> {
+        let asset = self.asset.trim();
+        if asset.is_empty() || asset != self.asset || asset.chars().count() > MAX_TILE_ASSET {
+            return Some(format!(
+                "karonun çizimi kitaplıkta bir öğenin kimliği olmalı (boş değil, en çok {MAX_TILE_ASSET} harf)"
+            ));
+        }
+        if !(self.size > 0.0 && self.size <= MAX_PATTERN_SIZE) {
+            return Some("karonun boyu sıfırdan büyük ve sonlu olmalı".to_owned());
+        }
+        if self.kind == PatternTileKind::Raster {
+            if self.stagger {
+                return Some("görüntü karosu kenar kenara dizilir; kaydırması olmaz".to_owned());
+            }
+            if self.spacing.is_some() {
+                return Some("görüntü karosu kenar kenara dizilir; aralığı olmaz".to_owned());
+            }
+            return None;
+        }
+        if let Some([x, y]) = self.spacing
+            && !(x > 0.0 && y > 0.0 && x <= MAX_PATTERN_SIZE && y <= MAX_PATTERN_SIZE)
+        {
+            return Some("karoların aralığı sıfırdan büyük ve sonlu olmalı".to_owned());
+        }
+        None
+    }
 }
 
 /// What a project pattern's numbers are in (docs/adr/0331 §1): a PAT file says no unit.
@@ -157,10 +229,15 @@ pub struct HatchPatternDef {
     pub description: String,
     #[serde(default)]
     pub unit: HatchPatternUnit,
+    /// Its line families; none for a tile pattern.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub lines: Vec<PatternLine>,
     /// The file it came from (`kentos.pat`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source: Option<String>,
+    /// A tile pattern's drawing laid out in rows (docs/adr/9388) instead of line families.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tile: Option<PatternTile>,
 }
 
 /// Whether two pattern names are the same one (letters' case aside).
@@ -191,6 +268,18 @@ pub fn hatch_patterns_problem(defs: &[HatchPatternDef]) -> Option<String> {
             .any(|o| same_hatch_pattern_name(&o.name, name))
         {
             return Some(format!("“{name}” tarama deseni iki kez var"));
+        }
+        // A tile pattern (docs/adr/9388): its tile, no families.
+        if let Some(tile) = &d.tile {
+            if !d.lines.is_empty() {
+                return Some(format!(
+                    "“{name}” karolu tarama deseninin çizgi ailesi olmaz"
+                ));
+            }
+            if let Some(why) = tile.problem() {
+                return Some(format!("“{name}” tarama deseninin {why}"));
+            }
+            continue;
         }
         let n = d.lines.len();
         if n == 0 || n > MAX_PATTERN_LINES {
@@ -489,6 +578,7 @@ impl HatchPattern {
             lines: None,
             gradient: None,
             origin: None,
+            tile: None,
         }
     }
 
@@ -511,7 +601,12 @@ impl HatchPattern {
     pub fn problem(&self) -> Option<(&'static str, String)> {
         let kind = self.kind;
         let pattern = kind == HatchPatternType::Pattern;
-        if !pattern && (self.name.is_some() || self.scale.is_some() || self.lines.is_some()) {
+        if !pattern
+            && (self.name.is_some()
+                || self.scale.is_some()
+                || self.lines.is_some()
+                || self.tile.is_some())
+        {
             return Some((
                 "pattern",
                 "Yalnız desen türündeki taramanın adı, ölçeği ve çizgi aileleri olur.".to_owned(),
@@ -550,6 +645,19 @@ impl HatchPattern {
                 ));
             }
             let lines = self.lines.as_deref().unwrap_or_default();
+            // A tile pattern (docs/adr/9388) has its tile and no families.
+            if let Some(tile) = &self.tile {
+                if !lines.is_empty() {
+                    return Some((
+                        "pattern.lines",
+                        "Karolu desenin çizgi ailesi olmaz.".to_owned(),
+                    ));
+                }
+                if let Some(why) = tile.problem() {
+                    return Some(("pattern.tile", format!("Desenin {why}.")));
+                }
+                return None;
+            }
             if lines.is_empty() || lines.len() > MAX_PATTERN_LINES {
                 return Some((
                     "pattern.lines",

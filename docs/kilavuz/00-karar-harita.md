@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **SVG ve görüntü karolu desen: kitaplığın SVG çizimi sıra sıra (aralık, kaydırma) ya da görüntüsü kenar kenara;
+  stil motorunun desen ve görüntü dolgusuyla çizilir; DXF'e SVG karolar blok yerleştirmesi, görüntü karo sınır olarak
+  gider; `.kcad`'in adlı uzantısı `kentos.hatch-tiles` (1 Aralık 2026, G30-35;
+  [ADR 9388](../adr/9388-svg-and-raster-tile-hatch-patterns.md)).**
+
 - **Seçimden desen oluştur: çizimde bir kutuya çizilen doğrular ve noktalar kafes hesabıyla PAT ailesi olur
   (`cad.hatchpatterns.edit` `fromObjects`, `geom::tile_pattern`); desen düzenleyicide açılır, Kaydet yazar (1 Aralık
   2026, G30-35; [ADR 9387](../adr/9387-hatch-pattern-from-a-drawn-tile.md)).**

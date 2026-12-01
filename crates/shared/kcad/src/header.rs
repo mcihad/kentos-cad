@@ -17,6 +17,7 @@ pub const EXTENSIONS: &[&str] = &[
     SYMBOL_OF,
     HATCH_BACKGROUNDS,
     ANNOTATIVE_INSERTS,
+    HATCH_TILES,
 ];
 
 /// `kentos.pens` (docs/adr/9369): the project's named pens, `settings.pens`. Written only when the project names a pen;
@@ -42,6 +43,11 @@ pub const HATCH_BACKGROUNDS: &str = "kentos.hatch-backgrounds";
 /// drawing's and the blocks'. Written only when an insert has them; without it in the list an insert's `annotative` is
 /// an unknown field.
 pub const ANNOTATIVE_INSERTS: &str = "kentos.annotative-inserts";
+
+/// `kentos.hatch-tiles` (docs/adr/9388): a tile pattern's drawing laid out in rows, `tile` on a hatch's pattern (the
+/// drawing's and the blocks') and on the project's patterns (`settings.hatchPatterns`). Written only when one has it;
+/// without it in the list `tile` is an unknown field.
+pub const HATCH_TILES: &str = "kentos.hatch-tiles";
 
 /// `\x89KCAD\r\n\x1a\n` (§3.1).
 pub const MAGIC: [u8; 9] = [0x89, b'K', b'C', b'A', b'D', 0x0d, 0x0a, 0x1a, 0x0a];

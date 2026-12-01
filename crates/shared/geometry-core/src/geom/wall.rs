@@ -636,6 +636,7 @@ pub fn component_hatch(pattern: &str, size: f64, angle: f64, scale: f64) -> Opti
         lines: Some(found.lines.clone()),
         gradient: None,
         origin: None,
+        tile: None,
     })
 }
 

@@ -175,9 +175,31 @@ pub struct HatchPattern {
     pub gradient: Option<crate::geom::hatch_pattern::Gradient>,
     /// Where its lines are anchored in the world (docs/adr/0331 §2); none: the world's origin.
     pub origin: Option<crate::Vec2>,
+    /// A tile pattern's drawing (docs/adr/9388), carried through as it is: a move, turn or scale changes the pattern's
+    /// angle and scale, never the tile's own numbers.
+    pub tile: Option<PatternTile>,
 }
 
-crate::json_struct!(HatchPattern { kind => "type", angle, spacing, name, scale, lines, gradient, origin });
+crate::json_struct!(HatchPattern { kind => "type", angle, spacing, name, scale, lines, gradient, origin, tile });
+
+/// A tile pattern's drawing (docs/adr/9388): `svg` or `raster`, the style library's asset, its size and an SVG's spacing
+/// and stagger, in the pattern's unit.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PatternTile {
+    pub kind: String,
+    pub asset: String,
+    pub size: f64,
+    pub spacing: Option<[f64; 2]>,
+    pub stagger: Option<bool>,
+}
+
+crate::json_struct!(PatternTile {
+    kind,
+    asset,
+    size,
+    spacing,
+    stagger
+});
 
 impl HatchPattern {
     /// A user-defined pattern: solid, lines or crossed lines.
@@ -191,6 +213,7 @@ impl HatchPattern {
             lines: None,
             gradient: None,
             origin: None,
+            tile: None,
         }
     }
 }

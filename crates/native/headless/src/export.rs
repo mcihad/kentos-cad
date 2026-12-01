@@ -121,8 +121,15 @@ pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteI
     entities.sort_by_key(|e| order.get(&e.base().id).copied().unwrap_or(usize::MAX));
     // A dynamic block's inserts as the plain blocks they draw (docs/adr/0319 §5): DXF has no place for KentOS's
     // parameters and actions.
-    let (blocks, mut notes) =
+    let (mut blocks, mut notes) =
         kentos_native_application::block_variants::plain_for_export(doc.blocks(), &mut entities);
+    // Tile hatches (docs/adr/9388): DXF's hatch holds line families only; an SVG's tiles go as a block's inserts, a
+    // raster's as the boundary alone, said.
+    notes.extend(kentos_native_application::hatch_tiles_export::for_export(
+        doc,
+        &mut entities,
+        &mut blocks,
+    ));
     let chosen_slots: std::collections::HashSet<_> = entities.iter().map(|e| e.base().id).collect();
     let recipe_count = doc
         .dimension_sets()
@@ -231,7 +238,7 @@ pub fn dxf_input(doc: &Document, chosen: &[(String, Vec<&Entity>)]) -> DxfWriteI
             lines: Vec::new(),
         });
     }
-    // Constraints and parameters (docs/adr/0338 §4): DXF gets the geometry as solved; AutoCAD's constraint objects
+    // Constraints and parameters (docs/adr/0338 §4): DXF gets the geometry as solved; the format's constraint objects
     // are not written, so another program does not keep them.
     let constraints = doc.constraints();
     if !constraints.constraints.is_empty() {

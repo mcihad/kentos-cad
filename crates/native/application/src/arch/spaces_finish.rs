@@ -89,6 +89,7 @@ pub fn grid_pattern(g: &FinishGrid, origin: Vec2) -> HatchPattern {
         lines: Some(vec![family(0.0, g.dy), family(90.0, g.dx)]),
         gradient: None,
         origin: Some(origin),
+        tile: None,
     }
 }
 

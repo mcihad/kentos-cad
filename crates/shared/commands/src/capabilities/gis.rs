@@ -525,10 +525,11 @@ pub(super) const ENTRIES: &[Entry] = &[
                 "tile_not_linework",
                 "tile_empty",
                 "tile_not_repeating",
+                "tile_asset_kind",
             ],
             REVISION,
         ],
-        warnings: &["tile_outside"],
+        warnings: &["tile_outside", "tile_asset_not_found"],
         targets: none,
     },
     Entry {

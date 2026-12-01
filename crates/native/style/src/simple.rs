@@ -303,6 +303,9 @@ fn pattern_symbol(hatch: &HatchEntity, color: &str, render_origin: Vec2) -> Valu
                 }],
             })
         }
+        // A tile pattern (docs/adr/9388): the style library's SVG drawing laid out in rows in the hatch's colour, or its
+        // raster image edge to edge; its numbers the definition's units, `scale` metres each.
+        _ if p.tile.is_some() => tile_symbol(p, color, render_origin),
         _ => {
             let mut pattern = core_pattern(p);
             // The model and each paper viewport may build their batches around different origins.
@@ -318,6 +321,53 @@ fn pattern_symbol(hatch: &HatchEntity, color: &str, render_origin: Vec2) -> Valu
             json!({ "type": "fill", "layers": layers })
         }
     }
+}
+
+/// A tile pattern's fill symbol (docs/adr/9388): a pattern fill of the SVG drawing, or an image fill of the raster
+/// image, in metres, turned by the pattern's angle and anchored where its families would be.
+fn tile_symbol(p: &kentos_contracts::HatchPattern, color: &str, render_origin: Vec2) -> Value {
+    let Some(tile) = p.tile.as_deref() else {
+        return json!({ "type": "fill", "layers": [] });
+    };
+    let k = p.scale.unwrap_or(1.0);
+    let size = tile.size * k;
+    let layer = match tile.kind {
+        kentos_contracts::PatternTileKind::Svg => {
+            let [sx, sy] = tile.spacing.unwrap_or([tile.size, tile.size]);
+            let mut layer = json!({
+                "id": "t",
+                "type": "patternFill",
+                "unit": "m",
+                "spacingX": sx * k,
+                "spacingY": sy * k,
+                "angle": p.angle,
+                "marker": { "type": "marker", "layers": [
+                    { "id": "m", "type": "svg", "asset": tile.asset, "size": size, "fill": color, "unit": "m" }
+                ] },
+            });
+            if tile.stagger
+                && let Some(o) = layer.as_object_mut()
+            {
+                o.insert("stagger".into(), json!(true));
+            }
+            if let (Some(origin), Some(o)) = (p.origin, layer.as_object_mut()) {
+                o.insert(
+                    "offset".into(),
+                    json!([origin.x - render_origin.x, origin.y - render_origin.y]),
+                );
+            }
+            layer
+        }
+        kentos_contracts::PatternTileKind::Raster => json!({
+            "id": "t",
+            "type": "imageFill",
+            "unit": "m",
+            "asset": tile.asset,
+            "tileSize": size,
+            "angle": p.angle,
+        }),
+    };
+    json!({ "type": "fill", "layers": [layer] })
 }
 
 /// A family as a hatch fill layer: its phases, dashes and stagger only when it has them.

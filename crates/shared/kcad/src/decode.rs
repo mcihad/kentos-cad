@@ -360,6 +360,7 @@ fn body(
         .extensions
         .iter()
         .any(|n| n == crate::header::ANNOTATIVE_INSERTS);
+    has.hatch_tiles = r.extensions.iter().any(|n| n == crate::header::HATCH_TILES);
     has.hatch_backgrounds = r
         .extensions
         .iter()

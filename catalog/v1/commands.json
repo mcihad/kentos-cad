@@ -86475,7 +86475,7 @@
       "id": "cad.hatchpatterns.edit",
       "version": 1,
       "title": "Tarama desenleri",
-      "summary": "Projenin kendi tarama desenlerini değiştirir: load bir PAT dosyasının metnindeki (pat; source dosyanın adı, her desenin kaynağı; unit sayıların birimi: mm ya da inch kâğıtta, drawing çizimde, yoksa mm) desenleri alır, names verilmişse yalnız onları; projede aynı adlı desen (harf büyüklüğüne bakılmaz) kalır ve skipped'da söylenir, replace ile değişir; dosyanın okunmayan satırları problems'ta satırlarıyla söylenir ve o desen alınmaz. add tek bir deseni (pattern: ad, açıklama, birim, aileler: açı, başlangıç, öteleme, kesikler) ekler, replace ile aynı adlıyı değiştirir. remove adı verilen deseni siler; tarama kendi tanımını taşıdığı için hiçbir tarama değişmez. export desenleri (names verilmişse onları) PAT metni olarak pat'ta verir, çizimi değiştirmez. fromObjects (Seçimden desen oluştur) çizimde bir karoya çizilen nesnelerden (uids: doğru çizgi, yaysız çoklu çizgi ve alan, nokta; yay, daire, yazı ve blok tile_not_linework) name adlı deseni yapar: karonun kutusu tile ({min, max}), yoksa nesnelerin arasındaki eksenlere paralel kapalı dikdörtgen (desene girmez), yoksa nesnelerin kutusudur (düz kutu invalid_tile); her doğru parçası kutuyu kenar kenara tekrarlayan bir aile, her nokta kutuda bir nokta olur; parçanın yönü kutunun kendini tekrarladığı bir yön değilse tile_not_repeating, kutuda bir şey yoksa tile_empty; kutunun dışı kesilir ve tile_outside ile söylenir; unit drawing (varsayılan, çizimin uzunlukları), mm ya da inch (kâğıtta, çizim ölçeğiyle okunur); aynı adlı desen replace ile değişir. Projenin desenleri kitaplığınkilerden önce aranır: cad.entities.hatch'in pattern.name'i ve Tarama'nın Desen menüsü. Tablo proje ayarıdır: değiştirmek çizimi kirli yapar, geri alma adımı değildir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "summary": "Projenin kendi tarama desenlerini değiştirir: load bir PAT dosyasının metnindeki (pat; source dosyanın adı, her desenin kaynağı; unit sayıların birimi: mm ya da inch kâğıtta, drawing çizimde, yoksa mm) desenleri alır, names verilmişse yalnız onları; projede aynı adlı desen (harf büyüklüğüne bakılmaz) kalır ve skipped'da söylenir, replace ile değişir; dosyanın okunmayan satırları problems'ta satırlarıyla söylenir ve o desen alınmaz. add tek bir deseni (pattern: ad, açıklama, birim, aileler: açı, başlangıç, öteleme, kesikler) ekler, replace ile aynı adlıyı değiştirir. remove adı verilen deseni siler; tarama kendi tanımını taşıdığı için hiçbir tarama değişmez. export desenleri (names verilmişse onları) PAT metni olarak pat'ta verir, çizimi değiştirmez. fromObjects (Seçimden desen oluştur) çizimde bir karoya çizilen nesnelerden (uids: doğru çizgi, yaysız çoklu çizgi ve alan, nokta; yay, daire, yazı ve blok tile_not_linework) name adlı deseni yapar: karonun kutusu tile ({min, max}), yoksa nesnelerin arasındaki eksenlere paralel kapalı dikdörtgen (desene girmez), yoksa nesnelerin kutusudur (düz kutu invalid_tile); her doğru parçası kutuyu kenar kenara tekrarlayan bir aile, her nokta kutuda bir nokta olur; parçanın yönü kutunun kendini tekrarladığı bir yön değilse tile_not_repeating, kutuda bir şey yoksa tile_empty; kutunun dışı kesilir ve tile_outside ile söylenir; unit drawing (varsayılan, çizimin uzunlukları), mm ya da inch (kâğıtta, çizim ölçeğiyle okunur); aynı adlı desen replace ile değişir. Karolu desen (pattern.tile, ailesiz): kind svg (kitaplığın SVG çizimi taramanın renginde, spacing [x, y] aralıkla, stagger ile her ikinci sıra yarım kaydırılmış) ya da raster (PNG ya da JPEG görüntü kenar kenara), asset kitaplıktaki kimliği, size desenin biriminde eni; çizim türüne uymazsa tile_asset_kind, projenin ve KentOS'un kitaplığında yoksa tile_asset_not_found uyarısıyla kimliğiyle yazılır; PAT'a yazılmaz, DXF'e SVG karolar blok yerleştirmesi olarak gider. Projenin desenleri kitaplığınkilerden önce aranır: cad.entities.hatch'in pattern.name'i ve Tarama'nın Desen menüsü. Tablo proje ayarıdır: değiştirmek çizimi kirli yapar, geri alma adımı değildir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
       "aliases": [
         "hatchpattern",
         "pat"
@@ -86734,11 +86734,13 @@
           "tile_not_linework",
           "tile_empty",
           "tile_not_repeating",
+          "tile_asset_kind",
           "invalid_revision",
           "revision_conflict"
         ],
         "warnings": [
-          "tile_outside"
+          "tile_outside",
+          "tile_asset_not_found"
         ]
       },
       "examples": [
@@ -120899,6 +120901,18 @@
       "kind": "failed",
       "retryable": false,
       "meaning": "Çizginin yönünde karo kendini tekrarlamıyor; çizgi desende sürmez."
+    },
+    {
+      "code": "tile_asset_kind",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Karonun çizimi türüne uymuyor: SVG karonun çizimi SVG, görüntü karonunki PNG ya da JPEG olmalı."
+    },
+    {
+      "code": "tile_asset_not_found",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Karonun çizimi projenin ve KentOS'un kitaplığında bulunamadı; kimliğiyle yazıldı, bulunana kadar tarama boş çizilir."
     },
     {
       "code": "tile_outside",
@@ -163889,6 +163903,17 @@
           "type": "number",
           "x-unit": "length"
         },
+        "tile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PatternTile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A tile pattern's drawing laid out in rows instead of line families (docs/adr/9388), its numbers in the\ndefinition's unit (`scale` metres each); a pattern has families or a tile."
+        },
         "type": {
           "$ref": "#/$defs/HatchPatternType"
         }
@@ -163907,6 +163932,7 @@
           "type": "string"
         },
         "lines": {
+          "description": "Its line families; none for a tile pattern.",
           "items": {
             "$ref": "#/$defs/PatternLine"
           },
@@ -163923,14 +163949,24 @@
             "null"
           ]
         },
+        "tile": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PatternTile"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A tile pattern's drawing laid out in rows (docs/adr/9388) instead of line families."
+        },
         "unit": {
           "$ref": "#/$defs/HatchPatternUnit",
           "default": "mm"
         }
       },
       "required": [
-        "name",
-        "lines"
+        "name"
       ],
       "type": "object"
     },
@@ -197335,6 +197371,60 @@
         "style"
       ],
       "type": "object"
+    },
+    "PatternTile": {
+      "additionalProperties": false,
+      "description": "A tile pattern (docs/adr/9388): the style library's drawing `asset` (an SVG drawing or a raster image, by its id)\n`size` wide; an SVG's marks `spacing` apart along x and y (absent: as far as its size), every other row shifted half\na spacing when `stagger`. Its numbers are in its pattern's unit.",
+      "properties": {
+        "asset": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/PatternTileKind"
+        },
+        "size": {
+          "format": "double",
+          "type": "number",
+          "x-unit": "pattern"
+        },
+        "spacing": {
+          "items": {
+            "format": "double",
+            "type": "number"
+          },
+          "maxItems": 2,
+          "minItems": 2,
+          "type": [
+            "array",
+            "null"
+          ],
+          "x-unit": "pattern"
+        },
+        "stagger": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "asset",
+        "size"
+      ],
+      "type": "object"
+    },
+    "PatternTileKind": {
+      "description": "What a tile pattern lays out (docs/adr/9388).",
+      "oneOf": [
+        {
+          "const": "svg",
+          "description": "A style library's SVG drawing, in the hatch's colour, its marks `spacing` apart.",
+          "type": "string"
+        },
+        {
+          "const": "raster",
+          "description": "A style library's raster image, edge to edge, its proportions kept.",
+          "type": "string"
+        }
+      ]
     },
     "PatternUnit": {
       "description": "Where a pattern's lengths are measured.",

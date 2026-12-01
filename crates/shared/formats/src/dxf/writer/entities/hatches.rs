@@ -120,6 +120,15 @@ impl Writer<'_> {
                 }
             }
             HatchPatternType::Pattern => {
+                // A tile pattern (docs/adr/9388) has no families DXF holds: the drawing's own tile hatches went as a
+                // block's inserts before; one in a block is written empty, its pattern in KentOS's data below.
+                if p.tile.is_some() {
+                    self.report.note(
+                        "Karolu tarama",
+                        "DXF'in taraması karo taşımaz: blok içindeki karolu tarama çizgisiz yazıldı; KentOS onu kendi verisinden geri okur",
+                        0,
+                    );
+                }
                 // DXF holds the families turned with the pattern and scaled (docs/adr/0186 §9).
                 let (alpha, scale) = (p.angle, p.scale.unwrap_or(1.0));
                 let lines = p.lines.as_deref().unwrap_or_default();

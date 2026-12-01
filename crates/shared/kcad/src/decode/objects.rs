@@ -655,7 +655,7 @@ fn pattern(r: &mut Reader<'_>, has: Features) -> Result<HatchPattern, KcadError>
     let at = r.position();
     let (mut kind, mut angle, mut spacing) = (None, None, None);
     let (mut name, mut scale, mut lines, mut gradient) = (None, None, None, None);
-    let mut origin = None;
+    let (mut origin, mut tile) = (None, None);
     map(r, |r, key| {
         match key {
             "type" => {
@@ -672,6 +672,8 @@ fn pattern(r: &mut Reader<'_>, has: Features) -> Result<HatchPattern, KcadError>
             "gradient" if has.hatches => gradient = Some(hatch_gradient(r)?),
             // Schema 71 (docs/adr/0331 §2).
             "origin" if has.hatch_extras => origin = Some(point(r)?),
+            // The extension `kentos.hatch-tiles` (docs/adr/9388).
+            "tile" if has.hatch_tiles => tile = Some(Box::new(pattern_tile(r)?)),
             _ => return Err(unknown(r)),
         }
         Ok(())
@@ -685,6 +687,7 @@ fn pattern(r: &mut Reader<'_>, has: Features) -> Result<HatchPattern, KcadError>
         lines,
         gradient,
         origin,
+        tile,
     };
     if (p.has_definition() || p.origin.is_some())
         && let Some((_, words)) = p.problem()
@@ -692,6 +695,54 @@ fn pattern(r: &mut Reader<'_>, has: Features) -> Result<HatchPattern, KcadError>
         return Err(r.fail_at(Code::BadValue, at, &words));
     }
     Ok(p)
+}
+
+/// A tile pattern's drawing (docs/adr/9388): its kind, size and asset, an SVG's spacing and, written only when it is
+/// so, its stagger.
+pub(super) fn pattern_tile(r: &mut Reader<'_>) -> Result<kentos_contracts::PatternTile, KcadError> {
+    use kentos_contracts::PatternTileKind;
+    let at = r.position();
+    let (mut kind, mut size, mut asset, mut spacing, mut stagger) = (None, None, None, None, false);
+    map(r, |r, key| {
+        match key {
+            "kind" => {
+                kind = Some(named(
+                    r,
+                    &[
+                        ("svg", PatternTileKind::Svg),
+                        ("raster", PatternTileKind::Raster),
+                    ],
+                )?)
+            }
+            "size" => size = Some(r.float()?),
+            "asset" => asset = Some(text(r)?),
+            "spacing" => spacing = Some(point(r)?),
+            "stagger" => {
+                let at = r.position();
+                if !r.bool()? {
+                    return Err(r.fail_at(
+                        Code::BadValue,
+                        at,
+                        "karonun “stagger”ı yanlışken yazılmaz",
+                    ));
+                }
+                stagger = true;
+            }
+            _ => return Err(unknown(r)),
+        }
+        Ok(())
+    })?;
+    let tile = kentos_contracts::PatternTile {
+        kind: required(r, kind, "kind")?,
+        asset: required(r, asset, "asset")?,
+        size: required(r, size, "size")?,
+        spacing: spacing.map(|p: Vec2| [p.x, p.y]),
+        stagger,
+    };
+    if let Some(why) = tile.problem() {
+        return Err(r.fail_at(Code::BadValue, at, &format!("desenin {why}")));
+    }
+    Ok(tile)
 }
 
 /// A pattern's family (docs/adr/0186 §1): its angle, origin, offset and dashes.

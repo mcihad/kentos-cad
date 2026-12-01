@@ -2039,8 +2039,19 @@ def hatch_pattern(p):
         "gradient": (hatch_gradient, False),
         # Schema 71 (docs/adr/0331 §2): where its lines are anchored.
         "origin": (point, False),
+        # The extension `kentos.hatch-tiles` (ADR 9388): a tile pattern's drawing.
+        "tile": (pattern_tile, False),
     }
     return cmap(fields(p, table, "pattern"))
+
+
+def pattern_tile(t):
+    """A tile pattern's drawing (ADR 9388): its kind by name, size, asset, an SVG's spacing and `stagger` only when true."""
+    pair = lambda xy: point({"x": xy[0], "y": xy[1]})  # noqa: E731
+    out = fields(t, {"kind": (enum(("svg", "raster")), True), "size": (f64, True), "asset": (text, True),
+                     "spacing": (pair, False), "stagger": (lambda b: boolean(b) if b is True else None, False)}, "karo")
+    assert out.get("stagger", True) is not None, "stagger yalnız true yazılır"
+    return cmap(out)
 
 
 def hatch_assoc(a):
@@ -6843,6 +6854,30 @@ def build():
         change(broken_filled["entities"])
         data = document_unchecked(broken_filled)
         out[f"broken/hatch-backgrounds-{name}.kcad"] = container(data, extensions=("kentos.hatch-backgrounds",))
+    # The extension `kentos.hatch-tiles` (ADR 9388): a project tile pattern and a hatch drawn with it; without the name
+    # `tile` is an unknown field (the settings' first); a tile with families and a raster tile with a spacing refused.
+    tiled = copy.deepcopy(minimal)
+    tiled["name"] = "Karolu tarama"
+    trees = {"kind": "svg", "asset": "genel.svg.agac", "size": 4.0, "spacing": [8.0, 7.0], "stagger": True}
+    tiled["settings"]["hatchPatterns"] = [{"name": "AGACLIK", "unit": "mm", "tile": trees}]
+    tiled["entities"] = [
+        {"kind": "hatch", "id": 1, "layerId": "0", "attrs": {},
+         "ring": [{"x": 500000.0, "y": 4400000.0}, {"x": 500100.0, "y": 4400000.0}, {"x": 500100.0, "y": 4400100.0},
+                  {"x": 500000.0, "y": 4400100.0}],
+         "pattern": {"type": "pattern", "angle": 15.0, "spacing": 1.0, "name": "AGACLIK", "scale": 1.0, "tile": trees}}]
+    tiled["uids"] = ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e50"]
+    out["hatch-tiles.json"] = json_text(tiled).encode("utf-8")
+    tiled_data = document(tiled)
+    out["hatch-tiles.kcad"] = container(tiled_data, extensions=("kentos.hatch-tiles",))
+    out["broken/hatch-tiles-without-extension.kcad"] = container(tiled_data)
+    for name, change in (
+            ("with-lines", lambda p: p.update({"lines": [{"angle": 0.0, "origin": [0.0, 0.0], "offset": [0.0, 1.0]}]})),
+            ("raster-spacing", lambda p: p["tile"].update({"kind": "raster"}))):
+        broken_tiled = copy.deepcopy(tiled)
+        broken_tiled["settings"].pop("hatchPatterns")
+        change(broken_tiled["entities"][0]["pattern"])
+        data = document_unchecked(broken_tiled)
+        out[f"broken/hatch-tiles-{name}.kcad"] = container(data, extensions=("kentos.hatch-tiles",))
     # The extension `kentos.annotative-inserts` (ADR 9385): a block insert sized on paper at 1:1000, drawn at 1:500 too
     # with a point of its own there; without the name `annotative` is an unknown field.
     scaled = copy.deepcopy(minimal)
@@ -8567,6 +8602,8 @@ def extensions_of(content):
             + (("kentos.symbol-places",) if any("symbolPlace" in e for e in objects) else ())
             + (("kentos.symbol-of",) if any("symbolOf" in e for e in content["entities"]) else ())
             + (("kentos.hatch-backgrounds",) if any("background" in e for e in objects) else ())
+            + (("kentos.hatch-tiles",) if any(e["kind"] == "hatch" and "tile" in e["pattern"] for e in objects)
+               or any("tile" in d for d in content["settings"].get("hatchPatterns", [])) else ())
             + (("kentos.annotative-inserts",) if any(e["kind"] == "insert" and "annotative" in e for e in objects)
                else ()))
 

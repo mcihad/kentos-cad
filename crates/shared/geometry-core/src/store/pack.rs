@@ -20,6 +20,7 @@
 //! | 10 text | p.x, p.y, height, rotation, text, align, widthFactor, mask, boxWidth, lineSpacing, runs, textStyle?, font, bold, italic, oblique |
 //! | 11 dimension | a.x, a.y, b.x, b.y, offset, height, text?, style?, hasAngle, angle, hasC, c.x, c.y, mask, za, zb, dimStyle?, arrow, arrowSize, extOffset, extBeyond, textGap, centre, decimals, unit?, prefix?, suffix?, font, dimLineColor?, dimLineWeight, dimLineType?, extColor?, extWeight, extLineType?, textColor? |
 //! | 12 hatch | points, hatch holes, pattern type, angle, spacing, name?, scale, families, gradient, assoc |
+//! | 39 tile hatch | kind 12's fields to the gradient, its origin (0 none, 1 and the point), its tile (kind, asset, size, spacing x and y NaN none, stagger 0 or 1; docs/adr/9388), assoc |
 //! | 13 multi-part polygon | path, holes, part count, then per part: path, holes |
 //! | 14 insert | p.x, p.y, scale, rotation, mirror, block, attributes |
 //! | 15 leader | points, height, rotation, text?, arrow?, mask, arrowSize |
@@ -572,8 +573,9 @@ impl Reader<'_> {
                     }),
                 }
             }
-            12 | 26 => {
+            12 | 26 | 39 => {
                 let with_origin = kind == 26.0;
+                let tiled = kind == 39.0;
                 let ring = self.points()?;
                 let holes = match self.int()? {
                     None => None,
@@ -614,8 +616,26 @@ impl Reader<'_> {
                         })
                     }
                 };
-                // docs/adr/0331 §2: kind 26, a hatch whose pattern has its own origin.
-                let origin = if with_origin { Some(self.pt()?) } else { None };
+                // docs/adr/0331 §2: kind 26, a hatch whose pattern has its own origin; a tile hatch says whether.
+                let has_origin = with_origin || (tiled && self.num()? == 1.0);
+                let origin = if has_origin { Some(self.pt()?) } else { None };
+                // docs/adr/9388: kind 39, a tile pattern's drawing.
+                let tile = if tiled {
+                    let kind = self.string()?.unwrap_or_default();
+                    let asset = self.string()?.unwrap_or_default();
+                    let size = self.num()?;
+                    let (sx, sy) = (self.num()?, self.num()?);
+                    let stagger = self.num()? == 1.0;
+                    Some(crate::entity::PatternTile {
+                        kind,
+                        asset,
+                        size,
+                        spacing: (!sx.is_nan()).then_some([sx, sy]),
+                        stagger: stagger.then_some(true),
+                    })
+                } else {
+                    None
+                };
                 let assoc = match self.string()? {
                     None => None,
                     // The packed record keeps the closed object's id; a face's line work is not drawn.
@@ -641,6 +661,7 @@ impl Reader<'_> {
                         lines,
                         gradient,
                         origin,
+                        tile,
                     }),
                     assoc: assoc.map(Box::new),
                 }
@@ -1306,7 +1327,11 @@ impl Packer {
                 assoc,
                 ..
             } => {
-                self.put(&[if pattern.origin.is_some() { 26.0 } else { 12.0 }]);
+                self.put(&[match (&pattern.tile, pattern.origin) {
+                    (Some(_), _) => 39.0,
+                    (None, Some(_)) => 26.0,
+                    (None, None) => 12.0,
+                }]);
                 self.points(ring);
                 self.put(&[count(holes.as_deref())]);
                 for h in holes.iter().flatten() {
@@ -1330,8 +1355,18 @@ impl Packer {
                         self.put(&[shape, inverted, color2]);
                     }
                 }
+                if pattern.tile.is_some() {
+                    self.put(&[if pattern.origin.is_some() { 1.0 } else { 0.0 }]);
+                }
                 if let Some(o) = pattern.origin {
                     self.put(&[o.x, o.y]);
+                }
+                if let Some(t) = &pattern.tile {
+                    let kind = self.string(&t.kind);
+                    let asset = self.string(&t.asset);
+                    let [sx, sy] = t.spacing.unwrap_or([f64::NAN, f64::NAN]);
+                    let stagger = if t.stagger == Some(true) { 1.0 } else { 0.0 };
+                    self.put(&[kind, asset, t.size, sx, sy, stagger]);
                 }
                 match assoc {
                     None => self.put(&[-1.0]),

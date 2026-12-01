@@ -56,10 +56,12 @@ SYMBOL_PLACES_EXTENSION = "kentos.symbol-places"
 SYMBOL_OF_EXTENSION = "kentos.symbol-of"
 # `kentos.hatch-backgrounds` (ADR 9382): a hatch's background colour, `background`.
 HATCH_BACKGROUNDS_EXTENSION = "kentos.hatch-backgrounds"
+# `kentos.hatch-tiles` (ADR 9388): a tile pattern's drawing, `tile` on a hatch's pattern and a project pattern.
+HATCH_TILES_EXTENSION = "kentos.hatch-tiles"
 # `kentos.annotative-inserts` (ADR 9385): an insert's scales, `annotative`.
 ANNOTATIVE_INSERTS_EXTENSION = "kentos.annotative-inserts"
 KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION,
-                    ANNOTATIVE_INSERTS_EXTENSION)
+                    ANNOTATIVE_INSERTS_EXTENSION, HATCH_TILES_EXTENSION)
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -3494,6 +3496,25 @@ def view_id_of_name(name):
     return f"v-{h:08x}"
 
 
+def tile_problem(t):
+    """A tile's rule (ADR 9388): an asset id trimmed, not empty, at most 200 letters; a size above 0 and at most 10⁶; a
+    raster image edge to edge (no spacing, no stagger); an SVG's spacing each above 0 and at most 10⁶."""
+    a = t["asset"]
+    if not a.strip() or a != a.strip() or len(a) > 200:
+        return "karonun çizimi kitaplıkta bir öğenin kimliği olmalı (boş değil, en çok 200 harf)"
+    if not (math.isfinite(t["size"]) and 0.0 < t["size"] <= MAX_PATTERN_SIZE):
+        return "karonun boyu sıfırdan büyük ve sonlu olmalı"
+    if t["kind"] == "raster":
+        if t.get("stagger"):
+            return "görüntü karosu kenar kenara dizilir; kaydırması olmaz"
+        if "spacing" in t:
+            return "görüntü karosu kenar kenara dizilir; aralığı olmaz"
+        return None
+    if "spacing" in t and not all(math.isfinite(x) and 0.0 < x <= MAX_PATTERN_SIZE for x in t["spacing"]):
+        return "karoların aralığı sıfırdan büyük ve sonlu olmalı"
+    return None
+
+
 class _Schema:
     """Checks the decoded payload and turns it into the contract's JSON form (`DocumentSnapshotV2`)."""
 
@@ -3504,6 +3525,7 @@ class _Schema:
         self.symbol_places = SYMBOL_PLACES_EXTENSION in extensions
         self.symbol_of = SYMBOL_OF_EXTENSION in extensions
         self.hatch_backgrounds = HATCH_BACKGROUNDS_EXTENSION in extensions
+        self.hatch_tiles = HATCH_TILES_EXTENSION in extensions
         self.annotative_inserts = ANNOTATIVE_INSERTS_EXTENSION in extensions
         self.uids = []
         self.seen = set()
@@ -8521,7 +8543,9 @@ class _Schema:
         family = self.fields({"angle": (self.float, True), "origin": (self.pair, True), "offset": (self.pair, True),
                               "dashes": (self.array(self.float), False)})
         read = self.fields({"name": (self.text, True), "description": (self.text, False), "unit": (self.enum(("mm", "inch", "drawing")), True),
-                            "lines": (self.array(family), True), "source": (self.text, False)})
+                            "lines": (self.array(family), not self.hatch_tiles), "source": (self.text, False),
+                            # The extension `kentos.hatch-tiles` (ADR 9388): a tile pattern, its tile and no families.
+                            **({"tile": (self.pattern_tile, False)} if self.hatch_tiles else {})})
         all_ = self.array(read)(v)
         if not all_:
             self.fail("bad_value", "boş liste yazılmaz; tarama deseni yoksa alan hiç yazılmaz")
@@ -8536,6 +8560,12 @@ class _Schema:
             seen.add(name.lower())
             if "description" in d and not d["description"]:
                 self.fail("bad_value", "boş açıklama yazılmaz")
+            if "tile" in d:
+                if "lines" in d:
+                    self.fail("bad_value", f"“{name}” karolu tarama deseninin çizgi ailesi olmaz")
+                continue
+            if "lines" not in d:
+                self.fail("bad_value", f"“{name}” tarama deseninin çizgi ailesi yok")
             if not 1 <= len(d["lines"]) <= MAX_PATTERN_LINES:
                 self.fail("bad_value", f"“{name}” tarama deseninin ailesi en az 1, en çok {MAX_PATTERN_LINES} olur")
             for l in d["lines"]:
@@ -10865,6 +10895,9 @@ class _Schema:
         if self.hatch_extras:
             # Schema 71 (docs/adr/0331 §2): where its lines are anchored; only lines' and a pattern's.
             table["origin"] = (self.point, False)
+        if self.hatch_tiles:
+            # The extension `kentos.hatch-tiles` (ADR 9388): a tile pattern's drawing.
+            table["tile"] = (self.pattern_tile, False)
         p = self.fields(table)(v)
         self.pattern_rules(p)
         if "origin" in p:
@@ -10877,6 +10910,20 @@ class _Schema:
     def pair(self, v):
         q = self.point(v)
         return [q["x"], q["y"]]
+
+    def stagger_true(self, v):
+        if self.bool(v) is not True:
+            self.fail("bad_value", "karonun “stagger”ı yanlışken yazılmaz")
+        return True
+
+    def pattern_tile(self, v):
+        """A tile pattern's drawing (ADR 9388): svg or raster, an asset id, a size, an SVG's spacing and stagger."""
+        t = self.fields({"kind": (self.enum(("svg", "raster")), True), "asset": (self.text, True), "size": (self.float, True),
+                         "spacing": (self.pair, False), "stagger": (self.stagger_true, False)})(v)
+        why = tile_problem(t)
+        if why:
+            self.fail("bad_value", f"desenin {why}")
+        return t
 
     def dashes(self, v):
         if type(v) is list and not v:
@@ -11059,7 +11106,7 @@ class _Schema:
         if kind not in ("pattern", "gradient") and not any(k in p for k in ("name", "scale", "lines", "gradient")):
             return
         fits = lambda x: math.isfinite(x) and abs(x) <= MAX_PATTERN_SIZE
-        if kind != "pattern" and any(k in p for k in ("name", "scale", "lines")):
+        if kind != "pattern" and any(k in p for k in ("name", "scale", "lines", "tile")):
             self.fail("bad_value", "yalnız desen türündeki taramanın adı, ölçeği ve çizgi aileleri olur")
         if kind != "gradient" and "gradient" in p:
             self.fail("bad_value", "yalnız degrade taramanın ikinci rengi ve biçimi olur")
@@ -11072,6 +11119,11 @@ class _Schema:
             scale = p.get("scale", math.nan)
             if not 0.0 < scale <= MAX_PATTERN_SIZE:
                 self.fail("bad_value", f"desenin ölçeği {scale}; sıfırdan büyük ve sonlu olmalı")
+            # A tile pattern (ADR 9388): its tile, no families.
+            if "tile" in p:
+                if p.get("lines"):
+                    self.fail("bad_value", "karolu desenin çizgi ailesi olmaz")
+                return
             lines = p.get("lines", [])
             if not 1 <= len(lines) <= MAX_PATTERN_LINES:
                 self.fail("bad_value", f"desenin {len(lines)} çizgi ailesi var; en az 1, en çok {MAX_PATTERN_LINES} olmalı")

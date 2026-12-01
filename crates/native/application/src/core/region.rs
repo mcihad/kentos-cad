@@ -641,6 +641,7 @@ pub(crate) fn pattern_of_spec(
             lines: Some(p.lines.clone()),
             gradient: None,
             origin: None,
+            tile: None,
         },
         (Some(def), _) => {
             let (mul, div) = settings.drawing_unit.unwrap_or_default().metres();
@@ -650,9 +651,11 @@ pub(crate) fn pattern_of_spec(
                 spacing: 1.0,
                 name: Some(def.name.clone()),
                 scale: Some(scale * def.unit.metres(plot, mul / div)),
-                lines: Some(def.lines.clone()),
+                // A tile pattern carries its tile, no families (docs/adr/9388).
+                lines: def.tile.is_none().then(|| def.lines.clone()),
                 gradient: None,
                 origin: None,
+                tile: def.tile.clone().map(Box::new),
             }
         }
         (None, None) => contract_pattern(pattern_of(&Options {
@@ -1769,6 +1772,7 @@ mod budget_tests {
                 lines: None,
                 gradient: None,
                 origin: None,
+                tile: None,
             })
         };
         assert_eq!(lines_over(&ring, &lines(HatchPatternType::Lines)), 101.0);

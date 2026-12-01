@@ -18,6 +18,7 @@ Written from the rules above, without KentOS code. The formats core (`formats::p
     python3 scripts/fixtures/hatch_pattern_file_cases.py           # writes the file
     python3 scripts/fixtures/hatch_pattern_file_cases.py --check   # compares it with the one on disk
 """
+import copy
 import json
 import re
 import sys
@@ -175,7 +176,8 @@ def short(x):
 
 def write_pat(patterns):
     out = []
-    for p in patterns:
+    # A tile pattern (docs/adr/9388) has no line families a PAT file holds: left out.
+    for p in [p for p in patterns if "tile" not in p]:
         out.append("*" + p["name"] + ("," + p["description"] if p.get("description") else ""))
         for l in p["lines"]:
             values = [l["angle"], l["origin"][0], l["origin"][1], l["offset"][0], l["offset"][1]] + l.get("dashes", [])
@@ -276,6 +278,13 @@ def patterns_problem(defs):
             return f"“{name}” tarama deseninin adı virgül içeremez ve en çok {MAX_NAME} harf olur"
         if any(same_name(o["name"], name) for o in defs[:i]):
             return f"“{name}” tarama deseni iki kez var"
+        if "tile" in d:
+            if d.get("lines"):
+                return f"“{name}” karolu tarama deseninin çizgi ailesi olmaz"
+            why = tile_problem(d["tile"])
+            if why:
+                return f"“{name}” tarama deseninin {why}"
+            continue
         n = len(d["lines"])
         if n == 0 or n > MAX_LINES:
             return f"“{name}” tarama deseninin ailesi en az 1, en çok {MAX_LINES} olur, {n} var"
@@ -290,6 +299,35 @@ def patterns_problem(defs):
             if l.get("dashes") and all(v == 0 for v in l["dashes"]):
                 return f"“{name}” tarama deseninin bir ailesinin kesiklerinin hepsi 0"
     return None
+
+
+def tile_problem(t):
+    """A tile's rule (docs/adr/9388): an asset id trimmed, not empty, at most 200 letters; a size above 0 and at most
+    10⁶; a raster image edge to edge (no spacing, no stagger); an SVG's spacing each above 0 and at most 10⁶."""
+    a = t["asset"]
+    if not a.strip() or a != a.strip() or len(a) > 200:
+        return "karonun çizimi kitaplıkta bir öğenin kimliği olmalı (boş değil, en çok 200 harf)"
+    if not 0.0 < t["size"] <= MAX_SIZE:
+        return "karonun boyu sıfırdan büyük ve sonlu olmalı"
+    if t["kind"] == "raster":
+        if t.get("stagger"):
+            return "görüntü karosu kenar kenara dizilir; kaydırması olmaz"
+        if "spacing" in t:
+            return "görüntü karosu kenar kenara dizilir; aralığı olmaz"
+        return None
+    if "spacing" in t and not all(0.0 < v <= MAX_SIZE for v in t["spacing"]):
+        return "karoların aralığı sıfırdan büyük ve sonlu olmalı"
+    return None
+
+
+def system_assets():
+    """The style library KentOS ships: its assets' ids and formats, read from its files."""
+    out = {}
+    for f in sorted((ROOT / "crates/native/style/assets").glob("*.kstil")):
+        for item in json.loads(f.read_text(encoding="utf-8"))["items"]:
+            if item.get("kind") == "asset":
+                out[item["id"]] = item.get("format")
+    return out
 
 
 PROJECT_PATTERNS = [
@@ -419,6 +457,7 @@ def commands():
                                        completed(done(changed=True, removed=["PARKE"])), {"revision": "changed"}),
                                   {"operation": "remove", "name": "ESKI"}, {}), "setup": setup()})
     out += tile_cases(T, layers, entities, setup, done, refused)
+    out += tile_pattern_cases(T, setup, done, refused)
     return {"format": "kentos.command-cases", "version": 1, "command": "cad.hatchpatterns.edit", "commandVersion": 1,
             "title": "Tarama desenleri",
             "note": "Written by scripts/fixtures/hatch_pattern_file_cases.py from the PAT format's documentation, the contract's rules and docs/adr/0331 and 9387; do not edit by hand.",
@@ -685,6 +724,88 @@ def tile_cases(T, layers, entities, setup, done, refused):
                        "tile_not_repeating", "“$uid:egri” nesnesinin bir çizgisi karonun kendini tekrarladığı bir yönde "
                        "değil: bir sonraki karoda sürmez. Çizginin uçlarını karonun köşelerine ya da kenarlarını eşit "
                        "bölen noktalara koyun.", "uids[0]", [11]))
+    return out
+
+
+# ── Tile patterns (docs/adr/9388): a drawing of the style library laid out in rows instead of line families ─────────
+
+PNG = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAEklEQVR4nGP4z8DwHxkzEC4AAAzu"
+       "D/H9QpdjAAAAAElFTkSuQmCC")
+
+
+def tile_pattern_cases(T, setup, done, refused):
+    step, completed = T.step, T.completed
+    assets = system_assets()
+    tree = "genel.svg.agac"
+    assert assets.get(tree) == "svg", "the general library's tree pictogram"
+    own = {"kind": "asset", "id": "proje.tugla", "name": "Tuğla dokusu", "path": ["Görüntüler"], "format": "png",
+           "data": PNG, "width": 2, "height": 2}
+
+    def tsetup():
+        d = setup()
+        d["styles"]["items"] = [copy.deepcopy(own)]
+        return d
+
+    def with_tile(name, tile, unit="mm"):
+        return {"name": name, "unit": unit, "tile": tile}
+
+    def found(asset, d):
+        return any(i["id"] == asset for i in d["styles"]["items"]) or asset in assets
+
+    def wrote(name, pattern, output, patterns, warnings=()):
+        d = tsetup()
+        input_ = {"operation": "add", "pattern": pattern}
+        return {"name": name, "setup": d, "steps": [
+            step("plan", input_, completed(output, warnings), {"revision": "same"}),
+            step("execute", input_, completed(output, warnings),
+                 {"ids": [e["id"] for e in d["entities"]], "settings": {"hatchPatterns": patterns}, "dirty": True,
+                  "canUndo": False})]}
+
+    def stopped(name, pattern, code, message, path):
+        d = tsetup()
+        return {"name": name, "setup": d, "steps": [
+            step("execute", {"operation": "add", "pattern": pattern}, T.failed(code, message, path),
+                 T.unchanged(d["layers"], [e["id"] for e in d["entities"]]))]}
+
+    out = []
+    trees = with_tile("AGACLIK", {"kind": "svg", "asset": tree, "size": 4.0, "spacing": [8.0, 7.0], "stagger": True})
+    out.append(wrote("Ekle: SVG karolu desen; kitaplığın ağaç çizimi sıra sıra, kaydırmalı", trees,
+                     done(changed=True, added=["AGACLIK"]), PROJECT_PATTERNS + [trees]))
+    bricks = with_tile("TUGLA-DOKU", {"kind": "raster", "asset": "proje.tugla", "size": 2.0}, unit="drawing")
+    out.append(wrote("Ekle: görüntü karolu desen; projenin kitaplığındaki PNG kenar kenara", bricks,
+                     done(changed=True, added=["TUGLA-DOKU"]), PROJECT_PATTERNS + [bricks]))
+    lost = with_tile("YOK-KARO", {"kind": "svg", "asset": "kullanici.svg.cicek", "size": 3.0})
+    assert not found("kullanici.svg.cicek", tsetup())
+    out.append(wrote("Ekle: çizimi kitaplıklarda olmayan karo kimliğiyle yazılır, söylenir", lost,
+                     done(changed=True, added=["YOK-KARO"]), PROJECT_PATTERNS + [lost],
+                     [{"code": "tile_asset_not_found", "path": "pattern.tile.asset",
+                       "message": "Karonun çizimi “kullanici.svg.cicek” projenin ve KentOS'un kitaplığında "
+                                  "bulunamadı; kimliğiyle yazıldı, bulunana kadar tarama boş çizilir."}]))
+    # Export: PAT holds families only; the tile pattern is left out.
+    d = tsetup()
+    d["settings"]["hatchPatterns"] = PROJECT_PATTERNS + [trees]
+    ids = [e["id"] for e in d["entities"]]
+    out.append({"name": "Dışa aktar: karolu desen PAT'a yazılmaz", "setup": d, "steps": [
+        step("execute", {"operation": "export"}, completed(done(pat=write_pat(PROJECT_PATTERNS + [trees]))),
+             {"ids": ids, "settings": {"hatchPatterns": PROJECT_PATTERNS + [trees]}, "dirty": False})]})
+    wrong = with_tile("YANLIS", {"kind": "raster", "asset": tree, "size": 2.0})
+    out.append(stopped("ekle: görüntü karosunun çizimi SVG", wrong, "tile_asset_kind",
+                       f"“{tree}” karonun türüne uymuyor: SVG karonun çizimi kitaplığın bir SVG çizimi, görüntü "
+                       "karonunki bir PNG ya da JPEG görüntüsü olmalı.", "pattern.tile.asset"))
+    for title, tile in [
+        ("ekle: karonun boyu 0", {"kind": "svg", "asset": tree, "size": 0.0}),
+        ("ekle: görüntü karosunun aralığı olmaz", {"kind": "raster", "asset": "proje.tugla", "size": 2.0,
+                                                   "spacing": [3.0, 3.0]}),
+        ("ekle: görüntü karosu kaydırılmaz", {"kind": "raster", "asset": "proje.tugla", "size": 2.0, "stagger": True}),
+        ("ekle: SVG karoların aralığı 0", {"kind": "svg", "asset": tree, "size": 2.0, "spacing": [0.0, 3.0]}),
+    ]:
+        bad = with_tile("BOZUK", tile)
+        out.append(stopped(title, bad, "invalid_hatch_pattern",
+                           "Tarama deseni geçersiz: " + patterns_problem([bad]) + ".", "pattern"))
+    both = {"name": "IKISI", "unit": "mm", "lines": [{"angle": 0.0, "origin": [0.0, 0.0], "offset": [0.0, 1.0]}],
+            "tile": {"kind": "svg", "asset": tree, "size": 2.0}}
+    out.append(stopped("ekle: karolu desenin ailesi olmaz", both, "invalid_hatch_pattern",
+                       "Tarama deseni geçersiz: " + patterns_problem([both]) + ".", "pattern"))
     return out
 
 

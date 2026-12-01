@@ -6136,6 +6136,20 @@ PasteConflictsName = Literal["keep", "rename"]
 """The names of :class:`PasteConflicts`, for a plain string."""
 
 
+class PatternTileKind(_StrEnum):
+    """What a tile pattern lays out (docs/adr/9388).
+
+    - ``svg``: A style library's SVG drawing, in the hatch's colour, its marks `spacing` apart.
+    - ``raster``: A style library's raster image, edge to edge, its proportions kept.
+    """
+    SVG = "svg"
+    RASTER = "raster"
+
+
+PatternTileKindName = Literal["svg", "raster"]
+"""The names of :class:`PatternTileKind`, for a plain string."""
+
+
 class PatternUnit(_StrEnum):
     """Where a pattern's lengths are measured.
 
@@ -49540,6 +49554,8 @@ class HatchPattern(_Model):
         origin: Where its lines are anchored in the world (docs/adr/0331 §2): every family goes through
             it as the definition says instead of through the world's origin. Absent: the world's origin. Unit: length.
         scale: A pattern's metres per unit of its definition. Unit: length.
+        tile: A tile pattern's drawing laid out in rows instead of line families (docs/adr/9388), its numbers in the
+            definition's unit (`scale` metres each); a pattern has families or a tile.
     """
     type: HatchPatternType | HatchPatternTypeName
     angle: float
@@ -49549,6 +49565,7 @@ class HatchPattern(_Model):
     name: str | None | Unset = UNSET
     origin: Vec2 | None | Unset = UNSET
     scale: float | None | Unset = UNSET
+    tile: PatternTile | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
@@ -49565,6 +49582,8 @@ class HatchPattern(_Model):
             out["origin"] = None if self.origin is None else _vec2_out(self.origin)
         if self.scale is not UNSET:
             out["scale"] = None if self.scale is None else float(self.scale)
+        if self.tile is not UNSET:
+            out["tile"] = None if self.tile is None else self.tile.to_json()
         return out
 
     @classmethod
@@ -49578,6 +49597,7 @@ class HatchPattern(_Model):
             name=data.get("name", UNSET),
             origin=UNSET if "origin" not in data else None if data["origin"] is None else Vec2.from_json(data["origin"]),
             scale=UNSET if "scale" not in data else None if data["scale"] is None else float(data["scale"]),
+            tile=UNSET if "tile" not in data else None if data["tile"] is None else PatternTile.from_json(data["tile"]),
         )
 
 
@@ -49586,22 +49606,28 @@ class HatchPatternDef(_Model):
     """A project's own hatch pattern (docs/adr/0331 §1): a PAT file's or a user's, its families as written.
     Attributes:
         name: One of its kind among the project's, letters' case aside; no comma.
+        lines: Its line families; none for a tile pattern.
         source: The file it came from (`kentos.pat`).
+        tile: A tile pattern's drawing laid out in rows (docs/adr/9388) instead of line families.
     """
     name: str
-    lines: list[PatternLine]
     description: str | Unset = UNSET
+    lines: list[PatternLine] | Unset = UNSET
     source: str | None | Unset = UNSET
+    tile: PatternTile | None | Unset = UNSET
     unit: HatchPatternUnit | HatchPatternUnitName = HatchPatternUnit.MM
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
         out["name"] = self.name
-        out["lines"] = [e0.to_json() for e0 in self.lines]
         if self.description is not UNSET:
             out["description"] = self.description
+        if self.lines is not UNSET:
+            out["lines"] = [e0.to_json() for e0 in self.lines]
         if self.source is not UNSET:
             out["source"] = self.source
+        if self.tile is not UNSET:
+            out["tile"] = None if self.tile is None else self.tile.to_json()
         out["unit"] = _enum_out(self.unit)
         return out
 
@@ -49609,9 +49635,10 @@ class HatchPatternDef(_Model):
     def from_json(cls, data: Mapping[str, Any]) -> HatchPatternDef:
         return cls(
             name=data["name"],
-            lines=[PatternLine.from_json(e0) for e0 in data["lines"]],
             description=data.get("description", UNSET),
+            lines=[PatternLine.from_json(e0) for e0 in data["lines"]] if "lines" in data else UNSET,
             source=data.get("source", UNSET),
+            tile=UNSET if "tile" not in data else None if data["tile"] is None else PatternTile.from_json(data["tile"]),
             unit=_enum_in(HatchPatternUnit, data["unit"]) if "unit" in data else HatchPatternUnit.MM,
         )
 
@@ -78199,6 +78226,43 @@ class PatternText(_Model):
             upright=data.get("upright", UNSET),
             x=float(data["x"]) if "x" in data else UNSET,
             y=float(data["y"]) if "y" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class PatternTile(_Model):
+    """A tile pattern (docs/adr/9388): the style library's drawing `asset` (an SVG drawing or a raster image, by its id)
+    `size` wide; an SVG's marks `spacing` apart along x and y (absent: as far as its size), every other row shifted half
+    a spacing when `stagger`. Its numbers are in its pattern's unit.
+    Attributes:
+        size: Unit: pattern.
+        spacing: Unit: pattern.
+    """
+    kind: PatternTileKind | PatternTileKindName
+    asset: str
+    size: float
+    spacing: list[float] | None | Unset = UNSET
+    stagger: bool | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["kind"] = _enum_out(self.kind)
+        out["asset"] = self.asset
+        out["size"] = float(self.size)
+        if self.spacing is not UNSET:
+            out["spacing"] = None if self.spacing is None else [float(e0) for e0 in self.spacing]
+        if self.stagger is not UNSET:
+            out["stagger"] = self.stagger
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> PatternTile:
+        return cls(
+            kind=_enum_in(PatternTileKind, data["kind"]),
+            asset=data["asset"],
+            size=float(data["size"]),
+            spacing=UNSET if "spacing" not in data else None if data["spacing"] is None else [float(e0) for e0 in data["spacing"]],
+            stagger=data.get("stagger", UNSET),
         )
 
 
@@ -154359,6 +154423,9 @@ __all__ = [
     "PatternLine",
     "PatternShape",
     "PatternText",
+    "PatternTile",
+    "PatternTileKind",
+    "PatternTileKindName",
     "PatternUnit",
     "PatternUnitName",
     "PavementDef",

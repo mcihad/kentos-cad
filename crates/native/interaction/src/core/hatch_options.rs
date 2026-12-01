@@ -307,6 +307,7 @@ pub fn pattern(m: &Memory, plot_scale: f64) -> Option<HatchPattern> {
             lines: Some(p.lines.clone()),
             gradient: None,
             origin: None,
+            tile: None,
         });
     }
     contract_pattern(pattern_of(&Options {
@@ -1177,6 +1178,7 @@ pub fn swatch_markup(name: &str) -> Option<&'static str> {
         lines: Some(hatch.lines.clone()),
         gradient: None,
         origin: None,
+        tile: None,
     };
     let pieces = kentos_geometry_core::geom::hatch_pattern::pattern_pieces(
         &ring,

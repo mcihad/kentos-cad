@@ -119,7 +119,7 @@ pub(super) fn geometry_b(
                 None
             };
             let mut assoc = assoc;
-            let (mut origin, mut hatch_annotative) = (None, None);
+            let (mut origin, mut hatch_annotative, mut tile) = (None, None, None);
             let boundary = if has(6) {
                 #[derive(serde::Deserialize)]
                 struct More {
@@ -133,6 +133,8 @@ pub(super) fn geometry_b(
                     origin: Option<kentos_contracts::Vec2>,
                     #[serde(default)]
                     annotative: Option<Box<kentos_contracts::Annotative>>,
+                    #[serde(default)]
+                    tile: Option<Box<kentos_contracts::PatternTile>>,
                 }
                 let t = c.text(|| place("boundary"))?;
                 let more: More = serde_json::from_str(&t)
@@ -148,6 +150,7 @@ pub(super) fn geometry_b(
                 }
                 origin = more.origin;
                 hatch_annotative = more.annotative;
+                tile = more.tile;
                 more.boundary
             } else {
                 None
@@ -165,6 +168,7 @@ pub(super) fn geometry_b(
                     lines,
                     gradient,
                     origin,
+                    tile,
                 }),
                 assoc: assoc.map(Box::new),
                 boundary,

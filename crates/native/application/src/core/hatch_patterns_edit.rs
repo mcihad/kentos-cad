@@ -38,6 +38,10 @@ fn check(doc: &Document, input: &HatchPatternsEdit) -> Result<Vec<CommandWarning
             }
         }
         HatchPatternsOperation::Add => {
+            // A tile pattern's drawing (docs/adr/9388): of its kind when found, said when not.
+            if let Some(tile) = input.pattern.as_ref().and_then(|d| d.tile.as_ref()) {
+                warnings.extend(tile_asset(doc, tile)?);
+            }
             let Some(d) = &input.pattern else {
                 return Err(fail(
                     codes::NO_DEFINITION,
@@ -96,6 +100,48 @@ fn check(doc: &Document, input: &HatchPatternsEdit) -> Result<Vec<CommandWarning
     }
     checks::revision(doc, input.expected_revision.as_deref())?;
     Ok(warnings)
+}
+
+/// A tile's drawing in the project's style library, else KentOS's: refused when it is not of the tile's kind, said when
+/// it is in neither (the host may have it).
+fn tile_asset(
+    doc: &Document,
+    tile: &kentos_commands::PatternTile,
+) -> Result<Option<kentos_commands::CommandWarning>, Stop> {
+    let own = doc
+        .styles()
+        .items
+        .iter()
+        .find(|i| i.get("id").and_then(serde_json::Value::as_str) == Some(tile.asset.as_str()))
+        .cloned();
+    let found =
+        own.or_else(|| kentos_style_library::system::item(&tile.asset).map(|i| i.value().clone()));
+    let Some(item) = found else {
+        return Ok(Some(kentos_commands::CommandWarning {
+            code: codes::TILE_ASSET_NOT_FOUND.into(),
+            message: format!(
+                "Karonun çizimi “{}” projenin ve KentOS'un kitaplığında bulunamadı; kimliğiyle yazıldı, bulunana kadar tarama boş çizilir.",
+                tile.asset
+            ),
+            path: Some("pattern.tile.asset".into()),
+        }));
+    };
+    let format = item.get("format").and_then(serde_json::Value::as_str);
+    let fits = match tile.kind {
+        kentos_commands::PatternTileKind::Svg => format == Some("svg"),
+        kentos_commands::PatternTileKind::Raster => matches!(format, Some("png" | "jpeg")),
+    };
+    if item.get("kind").and_then(serde_json::Value::as_str) != Some("asset") || !fits {
+        return Err(fail(
+            codes::TILE_ASSET_KIND,
+            format!(
+                "“{}” karonun türüne uymuyor: SVG karonun çizimi kitaplığın bir SVG çizimi, görüntü karonunki bir PNG ya da JPEG görüntüsü olmalı.",
+                tile.asset
+            ),
+            "pattern.tile.asset",
+        ));
+    }
+    Ok(None)
 }
 
 /// Checks `input` against the document, writing nothing.

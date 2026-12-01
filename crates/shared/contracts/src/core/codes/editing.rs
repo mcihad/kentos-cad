@@ -462,6 +462,11 @@ codes! {
     TILE_EMPTY = "tile_empty", Failed, false, "Karonun içinde desen olacak çizgi ya da nokta yok.";
     /// A line whose direction the tile does not repeat along.
     TILE_NOT_REPEATING = "tile_not_repeating", Failed, false, "Çizginin yönünde karo kendini tekrarlamıyor; çizgi desende sürmez.";
+    /// A tile pattern's drawing that is not of its kind: an SVG tile's asset no SVG drawing, a raster tile's no image
+    /// (docs/adr/9388).
+    TILE_ASSET_KIND = "tile_asset_kind", Failed, false, "Karonun çizimi türüne uymuyor: SVG karonun çizimi SVG, görüntü karonunki PNG ya da JPEG olmalı.";
+    /// A tile pattern's drawing found in neither the project's library nor KentOS's: written by its id.
+    TILE_ASSET_NOT_FOUND = "tile_asset_not_found", Warning, false, "Karonun çizimi projenin ve KentOS'un kitaplığında bulunamadı; kimliğiyle yazıldı, bulunana kadar tarama boş çizilir.";
     /// Lines and dots of a pattern tile left out, lying outside its box.
     TILE_OUTSIDE = "tile_outside", Warning, false, "Karonun kutusunun dışında kalan çizgiler ve noktalar desene alınmadı.";
     /// A table that names a file but is linked to none.

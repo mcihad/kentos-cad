@@ -1424,6 +1424,7 @@ fn a_hatch_s_background_goes_out_as_autocad_keeps_it_and_comes_back() {
                 lines: None,
                 gradient: None,
                 origin: None,
+                tile: None,
             }),
             assoc: None,
             boundary: None,

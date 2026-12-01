@@ -341,6 +341,14 @@ pub(super) fn settings(r: &mut Reader<'_>, has: Features) -> Result<ProjectSetti
                         "boş liste yazılmaz; tarama deseni yoksa alan hiç yazılmaz",
                     ));
                 }
+                // A tile pattern only with the extension `kentos.hatch-tiles` (docs/adr/9388).
+                if !has.hatch_tiles && defs.iter().any(|d| d.tile.is_some()) {
+                    return Err(r.fail_at(
+                        Code::UnknownField,
+                        at,
+                        "tarama deseninin “tile” alanı kentos.hatch-tiles uzantısı olmadan yazılmaz",
+                    ));
+                }
                 if let Some(problem) = kentos_contracts::hatch_patterns_problem(&defs) {
                     return Err(r.fail_at(Code::BadValue, at, &problem));
                 }

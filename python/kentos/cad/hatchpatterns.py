@@ -45,7 +45,13 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
     tekrarladığı bir yön değilse tile_not_repeating, kutuda bir şey yoksa tile_empty;
     kutunun dışı kesilir ve tile_outside ile söylenir; unit drawing (varsayılan, çizimin
     uzunlukları), mm ya da inch (kâğıtta, çizim ölçeğiyle okunur); aynı adlı desen
-    replace ile değişir. Projenin desenleri kitaplığınkilerden önce aranır:
+    replace ile değişir. Karolu desen (pattern.tile, ailesiz): kind svg (kitaplığın SVG
+    çizimi taramanın renginde, spacing [x, y] aralıkla, stagger ile her ikinci sıra
+    yarım kaydırılmış) ya da raster (PNG ya da JPEG görüntü kenar kenara), asset
+    kitaplıktaki kimliği, size desenin biriminde eni; çizim türüne uymazsa
+    tile_asset_kind, projenin ve KentOS'un kitaplığında yoksa tile_asset_not_found
+    uyarısıyla kimliğiyle yazılır; PAT'a yazılmaz, DXF'e SVG karolar blok yerleştirmesi
+    olarak gider. Projenin desenleri kitaplığınkilerden önce aranır:
     cad.entities.hatch'in pattern.name'i ve Tarama'nın Desen menüsü. Tablo proje
     ayarıdır: değiştirmek çizimi kirli yapar, geri alma adımı değildir. expectedRevision
     verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
@@ -96,11 +102,17 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
         kutuda bir nokta olur; parçanın yönü kutunun kendini tekrarladığı bir yön değilse
         tile_not_repeating, kutuda bir şey yoksa tile_empty; kutunun dışı kesilir ve
         tile_outside ile söylenir; unit drawing (varsayılan, çizimin uzunlukları), mm ya da
-        inch (kâğıtta, çizim ölçeğiyle okunur); aynı adlı desen replace ile değişir.
-        Projenin desenleri kitaplığınkilerden önce aranır: cad.entities.hatch'in
-        pattern.name'i ve Tarama'nın Desen menüsü. Tablo proje ayarıdır: değiştirmek çizimi
-        kirli yapar, geri alma adımı değildir. expectedRevision verilmişse ve çizim o
-        sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
+        inch (kâğıtta, çizim ölçeğiyle okunur); aynı adlı desen replace ile değişir. Karolu
+        desen (pattern.tile, ailesiz): kind svg (kitaplığın SVG çizimi taramanın renginde,
+        spacing [x, y] aralıkla, stagger ile her ikinci sıra yarım kaydırılmış) ya da raster
+        (PNG ya da JPEG görüntü kenar kenara), asset kitaplıktaki kimliği, size desenin
+        biriminde eni; çizim türüne uymazsa tile_asset_kind, projenin ve KentOS'un
+        kitaplığında yoksa tile_asset_not_found uyarısıyla kimliğiyle yazılır; PAT'a
+        yazılmaz, DXF'e SVG karolar blok yerleştirmesi olarak gider. Projenin desenleri
+        kitaplığınkilerden önce aranır: cad.entities.hatch'in pattern.name'i ve Tarama'nın
+        Desen menüsü. Tablo proje ayarıdır: değiştirmek çizimi kirli yapar, geri alma adımı
+        değildir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey
+        yazılmaz, sonuç conflict olur.
 
         Args:
             doc: The drawing it works on.
