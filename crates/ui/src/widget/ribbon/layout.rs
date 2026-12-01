@@ -22,8 +22,19 @@ use crate::widget::{Tip, tip};
 pub const MORE_TOOLS: &str = "Diğer araçlar";
 /// The header of the commands last run, first in a long menu (G30-45).
 pub const RECENT: &str = "Son kullanılanlar";
-/// The corner button's side: the chevron and its room.
-const CORNER: f32 = 16.0;
+/// The corner's word and its caret (docs/adr/9395): a bare arrow beside the group's name went unseen; “Diğer ▾” says
+/// what is there and that it opens.
+const MORE_WORD: &str = "Diğer";
+const CORNER_CARET: f32 = 9.0;
+const CORNER_PAD: f32 = 4.0;
+
+/// The corner's width in the caption row: its word, its caret and their room.
+fn corner_width() -> f32 {
+    typography::measured_width(MORE_WORD, foot_size(), false).ceil()
+        + 2.0
+        + CORNER_CARET
+        + CORNER_PAD * 2.0
+}
 
 /// Başlıklı araç grubu (panel). Altta ortalanmış grup adı bulunur.
 ///
@@ -300,7 +311,11 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
     /// kalsın diye köşenin yeri iki yanda da ayrılır.
     fn foot_width(&self) -> f32 {
         let title = typography::measured_width(&self.title, foot_size(), false);
-        let corner = if self.has_corner() { CORNER * 2.0 } else { 0.0 };
+        let corner = if self.has_corner() {
+            corner_width() * 2.0
+        } else {
+            0.0
+        };
         title + FOOT_PAD * 2.0 + corner
     }
 
@@ -362,10 +377,21 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
             .style(style::text::muted);
         let corner: Element<'a, Message> = if self.has_corner() {
             let menu = self.corner_menu();
+            // In the names' ink, not the title's quiet one: it is a button.
             let mut button = MenuButton::new(
-                container(icon(Icon::ChevronDown).size(9.0).tone(Tone::Muted))
-                    .center(CORNER)
-                    .height(caption_height()),
+                container(
+                    row![
+                        text(MORE_WORD)
+                            .font(typography::ui())
+                            .size(foot_size())
+                            .wrapping(iced::widget::text::Wrapping::None),
+                        icon(Icon::Caret).size(CORNER_CARET),
+                    ]
+                    .spacing(2)
+                    .align_y(Center),
+                )
+                .padding([0.0, CORNER_PAD])
+                .center_y(caption_height()),
                 move || menu(),
             );
             if let Some((more, _)) = &self.menu_ids {
@@ -393,7 +419,7 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
                     self.flash_more,
                 ),
                 self.key_tips[1].clone(),
-                Place::Icon(CORNER / 2.0),
+                Place::Icon(corner_width() / 2.0),
             )
         } else {
             space::horizontal().width(0).into()
@@ -451,7 +477,7 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
                         .font(typography::ui())
                         .size(typography::caption())
                         .wrapping(iced::widget::text::Wrapping::None),
-                    icon(Icon::ChevronDown).size(9.0).tone(Tone::Muted),
+                    icon(Icon::Caret).size(10.0),
                 ]
                 .spacing(3)
                 .align_y(Center),

@@ -301,13 +301,14 @@ denetler (`scripts/dev/ribbon_rules.py`).
   gölgesizdir.
 - **Gruplar:** sekme başına başlıklı gruplar; aralarında 1 px çizgi. Grubun adı altta, ortada, küçük (`--fs-2xs`) ve
   üçüncül renktedir; her grupta ortadadır. Grubun seyrek araçları ya da ayarı varsa, başlık hizasında sağ alt köşede
-  tek bir ⌄ durur. Açtığı panelde sırayla grubun görünür araçları (grubun adı altında), seyrek araçlar (katalogdaki
+  yazılı bir “Diğer ▾” düğmesi durur; grubun adı soluk, “Diğer ▾” adların rengindedir (yazısız bir ok görülmüyordu,
+  [ADR 9395](docs/adr/9395-ribbon-menu-sign.md)). Açtığı panelde sırayla grubun görünür araçları (grubun adı altında), seyrek araçlar (katalogdaki
   bölümleriyle) ve en sonda grubun ayarı vardır. İpucu kaç araç olduğunu söyler (“12 araç daha ve grubun ayarı”).
   Tek düğmelik grup yoktur.
 - **Izgara:** bir grup büyük düğmelerden ve üçlü dolu küçük sütunlardan oluşur. Küçük düğme dizisinin bir ya da iki
   artanı dizinin başında büyük çizilir; katalog her modülde kendisi dolu yazılır. Bir sütunun küçük düğmeleri sütunun en
   geniş düğmesi kadardır, ikonları ve sağ kenarları hizalıdır.
-- **Düğmeler:** büyük (28 px simge, altında en çok iki satır etiket), küçük (16 px simge ve tek satır etiket, sütunda üç
+- **Düğmeler:** büyük (32 px simge, altında en çok iki satır etiket), küçük (16 px simge ve tek satır etiket, sütunda üç
   tane); yalnız simge yalnız hızlı erişimdedir. **Şeridin gruplarında etiket her zaman görünür** (sahibin kuralı, 7 Kasım
   2026: “Sadece ikon olmasın ribon üzerinde, muhakkak başlık da gözüksün”). Etiket komutun kısa adıdır, sondaki “…”
   yazılmaz; tam ad ve kısayol ipucundadır.
@@ -322,15 +323,15 @@ denetler (`scripts/dev/ribbon_rules.py`).
   çizgi; Nokta ▾: böl, ara ve kesişim noktası, dördüncü köşe; Daire ▾: yöntemleri, halka, dilim) ve yöntemleri olan bir
   araç (Yay ▾: 3 nokta, merkez, devam) tek düğmedir. Seyrek araçlar köşe listesinde değil, türlerinin düğmesinin
   listesindedir. Bir aracın yöntemleri listede aracın adı altında bir bölümdür. Üst parça (büyükte simge) son seçileni
-  çalıştırır; alt parça (büyükte ad ve ▾, küçükte ▾) listeyi açar. Gövdeyle ok arasında ince bir çizgi vardır (küçükte
-  dikey, büyükte iki yarı arasında yatay): bölünmüş düğme yalnız menü açan düğmeden bir bakışta ayrılır ([ADR
-  9392](docs/adr/9392-ribbon-button-kinds-and-chosen-way.md)). Yüzde ne seçilirse seçilsin ailenin adı durur, düğmenin
+  çalıştırır; alt parça (büyükte ad ve ▾, küçükte ▾) listeyi açar. Küçükte gövdeyle ▾ arasında ince dikey bir çizgi
+  vardır ([ADR 9392](docs/adr/9392-ribbon-button-kinds-and-chosen-way.md)); büyükte iki yarı üzerine gelince ayrı
+  aydınlanır, aralarına çizgi çekilmez ([ADR 9395](docs/adr/9395-ribbon-menu-sign.md)). Yüzde ne seçilirse seçilsin ailenin adı durur, düğmenin
   genişliği değişmez; ilk giriş seçili değilse büyük düğmede seçilen yol adın altında soluk ve küçük yazılır (“3 nokta
-  ⌄”), küçükte ipucunda ve ikondadır. Kendi simgesi olan yöntem (ölçü türleri) listede o simgeyle görünür. Yöntem aracı o
+  ▾”), küçükte ipucunda ve ikondadır. Kendi simgesi olan yöntem (ölçü türleri) listede o simgeyle görünür. Yöntem aracı o
   seçenekle başlatır (istemde tuşa basılmış gibi). Son seçim oturum boyunca hatırlanır, listede ✓ alır. Bir programda tek
   aracı kalan aile o aracın düz düğmesidir. Kısayol yalnız komutu olduğu gibi başlatan satırda yazılır; yöntem satırı
   (komut + seçenek) kısayol göstermez (UR2-003).
-- **Yalnız menü açan düğme** çizgisizdir; ok adın sağındadır (büyükte de: Denetimler ⌄), bütün düğme listeyi açar.
+- **Yalnız menü açan düğme** çizgisizdir; ▾ adın sağındadır (büyükte de: Denetimler ▾), bütün düğme listeyi açar.
 - **Etiketin çizgisi:** her büyük düğmenin ikonu bölünmüş düğmenin üst yarısı kadar bir bölgededir; bütün büyük
   düğmelerin adı aynı çizgiden başlar.
 - **Durumlar:** çalışan araç **dolu amber** (hızlı erişimde yumuşak amber, çünkü dolu amber tek olmalı); açık anahtar
@@ -348,7 +349,7 @@ denetler (`scripts/dev/ribbon_rules.py`).
   düğmeye katlanana kadar korur (sahibin kuralı, 24 Kasım 2026). 1440 px'te bir sekmede en çok bir grup katlanır; 1024
   px'te her sekme kaydırmasız sığar.
 - **Sekme satırı daralınca** sekmeler yerini en son verir: önce proje adı “…” ile kısalır, `Alt+Q` etiketi ve koordinat
-  sisteminin adı gider, Menülerde ara büyütece döner. Ancak ondan sonra sığmayan sekmeler sayılı taşma düğmesine (“+4 ⌄”)
+  sisteminin adı gider, Menülerde ara büyütece döner. Ancak ondan sonra sığmayan sekmeler sayılı taşma düğmesine (“+4 ▾”)
   gider; ipucu hangileri olduğunu söyler. Açık, bağlamsal ve programın kendi sekmesi görünür kalır.
 - **Daraltma:** `Ctrl+F1`, sekmeye çift tık ya da sağdaki ⌃ düğmesi şeridi sekme satırına indirir; çizim büyür.
   Daraltılmışken bir sekmeye tıklamak şeridi çizimin **üstünde** açar (gölgeli, `--shadow-pop`); bir komut çalışınca,
@@ -378,9 +379,10 @@ gövde metnindedir; yazı ölçeğiyle büyürler (`typography::scaled`).
 | İkonun saydamlığı | `fill-opacity`, `stroke-opacity` ya da öğenin `opacity`'si; `opacity` dolguyu ve çizgiyi birlikte soldurur |
 | Büyük düğme | ikon 32 px, çizgi 1,5 px (büyüyünce ağırlaşmaz); ad en çok iki satır, 50–100 px genişlik; ikon bölgesi bölünmüş düğmenin üst yarısı kadar, bütün adlar aynı çizgiden başlar |
 | Küçük düğme | ikon 16 px, tek satır ad; satır 24 px, satırlar arası 1 px; sütunda üç düğme, sütunun düğmeleri en genişi kadar |
-| Grup | iki yanında 5 px; düğmeler arası 2 px; ad satırı 17 px, adın iki yanında 14 px; aralarında 1 px çizgi; sağ altta 16 px köşe düğmesi |
-| Bölünmüş düğme | gövdeyle ok arasında 1 px ince çizgi (küçükte dikey, büyükte yatay); ok 9 px, iki yanında 3 px |
-| Yalnız menü açan düğme | ok adın sağında, çizgisiz |
+| Grup | iki yanında 5 px; düğmeler arası 2 px; ad satırı 17 px, adın iki yanında 14 px; aralarında 1 px çizgi; sağ altta “Diğer ▾”, adların renginde |
+| Açılır işaret | dolu üçgen ▾ (10 px kutuda 7 × 4 px), adın renginde; listeyi açan her düğmede ve hep bir kelimenin yanında (katlanmış grup, hızlı erişim, sekme taşması, marka menüsü de). Seçim kutusunun ⌄'i alanın kendisinindir |
+| Bölünmüş düğme | küçükte gövdeyle ▾ arasında 1 px dikey çizgi, ▾'nin iki yanında 3 px; büyükte çizgi yok, ▾ adın altında, iki yarı ayrı aydınlanır |
+| Yalnız menü açan düğme | ▾ adın sağında, çizgisiz |
 | Uzun menü | 12'den çok komutta iki ya da üç sütun, sütunlar arası 8 px; başında arama satırı |
 | Çalışan araç | dolu vurgu zemini |
 | Anahtar | basılı görünmez: ikonun sağ alt köşesinde 6 px nokta, açıkken dolu vurgu, kapalıyken soluk halka |

@@ -430,6 +430,8 @@ impl Pen {
             Icon::ChevronRight => {
                 self.polyline(frame, &[(6.0, 4.0), (10.0, 8.0), (6.0, 12.0)], false);
             }
+            // Filled, so it reads at a glance beside a name where a thin chevron was a speck (docs/adr/9395).
+            Icon::Caret => self.triangle(frame, (2.5, 5.75), (13.5, 5.75), (8.0, 11.25)),
             Icon::Line => {
                 self.line(frame, (3.0, 13.0), (13.0, 3.0));
                 self.dot(frame, (3.0, 13.0), 1.6);
@@ -1092,6 +1094,7 @@ impl Pen {
             | Icon::Power
             | Icon::ChevronDown
             | Icon::ChevronRight
+            | Icon::Caret
             | Icon::Line
             | Icon::Polyline
             | Icon::Polygon

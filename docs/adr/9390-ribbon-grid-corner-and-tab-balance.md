@@ -1,7 +1,8 @@
 # ADR 9390: Şeridin ızgarası, grup köşesi, sekme dengesi ve kuralları
 
 - **Durum:** kabul edildi (2026-12-01). Kaynak: kullanım incelemesi, 30 Kasım 2026 (`gis-eksik-30-11-2026.md`, sekizinci
-  tur: G30-44, G30-48; G30-45, G30-46 ve G30-47'nin katalog kısmı).
+  tur: G30-44, G30-48; G30-45, G30-46 ve G30-47'nin katalog kısmı). Kısmen değişti: köşenin ⌄'i yazılı “Diğer ▾”
+  oldu ([ADR 9395](9395-ribbon-menu-sign.md)).
 - **İlgili:**
   - [ADR 0622](0622-interface-arrangement.md): masaüstünün şeridi, `catalog/v1/ribbon.json`.
   - [ADR 0802](0802-strict-module-separation.md): modül programının komutları şeridinden gelir.

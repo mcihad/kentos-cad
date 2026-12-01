@@ -1,7 +1,8 @@
 # ADR 9392: Şeridin düğme türleri: bölünmüş düğme, yalnız menü açan düğme, seçilen yol ve ✓
 
 - **Durum:** kabul edildi (2026-12-01). Kaynak: kullanım incelemesi, 30 Kasım 2026 (`gis-eksik-30-11-2026.md`, G30-46;
-  G30-49'un etiket hizası).
+  G30-49'un etiket hizası). Kısmen değişti: ok dolu ▾ oldu, büyük bölünmüş düğmenin yatay çizgisi kalktı
+  ([ADR 9395](9395-ribbon-menu-sign.md)).
 - **İlgili:**
   - [ADR 9390](9390-ribbon-grid-corner-and-tab-balance.md): aileler, kitaplıkların adları, iki seçenekli menüler.
   - [ADR 9364](9364-map-point-layer-mac-backspace-and-named-methods.md): bölünmüş düğmenin yüzü yöntemini

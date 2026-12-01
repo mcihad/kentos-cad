@@ -8,6 +8,28 @@ use kentos_ui::snapshot::Snapshot;
 
 use crate::app::{App, Message};
 
+/// A group's seldom tools are announced by a word in its caption row, “Diğer ▾” (docs/adr/9395): on Giriş at 1372 px
+/// each of Çizim, Değiştir, Açıklama and Katmanlar says it, and no other text does.
+#[test]
+fn a_groups_corner_says_diger() {
+    let size = Size::new(1372.0, 420.0);
+    let mut app = crate::ribbon_grid_tests::module_app(
+        kentos_commands::Workspace::Cad,
+        Some(kentos_commands::CadWork::Architecture),
+    );
+    app.tab = "home";
+    let _ = app.update(Message::WindowResized(size));
+    let mut snapshot = Snapshot::new(size).expect("a renderer");
+    let mut update = |app: &mut App, message: Message| {
+        let _ = app.update(message);
+    };
+    snapshot.settle(&mut app, App::view, &mut update);
+    let corners = crate::files_testing::find_texts(&mut snapshot, &app, "Diğer");
+    assert_eq!(corners.len(), 4, "{corners:?}");
+    // In the caption row, at each group's right end: below the buttons.
+    assert!(corners.iter().all(|at| at.y > 100.0), "{corners:?}");
+}
+
 /// The pictures: Giriş with Daire's 3 nokta and Dikdörtgen's Düzgün çokgen chosen, Daire's list, Belge ve teslim's
 /// splits beside Denetimler ▾, Görünüm's menus beside its switches, and Saydamlık turned off (its dot a ring).
 #[test]

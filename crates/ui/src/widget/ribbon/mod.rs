@@ -431,7 +431,7 @@ impl<'a, Message: Clone + 'a> Ribbon<'a, Message> {
 
             if let Some(menu) = quick_menu {
                 let more: Element<'a, Message> = MenuButton::new(
-                    container(icon(Icon::ChevronDown).size(9.0)).padding([6, 4]),
+                    container(icon(Icon::Caret).size(10.0)).padding([6, 4]),
                     menu,
                 )
                 .into();
@@ -881,9 +881,7 @@ fn fitted_tabs<'a, Message: Clone + 'a>(
                         .font(typography::ui_strong())
                         .size(typography::body())
                         .wrapping(iced::widget::text::Wrapping::None),
-                    icon(Icon::ChevronDown)
-                        .size(9.0)
-                        .tone(crate::icon::Tone::Muted),
+                    icon(Icon::Caret).size(10.0),
                 ]
                 .spacing(4)
                 .align_y(iced::Center),

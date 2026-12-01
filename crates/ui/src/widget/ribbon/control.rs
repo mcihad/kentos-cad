@@ -8,7 +8,7 @@ use iced::widget::{button, column, container, row, rule, space, text, tooltip};
 use iced::{Center, Element, Fill, Length, Padding};
 
 use super::{ICON, LARGE_ICON, LARGE_WEIGHT, content_height, row_height, tab_height};
-use crate::icon::{Icon, Tone, icon};
+use crate::icon::{Icon, icon};
 use crate::label;
 use crate::style;
 use crate::style::button::Ribbon as State;
@@ -45,8 +45,8 @@ const SMALL_LEFT: f32 = 4.0;
 const SMALL_RIGHT: f32 = 7.0;
 /// İkon ile etiket arası.
 const GAP: f32 = 6.0;
-/// Açılır ok ve onun parçasının iç boşluğu.
-const CHEVRON: f32 = 9.0;
+/// Açılır listenin işareti (dolu üçgenin kutusu) ve bölünmüş düğmede onun parçasının iç boşluğu (docs/adr/9395).
+const CARET: f32 = 10.0;
 const ARROW_PAD: f32 = 3.0;
 /// Yalnız ikonlu düğmenin genişliği.
 const ICON_ONLY: f32 = 26.0;
@@ -296,10 +296,10 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         let s = typography::scaled;
         let split = self.menu.is_some() && self.on_press.is_some();
         let menu_only = self.menu.is_some() && self.on_press.is_none();
-        let arrow = CHEVRON + ARROW_PAD * 2.0;
+        let arrow = CARET + ARROW_PAD * 2.0;
         match form {
             // A menu-only button's arrow stands beside its name (G30-46).
-            Form::Large if menu_only => large_width(self.label_width() + 3.0 + CHEVRON),
+            Form::Large if menu_only => large_width(self.label_width() + 3.0 + CARET),
             Form::Large => large_width(self.label_width()),
             Form::Small => {
                 // A switch's dot takes two pixels beside its icon.
@@ -309,7 +309,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                 if split {
                     face + 5.0 + 1.0 + arrow
                 } else if menu_only {
-                    face + GAP + CHEVRON + SMALL_RIGHT
+                    face + GAP + CARET + SMALL_RIGHT
                 } else {
                     face + SMALL_RIGHT
                 }
@@ -318,7 +318,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                 if split {
                     s(ICON_ONLY - 2.0) + 1.0 + arrow
                 } else if menu_only {
-                    SMALL_LEFT + ICON + 2.0 + CHEVRON + SMALL_LEFT
+                    SMALL_LEFT + ICON + 2.0 + CARET + SMALL_LEFT
                 } else {
                     s(ICON_ONLY)
                 }
@@ -459,7 +459,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         let way = self.subline.clone()?;
         let one_line = !self.label.contains('\n') && self.label_width() <= width - LARGE_PAD * 2.0;
         // As wide as it is, never wider than the button beside its arrow: a long one ends in “…”.
-        let room = width - CHEVRON - 2.0 - 4.0;
+        let room = width - CARET - 2.0 - 4.0;
         let size = typography::caption() - 1.0;
         let own = typography::measured_width(&way, size, false).ceil() + 1.0;
         one_line.then(|| {
@@ -521,7 +521,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         menu: Rc<dyn Fn() -> Menu<Message> + 'a>,
         column: Option<f32>,
     ) -> Element<'a, Message> {
-        let chevron = || icon(Icon::ChevronDown).size(CHEVRON).tone(Tone::Muted);
+        let caret = || icon(Icon::Caret).size(CARET);
         let open = move || menu();
         let (face_tip, arrow_tip) = self.key_tips.clone();
         let with_id = |menu: MenuButton<'a, Message>| match &self.menu_id {
@@ -546,11 +546,6 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                         face_tip,
                         Place::Icon(width / 2.0),
                     ),
-                    // A thin line between the parts: a split is told from a menu-only button at a glance
-                    // (usage review G30-46).
-                    container(rule::horizontal(1).style(style::field::hairline))
-                        .width(width)
-                        .padding([0.0, 8.0]),
                     // The label stands under the lit part, on the ribbon's own
                     // ground: its colour stays the idle one while the tool runs (only the face above is filled).
                     // The chosen way, quiet beside the arrow, when the name keeps to one line.
@@ -561,15 +556,15 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                                     self.caption_in(true, State::Idle),
                                     match self.way(width) {
                                         Some(way) =>
-                                            row![way, chevron()].spacing(2).align_y(Center).into(),
-                                        None => Element::from(chevron()),
+                                            row![way, caret()].spacing(2).align_y(Center).into(),
+                                        None => Element::from(caret()),
                                     }
                                 ]
                                 .spacing(1)
                                 .align_x(Center)
                             )
                             .center_x(width)
-                            .height(content_height() - top - 1.0)
+                            .height(content_height() - top)
                             .padding(Padding {
                                 top: 1.0,
                                 ..Padding::ZERO
@@ -604,7 +599,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                         ..Padding::ZERO
                     })
                     .style(style::button::ribbon(self.state));
-                let arrow = CHEVRON + ARROW_PAD * 2.0;
+                let arrow = CARET + ARROW_PAD * 2.0;
                 let main: Element<'a, Message> = if form == Form::Icon {
                     main.width(typography::scaled(ICON_ONLY - 2.0)).into()
                 } else {
@@ -627,13 +622,13 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                         .padding([5.0, 0.0]),
                     key_tip(
                         with_id(MenuButton::new(
-                            container(chevron())
+                            container(caret())
                                 .center_y(row_height())
                                 .padding([0.0, ARROW_PAD]),
                             open,
                         )),
                         arrow_tip,
-                        Place::Icon(ARROW_PAD + CHEVRON / 2.0),
+                        Place::Icon(ARROW_PAD + CARET / 2.0),
                     ),
                 ])
                 .into()
@@ -648,7 +643,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         menu: Rc<dyn Fn() -> Menu<Message> + 'a>,
         column: Option<f32>,
     ) -> Element<'a, Message> {
-        let chevron = || icon(Icon::ChevronDown).size(CHEVRON).tone(Tone::Muted);
+        let caret = || icon(Icon::Caret).size(CARET);
         let open = move || menu();
         let content: Element<'a, Message> = match form {
             // Its arrow beside its name, no line (G30-46): the whole button opens the list. Its name on the line every
@@ -656,9 +651,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             Form::Large => container(
                 column![
                     self.icon_zone(),
-                    row![self.caption(true), chevron()]
-                        .spacing(3)
-                        .align_y(Center)
+                    row![self.caption(true), caret()].spacing(3).align_y(Center)
                 ]
                 .align_x(Center),
             )
@@ -666,7 +659,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             .height(content_height())
             .into(),
             Form::Small => container(
-                row![self.glyph(form), self.caption(false), chevron()]
+                row![self.glyph(form), self.caption(false), caret()]
                     .spacing(GAP)
                     .align_y(Center),
             )
@@ -678,7 +671,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                 ..Padding::ZERO
             })
             .into(),
-            Form::Icon => container(row![self.glyph(form), chevron()].spacing(2).align_y(Center))
+            Form::Icon => container(row![self.glyph(form), caret()].spacing(2).align_y(Center))
                 .center_y(row_height())
                 .padding([0.0, SMALL_LEFT])
                 .into(),
@@ -784,10 +777,10 @@ impl<'a, Message: Clone + 'a> From<AppButton<'a, Message>> for Element<'a, Messa
         let face_content = if app_button.wordmark {
             row![
                 crate::widget::brand_logo(typography::scaled(100.0)),
-                icon(Icon::ChevronDown).size(12.0)
+                icon(Icon::Caret).size(12.0)
             ]
         } else {
-            row![brand_mark(20.0), word, icon(Icon::ChevronDown).size(12.0)]
+            row![brand_mark(20.0), word, icon(Icon::Caret).size(12.0)]
         };
         let face: Element<'a, Message> =
             button(face_content.spacing(7).height(Fill).align_y(Center))

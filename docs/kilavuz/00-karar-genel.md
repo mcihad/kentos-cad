@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Şeritte açılır listenin işareti dolu ▾'dir, adın renginde ve hep bir kelimenin yanında (bölünmüş, menü, katlanmış
+  grup, hızlı erişim, sekme taşması, marka menüsü); grubun köşesi yazılı “Diğer ▾”; büyük bölünmüş düğmede iki yarı
+  arasında çizgi yok. Sahibin görüşü: soluk 9 px ⌄ görülmüyordu (1 Aralık 2026;
+  [ADR 9395](../adr/9395-ribbon-menu-sign.md)).**
+
 - **Şeridin görsel dili: ızgara çizgisi 1,5, büyük ikon 32 px; büyük ikonlar ölçülen tek aile (mürekkep %8–36, 11–18
   birim, çizgi en çok 2,4; `icon_family_tests`); ikon tam piksele oturur (GPU'da kesirli yerde çizgisi ikileniyordu),
   öğenin `opacity`'si okunur; anahtar ikonunun köşesindeki noktayla, basılı değil; grubun ayarı köşe panelinin son

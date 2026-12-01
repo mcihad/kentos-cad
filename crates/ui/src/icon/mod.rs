@@ -51,6 +51,8 @@ pub enum Icon {
     Terminal,
     ChevronDown,
     ChevronRight,
+    /// Açılır listenin işareti: dolu, aşağı bakan üçgen. Şeritte listeyi açan her düğmenin adının yanında durur.
+    Caret,
     // Dosya
     Document,
     DocumentNew,
@@ -146,7 +148,7 @@ pub enum Icon {
 
 impl Icon {
     /// Setteki bütün ikonlar, yukarıdaki gruplama sırasıyla.
-    pub const ALL: [Icon; 93] = [
+    pub const ALL: [Icon; 94] = [
         Icon::ZoomIn,
         Icon::ZoomOut,
         Icon::ZoomExtents,
@@ -161,6 +163,7 @@ impl Icon {
         Icon::Terminal,
         Icon::ChevronDown,
         Icon::ChevronRight,
+        Icon::Caret,
         Icon::Document,
         Icon::DocumentNew,
         Icon::Folder,
