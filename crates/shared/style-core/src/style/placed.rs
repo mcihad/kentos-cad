@@ -28,7 +28,7 @@ pub fn natural_size(symbol: &Json) -> Option<f64> {
                 && v.is_finite()
                 && *v > 0.0
             {
-                most = Some(most.map_or(*v, |m| m.max(*v)));
+                most = Some(most.map_or(*v, |m| kentos_num::maximum(m, *v)));
             }
         }
     }

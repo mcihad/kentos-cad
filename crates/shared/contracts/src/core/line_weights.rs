@@ -41,7 +41,7 @@ pub fn valid_line_weight(mm: f64) -> bool {
 /// The DXF weight nearest `mm` in hundredths, and whether it differs from `mm`; none for a weight that is not a
 /// number of 0 or more.
 pub fn dxf_nearest(mm: f64) -> Option<(u16, bool)> {
-    if !(mm >= 0.0) || !mm.is_finite() {
+    if !mm.is_finite() || mm < 0.0 {
         return None;
     }
     let x = mm * 100.0;

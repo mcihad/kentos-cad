@@ -111,7 +111,7 @@ impl Raster {
             *out = (128 + spread + lift).clamp(0, 255) as u8;
         }
         let mut rgba = self.rgba.clone();
-        for p in rgba.chunks_exact_mut(4) {
+        for p in rgba.as_chunks_mut::<4>().0 {
             p[0] = table[p[0] as usize];
             p[1] = table[p[1] as usize];
             p[2] = table[p[2] as usize];

@@ -86,8 +86,11 @@ impl Order {
     }
 }
 
+/// An IFD's entries (each its tag, type and where its 12 bytes start) and where the next IFD's offset is.
+type Entries = (Vec<(u16, u16, usize)>, usize);
+
 /// An IFD's entries: each its tag, type and where its 12 bytes start; and where the next IFD's offset is.
-fn entries(tiff: &[u8], o: Order, at: usize) -> Option<(Vec<(u16, u16, usize)>, usize)> {
+fn entries(tiff: &[u8], o: Order, at: usize) -> Option<Entries> {
     let n = usize::from(o.u16(tiff, at)?);
     let mut out = Vec::with_capacity(n);
     for k in 0..n {

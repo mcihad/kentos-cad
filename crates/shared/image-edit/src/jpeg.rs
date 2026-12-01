@@ -243,7 +243,7 @@ fn planes(r: &Raster) -> [Vec<i32>; 3] {
         Vec::with_capacity(n),
         Vec::with_capacity(n),
     );
-    for p in r.rgba.chunks_exact(4) {
+    for p in r.rgba.as_chunks::<4>().0 {
         let (red, green, blue) = (i32::from(p[0]), i32::from(p[1]), i32::from(p[2]));
         y.push((19595 * red + 38470 * green + 7471 * blue + 32768) >> 16);
         cb.push((-11059 * red - 21709 * green + 32768 * blue + (128 << 16) + 32767) >> 16);

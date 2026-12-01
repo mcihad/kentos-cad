@@ -227,12 +227,7 @@ pub(super) fn spaces(
     storey_of: &dyn Fn(Option<&str>) -> usize,
     storeys: &[Storey],
     written: &mut Written,
-) -> (
-    Vec<Space>,
-    BTreeMap<usize, Vec<crate::under_roof::UnderFace>>,
-    Vec<Option<f64>>,
-    Vec<Vec<Vote>>,
-) {
+) -> SpacesMade {
     // The spaces (EK-6 Tablo 6.58): their numbers and names, their finishes as the room list's.
     let mut spaces = Vec::new();
     // Each storey's roof faces its rooms rise to (docs/adr/8071 §11), about the storey: the emsal zones of that storey
@@ -481,11 +476,7 @@ pub(super) fn layers_and_types(
     index: &BTreeMap<String, usize>,
     wall_style_name: &dyn Fn(Option<&str>) -> String,
     wall_styles: &[kentos_contracts::WallStyleDef],
-) -> (
-    Vec<(usize, String, Vec<crate::building::Layer>)>,
-    Vec<(usize, f64)>,
-    Vec<crate::building::TypeObject>,
-) {
+) -> RoofLayers {
     // A layered roof's material layer set (docs/adr/8071 §8): top down, each layer its kind's word, its material (the
     // covering's, not given, the roof's covering; another's not given unsaid), its thickness across the roof's face and
     // its role in IFC 4.3's words (`IfcMaterialLayer.Category`): the covering the outer finish, the insulation
@@ -1524,3 +1515,19 @@ pub(super) fn chimneys(
         }
     }
 }
+
+/// The spaces made, each storey's roof faces its rooms rise to, the spaces' net areas and the rooms' votes for their
+/// storeys.
+type SpacesMade = (
+    Vec<Space>,
+    BTreeMap<usize, Vec<crate::under_roof::UnderFace>>,
+    Vec<Option<f64>>,
+    Vec<Vec<Vote>>,
+);
+
+/// The roofs' material layer sets (each roof's index, its name and its layers), their slopes and their type objects.
+type RoofLayers = (
+    Vec<(usize, String, Vec<crate::building::Layer>)>,
+    Vec<(usize, f64)>,
+    Vec<crate::building::TypeObject>,
+);
