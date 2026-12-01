@@ -109,7 +109,9 @@ class Case:
             sys.path.insert(0, str(ROOT / "scripts/fixtures"))
             import kcad_v2_reference as kr
 
-            self.doc = cad.Document.from_bytes(kr.container(kr.document(json.loads(setup_text))))
+            # The header names the extensions the drawing uses (a zoning sign's `symbolOf`, a pen, a symbol's size).
+            content = json.loads(setup_text)
+            self.doc = cad.Document.from_bytes(kr.container(kr.document(content), extensions=kr.extensions_of(content)))
         else:
             self.doc = cad.Document.from_bytes(setup_text.encode())
         info = self.doc.info()

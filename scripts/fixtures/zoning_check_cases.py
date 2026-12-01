@@ -44,12 +44,17 @@ PROFILE = json.loads((ROOT / "catalog/v1/profiles/imar-plani.json").read_text("u
 X0, Y0 = 487000.0, 4420000.0
 KINDS = ["missingLayer", "noLevel", "upperMissing", "levelOrder", "outsideUpper", "noPlan", "noUse", "unknownUse",
          "missingValue", "declaredValued", "kaksReview", "overlap", "uncovered", "outside", "roadGap", "roadWidth",
-         "roadParcel", "noteMissing", "noteUnused", "symbolMismatch", "draftStale"]
+         "roadParcel", "noteMissing", "noteUnused", "symbolMismatch", "draftStale",
+         # ADR 9378: the zoning signs bound to decision areas.
+         "symbolUnbound", "symbolOutside", "symbolMissing", "symbolConflict"]
 OPEN = {"park", "yesil", "meydan", "yol"}
 RANK = ["msp", "cdp", "nip", "uip"]
 LAYER_IDS = {"plan-siniri": "plan", "karar-alani": "karar", "plan-notu": "notlar", "yol-aksi": "yollar"}
 ROADS = ("plan-siniri", "karar-alani", "plan-notu", "yol-aksi")
 CLASS_OF = {"plan": "plan-siniri", "karar": "karar-alani", "notlar": "plan-notu", "yollar": "yol-aksi"}
+# ADR 9378: a zoning sign, a point on a layer of its own bound to a decision area (`symbolOf`).
+SIGN_LAYER = "isaret"
+SIGN = "mpyy.uip.yapi-duzeni.kat-adedi"
 
 
 def uid(n):
@@ -121,11 +126,20 @@ def parsel(ada, no, r):
     return ("parsel", r, {"Ada": ada, "Parsel": no})
 
 
+def sign(at, of, symbol=SIGN):
+    """A zoning sign at `at` bound to the object `of` (its place in the objects, 1-based, or a persistent id)."""
+    return (SIGN_LAYER, at, {"@symbol": symbol, "@of": of})
+
+
 def setup(objects, classes=("plan-siniri", "karar-alani", "plan-notu"), zoning=None):
     ents = []
     for i, (layer, geo, attrs) in enumerate(objects, start=1):
-        a = {k: v for k, v in attrs.items() if v is not None and k != "@symbol"}
-        if layer == "notlar":
+        a = {k: v for k, v in attrs.items() if v is not None and k not in ("@symbol", "@of")}
+        if layer == SIGN_LAYER:
+            of = attrs["@of"]
+            ents.append({"kind": "point", "id": i, "layerId": layer, "attrs": a, "symbol": attrs["@symbol"],
+                         "symbolOf": of if isinstance(of, str) else uid(of), "p": {"x": X0 + geo[0], "y": Y0 + geo[1]}})
+        elif layer == "notlar":
             ents.append({"kind": "point", "id": i, "layerId": layer, "attrs": a,
                          "p": {"x": X0 + geo[0], "y": Y0 + geo[1]}})
         elif layer == "yollar":
@@ -140,7 +154,8 @@ def setup(objects, classes=("plan-siniri", "karar-alani", "plan-notu"), zoning=N
                          "plotScale": 1000.0, "workspace": "cad", "cadWork": "map",
                          **({"zoningPlan": zoning} if zoning else {})},
             "origin": {"x": X0, "y": Y0}, "layers": layers(classes) + ([node("parsel", "Parsel")] if any(
-                o[0] == "parsel" for o in objects) else []), "activeLayer": "karar" if
+                o[0] == "parsel" for o in objects) else []) + ([node(SIGN_LAYER, "İmar sembolleri")] if any(
+                o[0] == SIGN_LAYER for o in objects) else []), "activeLayer": "karar" if
             "karar-alani" in classes else "plan", "entities": ents,
             "uids": [uid(i + 1) for i in range(len(ents))], "styles": {"items": [], "categories": []}}
 
@@ -504,6 +519,42 @@ def check(objects, classes=("plan-siniri", "karar-alani", "plan-notu"), toleranc
                 say("draftStale", [i] if o[0] == "karar" else [], None,
                     f"“{d['id']}” plan değişikliği taslağı eskidi: karar alanının {c['field']} değeri taslak yazılırken "
                     f"“{c.get('before', '')}”, şimdi “{now}”. Taslağı yeniden kaydedin.")
+    # ADR 9378: the zoning signs bound to decision areas, in the drawing's order.
+    signs = [(i, o) for i, o in items if o[0] == SIGN_LAYER]
+    decision_of = {uid(i + 1): (i, o) for i, o in decisions}
+    inside = lambda p, r: r[0] < p[0] < r[2] and r[1] < p[1] < r[3]  # noqa: E731
+    bound = {}
+    for i, o in signs:
+        of = o[2]["@of"]
+        of = of if isinstance(of, str) else uid(of)
+        if of not in decision_of:
+            say("symbolUnbound", [i], None, "İmar sembolünün bağlı olduğu karar alanı çizimde yok ya da karar katmanında "
+                                            "bir alan değil; sembolü silin ya da İmar sembolü ile yeniden koyun.")
+            continue
+        j, area = decision_of[of]
+        bound.setdefault(j, []).append(i)
+        if not inside(o[1], area[1]):
+            say("symbolOutside", [i, j], None, "İmar sembolü bağlı olduğu karar alanının dışında; alanın içine taşıyın.")
+    if bound:
+        for j, o in decisions:
+            u = g(o, "Kullanim")
+            if u and u not in OPEN and j not in bound:
+                say("symbolMissing", [j], None, "Üzerinde yapılaşılan karar alanına bağlı imar sembolü yok; İmar "
+                                                "sembolü ile koyun.")
+    values = ("Nizam", "KatAdedi", "OnCekme", "YanCekme", "TAKS", "KAKS", "Hmax")
+    for j, o in decisions:
+        held = [(i, s) for i, s in signs if inside(s[1], o[1])]
+        targets = []
+        for _, s in held:
+            of = s[2]["@of"]
+            of = of if isinstance(of, str) else uid(of)
+            if of in decision_of and of not in targets:
+                targets.append(of)
+        said = {tuple(g(decision_of[t][1], k) for k in values) for t in targets}
+        if len(targets) > 1 and len(said) > 1:
+            say("symbolConflict", [j] + [i for i, _ in held], None,
+                "Karar alanının içinde, değerleri farklı ayrı karar alanlarına bağlı imar sembolleri var; paftada "
+                "çelişen koşullar görünür.")
     found.sort(key=lambda f: (f[0], f[1]))
     findings = [f[2] for f in found]
     counts = {}
@@ -628,7 +679,7 @@ SAME = {"revision": "same", "canUndo": False}
 
 def case(name, objects, op="plan", classes=("plan-siniri", "karar-alani", "plan-notu"), tolerance=None, expect=None,
          zoning=None):
-    kept = [o for o in objects if o[0] == "parsel" or CLASS_OF[o[0]] in classes]
+    kept = [o for o in objects if o[0] in ("parsel", SIGN_LAYER) or CLASS_OF[o[0]] in classes]
     out = check(kept, classes, 0.01 if tolerance is None else tolerance, zoning)
     if expect is not None:
         assert [f["kind"] for f in out["findings"]] == expect, (name, [f["kind"] for f in out["findings"]])
@@ -750,6 +801,17 @@ def cases():
              expect=[]),
         case("taslak eskidi: değişen değer, silinen alan, olmayan plan", GOOD,
              zoning={"drafts": [DRAFT_STALE, DRAFT_NO_PLAN]}, expect=["draftStale"] * 3),
+        # ADR 9378: zoning signs bound to decision areas (GOOD's K1 is the third object, K2 the fourth).
+        case("her yapılaşan alanda kendi sembolü: bulgu yok",
+             GOOD + [sign((20, 25), 3), sign((55, 25), 4), sign((85, 40), 6)], expect=[]),
+        case("sembol kullanan planda sembolsüz yapılaşan alan; park sembol istemez",
+             GOOD + [sign((20, 25), 3)], expect=["symbolMissing", "symbolMissing"]),
+        case("sembol bağlı olduğu alanın dışında ve komşu alanda çelişki",
+             GOOD + [sign((20, 25), 3), sign((55, 25), 3), sign((60, 25), 4), sign((85, 40), 6)],
+             expect=["symbolOutside", "symbolConflict"]),
+        case("bağlı olduğu alan yok ya da karar değil",
+             GOOD + [sign((20, 25), 3), sign((55, 25), 4), sign((85, 40), 6), sign((50, 10), uid(99)),
+                     sign((50, 12), 1)], expect=["symbolUnbound", "symbolUnbound"]),
         refused("tolerans sıfır", 0.0, "0"),
         refused("tolerans eksi", -1.0, "-1"),
     ]

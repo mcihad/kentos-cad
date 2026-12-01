@@ -25,6 +25,8 @@ pub(super) fn descriptors() -> Vec<CommandDescriptor> {
         cad_scenarios_record(),
         cad_zoning_check(),
         cad_zoning_symbolize(),
+        cad_zoning_symbols_place(),
+        cad_zoning_symbols_bind(),
         cad_zoning_draft(),
         cad_field_package(),
         cad_asbuilt_check(),
@@ -578,6 +580,71 @@ fn cad_zoning_symbolize() -> CommandDescriptor {
             },
         ],
         ..types::of(crate::CAD_ZONING_SYMBOLIZE)
+    }
+}
+
+// İmar sembolü (docs/adr/9378), held by fixtures/commands/v1/cad.zoning.symbols.place.json.
+fn cad_zoning_symbols_place() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "İmar sembolü".into(),
+        summary: "Karar alanlarına yerleşim ve yapılaşma işaretlerini alana bağlı koyar; tek geri alma adımı “İmar sembolü”. \
+                  kind: settlement (Yerleşim: Nizam-KatAdedi, OnCekme, YanCekme), taks, kaks, emsal (E = KAKS), height (Yençok = Hmax); işaret MPYY'nin uygulama imar planı göstergesindendir. \
+                  Her işaret bir noktadır: sembolü türün işareti, symbolOf'u bağlı olduğu karar alanı; değer tutmaz, alanın özniteliklerini okur (yazılırken ve alan her değiştiğinde belge noktaya alanın değerlerini verir, alan silinince işaret de gider). \
+                  areas karar alanlarının kalıcı kimlikleri; yoksa toplu: bu türden işareti bağlı olmayan her karar alanı (olanlar skipped). \
+                  at her alan için bir yer; yoksa alanın iç noktası (en büyük parçasının kenarlarından en uzak noktası) ve türün kaydırması (işaret boyu biriminde: Yerleşim üstte, TAKS ve KAKS altta yan yana, Emsal ve Yençok onların altında). \
+                  size kâğıtta mm (yoksa kitaplığın 18 mm'si), angle derece. Alanın dışında verilen yer yine konur, symbol_outside_area uyarısıyla. \
+                  Ret sırası: karar katmanı yok (layer_not_found), invalid_input (aynı alan iki kez, yer sayısı, konacak alan yok), invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_symbol_size, invalid_revision, revision_conflict, katman (layer_not_found, not_a_layer, layer_locked)."
+            .into(),
+        aliases: vec!["imarsembolu".into(), "yapilasmasembolu".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![
+            CommandExample {
+                title: "Her karar alanına yerleşim işareti".into(),
+                input: json!({ "layerId": "isaret", "kind": "settlement" }),
+                output: None,
+            },
+            CommandExample {
+                title: "Bir alana TAKS işareti, tıklanan yere, kâğıtta 12 mm".into(),
+                input: json!({
+                    "layerId": "isaret", "kind": "taks", "areas": ["0192f5c0-1420-7000-8000-000000000002"],
+                    "at": [{ "x": 487030.0, "y": 4420040.0 }], "size": 12.0
+                }),
+                output: None,
+            },
+        ],
+        ..types::of(crate::CAD_ZONING_SYMBOLS_PLACE)
+    }
+}
+
+// Sembolleri bağla (docs/adr/9378), held by fixtures/commands/v1/cad.zoning.symbols.bind.json.
+fn cad_zoning_symbols_bind() -> CommandDescriptor {
+    CommandDescriptor {
+        title: "Sembolleri bağla".into(),
+        summary: "Değerlerini kendisi tutan imar işaretlerini (içe aktarılan planınkiler, ya da önce konanlar) durdukları karar alanına bağlar; tek geri alma adımı “Sembolleri bağla”. \
+                  İşaretin Nizam, KatAdedi, OnCekme, YanCekme, ArkaCekme, TAKS, KAKS ve Hmax değerleri alanın boş alanlarına yazılır (replace ile alanınkinin üstüne); farklı değer korunur, sign_value_kept uyarısıyla. Sonra işaret alanın değerlerini okur (symbolOf). \
+                  uids işaretlerin kalıcı kimlikleri; yoksa çizimin bağsız bütün imar işaretleri. Hiçbir karar alanında olmayan işaret bağlanmaz, sign_unbound uyarısı ve unbound söyler. \
+                  Ret sırası: karar katmanı yok (layer_not_found), invalid_input (aynı işaret iki kez, bağlanacak işaret yok), invalid_uid, entity_not_found, not_a_zoning_sign, invalid_revision, revision_conflict, layer_locked."
+            .into(),
+        aliases: vec!["sembollerbagla".into()],
+        effect: CommandEffect::Document,
+        headless: true,
+        requires: vec![CommandRequirement::Document],
+        permissions: vec![],
+        undo: CommandUndo::Step,
+        cost: CommandCost::Instant,
+        capabilities: None,
+        examples: vec![CommandExample {
+            title: "İçe aktarılan planın bütün işaretleri".into(),
+            input: json!({}),
+            output: None,
+        }],
+        ..types::of(crate::CAD_ZONING_SYMBOLS_BIND)
     }
 }
 

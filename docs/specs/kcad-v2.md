@@ -114,6 +114,7 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 |---|---|---|
 | `kentos.pens` | projenin adlı kalemleri, `settings.pens` ([ADR 9369](../adr/9369-line-weight-lists-own-weights-pens-and-screen-factor.md)) | KentOS, 30 Kasım 2026 |
 | `kentos.symbol-places` | noktanın kendi sembol boyu ve dönüşü, nesnenin `symbolPlace`'i ([ADR 9377](../adr/9377-place-a-library-symbol.md)) | KentOS, 1 Aralık 2026 |
+| `kentos.symbol-of` | noktanın sembolünün okuduğu nesne, nesnenin `symbolOf`'u ([ADR 9378](../adr/9378-zoning-signs-bound-to-decision-areas.md)) | KentOS, 1 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
@@ -133,6 +134,14 @@ nesne onu taşırken yazar. Ad listede değilken `symbolPlace` bilinmeyen aland�
 yazılmış 0 dönüşte `bad_value` (`symbol-places-on-a-line`, `-without-symbol`, `-size-zero`, `-unknown-unit`,
 `-angle-zero`). Örnek `symbol-places.kcad`. Sütunlu aktarımda (§ nesnelerin sütunları) görünüşün `256` biti:
 birim (0 kâğıt, 1 yer) bir tam sayı, boy ve dönüş iki float.
+
+**`kentos.symbol-of`:** nesnenin `symbolOf`'u, kendi sembolü olan bir çizim noktasının sembolünün özniteliklerini
+okuduğu nesnenin 16 baytlık kalıcı kimliğidir (İmar sembolü: karar alanı). Blok tanımının nesnesinde olmaz (orada
+bilinmeyen alan). Yazıcı adı listeye yalnız bir nokta onu taşırken yazar. Ad listede değilken `symbolOf` bilinmeyen
+alandır (`broken/symbol-of-without-extension.kcad`); alanda, sembolü olmayan noktada ve boş (sıfır) kimlikte
+`bad_value` (`symbol-of-on-an-area`, `-without-symbol`, `-nil`). Örnek `symbol-of.kcad`. Sütunlu aktarımda görünüşün
+512 biti: kimlik UUID metni. Okuyucu bağlı nesnenin varlığını denetlemez: bağı kopan nokta İmar planı denetiminde
+“Bağsız sembol” olur.
 
 `scripts/dev/kcad_frozen.py` (`make guard`) Rust kodlayıcısında ya da bağımsız okuyucuda 257'den yeni bir şema
 sabitini reddeder.

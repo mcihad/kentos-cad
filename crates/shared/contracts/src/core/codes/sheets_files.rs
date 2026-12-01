@@ -398,6 +398,15 @@ codes! {
     UNKNOWN_PLAN_SYMBOL = "unknown_plan_symbol", Failed, false, "Kademenin MPYY alan sembolleri arasında bu kimlikte sembol yok; kademenin sembollerinden birini seçin.";
     /// Sembolü karardan ver (docs/adr/4240): the object is not an area on the zoning plan's decision layer.
     NOT_A_DECISION = "not_a_decision", Failed, false, "Nesne imar planının karar katmanında bir alan değil; sembol karar alanlarına verilir.";
+    // ── İmar sembolü (docs/adr/9378) ────────────────────────────────────
+    /// A zoning sign placed outside the decision area it is bound to.
+    SYMBOL_OUTSIDE_AREA = "symbol_outside_area", Warning, false, "Sembolün yeri bağlı olduğu karar alanının dışında; yine kondu, İmar planı denetimi söyler.";
+    /// An object to bind that is not a point with a zoning sign.
+    NOT_A_ZONING_SIGN = "not_a_zoning_sign", Failed, false, "Nesne imar sembolü değil: yalnız MPYY yapı düzeni ve yoğunluk işaretli noktalar bağlanır.";
+    /// A zoning sign in no decision area, left unbound.
+    SIGN_UNBOUND = "sign_unbound", Warning, false, "İmar sembolü hiçbir karar alanının içinde değil; bağlanmadı.";
+    /// A sign's value the area has otherwise: the area's kept.
+    SIGN_VALUE_KEPT = "sign_value_kept", Warning, false, "Sembolün değeri karar alanınınkinden farklı: alanınki korundu.";
     /// Plan değişikliği taslağı (docs/adr/5040): no plan boundary of the id.
     UNKNOWN_PLAN = "unknown_plan", Failed, false, "Çizimde bu kimlikte (PlanKimlik) plan sınırı yok; planın kimliğini plan sınırından alın.";
     /// Plan değişikliği taslağı (docs/adr/5040): no draft of the id in the project.

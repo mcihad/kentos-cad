@@ -141,4 +141,10 @@ wipeout?: Wipeout,
  * turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
  * own size, unturned, as every other object of it.
  */
-symbolPlace?: SymbolPlace, };
+symbolPlace?: SymbolPlace, 
+/**
+ * The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+ * id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+ * Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
+ */
+symbolOf?: EntityId, };

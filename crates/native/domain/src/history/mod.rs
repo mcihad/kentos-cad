@@ -523,6 +523,9 @@ impl Document {
         ops.extend(settled);
         let follow = self.follow_links(ops);
         ops.extend(follow);
+        // The bound zoning signs with their decision areas (docs/adr/9378): their values, or gone with the area.
+        let symbols = self.follow_symbols(ops);
+        ops.extend(symbols);
         // After the linked texts: a text a hatch leaves open may have moved with its object.
         let mut ties = self.follow_hatches(ops);
         ops.extend(ties.iter().cloned());

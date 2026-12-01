@@ -282,7 +282,8 @@ pub(super) fn object(
             | LOOK_WIPEOUT
             | LOOK_FRAME
             | LOOK_PATTERN
-            | LOOK_SYMBOL_PLACE;
+            | LOOK_SYMBOL_PLACE
+            | LOOK_SYMBOL_OF;
         if bits & !known != 0 || (bits & LOOK_FRAME != 0 && bits & LOOK_WIPEOUT == 0) {
             return Err(broken(&format!(
                 "{}. nesnenin görünüşünün bayrakları {bits:#x}",
@@ -345,6 +346,12 @@ pub(super) fn object(
                 size: c.float()?,
                 angle: c.float()?,
             });
+        }
+        if bits & LOOK_SYMBOL_OF != 0 {
+            let of = c.text(|| place("symbolOf"))?;
+            look.symbol_of = Some(EntityId::parse(&of).ok_or_else(|| {
+                broken(&format!("{}. nesnenin sembolünün nesnesi “{of}”", i + 1))
+            })?);
         }
     }
     let mut attrs = BTreeMap::new();

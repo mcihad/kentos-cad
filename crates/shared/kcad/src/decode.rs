@@ -355,6 +355,7 @@ fn body(
         .extensions
         .iter()
         .any(|n| n == crate::header::SYMBOL_PLACES);
+    has.symbol_of = r.extensions.iter().any(|n| n == crate::header::SYMBOL_OF);
     has.gis = gis;
     let body_at = r.position();
     let mut name = None;

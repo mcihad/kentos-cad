@@ -4,6 +4,7 @@
 
 mod arrays;
 mod blocks;
+mod bound_symbols;
 mod constraints;
 mod data_edits;
 mod dimension_sets;

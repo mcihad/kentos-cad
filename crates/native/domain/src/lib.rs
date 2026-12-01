@@ -120,6 +120,7 @@ mod store;
 mod structure_index;
 mod style_overrides;
 mod style_tables;
+mod symbol_follow;
 pub mod table_cells;
 mod tag_follow;
 pub mod tag_read;

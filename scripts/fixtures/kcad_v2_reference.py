@@ -2102,6 +2102,9 @@ def look_rule(e, in_block):
     assert "wipeout" not in e or (e["kind"] == "polygon" and set(e["wipeout"]) == {"frame"} and type(e["wipeout"]["frame"]) is bool), "maske yalnız alanda, { frame }"
     # The extension `kentos.symbol-places` (ADR 9377): a point's own symbol size and turn, its angle written when not 0.
     place = e.get("symbolPlace")
+    # The extension `kentos.symbol-of` (ADR 9378): a drawing's point with a symbol of its own.
+    assert not SYMBOL_PLACE_RULES[0] or "symbolOf" not in e or (e["kind"] == "point" and "symbol" in e and not in_block), \
+        "bağlı sembol yalnız çizimin sembollü noktasında"
     assert not SYMBOL_PLACE_RULES[0] or place is None or (e["kind"] == "point" and "symbol" in e and set(place) <= {"size", "unit", "angle"}
                              and place["unit"] in ("paper", "world") and place.get("angle", 1) != 0), "sembol boyu yalnız sembollü noktada"
 
@@ -2139,6 +2142,8 @@ def entity(e, uid, index):
         # Schema 56 (docs/adr/0313 §1): its own project line type by its name.
         "linePattern": (text, False),
         # The extension `kentos.symbol-places` (ADR 9377): a point's own symbol size, its unit and its turn.
+        # The extension `kentos.symbol-of` (ADR 9378): the object a point's symbol reads.
+        "symbolOf": (lambda u: blob(uid_bytes(u)), False),
         "symbolPlace": (lambda s: cmap({"size": f64(s["size"]), "unit": text(s["unit"]),
                                         **({"angle": f64(s["angle"])} if "angle" in s else {})}), False),
         **KINDS[kind],
@@ -6781,6 +6786,32 @@ def build():
                                                    for e in placed["entities"]]})):
         data = document_unchecked(broken_placed)
         out[f"broken/symbol-places-{name}.kcad"] = container(data, extensions=("kentos.symbol-places",))
+    # The extension `kentos.symbol-of` (ADR 9378): a decision area and a zoning sign that reads it, the header naming
+    # `kentos.symbol-of`; without the name `symbolOf` is an unknown field; on an area, on a point without a symbol and
+    # a nil id are refused.
+    bound = copy.deepcopy(minimal)
+    bound["name"] = "İmar sembolü"
+    area = {"kind": "polygon", "id": 1, "layerId": "0", "attrs": {"TAKS": "0.30"},
+            "pts": [{"x": 500000.0, "y": 4400000.0}, {"x": 500100.0, "y": 4400000.0}, {"x": 500100.0, "y": 4400100.0},
+                    {"x": 500000.0, "y": 4400100.0}]}
+    of = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e20"
+    taks = {"kind": "point", "id": 2, "layerId": "0", "attrs": {"TAKS": "0.30"},
+            "symbol": "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks", "symbolOf": of,
+            "p": {"x": 500050.0, "y": 4400050.0}}
+    bound["entities"] = [area, taks]
+    bound["uids"] = [of, "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e21"]
+    out["symbol-of.json"] = json_text(bound).encode("utf-8")
+    bound_data = document(bound)
+    out["symbol-of.kcad"] = container(bound_data, extensions=("kentos.symbol-of",))
+    out["broken/symbol-of-without-extension.kcad"] = container(bound_data)
+    for name, change in (
+            ("on-an-area", lambda es: es[0].update({"symbolOf": of})),
+            ("without-symbol", lambda es: es[1].pop("symbol")),
+            ("nil", lambda es: es[1].update({"symbolOf": "00000000-0000-0000-0000-000000000000"}))):
+        broken_bound = copy.deepcopy(bound)
+        change(broken_bound["entities"])
+        data = document_unchecked(broken_bound)
+        out[f"broken/symbol-of-{name}.kcad"] = container(data, extensions=("kentos.symbol-of",))
     # Schema 256 (docs/adr/9198): a node left out of the mobile clients; schema 255 refuses it, and `show` (the default,
     # never written) and an unknown word are refused.
     phone = copy.deepcopy(minimal)
@@ -8481,10 +8512,12 @@ def bits(v):
 
 def extensions_of(content):
     """The required extensions a drawing's header names (spec §3.6.1): `kentos.pens` when it names a pen (ADR 9369),
-    `kentos.symbol-places` when a point has its own symbol size (ADR 9377)."""
+    `kentos.symbol-places` when a point has its own symbol size (ADR 9377), `kentos.symbol-of` when a drawing's point
+    reads another object (ADR 9378)."""
     objects = list(content["entities"]) + [e for b in content.get("blocks", []) for e in b.get("entities", [])]
     return ((("kentos.pens",) if content["settings"].get("pens") else ())
-            + (("kentos.symbol-places",) if any("symbolPlace" in e for e in objects) else ()))
+            + (("kentos.symbol-places",) if any("symbolPlace" in e for e in objects) else ())
+            + (("kentos.symbol-of",) if any("symbolOf" in e for e in content["entities"]) else ()))
 
 
 def normalized(content):

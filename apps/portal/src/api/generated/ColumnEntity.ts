@@ -4,6 +4,7 @@ import type { Attachment } from "./Attachment";
 import type { ColumnAnchor } from "./ColumnAnchor";
 import type { ColumnBreak } from "./ColumnBreak";
 import type { ColumnShape } from "./ColumnShape";
+import type { EntityId } from "./EntityId";
 import type { LabelPin } from "./LabelPin";
 import type { LineType } from "./LineType";
 import type { LookPart } from "./LookPart";
@@ -84,6 +85,12 @@ wipeout?: Wipeout,
  * own size, unturned, as every other object of it.
  */
 symbolPlace?: SymbolPlace, 
+/**
+ * The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+ * id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+ * Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
+ */
+symbolOf?: EntityId, 
 /**
  * Its reference point (docs/adr/0725 §2): its centre, or the point of its box its `anchor` names; where its grids
  * cross when it stands on them.

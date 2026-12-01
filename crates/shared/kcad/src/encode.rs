@@ -68,8 +68,9 @@ use names::{
 };
 
 /// The required extensions a drawing's payload uses (spec §3.6.1), for its header: `kentos.pens` when the project names
-/// a pen (docs/adr/9369), `kentos.symbol-places` when a point has its own symbol size (docs/adr/9377); none otherwise,
-/// so every other drawing's bytes are as before.
+/// a pen (docs/adr/9369), `kentos.symbol-places` when a point has its own symbol size (docs/adr/9377),
+/// `kentos.symbol-of` when a point's symbol reads another object (docs/adr/9378); none otherwise, so every other
+/// drawing's bytes are as before.
 pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'static str> {
     let mut out = Vec::new();
     if !doc.settings.pens.is_empty() {
@@ -81,6 +82,11 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
         || doc.blocks.iter().any(|b| b.entities.iter().any(placed))
     {
         out.push(crate::header::SYMBOL_PLACES);
+    }
+    // A point whose symbol reads another object's attributes (docs/adr/9378): the drawing's only.
+    let bound = |e: &Entity| e.base().look.symbol_of.is_some();
+    if (0..objects.len()).any(|i| objects.get(i).is_some_and(bound)) {
+        out.push(crate::header::SYMBOL_OF);
     }
     out
 }

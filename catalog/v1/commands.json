@@ -67478,6 +67478,389 @@
       ]
     },
     {
+      "id": "cad.zoning.symbols.place",
+      "version": 1,
+      "title": "İmar sembolü",
+      "summary": "Karar alanlarına yerleşim ve yapılaşma işaretlerini alana bağlı koyar; tek geri alma adımı “İmar sembolü”. kind: settlement (Yerleşim: Nizam-KatAdedi, OnCekme, YanCekme), taks, kaks, emsal (E = KAKS), height (Yençok = Hmax); işaret MPYY'nin uygulama imar planı göstergesindendir. Her işaret bir noktadır: sembolü türün işareti, symbolOf'u bağlı olduğu karar alanı; değer tutmaz, alanın özniteliklerini okur (yazılırken ve alan her değiştiğinde belge noktaya alanın değerlerini verir, alan silinince işaret de gider). areas karar alanlarının kalıcı kimlikleri; yoksa toplu: bu türden işareti bağlı olmayan her karar alanı (olanlar skipped). at her alan için bir yer; yoksa alanın iç noktası (en büyük parçasının kenarlarından en uzak noktası) ve türün kaydırması (işaret boyu biriminde: Yerleşim üstte, TAKS ve KAKS altta yan yana, Emsal ve Yençok onların altında). size kâğıtta mm (yoksa kitaplığın 18 mm'si), angle derece. Alanın dışında verilen yer yine konur, symbol_outside_area uyarısıyla. Ret sırası: karar katmanı yok (layer_not_found), invalid_input (aynı alan iki kez, yer sayısı, konacak alan yok), invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_symbol_size, invalid_revision, revision_conflict, katman (layer_not_found, not_a_layer, layer_locked).",
+      "aliases": [
+        "imarsembolu",
+        "yapilasmasembolu"
+      ],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.symbols.place` v1: signs of one kind placed in decision areas of the profile `imar-plani`, one\nundo step “İmar sembolü”.\n\nRefusals, in order: `invalid_input` (an area twice, `at` not one per area, no area to place in), `invalid_uid`,\n`entity_not_found`, `not_a_decision` (an object that is not a decision area of the profile), `not_finite`,\n`invalid_symbol_size`, `invalid_revision`, `revision_conflict`, the layer's (`layer_not_found`, `not_a_layer`,\n`layer_locked`). Warnings: `layer_hidden`; `symbol_outside_area` (a given place outside its area: placed all the\nsame, İmar planı denetimi says it).",
+        "properties": {
+          "angle": {
+            "description": "Its turn, degrees counter-clockwise; absent: 0.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "deg"
+          },
+          "areas": {
+            "description": "The decision areas, by persistent id, each once. Absent: every decision area of the drawing that has no sign of\nthis kind bound to it yet (toplu).",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "at": {
+            "description": "Where each sign goes, one per area in `areas`' order. Absent: each area's inner point (the point of its largest\npart farthest inside it) and the kind's offset (`ZoningSymbolKind::offset`), in sign sizes.",
+            "items": {
+              "$ref": "#/$defs/Vec2"
+            },
+            "type": [
+              "array",
+              "null"
+            ],
+            "x-unit": "length"
+          },
+          "expectedRevision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/$defs/ZoningSymbolKind"
+          },
+          "layerId": {
+            "description": "The layer the signs go on.",
+            "type": "string"
+          },
+          "size": {
+            "description": "The sign's size on paper, mm (the drawing scale makes it ground); absent: the library's own (MPYY's 18 mm\ncircle).",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ],
+            "x-unit": "paper-mm"
+          }
+        },
+        "required": [
+          "layerId",
+          "kind"
+        ],
+        "title": "ZoningSymbolsPlace",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.symbols.place` v1.",
+        "properties": {
+          "areas": {
+            "description": "The areas each is bound to, in the same order.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ids": {
+            "items": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "array",
+            "x-unit": "id"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "skipped": {
+            "description": "Toplu: the decision areas left out because a sign of this kind is bound to them already.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "uids": {
+            "description": "The signs written, by persistent id, one per area in order.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "uids",
+          "ids",
+          "areas",
+          "revision"
+        ],
+        "title": "ZoningSymbolsPlaced",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Plan of `cad.zoning.symbols.place` v1: the signs execute would write (`id` 0) and the areas they are bound to.",
+        "properties": {
+          "areas": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "entities": {
+            "items": {
+              "$ref": "#/$defs/Entity"
+            },
+            "type": "array"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "skipped": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          }
+        },
+        "required": [
+          "entities",
+          "areas",
+          "revision"
+        ],
+        "title": "ZoningSymbolsPlacePlan",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "layer_not_found",
+          "invalid_input",
+          "invalid_uid",
+          "entity_not_found",
+          "not_a_decision",
+          "not_finite",
+          "invalid_symbol_size",
+          "invalid_revision",
+          "revision_conflict",
+          "not_a_layer",
+          "layer_locked"
+        ],
+        "warnings": [
+          "layer_hidden",
+          "symbol_outside_area"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Her karar alanına yerleşim işareti",
+          "input": {
+            "kind": "settlement",
+            "layerId": "isaret"
+          }
+        },
+        {
+          "title": "Bir alana TAKS işareti, tıklanan yere, kâğıtta 12 mm",
+          "input": {
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "at": [
+              {
+                "x": 487030.0,
+                "y": 4420040.0
+              }
+            ],
+            "kind": "taks",
+            "layerId": "isaret",
+            "size": 12.0
+          }
+        }
+      ]
+    },
+    {
+      "id": "cad.zoning.symbols.bind",
+      "version": 1,
+      "title": "Sembolleri bağla",
+      "summary": "Değerlerini kendisi tutan imar işaretlerini (içe aktarılan planınkiler, ya da önce konanlar) durdukları karar alanına bağlar; tek geri alma adımı “Sembolleri bağla”. İşaretin Nizam, KatAdedi, OnCekme, YanCekme, ArkaCekme, TAKS, KAKS ve Hmax değerleri alanın boş alanlarına yazılır (replace ile alanınkinin üstüne); farklı değer korunur, sign_value_kept uyarısıyla. Sonra işaret alanın değerlerini okur (symbolOf). uids işaretlerin kalıcı kimlikleri; yoksa çizimin bağsız bütün imar işaretleri. Hiçbir karar alanında olmayan işaret bağlanmaz, sign_unbound uyarısı ve unbound söyler. Ret sırası: karar katmanı yok (layer_not_found), invalid_input (aynı işaret iki kez, bağlanacak işaret yok), invalid_uid, entity_not_found, not_a_zoning_sign, invalid_revision, revision_conflict, layer_locked.",
+      "aliases": [
+        "sembollerbagla"
+      ],
+      "effect": "document",
+      "hosts": [
+        "desktop"
+      ],
+      "headless": true,
+      "requires": [
+        "document"
+      ],
+      "permissions": [],
+      "undo": "step",
+      "cost": "instant",
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "description": "Input of `cad.zoning.symbols.bind` v1 (docs/adr/9378): zoning signs that hold their values themselves (an NCZ plan's,\nor placed before) bound to the decision area each stands in, one undo step “Sembolleri bağla”. The sign's values are\nwritten into the area's empty fields (`replace`: over its own too); then the sign reads the area's.\n\nRefusals, in order: `invalid_input` (a sign twice, no sign to bind), `invalid_uid`, `entity_not_found`,\n`not_a_zoning_sign` (an object that is not a point with a zoning sign), the decision layer's `layer_not_found`,\n`invalid_revision`, `revision_conflict`; a locked area's or sign's layer (`layer_locked`). Warnings:\n`sign_unbound` (a sign in no decision area: left as it is), `sign_value_kept` (a value the area has otherwise: the\narea's kept).",
+        "properties": {
+          "expectedRevision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "replace": {
+            "description": "The signs' values written over the area's own; absent: only into its empty fields.",
+            "type": "boolean"
+          },
+          "uids": {
+            "description": "The signs, by persistent id, each once; absent: every zoning sign of the drawing bound to nothing.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "title": "ZoningSymbolsBind",
+        "type": "object"
+      },
+      "output": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.symbols.bind` v1.",
+        "properties": {
+          "bound": {
+            "description": "How many were bound.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "filled": {
+            "description": "How many of the areas' fields took a sign's value.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "taken": {
+            "description": "How many signs were read.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "unbound": {
+            "description": "The signs left unbound (in no decision area), by persistent id.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "taken",
+          "bound",
+          "revision"
+        ],
+        "title": "ZoningSymbolsBound",
+        "type": "object"
+      },
+      "plan": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Output of `cad.zoning.symbols.bind` v1.",
+        "properties": {
+          "bound": {
+            "description": "How many were bound.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "filled": {
+            "description": "How many of the areas' fields took a sign's value.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "revision": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "taken": {
+            "description": "How many signs were read.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "unbound": {
+            "description": "The signs left unbound (in no decision area), by persistent id.",
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "taken",
+          "bound",
+          "revision"
+        ],
+        "title": "ZoningSymbolsBound",
+        "type": "object"
+      },
+      "capabilities": {
+        "refusals": [
+          "layer_not_found",
+          "invalid_input",
+          "invalid_uid",
+          "entity_not_found",
+          "not_a_zoning_sign",
+          "layer_locked",
+          "invalid_revision",
+          "revision_conflict"
+        ],
+        "warnings": [
+          "sign_unbound",
+          "sign_value_kept"
+        ]
+      },
+      "examples": [
+        {
+          "title": "İçe aktarılan planın bütün işaretleri",
+          "input": {}
+        }
+      ]
+    },
+    {
       "id": "cad.zoning.draft",
       "version": 1,
       "title": "Plan değişikliği taslağı",
@@ -121829,6 +122212,30 @@
       "meaning": "Nesne imar planının karar katmanında bir alan değil; sembol karar alanlarına verilir."
     },
     {
+      "code": "symbol_outside_area",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Sembolün yeri bağlı olduğu karar alanının dışında; yine kondu, İmar planı denetimi söyler."
+    },
+    {
+      "code": "not_a_zoning_sign",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Nesne imar sembolü değil: yalnız MPYY yapı düzeni ve yoğunluk işaretli noktalar bağlanır."
+    },
+    {
+      "code": "sign_unbound",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "İmar sembolü hiçbir karar alanının içinde değil; bağlanmadı."
+    },
+    {
+      "code": "sign_value_kept",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Sembolün değeri karar alanınınkinden farklı: alanınki korundu."
+    },
+    {
       "code": "unknown_plan",
       "kind": "failed",
       "retryable": false,
@@ -128915,6 +129322,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -134536,6 +134954,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -138565,6 +138994,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -140466,6 +140906,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -142155,6 +142606,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -148821,6 +149283,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -153346,6 +153819,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -161751,6 +162235,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -162897,6 +163392,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -165940,6 +166446,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -167239,6 +167756,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -172015,6 +172543,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -172957,6 +173496,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -175197,6 +175747,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -182466,6 +183027,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -183581,6 +184153,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -196215,6 +196798,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -199698,6 +200292,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -200139,6 +200744,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -205206,6 +205822,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -205482,6 +206109,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -205856,6 +206494,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -207365,6 +208014,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -212286,6 +212946,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -218206,6 +218877,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -220219,6 +220901,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -221315,6 +222008,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -222470,6 +223174,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -229380,6 +230095,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -230392,6 +231118,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -233029,6 +233766,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -236580,6 +237328,17 @@
             "null"
           ]
         },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
+        },
         "symbolPlace": {
           "anyOf": [
             {
@@ -238888,6 +239647,17 @@
             "string",
             "null"
           ]
+        },
+        "symbolOf": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityId"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent\nid; the symbol's variable texts show that object's values as they are now, the point holds none of its own.\nOnly a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes."
         },
         "symbolPlace": {
           "anyOf": [
@@ -242412,6 +243182,36 @@
         "outer"
       ],
       "type": "object"
+    },
+    "ZoningSymbolKind": {
+      "description": "Which zoning sign (docs/adr/9378): the MPYY implementation plan's legend (EK-1d, “Yapı düzeni ve yoğunlukları”).",
+      "oneOf": [
+        {
+          "const": "settlement",
+          "description": "Yerleşim: the building order and storeys over the front and side gardens (`Nizam-KatAdedi`, `OnCekme`,\n`YanCekme`).",
+          "type": "string"
+        },
+        {
+          "const": "taks",
+          "description": "Taban alanı kat sayısı (TAKS).",
+          "type": "string"
+        },
+        {
+          "const": "kaks",
+          "description": "Kat alanı kat sayısı (KAKS).",
+          "type": "string"
+        },
+        {
+          "const": "emsal",
+          "description": "Emsal: `E = KAKS`.",
+          "type": "string"
+        },
+        {
+          "const": "height",
+          "description": "Bina yüksekliği (Yençok = Hmax).",
+          "type": "string"
+        }
+      ]
     },
     "ZoningSymbolPick": {
       "additionalProperties": false,

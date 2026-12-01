@@ -313,6 +313,17 @@ impl<'d> Encoder<'d> {
         if let Some(p) = look.symbol_place {
             f.push(("symbolPlace", Val::SymbolPlace(p)));
         }
+        // The object a point's symbol reads (docs/adr/9378): the header names `kentos.symbol-of`.
+        if let Some(problem) =
+            kentos_contracts::symbol_of_problem(look, kind, base.symbol.is_some(), uid.is_none())
+        {
+            self.path.push(Seg::Name(kind));
+            self.path.push(Seg::Name("symbolOf"));
+            return Err(self.fail(Code::BadValue, &problem));
+        }
+        if let Some(of) = &look.symbol_of {
+            f.push(("symbolOf", Val::Uid(of)));
+        }
         match entity {
             Entity::Point(e) => {
                 f.push(("p", Val::Point(&e.p)));

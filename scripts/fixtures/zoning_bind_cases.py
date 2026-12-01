@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""The shared cases of `cad.zoning.symbols.bind` (Sembolleri bağla, docs/adr/9378), without KentOS code.
+
+    python3 scripts/fixtures/zoning_bind_cases.py           # writes fixtures/commands/v1/cad.zoning.symbols.bind.json
+    python3 scripts/fixtures/zoning_bind_cases.py --check   # writes nothing; compares
+
+The drawing is cad.zoning.check's (zoning_check_cases.py `setup`) with zoning signs that hold their values themselves (an
+NCZ plan's, read so). By hand from the ADR: each sign in a decision area is bound to it (`symbolOf`, the area on top
+when two hold it); the sign's Nizam, KatAdedi, OnCekme, YanCekme, ArkaCekme, TAKS, KAKS and Hmax go into the area's
+empty fields (`replace`: over its own), a value the area has otherwise kept and warned of; then the sign takes the
+area's attributes; a sign in no area stays as it is, warned of and named.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts/fixtures"))
+import zoning_check_cases as zc  # noqa: E402
+
+OUT = ROOT / "fixtures" / "commands" / "v1" / "cad.zoning.symbols.bind.json"
+X0, Y0 = zc.X0, zc.Y0
+KAT = "mpyy.uip.yapi-duzeni.kat-adedi"
+TAKS = "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks"
+FIELDS = ["Nizam", "KatAdedi", "OnCekme", "YanCekme", "ArkaCekme", "TAKS", "KAKS", "Hmax"]
+CONFLICT = "Çizim bu komut hazırlandıktan sonra değişti; hiçbir şey yazılmadı. Komutu çizimin şimdiki hâline göre yeniden hazırlayın."
+INVALID_REVISION = "Beklenen sürüm “on iki” geçerli bir sürüm değil; sürüm “12” gibi bir tamsayı yazısıdır. Sürümü belgeden ya da komutun planından alın."
+
+# Objects 1–3: a plan and two decision areas; 4–6: signs holding their values (K1's, K2's, and one outside both).
+K1_OWN = dict(Plan="P1", Nizam="A", TAKS="0.30")
+OBJECTS = [
+    zc.plan("P1", (0, 0, 200, 100)),
+    zc.karar("K1", (0, 0, 100, 100), "konut", **K1_OWN),
+    zc.karar("K2", (100, 0, 200, 100), "ticaret", Plan="P1"),
+]
+SIGNS = [
+    ("isaret", (30, 40), {"@symbol": KAT, "Nizam": "A", "KatAdedi": "3", "OnCekme": "5", "YanCekme": "3"}),
+    ("isaret", (150, 40), {"@symbol": TAKS, "TAKS": "0.40", "KAKS": "1.60"}),
+    ("isaret", (300, 40), {"@symbol": TAKS, "TAKS": "0.50"}),
+]
+
+
+def base(extra_k1=None):
+    objects = list(OBJECTS)
+    if extra_k1:
+        objects[1] = zc.karar("K1", (0, 0, 100, 100), "konut", **{**K1_OWN, **extra_k1})
+    doc = zc.setup(objects)
+    doc["layers"].append(zc.node("isaret", "İmar sembolleri"))
+    doc["layers"].append({**zc.node("kilitli", "Kilitli"), "locked": True})
+    for i, (layer, at, attrs) in enumerate(SIGNS, start=len(objects) + 1):
+        doc["entities"].append({"kind": "point", "id": i, "layerId": layer,
+                                "attrs": {k: v for k, v in attrs.items() if not k.startswith("@")},
+                                "symbol": attrs["@symbol"], "p": {"x": X0 + at[0], "y": Y0 + at[1]}})
+        doc["uids"].append(zc.uid(i))
+    return doc
+
+
+BASE = base()
+IDS = [e["id"] for e in BASE["entities"]]
+UNCHANGED = {"ids": IDS, "canUndo": False, "canRedo": False, "dirty": False, "revision": "same"}
+K1, K2 = zc.uid(2), zc.uid(3)
+S1, S2, S3 = zc.uid(4), zc.uid(5), zc.uid(6)
+
+
+def entity(doc, n):
+    return next(e for e in doc["entities"] if e["id"] == n)
+
+
+def bound(doc, sign_n, area_n, replace=False, kept=None):
+    """The area and the sign as binding writes them; the warnings for the area's values kept."""
+    area = json.loads(json.dumps(entity(doc, area_n)))
+    sign = json.loads(json.dumps(entity(doc, sign_n)))
+    warnings = []
+    filled = 0
+    for f in FIELDS:
+        value = sign["attrs"].get(f, "").strip()
+        if not value:
+            continue
+        own = area["attrs"].get(f, "").strip()
+        if own == value:
+            continue
+        if not own or replace:
+            area["attrs"][f] = value
+            filled += 1
+        elif kept is not None:
+            warnings.append((f, value, own))
+    sign["attrs"] = dict(area["attrs"])
+    sign["symbolOf"] = zc.uid(area_n)
+    return area, sign, warnings, filled
+
+
+def completed(output, warnings=()):
+    return {"status": "completed", "output": output, "warnings": list(warnings)}
+
+
+def failed(code, message, path):
+    error = {"code": code, "message": message}
+    if path is not None:
+        error["path"] = path
+    return {"status": "failed", "error": error}
+
+
+def unbound_warning(i):
+    return {"code": "sign_unbound",
+            "message": f"{i}. imar sembolü hiçbir karar alanının içinde değil; bağlanmadı, değerleri kendisinde kaldı.",
+            "path": f"uids[{i - 1}]"}
+
+
+def kept_warning(i, f, value, own):
+    return {"code": "sign_value_kept",
+            "message": f"{i}. imar sembolünün {f} değeri “{value}”, karar alanınınki “{own}”: alanınki korundu (üstüne yazmak için replace).",
+            "path": f"uids[{i - 1}]"}
+
+
+def cases():
+    out = []
+    # Every unbound sign: K1's and K2's bound, the third named.
+    a1, s1, _, f1 = bound(BASE, 4, 2)
+    a2, s2, _, f2 = bound(BASE, 5, 3)
+    out.append({"name": "Bütün bağsız işaretler: alanlarına bağlanır, değerleri alanın boş alanlarına; dışarıdaki adıyla",
+                "steps": [
+                    {"op": "execute", "input": {},
+                     "result": completed({"taken": 3, "bound": 2, "unbound": [S3], "filled": f1 + f2, "revision": "$current"},
+                                         [unbound_warning(3)]),
+                     "expect": {"ids": IDS, "entities": {"2": a1, "3": a2, "4": s1, "5": s2}, "canUndo": True,
+                                "dirty": True, "revision": "changed"}},
+                    {"op": "undo", "returns": "Sembolleri bağla",
+                     "expect": {"entities": {"2": entity(BASE, 2), "4": entity(BASE, 4)}}}]})
+    # A sign given by its id.
+    out.append({"name": "Verilen işaret", "steps": [
+        {"op": "execute", "input": {"uids": [S2]},
+         "result": completed({"taken": 1, "bound": 1, "filled": f2, "revision": "$current"}),
+         "expect": {"entities": {"3": a2, "5": s2}}}]})
+    # The area's own value kept, then written over with replace.
+    doc = base({"KatAdedi": "4"})
+    ak, sk, kept, fk = bound(doc, 4, 2, kept=True)
+    out.append({"name": "Alanın kendi değeri korunur, uyarıyla", "setup": doc, "steps": [
+        {"op": "execute", "input": {"uids": [S1]},
+         "result": completed({"taken": 1, "bound": 1, "filled": fk, "revision": "$current"},
+                             [kept_warning(1, f, v, o) for f, v, o in kept]),
+         "expect": {"entities": {"2": ak, "4": sk}}}]})
+    ar, sr, _, fr = bound(doc, 4, 2, replace=True)
+    out.append({"name": "replace: işaretin değeri alanınkinin üstüne", "setup": doc, "steps": [
+        {"op": "execute", "input": {"uids": [S1], "replace": True},
+         "result": completed({"taken": 1, "bound": 1, "filled": fr, "revision": "$current"}),
+         "expect": {"entities": {"2": ar, "4": sr}}}]})
+    out.append({"name": "Yalnız dışarıdaki işaret: hiçbir şey yazılmaz, adı söylenir", "steps": [
+        {"op": "execute", "input": {"uids": [S3]},
+         "result": completed({"taken": 1, "bound": 0, "unbound": [S3], "revision": "$current"}, [unbound_warning(1)]),
+         "expect": UNCHANGED}]})
+    out.append({"name": "Plan: sayılar ve bağsızlar; hiçbir şey yazılmaz", "steps": [
+        {"op": "plan", "input": {},
+         "result": completed({"taken": 3, "bound": 2, "unbound": [S3], "filled": f1 + f2, "revision": "$current"},
+                             [unbound_warning(3)]),
+         "expect": UNCHANGED}]})
+    out.append({"name": "İkinci kez: bağlanacak işaret yok", "steps": [
+        {"op": "execute", "input": {"uids": [S1, S2]}, "result": "$any"},
+        {"op": "execute", "input": {"uids": [S3]}, "result": "$any"},
+        {"op": "execute", "input": {},
+         "result": completed({"taken": 1, "bound": 0, "unbound": [S3], "revision": "$current"}, [unbound_warning(1)])}]})
+    refusals = [
+        ("Aynı işaret iki kez", {"uids": [S1, S1]}, "invalid_input", f"“{S1}” sembolü iki kez verildi.", "uids[1]"),
+        ("Kimlik UUID değil", {"uids": ["S1"]}, "invalid_uid",
+         "“S1” geçerli bir nesne kimliği değil; kimlik küçük harfli, tireli bir UUID'dir.", "uids[0]"),
+        ("Olmayan nesne", {"uids": [zc.uid(99)]}, "entity_not_found", f"“{zc.uid(99)}” kimlikli nesne çizimde yok.",
+         "uids[0]"),
+        ("Karar alanı işaret değil", {"uids": [K1]}, "not_a_zoning_sign",
+         "Nesne imar sembolü değil: yalnız MPYY yapı düzeni ve yoğunluk işaretli noktalar bağlanır.", "uids[0]"),
+        ("Beklenen sürüm sayı değil", {"expectedRevision": "on iki"}, "invalid_revision", INVALID_REVISION,
+         "expectedRevision"),
+    ]
+    for name, input_, code, message, path in refusals:
+        out.append({"name": name, "steps": [{"op": "execute", "input": input_, "result": failed(code, message, path),
+                                             "expect": UNCHANGED}]})
+    # Every sign bound already: nothing to bind.
+    done = base()
+    for e in done["entities"][3:5]:
+        e["symbolOf"] = K1 if e["id"] == 4 else K2
+    done["entities"] = done["entities"][:5]
+    done["uids"] = done["uids"][:5]
+    out.append({"name": "Bütün işaretler bağlı: bağlanacak işaret yok", "setup": done, "steps": [
+        {"op": "execute", "input": {}, "result": failed(
+            "invalid_input",
+            "Bağlanacak imar sembolü yok: çizimdeki imar sembolleri zaten bir karar alanına bağlı ya da hiç yok.", "uids"),
+         "expect": {"ids": [1, 2, 3, 4, 5], "canUndo": False, "dirty": False, "revision": "same"}}]})
+    # The decision area on a locked layer.
+    locked = base()
+    for n in locked["layers"][1]["children"]:
+        if n["id"] == "karar":
+            n["locked"] = True
+    out.append({"name": "Karar katmanı kilitli", "setup": locked, "steps": [
+        {"op": "execute", "input": {"uids": [S1]}, "result": failed(
+            "layer_locked",
+            "“Karar alanları” katmanı kilitli. Kilidi Katmanlar panelinden açın ya da başka bir katmanı etkinleştirin.",
+            "uids"), "expect": UNCHANGED}]})
+    # A sign bound already, given again: bound once more, nothing to fill.
+    again = base()
+    a1b, s1b, _, _ = bound(again, 4, 2)
+    again["entities"][1] = a1b
+    again["entities"][3] = s1b
+    out.append({"name": "Bağlı işaret yeniden verilirse yine bağlanır, doldurulacak yok", "setup": again, "steps": [
+        {"op": "execute", "input": {"uids": [S1]},
+         "result": completed({"taken": 1, "bound": 1, "revision": "$current"}),
+         "expect": {"ids": IDS, "canUndo": False, "dirty": False, "revision": "same"}}]})
+    # A sign whose value is empty writes nothing of it.
+    blank = base()
+    blank["entities"][4]["attrs"] = {"TAKS": " ", "KAKS": "1.60"}
+    ab, sb, _, fb = bound(blank, 5, 3)
+    out.append({"name": "Boş değer yazılmaz", "setup": blank, "steps": [
+        {"op": "execute", "input": {"uids": [S2]},
+         "result": completed({"taken": 1, "bound": 1, "filled": fb, "revision": "$current"}),
+         "expect": {"entities": {"3": ab, "5": sb}}}]})
+    # Two signs in one area: both bound, the second's values after the first's.
+    two = base()
+    two["entities"][4]["p"] = {"x": X0 + 60, "y": Y0 + 40}
+    a12, s12, _, f12 = bound(two, 4, 2)
+    two_after = json.loads(json.dumps(two))
+    two_after["entities"][1] = a12
+    a22, s22, kept22, f22 = bound(two_after, 5, 2, kept=True)
+    s12["attrs"] = dict(a22["attrs"])
+    out.append({"name": "Bir alanda iki işaret: ikisi de bağlanır, değerleri sırayla", "setup": two, "steps": [
+        {"op": "execute", "input": {"uids": [S1, S2]},
+         "result": completed({"taken": 2, "bound": 2, "filled": f12 + f22, "revision": "$current"},
+                             [kept_warning(2, f, v, o) for f, v, o in kept22]),
+         "expect": {"entities": {"2": a22, "4": s12, "5": s22}}}]})
+    # The sign on a locked layer.
+    locked_sign = base()
+    locked_sign["entities"][3]["layerId"] = "kilitli"
+    out.append({"name": "İşaretin katmanı kilitli", "setup": locked_sign, "steps": [
+        {"op": "execute", "input": {"uids": [S1]}, "result": failed(
+            "layer_locked",
+            "“Kilitli” katmanı kilitli. Kilidi Katmanlar panelinden açın ya da başka bir katmanı etkinleştirin.",
+            "uids"), "expect": UNCHANGED}]})
+    out.append({"name": "Plan: verilen işaret; hiçbir şey yazılmaz", "steps": [
+        {"op": "plan", "input": {"uids": [S1]},
+         "result": completed({"taken": 1, "bound": 1, "filled": f1, "revision": "$current"}),
+         "expect": UNCHANGED}]})
+    no_layer = zc.setup([zc.plan("P1", (0, 0, 200, 100))], classes=("plan-siniri",))
+    out.append({"name": "Karar alanları katmanı yok", "setup": no_layer, "steps": [
+        {"op": "execute", "input": {}, "result": failed(
+            "layer_not_found",
+            "“İmar planı › Karar alanları” katmanı yok; imar-plani profilini uygulayın (cad.profiles.apply).", None),
+         "expect": {"ids": [1], "canUndo": False, "dirty": False, "revision": "same"}}]})
+    out.append({"name": "Beklenen sürüm geçmişte kaldıysa conflict, hiçbir şey yazılmaz", "steps": [
+        {"op": "captureRevision", "as": "old"},
+        {"op": "execute", "input": {"uids": [S1]}, "result": "$any"},
+        {"op": "execute", "input": {"uids": [S2], "expectedRevision": "$old"},
+         "result": {"status": "conflict", "error": {"code": "revision_conflict", "message": CONFLICT,
+                                                    "path": "expectedRevision", "revision": "$current"}}}]})
+    return out
+
+
+def build():
+    return {"format": "kentos.command-cases", "version": 1, "command": "cad.zoning.symbols.bind", "commandVersion": 1,
+            "title": "Sembolleri bağla",
+            "note": "Written by scripts/fixtures/zoning_bind_cases.py from docs/adr/9378; do not edit by hand.",
+            "setup": BASE, "cases": cases()}
+
+
+def main() -> int:
+    doc = build()
+    text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+    if "--check" in sys.argv[1:]:
+        if not OUT.exists() or OUT.read_text(encoding="utf-8") != text:
+            print(f"{OUT.relative_to(ROOT)} yeniden üretilenle aynı değil (betiği --check olmadan çalıştırın)", file=sys.stderr)
+            return 1
+        print(f"cad.zoning.symbols.bind durumları güncel: {len(doc['cases'])} durum.")
+        return 0
+    OUT.write_text(text, encoding="utf-8")
+    print(f"yazıldı: {OUT.relative_to(ROOT)} ({len(doc['cases'])} durum)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

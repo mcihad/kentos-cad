@@ -119,6 +119,7 @@ mod wall_display;
 mod wall_rectangle;
 mod wall_restyle;
 mod wipeouts;
+mod zoning_sign;
 
 mod opening_array;
 

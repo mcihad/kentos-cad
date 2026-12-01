@@ -23580,6 +23580,1666 @@
    ]
   },
   {
+   "name": "her yapılaşan alanda kendi sembolü: bulgu yok",
+   "setup": {
+    "format": "kentos.document",
+    "version": 2,
+    "name": "İmar planı denetimi",
+    "settings": {
+     "srid": 5254,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000.0,
+     "workspace": "cad",
+     "cadWork": "map"
+    },
+    "origin": {
+     "x": 487000.0,
+     "y": 4420000.0
+    },
+    "layers": [
+     {
+      "id": "0",
+      "name": "0",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "imar",
+      "name": "İmar planı",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [
+       {
+        "id": "plan",
+        "name": "Plan sınırı",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "fg",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       },
+       {
+        "id": "karar",
+        "name": "Karar alanları",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "fg",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       },
+       {
+        "id": "notlar",
+        "name": "Plan notları",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "fg",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "isaret",
+      "name": "İmar sembolleri",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "karar",
+    "entities": [
+     {
+      "kind": "polygon",
+      "id": 1,
+      "layerId": "plan",
+      "attrs": {
+       "PlanKimlik": "UIP-1",
+       "Seviye": "uip",
+       "Durum": "yururlukte",
+       "UstPlan": "NIP-1"
+      },
+      "pts": [
+       {
+        "x": 487000.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487000.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 2,
+      "layerId": "plan",
+      "attrs": {
+       "PlanKimlik": "NIP-1",
+       "Seviye": "nip",
+       "Durum": "yururlukte"
+      },
+      "pts": [
+       {
+        "x": 486980.0,
+        "y": 4419980.0
+       },
+       {
+        "x": 487140.0,
+        "y": 4419980.0
+       },
+       {
+        "x": 487140.0,
+        "y": 4420080.0
+       },
+       {
+        "x": 486980.0,
+        "y": 4420080.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 3,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K1",
+       "Kullanim": "konut",
+       "Plan": "UIP-1",
+       "Nizam": "A",
+       "TAKS": "0.40",
+       "KAKS": "1.20",
+       "KatAdedi": "3",
+       "PlanNotlari": "2"
+      },
+      "pts": [
+       {
+        "x": 487000.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487040.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487040.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487000.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 4,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K2",
+       "Kullanim": "ticaret-konut",
+       "Plan": "UIP-1",
+       "Nizam": "BL",
+       "TAKS": "0.35",
+       "KAKS": "1.75",
+       "KatAdedi": "5"
+      },
+      "pts": [
+       {
+        "x": 487040.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487040.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 5,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K3",
+       "Kullanim": "park",
+       "Plan": "UIP-1"
+      },
+      "pts": [
+       {
+        "x": 487070.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420030.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420030.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 6,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K4",
+       "Kullanim": "egitim",
+       "Plan": "UIP-1",
+       "Belirtilmeyen": "TAKS",
+       "KAKS": "1.00",
+       "Hmax": "15.50"
+      },
+      "pts": [
+       {
+        "x": 487070.0,
+        "y": 4420030.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420030.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "point",
+      "id": 7,
+      "layerId": "notlar",
+      "attrs": {
+       "NotNo": "1",
+       "Metin": "Plan notu metni.",
+       "Kapsam": "genel"
+      },
+      "p": {
+       "x": 487010.0,
+       "y": 4420060.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 8,
+      "layerId": "notlar",
+      "attrs": {
+       "NotNo": "2",
+       "Metin": "Plan notu metni.",
+       "Kapsam": "alan"
+      },
+      "p": {
+       "x": 487020.0,
+       "y": 4420060.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 9,
+      "layerId": "isaret",
+      "attrs": {},
+      "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+      "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
+      "p": {
+       "x": 487020.0,
+       "y": 4420025.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 10,
+      "layerId": "isaret",
+      "attrs": {},
+      "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+      "symbolOf": "0192f5c0-1420-7000-8000-000000000004",
+      "p": {
+       "x": 487055.0,
+       "y": 4420025.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 11,
+      "layerId": "isaret",
+      "attrs": {},
+      "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+      "symbolOf": "0192f5c0-1420-7000-8000-000000000006",
+      "p": {
+       "x": 487085.0,
+       "y": 4420040.0
+      }
+     }
+    ],
+    "uids": [
+     "0192f5c0-1420-7000-8000-000000000001",
+     "0192f5c0-1420-7000-8000-000000000002",
+     "0192f5c0-1420-7000-8000-000000000003",
+     "0192f5c0-1420-7000-8000-000000000004",
+     "0192f5c0-1420-7000-8000-000000000005",
+     "0192f5c0-1420-7000-8000-000000000006",
+     "0192f5c0-1420-7000-8000-000000000007",
+     "0192f5c0-1420-7000-8000-000000000008",
+     "0192f5c0-1420-7000-8000-000000000009",
+     "0192f5c0-1420-7000-8000-00000000000a",
+     "0192f5c0-1420-7000-8000-00000000000b"
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "plan",
+     "input": {},
+     "result": {
+      "status": "completed",
+      "output": {
+       "profile": "imar-plani",
+       "tolerance": 0.01,
+       "plans": 2,
+       "decisions": 4,
+       "notes": 2,
+       "findings": [],
+       "counts": {}
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     },
+     "within": 1e-09
+    }
+   ]
+  },
+  {
+   "name": "sembol kullanan planda sembolsüz yapılaşan alan; park sembol istemez",
+   "setup": {
+    "format": "kentos.document",
+    "version": 2,
+    "name": "İmar planı denetimi",
+    "settings": {
+     "srid": 5254,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000.0,
+     "workspace": "cad",
+     "cadWork": "map"
+    },
+    "origin": {
+     "x": 487000.0,
+     "y": 4420000.0
+    },
+    "layers": [
+     {
+      "id": "0",
+      "name": "0",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "imar",
+      "name": "İmar planı",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [
+       {
+        "id": "plan",
+        "name": "Plan sınırı",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "fg",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       },
+       {
+        "id": "karar",
+        "name": "Karar alanları",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "fg",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       },
+       {
+        "id": "notlar",
+        "name": "Plan notları",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "fg",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "isaret",
+      "name": "İmar sembolleri",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "karar",
+    "entities": [
+     {
+      "kind": "polygon",
+      "id": 1,
+      "layerId": "plan",
+      "attrs": {
+       "PlanKimlik": "UIP-1",
+       "Seviye": "uip",
+       "Durum": "yururlukte",
+       "UstPlan": "NIP-1"
+      },
+      "pts": [
+       {
+        "x": 487000.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487000.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 2,
+      "layerId": "plan",
+      "attrs": {
+       "PlanKimlik": "NIP-1",
+       "Seviye": "nip",
+       "Durum": "yururlukte"
+      },
+      "pts": [
+       {
+        "x": 486980.0,
+        "y": 4419980.0
+       },
+       {
+        "x": 487140.0,
+        "y": 4419980.0
+       },
+       {
+        "x": 487140.0,
+        "y": 4420080.0
+       },
+       {
+        "x": 486980.0,
+        "y": 4420080.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 3,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K1",
+       "Kullanim": "konut",
+       "Plan": "UIP-1",
+       "Nizam": "A",
+       "TAKS": "0.40",
+       "KAKS": "1.20",
+       "KatAdedi": "3",
+       "PlanNotlari": "2"
+      },
+      "pts": [
+       {
+        "x": 487000.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487040.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487040.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487000.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 4,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K2",
+       "Kullanim": "ticaret-konut",
+       "Plan": "UIP-1",
+       "Nizam": "BL",
+       "TAKS": "0.35",
+       "KAKS": "1.75",
+       "KatAdedi": "5"
+      },
+      "pts": [
+       {
+        "x": 487040.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487040.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 5,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K3",
+       "Kullanim": "park",
+       "Plan": "UIP-1"
+      },
+      "pts": [
+       {
+        "x": 487070.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420030.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420030.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 6,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K4",
+       "Kullanim": "egitim",
+       "Plan": "UIP-1",
+       "Belirtilmeyen": "TAKS",
+       "KAKS": "1.00",
+       "Hmax": "15.50"
+      },
+      "pts": [
+       {
+        "x": 487070.0,
+        "y": 4420030.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420030.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "point",
+      "id": 7,
+      "layerId": "notlar",
+      "attrs": {
+       "NotNo": "1",
+       "Metin": "Plan notu metni.",
+       "Kapsam": "genel"
+      },
+      "p": {
+       "x": 487010.0,
+       "y": 4420060.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 8,
+      "layerId": "notlar",
+      "attrs": {
+       "NotNo": "2",
+       "Metin": "Plan notu metni.",
+       "Kapsam": "alan"
+      },
+      "p": {
+       "x": 487020.0,
+       "y": 4420060.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 9,
+      "layerId": "isaret",
+      "attrs": {},
+      "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+      "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
+      "p": {
+       "x": 487020.0,
+       "y": 4420025.0
+      }
+     }
+    ],
+    "uids": [
+     "0192f5c0-1420-7000-8000-000000000001",
+     "0192f5c0-1420-7000-8000-000000000002",
+     "0192f5c0-1420-7000-8000-000000000003",
+     "0192f5c0-1420-7000-8000-000000000004",
+     "0192f5c0-1420-7000-8000-000000000005",
+     "0192f5c0-1420-7000-8000-000000000006",
+     "0192f5c0-1420-7000-8000-000000000007",
+     "0192f5c0-1420-7000-8000-000000000008",
+     "0192f5c0-1420-7000-8000-000000000009"
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "plan",
+     "input": {},
+     "result": {
+      "status": "completed",
+      "output": {
+       "profile": "imar-plani",
+       "tolerance": 0.01,
+       "plans": 2,
+       "decisions": 4,
+       "notes": 2,
+       "findings": [
+        {
+         "kind": "symbolMissing",
+         "uids": [
+          "0192f5c0-1420-7000-8000-000000000004"
+         ],
+         "message": "Üzerinde yapılaşılan karar alanına bağlı imar sembolü yok; İmar sembolü ile koyun."
+        },
+        {
+         "kind": "symbolMissing",
+         "uids": [
+          "0192f5c0-1420-7000-8000-000000000006"
+         ],
+         "message": "Üzerinde yapılaşılan karar alanına bağlı imar sembolü yok; İmar sembolü ile koyun."
+        }
+       ],
+       "counts": {
+        "symbolMissing": 2
+       }
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     },
+     "within": 1e-09
+    }
+   ]
+  },
+  {
+   "name": "sembol bağlı olduğu alanın dışında ve komşu alanda çelişki",
+   "setup": {
+    "format": "kentos.document",
+    "version": 2,
+    "name": "İmar planı denetimi",
+    "settings": {
+     "srid": 5254,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000.0,
+     "workspace": "cad",
+     "cadWork": "map"
+    },
+    "origin": {
+     "x": 487000.0,
+     "y": 4420000.0
+    },
+    "layers": [
+     {
+      "id": "0",
+      "name": "0",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "imar",
+      "name": "İmar planı",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [
+       {
+        "id": "plan",
+        "name": "Plan sınırı",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "fg",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       },
+       {
+        "id": "karar",
+        "name": "Karar alanları",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "fg",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       },
+       {
+        "id": "notlar",
+        "name": "Plan notları",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "fg",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "isaret",
+      "name": "İmar sembolleri",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "karar",
+    "entities": [
+     {
+      "kind": "polygon",
+      "id": 1,
+      "layerId": "plan",
+      "attrs": {
+       "PlanKimlik": "UIP-1",
+       "Seviye": "uip",
+       "Durum": "yururlukte",
+       "UstPlan": "NIP-1"
+      },
+      "pts": [
+       {
+        "x": 487000.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487000.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 2,
+      "layerId": "plan",
+      "attrs": {
+       "PlanKimlik": "NIP-1",
+       "Seviye": "nip",
+       "Durum": "yururlukte"
+      },
+      "pts": [
+       {
+        "x": 486980.0,
+        "y": 4419980.0
+       },
+       {
+        "x": 487140.0,
+        "y": 4419980.0
+       },
+       {
+        "x": 487140.0,
+        "y": 4420080.0
+       },
+       {
+        "x": 486980.0,
+        "y": 4420080.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 3,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K1",
+       "Kullanim": "konut",
+       "Plan": "UIP-1",
+       "Nizam": "A",
+       "TAKS": "0.40",
+       "KAKS": "1.20",
+       "KatAdedi": "3",
+       "PlanNotlari": "2"
+      },
+      "pts": [
+       {
+        "x": 487000.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487040.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487040.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487000.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 4,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K2",
+       "Kullanim": "ticaret-konut",
+       "Plan": "UIP-1",
+       "Nizam": "BL",
+       "TAKS": "0.35",
+       "KAKS": "1.75",
+       "KatAdedi": "5"
+      },
+      "pts": [
+       {
+        "x": 487040.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487040.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 5,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K3",
+       "Kullanim": "park",
+       "Plan": "UIP-1"
+      },
+      "pts": [
+       {
+        "x": 487070.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420030.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420030.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 6,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K4",
+       "Kullanim": "egitim",
+       "Plan": "UIP-1",
+       "Belirtilmeyen": "TAKS",
+       "KAKS": "1.00",
+       "Hmax": "15.50"
+      },
+      "pts": [
+       {
+        "x": 487070.0,
+        "y": 4420030.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420030.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "point",
+      "id": 7,
+      "layerId": "notlar",
+      "attrs": {
+       "NotNo": "1",
+       "Metin": "Plan notu metni.",
+       "Kapsam": "genel"
+      },
+      "p": {
+       "x": 487010.0,
+       "y": 4420060.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 8,
+      "layerId": "notlar",
+      "attrs": {
+       "NotNo": "2",
+       "Metin": "Plan notu metni.",
+       "Kapsam": "alan"
+      },
+      "p": {
+       "x": 487020.0,
+       "y": 4420060.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 9,
+      "layerId": "isaret",
+      "attrs": {},
+      "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+      "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
+      "p": {
+       "x": 487020.0,
+       "y": 4420025.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 10,
+      "layerId": "isaret",
+      "attrs": {},
+      "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+      "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
+      "p": {
+       "x": 487055.0,
+       "y": 4420025.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 11,
+      "layerId": "isaret",
+      "attrs": {},
+      "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+      "symbolOf": "0192f5c0-1420-7000-8000-000000000004",
+      "p": {
+       "x": 487060.0,
+       "y": 4420025.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 12,
+      "layerId": "isaret",
+      "attrs": {},
+      "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+      "symbolOf": "0192f5c0-1420-7000-8000-000000000006",
+      "p": {
+       "x": 487085.0,
+       "y": 4420040.0
+      }
+     }
+    ],
+    "uids": [
+     "0192f5c0-1420-7000-8000-000000000001",
+     "0192f5c0-1420-7000-8000-000000000002",
+     "0192f5c0-1420-7000-8000-000000000003",
+     "0192f5c0-1420-7000-8000-000000000004",
+     "0192f5c0-1420-7000-8000-000000000005",
+     "0192f5c0-1420-7000-8000-000000000006",
+     "0192f5c0-1420-7000-8000-000000000007",
+     "0192f5c0-1420-7000-8000-000000000008",
+     "0192f5c0-1420-7000-8000-000000000009",
+     "0192f5c0-1420-7000-8000-00000000000a",
+     "0192f5c0-1420-7000-8000-00000000000b",
+     "0192f5c0-1420-7000-8000-00000000000c"
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "plan",
+     "input": {},
+     "result": {
+      "status": "completed",
+      "output": {
+       "profile": "imar-plani",
+       "tolerance": 0.01,
+       "plans": 2,
+       "decisions": 4,
+       "notes": 2,
+       "findings": [
+        {
+         "kind": "symbolOutside",
+         "uids": [
+          "0192f5c0-1420-7000-8000-000000000003",
+          "0192f5c0-1420-7000-8000-00000000000a"
+         ],
+         "message": "İmar sembolü bağlı olduğu karar alanının dışında; alanın içine taşıyın."
+        },
+        {
+         "kind": "symbolConflict",
+         "uids": [
+          "0192f5c0-1420-7000-8000-000000000004",
+          "0192f5c0-1420-7000-8000-00000000000a",
+          "0192f5c0-1420-7000-8000-00000000000b"
+         ],
+         "message": "Karar alanının içinde, değerleri farklı ayrı karar alanlarına bağlı imar sembolleri var; paftada çelişen koşullar görünür."
+        }
+       ],
+       "counts": {
+        "symbolConflict": 1,
+        "symbolOutside": 1
+       }
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     },
+     "within": 1e-09
+    }
+   ]
+  },
+  {
+   "name": "bağlı olduğu alan yok ya da karar değil",
+   "setup": {
+    "format": "kentos.document",
+    "version": 2,
+    "name": "İmar planı denetimi",
+    "settings": {
+     "srid": 5254,
+     "lengthDecimals": 3,
+     "areaDecimals": 2,
+     "areaUnit": "m2",
+     "angleUnit": "grad",
+     "plotScale": 1000.0,
+     "workspace": "cad",
+     "cadWork": "map"
+    },
+    "origin": {
+     "x": 487000.0,
+     "y": 4420000.0
+    },
+    "layers": [
+     {
+      "id": "0",
+      "name": "0",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     },
+     {
+      "id": "imar",
+      "name": "İmar planı",
+      "type": "group",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": [
+       {
+        "id": "plan",
+        "name": "Plan sınırı",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "fg",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       },
+       {
+        "id": "karar",
+        "name": "Karar alanları",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "fg",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       },
+       {
+        "id": "notlar",
+        "name": "Plan notları",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+         "color": "fg",
+         "lineType": "continuous",
+         "lineWeight": 0.25
+        },
+        "children": []
+       }
+      ]
+     },
+     {
+      "id": "isaret",
+      "name": "İmar sembolleri",
+      "type": "layer",
+      "visible": true,
+      "locked": false,
+      "expanded": true,
+      "style": {
+       "color": "fg",
+       "lineType": "continuous",
+       "lineWeight": 0.25
+      },
+      "children": []
+     }
+    ],
+    "activeLayer": "karar",
+    "entities": [
+     {
+      "kind": "polygon",
+      "id": 1,
+      "layerId": "plan",
+      "attrs": {
+       "PlanKimlik": "UIP-1",
+       "Seviye": "uip",
+       "Durum": "yururlukte",
+       "UstPlan": "NIP-1"
+      },
+      "pts": [
+       {
+        "x": 487000.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487000.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 2,
+      "layerId": "plan",
+      "attrs": {
+       "PlanKimlik": "NIP-1",
+       "Seviye": "nip",
+       "Durum": "yururlukte"
+      },
+      "pts": [
+       {
+        "x": 486980.0,
+        "y": 4419980.0
+       },
+       {
+        "x": 487140.0,
+        "y": 4419980.0
+       },
+       {
+        "x": 487140.0,
+        "y": 4420080.0
+       },
+       {
+        "x": 486980.0,
+        "y": 4420080.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 3,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K1",
+       "Kullanim": "konut",
+       "Plan": "UIP-1",
+       "Nizam": "A",
+       "TAKS": "0.40",
+       "KAKS": "1.20",
+       "KatAdedi": "3",
+       "PlanNotlari": "2"
+      },
+      "pts": [
+       {
+        "x": 487000.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487040.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487040.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487000.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 4,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K2",
+       "Kullanim": "ticaret-konut",
+       "Plan": "UIP-1",
+       "Nizam": "BL",
+       "TAKS": "0.35",
+       "KAKS": "1.75",
+       "KatAdedi": "5"
+      },
+      "pts": [
+       {
+        "x": 487040.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487040.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 5,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K3",
+       "Kullanim": "park",
+       "Plan": "UIP-1"
+      },
+      "pts": [
+       {
+        "x": 487070.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420000.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420030.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420030.0
+       }
+      ]
+     },
+     {
+      "kind": "polygon",
+      "id": 6,
+      "layerId": "karar",
+      "attrs": {
+       "KararKimlik": "K4",
+       "Kullanim": "egitim",
+       "Plan": "UIP-1",
+       "Belirtilmeyen": "TAKS",
+       "KAKS": "1.00",
+       "Hmax": "15.50"
+      },
+      "pts": [
+       {
+        "x": 487070.0,
+        "y": 4420030.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420030.0
+       },
+       {
+        "x": 487100.0,
+        "y": 4420050.0
+       },
+       {
+        "x": 487070.0,
+        "y": 4420050.0
+       }
+      ]
+     },
+     {
+      "kind": "point",
+      "id": 7,
+      "layerId": "notlar",
+      "attrs": {
+       "NotNo": "1",
+       "Metin": "Plan notu metni.",
+       "Kapsam": "genel"
+      },
+      "p": {
+       "x": 487010.0,
+       "y": 4420060.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 8,
+      "layerId": "notlar",
+      "attrs": {
+       "NotNo": "2",
+       "Metin": "Plan notu metni.",
+       "Kapsam": "alan"
+      },
+      "p": {
+       "x": 487020.0,
+       "y": 4420060.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 9,
+      "layerId": "isaret",
+      "attrs": {},
+      "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+      "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
+      "p": {
+       "x": 487020.0,
+       "y": 4420025.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 10,
+      "layerId": "isaret",
+      "attrs": {},
+      "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+      "symbolOf": "0192f5c0-1420-7000-8000-000000000004",
+      "p": {
+       "x": 487055.0,
+       "y": 4420025.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 11,
+      "layerId": "isaret",
+      "attrs": {},
+      "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+      "symbolOf": "0192f5c0-1420-7000-8000-000000000006",
+      "p": {
+       "x": 487085.0,
+       "y": 4420040.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 12,
+      "layerId": "isaret",
+      "attrs": {},
+      "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+      "symbolOf": "0192f5c0-1420-7000-8000-000000000063",
+      "p": {
+       "x": 487050.0,
+       "y": 4420010.0
+      }
+     },
+     {
+      "kind": "point",
+      "id": 13,
+      "layerId": "isaret",
+      "attrs": {},
+      "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+      "symbolOf": "0192f5c0-1420-7000-8000-000000000001",
+      "p": {
+       "x": 487050.0,
+       "y": 4420012.0
+      }
+     }
+    ],
+    "uids": [
+     "0192f5c0-1420-7000-8000-000000000001",
+     "0192f5c0-1420-7000-8000-000000000002",
+     "0192f5c0-1420-7000-8000-000000000003",
+     "0192f5c0-1420-7000-8000-000000000004",
+     "0192f5c0-1420-7000-8000-000000000005",
+     "0192f5c0-1420-7000-8000-000000000006",
+     "0192f5c0-1420-7000-8000-000000000007",
+     "0192f5c0-1420-7000-8000-000000000008",
+     "0192f5c0-1420-7000-8000-000000000009",
+     "0192f5c0-1420-7000-8000-00000000000a",
+     "0192f5c0-1420-7000-8000-00000000000b",
+     "0192f5c0-1420-7000-8000-00000000000c",
+     "0192f5c0-1420-7000-8000-00000000000d"
+    ],
+    "styles": {
+     "items": [],
+     "categories": []
+    }
+   },
+   "steps": [
+    {
+     "op": "plan",
+     "input": {},
+     "result": {
+      "status": "completed",
+      "output": {
+       "profile": "imar-plani",
+       "tolerance": 0.01,
+       "plans": 2,
+       "decisions": 4,
+       "notes": 2,
+       "findings": [
+        {
+         "kind": "symbolUnbound",
+         "uids": [
+          "0192f5c0-1420-7000-8000-00000000000c"
+         ],
+         "message": "İmar sembolünün bağlı olduğu karar alanı çizimde yok ya da karar katmanında bir alan değil; sembolü silin ya da İmar sembolü ile yeniden koyun."
+        },
+        {
+         "kind": "symbolUnbound",
+         "uids": [
+          "0192f5c0-1420-7000-8000-00000000000d"
+         ],
+         "message": "İmar sembolünün bağlı olduğu karar alanı çizimde yok ya da karar katmanında bir alan değil; sembolü silin ya da İmar sembolü ile yeniden koyun."
+        }
+       ],
+       "counts": {
+        "symbolUnbound": 2
+       }
+      },
+      "warnings": []
+     },
+     "expect": {
+      "revision": "same",
+      "canUndo": false
+     },
+     "within": 1e-09
+    }
+   ]
+  },
+  {
    "name": "tolerans sıfır",
    "steps": [
     {

@@ -309,6 +309,8 @@ pub(crate) struct Features {
     /// The extension `kentos.symbol-places` (docs/adr/9377): a point's own symbol size and turn; set from the file's
     /// header, not the schema.
     pub(crate) symbol_places: bool,
+    /// The extension `kentos.symbol-of` (docs/adr/9378): the object a point's symbol reads; set from the header.
+    pub(crate) symbol_of: bool,
     /// Schema 209: a road drawing's record with its version and revision (docs/adr/2840).
     pub(crate) drawing_provenance: bool,
     /// Schema 210: a map work approval's objects' digests (docs/adr/2880).
@@ -685,6 +687,7 @@ impl Features {
             name_links: schema >= crate::SCHEMA_WITH_NAME_LINKS,
             pens: false,
             symbol_places: false,
+            symbol_of: false,
             drawing_provenance: schema >= crate::SCHEMA_WITH_DRAWING_PROVENANCE,
             approved_objects: schema >= crate::SCHEMA_WITH_APPROVED_OBJECTS,
             approved_parts: schema >= crate::SCHEMA_WITH_APPROVED_PARTS,
@@ -785,6 +788,8 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
         || (has.look && !has.uids && key == "byLayer")
         || (has.wipeouts && key == "wipeout")
         || (has.symbol_places && key == "symbolPlace")
+        // The drawing's objects only: a definition's object names no object of the drawing.
+        || (has.symbol_of && has.uids && key == "symbolOf")
         || (has.patterns && key == "linePattern")
         || match kind {
             Kind::Point => matches!(key, "p" | "z") || (has.line_parts && key == "parts"),

@@ -1,0 +1,386 @@
+//! `cad.zoning.symbols.place` v1 (İmar sembolü, docs/adr/9378): the zoning plan's building order and density signs as
+//! bound symbols, one undo step “İmar sembolü”. Each sign is a point on the given layer with its kind's MPYY sign
+//! (`ZoningSymbolKind::symbol`), its paper size and turn (`look.symbolPlace`, when given) and its decision area
+//! (`look.symbolOf`): the point takes the area's attributes when it is written and every time the area changes
+//! (symbol_follow.rs in the domain), and goes when the area goes.
+//!
+//! Without places each sign stands at its area's inner point (the pole of its largest part, the point farthest inside
+//! it) moved by its kind's offset in sign sizes, so the five kinds of one area never cover one another. Without areas
+//! every decision area of the profile's decision layer gets one, but an area a sign of this kind is bound to already
+//! (toplu, `skipped`). The shared cases are `fixtures/commands/v1/cad.zoning.symbols.place.json`.
+
+use std::collections::HashSet;
+
+use kentos_commands::{
+    CommandResult, CommandWarning, Entity, EntityBase, ObjectLook, PointEntity, SymbolPlace,
+    SymbolSizeUnit, Vec2, ZONING_PROFILE, ZoningSymbolKind, ZoningSymbolsPlace,
+    ZoningSymbolsPlacePlan, ZoningSymbolsPlaced, builtin_profile,
+};
+use kentos_domain::{Document, Slot, Uuid};
+
+use crate::ExecutionContext;
+use crate::checks::{self, Stop, error};
+use crate::codes;
+use crate::profiles::{Place, find, path_words};
+
+/// The undo step's name.
+pub const STEP: &str = "İmar sembolü";
+
+/// The pole's precision, metres.
+const POLE_PRECISION: f64 = 0.01;
+/// The building order and density signs' circle on paper, mm (the system library's MPYY signs).
+const CIRCLE_MM: f64 = 18.0;
+
+fn fail(code: &str, message: impl Into<String>, path: Option<&str>) -> Stop {
+    Stop::failed(error(code, message.into(), path.map(str::to_owned)))
+}
+
+/// What may be written.
+struct Checked {
+    entities: Vec<Entity>,
+    areas: Vec<String>,
+    skipped: u32,
+    warnings: Vec<CommandWarning>,
+}
+
+/// The decision layer's id, or why there is none.
+fn decision_layer(doc: &Document) -> Result<String, Stop> {
+    let Some(p) = builtin_profile(ZONING_PROFILE) else {
+        return Err(fail(
+            codes::INVALID_INPUT,
+            "İmar planı profili okunamadı.",
+            None,
+        ));
+    };
+    let Some(class) = p.classes.iter().find(|c| c.id == "karar-alani") else {
+        return Err(fail(
+            codes::INVALID_INPUT,
+            "İmar planı profilinde karar alanı sınıfı yok.",
+            None,
+        ));
+    };
+    match find(doc.layers().nodes(), &class.layer) {
+        Place::Layer(id) => Ok(id),
+        _ => Err(fail(
+            codes::LAYER_NOT_FOUND,
+            format!(
+                "“{}” katmanı yok; {ZONING_PROFILE} profilini uygulayın (cad.profiles.apply).",
+                path_words(&class.layer)
+            ),
+            None,
+        )),
+    }
+}
+
+/// Whether the area `e` holds the point `p` (its holes out): the zoning check's rule.
+pub fn holds(e: &Entity, p: Vec2) -> bool {
+    use kentos_geometry_core::ops::geoprocess::{Class, class_of};
+    let at = kentos_geometry_core::vec2::Vec2::new(p.x, p.y);
+    match class_of(&crate::geometry::shape(e)) {
+        Class::Areas(areas) => areas
+            .iter()
+            .any(|a| kentos_geometry_core::geom::region::inside_area(a, at)),
+        _ => false,
+    }
+}
+
+/// The profile's decision layer's id, when the drawing has it (İmar sembolü's tool, Sembolleri bağla).
+pub fn decision_layer_of(doc: &Document) -> Option<String> {
+    decision_layer(doc).ok()
+}
+
+/// Whether a sign of `kind` is bound to the object `uid`.
+fn has_sign(doc: &Document, uid: Uuid, kind: ZoningSymbolKind) -> bool {
+    doc.bound_symbols(uid).into_iter().any(|s| {
+        doc.get(s)
+            .and_then(|e| e.base().symbol.as_deref())
+            .is_some_and(|id| id == kind.symbol())
+    })
+}
+
+fn check(doc: &Document, input: &ZoningSymbolsPlace) -> Result<Checked, Stop> {
+    let layer = decision_layer(doc)?;
+    let decision = |e: &Entity| e.base().layer_id == layer && matches!(e, Entity::Polygon(_));
+    // The areas: given, or toplu.
+    let mut skipped = 0u32;
+    let areas: Vec<(Uuid, Slot)> = match &input.areas {
+        Some(uids) => {
+            let mut seen = HashSet::new();
+            let mut out = Vec::with_capacity(uids.len());
+            for (i, uid) in uids.iter().enumerate() {
+                let path = format!("areas[{i}]");
+                if !seen.insert(uid.as_str()) {
+                    return Err(fail(
+                        codes::INVALID_INPUT,
+                        format!("“{uid}” alanı iki kez verildi."),
+                        Some(&path),
+                    ));
+                }
+                if !checks::is_uid_text(uid) {
+                    return Err(fail(
+                        codes::INVALID_UID,
+                        format!(
+                            "“{uid}” geçerli bir nesne kimliği değil; kimlik küçük harfli, tireli bir UUID'dir."
+                        ),
+                        Some(&path),
+                    ));
+                }
+                let Some((id, slot)) = Uuid::parse_str(uid)
+                    .ok()
+                    .and_then(|u| doc.slot_of(u).map(|s| (u, s)))
+                else {
+                    return Err(fail(
+                        codes::ENTITY_NOT_FOUND,
+                        format!("“{uid}” kimlikli nesne çizimde yok."),
+                        Some(&path),
+                    ));
+                };
+                if !doc.get(slot).is_some_and(decision) {
+                    return Err(fail(
+                        codes::NOT_A_DECISION,
+                        "Nesne imar planının karar katmanında bir alan değil; sembol karar alanlarına verilir.",
+                        Some(&path),
+                    ));
+                }
+                out.push((id, slot));
+            }
+            out
+        }
+        None => doc
+            .entities()
+            .filter(|e| decision(e))
+            .filter_map(|e| {
+                let slot = Slot(e.base().id);
+                let uid = doc.uid(slot)?;
+                if has_sign(doc, uid, input.kind) {
+                    skipped += 1;
+                    None
+                } else {
+                    Some((uid, slot))
+                }
+            })
+            .collect(),
+    };
+    if areas.is_empty() {
+        return Err(fail(
+            codes::INVALID_INPUT,
+            if input.areas.is_some() {
+                "Sembolün konacağı karar alanı verilmedi.".to_owned()
+            } else {
+                format!(
+                    "{} sembolü konacak karar alanı yok: her karar alanında zaten var ya da çizimde karar alanı yok.",
+                    input.kind.label()
+                )
+            },
+            Some("areas"),
+        ));
+    }
+    if let Some(at) = &input.at {
+        if at.len() != areas.len() {
+            return Err(fail(
+                codes::INVALID_INPUT,
+                format!(
+                    "Her alana bir yer verin: {} alan, {} yer.",
+                    areas.len(),
+                    at.len()
+                ),
+                Some("at"),
+            ));
+        }
+        for (i, p) in at.iter().enumerate() {
+            checks::point(*p, "Sembolün yerinin", &format!("at[{i}]"))?;
+        }
+    }
+    if let Some(size) = input.size {
+        checks::finite(
+            size,
+            "Sembolün boyu",
+            "Boyu kâğıt milimetresi olarak sonlu bir sayıyla verin.",
+            "size",
+        )?;
+        if !(size > 0.0 && size <= kentos_commands::MAX_SYMBOL_PAPER_MM) {
+            return Err(fail(
+                codes::INVALID_SYMBOL_SIZE,
+                format!(
+                    "Sembolün boyu 0'dan büyük ve en çok {} mm (kâğıtta) olmalı; {size} verildi.",
+                    kentos_commands::MAX_SYMBOL_PAPER_MM
+                ),
+                Some("size"),
+            ));
+        }
+    }
+    if let Some(angle) = input.angle {
+        checks::finite(
+            angle,
+            "Sembolün dönüşü",
+            "Dönüşü derece olarak sonlu bir sayıyla verin.",
+            "angle",
+        )?;
+    }
+    checks::revision(doc, input.expected_revision.as_deref())?;
+    let mut warnings = checks::layer(doc, &input.layer_id)?;
+    // The sign's own size when a turn alone is given: the library's (a text sign's is its text's).
+    let paper = input.size.unwrap_or_else(|| {
+        kentos_style_library::system::item(input.kind.symbol())
+            .and_then(|i| i.value().get("symbol"))
+            .and_then(|s| kentos_geometry_core::api::json::Json::parse(&s.to_string()).ok())
+            .and_then(|s| kentos_style_core::style::placed::natural_size(&s))
+            .unwrap_or(CIRCLE_MM)
+    });
+    // The offsets' unit on the ground: the given size, else the signs' circle (MPYY's 18 mm), so the kinds of one area
+    // keep one layout.
+    let ground = input.size.unwrap_or(CIRCLE_MM) * doc.settings().plot_scale / 1000.0;
+    let place =
+        (input.size.is_some() || input.angle.is_some_and(|a| a != 0.0)).then(|| SymbolPlace {
+            size: paper,
+            unit: SymbolSizeUnit::Paper,
+            angle: input.angle.unwrap_or(0.0),
+        });
+    let mut entities = Vec::with_capacity(areas.len());
+    for (i, (uid, slot)) in areas.iter().enumerate() {
+        let Some(area) = doc.get(*slot) else { continue };
+        let shape = crate::geometry::shape(area);
+        let at = match input.at.as_ref().and_then(|a| a.get(i)) {
+            Some(p) => {
+                if !holds(area, *p) {
+                    warnings.push(CommandWarning {
+                        code: codes::SYMBOL_OUTSIDE_AREA.into(),
+                        message: format!(
+                            "{}. sembolün yeri bağlı olduğu karar alanının dışında; yine kondu, İmar planı denetimi söyler.",
+                            i + 1
+                        ),
+                        path: Some(format!("at[{i}]")),
+                    });
+                }
+                *p
+            }
+            None => {
+                let Some((pole, _)) =
+                    kentos_geometry_core::ops::generate::pole::pole(&shape, POLE_PRECISION)
+                else {
+                    return Err(fail(
+                        codes::NOT_A_DECISION,
+                        "Karar alanının içi yok (alanı sıfır); sembol konamaz.",
+                        Some(&format!("areas[{i}]")),
+                    ));
+                };
+                let [dx, dy] = input.kind.offset();
+                Vec2 {
+                    x: pole.x + dx * ground,
+                    y: pole.y + dy * ground,
+                }
+            }
+        };
+        entities.push(Entity::Point(PointEntity {
+            base: EntityBase {
+                look: ObjectLook {
+                    symbol_place: place,
+                    symbol_of: Some(kentos_commands::EntityId(*uid.as_bytes())),
+                    ..ObjectLook::default()
+                },
+                id: 0,
+                layer_id: input.layer_id.clone(),
+                color: None,
+                // The area's values as they are now; the domain keeps them its.
+                attrs: area.base().attrs.clone(),
+                label: None,
+                symbol: Some(input.kind.symbol().to_owned()),
+                line_weight: None,
+                label_pins: Vec::new(),
+                attachments: Vec::new(),
+            },
+            p: at,
+            z: None,
+            parts: None,
+        }));
+    }
+    Ok(Checked {
+        entities,
+        areas: areas.iter().map(|(u, _)| u.to_string()).collect(),
+        skipped,
+        warnings,
+    })
+}
+
+/// Checks `input` against the document, writing nothing.
+pub fn validate(cx: &ExecutionContext<'_>, input: &ZoningSymbolsPlace) -> CommandResult<()> {
+    match check(cx.doc, input) {
+        Ok(c) => CommandResult::Completed {
+            output: (),
+            warnings: c.warnings,
+        },
+        Err(stop) => stop.into(),
+    }
+}
+
+/// What execute would write now; writes nothing.
+pub fn plan(
+    cx: &ExecutionContext<'_>,
+    input: &ZoningSymbolsPlace,
+) -> CommandResult<ZoningSymbolsPlacePlan> {
+    plan_in(cx.doc, input)
+}
+
+/// [`plan`] over a document (İmar sembolü's ghost).
+pub fn plan_in(
+    doc: &Document,
+    input: &ZoningSymbolsPlace,
+) -> CommandResult<ZoningSymbolsPlacePlan> {
+    match check(doc, input) {
+        Ok(c) => CommandResult::Completed {
+            output: ZoningSymbolsPlacePlan {
+                entities: c.entities,
+                areas: c.areas,
+                skipped: c.skipped,
+                revision: doc.revision().to_string(),
+            },
+            warnings: c.warnings,
+        },
+        Err(stop) => stop.into(),
+    }
+}
+
+/// Checks `input` again and writes the signs as one undo step.
+pub fn execute(
+    cx: &mut ExecutionContext<'_>,
+    input: ZoningSymbolsPlace,
+) -> CommandResult<ZoningSymbolsPlaced> {
+    crate::call::recorded(
+        cx,
+        kentos_commands::CAD_ZONING_SYMBOLS_PLACE,
+        kentos_commands::CAD_ZONING_SYMBOLS_PLACE_VERSION,
+        input,
+        write_execute,
+    )
+}
+
+fn write_execute(
+    cx: &mut ExecutionContext<'_>,
+    input: ZoningSymbolsPlace,
+) -> CommandResult<ZoningSymbolsPlaced> {
+    let c = match check(cx.doc, &input) {
+        Ok(c) => c,
+        Err(stop) => return stop.into(),
+    };
+    cx.doc.name_step(STEP);
+    let slots = match cx.doc.add_many(c.entities, STEP) {
+        Ok(s) => s,
+        Err(full) => {
+            return Stop::failed(error(codes::SLOTS_EXHAUSTED, full.to_string(), None)).into();
+        }
+    };
+    let uids = slots
+        .iter()
+        .map(|s| cx.doc.uid(*s).map(|u| u.to_string()).unwrap_or_default())
+        .collect();
+    CommandResult::Completed {
+        output: ZoningSymbolsPlaced {
+            uids,
+            ids: slots.iter().map(|s| s.0).collect(),
+            areas: c.areas,
+            skipped: c.skipped,
+            revision: cx.doc.revision().to_string(),
+        },
+        warnings: c.warnings,
+    }
+}

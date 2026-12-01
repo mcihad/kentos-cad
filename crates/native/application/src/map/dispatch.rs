@@ -29,6 +29,8 @@ macro_rules! map_commands {
             CAD_FIELD_PACKAGE => field_package;
             CAD_ZONING_CHECK => zoning_check;
             CAD_ZONING_SYMBOLIZE => zoning_symbolize;
+            CAD_ZONING_SYMBOLS_PLACE => zoning_signs;
+            CAD_ZONING_SYMBOLS_BIND => zoning_signs_bind;
             CAD_ZONING_DRAFT => zoning_draft;
             CAD_READJUSTMENT_DISTRIBUTE => readjustment;
             CAD_READJUSTMENT_SCOPE => readjustment_scope;

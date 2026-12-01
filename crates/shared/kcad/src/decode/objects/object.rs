@@ -172,6 +172,7 @@ pub(crate) fn object(
             "order" => f.object_look.order = Some(r.int(crate::MAX_ORDER)? as i32),
             "wipeout" => f.object_look.wipeout = Some(wipeout(r)?),
             "symbolPlace" => f.object_look.symbol_place = Some(symbol_place(r)?),
+            "symbolOf" => f.object_look.symbol_of = Some(EntityId(id16(r)?)),
             "byLayer" => {
                 f.object_look.by_layer = list(r, |r, _| {
                     super::super::named(r, &kentos_contracts::LookPart::ALL.map(|p| (p.name(), p)))

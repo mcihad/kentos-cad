@@ -336,6 +336,41 @@ pub(super) const ENTRIES: &[Entry] = &[
         warnings: &["kept_symbol_ignored"],
         targets: none,
     },
+    // İmar sembolü and Sembolleri bağla (docs/adr/9378).
+    Entry {
+        id: "cad.zoning.symbols.place",
+        refusals: &[
+            &[
+                "layer_not_found",
+                "invalid_input",
+                "invalid_uid",
+                "entity_not_found",
+                "not_a_decision",
+                "not_finite",
+                "invalid_symbol_size",
+            ],
+            REVISION,
+            LAYER,
+        ],
+        warnings: &["layer_hidden", "symbol_outside_area"],
+        targets: none,
+    },
+    Entry {
+        id: "cad.zoning.symbols.bind",
+        refusals: &[
+            &[
+                "layer_not_found",
+                "invalid_input",
+                "invalid_uid",
+                "entity_not_found",
+                "not_a_zoning_sign",
+                "layer_locked",
+            ],
+            REVISION,
+        ],
+        warnings: &["sign_unbound", "sign_value_kept"],
+        targets: none,
+    },
     // Plan değişikliği taslağı (plan/map-cad.md MAP-09, docs/adr/5040).
     Entry {
         id: "cad.zoning.draft",

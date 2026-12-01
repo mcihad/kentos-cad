@@ -760,6 +760,13 @@
         "cad.layers.labels"
       ]
     },
+    "zoning.bindSymbols": {
+      "level": "semantic",
+      "via": [
+        "cad.zoning.symbols.bind"
+      ],
+      "note": "Değerini kendisi tutan imar sembolleri durdukları karar alanına bağlanır (ADR 9378)."
+    },
     "symbols.library": {
       "level": "host",
       "note": "Stil yöneticisi nokta sembolü seçer; seçilen Sembol yerleştir'i başlatır (ADR 9377)."
@@ -3838,6 +3845,13 @@
         "cad.blocks.insert"
       ],
       "was": "cad.entities.create"
+    },
+    "zoningSign": {
+      "level": "semantic",
+      "via": [
+        "cad.zoning.symbols.place"
+      ],
+      "note": "Tür, karar alanı, yer, boy ve dönüş komuta verilir; sembol alanın değerlerini okur, alanı belge izler (ADR 9378)."
     },
     "symbolPlace": {
       "level": "semantic",

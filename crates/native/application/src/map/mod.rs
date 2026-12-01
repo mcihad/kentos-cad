@@ -99,4 +99,6 @@ pub mod survey_heights;
 pub mod survey_points;
 pub mod zoning_check;
 pub mod zoning_draft;
+pub mod zoning_signs;
+pub mod zoning_signs_bind;
 pub mod zoning_symbolize;

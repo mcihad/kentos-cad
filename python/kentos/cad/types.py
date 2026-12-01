@@ -10068,6 +10068,26 @@ ZoneName = Literal["residential", "residentialShops", "mixed", "commercial", "ot
 """The names of :class:`Zone`, for a plain string."""
 
 
+class ZoningSymbolKind(_StrEnum):
+    """Which zoning sign (docs/adr/9378): the MPYY implementation plan's legend (EK-1d, “Yapı düzeni ve yoğunlukları”).
+
+    - ``settlement``: Yerleşim: the building order and storeys over the front and side gardens (`Nizam-KatAdedi`, `OnCekme`,
+    - ``taks``: Taban alanı kat sayısı (TAKS).
+    - ``kaks``: Kat alanı kat sayısı (KAKS).
+    - ``emsal``: Emsal: `E = KAKS`.
+    - ``height``: Bina yüksekliği (Yençok = Hmax).
+    """
+    SETTLEMENT = "settlement"
+    TAKS = "taks"
+    KAKS = "kaks"
+    EMSAL = "emsal"
+    HEIGHT = "height"
+
+
+ZoningSymbolKindName = Literal["settlement", "taks", "kaks", "emsal", "height"]
+"""The names of :class:`ZoningSymbolKind`, for a plain string."""
+
+
 #: KentOS'un yüzlerinden biri ya da yazı tipi klasöründeki bir ailenin adı. Bilinenler: barlow, arimo, overpass, quicksand, architects-daughter, courier-prime, plex-mono, arial, times-new-roman.
 DrawingFont = Union[str]
 
@@ -11121,6 +11141,7 @@ class Entity(_Union):
         line_weight: float | None | Unset
         order: int | None | Unset
         symbol: str | None | Unset
+        symbol_of: str | None | Unset
         symbol_place: SymbolPlace | None | Unset
         transparency: float | None | Unset
         wipeout: Wipeout | None | Unset
@@ -17251,6 +17272,9 @@ class ArcEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -17277,6 +17301,7 @@ class ArcEntity(Entity):
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -17312,6 +17337,8 @@ class ArcEntity(Entity):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -17341,6 +17368,7 @@ class ArcEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -21893,6 +21921,9 @@ class BeamEntity(Entity):
             one's; absent: level. Only a member's, on two points; never 0. Unit: elevation.
         role: What it is (docs/adr/8041 §3): a beam (absent), a lintel or a bond beam.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -21928,6 +21959,7 @@ class BeamEntity(Entity):
     rise: float | None | Unset = UNSET
     role: BeamRole | BeamRoleName | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     tag: str | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
@@ -21981,6 +22013,8 @@ class BeamEntity(Entity):
             out["role"] = _enum_out(self.role)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.tag is not UNSET:
@@ -22020,6 +22054,7 @@ class BeamEntity(Entity):
             rise=UNSET if "rise" not in data else None if data["rise"] is None else float(data["rise"]),
             role=_enum_in(BeamRole, data["role"]) if "role" in data else UNSET,
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             tag=data.get("tag", UNSET),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
@@ -26078,6 +26113,9 @@ class CircleEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -26102,6 +26140,7 @@ class CircleEntity(Entity):
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -26135,6 +26174,8 @@ class CircleEntity(Entity):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -26162,6 +26203,7 @@ class CircleEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -27288,6 +27330,9 @@ class ColumnEntity(Entity):
         place: Its place by its grids' labels (“B-3”), which the document writes.
         rotation: Its turn, radians counter-clockwise, about its reference point. Unit: rad.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -27326,6 +27371,7 @@ class ColumnEntity(Entity):
     rotation: float | Unset = UNSET
     shape: ColumnShape | ColumnShapeName | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     tag: str | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
@@ -27387,6 +27433,8 @@ class ColumnEntity(Entity):
             out["shape"] = _enum_out(self.shape)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.tag is not UNSET:
@@ -27431,6 +27479,7 @@ class ColumnEntity(Entity):
             rotation=float(data["rotation"]) if "rotation" in data else UNSET,
             shape=_enum_in(ColumnShape, data["shape"]) if "shape" in data else UNSET,
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             tag=data.get("tag", UNSET),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
@@ -28263,6 +28312,9 @@ class ConstructionEntity(_Model):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -28286,6 +28338,7 @@ class ConstructionEntity(_Model):
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -28319,6 +28372,8 @@ class ConstructionEntity(_Model):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -28346,6 +28401,7 @@ class ConstructionEntity(_Model):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -33615,6 +33671,9 @@ class DimensionEntity(Entity):
         refs: The objects its points follow (docs/adr/0249): an associative dimension; none, free points.
         suffix: Written after the value.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -33673,6 +33732,7 @@ class DimensionEntity(Entity):
     style: DimensionStyle | DimensionStyleName | None | Unset = UNSET
     suffix: str | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     text: str | None | Unset = UNSET
     text_color: str | None | Unset = UNSET
@@ -33766,6 +33826,8 @@ class DimensionEntity(Entity):
             out["suffix"] = self.suffix
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.text is not UNSET:
@@ -33836,6 +33898,7 @@ class DimensionEntity(Entity):
             style=UNSET if "style" not in data else None if data["style"] is None else _enum_in(DimensionStyle, data["style"]),
             suffix=data.get("suffix", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             text=data.get("text", UNSET),
             text_color=data.get("textColor", UNSET),
@@ -37462,6 +37525,9 @@ class EllipseEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -37489,6 +37555,7 @@ class EllipseEntity(Entity):
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -37525,6 +37592,8 @@ class EllipseEntity(Entity):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -37555,6 +37624,7 @@ class EllipseEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -48248,6 +48318,9 @@ class GridEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -48277,6 +48350,7 @@ class GridEntity(Entity):
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -48320,6 +48394,8 @@ class GridEntity(Entity):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -48352,6 +48428,7 @@ class GridEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -49153,6 +49230,9 @@ class HatchEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -49181,6 +49261,7 @@ class HatchEntity(Entity):
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -49222,6 +49303,8 @@ class HatchEntity(Entity):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -49253,6 +49336,7 @@ class HatchEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -52087,6 +52171,9 @@ class ImageEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -52118,6 +52205,7 @@ class ImageEntity(Entity):
     opacity: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -52163,6 +52251,8 @@ class ImageEntity(Entity):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -52197,6 +52287,7 @@ class ImageEntity(Entity):
             opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -54212,6 +54303,9 @@ class InsertEntity(Entity):
         parameters: Its dynamic block's parameter values that differ from their defaults (docs/adr/0318 §3), by parameter name;
             a lookup's is not kept (its row's values are).
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -54245,6 +54339,7 @@ class InsertEntity(Entity):
     order: int | None | Unset = UNSET
     parameters: dict[str, ParamValue] | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -54291,6 +54386,8 @@ class InsertEntity(Entity):
             out["parameters"] = dict(self.parameters)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -54327,6 +54424,7 @@ class InsertEntity(Entity):
             order=data.get("order", UNSET),
             parameters=dict(data["parameters"]) if "parameters" in data else UNSET,
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -61104,6 +61202,9 @@ class LeaderEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -61139,6 +61240,7 @@ class LeaderEntity(Entity):
     mask: bool | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     text: str | None | Unset = UNSET
     tip: SubRef | None | Unset = UNSET
@@ -61189,6 +61291,8 @@ class LeaderEntity(Entity):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.text is not UNSET:
@@ -61228,6 +61332,7 @@ class LeaderEntity(Entity):
             mask=data.get("mask", UNSET),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             text=data.get("text", UNSET),
             tip=UNSET if "tip" not in data else None if data["tip"] is None else SubRef.from_json(data["tip"]),
@@ -62185,6 +62290,9 @@ class LineEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -62213,6 +62321,7 @@ class LineEntity(Entity):
     mb: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -62252,6 +62361,8 @@ class LineEntity(Entity):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -62285,6 +62396,7 @@ class LineEntity(Entity):
             mb=UNSET if "mb" not in data else None if data["mb"] is None else float(data["mb"]),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -63907,6 +64019,9 @@ class MassEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -63934,6 +64049,7 @@ class MassEntity(Entity):
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -63973,6 +64089,8 @@ class MassEntity(Entity):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -64003,6 +64121,7 @@ class MassEntity(Entity):
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -69289,6 +69408,9 @@ class NurbsEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         periodic: Periodic: kept as written.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -69320,6 +69442,7 @@ class NurbsEntity(Entity):
     order: int | None | Unset = UNSET
     periodic: bool | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     tangents: list[Vec2 | None] | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
@@ -69364,6 +69487,8 @@ class NurbsEntity(Entity):
             out["periodic"] = self.periodic
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.tangents is not UNSET:
@@ -69400,6 +69525,7 @@ class NurbsEntity(Entity):
             order=data.get("order", UNSET),
             periodic=data.get("periodic", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             tangents=UNSET if "tangents" not in data else None if data["tangents"] is None else [None if e0 is None else Vec2.from_json(e0) for e0 in data["tangents"]],
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
@@ -69973,6 +70099,9 @@ class OpeningEntity(Entity):
         style: The opening type it was made with, by its id (`builtin_opening_types`).
         swing: How far a leaf swings open, degrees, above 0, at most 180. Absent: 90. Unit: deg.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -70022,6 +70151,7 @@ class OpeningEntity(Entity):
     style: str | None | Unset = UNSET
     swing: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     type_version: int | None | Unset = UNSET
@@ -70099,6 +70229,8 @@ class OpeningEntity(Entity):
             out["swing"] = None if self.swing is None else float(self.swing)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -70151,6 +70283,7 @@ class OpeningEntity(Entity):
             style=data.get("style", UNSET),
             swing=UNSET if "swing" not in data else None if data["swing"] is None else float(data["swing"]),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             type_version=data.get("typeVersion", UNSET),
@@ -77599,6 +77732,9 @@ class PathEntity(_Model):
         space_separator: Explicit virtual room boundary; absent keeps an ordinary path. Only a
             single planar, widthless polyline may carry the architectural role.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -77634,6 +77770,7 @@ class PathEntity(_Model):
     parts: list[AreaPart] | None | Unset = UNSET
     space_separator: ArchInfo | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     widths: list[list[float]] | None | Unset = UNSET
@@ -77680,6 +77817,8 @@ class PathEntity(_Model):
             out["spaceSeparator"] = None if self.space_separator is None else self.space_separator.to_json()
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -77716,6 +77855,7 @@ class PathEntity(_Model):
             parts=UNSET if "parts" not in data else None if data["parts"] is None else [AreaPart.from_json(e0) for e0 in data["parts"]],
             space_separator=UNSET if "spaceSeparator" not in data else None if data["spaceSeparator"] is None else ArchInfo.from_json(data["spaceSeparator"]),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             widths=UNSET if "widths" not in data else None if data["widths"] is None else [[float(e1) for e1 in e0] for e0 in data["widths"]],
@@ -80869,6 +81009,9 @@ class PointCloudEntity(_Model):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -80896,6 +81039,7 @@ class PointCloudEntity(_Model):
     opacity: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -80934,6 +81078,8 @@ class PointCloudEntity(_Model):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -80965,6 +81111,7 @@ class PointCloudEntity(_Model):
             opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -82118,6 +82265,9 @@ class PointEntity(Entity):
         parts: A multi-point object's points past its first, whose own are the
             fields above; absent for one point (docs/adr/0174).
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -82143,6 +82293,7 @@ class PointEntity(Entity):
     order: int | None | Unset = UNSET
     parts: list[PointPart] | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -82178,6 +82329,8 @@ class PointEntity(Entity):
             out["parts"] = None if self.parts is None else [e0.to_json() for e0 in self.parts]
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -82207,6 +82360,7 @@ class PointEntity(Entity):
             order=data.get("order", UNSET),
             parts=UNSET if "parts" not in data else None if data["parts"] is None else [PointPart.from_json(e0) for e0 in data["parts"]],
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -89210,6 +89364,9 @@ class RailingEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -89240,6 +89397,7 @@ class RailingEntity(Entity):
     offset: float | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -89284,6 +89442,8 @@ class RailingEntity(Entity):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -89317,6 +89477,7 @@ class RailingEntity(Entity):
             offset=float(data["offset"]) if "offset" in data else UNSET,
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -89470,6 +89631,9 @@ class RampEntity(Entity):
         railings: Its railings' sides; absent: none (docs/adr/0705 §2, schema 115).
         slope: Its slope, per cent; absent: its rise over its sloped length. Unit: percent.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -89501,6 +89665,7 @@ class RampEntity(Entity):
     railings: Railings | RailingsName | None | Unset = UNSET
     slope: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -89547,6 +89712,8 @@ class RampEntity(Entity):
             out["slope"] = None if self.slope is None else float(self.slope)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -89581,6 +89748,7 @@ class RampEntity(Entity):
             railings=UNSET if "railings" not in data else None if data["railings"] is None else _enum_in(Railings, data["railings"]),
             slope=UNSET if "slope" not in data else None if data["slope"] is None else float(data["slope"]),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -89827,6 +89995,9 @@ class RasterEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -89863,6 +90034,7 @@ class RasterEntity(Entity):
     opacity: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     tiles: RasterTiles | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
@@ -89913,6 +90085,8 @@ class RasterEntity(Entity):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.tiles is not UNSET:
@@ -89954,6 +90128,7 @@ class RasterEntity(Entity):
             opacity=UNSET if "opacity" not in data else None if data["opacity"] is None else float(data["opacity"]),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             tiles=UNSET if "tiles" not in data else None if data["tiles"] is None else RasterTiles.from_json(data["tiles"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
@@ -92013,6 +92188,9 @@ class RecordEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -92035,6 +92213,7 @@ class RecordEntity(Entity):
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -92066,6 +92245,8 @@ class RecordEntity(Entity):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -92091,6 +92272,7 @@ class RecordEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -97217,6 +97399,9 @@ class RoofEntity(Entity):
         snow_guard: Its snow guard (kar siperliği, docs/adr/8044 §8): its distance in from every sloping eaves edge, metres; absent:
             none. Unit: length.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -97250,6 +97435,7 @@ class RoofEntity(Entity):
     parts: list[RoofPart] | Unset = UNSET
     snow_guard: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     thickness: float | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
@@ -97300,6 +97486,8 @@ class RoofEntity(Entity):
             out["snowGuard"] = None if self.snow_guard is None else float(self.snow_guard)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.thickness is not UNSET:
@@ -97337,6 +97525,7 @@ class RoofEntity(Entity):
             parts=[RoofPart.from_json(e0) for e0 in data["parts"]] if "parts" in data else UNSET,
             snow_guard=UNSET if "snowGuard" not in data else None if data["snowGuard"] is None else float(data["snowGuard"]),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             thickness=UNSET if "thickness" not in data else None if data["thickness"] is None else float(data["thickness"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
@@ -103848,6 +104037,9 @@ class SlabEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         slope: Its slope (docs/adr/8071 §6): a sloped slab rises along its arrow; absent: level.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -103883,6 +104075,7 @@ class SlabEntity(Entity):
     role: SlabRole | SlabRoleName | Unset = UNSET
     slope: SlabSlope | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -103938,6 +104131,8 @@ class SlabEntity(Entity):
             out["slope"] = None if self.slope is None else self.slope.to_json()
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -103976,6 +104171,7 @@ class SlabEntity(Entity):
             role=_enum_in(SlabRole, data["role"]) if "role" in data else UNSET,
             slope=UNSET if "slope" not in data else None if data["slope"] is None else SlabSlope.from_json(data["slope"]),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -105766,6 +105962,9 @@ class SpaceEntity(Entity):
         suspended_ceiling: Asma tavan (docs/adr/8040 §3, `.kcad` schema 233): its suspended ceiling's underside over its finished floor,
             metres; its inside height. Absent: none. Unit: elevation.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -105807,6 +106006,7 @@ class SpaceEntity(Entity):
     sources: list[str] | None | Unset = UNSET
     suspended_ceiling: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     unit: str | None | Unset = UNSET
@@ -105870,6 +106070,8 @@ class SpaceEntity(Entity):
             out["suspendedCeiling"] = None if self.suspended_ceiling is None else float(self.suspended_ceiling)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -105916,6 +106118,7 @@ class SpaceEntity(Entity):
             sources=UNSET if "sources" not in data else None if data["sources"] is None else list(data["sources"]),
             suspended_ceiling=UNSET if "suspendedCeiling" not in data else None if data["suspendedCeiling"] is None else float(data["suspendedCeiling"]),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             unit=data.get("unit", UNSET),
@@ -106830,6 +107033,9 @@ class SplineEntity(Entity):
         order: Its place in its layer's drawing order: lower first, equals in the
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -106854,6 +107060,7 @@ class SplineEntity(Entity):
     line_weight: float | None | Unset = UNSET
     order: int | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -106887,6 +107094,8 @@ class SplineEntity(Entity):
             out["order"] = self.order
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -106914,6 +107123,7 @@ class SplineEntity(Entity):
             line_weight=UNSET if "lineWeight" not in data else None if data["lineWeight"] is None else float(data["lineWeight"]),
             order=data.get("order", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -107794,6 +108004,9 @@ class StairEntity(Entity):
         post: A curved stair's centre post, its diameter (docs/adr/0724 §3, schema 125); absent: none. Unit: length.
         railings: Its railings' sides; absent: none (docs/adr/0705 §2, schema 115).
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -107833,6 +108046,7 @@ class StairEntity(Entity):
     post: float | None | Unset = UNSET
     railings: Railings | RailingsName | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     winders: int | None | Unset = UNSET
@@ -107886,6 +108100,8 @@ class StairEntity(Entity):
             out["railings"] = None if self.railings is None else _enum_out(self.railings)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -107926,6 +108142,7 @@ class StairEntity(Entity):
             post=UNSET if "post" not in data else None if data["post"] is None else float(data["post"]),
             railings=UNSET if "railings" not in data else None if data["railings"] is None else _enum_in(Railings, data["railings"]),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             winders=data.get("winders", UNSET),
@@ -114329,6 +114546,9 @@ class TableEntity(Entity):
         source: Where its rows came from (Tabloyu güncelle); absent: written by hand.
         styles: Its cells' styles, a later over an earlier (docs/adr/0327 §1).
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -114375,6 +114595,7 @@ class TableEntity(Entity):
     source: TableSource | None | Unset = UNSET
     styles: list[CellStyle] | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     table_style: str | None | Unset = UNSET
     text_style: str | None | Unset = UNSET
@@ -114444,6 +114665,8 @@ class TableEntity(Entity):
             out["styles"] = [e0.to_json() for e0 in self.styles]
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.table_style is not UNSET:
@@ -114494,6 +114717,7 @@ class TableEntity(Entity):
             source=UNSET if "source" not in data else None if data["source"] is None else TableSource.from_json(data["source"]),
             styles=[CellStyle.from_json(e0) for e0 in data["styles"]] if "styles" in data else UNSET,
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             table_style=data.get("tableStyle", UNSET),
             text_style=data.get("textStyle", UNSET),
@@ -114877,6 +115101,9 @@ class TagEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         size: Its words' height on paper, millimetres; absent: 2.5. Unit: paper-mm.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -114908,6 +115135,7 @@ class TagEntity(Entity):
     shape: TagShape | TagShapeName | Unset = UNSET
     size: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     text: str | Unset = UNSET
     transparency: float | None | Unset = UNSET
@@ -114954,6 +115182,8 @@ class TagEntity(Entity):
             out["size"] = None if self.size is None else float(self.size)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.text is not UNSET:
@@ -114989,6 +115219,7 @@ class TagEntity(Entity):
             shape=_enum_in(TagShape, data["shape"]) if "shape" in data else UNSET,
             size=UNSET if "size" not in data else None if data["size"] is None else float(data["size"]),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             text=data.get("text", UNSET),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
@@ -119170,6 +119401,9 @@ class TextEntity(Entity):
             with no format is not written, and touching runs of one format are one.
             Absent: none.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -119214,6 +119448,7 @@ class TextEntity(Entity):
     path: TextPath | None | Unset = UNSET
     runs: list[TextRun] | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     text_style: str | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
@@ -119283,6 +119518,8 @@ class TextEntity(Entity):
             out["runs"] = [e0.to_json() for e0 in self.runs]
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.text_style is not UNSET:
@@ -119332,6 +119569,7 @@ class TextEntity(Entity):
             path=UNSET if "path" not in data else None if data["path"] is None else TextPath.from_json(data["path"]),
             runs=[TextRun.from_json(e0) for e0 in data["runs"]] if "runs" in data else UNSET,
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             text_style=data.get("textStyle", UNSET),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
@@ -122458,6 +122696,9 @@ class ViewMarkEntity(_Model):
         radius: A detail's circle's radius. Unit: length.
         size: Its words' height on paper, millimetres; absent: 2.5. Unit: paper-mm.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -122489,6 +122730,7 @@ class ViewMarkEntity(_Model):
     radius: float | None | Unset = UNSET
     size: float | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     target: ViewTarget | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
@@ -122538,6 +122780,8 @@ class ViewMarkEntity(_Model):
             out["size"] = None if self.size is None else float(self.size)
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.target is not UNSET:
@@ -122576,6 +122820,7 @@ class ViewMarkEntity(_Model):
             radius=UNSET if "radius" not in data else None if data["radius"] is None else float(data["radius"]),
             size=UNSET if "size" not in data else None if data["size"] is None else float(data["size"]),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             target=UNSET if "target" not in data else None if data["target"] is None else ViewTarget.from_json(data["target"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
@@ -124963,6 +125208,9 @@ class WallEntity(Entity):
             document's order; absent: 0; a 32-bit integer. Only a drawing's object has it. Unit: count.
         style: The project's wall style it was made with, by its id; its components are the style's.
         symbol: Library symbol overriding the layer's style.
+        symbol_of: The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+            id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+            Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
         symbol_place: Its own symbol's size and turn (Sembol yerleştir, docs/adr/9377): a point's library marker drawn at `size`
             turned by `angle`, each placement on its own; only a point with its own symbol has it. Absent: the symbol's
             own size, unturned, as every other object of it.
@@ -125000,6 +125248,7 @@ class WallEntity(Entity):
     order: int | None | Unset = UNSET
     style: str | None | Unset = UNSET
     symbol: str | None | Unset = UNSET
+    symbol_of: str | None | Unset = UNSET
     symbol_place: SymbolPlace | None | Unset = UNSET
     transparency: float | None | Unset = UNSET
     wipeout: Wipeout | None | Unset = UNSET
@@ -125058,6 +125307,8 @@ class WallEntity(Entity):
             out["style"] = self.style
         if self.symbol is not UNSET:
             out["symbol"] = self.symbol
+        if self.symbol_of is not UNSET:
+            out["symbolOf"] = self.symbol_of
         if self.symbol_place is not UNSET:
             out["symbolPlace"] = None if self.symbol_place is None else self.symbol_place.to_json()
         if self.transparency is not UNSET:
@@ -125098,6 +125349,7 @@ class WallEntity(Entity):
             order=data.get("order", UNSET),
             style=data.get("style", UNSET),
             symbol=data.get("symbol", UNSET),
+            symbol_of=data.get("symbolOf", UNSET),
             symbol_place=UNSET if "symbolPlace" not in data else None if data["symbolPlace"] is None else SymbolPlace.from_json(data["symbolPlace"]),
             transparency=UNSET if "transparency" not in data else None if data["transparency"] is None else float(data["transparency"]),
             wipeout=UNSET if "wipeout" not in data else None if data["wipeout"] is None else Wipeout.from_json(data["wipeout"]),
@@ -128293,6 +128545,204 @@ class ZoningSymbolized(_Model):
             skipped=data["skipped"],
             revision=data["revision"],
             kept=UNSET if "kept" not in data else None if data["kept"] is None else [ZoningSymbolPick.from_json(e0) for e0 in data["kept"]],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningSymbolsBind(_Model):
+    """Input of `cad.zoning.symbols.bind` v1 (docs/adr/9378): zoning signs that hold their values themselves (an NCZ plan's,
+    or placed before) bound to the decision area each stands in, one undo step “Sembolleri bağla”. The sign's values are
+    written into the area's empty fields (`replace`: over its own too); then the sign reads the area's.
+
+    Refusals, in order: `invalid_input` (a sign twice, no sign to bind), `invalid_uid`, `entity_not_found`,
+    `not_a_zoning_sign` (an object that is not a point with a zoning sign), the decision layer's `layer_not_found`,
+    `invalid_revision`, `revision_conflict`; a locked area's or sign's layer (`layer_locked`). Warnings:
+    `sign_unbound` (a sign in no decision area: left as it is), `sign_value_kept` (a value the area has otherwise: the
+    area's kept).
+    Attributes:
+        replace: The signs' values written over the area's own; absent: only into its empty fields.
+        uids: The signs, by persistent id, each once; absent: every zoning sign of the drawing bound to nothing.
+    """
+    expected_revision: str | None | Unset = UNSET
+    replace: bool | Unset = UNSET
+    uids: list[str] | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.replace is not UNSET:
+            out["replace"] = self.replace
+        if self.uids is not UNSET:
+            out["uids"] = None if self.uids is None else list(self.uids)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningSymbolsBind:
+        return cls(
+            expected_revision=data.get("expectedRevision", UNSET),
+            replace=data.get("replace", UNSET),
+            uids=UNSET if "uids" not in data else None if data["uids"] is None else list(data["uids"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningSymbolsBound(_Model):
+    """Output of `cad.zoning.symbols.bind` v1.
+    Attributes:
+        taken: How many signs were read. Unit: count.
+        bound: How many were bound. Unit: count.
+        filled: How many of the areas' fields took a sign's value. Unit: count.
+        unbound: The signs left unbound (in no decision area), by persistent id.
+    """
+    taken: int
+    bound: int
+    revision: str
+    filled: int | Unset = UNSET
+    unbound: list[str] | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["taken"] = self.taken
+        out["bound"] = self.bound
+        out["revision"] = self.revision
+        if self.filled is not UNSET:
+            out["filled"] = self.filled
+        if self.unbound is not UNSET:
+            out["unbound"] = list(self.unbound)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningSymbolsBound:
+        return cls(
+            taken=data["taken"],
+            bound=data["bound"],
+            revision=data["revision"],
+            filled=data.get("filled", UNSET),
+            unbound=list(data["unbound"]) if "unbound" in data else UNSET,
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningSymbolsPlace(_Model):
+    """Input of `cad.zoning.symbols.place` v1: signs of one kind placed in decision areas of the profile `imar-plani`, one
+    undo step “İmar sembolü”.
+
+    Refusals, in order: `invalid_input` (an area twice, `at` not one per area, no area to place in), `invalid_uid`,
+    `entity_not_found`, `not_a_decision` (an object that is not a decision area of the profile), `not_finite`,
+    `invalid_symbol_size`, `invalid_revision`, `revision_conflict`, the layer's (`layer_not_found`, `not_a_layer`,
+    `layer_locked`). Warnings: `layer_hidden`; `symbol_outside_area` (a given place outside its area: placed all the
+    same, İmar planı denetimi says it).
+    Attributes:
+        layer_id: The layer the signs go on.
+        angle: Its turn, degrees counter-clockwise; absent: 0. Unit: deg.
+        areas: The decision areas, by persistent id, each once. Absent: every decision area of the drawing that has no sign of
+            this kind bound to it yet (toplu).
+        at: Where each sign goes, one per area in `areas`' order. Absent: each area's inner point (the point of its largest
+            part farthest inside it) and the kind's offset (`ZoningSymbolKind::offset`), in sign sizes. Unit: length.
+        size: The sign's size on paper, mm (the drawing scale makes it ground); absent: the library's own (MPYY's 18 mm
+            circle). Unit: paper-mm.
+    """
+    layer_id: str
+    kind: ZoningSymbolKind | ZoningSymbolKindName
+    angle: float | None | Unset = UNSET
+    areas: list[str] | None | Unset = UNSET
+    at: list[Vec2] | None | Unset = UNSET
+    expected_revision: str | None | Unset = UNSET
+    size: float | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["layerId"] = self.layer_id
+        out["kind"] = _enum_out(self.kind)
+        if self.angle is not UNSET:
+            out["angle"] = None if self.angle is None else float(self.angle)
+        if self.areas is not UNSET:
+            out["areas"] = None if self.areas is None else list(self.areas)
+        if self.at is not UNSET:
+            out["at"] = None if self.at is None else [_vec2_out(e0) for e0 in self.at]
+        if self.expected_revision is not UNSET:
+            out["expectedRevision"] = self.expected_revision
+        if self.size is not UNSET:
+            out["size"] = None if self.size is None else float(self.size)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningSymbolsPlace:
+        return cls(
+            layer_id=data["layerId"],
+            kind=_enum_in(ZoningSymbolKind, data["kind"]),
+            angle=UNSET if "angle" not in data else None if data["angle"] is None else float(data["angle"]),
+            areas=UNSET if "areas" not in data else None if data["areas"] is None else list(data["areas"]),
+            at=UNSET if "at" not in data else None if data["at"] is None else [Vec2.from_json(e0) for e0 in data["at"]],
+            expected_revision=data.get("expectedRevision", UNSET),
+            size=UNSET if "size" not in data else None if data["size"] is None else float(data["size"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningSymbolsPlacePlan(_Model):
+    """Plan of `cad.zoning.symbols.place` v1: the signs execute would write (`id` 0) and the areas they are bound to.
+    Attributes:
+        skipped: Unit: count.
+    """
+    entities: list[Entity]
+    areas: list[str]
+    revision: str
+    skipped: int | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["entities"] = [e0.to_json() for e0 in self.entities]
+        out["areas"] = list(self.areas)
+        out["revision"] = self.revision
+        if self.skipped is not UNSET:
+            out["skipped"] = self.skipped
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningSymbolsPlacePlan:
+        return cls(
+            entities=[Entity.from_json(e0) for e0 in data["entities"]],
+            areas=list(data["areas"]),
+            revision=data["revision"],
+            skipped=data.get("skipped", UNSET),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class ZoningSymbolsPlaced(_Model):
+    """Output of `cad.zoning.symbols.place` v1.
+    Attributes:
+        uids: The signs written, by persistent id, one per area in order.
+        ids: Unit: id.
+        areas: The areas each is bound to, in the same order.
+        skipped: Toplu: the decision areas left out because a sign of this kind is bound to them already. Unit: count.
+    """
+    uids: list[str]
+    ids: list[int]
+    areas: list[str]
+    revision: str
+    skipped: int | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["uids"] = list(self.uids)
+        out["ids"] = list(self.ids)
+        out["areas"] = list(self.areas)
+        out["revision"] = self.revision
+        if self.skipped is not UNSET:
+            out["skipped"] = self.skipped
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> ZoningSymbolsPlaced:
+        return cls(
+            uids=list(data["uids"]),
+            ids=list(data["ids"]),
+            areas=list(data["areas"]),
+            revision=data["revision"],
+            skipped=data.get("skipped", UNSET),
         )
 
 
@@ -155509,9 +155959,16 @@ __all__ = [
     "ZoningParcelDecided",
     "ZoningPlanData",
     "ZoningRegion",
+    "ZoningSymbolKind",
+    "ZoningSymbolKindName",
     "ZoningSymbolPick",
     "ZoningSymbolRow",
     "ZoningSymbolize",
     "ZoningSymbolized",
+    "ZoningSymbolsBind",
+    "ZoningSymbolsBound",
+    "ZoningSymbolsPlace",
+    "ZoningSymbolsPlacePlan",
+    "ZoningSymbolsPlaced",
     "ZoningTableSource",
 ]

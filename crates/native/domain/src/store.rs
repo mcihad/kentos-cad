@@ -60,6 +60,9 @@ pub(crate) struct Store {
     /// The texts that write an object's label, by that object's persistent
     /// id (docs/adr/0175 §4): what a step that changes the object updates.
     links: HashMap<Uuid, BTreeSet<Slot>>,
+    /// The points whose symbol reads an object's attributes, by that object's persistent id (docs/adr/9378): what a
+    /// step that changes or removes the object updates.
+    bound: HashMap<Uuid, BTreeSet<Slot>>,
     /// The hatches whose region follows an object, by that object's
     /// persistent id (docs/adr/0186 §6).
     ties: HashMap<Uuid, BTreeSet<Slot>>,
@@ -192,6 +195,16 @@ fn has_lost(stored: &Stored) -> bool {
     }
 }
 
+/// The object a point's symbol reads, when it is bound (docs/adr/9378).
+fn bound_of(stored: &Stored) -> Option<Uuid> {
+    stored
+        .entity
+        .base()
+        .look
+        .symbol_of
+        .map(|id| Uuid::from_bytes(id.0))
+}
+
 /// The object a text writes the label of, when it is a linked text (docs/adr/0175 §4).
 fn link_of(stored: &Stored) -> Option<Uuid> {
     match &*stored.entity {
@@ -221,6 +234,16 @@ impl Store {
     /// Whether any text writes an object's label.
     pub fn has_links(&self) -> bool {
         !self.links.is_empty()
+    }
+
+    /// The points whose symbol reads the object with persistent id `of`, in slot order (docs/adr/9378).
+    pub fn bound_to(&self, of: Uuid) -> impl Iterator<Item = Slot> + '_ {
+        self.bound.get(&of).into_iter().flatten().copied()
+    }
+
+    /// Whether any point's symbol reads another object.
+    pub fn has_bound(&self) -> bool {
+        !self.bound.is_empty()
     }
 
     /// The persistent ids of the objects whose label a text writes.
@@ -345,6 +368,9 @@ impl Store {
         if let Some(of) = link_of(stored) {
             self.links.entry(of).or_default().insert(stored.slot());
         }
+        if let Some(of) = bound_of(stored) {
+            self.bound.entry(of).or_default().insert(stored.slot());
+        }
         for of in ties_of(stored) {
             self.ties.entry(of).or_default().insert(stored.slot());
         }
@@ -386,6 +412,14 @@ impl Store {
             texts.remove(&stored.slot());
             if texts.is_empty() {
                 self.links.remove(&of);
+            }
+        }
+        if let Some(of) = bound_of(stored)
+            && let Some(points) = self.bound.get_mut(&of)
+        {
+            points.remove(&stored.slot());
+            if points.is_empty() {
+                self.bound.remove(&of);
             }
         }
         for of in ties_of(stored) {

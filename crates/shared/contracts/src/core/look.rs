@@ -103,6 +103,12 @@ pub struct ObjectLook {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub symbol_place: Option<SymbolPlace>,
+    /// The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+    /// id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+    /// Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub symbol_of: Option<crate::identity::EntityId>,
 }
 
 /// What a placed symbol's size is measured in (docs/adr/9377).
@@ -159,6 +165,35 @@ fn is_zero(v: &f64) -> bool {
     *v == 0.0
 }
 
+/// What is wrong with an object's bound symbol (`look.symbolOf`, docs/adr/9378), said so a reader can fix it; none: it
+/// is right. `kind`: the object's name in the contract; `has_symbol`: whether it has its own symbol; `in_block`:
+/// whether it is a block's object (which names no object of the drawing).
+pub fn symbol_of_problem(
+    look: &ObjectLook,
+    kind: &str,
+    has_symbol: bool,
+    in_block: bool,
+) -> Option<String> {
+    let of = look.symbol_of?;
+    if kind != "point" {
+        return Some(format!(
+            "Sembolün bağlı nesnesi yalnız noktada olur; bu nesne bir {kind}."
+        ));
+    }
+    if !has_symbol {
+        return Some(
+            "Noktanın bağlı nesnesi var ama kendi sembolü yok: önce sembolünü verin.".into(),
+        );
+    }
+    if in_block {
+        return Some("Blok tanımının noktası çizimin bir nesnesine bağlanamaz.".into());
+    }
+    if of.is_nil() {
+        return Some("Sembolün bağlı nesnesinin kimliği boş olamaz.".into());
+    }
+    None
+}
+
 /// The largest placed symbol on paper, mm: an A0 sheet's short side is 841.
 pub const MAX_SYMBOL_PAPER_MM: f64 = 1000.0;
 /// The largest placed symbol on the ground, m.
@@ -211,12 +246,13 @@ impl ObjectLook {
         *self == Self::default()
     }
 
-    /// Whether it says nothing of the parts a `.kcad` schema brought (48 and on): its symbol size and turn come with
-    /// the named extension `kentos.symbol-places` (docs/adr/9377, 9404), so a drawing holding only them keeps its
-    /// schema.
+    /// Whether it says nothing of the parts a `.kcad` schema brought (48 and on): its symbol size and turn and its
+    /// bound object come with the named extensions `kentos.symbol-places` and `kentos.symbol-of` (docs/adr/9377, 9378,
+    /// 9404), so a drawing holding only them keeps its schema.
     pub fn is_empty_in_schema(&self) -> bool {
         Self {
             symbol_place: None,
+            symbol_of: None,
             ..self.clone()
         } == Self::default()
     }
@@ -461,6 +497,25 @@ mod tests {
     }
 
     #[test]
+    fn a_bound_symbol_is_a_drawing_s_point_with_a_symbol_of_its_own() {
+        let of = crate::identity::EntityId([7; 16]);
+        let bound = ObjectLook {
+            symbol_of: Some(of),
+            ..ObjectLook::default()
+        };
+        assert_eq!(symbol_of_problem(&bound, "point", true, false), None);
+        assert!(symbol_of_problem(&bound, "polygon", true, false).is_some());
+        assert!(symbol_of_problem(&bound, "point", false, false).is_some());
+        assert!(symbol_of_problem(&bound, "point", true, true).is_some());
+        let nil = ObjectLook {
+            symbol_of: Some(crate::identity::EntityId([0; 16])),
+            ..ObjectLook::default()
+        };
+        assert!(symbol_of_problem(&nil, "point", true, false).is_some());
+        assert!(bound.is_empty_in_schema());
+    }
+
+    #[test]
     fn a_look_is_checked_by_its_rules() {
         let ok = ObjectLook {
             line_pattern: None,
@@ -471,6 +526,7 @@ mod tests {
             by_layer: vec![],
             wipeout: None,
             symbol_place: None,
+            symbol_of: None,
         };
         assert_eq!(look_problem(&ok, false, false, false), None);
         // A mask is an area's only (docs/adr/0310).

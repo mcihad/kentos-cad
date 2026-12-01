@@ -955,6 +955,14 @@
         "size": "small"
        },
        {
+        "command": "tool.zoningSign",
+        "size": "small"
+       },
+       {
+        "command": "zoning.bindSymbols",
+        "size": "small"
+       },
+       {
         "command": "scenario.create",
         "size": "small"
        },

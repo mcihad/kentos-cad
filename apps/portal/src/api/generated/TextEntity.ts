@@ -127,6 +127,12 @@ wipeout?: Wipeout,
  */
 symbolPlace?: SymbolPlace, 
 /**
+ * The object whose attributes its own symbol reads (İmar sembolü, docs/adr/9378): a decision area's persistent
+ * id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
+ * Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
+ */
+symbolOf?: EntityId, 
+/**
  * Metres, finite and over 0: the lines wrap word by word to this width.
  * Absent: they end only at line breaks.
  */

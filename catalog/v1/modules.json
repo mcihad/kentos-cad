@@ -1263,6 +1263,7 @@
         "tool.wipeout",
         "tool.xclip",
         "tool.xline",
+        "tool.zoningSign",
         "tool.zoomWindow",
         "tools.options",
         "topology.check",
@@ -1323,6 +1324,7 @@
         "view.zoomSelection",
         "xref.attach",
         "xref.manager",
+        "zoning.bindSymbols",
         "zoning.check"
       ],
       "id": "harita",

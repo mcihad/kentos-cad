@@ -687,6 +687,8 @@ pub(super) fn commit(
         _ => {}
     }
     if let Field::Attributes(slots, key) = field {
+        // A bound zoning sign's values are its decision area's: the change goes there (docs/adr/9378).
+        let slots = &read_from(model, slots);
         let mut input = set_input(model, slots, PropertiesOperation::Attributes);
         input.attrs = Some(BTreeMap::from([(key.clone(), Some(text.to_owned()))]));
         return properties::set_properties(model, input);
@@ -732,6 +734,11 @@ pub(super) fn commit(
         );
     }
     if let Field::Attribute(slot, key) = field {
+        // A bound zoning sign's values are its decision area's: the change goes there (docs/adr/9378).
+        let slot = &read_from(model, std::slice::from_ref(slot))
+            .first()
+            .copied()
+            .unwrap_or(*slot);
         let Some(base) = model.get(*slot).map(Entity::base) else {
             return Vec::new();
         };
@@ -982,4 +989,24 @@ pub(super) fn commit(
         return Vec::new();
     }
     properties::set_geometry(model, slot, &e)
+}
+
+/// The objects whose attributes `slots` show: a point whose symbol reads another object (a bound zoning sign,
+/// docs/adr/9378) shows that object's, each once, in order; any other itself.
+fn read_from(
+    model: &kentos_domain::Document,
+    slots: &[kentos_domain::Slot],
+) -> Vec<kentos_domain::Slot> {
+    let mut out: Vec<kentos_domain::Slot> = Vec::with_capacity(slots.len());
+    for slot in slots {
+        let target = model
+            .get(*slot)
+            .and_then(|e| e.base().look.symbol_of)
+            .and_then(|of| model.slot_of(kentos_domain::Uuid::from_bytes(of.0)))
+            .unwrap_or(*slot);
+        if !out.contains(&target) {
+            out.push(target);
+        }
+    }
+    out
 }

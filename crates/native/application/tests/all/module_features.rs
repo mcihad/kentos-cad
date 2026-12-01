@@ -10,7 +10,8 @@ use std::collections::BTreeSet;
 /// (22 November 2026: the registry's address definitions, GeoPackage's field types, a project kept in a data source),
 /// 77 since 28 November 2026: the data writer's clash report and its texts (`data_clash`, `data_text`), which the
 /// writer every build has (`data_write`) reads; they stood behind CBS, so no build without CBS compiled
-/// (docs/adr/9401 §12). What this list cannot see is checked by `make check-modules`, which builds each module alone:
+/// (docs/adr/9401 §12); 79 since 1 December 2026: the zoning signs, which the zoning check (`holds`) and the drawing
+/// import's binding reach (docs/adr/9378, 9379). What this list cannot see is checked by `make check-modules`, which builds each module alone:
 /// the core reaches each through a helper, a type or a check of its own (GIS's sources, fields, layers and file tables;
 /// arch's walls, spaces and openings; map's survey, work and zoning). Their commands still answer only in their
 /// module's build.
@@ -52,6 +53,8 @@ const ALWAYS: &[(&str, &[&str])] = &[
             "project_grids",
             "zoning_check",
             "zoning_draft",
+            "zoning_signs",
+            "zoning_signs_bind",
             "zoning_symbolize",
         ],
     ),

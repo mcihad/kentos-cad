@@ -14,7 +14,7 @@ use kentos_commands::{
     CommandResult, DataProfile, Entity, ZONING_PROFILE, ZoningCheck, ZoningChecked, ZoningFinding,
     builtin_profile,
 };
-use kentos_domain::{Document, Slot};
+use kentos_domain::{Document, Slot, Uuid};
 use kentos_geometry_core::entity::Shape;
 use kentos_geometry_core::geom::intersect::{Edge, point_at};
 use kentos_geometry_core::geom::region::inside_area;
@@ -30,7 +30,7 @@ use crate::geometry::shape;
 use crate::profiles::{Place, find, path_words};
 
 /// The kinds in the order the answer lists them.
-pub const KINDS: [&str; 21] = [
+pub const KINDS: [&str; 25] = [
     "missingLayer",
     "noLevel",
     "upperMissing",
@@ -54,6 +54,11 @@ pub const KINDS: [&str; 21] = [
     "symbolMismatch",
     // Docs/adr/5040.
     "draftStale",
+    // Docs/adr/9378: the zoning signs bound to decision areas.
+    "symbolUnbound",
+    "symbolOutside",
+    "symbolMissing",
+    "symbolConflict",
 ];
 
 /// The uses on which nothing is built: they ask for no TAKS, KAKS or height.
@@ -147,6 +152,10 @@ pub fn kind_word(kind: &str) -> &'static str {
         "noteUnused" => "Anılmayan not",
         "symbolMismatch" => "Sembol uyuşmazlığı",
         "draftStale" => "Taslak eskidi",
+        "symbolUnbound" => "Bağsız sembol",
+        "symbolOutside" => "Sembol alanının dışında",
+        "symbolMissing" => "Sembolü eksik alan",
+        "symbolConflict" => "Çelişen semboller",
         _ => "Bulgu",
     }
 }
@@ -1009,6 +1018,94 @@ fn run_with_regions(
         match item {
             Some(item) => say("draftStale", &[item], None, message),
             None => say("draftStale", &[], None, message),
+        }
+    }
+    // Docs/adr/9378: the zoning signs bound to decision areas (points whose symbol reads one), in the drawing's order.
+    let signs: Vec<Item<'_>> = order
+        .iter()
+        .enumerate()
+        .filter(|(_, e)| matches!(e, Entity::Point(_)) && e.base().look.symbol_of.is_some())
+        .map(|(at, e)| Item {
+            at,
+            uid: doc
+                .uid(Slot(e.base().id))
+                .map(|u| u.to_string())
+                .unwrap_or_default(),
+            e,
+        })
+        .collect();
+    let target = |sign: &Item<'_>| -> Option<usize> {
+        let of = sign.e.base().look.symbol_of?;
+        let uid = Uuid::from_bytes(of.0).to_string();
+        decisions.iter().position(|d| d.uid == uid)
+    };
+    let point_of = |sign: &Item<'_>| match sign.e {
+        Entity::Point(p) => p.p,
+        _ => kentos_commands::Vec2 { x: 0.0, y: 0.0 },
+    };
+    let mut bound: Vec<bool> = vec![false; decisions.len()];
+    for sign in &signs {
+        let Some(k) = target(sign) else {
+            say(
+                "symbolUnbound",
+                &[sign],
+                None,
+                "İmar sembolünün bağlı olduğu karar alanı çizimde yok ya da karar katmanında bir alan değil; sembolü silin ya da İmar sembolü ile yeniden koyun.".into(),
+            );
+            continue;
+        };
+        bound[k] = true;
+        if !crate::zoning_signs::holds(decisions[k].e, point_of(sign)) {
+            say(
+                "symbolOutside",
+                &[sign, &decisions[k]],
+                None,
+                "İmar sembolü bağlı olduğu karar alanının dışında; alanın içine taşıyın.".into(),
+            );
+        }
+    }
+    if bound.iter().any(|b| *b) {
+        for (k, d) in decisions.iter().enumerate() {
+            let usage = d.get("Kullanim");
+            if !usage.is_empty() && !OPEN_USES.contains(&usage.as_str()) && !bound[k] {
+                say(
+                    "symbolMissing",
+                    &[d],
+                    None,
+                    "Üzerinde yapılaşılan karar alanına bağlı imar sembolü yok; İmar sembolü ile koyun.".into(),
+                );
+            }
+        }
+    }
+    const SIGN_VALUES: [&str; 7] = [
+        "Nizam", "KatAdedi", "OnCekme", "YanCekme", "TAKS", "KAKS", "Hmax",
+    ];
+    for d in &decisions {
+        let held: Vec<&Item<'_>> = signs
+            .iter()
+            .filter(|s| crate::zoning_signs::holds(d.e, point_of(s)))
+            .collect();
+        let mut targets: Vec<usize> = Vec::new();
+        for s in &held {
+            if let Some(k) = target(s)
+                && !targets.contains(&k)
+            {
+                targets.push(k);
+            }
+        }
+        let said: HashSet<Vec<String>> = targets
+            .iter()
+            .map(|k| SIGN_VALUES.iter().map(|f| decisions[*k].get(f)).collect())
+            .collect();
+        if targets.len() > 1 && said.len() > 1 {
+            let mut items: Vec<&Item<'_>> = vec![d];
+            items.extend(held.iter().copied());
+            say(
+                "symbolConflict",
+                &items,
+                None,
+                "Karar alanının içinde, değerleri farklı ayrı karar alanlarına bağlı imar sembolleri var; paftada çelişen koşullar görünür.".into(),
+            );
         }
     }
     findings.sort_by_key(|(order, first, _, _)| (*order, *first));

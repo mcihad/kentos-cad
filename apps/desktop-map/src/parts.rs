@@ -51,6 +51,11 @@ impl ModuleParts for Map {
             "asbuilt.check" => app.open_asbuilt(),
             "map.survey.adjustment" => app.open_survey_network(),
             "zoning.check" => app.open_zoning(),
+            // Sembolleri bağla (zoning_signs_bind.rs, docs/adr/9378).
+            "zoning.bindSymbols" => {
+                crate::zoning_signs_bind::BindSigns::bind_zoning_signs(app);
+                Task::none()
+            }
             "readjustment.distribute" => app.open_readjustment(),
             "raster.accuracy" => app.open_ortho(),
             "raster.compare" => app.open_ortho_compare(),

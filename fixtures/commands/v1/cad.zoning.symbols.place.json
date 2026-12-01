@@ -1,0 +1,2156 @@
+{
+  "format": "kentos.command-cases",
+  "version": 1,
+  "command": "cad.zoning.symbols.place",
+  "commandVersion": 1,
+  "title": "İmar sembolü",
+  "note": "Written by scripts/fixtures/zoning_signs_cases.py from docs/adr/9378; do not edit by hand.",
+  "setup": {
+    "format": "kentos.document",
+    "version": 2,
+    "name": "İmar planı denetimi",
+    "settings": {
+      "srid": 5254,
+      "lengthDecimals": 3,
+      "areaDecimals": 2,
+      "areaUnit": "m2",
+      "angleUnit": "grad",
+      "plotScale": 1000.0,
+      "workspace": "cad",
+      "cadWork": "map"
+    },
+    "origin": {
+      "x": 487000.0,
+      "y": 4420000.0
+    },
+    "layers": [
+      {
+        "id": "0",
+        "name": "0",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "fg",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "imar",
+        "name": "İmar planı",
+        "type": "group",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "fg",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": [
+          {
+            "id": "plan",
+            "name": "Plan sınırı",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "karar",
+            "name": "Karar alanları",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "notlar",
+            "name": "Plan notları",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "id": "isaret",
+        "name": "İmar sembolleri",
+        "type": "layer",
+        "visible": true,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "fg",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "kilitli",
+        "name": "Kilitli",
+        "type": "layer",
+        "visible": true,
+        "locked": true,
+        "expanded": true,
+        "style": {
+          "color": "fg",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      },
+      {
+        "id": "gizli",
+        "name": "Gizli",
+        "type": "layer",
+        "visible": false,
+        "locked": false,
+        "expanded": true,
+        "style": {
+          "color": "fg",
+          "lineType": "continuous",
+          "lineWeight": 0.25
+        },
+        "children": []
+      }
+    ],
+    "activeLayer": "karar",
+    "entities": [
+      {
+        "kind": "polygon",
+        "id": 1,
+        "layerId": "plan",
+        "attrs": {
+          "PlanKimlik": "P1",
+          "Seviye": "uip",
+          "Durum": "yururlukte"
+        },
+        "pts": [
+          {
+            "x": 487000.0,
+            "y": 4420000.0
+          },
+          {
+            "x": 487200.0,
+            "y": 4420000.0
+          },
+          {
+            "x": 487200.0,
+            "y": 4420100.0
+          },
+          {
+            "x": 487000.0,
+            "y": 4420100.0
+          }
+        ]
+      },
+      {
+        "kind": "polygon",
+        "id": 2,
+        "layerId": "karar",
+        "attrs": {
+          "KararKimlik": "K1",
+          "Kullanim": "konut",
+          "Plan": "P1",
+          "Nizam": "A",
+          "KatAdedi": "3",
+          "OnCekme": "5",
+          "YanCekme": "3",
+          "TAKS": "0.30",
+          "KAKS": "0.90"
+        },
+        "pts": [
+          {
+            "x": 487000.0,
+            "y": 4420000.0
+          },
+          {
+            "x": 487100.0,
+            "y": 4420000.0
+          },
+          {
+            "x": 487100.0,
+            "y": 4420100.0
+          },
+          {
+            "x": 487000.0,
+            "y": 4420100.0
+          }
+        ]
+      },
+      {
+        "kind": "polygon",
+        "id": 3,
+        "layerId": "karar",
+        "attrs": {
+          "KararKimlik": "K2",
+          "Kullanim": "ticaret",
+          "Plan": "P1",
+          "Nizam": "B",
+          "KatAdedi": "4",
+          "OnCekme": "5",
+          "YanCekme": "0",
+          "TAKS": "0.40",
+          "KAKS": "1.60"
+        },
+        "pts": [
+          {
+            "x": 487100.0,
+            "y": 4420000.0
+          },
+          {
+            "x": 487200.0,
+            "y": 4420000.0
+          },
+          {
+            "x": 487200.0,
+            "y": 4420100.0
+          },
+          {
+            "x": 487100.0,
+            "y": 4420100.0
+          }
+        ]
+      }
+    ],
+    "uids": [
+      "0192f5c0-1420-7000-8000-000000000001",
+      "0192f5c0-1420-7000-8000-000000000002",
+      "0192f5c0-1420-7000-8000-000000000003"
+    ],
+    "styles": {
+      "items": [],
+      "categories": []
+    }
+  },
+  "cases": [
+    {
+      "name": "Yerleşim sembolü tıklanan yere, alanın değerleriyle ona bağlı; adım “İmar sembolü”",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "at": [
+              {
+                "x": 487030,
+                "y": 4420040
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000002"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K1",
+                  "Kullanim": "konut",
+                  "Plan": "P1",
+                  "Nizam": "A",
+                  "KatAdedi": "3",
+                  "OnCekme": "5",
+                  "YanCekme": "3",
+                  "TAKS": "0.30",
+                  "KAKS": "0.90"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000002",
+                "p": {
+                  "x": 487030,
+                  "y": 4420040
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yerleşim: yer verilmezse alanın iç noktası ve türün kaydırması",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000003"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000003"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K2",
+                  "Kullanim": "ticaret",
+                  "Plan": "P1",
+                  "Nizam": "B",
+                  "KatAdedi": "4",
+                  "OnCekme": "5",
+                  "YanCekme": "0",
+                  "TAKS": "0.40",
+                  "KAKS": "1.60"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
+                "p": {
+                  "x": 487150,
+                  "y": 4420060.8
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "TAKS: yer verilmezse alanın iç noktası ve türün kaydırması",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "taks",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000003"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000003"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K2",
+                  "Kullanim": "ticaret",
+                  "Plan": "P1",
+                  "Nizam": "B",
+                  "KatAdedi": "4",
+                  "OnCekme": "5",
+                  "YanCekme": "0",
+                  "TAKS": "0.40",
+                  "KAKS": "1.60"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
+                "p": {
+                  "x": 487140.1,
+                  "y": 4420039.2
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "KAKS: yer verilmezse alanın iç noktası ve türün kaydırması",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "kaks",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000003"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000003"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K2",
+                  "Kullanim": "ticaret",
+                  "Plan": "P1",
+                  "Nizam": "B",
+                  "KatAdedi": "4",
+                  "OnCekme": "5",
+                  "YanCekme": "0",
+                  "TAKS": "0.40",
+                  "KAKS": "1.60"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.kat-alani-kat-sayisi-kaks-emsal",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
+                "p": {
+                  "x": 487159.9,
+                  "y": 4420039.2
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Emsal: yer verilmezse alanın iç noktası ve türün kaydırması",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "emsal",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000003"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000003"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K2",
+                  "Kullanim": "ticaret",
+                  "Plan": "P1",
+                  "Nizam": "B",
+                  "KatAdedi": "4",
+                  "OnCekme": "5",
+                  "YanCekme": "0",
+                  "TAKS": "0.40",
+                  "KAKS": "1.60"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.emsal",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
+                "p": {
+                  "x": 487150,
+                  "y": 4420023
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yençok: yer verilmezse alanın iç noktası ve türün kaydırması",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "height",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000003"
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000003"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K2",
+                  "Kullanim": "ticaret",
+                  "Plan": "P1",
+                  "Nizam": "B",
+                  "KatAdedi": "4",
+                  "OnCekme": "5",
+                  "YanCekme": "0",
+                  "TAKS": "0.40",
+                  "KAKS": "1.60"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.bina-yuksekligi",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
+                "p": {
+                  "x": 487150,
+                  "y": 4420010.4
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kâğıtta 10 mm, 30° dönük: kendi boyu ve dönüşü",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "kaks",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "size": 10.0,
+            "angle": 30.0
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000002"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K1",
+                  "Kullanim": "konut",
+                  "Plan": "P1",
+                  "Nizam": "A",
+                  "KatAdedi": "3",
+                  "OnCekme": "5",
+                  "YanCekme": "3",
+                  "TAKS": "0.30",
+                  "KAKS": "0.90"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.kat-alani-kat-sayisi-kaks-emsal",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000002",
+                "p": {
+                  "x": 487055.5,
+                  "y": 4420044
+                },
+                "symbolPlace": {
+                  "size": 10,
+                  "unit": "paper",
+                  "angle": 30
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yalnız dönüş: boyu kitaplığın 18 mm'si",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "taks",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "at": [
+              {
+                "x": 487030,
+                "y": 4420040
+              }
+            ],
+            "angle": -45.0
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000002"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K1",
+                  "Kullanim": "konut",
+                  "Plan": "P1",
+                  "Nizam": "A",
+                  "KatAdedi": "3",
+                  "OnCekme": "5",
+                  "YanCekme": "3",
+                  "TAKS": "0.30",
+                  "KAKS": "0.90"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000002",
+                "p": {
+                  "x": 487030,
+                  "y": 4420040
+                },
+                "symbolPlace": {
+                  "size": 18,
+                  "unit": "paper",
+                  "angle": -45
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "İki alana iki yer",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002",
+              "0192f5c0-1420-7000-8000-000000000003"
+            ],
+            "at": [
+              {
+                "x": 487020,
+                "y": 4420020
+              },
+              {
+                "x": 487120,
+                "y": 4420020
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid",
+                "$uid"
+              ],
+              "ids": [
+                4,
+                5
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000002",
+                "0192f5c0-1420-7000-8000-000000000003"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K1",
+                  "Kullanim": "konut",
+                  "Plan": "P1",
+                  "Nizam": "A",
+                  "KatAdedi": "3",
+                  "OnCekme": "5",
+                  "YanCekme": "3",
+                  "TAKS": "0.30",
+                  "KAKS": "0.90"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000002",
+                "p": {
+                  "x": 487020,
+                  "y": 4420020
+                }
+              },
+              "5": {
+                "kind": "point",
+                "id": 5,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K2",
+                  "Kullanim": "ticaret",
+                  "Plan": "P1",
+                  "Nizam": "B",
+                  "KatAdedi": "4",
+                  "OnCekme": "5",
+                  "YanCekme": "0",
+                  "TAKS": "0.40",
+                  "KAKS": "1.60"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
+                "p": {
+                  "x": 487120,
+                  "y": 4420020
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Toplu: her karar alanına",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid",
+                "$uid"
+              ],
+              "ids": [
+                4,
+                5
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000002",
+                "0192f5c0-1420-7000-8000-000000000003"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K1",
+                  "Kullanim": "konut",
+                  "Plan": "P1",
+                  "Nizam": "A",
+                  "KatAdedi": "3",
+                  "OnCekme": "5",
+                  "YanCekme": "3",
+                  "TAKS": "0.30",
+                  "KAKS": "0.90"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000002",
+                "p": {
+                  "x": 487050,
+                  "y": 4420060.8
+                }
+              },
+              "5": {
+                "kind": "point",
+                "id": 5,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K2",
+                  "Kullanim": "ticaret",
+                  "Plan": "P1",
+                  "Nizam": "B",
+                  "KatAdedi": "4",
+                  "OnCekme": "5",
+                  "YanCekme": "0",
+                  "TAKS": "0.40",
+                  "KAKS": "1.60"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
+                "p": {
+                  "x": 487150,
+                  "y": 4420060.8
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yer alanın dışında: yine konur, uyarıyla",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "emsal",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "at": [
+              {
+                "x": 487150,
+                "y": 4420050
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000002"
+              ],
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "symbol_outside_area",
+                "message": "1. sembolün yeri bağlı olduğu karar alanının dışında; yine kondu, İmar planı denetimi söyler.",
+                "path": "at[0]"
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K1",
+                  "Kullanim": "konut",
+                  "Plan": "P1",
+                  "Nizam": "A",
+                  "KatAdedi": "3",
+                  "OnCekme": "5",
+                  "YanCekme": "3",
+                  "TAKS": "0.30",
+                  "KAKS": "0.90"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.emsal",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000002",
+                "p": {
+                  "x": 487150,
+                  "y": 4420050
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gizli katmana uyarıyla",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "gizli",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "at": [
+              {
+                "x": 487030,
+                "y": 4420040
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000002"
+              ],
+              "revision": "$current"
+            },
+            "warnings": [
+              {
+                "code": "layer_hidden",
+                "message": "“Gizli” katmanı gizli; çizilen nesne görünmeyecek.",
+                "path": "layerId"
+              }
+            ]
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "gizli",
+                "attrs": {
+                  "KararKimlik": "K1",
+                  "Kullanim": "konut",
+                  "Plan": "P1",
+                  "Nizam": "A",
+                  "KatAdedi": "3",
+                  "OnCekme": "5",
+                  "YanCekme": "3",
+                  "TAKS": "0.30",
+                  "KAKS": "0.90"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000002",
+                "p": {
+                  "x": 487030,
+                  "y": 4420040
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Toplu ikinci kez: işaretli alan atlanır ve sayılır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "taks",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "at": [
+              {
+                "x": 487030,
+                "y": 4420040
+              }
+            ]
+          },
+          "result": "$any"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "taks"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                5
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000003"
+              ],
+              "skipped": 1,
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "entities": {
+              "5": {
+                "kind": "point",
+                "id": 5,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K2",
+                  "Kullanim": "ticaret",
+                  "Plan": "P1",
+                  "Nizam": "B",
+                  "KatAdedi": "4",
+                  "OnCekme": "5",
+                  "YanCekme": "0",
+                  "TAKS": "0.40",
+                  "KAKS": "1.60"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
+                "p": {
+                  "x": 487140.1,
+                  "y": 4420039.2
+                }
+              }
+            }
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "taks"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "TAKS sembolü konacak karar alanı yok: her karar alanında zaten var ya da çizimde karar alanı yok.",
+              "path": "areas"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plan: yazılacak semboller (yuvası 0) ve alanları; hiçbir şey yazılmaz",
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "at": [
+              {
+                "x": 487030,
+                "y": 4420040
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "entities": [
+                {
+                  "kind": "point",
+                  "id": 0,
+                  "layerId": "isaret",
+                  "attrs": {
+                    "KararKimlik": "K1",
+                    "Kullanim": "konut",
+                    "Plan": "P1",
+                    "Nizam": "A",
+                    "KatAdedi": "3",
+                    "OnCekme": "5",
+                    "YanCekme": "3",
+                    "TAKS": "0.30",
+                    "KAKS": "0.90"
+                  },
+                  "symbol": "mpyy.uip.yapi-duzeni.kat-adedi",
+                  "symbolOf": "0192f5c0-1420-7000-8000-000000000002",
+                  "p": {
+                    "x": 487030,
+                    "y": 4420040
+                  }
+                }
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000002"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aynı alan iki kez",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002",
+              "0192f5c0-1420-7000-8000-000000000002"
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "“0192f5c0-1420-7000-8000-000000000002” alanı iki kez verildi.",
+              "path": "areas[1]"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kimlik UUID değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "K1"
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_uid",
+              "message": "“K1” geçerli bir nesne kimliği değil; kimlik küçük harfli, tireli bir UUID'dir.",
+              "path": "areas[0]"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Olmayan nesne",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000063"
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "entity_not_found",
+              "message": "“0192f5c0-1420-7000-8000-000000000063” kimlikli nesne çizimde yok.",
+              "path": "areas[0]"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Plan sınırı karar alanı değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000001"
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_a_decision",
+              "message": "Nesne imar planının karar katmanında bir alan değil; sembol karar alanlarına verilir.",
+              "path": "areas[0]"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yer sayısı alan sayısına eşit değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002",
+              "0192f5c0-1420-7000-8000-000000000003"
+            ],
+            "at": [
+              {
+                "x": 487030,
+                "y": 4420040
+              }
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_input",
+              "message": "Her alana bir yer verin: 2 alan, 1 yer.",
+              "path": "at"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Yer sonlu değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "at": [
+              {
+                "x": 487030,
+                "y": 4420040
+              }
+            ]
+          },
+          "nonFinite": {
+            "at[0].x": "NaN"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Sembolün yerinin doğu (Y) değeri sonlu bir sayı değil (NaN ya da sonsuz). Koordinatı sonlu bir sayıyla verin.",
+              "path": "at[0].x"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Boy sonlu değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "size": 10.0
+          },
+          "nonFinite": {
+            "size": "NaN"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Sembolün boyu sonlu bir sayı değil (NaN ya da sonsuz). Boyu kâğıt milimetresi olarak sonlu bir sayıyla verin.",
+              "path": "size"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Boy sıfır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "size": 0
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_symbol_size",
+              "message": "Sembolün boyu 0'dan büyük ve en çok 1000 mm (kâğıtta) olmalı; 0 verildi.",
+              "path": "size"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dönüş sonlu değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "angle": 1.0
+          },
+          "nonFinite": {
+            "angle": "Infinity"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_finite",
+              "message": "Sembolün dönüşü sonlu bir sayı değil (NaN ya da sonsuz). Dönüşü derece olarak sonlu bir sayıyla verin.",
+              "path": "angle"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Beklenen sürüm sayı değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "expectedRevision": "on iki"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_revision",
+              "message": "Beklenen sürüm “on iki” geçerli bir sürüm değil; sürüm “12” gibi bir tamsayı yazısıdır. Sürümü belgeden ya da komutun planından alın.",
+              "path": "expectedRevision"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Olmayan katman",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "yok",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_not_found",
+              "message": "“yok” kimlikli katman çizimde yok. Var olan bir katmanın kimliğini verin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grup katman değil",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "imar",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "not_a_layer",
+              "message": "“İmar planı” bir katman grubu; nesne yalnız katmana eklenir. Grubun içinden bir katman seçin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kilitli katman",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "kilitli",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ]
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "“Kilitli” katmanı kilitli. Kilidi Katmanlar panelinden açın ya da başka bir katmanı etkinleştirin.",
+              "path": "layerId"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Karar alanları katmanı yok",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_not_found",
+              "message": "“İmar planı › Karar alanları” katmanı yok; imar-plani profilini uygulayın (cad.profiles.apply)."
+            }
+          },
+          "expect": {
+            "ids": [
+              1
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ],
+      "setup": {
+        "format": "kentos.document",
+        "version": 2,
+        "name": "İmar planı denetimi",
+        "settings": {
+          "srid": 5254,
+          "lengthDecimals": 3,
+          "areaDecimals": 2,
+          "areaUnit": "m2",
+          "angleUnit": "grad",
+          "plotScale": 1000.0,
+          "workspace": "cad",
+          "cadWork": "map"
+        },
+        "origin": {
+          "x": 487000.0,
+          "y": 4420000.0
+        },
+        "layers": [
+          {
+            "id": "0",
+            "name": "0",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          },
+          {
+            "id": "imar",
+            "name": "İmar planı",
+            "type": "group",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": [
+              {
+                "id": "plan",
+                "name": "Plan sınırı",
+                "type": "layer",
+                "visible": true,
+                "locked": false,
+                "expanded": true,
+                "style": {
+                  "color": "fg",
+                  "lineType": "continuous",
+                  "lineWeight": 0.25
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "isaret",
+            "name": "İmar sembolleri",
+            "type": "layer",
+            "visible": true,
+            "locked": false,
+            "expanded": true,
+            "style": {
+              "color": "fg",
+              "lineType": "continuous",
+              "lineWeight": 0.25
+            },
+            "children": []
+          }
+        ],
+        "activeLayer": "plan",
+        "entities": [
+          {
+            "kind": "polygon",
+            "id": 1,
+            "layerId": "plan",
+            "attrs": {
+              "PlanKimlik": "P1",
+              "Seviye": "uip",
+              "Durum": "yururlukte"
+            },
+            "pts": [
+              {
+                "x": 487000.0,
+                "y": 4420000.0
+              },
+              {
+                "x": 487200.0,
+                "y": 4420000.0
+              },
+              {
+                "x": 487200.0,
+                "y": 4420100.0
+              },
+              {
+                "x": 487000.0,
+                "y": 4420100.0
+              }
+            ]
+          }
+        ],
+        "uids": [
+          "0192f5c0-1420-7000-8000-000000000001"
+        ],
+        "styles": {
+          "items": [],
+          "categories": []
+        }
+      }
+    },
+    {
+      "name": "Beklenen sürüm geçmişte kaldıysa conflict, hiçbir şey yazılmaz",
+      "steps": [
+        {
+          "op": "captureRevision",
+          "as": "old"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "settlement",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "at": [
+              {
+                "x": 487030,
+                "y": 4420040
+              }
+            ]
+          },
+          "result": "$any"
+        },
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "taks",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "at": [
+              {
+                "x": 487030,
+                "y": 4420040
+              }
+            ],
+            "expectedRevision": "$old"
+          },
+          "result": {
+            "status": "conflict",
+            "error": {
+              "code": "revision_conflict",
+              "message": "Çizim bu komut hazırlandıktan sonra değişti; hiçbir şey yazılmadı. Komutu çizimin şimdiki hâline göre yeniden hazırlayın.",
+              "path": "expectedRevision",
+              "revision": "$current"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -52,7 +52,9 @@ MAX_EXTENSION_NAME = 64
 PENS_EXTENSION = "kentos.pens"
 # `kentos.symbol-places` (ADR 9377): a point's own symbol size and turn, `symbolPlace`.
 SYMBOL_PLACES_EXTENSION = "kentos.symbol-places"
-KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION)
+# `kentos.symbol-of` (ADR 9378): the object whose attributes a point's symbol reads, `symbolOf`.
+SYMBOL_OF_EXTENSION = "kentos.symbol-of"
+KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION)
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -3495,6 +3497,7 @@ class _Schema:
         # The required extensions the file names (spec §3.6.1): their fields are read only then.
         self.pens = PENS_EXTENSION in extensions
         self.symbol_places = SYMBOL_PLACES_EXTENSION in extensions
+        self.symbol_of = SYMBOL_OF_EXTENSION in extensions
         self.uids = []
         self.seen = set()
         # What the payload's schema lets an object hold: its own line weight (schema 3 and up), vertex elevations
@@ -8781,6 +8784,9 @@ class _Schema:
             if "symbolPlace" in fields and (kind != "point" or "symbol" not in fields):
                 self.path.append("symbolPlace")
                 self.fail("bad_value", "sembolün kendi boyu ve dönüşü yalnız kendi sembolü olan noktada olur")
+            if "symbolOf" in fields and (kind != "point" or "symbol" not in fields):
+                self.path.append("symbolOf")
+                self.fail("bad_value", "sembolün bağlı nesnesi yalnız kendi sembolü olan noktada olur")
             if kind == "dimension":
                 self.dimension_rules(fields)
             # A scale never comes without its object; from schema 257 an object alone is a point's name (docs/adr/9314).
@@ -13593,6 +13599,8 @@ class _Schema:
             **({"linePattern": (self.text, False)} if self.patterns else {}),
             # A point's own symbol size and turn (the extension `kentos.symbol-places`, ADR 9377).
             **({"symbolPlace": (self.symbol_place_, False)} if self.symbol_places else {}),
+            # The object a point's symbol reads (the extension `kentos.symbol-of`, ADR 9378): the drawing's objects only.
+            **({"symbolOf": (self.id16, False)} if self.symbol_of and self.inside is None else {}),
         }
 
     def symbol_place_(self, v):

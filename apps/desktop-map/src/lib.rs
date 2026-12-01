@@ -94,6 +94,8 @@ mod survey_network_window;
 mod zoning_draft_window;
 #[path = "zoning_marks.rs"]
 mod zoning_marks;
+#[path = "zoning_signs_bind.rs"]
+mod zoning_signs_bind;
 #[path = "zoning_symbols_window.rs"]
 mod zoning_symbols_window;
 #[path = "zoning_window.rs"]
@@ -250,6 +252,9 @@ mod survey_velocity_tests;
 #[cfg(test)]
 #[path = "tests/zoning_draft_window_tests.rs"]
 mod zoning_draft_window_tests;
+#[cfg(test)]
+#[path = "tests/zoning_signs_tests.rs"]
+mod zoning_signs_tests;
 #[cfg(test)]
 #[path = "tests/zoning_symbols_window_tests.rs"]
 mod zoning_symbols_window_tests;

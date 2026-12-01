@@ -372,6 +372,8 @@ pub mod cad_zoning;
 pub mod cad_zoning_draft;
 #[path = "arch/cad_zoning_parcel.rs"]
 pub mod cad_zoning_parcel;
+#[path = "map/cad_zoning_signs.rs"]
+pub mod cad_zoning_signs;
 #[path = "map/cad_zoning_symbols.rs"]
 pub mod cad_zoning_symbols;
 pub mod capabilities;
@@ -650,6 +652,7 @@ pub use cad_walls::*;
 pub use cad_walls_partition::*;
 pub use cad_zoning::*;
 pub use cad_zoning_draft::*;
+pub use cad_zoning_signs::*;
 pub use cad_zoning_symbols::*;
 pub use capabilities::*;
 #[cfg(feature = "schema")]

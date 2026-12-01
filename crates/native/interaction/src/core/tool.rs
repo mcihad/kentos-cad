@@ -973,6 +973,8 @@ pub struct Memory {
     pub block_to_wall: bool,
     /// Sembol yerleştir's symbol, size, unit, turn and form (docs/adr/9377).
     pub symbol_place: crate::symbol_place::Kept,
+    /// İmar sembolü's kind, size and turn (docs/adr/9378).
+    pub zoning_sign: crate::zoning_sign::Kept,
     /// Topolojik temizlik's tolerance, metres, and its four works
     /// (`TopologyTool.tolerance`, `.works`; docs/adr/0148 §3).
     pub topology_tolerance: f64,
@@ -1294,6 +1296,7 @@ impl Default for Memory {
             block_mirror: false,
             block_paper: false,
             symbol_place: crate::symbol_place::Kept::default(),
+            zoning_sign: crate::zoning_sign::Kept::default(),
             block_to_wall: false,
             topology_tolerance: crate::topology::FIRST_TOLERANCE,
             topology_works: crate::topology::FIRST_WORKS,

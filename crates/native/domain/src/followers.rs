@@ -32,7 +32,10 @@ impl Document {
     /// Whether anything in the drawing follows other objects (a linked text,
     /// an associative hatch or dimension): when not, no change carries any.
     pub fn can_follow(&self) -> bool {
-        self.store.has_links() || self.store.has_ties() || !self.dimension_sets.is_empty()
+        self.store.has_links()
+            || self.store.has_ties()
+            || self.store.has_bound()
+            || !self.dimension_sets.is_empty()
     }
 
     /// The objects that would follow `changes` (each a slot and the object it
