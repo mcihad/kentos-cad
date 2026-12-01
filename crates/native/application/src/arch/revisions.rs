@@ -179,6 +179,7 @@ fn check(
         y_scale: None,
         rotation: 0.0,
         mirror: false,
+        annotative: None,
     });
     Ok(Checked {
         cloud,

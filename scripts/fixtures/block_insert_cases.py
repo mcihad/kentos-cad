@@ -465,6 +465,19 @@ add("dinamik: dinamik olmayan bloğa değer", [
 ], setup_doc=DYNAMIC)
 
 
+# ── Ölçekli (docs/adr/9385): the insert's scales, its own the project's plot scale (1:50 here) ─────────────────────
+scaled_insert = insert(NEXT, PENCERE, AT, scale=4)
+scaled_insert["annotative"] = {"at": 50}
+add("Ölçekli: kendi ölçeği projenin çizim ölçeği", [
+    {"op": "execute", "input": {"block": PENCERE, "at": AT, "layerId": "kapilar", "scale": 4, "annotative": True},
+     "result": done(NEXT, PENCERE), "expect": written(NEXT, scaled_insert)},
+])
+add("Ölçekli kapalı: ölçeksiz yerleşir", [
+    {"op": "execute", "input": {"block": PENCERE, "at": AT, "layerId": "kapilar", "scale": 4, "annotative": False},
+     "result": done(NEXT, PENCERE), "expect": written(NEXT, insert(NEXT, PENCERE, AT, scale=4))},
+])
+
+
 def compact(v):
     return json.dumps(v, ensure_ascii=False, separators=(", ", ": "))
 

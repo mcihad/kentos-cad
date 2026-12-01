@@ -1303,6 +1303,7 @@ mod tests {
                     y_scale: None,
                     rotation: 0.0,
                     mirror: false,
+                    annotative: None,
                 }),
             ],
         );
@@ -1321,6 +1322,7 @@ mod tests {
             y_scale: None,
             rotation: std::f64::consts::FRAC_PI_2,
             mirror: true,
+            annotative: None,
         };
         // (1, 3) is (0, 1) from the base: mirrored (0, −1), scaled (0, −3), a quarter turn (3, 0).
         // The nested line (0, 0)–(2, 0) from the base: mirrored and scaled (0, 0)–(6, 0), turned (0, 0)–(0, 6).

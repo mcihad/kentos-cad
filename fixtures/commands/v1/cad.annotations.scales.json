@@ -59,7 +59,7 @@
     {
       "name": "Ölçekli yap: çizgi ölçekli olamaz; başka nesne kalmayınca ret",
       "steps": [
-        {"op": "execute", "input": {"operation": "make", "uids": ["$uidOf:5"]}, "result": {"status": "failed", "error": {"code": "not_annotative", "message": "Yalnız yazı, ölçü, kılavuz ve tarama ölçekli olur.", "path": "uids[0]"}}, "expect": {"ids": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "canUndo": false}}
+        {"op": "execute", "input": {"operation": "make", "uids": ["$uidOf:5"]}, "result": {"status": "failed", "error": {"code": "not_annotative", "message": "Yalnız yazı, ölçü, kılavuz, tarama ve blok ölçekli olur.", "path": "uids[0]"}}, "expect": {"ids": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "canUndo": false}}
       ]
     },
     {

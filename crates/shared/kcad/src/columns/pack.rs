@@ -926,6 +926,7 @@ impl Packer {
                 parameters,
                 clipping,
                 arch,
+                annotative,
             }) => {
                 self.point(p);
                 self.out.floats.extend([*scale, *rotation]);
@@ -960,6 +961,11 @@ impl Packer {
                 if !arch.is_empty() {
                     flags |= OPT[5];
                     self.text(&serde_json::to_string(arch).unwrap_or_default());
+                }
+                // Its scales (docs/adr/9385): their JSON text.
+                if let Some(a) = annotative {
+                    flags |= OPT[6];
+                    self.text(&serde_json::to_string(a).unwrap_or_default());
                 }
             }
             Entity::Image(ImageEntity {

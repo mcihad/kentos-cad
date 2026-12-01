@@ -40636,6 +40636,13 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "description": "Input of `cad.blocks.insert` v1 (docs/adr/0315 §4): an insert of a block, named by its id or its name, at `at`\non `layerId`. Everything it depends on is here (TODOS.md CMD-07): Blok ekle gives the active layer, the current\ncolour, its scale, turn and mirror, the values asked.\n\nThe insert's factors: `scale` (absent: 1) and `yScale` (absent: `scale`), times the unit's factor: a unitless\nblock takes the drawing's unit (a 1 of it is a millimetre in a millimetre drawing); a real-size block keeps\nits size (factor 1) and, drawn in another unit than the drawing's, is said so (`block_units_differ`).\n\nAttribute values are the given ones by tag (an attribute left out shows its default); a tag the block does\nnot have is refused. `attrs` are the insert's other data (an object template's, a GIS record's), not checked\nagainst the block's tags; a value under a tag of both is the attribute's.\n\nRefusals, in this order: `no_block` (neither `block` nor `name`), `not_finite` (`at`, then `rotation`),\n`invalid_scale` (`scale`, `yScale`: positive and finite); `invalid_revision`, `revision_conflict` (status\n`conflict`); `unknown_block` (no such id or name, Turkish case folded); `unknown_tag`; `layer_not_found`,\n`not_a_layer`, `layer_locked`; on the desktop `slots_exhausted`. Warnings: `layer_hidden`, `block_units_differ`.",
         "properties": {
+          "annotative": {
+            "description": "Ölçekli (docs/adr/9385): the insert keeps its size on paper at every scale; its own size is the project's plot\nscale's, and when the plot scale changes its size follows (the old scale kept for the sheets drawn at it).\nAbsent: false, one size at every scale.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
           "arch": {
             "$ref": "#/$defs/ArchInfo",
             "description": "The document revision the input was prepared against, as decimal text.\nIts level and phase (docs/adr/0733 §1): a fixture's, as a level view reads it; absent: on no level."
@@ -155762,6 +155769,17 @@
         {
           "description": "A block placed (docs/adr/0144): the definition's base point goes to\n`p`, its objects are mirrored in the definition's x axis when\n`mirror`, scaled by `scale` (above 0) and turned by `rotation`\n(radians, counter-clockwise) about `p`. The block is the drawing's. `yScale` is its own y factor when it is\nnot `scale` (docs/adr/0315 §3).",
           "properties": {
+            "annotative": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Annotative"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Its scales (Ölçekli, docs/adr/9385); absent: one size at every scale."
+            },
             "block": {
               "$ref": "#/$defs/BlockId"
             },
@@ -167721,6 +167739,17 @@
     "InsertEntity": {
       "description": "A block placed in the drawing (docs/adr/0144): its definition drawn\nmoved from the definition's base point to `p`, mirrored in the\ndefinition's x axis when `mirror`, then scaled and turned about `p`. The\ntransform is a similarity, shapes keeping their kind, unless the insert\nhas a y factor of its own (docs/adr/0315 §3): then an affine, a circle\nbecoming the exact ellipse of its image. The insert's own attributes\ncarry the values of the definition's attribute definitions.",
       "properties": {
+        "annotative": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Annotative"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Its scales (Ölçekli, docs/adr/9385): an insert sized on paper keeps its paper size at every scale it takes part\nin; when the drawing's scale changes its own size follows (`rebase_annotative`). Absent: one size at every scale."
+        },
         "arch": {
           "$ref": "#/$defs/ArchInfo",
           "description": "Its level and phase (docs/adr/0733 §1): a fixture's (furniture, a sanitary fixture, a kitchen module), as a\nlevel view, a sheet's map and a phase view read them; absent: on no level, shown on every one (`.kcad` schema\n131)."

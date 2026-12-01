@@ -510,6 +510,7 @@ pub(super) fn build(
                 y_scale: f.y_scale.map(|(y, _)| y),
                 rotation: required(r, f.rotation, "rotation")?,
                 mirror: f.mirror.unwrap_or(false),
+                annotative: f.annotative.take(),
             })
         }
         Kind::Leader => {

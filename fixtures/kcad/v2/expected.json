@@ -293,6 +293,8 @@
     {"file": "broken/hatch-backgrounds-without-extension.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "broken/hatch-backgrounds-on-a-polygon.kcad", "sniff": "kcad", "error": "bad_value"},
     {"file": "broken/hatch-backgrounds-small-letters.kcad", "sniff": "kcad", "error": "bad_value"},
+    {"file": "annotative-inserts.kcad", "sniff": "kcad", "content": "annotative-inserts.json"},
+    {"file": "broken/annotative-inserts-without-extension.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "layer-mobile.kcad", "sniff": "kcad", "content": "layer-mobile.json"},
     {"file": "broken/layer-mobile-in-schema-255.kcad", "sniff": "kcad", "error": "unknown_field"},
     {"file": "broken/layer-mobile-show.kcad", "sniff": "kcad", "error": "bad_value"},

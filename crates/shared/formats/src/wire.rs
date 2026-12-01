@@ -451,6 +451,7 @@ impl Fields {
                 y_scale: self.y_scale,
                 rotation: need(self.rotation, "rotation")?,
                 mirror: self.mirror.unwrap_or(false),
+                annotative: None,
             }),
             "leader" => Entity::Leader(LeaderEntity {
                 tip: None,

@@ -16900,6 +16900,17 @@
       "InsertEntity": {
         "description": "A block placed in the drawing (docs/adr/0144): its definition drawn\nmoved from the definition's base point to `p`, mirrored in the\ndefinition's x axis when `mirror`, then scaled and turned about `p`. The\ntransform is a similarity, shapes keeping their kind, unless the insert\nhas a y factor of its own (docs/adr/0315 §3): then an affine, a circle\nbecoming the exact ellipse of its image. The insert's own attributes\ncarry the values of the definition's attribute definitions.",
         "properties": {
+          "annotative": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Annotative"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its scales (Ölçekli, docs/adr/9385): an insert sized on paper keeps its paper size at every scale it takes part\nin; when the drawing's scale changes its own size follows (`rebase_annotative`). Absent: one size at every scale."
+          },
           "arch": {
             "$ref": "#/components/schemas/ArchInfo",
             "description": "Its level and phase (docs/adr/0733 §1): a fixture's (furniture, a sanitary fixture, a kitchen module), as a\nlevel view, a sheet's map and a phase view read them; absent: on no level, shown on every one (`.kcad` schema\n131)."

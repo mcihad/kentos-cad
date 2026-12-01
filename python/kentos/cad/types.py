@@ -23560,6 +23560,9 @@ class BlocksInsert(_Model):
     Attributes:
         at: Where its base point goes. Unit: length.
         layer_id: The layer it goes on, a layer's id.
+        annotative: Ölçekli (docs/adr/9385): the insert keeps its size on paper at every scale; its own size is the project's plot
+            scale's, and when the plot scale changes its size follows (the old scale kept for the sheets drawn at it).
+            Absent: false, one size at every scale.
         arch: The document revision the input was prepared against, as decimal text.
             Its level and phase (docs/adr/0733 §1): a fixture's, as a level view reads it; absent: on no level.
         attributes: Its attribute values by tag.
@@ -23577,6 +23580,7 @@ class BlocksInsert(_Model):
     """
     at: Vec2
     layer_id: str
+    annotative: bool | None | Unset = UNSET
     arch: ArchInfo | Unset = UNSET
     attributes: dict[str, str] | None | Unset = UNSET
     attrs: dict[str, str] | None | Unset = UNSET
@@ -23596,6 +23600,8 @@ class BlocksInsert(_Model):
         out: dict[str, Any] = {}
         out["at"] = _vec2_out(self.at)
         out["layerId"] = self.layer_id
+        if self.annotative is not UNSET:
+            out["annotative"] = self.annotative
         if self.arch is not UNSET:
             out["arch"] = self.arch.to_json()
         if self.attributes is not UNSET:
@@ -23631,6 +23637,7 @@ class BlocksInsert(_Model):
         return cls(
             at=Vec2.from_json(data["at"]),
             layer_id=data["layerId"],
+            annotative=data.get("annotative", UNSET),
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attributes=UNSET if "attributes" not in data else None if data["attributes"] is None else dict(data["attributes"]),
             attrs=UNSET if "attrs" not in data else None if data["attrs"] is None else dict(data["attrs"]),
@@ -54358,6 +54365,8 @@ class InsertEntity(Entity):
         p: Where the definition's base point goes. Unit: length.
         scale: Positive and finite; 1 is the definition's size. With `yScale`, the factor along the definition's x axis. Unit: 1.
         rotation: Radians, counter-clockwise from east. Unit: rad.
+        annotative: Its scales (Ölçekli, docs/adr/9385): an insert sized on paper keeps its paper size at every scale it takes part
+            in; when the drawing's scale changes its own size follows (`rebase_annotative`). Absent: one size at every scale.
         arch: Its level and phase (docs/adr/0733 §1): a fixture's (furniture, a sanitary fixture, a kitchen module), as a
             level view, a sheet's map and a phase view read them; absent: on no level, shown on every one (`.kcad` schema
             131).
@@ -54411,6 +54420,7 @@ class InsertEntity(Entity):
     p: Vec2
     scale: float
     rotation: float
+    annotative: Annotative | None | Unset = UNSET
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
     attribute_places: dict[str, Vec2] | Unset = UNSET
@@ -54443,6 +54453,8 @@ class InsertEntity(Entity):
         out["p"] = _vec2_out(self.p)
         out["scale"] = float(self.scale)
         out["rotation"] = float(self.rotation)
+        if self.annotative is not UNSET:
+            out["annotative"] = None if self.annotative is None else self.annotative.to_json()
         if self.arch is not UNSET:
             out["arch"] = self.arch.to_json()
         if self.attachments is not UNSET:
@@ -54499,6 +54511,7 @@ class InsertEntity(Entity):
             p=Vec2.from_json(data["p"]),
             scale=float(data["scale"]),
             rotation=float(data["rotation"]),
+            annotative=UNSET if "annotative" not in data else None if data["annotative"] is None else Annotative.from_json(data["annotative"]),
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
             attribute_places={k0: Vec2.from_json(e0) for k0, e0 in data["attributePlaces"].items()} if "attributePlaces" in data else UNSET,
@@ -135619,6 +135632,7 @@ class InsertEntityGeometry(EntityGeometry):
         p: Unit: length.
         scale: Unit: 1.
         rotation: Unit: rad.
+        annotative: Its scales (Ölçekli, docs/adr/9385); absent: one size at every scale.
         y_scale: Unit: 1.
     """
     TAG_VALUE: ClassVar[str] = "insert"
@@ -135626,6 +135640,7 @@ class InsertEntityGeometry(EntityGeometry):
     p: Vec2
     scale: float
     rotation: float
+    annotative: Annotative | None | Unset = UNSET
     mirror: bool | Unset = UNSET
     y_scale: float | None | Unset = UNSET
 
@@ -135635,6 +135650,8 @@ class InsertEntityGeometry(EntityGeometry):
         out["p"] = _vec2_out(self.p)
         out["scale"] = float(self.scale)
         out["rotation"] = float(self.rotation)
+        if self.annotative is not UNSET:
+            out["annotative"] = None if self.annotative is None else self.annotative.to_json()
         if self.mirror is not UNSET:
             out["mirror"] = self.mirror
         if self.y_scale is not UNSET:
@@ -135648,6 +135665,7 @@ class InsertEntityGeometry(EntityGeometry):
             p=Vec2.from_json(data["p"]),
             scale=float(data["scale"]),
             rotation=float(data["rotation"]),
+            annotative=UNSET if "annotative" not in data else None if data["annotative"] is None else Annotative.from_json(data["annotative"]),
             mirror=data.get("mirror", UNSET),
             y_scale=UNSET if "yScale" not in data else None if data["yScale"] is None else float(data["yScale"]),
         )

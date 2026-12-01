@@ -1910,7 +1910,9 @@ KINDS = {
                # Schema 85 (docs/adr/0351 §1): its clipping, as its JSON.
                "clipping": (opaque, False),
                # Schema 131 (docs/adr/0733 §1): its level and phase, as their JSON; none written empty.
-               "arch": (lambda a: opaque(a) if a else None, False)},
+               "arch": (lambda a: opaque(a) if a else None, False),
+               # The extension `kentos.annotative-inserts` (ADR 9385): its scales, as their JSON.
+               "annotative": (opaque, False)},
     # Schema 22 (docs/adr/0184): one-line cells row by row, merged ranges, alignments, a heading row only when true, lines
     # by name, a frame's width, a text's face, a source; only in the drawing.
     "table": {
@@ -6841,6 +6843,23 @@ def build():
         change(broken_filled["entities"])
         data = document_unchecked(broken_filled)
         out[f"broken/hatch-backgrounds-{name}.kcad"] = container(data, extensions=("kentos.hatch-backgrounds",))
+    # The extension `kentos.annotative-inserts` (ADR 9385): a block insert sized on paper at 1:1000, drawn at 1:500 too
+    # with a point of its own there; without the name `annotative` is an unknown field.
+    scaled = copy.deepcopy(minimal)
+    scaled["name"] = "Ölçekli blok"
+    scaled["blocks"] = [{"id": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e40", "name": "DIREK", "base": {"x": 0.0, "y": 0.0},
+                         "entities": [{"kind": "circle", "id": 1, "layerId": "", "attrs": {},
+                                       "c": {"x": 0.0, "y": 0.0}, "r": 0.5}]}]
+    scaled["entities"] = [{"kind": "insert", "id": 1, "layerId": "0", "attrs": {},
+                           "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e40", "p": {"x": 500000.0, "y": 4400000.0},
+                           "scale": 4.0, "rotation": 0.0,
+                           "annotative": {"at": 1000.0, "scales": [{"scale": 500.0,
+                                                                     "point": {"x": 500001.0, "y": 4400000.0}}]}}]
+    scaled["uids"] = ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e41"]
+    out["annotative-inserts.json"] = json_text(scaled).encode("utf-8")
+    scaled_data = document(scaled)
+    out["annotative-inserts.kcad"] = container(scaled_data, extensions=("kentos.annotative-inserts",))
+    out["broken/annotative-inserts-without-extension.kcad"] = container(scaled_data)
     # Schema 256 (docs/adr/9198): a node left out of the mobile clients; schema 255 refuses it, and `show` (the default,
     # never written) and an unknown word are refused.
     phone = copy.deepcopy(minimal)
@@ -8547,7 +8566,9 @@ def extensions_of(content):
     return ((("kentos.pens",) if content["settings"].get("pens") else ())
             + (("kentos.symbol-places",) if any("symbolPlace" in e for e in objects) else ())
             + (("kentos.symbol-of",) if any("symbolOf" in e for e in content["entities"]) else ())
-            + (("kentos.hatch-backgrounds",) if any("background" in e for e in objects) else ()))
+            + (("kentos.hatch-backgrounds",) if any("background" in e for e in objects) else ())
+            + (("kentos.annotative-inserts",) if any(e["kind"] == "insert" and "annotative" in e for e in objects)
+               else ()))
 
 
 def normalized(content):

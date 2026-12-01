@@ -771,6 +771,7 @@ fn insert(layer: &str, block: u8, p: Vec2, scale: f64, rotation: f64, mirror: bo
         y_scale: None,
         rotation,
         mirror,
+        annotative: None,
     })
 }
 

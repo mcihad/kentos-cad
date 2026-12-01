@@ -311,6 +311,13 @@ fn check(doc: &Document, input: &BlocksInsert) -> Result<Checked, Stop> {
         y_scale: sy,
         rotation,
         mirror: input.mirror == Some(true),
+        // Ölçekli (docs/adr/9385): its own size is the plot scale's; a change of the plot scale rebases it.
+        annotative: (input.annotative == Some(true)).then(|| {
+            Box::new(kentos_commands::Annotative {
+                at: doc.settings().plot_scale,
+                scales: Vec::new(),
+            })
+        }),
     });
     // Its fields filled with its values and place, those not given (docs/adr/0317 §1).
     let mut insert = insert;

@@ -269,3 +269,43 @@ fn olcek_by_two_points_is_their_distance() {
     };
     assert_eq!(i.scale, 5.0);
 }
+
+/// docs/adr/9385: Ölçekli (L), offered while Boyut is kâğıtta, places the block with its scales, its own the drawing
+/// scale's; when the drawing scale changes it keeps its size on paper (1:50 → 1:25: half as large in the drawing), the
+/// old scale kept among its scales for the sheets drawn at it.
+#[test]
+fn olcekli_block_keeps_its_paper_size_when_the_drawing_scale_changes() {
+    let mut b = bench("m");
+    assert!(
+        !b.session.prompt().text().contains("Ölçekli"),
+        "only on paper"
+    );
+    assert!(b.type_text("Z"));
+    assert!(b.session.prompt().text().contains("Ölçekli (L): kapalı"));
+    assert!(b.type_text("L"));
+    assert!(b.session.prompt().text().contains("Ölçekli (L): açık"));
+    b.click(0.0, 0.0);
+    let slot = kentos_domain::Slot(b.newest().base().id);
+    let Entity::Insert(i) = b.newest() else {
+        panic!("an insert");
+    };
+    assert_eq!(i.scale, 50.0);
+    assert_eq!(i.annotative.as_ref().map(|a| a.at), Some(50.0));
+    let input: kentos_commands::SettingsSet =
+        serde_json::from_value(json!({ "plotScale": 25 })).expect("an input");
+    let done = kentos_native_application::settings_set::execute(
+        &mut kentos_native_application::ExecutionContext::new(&mut b.doc),
+        input,
+    );
+    assert!(
+        matches!(done, kentos_commands::CommandResult::Completed { .. }),
+        "{done:?}"
+    );
+    let Some(Entity::Insert(i)) = b.doc.get(slot) else {
+        panic!("the insert");
+    };
+    assert_eq!(i.scale, 25.0, "half as large in the drawing at 1:25");
+    let a = i.annotative.as_ref().expect("still scaled");
+    assert_eq!(a.at, 25.0);
+    assert_eq!(a.scales.iter().map(|s| s.scale).collect::<Vec<_>>(), [50.0]);
+}

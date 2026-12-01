@@ -258,6 +258,18 @@
       "steps": [
         {"op": "execute", "input": {"name": "Kapı", "at": {"x": 3, "y": 0}, "layerId": "kapilar", "parameters": {"Genişlik": 1.0}}, "result": {"status": "failed", "error": {"code": "not_dynamic", "message": "“Kapı” bloğunun parametresi yok; dinamik değil. parameters'ı vermeyin.", "path": "parameters"}}, "expect": {"ids": [1], "canUndo": false, "canRedo": false, "dirty": false, "revision": "same"}}
       ]
+    },
+    {
+      "name": "Ölçekli: kendi ölçeği projenin çizim ölçeği",
+      "steps": [
+        {"op": "execute", "input": {"block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3103", "at": {"x": 3, "y": 0}, "layerId": "kapilar", "scale": 4, "annotative": true}, "result": {"status": "completed", "output": {"uid": "$uid", "id": 2, "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3103", "unitFactor": 1, "revision": "$current"}, "warnings": []}, "expect": {"ids": [1, 2], "entities": {"2": {"kind": "insert", "id": 2, "layerId": "kapilar", "attrs": {}, "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3103", "p": {"x": 3, "y": 0}, "scale": 4, "rotation": 0, "annotative": {"at": 50}}}, "canUndo": true, "canRedo": false, "dirty": true, "revision": "changed"}}
+      ]
+    },
+    {
+      "name": "Ölçekli kapalı: ölçeksiz yerleşir",
+      "steps": [
+        {"op": "execute", "input": {"block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3103", "at": {"x": 3, "y": 0}, "layerId": "kapilar", "scale": 4, "annotative": false}, "result": {"status": "completed", "output": {"uid": "$uid", "id": 2, "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3103", "unitFactor": 1, "revision": "$current"}, "warnings": []}, "expect": {"ids": [1, 2], "entities": {"2": {"kind": "insert", "id": 2, "layerId": "kapilar", "attrs": {}, "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3103", "p": {"x": 3, "y": 0}, "scale": 4, "rotation": 0}}, "canUndo": true, "canRedo": false, "dirty": true, "revision": "changed"}}
+      ]
     }
   ]
 }

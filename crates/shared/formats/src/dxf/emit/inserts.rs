@@ -500,6 +500,7 @@ impl<'l> Emitter<'l> {
             y_scale: (sx.abs() != sy.abs()).then_some(sy.abs()),
             rotation: exact.unwrap_or_else(|| turn_of(degrees)),
             mirror,
+            annotative: None,
         }));
         true
     }

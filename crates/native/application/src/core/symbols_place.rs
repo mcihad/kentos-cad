@@ -447,6 +447,7 @@ fn check(
                         y_scale: None,
                         rotation: input.angle.to_radians(),
                         mirror: false,
+                        annotative: None,
                     })
                 })
                 .collect();

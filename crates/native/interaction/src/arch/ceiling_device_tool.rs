@@ -243,6 +243,7 @@ impl CeilingDeviceTool {
                     arch,
                     parameters: None,
                     expected_revision: None,
+                    annotative: None,
                 },
             );
             if matches!(result, CommandResult::Completed { .. }) {

@@ -56,7 +56,10 @@ SYMBOL_PLACES_EXTENSION = "kentos.symbol-places"
 SYMBOL_OF_EXTENSION = "kentos.symbol-of"
 # `kentos.hatch-backgrounds` (ADR 9382): a hatch's background colour, `background`.
 HATCH_BACKGROUNDS_EXTENSION = "kentos.hatch-backgrounds"
-KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION)
+# `kentos.annotative-inserts` (ADR 9385): an insert's scales, `annotative`.
+ANNOTATIVE_INSERTS_EXTENSION = "kentos.annotative-inserts"
+KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION,
+                    ANNOTATIVE_INSERTS_EXTENSION)
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -3501,6 +3504,7 @@ class _Schema:
         self.symbol_places = SYMBOL_PLACES_EXTENSION in extensions
         self.symbol_of = SYMBOL_OF_EXTENSION in extensions
         self.hatch_backgrounds = HATCH_BACKGROUNDS_EXTENSION in extensions
+        self.annotative_inserts = ANNOTATIVE_INSERTS_EXTENSION in extensions
         self.uids = []
         self.seen = set()
         # What the payload's schema lets an object hold: its own line weight (schema 3 and up), vertex elevations
@@ -13965,7 +13969,9 @@ ENTITY_KINDS = {
                          **({"parameters": (s.param_values, False)} if s.dynamic_blocks else {}),
                          **({"clipping": (s.insert_clipping, False)} if s.clipping else {}),
                          # Schema 131 (docs/adr/0733 §1): its level and phase, no field when none.
-                         **({"arch": (lambda x: s.not_empty_arch(x), False)} if s.fixtures else {})},
+                         **({"arch": (lambda x: s.not_empty_arch(x), False)} if s.fixtures else {}),
+                         # The extension `kentos.annotative-inserts` (ADR 9385): its scales, a text's point and turn apart.
+                         **({"annotative": (s.annotative_of("insert"), False)} if s.annotative_inserts else {})},
     # Schema 22 (docs/adr/0184): rows and columns of one-line cells, merged ranges, alignments, a heading row only when
     # true, lines by name (all: no field), a frame's width, a text's face, a source; only in the drawing.
     "table": lambda s: {

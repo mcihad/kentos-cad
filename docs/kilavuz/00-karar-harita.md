@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Ölçekli blok yerleştirme: Boyut kâğıtta açıkken Ölçekli (L) bloğu çizim ölçeğine bağlar, ölçek değişince
+  kâğıttaki boyu korunur; `.kcad`'in adlı uzantısı `kentos.annotative-inserts` (1 Aralık 2026, G30-39;
+  [ADR 9385](../adr/9385-annotative-block-inserts.md)).**
+
 - **NCZ'nin yol ve fonksiyon adı nesneleri işaret; Bağla fonksiyon adının kapalı alanından karar alanı kurar; profilde
   en az TAKS ve KAKS (1 Aralık 2026, G30-43;
   [ADR 9384](../adr/9384-ncz-road-and-function-signs-function-areas-and-least-ratios.md)).**

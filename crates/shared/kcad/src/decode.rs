@@ -356,6 +356,10 @@ fn body(
         .iter()
         .any(|n| n == crate::header::SYMBOL_PLACES);
     has.symbol_of = r.extensions.iter().any(|n| n == crate::header::SYMBOL_OF);
+    has.annotative_inserts = r
+        .extensions
+        .iter()
+        .any(|n| n == crate::header::ANNOTATIVE_INSERTS);
     has.hatch_backgrounds = r
         .extensions
         .iter()

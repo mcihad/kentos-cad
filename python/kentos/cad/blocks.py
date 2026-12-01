@@ -1194,6 +1194,7 @@ class _BlocksInsert(LocalCommand[BlocksInsert, BlockInserted, BlocksInsertPlan])
         *,
         at: Vec2Like,
         layer_id: str,
+        annotative: bool | None | Unset = UNSET,
         arch: ArchInfo | Unset = UNSET,
         attributes: Mapping[str, str] | None | Unset = UNSET,
         attrs: Mapping[str, str] | None | Unset = UNSET,
@@ -1227,6 +1228,9 @@ class _BlocksInsert(LocalCommand[BlocksInsert, BlockInserted, BlocksInsertPlan])
             doc: The drawing it works on.
             at: Where its base point goes. Unit: length.
             layer_id: The layer it goes on, a layer's id.
+            annotative: Ölçekli (docs/adr/9385): the insert keeps its size on paper at every scale; its own size is the project's plot
+                scale's, and when the plot scale changes its size follows (the old scale kept for the sheets drawn at it).
+                Absent: false, one size at every scale.
             arch: The document revision the input was prepared against, as decimal text.
                 Its level and phase (docs/adr/0733 §1): a fixture's, as a level view reads it; absent: on no level.
             attributes: Its attribute values by tag.
@@ -1257,6 +1261,7 @@ class _BlocksInsert(LocalCommand[BlocksInsert, BlockInserted, BlocksInsertPlan])
         return self.execute_input(doc, BlocksInsert(
             at=Vec2.of(at),
             layer_id=layer_id,
+            annotative=annotative,
             arch=arch,
             attributes=_opt(attributes, lambda x: dict(x)),
             attrs=_opt(attrs, lambda x: dict(x)),
@@ -1280,6 +1285,7 @@ class _BlocksInsert(LocalCommand[BlocksInsert, BlockInserted, BlocksInsertPlan])
         *,
         at: Vec2Like,
         layer_id: str,
+        annotative: bool | None | Unset = UNSET,
         arch: ArchInfo | Unset = UNSET,
         attributes: Mapping[str, str] | None | Unset = UNSET,
         attrs: Mapping[str, str] | None | Unset = UNSET,
@@ -1301,6 +1307,7 @@ class _BlocksInsert(LocalCommand[BlocksInsert, BlockInserted, BlocksInsertPlan])
         return self.plan_input(doc, BlocksInsert(
             at=Vec2.of(at),
             layer_id=layer_id,
+            annotative=annotative,
             arch=arch,
             attributes=_opt(attributes, lambda x: dict(x)),
             attrs=_opt(attrs, lambda x: dict(x)),
@@ -1324,6 +1331,7 @@ class _BlocksInsert(LocalCommand[BlocksInsert, BlockInserted, BlocksInsertPlan])
         *,
         at: Vec2Like,
         layer_id: str,
+        annotative: bool | None | Unset = UNSET,
         arch: ArchInfo | Unset = UNSET,
         attributes: Mapping[str, str] | None | Unset = UNSET,
         attrs: Mapping[str, str] | None | Unset = UNSET,
@@ -1345,6 +1353,7 @@ class _BlocksInsert(LocalCommand[BlocksInsert, BlockInserted, BlocksInsertPlan])
         return self.validate_input(doc, BlocksInsert(
             at=Vec2.of(at),
             layer_id=layer_id,
+            annotative=annotative,
             arch=arch,
             attributes=_opt(attributes, lambda x: dict(x)),
             attrs=_opt(attrs, lambda x: dict(x)),
@@ -1368,6 +1377,7 @@ class _BlocksInsert(LocalCommand[BlocksInsert, BlockInserted, BlocksInsertPlan])
         *,
         at: Vec2Like,
         layer_id: str,
+        annotative: bool | None | Unset = UNSET,
         arch: ArchInfo | Unset = UNSET,
         attributes: Mapping[str, str] | None | Unset = UNSET,
         attrs: Mapping[str, str] | None | Unset = UNSET,
@@ -1394,6 +1404,7 @@ class _BlocksInsert(LocalCommand[BlocksInsert, BlockInserted, BlocksInsertPlan])
         return self.answer_input(doc, BlocksInsert(
             at=Vec2.of(at),
             layer_id=layer_id,
+            annotative=annotative,
             arch=arch,
             attributes=_opt(attributes, lambda x: dict(x)),
             attrs=_opt(attrs, lambda x: dict(x)),

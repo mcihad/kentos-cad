@@ -190,6 +190,7 @@ fn check(
         y_scale: None,
         rotation,
         mirror: false,
+        annotative: None,
     });
     Ok(Checked {
         insert,

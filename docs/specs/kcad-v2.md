@@ -116,6 +116,7 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 | `kentos.symbol-places` | noktanın kendi sembol boyu ve dönüşü, nesnenin `symbolPlace`'i ([ADR 9377](../adr/9377-place-a-library-symbol.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.symbol-of` | noktanın sembolünün okuduğu nesne, nesnenin `symbolOf`'u ([ADR 9378](../adr/9378-zoning-signs-bound-to-decision-areas.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.hatch-backgrounds` | taramanın arka plan rengi, nesnenin `background`'u ([ADR 9382](../adr/9382-mpyy-hatches-and-hatch-background.md)) | KentOS, 1 Aralık 2026 |
+| `kentos.annotative-inserts` | blok yerleştirmesinin ölçekleri, nesnenin `annotative`'i ([ADR 9385](../adr/9385-annotative-block-inserts.md)) | KentOS, 1 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
@@ -150,6 +151,13 @@ tarama onu taşırken yazar. Ad listede değilken `background` bilinmeyen aland�
 (`broken/hatch-backgrounds-without-extension.kcad`); taramadan başka nesnede ve küçük harfli ya da biçimsiz renkte
 `bad_value` (`hatch-backgrounds-on-a-polygon`, `-small-letters`). Örnek `hatch-backgrounds.kcad`. Sütunlu aktarımda
 görünüşün 1024 biti: renk metni.
+
+**`kentos.annotative-inserts`:** blok yerleştirmesinin `annotative`'i, yazının, ölçünün, kılavuzun ve taramanınki gibi
+`{ at, scales }`'tir: yerleştirmenin yazıldığı çizim ölçeği ve öbür ölçeklerdeki noktası ve dönüşü. Kuralları öbür
+ölçekli nesnelerinkidir (`kentos_contracts::annotative_problem`). Yalnız blok yerleştirmesinde olur; çizimin ve blok
+tanımlarının yerleştirmelerinde. Yazıcı adı listeye yalnız ölçekli bir yerleştirme varken yazar. Ad listede değilken
+`annotative` bilinmeyen alandır (`broken/annotative-inserts-without-extension.kcad`). Örnek `annotative-inserts.kcad`.
+Sütunlu aktarımda yerleştirme kümesinin isteğe bağlı 6. alanı: JSON metni.
 
 `scripts/dev/kcad_frozen.py` (`make guard`) Rust kodlayıcısında ya da bağımsız okuyucuda 257'den yeni bir şema
 sabitini reddeder.

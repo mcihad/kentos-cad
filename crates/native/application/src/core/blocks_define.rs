@@ -482,6 +482,7 @@ pub(crate) fn replaced(
         y_scale: None,
         rotation: 0.0,
         mirror: false,
+        annotative: None,
     });
     Ok(Replaced {
         removed,

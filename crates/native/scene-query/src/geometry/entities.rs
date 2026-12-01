@@ -247,6 +247,7 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             y_scale,
             rotation,
             mirror,
+            annotative,
         } => Entity::Insert(InsertEntity {
             arch: Default::default(),
             clipping: None,
@@ -260,6 +261,7 @@ pub fn entity_of(geometry: &EntityGeometry, base: EntityBase) -> Entity {
             y_scale: y_scale.filter(|y| *y != scale),
             rotation,
             mirror,
+            annotative,
         }),
         EntityGeometry::Leader {
             arms,

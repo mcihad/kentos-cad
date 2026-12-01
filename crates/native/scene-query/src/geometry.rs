@@ -1227,7 +1227,8 @@ pub fn edit_geometry_of(entity: &Entity, shape: Shape) -> Option<EntityGeometry>
         EntityGeometry::Text { annotative, .. }
         | EntityGeometry::Dimension { annotative, .. }
         | EntityGeometry::Leader { annotative, .. }
-        | EntityGeometry::Hatch { annotative, .. },
+        | EntityGeometry::Hatch { annotative, .. }
+        | EntityGeometry::Insert { annotative, .. },
     ) = (kentos_commands::annotative_of(entity), &mut g)
     {
         *annotative = Some(Box::new(scales.clone()));
@@ -1465,6 +1466,7 @@ pub fn edit_geometry(shape: Shape) -> Option<EntityGeometry> {
             y_scale: y_scale.filter(|y| *y != scale),
             rotation,
             mirror: mirror == Some(true),
+            annotative: None,
         },
         // A table's alignment or lines the contract does not name are none of its (docs/adr/0184 §1).
         Shape::Table {

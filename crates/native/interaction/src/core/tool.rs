@@ -973,6 +973,8 @@ pub struct Memory {
     pub block_mirror: bool,
     /// Blok ekle's Boyut (docs/adr/9375): the block's size read as paper millimetres at the drawing scale.
     pub block_paper: bool,
+    /// Blok ekle's Ölçekli (docs/adr/9385): a block sized on paper follows the drawing scale.
+    pub block_annotative: bool,
     /// Blok ekle's Duvara hizala (docs/adr/0702): near a wall's face the block stands on it, its x along it.
     pub block_to_wall: bool,
     /// Sembol yerleştir's symbol, size, unit, turn and form (docs/adr/9377).
@@ -1301,6 +1303,7 @@ impl Default for Memory {
             block_rotation: 0.0,
             block_mirror: false,
             block_paper: false,
+            block_annotative: false,
             symbol_place: crate::symbol_place::Kept::default(),
             zoning_sign: crate::zoning_sign::Kept::default(),
             block_to_wall: false,

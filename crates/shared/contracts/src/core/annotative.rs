@@ -128,6 +128,7 @@ pub fn annotative_of(e: &Entity) -> Option<&Annotative> {
         Entity::Dimension(d) => d.annotative.as_deref(),
         Entity::Leader(l) => l.annotative.as_deref(),
         Entity::Hatch(h) => h.annotative.as_deref(),
+        Entity::Insert(i) => i.annotative.as_deref(),
         _ => None,
     }
 }
@@ -139,6 +140,7 @@ pub fn annotative_field(e: &mut Entity) -> Option<&mut Option<Box<Annotative>>> 
         Entity::Dimension(d) => Some(&mut d.annotative),
         Entity::Leader(l) => Some(&mut l.annotative),
         Entity::Hatch(h) => Some(&mut h.annotative),
+        Entity::Insert(i) => Some(&mut i.annotative),
         _ => None,
     }
 }
@@ -165,8 +167,12 @@ pub fn why_not_annotative(e: &Entity) -> Option<&'static str> {
                 "Dolu ve degrade taramanın ölçeklenecek deseni yok; yalnız çizgili ve desenli tarama ölçekli olur.",
             )
         }
-        Entity::Text(_) | Entity::Dimension(_) | Entity::Leader(_) | Entity::Hatch(_) => None,
-        _ => Some("Yalnız yazı, ölçü, kılavuz ve tarama ölçekli olur."),
+        Entity::Text(_)
+        | Entity::Dimension(_)
+        | Entity::Leader(_)
+        | Entity::Hatch(_)
+        | Entity::Insert(_) => None,
+        _ => Some("Yalnız yazı, ölçü, kılavuz, tarama ve blok ölçekli olur."),
     }
 }
 
@@ -321,6 +327,16 @@ fn represented(e: &Entity, at: f64, entry: &AnnotativeScale) -> Entity {
             }
             Entity::Hatch(out)
         }
+        // A block as large on paper at the scale as at its own (docs/adr/9385): its factors times the ratio about its
+        // point; a scale may set its point and turn apart, as a text's.
+        Entity::Insert(i) => {
+            let mut out = i.clone();
+            out.scale = i.scale * f;
+            out.y_scale = i.y_scale.map(|y| y * f);
+            out.p = entry.point.unwrap_or(i.p);
+            out.rotation = entry.rotation.unwrap_or(i.rotation);
+            Entity::Insert(out)
+        }
         other => other.clone(),
     }
 }
@@ -350,6 +366,11 @@ fn values(e: &Entity) -> Values {
         Entity::Leader(l) => Values {
             point: l.pts.last().copied(),
             rotation: Some(l.rotation),
+            ..none
+        },
+        Entity::Insert(i) => Values {
+            point: Some(i.p),
+            rotation: Some(i.rotation),
             ..none
         },
         Entity::Dimension(d) => Values {

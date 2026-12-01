@@ -557,6 +557,10 @@ impl BlockInsert {
             "D" => self.ask = Some(Ask::Rotation),
             "A" => cx.memory.block_mirror = !cx.memory.block_mirror,
             "Z" => cx.memory.block_paper = !cx.memory.block_paper,
+            // Ölçekli: only of a size on paper (docs/adr/9385).
+            "L" if cx.memory.block_paper => {
+                cx.memory.block_annotative = !cx.memory.block_annotative
+            }
             "H" => cx.memory.block_to_wall = !cx.memory.block_to_wall,
             "V" => return self.next_variant(),
             _ => return false,
@@ -620,6 +624,8 @@ impl BlockInsert {
             // Etkin kat: a fixture's level (docs/adr/0733 §1).
             arch: cx.new_arch().unwrap_or_default(),
             expected_revision: None,
+            // Ölçekli (docs/adr/9385): its size on paper kept when the drawing scale changes.
+            annotative: (m.block_paper && m.block_annotative).then_some(true),
         }
     }
 
@@ -897,6 +903,17 @@ impl Tool for BlockInsert {
                     format!("kâğıtta (1:{})", fixed(self.plot, 0))
                 } else {
                     "gerçek boy".to_owned()
+                },
+            )
+            // Ölçekli (docs/adr/9385): a size on paper that follows the drawing scale.
+            .option_if(
+                m.block_paper,
+                "Ölçekli",
+                "L",
+                if m.block_annotative {
+                    "açık"
+                } else {
+                    "kapalı"
                 },
             )
             .option("Yerleştirmeden bitir", "Enter")

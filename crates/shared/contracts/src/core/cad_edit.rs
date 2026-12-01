@@ -516,6 +516,9 @@ pub enum EntityGeometry {
         rotation: f64,
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         mirror: bool,
+        /// Its scales (Ölçekli, docs/adr/9385); absent: one size at every scale.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        annotative: Option<Box<crate::Annotative>>,
     },
     /// A leader (docs/adr/0146): an arrowhead at `pts[0]`, a line through
     /// `pts` and, with a note, a landing from the last vertex and the note

@@ -92,15 +92,23 @@ def why_not(e):
         return "Nesneye bağlı yazı ölçekli olamaz: kendi etiket ölçeğini izler; önce Bağı kopar."
     if e["kind"] == "hatch" and e["pattern"]["type"] in ("solid", "gradient"):
         return "Dolu ve degrade taramanın ölçeklenecek deseni yok; yalnız çizgili ve desenli tarama ölçekli olur."
-    if e["kind"] in ("text", "dimension", "leader", "hatch"):
+    if e["kind"] in ("text", "dimension", "leader", "hatch", "insert"):
         return None
-    return "Yalnız yazı, ölçü, kılavuz ve tarama ölçekli olur."
+    return "Yalnız yazı, ölçü, kılavuz, tarama ve blok ölçekli olur."
 
 
 def represented(e, at, entry):
     """`e` (its own at `at`) as it is drawn at `entry`'s scale."""
     f = entry["scale"] / at
     out = copy.deepcopy(e)
+    if e["kind"] == "insert":
+        # A block as large on paper (docs/adr/9385): its factors times the ratio, its point and turn the entry's.
+        out["scale"] = e["scale"] * f
+        if "yScale" in e:
+            out["yScale"] = e["yScale"] * f
+        out["p"] = entry.get("point", e["p"])
+        out["rotation"] = entry.get("rotation", e["rotation"])
+        return out
     if e["kind"] == "hatch":
         # Its pattern as large on paper: the lines' spacing or the families' scale times the ratio (docs/adr/0331 §3).
         if e["pattern"]["type"] in ("lines", "cross"):
@@ -151,7 +159,7 @@ def near(a, b):
 def values(e):
     if e["kind"] == "hatch":
         return {}
-    if e["kind"] == "text":
+    if e["kind"] in ("text", "insert"):
         return {"point": e["p"], "rotation": e["rotation"]}
     if e["kind"] == "leader":
         return {"point": e["pts"][-1], "rotation": e["rotation"]}
@@ -255,7 +263,7 @@ case("Ölçekli yap ölçeklerle: kendi ölçeği (100) ve yinelenen 50 bir kez,
      run("make", [1], {"1": with_scales(E(1), PLOT, [{"scale": 200}, {"scale": 50}])}, scales=[200, 50, 100, 50]))
 case("Ölçekli yap ölçü ve kılavuzda", run("make", [2, 3], {"2": with_scales(E(2), PLOT, []), "3": with_scales(E(3), PLOT, [])}))
 case("Ölçekli yap: çizgi ölçekli olamaz; başka nesne kalmayınca ret",
-     refused("make", [5], "not_annotative", "Yalnız yazı, ölçü, kılavuz ve tarama ölçekli olur.", "uids[0]"))
+     refused("make", [5], "not_annotative", "Yalnız yazı, ölçü, kılavuz, tarama ve blok ölçekli olur.", "uids[0]"))
 case("Ölçekli yap: desenli tarama ölçekli olur (docs/adr/0331 §3)",
      run("make", [9], {"9": with_scales(E(9), PLOT, [{"scale": 50}])}, scales=[50]))
 case("Ölçekli yap: dolu taramanın deseni yok; ret",
@@ -369,6 +377,15 @@ def representation_cases():
     for e in (E(7), E(8), E(11)):
         out.append({"object": e, "rebase": 50, "result": rebase(e, 50)})
         out.append({"object": e, "rebase": 200, "result": rebase(e, 200)})
+    # docs/adr/9385: a block sized on paper at 1:100, its own point at 1:50 apart.
+    pole = {"kind": "insert", "id": 20, "layerId": "yazi", "attrs": {}, "block": "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e40",
+            "p": P(X + 10, Y + 10), "scale": 4, "rotation": 0.5,
+            "annotative": {"at": 100, "scales": [{"scale": 50, "point": P(X + 11, Y + 10)}]}}
+    for scale in (50, 100, 200):
+        drawn = at_scale(pole, scale)
+        out.append({"object": pole, "scale": scale, "drawn": "own" if drawn is pole else drawn})
+    out.append({"object": pole, "rebase": 50, "result": rebase(pole, 50)})
+    out.append({"object": pole, "rebase": 200, "result": rebase(pole, 200)})
     lead = E(3)
     lead["annotative"] = {"at": 100, "scales": [{"scale": 50, "point": P(X + 4, Y + 3.5), "rotation": 15}]}
     out.append({"object": lead, "scale": 50, "drawn": at_scale(lead, 50)})

@@ -1548,6 +1548,7 @@ mod tests {
             rotation: 0.0,
             mirror: false,
             clipping: None,
+            annotative: None,
         })
     }
 

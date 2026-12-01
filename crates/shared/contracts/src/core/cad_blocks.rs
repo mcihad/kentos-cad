@@ -522,6 +522,11 @@ pub struct BlocksInsert {
     /// Its level and phase (docs/adr/0733 §1): a fixture's, as a level view reads it; absent: on no level.
     #[serde(default, skip_serializing_if = "crate::ArchInfo::is_empty")]
     pub arch: crate::ArchInfo,
+    /// Ölçekli (docs/adr/9385): the insert keeps its size on paper at every scale; its own size is the project's plot
+    /// scale's, and when the plot scale changes its size follows (the old scale kept for the sheets drawn at it).
+    /// Absent: false, one size at every scale.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub annotative: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,

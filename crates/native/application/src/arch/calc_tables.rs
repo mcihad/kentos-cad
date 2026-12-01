@@ -258,6 +258,7 @@ fn joinery_list(doc: &mut Document, at: [f64; 2]) -> Result<(), String> {
         symbol: None,
         arch: Default::default(),
         expected_revision: None,
+        annotative: None,
     };
     match crate::blocks_insert::execute(&mut ExecutionContext::new(doc), input) {
         CommandResult::Completed { .. } => Ok(()),

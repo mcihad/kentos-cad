@@ -976,7 +976,17 @@ fn geometry_c(
             } else {
                 Default::default()
             };
+            let annotative = if has(6) {
+                let text = c.text(|| place("annotative"))?;
+                Some(
+                    serde_json::from_str(&text)
+                        .map_err(|_| broken("yerleştirmenin ölçekleri okunamadı"))?,
+                )
+            } else {
+                None
+            };
             Entity::Insert(InsertEntity {
+                annotative,
                 arch: arch.into(),
                 clipping,
                 parameters,

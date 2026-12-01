@@ -313,6 +313,8 @@ pub(crate) struct Features {
     pub(crate) symbol_of: bool,
     /// The extension `kentos.hatch-backgrounds` (docs/adr/9382): a hatch's background; set from the header.
     pub(crate) hatch_backgrounds: bool,
+    /// The extension `kentos.annotative-inserts` (docs/adr/9385): an insert's scales; set from the header.
+    pub(crate) annotative_inserts: bool,
     /// Schema 209: a road drawing's record with its version and revision (docs/adr/2840).
     pub(crate) drawing_provenance: bool,
     /// Schema 210: a map work approval's objects' digests (docs/adr/2880).
@@ -691,6 +693,7 @@ impl Features {
             symbol_places: false,
             symbol_of: false,
             hatch_backgrounds: false,
+            annotative_inserts: false,
             drawing_provenance: schema >= crate::SCHEMA_WITH_DRAWING_PROVENANCE,
             approved_objects: schema >= crate::SCHEMA_WITH_APPROVED_OBJECTS,
             approved_parts: schema >= crate::SCHEMA_WITH_APPROVED_PARTS,
@@ -909,6 +912,7 @@ pub(super) fn allowed(kind: Kind, key: &str, has: Features) -> bool {
                     || (has.dynamic_blocks && key == "parameters")
                     || (has.clipping && key == "clipping")
                     || (has.fixtures && key == "arch")
+                    || (has.annotative_inserts && key == "annotative")
             }
             Kind::Leader => {
                 matches!(

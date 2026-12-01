@@ -70,7 +70,8 @@ use names::{
 /// The required extensions a drawing's payload uses (spec §3.6.1), for its header: `kentos.pens` when the project names
 /// a pen (docs/adr/9369), `kentos.symbol-places` when a point has its own symbol size (docs/adr/9377),
 /// `kentos.symbol-of` when a point's symbol reads another object (docs/adr/9378), `kentos.hatch-backgrounds` when a
-/// hatch has a background (docs/adr/9382); none otherwise, so every other drawing's bytes are as before.
+/// hatch has a background (docs/adr/9382), `kentos.annotative-inserts` when an insert has scales (docs/adr/9385); none
+/// otherwise, so every other drawing's bytes are as before.
 pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'static str> {
     let mut out = Vec::new();
     if !doc.settings.pens.is_empty() {
@@ -94,6 +95,13 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
         || doc.blocks.iter().any(|b| b.entities.iter().any(filled))
     {
         out.push(crate::header::HATCH_BACKGROUNDS);
+    }
+    // An insert with scales (docs/adr/9385).
+    let scaled = |e: &Entity| matches!(e, Entity::Insert(i) if i.annotative.is_some());
+    if (0..objects.len()).any(|i| objects.get(i).is_some_and(scaled))
+        || doc.blocks.iter().any(|b| b.entities.iter().any(scaled))
+    {
+        out.push(crate::header::ANNOTATIVE_INSERTS);
     }
     out
 }

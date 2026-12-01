@@ -746,6 +746,7 @@ fn insert(rng: &mut Rng, layer: &str, block: BlockId) -> Entity {
         y_scale: None,
         rotation: rng.float(),
         mirror: rng.chance(50),
+        annotative: None,
     })
 }
 

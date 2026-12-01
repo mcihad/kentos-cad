@@ -708,10 +708,12 @@ pub(super) fn schema_oldest(doc: &DocumentSnapshotV2, objs: Objs<'_>) -> u32 {
     if laid(objs) || doc.blocks.iter().any(|b| laid(Objs::Plain(&b.entities))) {
         return crate::SCHEMA_WITH_PARAGRAPH_LAYOUT;
     }
-    // Schema 64 (docs/adr/0323): an annotative text, dimension or leader (of the drawing or of a block).
+    // Schema 64 (docs/adr/0323): an annotative text, dimension or leader (of the drawing or of a block); an insert's
+    // scales come with the named extension `kentos.annotative-inserts` (docs/adr/9385), not a schema.
     let scaled = |list: Objs<'_>| {
-        list.iter()
-            .any(|e| kentos_contracts::annotative_of(e).is_some())
+        list.iter().any(|e| {
+            !matches!(e, Entity::Insert(_)) && kentos_contracts::annotative_of(e).is_some()
+        })
     };
     if scaled(objs) || doc.blocks.iter().any(|b| scaled(Objs::Plain(&b.entities))) {
         return crate::SCHEMA_WITH_ANNOTATIVE;

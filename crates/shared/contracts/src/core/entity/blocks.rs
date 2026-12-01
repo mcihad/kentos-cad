@@ -77,6 +77,11 @@ pub struct InsertEntity {
     #[serde(default, skip_serializing_if = "crate::ArchInfo::is_empty")]
     #[cfg_attr(feature = "ts", ts(as = "Option<crate::ArchInfo>", optional))]
     pub arch: crate::Lean<crate::ArchInfo>,
+    /// Its scales (Ölçekli, docs/adr/9385): an insert sized on paper keeps its paper size at every scale it takes part
+    /// in; when the drawing's scale changes its own size follows (`rebase_annotative`). Absent: one size at every scale.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub annotative: Option<Box<crate::Annotative>>,
 }
 
 /// A block definition (docs/adr/0144): objects drawn once, placed many

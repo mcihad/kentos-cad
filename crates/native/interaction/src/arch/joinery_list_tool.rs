@@ -129,6 +129,7 @@ impl JoineryListTool {
                     symbol: None,
                     arch: Default::default(),
                     expected_revision: None,
+                    annotative: None,
                 };
                 match blocks_insert::execute(&mut ExecutionContext::new(cx.doc), input) {
                     CommandResult::Completed { .. } => {

@@ -712,6 +712,7 @@ mod tests {
             y_scale: None,
             rotation: 0.0,
             mirror: false,
+            annotative: None,
         })
     }
 

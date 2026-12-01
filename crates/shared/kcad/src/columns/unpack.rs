@@ -412,8 +412,9 @@ pub(super) fn allowed(kind: u8) -> u32 {
         // and bounds (docs/adr/0328).
         12 => OPT[..7].iter().fold(0, |m, b| m | b),
         // An insert: mirror, its own y factor (docs/adr/0315 §3), its moved attributes (docs/adr/0317 §1), its
-        // parameter values (docs/adr/0318 §3), its clipping (docs/adr/0351 §1), its level and phase (docs/adr/0733 §1).
-        13 => OPT[0] | OPT[1] | OPT[2] | OPT[3] | OPT[4] | OPT[5],
+        // parameter values (docs/adr/0318 §3), its clipping (docs/adr/0351 §1), its level and phase (docs/adr/0733 §1),
+        // its scales (docs/adr/9385).
+        13 => OPT[0] | OPT[1] | OPT[2] | OPT[3] | OPT[4] | OPT[5] | OPT[6],
         // A table: merges, aligns, header, grid, its face, source, frame (docs/adr/0184); schema 68's cells
         // (docs/adr/0327).
         15 => OPT[..12].iter().fold(0, |m, b| m | b),
