@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use iced::advanced::widget;
 use iced::widget::text::{Fragment, IntoFragment, Wrapping};
-use iced::widget::{button, column, container, row, rule, text, tooltip};
+use iced::widget::{button, column, container, row, rule, space, text, tooltip};
 use iced::{Center, Element, Fill, Length, Padding};
 
 use super::{ICON, LARGE_ICON, LARGE_WEIGHT, content_height, row_height, tab_height};
@@ -83,6 +83,8 @@ pub struct Button<'a, Message> {
     layout_id: Option<widget::Id>,
     /// A large split's chosen way, quiet under its name beside its arrow ([`Button::subline`]).
     subline: Option<String>,
+    /// A switch: on or off, shown by a dot at its icon, not by a pressed look ([`Button::switch`]).
+    switch: Option<bool>,
 }
 
 impl<'a, Message: Clone + 'a> Clone for Button<'a, Message> {
@@ -102,6 +104,7 @@ impl<'a, Message: Clone + 'a> Clone for Button<'a, Message> {
             icon_only: self.icon_only,
             layout_id: self.layout_id.clone(),
             subline: self.subline.clone(),
+            switch: self.switch,
         }
     }
 }
@@ -139,7 +142,18 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             icon_only: false,
             layout_id: None,
             subline: None,
+            switch: None,
         }
+    }
+
+    /// A switch (Dolgular, Saydamlık): a small dot at its icon's corner says it is on (filled) or off (a ring); it is
+    /// not drawn as a pressed command (usage review G30-49).
+    pub fn switch(mut self, on: bool) -> Self {
+        self.switch = Some(on);
+        if self.state == State::On {
+            self.state = State::Idle;
+        }
+        self
     }
 
     /// A large split's chosen way (a method, a family's tool), quiet under its name beside the arrow (usage review
@@ -172,7 +186,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
     }
 
     /// Sağ tıklanınca açılan menü: düğmenin tamamında, bölünmüş düğmenin
-    /// iki parçasında da; düğme kapalıyken de açılır (web'in şeridi gibi).
+    /// iki parçasında da; düğme kapalıyken de açılır.
     pub fn context(mut self, menu: impl Fn() -> Menu<Message> + 'a) -> Self {
         self.context = Some(Rc::new(menu));
         self
@@ -288,7 +302,9 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
             Form::Large if menu_only => large_width(self.label_width() + 3.0 + CHEVRON),
             Form::Large => large_width(self.label_width()),
             Form::Small => {
-                let face = SMALL_LEFT + ICON + GAP + self.label_width();
+                // A switch's dot takes two pixels beside its icon.
+                let dot = if self.switch.is_some() { 2.0 } else { 0.0 };
+                let face = SMALL_LEFT + ICON + dot + GAP + self.label_width();
                 // A split's face, the line between (1) and its arrow.
                 if split {
                     face + 5.0 + 1.0 + arrow
@@ -360,10 +376,44 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
     }
 
     fn glyph(&self, form: Form) -> Element<'a, Message> {
-        match form {
-            Form::Large => icon(self.icon).size(LARGE_ICON).weight(LARGE_WEIGHT).into(),
-            Form::Small | Form::Icon => icon(self.icon).size(ICON).into(),
-        }
+        let (glyph, side): (Element<'a, Message>, f32) = match form {
+            Form::Large => (
+                icon(self.icon).size(LARGE_ICON).weight(LARGE_WEIGHT).into(),
+                LARGE_ICON,
+            ),
+            Form::Small | Form::Icon => (icon(self.icon).size(ICON).into(), ICON),
+        };
+        let Some(on) = self.switch else {
+            return glyph;
+        };
+        // A switch's state at its icon's lower right corner: filled in the accent when on, a ring when off.
+        let dot =
+            container(space::horizontal())
+                .width(6)
+                .height(6)
+                .style(move |theme: &iced::Theme| {
+                    let tokens = crate::theme::Tokens::of(theme);
+                    iced::widget::container::Style {
+                        background: on.then_some(tokens.accent.into()),
+                        border: iced::Border {
+                            color: if on { tokens.accent } else { tokens.muted },
+                            width: 1.0,
+                            radius: crate::theme::shape::radius(3.0).into(),
+                        },
+                        ..iced::widget::container::Style::default()
+                    }
+                });
+        iced::widget::stack![
+            glyph,
+            container(dot)
+                .width(side + 2.0)
+                .height(side + 2.0)
+                .align_x(iced::Right)
+                .align_y(iced::Bottom)
+        ]
+        .width(side + 2.0)
+        .height(side + 2.0)
+        .into()
     }
 
     /// Etiket: kendi rengiyle (ikon düğmenin rengini alır, etiket almaz).
@@ -502,8 +552,7 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
                         .width(width)
                         .padding([0.0, 8.0]),
                     // The label stands under the lit part, on the ribbon's own
-                    // ground: its colour stays the idle one while the tool runs,
-                    // as on the web (`.rsplit[data-active]` fills `.rsplit__main` only).
+                    // ground: its colour stays the idle one while the tool runs (only the face above is filled).
                     // The chosen way, quiet beside the arrow, when the name keeps to one line.
                     key_tip(
                         with_id(MenuButton::new(
@@ -662,7 +711,7 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
     }
 }
 
-/// Sekme şeridinin başındaki marka düğmesi (web'in `.brand`'ı, DESIGN.md
+/// Sekme şeridinin başındaki marka düğmesi (DESIGN.md
 /// §2): logo, marka yazısı ve açılır menü oku; zemini yoktur, üzerine
 /// gelince ya da menü açıkken hafifçe belirir. Yazı markanın laciverti
 /// tonundadır, seçilen vurguyu izlemez.
@@ -687,7 +736,7 @@ impl<'a, Message: Clone + 'a> AppButton<'a, Message> {
         }
     }
 
-    /// Yazının ince ikinci kısmı: web'deki "Kent" ve "OS".
+    /// Yazının ince ikinci kısmı: "Kent"in ardındaki "OS".
     pub fn tail(mut self, tail: impl IntoFragment<'a>) -> Self {
         self.tail = Some(tail.into_fragment());
         self

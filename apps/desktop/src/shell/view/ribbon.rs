@@ -1,4 +1,4 @@
-//! The ribbon as the web draws it: its tabs and the row after them, its groups and buttons, the ▾ lists'
+//! The ribbon: its tabs and the row after them, its groups and buttons, the ▾ lists'
 //! headers, the user's models, and which commands run and are on.
 
 use super::*;
@@ -28,7 +28,7 @@ impl App {
                     .unwrap_or_else(|| "Ctrl+F1".to_owned()),
             ))
             .peek(peek)
-            // The web's tab row, after the tabs: the drawing's name (an accent
+            // The tab row, after the tabs: the drawing's name (an accent
             // dot before it while unsaved), the coordinate system, Tam ekran
             // and Yardım (docs/adr/0064).
             .trailing(self.tab_row_end());
@@ -152,7 +152,7 @@ impl App {
             .chain(self.contextual_tabs())
             .find(|tab| tab.id == shown)
         {
-            // The web's panels, then the interface's own look on Görünüm (appearance.rs).
+            // The tab's groups, then the interface's own look on Görünüm (appearance.rs).
             for (_, group) in self.tab_groups(tab) {
                 ribbon = ribbon.group(group);
             }
@@ -160,11 +160,9 @@ impl App {
         ribbon.into()
     }
 
-    /// The tab row after the tabs, as the web's (docs/adr/0064): the
-    /// drawing's name (an accent dot before it while unsaved), the coordinate
-    /// system, Tam ekran and Yardım. In a narrow window the row gives way as
-    /// the web's (`Ribbon.fitBar`): the coordinate system's name first (its
-    /// icon stays), then the drawing's name is cut.
+    /// The tab row after the tabs (docs/adr/0064): the drawing's name (an accent dot before it while unsaved), the
+    /// coordinate system, Tam ekran and Yardım. In a narrow window the row gives way: the coordinate system's name
+    /// first (its icon stays), then the drawing's name is cut.
     /// The width the controls after the tabs take: what the tabs leave of the window when they all fit, else their
     /// least (a short name, Menülerde ara's magnifier, the coordinate system's mark, Tam ekran and Yardım).
     fn tab_row_end_width(&self) -> f32 {
@@ -234,8 +232,8 @@ impl App {
                     name.clone(),
                 )
             });
-            // The widths the row needs, from the caption size: an estimate
-            // that errs wide, as the web's steps test for overflow.
+            // The widths the row needs, from the caption size: an estimate that errs wide, so a step gives way
+            // before the row overflows.
             let glyph = kentos_ui::theme::typography::caption() * 0.6;
             let text = |s: &str| s.chars().count() as f32 * glyph;
             let buttons = 2.0 * kentos_ui::theme::typography::scaled(28.0) + 3.0 * 4.0;
@@ -247,7 +245,7 @@ impl App {
             };
             let base = text(&name) + 12.0 + crs_icon + buttons;
             let search_width = kentos_ui::theme::typography::scaled(206.0) + 4.0;
-            // The web's steps (`Ribbon.fitBar`): the search's key hint goes
+            // The steps: the search's key hint goes
             // first, then the coordinate system's name, then the search folds
             // to its magnifier; the drawing's name is cut last. Hiding the
             // hint frees no width, so the first two go together.
@@ -325,7 +323,7 @@ impl App {
         .into()
     }
 
-    /// A panel of the web's ribbon: its buttons, which the ribbon shrinks to
+    /// A panel of the ribbon: its buttons, which the ribbon shrinks to
     /// the window (large → small → icons → one button, DESIGN.md §7.3.1), its
     /// seldom used tools under the title's ▾ and its launcher (↘).
     pub fn ribbon_group(&self, tab: &str, panel: &RibbonPanel) -> Option<Group<'static, Message>> {
@@ -336,7 +334,7 @@ impl App {
         }
         // A command Komut ara shows: its panel's ▾, or the folded panel (ribbon_search.rs).
         let (flash_here, flash_more) = self.flash_in(panel);
-        // A panel the web draws itself (ribbon_panels.rs, docs/adr/0089), with
+        // A panel that draws itself (ribbon_panels.rs, docs/adr/0089), with
         // the commands under its ▾ (Katmanlar's layer actions, docs/adr/0177 §7).
         if let Some(name) = panel.items.iter().find_map(|item| match item {
             Item::Builtin(name) => Some(*name),
@@ -376,8 +374,8 @@ impl App {
             );
         let mut any = false;
         for item in &panel.items {
-            // The Görünüm tab's own groups replace the web's Tema menu; the web's
-            // drawing engine (WebGL2 or WebGPU) has no meaning on the desktop.
+            // The Görünüm tab's own groups replace the catalog's Tema menu; a choice of drawing engine has no
+            // meaning on the desktop.
             if tab == "view"
                 && matches!(
                     item,
@@ -435,8 +433,7 @@ impl App {
         any.then_some(group)
     }
 
-    /// The user's models as the ribbon's buttons (the web registers each as
-    /// `processing.model.<id>`, “<label>…”).
+    /// The user's models as the ribbon's buttons (each runs as `processing.model.<id>`, “<label>…”).
     pub(crate) fn user_model_buttons(&self) -> Vec<Button<'static, Message>> {
         use crate::ribbon_keys::TipKey;
         self.user_models()
@@ -556,12 +553,16 @@ impl App {
                 (None, Some(body)) => Tip::new(command.title).body(body),
                 (None, None) => tip(command),
             };
-            button
+            let button = button
                 .on_press_maybe(enabled(command).filter(|_| self.available(command.id)))
                 .tip(tip_of)
-                .on(self.checked(command.id).unwrap_or(false))
                 .active(self.running(command.id))
-                .flash(self.ribbon_flash == Some(command.id))
+                .flash(self.ribbon_flash == Some(command.id));
+            // A switch shows its state by a dot at its icon, not as a pressed command (usage review G30-49).
+            match self.checked(command.id) {
+                Some(on) => button.switch(on),
+                None => button,
+            }
         };
         match item {
             Item::Command { id, size } => {

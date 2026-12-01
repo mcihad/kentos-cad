@@ -59,10 +59,10 @@ pub const ROW: f32 = 24.0;
 pub const ROW_GAP: f32 = 1.0;
 /// Küçük düğme ikonlarının boyutu; alanların önündeki sütun genişliği.
 pub const ICON: f32 = 16.0;
-/// Büyük düğme ikonlarının boyutu.
-pub const LARGE_ICON: f32 = 28.0;
-/// Büyük ikonların çizgi kalınlığı: büyüyünce ağırlaşmaz.
-pub const LARGE_WEIGHT: f32 = 1.55;
+/// Büyük düğme ikonlarının boyutu: 20'lik ızgaranın büyük düğmedeki hâli (kullanım incelemesi G30-49).
+pub const LARGE_ICON: f32 = 32.0;
+/// Büyük ikonların çizgi kalınlığı: büyüyünce ağırlaşmaz, küçükteki ızgara çizgisiyle aynı (1,5).
+pub const LARGE_WEIGHT: f32 = 1.5;
 
 /// Grup adının satır yüksekliği.
 pub const CAPTION: f32 = 17.0;
@@ -238,7 +238,7 @@ impl<'a, Message: Clone + 'a> Ribbon<'a, Message> {
         self
     }
 
-    /// Harf ipuçları (web'in KeyTips'i): sekmelerin ve hızlı erişim
+    /// Harf ipuçları: sekmelerin ve hızlı erişim
     /// düğmelerinin, eklendikleri sırayla; yoksa `None`.
     pub fn key_tips(mut self, tabs: Vec<Option<KeyTip>>, quick: Vec<Option<KeyTip>>) -> Self {
         self.key_tips = (tabs, quick);
@@ -326,7 +326,7 @@ impl<'a, Message: Clone + 'a> Ribbon<'a, Message> {
         self
     }
 
-    /// Bağlamsal sekme ekler (web'in `ribbon__tab--context`'i; ör. nesne
+    /// Bağlamsal sekme ekler (ör. nesne
     /// seçiliyken Seçim): adı vurgu renginde, üstünde ince vurgu çizgisi ve
     /// yanında sayı rozeti (`count`).
     pub fn contextual_tab(
@@ -642,7 +642,7 @@ fn fitted<'a, Message: Clone + 'a>(
     }
 }
 
-/// Her panelin seviyesini genişliğe göre seçer (web'in `Ribbon.fit`'i):
+/// Her panelin seviyesini genişliğe göre seçer:
 /// her panel bir adım inmeden hiçbiri iki adım inmez, önce en sağdaki.
 /// `keep` paneller (sekmenin ana araçları: Çizim, Oluştur, Değiştir) büyük
 /// düğmelerini öbür paneller tek düğmeye katlanana kadar korur; önce küçük
@@ -793,7 +793,7 @@ fn tab_element<'a, Message: Clone + 'a>(
     collapsed: bool,
 ) -> Element<'a, Message> {
     let contextual = spec.count.is_some();
-    // Daraltılmış şeritte hiçbir sekme açık görünmez (web'in `data-collapsed`'i).
+    // Daraltılmış şeritte hiçbir sekme açık görünmez.
     let open = spec.selected && !collapsed;
     let face = tab_face(Fragment::from(spec.label.clone()), open, spec.count.clone());
     let tab_button = if open {
@@ -817,7 +817,7 @@ fn tab_element<'a, Message: Clone + 'a>(
     if !contextual {
         return tab_button;
     }
-    // A contextual tab stands a little apart, a thin accent line over it, open or not (web).
+    // A contextual tab stands a little apart, a thin accent line over it, open or not.
     underlined(
         row![
             space::horizontal().width(4),
@@ -925,7 +925,7 @@ fn fitted_tabs<'a, Message: Clone + 'a>(
     row.into()
 }
 
-/// Açık sekme (web'in `.ribbon__tab[aria-selected]`'ı): yazı ana renkte ve
+/// Açık sekme: yazı ana renkte ve
 /// yarı kalın, altında 2 piksellik vurgu çizgisi; sekme satırının alt
 /// çizgisi altından sürer.
 fn selected_tab<'a, Message: 'a>(face: Element<'a, Message>) -> Element<'a, Message> {
@@ -946,7 +946,7 @@ fn selected_tab<'a, Message: 'a>(face: Element<'a, Message>) -> Element<'a, Mess
 }
 
 /// Şeritte yeri gösterilen öğe (ör. komut aramasının "Şeritte göster"i):
-/// üstünde kısa süre duran vurgu çerçevesi (web'in `[data-flash]`'i, 2 px
+/// üstünde kısa süre duran vurgu çerçevesi (2 px
 /// vurgu rengi). Çerçeve öğenin yerini değiştirmez.
 pub(crate) fn flashed<'a, Message: 'a>(
     content: Element<'a, Message>,

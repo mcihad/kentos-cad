@@ -528,6 +528,9 @@ mod renderer_scenes;
 #[path = "tests/button_kind_tests.rs"]
 mod button_kind_tests;
 #[cfg(test)]
+#[path = "tests/icon_family_tests.rs"]
+mod icon_family_tests;
+#[cfg(test)]
 #[path = "tests/long_menu_tests.rs"]
 mod long_menu_tests;
 #[cfg(test)]

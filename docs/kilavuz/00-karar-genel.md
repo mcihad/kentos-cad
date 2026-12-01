@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Şeridin görsel dili: ızgara çizgisi 1,5, büyük ikon 32 px; büyük ikonlar ölçülen tek aile (mürekkep %8–36, 11–18
+  birim, çizgi en çok 2,4; `icon_family_tests`); ikon tam piksele oturur (GPU'da kesirli yerde çizgisi ikileniyordu),
+  öğenin `opacity`'si okunur; anahtar ikonunun köşesindeki noktayla, basılı değil; grubun ayarı köşe panelinin son
+  satırı; DESIGN.md §7.3.1 tablosu (1 Aralık 2026, G30-49; [ADR 9394](../adr/9394-ribbon-visual-language.md)).**
+
 - **Pasif düğme ipucunda nedenini ve çaresini söyler; bütün düğmeleri kapalı grup adıyla katlanır, sık kullanılan
   (`steady`: Pano) yerinde ve soluk kalır; boş projede hiçbir sekmede pasif düğme yarıyı geçmez (1 Aralık 2026, G30-47;
   [ADR 9393](../adr/9393-passive-buttons-and-groups.md)).**

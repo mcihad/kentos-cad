@@ -227,13 +227,13 @@ Tek istisna şeridin gölgesidir (§7.3.1): şeridin altında yalnız çizim ala
 
 ## 6. İkonografi
 
-- 20×20 viewBox, `stroke="currentColor"`, 1,4 px çizgi, yuvarlak uç ve birleşim. Dolgu yoktur; istisna tutamaçlar ve kasıtlı %14–35 saydam alan dolguları.
+- 20×20 viewBox, `stroke="currentColor"`, 1,5 birim çizgi (kullanım incelemesi G30-49'dan önce 1,4), yuvarlak uç ve birleşim. Dolgu yoktur; istisna tutamaçlar ve kasıtlı %14–35 saydam alan dolguları.
 - **Tutamaçlar:** çizim aracı simgelerinde tıklamaların düştüğü noktalar 3×3 px dolu karelerle gösterilir (çizgi: iki uç; dikdörtgen: iki karşı köşe). Bu, aracın nasıl kullanıldığını anlatır.
 - Harita araçlarının kendi simgeleri vardır: parsel (köşe taşlı çokgen), ifraz (kesikli bölme), aplikasyon (jalon ve sehpa), kot (üçgen ve taban), mesafe (cetvel), alan (kesikli çerçeve ve dolgu).
 - Her ölçü türünün kendi simgesi vardır: ölçülen şey kalın çizgi, ölçü ve uzatma çizgileri ince (1,1) ve açık uçlu oklu, değer kısa bir çubuk. Hizalı (eğik kenara paralel ölçü), Doğrusal (eğik kenar, yatay ölçü), Açı (iki kol, aralarında yay), Yarıçap (merkezden çembere tek ok), Çap (merkezden geçen, iki oklu), Koordinat (noktadan yukarı Y, sola X), Yay uzunluğu (yay, çevresinde ölçü yayı ve ⌒ işareti), Kırıklı yarıçap (kırıklı çizgi, büyük yay), Semt (kuzey oku, kenar, saat yönünde yay), Eğim (eğik zemin, iniş oku, %), Zincir, Baz ve Hızlı ölçü.
 - Bir aracın her yöntemi kendi simgesini taşır (Daire: merkez, 2 nokta, 3 nokta, teğetler; Yay; Buda ve Uzat'ın Çit'i; Ara nokta, Kesişim noktası, Parçala ve Kot ver'in yolları; paftanın hazır görünüşleri); bir açılır listede aynı simge iki kez yoktur. Köşe araçlarında aracın yaptığı kenar kalın (2,4), korunan kenarlar ince ya da tutamaçlıdır. Dosya biçimlerinin al ve ver simgeleri sayfa, solunda içe ya da dışa ok ve biçimin işaretidir (DXF tutamaçlı çizgi, NCZ N, Shapefile çokgen, GeoJSON süslü ayraç, koordinat listesi satırlar, PDF P, SVG eğri, PNG resim, .kpafta antetli pafta). Panelin simgesi ilk komutunundur; katlanmış panel onunla görünür.
-- Boyutlar: menü ve panel 16, ağaç satırı 15, küçük düğmeler 14. Şeritte büyük düğme 28 (çizgi kalınlığı büyümez: `vector-effect: non-scaling-stroke`, 1,55 px), küçük düğme 16.
-- Yeni simge `ui/icons.ts`'e eklenir ve mevcut ağırlığa uyar. Dış simge kütüphanesi kullanılmaz.
+- Boyutlar: menü ve panel 16, ağaç satırı 15, küçük düğmeler 14. Şeritte büyük düğme 32 (çizgi kalınlığı büyümez: 1,5 px), küçük düğme 16.
+- Yeni simge arayüz kataloğuna (`catalog/v1/desktop.json`, `icons`) eklenir ve ailenin ölçüsüne uyar (§7.3.1, Şeridin görsel dili). Dış simge kütüphanesi kullanılmaz.
 
 ---
 
@@ -364,6 +364,32 @@ denetler (`scripts/dev/ribbon_rules.py`).
   sabit 1,55 px çizgi; ikon dinlenirken ikincil, üzerine gelince ana renk. Görünüm sekmesinde çizimin gruplarından sonra
   arayüzün kendi grupları durur: Tema (Koyu, Aydınlık, Gece, Yüksek karşıtlık; on vurgu ve özel renk), Çizim zemini,
   Yazı tipi, Eş aralıklı ve Yazı boyutu.
+
+#### Şeridin görsel dili
+
+Şeridin ölçüleri ve durumları tek tablodadır ([ADR 9394](docs/adr/9394-ribbon-visual-language.md)). Sayılar 12 piksellik
+gövde metnindedir; yazı ölçeğiyle büyürler (`typography::scaled`).
+
+| Öğe | Ölçü |
+|---|---|
+| İkon ızgarası | 20 × 20; çizgi 1,5 birim, yuvarlak uç ve birleşim; vurgu çizgisi (köşe aracının yaptığı kenar) en çok 2,4 |
+| İkon ailesi | büyük düğmenin ikonu ızgaranın %8–36'sına mürekkep koyar, 11–18 birim yer tutar, ızgaranın dışına çıkmaz (`icon_family_tests`) |
+| İkonun yeri | tam piksel (`icon::snapped`): kesirli yerde GPU resmi pikseller arasından örnekler, çizgisi ikilenir ya da düşer |
+| İkonun saydamlığı | `fill-opacity`, `stroke-opacity` ya da öğenin `opacity`'si; `opacity` dolguyu ve çizgiyi birlikte soldurur |
+| Büyük düğme | ikon 32 px, çizgi 1,5 px (büyüyünce ağırlaşmaz); ad en çok iki satır, 50–100 px genişlik; ikon bölgesi bölünmüş düğmenin üst yarısı kadar, bütün adlar aynı çizgiden başlar |
+| Küçük düğme | ikon 16 px, tek satır ad; satır 24 px, satırlar arası 1 px; sütunda üç düğme, sütunun düğmeleri en genişi kadar |
+| Grup | iki yanında 5 px; düğmeler arası 2 px; ad satırı 17 px, adın iki yanında 14 px; aralarında 1 px çizgi; sağ altta 16 px köşe düğmesi |
+| Bölünmüş düğme | gövdeyle ok arasında 1 px ince çizgi (küçükte dikey, büyükte yatay); ok 9 px, iki yanında 3 px |
+| Yalnız menü açan düğme | ok adın sağında, çizgisiz |
+| Uzun menü | 12'den çok komutta iki ya da üç sütun, sütunlar arası 8 px; başında arama satırı |
+| Çalışan araç | dolu vurgu zemini |
+| Anahtar | basılı görünmez: ikonun sağ alt köşesinde 6 px nokta, açıkken dolu vurgu, kapalıyken soluk halka |
+| Pasif | %38 soluk, ipucu nedenini ve çaresini söyler |
+| Üzerine gelme | düğmenin kendi zemini; bölünmüş düğmede iki parça ayrı aydınlanır, çevresinde ince çizgi |
+| Aramada gösterilen | bir an 2 px vurgu çerçevesi |
+
+Resim sınamaları: `ribbon_grid_tests::screens` (her modülün her sekmesi 1024, 1372 ve 1920 px), `long_menu_tests::screens`,
+`button_kind_tests::screens`, `passive_tests::screens` (`.run/gui-evidence/kullanim-9390` … `9393`).
 
 ### 7.3.2 Proje türleri
 

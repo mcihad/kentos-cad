@@ -1,11 +1,9 @@
-//! Web uygulamasının 20×20'lik çizgi ikonları,
-//! SVG metinlerinden çizilir: o setin kullandığı alt küme. `path` (M, L, H,
-//! V, C, S, Q, T, A, Z; büyük ve küçük harf), köşesi yuvarlatılabilen `rect`,
-//! `circle`, `rotate()` ile döndürülebilen `ellipse`; `fill="currentColor"`
-//! ve `fill-opacity`, `stroke="none"`, `stroke-width`, `stroke-opacity`, `stroke-dasharray`,
-//! `stroke-linecap`, `fill-rule`. Web çizgiyi yazı rengiyle, 1,4 birim
-//! kalınlıkta, yuvarlak uç ve birleşimle çizer; burada da öyle. Çözülemeyen
-//! öğe atlanır, hiçbir girdi panik yaptırmaz.
+//! Arayüz kataloğunun 20×20'lik çizgi ikonları (`catalog/v1/desktop.json`, `icons`) SVG metinlerinden çizilir: setin
+//! kullandığı alt küme. `path` (M, L, H, V, C, S, Q, T, A, Z; büyük ve küçük harf), köşesi yuvarlatılabilen `rect`,
+//! `circle`, `rotate()` ile döndürülebilen `ellipse`; `fill="currentColor"` ve `fill-opacity`, `stroke="none"`,
+//! `stroke-width`, `stroke-opacity`, `opacity`, `stroke-dasharray`, `stroke-linecap`, `fill-rule`. Çizgi yazı
+//! rengiyle, 1,5 birim kalınlıkta, yuvarlak uç ve birleşimle çizilir. Çözülemeyen öğe atlanır, hiçbir girdi panik
+//! yaptırmaz.
 
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 
@@ -15,9 +13,108 @@ use iced::widget::canvas::{Fill, LineCap, LineDash, LineJoin, Path, Stroke, Styl
 use super::surface::Surface;
 use iced::{Color, Point, Size};
 
-/// The web set's grid and stroke (`viewBox="0 0 20 20"`, `stroke-width="1.4"`).
+/// The set's grid and stroke (`viewBox="0 0 20 20"`; 1.5 on the grid since the usage review's G30-49, was 1.4).
 const GRID: f32 = 20.0;
-const STROKE: f32 = 1.4;
+const STROKE: f32 = 1.5;
+
+/// What an icon puts on its 20 grid, measured from its outlines (usage review G30-49): how much ink it lays, where it
+/// reaches, its thickest stroke.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Facts {
+    /// Ink over the grid's 400 units: strokes by their length and width, fills by their area and opacity.
+    pub ink: f32,
+    /// The extent of its outlines on the grid: left, top, right, bottom.
+    pub extent: [f32; 4],
+    /// Its thickest opaque stroke in grid units.
+    pub thickest: f32,
+}
+
+/// The facts of an icon's markup: none when nothing in it is drawn.
+pub fn facts(markup: &str) -> Option<Facts> {
+    let shapes = parse(markup);
+    let mut extent = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
+    let (mut ink, mut thickest) = (0.0_f32, 0.0_f32);
+    for shape in &shapes {
+        // The outline flattened: lines as they are, a cubic by eight steps.
+        let mut rings: Vec<Vec<Point>> = Vec::new();
+        let mut at = Point::ORIGIN;
+        for step in &shape.steps {
+            match *step {
+                Step::Move(p) => {
+                    rings.push(vec![p]);
+                    at = p;
+                }
+                Step::Line(p) => {
+                    if rings.is_empty() {
+                        rings.push(vec![at]);
+                    }
+                    if let Some(ring) = rings.last_mut() {
+                        ring.push(p);
+                    }
+                    at = p;
+                }
+                Step::Cubic(c1, c2, p) => {
+                    if rings.is_empty() {
+                        rings.push(vec![at]);
+                    }
+                    if let Some(ring) = rings.last_mut() {
+                        for k in 1..=8 {
+                            let t = k as f32 / 8.0;
+                            let u = 1.0 - t;
+                            let (a, b, c, d) =
+                                (u * u * u, 3.0 * u * u * t, 3.0 * u * t * t, t * t * t);
+                            ring.push(Point::new(
+                                a * at.x + b * c1.x + c * c2.x + d * p.x,
+                                a * at.y + b * c1.y + c * c2.y + d * p.y,
+                            ));
+                        }
+                    }
+                    at = p;
+                }
+                Step::Close => {
+                    if let Some(ring) = rings.last_mut()
+                        && let Some(first) = ring.first().copied()
+                    {
+                        ring.push(first);
+                        at = first;
+                    }
+                }
+            }
+        }
+        let paint = &shape.paint;
+        for ring in &rings {
+            for p in ring {
+                extent = [
+                    extent[0].min(p.x),
+                    extent[1].min(p.y),
+                    extent[2].max(p.x),
+                    extent[3].max(p.y),
+                ];
+            }
+            if paint.stroke {
+                let width = paint.width.unwrap_or(STROKE);
+                let length: f32 = ring.windows(2).map(|w| w[0].distance(w[1])).sum();
+                ink += length * width * paint.stroke_opacity;
+                if paint.stroke_opacity >= 0.99 {
+                    thickest = thickest.max(width);
+                }
+            }
+            if let Some(opacity) = paint.fill {
+                let area: f32 = ring
+                    .windows(2)
+                    .map(|w| w[0].x * w[1].y - w[1].x * w[0].y)
+                    .sum::<f32>()
+                    / 2.0;
+                ink += area.abs() * opacity;
+            }
+        }
+    }
+    (extent[0] <= extent[2]).then_some(Facts {
+        ink: ink / (GRID * GRID),
+        extent,
+        thickest,
+    })
+}
 
 /// One step of an outline, in grid units.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -214,11 +311,14 @@ impl<'a> Attrs<'a> {
 
     fn paint(&self) -> Paint {
         let filled = self.get("fill").is_some_and(|f| f != "none");
+        // An element's own opacity fades its fill and its stroke alike (Saydamlık's front square, Gri renk kipi's
+        // three steps); it was read as full ink once.
+        let opacity = self.num("opacity").unwrap_or(1.0).clamp(0.0, 1.0);
         Paint {
             stroke: self.get("stroke") != Some("none"),
-            fill: filled.then(|| self.num("fill-opacity").unwrap_or(1.0).clamp(0.0, 1.0)),
+            fill: filled.then(|| self.num("fill-opacity").unwrap_or(1.0).clamp(0.0, 1.0) * opacity),
             width: self.num("stroke-width").filter(|w| *w > 0.0),
-            stroke_opacity: self.num("stroke-opacity").unwrap_or(1.0).clamp(0.0, 1.0),
+            stroke_opacity: self.num("stroke-opacity").unwrap_or(1.0).clamp(0.0, 1.0) * opacity,
             dash: self
                 .get("stroke-dasharray")
                 .map(|d| numbers(d).into_iter().filter(|v| *v >= 0.0).collect())
@@ -680,7 +780,7 @@ mod tests {
             Some(Step::Cubic(_, _, p)) => Some(*p),
             _ => None,
         };
-        // The web's “pan” finger tip: a half circle of radius 1.2 up and over.
+        // Kaydır's finger tip: a half circle of radius 1.2 up and over.
         let steps = path_steps("M7.2 4.7a1.2 1.2 0 0 1 2.4 0");
         assert!(
             end(&steps).is_some_and(|p| close(p, Point::new(9.6, 4.7))),
@@ -700,7 +800,7 @@ mod tests {
     }
 
     #[test]
-    fn the_webs_elements_and_paint_are_read() {
+    fn the_sets_elements_and_paint_are_read() {
         let shapes = parse(concat!(
             r#"<rect x="3.5" y="3.5" width="5" height="5"/>"#,
             r#"<rect x="3" y="8.5" width="4" height="3" rx=".5" fill="currentColor" fill-opacity=".3"/>"#,
@@ -733,6 +833,25 @@ mod tests {
                 10.0 + 7.6 * (-28f32).to_radians().sin()
             )
         ));
+    }
+
+    /// An element's `opacity` fades its fill and its stroke alike, on top of their own opacities; a faded wide line is
+    /// no emphasis for the measure.
+    #[test]
+    fn an_elements_opacity_fades_its_fill_and_its_stroke() {
+        let shapes = parse(concat!(
+            r#"<rect x="7.5" y="7.5" width="10" height="10" fill="currentColor" stroke="none" opacity="0.35"/>"#,
+            r#"<path d="M3 15h14" opacity="0.45" stroke-width="2.2"/>"#,
+            r#"<rect x="2" y="2" width="4" height="4" fill="currentColor" fill-opacity=".5" opacity=".5"/>"#,
+        ));
+        assert_eq!(shapes[0].paint.fill, Some(0.35));
+        assert_eq!(shapes[1].paint.stroke_opacity, 0.45);
+        assert_eq!(shapes[2].paint.fill, Some(0.25));
+        assert_eq!(shapes[2].paint.stroke_opacity, 0.5);
+        let measured =
+            facts(r#"<path d="M3 15h14" opacity="0.45" stroke-width="2.2"/><path d="M3 5h14"/>"#)
+                .expect("drawn");
+        assert_eq!(measured.thickest, STROKE);
     }
 
     #[test]

@@ -17,6 +17,7 @@
 mod draw;
 mod surface;
 mod svg;
+pub use svg::{Facts, facts};
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -138,9 +139,8 @@ pub enum Icon {
     StepBack,
     StepForward,
     Legend,
-    /// Web uygulamasının 20×20'lik çizgi ikonlarından biri, SVG metniyle.
-    /// Web'in
-    /// çizdiği gibi çizilir: 1,4 birim çizgi, yuvarlak uçlar, tutamaçlar dolu.
+    /// Arayüz kataloğunun 20×20'lik çizgi ikonlarından biri, SVG metniyle: 1,5 birim çizgi, yuvarlak uçlar,
+    /// tutamaçlar dolu.
     Svg(&'static str),
 }
 
@@ -285,7 +285,7 @@ impl Tone {
     }
 }
 
-/// Bir web ikonunun ([`Icon::Svg`]) çizilen öğelerinin sayısı: okunamayan
+/// Bir katalog ikonunun ([`Icon::Svg`]) çizilen öğelerinin sayısı: okunamayan
 /// öğe sayılmaz. Uygulama ikon setini bununla denetler.
 pub fn svg_elements(markup: &str) -> usize {
     svg::parse(markup).len()
@@ -314,10 +314,9 @@ pub fn icon(icon: Icon) -> Glyph {
 
 /// Ekrana çizilen ikon.
 ///
-/// İkon, piksellerinde bir SVG belgesi olarak çizilir ve Iced'in SVG hattı onu
-/// ekranın piksel yoğunluğunda, tam kenar yumuşatmayla rasterleştirir (resvg;
-/// web'de tarayıcının çizdiği gibi). Belge ikon, boyut ya da kalınlık değişene
-/// kadar tutulur; renk ve saydamlık çizilirken verilir.
+/// İkon, piksellerinde bir SVG belgesi olarak çizilir ve Iced'in SVG hattı onu ekranın piksel yoğunluğunda, tam kenar
+/// yumuşatmayla rasterleştirir (resvg). Belge ikon, boyut ya da kalınlık değişene kadar tutulur; renk ve saydamlık
+/// çizilirken verilir.
 #[derive(Debug, Clone, Copy)]
 pub struct Glyph {
     icon: Icon,
@@ -358,6 +357,19 @@ impl Glyph {
     pub fn weight(mut self, weight: f32) -> Self {
         self.weight = Some(weight);
         self
+    }
+}
+
+/// A glyph's place on whole pixels. The document is drawn as a picture of its size: at a fractional place (a column
+/// centred in a group of fractional width, a 9 px arrow centred in a 26 px row) the GPU samples it between pixels and
+/// a row or a column of its strokes comes out twice or not at all (the usage review's G30-49: the middle row's split
+/// arrows flatter than the rows above and below).
+fn snapped(bounds: Rectangle) -> Rectangle {
+    Rectangle {
+        x: bounds.x.round(),
+        y: bounds.y.round(),
+        width: bounds.width.round(),
+        height: bounds.height.round(),
     }
 }
 
@@ -427,7 +439,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Glyph {
         _cursor: mouse::Cursor,
         _viewport: &Rectangle,
     ) {
-        let bounds = layout.bounds();
+        let bounds = snapped(layout.bounds());
         if bounds.width <= 0.0 || bounds.height <= 0.0 {
             return;
         }
@@ -464,5 +476,46 @@ impl<Message> Widget<Message, Theme, Renderer> for Glyph {
 impl<'a, Message> From<Glyph> for Element<'a, Message> {
     fn from(glyph: Glyph) -> Self {
         Element::new(glyph)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::snapped;
+    use iced::Rectangle;
+
+    /// A glyph lands on whole pixels wherever the layout puts it: its picture is never sampled between them.
+    #[test]
+    fn a_glyph_lands_on_whole_pixels() {
+        let arrow = snapped(Rectangle {
+            x: 315.484,
+            y: 79.5,
+            width: 9.0,
+            height: 9.0,
+        });
+        assert_eq!(
+            arrow,
+            Rectangle {
+                x: 315.0,
+                y: 80.0,
+                width: 9.0,
+                height: 9.0
+            }
+        );
+        let wide = snapped(Rectangle {
+            x: 0.25,
+            y: 0.75,
+            width: 120.4,
+            height: 16.0,
+        });
+        assert_eq!(
+            wide,
+            Rectangle {
+                x: 0.0,
+                y: 1.0,
+                width: 120.0,
+                height: 16.0
+            }
+        );
     }
 }

@@ -9,7 +9,7 @@ use kentos_ui::snapshot::Snapshot;
 use crate::app::{App, Message};
 
 /// The pictures: Giriş with Daire's 3 nokta and Dikdörtgen's Düzgün çokgen chosen, Daire's list, Belge ve teslim's
-/// splits beside Denetimler ▾, and Görünüm's menus beside its switches.
+/// splits beside Denetimler ▾, Görünüm's menus beside its switches, and Saydamlık turned off (its dot a ring).
 #[test]
 #[ignore = "pictures: cargo test -p kentos-desktop --lib button_kind_tests::screens -- --ignored --nocapture"]
 fn screens() {
@@ -51,4 +51,13 @@ fn screens() {
         snapshot.settle(&mut app, App::view, &mut update);
         save(&mut snapshot, &app, name);
     }
+    // A switch off (G30-49): Saydamlık's dot an empty ring beside Dolgular's and Alan sınırları's filled ones.
+    let mut app = mimari();
+    app.tab = "view";
+    let _ = app.update(Message::WindowResized(size));
+    let _ = app.update(Message::Run("view.transparency"));
+    assert!(!app.settings.bool("graphics.transparency"), "Saydamlık turned off");
+    let mut snapshot = Snapshot::new(size).expect("a renderer");
+    snapshot.settle(&mut app, App::view, &mut update);
+    save(&mut snapshot, &app, "05-saydamlik-kapali");
 }
