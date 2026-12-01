@@ -116,6 +116,13 @@ impl CadWork {
             CadWork::Road => "Yol projesi",
         }
     }
+
+    /// Whether the work speaks the surveyor's axes (docs/adr/0165 §4, 9397): Y east and X north, directions as semt
+    /// from north clockwise, angles in grads to begin with. Harita's, as a CBS project's (the owner's word, 1 December
+    /// 2026); Mimari and Yol keep the CAD axes, X east and Y north, angles from east anticlockwise.
+    pub const fn survey_axes(self) -> bool {
+        matches!(self, CadWork::Map)
+    }
 }
 
 // The drawing's typeface is `drawing_font.rs` (docs/adr/9313); its path stays here.
@@ -732,6 +739,13 @@ impl ProjectSettings {
     pub fn cad_work(&self) -> Option<CadWork> {
         self.cad_work
             .filter(|_| self.project_type() == Some(Workspace::Cad))
+    }
+
+    /// Whether the project speaks the surveyor's axes (docs/adr/0165 §4, 9397): a CBS project, a Harita one, and a
+    /// project not asked its type (shown as CBS); a Mimari or Yol project, or a CAD one not asked its work, the CAD axes.
+    pub fn survey_axes(&self) -> bool {
+        self.project_type() != Some(Workspace::Cad)
+            || self.cad_work().is_some_and(CadWork::survey_axes)
     }
 
     /// Whether any shown layer's objects are selected, or only the active layer's (docs/adr/0622 §5): the project's

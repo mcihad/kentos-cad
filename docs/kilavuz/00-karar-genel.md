@@ -2,8 +2,12 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Harita projesi ölçmeciliğin eksenlerini konuşur (sahibin kararı): sağa Y, yukarı X, semt, dönmeler saat yönünde,
+  yeni proje grad; Mimari ve Yol X sağa; CAD sahnesi (eksen simgesi) Harita'da kalır; kaynak `CadWork::survey_axes`,
+  `Axes::Gis` → `Axes::Survey` (1 Aralık 2026; [ADR 9397](../adr/9397-harita-survey-axes.md)).**
+
 - **Hayalet eksenler: sıfır noktasından (kullanıcı koordinat sisteminin başlangıcından) geçen soluk eksenler, artı
-  yönü düz, eksi yönü kesikli, adları artı uçlarında (CAD X/Y, CBS Y/X; ADR 0165 §4), ızgaranın üstünde, çizimin
+  yönü düz, eksi yönü kesikli, adları artı uçlarında (Mimari ve Yol X/Y, CBS ve Harita Y/X; ADR 0165 §4, 9397), ızgaranın üstünde, çizimin
   altında; sıfır noktasında ince halka ve soluk “0,0”; derece birimli haritada yok; ayar Görünüş › Eksenler
   (1 Aralık 2026; [ADR 9396](../adr/9396-ghost-axes-and-origin-mark.md)).**
 

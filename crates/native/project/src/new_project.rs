@@ -173,8 +173,13 @@ pub fn new_project(o: &NewProject) -> Result<DocumentSnapshotV1, String> {
             workspace: Some(o.workspace),
             // A work is a CAD project's (docs/adr/0801).
             cad_work: o.cad_work.filter(|_| cad),
-            // A CAD project's angles are degrees, a CBS project's grads (docs/adr/0165 §4).
-            angle_unit: if cad { AngleUnit::Deg } else { AngleUnit::Grad },
+            // The surveyor's axes read grads, a CBS project's and a Harita one's; Mimari's and Yol's degrees (docs/adr/0165
+            // §4, 9397).
+            angle_unit: if !cad || o.cad_work.is_some_and(CadWork::survey_axes) {
+                AngleUnit::Grad
+            } else {
+                AngleUnit::Deg
+            },
             drawing_font: Some(o.drawing_font),
             // Only a local project has a unit of its own; metres are not written.
             drawing_unit: o
@@ -759,6 +764,36 @@ mod tests {
         assert!(refused.expect_err("unknown").contains("EPSG:1234"));
         let b = sheet_around(Vec2 { x: 0.0, y: 0.0 }, 1000.0, false);
         assert_eq!((b.max_x - b.min_x, b.max_y - b.min_y), (500.0, 375.0));
+    }
+
+    /// A project reads its angles in its axes' unit to begin with (docs/adr/0165 §4, 9397): a CBS and a Harita project
+    /// in grads, Mimari and Yol in degrees.
+    #[test]
+    fn a_new_project_s_angles_follow_its_axes() {
+        let unit = |workspace: Workspace, cad_work: Option<CadWork>| {
+            new_project(&NewProject {
+                name: "Ölçü".into(),
+                srid: 5256,
+                plot_scale: 1000.0,
+                workspace,
+                drawing_font: DrawingFont::Barlow,
+                province: None,
+                drawing_unit: None,
+                annotation: None,
+                cad_work,
+                heights: None,
+            })
+            .expect("a project")
+            .settings
+            .angle_unit
+        };
+        assert_eq!(unit(Workspace::Gis, None), AngleUnit::Grad);
+        assert_eq!(unit(Workspace::Cad, Some(CadWork::Map)), AngleUnit::Grad);
+        assert_eq!(
+            unit(Workspace::Cad, Some(CadWork::Architecture)),
+            AngleUnit::Deg
+        );
+        assert_eq!(unit(Workspace::Cad, Some(CadWork::Road)), AngleUnit::Deg);
     }
 
     #[test]

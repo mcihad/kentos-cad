@@ -74,7 +74,7 @@ pub const CAD_COLUMNS: [Col; 7] = {
 pub fn columns(format: &kentos_interaction::Format) -> &'static [Col; 7] {
     match format.axes {
         kentos_interaction::Axes::Cad => &CAD_COLUMNS,
-        kentos_interaction::Axes::Gis => &COLUMNS,
+        kentos_interaction::Axes::Survey => &COLUMNS,
     }
 }
 

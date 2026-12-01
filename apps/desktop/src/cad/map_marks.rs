@@ -16,8 +16,9 @@
 //! ringed cross with “0,0” beside it, never the corner icon's arrows.
 //!
 //! With the coordinate axes drawn as ghost lines through 0,0 (Eksenler, docs/adr/9396; the lines are the GPU's, under
-//! the drawing) their names stand where their positive sides leave the view, in the project's terms: X and Y in a CAD
-//! project, Y (east) and X (north) in a CBS one; 0,0's mark goes with them in a CBS project too.
+//! the drawing) their names stand where their positive sides leave the view, in the project's axes: X and Y in a Mimari
+//! or Yol project, the surveyor's Y (east) and X (north) in a CBS and a Harita one (docs/adr/9397); 0,0's mark goes
+//! with them in a CBS project too.
 //!
 //! They depend only on the view, so they are kept with the text's cached
 //! picture.
@@ -46,69 +47,79 @@ const UCS_PAD: f32 = 6.0;
 /// Half a name's box (an 11 px letter with its halo).
 const UCS_NAME: f32 = 7.0;
 
-/// Draws a CBS project's grid north and scale bar over the drawing, or a CAD
-/// project's coordinate axes (docs/adr/0165 §5); the scale bar `lift` pixels
-/// higher, over the map services' credits (docs/adr/0208 §3).
-/// A user coordinate system (docs/adr/0261 §4) turns the icon with its axes:
-/// the CAD project's always, a CBS project's shows it beside its marks when
-/// it is not the world's (`ucs`: its origin's x and y and its angle; none, the world's). `ghost`: the axes are drawn
-/// as ghost lines (docs/adr/9396), their names and 0,0's mark go with them.
-#[allow(clippy::too_many_arguments)]
+/// What the drawing area's marks are drawn for (docs/adr/0165 §5, 9396, 9397).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Marks {
+    /// A CBS project's map (grid north and the scale bar), else a CAD project's coordinate axes' icon; a project not
+    /// asked its type is a map.
+    pub map: bool,
+    /// The axes' names: the surveyor's (Y east, X north) in a CBS and a Harita project, else the CAD ones.
+    pub axes: Axes,
+    /// The user coordinate system's origin's x and y and its angle (docs/adr/0261 §4); none, the world's.
+    pub ucs: Option<[f64; 3]>,
+    /// The axes are drawn as ghost lines (docs/adr/9396): their names and 0,0's mark go with them.
+    pub ghost: bool,
+    /// How far the scale bar is lifted over the map services' credits (docs/adr/0208 §3).
+    pub lift: f32,
+    /// Metres a unit: a geographic project's degree on its ellipsoid (GIS-040), else 1.
+    pub per_unit: f64,
+}
+
+/// Draws a CBS project's grid north and scale bar over the drawing, or a CAD project's coordinate axes (docs/adr/0165
+/// §5); the scale bar `lift` pixels higher, over the map services' credits (docs/adr/0208 §3). A user coordinate system
+/// (docs/adr/0261 §4) turns the icon with its axes: the CAD project's always, a CBS project's shows it beside its marks
+/// when it is not the world's. With the ghost axes their names and 0,0's mark go with them (docs/adr/9396), named in
+/// the project's axes: a Harita project's are the surveyor's, its scene a CAD one's (docs/adr/9397).
 pub fn paint(
     frame: &mut impl crate::gpu_frame::Paint,
     camera: &Camera,
     colors: &Colors,
-    axes: Axes,
-    ucs: Option<[f64; 3]>,
-    ghost: bool,
-    lift: f32,
-    per_unit: f64,
+    marks: &Marks,
 ) {
     let size = frame.size();
     // A twisted view (docs/adr/0285 §2): grid north and the axes turn with the drawing.
     let twist = camera.twist;
-    let names = match axes {
+    let names = match marks.axes {
         Axes::Cad => ["X", "Y"],
-        Axes::Gis => ["Y", "X"],
+        Axes::Survey => ["Y", "X"],
     };
+    let ucs = marks.ucs;
     // Places on the drawing: they move with it while the view moves (docs/adr/9214).
-    if ghost || axes == Axes::Cad {
+    if marks.ghost || !marks.map {
+        let ghost = marks.ghost;
         frame.on_map_of(camera, |frame| {
             origin_marks(frame, camera, colors, ucs, ghost.then_some(names));
         });
     }
-    let ucs = ucs.map(|u| u[2]);
-    match axes {
-        Axes::Gis => {
-            north_arrow(frame, size, colors, twist);
-            // Pixels per metre: a geographic project's degree is metres on its ellipsoid (GIS-040).
-            scale_bar(
-                frame,
-                camera.scale / per_unit,
-                Size::new(size.width, size.height - lift),
-                colors,
-            );
-            if let Some(a) = ucs {
-                ucs_icon(
-                    frame,
-                    ucs_origin(size, a - twist),
-                    colors,
-                    a - twist,
-                    names,
-                    false,
-                );
-            }
-        }
-        Axes::Cad => {
+    let angle = ucs.map(|u| u[2]);
+    if marks.map {
+        north_arrow(frame, size, colors, twist);
+        // Pixels per metre: a geographic project's degree is metres on its ellipsoid (GIS-040).
+        scale_bar(
+            frame,
+            camera.scale / marks.per_unit,
+            Size::new(size.width, size.height - marks.lift),
+            colors,
+        );
+        if let Some(a) = angle {
             ucs_icon(
                 frame,
-                ucs_origin(size, ucs.unwrap_or(0.0) - twist),
+                ucs_origin(size, a - twist),
                 colors,
-                ucs.unwrap_or(0.0) - twist,
+                a - twist,
                 names,
-                ucs.is_none(),
+                false,
             );
         }
+    } else {
+        ucs_icon(
+            frame,
+            ucs_origin(size, angle.unwrap_or(0.0) - twist),
+            colors,
+            angle.unwrap_or(0.0) - twist,
+            names,
+            angle.is_none(),
+        );
     }
 }
 
@@ -735,6 +746,28 @@ mod tests {
             };
             snapshot.settle(&mut app, App::view, &mut update);
             let file = out.join(format!("orijin-{name}.png"));
+            snapshot
+                .render(app.view(), &app.theme())
+                .save(&file)
+                .expect("writes");
+            println!("{}", file.display());
+            // The same drawing as a Harita project (docs/adr/9397): the surveyor's axes, Y right and X up, in a CAD
+            // scene; the status bar reads Y first.
+            let doc = app.document.as_mut().expect("a drawing");
+            let mut settings = doc.settings().clone();
+            settings.cad_work = Some(kentos_commands::CadWork::Map);
+            doc.model.set_settings(settings);
+            snapshot.input(
+                &mut app,
+                App::view,
+                &mut update,
+                kentos_ui::snapshot::Input::Move(iced::Point::new(700.0, 300.0)),
+            );
+            snapshot.settle(&mut app, App::view, &mut update);
+            let harita = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../../.run/gui-evidence/kullanim-9397");
+            std::fs::create_dir_all(&harita).expect("a folder");
+            let file = harita.join(format!("harita-eksenler-{name}.png"));
             snapshot
                 .render(app.view(), &app.theme())
                 .save(&file)

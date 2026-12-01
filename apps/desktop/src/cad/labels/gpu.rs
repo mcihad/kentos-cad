@@ -336,17 +336,8 @@ impl Ink for Split<'_, '_> {
         <Frame as Ink>::stroke_segments(self.frame, segments, color, width);
     }
 
-    fn marks(
-        &mut self,
-        camera: &Camera,
-        colors: &Colors,
-        axes: kentos_interaction::Axes,
-        ucs: Option<[f64; 3]>,
-        ghost: bool,
-        lift: f32,
-        per_unit: f64,
-    ) {
-        <Frame as Ink>::marks(self.frame, camera, colors, axes, ucs, ghost, lift, per_unit);
+    fn marks(&mut self, camera: &Camera, colors: &Colors, marks: &crate::map_marks::Marks) {
+        <Frame as Ink>::marks(self.frame, camera, colors, marks);
     }
 
     fn fill_ring(&mut self, ring: &[Point], color: Color, of: Option<Slot>) {

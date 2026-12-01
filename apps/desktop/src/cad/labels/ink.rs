@@ -17,16 +17,7 @@ pub(super) trait Ink {
         }
     }
     /// Grid north and the scale bar, or a CAD project's coordinate axes.
-    fn marks(
-        &mut self,
-        camera: &Camera,
-        colors: &Colors,
-        axes: kentos_interaction::Axes,
-        ucs: Option<[f64; 3]>,
-        ghost: bool,
-        lift: f32,
-        per_unit: f64,
-    );
+    fn marks(&mut self, camera: &Camera, colors: &Colors, marks: &crate::map_marks::Marks);
     /// A ring of the screen filled, and a line drawn: a grown leader's arrowhead (docs/adr/0205 §5),
     /// a placed label's background, shadow and callout (docs/adr/0212 §3.8). A list of pieces takes
     /// those of an object (`of`), on its layer.
@@ -67,17 +58,8 @@ impl Ink for Frame {
         self.stroke(&path, Stroke::default().with_color(color).with_width(width));
     }
 
-    fn marks(
-        &mut self,
-        camera: &Camera,
-        colors: &Colors,
-        axes: kentos_interaction::Axes,
-        ucs: Option<[f64; 3]>,
-        ghost: bool,
-        lift: f32,
-        per_unit: f64,
-    ) {
-        crate::map_marks::paint(self, camera, colors, axes, ucs, ghost, lift, per_unit);
+    fn marks(&mut self, camera: &Camera, colors: &Colors, marks: &crate::map_marks::Marks) {
+        crate::map_marks::paint(self, camera, colors, marks);
     }
 
     fn fill_ring(&mut self, ring: &[Point], color: Color, _of: Option<Slot>) {
@@ -317,15 +299,5 @@ impl Ink for Collect<'_> {
         });
     }
 
-    fn marks(
-        &mut self,
-        _camera: &Camera,
-        _colors: &Colors,
-        _axes: kentos_interaction::Axes,
-        _ucs: Option<[f64; 3]>,
-        _ghost: bool,
-        _lift: f32,
-        _per_unit: f64,
-    ) {
-    }
+    fn marks(&mut self, _camera: &Camera, _colors: &Colors, _marks: &crate::map_marks::Marks) {}
 }

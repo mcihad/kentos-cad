@@ -70,7 +70,7 @@ derindir. Yakın siyah değildir, belirgin biçimde mavi-gridir.
 | `--canvas-fg` / `--canvas-fg-dim` | `#e4eaf0` / `#a3afbc` | "Ana mürekkep" (`fg`) / "ikincil mürekkep" (`fg-dim`) |
 | `--canvas-ink` | `#ffffff` | "Siyah" (`ink`, CAD renk 7): koyu zeminde beyaz çizilir |
 | `--canvas-grid-minor` / `major` | `#ffffff0a` / `#ffffff17` | Izgara |
-| `--canvas-axes` | `#ffffff52` | Hayalet eksenler: sıfır noktasından geçen koordinat eksenleri, artı yönleri düz, eksi yönleri kesikli (6 px aralık), adları artı uçlarında, görünümün kenarının 16 px içinde (CAD'de X ve Y, CBS'de Y ve X); sıfır noktasında 3,5 px halka ve soluk “0,0” ([ADR 9396](docs/adr/9396-ghost-axes-and-origin-mark.md)). Açık zeminde `#00000052` |
+| `--canvas-axes` | `#ffffff52` | Hayalet eksenler: sıfır noktasından geçen koordinat eksenleri, artı yönleri düz, eksi yönleri kesikli (6 px aralık), adları artı uçlarında, görünümün kenarının 16 px içinde (Mimari ve Yol'da X ve Y, CBS ve Harita'da Y ve X); sıfır noktasında 3,5 px halka ve soluk “0,0” ([ADR 9396](docs/adr/9396-ghost-axes-and-origin-mark.md)). Açık zeminde `#00000052` |
 | `--canvas-accent` / `--canvas-snap` | `#f2b632` / `#6fd08c` | Seçim / kenet işareti |
 
 ### 3.2 Açık tema: "Pafta"
@@ -943,7 +943,7 @@ Bir IFC dosyasının görüntüleyicisi ([ADR 8073](docs/adr/8073-ifc-viewer-fir
 
 | Terim | Kullanım |
 |---|---|
-| Y (sağa) / X (yukarı) | CBS projesinin koordinat eksenleri; her zaman doğu (Y) önce yazılır. CAD projesinde X sağa, Y yukarıdır, yine doğu (X) önce ([ADR 0165](docs/adr/0165-project-types-cad-gis.md) §4). |
+| Y (sağa) / X (yukarı) | Ölçmeciliğin koordinat eksenleri: CBS ve Harita projesinde; her zaman doğu (Y) önce yazılır, doğrultu semt (kuzeyden saat yönünde). Mimari ve Yol projesinde X sağa, Y yukarıdır, yine doğu (X) önce ([ADR 0165](docs/adr/0165-project-types-cad-gis.md) §4, [ADR 9397](docs/adr/9397-harita-survey-axes.md)). |
 | Semt | Kuzeyden saat yönünde doğrultu açısı (grad) |
 | Ada / parsel | "1244 ada 7 parsel", etiketlerde "1244 ada" ve "7" |
 | Pafta | Harita paftası; çerçeve ve adı |

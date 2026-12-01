@@ -3,7 +3,7 @@
 //! §23.2): nothing here rounds a coordinate that is kept. The decimal
 //! separator is the point, as typed input takes it.
 
-use kentos_contracts::{AngleUnit, AreaUnit, DrawingUnit, ProjectSettings, Workspace};
+use kentos_contracts::{AngleUnit, AreaUnit, DrawingUnit, ProjectSettings};
 use kentos_geometry_core::tools::point_input::{AngleFrom, Angles};
 pub use kentos_num::text::shortest;
 
@@ -34,14 +34,13 @@ pub struct Format {
     pub style: Style,
 }
 
-/// A project's axes and the way its angles run (docs/adr/0165 §4): a CBS
-/// project's Y east and X north, its directions bearings (semt) from north,
-/// clockwise; a CAD project's X east and Y north, its angles from east,
-/// counter-clockwise. A project not asked its type is shown as CBS.
+/// A project's axes and the way its angles run (docs/adr/0165 §4, 9397): the surveyor's, Y east and X north, its
+/// directions bearings (semt) from north, clockwise, in a CBS project and a Harita one; a Mimari or Yol project's X
+/// east and Y north, its angles from east, counter-clockwise. A project not asked its type is shown as CBS.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Axes {
     #[default]
-    Gis,
+    Survey,
     Cad,
 }
 
@@ -54,7 +53,7 @@ impl Default for Format {
             area_unit: AreaUnit::M2,
             angle_unit: AngleUnit::Grad,
             unit: DrawingUnit::M,
-            axes: Axes::Gis,
+            axes: Axes::Survey,
             ucs: None,
             style: Style::Decimal,
         }
@@ -69,10 +68,11 @@ impl Format {
             area_unit: settings.area_unit,
             angle_unit: settings.angle_unit,
             unit: settings.unit(),
-            axes: if settings.project_type() == Some(Workspace::Cad) {
-                Axes::Cad
+            // The surveyor's in a CBS and a Harita project (docs/adr/9397).
+            axes: if settings.survey_axes() {
+                Axes::Survey
             } else {
-                Axes::Gis
+                Axes::Cad
             },
             ucs: settings.ucs.map(|u| [u.origin.x, u.origin.y, u.angle]),
             style: match settings.length_style {
@@ -110,7 +110,7 @@ impl Format {
         Angles {
             from: match self.axes {
                 Axes::Cad => AngleFrom::East,
-                Axes::Gis => AngleFrom::North,
+                Axes::Survey => AngleFrom::North,
             },
             grads: self.angle_unit == AngleUnit::Grad,
         }
@@ -122,28 +122,29 @@ impl Format {
     pub fn metric(self) -> Self {
         Self {
             unit: DrawingUnit::M,
-            axes: Axes::Gis,
+            axes: Axes::Survey,
             ..self
         }
     }
 
-    /// The east axis's name: Y in a CBS project, X in a CAD one (docs/adr/0165 §4).
+    /// The east axis's name: Y in the surveyor's axes (a CBS and a Harita project), X in a Mimari or Yol one (docs/adr/0165
+    /// §4, 9397).
     pub fn east_label(&self) -> &'static str {
         match self.axes {
-            Axes::Gis => "Y",
+            Axes::Survey => "Y",
             Axes::Cad => "X",
         }
     }
 
-    /// The north axis's name: X in a CBS project, Y in a CAD one.
+    /// The north axis's name: X in the surveyor's axes, Y in a Mimari or Yol project.
     pub fn north_label(&self) -> &'static str {
         match self.axes {
-            Axes::Gis => "X",
+            Axes::Survey => "X",
             Axes::Cad => "Y",
         }
     }
 
-    /// A point as it is typed: `Y,X` in a CBS project, `X,Y` in a CAD one;
+    /// A point as it is typed: `Y,X` in the surveyor's axes, `X,Y` in a Mimari or Yol project;
     /// east first in both.
     pub fn pair_label(&self) -> String {
         format!("{},{}", self.east_label(), self.north_label())
@@ -158,7 +159,7 @@ impl Format {
     /// project's `@mesafe<açı`.
     pub fn polar_label(&self) -> &'static str {
         match self.axes {
-            Axes::Gis => "@mesafe<semt",
+            Axes::Survey => "@mesafe<semt",
             Axes::Cad => "@mesafe<açı",
         }
     }
@@ -178,7 +179,7 @@ impl Format {
     /// `X (yukarı)`) in the project's axes: a tool's steps, a column's
     /// heading.
     pub fn axes_text(&self, text: &str) -> String {
-        if self.axes == Axes::Gis {
+        if self.axes == Axes::Survey {
             return text.to_owned();
         }
         text.replace("dY,dX", "dX,dY")
@@ -354,7 +355,7 @@ impl Format {
     /// `Açı` (docs/adr/0165 §4).
     pub fn direction_name(&self) -> &'static str {
         match self.axes {
-            Axes::Gis => "Semt",
+            Axes::Survey => "Semt",
             Axes::Cad => "Açı",
         }
     }
@@ -372,7 +373,7 @@ impl Format {
     }
 
     fn direction_grads(&self, semt_grad: f64) -> f64 {
-        if self.axes == Axes::Gis {
+        if self.axes == Axes::Survey {
             return semt_grad;
         }
         let mut g = 100.0 - semt_grad;
@@ -413,7 +414,7 @@ impl Format {
         let rad = self.angle_from_typed(typed);
         match self.axes {
             Axes::Cad => rad,
-            Axes::Gis => -rad,
+            Axes::Survey => -rad,
         }
     }
 
@@ -423,7 +424,7 @@ impl Format {
         let rad = self.angle_from_typed(typed);
         match self.axes {
             Axes::Cad => rad,
-            Axes::Gis => std::f64::consts::FRAC_PI_2 - rad,
+            Axes::Survey => std::f64::consts::FRAC_PI_2 - rad,
         }
     }
 
@@ -432,7 +433,7 @@ impl Format {
     pub fn turn(&self, rad: f64) -> String {
         let way = match self.axes {
             Axes::Cad => rad,
-            Axes::Gis => -rad,
+            Axes::Survey => -rad,
         };
         let v = match self.angle_unit {
             AngleUnit::Deg => (way * 180.0) / std::f64::consts::PI,
@@ -445,7 +446,7 @@ impl Format {
     pub fn turn_words(&self) -> String {
         let way = match self.axes {
             Axes::Cad => "saat yönü tersine",
-            Axes::Gis => "saat yönünde",
+            Axes::Survey => "saat yönünde",
         };
         format!("{}, {way}", self.angle_unit_name())
     }
@@ -696,6 +697,7 @@ pub fn degrees(rad: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use kentos_contracts::Workspace;
 
     #[test]
     fn degrees_read_as_the_web_writes_them() {
@@ -845,7 +847,23 @@ mod tests {
             }
         );
         settings.workspace = Some(Workspace::LegacyHybrid);
-        assert_eq!(Format::of(&settings).axes, Axes::Gis, "not asked: CBS");
+        assert_eq!(Format::of(&settings).axes, Axes::Survey, "not asked: CBS");
+        // A Harita project speaks the surveyor's axes, as a CBS one; Mimari and Yol the CAD ones (docs/adr/9397).
+        settings.workspace = Some(Workspace::Cad);
+        for (work, axes) in [
+            (Some(kentos_contracts::CadWork::Map), Axes::Survey),
+            (Some(kentos_contracts::CadWork::Architecture), Axes::Cad),
+            (Some(kentos_contracts::CadWork::Road), Axes::Cad),
+            (None, Axes::Cad),
+        ] {
+            settings.cad_work = work;
+            assert_eq!(Format::of(&settings).axes, axes, "{work:?}");
+        }
+        settings.cad_work = Some(kentos_contracts::CadWork::Map);
+        let map = Format::of(&settings);
+        assert_eq!(map.point(Vec2::new(120.0, 45.5)), "Y 120.000  X 45.500");
+        assert_eq!(map.input_hint(), "mesafe · Y,X · @dY,dX · @mesafe<semt");
+        assert_eq!(map.angles().from, AngleFrom::North);
     }
 
     /// A local project's drawing unit (docs/adr/0165 §2): lengths, coordinates

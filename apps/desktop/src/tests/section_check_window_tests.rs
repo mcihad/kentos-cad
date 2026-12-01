@@ -51,14 +51,16 @@ fn turned(app: &mut App) {
     for e in [
         E::GridY("7".into()),
         E::GridX("3".into()),
-        E::GridAngle("45".into()),
+        // The case's grid turned 50 g counter-clockwise: -45 in a Harita project's degrees, whose turns run clockwise
+        // as a surveyor's (docs/adr/9397).
+        E::GridAngle("-45".into()),
     ] {
         let _ = app.update(Message::Cad(crate::cad::Event::TerrainWork(crate::terrain_work::Event::SheetContours(e))));
     }
 }
 
-/// Izgara (63/2): Y 7, X 3 and 45 (the project's degrees, counter-clockwise in a CAD project) give the shared case's
-/// heights, the grid's places on the turned axes.
+/// Izgara (63/2): Y 7, X 3 and -45 (the project's degrees, clockwise in a Harita project as a surveyor reads a turn;
+/// docs/adr/9397) give the shared case's heights, the grid's places on the turned axes.
 #[test]
 fn the_turned_grid_is_the_shared_case_s() {
     let mut app = opened(file("sheet")["setup"].clone());
@@ -70,6 +72,7 @@ fn the_turned_grid_is_the_shared_case_s() {
         .clone()
         .expect("an answer")
         .expect("planned");
+    assert_eq!(app.format().turn_words(), "derece, saat yönünde", "the window says which way");
     let want = output("sheet", "m. 63(2) ızgarası 50 g döndürülmüş");
     let spots = want["spots"].as_array().expect("spots");
     assert_eq!(r.spots.len(), spots.len());

@@ -289,32 +289,23 @@ impl Labels<'_> {
             }
             return;
         };
-        let ucs = self.format.ucs;
-        let per_unit = crate::map_marks::metres_per_unit(self.doc.settings(), camera);
+        // The scene's marks by the project's type, the axes' names by its axes (a Harita project's are the
+        // surveyor's in a CAD scene, docs/adr/9397).
+        let marks = crate::map_marks::Marks {
+            map: self.doc.settings().project_type() != Some(kentos_commands::Workspace::Cad),
+            axes: self.format.axes,
+            ucs: self.format.ucs,
+            ghost: self.ghost_axes,
+            lift,
+            per_unit: crate::map_marks::metres_per_unit(self.doc.settings(), camera),
+        };
         match &self.marks {
             Some(slot) => {
                 let mut gpu = crate::gpu_frame::GpuFrame::on_screen(frame.size());
-                crate::map_marks::paint(
-                    &mut gpu,
-                    camera,
-                    &self.colors,
-                    self.format.axes,
-                    ucs,
-                    self.ghost_axes,
-                    lift,
-                    per_unit,
-                );
+                crate::map_marks::paint(&mut gpu, camera, &self.colors, &marks);
                 slot.put(gpu.finish(), camera.map_px());
             }
-            None => frame.marks(
-                camera,
-                &self.colors,
-                self.format.axes,
-                ucs,
-                self.ghost_axes,
-                lift,
-                per_unit,
-            ),
+            None => frame.marks(camera, &self.colors, &marks),
         }
     }
 

@@ -1,6 +1,7 @@
 # ADR 0165: Proje türleri — CAD ve CBS ayrı sahneler, proje sihirbazı
 
 - **Durum:** kabul edildi (2026-10-03). Sahibin kararları (3 Ekim, dört soru; hepsinde önerilen seçenek). Ayrıntılar bu ADR'nin varsayılanlarıdır.
+- **Değişiklik (2026-12-01):** §4'ün CBS sütunu Harita projesinde de geçerlidir: sağa Y, yukarı X, semt, grad ([ADR 9397](9397-harita-survey-axes.md)). Mimari ve Yol CAD sütunundadır.
 - **Tarih:** 2026-10-03
 - **Bağlam belgesi:** ADR 0049 (yeni proje ve proje ayarları), ADR 0052 (masaüstünde çalışma modları), ADR 0051 (şeridin pencereye sığması), ADR 0110 (artı imleci, kuzey oku, ölçek çubuğu), ADR 0164 (pafta düzenleri ve kip profilleri), ADR 0025 (`.kcad` v2), ADR 0023 (tipli ayarlar); CLAUDE.md §4.12 ve §5; DESIGN.md §7.3.2; [araştırma kaydı](../research/2026-10-01-netcad-arcgis-qgis.md).
 

@@ -27,8 +27,8 @@ Bugünkü durum:
   - **CBS:** sağa Y (doğu), yukarı X (kuzey); Türk ölçmeciliğinin düzeni, semt kuzeyden saat yönünde.
   - Durum çubuğu, koordinat girişi, Öznitelikler ve eksen simgesi bu adları kullanır. Eksen çizgilerinin adı da
     buradan gelir (`Format::east_label`, `north_label`): bir pencerede iki ayrı dil konuşulmaz.
-  - Harita modülünün projeleri CAD türündedir. Bu yüzden sağa X, yukarı Y'dir (ADR 0165 §4: “CAD'in düzeni gerçek
-    koordinatlarda da geçerlidir”).
+  - Harita projeleri CAD türündedir; sahibin aynı günkü kararıyla ölçmeciliğin eksenlerini konuşur: sağa Y, yukarı
+    X ([ADR 9397](9397-harita-survey-axes.md)).
 - **Eksenin çizimi** (SketchUp, “Adjusting the Drawing Axes”,
   <https://help.sketchup.com/en/sketchup/adjusting-drawing-axes>): her eksen sıfır noktasında ikiye ayrılır, bir yanı
   düz, öbür yanı noktalıdır (kırmızı eksenin düz yanı doğu, noktalı yanı batı). Çizginin kendisi yönü söyler.
@@ -49,8 +49,8 @@ Bugünkü durum:
    yönündedir. Durum çubuğunun “0,0” okuduğu yer orasıdır. Izgara da onu izler.
 3. **Adlar:** her eksenin adı artı yanının görünümden çıktığı yerde, kenarın 16 px içinde durur. Yatay eksenin adı
    çizginin üstünde, dikeyinki sağındadır. Artı yanı görünmüyorsa ad yazılmaz.
-   - CAD (Mimari, Harita, Yol): yatayda X, dikeyde Y.
-   - CBS: yatayda Y, dikeyde X.
+   - Mimari ve Yol: yatayda X, dikeyde Y.
+   - CBS ve Harita: yatayda Y, dikeyde X (ADR 9397).
 4. **Sıfır noktasının işareti:** 3,5 px'lik ince bir halkadır, halesiyle; yanında soluk, ince yazıyla “0,0” durur.
    Eksenler artıyı zaten çizer. Eksenler kapalıysa halkanın dört yanına kısa kollar eklenir, kesişim yine okunur.
 5. **CBS:** eksenler ve işaret CBS projesinde de çizilir. Derece birimli (coğrafi) haritada çizilmez: orada 0,0
@@ -61,8 +61,8 @@ Bugünkü durum:
 | Modül | Var mı | Gerekçe |
 |---|---|---|
 | Mimari | var | Yerel çizimlerde sıfır noktası çizimin içindedir; X sağa, Y yukarı |
-| Harita | var | CAD türüdür: X sağa, Y yukarı (ADR 0165 §4). Ülke koordinatlı çizimde sıfır noktası uzaktadır, çizgiler görünmez |
-| Yol | var | Harita gibi |
+| Harita | var | Ölçmeciliğin eksenleri: Y sağa, X yukarı (ADR 9397). Ülke koordinatlı çizimde sıfır noktası uzaktadır, çizgiler görünmez |
+| Yol | var | X sağa, Y yukarı. Ülke koordinatlı çizimde sıfır noktası uzaktadır, çizgiler görünmez |
 | CBS | var | Y doğu, X kuzey; derece birimli haritada yok |
 
 | Kanal | Var mı | Gerekçe |
@@ -71,9 +71,6 @@ Bugünkü durum:
 
 ## Sınırlar
 
-- **Harita'da adlar:** Harita modülünde sağa Y, yukarı X istenirse bu yalnız eksen çizgisinin değil, modülün bütün
-  eksen düzeninin değişmesidir. Durum çubuğu, giriş sırası, kutupsal giriş ve açılar değişir; ADR 0165 §4'ün yeni
-  kararı gerekir.
 - **İzdüşümlü görünüm:** başka bir sistemin haritası üstünde eksenler haritanın koordinatlarında düz çizilir. İzdüşümün
   eğrilttiği eksen bükülmez.
 - **Kesiklerin boyu:** yakınlaşma diliminin içinde 6–7,5 px arasında değişir.

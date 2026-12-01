@@ -305,7 +305,7 @@ pub(super) fn entity_sections(doc: &Document, e: &Entity, shown: Shown) -> Vec<S
             // East and north as the project's type names them (docs/adr/0165 §4).
             let (east, north) = match f.axes {
                 kentos_interaction::Axes::Cad => ("X (sağa)", "Y (yukarı)"),
-                kentos_interaction::Axes::Gis => ("Y (sağa)", "X (yukarı)"),
+                kentos_interaction::Axes::Survey => ("Y (sağa)", "X (yukarı)"),
             };
             geo.push(metres(east, p.p.x).editor(number(Field::PointX(slot))));
             geo.push(metres(north, p.p.y).editor(number(Field::PointY(slot))));

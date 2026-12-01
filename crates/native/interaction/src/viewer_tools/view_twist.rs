@@ -71,7 +71,7 @@ impl ViewTwist {
         let rad = f.angle_from_typed(v);
         Some(match f.axes {
             crate::format::Axes::Cad => rad,
-            crate::format::Axes::Gis => -rad,
+            crate::format::Axes::Survey => -rad,
         })
     }
 }

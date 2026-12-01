@@ -1459,19 +1459,9 @@ impl<I: Ink> Ink for Counted<'_, I> {
         self.ink.stroke_segments(segments, color, width);
     }
 
-    fn marks(
-        &mut self,
-        camera: &Camera,
-        colors: &Colors,
-        axes: kentos_interaction::Axes,
-        ucs: Option<[f64; 3]>,
-        ghost: bool,
-        lift: f32,
-        per_unit: f64,
-    ) {
+    fn marks(&mut self, camera: &Camera, colors: &Colors, marks: &crate::map_marks::Marks) {
         self.ops += 1;
-        self.ink
-            .marks(camera, colors, axes, ucs, ghost, lift, per_unit);
+        self.ink.marks(camera, colors, marks);
     }
 
     fn fill_ring(&mut self, ring: &[Point], color: Color, of: Option<Slot>) {

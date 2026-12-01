@@ -97,11 +97,13 @@ pub(super) fn units<'a>(
             .push(
                 // A CBS project's semt, a CAD project's angle from east (docs/adr/9365): as its line and its labels say.
                 row![
-                    container(label::caption(if f.axes == kentos_interaction::Axes::Gis {
-                        "Semt"
-                    } else {
-                        "Açı"
-                    }))
+                    container(label::caption(
+                        if f.axes == kentos_interaction::Axes::Survey {
+                            "Semt"
+                        } else {
+                            "Açı"
+                        }
+                    ))
                     .width(90),
                     label::mono(f.direction(132.452_137))
                 ]
@@ -181,7 +183,7 @@ pub(super) fn units<'a>(
 /// project's angle from east anticlockwise, as its command line and labels read them.
 fn angle_words(f: &Format) -> &'static str {
     match (f.axes, f.angle_unit) {
-        (kentos_interaction::Axes::Gis, _) => "Semt açıları kuzeyden saat yönünde ölçülür.",
+        (kentos_interaction::Axes::Survey, _) => "Semt açıları kuzeyden saat yönünde ölçülür.",
         (_, kentos_commands::AngleUnit::Grad) => {
             "Açılar doğudan (X ekseninden) saat yönünün tersine ölçülür; sağa yatay çizgi 0 g, yukarı 100 g."
         }
