@@ -10,7 +10,8 @@
 //! - Blok (B) takes the drawing's next block; Ölçek (Ö, or O), Y ölçeği (Y;
 //!   docs/adr/0315 §3) and Dönüş (D, degrees counter-clockwise) ask for a
 //!   typed value; Aynala (A) mirrors in the block's x axis. Ölçek sets both
-//!   factors. The block, factors, turn and mirror stay for as long as the app
+//!   factors; while it is asked, two points shown give it instead: the
+//!   distance between them is the factor, as if typed (docs/adr/9380). The block, factors, turn and mirror stay for as long as the app
 //!   lives ([`Memory`]);
 //! - Duvara hizala (H, docs/adr/0702): near a wall's face (40 px) the block's
 //!   point stands on the face and its x runs along it, its front (+y) toward
@@ -97,6 +98,8 @@ pub struct BlockInsert {
     seen: Option<(Memory, String)>,
     /// The drawing's plot scale (1:N) as last seen: Boyut kâğıtta's factor (docs/adr/9375).
     plot: f64,
+    /// While Ölçek is asked, the first of the two points whose distance gives it (docs/adr/9380).
+    scale_from: Option<Vec2>,
     /// An architecture project: a fixture's front clearance is said only there (docs/adr/9375).
     arch: bool,
     /// The ghost at the cursor, as of the last pointer move.
@@ -546,7 +549,10 @@ impl BlockInsert {
                 let next = at.map_or(0, |i| (i + 1) % blocks.len().max(1));
                 cx.memory.block_insert = blocks.get(next).map(|b| b.id);
             }
-            "Ö" | "O" => self.ask = Some(Ask::Scale),
+            "Ö" | "O" => {
+                self.ask = Some(Ask::Scale);
+                self.scale_from = None;
+            }
             "Y" => self.ask = Some(Ask::YScale),
             "D" => self.ask = Some(Ask::Rotation),
             "A" => cx.memory.block_mirror = !cx.memory.block_mirror,
@@ -624,6 +630,24 @@ impl BlockInsert {
 
     fn accept(&mut self, p: Vec2, cx: &mut Context<'_>) {
         self.see(cx);
+        // Ölçek by two points: the distance between them is the factor (docs/adr/9380).
+        if self.ask == Some(Ask::Scale) {
+            match self.scale_from.take() {
+                None => self.scale_from = Some(p),
+                Some(from) => {
+                    let n = kentos_num::hypot(p.x - from.x, p.y - from.y);
+                    if n > 0.0 {
+                        self.value(Ask::Scale, n, cx);
+                    } else {
+                        cx.say(
+                            Level::Warn,
+                            "İki nokta aynı yerde; ölçek iki nokta arasının uzunluğudur.",
+                        );
+                    }
+                }
+            }
+            return;
+        }
         self.d.begin(p, cx);
         let (None, None, Some(block)) = (self.ask, self.pending, cx.memory.block_insert) else {
             return;
@@ -816,7 +840,12 @@ impl Tool for BlockInsert {
             .clone()
             .unwrap_or_else(|| (Memory::default(), String::new()));
         let step = match self.ask {
-            Some(Ask::Scale) => "ölçeği yazın (x ve y birlikte)".to_owned(),
+            Some(Ask::Scale) if self.scale_from.is_some() => {
+                "ikinci noktayı gösterin: iki nokta arasının uzunluğu ölçek olur".to_owned()
+            }
+            Some(Ask::Scale) => {
+                "ölçeği yazın ya da iki nokta gösterin (x ve y birlikte)".to_owned()
+            }
             Some(Ask::YScale) => "y ölçeğini yazın".to_owned(),
             Some(Ask::Rotation) => "dönüş açısını derece olarak yazın".to_owned(),
             None => format!("“{name}” için yerleştirme noktasına tıklayın"),
@@ -948,6 +977,13 @@ impl Tool for BlockInsert {
         Flow::Exit
     }
 
+    /// Esc takes back the two-point scale's first point, then the question; then the tool leaves.
+    fn cancel(&mut self, cx: &mut Context<'_>) -> bool {
+        let back = self.scale_from.take().is_some() || self.ask.take().is_some();
+        self.see(cx);
+        back
+    }
+
     fn undo_step(&mut self, cx: &mut Context<'_>) -> bool {
         self.d.undo_step(false, cx)
     }
@@ -970,6 +1006,24 @@ impl Tool for BlockInsert {
     }
 
     fn preview(&self, format: &crate::format::Format) -> Preview {
+        // Ölçek by two points: the line from the first point and the factor it gives (docs/adr/9380).
+        if let (Some(Ask::Scale), Some(from), Some(to)) = (self.ask, self.scale_from, self.d.hover)
+        {
+            let n = kentos_num::hypot(to.x - from.x, to.y - from.y);
+            return Preview {
+                strokes: vec![Stroke::dashed(vec![from, to], false, [5.0, 4.0]).tone(Tone::Snap)],
+                markers: vec![Marker {
+                    at: from,
+                    shape: MarkerShape::Plus(6.0),
+                    tone: Tone::Snap,
+                }],
+                tag: Some(Tag {
+                    at: to,
+                    lines: vec![format!("Ölçek {}", fixed(n, 4))],
+                }),
+                ..Preview::default()
+            };
+        }
         let shown = self.ask.is_none() && !self.ghost.is_empty();
         let at = self.d.hover.filter(|_| shown);
         let mut preview = Preview {

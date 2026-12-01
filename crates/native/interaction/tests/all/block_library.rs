@@ -236,3 +236,36 @@ fn boyut_kagitta_scales_the_block_by_the_drawing_scale() {
         tag(&b)
     );
 }
+
+/// docs/adr/9380: while Ölçek is asked, two points shown give it, their distance as if typed; the line and the factor
+/// are shown before the second; Esc takes back the first point, then the question.
+#[test]
+fn olcek_by_two_points_is_their_distance() {
+    let mut b = bench("m");
+    assert!(b.type_text("Ö"));
+    assert!(b.session.prompt().text().contains("iki nokta gösterin"));
+    b.click(1.0, 1.0);
+    assert!(
+        b.session
+            .prompt()
+            .text()
+            .contains("ikinci noktayı gösterin")
+    );
+    b.move_to(4.0, 5.0);
+    assert_eq!(tag(&b), ["Ölçek 5.0000"]);
+    assert!(
+        b.run(|s, cx| s.cancel(cx)),
+        "Esc takes back the first point"
+    );
+    assert!(b.session.prompt().text().contains("iki nokta gösterin"));
+    b.click(1.0, 1.0);
+    b.click(4.0, 5.0);
+    assert_eq!(b.memory.block_scale, 5.0);
+    assert_eq!(b.doc.len(), 0, "the two points place nothing");
+    // The next click places the bed five times its size.
+    b.click(10.0, 10.0);
+    let Entity::Insert(i) = b.newest() else {
+        panic!("an insert");
+    };
+    assert_eq!(i.scale, 5.0);
+}

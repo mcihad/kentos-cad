@@ -2,6 +2,9 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Blok ekle'de iki noktayla ölçek: Ölçek sorulurken gösterilen iki noktanın uzaklığı ölçek olur (1 Aralık 2026,
+  G30-39; [ADR 9380](../adr/9380-block-insert-scale-by-two-points.md)).**
+
 - **NCZ planının yerleşim ve yapılaşma akıllı nesneleri imar işareti olarak alınır (MPYY işaretli nokta, değerleri imar
   planı profilinin alanları, gerçek boyda); karar katmanı varsa içe aktarmanın ardından Sembolleri bağla ile karar
   alanına bağlanır (1 Aralık 2026, G30-43; [ADR 9379](../adr/9379-ncz-smart-objects-as-zoning-signs.md)).**
