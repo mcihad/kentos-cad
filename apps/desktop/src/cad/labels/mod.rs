@@ -229,6 +229,8 @@ pub struct Engine {
     /// The texts go to the drawing area's renderer as glyphs where they can (docs/adr/9212 §4, stage 2): the drawing
     /// area's own labels, not Büyüteç's, a data layer's or another view's.
     pub gpu: bool,
+    /// The coordinate axes are drawn as ghost lines (Eksenler, docs/adr/9396): their names and 0,0's mark go with them.
+    pub ghost_axes: bool,
 }
 
 /// The same through Büyüteç's camera (docs/adr/0181 §5): the drawing's
@@ -500,6 +502,8 @@ fn build<'a>(
         current: Cell::new(None),
         faded,
         map_marks,
+        ghost_axes: engine.ghost_axes
+            && kentos_interaction::ground::geographic_system(doc.settings()).is_none(),
         preview: preview.map(Rc::new),
         pinned: engine.pinned,
         turned,
@@ -708,6 +712,8 @@ struct Labels<'a> {
     /// Grid north and the scale bar, or the axes, over the text (not in Büyüteç's window):
     /// how far the scale bar is lifted over the map services' credits.
     map_marks: Option<f32>,
+    /// The ghost axes' names and 0,0's mark are drawn with the marks (docs/adr/9396): asked, and not on a map of degrees.
+    ghost_axes: bool,
     /// A multi-line text being written or edited, over the rest (docs/adr/0182 §4).
     preview: Option<Rc<Preview>>,
     /// Sabit etiketleri vurgula (docs/adr/0212 §4): pinned labels outlined.
@@ -808,6 +814,7 @@ pub fn paint_in_map(
         current: Cell::new(None),
         faded,
         map_marks: None,
+        ghost_axes: false,
         preview: None,
         pinned: false,
         turned: None,
@@ -903,6 +910,7 @@ fn collect(
         current: Cell::new(None),
         faded: Rc::default(),
         map_marks: None,
+        ghost_axes: false,
         preview: None,
         pinned: false,
         turned: None,
@@ -1456,12 +1464,14 @@ impl<I: Ink> Ink for Counted<'_, I> {
         camera: &Camera,
         colors: &Colors,
         axes: kentos_interaction::Axes,
-        ucs: Option<f64>,
+        ucs: Option<[f64; 3]>,
+        ghost: bool,
         lift: f32,
         per_unit: f64,
     ) {
         self.ops += 1;
-        self.ink.marks(camera, colors, axes, ucs, lift, per_unit);
+        self.ink
+            .marks(camera, colors, axes, ucs, ghost, lift, per_unit);
     }
 
     fn fill_ring(&mut self, ring: &[Point], color: Color, of: Option<Slot>) {

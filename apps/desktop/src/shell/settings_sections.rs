@@ -195,6 +195,7 @@ impl Section {
                 "graphics.annotationSize",
                 "graphics.fills",
                 "graphics.areaEdges",
+                "graphics.originAxes",
                 "graphics.pointLabels",
                 "graphics.pointCodes",
                 "graphics.transparency",
@@ -659,6 +660,7 @@ impl App {
             .help(Fields::help("graphics.annotationSize"));
         let form = f.switch_field(form, "graphics.fills", None);
         let form = f.switch_field(form, "graphics.areaEdges", None);
+        let form = f.switch_field(form, "graphics.originAxes", None);
         // Nokta etiketleri and Nokta kodları where labels are, a CBS's (docs/adr/9316).
         let form = if self.shows_setting(AppSetting::PointLabels) {
             let form = f.switch_field(form, "graphics.pointLabels", None);

@@ -80,6 +80,7 @@ fn bands(
         current: Cell::new(None),
         faded: Rc::default(),
         map_marks: None,
+        ghost_axes: false,
         preview: None,
         pinned: false,
         turned: None,

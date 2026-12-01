@@ -753,6 +753,13 @@ fn settings() -> Vec<SettingDescriptor> {
                 "Alan sınırları",
                 "Kapalı alanların çizgileri çizilir. Kapalıyken yalnız dolguları görünür.",
             ),
+        // The coordinate axes as ghost lines through 0,0 (docs/adr/9396).
+        boolean("graphics.originAxes", true)
+            .hosts(&[Desktop])
+            .text(
+                "Eksenler",
+                "Koordinat eksenleri sıfır noktasından geçen soluk çizgilerle çizilir: artı yönleri düz, eksi yönleri noktalı, adları artı uçlarında. Kullanıcı koordinat sistemi varsa onun eksenleri çizilir; derece birimli haritada çizilmez.",
+            ),
         // Every point labelled with its name, and its code (docs/adr/1540, 9316): labels are a CBS's, a CAD drawing
         // writes its points' names as texts.
         boolean("graphics.pointLabels", false)

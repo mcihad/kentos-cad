@@ -341,11 +341,12 @@ impl Ink for Split<'_, '_> {
         camera: &Camera,
         colors: &Colors,
         axes: kentos_interaction::Axes,
-        ucs: Option<f64>,
+        ucs: Option<[f64; 3]>,
+        ghost: bool,
         lift: f32,
         per_unit: f64,
     ) {
-        <Frame as Ink>::marks(self.frame, camera, colors, axes, ucs, lift, per_unit);
+        <Frame as Ink>::marks(self.frame, camera, colors, axes, ucs, ghost, lift, per_unit);
     }
 
     fn fill_ring(&mut self, ring: &[Point], color: Color, of: Option<Slot>) {

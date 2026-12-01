@@ -289,7 +289,7 @@ impl Labels<'_> {
             }
             return;
         };
-        let ucs = self.format.ucs.map(|u| u[2]);
+        let ucs = self.format.ucs;
         let per_unit = crate::map_marks::metres_per_unit(self.doc.settings(), camera);
         match &self.marks {
             Some(slot) => {
@@ -300,12 +300,21 @@ impl Labels<'_> {
                     &self.colors,
                     self.format.axes,
                     ucs,
+                    self.ghost_axes,
                     lift,
                     per_unit,
                 );
                 slot.put(gpu.finish(), camera.map_px());
             }
-            None => frame.marks(camera, &self.colors, self.format.axes, ucs, lift, per_unit),
+            None => frame.marks(
+                camera,
+                &self.colors,
+                self.format.axes,
+                ucs,
+                self.ghost_axes,
+                lift,
+                per_unit,
+            ),
         }
     }
 

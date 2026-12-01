@@ -23,6 +23,8 @@ impl Viewport {
             highlight: RefCell::new(highlight::Highlighted::default()),
             grid_shown: true,
             grid: RefCell::new(None),
+            axes_shown: true,
+            axes: RefCell::new(None),
             underlay: None,
             underlay_part: RefCell::new(None),
             status: Arc::new(Mutex::new(Status::default())),
@@ -72,6 +74,7 @@ impl Viewport {
         *self.deep_styled.borrow_mut() = crate::style::scene::StyledCache::default();
         *self.highlight.borrow_mut() = highlight::Highlighted::default();
         *self.grid.borrow_mut() = None;
+        *self.axes.borrow_mut() = None;
     }
 
     /// The grid for the view now: the one built while it still covers the
@@ -122,6 +125,55 @@ impl Viewport {
             });
         }
         cache.as_ref().map_or_else(Arc::default, |g| g.part.clone())
+    }
+
+    /// The axes for the view now (docs/adr/9396): the lines built while they still cover the view in this zoom band,
+    /// frame, origin and ground; else new ones three views wide around the view.
+    pub(super) fn axes(&self, canvas: Canvas, origin: Vec2, frame: (Vec2, f64)) -> Arc<ScenePart> {
+        let view = Camera {
+            map: None,
+            ..self.camera
+        }
+        .visible_bounds();
+        let Some((band, dot)) = kentos_render_wgpu::axes::dot_band(self.camera.map_px()) else {
+            return Arc::default();
+        };
+        let mut cache = self.axes.borrow_mut();
+        let covers = cache.as_ref().is_some_and(|a| {
+            a.band == band
+                && a.origin == origin
+                && a.frame == frame
+                && a.canvas == canvas
+                && view.min_x >= a.area.min_x
+                && view.min_y >= a.area.min_y
+                && view.max_x <= a.area.max_x
+                && view.max_y <= a.area.max_y
+        });
+        if !covers {
+            let (w, h) = (view.max_x - view.min_x, view.max_y - view.min_y);
+            let area = Bounds {
+                min_x: view.min_x - w,
+                min_y: view.min_y - h,
+                max_x: view.max_x + w,
+                max_y: view.max_y + h,
+            };
+            *cache = Some(AxesLines {
+                area,
+                band,
+                frame,
+                origin,
+                canvas,
+                part: Arc::new(kentos_render_wgpu::axes::build_axes(
+                    &area,
+                    origin,
+                    frame.0,
+                    frame.1,
+                    dot,
+                    axes_colors(canvas),
+                )),
+            });
+        }
+        cache.as_ref().map_or_else(Arc::default, |a| a.part.clone())
     }
 
     /// The underlay models' plan at the active level (docs/adr/8101): its version and lines; drawn under the drawing.
@@ -371,14 +423,27 @@ impl Viewport {
             self.highlights(doc, selection, accent, &fixed, &curves, &clip, spatial);
         // The underlay models' plan over the grid, under the drawing (docs/adr/8101).
         let underlay = self.underlay_part(origin, &palette);
-        // The grid under everything (Izgara, F7).
-        let grid = if self.grid_shown {
+        // The frame the grid and the axes follow: the user coordinate system's, the world's without one.
+        let frame = {
             let u = doc.settings().ucs.unwrap_or(kentos_commands::Ucs::WORLD);
             let at = match self.camera.map {
                 Some(_) => self.camera.to_map(Vec2::new(u.origin.x, u.origin.y)),
                 None => Vec2::new(u.origin.x, u.origin.y),
             };
-            self.grid(canvas, origin, (at, u.angle))
+            (at, u.angle)
+        };
+        // The grid under everything (Izgara, F7).
+        let grid = if self.grid_shown {
+            self.grid(canvas, origin, frame)
+        } else {
+            Arc::default()
+        };
+        // The axes over the grid, under the drawing (Eksenler, docs/adr/9396): not on a map of degrees, whose 0,0 is
+        // the equator and the first meridian.
+        let axes = if self.axes_shown
+            && kentos_interaction::ground::geographic_system(doc.settings()).is_none()
+        {
+            self.axes(canvas, origin, frame)
         } else {
             Arc::default()
         };
@@ -393,6 +458,7 @@ impl Viewport {
                 doc.model.generation(),
                 selection.version(),
                 self.grid_shown,
+                self.axes_shown,
             )
                 .hash(&mut h);
             (
@@ -421,6 +487,7 @@ impl Viewport {
             document: doc.session,
             parts: [
                 grid,
+                axes,
                 underlay,
                 fixed,
                 curves,

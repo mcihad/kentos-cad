@@ -15,6 +15,10 @@
 //! UR-005): the real 0,0 has a mark of its own when it is in the view, a
 //! ringed cross with “0,0” beside it, never the corner icon's arrows.
 //!
+//! With the coordinate axes drawn as ghost lines through 0,0 (Eksenler, docs/adr/9396; the lines are the GPU's, under
+//! the drawing) their names stand where their positive sides leave the view, in the project's terms: X and Y in a CAD
+//! project, Y (east) and X (north) in a CBS one; 0,0's mark goes with them in a CBS project too.
+//!
 //! They depend only on the view, so they are kept with the text's cached
 //! picture.
 
@@ -47,19 +51,33 @@ const UCS_NAME: f32 = 7.0;
 /// higher, over the map services' credits (docs/adr/0208 §3).
 /// A user coordinate system (docs/adr/0261 §4) turns the icon with its axes:
 /// the CAD project's always, a CBS project's shows it beside its marks when
-/// it is not the world's (`ucs`: its angle; none, the world's).
+/// it is not the world's (`ucs`: its origin's x and y and its angle; none, the world's). `ghost`: the axes are drawn
+/// as ghost lines (docs/adr/9396), their names and 0,0's mark go with them.
+#[allow(clippy::too_many_arguments)]
 pub fn paint(
     frame: &mut impl crate::gpu_frame::Paint,
     camera: &Camera,
     colors: &Colors,
     axes: Axes,
-    ucs: Option<f64>,
+    ucs: Option<[f64; 3]>,
+    ghost: bool,
     lift: f32,
     per_unit: f64,
 ) {
     let size = frame.size();
     // A twisted view (docs/adr/0285 §2): grid north and the axes turn with the drawing.
     let twist = camera.twist;
+    let names = match axes {
+        Axes::Cad => ["X", "Y"],
+        Axes::Gis => ["Y", "X"],
+    };
+    // Places on the drawing: they move with it while the view moves (docs/adr/9214).
+    if ghost || axes == Axes::Cad {
+        frame.on_map_of(camera, |frame| {
+            origin_marks(frame, camera, colors, ucs, ghost.then_some(names));
+        });
+    }
+    let ucs = ucs.map(|u| u[2]);
     match axes {
         Axes::Gis => {
             north_arrow(frame, size, colors, twist);
@@ -76,33 +94,34 @@ pub fn paint(
                     ucs_origin(size, a - twist),
                     colors,
                     a - twist,
-                    ["Y", "X"],
+                    names,
                     false,
                 );
             }
         }
         Axes::Cad => {
-            // A place on the drawing: it moves with the drawing while the view moves (docs/adr/9214).
-            frame.on_map_of(camera, |frame| origin_mark(frame, camera, colors));
             ucs_icon(
                 frame,
                 ucs_origin(size, ucs.unwrap_or(0.0) - twist),
                 colors,
                 ucs.unwrap_or(0.0) - twist,
-                ["X", "Y"],
+                names,
                 ucs.is_none(),
             );
         }
     }
 }
 
-/// How far the origin's mark reaches from its middle, pixels.
-const ORIGIN_ARM: f32 = 9.0;
+/// The origin's mark: its ring's radius, and how far its short cross reaches when no ghost axes cross it, pixels.
+const ORIGIN_RING: f32 = 3.5;
+const ORIGIN_ARM: f32 = 8.0;
+/// How far inside the view's edge an axis's name stands, pixels.
+const NAME_INSET: f32 = 16.0;
 
-/// Where the drawing's 0,0 stands on screen, when it is in the view and clear of the corner icon (the icon says
-/// the axes' directions there; the mark would only be crowded under it).
-pub fn origin_at(camera: &Camera, size: Size) -> Option<Point> {
-    let [x, y] = camera.world_to_screen(kentos_render_wgpu::Vec2::new(0.0, 0.0));
+/// Where `at` (the drawing's 0,0, or a user coordinate system's origin) stands on screen, when it is in the view and
+/// clear of the corner icon (the icon says the axes' directions there; the mark would only be crowded under it).
+pub fn origin_at(camera: &Camera, size: Size, at: kentos_render_wgpu::Vec2) -> Option<Point> {
+    let [x, y] = camera.world_to_screen(at);
     let at = Point::new(x as f32, y as f32);
     let corner = ucs_at(size);
     let inside = (0.0..=size.width).contains(&at.x) && (0.0..=size.height).contains(&at.y);
@@ -110,34 +129,124 @@ pub fn origin_at(camera: &Camera, size: Size) -> Option<Point> {
     (x.is_finite() && y.is_finite() && inside && clear).then_some(at)
 }
 
-/// The drawing's 0,0 (UR-005): a small ring with a cross through it and “0,0” above to the right, in the ink's
-/// colour with a halo, so it reads on lines and fills alike.
-fn origin_mark(frame: &mut impl crate::gpu_frame::Paint, camera: &Camera, colors: &Colors) {
-    let Some(o) = origin_at(camera, frame.size()) else {
+/// 0,0's mark and, with the ghost axes, their names (docs/adr/9396; UR-005 before it). The mark is a small ring in the
+/// ink with a halo, “0,0” quiet beside it; without the ghost lines a short cross goes through the ring, so it still
+/// reads as a crossing. Each axis's name stands just inside the view where its positive side leaves it.
+fn origin_marks(
+    frame: &mut impl crate::gpu_frame::Paint,
+    camera: &Camera,
+    colors: &Colors,
+    ucs: Option<[f64; 3]>,
+    names: Option<[&str; 2]>,
+) {
+    let size = frame.size();
+    let [ox, oy, angle] = ucs.unwrap_or([0.0, 0.0, 0.0]);
+    let at = kentos_render_wgpu::Vec2::new(ox, oy);
+    if let Some(o) = origin_at(camera, size, at) {
+        origin_mark(frame, o, colors, names.is_none());
+    }
+    let Some(names) = names else {
         return;
     };
-    let halo = Stroke::default().with_color(colors.halo).with_width(3.5);
+    let (c, s) = (kentos_num::cos(angle), kentos_num::sin(angle));
+    for (k, (name, (dx, dy))) in names.into_iter().zip([(c, s), (-s, c)]).enumerate() {
+        if let Some(place) = name_place(camera, size, at, (dx, dy), k == 0) {
+            haloed(
+                frame,
+                Mark {
+                    text: name,
+                    at: place,
+                    size: 11.0,
+                    font: typography::ui_strong(),
+                    align: text::Alignment::Center,
+                    color: Color {
+                        a: 0.75,
+                        ..colors.fg
+                    },
+                },
+                colors.halo,
+            );
+        }
+    }
+}
+
+/// Where an axis's name stands (its text's bottom middle): where the axis's positive side, from `at` along `dir` (a
+/// unit vector on the ground), leaves the view less [`NAME_INSET`], beside the line: above the east axis, right of the
+/// north axis as they run on an unturned screen. None when that side is not in the view.
+pub fn name_place(
+    camera: &Camera,
+    size: Size,
+    at: kentos_render_wgpu::Vec2,
+    dir: (f64, f64),
+    east: bool,
+) -> Option<Point> {
+    let [x0, y0] = camera.world_to_screen(at);
+    // A step on the ground that is about a hundred pixels on screen gives the axis's way on screen.
+    let step = 100.0 / camera.map_px();
+    let [x1, y1] = camera.world_to_screen(kentos_render_wgpu::Vec2::new(
+        at.x + dir.0 * step,
+        at.y + dir.1 * step,
+    ));
+    let (dx, dy) = (x1 - x0, y1 - y0);
+    let length = kentos_num::hypot(dx, dy);
+    if !(length > 0.0 && x0.is_finite() && y0.is_finite()) {
+        return None;
+    }
+    let d = (dx / length, dy / length);
+    let inset = f64::from(NAME_INSET);
+    let area = kentos_render_wgpu::Bounds {
+        min_x: inset,
+        min_y: inset,
+        max_x: f64::from(size.width) - inset,
+        max_y: f64::from(size.height) - inset,
+    };
+    let (t0, t1) = kentos_render_wgpu::axes::clip(&area, kentos_render_wgpu::Vec2::new(x0, y0), d)?;
+    if t1 <= t0.max(0.0) {
+        return None;
+    }
+    let (ex, ey) = (x0 + d.0 * t1, y0 + d.1 * t1);
+    // Beside the line: the east axis's name on its left (above it running right), the north axis's on its right.
+    let side = if east { (d.1, -d.0) } else { (-d.1, d.0) };
+    let gap = 5.0;
+    Some(Point::new(
+        (ex + side.0 * gap) as f32,
+        (ey + side.1 * gap + if east { 0.0 } else { 6.0 }) as f32,
+    ))
+}
+
+/// The origin's ring with its halo, “0,0” beside it; a short cross through the ring when no axes cross it.
+fn origin_mark(frame: &mut impl crate::gpu_frame::Paint, o: Point, colors: &Colors, cross: bool) {
+    let halo = Stroke::default().with_color(colors.halo).with_width(3.0);
     let ink = Stroke::default().with_color(colors.fg).with_width(1.25);
-    let cross = Path::new(|p| {
+    let ring = Path::circle(o, ORIGIN_RING);
+    let arms = Path::new(|p| {
         p.move_to(Point::new(o.x - ORIGIN_ARM, o.y));
+        p.line_to(Point::new(o.x - ORIGIN_RING, o.y));
+        p.move_to(Point::new(o.x + ORIGIN_RING, o.y));
         p.line_to(Point::new(o.x + ORIGIN_ARM, o.y));
         p.move_to(Point::new(o.x, o.y - ORIGIN_ARM));
+        p.line_to(Point::new(o.x, o.y - ORIGIN_RING));
+        p.move_to(Point::new(o.x, o.y + ORIGIN_RING));
         p.line_to(Point::new(o.x, o.y + ORIGIN_ARM));
     });
-    let ring = Path::circle(o, 4.5);
     for stroke in [halo, ink] {
-        frame.stroke(&cross, stroke);
         frame.stroke(&ring, stroke);
+        if cross {
+            frame.stroke(&arms, stroke);
+        }
     }
     haloed(
         frame,
         Mark {
             text: "0,0",
-            at: Point::new(o.x + ORIGIN_ARM + 3.0, o.y - ORIGIN_ARM - 3.0),
-            size: 11.0,
-            font: typography::ui_strong(),
+            at: Point::new(o.x + 7.0, o.y - 5.0),
+            size: 10.5,
+            font: typography::ui(),
             align: text::Alignment::Left,
-            color: colors.fg,
+            color: Color {
+                a: 0.8,
+                ..colors.fg
+            },
         },
         colors.halo,
     );
@@ -508,6 +617,40 @@ mod tests {
         assert_eq!(scale_length(0.024).1, "5 km");
     }
 
+    /// The ghost axes' names (docs/adr/9396): each where its positive side leaves the view, just inside it and beside
+    /// the line (the east axis's above it, the north axis's right of it); none when that side is out of the view.
+    #[test]
+    fn an_axis_s_name_stands_where_its_positive_side_leaves_the_view() {
+        let size = Size::new(800.0, 600.0);
+        let mut camera = Camera {
+            center: kentos_render_wgpu::Vec2::new(0.0, 0.0),
+            scale: 10.0,
+            width: 800.0,
+            height: 600.0,
+            ..Camera::default()
+        };
+        let zero = kentos_render_wgpu::Vec2::new(0.0, 0.0);
+        let east = name_place(&camera, size, zero, (1.0, 0.0), true).expect("the east axis's name");
+        assert!(
+            (east.x - (800.0 - NAME_INSET)).abs() < 0.5 && east.y < 300.0,
+            "{east:?}"
+        );
+        let north =
+            name_place(&camera, size, zero, (0.0, 1.0), false).expect("the north axis's name");
+        assert!(
+            north.x > 400.0 && (north.y - (NAME_INSET + 6.0)).abs() < 0.5,
+            "{north:?}"
+        );
+        // 0,0 right of the view: the east axis's positive side never enters it; its north axis is out of it too.
+        camera.center = kentos_render_wgpu::Vec2::new(-100.0, 0.0);
+        assert_eq!(name_place(&camera, size, zero, (1.0, 0.0), true), None);
+        assert_eq!(name_place(&camera, size, zero, (0.0, 1.0), false), None);
+        // 0,0 left of the view: the east axis crosses it whole, its name at the right edge all the same.
+        camera.center = kentos_render_wgpu::Vec2::new(100.0, 0.0);
+        let east = name_place(&camera, size, zero, (1.0, 0.0), true).expect("crossing the view");
+        assert!((east.x - (800.0 - NAME_INSET)).abs() < 0.5);
+    }
+
     /// UR-005: 0,0 has its own mark where it is on screen, none when it is out of the view or under the corner
     /// icon; panned and zoomed, it follows the drawing, the icon stays.
     #[test]
@@ -520,22 +663,29 @@ mod tests {
             height: 600.0,
             ..Camera::default()
         };
-        assert_eq!(origin_at(&camera, size), Some(Point::new(400.0, 300.0)));
+        let zero = kentos_render_wgpu::Vec2::new(0.0, 0.0);
+        assert_eq!(
+            origin_at(&camera, size, zero),
+            Some(Point::new(400.0, 300.0))
+        );
         // 30 m to the left and 20 m down: 0,0 is 300 px right and 200 px up of the middle.
         camera.center = kentos_render_wgpu::Vec2::new(-30.0, -20.0);
-        assert_eq!(origin_at(&camera, size), Some(Point::new(700.0, 100.0)));
+        assert_eq!(
+            origin_at(&camera, size, zero),
+            Some(Point::new(700.0, 100.0))
+        );
         // Negative coordinates on screen only: 0,0 is out of the view.
         camera.center = kentos_render_wgpu::Vec2::new(-100.0, -100.0);
-        assert_eq!(origin_at(&camera, size), None);
+        assert_eq!(origin_at(&camera, size, zero), None);
         // A projected drawing's coordinates, far from 0,0: no mark.
         camera.center = kentos_render_wgpu::Vec2::new(486_512.0, 4_420_118.0);
-        assert_eq!(origin_at(&camera, size), None);
+        assert_eq!(origin_at(&camera, size, zero), None);
         // Under the corner icon (30 px from the left and bottom edges): left to the icon.
         camera.center = kentos_render_wgpu::Vec2::new(37.0, 27.0);
         let corner = ucs_at(size);
         let [x, y] = camera.world_to_screen(kentos_render_wgpu::Vec2::new(0.0, 0.0));
         assert!((x as f32 - corner.x).abs() < 1.0 && (y as f32 - corner.y).abs() < 1.0);
-        assert_eq!(origin_at(&camera, size), None);
+        assert_eq!(origin_at(&camera, size, zero), None);
     }
 
     /// UR-005's pictures (`.run/gui-evidence/kullanim-UR-005/`): a local CAD drawing, a line from 0,0 to 10,0 and

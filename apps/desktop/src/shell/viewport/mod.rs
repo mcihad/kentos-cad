@@ -382,6 +382,10 @@ pub struct Viewport {
     /// grid as last built.
     pub grid_shown: bool,
     grid: RefCell<Option<Grid>>,
+    /// Whether the coordinate axes are drawn as ghost lines through the origin (Eksenler, docs/adr/9396), and their
+    /// lines as last built.
+    pub axes_shown: bool,
+    axes: RefCell<Option<AxesLines>>,
     /// The underlay models' plan at the active level (docs/adr/8101), by its version, and its part as last built for
     /// an origin and two colours (the cut lines, the edges under the cut).
     underlay: Option<(u64, Arc<Vec<kentos_ifc::underlay::PlanLine>>)>,
@@ -462,6 +466,27 @@ struct Grid {
 
 /// How far apart minor grid lines stay on screen, at least.
 const GRID_MIN_PX: f64 = 14.0;
+
+/// The ghost axes on the GPU and what they were built for (docs/adr/9396): the world box they span (three views wide
+/// around the view then), the zoom band their dots were measured in, the frame they follow, the origin and the ground.
+struct AxesLines {
+    area: Bounds,
+    band: i32,
+    frame: (Vec2, f64),
+    origin: Vec2,
+    canvas: Canvas,
+    part: Arc<ScenePart>,
+}
+
+/// The axes' ink on a ground: the drawing's ink, faint, the east axis's and the north axis's alike (docs/adr/9396).
+fn axes_colors(canvas: Canvas) -> [Rgba8; 2] {
+    let ink = match canvas {
+        Canvas::Paper => Rgba8::rgb(0, 0, 0),
+        _ => Rgba8::rgb(0xff, 0xff, 0xff),
+    };
+    let faint = Rgba8([ink.0[0], ink.0[1], ink.0[2], 0x52]);
+    [faint, faint]
+}
 
 /// The grid's minor and major lines on a ground (the web's
 /// `--canvas-grid-minor` and `--canvas-grid-major`): a trace of the ink.
@@ -628,8 +653,8 @@ pub fn mark_colors(canvas: impl Into<Canvas>) -> MarkColors {
 struct Program {
     id: ViewId,
     document: u64,
-    /// The grid, the drawing's parts and the highlights, bottom first.
-    parts: [Arc<ScenePart>; 7],
+    /// The grid, the axes, the drawing's parts and the highlights, bottom first.
+    parts: [Arc<ScenePart>; 8],
     origin: Vec2,
     settings: RenderSettings,
     status: Arc<Mutex<Status>>,
@@ -1017,7 +1042,7 @@ pub(crate) fn wheel_steps(delta: &mouse::ScrollDelta) -> f64 {
 /// One frame of the drawing area, handed to the renderer.
 pub struct Frame {
     id: ViewId,
-    parts: [Arc<ScenePart>; 7],
+    parts: [Arc<ScenePart>; 8],
     origin: Vec2,
     camera: Camera,
     settings: RenderSettings,

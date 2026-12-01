@@ -1571,6 +1571,21 @@
       "apply": "live"
     },
     {
+      "key": "graphics.originAxes",
+      "type": "boolean",
+      "default": true,
+      "scope": "user",
+      "hosts": [
+        "desktop"
+      ],
+      "version": 1,
+      "group": "graphics",
+      "title": "Eksenler",
+      "description": "Koordinat eksenleri sıfır noktasından geçen soluk çizgilerle çizilir: artı yönleri düz, eksi yönleri noktalı, adları artı uçlarında. Kullanıcı koordinat sistemi varsa onun eksenleri çizilir; derece birimli haritada çizilmez.",
+      "sensitive": false,
+      "apply": "live"
+    },
+    {
       "key": "graphics.pointLabels",
       "type": "boolean",
       "default": false,

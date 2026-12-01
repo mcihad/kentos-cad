@@ -22,7 +22,8 @@ pub(super) trait Ink {
         camera: &Camera,
         colors: &Colors,
         axes: kentos_interaction::Axes,
-        ucs: Option<f64>,
+        ucs: Option<[f64; 3]>,
+        ghost: bool,
         lift: f32,
         per_unit: f64,
     );
@@ -71,11 +72,12 @@ impl Ink for Frame {
         camera: &Camera,
         colors: &Colors,
         axes: kentos_interaction::Axes,
-        ucs: Option<f64>,
+        ucs: Option<[f64; 3]>,
+        ghost: bool,
         lift: f32,
         per_unit: f64,
     ) {
-        crate::map_marks::paint(self, camera, colors, axes, ucs, lift, per_unit);
+        crate::map_marks::paint(self, camera, colors, axes, ucs, ghost, lift, per_unit);
     }
 
     fn fill_ring(&mut self, ring: &[Point], color: Color, _of: Option<Slot>) {
@@ -320,7 +322,8 @@ impl Ink for Collect<'_> {
         _camera: &Camera,
         _colors: &Colors,
         _axes: kentos_interaction::Axes,
-        _ucs: Option<f64>,
+        _ucs: Option<[f64; 3]>,
+        _ghost: bool,
         _lift: f32,
         _per_unit: f64,
     ) {

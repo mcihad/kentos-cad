@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Hayalet eksenler: sıfır noktasından (kullanıcı koordinat sisteminin başlangıcından) geçen soluk eksenler, artı
+  yönü düz, eksi yönü kesikli, adları artı uçlarında (CAD X/Y, CBS Y/X; ADR 0165 §4), ızgaranın üstünde, çizimin
+  altında; sıfır noktasında ince halka ve soluk “0,0”; derece birimli haritada yok; ayar Görünüş › Eksenler
+  (1 Aralık 2026; [ADR 9396](../adr/9396-ghost-axes-and-origin-mark.md)).**
+
 - **Şeritte açılır listenin işareti dolu ▾'dir, adın renginde ve hep bir kelimenin yanında (bölünmüş, menü, katlanmış
   grup, hızlı erişim, sekme taşması, marka menüsü); grubun köşesi yazılı “Diğer ▾”; büyük bölünmüş düğmede iki yarı
   arasında çizgi yok. Sahibin görüşü: soluk 9 px ⌄ görülmüyordu (1 Aralık 2026;

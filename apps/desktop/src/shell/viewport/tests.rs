@@ -766,3 +766,33 @@ fn a_drawing_opened_again_comes_back_on_the_view_it_was_left_on() {
     let c = app.viewport.camera.center;
     assert!((c.x - (home.min_x + home.max_x) / 2.0).abs() < 1e-6);
 }
+
+/// The ghost axes (docs/adr/9396): built when 0,0's lines cross the view, kept while the view stays in their box and
+/// zoom band, built again when it leaves; none across a view they miss.
+#[test]
+fn the_ghost_axes_are_built_once_for_a_box_and_a_zoom_band() {
+    let mut viewport = Viewport::new();
+    viewport.camera = Camera {
+        center: Vec2::new(0.0, 0.0),
+        scale: 10.0,
+        width: 800.0,
+        height: 600.0,
+        ..Camera::default()
+    };
+    let world = (Vec2::new(0.0, 0.0), 0.0);
+    let first = viewport.axes(Canvas::Slate, Vec2::new(0.0, 0.0), world);
+    assert!(!first.segments.is_empty(), "the lines through 0,0");
+    // Panned inside the box: the same lines.
+    viewport.camera.center = Vec2::new(5.0, -3.0);
+    let panned = viewport.axes(Canvas::Slate, Vec2::new(0.0, 0.0), world);
+    assert!(Arc::ptr_eq(&first, &panned));
+    // Zoomed into the next band: built again, the dots measured for it.
+    viewport.camera.scale = 20.0;
+    let zoomed = viewport.axes(Canvas::Slate, Vec2::new(0.0, 0.0), world);
+    assert!(!Arc::ptr_eq(&first, &zoomed));
+    // A view far from 0,0: neither axis crosses its box.
+    viewport.camera.center = Vec2::new(486_512.0, 4_420_118.0);
+    viewport.camera.scale = 10.0;
+    let far = viewport.axes(Canvas::Slate, Vec2::new(0.0, 0.0), world);
+    assert!(far.segments.is_empty());
+}

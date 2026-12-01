@@ -125,6 +125,7 @@ impl App {
         self.hover_info = s.bool("drafting.hoverInfo");
         self.cad.crosshair = crate::marks::CrosshairSize::parse(&s.text("appearance.crosshair"));
         self.viewport.grid_shown = s.bool("drafting.grid");
+        self.viewport.axes_shown = s.bool("graphics.originAxes");
         // Nokta etiketleri and Nokta kodları: the label engine's texts of points (docs/adr/1540, 9316).
         let (labels, codes) = (
             s.bool("graphics.pointLabels"),
@@ -163,6 +164,7 @@ impl App {
             keep: true,
             moving: self.viewport.moving(),
             gpu: false,
+            ghost_axes: self.settings.bool("graphics.originAxes"),
         }
     }
 

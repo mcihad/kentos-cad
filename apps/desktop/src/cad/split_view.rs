@@ -267,6 +267,7 @@ impl App {
         let mut viewport = Viewport::new();
         viewport.camera = self.viewport.camera;
         viewport.grid_shown = self.viewport.grid_shown;
+        viewport.axes_shown = self.viewport.axes_shown;
         let Some(split) = self.cad.split.as_mut() else {
             return;
         };
