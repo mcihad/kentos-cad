@@ -1326,8 +1326,11 @@ fn panel<'a, Message: Clone + 'a>(
     for (k, &start) in starts.iter().enumerate() {
         let end = starts.get(k + 1).copied().unwrap_or(menu.items.len());
         let rows = menu.items[start..end].iter().enumerate().map(|(i, item)| {
+            // A column does not start with a line. Its place is kept by a space of no size of its own: a column
+            // drops a child of a fixed zero height, and every row after it would then answer the hover of the
+            // one below (the second column lit the row above the pointer).
             if k > 0 && i == 0 && matches!(item, Item::Separator) {
-                return space::vertical().height(0).into();
+                return iced::widget::Space::new().into();
             }
             item_row(item, highlighted == Some(start + i), columns)
         });

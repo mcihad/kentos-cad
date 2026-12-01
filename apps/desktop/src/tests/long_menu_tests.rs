@@ -1,7 +1,7 @@
 //! Long menus (usage review G30-45, docs/adr/9391): the commands last run come first in a list of more than twelve,
 //! every row is found by its typed names too, and the kit lays such a list out in columns under its search row.
-//! `screens` draws Mimari › Proje's corner panel whole and narrowed by typing, and CBS's Veri ekle ▾, into
-//! `.run/gui-evidence/kullanim-9391/`.
+//! `screens` draws Mimari › Proje's corner panel whole, narrowed by typing and with the pointer in its second column,
+//! CBS's Veri ekle ▾ and the drawing's right-click menu, into `.run/gui-evidence/kullanim-9391/`.
 
 use iced::Size;
 use kentos_ui::snapshot::{Input, Snapshot};
@@ -141,5 +141,109 @@ fn screens() {
         }
         snapshot.settle(&mut app, App::view, &mut update);
         save(&mut snapshot, &app, name);
+    }
+    // The pointer in the second column lights the row under it (Oda modülleri), and the drawing's right-click menu.
+    let size = Size::new(1372.0, 820.0);
+    let mut app = mimari();
+    let _ = app.update(Message::WindowResized(size));
+    let mut snapshot = Snapshot::new(size).expect("a renderer");
+    proje_open(&mut snapshot, &mut app);
+    if let Some(at) = crate::files_testing::find_texts(&mut snapshot, &app, "Oda modülleri")
+        .into_iter()
+        .find(|at| at.y > 150.0)
+    {
+        let point = iced::Point::new(at.x + 4.0, at.y + at.height / 2.0);
+        snapshot.input(&mut app, App::view, &mut update, Input::Move(point));
+    }
+    save(&mut snapshot, &app, "06-ikinci-sutunda-imlec");
+    let mut app = mimari();
+    app.tab = "home";
+    let _ = app.update(Message::WindowResized(size));
+    let mut snapshot = Snapshot::new(size).expect("a renderer");
+    snapshot.settle(&mut app, App::view, &mut update);
+    let area = app.viewport.bounds;
+    let at = iced::Point::new(area.x + area.width * 0.3, area.y + area.height * 0.2);
+    snapshot.input(&mut app, App::view, &mut update, Input::RightClick(at));
+    save(&mut snapshot, &app, "07-sag-tik");
+    // With everything selected the menu is long: two columns, the pointer on a row of the second.
+    let _ = app.update(Message::Run("edit.selectAll"));
+    let mut snapshot = Snapshot::new(size).expect("a renderer");
+    snapshot.settle(&mut app, App::view, &mut update);
+    snapshot.input(&mut app, App::view, &mut update, Input::RightClick(at));
+    if let Some(row) = crate::files_testing::find_texts(&mut snapshot, &app, "Seçime sığdır")
+        .into_iter()
+        .find(|row| row.y > 150.0)
+    {
+        let point = iced::Point::new(row.x + 4.0, row.y + row.height / 2.0);
+        snapshot.input(&mut app, App::view, &mut update, Input::Move(point));
+    }
+    save(&mut snapshot, &app, "08-sag-tik-secili");
+}
+
+/// In a menu of two columns the row under the pointer lights, in either column: the second column once lit the row
+/// above the pointer, and its first row did not light at all. Proje's corner panel and the drawing's right-click menu
+/// with a selection (its second column starts at a line).
+#[test]
+fn the_row_under_the_pointer_lights_in_every_column() {
+    let size = Size::new(1372.0, 820.0);
+    let mut update = |app: &mut App, message: Message| {
+        let _ = app.update(message);
+    };
+    let mut app = mimari();
+    let _ = app.update(Message::WindowResized(size));
+    let mut snapshot = Snapshot::new(size).expect("a renderer");
+    proje_open(&mut snapshot, &mut app);
+    each_lights(
+        &mut snapshot,
+        &mut app,
+        &["Tadilat", "Duvar stilleri", "Bina programı", "Malzemeler", "Oda modülleri", "Kırpma çerçevesi"],
+    );
+    let mut app = mimari();
+    app.tab = "home";
+    let _ = app.update(Message::WindowResized(size));
+    let _ = app.update(Message::Run("edit.selectAll"));
+    let mut snapshot = Snapshot::new(size).expect("a renderer");
+    snapshot.settle(&mut app, App::view, &mut update);
+    let area = app.viewport.bounds;
+    let at = iced::Point::new(area.x + area.width * 0.3, area.y + area.height * 0.2);
+    snapshot.input(&mut app, App::view, &mut update, Input::RightClick(at));
+    each_lights(&mut snapshot, &mut app, &["Taşı", "Öne getir", "Seçime sığdır", "Koordinat listesi"]);
+    // A click runs the row under it, not the one above (Benzerini seç would keep the selection).
+    assert!(!app.selection.is_empty());
+    let row = crate::files_testing::find_texts(&mut snapshot, &app, "Seçimi kaldır")
+        .into_iter()
+        .find(|row| row.y > 150.0)
+        .expect("Seçimi kaldır in the menu");
+    snapshot.input(&mut app, App::view, &mut update, Input::Click(iced::Point::new(row.x + 4.0, row.center_y())));
+    assert!(app.selection.is_empty(), "Seçimi kaldır ran");
+}
+
+/// With the pointer on each of `labels` in the open menu, the row under it lights and the row above does not.
+fn each_lights(snapshot: &mut Snapshot, app: &mut App, labels: &[&str]) {
+    let mut update = |app: &mut App, message: Message| {
+        let _ = app.update(message);
+    };
+    // The pointer away from the menu: nothing lit.
+    snapshot.input(app, App::view, &mut update, Input::Move(iced::Point::new(5.0, 700.0)));
+    let still = snapshot.render(app.view(), &app.theme());
+    let width = still.width;
+    let pixel = |image: &kentos_ui::snapshot::Image, x: f32, y: f32| {
+        let at = ((y as u32 * width + x as u32) * 4) as usize;
+        image.rgba[at..at + 4].to_vec()
+    };
+    for label in labels {
+        // The menu's row, not the ribbon's button of the same name.
+        let at = crate::files_testing::find_texts(snapshot, app, label)
+            .into_iter()
+            .find(|at| at.y > 150.0)
+            .unwrap_or_else(|| panic!("{label} in the menu"));
+        let y = at.y + at.height / 2.0;
+        snapshot.input(app, App::view, &mut update, Input::Move(iced::Point::new(at.x + 4.0, y)));
+        let lit = snapshot.render(app.view(), &app.theme());
+        // Inside its row, past its name (the label's box spans the row): its ground changes, the row above keeps its
+        // own.
+        let x = at.x + at.width - 20.0;
+        assert_ne!(pixel(&lit, x, y), pixel(&still, x, y), "{label}: its row lights");
+        assert_eq!(pixel(&lit, x, y - 28.0), pixel(&still, x, y - 28.0), "{label}: the row above stays");
     }
 }

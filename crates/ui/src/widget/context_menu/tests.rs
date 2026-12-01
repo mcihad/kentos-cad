@@ -393,3 +393,53 @@ fn empty_menus_are_detected() {
             .contains(&Menu::new().item("Uzun bir komut adı", 1_u8).width())
     );
 }
+
+#[cfg(feature = "snapshot")]
+/// A long menu in columns keeps one laid-out row per item, so the row under the pointer is the row drawn there: the
+/// line a column does not start with was dropped from the layout once, and every row of the second column answered
+/// the hover of the one below it.
+#[test]
+fn a_long_menus_rows_line_up_with_its_items() {
+    use crate::snapshot::Snapshot;
+    use iced::advanced::layout::{Layout, Limits};
+    use iced::advanced::widget::Tree;
+
+    let section = |menu: Menu<u8>, title: &str, from: u8, count: u8| {
+        (from..from + count).fold(menu.separator().header(title), |m, i| {
+            m.item(format!("Komut {i}"), i)
+        })
+    };
+    let menu = section(Menu::new(), "Proje", 1, 6);
+    let menu = section(menu, "Program", 7, 4);
+    let menu = section(menu, "Modüller", 11, 3);
+    let menu = section(menu, "Görünüm", 14, 1).trimmed();
+    let starts = menu.column_starts();
+    assert_eq!(starts.len(), 2);
+    assert!(
+        matches!(menu.items[starts[1]], Item::Separator),
+        "the second column starts at a line"
+    );
+
+    let snapshot = Snapshot::new(Size::new(800.0, 600.0)).expect("a renderer");
+    let mut element = panel(
+        &menu,
+        None,
+        style::container::popover_flat,
+        Some(Query::default()),
+    );
+    let mut tree = Tree::new(&element);
+    let node = element.as_widget_mut().layout(
+        &mut tree,
+        snapshot.renderer(),
+        &Limits::new(Size::ZERO, Size::new(800.0, 2000.0)),
+    );
+    let layout = Layout::new(&node);
+    let laid: Vec<Rectangle> = rows(layout).map(|row| row.bounds()).collect();
+    assert_eq!(laid.len(), menu.items.len());
+    for (index, (row, item)) in laid.iter().zip(&menu.items).enumerate() {
+        if matches!(item, Item::Command(_)) {
+            assert_eq!(row.height, item_height(), "row {index} is a command's");
+            assert_eq!(row_at(layout, row.center()), Some(index));
+        }
+    }
+}

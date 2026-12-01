@@ -83,3 +83,26 @@ bölümleri, Seçim süzgeci'nin üç bölümü. Bu ADR uzun listenin nasıl çi
   - Proje'nin köşesi bütün ve “tip” ile süzülmüş;
   - CBS'nin Veri ekle ▾'i;
   - 1372 × 760'ta Seçim süzgeci (üç sütun) ve Ölçülendirme (iki sütun), ikisi de ekranın içinde.
+
+## Düzeltme (1 Aralık 2026): ikinci sütunda imleç ve tıklama bir satır kayıyordu
+
+Sahip iki sütunlu menülerde imlecin bazı satırları vurgulamadığını bildirdi (sağ tık menüsü, Proje'nin köşesi).
+
+- **Neden:** sütun ayırıcıyla başlamaz; ikinci sütunun başındaki ayırıcının yerine sıfır yükseklikte bir boşluk
+  konuyordu. Arayüz kütüphanesinin sütunu eni ya da boyu sabit sıfır olan öğeyi düzene hiç almaz (iced 0.14,
+  `Column::push`, `Size::is_void`). Böylece ikinci sütunun her satırı düzende bir öncekinin yerine geçti.
+- **Sonuçlar:**
+  - imleç bir satırdayken bir üstteki yandı;
+  - bölümlerin ilk satırları hiç yanmadı (Bina programı, Oda modülleri, Kırpma çerçevesi; sağ tık menüsünde Öne
+    getir);
+  - tıklama bir üstteki komutu çalıştırırdı: seçim varken sağ tık menüsünde Seçimi kaldır yerine Benzerini seç.
+- **Düzeltme:** yer tutucu artık boyu kendiliğinden olan boş bir öğedir (`Space::new()`). Her öğenin düzende bir satırı
+  vardır; satır bulma, vurgu ve alt menünün yeri aynı sırayı okur.
+- **Sınamalar:**
+  - kit (`a_long_menus_rows_line_up_with_its_items`): uzun menüde düzendeki satır sayısı öğe sayısına eşittir ve her
+    komut satırının ortası kendi satırını bulur;
+  - masaüstü (`the_row_under_the_pointer_lights_in_every_column`): Proje'nin köşesinde ve seçimli sağ tık menüsünde iki
+    sütunda da imlecin altındaki satır yanar, üstteki yanmaz; ikinci sütundaki Seçimi kaldır'a tıklamak seçimi
+    boşaltır. Eski satırla bu sınama kırmızıdır.
+- **Resimler:** `.run/gui-evidence/kullanim-9391/06-ikinci-sutunda-imlec.png`, `08-sag-tik-secili.png`,
+  `09-ikinci-sutun-vurgu.png`.
