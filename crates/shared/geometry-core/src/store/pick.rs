@@ -187,7 +187,16 @@ impl Store {
             edge: None,
             area: None,
         };
-        for e in it.shapes() {
+        // Only the pieces whose boxes come within the reach (docs/adr/9398): an edge nearer than the reach, or an area
+        // round `p`, lies in its piece's box.
+        let reach = tol * 1.5;
+        let near = Bounds {
+            min_x: p.x - reach,
+            min_y: p.y - reach,
+            max_x: p.x + reach,
+            max_y: p.y + reach,
+        };
+        for e in it.shapes_in(&near) {
             let d = edge_distance(e, p, self.font);
             let t = if matches!(
                 e,

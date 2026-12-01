@@ -90,6 +90,9 @@ pub struct Expanded {
     pub gates: Vec<Vec<String>>,
     /// Each piece's own line type, scale and transparency (docs/adr/0312 §4).
     pub strokes: Vec<crate::block::PieceStroke>,
+    /// Each piece's box (docs/adr/9398): a query at a point tests the pieces whose boxes come near it, not every piece of
+    /// a large block. Under the pointer the hit and the snap scored all of an insert's pieces at every move.
+    pub bounds: Vec<Bounds>,
 }
 
 /// One object: its id, geometry, layer and cached box.
@@ -129,31 +132,65 @@ impl Item {
     /// The shapes the queries test: an insert's pieces but an attribute's
     /// text that shows nothing (docs/adr/0144 §7), or the object's own shape.
     pub fn shapes(&self) -> impl Iterator<Item = &Shape> + Clone {
-        let (list, keep): (&[Shape], fn(&&Shape) -> bool) = match &self.expanded {
-            Some(x) => (&x.shapes, |s| !crate::block::shows_nothing(s)),
-            None => (std::slice::from_ref(&self.shape), |_| true),
-        };
-        let veiled = self.veiled.as_deref();
-        list.iter()
-            .enumerate()
-            .filter(move |(i, s)| keep(s) && veiled.is_none_or(|v| v.get(*i) != Some(&true)))
-            .map(|(_, s)| s)
+        self.indexed(false).map(|(_, s)| s)
     }
 
     /// [`Item::shapes`] snapping looks at: a symbol drawn over the object left out (docs/adr/8014), as a hatch is.
     pub fn snap_shapes(&self) -> impl Iterator<Item = &Shape> + Clone {
+        self.indexed(true).map(|(_, s)| s)
+    }
+
+    /// [`Item::shapes`] whose boxes meet `reach` (docs/adr/9398): an insert's pieces by the boxes kept with them, the
+    /// object's own shape whatever its box (the store found the object by it). What a query at a point can find on
+    /// a piece lies in the piece's box: its edge's nearest point, a snap point, the area round the point.
+    pub fn shapes_in<'a>(
+        &'a self,
+        reach: &'a Bounds,
+    ) -> impl Iterator<Item = &'a Shape> + Clone + 'a {
+        self.indexed_in(false, reach)
+    }
+
+    /// [`Item::snap_shapes`] whose boxes meet `reach`, as [`Item::shapes_in`].
+    pub fn snap_shapes_in<'a>(
+        &'a self,
+        reach: &'a Bounds,
+    ) -> impl Iterator<Item = &'a Shape> + Clone + 'a {
+        self.indexed_in(true, reach)
+    }
+
+    /// The pieces the queries test with their places among the pieces: an attribute's text that shows nothing and a
+    /// piece of a hidden layer it shows with left out, and for `snapping` a symbol drawn over the object too.
+    fn indexed(&self, snapping: bool) -> impl Iterator<Item = (usize, &Shape)> + Clone {
         let (list, keep): (&[Shape], fn(&&Shape) -> bool) = match &self.expanded {
             Some(x) => (&x.shapes, |s| !crate::block::shows_nothing(s)),
             None => (std::slice::from_ref(&self.shape), |_| true),
         };
         let veiled = self.veiled.as_deref();
-        let symbols = self.expanded.as_deref().map(|x| x.strokes.as_slice());
-        list.iter()
-            .enumerate()
-            .filter(move |(i, s)| {
-                keep(s)
-                    && veiled.is_none_or(|v| v.get(*i) != Some(&true))
-                    && symbols.is_none_or(|k| !k.get(*i).is_some_and(|st| st.symbol))
+        let symbols = self
+            .expanded
+            .as_deref()
+            .filter(|_| snapping)
+            .map(|x| x.strokes.as_slice());
+        list.iter().enumerate().filter(move |(i, s)| {
+            keep(s)
+                && veiled.is_none_or(|v| v.get(*i) != Some(&true))
+                && symbols.is_none_or(|k| !k.get(*i).is_some_and(|st| st.symbol))
+        })
+    }
+
+    /// [`Item::indexed`]'s shapes whose boxes meet `reach`; a piece without a box kept (it is tested as before).
+    fn indexed_in<'a>(
+        &'a self,
+        snapping: bool,
+        reach: &'a Bounds,
+    ) -> impl Iterator<Item = &'a Shape> + Clone + 'a {
+        let boxes = self.expanded.as_deref().map(|x| x.bounds.as_slice());
+        self.indexed(snapping)
+            .filter(move |(i, _)| {
+                boxes.is_none_or(|b| {
+                    b.get(*i)
+                        .is_none_or(|piece| is_empty_bounds(piece) || overlaps(piece, reach))
+                })
             })
             .map(|(_, s)| s)
     }
@@ -1169,6 +1206,7 @@ impl Store {
             if let Some(origin) = piece.annotation_origin {
                 x.annotation_origins.push((x.shapes.len(), origin));
             }
+            x.bounds.push(query_box(&piece.shape, self.font));
             x.shapes.push(piece.shape);
             x.colors.push(piece.color);
             x.weights.push(piece.line_weight);
@@ -1858,4 +1896,49 @@ fn space_fill(a: &crate::geom::arrangement::Area) -> Shape {
                 .collect()
         }),
     }
+}
+
+/// A piece's box for the queries (docs/adr/9398): its drawn box with the centres its curves snap to, which a curve's
+/// box need not hold (a door's swing has its hinge at its arc's centre): an arc's, an ellipse's and every bulged edge's
+/// of a path, as the snap walks them (`snap::shape_snaps`).
+fn query_box(shape: &Shape, font: Font) -> Bounds {
+    let mut b = entity_bounds_in(shape, font);
+    let mut add = |q: crate::vec2::Vec2| {
+        b.min_x = minimum(b.min_x, q.x);
+        b.min_y = minimum(b.min_y, q.y);
+        b.max_x = maximum(b.max_x, q.x);
+        b.max_y = maximum(b.max_y, q.y);
+    };
+    match shape {
+        Shape::Arc { c, .. } | Shape::Ellipse { c, .. } | Shape::Circle { c, .. } => add(*c),
+        Shape::Polyline { .. } | Shape::Polygon { .. } => {
+            for s in crate::entity::area_parts(shape).iter() {
+                let pts = crate::entity::entity_vertices(s);
+                let bulges = match s {
+                    Shape::Polyline { bulges, .. } | Shape::Polygon { bulges, .. } => {
+                        bulges.as_deref()
+                    }
+                    _ => None,
+                };
+                if bulges.is_none() || pts.is_empty() {
+                    continue;
+                }
+                let n = if crate::entity::is_closed_path(s) {
+                    pts.len()
+                } else {
+                    pts.len().saturating_sub(1)
+                };
+                for i in 0..n {
+                    let bulge = crate::geom::bulge::bulge_at(bulges, i);
+                    if let Some(arc) =
+                        crate::geom::bulge::bulge_arc(pts[i], pts[(i + 1) % pts.len()], bulge)
+                    {
+                        add(arc.c);
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+    b
 }

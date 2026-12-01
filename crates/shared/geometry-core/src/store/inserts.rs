@@ -537,3 +537,47 @@ fn furniture_is_its_outline_in_the_simplest_view() {
     assert_eq!(s.expanded_at(1.0, simple).unwrap().shapes.len(), 1);
     assert_eq!(count(&s, 1.0), 3, "its own pieces untouched");
 }
+
+/// A large block (docs/adr/9398): its pieces' boxes are kept with them, and a query at a point tests only the pieces
+/// whose boxes come near it. The pointer over a drawing of large blocks scored every piece of every insert its box
+/// held, at every move. The answers are as before: the insert near a piece, nothing in an empty part of its box, a
+/// snap on a piece's end.
+#[test]
+fn a_large_blocks_pieces_are_found_by_their_boxes() {
+    // 400 short lines on a 20 × 20 grid, 1 m apart, each 0.5 m long.
+    let lines: Vec<String> = (0..400)
+        .map(|i| {
+            let (x, y) = ((i % 20) as f64, (i / 20) as f64);
+            format!(
+                r#"{{"kind":"line","id":{},"layerId":"","attrs":{{}},"a":{{"x":{x},"y":{y}}},"b":{{"x":{},"y":{y}}}}}"#,
+                i + 1,
+                x + 0.5
+            )
+        })
+        .collect();
+    let mut s = Store::new();
+    s.set_blocks_json(&format!(
+        r#"[{{"id":"g","name":"Izgara","base":{{"x":0,"y":0}},"entities":[{}]}}]"#,
+        lines.join(",")
+    ))
+    .unwrap();
+    s.put_json(r#"[{"id":1,"layerId":"a","kind":"insert","block":"g","p":{"x":1000,"y":2000},"scale":1,"rotation":0}]"#)
+        .unwrap();
+    let it = s.get(1.0).unwrap();
+    let x = it.expanded.as_ref().unwrap();
+    assert_eq!((x.shapes.len(), x.bounds.len()), (400, 400));
+    // Near the line from (1005, 2007) to (1005.5, 2007): it and nothing else.
+    let near = b(1005.1, 2006.9, 1005.2, 2007.1);
+    assert_eq!(it.shapes_in(&near).count(), 1);
+    assert_eq!(it.snap_shapes_in(&near).count(), 1);
+    assert_eq!(it.shapes().count(), 400, "every piece as before");
+    // A click on a piece picks the insert; one in the box but half a metre from every piece, nothing.
+    assert_eq!(s.hit(Vec2::new(1005.2, 2007.02), 0.05), Some(1.0));
+    assert_eq!(s.hit(Vec2::new(1005.75, 2007.5), 0.05), None);
+    // The snap finds a piece's end.
+    let all = SnapKind::ALL.iter().fold(0, |k, s| k | s.bit());
+    let hit = s
+        .snap(Vec2::new(1005.52, 2007.01), 0.05, all, None)
+        .unwrap();
+    assert_eq!(hit.point, Vec2::new(1005.5, 2007.0));
+}

@@ -512,13 +512,14 @@ impl Store {
                     ch.consider(SnapKind::Endpoint, *q, id);
                 }
             }
-            for e in it.snap_shapes() {
+            // Only the pieces whose boxes meet the reach (docs/adr/9398): a snap point lies on or in its piece.
+            for e in it.snap_shapes_in(&reach) {
                 shape_snaps(&mut ch, &mut nearby, e, id, from, &reach);
             }
             // Ağırlık merkezi (docs/adr/0163 §1): a closed area's, holes and parts weighed; inside a block each
             // closed piece's (docs/adr/0274).
             if kinds & SnapKind::Centroid.bit() != 0 {
-                for e in it.snap_shapes() {
+                for e in it.snap_shapes_in(&reach) {
                     if matches!(e, Shape::Polygon { .. } | Shape::Polyline { .. })
                         && let Some(c) = areas_centroid(&areas_of_entity(e))
                     {
@@ -621,7 +622,7 @@ impl Store {
         };
         let mut best: Option<(f64, Vec2)> = None;
         for it in self.near(p, tol) {
-            for e in it.snap_shapes() {
+            for e in it.snap_shapes_in(&reach) {
                 for ed in entity_edges_in(e, &reach) {
                     let Edge::Seg { a, b } = ed else {
                         continue;

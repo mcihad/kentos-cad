@@ -42,6 +42,8 @@ mod bind;
 mod clouds;
 // Where a pointer frame's GPU time goes on the mixed drawing (docs/adr/1064 §5).
 mod cursor;
+// The pointer moving over a real drawing's blocks, frame by frame (the owner's report of 1 December 2026).
+mod hover;
 mod file;
 // Real drawings (a project, NCZ, DXF, DWG): open, trace, wheel bursts, show everything, a click (plan/render.md RM-01).
 mod files;
