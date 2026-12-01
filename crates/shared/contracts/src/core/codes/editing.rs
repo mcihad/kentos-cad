@@ -454,6 +454,16 @@ codes! {
     INVALID_HATCH_PATTERN = "invalid_hatch_pattern", Failed, false, "Tarama deseni kurallarına uymuyor.";
     /// A name the project's hatch patterns do not have.
     HATCH_PATTERN_NOT_FOUND = "hatch_pattern_not_found", Failed, false, "Projede bu adda tarama deseni yok.";
+    /// A pattern tile's box that is no rectangle of positive width and height (docs/adr/9387).
+    INVALID_TILE = "invalid_tile", Failed, false, "Karonun kutusu eni ve boyu sıfırdan büyük bir dikdörtgen olmalı.";
+    /// An object a pattern tile cannot draw: an arc, a circle, a curve, a text, a block.
+    TILE_NOT_LINEWORK = "tile_not_linework", Failed, false, "Desen yalnız doğru çizgilerden ve noktalardan olur.";
+    /// No line and no dot inside a pattern tile's box.
+    TILE_EMPTY = "tile_empty", Failed, false, "Karonun içinde desen olacak çizgi ya da nokta yok.";
+    /// A line whose direction the tile does not repeat along.
+    TILE_NOT_REPEATING = "tile_not_repeating", Failed, false, "Çizginin yönünde karo kendini tekrarlamıyor; çizgi desende sürmez.";
+    /// Lines and dots of a pattern tile left out, lying outside its box.
+    TILE_OUTSIDE = "tile_outside", Warning, false, "Karonun kutusunun dışında kalan çizgiler ve noktalar desene alınmadı.";
     /// A table that names a file but is linked to none.
     SOURCE_UNLINKED = "source_unlinked", Warning, false, "Tablo bir dosyanın adını taşıyor ama ona bağlı değil; Dosyaya bağla ile seçin.";
     /// An object given as a content block that is not a block insert.

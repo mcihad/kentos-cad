@@ -121,6 +121,7 @@ pub mod fixture_audit;
 pub mod font_folders;
 pub mod fonts_report;
 pub(crate) mod hatch_notes;
+pub(crate) mod hatch_pattern_tile;
 pub mod hatch_patterns_edit;
 pub mod hatches_edit;
 pub mod import_apply;

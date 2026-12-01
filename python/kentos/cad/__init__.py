@@ -4446,6 +4446,7 @@ __all__ = [
     "TextsPlan",
     "ThemePaperMapLayers",
     "ThroughOffsetBy",
+    "TileBox",
     "TileGrid",
     "TileMatrix",
     "TimeQueried",

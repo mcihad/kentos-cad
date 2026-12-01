@@ -294,6 +294,9 @@ mod view_cards_tests;
 #[path = "tests/hatch_patterns_list_tests.rs"]
 mod hatch_patterns_list_tests;
 #[cfg(test)]
+#[path = "tests/hatch_pattern_tile_tests.rs"]
+mod hatch_pattern_tile_tests;
+#[cfg(test)]
 #[path = "tests/plan_hatches_tests.rs"]
 mod plan_hatches_tests;
 #[cfg(test)]

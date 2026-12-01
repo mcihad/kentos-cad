@@ -44,6 +44,10 @@ pub(super) fn cad_hatch_patterns_edit() -> CommandDescriptor {
         summary: "Projenin kendi tarama desenlerini değiştirir: load bir PAT dosyasının metnindeki (pat; source dosyanın adı, her desenin kaynağı; unit sayıların birimi: mm ya da inch kâğıtta, drawing çizimde, yoksa mm) desenleri alır, names verilmişse yalnız onları; \
                   projede aynı adlı desen (harf büyüklüğüne bakılmaz) kalır ve skipped'da söylenir, replace ile değişir; dosyanın okunmayan satırları problems'ta satırlarıyla söylenir ve o desen alınmaz. add tek bir deseni (pattern: ad, açıklama, birim, aileler: açı, başlangıç, öteleme, kesikler) ekler, replace ile aynı adlıyı değiştirir. \
                   remove adı verilen deseni siler; tarama kendi tanımını taşıdığı için hiçbir tarama değişmez. export desenleri (names verilmişse onları) PAT metni olarak pat'ta verir, çizimi değiştirmez. \
+                  fromObjects (Seçimden desen oluştur) çizimde bir karoya çizilen nesnelerden (uids: doğru çizgi, yaysız çoklu çizgi ve alan, nokta; yay, daire, yazı ve blok tile_not_linework) name adlı deseni yapar: \
+                  karonun kutusu tile ({min, max}), yoksa nesnelerin arasındaki eksenlere paralel kapalı dikdörtgen (desene girmez), yoksa nesnelerin kutusudur (düz kutu invalid_tile); \
+                  her doğru parçası kutuyu kenar kenara tekrarlayan bir aile, her nokta kutuda bir nokta olur; parçanın yönü kutunun kendini tekrarladığı bir yön değilse tile_not_repeating, kutuda bir şey yoksa tile_empty; \
+                  kutunun dışı kesilir ve tile_outside ile söylenir; unit drawing (varsayılan, çizimin uzunlukları), mm ya da inch (kâğıtta, çizim ölçeğiyle okunur); aynı adlı desen replace ile değişir. \
                   Projenin desenleri kitaplığınkilerden önce aranır: cad.entities.hatch'in pattern.name'i ve Tarama'nın Desen menüsü. Tablo proje ayarıdır: değiştirmek çizimi kirli yapar, geri alma adımı değildir. \
                   expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur."
             .into(),
@@ -64,6 +68,12 @@ pub(super) fn cad_hatch_patterns_edit() -> CommandDescriptor {
             CommandExample {
                 title: "Projenin desenlerini PAT olarak ver".into(),
                 input: json!({ "operation": "export" }),
+                output: None,
+            },
+            CommandExample {
+                title: "Çizilen karodan desen yap (Seçimden desen oluştur)".into(),
+                input: json!({ "operation": "fromObjects", "name": "KARO",
+                               "uids": ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e41", "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e42"] }),
                 output: None,
             },
         ],

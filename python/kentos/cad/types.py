@@ -3566,14 +3566,16 @@ class HatchPatternsOperation(_StrEnum):
     - ``add``: One pattern added, or one of its name replaced.
     - ``remove``: One pattern taken away.
     - ``export``: The project's patterns as a PAT file's text; writes nothing.
+    - ``fromObjects``: A pattern made from the lines and dots drawn in a tile box (Seçimden desen oluştur, docs/adr/9387): each a
     """
     LOAD = "load"
     ADD = "add"
     REMOVE = "remove"
     EXPORT = "export"
+    FROM_OBJECTS = "fromObjects"
 
 
-HatchPatternsOperationName = Literal["load", "add", "remove", "export"]
+HatchPatternsOperationName = Literal["load", "add", "remove", "export", "fromObjects"]
 """The names of :class:`HatchPatternsOperation`, for a plain string."""
 
 
@@ -49675,15 +49677,21 @@ class HatchPatternSpec(_Model):
 @dataclass(kw_only=True, slots=True)
 class HatchPatternsEdit(_Model):
     """Input of `cad.hatchpatterns.edit` v1. Refusals: `no_pat`, `no_definition`, `invalid_hatch_pattern`, `empty_name`,
-    `hatch_pattern_not_found`, `invalid_revision`, `revision_conflict`.
+    `hatch_pattern_not_found`, fromObjects's `no_entities`, `invalid_uid`, `entity_not_found`, `invalid_tile`,
+    `tile_not_linework`, `tile_empty`, `tile_not_repeating`; `invalid_revision`, `revision_conflict`.
     Attributes:
-        name: remove: its name.
+        name: remove: its name; fromObjects: the new pattern's name.
         names: load: the patterns to take, by name; export: those to write. Absent: all.
         pat: load: a PAT file's text.
         pattern: add: the pattern.
-        replace: load, add: a pattern of a name the project has replaces it; else load skips it and add refuses.
+        replace: load, add, fromObjects: a pattern of a name the project has replaces it; else load skips it and add and
+            fromObjects refuse.
         source: load: the file's name, each pattern's source; absent: `dosya.pat`.
-        unit: load: what the file's numbers are in (a PAT file says not); absent: millimetres on paper.
+        tile: fromObjects: the tile's box; what lies outside it is left out.
+        uids: fromObjects: the objects drawn in the tile, by their persistent ids: lines, straight polylines and areas, points.
+            A closed rectangle among them is the tile's box when `tile` is not given; else the box around them.
+        unit: load: what the file's numbers are in (a PAT file says not); absent: millimetres on paper. fromObjects: what the
+            pattern's numbers are in, the tile read at the drawing scale for paper; absent: the drawing's lengths.
     """
     operation: HatchPatternsOperation | HatchPatternsOperationName
     expected_revision: str | None | Unset = UNSET
@@ -49693,6 +49701,8 @@ class HatchPatternsEdit(_Model):
     pattern: HatchPatternDef | None | Unset = UNSET
     replace: bool | Unset = UNSET
     source: str | None | Unset = UNSET
+    tile: TileBox | None | Unset = UNSET
+    uids: list[str] | None | Unset = UNSET
     unit: HatchPatternUnit | HatchPatternUnitName | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
@@ -49712,6 +49722,10 @@ class HatchPatternsEdit(_Model):
             out["replace"] = self.replace
         if self.source is not UNSET:
             out["source"] = self.source
+        if self.tile is not UNSET:
+            out["tile"] = None if self.tile is None else self.tile.to_json()
+        if self.uids is not UNSET:
+            out["uids"] = None if self.uids is None else list(self.uids)
         if self.unit is not UNSET:
             out["unit"] = None if self.unit is None else _enum_out(self.unit)
         return out
@@ -49727,6 +49741,8 @@ class HatchPatternsEdit(_Model):
             pattern=UNSET if "pattern" not in data else None if data["pattern"] is None else HatchPatternDef.from_json(data["pattern"]),
             replace=data.get("replace", UNSET),
             source=data.get("source", UNSET),
+            tile=UNSET if "tile" not in data else None if data["tile"] is None else TileBox.from_json(data["tile"]),
+            uids=UNSET if "uids" not in data else None if data["uids"] is None else list(data["uids"]),
             unit=UNSET if "unit" not in data else None if data["unit"] is None else _enum_in(HatchPatternUnit, data["unit"]),
         )
 
@@ -120260,6 +120276,30 @@ class TextsPlan(_Model):
 
 
 @dataclass(kw_only=True, slots=True)
+class TileBox(_Model):
+    """The box a pattern's tile is drawn in (docs/adr/9387): its lower left and upper right corners, metres.
+    Attributes:
+        min: Unit: length.
+        max: Unit: length.
+    """
+    min: Vec2
+    max: Vec2
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        out["min"] = _vec2_out(self.min)
+        out["max"] = _vec2_out(self.max)
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> TileBox:
+        return cls(
+            min=Vec2.from_json(data["min"]),
+            max=Vec2.from_json(data["max"]),
+        )
+
+
+@dataclass(kw_only=True, slots=True)
 class TileGrid(_Model):
     """A service's tile grid as read: its system and its matrices, coarsest first.
     Attributes:
@@ -155879,6 +155919,7 @@ __all__ = [
     "TextsPlan",
     "ThemePaperMapLayers",
     "ThroughOffsetBy",
+    "TileBox",
     "TileGrid",
     "TileMatrix",
     "TimeQueried",

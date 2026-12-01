@@ -1,4 +1,4 @@
-//! Tarama desenleri (docs/adr/0331 §1; AutoCAD's PAT files): the project's own hatch patterns, each with its name,
+//! Tarama desenleri (docs/adr/0331 §1; the PAT file format): the project's own hatch patterns, each with its name,
 //! unit, source and a sample of its families drawn by the core's pattern pieces; PAT'tan yükle… (the file's numbers in
 //! the unit chosen above the list), Dışa aktar… (a PAT file) and Sil. Every write goes through
 //! `cad.hatchpatterns.edit`: the table is a project setting, no undo step. Tarama's Desen menu offers them after the
@@ -41,6 +41,8 @@ const COPY: &str = "Projeye kopyala";
 const NEW: &str = "Yeni desen…";
 const EDIT: &str = "Düzenle…";
 const COPY_EDIT: &str = "Kopyala ve düzenle…";
+/// A pattern from the line work selected in the drawing (G30-35, docs/adr/9387).
+const FROM_SELECTION: &str = "Seçimden desen oluştur…";
 const SAVE: &str = "Kaydet";
 const CANCEL: &str = "Vazgeç";
 const CLOSE: &str = "Kapat";
@@ -71,7 +73,7 @@ pub struct Window {
     /// What a file loaded next is in.
     pub unit: HatchPatternUnit,
     /// What the last write said, shown under the list.
-    said: Option<(Kind, String)>,
+    pub(crate) said: Option<(Kind, String)>,
     /// The library's pattern chosen in its list, by name (docs/adr/9372).
     pub library_chosen: Option<String>,
     /// The pattern designer while it is open (docs/adr/9373).
@@ -97,6 +99,8 @@ pub enum Event {
     NewPattern,
     EditPattern,
     CopyEdit,
+    /// Seçimden desen oluştur (docs/adr/9387): the pattern the selected line work makes, opened in the designer.
+    FromSelection,
     Editor(crate::hatch_pattern_editor::Edit),
     SaveEditor,
     CancelEditor,
@@ -135,19 +139,25 @@ impl DialogWindow for HatchPatternsWindow {
     }
 }
 
-/// A pattern's sample: its families cut to the box by the core (`pattern_pieces`), about seven pixels apart.
+/// A pattern's sample: its families cut to the box by the core (`pattern_pieces`), the widest apart about seven pixels in
+/// a list's row, a tile's width in the designer's preview.
 struct Sample {
     pattern: kentos_geometry_core::entity::HatchPattern,
 }
 
 impl Sample {
     fn of(def: &HatchPatternDef) -> Self {
+        Self::spaced(def, 7.0)
+    }
+
+    /// The sample with its widest family's lines `pixels` apart.
+    fn spaced(def: &HatchPatternDef, pixels: f64) -> Self {
         let widest = def
             .lines
             .iter()
             .map(|l| l.offset[1].abs())
             .fold(0.0_f64, f64::max);
-        let k = if widest > 0.0 { 7.0 / widest } else { 1.0 };
+        let k = if widest > 0.0 { pixels / widest } else { 1.0 };
         let pattern = HatchPattern {
             kind: HatchPatternType::Pattern,
             angle: 0.0,
@@ -271,6 +281,63 @@ impl App {
         Task::none()
     }
 
+    /// Seçimden desen oluştur (docs/adr/9387): `cad.hatchpatterns.edit`'s fromObjects on a reading copy with the
+    /// selected objects, the pattern it makes opened in the designer as a new one (KARO1, KARO2 …), written only by its
+    /// Kaydet; what the command refused or warned said in the window.
+    fn hatch_pattern_from_selection(&mut self) {
+        let Some(doc) = self.document.as_ref() else {
+            return;
+        };
+        let uids: Vec<String> = self
+            .selection
+            .ids()
+            .iter()
+            .filter_map(|s| doc.model.uid(*s))
+            .map(|u| u.to_string())
+            .collect();
+        let taken = &doc.model.settings().hatch_patterns;
+        let name = (1..)
+            .map(|n| format!("KARO{n}"))
+            .find(|n| {
+                !taken
+                    .iter()
+                    .any(|d| kentos_commands::same_hatch_pattern_name(&d.name, n))
+            })
+            .unwrap_or_default();
+        let input = HatchPatternsEdit {
+            name: Some(name.clone()),
+            uids: Some(uids),
+            unit: Some(HatchPatternUnit::Drawing),
+            ..Self::request(HatchPatternsOperation::FromObjects)
+        };
+        let mut copy = doc.model.reading_copy();
+        let said = match hatch_patterns_edit::execute(&mut ExecutionContext::new(&mut copy), input)
+        {
+            CommandResult::Completed { warnings, .. } => {
+                let def = copy
+                    .settings()
+                    .hatch_patterns
+                    .iter()
+                    .find(|d| d.name == name)
+                    .cloned();
+                if let (Some(def), Some(w)) = (def, self.cad.hatch_patterns_window.as_mut()) {
+                    w.editor = Some(crate::hatch_pattern_editor::Editor::of(&def, None));
+                }
+                warnings.first().map(|w| (Kind::Warn, w.message.clone()))
+            }
+            CommandResult::Failed { error }
+            | CommandResult::Conflict { error }
+            | CommandResult::NeedsInput { error } => Some((Kind::Warn, error.message)),
+            _ => None,
+        };
+        if let Some((kind, words)) = said {
+            if let Some(w) = self.cad.hatch_patterns_window.as_mut() {
+                w.said = Some((kind, words.clone()));
+            }
+            self.warn(words);
+        }
+    }
+
     /// Runs the command, says what it refused; what it did.
     fn edit_hatch_patterns(&mut self, input: HatchPatternsEdit) -> Option<HatchPatternsEdited> {
         let doc = self.document.as_mut()?;
@@ -299,6 +366,8 @@ impl App {
             replace: false,
             pattern: None,
             name: None,
+            uids: None,
+            tile: None,
             expected_revision: None,
         }
     }
@@ -313,6 +382,7 @@ impl App {
                     w.editor = Some(crate::hatch_pattern_editor::Editor::new());
                 }
             }
+            Event::FromSelection => self.hatch_pattern_from_selection(),
             Event::EditPattern => {
                 let chosen = self
                     .cad
@@ -512,7 +582,13 @@ impl App {
             let body = crate::hatch_pattern_editor::view(
                 e,
                 |edit| msg(Event::Editor(edit)),
-                |def| Canvas::new(Sample::of(def)).width(Fill).height(Fill).into(),
+                // A few repeats of a tile's pattern in sight (docs/adr/9387): the widest family 28 pixels apart.
+                |def| {
+                    Canvas::new(Sample::spaced(def, 28.0))
+                        .width(Fill)
+                        .height(Fill)
+                        .into()
+                },
             );
             let title = if e.original.is_some() {
                 "Tarama desenini düzenle"
@@ -577,7 +653,7 @@ impl App {
                     .style(style::button::row(chosen)),
             );
         }
-        let table = container(iced::widget::scrollable(list).height(typography::scaled(240.0)))
+        let table = container(iced::widget::scrollable(list).height(typography::scaled(190.0)))
             .style(style::container::field_box)
             .width(Fill);
         let unit = Segmented::new(
@@ -597,6 +673,18 @@ impl App {
             words::secondary(REMOVE, w.chosen.is_some().then(|| msg(Event::Remove))),
         ]
         .spacing(8);
+        // Seçimden desen oluştur (docs/adr/9387): the selected line work, drawn in its tile's box.
+        let selected = self.selection.ids().len();
+        let from_selection = row![
+            words::secondary(FROM_SELECTION, (selected > 0).then(|| msg(Event::FromSelection))),
+            label::caption(if selected > 0 {
+                format!("{selected} nesne seçili: karonun kutusu seçimdeki dikdörtgen, yoksa seçimin kutusu.")
+            } else {
+                "Karoyu çizin (kutusu bir dikdörtgen, içinde doğrular ve noktalar), seçin, sonra buraya gelin.".to_owned()
+            }),
+        ]
+        .spacing(8)
+        .align_y(Center);
         // The library's PAT patterns (docs/adr/9372): each with its group and sample, Projeye kopyala.
         let library = kentos_geometry_core::geom::hatch_pattern::library();
         let mut lib = Column::new().spacing(1).padding(2);
@@ -648,9 +736,10 @@ impl App {
             .push(words::field(
                 "PAT dosyasının birimi",
                 Element::from(unit),
-                Some("PAT dosyası birim söylemez: acadiso.pat mm, acad.pat inçtir; çizim birimiyle yazılmış dosya çizimin uzunluklarındadır.".to_owned()),
+                Some("PAT dosyası birim söylemez: metrik dosyalar mm, inç dosyaları inçtir; çizim birimiyle yazılmış dosya çizimin uzunluklarındadır.".to_owned()),
             ))
             .push(actions)
+            .push(from_selection)
             .push(words::field(
                 "Kitaplığın desenleri",
                 library_table,
@@ -690,6 +779,7 @@ impl App {
             Control::Press(NEW) => Some(msg(Event::NewPattern)),
             Control::Press(EDIT) => Some(msg(Event::EditPattern)),
             Control::Press(COPY_EDIT) => Some(msg(Event::CopyEdit)),
+            Control::Press(FROM_SELECTION) => Some(msg(Event::FromSelection)),
             Control::Press(SAVE) => Some(msg(Event::SaveEditor)),
             Control::Press(CANCEL) => Some(msg(Event::CancelEditor)),
             Control::Press(CLOSE) => Some(msg(Event::Close)),

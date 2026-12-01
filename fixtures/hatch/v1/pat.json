@@ -1,7 +1,7 @@
 {
   "format": "kentos.hatch-pattern-file-cases",
   "version": 1,
-  "note": "Written by scripts/fixtures/hatch_pattern_file_cases.py from AutoCAD's PAT documentation and docs/adr/0331; do not edit by hand.",
+  "note": "Written by scripts/fixtures/hatch_pattern_file_cases.py from the PAT format's documentation and docs/adr/0331; do not edit by hand.",
   "maxLines": 64,
   "maxDashes": 16,
   "pat": [
@@ -113,7 +113,7 @@
     },
     {
       "name": "Yorumlar, boş satırlar ve satır sonu yorumu",
-      "text": ";%TYPE=AutoCAD\n;; KentOS deneme\n\n*TUGLA, Tuğla ; örgü\n0, 0,0, 0,6.35 ; yatay\n90, 0,0, 6.35,6.35, 6.35,-6.35\n",
+      "text": ";%TYPE=PAT\n;; KentOS deneme\n\n*TUGLA, Tuğla ; örgü\n0, 0,0, 0,6.35 ; yatay\n90, 0,0, 6.35,6.35, 6.35,-6.35\n",
       "unit": "mm",
       "source": "deneme.pat",
       "expect": {

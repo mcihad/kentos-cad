@@ -18,6 +18,7 @@ from .types import (  # noqa: F401
     HatchPatternsEdited,
     HatchPatternsOperation,
     HatchPatternsOperationName,
+    TileBox,
 )
 
 if TYPE_CHECKING:
@@ -35,10 +36,19 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
     kesikler) ekler, replace ile aynı adlıyı değiştirir. remove adı verilen deseni
     siler; tarama kendi tanımını taşıdığı için hiçbir tarama değişmez. export desenleri
     (names verilmişse onları) PAT metni olarak pat'ta verir, çizimi değiştirmez.
-    Projenin desenleri kitaplığınkilerden önce aranır: cad.entities.hatch'in
-    pattern.name'i ve Tarama'nın Desen menüsü. Tablo proje ayarıdır: değiştirmek çizimi
-    kirli yapar, geri alma adımı değildir. expectedRevision verilmişse ve çizim o
-    sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
+    fromObjects (Seçimden desen oluştur) çizimde bir karoya çizilen nesnelerden (uids:
+    doğru çizgi, yaysız çoklu çizgi ve alan, nokta; yay, daire, yazı ve blok
+    tile_not_linework) name adlı deseni yapar: karonun kutusu tile ({min, max}), yoksa
+    nesnelerin arasındaki eksenlere paralel kapalı dikdörtgen (desene girmez), yoksa
+    nesnelerin kutusudur (düz kutu invalid_tile); her doğru parçası kutuyu kenar kenara
+    tekrarlayan bir aile, her nokta kutuda bir nokta olur; parçanın yönü kutunun kendini
+    tekrarladığı bir yön değilse tile_not_repeating, kutuda bir şey yoksa tile_empty;
+    kutunun dışı kesilir ve tile_outside ile söylenir; unit drawing (varsayılan, çizimin
+    uzunlukları), mm ya da inch (kâğıtta, çizim ölçeğiyle okunur); aynı adlı desen
+    replace ile değişir. Projenin desenleri kitaplığınkilerden önce aranır:
+    cad.entities.hatch'in pattern.name'i ve Tarama'nın Desen menüsü. Tablo proje
+    ayarıdır: değiştirmek çizimi kirli yapar, geri alma adımı değildir. expectedRevision
+    verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
     """
     __slots__ = ()
     id = "cad.hatchpatterns.edit"
@@ -62,6 +72,8 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
         pattern: HatchPatternDef | None | Unset = UNSET,
         replace: bool | Unset = UNSET,
         source: str | None | Unset = UNSET,
+        tile: TileBox | None | Unset = UNSET,
+        uids: Sequence[str] | None | Unset = UNSET,
         unit: HatchPatternUnit | HatchPatternUnitName | None | Unset = UNSET,
         request_id: str | None = None,
         expected: Expected | None = None,
@@ -75,23 +87,37 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
         ad, açıklama, birim, aileler: açı, başlangıç, öteleme, kesikler) ekler, replace ile
         aynı adlıyı değiştirir. remove adı verilen deseni siler; tarama kendi tanımını
         taşıdığı için hiçbir tarama değişmez. export desenleri (names verilmişse onları) PAT
-        metni olarak pat'ta verir, çizimi değiştirmez. Projenin desenleri kitaplığınkilerden
-        önce aranır: cad.entities.hatch'in pattern.name'i ve Tarama'nın Desen menüsü. Tablo
-        proje ayarıdır: değiştirmek çizimi kirli yapar, geri alma adımı değildir.
-        expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç
-        conflict olur.
+        metni olarak pat'ta verir, çizimi değiştirmez. fromObjects (Seçimden desen oluştur)
+        çizimde bir karoya çizilen nesnelerden (uids: doğru çizgi, yaysız çoklu çizgi ve
+        alan, nokta; yay, daire, yazı ve blok tile_not_linework) name adlı deseni yapar:
+        karonun kutusu tile ({min, max}), yoksa nesnelerin arasındaki eksenlere paralel
+        kapalı dikdörtgen (desene girmez), yoksa nesnelerin kutusudur (düz kutu
+        invalid_tile); her doğru parçası kutuyu kenar kenara tekrarlayan bir aile, her nokta
+        kutuda bir nokta olur; parçanın yönü kutunun kendini tekrarladığı bir yön değilse
+        tile_not_repeating, kutuda bir şey yoksa tile_empty; kutunun dışı kesilir ve
+        tile_outside ile söylenir; unit drawing (varsayılan, çizimin uzunlukları), mm ya da
+        inch (kâğıtta, çizim ölçeğiyle okunur); aynı adlı desen replace ile değişir.
+        Projenin desenleri kitaplığınkilerden önce aranır: cad.entities.hatch'in
+        pattern.name'i ve Tarama'nın Desen menüsü. Tablo proje ayarıdır: değiştirmek çizimi
+        kirli yapar, geri alma adımı değildir. expectedRevision verilmişse ve çizim o
+        sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
 
         Args:
             doc: The drawing it works on.
             operation:
             expected_revision:
-            name: remove: its name.
+            name: remove: its name; fromObjects: the new pattern's name.
             names: load: the patterns to take, by name; export: those to write. Absent: all.
             pat: load: a PAT file's text.
             pattern: add: the pattern.
-            replace: load, add: a pattern of a name the project has replaces it; else load skips it and add refuses.
+            replace: load, add, fromObjects: a pattern of a name the project has replaces it; else load skips it and add and
+                fromObjects refuse.
             source: load: the file's name, each pattern's source; absent: `dosya.pat`.
-            unit: load: what the file's numbers are in (a PAT file says not); absent: millimetres on paper.
+            tile: fromObjects: the tile's box; what lies outside it is left out.
+            uids: fromObjects: the objects drawn in the tile, by their persistent ids: lines, straight polylines and areas, points.
+                A closed rectangle among them is the tile's box when `tile` is not given; else the box around them.
+            unit: load: what the file's numbers are in (a PAT file says not); absent: millimetres on paper. fromObjects: what the
+                pattern's numbers are in, the tile read at the drawing scale for paper; absent: the drawing's lengths.
             request_id: Names this write: sent again with the same call it is answered as
                 before and applied once (docs/adr/0253 §6).
             expected: What must still hold (:class:`Expected`: the revision, stamps, a plan's
@@ -113,6 +139,8 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
             pattern=pattern,
             replace=replace,
             source=source,
+            tile=tile,
+            uids=_opt(uids, lambda x: list(x)),
             unit=unit,
         ), request_id=request_id, expected=expected)
 
@@ -129,6 +157,8 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
         pattern: HatchPatternDef | None | Unset = UNSET,
         replace: bool | Unset = UNSET,
         source: str | None | Unset = UNSET,
+        tile: TileBox | None | Unset = UNSET,
+        uids: Sequence[str] | None | Unset = UNSET,
         unit: HatchPatternUnit | HatchPatternUnitName | None | Unset = UNSET,
     ) -> HatchPatternsEdited:
         """What it would write, with nothing written; the plan's ``revision``, given as
@@ -143,6 +173,8 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
             pattern=pattern,
             replace=replace,
             source=source,
+            tile=tile,
+            uids=_opt(uids, lambda x: list(x)),
             unit=unit,
         ))
 
@@ -159,6 +191,8 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
         pattern: HatchPatternDef | None | Unset = UNSET,
         replace: bool | Unset = UNSET,
         source: str | None | Unset = UNSET,
+        tile: TileBox | None | Unset = UNSET,
+        uids: Sequence[str] | None | Unset = UNSET,
         unit: HatchPatternUnit | HatchPatternUnitName | None | Unset = UNSET,
     ) -> list[CommandNote]:
         """Checks the input against the drawing, writing nothing; its warnings.
@@ -173,6 +207,8 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
             pattern=pattern,
             replace=replace,
             source=source,
+            tile=tile,
+            uids=_opt(uids, lambda x: list(x)),
             unit=unit,
         ))
 
@@ -189,6 +225,8 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
         pattern: HatchPatternDef | None | Unset = UNSET,
         replace: bool | Unset = UNSET,
         source: str | None | Unset = UNSET,
+        tile: TileBox | None | Unset = UNSET,
+        uids: Sequence[str] | None | Unset = UNSET,
         unit: HatchPatternUnit | HatchPatternUnitName | None | Unset = UNSET,
         op: str = "execute",
         request_id: str | None = None,
@@ -208,6 +246,8 @@ class _HatchpatternsEdit(LocalCommand[HatchPatternsEdit, HatchPatternsEdited, Ha
             pattern=pattern,
             replace=replace,
             source=source,
+            tile=tile,
+            uids=_opt(uids, lambda x: list(x)),
             unit=unit,
         ), op=op, request_id=request_id, expected=expected)
 

@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Seçimden desen oluştur: çizimde bir kutuya çizilen doğrular ve noktalar kafes hesabıyla PAT ailesi olur
+  (`cad.hatchpatterns.edit` `fromObjects`, `geom::tile_pattern`); desen düzenleyicide açılır, Kaydet yazar (1 Aralık
+  2026, G30-35; [ADR 9387](../adr/9387-hatch-pattern-from-a-drawn-tile.md)).**
+
 - **KentOS harita işaretleri: BÖHHBÜY Ek-3 ölçüsünde 18 işaret bloğu (direk, rögar, vana, ağaç, kontrol noktaları,
   taşlar) kâğıtta ölçülü ve Ölçekli konur; Kitaplık modülün profilinden (`block_libraries`): Mimari mobilya, Harita
   ve Yol harita işaretleri (1 Aralık 2026, G30-39; [ADR 9386](../adr/9386-map-sign-block-library-by-module.md)).**

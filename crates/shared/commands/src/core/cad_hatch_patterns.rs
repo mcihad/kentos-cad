@@ -24,10 +24,24 @@ pub enum HatchPatternsOperation {
     Remove,
     /// The project's patterns as a PAT file's text; writes nothing.
     Export,
+    /// A pattern made from the lines and dots drawn in a tile box (Seçimden desen oluştur, docs/adr/9387): each a
+    /// family repeating the box edge to edge.
+    FromObjects,
+}
+
+/// The box a pattern's tile is drawn in (docs/adr/9387): its lower left and upper right corners, metres.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+pub struct TileBox {
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub min: crate::Vec2,
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "length")))]
+    pub max: crate::Vec2,
 }
 
 /// Input of `cad.hatchpatterns.edit` v1. Refusals: `no_pat`, `no_definition`, `invalid_hatch_pattern`, `empty_name`,
-/// `hatch_pattern_not_found`, `invalid_revision`, `revision_conflict`.
+/// `hatch_pattern_not_found`, fromObjects's `no_entities`, `invalid_uid`, `entity_not_found`, `invalid_tile`,
+/// `tile_not_linework`, `tile_empty`, `tile_not_repeating`; `invalid_revision`, `revision_conflict`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
@@ -36,7 +50,8 @@ pub struct HatchPatternsEdit {
     /// load: a PAT file's text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pat: Option<String>,
-    /// load: what the file's numbers are in (a PAT file says not); absent: millimetres on paper.
+    /// load: what the file's numbers are in (a PAT file says not); absent: millimetres on paper. fromObjects: what the
+    /// pattern's numbers are in, the tile read at the drawing scale for paper; absent: the drawing's lengths.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unit: Option<HatchPatternUnit>,
     /// load: the file's name, each pattern's source; absent: `dosya.pat`.
@@ -45,15 +60,23 @@ pub struct HatchPatternsEdit {
     /// load: the patterns to take, by name; export: those to write. Absent: all.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub names: Option<Vec<String>>,
-    /// load, add: a pattern of a name the project has replaces it; else load skips it and add refuses.
+    /// load, add, fromObjects: a pattern of a name the project has replaces it; else load skips it and add and
+    /// fromObjects refuse.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub replace: bool,
     /// add: the pattern.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pattern: Option<HatchPatternDef>,
-    /// remove: its name.
+    /// remove: its name; fromObjects: the new pattern's name.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name: Option<String>,
+    /// fromObjects: the objects drawn in the tile, by their persistent ids: lines, straight polylines and areas, points.
+    /// A closed rectangle among them is the tile's box when `tile` is not given; else the box around them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub uids: Option<Vec<String>>,
+    /// fromObjects: the tile's box; what lies outside it is left out.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tile: Option<TileBox>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,

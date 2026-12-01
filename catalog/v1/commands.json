@@ -86475,7 +86475,7 @@
       "id": "cad.hatchpatterns.edit",
       "version": 1,
       "title": "Tarama desenleri",
-      "summary": "Projenin kendi tarama desenlerini değiştirir: load bir PAT dosyasının metnindeki (pat; source dosyanın adı, her desenin kaynağı; unit sayıların birimi: mm ya da inch kâğıtta, drawing çizimde, yoksa mm) desenleri alır, names verilmişse yalnız onları; projede aynı adlı desen (harf büyüklüğüne bakılmaz) kalır ve skipped'da söylenir, replace ile değişir; dosyanın okunmayan satırları problems'ta satırlarıyla söylenir ve o desen alınmaz. add tek bir deseni (pattern: ad, açıklama, birim, aileler: açı, başlangıç, öteleme, kesikler) ekler, replace ile aynı adlıyı değiştirir. remove adı verilen deseni siler; tarama kendi tanımını taşıdığı için hiçbir tarama değişmez. export desenleri (names verilmişse onları) PAT metni olarak pat'ta verir, çizimi değiştirmez. Projenin desenleri kitaplığınkilerden önce aranır: cad.entities.hatch'in pattern.name'i ve Tarama'nın Desen menüsü. Tablo proje ayarıdır: değiştirmek çizimi kirli yapar, geri alma adımı değildir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
+      "summary": "Projenin kendi tarama desenlerini değiştirir: load bir PAT dosyasının metnindeki (pat; source dosyanın adı, her desenin kaynağı; unit sayıların birimi: mm ya da inch kâğıtta, drawing çizimde, yoksa mm) desenleri alır, names verilmişse yalnız onları; projede aynı adlı desen (harf büyüklüğüne bakılmaz) kalır ve skipped'da söylenir, replace ile değişir; dosyanın okunmayan satırları problems'ta satırlarıyla söylenir ve o desen alınmaz. add tek bir deseni (pattern: ad, açıklama, birim, aileler: açı, başlangıç, öteleme, kesikler) ekler, replace ile aynı adlıyı değiştirir. remove adı verilen deseni siler; tarama kendi tanımını taşıdığı için hiçbir tarama değişmez. export desenleri (names verilmişse onları) PAT metni olarak pat'ta verir, çizimi değiştirmez. fromObjects (Seçimden desen oluştur) çizimde bir karoya çizilen nesnelerden (uids: doğru çizgi, yaysız çoklu çizgi ve alan, nokta; yay, daire, yazı ve blok tile_not_linework) name adlı deseni yapar: karonun kutusu tile ({min, max}), yoksa nesnelerin arasındaki eksenlere paralel kapalı dikdörtgen (desene girmez), yoksa nesnelerin kutusudur (düz kutu invalid_tile); her doğru parçası kutuyu kenar kenara tekrarlayan bir aile, her nokta kutuda bir nokta olur; parçanın yönü kutunun kendini tekrarladığı bir yön değilse tile_not_repeating, kutuda bir şey yoksa tile_empty; kutunun dışı kesilir ve tile_outside ile söylenir; unit drawing (varsayılan, çizimin uzunlukları), mm ya da inch (kâğıtta, çizim ölçeğiyle okunur); aynı adlı desen replace ile değişir. Projenin desenleri kitaplığınkilerden önce aranır: cad.entities.hatch'in pattern.name'i ve Tarama'nın Desen menüsü. Tablo proje ayarıdır: değiştirmek çizimi kirli yapar, geri alma adımı değildir. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.",
       "aliases": [
         "hatchpattern",
         "pat"
@@ -86493,7 +86493,7 @@
       "cost": "instant",
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "description": "Input of `cad.hatchpatterns.edit` v1. Refusals: `no_pat`, `no_definition`, `invalid_hatch_pattern`, `empty_name`,\n`hatch_pattern_not_found`, `invalid_revision`, `revision_conflict`.",
+        "description": "Input of `cad.hatchpatterns.edit` v1. Refusals: `no_pat`, `no_definition`, `invalid_hatch_pattern`, `empty_name`,\n`hatch_pattern_not_found`, fromObjects's `no_entities`, `invalid_uid`, `entity_not_found`, `invalid_tile`,\n`tile_not_linework`, `tile_empty`, `tile_not_repeating`; `invalid_revision`, `revision_conflict`.",
         "properties": {
           "expectedRevision": {
             "pattern": "^(0|[1-9][0-9]*)$",
@@ -86503,7 +86503,7 @@
             ]
           },
           "name": {
-            "description": "remove: its name.",
+            "description": "remove: its name; fromObjects: the new pattern's name.",
             "type": [
               "string",
               "null"
@@ -86541,13 +86541,34 @@
             "description": "add: the pattern."
           },
           "replace": {
-            "description": "load, add: a pattern of a name the project has replaces it; else load skips it and add refuses.",
+            "description": "load, add, fromObjects: a pattern of a name the project has replaces it; else load skips it and add and\nfromObjects refuse.",
             "type": "boolean"
           },
           "source": {
             "description": "load: the file's name, each pattern's source; absent: `dosya.pat`.",
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "tile": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TileBox"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "fromObjects: the tile's box; what lies outside it is left out."
+          },
+          "uids": {
+            "description": "fromObjects: the objects drawn in the tile, by their persistent ids: lines, straight polylines and areas, points.\nA closed rectangle among them is the tile's box when `tile` is not given; else the box around them.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
               "null"
             ]
           },
@@ -86560,7 +86581,7 @@
                 "type": "null"
               }
             ],
-            "description": "load: what the file's numbers are in (a PAT file says not); absent: millimetres on paper."
+            "description": "load: what the file's numbers are in (a PAT file says not); absent: millimetres on paper. fromObjects: what the\npattern's numbers are in, the tile read at the drawing scale for paper; absent: the drawing's lengths."
           }
         },
         "required": [
@@ -86706,8 +86727,18 @@
           "invalid_hatch_pattern",
           "empty_name",
           "hatch_pattern_not_found",
+          "no_entities",
+          "invalid_uid",
+          "entity_not_found",
+          "invalid_tile",
+          "tile_not_linework",
+          "tile_empty",
+          "tile_not_repeating",
           "invalid_revision",
           "revision_conflict"
+        ],
+        "warnings": [
+          "tile_outside"
         ]
       },
       "examples": [
@@ -86724,6 +86755,17 @@
           "title": "Projenin desenlerini PAT olarak ver",
           "input": {
             "operation": "export"
+          }
+        },
+        {
+          "title": "Çizilen karodan desen yap (Seçimden desen oluştur)",
+          "input": {
+            "name": "KARO",
+            "operation": "fromObjects",
+            "uids": [
+              "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e41",
+              "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e42"
+            ]
           }
         }
       ]
@@ -120833,6 +120875,36 @@
       "kind": "failed",
       "retryable": false,
       "meaning": "Projede bu adda tarama deseni yok."
+    },
+    {
+      "code": "invalid_tile",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Karonun kutusu eni ve boyu sıfırdan büyük bir dikdörtgen olmalı."
+    },
+    {
+      "code": "tile_not_linework",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Desen yalnız doğru çizgilerden ve noktalardan olur."
+    },
+    {
+      "code": "tile_empty",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Karonun içinde desen olacak çizgi ya da nokta yok."
+    },
+    {
+      "code": "tile_not_repeating",
+      "kind": "failed",
+      "retryable": false,
+      "meaning": "Çizginin yönünde karo kendini tekrarlamıyor; çizgi desende sürmez."
+    },
+    {
+      "code": "tile_outside",
+      "kind": "warning",
+      "retryable": false,
+      "meaning": "Karonun kutusunun dışında kalan çizgiler ve noktalar desene alınmadı."
     },
     {
       "code": "source_unlinked",
@@ -164007,6 +164079,11 @@
         {
           "const": "export",
           "description": "The project's patterns as a PAT file's text; writes nothing.",
+          "type": "string"
+        },
+        {
+          "const": "fromObjects",
+          "description": "A pattern made from the lines and dots drawn in a tile box (Seçimden desen oluştur, docs/adr/9387): each a\nfamily repeating the box edge to edge.",
           "type": "string"
         }
       ]
@@ -234499,6 +234576,24 @@
         "id",
         "name",
         "font"
+      ],
+      "type": "object"
+    },
+    "TileBox": {
+      "description": "The box a pattern's tile is drawn in (docs/adr/9387): its lower left and upper right corners, metres.",
+      "properties": {
+        "max": {
+          "$ref": "#/$defs/Vec2",
+          "x-unit": "length"
+        },
+        "min": {
+          "$ref": "#/$defs/Vec2",
+          "x-unit": "length"
+        }
+      },
+      "required": [
+        "min",
+        "max"
       ],
       "type": "object"
     },

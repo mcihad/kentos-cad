@@ -1,14 +1,15 @@
 //! `cad.hatchpatterns.edit` v1 (docs/adr/0331 §1): the project's own hatch patterns. A PAT file's patterns taken in
 //! (`load`: its numbers in `unit`; a pattern of a name the project has kept, or replaced with `replace`; the file's
 //! lines that do not read said), one pattern added or replaced (`add`), one taken away (`remove`: a hatch carries its
-//! pattern's definition, so none changes), the patterns written as a PAT file's text (`export`, writing nothing). The
+//! pattern's definition, so none changes), the patterns written as a PAT file's text (`export`, writing nothing), one
+//! made from the lines and dots drawn in a tile (`fromObjects`, hatch_pattern_tile.rs, docs/adr/9387). The
 //! table is a project setting, as the line types' (docs/adr/0313): writing it makes the drawing dirty, it is no undo
 //! step. The shared cases are `fixtures/commands/v1/cad.hatchpatterns.edit.json`
 //! (`scripts/fixtures/hatch_pattern_file_cases.py`).
 
 use kentos_commands::{
-    CommandResult, HatchPatternDef, HatchPatternsEdit, HatchPatternsEdited, HatchPatternsOperation,
-    PatLineProblem, hatch_patterns_problem, same_hatch_pattern_name,
+    CommandResult, CommandWarning, HatchPatternDef, HatchPatternsEdit, HatchPatternsEdited,
+    HatchPatternsOperation, PatLineProblem, hatch_patterns_problem, same_hatch_pattern_name,
 };
 use kentos_domain::Document;
 
@@ -19,9 +20,14 @@ fn find<'a>(defs: &'a [HatchPatternDef], name: &str) -> Option<&'a HatchPatternD
     defs.iter().find(|d| same_hatch_pattern_name(&d.name, name))
 }
 
-fn check(doc: &Document, input: &HatchPatternsEdit) -> Result<(), Stop> {
+/// The checks; a fromObjects's warnings.
+fn check(doc: &Document, input: &HatchPatternsEdit) -> Result<Vec<CommandWarning>, Stop> {
     let defs = &doc.settings().hatch_patterns;
+    let mut warnings = Vec::new();
     match input.operation {
+        HatchPatternsOperation::FromObjects => {
+            warnings = crate::hatch_pattern_tile::made(doc, input)?.warnings;
+        }
         HatchPatternsOperation::Load => {
             if input.pat.as_deref().is_none_or(|t| t.trim().is_empty()) {
                 return Err(fail(
@@ -88,12 +94,13 @@ fn check(doc: &Document, input: &HatchPatternsEdit) -> Result<(), Stop> {
             }
         }
     }
-    checks::revision(doc, input.expected_revision.as_deref())
+    checks::revision(doc, input.expected_revision.as_deref())?;
+    Ok(warnings)
 }
 
 /// Checks `input` against the document, writing nothing.
 pub fn validate(cx: &ExecutionContext<'_>, input: &HatchPatternsEdit) -> CommandResult<()> {
-    checks::passed(check(cx.doc, input))
+    checks::passed_with(check(cx.doc, input))
 }
 
 /// What the edit would do: the same write on a reading copy; the drawing stays.
@@ -101,15 +108,16 @@ pub fn plan(
     cx: &ExecutionContext<'_>,
     input: &HatchPatternsEdit,
 ) -> CommandResult<HatchPatternsEdited> {
-    if let Err(stop) = check(cx.doc, input) {
-        return stop.into();
-    }
+    let warnings = match check(cx.doc, input) {
+        Ok(w) => w,
+        Err(stop) => return stop.into(),
+    };
     let mut copy = cx.doc.reading_copy();
     let mut out = write(&mut copy, input);
     out.revision = cx.doc.revision().to_string();
     CommandResult::Completed {
         output: out,
-        warnings: Vec::new(),
+        warnings,
     }
 }
 
@@ -124,12 +132,13 @@ pub fn execute(
         kentos_commands::CAD_HATCH_PATTERNS_EDIT_VERSION,
         input,
         |cx, input| {
-            if let Err(stop) = check(cx.doc, &input) {
-                return stop.into();
-            }
+            let warnings = match check(cx.doc, &input) {
+                Ok(w) => w,
+                Err(stop) => return stop.into(),
+            };
             CommandResult::Completed {
                 output: write(cx.doc, &input),
-                warnings: Vec::new(),
+                warnings,
             }
         },
     )
@@ -203,6 +212,11 @@ fn write(doc: &mut Document, input: &HatchPatternsEdit) -> HatchPatternsEdited {
         HatchPatternsOperation::Add => {
             if let Some(d) = input.pattern.clone() {
                 put(&mut settings, d, true, &mut out);
+            }
+        }
+        HatchPatternsOperation::FromObjects => {
+            if let Ok(made) = crate::hatch_pattern_tile::made(doc, input) {
+                put(&mut settings, made.def, true, &mut out);
             }
         }
         HatchPatternsOperation::Remove => {

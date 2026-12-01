@@ -52,6 +52,7 @@ pub mod survey;
 pub mod table;
 pub mod tag;
 pub mod tangent_circle;
+pub mod tile_pattern;
 pub mod tiles;
 pub mod viewmark;
 pub mod wall;

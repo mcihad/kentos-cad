@@ -1,6 +1,6 @@
 """Writes the shared cases of PAT files and a project's hatch patterns (docs/adr/0331 §1): fixtures/hatch/v1/pat.json.
 
-- `pat`: PAT files read as AutoCAD's documentation writes them ("About Hatch Pattern Definitions", without its files):
+- `pat`: PAT files read as the format's documentation writes them ("About Hatch Pattern Definitions", without its files):
   a header `*NAME[,description]`, then one line a family: `angle, x-origin, y-origin, delta-x, delta-y [, dash-1,
   dash-2, …]` (a dash drawn when positive, a gap when negative, a dot when 0). A `;` starts a comment to the line's
   end; lines are trimmed; names are kept as written, compared without case, at most 64 letters and without a comma.
@@ -137,7 +137,7 @@ def pat_cases():
         pat_case("Kesikli ve noktalı aileler", "*DASHDOT, Dashes and dots\n0, 0,0, 0,6.35, 6.35,-3.175, 0,-3.175\n"),
         pat_case("Birden çok aile ve açıklamasız", "*KARE\n0, 0,0, 0,5\n90, 0,0, 0,5\n"),
         pat_case("Yorumlar, boş satırlar ve satır sonu yorumu",
-                 ";%TYPE=AutoCAD\n;; KentOS deneme\n\n*TUGLA, Tuğla ; örgü\n0, 0,0, 0,6.35 ; yatay\n90, 0,0, 6.35,6.35, 6.35,-6.35\n"),
+                 ";%TYPE=PAT\n;; KentOS deneme\n\n*TUGLA, Tuğla ; örgü\n0, 0,0, 0,6.35 ; yatay\n90, 0,0, 6.35,6.35, 6.35,-6.35\n"),
         pat_case("İnç dosyası olduğu gibi tutulur", "*ANSI32, ANSI Steel\n45, 0,0, 0,.375\n45, .176776695,0, 0,.375, 0,-.375\n", unit="inch"),
         pat_case("Çizim birimli dosya", "*PARKE, Parke\n0, 0,0, .2,.1, .3,-.1\n", unit="drawing"),
         pat_case("Üstel ve işaretli sayılar", "*US\n+45, 1e-1,-2, 0,2.5E0, 1.5,-.5\n"),
@@ -229,7 +229,7 @@ def scale_cases():
 
 def main() -> int:
     doc = {"format": "kentos.hatch-pattern-file-cases", "version": 1,
-           "note": "Written by scripts/fixtures/hatch_pattern_file_cases.py from AutoCAD's PAT documentation and docs/adr/0331; do not edit by hand.",
+           "note": "Written by scripts/fixtures/hatch_pattern_file_cases.py from the PAT format's documentation and docs/adr/0331; do not edit by hand.",
            "maxLines": MAX_LINES, "maxDashes": MAX_DASHES, "pat": pat_cases(), "written": written_cases(),
            "scale": scale_cases()}
     text = json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
@@ -418,10 +418,274 @@ def commands():
                                   step("execute", {"operation": "remove", "name": "PARKE"},
                                        completed(done(changed=True, removed=["PARKE"])), {"revision": "changed"}),
                                   {"operation": "remove", "name": "ESKI"}, {}), "setup": setup()})
+    out += tile_cases(T, layers, entities, setup, done, refused)
     return {"format": "kentos.command-cases", "version": 1, "command": "cad.hatchpatterns.edit", "commandVersion": 1,
             "title": "Tarama desenleri",
-            "note": "Written by scripts/fixtures/hatch_pattern_file_cases.py from AutoCAD's PAT documentation, the contract's rules and docs/adr/0331; do not edit by hand.",
+            "note": "Written by scripts/fixtures/hatch_pattern_file_cases.py from the PAT format's documentation, the contract's rules and docs/adr/0331 and 9387; do not edit by hand.",
             "setup": setup(), "cases": out}
+
+
+# ── fromObjects: a pattern from a tile (docs/adr/9387, Seçimden desen oluştur) ──────────────────────────────────
+#
+# The rule, written from the ADR: the box repeats by the lattice (i·w, j·h). A segment, turned to run east (north when
+# straight up), repeats along its line only when its direction is a lattice vector D = (p·w, q·h) of coprime p ≥ 0 and
+# q (p = 0 only with q = 1). With r, s from the extended Euclid's x·p + y·q = 1 (s = x, r = −y, the iteration below),
+# v = (r·w, s·h): the family's offset along is v·D/|D| taken modulo |D| upward, across w·h/|D|; it is drawn its length
+# and left the rest of |D| (a whole line when as long). A dot is a family at 0°, offset (0, h), dashes (0, −w). Lengths
+# are rounded once from 60 digits. Every number of a case here is reached with the operations the rule names, in its
+# order; the angles are those whose degrees are exact (0, 90, ±45 on a square box).
+
+import math as _math
+from decimal import Decimal as _D, getcontext as _getcontext
+
+
+def _hypot(x, y):
+    _getcontext().prec = 60
+    return float((_D(x) ** 2 + _D(y) ** 2).sqrt())
+
+
+def _div_euclid(a, b):
+    q = int(a / b) if a * b >= 0 else -(abs(a) // abs(b))
+    r = a - q * b
+    if r < 0:
+        q = q - 1 if b > 0 else q + 1
+    return q
+
+
+def _partner(p, q):
+    old_r, r = p, q
+    old_x, x = 1, 0
+    old_y, y = 0, 1
+    while r != 0:
+        k = _div_euclid(old_r, r)
+        old_r, r = r, old_r - k * r
+        old_x, x = x, old_x - k * x
+        old_y, y = y, old_y - k * y
+    sign = 1 if old_r > 0 else -1
+    return -old_y * sign, old_x * sign
+
+
+EXACT_DEGREES = {0.0, 90.0, 45.0, -45.0}
+
+
+def tile_line(w, h, a, b):
+    """The family of the segment a→b in a w × h box (coordinates from its corner), as the rule above; none when it does
+    not repeat."""
+    length = _hypot(b[0] - a[0], b[1] - a[1])
+    if b[0] < a[0] or (b[0] == a[0] and b[1] < a[1]):
+        a, b = b, a
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    found = None
+    for p in range(0, 65):
+        for q in range(-64, 65):
+            if (p == 0 and q != 1) or _math.gcd(p, abs(q)) != 1:
+                continue
+            # Exactly parallel (the cases' numbers are exact): p·w·dy == q·h·dx, the same way round.
+            if p * w * dy == q * h * dx and p * w * dx + q * h * dy > 0:
+                found = (p, q)
+                break
+        if found:
+            break
+    if not found:
+        return None
+    p, q = found
+    big = [float(p) * w, float(q) * h]
+    period = _hypot(big[0], big[1])
+    r, s_ = _partner(p, q)
+    v = [float(r) * w, float(s_) * h]
+    along = _math.fmod((v[0] * big[0] + v[1] * big[1]) / period, period)
+    if along < 0.0:
+        along = along + period
+    across = w * h / period
+    angle = _math.degrees(_math.atan2(big[1], big[0]))
+    assert angle in EXACT_DEGREES, angle
+    line = {"angle": angle, "origin": [a[0], a[1]], "offset": [along, across]}
+    if length < period * (1.0 - 1.0e-12):
+        line["dashes"] = [length, -(period - length)]
+    return line
+
+
+def tile_dot(w, h, p):
+    return {"angle": 0.0, "origin": [p[0], p[1]], "offset": [0.0, h], "dashes": [0.0, -w]}
+
+
+def tile_clip(a, b, r):
+    """The part of a→b in the box r = (x0, y0, x1, y1), and whether some was cut; none when all outside."""
+    d = [b[0] - a[0], b[1] - a[1]]
+    t0, t1 = 0.0, 1.0
+    for pp, qq in ((-d[0], a[0] - r[0]), (d[0], r[2] - a[0]), (-d[1], a[1] - r[1]), (d[1], r[3] - a[1])):
+        if pp == 0.0:
+            if qq < 0.0:
+                return None
+        else:
+            t = qq / pp
+            if pp < 0.0:
+                t0 = max(t0, t)
+            else:
+                t1 = min(t1, t)
+    if t0 >= t1:
+        return None
+    at = lambda t: a if t == 0.0 else b if t == 1.0 else [a[0] + t * d[0], a[1] + t * d[1]]  # noqa: E731
+    return at(t0), at(t1), t0 > 0.0 or t1 < 1.0
+
+
+def tile_pattern(name, objects, box, k=1.0, unit="drawing"):
+    """The pattern of `objects` (segments a→b and points, absolute) in `box` (absolute x0, y0, x1, y1) and the count cut
+    away; numbers times `k`."""
+    local = lambda q: [(q[0] - box[0]) * k, (q[1] - box[1]) * k]  # noqa: E731
+    lines, outside = [], 0
+    segments = [o for o in objects if o[0] == "segment"]
+    dots = [o for o in objects if o[0] == "dot"]
+    w, h = (box[2] - box[0]) * k, (box[3] - box[1]) * k
+    for _, a, b in segments:
+        cut = tile_clip(a, b, box)
+        if cut is None:
+            outside += 1
+            continue
+        ca, cb, was_cut = cut
+        outside += 1 if was_cut else 0
+        line = tile_line(w, h, local(ca), local(cb))
+        assert line is not None
+        if line not in lines:
+            lines.append(line)
+    for _, q in dots:
+        if box[0] <= q[0] <= box[2] and box[1] <= q[1] <= box[3]:
+            line = tile_dot(w, h, local(q))
+            if line not in lines:
+                lines.append(line)
+        else:
+            outside += 1
+    return {"name": name, "unit": unit, "lines": lines}, outside
+
+
+def tile_cases(T, layers, entities, setup, done, refused):
+    step, completed, failed = T.step, T.completed, T.failed
+    X, Y = T.X, T.Y
+    B, Q, F = (X + 100, Y + 100), (X + 200, Y + 100), (X + 300, Y + 100)
+
+    def P(o, x, y):
+        return {"x": o[0] + x, "y": o[1] + y}
+
+    def line(id_, o, a, b):
+        return {"kind": "line", "id": id_, "layerId": "karo", "attrs": {}, "a": P(o, *a), "b": P(o, *b)}
+
+    tile = [
+        {"kind": "polyline", "id": 2, "layerId": "karo", "attrs": {}, "closed": True,
+         "pts": [P(B, 0, 0), P(B, 20, 0), P(B, 20, 10), P(B, 0, 10)]},
+        line(3, B, (0, 5), (20, 5)),
+        line(4, B, (10, 0), (10, 5)),
+        line(5, B, (0, 5), (0, 10)),
+        {"kind": "point", "id": 6, "layerId": "karo", "attrs": {}, "p": P(B, 5, 2.5)},
+        line(8, Q, (0, 0), (10, 10)),
+        line(9, Q, (10, 0), (0, 10)),
+        {"kind": "arc", "id": 10, "layerId": "karo", "attrs": {}, "c": P(Q, 5, 5), "r": 2.0, "a0": 0.0, "a1": 1.0},
+        line(11, Q, (0, 0), (10, 3.7)),
+        line(12, Q, (-5, 3), (15, 3)),
+        line(13, F, (0, 0), (10, 0)),
+    ]
+    names = {2: "kutu", 3: "yatay", 4: "dikey", 5: "dikey2", 6: "nokta", 8: "capraz", 9: "capraz2", 10: "yay",
+             11: "egri", 12: "tasan", 13: "tek"}
+    karo_layers = layers + [T.node("karo", "Karo")]
+    all_entities = entities + tile
+
+    def tsetup(**more):
+        return T.setup(karo_layers, all_entities, "tarama", hatchPatterns=PROJECT_PATTERNS, **more)
+
+    def seg(id_):
+        e = next(e for e in tile if e["id"] == id_)
+        return ("segment", [e["a"]["x"], e["a"]["y"]], [e["b"]["x"], e["b"]["y"]])
+
+    def captures(ids):
+        return [step("captureUid", id=i, **{"as": names[i]}) for i in ids]
+
+    def uids(ids):
+        return [f"$uid:{names[i]}" for i in ids]
+
+    ids_all = [e["id"] for e in all_entities]
+
+    def wrote(name, input_, output, patterns, objects, warnings=(), d=None):
+        d = d or tsetup()
+        return {"name": name, "setup": d, "steps": captures(objects) + [
+            step("plan", input_, completed(output, warnings), {"revision": "same"}),
+            step("execute", input_, completed(output, warnings),
+                 {"ids": ids_all, "settings": {"hatchPatterns": patterns}, "dirty": True, "canUndo": False})]}
+
+    def stopped(name, input_, code, message, path, objects=()):
+        d = tsetup()
+        return {"name": name, "setup": d, "steps": captures(objects) + [
+            step("execute", input_, failed(code, message, path), T.unchanged(d["layers"], ids_all))]}
+
+    out = []
+    brick_box = (B[0], B[1], B[0] + 20, B[1] + 10)
+    brick, _ = tile_pattern("TUGLA2", [seg(3), seg(4), seg(5), ("dot", [B[0] + 5, B[1] + 2.5])], brick_box)
+    out.append(wrote("Seçimden: kapalı dikdörtgen karonun kutusu; yatay ve dikey çizgiler, nokta",
+                     {"operation": "fromObjects", "name": "TUGLA2", "uids": uids([2, 3, 4, 5, 6])},
+                     done(changed=True, added=["TUGLA2"]), PROJECT_PATTERNS + [brick], [2, 3, 4, 5, 6]))
+    square = (Q[0], Q[1], Q[0] + 10, Q[1] + 10)
+    cross, cut = tile_pattern("CAPRAZ", [seg(8), seg(9), seg(12)], square)
+    assert cut == 1
+    outside = {"code": "tile_outside", "path": "uids",
+               "message": "Karonun kutusunun dışında kalan 1 çizgi ya da nokta (ya da parçası) desene alınmadı."}
+    tile_input = {"operation": "fromObjects", "name": "CAPRAZ", "uids": uids([8, 9, 12]),
+                  "tile": {"min": P(Q, 0, 0), "max": P(Q, 10, 10)}}
+    out.append(wrote("Seçimden: verilen kutuda iki köşegen; kutudan taşan çizgi kesilir ve söylenir", tile_input,
+                     done(changed=True, added=["CAPRAZ"]), PROJECT_PATTERNS + [cross], [8, 9, 12], [outside]))
+    diagonal, _ = tile_pattern("KOSEGEN", [seg(8)], square)
+    out.append(wrote("Seçimden: kutu verilmez ve dikdörtgen yoksa nesnelerin kutusu",
+                     {"operation": "fromObjects", "name": "KOSEGEN", "uids": uids([8])},
+                     done(changed=True, added=["KOSEGEN"]), PROJECT_PATTERNS + [diagonal], [8]))
+    paper_doc = T.setup(karo_layers, all_entities, "tarama", hatchPatterns=PROJECT_PATTERNS, plotScale=200)
+    paper, _ = tile_pattern("YATAY", [seg(3)], brick_box, k=1.0 / (200 / 1000.0), unit="mm")
+    out.append(wrote("Seçimden: kâğıtta mm; karo çizim ölçeğiyle okunur (1:200'de 1 m 5 mm)",
+                     {"operation": "fromObjects", "name": "YATAY", "unit": "mm", "uids": uids([2, 3])},
+                     done(changed=True, added=["YATAY"]), PROJECT_PATTERNS + [paper], [2, 3], d=paper_doc))
+    replaced, _ = tile_pattern("Tugla", [seg(3)], brick_box)
+    out.append(wrote("Seçimden: replace ile aynı adlı desen yerinde değişir",
+                     {"operation": "fromObjects", "name": "Tugla", "replace": True, "uids": uids([2, 3])},
+                     done(changed=True, replaced=["Tugla"]), [replaced] + PROJECT_PATTERNS[1:], [2, 3]))
+    out.append({"name": "Seçimden: doğrula yazmaz, uyarıyı söyler", "setup": tsetup(), "steps": captures([8, 9, 12]) + [
+        step("validate", tile_input, {"status": "completed", "output": None, "warnings": [outside]},
+             T.unchanged(karo_layers, ids_all))]})
+    out.append(stopped("seçimden: ad yok", {"operation": "fromObjects", "uids": uids([3])}, "empty_name",
+                       "Yeni desenin adını verin (name).", "name", [3]))
+    out.append(stopped("seçimden: aynı adlı var", {"operation": "fromObjects", "name": " parke ", "uids": uids([3])},
+                       "invalid_hatch_pattern",
+                       "“parke” adlı tarama deseni projede var. Değiştirmek için replace verin ya da başka bir ad seçin.",
+                       "name", [3]))
+    out.append(stopped("seçimden: nesne yok", {"operation": "fromObjects", "name": "X"}, "no_entities",
+                       "Desen olacak nesne verilmedi. En az bir nesnenin kalıcı kimliğini verin.", "uids"))
+    out.append(stopped("seçimden: kimlik değil", {"operation": "fromObjects", "name": "X", "uids": ["abc"]}, "invalid_uid",
+                       "“abc” geçerli bir nesne kimliği değil; kimlik küçük harfli, tireli bir UUID'dir "
+                       "(01925f3e-7c1a-7d2b-9e4f-0a1b2c3d4e5f gibi). Kimliği nesneyi oluşturan komutun çıktısından ya da "
+                       "çizimden alın.", "uids[0]"))
+    gone = "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e99"
+    out.append(stopped("seçimden: çizimde olmayan nesne", {"operation": "fromObjects", "name": "X", "uids": [gone]},
+                       "entity_not_found", f"“{gone}” kimlikli nesne çizimde yok: silinmiş ya da başka bir çizimin "
+                       "olabilir. Var olan bir nesnenin kimliğini verin.", "uids[0]"))
+    out.append(stopped("seçimden: yay desen olmaz", {"operation": "fromObjects", "name": "X", "uids": uids([3, 10])},
+                       "tile_not_linework", "“$uid:yay” bir yay; desen yalnız doğru çizgilerden ve noktalardan olur. "
+                       "Onu kısa doğrulara bölün ya da seçimden çıkarın.", "uids[1]", [3, 10]))
+    out.append(stopped("seçimden: tek yatay çizginin kutusu düz", {"operation": "fromObjects", "name": "X",
+                                                                   "uids": uids([13])},
+                       "invalid_tile", "Seçimin kutusu bir doğrultuda sıfır. Karonun kutusunu bir dikdörtgenle çizip "
+                       "seçime katın ya da tile verin.", "tile", [13]))
+    out.append(stopped("seçimden: kutunun min'i max'ın sağ üstünde",
+                       {"operation": "fromObjects", "name": "X", "uids": uids([3]),
+                        "tile": {"min": P(B, 10, 10), "max": P(B, 0, 0)}},
+                       "invalid_tile", "Karonun kutusu (tile) sonlu sayılarla, min'i max'ın sol altında verilmeli.",
+                       "tile", [3]))
+    out.append(stopped("seçimden: kutuda bir şey yok",
+                       {"operation": "fromObjects", "name": "X", "uids": uids([3]),
+                        "tile": {"min": P(B, 500, 500), "max": P(B, 510, 510)}},
+                       "tile_empty", "Karonun kutusunun içinde desen olacak çizgi ya da nokta yok. Kutunun içine çizin "
+                       "ya da kutuyu büyütün.", "uids", [3]))
+    out.append(stopped("seçimden: karonun tekrarlamadığı yönde çizgi",
+                       {"operation": "fromObjects", "name": "X", "uids": uids([11]),
+                        "tile": {"min": P(Q, 0, 0), "max": P(Q, 10, 10)}},
+                       "tile_not_repeating", "“$uid:egri” nesnesinin bir çizgisi karonun kendini tekrarladığı bir yönde "
+                       "değil: bir sonraki karoda sürmez. Çizginin uçlarını karonun köşelerine ya da kenarlarını eşit "
+                       "bölen noktalara koyun.", "uids[0]", [11]))
+    return out
 
 
 def write_commands(check):
