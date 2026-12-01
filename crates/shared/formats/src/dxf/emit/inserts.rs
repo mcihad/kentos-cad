@@ -640,6 +640,8 @@ impl<'l> Emitter<'l> {
         }
         let first = self.out.entities.len();
         let mut b = b;
+        // Its background, as AutoCAD keeps it (docs/adr/9382).
+        b.look.background = h.background.clone();
         let mut pattern = self.pattern(m, h, &mut b, e);
         // KentOS data holds a pattern or a gradient exactly; they count while the groups still say it.
         if m.is_identity() {

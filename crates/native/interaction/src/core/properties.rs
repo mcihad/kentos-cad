@@ -593,6 +593,25 @@ pub fn recreate_boundary(
     ))
 }
 
+/// A hatch's background (Arka plan, docs/adr/9382) through `cad.hatches.edit`: `#RRGGBB`, or none to take it away;
+/// what to say: the command's refusal (a locked layer).
+pub fn set_hatch_background(doc: &mut Document, slot: Slot, colour: Option<String>) -> Vec<String> {
+    let Some(uid) = doc.uid(slot) else {
+        return Vec::new();
+    };
+    let input = kentos_commands::HatchesEdit {
+        edit: kentos_commands::HatchEdit::Background {
+            uids: vec![uid.to_string()],
+            background: colour,
+        },
+        expected_revision: None,
+    };
+    said(kentos_native_application::hatches_edit::execute(
+        &mut ExecutionContext::new(doc),
+        input,
+    ))
+}
+
 /// The object at `slot` given `entity`'s geometry in its place, as the step
 /// “Değiştir” (its layer, colour, attributes, label and symbol stay); what
 /// to say: the command's refusal (a locked layer, an empty text).

@@ -3,7 +3,7 @@
   "version": 1,
   "command": "cad.hatches.edit",
   "commandVersion": 1,
-  "title": "Taramaları düzenle: sınırı yeniden oluştur, yeniden seç, ada ekle ve çıkar, ilişkiyi kopar (docs/adr/0329 §4)",
+  "title": "Taramaları düzenle: sınırı yeniden oluştur, yeniden seç, ada ekle ve çıkar, ilişkiyi kopar, arka plan (docs/adr/0329 §4, 9382)",
   "note": "scripts/fixtures/hatch_edit_cases.py yazar; kurallar ADR'den, eksene paralel çizimde KentOS kodu olmadan. Çekirdeğin kestiği alanda dış halka saat yönünün tersine sol alttan, delik saat yönünde sağ alttan.",
   "setup": {
     "format": "kentos.document",
@@ -701,6 +701,404 @@
           "input": {
             "edit": {
               "kind": "untie",
+              "uids": [
+                "$uidOf:4"
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "entities": {
+              "4": {
+                "kind": "hatch",
+                "id": 4,
+                "layerId": "tarama",
+                "attrs": {},
+                "ring": [
+                  {
+                    "x": 30,
+                    "y": 0
+                  },
+                  {
+                    "x": 40,
+                    "y": 0
+                  },
+                  {
+                    "x": 40,
+                    "y": 8
+                  },
+                  {
+                    "x": 30,
+                    "y": 8
+                  }
+                ],
+                "holes": [
+                  [
+                    {
+                      "x": 34,
+                      "y": 2
+                    },
+                    {
+                      "x": 32,
+                      "y": 2
+                    },
+                    {
+                      "x": 32,
+                      "y": 4
+                    },
+                    {
+                      "x": 34,
+                      "y": 4
+                    }
+                  ]
+                ],
+                "pattern": {
+                  "type": "solid",
+                  "angle": 0,
+                  "spacing": 1
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arka plan: taramanın deseninin altına renk, renk adıyla; adım “Arka plan”",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "background",
+              "uids": [
+                "$uidOf:4"
+              ],
+              "background": "Yeşil"
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:4"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "entities": {
+              "4": {
+                "kind": "hatch",
+                "id": 4,
+                "layerId": "tarama",
+                "attrs": {},
+                "ring": [
+                  {
+                    "x": 30,
+                    "y": 0
+                  },
+                  {
+                    "x": 40,
+                    "y": 0
+                  },
+                  {
+                    "x": 40,
+                    "y": 8
+                  },
+                  {
+                    "x": 30,
+                    "y": 8
+                  }
+                ],
+                "holes": [
+                  [
+                    {
+                      "x": 34,
+                      "y": 2
+                    },
+                    {
+                      "x": 32,
+                      "y": 2
+                    },
+                    {
+                      "x": 32,
+                      "y": 4
+                    },
+                    {
+                      "x": 34,
+                      "y": 4
+                    }
+                  ]
+                ],
+                "pattern": {
+                  "type": "solid",
+                  "angle": 0,
+                  "spacing": 1
+                },
+                "background": "#5FBF77"
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "dirty": true
+          }
+        },
+        {
+          "op": "undo",
+          "returns": "Arka plan"
+        }
+      ]
+    },
+    {
+      "name": "Arka plan küçük harfli #RRGGBB büyük harfle yazılır; yok verilince kalkar",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "background",
+              "uids": [
+                "$uidOf:4"
+              ],
+              "background": "#c29ed7"
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:4"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "entities": {
+              "4": {
+                "kind": "hatch",
+                "id": 4,
+                "layerId": "tarama",
+                "attrs": {},
+                "ring": [
+                  {
+                    "x": 30,
+                    "y": 0
+                  },
+                  {
+                    "x": 40,
+                    "y": 0
+                  },
+                  {
+                    "x": 40,
+                    "y": 8
+                  },
+                  {
+                    "x": 30,
+                    "y": 8
+                  }
+                ],
+                "holes": [
+                  [
+                    {
+                      "x": 34,
+                      "y": 2
+                    },
+                    {
+                      "x": 32,
+                      "y": 2
+                    },
+                    {
+                      "x": 32,
+                      "y": 4
+                    },
+                    {
+                      "x": 34,
+                      "y": 4
+                    }
+                  ]
+                ],
+                "pattern": {
+                  "type": "solid",
+                  "angle": 0,
+                  "spacing": 1
+                },
+                "background": "#C29ED7"
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "dirty": true
+          }
+        },
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "background",
+              "uids": [
+                "$uidOf:4"
+              ]
+            }
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "changed": [
+                "$uidOf:4"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "entities": {
+              "4": {
+                "kind": "hatch",
+                "id": 4,
+                "layerId": "tarama",
+                "attrs": {},
+                "ring": [
+                  {
+                    "x": 30,
+                    "y": 0
+                  },
+                  {
+                    "x": 40,
+                    "y": 0
+                  },
+                  {
+                    "x": 40,
+                    "y": 8
+                  },
+                  {
+                    "x": 30,
+                    "y": 8
+                  }
+                ],
+                "holes": [
+                  [
+                    {
+                      "x": 34,
+                      "y": 2
+                    },
+                    {
+                      "x": 32,
+                      "y": 2
+                    },
+                    {
+                      "x": 32,
+                      "y": 4
+                    },
+                    {
+                      "x": 34,
+                      "y": 4
+                    }
+                  ]
+                ],
+                "pattern": {
+                  "type": "solid",
+                  "angle": 0,
+                  "spacing": 1
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "dirty": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arka plan zaten aynıysa tarama değişmez",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "background",
               "uids": [
                 "$uidOf:4"
               ]
@@ -4368,7 +4766,7 @@
             "status": "failed",
             "error": {
               "code": "unknown_pattern",
-              "message": "“Yok” adında desen yok. Desen kitaplığındaki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100 …).",
+              "message": "“Yok” adında desen yok. Desen kitaplığındaki, mekânsal plan gösterimlerindeki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100, MPYY_CDP_KENTSEL_MESKUN_ALAN …).",
               "path": "edit.pattern.name"
             }
           },
@@ -4918,6 +5316,104 @@
               "code": "not_a_hatch",
               "message": "Verilen nesne bir tarama değil; bu komut yalnız taramaları değiştirir.",
               "path": "edit.uid"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arka plan bir renk değilse",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "background",
+              "uids": [
+                "$uidOf:4"
+              ],
+              "background": "çimen"
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_color",
+              "message": "“çimen” bir renk değil: arka planı #RRGGBB ya da bir renk adıyla (Beyaz, Yeşil …) verin.",
+              "path": "edit.background"
+            }
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arka plan: kilitli katmandaki tarama değişmez",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "edit": {
+              "kind": "background",
+              "uids": [
+                "$uidOf:7"
+              ],
+              "background": "#FFFFFF"
+            }
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "layer_locked",
+              "message": "“Kilitli” katmanı kilitli; üzerindeki tarama değişmez. Kilidi Katmanlar panelinden açın.",
+              "path": "edit.uids[0]"
             }
           },
           "expect": {

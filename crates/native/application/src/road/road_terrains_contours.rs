@@ -114,6 +114,7 @@ fn objects(lines: &[TerrainContour]) -> Vec<NewObject> {
             symbol: None,
             order: None,
             transparency: None,
+            background: None,
         })
         .collect()
 }

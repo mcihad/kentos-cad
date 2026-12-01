@@ -180,6 +180,7 @@ pub fn write_results(
                     symbol: None,
                     order: None,
                     transparency: None,
+                    background: None,
                 })
                 .collect(),
             operation: None,

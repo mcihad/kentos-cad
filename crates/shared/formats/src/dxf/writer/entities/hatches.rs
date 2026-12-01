@@ -168,6 +168,20 @@ impl Writer<'_> {
         for p in &h.ring {
             self.grow(*p);
         }
+        // Its background (docs/adr/9382) as AutoCAD keeps it: its application's 1071, the colour's method (0xC2: a
+        // colour of its own) over its red, green and blue, a signed 32-bit number.
+        if let Some(value) = h
+            .base
+            .look
+            .background
+            .as_deref()
+            .and_then(xdata::hatch_background_value)
+        {
+            self.out.xdata(&[
+                (1001, xdata::HATCH_BACKGROUND_APP.to_owned()),
+                (1071, value.to_string()),
+            ]);
+        }
         // The exact pattern goes first when KentOS's data would not fit.
         if m.hatch.is_some() && xdata::size(&xdata::groups(&m)) > xdata::MAX_BYTES {
             self.report.note(

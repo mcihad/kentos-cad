@@ -885,6 +885,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "byLayer": {
             "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
             "items": {
@@ -2523,6 +2530,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "baseOffset": {
             "description": "Its underside's height over its storey's floor, metres (docs/adr/8041 §3): a lintel's at its opening's head;\nabsent: it hangs from where its top is (a beam's). Not with an offset.",
@@ -4733,6 +4747,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "byLayer": {
             "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
             "items": {
@@ -5126,6 +5147,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "broken": {
             "anyOf": [
@@ -6009,6 +6037,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "byLayer": {
             "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
@@ -7817,6 +7852,13 @@
           "b": {
             "$ref": "#/components/schemas/Vec2",
             "x-unit": "length"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "breaks": {
             "description": "The gaps in its lines where other objects cross them (docs/adr/0321 §1).",
@@ -10648,6 +10690,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "byLayer": {
             "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
@@ -15085,6 +15134,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "bubbleSize": {
             "description": "The bubble's diameter on paper, millimetres; absent: 8.",
             "format": "double",
@@ -15566,6 +15622,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "boundary": {
             "description": "Its boundary as its source holds it (docs/adr/0328 §1): the outer loop, then the holes', lines, arcs,\nellipses' arcs and NURBS curves exact; `ring` and `holes` are drawn from it (arcs and curves as chords). None:\nthe ring and holes are all it has.",
@@ -16567,6 +16630,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "byLayer": {
             "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
             "items": {
@@ -16855,6 +16925,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "block": {
             "$ref": "#/components/schemas/BlockId",
@@ -19640,6 +19717,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "blocks": {
             "description": "Its content blocks (docs/adr/0326 §2): inserts standing in a row at its landing's end, by persistent id; a\nleader with blocks has no note.",
             "items": {
@@ -20003,6 +20087,13 @@
           "b": {
             "$ref": "#/components/schemas/Vec2",
             "x-unit": "length"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "byLayer": {
             "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
@@ -20648,6 +20739,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "byLayer": {
             "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
@@ -22331,6 +22429,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "byLayer": {
             "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
             "items": {
@@ -22888,6 +22993,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "broken": {
             "anyOf": [
@@ -23996,6 +24108,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "bulges": {
             "items": {
@@ -25481,6 +25600,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "bounds": {
             "description": "The members' bounds together.",
             "items": {
@@ -25753,6 +25879,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "byLayer": {
             "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
@@ -28560,6 +28693,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "byLayer": {
             "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
             "items": {
@@ -28796,6 +28936,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "base": {
             "description": "Its start's elevation; absent: 0. Bound to its level (`base_offset`), the document writes it.",
@@ -29080,6 +29227,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "bands": {
             "format": "uint32",
@@ -29675,6 +29829,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "byLayer": {
             "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
@@ -31263,6 +31424,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "byLayer": {
             "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
@@ -33509,6 +33677,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "bound": {
             "anyOf": [
               {
@@ -34272,6 +34447,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "broken": {
             "anyOf": [
               {
@@ -34670,6 +34852,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "byLayer": {
             "description": "On a block's object, the parts without a value of their own that\nfollow the object's layer instead of the insert; in order, once each,\nnever one with a value of its own.",
             "items": {
@@ -34884,6 +35073,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "bulges": {
             "description": "A curved (spiral) stair's walking line (docs/adr/0709, schema 117): two bulges, the first its arc's (the tangent\nof a quarter of its turn, counter-clockwise positive), the second 0; only on a two-point line. Absent: straight.",
@@ -37681,6 +37877,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "bold": {
             "type": "boolean"
           },
@@ -38490,6 +38693,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "broken": {
             "anyOf": [
               {
@@ -39164,6 +39374,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "bold": {
             "type": "boolean"
@@ -40692,6 +40909,13 @@
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
           },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "broken": {
             "anyOf": [
               {
@@ -41694,6 +41918,13 @@
             },
             "description": "GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).",
             "type": "object"
+          },
+          "background": {
+            "description": "A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region\nunder its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern\nalone over what lies under it.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "bulges": {
             "items": {

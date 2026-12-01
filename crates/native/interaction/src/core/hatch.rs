@@ -148,6 +148,7 @@ impl Hatch {
             expected_revision: None,
             draw_order: options::look_of(&m).1,
             transparency: options::look_of(&m).0,
+            background: options::background(&m),
         }
     }
 
@@ -215,7 +216,7 @@ impl Hatch {
             Some(t) => (t.islands.len(), t.cutouts.len()),
             None => (planned.area.holes.len(), 0),
         };
-        let name = options::chosen_name(&self.memory, &options::user_names(cx));
+        let name = options::chosen_title(&self.memory, &options::user_names(cx));
         let text = format!(
             "{name} tarama eklendi: {}{}",
             cx.format().area(size),

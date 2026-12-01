@@ -65,6 +65,7 @@ pub fn add_points(
                 symbol: None,
                 order: None,
                 transparency: None,
+                background: None,
             }
         })
         .collect();

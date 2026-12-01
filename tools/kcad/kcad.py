@@ -54,7 +54,9 @@ PENS_EXTENSION = "kentos.pens"
 SYMBOL_PLACES_EXTENSION = "kentos.symbol-places"
 # `kentos.symbol-of` (ADR 9378): the object whose attributes a point's symbol reads, `symbolOf`.
 SYMBOL_OF_EXTENSION = "kentos.symbol-of"
-KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION)
+# `kentos.hatch-backgrounds` (ADR 9382): a hatch's background colour, `background`.
+HATCH_BACKGROUNDS_EXTENSION = "kentos.hatch-backgrounds"
+KNOWN_EXTENSIONS = (PENS_EXTENSION, SYMBOL_PLACES_EXTENSION, SYMBOL_OF_EXTENSION, HATCH_BACKGROUNDS_EXTENSION)
 # A placed symbol's largest size: paper mm, ground metres (ADR 9377).
 MAX_SYMBOL_PAPER_MM = 1000.0
 MAX_SYMBOL_WORLD_M = 100000.0
@@ -3498,6 +3500,7 @@ class _Schema:
         self.pens = PENS_EXTENSION in extensions
         self.symbol_places = SYMBOL_PLACES_EXTENSION in extensions
         self.symbol_of = SYMBOL_OF_EXTENSION in extensions
+        self.hatch_backgrounds = HATCH_BACKGROUNDS_EXTENSION in extensions
         self.uids = []
         self.seen = set()
         # What the payload's schema lets an object hold: its own line weight (schema 3 and up), vertex elevations
@@ -8787,6 +8790,10 @@ class _Schema:
             if "symbolOf" in fields and (kind != "point" or "symbol" not in fields):
                 self.path.append("symbolOf")
                 self.fail("bad_value", "sembolün bağlı nesnesi yalnız kendi sembolü olan noktada olur")
+            # A background: a hatch's, `#RRGGBB` in capitals (ADR 9382).
+            if "background" in fields and (kind != "hatch" or not re.fullmatch(r"#[0-9A-F]{6}", fields["background"])):
+                self.path.append("background")
+                self.fail("bad_value", "arka plan yalnız taramada olur ve #RRGGBB biçiminde büyük harfli bir renktir")
             if kind == "dimension":
                 self.dimension_rules(fields)
             # A scale never comes without its object; from schema 257 an object alone is a point's name (docs/adr/9314).
@@ -13601,6 +13608,8 @@ class _Schema:
             **({"symbolPlace": (self.symbol_place_, False)} if self.symbol_places else {}),
             # The object a point's symbol reads (the extension `kentos.symbol-of`, ADR 9378): the drawing's objects only.
             **({"symbolOf": (self.id16, False)} if self.symbol_of and self.inside is None else {}),
+            # A hatch's background colour (the extension `kentos.hatch-backgrounds`, ADR 9382).
+            **({"background": (self.text, False)} if self.hatch_backgrounds else {}),
         }
 
     def symbol_place_(self, v):

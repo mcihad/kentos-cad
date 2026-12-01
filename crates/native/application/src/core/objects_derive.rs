@@ -109,6 +109,7 @@ fn object(geometry: EntityGeometry, input: &ObjectsDerive) -> NewObject {
         symbol: None,
         order: None,
         transparency: None,
+        background: None,
     }
 }
 

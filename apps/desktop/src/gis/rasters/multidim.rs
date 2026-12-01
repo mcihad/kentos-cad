@@ -765,6 +765,7 @@ impl App {
                 symbol: None,
                 order: None,
                 transparency: None,
+                background: None,
             }],
             operation: Some(CreateOperation::Raster),
             expected_revision: None,

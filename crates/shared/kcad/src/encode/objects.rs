@@ -324,6 +324,15 @@ impl<'d> Encoder<'d> {
         if let Some(of) = &look.symbol_of {
             f.push(("symbolOf", Val::Uid(of)));
         }
+        // A hatch's background (docs/adr/9382): the header names `kentos.hatch-backgrounds`.
+        if let Some(problem) = kentos_contracts::background_problem(look, kind) {
+            self.path.push(Seg::Name(kind));
+            self.path.push(Seg::Name("background"));
+            return Err(self.fail(Code::BadValue, &problem));
+        }
+        if let Some(colour) = &look.background {
+            f.push(("background", Val::Text(colour)));
+        }
         match entity {
             Entity::Point(e) => {
                 f.push(("p", Val::Point(&e.p)));

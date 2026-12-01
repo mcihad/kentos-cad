@@ -115,6 +115,7 @@ ya da bir eklentinin yeni verisi kendi **modül sürümünü** yükseltir (§6.1
 | `kentos.pens` | projenin adlı kalemleri, `settings.pens` ([ADR 9369](../adr/9369-line-weight-lists-own-weights-pens-and-screen-factor.md)) | KentOS, 30 Kasım 2026 |
 | `kentos.symbol-places` | noktanın kendi sembol boyu ve dönüşü, nesnenin `symbolPlace`'i ([ADR 9377](../adr/9377-place-a-library-symbol.md)) | KentOS, 1 Aralık 2026 |
 | `kentos.symbol-of` | noktanın sembolünün okuduğu nesne, nesnenin `symbolOf`'u ([ADR 9378](../adr/9378-zoning-signs-bound-to-decision-areas.md)) | KentOS, 1 Aralık 2026 |
+| `kentos.hatch-backgrounds` | taramanın arka plan rengi, nesnenin `background`'u ([ADR 9382](../adr/9382-mpyy-hatches-and-hatch-background.md)) | KentOS, 1 Aralık 2026 |
 
 **`kentos.pens`:** ayarların `pens`'i projenin kalem kalınlıklarıdır: 1 ile 64 arası kalem, her biri `name` (1–64
 karakter, başında ve sonunda boşluk yok; harf büyüklüğü dışında, Türkçe I ile, tek) ve `weight` (kâğıtta mm,
@@ -142,6 +143,13 @@ alandır (`broken/symbol-of-without-extension.kcad`); alanda, sembolü olmayan n
 `bad_value` (`symbol-of-on-an-area`, `-without-symbol`, `-nil`). Örnek `symbol-of.kcad`. Sütunlu aktarımda görünüşün
 512 biti: kimlik UUID metni. Okuyucu bağlı nesnenin varlığını denetlemez: bağı kopan nokta İmar planı denetiminde
 “Bağsız sembol” olur.
+
+**`kentos.hatch-backgrounds`:** nesnenin `background`'u, taramanın bölgesini deseninin altında dolduran renktir:
+`#RRGGBB`, büyük harfle. Yalnız taramada olur; çizimin ve blok tanımlarının taramalarında. Yazıcı adı listeye yalnız bir
+tarama onu taşırken yazar. Ad listede değilken `background` bilinmeyen alandır
+(`broken/hatch-backgrounds-without-extension.kcad`); taramadan başka nesnede ve küçük harfli ya da biçimsiz renkte
+`bad_value` (`hatch-backgrounds-on-a-polygon`, `-small-letters`). Örnek `hatch-backgrounds.kcad`. Sütunlu aktarımda
+görünüşün 1024 biti: renk metni.
 
 `scripts/dev/kcad_frozen.py` (`make guard`) Rust kodlayıcısında ya da bağımsız okuyucuda 257'den yeni bir şema
 sabitini reddeder.

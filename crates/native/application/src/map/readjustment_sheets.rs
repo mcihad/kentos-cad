@@ -516,6 +516,7 @@ fn part_objects(
             label_scale: None,
             transparency: None,
             order: None,
+            background: None,
         };
         let holes: Vec<_> = q.rings[1..].iter().map(ring).collect();
         out.push(object(
@@ -805,6 +806,7 @@ fn point_objects(p: &ReadjustmentScopeParcel) -> Vec<NewObject> {
             label_scale: None,
             transparency: None,
             order: None,
+            background: None,
         })
         .collect()
 }

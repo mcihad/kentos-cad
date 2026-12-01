@@ -1273,6 +1273,19 @@ impl Builder {
     fn hatch(&mut self, h: &HatchEntity, color: Rgba8) {
         let ring = points(&h.ring);
         let holes: Vec<Vec<Vec2>> = h.holes.iter().flatten().map(|r| points(r)).collect();
+        // Its background under the pattern (docs/adr/9382).
+        if let Some(bg) = h
+            .base
+            .look
+            .background
+            .as_deref()
+            .and_then(background_colour)
+        {
+            let mut rings = Vec::with_capacity(holes.len() + 1);
+            rings.push(ring.clone());
+            rings.extend(holes.iter().cloned());
+            self.fill(&rings, bg);
+        }
         match h.pattern.kind {
             HatchPatternType::Solid => {
                 let mut rings = Vec::with_capacity(holes.len() + 1);
@@ -1312,6 +1325,13 @@ impl Builder {
             }
         }
     }
+}
+
+/// A hatch's background, `#RRGGBB`, opaque.
+fn background_colour(text: &str) -> Option<Rgba8> {
+    let hex = text.strip_prefix('#').filter(|h| h.len() == 6)?;
+    let v = u32::from_str_radix(hex, 16).ok()?;
+    Some(Rgba8([(v >> 16) as u8, (v >> 8) as u8, v as u8, 255]))
 }
 
 /// The most lines and dots a pattern's hatch draws here.

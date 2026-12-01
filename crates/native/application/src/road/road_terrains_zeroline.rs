@@ -135,6 +135,7 @@ fn objects(lines: &[TerrainZeroLine]) -> Vec<NewObject> {
                 symbol: None,
                 order: None,
                 transparency: None,
+                background: None,
             }
         })
         .collect()

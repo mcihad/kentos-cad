@@ -777,6 +777,7 @@ fn create_input(laid: &Laid, input: &AnnotationsWrite) -> EntitiesCreate {
                 symbol: None,
                 order: None,
                 transparency: None,
+                background: None,
             })
             .collect(),
         operation: Some(laid.operation),

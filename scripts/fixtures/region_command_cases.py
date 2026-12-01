@@ -22,6 +22,11 @@ definitions (docs/adr/0062, 0065, 0186, 0254), without KentOS code, on a drawing
   lowest), the holes clockwise from theirs, ordered by those vertices.
 - The pattern: Dolu solid; Çizgili lines at 45° + Açı, 3 mm on paper times Ölçek; a library pattern at Açı with
   its families and Ölçek × the plot scale / 1000 as its scale; a gradient with its shape, İkinci renk and Ters.
+- A spatial plan legend's hatch (docs/adr/9382), read here from the system library's file: an MPYY area symbol with
+  line hatches and no marker tiles; each `hatchFill` a family at its angle, `spacing` mm apart, through the point
+  `offset` across the lines and `dashOffset` back along them, its `dash` drawn on and off; named `MPYY_`, the plan's
+  and the symbol's last word in capitals; scaled as a library pattern. Arka plan: `#RRGGBB` or a colour's name, written
+  in capitals.
 
 `--check` rebuilds the files in memory and compares them with the ones on disk.
 """
@@ -36,6 +41,7 @@ from affine_reference import assert_no_negative_zero  # noqa: E402  (beside this
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/commands/v1"
+LIBRARY = {i["id"]: i for i in json.loads((ROOT / "crates/native/style/assets/system-library.kstil").read_text("utf-8"))["items"]}
 style = {"color": "ink", "lineType": "continuous", "lineWeight": 0.25}
 X, Y = 487000, 4420000
 PLOT_SCALE = 500
@@ -289,6 +295,28 @@ def pattern(name, scale=1.0, angle=0.0, second="#FFFFFF", inverted=False, plot=P
     return {"type": "gradient", "angle": turn_of(angle), "spacing": 1, "gradient": g}
 
 
+def legend(symbol, scale=1.0, angle=0.0, plot=PLOT_SCALE):
+    """A spatial plan legend's hatch as the command writes it (see the module): its families from the library's
+    symbol, its name from its id."""
+    families = []
+    for l in LIBRARY[symbol]["symbol"]["layers"]:
+        if l["type"] != "hatchFill":
+            continue
+        across, back = l.get("offset", 0), l.get("dashOffset", 0)
+        r = math.radians(l["angle"])
+        tidy = lambda x: 0 if abs(x) < 1e-12 else x  # noqa: E731
+        origin = [0, 0] if (across, back) == (0, 0) else [
+            tidy(-math.sin(r) * across - math.cos(r) * back), tidy(math.cos(r) * across - math.sin(r) * back)]
+        f = {"angle": l["angle"], "origin": origin, "offset": [0, l["spacing"]]}
+        if l.get("dash"):
+            f["dashes"] = [d if k % 2 == 0 else -d for k, d in enumerate(l["dash"])]
+        families.append(f)
+    parts = symbol.split(".")
+    name = f"MPYY_{parts[1]}_{parts[-1]}".upper().replace("-", "_")[:64]
+    return {"type": "pattern", "angle": turn_of(angle), "spacing": 1, "name": name, "scale": scale * plot / 1000.0,
+            "lines": families}
+
+
 def seed_of(outer, holes=()):
     """Çoklu tara's point inside an object's own area (see the module), in doubles as the rule's
     arithmetic goes; of equally wide spans the last."""
@@ -429,6 +457,15 @@ def hatch_cases():
                    {"name": "Çizgili", "scale": 2, "angle": 15}, [(PARCEL, [BUILDING], pattern("Çizgili", 2.0, 15.0), None)]),
         hatch_case("Kitaplık deseni adıyla (büyük küçük harf fark etmez)", at_point(*p_in, associative=False), {"name": "ansi31"},
                    [(PARCEL, [BUILDING], pattern("ANSI31"), None)]),
+        hatch_case("Mekânsal plan gösteriminin taraması adıyla: aileleri kâğıtta mm, kaydırmalarıyla", at_point(*p_in, associative=False),
+                   {"name": "MPYY_CDP_LOJISTIK_BOLGE"},
+                   [(PARCEL, [BUILDING], legend("mpyy.cdp.calisma.lojistik-bolge"), None)]),
+        hatch_case("Gösterimin taraması küçük harfle, ölçek ve açıyla", at_point(*p_in, associative=False),
+                   {"name": "mpyy_cdp_kentsel_meskun_alan", "scale": 2, "angle": 30},
+                   [(PARCEL, [BUILDING], legend("mpyy.cdp.yerlesim.kentsel-meskun-alan", 2.0, 30.0), None)]),
+        hatch_case("Gösterimin taraması sembolünün kimliğiyle de bulunur, adıyla yazılır", at_point(*p_in, associative=False),
+                   {"name": "mpyy.cdp.yerlesim.kentsel-meskun-alan"},
+                   [(PARCEL, [BUILDING], legend("mpyy.cdp.yerlesim.kentsel-meskun-alan"), None)]),
         hatch_case("Degrade adının son sözcüğüyle; ikinci renk adıyla, ters", at_point(*p_in, associative=False),
                    {"name": "küre", "secondColor": "Kırmızı", "inverted": True},
                    [(PARCEL, [BUILDING], pattern("Degrade küre", second="#E5484D", inverted=True), None)]),
@@ -475,7 +512,7 @@ def hatch_cases():
     one = {"region": at_point(*p_in), "pattern": DOLU, "layerId": "tarama"}
     out += [
         refused("Bilinmeyen desen", {**one, "pattern": {"name": "Yok"}}, "unknown_pattern",
-                "“Yok” adında desen yok. Desen kitaplığındaki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100 …).", "pattern.name"),
+                "“Yok” adında desen yok. Desen kitaplığındaki, mekânsal plan gösterimlerindeki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100, MPYY_CDP_KENTSEL_MESKUN_ALAN …).", "pattern.name"),
         refused("Ölçek sıfır olamaz", {**one, "pattern": {"name": "ANSI31", "scale": 0}}, "invalid_scale",
                 "Desenin ölçeği sıfırdan büyük, en çok 10 000 olan sonlu bir sayı olmalı.", "pattern.scale"),
         refused("Ölçek 10 000'i aşamaz", {**one, "pattern": {"name": "ANSI31", "scale": 20000}}, "invalid_scale",
@@ -686,6 +723,11 @@ def look_cases(p_in):
                          "Katmanın çizim sırası sınıra geldi; tarama daha arkaya ya da öne alınamaz. Nesneleri ters yöne taşıyarak yer açın.",
                          "drawOrder"),
                  {**SETUP, "entities": [{**e, "order": 2**31 - 1} if e["id"] == 20 else e for e in ENTITIES]}),
+        case("Arka plan: deseninin altında dolgu, #RRGGBB büyük harfle yazılır", {"background": "#a8d08d"}, {"background": "#A8D08D"}),
+        case("Arka plan renk adıyla", {"background": "Yeşil"}, {"background": "#5FBF77"}),
+        case("Arka plan planda da görünür", {"background": "#C29ED7"}, {"background": "#C29ED7"}, plan=True),
+        refused("Arka plan bir renk değilse", {"region": lone, "pattern": {"name": "ANSI31"}, "layerId": "tarama", "background": "çimen"},
+                "invalid_color", "“çimen” bir renk değil: arka planı #RRGGBB ya da bir renk adıyla (Beyaz, Yeşil …) verin.", "background"),
         refused("Saydamlık 0,9'dan büyük olamaz", {"region": lone, "pattern": {"name": "ANSI31"}, "layerId": "tarama", "transparency": 0.95},
                 "invalid_transparency", "Saydamlık 0.95; 0 ile 0,9 arasında olmalı (%0–90).", "transparency"),
         refused("Saydamlık eksi olamaz", {"region": lone, "pattern": {"name": "ANSI31"}, "layerId": "tarama", "transparency": -0.1},

@@ -88,6 +88,7 @@ impl HatchSelected {
             expected_revision: None,
             draw_order: options::look_of(&m).1,
             transparency: options::look_of(&m).0,
+            background: options::background(&m),
         }
     }
 
@@ -118,7 +119,7 @@ impl HatchSelected {
         let Some(out) = points::written(result, cx) else {
             return Flow::Stay;
         };
-        let name = options::chosen_name(&self.memory, &options::user_names(cx));
+        let name = options::chosen_title(&self.memory, &options::user_names(cx));
         cx.say(
             Level::Success,
             format!(

@@ -163,6 +163,7 @@ impl Packer {
                 (LOOK_PATTERN, look.line_pattern.is_some()),
                 (LOOK_SYMBOL_PLACE, look.symbol_place.is_some()),
                 (LOOK_SYMBOL_OF, look.symbol_of.is_some()),
+                (LOOK_BACKGROUND, look.background.is_some()),
             ]
             .iter()
             .filter(|(_, on)| *on)
@@ -198,6 +199,9 @@ impl Packer {
             }
             if let Some(of) = look.symbol_of {
                 self.text(&of.to_text());
+            }
+            if let Some(colour) = &look.background {
+                self.text(colour);
             }
         }
         for (key, value) in attrs {

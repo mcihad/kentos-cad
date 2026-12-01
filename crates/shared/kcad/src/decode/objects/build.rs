@@ -49,6 +49,16 @@ pub(super) fn build(
             return Err(r.fail(Code::BadValue, &problem));
         }
     }
+    // Only a hatch has a background, `#RRGGBB` in capitals (docs/adr/9382).
+    if look.background.is_some() {
+        let name = KINDS
+            .iter()
+            .find(|(_, k)| *k == kind)
+            .map_or("?", |(n, _)| n);
+        if let Some(problem) = kentos_contracts::background_problem(&look, name) {
+            return Err(r.fail(Code::BadValue, &problem));
+        }
+    }
     let base = EntityBase {
         look,
         id: slot,

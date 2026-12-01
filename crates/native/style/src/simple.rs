@@ -262,6 +262,21 @@ pub fn symbols_of_object_in(
 /// core gives the families (spacing in metres; a user-defined pattern's
 /// lines as they always were).
 pub fn hatch_symbol_of(hatch: &HatchEntity, color: &str, render_origin: Vec2) -> Value {
+    let mut symbol = pattern_symbol(hatch, color, render_origin);
+    // Its background under the pattern (Arka plan, docs/adr/9382): a solid fill of its own colour first.
+    if let Some(background) = &hatch.base.look.background
+        && let Some(layers) = symbol.get_mut("layers").and_then(Value::as_array_mut)
+    {
+        layers.insert(
+            0,
+            json!({ "id": "bg", "type": "simpleFill", "color": background, "opacity": 1.0 }),
+        );
+    }
+    symbol
+}
+
+/// A hatch's pattern alone as a fill symbol.
+fn pattern_symbol(hatch: &HatchEntity, color: &str, render_origin: Vec2) -> Value {
     let p = &hatch.pattern;
     match p.kind {
         HatchPatternType::Solid => json!({

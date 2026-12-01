@@ -3046,6 +3046,7 @@ class _EntitiesHatch(LocalCommand[EntitiesHatch, EntitiesCreated, EntitiesCreate
         pattern: HatchPatternSpec,
         layer_id: str,
         attrs: Mapping[str, str] | None | Unset = UNSET,
+        background: str | None | Unset = UNSET,
         color: str | None | Unset = UNSET,
         draw_order: HatchDrawOrder | HatchDrawOrderName | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
@@ -3096,6 +3097,9 @@ class _EntitiesHatch(LocalCommand[EntitiesHatch, EntitiesCreated, EntitiesCreate
             pattern: With what.
             layer_id: The layer the hatches go to.
             attrs: GIS attributes, text in v1. Absent: none.
+            background: The hatches' background (Arka plan, `ObjectLook.background`, docs/adr/9382): `#RRGGBB` or a colour's name,
+                filled under the pattern as a plan's legend fills an area and hatches it (`invalid_color` at `background`).
+                Absent: none.
             color: Colour override, `#RRGGBB`. Absent: the layer's colour (katmana göre).
             draw_order: Where the hatches are drawn among their layer's objects (docs/adr/0332 §1). Absent:
                 `none`.
@@ -3124,6 +3128,7 @@ class _EntitiesHatch(LocalCommand[EntitiesHatch, EntitiesCreated, EntitiesCreate
             pattern=pattern,
             layer_id=layer_id,
             attrs=_opt(attrs, lambda x: dict(x)),
+            background=background,
             color=color,
             draw_order=draw_order,
             expected_revision=expected_revision,
@@ -3142,6 +3147,7 @@ class _EntitiesHatch(LocalCommand[EntitiesHatch, EntitiesCreated, EntitiesCreate
         pattern: HatchPatternSpec,
         layer_id: str,
         attrs: Mapping[str, str] | None | Unset = UNSET,
+        background: str | None | Unset = UNSET,
         color: str | None | Unset = UNSET,
         draw_order: HatchDrawOrder | HatchDrawOrderName | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
@@ -3158,6 +3164,7 @@ class _EntitiesHatch(LocalCommand[EntitiesHatch, EntitiesCreated, EntitiesCreate
             pattern=pattern,
             layer_id=layer_id,
             attrs=_opt(attrs, lambda x: dict(x)),
+            background=background,
             color=color,
             draw_order=draw_order,
             expected_revision=expected_revision,
@@ -3176,6 +3183,7 @@ class _EntitiesHatch(LocalCommand[EntitiesHatch, EntitiesCreated, EntitiesCreate
         pattern: HatchPatternSpec,
         layer_id: str,
         attrs: Mapping[str, str] | None | Unset = UNSET,
+        background: str | None | Unset = UNSET,
         color: str | None | Unset = UNSET,
         draw_order: HatchDrawOrder | HatchDrawOrderName | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
@@ -3192,6 +3200,7 @@ class _EntitiesHatch(LocalCommand[EntitiesHatch, EntitiesCreated, EntitiesCreate
             pattern=pattern,
             layer_id=layer_id,
             attrs=_opt(attrs, lambda x: dict(x)),
+            background=background,
             color=color,
             draw_order=draw_order,
             expected_revision=expected_revision,
@@ -3210,6 +3219,7 @@ class _EntitiesHatch(LocalCommand[EntitiesHatch, EntitiesCreated, EntitiesCreate
         pattern: HatchPatternSpec,
         layer_id: str,
         attrs: Mapping[str, str] | None | Unset = UNSET,
+        background: str | None | Unset = UNSET,
         color: str | None | Unset = UNSET,
         draw_order: HatchDrawOrder | HatchDrawOrderName | None | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
@@ -3231,6 +3241,7 @@ class _EntitiesHatch(LocalCommand[EntitiesHatch, EntitiesCreated, EntitiesCreate
             pattern=pattern,
             layer_id=layer_id,
             attrs=_opt(attrs, lambda x: dict(x)),
+            background=background,
             color=color,
             draw_order=draw_order,
             expected_revision=expected_revision,

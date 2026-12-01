@@ -37,6 +37,7 @@ fn label(e: &HatchEdit) -> &'static str {
         HatchEdit::AddIslands { .. } => "Ada ekle",
         HatchEdit::RemoveIslands { .. } => "Ada çıkar",
         HatchEdit::Untie { .. } => "İlişkiyi kopar",
+        HatchEdit::Background { .. } => "Arka plan",
         HatchEdit::Pattern { .. } => "Deseni değiştir",
         HatchEdit::Align { .. } => "Taramaları hizala",
         HatchEdit::Origin { .. } => "Tarama başlangıcı",
@@ -587,6 +588,28 @@ fn check(doc: &Document, store: &Store, input: &HatchesEdit) -> Result<Checked, 
                 }
             }
             checks::revision(doc, input.expected_revision.as_deref())?;
+        }
+        HatchEdit::Background { uids, background } => {
+            let colour = match background.as_deref() {
+                None => None,
+                Some(text) => Some(
+                    kentos_geometry_core::tools::hatch::colour_of(text).ok_or_else(|| {
+                        fail(
+                            codes::INVALID_COLOR,
+                            format!("“{text}” bir renk değil: arka planı #RRGGBB ya da bir renk adıyla (Beyaz, Yeşil …) verin."),
+                            "edit.background",
+                        )
+                    })?,
+                ),
+            };
+            let hatches = hatches_at(doc, uids)?;
+            checks::revision(doc, input.expected_revision.as_deref())?;
+            for (slot, uid, mut h) in hatches {
+                if h.base.look.background != colour {
+                    h.base.look.background = colour.clone();
+                    changed.push((slot, uid, h));
+                }
+            }
         }
         HatchEdit::Origin { uids, origin } => {
             if let kentos_commands::HatchOrigin::Point { at } = origin {

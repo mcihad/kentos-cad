@@ -704,7 +704,15 @@ pub fn write(input: &DxfWriteInput) -> (Vec<u8>, ExportReport) {
         tables.resolve_handle(at, handle);
     }
     template::view_ucs(&mut tables);
-    template::appid_table(&mut tables);
+    // A hatch's background is AutoCAD's own extended data (docs/adr/9382): its application registered only then.
+    let backgrounds = input
+        .entities
+        .iter()
+        .chain(input.blocks.iter().flat_map(|b| b.entities.iter()))
+        .any(
+            |e| matches!(e, kentos_contracts::Entity::Hatch(h) if h.base.look.background.is_some()),
+        );
+    template::appid_table(&mut tables, backgrounds.then(|| handles.take()));
     styles::dimstyle_table(
         &mut tables,
         &mut handles,

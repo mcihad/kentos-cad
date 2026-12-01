@@ -168,6 +168,7 @@ fn objects(
         label_scale: None,
         transparency: None,
         order: None,
+        background: None,
     };
     let mut out = Vec::new();
     for piece in &drawing.pieces {

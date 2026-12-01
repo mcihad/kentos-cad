@@ -92,6 +92,12 @@ symbolPlace?: SymbolPlace,
  */
 symbolOf?: EntityId, 
 /**
+ * A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+ * under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+ * alone over what lies under it.
+ */
+background?: string, 
+/**
  * Its reference point (docs/adr/0725 §2): its centre, or the point of its box its `anchor` names; where its grids
  * cross when it stands on them.
  */

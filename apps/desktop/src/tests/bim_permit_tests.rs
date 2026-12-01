@@ -384,6 +384,7 @@ fn form_screens() {
                     symbol: None,
                     order: None,
                     transparency: None,
+                    background: None,
                 }],
                 operation: None,
                 expected_revision: None,

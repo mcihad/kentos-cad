@@ -60,6 +60,7 @@ pub fn new_object(e: &Entity) -> Option<NewObject> {
         transparency: None,
         order: None,
         symbol: e.base().symbol.clone(),
+        background: None,
     })
 }
 

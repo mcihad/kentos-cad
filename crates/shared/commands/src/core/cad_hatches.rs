@@ -92,6 +92,13 @@ pub enum HatchEdit {
         #[cfg_attr(feature = "schema", schemars(regex(pattern = UID_TEXT)))]
         reference: String,
     },
+    /// Arka plan (docs/adr/9382): the hatches' background, `#RRGGBB` or a colour's name; absent: taken away.
+    Background {
+        #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
+        uids: Vec<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        background: Option<String>,
+    },
     /// İlişkiyi kopar: the hatches follow nothing; they stay as they are.
     Untie {
         #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
@@ -101,7 +108,7 @@ pub enum HatchEdit {
 
 /// Input of `cad.hatches.edit` v1. Refusals: `invalid_uid`, `entity_not_found`, `not_a_hatch`, `layer_locked`,
 /// `layer_not_found`, `no_entities`, `not_closed`, `not_enclosed`, `island_not_found`, `invalid_region`,
-/// `not_finite`, `invalid_gap`, `unknown_pattern`, `invalid_scale`, `not_annotative`, `pattern_too_dense`;
+/// `not_finite`, `invalid_gap`, `unknown_pattern`, `invalid_scale`, `not_annotative`, `pattern_too_dense`, `invalid_color`;
 /// `invalid_revision`, `revision_conflict`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]

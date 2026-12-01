@@ -203,6 +203,18 @@ def cases():
     out.append(case("İlişkiyi kopar: ilişkisiz tarama değişmez", [
         {"op": "execute", "input": edit({"kind": "untie", "uids": [UID(4)]}), "result": done([]),
          "expect": {"ids": IDS, "entities": {"4": BY_ID[4]}}}]))
+    # ── Arka plan (docs/adr/9382) ──
+    with_background = lambda colour: {**BY_ID[4], "background": colour}  # noqa: E731
+    out.append(case("Arka plan: taramanın deseninin altına renk, renk adıyla; adım “Arka plan”", [
+        *written(edit({"kind": "background", "uids": [UID(4)], "background": "Yeşil"}), done([UID(4)]),
+                 {"4": with_background("#5FBF77")}, IDS, undo="Arka plan")]))
+    out.append(case("Arka plan küçük harfli #RRGGBB büyük harfle yazılır; yok verilince kalkar", [
+        *written(edit({"kind": "background", "uids": [UID(4)], "background": "#c29ed7"}), done([UID(4)]),
+                 {"4": with_background("#C29ED7")}, IDS),
+        *written(edit({"kind": "background", "uids": [UID(4)]}), done([UID(4)]), {"4": BY_ID[4]}, IDS)]))
+    out.append(case("Arka plan zaten aynıysa tarama değişmez", [
+        {"op": "execute", "input": edit({"kind": "background", "uids": [UID(4)]}), "result": done([]),
+         "expect": {"ids": IDS, "entities": {"4": BY_ID[4]}}}]))
     # ── Ada ekle ──
     out.append(case("Ada ekle, ilişkili: adasız taranmış parsele havuz ada olur, tarama nesnelerinden yeniden kesilir; adım “Ada ekle”", [
         tied_hatch_step(islands=False),
@@ -293,6 +305,10 @@ def cases():
         refused("Nesne çizimde yok", edit({"kind": "addIslands", "uid": R.MISSING, "uids": [UID(5)]}), "entity_not_found",
                 R.not_found(R.MISSING), "edit.uid"),
         refused("Tarama değil", edit({"kind": "recreate", "uid": UID(1)}), "not_a_hatch", NOT_A_HATCH, "edit.uid"),
+        refused("Arka plan bir renk değilse", edit({"kind": "background", "uids": [UID(4)], "background": "çimen"}), "invalid_color",
+                "“çimen” bir renk değil: arka planı #RRGGBB ya da bir renk adıyla (Beyaz, Yeşil …) verin.", "edit.background"),
+        refused("Arka plan: kilitli katmandaki tarama değişmez", edit({"kind": "background", "uids": [UID(7)], "background": "#FFFFFF"}),
+                "layer_locked", "“Kilitli” katmanı kilitli; üzerindeki tarama değişmez. Kilidi Katmanlar panelinden açın.", "edit.uids[0]"),
         refused("Kilitli katmandaki tarama değişmez", edit({"kind": "untie", "uids": [UID(7)]}), "layer_locked",
                 "“Kilitli” katmanı kilitli; üzerindeki tarama değişmez. Kilidi Katmanlar panelinden açın.", "edit.uids[0]"),
         refused("Ada yok", edit({"kind": "addIslands", "uid": UID(4), "uids": []}), "no_entities",
@@ -402,7 +418,7 @@ def pattern_cases():
              [{"op": "plan", "input": pat([4], {"name": "ANSI31"}),
                "result": R.completed({"hatches": [patterned(4, ansi)], "revision": "$current"}), "expect": UNCHANGED}]),
         refused("Desen: bilinmeyen ad", pat([14], {"name": "Yok"}), "unknown_pattern",
-                "“Yok” adında desen yok. Desen kitaplığındaki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100 …).",
+                "“Yok” adında desen yok. Desen kitaplığındaki, mekânsal plan gösterimlerindeki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100, MPYY_CDP_KENTSEL_MESKUN_ALAN …).",
                 "edit.pattern.name"),
         refused("Desen: tarama yok", pat([], {"name": "ANSI31"}), "no_entities", "Tarama yok. En az bir taramanın kalıcı kimliğini verin.", "edit.uids"),
         refused("Desen: ölçekli ve çizimde birlikte olmaz", pat([14], {"name": "ANSI31", "basis": "world", "annotative": True}), "not_annotative",
@@ -427,7 +443,7 @@ def build():
         "version": 1,
         "command": "cad.hatches.edit",
         "commandVersion": 1,
-        "title": "Taramaları düzenle: sınırı yeniden oluştur, yeniden seç, ada ekle ve çıkar, ilişkiyi kopar (docs/adr/0329 §4)",
+        "title": "Taramaları düzenle: sınırı yeniden oluştur, yeniden seç, ada ekle ve çıkar, ilişkiyi kopar, arka plan (docs/adr/0329 §4, 9382)",
         "note": "scripts/fixtures/hatch_edit_cases.py yazar; kurallar ADR'den, eksene paralel çizimde KentOS kodu olmadan. "
                 "Çekirdeğin kestiği alanda dış halka saat yönünün tersine sol alttan, delik saat yönünde sağ alttan.",
         "setup": SETUP,

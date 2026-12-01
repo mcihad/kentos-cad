@@ -129,6 +129,7 @@ fn object(
         symbol: None,
         order: None,
         transparency: None,
+        background: None,
     }
 }
 

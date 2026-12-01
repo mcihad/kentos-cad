@@ -217,6 +217,11 @@ pub struct NewObject {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub order: Option<i32>,
+    /// A hatch's background (`ObjectLook.background`, Arka plan, docs/adr/9382): `#RRGGBB` or a colour's name (Beyaz,
+    /// Yeşil …), written `#RRGGBB` in capitals, filled under its pattern. Only a hatch takes it (`invalid_color`).
+    /// Absent: none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub background: Option<String>,
 }
 
 /// Input of `cad.entities.create` v1: new objects on a named layer, written

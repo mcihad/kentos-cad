@@ -845,6 +845,7 @@ impl App {
                 label_scale: None,
                 order: None,
                 transparency: None,
+                background: None,
             }],
             operation: None,
             expected_revision: None,

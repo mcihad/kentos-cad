@@ -47,6 +47,7 @@ fn points(n: usize) -> EntitiesCreate {
                 symbol: None,
                 order: None,
                 transparency: None,
+                background: None,
             })
             .collect(),
         operation: Some(CreateOperation::Divide),
@@ -132,6 +133,7 @@ fn the_geometry_is_written_as_given() {
                 symbol: None,
                 order: None,
                 transparency: None,
+                background: None,
             }],
             operation: None,
             expected_revision: None,

@@ -358,6 +358,7 @@ pub(crate) fn write_objects_each(
                 symbol: cx.template_symbol(),
                 order: None,
                 transparency: None,
+                background: None,
             })
             .collect(),
         operation,

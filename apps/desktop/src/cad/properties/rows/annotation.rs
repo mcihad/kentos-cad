@@ -731,7 +731,10 @@ pub(super) fn hatch_rows(
     let now = choice_of(p);
     let name = match (now.and_then(|k| list.get(k)), &p.name) {
         (Some(c), _) => c.name.clone(),
-        (None, Some(n)) => n.clone(),
+        // A plan legend's by its name and plan (docs/adr/9382).
+        (None, Some(n)) => {
+            kentos_interaction::hatch_options::legend_label(n).unwrap_or_else(|| n.clone())
+        }
         (None, None) => "Desen".to_owned(),
     };
     let pick =
@@ -782,6 +785,42 @@ pub(super) fn hatch_rows(
         ),
         _ => {}
     }
+    // Arka plan (docs/adr/9382): none or a colour of the list; another colour shown as it is written.
+    let background = h.base.look.background.clone();
+    let background_pick = |label: &str, colour: Option<&str>| Choice::Pick {
+        label: label.to_owned(),
+        swatch: colour.map(str::to_owned),
+        icon: None,
+        wide: false,
+        chosen: background.as_deref() == colour,
+        enabled: true,
+        message: Message::Cad(crate::cad::Event::Properties(Event::HatchBackground(
+            slot,
+            colour.map(str::to_owned),
+        ))),
+    };
+    let named = |hex: &str| {
+        kentos_geometry_core::tools::hatch::COLOURS
+            .iter()
+            .find(|(_, h)| *h == hex)
+            .map(|(n, _)| (*n).to_owned())
+    };
+    let shown = background.as_deref().map_or_else(
+        || "Yok".to_owned(),
+        |c| named(c).unwrap_or_else(|| c.to_owned()),
+    );
+    let mut backgrounds = vec![background_pick("Yok", None)];
+    backgrounds.extend(
+        kentos_geometry_core::tools::hatch::COLOURS
+            .iter()
+            .map(|(n, hex)| background_pick(n, Some(hex))),
+    );
+    rows.push(Row::text("Arka plan", shown).editor(edit(Editor::Select {
+        text: background.clone().unwrap_or_else(|| "Yok".to_owned()),
+        swatch: background.clone(),
+        icon: None,
+        items: backgrounds,
+    })));
     if let Some(g) = &p.gradient {
         let colours = Editor::Select {
             text: g.color2.clone(),

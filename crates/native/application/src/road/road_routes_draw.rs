@@ -46,6 +46,7 @@ fn check(doc: &Document, input: &RoutesDraw) -> Result<Checked, Stop> {
         symbol: None,
         order: None,
         transparency: None,
+        background: None,
     };
     Ok(Checked {
         route,

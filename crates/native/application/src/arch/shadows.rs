@@ -416,6 +416,7 @@ pub fn objects_of(doc: &Document, shadows: &[Hour]) -> Vec<NewObject> {
         symbol: None,
         order: None,
         transparency: None,
+        background: None,
     };
     let pts = |r: &Ring| {
         r.pts

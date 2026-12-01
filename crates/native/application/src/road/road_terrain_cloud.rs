@@ -300,6 +300,7 @@ fn objects_of(thinned: &Thinned) -> Vec<NewObject> {
                 symbol: None,
                 order: None,
                 transparency: None,
+                background: None,
             }
         })
         .collect()

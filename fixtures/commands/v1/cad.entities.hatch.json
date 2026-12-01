@@ -1657,6 +1657,443 @@
       ]
     },
     {
+      "name": "Mekânsal plan gösteriminin taraması adıyla: aileleri kâğıtta mm, kaydırmalarıyla",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "region": {
+              "kind": "point",
+              "at": {
+                "x": 487042,
+                "y": 4420002
+              },
+              "associative": false
+            },
+            "pattern": {
+              "name": "MPYY_CDP_LOJISTIK_BOLGE"
+            },
+            "layerId": "tarama"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:34"
+              ],
+              "ids": [
+                34
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34
+            ],
+            "entities": {
+              "34": {
+                "kind": "hatch",
+                "id": 34,
+                "layerId": "tarama",
+                "attrs": {},
+                "ring": [
+                  {
+                    "x": 487040,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487060,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487060,
+                    "y": 4420020
+                  },
+                  {
+                    "x": 487040,
+                    "y": 4420020
+                  }
+                ],
+                "holes": [
+                  [
+                    {
+                      "x": 487044,
+                      "y": 4420004
+                    },
+                    {
+                      "x": 487044,
+                      "y": 4420008
+                    },
+                    {
+                      "x": 487048,
+                      "y": 4420008
+                    },
+                    {
+                      "x": 487048,
+                      "y": 4420004
+                    }
+                  ]
+                ],
+                "pattern": {
+                  "type": "pattern",
+                  "angle": 0.0,
+                  "spacing": 1,
+                  "name": "MPYY_CDP_LOJISTIK_BOLGE",
+                  "scale": 0.5,
+                  "lines": [
+                    {
+                      "angle": 45,
+                      "origin": [
+                        0,
+                        0
+                      ],
+                      "offset": [
+                        0,
+                        3
+                      ]
+                    },
+                    {
+                      "angle": 45,
+                      "origin": [
+                        -0.7071067811865475,
+                        0.7071067811865476
+                      ],
+                      "offset": [
+                        0,
+                        3
+                      ]
+                    },
+                    {
+                      "angle": 135,
+                      "origin": [
+                        0,
+                        0
+                      ],
+                      "offset": [
+                        0,
+                        3
+                      ]
+                    },
+                    {
+                      "angle": 135,
+                      "origin": [
+                        -0.7071067811865476,
+                        -0.7071067811865475
+                      ],
+                      "offset": [
+                        0,
+                        3
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "canRedo": false,
+            "dirty": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gösterimin taraması küçük harfle, ölçek ve açıyla",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "region": {
+              "kind": "point",
+              "at": {
+                "x": 487042,
+                "y": 4420002
+              },
+              "associative": false
+            },
+            "pattern": {
+              "name": "mpyy_cdp_kentsel_meskun_alan",
+              "scale": 2,
+              "angle": 30
+            },
+            "layerId": "tarama"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:34"
+              ],
+              "ids": [
+                34
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34
+            ],
+            "entities": {
+              "34": {
+                "kind": "hatch",
+                "id": 34,
+                "layerId": "tarama",
+                "attrs": {},
+                "ring": [
+                  {
+                    "x": 487040,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487060,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487060,
+                    "y": 4420020
+                  },
+                  {
+                    "x": 487040,
+                    "y": 4420020
+                  }
+                ],
+                "holes": [
+                  [
+                    {
+                      "x": 487044,
+                      "y": 4420004
+                    },
+                    {
+                      "x": 487044,
+                      "y": 4420008
+                    },
+                    {
+                      "x": 487048,
+                      "y": 4420008
+                    },
+                    {
+                      "x": 487048,
+                      "y": 4420004
+                    }
+                  ]
+                ],
+                "pattern": {
+                  "type": "pattern",
+                  "angle": 30.0,
+                  "spacing": 1,
+                  "name": "MPYY_CDP_KENTSEL_MESKUN_ALAN",
+                  "scale": 1.0,
+                  "lines": [
+                    {
+                      "angle": 90,
+                      "origin": [
+                        0,
+                        0
+                      ],
+                      "offset": [
+                        0,
+                        3
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "canRedo": false,
+            "dirty": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Gösterimin taraması sembolünün kimliğiyle de bulunur, adıyla yazılır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "region": {
+              "kind": "point",
+              "at": {
+                "x": 487042,
+                "y": 4420002
+              },
+              "associative": false
+            },
+            "pattern": {
+              "name": "mpyy.cdp.yerlesim.kentsel-meskun-alan"
+            },
+            "layerId": "tarama"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:34"
+              ],
+              "ids": [
+                34
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34
+            ],
+            "entities": {
+              "34": {
+                "kind": "hatch",
+                "id": 34,
+                "layerId": "tarama",
+                "attrs": {},
+                "ring": [
+                  {
+                    "x": 487040,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487060,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487060,
+                    "y": 4420020
+                  },
+                  {
+                    "x": 487040,
+                    "y": 4420020
+                  }
+                ],
+                "holes": [
+                  [
+                    {
+                      "x": 487044,
+                      "y": 4420004
+                    },
+                    {
+                      "x": 487044,
+                      "y": 4420008
+                    },
+                    {
+                      "x": 487048,
+                      "y": 4420008
+                    },
+                    {
+                      "x": 487048,
+                      "y": 4420004
+                    }
+                  ]
+                ],
+                "pattern": {
+                  "type": "pattern",
+                  "angle": 0.0,
+                  "spacing": 1,
+                  "name": "MPYY_CDP_KENTSEL_MESKUN_ALAN",
+                  "scale": 0.5,
+                  "lines": [
+                    {
+                      "angle": 90,
+                      "origin": [
+                        0,
+                        0
+                      ],
+                      "offset": [
+                        0,
+                        3
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "canRedo": false,
+            "dirty": true
+          }
+        }
+      ]
+    },
+    {
       "name": "Degrade adının son sözcüğüyle; ikinci renk adıyla, ters",
       "steps": [
         {
@@ -14005,6 +14442,470 @@
       }
     },
     {
+      "name": "Arka plan: deseninin altında dolgu, #RRGGBB büyük harfle yazılır",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "region": {
+              "kind": "point",
+              "at": {
+                "x": 487042,
+                "y": 4420002
+              },
+              "associative": false
+            },
+            "pattern": {
+              "name": "ANSI31"
+            },
+            "layerId": "tarama",
+            "background": "#a8d08d"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:34"
+              ],
+              "ids": [
+                34
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34
+            ],
+            "entities": {
+              "34": {
+                "kind": "hatch",
+                "id": 34,
+                "layerId": "tarama",
+                "attrs": {},
+                "ring": [
+                  {
+                    "x": 487040,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487060,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487060,
+                    "y": 4420020
+                  },
+                  {
+                    "x": 487040,
+                    "y": 4420020
+                  }
+                ],
+                "holes": [
+                  [
+                    {
+                      "x": 487044,
+                      "y": 4420004
+                    },
+                    {
+                      "x": 487044,
+                      "y": 4420008
+                    },
+                    {
+                      "x": 487048,
+                      "y": 4420008
+                    },
+                    {
+                      "x": 487048,
+                      "y": 4420004
+                    }
+                  ]
+                ],
+                "pattern": {
+                  "type": "pattern",
+                  "angle": 0.0,
+                  "spacing": 1,
+                  "name": "ANSI31",
+                  "scale": 0.5,
+                  "lines": [
+                    {
+                      "angle": 45,
+                      "origin": [
+                        0,
+                        0
+                      ],
+                      "offset": [
+                        0,
+                        3.175
+                      ]
+                    }
+                  ]
+                },
+                "background": "#A8D08D"
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "canRedo": false,
+            "dirty": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arka plan renk adıyla",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "region": {
+              "kind": "point",
+              "at": {
+                "x": 487042,
+                "y": 4420002
+              },
+              "associative": false
+            },
+            "pattern": {
+              "name": "ANSI31"
+            },
+            "layerId": "tarama",
+            "background": "Yeşil"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "created": [
+                "$uidOf:34"
+              ],
+              "ids": [
+                34
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              34
+            ],
+            "entities": {
+              "34": {
+                "kind": "hatch",
+                "id": 34,
+                "layerId": "tarama",
+                "attrs": {},
+                "ring": [
+                  {
+                    "x": 487040,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487060,
+                    "y": 4420000
+                  },
+                  {
+                    "x": 487060,
+                    "y": 4420020
+                  },
+                  {
+                    "x": 487040,
+                    "y": 4420020
+                  }
+                ],
+                "holes": [
+                  [
+                    {
+                      "x": 487044,
+                      "y": 4420004
+                    },
+                    {
+                      "x": 487044,
+                      "y": 4420008
+                    },
+                    {
+                      "x": 487048,
+                      "y": 4420008
+                    },
+                    {
+                      "x": 487048,
+                      "y": 4420004
+                    }
+                  ]
+                ],
+                "pattern": {
+                  "type": "pattern",
+                  "angle": 0.0,
+                  "spacing": 1,
+                  "name": "ANSI31",
+                  "scale": 0.5,
+                  "lines": [
+                    {
+                      "angle": 45,
+                      "origin": [
+                        0,
+                        0
+                      ],
+                      "offset": [
+                        0,
+                        3.175
+                      ]
+                    }
+                  ]
+                },
+                "background": "#5FBF77"
+              }
+            },
+            "revision": "changed",
+            "canUndo": true,
+            "canRedo": false,
+            "dirty": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arka plan planda da görünür",
+      "steps": [
+        {
+          "op": "plan",
+          "input": {
+            "region": {
+              "kind": "point",
+              "at": {
+                "x": 487042,
+                "y": 4420002
+              },
+              "associative": false
+            },
+            "pattern": {
+              "name": "ANSI31"
+            },
+            "layerId": "tarama",
+            "background": "#C29ED7"
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "entities": [
+                {
+                  "kind": "hatch",
+                  "id": 0,
+                  "layerId": "tarama",
+                  "attrs": {},
+                  "ring": [
+                    {
+                      "x": 487040,
+                      "y": 4420000
+                    },
+                    {
+                      "x": 487060,
+                      "y": 4420000
+                    },
+                    {
+                      "x": 487060,
+                      "y": 4420020
+                    },
+                    {
+                      "x": 487040,
+                      "y": 4420020
+                    }
+                  ],
+                  "holes": [
+                    [
+                      {
+                        "x": 487044,
+                        "y": 4420004
+                      },
+                      {
+                        "x": 487044,
+                        "y": 4420008
+                      },
+                      {
+                        "x": 487048,
+                        "y": 4420008
+                      },
+                      {
+                        "x": 487048,
+                        "y": 4420004
+                      }
+                    ]
+                  ],
+                  "pattern": {
+                    "type": "pattern",
+                    "angle": 0.0,
+                    "spacing": 1,
+                    "name": "ANSI31",
+                    "scale": 0.5,
+                    "lines": [
+                      {
+                        "angle": 45,
+                        "origin": [
+                          0,
+                          0
+                        ],
+                        "offset": [
+                          0,
+                          3.175
+                        ]
+                      }
+                    ]
+                  },
+                  "background": "#C29ED7"
+                }
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Arka plan bir renk değilse",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "region": {
+              "kind": "point",
+              "at": {
+                "x": 487042,
+                "y": 4420002
+              },
+              "associative": false
+            },
+            "pattern": {
+              "name": "ANSI31"
+            },
+            "layerId": "tarama",
+            "background": "çimen"
+          },
+          "result": {
+            "status": "failed",
+            "error": {
+              "code": "invalid_color",
+              "message": "“çimen” bir renk değil: arka planı #RRGGBB ya da bir renk adıyla (Beyaz, Yeşil …) verin.",
+              "path": "background"
+            }
+          },
+          "expect": {
+            "ids": [
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33
+            ],
+            "canUndo": false,
+            "canRedo": false,
+            "dirty": false,
+            "revision": "same"
+          }
+        }
+      ]
+    },
+    {
       "name": "Saydamlık 0,9'dan büyük olamaz",
       "steps": [
         {
@@ -14785,7 +15686,7 @@
             "status": "failed",
             "error": {
               "code": "unknown_pattern",
-              "message": "“Yok” adında desen yok. Desen kitaplığındaki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100 …).",
+              "message": "“Yok” adında desen yok. Desen kitaplığındaki, mekânsal plan gösterimlerindeki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100, MPYY_CDP_KENTSEL_MESKUN_ALAN …).",
               "path": "pattern.name"
             }
           },

@@ -185,6 +185,7 @@ fn bare(geometry: EntityGeometry) -> NewObject {
         symbol: None,
         order: None,
         transparency: None,
+        background: None,
     }
 }
 

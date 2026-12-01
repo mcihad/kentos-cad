@@ -25,7 +25,21 @@ fn desen_offers_its_groups_user_lines_and_the_window() {
         .filter(|c| c.typed.is_empty() && c.command.is_none())
         .map(|c| c.label.as_str())
         .collect();
-    assert_eq!(headers, ["Genel", "ANSI", "ISO", "TS 5319", "Degrade"]);
+    // The spatial plan legends before Degrade (docs/adr/9382).
+    assert_eq!(
+        headers,
+        [
+            "Genel",
+            "ANSI",
+            "ISO",
+            "TS 5319",
+            "Mekânsal plan · UİP",
+            "Mekânsal plan · NİP",
+            "Mekânsal plan · ÇDP",
+            "Mekânsal plan · MSP",
+            "Degrade"
+        ]
+    );
     assert!(menu.iter().any(|c| c.label == "Kullanıcı tanımlı çift (aralık çizimde)"));
     let last = menu.last().expect("an entry");
     assert_eq!((last.label.as_str(), last.command), ("Desenleri yönet…", Some("hatchPatterns.manage")));

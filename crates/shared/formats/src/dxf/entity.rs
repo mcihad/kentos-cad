@@ -609,9 +609,12 @@ pub fn parse(
                 bad_attribs,
             }
         }
-        "HATCH" => Kind::Hatch(Box::new(
-            parse_hatch(list, fit_data_in_hatch_splines, &g.dec).map_err(|r| bad(&r))?,
-        )),
+        "HATCH" => {
+            let mut h =
+                parse_hatch(list, fit_data_in_hatch_splines, &g.dec).map_err(|r| bad(&r))?;
+            h.background = super::hatch::background_of(all, &g.dec);
+            Kind::Hatch(Box::new(h))
+        }
         "DIMENSION" | "ARC_DIMENSION" | "LARGE_RADIAL_DIMENSION" => {
             // A definition point that cannot be read leaves the dimension to its block, as any other's.
             let xy = |x: i32| {

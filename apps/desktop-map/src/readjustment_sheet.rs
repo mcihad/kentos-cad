@@ -113,6 +113,7 @@ fn new_object(parcel: &str, name: String, part: &ScopePart, f: &Format) -> Optio
         label_scale: None,
         transparency: None,
         order: None,
+        background: None,
     })
 }
 

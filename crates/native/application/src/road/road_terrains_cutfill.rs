@@ -499,6 +499,7 @@ fn bare(geometry: EntityGeometry) -> NewObject {
         symbol: None,
         order: None,
         transparency: None,
+        background: None,
     }
 }
 
@@ -676,6 +677,7 @@ fn objects(out: &TerrainsCutFilled, names: &(String, String)) -> Vec<NewObject> 
                 symbol: None,
                 order: None,
                 transparency,
+                background: None,
             };
             let hatch = EntityGeometry::Hatch {
                 ring: pts(&z.ring),

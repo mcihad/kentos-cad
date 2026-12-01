@@ -117,6 +117,7 @@ impl GroundLevelTool {
             symbol: None,
             order: None,
             transparency: None,
+            background: None,
         };
         let line = |a, b| EntityGeometry::Line {
             a,

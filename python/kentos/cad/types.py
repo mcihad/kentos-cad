@@ -11129,6 +11129,7 @@ class Entity(_Union):
         # Every variant has these.
         attachments: list[Attachment] | Unset
         attrs: dict[str, str]
+        background: str | None | Unset
         by_layer: list[LookPart | LookPartName] | Unset
         color: str | None | Unset
         id: int
@@ -11467,6 +11468,7 @@ class HatchEdit(_Union):
     - :class:`PatternHatchEdit` (``kind: pattern``)
     - :class:`OriginHatchEdit` (``kind: origin``)
     - :class:`AlignHatchEdit` (``kind: align``)
+    - :class:`BackgroundHatchEdit` (``kind: background``)
     - :class:`UntieHatchEdit` (``kind: untie``)
     """
     __slots__ = ()
@@ -17255,6 +17257,9 @@ class ArcEntity(Entity):
         a1: Unit: rad.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -17291,6 +17296,7 @@ class ArcEntity(Entity):
     a0: float
     a1: float
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
@@ -17317,6 +17323,8 @@ class ArcEntity(Entity):
         out["a1"] = float(self.a1)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.color is not UNSET:
@@ -17358,6 +17366,7 @@ class ArcEntity(Entity):
             a0=float(data["a0"]),
             a1=float(data["a1"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
@@ -21889,6 +21898,9 @@ class BeamEntity(Entity):
         height: Its height (kiriş yüksekliği), metres: its top to its underside, the slab within it (TBDY 2018 7.4.1.1 b). Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         base_offset: Its underside's height over its storey's floor, metres (docs/adr/8041 §3): a lintel's at its opening's head;
             absent: it hangs from where its top is (a beam's). Not with an offset. Unit: length.
         by_layer: On a block's object, the parts without a value of their own that
@@ -21941,6 +21953,7 @@ class BeamEntity(Entity):
     height: float
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     base_offset: float | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -21977,6 +21990,8 @@ class BeamEntity(Entity):
             out["arch"] = self.arch.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.base_offset is not UNSET:
             out["baseOffset"] = None if self.base_offset is None else float(self.base_offset)
         if self.by_layer is not UNSET:
@@ -22036,6 +22051,7 @@ class BeamEntity(Entity):
             height=float(data["height"]),
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             base_offset=UNSET if "baseOffset" not in data else None if data["baseOffset"] is None else float(data["baseOffset"]),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
@@ -26096,6 +26112,9 @@ class CircleEntity(Entity):
         r: Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -26130,6 +26149,7 @@ class CircleEntity(Entity):
     c: Vec2
     r: float
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
@@ -26154,6 +26174,8 @@ class CircleEntity(Entity):
         out["r"] = float(self.r)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.color is not UNSET:
@@ -26193,6 +26215,7 @@ class CircleEntity(Entity):
             c=Vec2.from_json(data["c"]),
             r=float(data["r"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
@@ -27302,6 +27325,9 @@ class ColumnEntity(Entity):
         anchor: Which point of its box `at` is (docs/adr/0725 §2); absent: its centre.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -27350,6 +27376,7 @@ class ColumnEntity(Entity):
     anchor: ColumnAnchor | ColumnAnchorName | Unset = UNSET
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     broken: ColumnBreak | ColumnBreakName | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -27391,6 +27418,8 @@ class ColumnEntity(Entity):
             out["arch"] = self.arch.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.broken is not UNSET:
             out["broken"] = None if self.broken is None else _enum_out(self.broken)
         if self.by_layer is not UNSET:
@@ -27458,6 +27487,7 @@ class ColumnEntity(Entity):
             anchor=_enum_in(ColumnAnchor, data["anchor"]) if "anchor" in data else UNSET,
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             broken=UNSET if "broken" not in data else None if data["broken"] is None else _enum_in(ColumnBreak, data["broken"]),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
@@ -28295,6 +28325,9 @@ class ConstructionEntity(_Model):
         dir: Unit: 1.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -28328,6 +28361,7 @@ class ConstructionEntity(_Model):
     p: Vec2
     dir: Vec2
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
@@ -28352,6 +28386,8 @@ class ConstructionEntity(_Model):
         out["dir"] = _vec2_out(self.dir)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.color is not UNSET:
@@ -28391,6 +28427,7 @@ class ConstructionEntity(_Model):
             p=Vec2.from_json(data["p"]),
             dir=Vec2.from_json(data["dir"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
@@ -33628,6 +33665,9 @@ class DimensionEntity(Entity):
             `DEFAULT_ARROW` for the others. Unit: 1.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         breaks: The gaps in its lines where other objects cross them (docs/adr/0321 §1).
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
@@ -33701,6 +33741,7 @@ class DimensionEntity(Entity):
     arrow: DimensionArrow | DimensionArrowName | None | Unset = UNSET
     arrow_size: float | None | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     breaks: list[DimensionBreak] | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     c: Vec2 | None | Unset = UNSET
@@ -33764,6 +33805,8 @@ class DimensionEntity(Entity):
             out["arrowSize"] = None if self.arrow_size is None else float(self.arrow_size)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.breaks is not UNSET:
             out["breaks"] = [e0.to_json() for e0 in self.breaks]
         if self.by_layer is not UNSET:
@@ -33867,6 +33910,7 @@ class DimensionEntity(Entity):
             arrow=UNSET if "arrow" not in data else None if data["arrow"] is None else _enum_in(DimensionArrow, data["arrow"]),
             arrow_size=UNSET if "arrowSize" not in data else None if data["arrowSize"] is None else float(data["arrowSize"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             breaks=[DimensionBreak.from_json(e0) for e0 in data["breaks"]] if "breaks" in data else UNSET,
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             c=UNSET if "c" not in data else None if data["c"] is None else Vec2.from_json(data["c"]),
@@ -37508,6 +37552,9 @@ class EllipseEntity(Entity):
         t1: Unit: rad.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -37545,6 +37592,7 @@ class EllipseEntity(Entity):
     t0: float
     t1: float
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
@@ -37572,6 +37620,8 @@ class EllipseEntity(Entity):
         out["t1"] = float(self.t1)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.color is not UNSET:
@@ -37614,6 +37664,7 @@ class EllipseEntity(Entity):
             t0=float(data["t0"]),
             t1=float(data["t1"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
@@ -39230,6 +39281,9 @@ class EntitiesHatch(_Model):
         pattern: With what.
         layer_id: The layer the hatches go to.
         attrs: GIS attributes, text in v1. Absent: none.
+        background: The hatches' background (Arka plan, `ObjectLook.background`, docs/adr/9382): `#RRGGBB` or a colour's name,
+            filled under the pattern as a plan's legend fills an area and hatches it (`invalid_color` at `background`).
+            Absent: none.
         color: Colour override, `#RRGGBB`. Absent: the layer's colour (katmana göre).
         draw_order: Where the hatches are drawn among their layer's objects (docs/adr/0332 §1). Absent:
             `none`.
@@ -39246,6 +39300,7 @@ class EntitiesHatch(_Model):
     pattern: HatchPatternSpec
     layer_id: str
     attrs: dict[str, str] | None | Unset = UNSET
+    background: str | None | Unset = UNSET
     color: str | None | Unset = UNSET
     draw_order: HatchDrawOrder | HatchDrawOrderName | None | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
@@ -39261,6 +39316,8 @@ class EntitiesHatch(_Model):
         out["layerId"] = self.layer_id
         if self.attrs is not UNSET:
             out["attrs"] = None if self.attrs is None else dict(self.attrs)
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.color is not UNSET:
             out["color"] = self.color
         if self.draw_order is not UNSET:
@@ -39284,6 +39341,7 @@ class EntitiesHatch(_Model):
             pattern=HatchPatternSpec.from_json(data["pattern"]),
             layer_id=data["layerId"],
             attrs=UNSET if "attrs" not in data else None if data["attrs"] is None else dict(data["attrs"]),
+            background=data.get("background", UNSET),
             color=data.get("color", UNSET),
             draw_order=UNSET if "drawOrder" not in data else None if data["drawOrder"] is None else _enum_in(HatchDrawOrder, data["drawOrder"]),
             expected_revision=data.get("expectedRevision", UNSET),
@@ -48297,6 +48355,9 @@ class GridEntity(Entity):
         name: Its label (A, B … 1, 2 …), on the wire `name`: an object's own `label` is another field.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         bubble_size: The bubble's diameter on paper, millimetres; absent: 8. Unit: paper-mm.
         bulges: One bulge per point (the first the arc's; absent: straight). Unit: 1.
         by_layer: On a block's object, the parts without a value of their own that
@@ -48336,6 +48397,7 @@ class GridEntity(Entity):
     name: str
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     bubble_size: float | None | Unset = UNSET
     bubbles: GridBubbles | GridBubblesName | Unset = UNSET
     bulges: list[float] | None | Unset = UNSET
@@ -48366,6 +48428,8 @@ class GridEntity(Entity):
             out["arch"] = self.arch.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.bubble_size is not UNSET:
             out["bubbleSize"] = None if self.bubble_size is None else float(self.bubble_size)
         if self.bubbles is not UNSET:
@@ -48414,6 +48478,7 @@ class GridEntity(Entity):
             name=data["name"],
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             bubble_size=UNSET if "bubbleSize" not in data else None if data["bubbleSize"] is None else float(data["bubbleSize"]),
             bubbles=_enum_in(GridBubbles, data["bubbles"]) if "bubbles" in data else UNSET,
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
@@ -49209,6 +49274,9 @@ class HatchEntity(Entity):
         assoc: The objects its region follows (docs/adr/0186 §6); none: it stays as drawn.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         boundary: Its boundary as its source holds it (docs/adr/0328 §1): the outer loop, then the holes', lines, arcs,
             ellipses' arcs and NURBS curves exact; `ring` and `holes` are drawn from it (arcs and curves as chords). None:
             the ring and holes are all it has.
@@ -49249,6 +49317,7 @@ class HatchEntity(Entity):
     annotative: Annotative | None | Unset = UNSET
     assoc: HatchAssoc | None | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     boundary: list[HatchLoop] | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -49279,6 +49348,8 @@ class HatchEntity(Entity):
             out["assoc"] = None if self.assoc is None else self.assoc.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.boundary is not UNSET:
             out["boundary"] = None if self.boundary is None else [e0.to_json() for e0 in self.boundary]
         if self.by_layer is not UNSET:
@@ -49324,6 +49395,7 @@ class HatchEntity(Entity):
             annotative=UNSET if "annotative" not in data else None if data["annotative"] is None else Annotative.from_json(data["annotative"]),
             assoc=UNSET if "assoc" not in data else None if data["assoc"] is None else HatchAssoc.from_json(data["assoc"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             boundary=UNSET if "boundary" not in data else None if data["boundary"] is None else [HatchLoop.from_json(e0) for e0 in data["boundary"]],
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
@@ -49695,7 +49767,7 @@ class HatchPatternsEdited(_Model):
 class HatchesEdit(_Model):
     """Input of `cad.hatches.edit` v1. Refusals: `invalid_uid`, `entity_not_found`, `not_a_hatch`, `layer_locked`,
     `layer_not_found`, `no_entities`, `not_closed`, `not_enclosed`, `island_not_found`, `invalid_region`,
-    `not_finite`, `invalid_gap`, `unknown_pattern`, `invalid_scale`, `not_annotative`, `pattern_too_dense`;
+    `not_finite`, `invalid_gap`, `unknown_pattern`, `invalid_scale`, `not_annotative`, `pattern_too_dense`, `invalid_color`;
     `invalid_revision`, `revision_conflict`.
     """
     edit: HatchEdit
@@ -52148,6 +52220,9 @@ class ImageEntity(Entity):
             exactly one of `asset` and `file` is given.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -52191,6 +52266,7 @@ class ImageEntity(Entity):
     rotation: float
     asset: str | None | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     clip: list[Vec2] | None | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -52223,6 +52299,8 @@ class ImageEntity(Entity):
             out["asset"] = self.asset
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.clip is not UNSET:
@@ -52273,6 +52351,7 @@ class ImageEntity(Entity):
             rotation=float(data["rotation"]),
             asset=data.get("asset", UNSET),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             clip=UNSET if "clip" not in data else None if data["clip"] is None else [Vec2.from_json(e0) for e0 in data["clip"]],
             color=data.get("color", UNSET),
@@ -54281,6 +54360,9 @@ class InsertEntity(Entity):
         attribute_places: Where this insert shows a movable attribute (docs/adr/0317 §1): its tag's text at this point of the
             definition's coordinates rather than the definition's. Only a movable attribute's tag; absent: every text where
             the definition puts it. Unit: length.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -54326,6 +54408,7 @@ class InsertEntity(Entity):
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
     attribute_places: dict[str, Vec2] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     clipping: InsertClip | None | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -54360,6 +54443,8 @@ class InsertEntity(Entity):
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
         if self.attribute_places is not UNSET:
             out["attributePlaces"] = {k0: _vec2_out(e0) for k0, e0 in self.attribute_places.items()}
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.clipping is not UNSET:
@@ -54411,6 +54496,7 @@ class InsertEntity(Entity):
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
             attribute_places={k0: Vec2.from_json(e0) for k0, e0 in data["attributePlaces"].items()} if "attributePlaces" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             clipping=UNSET if "clipping" not in data else None if data["clipping"] is None else InsertClip.from_json(data["clipping"]),
             color=data.get("color", UNSET),
@@ -61180,6 +61266,9 @@ class LeaderEntity(Entity):
             absent: 1. From `MIN_LEADER_ARROW` to `MAX_LEADER_ARROW`. Unit: 1.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         blocks: Its content blocks (docs/adr/0326 §2): inserts standing in a row at its landing's end, by persistent id; a
             leader with blocks has no note.
         by_layer: On a block's object, the parts without a value of their own that
@@ -61227,6 +61316,7 @@ class LeaderEntity(Entity):
     arrow: LeaderArrow | LeaderArrowName | None | Unset = UNSET
     arrow_size: float | None | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     blocks: list[str] | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -61265,6 +61355,8 @@ class LeaderEntity(Entity):
             out["arrowSize"] = None if self.arrow_size is None else float(self.arrow_size)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.blocks is not UNSET:
             out["blocks"] = list(self.blocks)
         if self.by_layer is not UNSET:
@@ -61319,6 +61411,7 @@ class LeaderEntity(Entity):
             arrow=UNSET if "arrow" not in data else None if data["arrow"] is None else _enum_in(LeaderArrow, data["arrow"]),
             arrow_size=UNSET if "arrowSize" not in data else None if data["arrowSize"] is None else float(data["arrowSize"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             blocks=list(data["blocks"]) if "blocks" in data else UNSET,
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
@@ -62270,6 +62363,9 @@ class LineEntity(Entity):
         b: Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -62309,6 +62405,7 @@ class LineEntity(Entity):
     a: Vec2
     b: Vec2
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
@@ -62337,6 +62434,8 @@ class LineEntity(Entity):
         out["b"] = _vec2_out(self.b)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.color is not UNSET:
@@ -62384,6 +62483,7 @@ class LineEntity(Entity):
             a=Vec2.from_json(data["a"]),
             b=Vec2.from_json(data["b"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
@@ -64000,6 +64100,9 @@ class MassEntity(Entity):
         height: Its height, metres: above 0, at most 300. Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -64037,6 +64140,7 @@ class MassEntity(Entity):
     height: float
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
@@ -64065,6 +64169,8 @@ class MassEntity(Entity):
             out["arch"] = self.arch.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.color is not UNSET:
@@ -64109,6 +64215,7 @@ class MassEntity(Entity):
             height=float(data["height"]),
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
@@ -68085,6 +68192,9 @@ class NewObject(_Model):
     Attributes:
         geometry: Its kind and the fields that place and shape it.
         attrs: GIS attributes, text in v1. Absent: none.
+        background: A hatch's background (`ObjectLook.background`, Arka plan, docs/adr/9382): `#RRGGBB` or a colour's name (Beyaz,
+            Yeşil …), written `#RRGGBB` in capitals, filled under its pattern. Only a hatch takes it (`invalid_color`).
+            Absent: none.
         color: Colour override (`EntityBase.color`). Absent: the layer's colour (katmana göre).
         label: The text shown beside it (`EntityBase.label`). Absent: none.
         label_of: The object whose label this new text writes (Etiketleri yazıya
@@ -68114,6 +68224,7 @@ class NewObject(_Model):
     """
     geometry: EntityGeometry
     attrs: dict[str, str] | None | Unset = UNSET
+    background: str | None | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
     label_of: str | None | Unset = UNSET
@@ -68130,6 +68241,8 @@ class NewObject(_Model):
         out["geometry"] = self.geometry.to_json()
         if self.attrs is not UNSET:
             out["attrs"] = None if self.attrs is None else dict(self.attrs)
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.color is not UNSET:
             out["color"] = self.color
         if self.label is not UNSET:
@@ -68157,6 +68270,7 @@ class NewObject(_Model):
         return cls(
             geometry=EntityGeometry.from_json(data["geometry"]),
             attrs=UNSET if "attrs" not in data else None if data["attrs"] is None else dict(data["attrs"]),
+            background=data.get("background", UNSET),
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
             label_of=data.get("labelOf", UNSET),
@@ -69387,6 +69501,9 @@ class NurbsEntity(Entity):
             the curve runs over `knots[degree] .. knots[ctrl.len()]`, which is not empty. Unit: 1.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -69428,6 +69545,7 @@ class NurbsEntity(Entity):
     ctrl: list[Vec2]
     knots: list[float]
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     closed: bool | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -69459,6 +69577,8 @@ class NurbsEntity(Entity):
         out["knots"] = [float(e0) for e0 in self.knots]
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.closed is not UNSET:
@@ -69511,6 +69631,7 @@ class NurbsEntity(Entity):
             ctrl=[Vec2.from_json(e0) for e0 in data["ctrl"]],
             knots=[float(e0) for e0 in data["knots"]],
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             closed=data.get("closed", UNSET),
             color=data.get("color", UNSET),
@@ -70061,6 +70182,9 @@ class OpeningEntity(Entity):
             wall by the document. Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         broken: Why it is not where its wall says; absent: it is.
         build: Its construction (docs/adr/0772 §2, §3): sizes, leaves, frame, threshold, casing, sill board, panes, use zone.
             Absent: drawn and measured as before.
@@ -70121,6 +70245,7 @@ class OpeningEntity(Entity):
     place: list[Vec2]
     anchor: OpeningAnchor | OpeningAnchorName | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     broken: OpeningBreak | OpeningBreakName | None | Unset = UNSET
     build: OpeningBuild | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
@@ -70170,6 +70295,8 @@ class OpeningEntity(Entity):
             out["anchor"] = _enum_out(self.anchor)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.broken is not UNSET:
             out["broken"] = None if self.broken is None else _enum_out(self.broken)
         if self.build is not UNSET:
@@ -70253,6 +70380,7 @@ class OpeningEntity(Entity):
             place=[Vec2.from_json(e0) for e0 in data["place"]],
             anchor=_enum_in(OpeningAnchor, data["anchor"]) if "anchor" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             broken=UNSET if "broken" not in data else None if data["broken"] is None else _enum_in(OpeningBreak, data["broken"]),
             build=UNSET if "build" not in data else None if data["build"] is None else OpeningBuild.from_json(data["build"]),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
@@ -77703,6 +77831,9 @@ class PathEntity(_Model):
         pts: Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         bulges: Unit: 1.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
@@ -77754,6 +77885,7 @@ class PathEntity(_Model):
     attrs: dict[str, str]
     pts: list[Vec2]
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     bulges: list[float] | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     closed: bool | Unset = UNSET
@@ -77785,6 +77917,8 @@ class PathEntity(_Model):
         out["pts"] = [_vec2_out(e0) for e0 in self.pts]
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.bulges is not UNSET:
             out["bulges"] = None if self.bulges is None else [float(e0) for e0 in self.bulges]
         if self.by_layer is not UNSET:
@@ -77839,6 +77973,7 @@ class PathEntity(_Model):
             attrs=dict(data["attrs"]),
             pts=[Vec2.from_json(e0) for e0 in data["pts"]],
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             closed=data.get("closed", UNSET),
@@ -80991,6 +81126,9 @@ class PointCloudEntity(_Model):
         srid: The files' system; 0: they named none and the user took the project's. Unit: epsg.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -81028,6 +81166,7 @@ class PointCloudEntity(_Model):
     srid: int
     style: PointCloudStyle
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
@@ -81056,6 +81195,8 @@ class PointCloudEntity(_Model):
         out["style"] = self.style.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.color is not UNSET:
@@ -81100,6 +81241,7 @@ class PointCloudEntity(_Model):
             srid=data["srid"],
             style=PointCloudStyle.from_json(data["style"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
@@ -82246,6 +82388,9 @@ class PointEntity(Entity):
         p: Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -82282,6 +82427,7 @@ class PointEntity(Entity):
     attrs: dict[str, str]
     p: Vec2
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
@@ -82307,6 +82453,8 @@ class PointEntity(Entity):
         out["p"] = _vec2_out(self.p)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.color is not UNSET:
@@ -82349,6 +82497,7 @@ class PointEntity(Entity):
             attrs=dict(data["attrs"]),
             p=Vec2.from_json(data["p"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
@@ -89343,6 +89492,9 @@ class RailingEntity(Entity):
         width: Its top rail's width (küpeşte), metres. Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -89383,6 +89535,7 @@ class RailingEntity(Entity):
     width: float
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     closed: bool | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -89414,6 +89567,8 @@ class RailingEntity(Entity):
             out["arch"] = self.arch.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.closed is not UNSET:
@@ -89463,6 +89618,7 @@ class RailingEntity(Entity):
             width=float(data["width"]),
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             closed=data.get("closed", UNSET),
             color=data.get("color", UNSET),
@@ -89608,6 +89764,9 @@ class RampEntity(Entity):
         rise: How much higher its end is than its start. Unit: elevation.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         base: Its start's elevation; absent: 0. Bound to its level (`base_offset`), the document writes it. Unit: elevation.
         base_offset: Its start's elevation over its level's (docs/adr/0723 §2, schema 124): `base` is then its level's elevation
             plus this, written again whenever the level's elevation changes; absent: `base` is its own. Unit: elevation.
@@ -89650,6 +89809,7 @@ class RampEntity(Entity):
     rise: float
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     base: float | None | Unset = UNSET
     base_offset: float | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
@@ -89682,6 +89842,8 @@ class RampEntity(Entity):
             out["arch"] = self.arch.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.base is not UNSET:
             out["base"] = None if self.base is None else float(self.base)
         if self.base_offset is not UNSET:
@@ -89733,6 +89895,7 @@ class RampEntity(Entity):
             rise=float(data["rise"]),
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             base=UNSET if "base" not in data else None if data["base"] is None else float(data["base"]),
             base_offset=UNSET if "baseOffset" not in data else None if data["baseOffset"] is None else float(data["baseOffset"]),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
@@ -89974,6 +90137,9 @@ class RasterEntity(Entity):
             `asset` and `file` is given.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -90020,6 +90186,7 @@ class RasterEntity(Entity):
     style: RasterStyle
     asset: str | None | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     dataset: RasterDataset | None | Unset = UNSET
@@ -90057,6 +90224,8 @@ class RasterEntity(Entity):
             out["asset"] = self.asset
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.color is not UNSET:
@@ -90114,6 +90283,7 @@ class RasterEntity(Entity):
             style=RasterStyle.from_json(data["style"]),
             asset=data.get("asset", UNSET),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             dataset=UNSET if "dataset" not in data else None if data["dataset"] is None else RasterDataset.from_json(data["dataset"]),
@@ -92171,6 +92341,9 @@ class RecordEntity(Entity):
         attrs: GIS attributes; text in v1 (typed attributes: CLAUDE.md §15).
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -92203,6 +92376,7 @@ class RecordEntity(Entity):
     layer_id: str
     attrs: dict[str, str]
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
@@ -92225,6 +92399,8 @@ class RecordEntity(Entity):
         out["attrs"] = dict(self.attrs)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.color is not UNSET:
@@ -92262,6 +92438,7 @@ class RecordEntity(Entity):
             layer_id=data["layerId"],
             attrs=dict(data["attrs"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
@@ -97373,6 +97550,9 @@ class RoofEntity(Entity):
             back to the first); none: a gable end (kalkan). As many as the points. Unit: percent.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -97418,6 +97598,7 @@ class RoofEntity(Entity):
     slopes: list[float | None]
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     gutter: float | None | Unset = UNSET
@@ -97452,6 +97633,8 @@ class RoofEntity(Entity):
             out["arch"] = self.arch.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.color is not UNSET:
@@ -97508,6 +97691,7 @@ class RoofEntity(Entity):
             slopes=[None if e0 is None else float(e0) for e0 in data["slopes"]],
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             gutter=UNSET if "gutter" not in data else None if data["gutter"] is None else float(data["gutter"]),
@@ -104008,6 +104192,9 @@ class SlabEntity(Entity):
         thickness: Metres, above 0 and at most 5. Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         bound: Kaynağa bağlı sınır (docs/adr/0771 §4): its outline found again from its source whenever that changes; absent:
             an outline of its own.
         by_layer: On a block's object, the parts without a value of their own that
@@ -104055,6 +104242,7 @@ class SlabEntity(Entity):
     thickness: float
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     bound: SlabBound | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -104091,6 +104279,8 @@ class SlabEntity(Entity):
             out["arch"] = self.arch.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.bound is not UNSET:
             out["bound"] = None if self.bound is None else self.bound.to_json()
         if self.by_layer is not UNSET:
@@ -104151,6 +104341,7 @@ class SlabEntity(Entity):
             thickness=float(data["thickness"]),
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             bound=UNSET if "bound" not in data else None if data["bound"] is None else SlabBound.from_json(data["bound"]),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
@@ -105933,6 +106124,9 @@ class SpaceEntity(Entity):
         parts: Its boundary: one part or more, each an outer ring and its holes.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -105983,6 +106177,7 @@ class SpaceEntity(Entity):
     parts: list[SpacePart]
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     broken: SpaceBreak | SpaceBreakName | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -106024,6 +106219,8 @@ class SpaceEntity(Entity):
             out["arch"] = self.arch.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.broken is not UNSET:
             out["broken"] = None if self.broken is None else _enum_out(self.broken)
         if self.by_layer is not UNSET:
@@ -106095,6 +106292,7 @@ class SpaceEntity(Entity):
             parts=[SpacePart.from_json(e0) for e0 in data["parts"]],
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             broken=UNSET if "broken" not in data else None if data["broken"] is None else _enum_in(SpaceBreak, data["broken"]),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
@@ -107016,6 +107214,9 @@ class SplineEntity(Entity):
         pts: Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -107050,6 +107251,7 @@ class SplineEntity(Entity):
     pts: list[Vec2]
     closed: bool
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
     label: str | None | Unset = UNSET
@@ -107074,6 +107276,8 @@ class SplineEntity(Entity):
         out["closed"] = self.closed
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.by_layer is not UNSET:
             out["byLayer"] = [_enum_out(e0) for e0 in self.by_layer]
         if self.color is not UNSET:
@@ -107113,6 +107317,7 @@ class SplineEntity(Entity):
             pts=[Vec2.from_json(e0) for e0 in data["pts"]],
             closed=data["closed"],
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
             label=data.get("label", UNSET),
@@ -107979,6 +108184,9 @@ class StairEntity(Entity):
         tread: A tread's depth along the walking line. Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         bulges: A curved (spiral) stair's walking line (docs/adr/0709, schema 117): two bulges, the first its arc's (the tangent
             of a quarter of its turn, counter-clockwise positive), the second 0; only on a two-point line. Absent: straight. Unit: 1.
         by_layer: On a block's object, the parts without a value of their own that
@@ -108029,6 +108237,7 @@ class StairEntity(Entity):
     tread: float
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     bulges: list[float] | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -108066,6 +108275,8 @@ class StairEntity(Entity):
             out["arch"] = self.arch.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.bulges is not UNSET:
             out["bulges"] = None if self.bulges is None else [float(e0) for e0 in self.bulges]
         if self.by_layer is not UNSET:
@@ -108125,6 +108336,7 @@ class StairEntity(Entity):
             tread=float(data["tread"]),
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
@@ -114515,6 +114727,9 @@ class TableEntity(Entity):
         aligns: Each column's alignment, as many as there are columns; absent: all left.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         breaks: Its parts (Tabloyu böl, docs/adr/1030 §7, `.kcad` schema 182); absent: one part.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
@@ -114571,6 +114786,7 @@ class TableEntity(Entity):
     cells: list[list[str]]
     aligns: list[TableAlign | TableAlignName] | None | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     bold: bool | Unset = UNSET
     breaks: TableBreaks | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
@@ -114617,6 +114833,8 @@ class TableEntity(Entity):
             out["aligns"] = None if self.aligns is None else [_enum_out(e0) for e0 in self.aligns]
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.bold is not UNSET:
             out["bold"] = self.bold
         if self.breaks is not UNSET:
@@ -114693,6 +114911,7 @@ class TableEntity(Entity):
             cells=[list(e0) for e0 in data["cells"]],
             aligns=UNSET if "aligns" not in data else None if data["aligns"] is None else [_enum_in(TableAlign, e0) for e0 in data["aligns"]],
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             bold=data.get("bold", UNSET),
             breaks=UNSET if "breaks" not in data else None if data["breaks"] is None else TableBreaks.from_json(data["breaks"]),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
@@ -115081,6 +115300,9 @@ class TagEntity(Entity):
         anchor: The point of its object it ties to, which the document writes. Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -115120,6 +115342,7 @@ class TagEntity(Entity):
     at: Vec2
     anchor: Vec2 | None | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     broken: TagBreak | TagBreakName | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -115152,6 +115375,8 @@ class TagEntity(Entity):
             out["anchor"] = None if self.anchor is None else _vec2_out(self.anchor)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.broken is not UNSET:
             out["broken"] = None if self.broken is None else _enum_out(self.broken)
         if self.by_layer is not UNSET:
@@ -115204,6 +115429,7 @@ class TagEntity(Entity):
             at=Vec2.from_json(data["at"]),
             anchor=UNSET if "anchor" not in data else None if data["anchor"] is None else Vec2.from_json(data["anchor"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             broken=UNSET if "broken" not in data else None if data["broken"] is None else _enum_in(TagBreak, data["broken"]),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
@@ -119360,6 +119586,9 @@ class TextEntity(Entity):
             at others (docs/adr/0323); absent: one height.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         box_width: Metres, finite and over 0: the lines wrap word by word to this width.
             Absent: they end only at line breaks. Unit: length.
         by_layer: On a block's object, the parts without a value of their own that
@@ -119424,6 +119653,7 @@ class TextEntity(Entity):
     align: TextAlign | TextAlignName | None | Unset = UNSET
     annotative: Annotative | None | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     bold: bool | Unset = UNSET
     box_width: float | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
@@ -119470,6 +119700,8 @@ class TextEntity(Entity):
             out["annotative"] = None if self.annotative is None else self.annotative.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.bold is not UNSET:
             out["bold"] = self.bold
         if self.box_width is not UNSET:
@@ -119545,6 +119777,7 @@ class TextEntity(Entity):
             align=UNSET if "align" not in data else None if data["align"] is None else _enum_in(TextAlign, data["align"]),
             annotative=UNSET if "annotative" not in data else None if data["annotative"] is None else Annotative.from_json(data["annotative"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             bold=data.get("bold", UNSET),
             box_width=UNSET if "boxWidth" not in data else None if data["boxWidth"] is None else float(data["boxWidth"]),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
@@ -122675,6 +122908,9 @@ class ViewMarkEntity(_Model):
         at: A detail's bubble's middle. Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
             never one with a value of its own.
@@ -122715,6 +122951,7 @@ class ViewMarkEntity(_Model):
     angle: float | None | Unset = UNSET
     at: Vec2 | None | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     broken: ViewMarkBreak | ViewMarkBreakName | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     color: str | None | Unset = UNSET
@@ -122750,6 +122987,8 @@ class ViewMarkEntity(_Model):
             out["at"] = None if self.at is None else _vec2_out(self.at)
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.broken is not UNSET:
             out["broken"] = None if self.broken is None else _enum_out(self.broken)
         if self.by_layer is not UNSET:
@@ -122805,6 +123044,7 @@ class ViewMarkEntity(_Model):
             angle=UNSET if "angle" not in data else None if data["angle"] is None else float(data["angle"]),
             at=UNSET if "at" not in data else None if data["at"] is None else Vec2.from_json(data["at"]),
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             broken=UNSET if "broken" not in data else None if data["broken"] is None else _enum_in(ViewMarkBreak, data["broken"]),
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             color=data.get("color", UNSET),
@@ -125179,6 +125419,9 @@ class WallEntity(Entity):
         width: Unit: length.
         attachments: The photos and documents it carries, in their order (docs/adr/0225
             §1); none on a block's objects.
+        background: A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+            under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+            alone over what lies under it.
         bulges: Unit: 1.
         by_layer: On a block's object, the parts without a value of their own that
             follow the object's layer instead of the insert; in order, once each,
@@ -125226,6 +125469,7 @@ class WallEntity(Entity):
     width: float
     arch: ArchInfo | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
+    background: str | None | Unset = UNSET
     bulges: list[float] | None | Unset = UNSET
     by_layer: list[LookPart | LookPartName] | Unset = UNSET
     caps: WallCaps | WallCapsName | Unset = UNSET
@@ -125264,6 +125508,8 @@ class WallEntity(Entity):
             out["arch"] = self.arch.to_json()
         if self.attachments is not UNSET:
             out["attachments"] = [e0.to_json() for e0 in self.attachments]
+        if self.background is not UNSET:
+            out["background"] = self.background
         if self.bulges is not UNSET:
             out["bulges"] = None if self.bulges is None else [float(e0) for e0 in self.bulges]
         if self.by_layer is not UNSET:
@@ -125327,6 +125573,7 @@ class WallEntity(Entity):
             width=float(data["width"]),
             arch=ArchInfo.from_json(data["arch"]) if "arch" in data else UNSET,
             attachments=[Attachment.from_json(e0) for e0 in data["attachments"]] if "attachments" in data else UNSET,
+            background=data.get("background", UNSET),
             bulges=UNSET if "bulges" not in data else None if data["bulges"] is None else [float(e0) for e0 in data["bulges"]],
             by_layer=[_enum_in(LookPart, e0) for e0 in data["byLayer"]] if "byLayer" in data else UNSET,
             caps=_enum_in(WallCaps, data["caps"]) if "caps" in data else UNSET,
@@ -128639,7 +128886,8 @@ class ZoningSymbolsPlace(_Model):
         areas: The decision areas, by persistent id, each once. Absent: every decision area of the drawing that has no sign of
             this kind bound to it yet (toplu).
         at: Where each sign goes, one per area in `areas`' order. Absent: each area's inner point (the point of its largest
-            part farthest inside it) and the kind's offset (`ZoningSymbolKind::offset`), in sign sizes. Unit: length.
+            part farthest inside it) and the kind's offset (`ZoningSymbolKind::offset`), in sign sizes: the given size,
+            else the signs' 18 mm circle. Unit: length.
         size: The sign's size on paper, mm (the drawing scale makes it ground); absent: the library's own (MPYY's 18 mm
             circle). Unit: paper-mm.
     """
@@ -137150,6 +137398,28 @@ class AlignHatchEdit(HatchEdit):
         return cls(
             uids=list(data["uids"]),
             reference=data["reference"],
+        )
+
+
+@dataclass(kw_only=True, slots=True)
+class BackgroundHatchEdit(HatchEdit):
+    """Arka plan (docs/adr/9382): the hatches' background, `#RRGGBB` or a colour's name; absent: taken away."""
+    TAG_VALUE: ClassVar[str] = "background"
+    uids: list[str]
+    background: str | None | Unset = UNSET
+
+    def to_json(self) -> dict[str, Any]:
+        out: dict[str, Any] = {"kind": "background"}
+        out["uids"] = list(self.uids)
+        if self.background is not UNSET:
+            out["background"] = self.background
+        return out
+
+    @classmethod
+    def from_json(cls, data: Mapping[str, Any]) -> BackgroundHatchEdit:
+        return cls(
+            uids=list(data["uids"]),
+            background=data.get("background", UNSET),
         )
 
 
@@ -150905,7 +151175,7 @@ _FORMS_OP: dict[str, type[FormsOp]] = {"create": CreateFormsOp, "update": Update
 _HATCH_CURVE: dict[str, type[HatchCurve]] = {"ellipse": EllipseHatchCurve, "nurbs": NurbsHatchCurve}
 
 
-_HATCH_EDIT: dict[str, type[HatchEdit]] = {"recreate": RecreateHatchEdit, "reselect": ReselectHatchEdit, "addIslands": AddIslandsHatchEdit, "removeIslands": RemoveIslandsHatchEdit, "pattern": PatternHatchEdit, "origin": OriginHatchEdit, "align": AlignHatchEdit, "untie": UntieHatchEdit}
+_HATCH_EDIT: dict[str, type[HatchEdit]] = {"recreate": RecreateHatchEdit, "reselect": ReselectHatchEdit, "addIslands": AddIslandsHatchEdit, "removeIslands": RemoveIslandsHatchEdit, "pattern": PatternHatchEdit, "origin": OriginHatchEdit, "align": AlignHatchEdit, "background": BackgroundHatchEdit, "untie": UntieHatchEdit}
 
 
 _HATCH_ORIGIN: dict[str, type[HatchOrigin]] = {"world": WorldHatchOrigin, "point": PointHatchOrigin, "corner": CornerHatchOrigin}
@@ -151569,6 +151839,7 @@ __all__ = [
     "AutoPaperScaleBarLength",
     "AxisAngleCloudPlaceBy",
     "AzimuthDimensionMeasure",
+    "BackgroundHatchEdit",
     "BaselineDatum",
     "BaselineDatumName",
     "BaselineDimensionMeasure",

@@ -379,6 +379,7 @@ fn create_input(
                 symbol: None,
                 order: None,
                 transparency: None,
+                background: None,
             })
             .collect(),
         operation: Some(CreateOperation::PlanRoad),

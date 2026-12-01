@@ -595,6 +595,7 @@ fn create_input(input: &ConstructionsCreate) -> Result<EntitiesCreate, Stop> {
                 label_scale: None,
                 order: None,
                 transparency: None,
+                background: None,
             })
             .collect(),
         // A construction line is written in the document's own step, “Ekle”, as the tool's was.

@@ -1404,3 +1404,52 @@ fn a_placed_symbol_s_size_and_turn_come_back() {
         ]
     );
 }
+
+/// A hatch's background (docs/adr/9382) goes out as AutoCAD's own `HATCHBACKGROUNDCOLOR` (registered in APPID, its 1071
+/// 0xC2RRGGBB) and comes back; a file without one registers no such application; another program's background by a
+/// palette index comes back as that index's colour.
+#[test]
+fn a_hatch_s_background_goes_out_as_autocad_keeps_it_and_comes_back() {
+    let hatch = |background: Option<&str>| {
+        Entity::Hatch(HatchEntity {
+            base: with("0", |b| b.look.background = background.map(str::to_owned)),
+            ring: vec![tm(0.0, 0.0), tm(10.0, 0.0), tm(10.0, 10.0), tm(0.0, 10.0)],
+            holes: None,
+            pattern: Box::new(kentos_contracts::HatchPattern {
+                kind: kentos_contracts::HatchPatternType::Lines,
+                angle: 45.0,
+                spacing: 1.0,
+                name: None,
+                scale: None,
+                lines: None,
+                gradient: None,
+                origin: None,
+            }),
+            assoc: None,
+            boundary: None,
+            annotative: None,
+        })
+    };
+    let (text, _) = write(&input(vec![hatch(Some("#A8D08D")), hatch(None)]));
+    assert!(
+        text.contains("\nHATCHBACKGROUNDCOLOR\r\n"),
+        "registered and written"
+    );
+    let value = (0xC2A8_D08Du32 as i32).to_string();
+    assert!(text.contains(&format!("1071\r\n{value}\r\n")), "{value}");
+    let back = read(&text);
+    let backgrounds: Vec<_> = back
+        .entities
+        .iter()
+        .map(|e| e.base().look.background.clone())
+        .collect();
+    assert_eq!(backgrounds, [Some("#A8D08D".to_owned()), None]);
+    let (plain, _) = write(&input(vec![hatch(None)]));
+    assert!(!plain.contains("HATCHBACKGROUNDCOLOR"));
+    // Yellow by its palette index, as Autodesk's own example writes it.
+    let yellow = read(&text.replace(&value, "-1023410174"));
+    assert_eq!(
+        yellow.entities[0].base().look.background.as_deref(),
+        Some("#FFFF00")
+    );
+}

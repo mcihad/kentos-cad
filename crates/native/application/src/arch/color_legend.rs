@@ -65,6 +65,7 @@ fn object(geometry: EntityGeometry, color: Option<&str>, what: &str) -> NewObjec
         symbol: None,
         order: None,
         transparency: None,
+        background: None,
     }
 }
 

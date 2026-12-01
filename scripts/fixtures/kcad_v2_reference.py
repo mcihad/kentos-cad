@@ -2107,6 +2107,9 @@ def look_rule(e, in_block):
         "bağlı sembol yalnız çizimin sembollü noktasında"
     assert not SYMBOL_PLACE_RULES[0] or place is None or (e["kind"] == "point" and "symbol" in e and set(place) <= {"size", "unit", "angle"}
                              and place["unit"] in ("paper", "world") and place.get("angle", 1) != 0), "sembol boyu yalnız sembollü noktada"
+    # The extension `kentos.hatch-backgrounds` (ADR 9382): a hatch's background, `#RRGGBB` in capitals.
+    assert not SYMBOL_PLACE_RULES[0] or "background" not in e or (
+        e["kind"] == "hatch" and re.fullmatch(r"#[0-9A-F]{6}", e["background"])), "arka plan yalnız taramada, #RRGGBB"
 
 
 def entity(e, uid, index):
@@ -2144,6 +2147,8 @@ def entity(e, uid, index):
         # The extension `kentos.symbol-places` (ADR 9377): a point's own symbol size, its unit and its turn.
         # The extension `kentos.symbol-of` (ADR 9378): the object a point's symbol reads.
         "symbolOf": (lambda u: blob(uid_bytes(u)), False),
+        # The extension `kentos.hatch-backgrounds` (ADR 9382): a hatch's background colour.
+        "background": (text, False),
         "symbolPlace": (lambda s: cmap({"size": f64(s["size"]), "unit": text(s["unit"]),
                                         **({"angle": f64(s["angle"])} if "angle" in s else {})}), False),
         **KINDS[kind],
@@ -6812,6 +6817,30 @@ def build():
         change(broken_bound["entities"])
         data = document_unchecked(broken_bound)
         out[f"broken/symbol-of-{name}.kcad"] = container(data, extensions=("kentos.symbol-of",))
+    # The extension `kentos.hatch-backgrounds` (ADR 9382): a hatch filled under its lines, the header naming
+    # `kentos.hatch-backgrounds`; without the name `background` is an unknown field; on a polygon and a colour in small
+    # letters are refused.
+    filled = copy.deepcopy(minimal)
+    filled["name"] = "Arka planlı tarama"
+    filled["entities"] = [
+        {"kind": "hatch", "id": 1, "layerId": "0", "attrs": {}, "background": "#A8D08D",
+         "ring": [{"x": 500000.0, "y": 4400000.0}, {"x": 500100.0, "y": 4400000.0}, {"x": 500100.0, "y": 4400100.0},
+                  {"x": 500000.0, "y": 4400100.0}],
+         "pattern": {"type": "lines", "angle": 45.0, "spacing": 3.0}},
+        {"kind": "polygon", "id": 2, "layerId": "0", "attrs": {},
+         "pts": [{"x": 500200.0, "y": 4400000.0}, {"x": 500300.0, "y": 4400000.0}, {"x": 500300.0, "y": 4400100.0}]}]
+    filled["uids"] = ["0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e30", "0192f5a0-7c3e-7d4a-9b1e-4c2f8a6d3e31"]
+    out["hatch-backgrounds.json"] = json_text(filled).encode("utf-8")
+    filled_data = document(filled)
+    out["hatch-backgrounds.kcad"] = container(filled_data, extensions=("kentos.hatch-backgrounds",))
+    out["broken/hatch-backgrounds-without-extension.kcad"] = container(filled_data)
+    for name, change in (
+            ("on-a-polygon", lambda es: es[1].update({"background": "#A8D08D"})),
+            ("small-letters", lambda es: es[0].update({"background": "#a8d08d"}))):
+        broken_filled = copy.deepcopy(filled)
+        change(broken_filled["entities"])
+        data = document_unchecked(broken_filled)
+        out[f"broken/hatch-backgrounds-{name}.kcad"] = container(data, extensions=("kentos.hatch-backgrounds",))
     # Schema 256 (docs/adr/9198): a node left out of the mobile clients; schema 255 refuses it, and `show` (the default,
     # never written) and an unknown word are refused.
     phone = copy.deepcopy(minimal)
@@ -8513,11 +8542,12 @@ def bits(v):
 def extensions_of(content):
     """The required extensions a drawing's header names (spec §3.6.1): `kentos.pens` when it names a pen (ADR 9369),
     `kentos.symbol-places` when a point has its own symbol size (ADR 9377), `kentos.symbol-of` when a drawing's point
-    reads another object (ADR 9378)."""
+    reads another object (ADR 9378), `kentos.hatch-backgrounds` when a hatch has a background (ADR 9382)."""
     objects = list(content["entities"]) + [e for b in content.get("blocks", []) for e in b.get("entities", [])]
     return ((("kentos.pens",) if content["settings"].get("pens") else ())
             + (("kentos.symbol-places",) if any("symbolPlace" in e for e in objects) else ())
-            + (("kentos.symbol-of",) if any("symbolOf" in e for e in content["entities"]) else ()))
+            + (("kentos.symbol-of",) if any("symbolOf" in e for e in content["entities"]) else ())
+            + (("kentos.hatch-backgrounds",) if any("background" in e for e in objects) else ()))
 
 
 def normalized(content):

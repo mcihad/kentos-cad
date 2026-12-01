@@ -11,7 +11,7 @@ use crate::watch::{HASH_CHUNK, Quiet, Step, Watch, report};
 /// The required extensions this reader knows (spec §3.6.1). The document schema stopped at 257 (docs/adr/9404): a new
 /// field of the shared document comes as a named extension, listed here with the condition its writer writes it on
 /// and the reader's check of it. A file naming any other is not opened (`unknown_extension`).
-pub const EXTENSIONS: &[&str] = &[PENS, SYMBOL_PLACES, SYMBOL_OF];
+pub const EXTENSIONS: &[&str] = &[PENS, SYMBOL_PLACES, SYMBOL_OF, HATCH_BACKGROUNDS];
 
 /// `kentos.pens` (docs/adr/9369): the project's named pens, `settings.pens`. Written only when the project names a pen;
 /// without it in the list `pens` is an unknown field.
@@ -26,6 +26,11 @@ pub const SYMBOL_PLACES: &str = "kentos.symbol-places";
 /// `symbolOf` on the drawing's points. Written only when a point has one; without it in the list `symbolOf` is an
 /// unknown field.
 pub const SYMBOL_OF: &str = "kentos.symbol-of";
+
+/// `kentos.hatch-backgrounds` (docs/adr/9382): a hatch's background colour (Arka plan), `background` on hatches, the
+/// drawing's and the blocks'. Written only when a hatch has one; without it in the list `background` is an unknown
+/// field.
+pub const HATCH_BACKGROUNDS: &str = "kentos.hatch-backgrounds";
 
 /// `\x89KCAD\r\n\x1a\n` (§3.1).
 pub const MAGIC: [u8; 9] = [0x89, b'K', b'C', b'A', b'D', 0x0d, 0x0a, 0x1a, 0x0a];

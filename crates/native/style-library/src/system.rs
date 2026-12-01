@@ -57,6 +57,11 @@ fn system() -> &'static System {
     SYSTEM.get_or_init(read)
 }
 
+/// The system items, in their files' order (the plan legends' hatches read them, docs/adr/9382).
+pub fn items() -> &'static [Item] {
+    &system().items
+}
+
 /// A system item by its id, without copying the library (`cad.symbols.place`, docs/adr/9377).
 pub fn item(id: &str) -> Option<&'static Item> {
     system().items.iter().find(|i| i.id() == id)

@@ -25,7 +25,10 @@ pub fn from_web(name: Option<&str>) -> Icon {
     let Some(name) = name else {
         return Icon::Button;
     };
-    web_markup(name).map_or_else(|| closest(name), Icon::Svg)
+    // A plan legend's hatch sample is drawn from its pattern (docs/adr/9382): the catalog keeps the library's alone.
+    web_markup(name)
+        .or_else(|| kentos_interaction::hatch_options::swatch_markup(name))
+        .map_or_else(|| closest(name), Icon::Svg)
 }
 
 /// The KentOS UI icon closest in meaning to a web icon.

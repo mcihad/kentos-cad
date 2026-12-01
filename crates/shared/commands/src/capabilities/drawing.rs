@@ -1130,6 +1130,7 @@ pub(super) const ENTRIES: &[Entry] = &[
             &[
                 "no_objects",
                 "invalid_transparency",
+                "invalid_color",
                 "not_finite",
                 "too_few_corners",
                 "too_few_points",

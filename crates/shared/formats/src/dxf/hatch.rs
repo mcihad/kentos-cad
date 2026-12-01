@@ -100,6 +100,9 @@ pub struct Hatch {
     pub gradient_shift: f64,
     pub one_colour: bool,
     pub colours: Vec<GradientColour>,
+    /// Its background (docs/adr/9382): the `HATCHBACKGROUNDCOLOR` application's colour as `#RRGGBB`; none when it has
+    /// none or another colour method (by layer, by block, none).
+    pub background: Option<String>,
 }
 
 struct Cursor<'g, 'a> {
@@ -282,6 +285,24 @@ fn path(c: &mut Cursor, fit_data: bool) -> Result<(Path, i64, Vec<u64>), String>
 }
 
 /// A HATCH's groups (common groups included; they are skipped).
+/// A hatch's background (docs/adr/9382): the 1071 after `1001 HATCHBACKGROUNDCOLOR`, before the next application,
+/// among all of the record's groups (its extended data too).
+pub fn background_of(list: &[Pair<'_>], dec: &Decoder) -> Option<String> {
+    let app = list.iter().position(|p| {
+        p.code == 1001
+            && dec
+                .string(p.value)
+                .trim()
+                .eq_ignore_ascii_case(crate::dxf::xdata::HATCH_BACKGROUND_APP)
+    })?;
+    list[app + 1..]
+        .iter()
+        .take_while(|p| p.code != 1001)
+        .find(|p| p.code == 1071)
+        .and_then(|p| crate::num::parse_int(p.text()))
+        .and_then(crate::dxf::xdata::hatch_background_colour)
+}
+
 pub fn parse_hatch(list: &[Pair<'_>], fit_data: bool, dec: &Decoder) -> Result<Hatch, String> {
     let mut h = Hatch {
         elevation: 0.0,
@@ -304,6 +325,7 @@ pub fn parse_hatch(list: &[Pair<'_>], fit_data: bool, dec: &Decoder) -> Result<H
         gradient_shift: 0.0,
         one_colour: false,
         colours: Vec::new(),
+        background: None,
     };
     let mut c = Cursor { list, at: 0 };
     let mut in_hatch = false;

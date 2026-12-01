@@ -69,8 +69,8 @@ use names::{
 
 /// The required extensions a drawing's payload uses (spec §3.6.1), for its header: `kentos.pens` when the project names
 /// a pen (docs/adr/9369), `kentos.symbol-places` when a point has its own symbol size (docs/adr/9377),
-/// `kentos.symbol-of` when a point's symbol reads another object (docs/adr/9378); none otherwise, so every other
-/// drawing's bytes are as before.
+/// `kentos.symbol-of` when a point's symbol reads another object (docs/adr/9378), `kentos.hatch-backgrounds` when a
+/// hatch has a background (docs/adr/9382); none otherwise, so every other drawing's bytes are as before.
 pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'static str> {
     let mut out = Vec::new();
     if !doc.settings.pens.is_empty() {
@@ -87,6 +87,13 @@ pub(crate) fn extensions(doc: &DocumentSnapshotV2, objects: Objs<'_>) -> Vec<&'s
     let bound = |e: &Entity| e.base().look.symbol_of.is_some();
     if (0..objects.len()).any(|i| objects.get(i).is_some_and(bound)) {
         out.push(crate::header::SYMBOL_OF);
+    }
+    // A hatch with a background, the drawing's or a block's (docs/adr/9382).
+    let filled = |e: &Entity| e.base().look.background.is_some();
+    if (0..objects.len()).any(|i| objects.get(i).is_some_and(filled))
+        || doc.blocks.iter().any(|b| b.entities.iter().any(filled))
+    {
+        out.push(crate::header::HATCH_BACKGROUNDS);
     }
     out
 }

@@ -109,6 +109,12 @@ pub struct ObjectLook {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "ts", ts(optional))]
     pub symbol_of: Option<crate::identity::EntityId>,
+    /// A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+    /// under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+    /// alone over what lies under it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(feature = "ts", ts(optional))]
+    pub background: Option<String>,
 }
 
 /// What a placed symbol's size is measured in (docs/adr/9377).
@@ -194,6 +200,32 @@ pub fn symbol_of_problem(
     None
 }
 
+/// Whether `text` is a colour as a hatch's background is written: `#RRGGBB`, its digits in capitals.
+pub fn is_background_colour(text: &str) -> bool {
+    text.len() == 7
+        && text.starts_with('#')
+        && text[1..]
+            .chars()
+            .all(|c| c.is_ascii_digit() || ('A'..='F').contains(&c))
+}
+
+/// What is wrong with an object's background (`look.background`, docs/adr/9382), said so a reader can fix it; none: it
+/// is right. `kind`: the object's name in the contract.
+pub fn background_problem(look: &ObjectLook, kind: &str) -> Option<String> {
+    let colour = look.background.as_deref()?;
+    if kind != "hatch" {
+        return Some(format!(
+            "Arka plan rengi yalnız taramada olur; bu nesne bir {kind}."
+        ));
+    }
+    if !is_background_colour(colour) {
+        return Some(format!(
+            "Taramanın arka planı #RRGGBB biçiminde, büyük harfli bir renk olmalı; “{colour}” verildi."
+        ));
+    }
+    None
+}
+
 /// The largest placed symbol on paper, mm: an A0 sheet's short side is 841.
 pub const MAX_SYMBOL_PAPER_MM: f64 = 1000.0;
 /// The largest placed symbol on the ground, m.
@@ -246,13 +278,14 @@ impl ObjectLook {
         *self == Self::default()
     }
 
-    /// Whether it says nothing of the parts a `.kcad` schema brought (48 and on): its symbol size and turn and its
-    /// bound object come with the named extensions `kentos.symbol-places` and `kentos.symbol-of` (docs/adr/9377, 9378,
-    /// 9404), so a drawing holding only them keeps its schema.
+    /// Whether it says nothing of the parts a `.kcad` schema brought (48 and on): its symbol size and turn, its bound
+    /// object and a hatch's background come with the named extensions `kentos.symbol-places`, `kentos.symbol-of` and
+    /// `kentos.hatch-backgrounds` (docs/adr/9377, 9378, 9382, 9404), so a drawing holding only them keeps its schema.
     pub fn is_empty_in_schema(&self) -> bool {
         Self {
             symbol_place: None,
             symbol_of: None,
+            background: None,
             ..self.clone()
         } == Self::default()
     }
@@ -516,6 +549,28 @@ mod tests {
     }
 
     #[test]
+    fn a_background_is_a_hatch_s_colour_in_capitals() {
+        let filled = ObjectLook {
+            background: Some("#A8D08D".into()),
+            ..ObjectLook::default()
+        };
+        assert_eq!(background_problem(&filled, "hatch"), None);
+        assert!(background_problem(&filled, "polygon").is_some());
+        for wrong in ["#a8d08d", "A8D08D", "#A8D08", "yeşil"] {
+            let look = ObjectLook {
+                background: Some(wrong.into()),
+                ..ObjectLook::default()
+            };
+            assert!(background_problem(&look, "hatch").is_some(), "{wrong}");
+        }
+        assert!(filled.is_empty_in_schema());
+        assert_eq!(
+            serde_json::to_string(&filled).expect("writes"),
+            r##"{"background":"#A8D08D"}"##
+        );
+    }
+
+    #[test]
     fn a_look_is_checked_by_its_rules() {
         let ok = ObjectLook {
             line_pattern: None,
@@ -527,6 +582,7 @@ mod tests {
             wipeout: None,
             symbol_place: None,
             symbol_of: None,
+            background: None,
         };
         assert_eq!(look_problem(&ok, false, false, false), None);
         // A mask is an area's only (docs/adr/0310).

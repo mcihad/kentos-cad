@@ -276,6 +276,7 @@ fn check(doc: &Document, input: &ScenariosRecord) -> Result<(ScenariosImpacted, 
         symbol: None,
         order: None,
         transparency: None,
+        background: None,
     };
     Ok((r, table))
 }

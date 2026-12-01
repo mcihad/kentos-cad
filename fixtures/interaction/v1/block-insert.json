@@ -28,7 +28,7 @@
     },
     { "key": "B", "expect": { "prompt": "Blok ekle: “Lamba” için yerleştirme noktasına tıklayın [Blok (B) / Ölçek (Ö): 1.0000 / Y ölçeği (Y): 1.0000 / Dönüş (D): 0.0000° / Aynala (A): kapalı / Boyut (Z): gerçek boy / Yerleştirmeden bitir (Enter)]" } },
     { "key": "B", "expect": { "prompt": "Blok ekle: “Aydınlatma direği” için yerleştirme noktasına tıklayın [Blok (B) / Ölçek (Ö): 1.0000 / Y ölçeği (Y): 1.0000 / Dönüş (D): 0.0000° / Aynala (A): kapalı / Boyut (Z): gerçek boy / Yerleştirmeden bitir (Enter)]" } },
-    { "key": "O", "note": "O, Ö seçeneğini seçer: ölçek sorulur.", "expect": { "prompt": "Blok ekle: ölçeği yazın (x ve y birlikte) [Blok (B) / Ölçek (Ö): 1.0000 / Y ölçeği (Y): 1.0000 / Dönüş (D): 0.0000° / Aynala (A): kapalı / Boyut (Z): gerçek boy / Yerleştirmeden bitir (Enter)]" } },
+    { "key": "O", "note": "O, Ö seçeneğini seçer: ölçek sorulur.", "expect": { "prompt": "Blok ekle: ölçeği yazın ya da iki nokta gösterin (x ve y birlikte) [Blok (B) / Ölçek (Ö): 1.0000 / Y ölçeği (Y): 1.0000 / Dönüş (D): 0.0000° / Aynala (A): kapalı / Boyut (Z): gerçek boy / Yerleştirmeden bitir (Enter)]" } },
     { "text": "0" },
     { "key": "Enter", "note": "Ölçek sıfırdan büyük olmalı; soru sürer.", "expect": { "log": "warn", "logged": ["Ölçek sıfırdan büyük olmalı."], "entities": 13 } },
     { "text": "2" },

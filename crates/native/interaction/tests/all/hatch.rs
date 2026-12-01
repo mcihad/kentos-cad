@@ -16,7 +16,7 @@ use kentos_interaction::Level;
 
 const HATCH: &str = include_str!("../../../../../fixtures/interaction/v1/hatch.kcad");
 
-const PROMPT: &str = "Tarama: taranacak yerin içine tıklayın [Desen (D): ANSI31 / Yazılar (Y): boş bırakılır / Ölçek (Ö): 1 / Açı (Ç): 0° / Ölçek tabanı (E): kâğıtta / Başlangıç (S): dünya / Ölçekli (L): kapalı / Renk (N): çizimdeki gibi / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B): kapalı nesne / Adalar (A): taranmaz / İlişkili (İ): açık]";
+const PROMPT: &str = "Tarama: taranacak yerin içine tıklayın [Desen (D): ANSI31 / Yazılar (Y): boş bırakılır / Ölçek (Ö): 1 / Açı (Ç): 0° / Ölçek tabanı (E): kâğıtta / Başlangıç (S): dünya / Ölçekli (L): kapalı / Renk (N): çizimdeki gibi / Arka plan (P): yok / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B): kapalı nesne / Adalar (A): taranmaz / İlişkili (İ): açık]";
 
 fn bench() -> Bench {
     let mut b = Bench::on(HATCH);
@@ -281,7 +281,7 @@ fn by_lines_the_face_around_the_click_with_its_island() {
     assert!(b.type_text("B"));
     assert_eq!(
         b.session.prompt().text(),
-        "Tarama: taranacak yerin içine tıklayın [Desen (D): ANSI31 / Yazılar (Y): boş bırakılır / Ölçek (Ö): 1 / Açı (Ç): 0° / Ölçek tabanı (E): kâğıtta / Başlangıç (S): dünya / Ölçekli (L): kapalı / Renk (N): çizimdeki gibi / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B): çizgiler / Adalar (A): taranmaz / İlişkili (İ): açık / Sınır katmanı (K): tümü / Boşluk (G): 0]"
+        "Tarama: taranacak yerin içine tıklayın [Desen (D): ANSI31 / Yazılar (Y): boş bırakılır / Ölçek (Ö): 1 / Açı (Ç): 0° / Ölçek tabanı (E): kâğıtta / Başlangıç (S): dünya / Ölçekli (L): kapalı / Renk (N): çizimdeki gibi / Arka plan (P): yok / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B): çizgiler / Adalar (A): taranmaz / İlişkili (İ): açık / Sınır katmanı (K): tümü / Boşluk (G): 0]"
     );
     b.click(8.0, -3.0);
     let (bx, holes, _, area) = newest(&b);
@@ -385,7 +385,7 @@ fn patterns_cycle_by_their_key_or_go_by_their_name() {
         b.session
             .prompt()
             .text()
-            .starts_with("Tarama: taranacak yerin içine tıklayın [Desen (D): Dolu / Yazılar (Y): boş bırakılır / Renk (N): çizimdeki gibi / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B):"),
+            .starts_with("Tarama: taranacak yerin içine tıklayın [Desen (D): Dolu / Yazılar (Y): boş bırakılır / Renk (N): çizimdeki gibi / Arka plan (P): yok / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B):"),
         "{}",
         b.session.prompt().text()
     );
@@ -403,7 +403,7 @@ fn patterns_cycle_by_their_key_or_go_by_their_name() {
     b.start("hatch");
     assert_eq!(
         b.session.prompt().text(),
-        "Tarama: taranacak yerin içine tıklayın [Desen (D): Çapraz / Yazılar (Y): boş bırakılır / Ölçek (Ö): 1 / Açı (Ç): 0° / Ölçek tabanı (E): kâğıtta / Başlangıç (S): dünya / Ölçekli (L): kapalı / Renk (N): çizimdeki gibi / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B): çizgiler / Adalar (A): taranmaz / İlişkili (İ): açık / Sınır katmanı (K): tümü / Boşluk (G): 0]"
+        "Tarama: taranacak yerin içine tıklayın [Desen (D): Çapraz / Yazılar (Y): boş bırakılır / Ölçek (Ö): 1 / Açı (Ç): 0° / Ölçek tabanı (E): kâğıtta / Başlangıç (S): dünya / Ölçekli (L): kapalı / Renk (N): çizimdeki gibi / Arka plan (P): yok / Saydamlık (M): %0 / Sıra (O): atama / Özellik al (Z) / Sınır (B): çizgiler / Adalar (A): taranmaz / İlişkili (İ): açık / Sınır katmanı (K): tümü / Boşluk (G): 0]"
     );
 }
 
@@ -829,4 +829,50 @@ fn deleting_a_hatchs_boundary_says_its_tie_is_lost() {
         .rposition(|t| t.contains("sınır bağı koptu"))
         .expect("the tie said");
     assert!(lost > count, "{said:?}");
+}
+
+/// Usage review G30-36 (docs/adr/9382): a word of a spatial plan legend's name chooses its hatch with its colours (its
+/// fill as Arka plan); Arka plan (P) is the next hatches' background, typed by its name or taken away; the hatch is
+/// written with the legend's families and its background, and the message names the legend.
+#[test]
+fn a_plan_legend_s_hatch_comes_with_its_background() {
+    let mut b = bench();
+    assert!(b.type_text("bağlık"));
+    let prompt = b.session.prompt().text();
+    assert!(
+        prompt.contains("Desen (D): Bağlık-bahçelik alan (ÇDP)"),
+        "{prompt}"
+    );
+    assert!(prompt.contains("Arka plan (P): #"), "{prompt}");
+    b.click(-20.0, 1.0);
+    let h = match b.newest() {
+        kentos_commands::Entity::Hatch(h) => h.clone(),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!(
+        h.pattern.name.as_deref(),
+        Some("MPYY_CDP_BAGLIK_BAHCELIK_ALAN")
+    );
+    assert_eq!(h.pattern.kind, HatchPatternType::Pattern);
+    assert!(h.base.look.background.is_some());
+    assert!(
+        b.last_text()
+            .is_some_and(|t| t.starts_with("Bağlık-bahçelik alan (ÇDP) tarama eklendi")),
+        "{:?}",
+        b.last_text()
+    );
+    // Arka plan by its colour's name, then none.
+    assert!(b.type_text("P"));
+    assert!(b.type_text("yeşil"));
+    assert!(b.session.prompt().text().contains("Arka plan (P): Yeşil"));
+    b.click(-20.0, 1.0);
+    assert_eq!(
+        b.newest().base().look.background.as_deref(),
+        Some("#5FBF77")
+    );
+    assert!(b.type_text("P"));
+    assert!(b.type_text("yok"));
+    // The library's again by its name: no legend chosen.
+    assert!(b.type_text("ansi31"));
+    assert!(b.session.prompt().text().contains("Arka plan (P): yok"));
 }

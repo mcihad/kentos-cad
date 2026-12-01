@@ -1169,6 +1169,10 @@ impl App {
                 }
                 _ => Vec::new(),
             },
+            Event::HatchBackground(slot, colour) => match model.get(slot) {
+                Some(Entity::Hatch(_)) => properties::set_hatch_background(model, slot, colour),
+                _ => Vec::new(),
+            },
             Event::GradientInverted(slot, inverted) => match model.get(slot) {
                 Some(Entity::Hatch(h)) if h.pattern.gradient.is_some() => {
                     let mut h = h.clone();

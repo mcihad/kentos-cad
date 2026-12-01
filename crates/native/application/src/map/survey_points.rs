@@ -95,6 +95,7 @@ pub fn new_objects(points: &[NewPoint], kind: &str) -> Vec<NewObject> {
                 symbol: None,
                 order: None,
                 transparency: None,
+                background: None,
             }
         })
         .collect()

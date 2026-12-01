@@ -318,5 +318,6 @@ fn object(
         symbol: m.stamp.symbol.clone(),
         order: None,
         transparency: None,
+        background: None,
     }
 }

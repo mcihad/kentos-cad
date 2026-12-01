@@ -772,6 +772,10 @@ pub struct Memory {
     /// the drawing instead of the paper, the origin's rule (0 the world's, 1 bottom left, 2 bottom right, 3 top left,
     /// 4 top right, 5 the middle, 6 a point) and its point, the boxes of every region at once, Ölçekli.
     pub hatch_user: Option<u16>,
+    /// A spatial plan legend's hatch chosen (`plan_hatches()`' place, docs/adr/9382); none: the library's choice.
+    pub hatch_plan: Option<u16>,
+    /// Arka plan of the next hatches, 0xRRGGBB (docs/adr/9382); none: no background.
+    pub hatch_background: Option<u32>,
     pub hatch_world: bool,
     pub hatch_origin: u8,
     pub hatch_origin_at: Option<kentos_geometry_core::Vec2>,
@@ -1187,6 +1191,8 @@ impl Default for Memory {
             // UR-004: texts and inserts are left open unless asked otherwise, so a hatch never runs over words.
             hatch_texts: true,
             hatch_user: None,
+            hatch_plan: None,
+            hatch_background: None,
             hatch_world: false,
             hatch_origin: 0,
             hatch_origin_at: None,

@@ -255,6 +255,8 @@ const LOOK_PATTERN: u32 = 128;
 const LOOK_SYMBOL_PLACE: u32 = 256;
 /// The object a point's symbol reads (docs/adr/9378): its persistent id as UUID text, after the symbol's size.
 const LOOK_SYMBOL_OF: u32 = 512;
+/// A hatch's background (docs/adr/9382): its `#RRGGBB` as text, after the symbol's object.
+const LOOK_BACKGROUND: u32 = 1024;
 /// A kind's optional fields, in the order the module's table names them.
 const OPT: [u32; 19] = [
     1 << 8,

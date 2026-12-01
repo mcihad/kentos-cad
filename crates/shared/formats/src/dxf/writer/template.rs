@@ -237,13 +237,23 @@ pub fn view_ucs(out: &mut Out) {
     out.str(0, "ENDTAB");
 }
 
-/// APPID: AutoCAD's own and KentOS's (its extended data needs it registered).
-pub fn appid_table(out: &mut Out) {
-    table(out, "APPID", APPID_TABLE, 2);
-    for (handle, name) in [
+/// APPID: AutoCAD's own and KentOS's (its extended data needs it registered); with `background`'s handle, a hatch
+/// background's too (`HATCHBACKGROUNDCOLOR`, docs/adr/9382), only in a file that has one.
+pub fn appid_table(out: &mut Out, background: Option<u64>) {
+    table(
+        out,
+        "APPID",
+        APPID_TABLE,
+        2 + usize::from(background.is_some()),
+    );
+    let mut apps = vec![
         (APPID_ACAD, "ACAD"),
         (APPID_KENTOS, super::super::xdata::APP),
-    ] {
+    ];
+    if let Some(handle) = background {
+        apps.push((handle, super::super::xdata::HATCH_BACKGROUND_APP));
+    }
+    for (handle, name) in apps {
         record(out, "APPID", handle, APPID_TABLE, "AcDbRegAppTableRecord");
         fixed(out, &[(2, name), (70, "0")]);
     }

@@ -186,6 +186,7 @@ impl HatchEditor {
             Edit::Pattern { .. } => "Taramanın deseni değişti.",
             Edit::Origin { .. } => "Taramanın desen başlangıcı değişti.",
             Edit::Align { .. } => "Tarama hizalandı; çizgileri seçilen taramanınkileri sürdürüyor.",
+            Edit::Background { .. } => "Taramanın arka planı değişti.",
         };
         let input = HatchesEdit {
             edit,

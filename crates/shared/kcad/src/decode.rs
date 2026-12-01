@@ -356,6 +356,10 @@ fn body(
         .iter()
         .any(|n| n == crate::header::SYMBOL_PLACES);
     has.symbol_of = r.extensions.iter().any(|n| n == crate::header::SYMBOL_OF);
+    has.hatch_backgrounds = r
+        .extensions
+        .iter()
+        .any(|n| n == crate::header::HATCH_BACKGROUNDS);
     has.gis = gis;
     let body_at = r.position();
     let mut name = None;

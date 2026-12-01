@@ -57,6 +57,34 @@ use crate::num::{dxf_real, parse_int, parse_real};
 /// The registered application name.
 pub const APP: &str = "KENTOS";
 
+/// AutoCAD's own application for a hatch's background colour (docs/adr/9382): its one 1071 is the colour's method in
+/// the top byte (0xC2 a colour of its own, its red, green and blue below; 0xC3 a palette index below) as a signed
+/// 32-bit number. Yellow by its palette index is 0xC3000002, written −1023410174.
+pub const HATCH_BACKGROUND_APP: &str = "HATCHBACKGROUNDCOLOR";
+
+/// A hatch background's `#RRGGBB` as its 1071: 0xC2RRGGBB, signed.
+pub fn hatch_background_value(colour: &str) -> Option<i32> {
+    let hex = colour.strip_prefix('#').filter(|h| h.len() == 6)?;
+    let rgb = u32::from_str_radix(hex, 16).ok()?;
+    Some((0xC200_0000u32 | rgb) as i32)
+}
+
+/// A 1071 as a hatch background's `#RRGGBB`: a colour of its own, or a palette index's colour; none for another method.
+pub fn hatch_background_colour(value: i64) -> Option<String> {
+    let v = (value as u32) as u64;
+    match v >> 24 {
+        0xC2 => Some(format!("#{:06X}", v & 0xFF_FFFF)),
+        0xC3 => {
+            let index = u8::try_from(v & 0xFF)
+                .ok()
+                .filter(|i| (1..=255).contains(i))?;
+            let [r, g, b] = super::aci::rgb(index);
+            Some(format!("#{r:02X}{g:02X}{b:02X}"))
+        }
+        _ => None,
+    }
+}
+
 /// Bytes of one string group at most (AutoCAD allows 255).
 const PIECE: usize = 250;
 /// Extended data AutoCAD keeps per object at most (16 KB), with room to spare.
@@ -676,6 +704,28 @@ fn dimension(values: &[Value]) -> Option<DimMeta> {
 
 #[cfg(test)]
 mod tests {
+    /// A hatch's background as AutoCAD keeps it (docs/adr/9382): its own colour as 0xC2RRGGBB, signed; the palette's
+    /// yellow as Autodesk's own file says it (−1023410174 = 0xC3000002); by layer (0xC0) no background.
+    #[test]
+    fn a_hatch_background_is_autocad_s_colour_number() {
+        let v = super::hatch_background_value("#A8D08D").expect("a colour");
+        assert_eq!(v as u32, 0xC2A8_D08D);
+        assert!(v < 0);
+        assert_eq!(
+            super::hatch_background_colour(i64::from(v)).as_deref(),
+            Some("#A8D08D")
+        );
+        assert_eq!(
+            super::hatch_background_colour(-1_023_410_174).as_deref(),
+            Some("#FFFF00")
+        );
+        assert_eq!(
+            super::hatch_background_colour(0xC000_0000u32 as i32 as i64),
+            None
+        );
+        assert_eq!(super::hatch_background_value("#a8d08"), None);
+    }
+
     use super::*;
 
     fn g(list: &[(i32, &str)]) -> Vec<(i32, String)> {

@@ -38,6 +38,7 @@ fn object(geometry: EntityGeometry) -> NewObject {
         symbol: None,
         order: None,
         transparency: None,
+        background: None,
     }
 }
 

@@ -261,6 +261,7 @@ fn write_execute(cx: &mut ExecutionContext<'_>, input: SiteSet) -> CommandResult
             symbol: None,
             order: None,
             transparency: None,
+            background: None,
         };
         let made = create::execute(
             &mut ExecutionContext::new(cx.doc),
@@ -447,6 +448,7 @@ fn marks(
                 symbol: None,
                 order: None,
                 transparency: None,
+                background: None,
             };
             out.extend(created_of(create::execute(
                 &mut ExecutionContext::new(doc),
@@ -491,6 +493,7 @@ fn marks(
             symbol: None,
             order: None,
             transparency: None,
+            background: None,
         })
         .collect();
     if !objects.is_empty() {

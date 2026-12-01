@@ -394,6 +394,7 @@ __all__ = [
     "AutoPaperScaleBarLength",
     "AxisAngleCloudPlaceBy",
     "AzimuthDimensionMeasure",
+    "BackgroundHatchEdit",
     "BaselineDatum",
     "BaselineDatumName",
     "BaselineDimensionMeasure",

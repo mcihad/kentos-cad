@@ -227,6 +227,36 @@ struct Checked {
     placed: Vec<Vec<(&'static str, kentos_commands::Vec2)>>,
 }
 
+/// A new object's background (docs/adr/9382): a hatch's, `#RRGGBB` or a colour's name, as `#RRGGBB` in capitals.
+fn background_of(object: &NewObject, i: usize) -> Result<Option<String>, Stop> {
+    let Some(text) = object.background.as_deref() else {
+        return Ok(None);
+    };
+    let colour = match (
+        &object.geometry,
+        kentos_geometry_core::tools::hatch::colour_of(text),
+    ) {
+        (EntityGeometry::Hatch { .. }, Some(c)) => c,
+        (EntityGeometry::Hatch { .. }, None) => {
+            return Err(Stop::failed(error(
+                codes::INVALID_COLOR,
+                format!(
+                    "“{text}” bir renk değil: arka planı #RRGGBB ya da bir renk adıyla (Beyaz, Yeşil …) verin."
+                ),
+                Some(format!("objects[{i}].background")),
+            )));
+        }
+        _ => {
+            return Err(Stop::failed(error(
+                codes::INVALID_COLOR,
+                "Arka plan yalnız taramada olur; bu nesneye vermeyin.".into(),
+                Some(format!("objects[{i}].background")),
+            )));
+        }
+    };
+    Ok(Some(colour))
+}
+
 /// The checks in the contract's order: why nothing may be written, or what
 /// will be when it may.
 fn check(doc: &Document, input: &EntitiesCreate) -> Result<Checked, Stop> {
@@ -250,6 +280,7 @@ fn check(doc: &Document, input: &EntitiesCreate) -> Result<Checked, Stop> {
             )));
         }
         check_link(object, i)?;
+        background_of(object, i)?;
     }
     checks::revision(doc, input.expected_revision.as_deref())?;
     let mut warnings = checks::layer(doc, &input.layer_id)?;
@@ -504,6 +535,7 @@ fn entities(
                         line_pattern: pattern.map(|t| t.name.clone()),
                         transparency: object.transparency,
                         order: object.order.filter(|o| *o != 0),
+                        background: background_of(object, 0).ok().flatten(),
                         ..Default::default()
                     },
                     id: 0,

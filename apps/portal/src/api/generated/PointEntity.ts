@@ -88,4 +88,10 @@ symbolPlace?: SymbolPlace,
  * id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
  * Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
  */
-symbolOf?: EntityId, };
+symbolOf?: EntityId, 
+/**
+ * A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+ * under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+ * alone over what lies under it.
+ */
+background?: string, };

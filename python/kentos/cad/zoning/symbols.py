@@ -226,7 +226,8 @@ class _ZoningSymbolsPlace(LocalCommand[ZoningSymbolsPlace, ZoningSymbolsPlaced, 
             areas: The decision areas, by persistent id, each once. Absent: every decision area of the drawing that has no sign of
                 this kind bound to it yet (toplu).
             at: Where each sign goes, one per area in `areas`' order. Absent: each area's inner point (the point of its largest
-                part farthest inside it) and the kind's offset (`ZoningSymbolKind::offset`), in sign sizes. Unit: length.
+                part farthest inside it) and the kind's offset (`ZoningSymbolKind::offset`), in sign sizes: the given size,
+                else the signs' 18 mm circle. Unit: length.
             expected_revision:
             size: The sign's size on paper, mm (the drawing scale makes it ground); absent: the library's own (MPYY's 18 mm
                 circle). Unit: paper-mm.

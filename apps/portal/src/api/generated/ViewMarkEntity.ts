@@ -89,7 +89,13 @@ symbolPlace?: SymbolPlace,
  * id; the symbol's variable texts show that object's values as they are now, the point holds none of its own.
  * Only a drawing's point with its own symbol has it. Absent: the symbol reads the point's own attributes.
  */
-symbolOf?: EntityId, form: ViewMarkForm, 
+symbolOf?: EntityId, 
+/**
+ * A hatch's background (Arka plan, usage review G30-36, docs/adr/9382): `#RRGGBB`, filled over the hatch's region
+ * under its pattern, as the regulation's legends fill an area and hatch it. Only a hatch has it. Absent: the pattern
+ * alone over what lies under it.
+ */
+background?: string, form: ViewMarkForm, 
 /**
  * A section's cut line (2 or more points); an elevation's bubble, a detail's circle's middle (one point).
  */

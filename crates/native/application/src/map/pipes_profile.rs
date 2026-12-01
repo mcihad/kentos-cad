@@ -515,6 +515,7 @@ fn polyline(pts: &[[f64; 2]], closed: bool, color: Option<&str>, weight: f64) ->
         symbol: None,
         order: None,
         transparency: None,
+        background: None,
     }
 }
 
@@ -533,6 +534,7 @@ fn drawn(geometry: EntityGeometry) -> NewObject {
         symbol: None,
         order: None,
         transparency: None,
+        background: None,
     }
 }
 

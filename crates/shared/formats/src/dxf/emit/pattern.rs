@@ -470,6 +470,7 @@ mod tests {
             gradient_shift: 0.0,
             one_colour: false,
             colours: Vec::new(),
+            background: None,
         }
     }
 

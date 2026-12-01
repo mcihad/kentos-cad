@@ -117,6 +117,7 @@ fn check(doc: &Document, input: &ArchEscapes) -> Result<Checked, Stop> {
             symbol: None,
             order: None,
             transparency: None,
+            background: None,
         };
         let polyline = |pts: Vec<V>| EntityGeometry::Polyline {
             pts: pts.into_iter().map(point).collect(),

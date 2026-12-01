@@ -756,6 +756,30 @@ cases.append({
 })
 
 cases.append({
+    "name": "taramanın arka planı (docs/adr/9382): renk adı ya da #RRGGBB, büyük harfli #RRGGBB yazılır",
+    "steps": [
+        {"op": "execute", "input": {"layerId": "yapi", "operation": "hatch", "objects": [O(HATCH, background="Yeşil"),
+                                                                                         O(HATCH, background="#c29ed7")]},
+         "result": done([3, 4]),
+         "expect": {"ids": IDS + [3, 4], "entities": {"3": {**made(O(HATCH), 3), "background": "#5FBF77"},
+                                                      "4": {**made(O(HATCH), 4), "background": "#C29ED7"}}, "revision": "changed"}},
+    ],
+})
+
+cases.append({
+    "name": "arka plan yalnız taramada ve bir renkse: invalid_color",
+    "steps": [
+        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(XLINE, background="#FFFFFF")]},
+         "result": failed("invalid_color", "Arka plan yalnız taramada olur; bu nesneye vermeyin.", "objects[0].background"),
+         "expect": NOTHING},
+        {"op": "execute", "input": {"layerId": "yapi", "objects": [O(XLINE), O(HATCH, background="çimen")]},
+         "result": failed("invalid_color", "“çimen” bir renk değil: arka planı #RRGGBB ya da bir renk adıyla (Beyaz, Yeşil …) verin.",
+                          "objects[1].background"),
+         "expect": NOTHING},
+    ],
+})
+
+cases.append({
     "name": "nesnenin saydamlığı 0 ile 0,9 arasında olmalı (Tarama'nın, docs/adr/0332 §1): invalid_transparency",
     "steps": [
         {"op": "execute", "input": {"layerId": "yapi", "objects": [O(XLINE), {**O(RAY), "transparency": 1.5}]},

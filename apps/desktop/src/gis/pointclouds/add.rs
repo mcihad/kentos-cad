@@ -786,6 +786,7 @@ impl App {
                     symbol: None,
                     order: None,
                     transparency: None,
+                    background: None,
                 })
                 .collect(),
             operation: Some(CreateOperation::PointCloud),

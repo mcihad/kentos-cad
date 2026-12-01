@@ -92,6 +92,8 @@ pub enum Event {
     GradientShape(Slot, kentos_commands::GradientShape),
     GradientInverted(Slot, bool),
     GradientColour(Slot, String),
+    /// A hatch's background (Arka plan, docs/adr/9382); none: taken away.
+    HatchBackground(Slot, Option<String>),
     /// Blok ▾ of an insert: the block it places (docs/adr/0144).
     InsertBlock(Slot, BlockId),
     /// Aynalı ▾ of an insert.

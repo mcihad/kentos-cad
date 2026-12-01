@@ -1190,6 +1190,7 @@ fn objects(c: &Checked) -> Vec<NewObject> {
         symbol: None,
         order: None,
         transparency: None,
+        background: None,
     };
     let r = &c.rules;
     let mut out: Vec<NewObject> = c

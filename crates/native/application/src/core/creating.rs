@@ -48,6 +48,7 @@ pub(crate) fn input_as(
                 label_scale: None,
                 transparency: None,
                 order: None,
+                background: None,
             })
             .collect(),
         operation,

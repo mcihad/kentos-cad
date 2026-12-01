@@ -350,6 +350,11 @@ pub struct EntitiesHatch {
     /// `none`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub draw_order: Option<HatchDrawOrder>,
+    /// The hatches' background (Arka plan, `ObjectLook.background`, docs/adr/9382): `#RRGGBB` or a colour's name,
+    /// filled under the pattern as a plan's legend fills an area and hatches it (`invalid_color` at `background`).
+    /// Absent: none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub background: Option<String>,
     /// The document revision the input was prepared against, as decimal
     /// text. When given and the document is no longer at it, nothing is
     /// written and the answer is `conflict`.

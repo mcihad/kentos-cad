@@ -576,11 +576,17 @@ pub(crate) fn pattern_of_spec(
         .iter()
         .find(|d| kentos_commands::same_hatch_pattern_name(&d.name, &spec.name));
     let choice = choice_named(&spec.name);
-    if own.is_none() && choice.is_none() {
+    // A spatial plan legend's hatch by its name (docs/adr/9382), after the project's and the library's.
+    let plan = if own.is_none() && choice.is_none() {
+        kentos_style_library::plan_hatches::plan_hatch(&spec.name)
+    } else {
+        None
+    };
+    if own.is_none() && choice.is_none() && plan.is_none() {
         return Err(refuse(
             codes::UNKNOWN_PATTERN,
             format!(
-                "“{}” adında desen yok. Desen kitaplığındaki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100 …).",
+                "“{}” adında desen yok. Desen kitaplığındaki, mekânsal plan gösterimlerindeki ya da projenin desenlerindeki bir adı verin (Dolu, Çizgili, ANSI31, ISO02W100, MPYY_CDP_KENTSEL_MESKUN_ALAN …).",
                 spec.name
             ),
             "pattern.name",
@@ -624,8 +630,19 @@ pub(crate) fn pattern_of_spec(
     }
     // The paper's metres per definition unit, or the drawing's (a world millimetre a millimetre).
     let plot = if world { 1.0 } else { settings.plot_scale };
-    let pattern = match own {
-        Some(def) => {
+    let pattern = match (own, plan) {
+        // A legend's families are paper millimetres (docs/adr/9382).
+        (None, Some(p)) => ContractPattern {
+            kind: HatchPatternType::Pattern,
+            angle: kentos_geometry_core::geom::hatch_pattern::turn_of(angle),
+            spacing: 1.0,
+            name: Some(p.name.clone()),
+            scale: Some(scale * kentos_commands::HatchPatternUnit::Mm.metres(plot, 1.0)),
+            lines: Some(p.lines.clone()),
+            gradient: None,
+            origin: None,
+        },
+        (Some(def), _) => {
             let (mul, div) = settings.drawing_unit.unwrap_or_default().metres();
             ContractPattern {
                 kind: HatchPatternType::Pattern,
@@ -638,7 +655,7 @@ pub(crate) fn pattern_of_spec(
                 origin: None,
             }
         }
-        None => contract_pattern(pattern_of(&Options {
+        (None, None) => contract_pattern(pattern_of(&Options {
             choice: choice.unwrap_or_default(),
             scale,
             angle,
@@ -1306,6 +1323,17 @@ fn check_hatch(
             "transparency",
         ));
     }
+    if let Some(text) = &input.background
+        && colour_of(text).is_none()
+    {
+        return Err(refuse(
+            codes::INVALID_COLOR,
+            format!(
+                "“{text}” bir renk değil: arka planı #RRGGBB ya da bir renk adıyla (Beyaz, Yeşil …) verin."
+            ),
+            "background",
+        ));
+    }
     checks::revision(doc, input.expected_revision.as_deref())?;
     match &input.region {
         HatchRegion::Point {
@@ -1427,6 +1455,7 @@ fn check_hatch(
     for (o, order) in objects.objects.iter_mut().zip(orders) {
         o.transparency = input.transparency.filter(|x| *x > 0.0);
         o.order = order;
+        o.background = input.background.as_deref().and_then(colour_of);
     }
     Ok((planned, objects, warnings))
 }

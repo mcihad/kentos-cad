@@ -227,6 +227,7 @@ fn object(geometry: EntityGeometry, color: Option<&str>, weight: Option<f64>) ->
         symbol: None,
         order: None,
         transparency: None,
+        background: None,
     }
 }
 
