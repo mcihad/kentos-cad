@@ -304,7 +304,7 @@ fn a_right_click_menu_is_one_column_and_a_submenu_opens_beside_its_row() {
     let kind = in_menu(&mut snapshot, &app, "Tür: Yerleşim");
     snapshot.input(&mut app, App::view, &mut update, Input::Move(iced::Point::new(kind.x + 4.0, kind.center_y())));
     snapshot.settle(&mut app, App::view, &mut update);
-    let taks = in_menu(&mut snapshot, &app, "TAKS");
+    let taks = in_menu(&mut snapshot, &app, "TAKS/KAKS");
     // Right of its row, its first row level with Tür.
     assert!(taks.x > kind.x + kind.width - 40.0 && taks.x < kind.x + kind.width + 80.0, "{kind:?} {taks:?}");
 }

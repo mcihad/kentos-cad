@@ -415,13 +415,13 @@
       ]
     },
     {
-      "name": "TAKS: yer verilmezse alanın iç noktası ve türün kaydırması",
+      "name": "TAKS/KAKS: yer verilmezse alanın iç noktası ve türün kaydırması",
       "steps": [
         {
           "op": "execute",
           "input": {
             "layerId": "isaret",
-            "kind": "taks",
+            "kind": "taksKaks",
             "areas": [
               "0192f5c0-1420-7000-8000-000000000003"
             ]
@@ -465,90 +465,10 @@
                   "TAKS": "0.40",
                   "KAKS": "1.60"
                 },
-                "symbol": "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks",
+                "symbol": "mpyy.uip.yapi-duzeni.taks-kaks",
                 "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
                 "p": {
-                  "x": 487140.1,
-                  "y": 4420039.2
-                }
-              }
-            },
-            "canUndo": true,
-            "dirty": true,
-            "revision": "changed"
-          },
-          "within": 1e-09
-        },
-        {
-          "op": "undo",
-          "returns": "İmar sembolü",
-          "expect": {
-            "ids": [
-              1,
-              2,
-              3
-            ],
-            "canUndo": false,
-            "canRedo": true
-          }
-        }
-      ]
-    },
-    {
-      "name": "KAKS: yer verilmezse alanın iç noktası ve türün kaydırması",
-      "steps": [
-        {
-          "op": "execute",
-          "input": {
-            "layerId": "isaret",
-            "kind": "kaks",
-            "areas": [
-              "0192f5c0-1420-7000-8000-000000000003"
-            ]
-          },
-          "result": {
-            "status": "completed",
-            "output": {
-              "uids": [
-                "$uid"
-              ],
-              "ids": [
-                4
-              ],
-              "areas": [
-                "0192f5c0-1420-7000-8000-000000000003"
-              ],
-              "revision": "$current"
-            },
-            "warnings": []
-          },
-          "expect": {
-            "ids": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "entities": {
-              "4": {
-                "kind": "point",
-                "id": 4,
-                "layerId": "isaret",
-                "attrs": {
-                  "KararKimlik": "K2",
-                  "Kullanim": "ticaret",
-                  "Plan": "P1",
-                  "Nizam": "B",
-                  "KatAdedi": "4",
-                  "OnCekme": "5",
-                  "YanCekme": "0",
-                  "TAKS": "0.40",
-                  "KAKS": "1.60"
-                },
-                "symbol": "mpyy.uip.yapi-duzeni.kat-alani-kat-sayisi-kaks-emsal",
-                "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
-                "p": {
-                  "x": 487159.9,
+                  "x": 487150,
                   "y": 4420039.2
                 }
               }
@@ -901,7 +821,7 @@
           "op": "execute",
           "input": {
             "layerId": "isaret",
-            "kind": "kaks",
+            "kind": "taksKaks",
             "areas": [
               "0192f5c0-1420-7000-8000-000000000002"
             ],
@@ -947,10 +867,10 @@
                   "TAKS": "0.30",
                   "KAKS": "0.90"
                 },
-                "symbol": "mpyy.uip.yapi-duzeni.kat-alani-kat-sayisi-kaks-emsal",
+                "symbol": "mpyy.uip.yapi-duzeni.taks-kaks",
                 "symbolOf": "0192f5c0-1420-7000-8000-000000000002",
                 "p": {
-                  "x": 487055.5,
+                  "x": 487050,
                   "y": 4420044
                 },
                 "symbolPlace": {
@@ -988,7 +908,7 @@
           "op": "execute",
           "input": {
             "layerId": "isaret",
-            "kind": "taks",
+            "kind": "taksKaks",
             "areas": [
               "0192f5c0-1420-7000-8000-000000000002"
             ],
@@ -1039,7 +959,7 @@
                   "TAKS": "0.30",
                   "KAKS": "0.90"
                 },
-                "symbol": "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks",
+                "symbol": "mpyy.uip.yapi-duzeni.taks-kaks",
                 "symbolOf": "0192f5c0-1420-7000-8000-000000000002",
                 "p": {
                   "x": 487030,
@@ -1049,6 +969,178 @@
                   "size": 18,
                   "unit": "paper",
                   "angle": -45
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eski “taks” türü TAKS/KAKS sembolünü koyar",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "taks",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "at": [
+              {
+                "x": 487030,
+                "y": 4420040
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000002"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K1",
+                  "Kullanim": "konut",
+                  "Plan": "P1",
+                  "Nizam": "A",
+                  "KatAdedi": "3",
+                  "OnCekme": "5",
+                  "YanCekme": "3",
+                  "TAKS": "0.30",
+                  "KAKS": "0.90"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.taks-kaks",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000002",
+                "p": {
+                  "x": 487030,
+                  "y": 4420040
+                }
+              }
+            },
+            "canUndo": true,
+            "dirty": true,
+            "revision": "changed"
+          },
+          "within": 1e-09
+        },
+        {
+          "op": "undo",
+          "returns": "İmar sembolü",
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3
+            ],
+            "canUndo": false,
+            "canRedo": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eski “kaks” türü TAKS/KAKS sembolünü koyar",
+      "steps": [
+        {
+          "op": "execute",
+          "input": {
+            "layerId": "isaret",
+            "kind": "kaks",
+            "areas": [
+              "0192f5c0-1420-7000-8000-000000000002"
+            ],
+            "at": [
+              {
+                "x": 487030,
+                "y": 4420040
+              }
+            ]
+          },
+          "result": {
+            "status": "completed",
+            "output": {
+              "uids": [
+                "$uid"
+              ],
+              "ids": [
+                4
+              ],
+              "areas": [
+                "0192f5c0-1420-7000-8000-000000000002"
+              ],
+              "revision": "$current"
+            },
+            "warnings": []
+          },
+          "expect": {
+            "ids": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "entities": {
+              "4": {
+                "kind": "point",
+                "id": 4,
+                "layerId": "isaret",
+                "attrs": {
+                  "KararKimlik": "K1",
+                  "Kullanim": "konut",
+                  "Plan": "P1",
+                  "Nizam": "A",
+                  "KatAdedi": "3",
+                  "OnCekme": "5",
+                  "YanCekme": "3",
+                  "TAKS": "0.30",
+                  "KAKS": "0.90"
+                },
+                "symbol": "mpyy.uip.yapi-duzeni.taks-kaks",
+                "symbolOf": "0192f5c0-1420-7000-8000-000000000002",
+                "p": {
+                  "x": 487030,
+                  "y": 4420040
                 }
               }
             },
@@ -1484,7 +1576,7 @@
           "op": "execute",
           "input": {
             "layerId": "isaret",
-            "kind": "taks",
+            "kind": "taksKaks",
             "areas": [
               "0192f5c0-1420-7000-8000-000000000002"
             ],
@@ -1501,7 +1593,7 @@
           "op": "execute",
           "input": {
             "layerId": "isaret",
-            "kind": "taks"
+            "kind": "taksKaks"
           },
           "result": {
             "status": "completed",
@@ -1544,10 +1636,10 @@
                   "TAKS": "0.40",
                   "KAKS": "1.60"
                 },
-                "symbol": "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks",
+                "symbol": "mpyy.uip.yapi-duzeni.taks-kaks",
                 "symbolOf": "0192f5c0-1420-7000-8000-000000000003",
                 "p": {
-                  "x": 487140.1,
+                  "x": 487150,
                   "y": 4420039.2
                 }
               }
@@ -1559,13 +1651,13 @@
           "op": "execute",
           "input": {
             "layerId": "isaret",
-            "kind": "taks"
+            "kind": "taksKaks"
           },
           "result": {
             "status": "failed",
             "error": {
               "code": "invalid_input",
-              "message": "TAKS sembolü konacak karar alanı yok: her karar alanında zaten var ya da çizimde karar alanı yok.",
+              "message": "TAKS/KAKS sembolü konacak karar alanı yok: her karar alanında zaten var ya da çizimde karar alanı yok.",
               "path": "areas"
             }
           },
@@ -4896,7 +4988,7 @@
           "op": "execute",
           "input": {
             "layerId": "isaret",
-            "kind": "taks",
+            "kind": "taksKaks",
             "areas": [
               "0192f5c0-1420-7000-8000-000000000002"
             ],

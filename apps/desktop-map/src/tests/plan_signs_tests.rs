@@ -40,8 +40,7 @@ fn signed(app: &mut App) {
     for kind in [
         "functionName",
         "settlement",
-        "taks",
-        "kaks",
+        "taksKaks",
         "height",
         "planNote",
         "roadWidth",

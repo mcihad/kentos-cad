@@ -1,6 +1,6 @@
 //! A version 8 plan's settlement and construction smart objects read as zoning signs (usage review G30-43,
 //! docs/adr/9379): each becomes a point with the MPYY sign of the system library that says the same (the building
-//! order and storeys over the gardens; TAKS; KAKS; Emsal; Yençok), its values written as the zoning profile's fields
+//! order and storeys over the gardens; TAKS/KAKS; Emsal; Yençok), its values written as the zoning profile's fields
 //! (`imar-plani`: Nizam, KatAdedi, OnCekme, YanCekme, ArkaCekme, TAKS, KAKS, Hmax; the least TAKS and KAKS as EnAzTAKS
 //! and EnAzKAKS, docs/adr/9384). A road's width and a function's name are the general library's plan signs (docs/adr/9383,
 //! 9384): Genislik and Kullanim (the name as written; binding takes it as the profile's code). The sign reads its own
@@ -9,8 +9,8 @@
 //!
 //! The NCZ object's circle is 2 × 10 m across at an object size of one (symbols.rs); MPYY's circle signs are as large
 //! as their circle, so a circle sign takes 20 × size metres on the ground; a text sign (Emsal, Yençok) as high as the
-//! NCZ's line of text (0.5 × 10 m). TAKS over KAKS in one NCZ circle is two MPYY signs side by side, as the legend
-//! draws them.
+//! NCZ's line of text (0.5 × 10 m). TAKS over KAKS in one NCZ circle is one sign, TAKS/KAKS, as the plan writes them
+//! (docs/adr/9399): it was two signs side by side once, as the regulation's legend draws them apart.
 
 use std::collections::BTreeMap;
 
@@ -28,8 +28,7 @@ pub struct Sign {
 }
 
 const SETTLEMENT: &str = "mpyy.uip.yapi-duzeni.kat-adedi";
-const TAKS: &str = "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks";
-const KAKS: &str = "mpyy.uip.yapi-duzeni.kat-alani-kat-sayisi-kaks-emsal";
+const TAKS_KAKS: &str = "mpyy.uip.yapi-duzeni.taks-kaks";
 const EMSAL: &str = "mpyy.uip.yapi-duzeni.emsal";
 const HEIGHT: &str = "mpyy.uip.yapi-duzeni.bina-yuksekligi";
 const ROAD: &str = "genel.nokta.imar.yol-genisligi";
@@ -89,31 +88,20 @@ pub fn signs(e: &Entity, size: f64) -> Vec<Sign> {
             // The drawer's own switch: ratios unless the object says Emsal (`choiceType` 0).
             let ratios = setting(e, "choiceType").unwrap_or("1") != "0";
             if ratios && (taks.is_some() || kaks.is_some()) {
-                // Side by side when both are said, as the legend draws its two circles: a fifth of a circle apart.
-                let both = taks.is_some() && kaks.is_some();
-                let half = if both { 0.6 * circle } else { 0.0 };
-                if let Some(t) = taks {
-                    out.push(Sign {
-                        symbol: TAKS,
-                        attrs: [("TAKS".to_owned(), t)]
-                            .into_iter()
-                            .chain(least("minTaks", "EnAzTAKS"))
-                            .collect(),
-                        offset: (-half, 0.0),
-                        size: circle,
-                    });
-                }
-                if let Some(k) = kaks {
-                    out.push(Sign {
-                        symbol: KAKS,
-                        attrs: [("KAKS".to_owned(), k)]
-                            .into_iter()
-                            .chain(least("minKaks", "EnAzKAKS"))
-                            .collect(),
-                        offset: (half, 0.0),
-                        size: circle,
-                    });
-                }
+                // One split circle on the object's point, TAKS over KAKS, as the plan wrote it (docs/adr/9399); a
+                // ratio the object leaves out is left empty in its half.
+                let attrs = [("TAKS", taks), ("KAKS", kaks)]
+                    .into_iter()
+                    .filter_map(|(k, v)| v.map(|v| (k.to_owned(), v)))
+                    .chain(least("minTaks", "EnAzTAKS"))
+                    .chain(least("minKaks", "EnAzKAKS"))
+                    .collect();
+                out.push(Sign {
+                    symbol: TAKS_KAKS,
+                    attrs,
+                    offset: (0.0, 0.0),
+                    size: circle,
+                });
                 return out;
             }
             // Emsal and the height as lines of text, one under the other, a line and a half apart and centred on
@@ -237,8 +225,10 @@ mod tests {
         );
     }
 
+    /// TAKS over KAKS in one NCZ circle is one TAKS/KAKS sign on the object's point (docs/adr/9399), its values at the
+    /// object's places, the least ratios with it.
     #[test]
-    fn taks_and_kaks_are_two_signs_side_by_side_at_the_object_s_places() {
+    fn taks_and_kaks_are_one_split_circle_sign_at_the_object_s_places() {
         let e = object(
             SmartClass::Construction,
             &[
@@ -255,11 +245,22 @@ mod tests {
                 .iter()
                 .map(|s| (s.symbol, s.offset, s.size))
                 .collect::<Vec<_>>(),
-            [(TAKS, (-12.0, 0.0), 20.0), (KAKS, (12.0, 0.0), 20.0)]
+            [(TAKS_KAKS, (0.0, 0.0), 20.0)]
         );
-        assert_eq!(values(&signs[0]), [("TAKS", "0.30")]);
-        // The least KAKS with its sign, as the profile's EnAzKAKS (docs/adr/9384).
-        assert_eq!(values(&signs[1]), [("EnAzKAKS", "0.60"), ("KAKS", "0.90")]);
+        // The least KAKS with it, as the profile's EnAzKAKS (docs/adr/9384).
+        assert_eq!(
+            values(&signs[0]),
+            [("EnAzKAKS", "0.60"), ("KAKS", "0.90"), ("TAKS", "0.30")]
+        );
+        // A TAKS alone is the same sign, its KAKS half empty.
+        let alone = object(
+            SmartClass::Construction,
+            &[("choiceType", "1", false), ("taks", "0.4", false)],
+        );
+        let signs = super::signs(&alone, 1.0);
+        assert_eq!(signs.len(), 1);
+        assert_eq!(signs[0].symbol, TAKS_KAKS);
+        assert_eq!(values(&signs[0]), [("TAKS", "0.40")]);
     }
 
     #[test]

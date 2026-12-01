@@ -12,7 +12,8 @@ use serde_json::{Value, json};
 use crate::app::{App, Message};
 use crate::properties::{Event as Properties, Field};
 
-const KAKS: &str = "mpyy.uip.yapi-duzeni.kat-alani-kat-sayisi-kaks-emsal";
+/// The TAKS/KAKS sign, which says KAKS under TAKS (docs/adr/9399).
+const KAKS: &str = "mpyy.uip.yapi-duzeni.taks-kaks";
 
 /// The shared cases' plan: a plan boundary (1) and two decision areas (2: konut, 3: ticaret), a layer for the signs.
 fn opened() -> App {
@@ -31,7 +32,7 @@ fn opened() -> App {
 
 /// Every kind of sign in every decision area, each at its place.
 fn signed(app: &mut App) {
-    for kind in ["settlement", "taks", "kaks", "emsal", "height"] {
+    for kind in ["settlement", "taksKaks", "emsal", "height"] {
         crate::files_testing::command(
             app,
             "cad.zoning.symbols.place",
@@ -47,7 +48,7 @@ fn attr(app: &App, slot: Slot, key: &str) -> Option<String> {
         .and_then(|e| e.base().attrs.get(key).cloned())
 }
 
-/// The KAKS sign of the first decision area.
+/// The TAKS/KAKS sign of the first decision area.
 fn kaks_sign(app: &App) -> Slot {
     let model = &app.document.as_ref().expect("a drawing").model;
     let area = model.uid(Slot(2)).expect("the area").into_bytes();
@@ -58,7 +59,7 @@ fn kaks_sign(app: &App) -> Slot {
                 && e.base().look.symbol_of.map(|i| i.0) == Some(area)
         })
         .map(|e| Slot(e.base().id))
-        .expect("the KAKS sign")
+        .expect("the TAKS/KAKS sign")
 }
 
 #[test]

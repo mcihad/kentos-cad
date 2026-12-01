@@ -67496,7 +67496,7 @@
       "id": "cad.zoning.symbols.place",
       "version": 1,
       "title": "İmar sembolü",
-      "summary": "Karar alanlarına yerleşim ve yapılaşma işaretlerini alana bağlı koyar; tek geri alma adımı “İmar sembolü”. kind: settlement (Yerleşim: Nizam-KatAdedi, OnCekme, YanCekme), taks, kaks, emsal (E = KAKS), height (Yençok = Hmax); işaret MPYY'nin uygulama imar planı göstergesindendir. Her işaret bir noktadır: sembolü türün işareti, symbolOf'u bağlı olduğu karar alanı; değer tutmaz, alanın özniteliklerini okur (yazılırken ve alan her değiştiğinde belge noktaya alanın değerlerini verir, alan silinince işaret de gider). areas karar alanlarının kalıcı kimlikleri; yoksa toplu: bu türden işareti bağlı olmayan her karar alanı (olanlar skipped). at her alan için bir yer; yoksa alanın iç noktası (en büyük parçasının kenarlarından en uzak noktası) ve türün kaydırması (işaret boyu biriminde: Yerleşim üstte, TAKS ve KAKS altta yan yana, Emsal ve Yençok onların altında). size kâğıtta mm (yoksa kitaplığın 18 mm'si), angle derece. Alanın dışında verilen yer yine konur, symbol_outside_area uyarısıyla. Ret sırası: karar katmanı yok (layer_not_found), invalid_input (aynı alan iki kez, yer sayısı, konacak alan yok), invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_symbol_size, invalid_revision, revision_conflict, katman (layer_not_found, not_a_layer, layer_locked).",
+      "summary": "Karar alanlarına yerleşim ve yapılaşma işaretlerini alana bağlı koyar; tek geri alma adımı “İmar sembolü”. kind: settlement (Yerleşim: Nizam-KatAdedi, OnCekme, YanCekme), taksKaks (TAKS/KAKS: bölünmüş dairede üstte TAKS, altta KAKS; eski taks ve kaks bu işareti koyar), emsal (E = KAKS), height (Yençok = Hmax); işaret MPYY'nin uygulama imar planı göstergesindendir. Her işaret bir noktadır: sembolü türün işareti, symbolOf'u bağlı olduğu karar alanı; değer tutmaz, alanın özniteliklerini okur (yazılırken ve alan her değiştiğinde belge noktaya alanın değerlerini verir, alan silinince işaret de gider). areas karar alanlarının kalıcı kimlikleri; yoksa toplu: bu türden işareti bağlı olmayan her karar alanı (olanlar skipped). at her alan için bir yer; yoksa alanın iç noktası (en büyük parçasının kenarlarından en uzak noktası) ve türün kaydırması (işaret boyu biriminde: Yerleşim üstte, TAKS ve KAKS altta yan yana, Emsal ve Yençok onların altında). size kâğıtta mm (yoksa kitaplığın 18 mm'si), angle derece. Alanın dışında verilen yer yine konur, symbol_outside_area uyarısıyla. Ret sırası: karar katmanı yok (layer_not_found), invalid_input (aynı alan iki kez, yer sayısı, konacak alan yok), invalid_uid, entity_not_found, not_a_decision, not_finite, invalid_symbol_size, invalid_revision, revision_conflict, katman (layer_not_found, not_a_layer, layer_locked).",
       "aliases": [
         "imarsembolu",
         "yapilasmasembolu"
@@ -67692,7 +67692,7 @@
           }
         },
         {
-          "title": "Bir alana TAKS işareti, tıklanan yere, kâğıtta 12 mm",
+          "title": "Bir alana TAKS/KAKS işareti, tıklanan yere, kâğıtta 12 mm",
           "input": {
             "areas": [
               "0192f5c0-1420-7000-8000-000000000002"
@@ -67703,7 +67703,7 @@
                 "y": 4420040.0
               }
             ],
-            "kind": "taks",
+            "kind": "taksKaks",
             "layerId": "isaret",
             "size": 12.0
           }
@@ -243704,13 +243704,8 @@
           "type": "string"
         },
         {
-          "const": "taks",
-          "description": "Taban alanı kat sayısı (TAKS).",
-          "type": "string"
-        },
-        {
-          "const": "kaks",
-          "description": "Kat alanı kat sayısı (KAKS).",
+          "const": "taksKaks",
+          "description": "TAKS/KAKS (docs/adr/9399): taban alanı kat sayısı over kat alanı kat sayısı in one split circle, as a plan\nwrites them (the owner's word, 1 December 2026). An input's `taks` or `kaks` of before is this sign.",
           "type": "string"
         },
         {

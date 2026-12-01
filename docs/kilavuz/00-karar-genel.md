@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **İmar sembolünde TAKS/KAKS tek işarettir (sahibin sözü): bölünmüş dairede üstte TAKS, altta KAKS, en az değerle
+  aralık; tür `taksKaks`, eski `taks`/`kaks` girdisi onu koyar, eski işaretler okunmaya devam eder; NCZ'nin dairesi tek
+  işaret olur (1 Aralık 2026; [ADR 9399](../adr/9399-taks-kaks-one-sign.md)).**
+
 - **Bloğun parçaları kutularıyla aranır: imleç altındaki nesneyi bulurken ve kenetlerken yalnız kutusu erişime giren
   parçaları dener (sorgu kutusunda yayın ve yaylı kenarın merkezi de var); büyük bloklu DWG'de imleç karesi 48 ms'den
   10 ms'ye (hata ayıklama derlemesi); tanı `perf::hover` (1 Aralık 2026; [ADR 9398](../adr/9398-block-pieces-found-by-their-boxes.md)).**

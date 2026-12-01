@@ -277,10 +277,12 @@ impl Tool for ZoningSign {
             return false;
         }
         let word = fold_tr(trim_white(typed));
-        let Some(kind) = ZoningSymbolKind::ALL
-            .into_iter()
-            .find(|k| fold_tr(k.label()) == word)
-        else {
+        // A typed TAKS or KAKS is the TAKS/KAKS sign: one sign says both (docs/adr/9399).
+        let Some(kind) = ZoningSymbolKind::ALL.into_iter().find(|k| {
+            fold_tr(k.label()) == word
+                || (*k == ZoningSymbolKind::TaksKaks
+                    && (word == fold_tr("TAKS") || word == fold_tr("KAKS")))
+        }) else {
             return false;
         };
         cx.memory.zoning_sign.kind = kind;

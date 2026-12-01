@@ -287,7 +287,7 @@ fn version_8_smart_objects_become_their_symbols_on_the_layers_drawn_on_top() {
         layers(&r),
         [
             ("SM_YERLESIM", "#C80000", 3),
-            ("SM_YAPILASMA", "#0000C8", 6),
+            ("SM_YAPILASMA", "#0000C8", 4),
             ("SM_YOL", "#007800", 3),
             ("SM_NOT", "#505050", 5),
             ("SM_FONKADI", "#780078", 1),
@@ -301,7 +301,7 @@ fn version_8_smart_objects_become_their_symbols_on_the_layers_drawn_on_top() {
     let signs: Vec<(&str, (f64, f64), f64, Vec<(&str, &str)>)> = r
         .entities
         .iter()
-        .take(9)
+        .take(7)
         .map(|x| {
             let Entity::Point(p) = x else { panic!("{x:?}") };
             let place = p.base.look.symbol_place.expect("its own size");
@@ -357,31 +357,24 @@ fn version_8_smart_objects_become_their_symbols_on_the_layers_drawn_on_top() {
                     ("YanCekme", "3")
                 ]
             ),
-            // TAKS and KAKS side by side, a fifth of a circle apart, at the object's two places.
+            // TAKS over KAKS: one TAKS/KAKS sign on the object's point, at its places (docs/adr/9399).
             (
-                "taban-alani-kat-sayisi-taks",
-                (-6.0, -30.0),
+                "taks-kaks",
+                (0.0, -30.0),
                 10.0,
-                vec![("TAKS", "0.30")]
+                vec![("KAKS", "0.90"), ("TAKS", "0.30")]
             ),
+            // The least ratios go with it as the profile's EnAzTAKS and EnAzKAKS (docs/adr/9384).
             (
-                "kat-alani-kat-sayisi-kaks-emsal",
-                (6.0, -30.0),
+                "taks-kaks",
+                (30.0, -30.0),
                 10.0,
-                vec![("KAKS", "0.90")]
-            ),
-            // The least ratios go with them as the profile's EnAzTAKS and EnAzKAKS (docs/adr/9384).
-            (
-                "taban-alani-kat-sayisi-taks",
-                (24.0, -30.0),
-                10.0,
-                vec![("EnAzTAKS", "0.30"), ("TAKS", "0.40")]
-            ),
-            (
-                "kat-alani-kat-sayisi-kaks-emsal",
-                (36.0, -30.0),
-                10.0,
-                vec![("EnAzKAKS", "0.65"), ("KAKS", "0.90")]
+                vec![
+                    ("EnAzKAKS", "0.65"),
+                    ("EnAzTAKS", "0.30"),
+                    ("KAKS", "0.90"),
+                    ("TAKS", "0.40")
+                ]
             ),
             // Emsal (E = KAKS) over Yençok, whose unit is metres, the two lines centred on the object's point.
             ("emsal", (60.0, -28.125), 2.5, vec![("KAKS", "1.50")]),

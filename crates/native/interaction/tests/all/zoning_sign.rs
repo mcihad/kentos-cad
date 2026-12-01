@@ -49,17 +49,19 @@ fn a_click_in_a_decision_area_places_a_sign_bound_to_it() {
     );
     assert_eq!(base.look.symbol_of.map(|i| i.0), Some(area.into_bytes()));
     assert_eq!(base.attrs.get("KatAdedi").map(String::as_str), Some("3"));
-    // TAKS next, then Toplu: the second area gets its TAKS sign, the first is counted.
+    // TAKS/KAKS next (one sign, docs/adr/9399), then Toplu: the second area gets its sign, the first is counted.
     b.type_text("T");
     b.click(60.0, 40.0);
     b.type_text("O");
-    let taks: Vec<_> = signs(&b)
+    let taks_kaks: Vec<_> = signs(&b)
         .into_iter()
-        .filter(|e| {
-            e.base().symbol.as_deref() == Some("mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks")
-        })
+        .filter(|e| e.base().symbol.as_deref() == Some("mpyy.uip.yapi-duzeni.taks-kaks"))
         .collect();
-    assert_eq!(taks.len(), 2);
+    assert_eq!(taks_kaks.len(), 2);
+    assert_eq!(
+        taks_kaks[0].base().attrs.get("KAKS").map(String::as_str),
+        Some("0.90")
+    );
     // Outside every area nothing is placed.
     let before = signs(&b).len();
     b.click(500.0, 40.0);

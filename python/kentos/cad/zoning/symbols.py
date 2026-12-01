@@ -171,8 +171,9 @@ bind = _ZoningSymbolsBind()
 class _ZoningSymbolsPlace(LocalCommand[ZoningSymbolsPlace, ZoningSymbolsPlaced, ZoningSymbolsPlacePlan]):
     """``cad.zoning.symbols.place`` v1. İmar sembolü: Karar alanlarına yerleşim ve
     yapılaşma işaretlerini alana bağlı koyar; tek geri alma adımı “İmar sembolü”. kind:
-    settlement (Yerleşim: Nizam-KatAdedi, OnCekme, YanCekme), taks, kaks, emsal (E =
-    KAKS), height (Yençok = Hmax); işaret MPYY'nin uygulama imar planı
+    settlement (Yerleşim: Nizam-KatAdedi, OnCekme, YanCekme), taksKaks (TAKS/KAKS:
+    bölünmüş dairede üstte TAKS, altta KAKS; eski taks ve kaks bu işareti koyar), emsal
+    (E = KAKS), height (Yençok = Hmax); işaret MPYY'nin uygulama imar planı
     göstergesindendir. Her işaret bir noktadır: sembolü türün işareti, symbolOf'u bağlı
     olduğu karar alanı; değer tutmaz, alanın özniteliklerini okur (yazılırken ve alan
     her değiştiğinde belge noktaya alanın değerlerini verir, alan silinince işaret de
@@ -213,9 +214,10 @@ class _ZoningSymbolsPlace(LocalCommand[ZoningSymbolsPlace, ZoningSymbolsPlaced, 
     ) -> ZoningSymbolsPlaced:
         """İmar sembolü: Karar alanlarına yerleşim ve yapılaşma işaretlerini alana bağlı koyar;
         tek geri alma adımı “İmar sembolü”. kind: settlement (Yerleşim: Nizam-KatAdedi,
-        OnCekme, YanCekme), taks, kaks, emsal (E = KAKS), height (Yençok = Hmax); işaret
-        MPYY'nin uygulama imar planı göstergesindendir. Her işaret bir noktadır: sembolü
-        türün işareti, symbolOf'u bağlı olduğu karar alanı; değer tutmaz, alanın
+        OnCekme, YanCekme), taksKaks (TAKS/KAKS: bölünmüş dairede üstte TAKS, altta KAKS;
+        eski taks ve kaks bu işareti koyar), emsal (E = KAKS), height (Yençok = Hmax);
+        işaret MPYY'nin uygulama imar planı göstergesindendir. Her işaret bir noktadır:
+        sembolü türün işareti, symbolOf'u bağlı olduğu karar alanı; değer tutmaz, alanın
         özniteliklerini okur (yazılırken ve alan her değiştiğinde belge noktaya alanın
         değerlerini verir, alan silinince işaret de gider). areas karar alanlarının kalıcı
         kimlikleri; yoksa toplu: bu türden işareti bağlı olmayan her karar alanı (olanlar

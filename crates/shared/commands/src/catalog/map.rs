@@ -588,7 +588,7 @@ fn cad_zoning_symbols_place() -> CommandDescriptor {
     CommandDescriptor {
         title: "İmar sembolü".into(),
         summary: "Karar alanlarına yerleşim ve yapılaşma işaretlerini alana bağlı koyar; tek geri alma adımı “İmar sembolü”. \
-                  kind: settlement (Yerleşim: Nizam-KatAdedi, OnCekme, YanCekme), taks, kaks, emsal (E = KAKS), height (Yençok = Hmax); işaret MPYY'nin uygulama imar planı göstergesindendir. \
+                  kind: settlement (Yerleşim: Nizam-KatAdedi, OnCekme, YanCekme), taksKaks (TAKS/KAKS: bölünmüş dairede üstte TAKS, altta KAKS; eski taks ve kaks bu işareti koyar), emsal (E = KAKS), height (Yençok = Hmax); işaret MPYY'nin uygulama imar planı göstergesindendir. \
                   Her işaret bir noktadır: sembolü türün işareti, symbolOf'u bağlı olduğu karar alanı; değer tutmaz, alanın özniteliklerini okur (yazılırken ve alan her değiştiğinde belge noktaya alanın değerlerini verir, alan silinince işaret de gider). \
                   areas karar alanlarının kalıcı kimlikleri; yoksa toplu: bu türden işareti bağlı olmayan her karar alanı (olanlar skipped). \
                   at her alan için bir yer; yoksa alanın iç noktası (en büyük parçasının kenarlarından en uzak noktası) ve türün kaydırması (işaret boyu biriminde: Yerleşim üstte, TAKS ve KAKS altta yan yana, Emsal ve Yençok onların altında). \
@@ -610,9 +610,9 @@ fn cad_zoning_symbols_place() -> CommandDescriptor {
                 output: None,
             },
             CommandExample {
-                title: "Bir alana TAKS işareti, tıklanan yere, kâğıtta 12 mm".into(),
+                title: "Bir alana TAKS/KAKS işareti, tıklanan yere, kâğıtta 12 mm".into(),
                 input: json!({
-                    "layerId": "isaret", "kind": "taks", "areas": ["0192f5c0-1420-7000-8000-000000000002"],
+                    "layerId": "isaret", "kind": "taksKaks", "areas": ["0192f5c0-1420-7000-8000-000000000002"],
                     "at": [{ "x": 487030.0, "y": 4420040.0 }], "size": 12.0
                 }),
                 output: None,

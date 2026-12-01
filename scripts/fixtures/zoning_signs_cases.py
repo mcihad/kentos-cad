@@ -11,13 +11,15 @@ square decision areas. What the command writes, by hand from the ADR:
   attributes the area's;
 - `symbolPlace` {size, unit paper, angle} only when a size or a turn is given;
 - without places, the area's inner point (a square's centre: the point farthest inside it) moved by the kind's offset
-  in sign sizes (Yerleşim (0, 0.6), TAKS (−0.55, −0.6), KAKS (0.55, −0.6), Emsal (0, −1.5), Yençok (0, −2.2)), a sign
+  in sign sizes (Yerleşim (0, 0.6), TAKS/KAKS (0, −0.6), Emsal (0, −1.5), Yençok (0, −2.2)), a sign
   size the given paper size (else the library's 18 mm) × the drawing's scale / 1000;
 - without areas, every decision area of the drawing that has no sign of the kind bound to it, the rest counted
   (`skipped`);
 - docs/adr/9383: Plan notu (0, −2.65) and Fonksiyon adı (0, 1.45) as the others; Yol genişliği on a road axis of the
   profile's Yollar: at the middle of its length, turned along it so its text reads upright (−90°, 90°], its
   `symbolPlace` written when the turn is not 0 (its size the library's text, 3.5 mm), the axis's attributes.
+- docs/adr/9399: TAKS and KAKS are one sign, TAKS/KAKS (`taksKaks`, the split circle with TAKS over KAKS); an input's
+  `taks` or `kaks` of before places it.
 """
 
 import copy
@@ -32,13 +34,13 @@ import zoning_check_cases as zc  # noqa: E402
 
 OUT = ROOT / "fixtures" / "commands" / "v1" / "cad.zoning.symbols.place.json"
 X0, Y0 = zc.X0, zc.Y0
-SIGN = {"settlement": "mpyy.uip.yapi-duzeni.kat-adedi", "taks": "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks",
-        "kaks": "mpyy.uip.yapi-duzeni.kat-alani-kat-sayisi-kaks-emsal", "emsal": "mpyy.uip.yapi-duzeni.emsal",
+SIGN = {"settlement": "mpyy.uip.yapi-duzeni.kat-adedi", "taksKaks": "mpyy.uip.yapi-duzeni.taks-kaks",
+        "emsal": "mpyy.uip.yapi-duzeni.emsal",
         "height": "mpyy.uip.yapi-duzeni.bina-yuksekligi", "planNote": "genel.nokta.imar.plan-notu",
         "functionName": "genel.nokta.imar.fonksiyon-adi", "roadWidth": "genel.nokta.imar.yol-genisligi"}
-OFFSET = {"settlement": (0.0, 0.6), "taks": (-0.55, -0.6), "kaks": (0.55, -0.6), "emsal": (0.0, -1.5),
+OFFSET = {"settlement": (0.0, 0.6), "taksKaks": (0.0, -0.6), "emsal": (0.0, -1.5),
           "height": (0.0, -2.2), "planNote": (0.0, -2.65), "functionName": (0.0, 1.45)}
-LABEL = {"settlement": "Yerleşim", "taks": "TAKS", "kaks": "KAKS", "emsal": "Emsal", "height": "Yençok",
+LABEL = {"settlement": "Yerleşim", "taksKaks": "TAKS/KAKS", "emsal": "Emsal", "height": "Yençok",
          "planNote": "Plan notu", "functionName": "Fonksiyon adı"}
 # The road width's text, mm on paper (the general library's sign).
 ROAD_TEXT_MM = 3.5
@@ -156,13 +158,17 @@ def cases():
     at = (30.0, 40.0)
     out.append(written("Yerleşim sembolü tıklanan yere, alanın değerleriyle ona bağlı; adım “İmar sembolü”",
                        inp("settlement", [K1], [at]), [sign(NEXT, "settlement", K1, at)]))
-    for kind in ["settlement", "taks", "kaks", "emsal", "height", "planNote", "functionName"]:
+    for kind in ["settlement", "taksKaks", "emsal", "height", "planNote", "functionName"]:
         out.append(written(f"{LABEL[kind]}: yer verilmezse alanın iç noktası ve türün kaydırması",
                            inp(kind, [K2]), [sign(NEXT, kind, K2, default_at(kind, K2))]))
-    out.append(written("Kâğıtta 10 mm, 30° dönük: kendi boyu ve dönüşü", inp("kaks", [K1], size=10.0, angle=30.0),
-                       [sign(NEXT, "kaks", K1, default_at("kaks", K1, 10.0), size=10.0, angle=30.0)]))
-    out.append(written("Yalnız dönüş: boyu kitaplığın 18 mm'si", inp("taks", [K1], [at], angle=-45.0),
-                       [sign(NEXT, "taks", K1, at, angle=-45.0)]))
+    out.append(written("Kâğıtta 10 mm, 30° dönük: kendi boyu ve dönüşü", inp("taksKaks", [K1], size=10.0, angle=30.0),
+                       [sign(NEXT, "taksKaks", K1, default_at("taksKaks", K1, 10.0), size=10.0, angle=30.0)]))
+    out.append(written("Yalnız dönüş: boyu kitaplığın 18 mm'si", inp("taksKaks", [K1], [at], angle=-45.0),
+                       [sign(NEXT, "taksKaks", K1, at, angle=-45.0)]))
+    # docs/adr/9399: an input's kind of before, one sign now.
+    for old in ["taks", "kaks"]:
+        out.append(written(f"Eski “{old}” türü TAKS/KAKS sembolünü koyar", inp(old, [K1], [at]),
+                           [sign(NEXT, "taksKaks", K1, at)]))
     out.append(written("İki alana iki yer", inp("settlement", [K1, K2], [(20, 20), (120, 20)]),
                        [sign(NEXT, "settlement", K1, (20, 20)), sign(NEXT + 1, "settlement", K2, (120, 20))]))
     out.append(written("Toplu: her karar alanına", inp("settlement"),
@@ -178,15 +184,16 @@ def cases():
                        warnings=[{"code": "layer_hidden", "message": HIDDEN, "path": "layerId"}]))
     # Toplu again: the area with a sign of the kind is left out and counted.
     out.append({"name": "Toplu ikinci kez: işaretli alan atlanır ve sayılır", "steps": [
-        {"op": "execute", "input": inp("taks", [K1], [at]), "result": "$any"},
-        {"op": "execute", "input": inp("taks"),
+        {"op": "execute", "input": inp("taksKaks", [K1], [at]), "result": "$any"},
+        {"op": "execute", "input": inp("taksKaks"),
          "result": completed({"uids": ["$uid"], "ids": [NEXT + 1], "areas": [K2], "skipped": 1, "revision": "$current"}),
          "expect": {"ids": IDS + [NEXT, NEXT + 1],
-                    "entities": {str(NEXT + 1): {**sign(NEXT + 1, "taks", K2, default_at("taks", K2)), "id": NEXT + 1}}},
+                    "entities": {str(NEXT + 1): {**sign(NEXT + 1, "taksKaks", K2, default_at("taksKaks", K2)),
+                                                 "id": NEXT + 1}}},
          "within": 1e-9},
-        {"op": "execute", "input": inp("taks"),
+        {"op": "execute", "input": inp("taksKaks"),
          "result": failed("invalid_input",
-                          "TAKS sembolü konacak karar alanı yok: her karar alanında zaten var ya da çizimde karar alanı yok.",
+                          "TAKS/KAKS sembolü konacak karar alanı yok: her karar alanında zaten var ya da çizimde karar alanı yok.",
                           "areas"),
          "expect": {"ids": IDS + [NEXT, NEXT + 1]}}]})
     out.append({"name": "Plan: yazılacak semboller (yuvası 0) ve alanları; hiçbir şey yazılmaz", "steps": [
@@ -234,7 +241,7 @@ def cases():
     out.append({"name": "Beklenen sürüm geçmişte kaldıysa conflict, hiçbir şey yazılmaz", "steps": [
         {"op": "captureRevision", "as": "old"},
         {"op": "execute", "input": inp("settlement", [K1], [at]), "result": "$any"},
-        {"op": "execute", "input": inp("taks", [K1], [at], expectedRevision="$old"),
+        {"op": "execute", "input": inp("taksKaks", [K1], [at], expectedRevision="$old"),
          "result": {"status": "conflict", "error": {"code": "revision_conflict", "message": CONFLICT, "path": "expectedRevision",
                                                     "revision": "$current"}}}]})
     return out

@@ -10088,8 +10088,7 @@ class ZoningSymbolKind(_StrEnum):
     """Which zoning sign (docs/adr/9378): the MPYY implementation plan's legend (EK-1d, “Yapı düzeni ve yoğunlukları”).
 
     - ``settlement``: Yerleşim: the building order and storeys over the front and side gardens (`Nizam-KatAdedi`, `OnCekme`,
-    - ``taks``: Taban alanı kat sayısı (TAKS).
-    - ``kaks``: Kat alanı kat sayısı (KAKS).
+    - ``taksKaks``: TAKS/KAKS (docs/adr/9399): taban alanı kat sayısı over kat alanı kat sayısı in one split circle, as a plan
     - ``emsal``: Emsal: `E = KAKS`.
     - ``height``: Bina yüksekliği (Yençok = Hmax).
     - ``roadWidth``: Yol genişliği (docs/adr/9383): a road axis's width (`Genislik`), on the road along it.
@@ -10097,8 +10096,7 @@ class ZoningSymbolKind(_StrEnum):
     - ``functionName``: Fonksiyon adı (docs/adr/9383): a decision area's use by its name (`Kullanim`).
     """
     SETTLEMENT = "settlement"
-    TAKS = "taks"
-    KAKS = "kaks"
+    TAKS_KAKS = "taksKaks"
     EMSAL = "emsal"
     HEIGHT = "height"
     ROAD_WIDTH = "roadWidth"
@@ -10106,7 +10104,7 @@ class ZoningSymbolKind(_StrEnum):
     FUNCTION_NAME = "functionName"
 
 
-ZoningSymbolKindName = Literal["settlement", "taks", "kaks", "emsal", "height", "roadWidth", "planNote", "functionName"]
+ZoningSymbolKindName = Literal["settlement", "taksKaks", "emsal", "height", "roadWidth", "planNote", "functionName"]
 """The names of :class:`ZoningSymbolKind`, for a plain string."""
 
 

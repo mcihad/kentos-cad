@@ -2,7 +2,7 @@
 //! in decision areas as bound symbols. Each is a point with the MPYY sign of its kind, bound to its decision area
 //! (`look.symbolOf`): it holds no value of its own and says the area's typed values (Nizam, KatAdedi, OnCekme,
 //! YanCekme, TAKS, KAKS, Hmax) as they are now; a decision changed changes its signs in the same step, a decision
-//! deleted takes them with it.
+//! deleted takes them with it. TAKS and KAKS are one sign, a split circle with TAKS over KAKS (docs/adr/9399).
 
 use serde::{Deserialize, Serialize};
 
@@ -23,10 +23,10 @@ pub enum ZoningSymbolKind {
     /// Yerleşim: the building order and storeys over the front and side gardens (`Nizam-KatAdedi`, `OnCekme`,
     /// `YanCekme`).
     Settlement,
-    /// Taban alanı kat sayısı (TAKS).
-    Taks,
-    /// Kat alanı kat sayısı (KAKS).
-    Kaks,
+    /// TAKS/KAKS (docs/adr/9399): taban alanı kat sayısı over kat alanı kat sayısı in one split circle, as a plan
+    /// writes them (the owner's word, 1 December 2026). An input's `taks` or `kaks` of before is this sign.
+    #[serde(alias = "taks", alias = "kaks")]
+    TaksKaks,
     /// Emsal: `E = KAKS`.
     Emsal,
     /// Bina yüksekliği (Yençok = Hmax).
@@ -41,10 +41,9 @@ pub enum ZoningSymbolKind {
 
 impl ZoningSymbolKind {
     /// Every kind, in the contract's order.
-    pub const ALL: [ZoningSymbolKind; 8] = [
+    pub const ALL: [ZoningSymbolKind; 7] = [
         ZoningSymbolKind::Settlement,
-        ZoningSymbolKind::Taks,
-        ZoningSymbolKind::Kaks,
+        ZoningSymbolKind::TaksKaks,
         ZoningSymbolKind::Emsal,
         ZoningSymbolKind::Height,
         ZoningSymbolKind::RoadWidth,
@@ -58,8 +57,7 @@ impl ZoningSymbolKind {
     pub fn symbol(self) -> &'static str {
         match self {
             ZoningSymbolKind::Settlement => "mpyy.uip.yapi-duzeni.kat-adedi",
-            ZoningSymbolKind::Taks => "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks",
-            ZoningSymbolKind::Kaks => "mpyy.uip.yapi-duzeni.kat-alani-kat-sayisi-kaks-emsal",
+            ZoningSymbolKind::TaksKaks => "mpyy.uip.yapi-duzeni.taks-kaks",
             ZoningSymbolKind::Emsal => "mpyy.uip.yapi-duzeni.emsal",
             ZoningSymbolKind::Height => "mpyy.uip.yapi-duzeni.bina-yuksekligi",
             ZoningSymbolKind::RoadWidth => "genel.nokta.imar.yol-genisligi",
@@ -72,8 +70,7 @@ impl ZoningSymbolKind {
     pub fn label(self) -> &'static str {
         match self {
             ZoningSymbolKind::Settlement => "Yerleşim",
-            ZoningSymbolKind::Taks => "TAKS",
-            ZoningSymbolKind::Kaks => "KAKS",
+            ZoningSymbolKind::TaksKaks => "TAKS/KAKS",
             ZoningSymbolKind::Emsal => "Emsal",
             ZoningSymbolKind::Height => "Yençok",
             ZoningSymbolKind::RoadWidth => "Yol genişliği",
@@ -93,8 +90,8 @@ impl ZoningSymbolKind {
     pub fn fields(self) -> &'static [&'static str] {
         match self {
             ZoningSymbolKind::Settlement => &["Nizam", "KatAdedi", "OnCekme", "YanCekme"],
-            ZoningSymbolKind::Taks => &["TAKS"],
-            ZoningSymbolKind::Kaks | ZoningSymbolKind::Emsal => &["KAKS"],
+            ZoningSymbolKind::TaksKaks => &["TAKS", "KAKS"],
+            ZoningSymbolKind::Emsal => &["KAKS"],
             ZoningSymbolKind::Height => &["Hmax"],
             ZoningSymbolKind::RoadWidth => &["Genislik"],
             ZoningSymbolKind::PlanNote => &["PlanNotlari"],
@@ -113,20 +110,23 @@ impl ZoningSymbolKind {
         }
     }
 
-    /// The kind a sign of the library is, if it is one of these.
+    /// The kind a sign of the library is, if it is one of these; a TAKS or a KAKS sign of before is the TAKS/KAKS sign
+    /// ([`LEGACY_SIGNS`]).
     pub fn of_symbol(id: &str) -> Option<ZoningSymbolKind> {
-        Self::ALL.into_iter().find(|k| k.symbol() == id)
+        Self::ALL
+            .into_iter()
+            .find(|k| k.symbol() == id)
+            .or_else(|| LEGACY_SIGNS.iter().find(|(s, _)| *s == id).map(|(_, k)| *k))
     }
 
     /// Where a sign of this kind sits from its area's inner point, in sign sizes (east, north), when no place is
-    /// given: the settlement sign above, TAKS and KAKS side by side below it, Emsal and Yençok under those, so the
-    /// five never cover one another.
+    /// given: the settlement sign above, TAKS/KAKS below it, Emsal and Yençok under that, so they never cover one
+    /// another.
     /// The function's name above them and the plan notes under them; a road's width on its road (no offset).
     pub fn offset(self) -> [f64; 2] {
         match self {
             ZoningSymbolKind::Settlement => [0.0, 0.6],
-            ZoningSymbolKind::Taks => [-0.55, -0.6],
-            ZoningSymbolKind::Kaks => [0.55, -0.6],
+            ZoningSymbolKind::TaksKaks => [0.0, -0.6],
             ZoningSymbolKind::Emsal => [0.0, -1.5],
             ZoningSymbolKind::Height => [0.0, -2.2],
             ZoningSymbolKind::FunctionName => [0.0, 1.45],
@@ -135,6 +135,19 @@ impl ZoningSymbolKind {
         }
     }
 }
+
+/// The signs KentOS drew TAKS and KAKS with before they were one (docs/adr/9399): a drawing's signs of before are read
+/// as the TAKS/KAKS sign, bound, followed and checked as it is; they keep their own look.
+pub const LEGACY_SIGNS: [(&str, ZoningSymbolKind); 2] = [
+    (
+        "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks",
+        ZoningSymbolKind::TaksKaks,
+    ),
+    (
+        "mpyy.uip.yapi-duzeni.kat-alani-kat-sayisi-kaks-emsal",
+        ZoningSymbolKind::TaksKaks,
+    ),
+];
 
 /// Input of `cad.zoning.symbols.place` v1: signs of one kind placed in decision areas of the profile `imar-plani` (a
 /// road width's on its road axes), one undo step “İmar sembolü”.

@@ -2,6 +2,7 @@
 
 - **Durum:** kabul edildi (2026-12-01). Kaynak: kullanım incelemesi, 30 Kasım 2026 (`gis-eksik-30-11-2026.md`, G30-43
   P2).
+- **Değişiklik (2026-12-01):** NCZ'nin TAKS ve KAKS dairesi tek TAKS/KAKS işareti olur ([ADR 9399](9399-taks-kaks-one-sign.md)).
 - **İlgili:** [ADR 9378](9378-zoning-signs-bound-to-decision-areas.md) (İmar sembolü, Sembolleri bağla),
   [ADR 9377](9377-place-a-library-symbol.md) (nesnenin kendi sembol boyu ve dönüşü), [ADR 0138](0138-ncz-import.md)
   (NCZ okuyucusu), [ADR 9376](9376-mpyy-symbols-read-the-zoning-profile-fields.md) (MPYY işaretleri profilin alan

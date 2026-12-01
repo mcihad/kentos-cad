@@ -82,8 +82,8 @@ fn an_imported_plan_s_signs_are_bound_to_the_decision_area_they_stand_in() {
     let signs = signs(&app);
     assert_eq!(
         signs.len(),
-        9,
-        "three settlements, three constructions' six signs"
+        7,
+        "three settlements, the constructions' four signs (TAKS/KAKS one sign, docs/adr/9399)"
     );
     assert!(
         signs.iter().all(|s| model
@@ -111,7 +111,7 @@ fn an_imported_plan_s_signs_are_bound_to_the_decision_area_they_stand_in() {
     }
     assert!(
         crate::files_testing::last_said(&app)
-            .starts_with("Sembolleri bağla: 12 imar sembolünden 9 tanesi karar alanına bağlandı, alanlara 10 değer yazıldı; 3 sembol hiçbir karar alanının içinde değil"),
+            .starts_with("Sembolleri bağla: 10 imar sembolünden 7 tanesi karar alanına bağlandı, alanlara 10 değer yazıldı; 3 sembol hiçbir karar alanının içinde değil"),
         "{}",
         crate::files_testing::last_said(&app)
     );
@@ -124,9 +124,9 @@ fn an_imported_plan_s_signs_are_bound_to_the_decision_area_they_stand_in() {
                 .as_ref()
                 .and_then(|d| d.model.get(*s))
                 .and_then(|e| e.base().symbol.as_deref())
-                == Some("mpyy.uip.yapi-duzeni.kat-alani-kat-sayisi-kaks-emsal")
+                == Some("mpyy.uip.yapi-duzeni.taks-kaks")
         })
-        .expect("a KAKS sign");
+        .expect("a TAKS/KAKS sign");
     app.properties_event(Properties::Commit(
         Field::Attribute(kaks, "KAKS".into()),
         "1.20".into(),

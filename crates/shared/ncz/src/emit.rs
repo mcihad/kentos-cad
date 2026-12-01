@@ -1041,7 +1041,7 @@ impl Emitter {
                     "sembolü çizildi: dairesi, nizamı, kat sayısı ve bahçe mesafeleri; değerleri dairenin öznitelikleri"
                 }
                 SmartClass::Construction => {
-                    "sembolü çizildi: TAKS ve KAKS dairesi ya da Emsal, Hmax, Yençok satırları; değerleri ilk nesnesinin öznitelikleri"
+                    "sembolü çizildi: TAKS/KAKS dairesi ya da Emsal, Hmax, Yençok satırları; değerleri ilk nesnesinin öznitelikleri"
                 }
                 SmartClass::Road => {
                     "sembolü çizildi: dairesi ve genişliği; değeri dairenin özniteliği"
@@ -1060,7 +1060,7 @@ impl Emitter {
                 SmartClass::Settlement => "Yerleşim işareti (nizam, kat adedi, bahçe mesafeleri)",
                 SmartClass::Road => "Yol genişliği işareti",
                 SmartClass::FunctionName => "Fonksiyon adı işareti",
-                _ => "TAKS, KAKS (en az değerleriyle), Emsal ya da Yençok işareti",
+                _ => "TAKS/KAKS (en az değerleriyle), Emsal ya da Yençok işareti",
             };
             self.report.note_n(
                 &format!("Akıllı nesne ({})", class.name()),
