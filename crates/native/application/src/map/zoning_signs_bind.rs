@@ -7,8 +7,8 @@
 use std::collections::{BTreeMap, HashSet};
 
 use kentos_commands::{
-    CommandResult, CommandWarning, Entity, ZONING_SIGN_FIELDS, ZoningSymbolKind, ZoningSymbolsBind,
-    ZoningSymbolsBound,
+    CommandResult, CommandWarning, Entity, ZONING_PROFILE, ZoningSymbolKind, ZoningSymbolsBind,
+    ZoningSymbolsBound, builtin_profile,
 };
 use kentos_domain::{Document, Slot, Uuid};
 
@@ -21,6 +21,47 @@ pub const STEP: &str = "Sembolleri bağla";
 
 fn fail(code: &str, message: impl Into<String>, path: Option<&str>) -> Stop {
     Stop::failed(error(code, message.into(), path.map(str::to_owned)))
+}
+
+/// A use written as its name (an NCZ plan's `KONUT ALANI`) as the profile's code (`konut`); another word as it is.
+fn use_code(value: &str) -> String {
+    let fold = |s: &str| -> String {
+        s.trim()
+            .chars()
+            .map(|c| match c {
+                'İ' | 'I' | 'ı' => 'i',
+                c => c,
+            })
+            .collect::<String>()
+            .to_lowercase()
+    };
+    let wanted = fold(value);
+    builtin_profile(ZONING_PROFILE)
+        .and_then(|p| {
+            p.domains
+                .iter()
+                .find(|d| d.id == "plan-kullanim")
+                .and_then(|d| {
+                    d.values
+                        .iter()
+                        .flatten()
+                        .find(|v| fold(&v.code) == wanted || fold(&v.label) == wanted)
+                        .map(|v| v.code.clone())
+                })
+        })
+        .unwrap_or_else(|| value.trim().to_owned())
+}
+
+/// How near a road width's sign must stand to its road axis: half the road's width, at least the sign's 18 mm on paper.
+fn road_reach(doc: &Document, axis: &Entity) -> f64 {
+    let half = axis
+        .base()
+        .attrs
+        .get("Genislik")
+        .and_then(|w| w.trim().parse::<f64>().ok())
+        .filter(|w| w.is_finite() && *w > 0.0)
+        .map_or(0.0, |w| w / 2.0);
+    half.max(18.0 * doc.settings().plot_scale / 1000.0)
 }
 
 /// Whether `e` is a zoning sign: a point with one of the MPYY building order and density signs.
@@ -49,6 +90,15 @@ fn check(doc: &Document, input: &ZoningSymbolsBind) -> Result<Checked, Stop> {
             None,
         )
     })?;
+    // The road axes a road width's sign binds to (docs/adr/9383); none without the layer.
+    let roads: Vec<(Slot, &Entity)> = match crate::zoning_signs::road_layer_of(doc) {
+        Some(road) => doc
+            .entities()
+            .filter(|e| crate::zoning_signs::is_target(e, &road, ZoningSymbolKind::RoadWidth))
+            .map(|e| (Slot(e.base().id), e))
+            .collect(),
+        None => Vec::new(),
+    };
     // The signs: given, or every unbound one.
     let signs: Vec<Slot> = match &input.uids {
         Some(uids) => {
@@ -118,18 +168,44 @@ fn check(doc: &Document, input: &ZoningSymbolsBind) -> Result<Checked, Stop> {
     for (i, slot) in signs.iter().enumerate() {
         let Some(sign) = doc.get(*slot) else { continue };
         let Entity::Point(point) = sign else { continue };
-        let held = areas
-            .iter()
-            .rev()
-            .find(|(_, a)| crate::zoning_signs::holds(a, point.p));
+        let kind = sign
+            .base()
+            .symbol
+            .as_deref()
+            .and_then(ZoningSymbolKind::of_symbol)
+            .unwrap_or(ZoningSymbolKind::Settlement);
+        // A road width's road axis: the nearest within its reach; another's decision area: the one it stands in.
+        let held = if kind.on_road() {
+            roads
+                .iter()
+                .filter_map(|(s, a)| {
+                    let d = crate::zoning_signs::road_distance(a, point.p)?;
+                    (d <= road_reach(doc, a)).then_some((d, (s, a)))
+                })
+                .min_by(|x, y| x.0.total_cmp(&y.0))
+                .map(|(_, held)| held)
+        } else {
+            areas
+                .iter()
+                .rev()
+                .find(|(_, a)| crate::zoning_signs::holds(a, point.p))
+                .map(|(s, a)| (s, a))
+        };
         let Some((area_slot, area)) = held else {
             let uid = doc.uid(*slot).map(|u| u.to_string()).unwrap_or_default();
             warnings.push(CommandWarning {
                 code: codes::SIGN_UNBOUND.into(),
-                message: format!(
-                    "{}. imar sembolü hiçbir karar alanının içinde değil; bağlanmadı, değerleri kendisinde kaldı.",
-                    i + 1
-                ),
+                message: if kind.on_road() {
+                    format!(
+                        "{}. yol genişliği hiçbir yol aksının yanında değil; bağlanmadı, değeri kendisinde kaldı.",
+                        i + 1
+                    )
+                } else {
+                    format!(
+                        "{}. imar sembolü hiçbir karar alanının içinde değil; bağlanmadı, değerleri kendisinde kaldı.",
+                        i + 1
+                    )
+                },
                 path: Some(format!("uids[{i}]")),
             });
             unbound.push(uid);
@@ -138,25 +214,33 @@ fn check(doc: &Document, input: &ZoningSymbolsBind) -> Result<Checked, Stop> {
         let attrs = area_attrs
             .entry(*area_slot)
             .or_insert_with(|| area.base().attrs.clone());
-        for field in ZONING_SIGN_FIELDS {
+        for field in kind.bound_fields() {
             let Some(value) = sign
                 .base()
                 .attrs
-                .get(field)
+                .get(*field)
                 .map(|v| v.trim())
                 .filter(|v| !v.is_empty())
             else {
                 continue;
             };
+            // A use by its name goes in as the profile's code.
+            let coded;
+            let value = if *field == "Kullanim" {
+                coded = use_code(value);
+                coded.as_str()
+            } else {
+                value
+            };
             let own = attrs
-                .get(field)
+                .get(*field)
                 .map(|v| v.trim().to_owned())
                 .unwrap_or_default();
             if own == value {
                 continue;
             }
             if own.is_empty() || input.replace {
-                attrs.insert(field.to_owned(), value.to_owned());
+                attrs.insert((*field).to_owned(), value.to_owned());
                 filled += 1;
             } else {
                 warnings.push(CommandWarning {

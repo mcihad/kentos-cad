@@ -31,19 +31,30 @@ pub enum ZoningSymbolKind {
     Emsal,
     /// Bina yüksekliği (Yençok = Hmax).
     Height,
+    /// Yol genişliği (docs/adr/9383): a road axis's width (`Genislik`), on the road along it.
+    RoadWidth,
+    /// Plan notu (docs/adr/9383): the plan notes a decision area is under (`PlanNotlari`).
+    PlanNote,
+    /// Fonksiyon adı (docs/adr/9383): a decision area's use by its name (`Kullanim`).
+    FunctionName,
 }
 
 impl ZoningSymbolKind {
     /// Every kind, in the contract's order.
-    pub const ALL: [ZoningSymbolKind; 5] = [
+    pub const ALL: [ZoningSymbolKind; 8] = [
         ZoningSymbolKind::Settlement,
         ZoningSymbolKind::Taks,
         ZoningSymbolKind::Kaks,
         ZoningSymbolKind::Emsal,
         ZoningSymbolKind::Height,
+        ZoningSymbolKind::RoadWidth,
+        ZoningSymbolKind::PlanNote,
+        ZoningSymbolKind::FunctionName,
     ];
 
-    /// The MPYY sign of the system library it is drawn with.
+    /// The library sign it is drawn with: the MPYY implementation plan's legend for the building order and density;
+    /// the general library's plan signs for the road width, the plan notes and the use's name (the regulation gives
+    /// them no legend, docs/adr/9383).
     pub fn symbol(self) -> &'static str {
         match self {
             ZoningSymbolKind::Settlement => "mpyy.uip.yapi-duzeni.kat-adedi",
@@ -51,6 +62,9 @@ impl ZoningSymbolKind {
             ZoningSymbolKind::Kaks => "mpyy.uip.yapi-duzeni.kat-alani-kat-sayisi-kaks-emsal",
             ZoningSymbolKind::Emsal => "mpyy.uip.yapi-duzeni.emsal",
             ZoningSymbolKind::Height => "mpyy.uip.yapi-duzeni.bina-yuksekligi",
+            ZoningSymbolKind::RoadWidth => "genel.nokta.imar.yol-genisligi",
+            ZoningSymbolKind::PlanNote => "genel.nokta.imar.plan-notu",
+            ZoningSymbolKind::FunctionName => "genel.nokta.imar.fonksiyon-adi",
         }
     }
 
@@ -62,6 +76,40 @@ impl ZoningSymbolKind {
             ZoningSymbolKind::Kaks => "KAKS",
             ZoningSymbolKind::Emsal => "Emsal",
             ZoningSymbolKind::Height => "Yençok",
+            ZoningSymbolKind::RoadWidth => "Yol genişliği",
+            ZoningSymbolKind::PlanNote => "Plan notu",
+            ZoningSymbolKind::FunctionName => "Fonksiyon adı",
+        }
+    }
+
+    /// Whether its sign reads a road axis (`yol-aksi`) rather than a decision area.
+    pub fn on_road(self) -> bool {
+        self == ZoningSymbolKind::RoadWidth
+    }
+
+    /// The fields its sign shows, the profile's names: what Sembolleri bağla writes into its object and what an empty
+    /// one leaves a placeholder of (docs/adr/9383). The building order and density signs carry every one of their
+    /// legend's values ([`ZONING_SIGN_FIELDS`]).
+    pub fn fields(self) -> &'static [&'static str] {
+        match self {
+            ZoningSymbolKind::Settlement => &["Nizam", "KatAdedi", "OnCekme", "YanCekme"],
+            ZoningSymbolKind::Taks => &["TAKS"],
+            ZoningSymbolKind::Kaks | ZoningSymbolKind::Emsal => &["KAKS"],
+            ZoningSymbolKind::Height => &["Hmax"],
+            ZoningSymbolKind::RoadWidth => &["Genislik"],
+            ZoningSymbolKind::PlanNote => &["PlanNotlari"],
+            ZoningSymbolKind::FunctionName => &["Kullanim"],
+        }
+    }
+
+    /// The fields Sembolleri bağla takes from a sign of this kind that holds its values: the building order and
+    /// density signs' every value (an NCZ plan's settlement holds its gardens too), another kind's own.
+    pub fn bound_fields(self) -> &'static [&'static str] {
+        match self {
+            ZoningSymbolKind::RoadWidth
+            | ZoningSymbolKind::PlanNote
+            | ZoningSymbolKind::FunctionName => self.fields(),
+            _ => &ZONING_SIGN_FIELDS,
         }
     }
 
@@ -73,6 +121,7 @@ impl ZoningSymbolKind {
     /// Where a sign of this kind sits from its area's inner point, in sign sizes (east, north), when no place is
     /// given: the settlement sign above, TAKS and KAKS side by side below it, Emsal and Yençok under those, so the
     /// five never cover one another.
+    /// The function's name above them and the plan notes under them; a road's width on its road (no offset).
     pub fn offset(self) -> [f64; 2] {
         match self {
             ZoningSymbolKind::Settlement => [0.0, 0.6],
@@ -80,15 +129,19 @@ impl ZoningSymbolKind {
             ZoningSymbolKind::Kaks => [0.55, -0.6],
             ZoningSymbolKind::Emsal => [0.0, -1.5],
             ZoningSymbolKind::Height => [0.0, -2.2],
+            ZoningSymbolKind::FunctionName => [0.0, 1.45],
+            ZoningSymbolKind::PlanNote => [0.0, -2.65],
+            ZoningSymbolKind::RoadWidth => [0.0, 0.0],
         }
     }
 }
 
-/// Input of `cad.zoning.symbols.place` v1: signs of one kind placed in decision areas of the profile `imar-plani`, one
-/// undo step “İmar sembolü”.
+/// Input of `cad.zoning.symbols.place` v1: signs of one kind placed in decision areas of the profile `imar-plani` (a
+/// road width's on its road axes), one undo step “İmar sembolü”.
 ///
 /// Refusals, in order: `invalid_input` (an area twice, `at` not one per area, no area to place in), `invalid_uid`,
-/// `entity_not_found`, `not_a_decision` (an object that is not a decision area of the profile), `not_finite`,
+/// `entity_not_found`, `not_a_decision` (an object that is not a decision area of the profile; for `roadWidth` a road
+/// axis of the profile's `Yollar`), `not_finite`,
 /// `invalid_symbol_size`, `invalid_revision`, `revision_conflict`, the layer's (`layer_not_found`, `not_a_layer`,
 /// `layer_locked`). Warnings: `layer_hidden`; `symbol_outside_area` (a given place outside its area: placed all the
 /// same, İmar planı denetimi says it).
@@ -99,8 +152,9 @@ pub struct ZoningSymbolsPlace {
     /// The layer the signs go on.
     pub layer_id: String,
     pub kind: ZoningSymbolKind,
-    /// The decision areas, by persistent id, each once. Absent: every decision area of the drawing that has no sign of
-    /// this kind bound to it yet (toplu).
+    /// The decision areas, by persistent id, each once (for `roadWidth`, road axes). Absent: every decision area (road
+    /// axis) of the drawing that has no sign of this kind bound to it yet (toplu). A road's sign stands at its middle,
+    /// turned along it so its text reads upright, unless `at` and `angle` say otherwise.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(inner(regex(pattern = UID_TEXT))))]
     pub areas: Option<Vec<String>>,

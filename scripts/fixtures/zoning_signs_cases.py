@@ -14,7 +14,10 @@ square decision areas. What the command writes, by hand from the ADR:
   in sign sizes (Yerleşim (0, 0.6), TAKS (−0.55, −0.6), KAKS (0.55, −0.6), Emsal (0, −1.5), Yençok (0, −2.2)), a sign
   size the given paper size (else the library's 18 mm) × the drawing's scale / 1000;
 - without areas, every decision area of the drawing that has no sign of the kind bound to it, the rest counted
-  (`skipped`).
+  (`skipped`);
+- docs/adr/9383: Plan notu (0, −2.65) and Fonksiyon adı (0, 1.45) as the others; Yol genişliği on a road axis of the
+  profile's Yollar: at the middle of its length, turned along it so its text reads upright (−90°, 90°], its
+  `symbolPlace` written when the turn is not 0 (its size the library's text, 3.5 mm), the axis's attributes.
 """
 
 import copy
@@ -31,10 +34,14 @@ OUT = ROOT / "fixtures" / "commands" / "v1" / "cad.zoning.symbols.place.json"
 X0, Y0 = zc.X0, zc.Y0
 SIGN = {"settlement": "mpyy.uip.yapi-duzeni.kat-adedi", "taks": "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks",
         "kaks": "mpyy.uip.yapi-duzeni.kat-alani-kat-sayisi-kaks-emsal", "emsal": "mpyy.uip.yapi-duzeni.emsal",
-        "height": "mpyy.uip.yapi-duzeni.bina-yuksekligi"}
+        "height": "mpyy.uip.yapi-duzeni.bina-yuksekligi", "planNote": "genel.nokta.imar.plan-notu",
+        "functionName": "genel.nokta.imar.fonksiyon-adi", "roadWidth": "genel.nokta.imar.yol-genisligi"}
 OFFSET = {"settlement": (0.0, 0.6), "taks": (-0.55, -0.6), "kaks": (0.55, -0.6), "emsal": (0.0, -1.5),
-          "height": (0.0, -2.2)}
-LABEL = {"settlement": "Yerleşim", "taks": "TAKS", "kaks": "KAKS", "emsal": "Emsal", "height": "Yençok"}
+          "height": (0.0, -2.2), "planNote": (0.0, -2.65), "functionName": (0.0, 1.45)}
+LABEL = {"settlement": "Yerleşim", "taks": "TAKS", "kaks": "KAKS", "emsal": "Emsal", "height": "Yençok",
+         "planNote": "Plan notu", "functionName": "Fonksiyon adı"}
+# The road width's text, mm on paper (the general library's sign).
+ROAD_TEXT_MM = 3.5
 LIBRARY_MM = 18.0
 PLOT = 1000.0
 
@@ -149,7 +156,7 @@ def cases():
     at = (30.0, 40.0)
     out.append(written("Yerleşim sembolü tıklanan yere, alanın değerleriyle ona bağlı; adım “İmar sembolü”",
                        inp("settlement", [K1], [at]), [sign(NEXT, "settlement", K1, at)]))
-    for kind in ["settlement", "taks", "kaks", "emsal", "height"]:
+    for kind in ["settlement", "taks", "kaks", "emsal", "height", "planNote", "functionName"]:
         out.append(written(f"{LABEL[kind]}: yer verilmezse alanın iç noktası ve türün kaydırması",
                            inp(kind, [K2]), [sign(NEXT, kind, K2, default_at(kind, K2))]))
     out.append(written("Kâğıtta 10 mm, 30° dönük: kendi boyu ve dönüşü", inp("kaks", [K1], size=10.0, angle=30.0),
@@ -223,12 +230,74 @@ def cases():
                        None, setup=without)
     no_layer["steps"][0]["expect"] = {**UNCHANGED, "ids": [1]}
     out.append(no_layer)
+    out += road_cases()
     out.append({"name": "Beklenen sürüm geçmişte kaldıysa conflict, hiçbir şey yazılmaz", "steps": [
         {"op": "captureRevision", "as": "old"},
         {"op": "execute", "input": inp("settlement", [K1], [at]), "result": "$any"},
         {"op": "execute", "input": inp("taks", [K1], [at], expectedRevision="$old"),
          "result": {"status": "conflict", "error": {"code": "revision_conflict", "message": CONFLICT, "path": "expectedRevision",
                                                     "revision": "$current"}}}]})
+    return out
+
+
+def road_cases():
+    """docs/adr/9383: a road width on the profile's road axes."""
+    import math
+    roads = OBJECTS + [zc.road("Y1", [(0, -10), (200, -10)], "15"), zc.road("Y2", [(210, 0), (210, 100)], "10"),
+                       zc.road("Y3", [(200, -30), (100, -30), (0, -30)], "12")]
+    setup = zc.setup(roads, classes=zc.ROADS)
+    setup["layers"].append(zc.node("isaret", "İmar sembolleri"))
+    ids = [e["id"] for e in setup["entities"]]
+    y1, y2, y3 = zc.uid(4), zc.uid(5), zc.uid(6)
+    attrs = {y: {"YolKimlik": k, "Tur": "tasit", "Genislik": w} for y, k, w in ((y1, "Y1", "15"), (y2, "Y2", "10"),
+                                                                              (y3, "Y3", "12"))}
+    middle = {y1: ((100.0, -10.0), 0.0), y2: ((210.0, 50.0), 90.0), y3: ((100.0, -30.0), 0.0)}
+
+    def road_sign(eid, road, at=None, angle=None):
+        (x, y), turn = middle[road]
+        if at is not None:
+            x, y = at
+        turn = turn if angle is None else angle
+        e = {"kind": "point", "id": eid, "layerId": "isaret", "attrs": attrs[road], "symbol": SIGN["roadWidth"],
+             "symbolOf": road, "p": P(X0 + x, Y0 + y)}
+        if turn != 0:
+            e["symbolPlace"] = {"size": plain(ROAD_TEXT_MM), "unit": "paper", "angle": plain(turn)}
+        return e
+
+    def road_written(name, input_, signs):
+        first = len(ids) + 1
+        made = list(range(first, first + len(signs)))
+        out = {"uids": ["$uid"] * len(signs), "ids": made, "areas": [s["symbolOf"] for s in signs],
+               "revision": "$current"}
+        return {"name": name, "setup": setup, "steps": [
+            {"op": "execute", "input": input_, "result": completed(out),
+             "expect": {"ids": ids + made, "entities": {str(i): {**s, "id": i} for i, s in zip(made, signs)},
+                        "revision": "changed"}, "within": 1e-9},
+            {"op": "undo", "returns": "İmar sembolü", "expect": {"ids": ids}}]}
+
+    first = len(ids) + 1
+    out = [
+        road_written("Yol genişliği yolun ortasına, yönünde; yolun değerleriyle ona bağlı", inp("roadWidth", [y1]),
+                     [road_sign(first, y1)]),
+        road_written("Kuzeye giden yolda 90° döner: yazısı okunur", inp("roadWidth", [y2]), [road_sign(first, y2)]),
+        road_written("Batıya çizilmiş yolda yazı ters dönmez: 0°", inp("roadWidth", [y3]), [road_sign(first, y3)]),
+        road_written("Yer ve dönüş verilince onlar", inp("roadWidth", [y1], [(40, -12)], angle=15.0),
+                     [road_sign(first, y1, (40.0, -12.0), 15.0)]),
+        road_written("Toplu: her yol aksına", inp("roadWidth"),
+                     [road_sign(first, y1), road_sign(first + 1, y2), road_sign(first + 2, y3)]),
+        refused("Karar alanı yol aksı değil", inp("roadWidth", [K1]), "not_a_decision",
+                "Nesne imar planının Yollar katmanında bir yol aksı (çizgi ya da çoklu çizgi) değil; yol genişliği yol "
+                "akslarına konur.", "areas[0]", setup=setup),
+        refused("Yol aksı karar alanı değil", inp("functionName", [y1]), "not_a_decision",
+                "Nesne imar planının karar katmanında bir alan değil; sembol karar alanlarına verilir.", "areas[0]",
+                setup=setup),
+    ]
+    for case in out[-2:]:
+        case["steps"][0]["expect"] = {**UNCHANGED, "ids": ids}
+    no_roads = refused("Yollar katmanı yok", inp("roadWidth"), "layer_not_found",
+                       "“İmar planı › Yollar” katmanı yok; imar-plani profilini uygulayın (cad.profiles.apply).", None)
+    out.append(no_roads)
+    del math
     return out
 
 

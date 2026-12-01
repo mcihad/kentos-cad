@@ -10076,15 +10076,21 @@ class ZoningSymbolKind(_StrEnum):
     - ``kaks``: Kat alanı kat sayısı (KAKS).
     - ``emsal``: Emsal: `E = KAKS`.
     - ``height``: Bina yüksekliği (Yençok = Hmax).
+    - ``roadWidth``: Yol genişliği (docs/adr/9383): a road axis's width (`Genislik`), on the road along it.
+    - ``planNote``: Plan notu (docs/adr/9383): the plan notes a decision area is under (`PlanNotlari`).
+    - ``functionName``: Fonksiyon adı (docs/adr/9383): a decision area's use by its name (`Kullanim`).
     """
     SETTLEMENT = "settlement"
     TAKS = "taks"
     KAKS = "kaks"
     EMSAL = "emsal"
     HEIGHT = "height"
+    ROAD_WIDTH = "roadWidth"
+    PLAN_NOTE = "planNote"
+    FUNCTION_NAME = "functionName"
 
 
-ZoningSymbolKindName = Literal["settlement", "taks", "kaks", "emsal", "height"]
+ZoningSymbolKindName = Literal["settlement", "taks", "kaks", "emsal", "height", "roadWidth", "planNote", "functionName"]
 """The names of :class:`ZoningSymbolKind`, for a plain string."""
 
 
@@ -128872,19 +128878,21 @@ class ZoningSymbolsBound(_Model):
 
 @dataclass(kw_only=True, slots=True)
 class ZoningSymbolsPlace(_Model):
-    """Input of `cad.zoning.symbols.place` v1: signs of one kind placed in decision areas of the profile `imar-plani`, one
-    undo step “İmar sembolü”.
+    """Input of `cad.zoning.symbols.place` v1: signs of one kind placed in decision areas of the profile `imar-plani` (a
+    road width's on its road axes), one undo step “İmar sembolü”.
 
     Refusals, in order: `invalid_input` (an area twice, `at` not one per area, no area to place in), `invalid_uid`,
-    `entity_not_found`, `not_a_decision` (an object that is not a decision area of the profile), `not_finite`,
+    `entity_not_found`, `not_a_decision` (an object that is not a decision area of the profile; for `roadWidth` a road
+    axis of the profile's `Yollar`), `not_finite`,
     `invalid_symbol_size`, `invalid_revision`, `revision_conflict`, the layer's (`layer_not_found`, `not_a_layer`,
     `layer_locked`). Warnings: `layer_hidden`; `symbol_outside_area` (a given place outside its area: placed all the
     same, İmar planı denetimi says it).
     Attributes:
         layer_id: The layer the signs go on.
         angle: Its turn, degrees counter-clockwise; absent: 0. Unit: deg.
-        areas: The decision areas, by persistent id, each once. Absent: every decision area of the drawing that has no sign of
-            this kind bound to it yet (toplu).
+        areas: The decision areas, by persistent id, each once (for `roadWidth`, road axes). Absent: every decision area (road
+            axis) of the drawing that has no sign of this kind bound to it yet (toplu). A road's sign stands at its middle,
+            turned along it so its text reads upright, unless `at` and `angle` say otherwise.
         at: Where each sign goes, one per area in `areas`' order. Absent: each area's inner point (the point of its largest
             part farthest inside it) and the kind's offset (`ZoningSymbolKind::offset`), in sign sizes: the given size,
             else the signs' 18 mm circle. Unit: length.

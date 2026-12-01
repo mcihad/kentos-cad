@@ -223,6 +223,9 @@ mod pipes_profile_walls_tests;
 #[path = "tests/pipes_rules_tests.rs"]
 mod pipes_rules_tests;
 #[cfg(test)]
+#[path = "tests/plan_signs_tests.rs"]
+mod plan_signs_tests;
+#[cfg(test)]
 #[path = "tests/readjustment_window_tests.rs"]
 mod readjustment_window_tests;
 #[cfg(test)]

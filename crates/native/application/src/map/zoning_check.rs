@@ -30,7 +30,7 @@ use crate::geometry::shape;
 use crate::profiles::{Place, find, path_words};
 
 /// The kinds in the order the answer lists them.
-pub const KINDS: [&str; 25] = [
+pub const KINDS: [&str; 26] = [
     "missingLayer",
     "noLevel",
     "upperMissing",
@@ -59,6 +59,8 @@ pub const KINDS: [&str; 25] = [
     "symbolOutside",
     "symbolMissing",
     "symbolConflict",
+    // Docs/adr/9383: a sign whose values are empty.
+    "symbolEmpty",
 ];
 
 /// The uses on which nothing is built: they ask for no TAKS, KAKS or height.
@@ -156,6 +158,7 @@ pub fn kind_word(kind: &str) -> &'static str {
         "symbolOutside" => "Sembol alanının dışında",
         "symbolMissing" => "Sembolü eksik alan",
         "symbolConflict" => "Çelişen semboller",
+        "symbolEmpty" => "Boş değerli sembol",
         _ => "Bulgu",
     }
 }
@@ -1034,17 +1037,97 @@ fn run_with_regions(
             e,
         })
         .collect();
+    let kind_of = |sign: &Item<'_>| {
+        sign.e
+            .base()
+            .symbol
+            .as_deref()
+            .and_then(kentos_commands::ZoningSymbolKind::of_symbol)
+    };
+    let on_road = |sign: &Item<'_>| kind_of(sign).is_some_and(|k| k.on_road());
     let target = |sign: &Item<'_>| -> Option<usize> {
         let of = sign.e.base().look.symbol_of?;
         let uid = Uuid::from_bytes(of.0).to_string();
         decisions.iter().position(|d| d.uid == uid)
     };
+    // A road width's road axis (docs/adr/9383).
+    let road_of = |sign: &Item<'_>| -> Option<usize> {
+        let of = sign.e.base().look.symbol_of?;
+        let uid = Uuid::from_bytes(of.0).to_string();
+        roads.iter().position(|r| r.uid == uid)
+    };
+    // A sign's values its object leaves empty (docs/adr/9383): the sign draws its legend's placeholder there; MPYY's
+    // EK-1d lets the notations go together or alone, “yapılaşma koşulları tam olarak belirtilmek kaydıyla”.
+    fn empty_values(
+        sign: &Item<'_>,
+        of: &Item<'_>,
+        say: &mut impl FnMut(&str, &[&Item<'_>], Option<f64>, String),
+    ) {
+        let Some(kind) = sign
+            .e
+            .base()
+            .symbol
+            .as_deref()
+            .and_then(kentos_commands::ZoningSymbolKind::of_symbol)
+        else {
+            return;
+        };
+        let empty: Vec<&str> = kind
+            .fields()
+            .iter()
+            .copied()
+            .filter(|f| of.get(f).is_empty())
+            .collect();
+        if !empty.is_empty() {
+            say(
+                "symbolEmpty",
+                &[sign, of],
+                None,
+                format!(
+                    "{} sembolünün gösterdiği {} boş; sembol yer tutucuyla çizilir. Değeri bağlı nesneye yazın.",
+                    kind.label(),
+                    empty.join(", ")
+                ),
+            );
+        }
+    }
     let point_of = |sign: &Item<'_>| match sign.e {
         Entity::Point(p) => p.p,
         _ => kentos_commands::Vec2 { x: 0.0, y: 0.0 },
     };
     let mut bound: Vec<bool> = vec![false; decisions.len()];
     for sign in &signs {
+        if on_road(sign) {
+            let Some(k) = road_of(sign) else {
+                say(
+                    "symbolUnbound",
+                    &[sign],
+                    None,
+                    "Yol genişliğinin bağlı olduğu yol aksı çizimde yok ya da Yollar katmanında bir çizgi değil; sembolü silin ya da İmar sembolü ile yeniden koyun.".into(),
+                );
+                continue;
+            };
+            let road = &roads[k];
+            let half = road
+                .get("Genislik")
+                .parse::<f64>()
+                .ok()
+                .filter(|w| w.is_finite() && *w > 0.0)
+                .map_or(0.0, |w| w / 2.0);
+            let reach = half.max(18.0 * doc.settings().plot_scale / 1000.0);
+            if crate::zoning_signs::road_distance(road.e, point_of(sign)).is_none_or(|d| d > reach)
+            {
+                say(
+                    "symbolOutside",
+                    &[sign, road],
+                    None,
+                    "Yol genişliği bağlı olduğu yol aksının yanında değil; yolun üstüne taşıyın."
+                        .into(),
+                );
+            }
+            empty_values(sign, road, &mut say);
+            continue;
+        }
         let Some(k) = target(sign) else {
             say(
                 "symbolUnbound",
@@ -1063,6 +1146,7 @@ fn run_with_regions(
                 "İmar sembolü bağlı olduğu karar alanının dışında; alanın içine taşıyın.".into(),
             );
         }
+        empty_values(sign, &decisions[k], &mut say);
     }
     if bound.iter().any(|b| *b) {
         for (k, d) in decisions.iter().enumerate() {

@@ -97,6 +97,9 @@ struct Side<'a> {
     length: f64,
     capacity: f64,
     no_kaks: usize,
+    /// Docs/adr/9383: the ground the buildings may cover, Σ area × TAKS, and the built areas without a TAKS.
+    footprint: f64,
+    no_taks: usize,
     no_use: usize,
     no_key: usize,
     uses: BTreeMap<String, f64>,
@@ -140,6 +143,15 @@ fn side<'a>(doc: &'a Document, layers: &[String], field: &str, key: &str) -> Sid
                         {
                             Some(k) => s.capacity += area * k,
                             None => s.no_kaks += 1,
+                        }
+                        match attr("TAKS")
+                            .replace(',', ".")
+                            .parse::<f64>()
+                            .ok()
+                            .filter(|v| v.is_finite())
+                        {
+                            Some(t) => s.footprint += area * t,
+                            None => s.no_taks += 1,
                         }
                     }
                     let k = attr(key);
@@ -749,6 +761,14 @@ pub(crate) fn run(doc: &Document, input: &ScenariosImpact) -> Result<ScenariosIm
             a.capacity,
             "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri).",
         ),
+        measure(
+            "footprint",
+            "Taban alanı (alan × TAKS)",
+            "m2",
+            b.footprint,
+            a.footprint,
+            "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri).",
+        ),
     ];
     let mut asked_gaps: Vec<String> = Vec::new();
     if let Some(shares) = &input.impervious {
@@ -1265,6 +1285,12 @@ pub(crate) fn run(doc: &Document, input: &ScenariosImpact) -> Result<ScenariosIm
         gaps.push(format!(
             "KAKS'ı olmayan yapılaşan alan: mevcut durumda {}, senaryoda {}; inşaat alanı onlarsız hesaplandı.",
             b.no_kaks, a.no_kaks
+        ));
+    }
+    if b.no_taks + a.no_taks > 0 {
+        gaps.push(format!(
+            "TAKS'ı olmayan yapılaşan alan: mevcut durumda {}, senaryoda {}; taban alanı onlarsız hesaplandı.",
+            b.no_taks, a.no_taks
         ));
     }
     if b.no_use + a.no_use > 0 {

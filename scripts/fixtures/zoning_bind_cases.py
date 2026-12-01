@@ -9,6 +9,11 @@ NCZ plan's, read so). By hand from the ADR: each sign in a decision area is boun
 when two hold it); the sign's Nizam, KatAdedi, OnCekme, YanCekme, ArkaCekme, TAKS, KAKS and Hmax go into the area's
 empty fields (`replace`: over its own), a value the area has otherwise kept and warned of; then the sign takes the
 area's attributes; a sign in no area stays as it is, warned of and named.
+
+docs/adr/9383: a road width's sign binds to the nearest road axis of the profile's Yollar within half the road's width
+(at least the 18 mm sign on paper: 18 m at 1:1000) and gives it its Genislik; a function name's sign gives its area its
+Kullanim, a name of the profile's list (`Konut alanı`, any case, Turkish I's alike) as its code; a plan note's sign its
+PlanNotlari.
 """
 
 import json
@@ -249,7 +254,62 @@ def cases():
         {"op": "execute", "input": {"uids": [S2], "expectedRevision": "$old"},
          "result": {"status": "conflict", "error": {"code": "revision_conflict", "message": CONFLICT,
                                                     "path": "expectedRevision", "revision": "$current"}}}]})
+    out += new_kinds()
     return out
+
+
+ROAD_SIGN = "genel.nokta.imar.yol-genisligi"
+NAME_SIGN = "genel.nokta.imar.fonksiyon-adi"
+NOTE_SIGN = "genel.nokta.imar.plan-notu"
+USES = next(d for d in zc.PROFILE["domains"] if d["id"] == "plan-kullanim")["values"]
+
+
+def fold(text):
+    return text.strip().replace("İ", "i").replace("I", "i").replace("ı", "i").lower()
+
+
+def use_code(value):
+    """A use's name as the profile's code; another word as it is."""
+    return next((v["code"] for v in USES if fold(v["code"]) == fold(value) or fold(v["label"]) == fold(value)),
+                value.strip())
+
+
+def new_kinds():
+    """docs/adr/9383: road widths, function names and plan notes holding their values, bound."""
+    objects = [zc.plan("P1", (0, 0, 200, 100)), zc.karar("K1", (0, 0, 100, 100), "konut", Plan="P1"),
+               zc.karar("K2", (100, 0, 200, 100), "", Plan="P1"), zc.road("Y1", [(0, -10), (200, -10)])]
+    doc = zc.setup(objects, classes=zc.ROADS)
+    doc["layers"].append(zc.node("isaret", "İmar sembolleri"))
+    signs = [((50, -2), {"@symbol": ROAD_SIGN, "Genislik": "15"}),
+             ((50, -60), {"@symbol": ROAD_SIGN, "Genislik": "20"}),
+             ((150, 50), {"@symbol": NAME_SIGN, "Kullanim": "KONUT ALANI"}),
+             ((20, 20), {"@symbol": NOTE_SIGN, "PlanNotlari": "1;3"})]
+    for i, (at, attrs) in enumerate(signs, start=len(objects) + 1):
+        doc["entities"].append({"kind": "point", "id": i, "layerId": "isaret",
+                                "attrs": {k: v for k, v in attrs.items() if not k.startswith("@")},
+                                "symbol": attrs["@symbol"], "p": {"x": X0 + at[0], "y": Y0 + at[1]}})
+        doc["uids"].append(zc.uid(i))
+    ids = [e["id"] for e in doc["entities"]]
+    road = json.loads(json.dumps(entity(doc, 4)))
+    road["attrs"]["Genislik"] = "15"
+    k2 = json.loads(json.dumps(entity(doc, 3)))
+    k2["attrs"]["Kullanim"] = use_code("KONUT ALANI")
+    k1 = json.loads(json.dumps(entity(doc, 2)))
+    k1["attrs"]["PlanNotlari"] = "1;3"
+    bound_sign = lambda n, target: {**entity(doc, n), "attrs": dict(target["attrs"]),  # noqa: E731
+                                     "symbolOf": zc.uid(target["id"])}
+    far = {"code": "sign_unbound",
+           "message": "2. yol genişliği hiçbir yol aksının yanında değil; bağlanmadı, değeri kendisinde kaldı.",
+           "path": "uids[1]"}
+    return [{"name": "Yol genişliği en yakın yol aksına, genişliği ona; uzaktaki bağlanmaz; fonksiyon adı listedeki "
+                     "koduyla, plan notları alanına", "setup": doc, "steps": [
+        {"op": "execute", "input": {"uids": [zc.uid(5), zc.uid(6), zc.uid(7), zc.uid(8)]},
+         "result": completed({"taken": 4, "bound": 3, "unbound": [zc.uid(6)], "filled": 3, "revision": "$current"},
+                             [far]),
+         "expect": {"ids": ids, "entities": {"2": k1, "3": k2, "4": road, "5": bound_sign(5, road),
+                                             "7": bound_sign(7, k2), "8": bound_sign(8, k1)},
+                    "canUndo": True, "dirty": True, "revision": "changed"}},
+        {"op": "undo", "returns": "Sembolleri bağla", "expect": {"entities": {"4": entity(doc, 4)}}}]}]
 
 
 def build():

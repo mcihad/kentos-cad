@@ -223,8 +223,9 @@ class _ZoningSymbolsPlace(LocalCommand[ZoningSymbolsPlace, ZoningSymbolsPlaced, 
             layer_id: The layer the signs go on.
             kind:
             angle: Its turn, degrees counter-clockwise; absent: 0. Unit: deg.
-            areas: The decision areas, by persistent id, each once. Absent: every decision area of the drawing that has no sign of
-                this kind bound to it yet (toplu).
+            areas: The decision areas, by persistent id, each once (for `roadWidth`, road axes). Absent: every decision area (road
+                axis) of the drawing that has no sign of this kind bound to it yet (toplu). A road's sign stands at its middle,
+                turned along it so its text reads upright, unless `at` and `angle` say otherwise.
             at: Where each sign goes, one per area in `areas`' order. Absent: each area's inner point (the point of its largest
                 part farthest inside it) and the kind's offset (`ZoningSymbolKind::offset`), in sign sizes: the given size,
                 else the signs' 18 mm circle. Unit: length.

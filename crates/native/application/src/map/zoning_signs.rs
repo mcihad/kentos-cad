@@ -45,6 +45,11 @@ struct Checked {
 
 /// The decision layer's id, or why there is none.
 fn decision_layer(doc: &Document) -> Result<String, Stop> {
+    class_layer(doc, "karar-alani")
+}
+
+/// The layer of the profile's class `id` (`karar-alani`, `yol-aksi`), or why there is none.
+fn class_layer(doc: &Document, id: &str) -> Result<String, Stop> {
     let Some(p) = builtin_profile(ZONING_PROFILE) else {
         return Err(fail(
             codes::INVALID_INPUT,
@@ -52,10 +57,10 @@ fn decision_layer(doc: &Document) -> Result<String, Stop> {
             None,
         ));
     };
-    let Some(class) = p.classes.iter().find(|c| c.id == "karar-alani") else {
+    let Some(class) = p.classes.iter().find(|c| c.id == id) else {
         return Err(fail(
             codes::INVALID_INPUT,
-            "İmar planı profilinde karar alanı sınıfı yok.",
+            format!("İmar planı profilinde “{id}” sınıfı yok."),
             None,
         ));
     };
@@ -89,6 +94,130 @@ pub fn decision_layer_of(doc: &Document) -> Option<String> {
     decision_layer(doc).ok()
 }
 
+/// The profile's road axis layer's id, when the drawing has it (a road width's sign, docs/adr/9383).
+pub fn road_layer_of(doc: &Document) -> Option<String> {
+    class_layer(doc, "yol-aksi").ok()
+}
+
+/// The layer a sign of `kind` reads its objects on: the road axes' for a road width, else the decision areas'.
+pub fn target_layer_of(doc: &Document, kind: ZoningSymbolKind) -> Option<String> {
+    if kind.on_road() {
+        road_layer_of(doc)
+    } else {
+        decision_layer_of(doc)
+    }
+}
+
+/// How far `p` lies from a road axis (a line or a polyline, its arcs as chords); none for another object.
+pub fn road_distance(e: &Entity, p: Vec2) -> Option<f64> {
+    let pts: Vec<Vec2> = match e {
+        Entity::Line(l) => vec![l.a, l.b],
+        Entity::Polyline(pl) => {
+            let mut v: Vec<Vec2> = pl.pts.iter().map(|q| Vec2 { x: q.x, y: q.y }).collect();
+            if pl.closed
+                && let Some(first) = v.first().copied()
+            {
+                v.push(first);
+            }
+            v
+        }
+        _ => return None,
+    };
+    pts.windows(2)
+        .map(|w| segment_distance(w[0], w[1], p))
+        .reduce(f64::min)
+}
+
+/// How far `p` lies from the segment `a`–`b`.
+fn segment_distance(a: Vec2, b: Vec2, p: Vec2) -> f64 {
+    let (dx, dy) = (b.x - a.x, b.y - a.y);
+    let len2 = dx * dx + dy * dy;
+    let t = if len2 > 0.0 {
+        (((p.x - a.x) * dx + (p.y - a.y) * dy) / len2).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    kentos_num::hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
+}
+
+/// The direction of a road axis's piece nearest `p`, degrees turned upright ((−90°, 90°]); none for another object.
+pub fn road_direction_near(e: &Entity, p: Vec2) -> Option<f64> {
+    let pts: Vec<Vec2> = match e {
+        Entity::Line(l) => vec![l.a, l.b],
+        Entity::Polyline(pl) => pl.pts.iter().map(|q| Vec2 { x: q.x, y: q.y }).collect(),
+        _ => return None,
+    };
+    let piece = pts
+        .windows(2)
+        .filter(|w| w[0].x != w[1].x || w[0].y != w[1].y)
+        .min_by(|a, b| {
+            segment_distance(a[0], a[1], p).total_cmp(&segment_distance(b[0], b[1], p))
+        })?;
+    let mut deg = kentos_num::atan2(piece[1].y - piece[0].y, piece[1].x - piece[0].x)
+        * (180.0 / std::f64::consts::PI);
+    if deg > 90.0 {
+        deg -= 180.0;
+    } else if deg <= -90.0 {
+        deg += 180.0;
+    }
+    Some(deg)
+}
+
+/// Whether `e` on `layer` is an object a sign of `kind` reads: an area for the area kinds, a line or a polyline for a
+/// road width.
+pub fn is_target(e: &Entity, layer: &str, kind: ZoningSymbolKind) -> bool {
+    e.base().layer_id == layer
+        && if kind.on_road() {
+            matches!(e, Entity::Line(_) | Entity::Polyline(_))
+        } else {
+            matches!(e, Entity::Polygon(_))
+        }
+}
+
+/// A road axis's middle along its length and its direction there, degrees turned so a text along it reads upright
+/// ((−90°, 90°]); its arcs taken as their chords. None for no length.
+pub fn road_middle(e: &Entity) -> Option<(Vec2, f64)> {
+    let pts: Vec<Vec2> = match e {
+        Entity::Line(l) => vec![l.a, l.b],
+        Entity::Polyline(p) => {
+            let mut v: Vec<Vec2> = p.pts.iter().map(|q| Vec2 { x: q.x, y: q.y }).collect();
+            if p.closed
+                && let Some(first) = v.first().copied()
+            {
+                v.push(first);
+            }
+            v
+        }
+        _ => return None,
+    };
+    let length = |a: Vec2, b: Vec2| kentos_num::hypot(b.x - a.x, b.y - a.y);
+    let total: f64 = pts.windows(2).map(|w| length(w[0], w[1])).sum();
+    if !(total > 0.0) {
+        return None;
+    }
+    let mut left = total / 2.0;
+    for w in pts.windows(2) {
+        let d = length(w[0], w[1]);
+        if d > 0.0 && left <= d {
+            let t = left / d;
+            let at = Vec2 {
+                x: w[0].x + (w[1].x - w[0].x) * t,
+                y: w[0].y + (w[1].y - w[0].y) * t,
+            };
+            let mut deg = kentos_num::atan2(w[1].y - w[0].y, w[1].x - w[0].x)
+                * (180.0 / std::f64::consts::PI);
+            if deg > 90.0 {
+                deg -= 180.0;
+            } else if deg <= -90.0 {
+                deg += 180.0;
+            }
+            return Some((at, deg));
+        }
+        left -= d;
+    }
+    None
+}
+
 /// Whether a sign of `kind` is bound to the object `uid`.
 fn has_sign(doc: &Document, uid: Uuid, kind: ZoningSymbolKind) -> bool {
     doc.bound_symbols(uid).into_iter().any(|s| {
@@ -99,8 +228,13 @@ fn has_sign(doc: &Document, uid: Uuid, kind: ZoningSymbolKind) -> bool {
 }
 
 fn check(doc: &Document, input: &ZoningSymbolsPlace) -> Result<Checked, Stop> {
-    let layer = decision_layer(doc)?;
-    let decision = |e: &Entity| e.base().layer_id == layer && matches!(e, Entity::Polygon(_));
+    let road = input.kind.on_road();
+    let layer = if road {
+        class_layer(doc, "yol-aksi")?
+    } else {
+        decision_layer(doc)?
+    };
+    let decision = |e: &Entity| is_target(e, &layer, input.kind);
     // The areas: given, or toplu.
     let mut skipped = 0u32;
     let areas: Vec<(Uuid, Slot)> = match &input.areas {
@@ -138,7 +272,11 @@ fn check(doc: &Document, input: &ZoningSymbolsPlace) -> Result<Checked, Stop> {
                 if !doc.get(slot).is_some_and(decision) {
                     return Err(fail(
                         codes::NOT_A_DECISION,
-                        "Nesne imar planının karar katmanında bir alan değil; sembol karar alanlarına verilir.",
+                        if road {
+                            "Nesne imar planının Yollar katmanında bir yol aksı (çizgi ya da çoklu çizgi) değil; yol genişliği yol akslarına konur."
+                        } else {
+                            "Nesne imar planının karar katmanında bir alan değil; sembol karar alanlarına verilir."
+                        },
                         Some(&path),
                     ));
                 }
@@ -166,6 +304,8 @@ fn check(doc: &Document, input: &ZoningSymbolsPlace) -> Result<Checked, Stop> {
             codes::INVALID_INPUT,
             if input.areas.is_some() {
                 "Sembolün konacağı karar alanı verilmedi.".to_owned()
+            } else if road {
+                "Yol genişliği konacak yol aksı yok: her yol aksında zaten var ya da çizimde yol aksı yok.".to_owned()
             } else {
                 format!(
                     "{} sembolü konacak karar alanı yok: her karar alanında zaten var ya da çizimde karar alanı yok.",
@@ -230,17 +370,34 @@ fn check(doc: &Document, input: &ZoningSymbolsPlace) -> Result<Checked, Stop> {
     // The offsets' unit on the ground: the given size, else the signs' circle (MPYY's 18 mm), so the kinds of one area
     // keep one layout.
     let ground = input.size.unwrap_or(CIRCLE_MM) * doc.settings().plot_scale / 1000.0;
-    let place =
-        (input.size.is_some() || input.angle.is_some_and(|a| a != 0.0)).then(|| SymbolPlace {
+    let placed = |angle: f64| {
+        (input.size.is_some() || angle != 0.0).then(|| SymbolPlace {
             size: paper,
             unit: SymbolSizeUnit::Paper,
-            angle: input.angle.unwrap_or(0.0),
-        });
+            angle,
+        })
+    };
     let mut entities = Vec::with_capacity(areas.len());
     for (i, (uid, slot)) in areas.iter().enumerate() {
         let Some(area) = doc.get(*slot) else { continue };
         let shape = crate::geometry::shape(area);
+        // A road's sign at its middle, along it (docs/adr/9383).
+        let middle = if road { road_middle(area) } else { None };
+        if road && middle.is_none() && input.at.is_none() {
+            return Err(fail(
+                codes::NOT_A_DECISION,
+                "Yol aksının uzunluğu yok; yol genişliği konamaz.",
+                Some(&format!("areas[{i}]")),
+            ));
+        }
+        let place = placed(
+            input
+                .angle
+                .unwrap_or_else(|| middle.map_or(0.0, |(_, deg)| deg)),
+        );
         let at = match input.at.as_ref().and_then(|a| a.get(i)) {
+            Some(p) if road => *p,
+            None if road => middle.map_or(Vec2 { x: 0.0, y: 0.0 }, |(at, _)| at),
             Some(p) => {
                 if !holds(area, *p) {
                     warnings.push(CommandWarning {

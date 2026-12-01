@@ -67508,7 +67508,7 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.zoning.symbols.place` v1: signs of one kind placed in decision areas of the profile `imar-plani`, one\nundo step “İmar sembolü”.\n\nRefusals, in order: `invalid_input` (an area twice, `at` not one per area, no area to place in), `invalid_uid`,\n`entity_not_found`, `not_a_decision` (an object that is not a decision area of the profile), `not_finite`,\n`invalid_symbol_size`, `invalid_revision`, `revision_conflict`, the layer's (`layer_not_found`, `not_a_layer`,\n`layer_locked`). Warnings: `layer_hidden`; `symbol_outside_area` (a given place outside its area: placed all the\nsame, İmar planı denetimi says it).",
+        "description": "Input of `cad.zoning.symbols.place` v1: signs of one kind placed in decision areas of the profile `imar-plani` (a\nroad width's on its road axes), one undo step “İmar sembolü”.\n\nRefusals, in order: `invalid_input` (an area twice, `at` not one per area, no area to place in), `invalid_uid`,\n`entity_not_found`, `not_a_decision` (an object that is not a decision area of the profile; for `roadWidth` a road\naxis of the profile's `Yollar`), `not_finite`,\n`invalid_symbol_size`, `invalid_revision`, `revision_conflict`, the layer's (`layer_not_found`, `not_a_layer`,\n`layer_locked`). Warnings: `layer_hidden`; `symbol_outside_area` (a given place outside its area: placed all the\nsame, İmar planı denetimi says it).",
         "properties": {
           "angle": {
             "description": "Its turn, degrees counter-clockwise; absent: 0.",
@@ -67520,7 +67520,7 @@
             "x-unit": "deg"
           },
           "areas": {
-            "description": "The decision areas, by persistent id, each once. Absent: every decision area of the drawing that has no sign of\nthis kind bound to it yet (toplu).",
+            "description": "The decision areas, by persistent id, each once (for `roadWidth`, road axes). Absent: every decision area (road\naxis) of the drawing that has no sign of this kind bound to it yet (toplu). A road's sign stands at its middle,\nturned along it so its text reads upright, unless `at` and `angle` say otherwise.",
             "items": {
               "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
               "type": "string"
@@ -243482,6 +243482,21 @@
         {
           "const": "height",
           "description": "Bina yüksekliği (Yençok = Hmax).",
+          "type": "string"
+        },
+        {
+          "const": "roadWidth",
+          "description": "Yol genişliği (docs/adr/9383): a road axis's width (`Genislik`), on the road along it.",
+          "type": "string"
+        },
+        {
+          "const": "planNote",
+          "description": "Plan notu (docs/adr/9383): the plan notes a decision area is under (`PlanNotlari`).",
+          "type": "string"
+        },
+        {
+          "const": "functionName",
+          "description": "Fonksiyon adı (docs/adr/9383): a decision area's use by its name (`Kullanim`).",
           "type": "string"
         }
       ]

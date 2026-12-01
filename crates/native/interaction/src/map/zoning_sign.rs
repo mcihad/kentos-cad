@@ -3,7 +3,8 @@
 //!
 //! - a click inside a decision area places the sign of the chosen kind there, bound to that area: it says the area's
 //!   values and follows them;
-//! - **Tür (T):** Yerleşim, TAKS, KAKS, Emsal, Yençok; **Boyut (B):** paper mm (empty: the library's own);
+//! - **Tür (T):** Yerleşim, TAKS, KAKS, Emsal, Yençok, Yol genişliği (a click on a road axis: the sign on it, along the
+//!   piece clicked), Plan notu, Fonksiyon adı (docs/adr/9383); **Boyut (B):** paper mm (empty: the library's own);
 //!   **Dönüş (Ç):** degrees;
 //! - **Toplu (O):** a sign of the kind in every decision area without one, each at its inner point.
 //!
@@ -72,6 +73,33 @@ fn area_at(cx: &Context<'_>, p: Vec2) -> Option<String> {
         .map(|u| u.to_string())
 }
 
+/// The road axis nearest `p` within reach (half its width, at least the sign's 18 mm on paper), by persistent id, and
+/// its piece's direction there (docs/adr/9383).
+fn road_at(cx: &Context<'_>, p: Vec2) -> Option<(String, f64)> {
+    let layer = zoning_signs::road_layer_of(cx.doc)?;
+    let doc = &*cx.doc;
+    let at = wire(p);
+    let least = 18.0 * doc.settings().plot_scale / 1000.0;
+    doc.entities()
+        .filter(|e| zoning_signs::is_target(e, &layer, ZoningSymbolKind::RoadWidth))
+        .filter_map(|e| {
+            let d = zoning_signs::road_distance(e, at)?;
+            let half = e
+                .base()
+                .attrs
+                .get("Genislik")
+                .and_then(|w| w.trim().parse::<f64>().ok())
+                .filter(|w| w.is_finite() && *w > 0.0)
+                .map_or(0.0, |w| w / 2.0);
+            (d <= half.max(least)).then_some((d, e))
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .and_then(|(_, e)| {
+            let uid = doc.uid(kentos_domain::Slot(e.base().id))?.to_string();
+            Some((uid, zoning_signs::road_direction_near(e, at).unwrap_or(0.0)))
+        })
+}
+
 impl ZoningSign {
     pub fn new() -> Self {
         Self::default()
@@ -104,15 +132,30 @@ impl ZoningSign {
     }
 
     fn accept(&mut self, p: Vec2, cx: &mut Context<'_>) {
-        let Some(area) = area_at(cx, p) else {
+        let mut k = cx.memory.zoning_sign;
+        let target = if k.kind.on_road() {
+            road_at(cx, p).map(|(uid, deg)| {
+                // Along the piece clicked, unless a turn of its own is given.
+                if k.angle == 0.0 {
+                    k.angle = deg;
+                }
+                uid
+            })
+        } else {
+            area_at(cx, p)
+        };
+        let Some(area) = target else {
             cx.say(
                 Level::Warn,
-                "Tıklanan yerde imar planının karar alanı yok; sembol bir karar alanının içine konur.",
+                if k.kind.on_road() {
+                    "Tıklanan yerin yanında imar planının yol aksı yok; yol genişliği bir yol aksının üstüne konur."
+                } else {
+                    "Tıklanan yerde imar planının karar alanı yok; sembol bir karar alanının içine konur."
+                },
             );
             return;
         };
         self.d.begin(p, cx);
-        let k = cx.memory.zoning_sign;
         let input = self.command_input(&k, Some(vec![area]), Some(vec![p]), cx);
         let result: CommandResult<ZoningSymbolsPlaced> =
             zoning_signs::execute(&mut ExecutionContext::new(cx.doc), input);
@@ -131,8 +174,13 @@ impl ZoningSign {
             zoning_signs::execute(&mut ExecutionContext::new(cx.doc), input);
         if let Some(out) = points::written(result, cx) {
             let mut said = format!(
-                "{} karar alanına {} sembolü kondu.",
+                "{} {} {} sembolü kondu.",
                 out.ids.len(),
+                if k.kind.on_road() {
+                    "yol aksına"
+                } else {
+                    "karar alanına"
+                },
                 k.kind.label()
             );
             if out.skipped > 0 {

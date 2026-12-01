@@ -34,6 +34,7 @@ Findings by kind in the list's order, then by their first object's place in the 
 
 import copy
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -46,7 +47,9 @@ KINDS = ["missingLayer", "noLevel", "upperMissing", "levelOrder", "outsideUpper"
          "missingValue", "declaredValued", "kaksReview", "overlap", "uncovered", "outside", "roadGap", "roadWidth",
          "roadParcel", "noteMissing", "noteUnused", "symbolMismatch", "draftStale",
          # ADR 9378: the zoning signs bound to decision areas.
-         "symbolUnbound", "symbolOutside", "symbolMissing", "symbolConflict"]
+         "symbolUnbound", "symbolOutside", "symbolMissing", "symbolConflict",
+         # ADR 9383: a sign whose values are empty.
+         "symbolEmpty"]
 OPEN = {"park", "yesil", "meydan", "yol"}
 RANK = ["msp", "cdp", "nip", "uip"]
 LAYER_IDS = {"plan-siniri": "plan", "karar-alani": "karar", "plan-notu": "notlar", "yol-aksi": "yollar"}
@@ -55,6 +58,11 @@ CLASS_OF = {"plan": "plan-siniri", "karar": "karar-alani", "notlar": "plan-notu"
 # ADR 9378: a zoning sign, a point on a layer of its own bound to a decision area (`symbolOf`).
 SIGN_LAYER = "isaret"
 SIGN = "mpyy.uip.yapi-duzeni.kat-adedi"
+HEIGHT = "mpyy.uip.yapi-duzeni.bina-yuksekligi"
+ROAD_SIGN = "genel.nokta.imar.yol-genisligi"
+# ADR 9383: each sign's fields and its name (the settlement's order, storeys and gardens; a road width's width).
+SIGN_FIELDS = {SIGN: ("Yerleşim", ("Nizam", "KatAdedi", "OnCekme", "YanCekme")),
+               HEIGHT: ("Yençok", ("Hmax",)), ROAD_SIGN: ("Yol genişliği", ("Genislik",))}
 
 
 def uid(n):
@@ -522,11 +530,44 @@ def check(objects, classes=("plan-siniri", "karar-alani", "plan-notu"), toleranc
     # ADR 9378: the zoning signs bound to decision areas, in the drawing's order.
     signs = [(i, o) for i, o in items if o[0] == SIGN_LAYER]
     decision_of = {uid(i + 1): (i, o) for i, o in decisions}
+    road_of = {uid(i + 1): (i, o) for i, o in roads}
     inside = lambda p, r: r[0] < p[0] < r[2] and r[1] < p[1] < r[3]  # noqa: E731
+
+    def empty(i, o, j, target):
+        """ADR 9383: the values a sign shows that its object leaves empty."""
+        name, fields = SIGN_FIELDS[o[2]["@symbol"]]
+        gone = [f for f in fields if not g(target, f)]
+        if gone:
+            say("symbolEmpty", [i, j], None, f"{name} sembolünün gösterdiği {', '.join(gone)} boş; sembol yer "
+                                             "tutucuyla çizilir. Değeri bağlı nesneye yazın.")
+
+    def road_distance(p, pts):
+        best = None
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            dx, dy = bx - ax, by - ay
+            n = dx * dx + dy * dy
+            t = 0.0 if n == 0 else max(0.0, min(1.0, ((p[0] - ax) * dx + (p[1] - ay) * dy) / n))
+            d = math.hypot(p[0] - (ax + t * dx), p[1] - (ay + t * dy))
+            best = d if best is None else min(best, d)
+        return best
+
     bound = {}
     for i, o in signs:
         of = o[2]["@of"]
         of = of if isinstance(of, str) else uid(of)
+        if o[2]["@symbol"] == ROAD_SIGN:
+            if of not in road_of:
+                say("symbolUnbound", [i], None, "Yol genişliğinin bağlı olduğu yol aksı çizimde yok ya da Yollar "
+                                                "katmanında bir çizgi değil; sembolü silin ya da İmar sembolü ile yeniden koyun.")
+                continue
+            j, axis = road_of[of]
+            width = g(axis, "Genislik")
+            reach = max(float(width) / 2 if width else 0.0, 18.0 * 1000.0 / 1000.0)
+            if road_distance(o[1], axis[1]) > reach:
+                say("symbolOutside", [i, j], None, "Yol genişliği bağlı olduğu yol aksının yanında değil; yolun "
+                                                   "üstüne taşıyın.")
+            empty(i, o, j, axis)
+            continue
         if of not in decision_of:
             say("symbolUnbound", [i], None, "İmar sembolünün bağlı olduğu karar alanı çizimde yok ya da karar katmanında "
                                             "bir alan değil; sembolü silin ya da İmar sembolü ile yeniden koyun.")
@@ -535,6 +576,7 @@ def check(objects, classes=("plan-siniri", "karar-alani", "plan-notu"), toleranc
         bound.setdefault(j, []).append(i)
         if not inside(o[1], area[1]):
             say("symbolOutside", [i, j], None, "İmar sembolü bağlı olduğu karar alanının dışında; alanın içine taşıyın.")
+        empty(i, o, j, area)
     if bound:
         for j, o in decisions:
             u = g(o, "Kullanim")
@@ -666,6 +708,10 @@ def with_(objects, index, **attrs):
     for k in [k for k, v in out[index][2].items() if v is None]:
         del out[index][2][k]
     return out
+
+
+# ADR 9383: GOOD with the settlement's gardens, so its signs show every value.
+GARDENS = with_(with_(GOOD, 2, OnCekme="5", YanCekme="3"), 3, OnCekme="5", YanCekme="3")
 
 
 def geo(objects, index, r):
@@ -803,15 +849,26 @@ def cases():
              zoning={"drafts": [DRAFT_STALE, DRAFT_NO_PLAN]}, expect=["draftStale"] * 3),
         # ADR 9378: zoning signs bound to decision areas (GOOD's K1 is the third object, K2 the fourth).
         case("her yapılaşan alanda kendi sembolü: bulgu yok",
-             GOOD + [sign((20, 25), 3), sign((55, 25), 4), sign((85, 40), 6)], expect=[]),
+             GARDENS + [sign((20, 25), 3), sign((55, 25), 4), sign((85, 40), 6, HEIGHT)], expect=[]),
         case("sembol kullanan planda sembolsüz yapılaşan alan; park sembol istemez",
-             GOOD + [sign((20, 25), 3)], expect=["symbolMissing", "symbolMissing"]),
+             GARDENS + [sign((20, 25), 3)], expect=["symbolMissing", "symbolMissing"]),
         case("sembol bağlı olduğu alanın dışında ve komşu alanda çelişki",
-             GOOD + [sign((20, 25), 3), sign((55, 25), 3), sign((60, 25), 4), sign((85, 40), 6)],
+             GARDENS + [sign((20, 25), 3), sign((55, 25), 3), sign((60, 25), 4), sign((85, 40), 6, HEIGHT)],
              expect=["symbolOutside", "symbolConflict"]),
         case("bağlı olduğu alan yok ya da karar değil",
-             GOOD + [sign((20, 25), 3), sign((55, 25), 4), sign((85, 40), 6), sign((50, 10), uid(99)),
+             GARDENS + [sign((20, 25), 3), sign((55, 25), 4), sign((85, 40), 6, HEIGHT), sign((50, 10), uid(99)),
                      sign((50, 12), 1)], expect=["symbolUnbound", "symbolUnbound"]),
+        # ADR 9383: a sign's empty values; a road width on its road axis.
+        case("yerleşim sembolünün bahçe mesafeleri boş, Yençok'un yüksekliği boş",
+             GOOD + [sign((20, 25), 3), sign((55, 25), 4, HEIGHT), sign((85, 40), 6, HEIGHT)],
+             expect=["symbolEmpty", "symbolEmpty"]),
+        case("yol genişliği yolunun üstünde: bulgu yok",
+             GOOD + [road("Y1", [(100, 25), (140, 25)], "15.00"), sign((120, 25), 9, ROAD_SIGN)],
+             classes=ROADS, expect=[]),
+        case("yol genişliği yolundan uzakta, genişliği boş; bağlı yol aksı yok",
+             GOOD + [road("Y1", [(100, 25), (140, 25)]), sign((120, 70), 9, ROAD_SIGN),
+                     sign((120, 25), uid(98), ROAD_SIGN)],
+             classes=ROADS, expect=["symbolUnbound", "symbolOutside", "symbolEmpty"]),
         refused("tolerans sıfır", 0.0, "0"),
         refused("tolerans eksi", -1.0, "-1"),
     ]

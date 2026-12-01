@@ -76,7 +76,8 @@ fn kaks_written_on_a_sign_goes_to_its_area_and_every_sign_says_it() {
     let _ = app.update(Message::Run("edit.undo"));
     assert_eq!(attr(&app, Slot(2), "KAKS").as_deref(), Some("0.90"));
     assert_eq!(attr(&app, sign, "KAKS").as_deref(), Some("0.90"));
-    // The plan check finds nothing of the signs: every area that is built on has one.
+    // The plan check finds nothing of the signs but the empty heights (docs/adr/9383): every area that is built on has
+    // one, and neither area says its Hmax, which the Yençok signs show.
     let checked = crate::files_testing::command(&mut app, "cad.zoning.check", json!({}));
     let kinds: Vec<&str> = checked["output"]["findings"]
         .as_array()
@@ -85,7 +86,7 @@ fn kaks_written_on_a_sign_goes_to_its_area_and_every_sign_says_it() {
         .filter_map(|f| f["kind"].as_str())
         .filter(|k| k.starts_with("symbol"))
         .collect();
-    assert!(kinds.is_empty(), "{kinds:?}");
+    assert_eq!(kinds, ["symbolEmpty", "symbolEmpty"]);
 }
 
 #[test]

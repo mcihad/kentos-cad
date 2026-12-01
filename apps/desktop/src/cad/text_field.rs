@@ -5,8 +5,8 @@
 //!   (`ViewChange::Text`); what is typed goes back to the tool
 //!   (`Tool::text_typed`);
 //! - a double click on a text, a dimension or a leader (its note, docs/adr/0146
-//!   §7), no command running, edits its value in place (the web's
-//!   `SelectTool.maybeEditText`); the drawn text is hidden meanwhile.
+//!   §7), no command running, edits its value in place; the drawn text is hidden meanwhile;
+//! - a double click on a zoning sign bound to its object (docs/adr/9383) selects that object and shows Öznitelikler.
 //!
 //! Enter keeps what is typed (trimmed), Esc drops it. As the web's blur, a
 //! press on the drawing or a command from the ribbon or a menu keeps it
@@ -104,6 +104,32 @@ impl App {
         let Some(entity) = doc.model.get(slot) else {
             return;
         };
+        // A zoning sign bound to its object (İmar sembolü, docs/adr/9383): the object's values in Öznitelikler, where a
+        // change is the object's and every sign bound to it follows in the same step.
+        if let (Entity::Point(_), Some(of)) = (entity, entity.base().look.symbol_of) {
+            self.last_click = None;
+            let target = doc
+                .model
+                .slot_of(kentos_domain::Uuid::from_bytes(of.0))
+                .filter(|s| doc.model.get(*s).is_some());
+            match target {
+                Some(target) => {
+                    self.selection.set([target]);
+                    self.docks.show(
+                        crate::app::Panel::Properties,
+                        kentos_ui::widget::docking::Side::Right,
+                    );
+                    self.say(
+                        kentos_interaction::Level::Info,
+                        "İmar sembolünün bağlı nesnesi seçildi: değerlerini Öznitelikler'de değiştirin; bağlı bütün semboller aynı adımda değişir.",
+                    );
+                }
+                None => self.warn(
+                    "İmar sembolünün bağlı olduğu nesne çizimde yok; sembolü silin ya da İmar sembolü ile yeniden koyun.",
+                ),
+            }
+            return;
+        }
         // A table opens in Tabloyu düzenle (tables/editor.rs, docs/adr/0184 §5).
         if matches!(entity, Entity::Table(_)) {
             self.last_click = None;
@@ -560,6 +586,53 @@ mod tests {
         assert_eq!(
             crate::files_testing::last_said(&app),
             "Kilitli katmandaki yazı düzenlenemez."
+        );
+    }
+
+    /// Docs/adr/9383: a double click on a zoning sign bound to its decision area selects the area and shows
+    /// Öznitelikler, where its values are written.
+    #[test]
+    fn a_double_click_on_a_bound_sign_selects_its_area() {
+        let cases: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../fixtures/commands/v1/cad.zoning.symbols.place.json"
+        ))
+        .expect("cases");
+        let snapshot: kentos_commands::DocumentSnapshotV2 =
+            serde_json::from_value(cases["setup"].clone()).expect("reads");
+        let (mut app, _) = App::boot(None);
+        let doc = crate::document::Document::from_v2(snapshot, None).expect("opens");
+        let _ = app.update(Message::Opened(Some(Ok(Box::new(doc)))));
+        let at = kentos_interaction::Vec2::new(487_030.0, 4_420_040.0);
+        let area = app
+            .document
+            .as_ref()
+            .expect("open")
+            .model
+            .uid(kentos_domain::Slot(2))
+            .expect("K1")
+            .to_string();
+        crate::files_testing::command(
+            &mut app,
+            "cad.zoning.symbols.place",
+            serde_json::json!({ "layerId": "isaret", "kind": "settlement", "areas": [area],
+                                "at": [{ "x": at.x, "y": at.y }] }),
+        );
+        app.spatial
+            .sync(&app.document.as_ref().expect("open").model);
+        app.docks.close(crate::app::Panel::Properties);
+        app.maybe_edit_text(at);
+        app.maybe_edit_text(at);
+        assert!(
+            app.selection.contains(kentos_domain::Slot(2)),
+            "the area chosen"
+        );
+        assert!(app.docks.is_shown(crate::app::Panel::Properties));
+        assert!(app.cad.text_field.is_none());
+        assert!(
+            crate::files_testing::last_said(&app)
+                .starts_with("İmar sembolünün bağlı nesnesi seçildi"),
+            "{}",
+            crate::files_testing::last_said(&app)
         );
     }
 

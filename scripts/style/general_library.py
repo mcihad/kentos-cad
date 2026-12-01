@@ -1410,11 +1410,32 @@ def city() -> None:
         ["altyapı", "atık su", "basınçlı"])
 
 
+def plan_signs() -> None:
+    """The zoning plan's signs the regulation gives no legend of (docs/adr/9383): a road's width on its road axis, the
+    plan notes a decision area is under, its use by its name; each reads its object's field of the profile
+    `imar-plani` (İmar sembolü binds it). The use's name comes from the profile's value list."""
+    p = [GEN, POINTS, "İmar planı"]
+    category(p, 40, "İmar planının yol genişliği, plan notu ve fonksiyon adı işaretleri (karar alanını ya da yol aksını okur)")
+    profile = json.loads((ROOT / "catalog/v1/profiles/imar-plani.json").read_text("utf-8"))
+    uses = next(d for d in profile["domains"] if d["id"] == "plan-kullanim")["values"]
+    names = " ".join(f"eğer [Kullanim] = '{v['code']}' ise '{v['label']}'" for v in uses)
+    symbol("marker", "imar", "yol-genisligi", "Yol genişliği", p,
+           [text({"expr": "varsayılan([Genislik], '…') || ' m'"}, 3.5, INK)],
+           ["imar", "yol", "genişlik"])
+    symbol("marker", "imar", "plan-notu", "Plan notu", p,
+           [text({"expr": "'P.N. ' || değiştir(varsayılan([PlanNotlari], '…'), ';', ', ')"}, 3.0, INK, weight=400)],
+           ["imar", "plan notu"])
+    symbol("marker", "imar", "fonksiyon-adi", "Fonksiyon adı", p,
+           [text({"expr": f"durum {names} yoksa varsayılan([Kullanim], '…') son"}, 4.0, INK)],
+           ["imar", "fonksiyon", "kullanım"])
+
+
 def library() -> dict:
     CATEGORIES.clear()
     ITEMS.clear()
     category([GEN], 3, "Her türden harita için kategorili nokta, çizgi ve alan sembolleri; ölçüler kâğıt milimetresidir")
     points()
+    plan_signs()
     lines()
     areas()
     city()

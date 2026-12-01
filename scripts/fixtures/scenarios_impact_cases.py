@@ -172,9 +172,16 @@ def kaks(e):
         return None
 
 
+def taks(e):
+    try:
+        return float(e["attrs"].get("TAKS", "").strip().replace(",", "."))
+    except ValueError:
+        return None
+
+
 def side(s, layers, field, key):
     out = {"objects": 0, "area": 0.0, "length": 0.0, "capacity": 0.0, "noKaks": 0, "noUse": 0, "noKey": 0,
-           "uses": {}, "keyed": [], "areas": []}
+           "uses": {}, "keyed": [], "areas": [], "footprint": 0.0, "noTaks": 0}
     for layer in layers:
         for e in [e for e in s["entities"] if e["layerId"] == layer]:
             out["objects"] += 1
@@ -193,6 +200,12 @@ def side(s, layers, field, key):
                         out["noKaks"] += 1
                     else:
                         out["capacity"] += a * k
+                    # ADR 9383: the ground the buildings may cover.
+                    t = taks(e)
+                    if t is None or not math.isfinite(t):
+                        out["noTaks"] += 1
+                    else:
+                        out["footprint"] += a * t
                 kk = get(key)
                 if not kk:
                     out["noKey"] += 1
@@ -470,6 +483,8 @@ def report(s, field="Kullanim", key="KararKimlik", since=None, impervious_=None,
         m("length", "Çizgilerin uzunluğu", "m", b["length"], a["length"], "Çizgi ve çoklu çizgilerin düzlemsel uzunluğu."),
         m("capacity", "İnşaat alanı (alan × KAKS)", "m2", b["capacity"], a["capacity"],
           "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."),
+        m("footprint", "Taban alanı (alan × TAKS)", "m2", b["footprint"], a["footprint"],
+          "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."),
     ]
     asked_gaps = []
     if impervious_ is not None:
@@ -653,6 +668,9 @@ def report(s, field="Kullanim", key="KararKimlik", since=None, impervious_=None,
     gaps = []
     if b["noKaks"] + a["noKaks"]:
         gaps.append(f"KAKS'ı olmayan yapılaşan alan: mevcut durumda {b['noKaks']}, senaryoda {a['noKaks']}; inşaat "
+                    "alanı onlarsız hesaplandı.")
+    if b["noTaks"] + a["noTaks"]:
+        gaps.append(f"TAKS'ı olmayan yapılaşan alan: mevcut durumda {b['noTaks']}, senaryoda {a['noTaks']}; taban "
                     "alanı onlarsız hesaplandı.")
     if b["noUse"] + a["noUse"]:
         gaps.append(f"Kullanımı ({field}) olmayan alan: mevcut durumda {b['noUse']}, senaryoda {a['noUse']}.")

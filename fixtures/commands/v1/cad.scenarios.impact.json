@@ -569,6 +569,15 @@
          "alternative": 5250.0,
          "difference": -1375.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -647,6 +656,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -732,6 +742,15 @@
          "alternative": 5250.0,
          "difference": -1375.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -810,6 +829,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -917,6 +937,15 @@
          "alternative": 5250.0,
          "difference": -1375.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -995,6 +1024,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -1082,6 +1112,15 @@
          "alternative": 5250.0,
          "difference": -1435.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -1170,6 +1209,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -1756,6 +1796,15 @@
          "alternative": 5250.0,
          "difference": -1435.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -1844,6 +1893,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -2430,6 +2480,15 @@
          "alternative": 5250.0,
          "difference": -1375.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -2508,6 +2567,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -2596,6 +2656,15 @@
          "alternative": 5250.0,
          "difference": -1375.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -2633,6 +2702,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 1, senaryoda 3; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 5, senaryoda 6; taban alanı onlarsız hesaplandı.",
         "Kullanımı (YolKimlik) olmayan alan: mevcut durumda 5, senaryoda 6."
        ],
        "assumptions": [
@@ -2720,6 +2790,15 @@
          "alternative": 5250.0,
          "difference": -1375.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -2798,6 +2877,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -2883,6 +2963,15 @@
          "alternative": 6625.0,
          "difference": 0.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -2918,7 +3007,9 @@
         }
        ],
        "changes": [],
-       "gaps": [],
+       "gaps": [
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı."
+       ],
        "assumptions": [
         "Alanlar ve uzunluklar düzlemsel, projenin koordinatlarından (EPSG:5254).",
         "İnşaat alanı = alan × KAKS: brüt alan, terk ve DOP düşülmeden.",
@@ -3459,6 +3550,15 @@
          "alternative": 0.0,
          "difference": -6625.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -3530,7 +3630,9 @@
          "baseCapacity": 1000.0
         }
        ],
-       "gaps": [],
+       "gaps": [
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 0; taban alanı onlarsız hesaplandı."
+       ],
        "assumptions": [
         "Alanlar ve uzunluklar düzlemsel, projenin koordinatlarından (EPSG:5254).",
         "İnşaat alanı = alan × KAKS: brüt alan, terk ve DOP düşülmeden.",
@@ -3910,6 +4012,15 @@
          "alternative": 5250.0,
          "difference": 5250.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -3977,6 +4088,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -4401,6 +4513,15 @@
          "alternative": 5250.0,
          "difference": -1375.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -4479,6 +4600,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -5064,6 +5186,15 @@
          "alternative": 3000.0,
          "difference": -3625.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -5141,6 +5272,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 2; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -5726,6 +5858,15 @@
          "alternative": 2700.0,
          "difference": 300.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -5748,7 +5889,9 @@
          "alternativeCapacity": 2700.0
         }
        ],
-       "gaps": [],
+       "gaps": [
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 1, senaryoda 1; taban alanı onlarsız hesaplandı."
+       ],
        "assumptions": [
         "Alanlar ve uzunluklar düzlemsel, projenin koordinatlarından (EPSG:5254).",
         "İnşaat alanı = alan × KAKS: brüt alan, terk ve DOP düşülmeden.",
@@ -6025,6 +6168,15 @@
          "alternative": 4500.0,
          "difference": 2100.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -6053,7 +6205,9 @@
          "alternativeCapacity": 4500.0
         }
        ],
-       "gaps": [],
+       "gaps": [
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 1, senaryoda 1; taban alanı onlarsız hesaplandı."
+       ],
        "assumptions": [
         "Alanlar ve uzunluklar düzlemsel, projenin koordinatlarından (EPSG:5254).",
         "İnşaat alanı = alan × KAKS: brüt alan, terk ve DOP düşülmeden.",
@@ -6330,6 +6484,15 @@
          "alternative": 5350.0,
          "difference": -1275.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -6408,6 +6571,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 5; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -7022,6 +7186,15 @@
          "alternative": 0.0,
          "difference": 0.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -7400,6 +7573,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "impervious",
          "label": "Geçirimsiz alan",
          "unit": "m2",
@@ -7485,6 +7667,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -7578,6 +7761,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "impervious",
          "label": "Geçirimsiz alan",
          "unit": "m2",
@@ -7663,6 +7855,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Geçirimsizlik payı verilmemiş kullanım: sanayi, yesil; geçirimsiz alan onlarsız hesaplandı."
        ],
@@ -7761,6 +7954,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "access",
          "label": "Erişen alan (konut → park, yesil, 40 m)",
          "unit": "m2",
@@ -7855,6 +8057,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -7972,6 +8175,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "access",
          "label": "Erişen alan (konut → park, yesil, 50 m)",
          "unit": "m2",
@@ -8066,6 +8278,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -8181,6 +8394,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "access",
          "label": "Erişen alan (konut → meydan, 40 m)",
          "unit": "m2",
@@ -8275,6 +8497,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Planda olmayan kullanım: “meydan”; erişim ona göre hesaplanamaz. Planın kullanım değerlerinden birini yazın.",
         "Erişilecek kullanım (meydan) mevcut durumda yok; erişen alan 0.",
@@ -8389,6 +8612,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "access",
          "label": "Erişen alan (konut → park, yesil, 40 m)",
          "unit": "m2",
@@ -8483,6 +8715,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -8608,6 +8841,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "impervious",
          "label": "Geçirimsiz alan",
          "unit": "m2",
@@ -8711,6 +8953,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -8822,6 +9065,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "infrastructure",
          "label": "Altyapıya yakın alan (Kanalizasyon hattı, 40 m)",
          "unit": "m2",
@@ -8916,6 +9168,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -9715,6 +9968,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "infrastructure",
          "label": "Altyapıya yakın alan (konut → Kanalizasyon hattı, 40 m)",
          "unit": "m2",
@@ -9809,6 +10071,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -10506,6 +10769,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "infrastructure",
          "label": "Altyapıya yakın alan (Yollar, 30 m)",
          "unit": "m2",
@@ -10600,6 +10872,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -10865,6 +11138,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "infrastructure",
          "label": "Altyapıya yakın alan (Kanalizasyon hattı, 40 m)",
          "unit": "m2",
@@ -10959,6 +11241,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Altyapı katmanında (Kanalizasyon hattı) mevcut durumda nesne yok; yakın alan 0.",
         "Altyapı katmanında (Kanalizasyon hattı) senaryoda nesne yok; yakın alan 0."
@@ -12818,6 +13101,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "slopeMean",
          "label": "Ortalama eğim (Zemin)",
          "unit": "%",
@@ -12930,6 +13222,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Ölçülen alanların bir kısmı senaryoda Zemin yüzeyinin dışında; eğim yalnız yüzeyin üstündeki kısımdan."
        ],
@@ -13608,6 +13901,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "slopeMean",
          "label": "Ortalama eğim (konut, Zemin)",
          "unit": "%",
@@ -13720,6 +14022,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Ölçülen alanların bir kısmı senaryoda Zemin yüzeyinin dışında; eğim yalnız yüzeyin üstündeki kısımdan."
        ],
@@ -14395,6 +14698,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "slopeMean",
          "label": "Ortalama eğim (Zemin)",
          "unit": "%",
@@ -14507,6 +14819,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Ölçülen alanların bir kısmı senaryoda Zemin yüzeyinin dışında; eğim yalnız yüzeyin üstündeki kısımdan."
        ],
@@ -15186,6 +15499,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "infrastructure",
          "label": "Altyapıya yakın alan (Kanalizasyon hattı, 40 m)",
          "unit": "m2",
@@ -15316,6 +15638,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Ölçülen alanların bir kısmı senaryoda Zemin yüzeyinin dışında; eğim yalnız yüzeyin üstündeki kısımdan."
        ],
@@ -16812,6 +17135,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "slopeMean",
          "label": "Ortalama eğim (Zemin)",
          "unit": "%",
@@ -17041,6 +17373,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Ölçülen alanların bir kısmı senaryoda Zemin yüzeyinin dışında; eğim yalnız yüzeyin üstündeki kısımdan."
        ],
@@ -17722,6 +18055,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "slopeMean",
          "label": "Ortalama eğim (konut, Zemin)",
          "unit": "%",
@@ -17852,6 +18194,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Ölçülen alanların bir kısmı senaryoda Zemin yüzeyinin dışında; eğim yalnız yüzeyin üstündeki kısımdan."
        ],
@@ -18531,6 +18874,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "slopeMean",
          "label": "Ortalama eğim (Zemin)",
          "unit": "%",
@@ -18742,6 +19094,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Ölçülen alanların bir kısmı senaryoda Zemin yüzeyinin dışında; eğim yalnız yüzeyin üstündeki kısımdan."
        ],
@@ -22425,6 +22778,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "slopeMean",
          "label": "Ortalama eğim (Zemin)",
          "unit": "%",
@@ -22654,6 +23016,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Ölçülen alanların bir kısmı senaryoda Zemin yüzeyinin dışında; eğim yalnız yüzeyin üstündeki kısımdan."
        ],
@@ -23764,6 +24127,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "slopeMean",
          "label": "Ortalama eğim (konut, Zemin)",
          "unit": "%",
@@ -23876,6 +24248,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Ölçülen alanların bir kısmı senaryoda Zemin yüzeyinin dışında; eğim yalnız yüzeyin üstündeki kısımdan."
        ],
@@ -24740,6 +25113,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "access",
          "label": "Erişen alan (konut → park, yesil, 100 m, Yollar ağı boyunca)",
          "unit": "m2",
@@ -24834,6 +25216,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -25582,6 +25965,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "access",
          "label": "Erişen alan (konut → park, yesil, 120 m, Yollar ağı boyunca)",
          "unit": "m2",
@@ -25676,6 +26068,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [
@@ -26423,6 +26816,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "access",
          "label": "Erişen alan (konut → park, yesil, 100 m, Yollar ağı boyunca)",
          "unit": "m2",
@@ -26517,6 +26919,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Ağa bağlanamayan (Yollar ağına 25 m'den uzak) konut alanı: mevcut durumda 1, senaryoda 2; erişmez sayıldı."
        ],
@@ -27190,6 +27593,15 @@
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         },
         {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
          "id": "access",
          "label": "Erişen alan (konut → park, yesil, 100 m, Yollar ağı boyunca)",
          "unit": "m2",
@@ -27284,6 +27696,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez.",
         "Ağa bağlanamayan (Yollar ağına 18 m'den uzak) konut alanı: mevcut durumda 1, senaryoda 3; erişmez sayıldı.",
         "Ağa bağlanamayan (Yollar ağına 18 m'den uzak) park, yesil alanı: mevcut durumda 1, senaryoda 1; ona erişilmez sayıldı."
@@ -30120,6 +30533,15 @@
          "alternative": 5250.0,
          "difference": -1375.0,
          "method": "Her yapılaşan alanın alanı × KAKS; KAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
+        },
+        {
+         "id": "footprint",
+         "label": "Taban alanı (alan × TAKS)",
+         "unit": "m2",
+         "base": 0.0,
+         "alternative": 0.0,
+         "difference": 0.0,
+         "method": "Her yapılaşan alanın alanı × TAKS; TAKS'ı olmayan alan sayılmaz (Veri eksikleri)."
         }
        ],
        "uses": [
@@ -30198,6 +30620,7 @@
        ],
        "gaps": [
         "KAKS'ı olmayan yapılaşan alan: mevcut durumda 0, senaryoda 1; inşaat alanı onlarsız hesaplandı.",
+        "TAKS'ı olmayan yapılaşan alan: mevcut durumda 4, senaryoda 4; taban alanı onlarsız hesaplandı.",
         "Anahtarı (KararKimlik) olmayan alan: mevcut durumda 0, senaryoda 1; değişiklikleri izlenemez."
        ],
        "assumptions": [

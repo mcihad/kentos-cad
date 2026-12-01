@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **İmar planının yol genişliği, plan notu ve fonksiyon adı işaretleri; Boş değerli sembol bulgusu; bağlı işarete çift
+  tıklama; Senaryo ölçüleri'nde taban alanı (1 Aralık 2026, G30-41;
+  [ADR 9383](../adr/9383-zoning-road-note-and-name-signs-and-plan-calculations.md)).**
+
 - **Taramanın arka planı (`look.background`, `.kcad` `kentos.hatch-backgrounds`, DXF HATCHBACKGROUNDCOLOR) ve Desen'de
   mekânsal plan gösterimlerinin 181 çizgi taraması, rengi ve arka planıyla (1 Aralık 2026, G30-36;
   [ADR 9382](../adr/9382-mpyy-hatches-and-hatch-background.md)).**
