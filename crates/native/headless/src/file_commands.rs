@@ -290,7 +290,7 @@ fn dwg(
                 "reason": "INSUNITS birimi ve nesne çizgi kalınlığı bu sürümde taşınmaz. Koordinatlar metredir; alıcıda metre birimini seçin. Yeni DWG sürümü bu kaybı önler.", "lines": []}));
     }
     output.report["codec"] = serde_json::json!({
-        "provider": kentos_dwg::PROVIDER, "revision": kentos_dwg::REVISION,
+        "provider": kentos_dwg::PROVIDER, "version": kentos_dwg::VERSION, "revision": kentos_dwg::REVISION,
         "sourceFormat": "DXF", "sourceVersion": source_version,
         "targetFormat": "DWG", "targetVersion": input.version.signature(),
         "reopened": true, "independentValidation": false

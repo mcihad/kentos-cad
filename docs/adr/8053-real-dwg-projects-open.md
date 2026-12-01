@@ -198,3 +198,15 @@ desenli çizilen nesne sayısında:
   o derlemenin aldığı revizyonu `Cargo.lock` yazar ve lock değişikliği işle birlikte commit edilir.
 - **İlk geçiş:** `93449222` (eski depo) → `265cc683` (595 commit ileride; sürüm adı 0.6.8). Yeni dolaylı bağımlılıklar
   `whichever` ve `whichever-macros` 0.7.3. `cargo check -p kentos-cad` temiz, `kentos-dwg` sınamaları geçti, `make arch` temiz.
+- **2 Aralık 2026 güncellemesi (sahibin isteği):** `c781de41` → `b1576235` (0.6.9). Yeni bağımlılık yok.
+  - **Gerçek dosyalar:** sahibin sekiz DWG'si eski ve yeni kodekle aynı okunur (nesne, katman, blok sayıları, köprü
+    boyu; süreler dışında). Hepsinde akış tamam, kurtarılan hata ve atlanan kayıt yok.
+  - **Kodek, DWG yazarken kaynağın boş bıraktığını tamamlar:** boyu olmayan IMAGE 1 × 1 boy alır (KentOS adı olmayan
+    görüntünün çerçevesini okur), yalnız geçiş noktalarıyla bilinen SPLINE'ın denetim noktaları hesaplanır (NURBS
+    olarak okunur). `kentos-dwg`'nin sınaması artık türe göre sayıları karşılaştırır ve bu ikisini açıkça yazar.
+  - **Sınıf listesi:** kodek CLASSES'a bütün sınıf listesini yazar. KentOS'un kısıt grubu sayacı sınıf adını da
+    sayıyordu: kısıtsız her DWG'de “2 kısıt grubu okunmadı” notu çıkıyordu. Sayaç artık yalnız nesne kaydını sayar
+    ([ADR 0338](0338-constraint-marks-authority-and-exchange.md) §4).
+  - **Raporlardaki kodek:** DWG raporlarının “Kodek” bilgisi ve dışa aktarma raporunun `codec.revision`'ı hâlâ eski
+    deponun `93449222`'sini yazıyordu. Artık sürümü ve revizyonu derlemenin `Cargo.lock`'ta aldığından okur
+    (`crates/native/dwg/build.rs`).

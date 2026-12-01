@@ -23,7 +23,7 @@ Dış bağımlılık değildir: kod bu depodadır ve kilide dış paket getirmez
 
 | Crate | Sürüm ve özellikler | Lisans | Hedef | Kullanan | Karar |
 |---|---|---|---|---|---|
-| acadrust | 0.6.8, Git `hakanaktt/acadrust` `93449222904e9df1ba14e275b6b764df93227b33`, default-features kapalı | MPL-2.0 | native; web adaptörü ertelendi | kentos-dwg; OpenCADStudio ile aynı Git revizyonu, kaynak kopyası yok; 12 Kasım 2026: silinen OpenCADCodec çatalından geçildi ([ADR 8053](../adr/8053-real-dwg-projects-open.md)) | [ADR 0586](../adr/0586-dwg-opencadcodec-git.md) |
+| acadrust | Git `mcihad/acadrust` `main`, sabitlenmez (2 Aralık 2026: 0.6.9, `b1576235`; derlemenin aldığı revizyon `Cargo.lock`'ta), default-features kapalı | MPL-2.0 | native | kentos-dwg; kaynak kopyası yok; 24 Kasım 2026'dan beri sahibin deposunun en güncel `main`'i ([ADR 8053](../adr/8053-real-dwg-projects-open.md)) | [ADR 0586](../adr/0586-dwg-opencadcodec-git.md) |
 | serde | 1.0.229, `derive` | MIT OR Apache-2.0 | native, wasm32 | contracts, formats, formats-wasm, dxf-wasm, application, api, kcad; processing (bir modelin adımlarındaki değerler yazıldığı sırayla okunur; kilide yeni paket girmedi, ADR 0116) | ADR 0001 |
 | serde_json | 1.0.151, `float_roundtrip` | MIT OR Apache-2.0 | native, wasm32 | contracts, formats, formats-wasm, dxf-wasm, ncz-wasm, application, api; ncz (yalnız test); processing (işlem araçlarının değerleri, ADR 0084); test (domain, native-application dahil), kcad | ADR 0001, 0008 |
 | libm | 0.2.16 | MIT | native, wasm32 | geometry-core, formats, ncz, sheet | ADR 0008 |

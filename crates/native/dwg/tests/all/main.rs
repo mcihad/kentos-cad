@@ -64,13 +64,41 @@ fn layers_blocks_annotations_and_curves_cross_the_codec_boundary() {
             .unwrap_or_else(|e| panic!("{name}: {e}"));
         let got = kentos_dwg::read(&bytes, &options).unwrap_or_else(|e| panic!("{name}: {e}"));
         assert_eq!(
-            got.entities.len(),
-            expected.entities.len(),
+            got.report.counts,
+            through_the_codec(name, &expected.report.counts),
             "{name}: {:?}",
             got.report
         );
+        assert_eq!(
+            got.entities.len(),
+            got.report.counts.values().sum::<u32>() as usize
+        );
         assert_eq!(got.blocks.len(), expected.blocks.len(), "{name}");
+        // A file with no constraint says nothing of constraints, though the codec declares their class.
+        assert!(
+            got.report.notes.iter().all(|n| n.what != "Kısıt"),
+            "{name}: {:?}",
+            got.report.notes
+        );
     }
+}
+
+/// The objects by kind the ASCII file reads to, as they come back through the codec's DWG. The codec completes two of
+/// `entities.dxf`'s source entities on the way: its IMAGE without a size gets a 1 × 1 one, so the frame KentOS draws in
+/// an unnamed image's place is read (the ASCII read leaves that IMAGE out), and its SPLINE known only by its fit points
+/// gets the control points through them, read as NURBS (the ASCII read builds its curve through the points).
+fn through_the_codec(
+    name: &str,
+    counts: &std::collections::BTreeMap<String, u32>,
+) -> std::collections::BTreeMap<String, u32> {
+    let mut counts = counts.clone();
+    if name == "entities.dxf" {
+        *counts.entry("polyline".to_owned()).or_default() += 1;
+        if let Some(n) = counts.remove("spline") {
+            *counts.entry("nurbs".to_owned()).or_default() += n;
+        }
+    }
+    counts
 }
 
 #[test]
@@ -196,4 +224,41 @@ fn complex_linetype_resources_angles_and_upright_cross_the_codec_boundary() {
             assert_eq!(actual, expected, "{target:?} {name}");
         }
     }
+}
+
+/// The reports name the codec this build took: the version and revision of acadrust's main the lock records
+/// (docs/adr/8053), not a constant left behind by an earlier codec.
+#[test]
+fn the_reports_name_the_codec_revision_the_lock_records() {
+    let lock = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../Cargo.lock"),
+    )
+    .expect("the lock");
+    let package = lock
+        .split("[[package]]")
+        .find(|p| p.contains("name = \"acadrust\""))
+        .expect("acadrust in the lock");
+    assert_eq!(kentos_dwg::REVISION.len(), 40, "{}", kentos_dwg::REVISION);
+    assert!(
+        package.contains(&format!("#{}\"", kentos_dwg::REVISION)),
+        "{package}"
+    );
+    assert!(package.contains(&format!("version = \"{}\"", kentos_dwg::VERSION)));
+    let bytes =
+        kentos_dwg::encode(&fixture("dxf-units/mm.dxf"), DwgVersion::AC1032).expect("encoded");
+    let got = kentos_dwg::read(&bytes, &DxfReadOptions::default()).expect("read");
+    let codec = got
+        .report
+        .source
+        .iter()
+        .find(|f| f.label == "Kodek")
+        .expect("the codec fact");
+    assert_eq!(
+        codec.value,
+        format!(
+            "acadrust {} @ {}",
+            kentos_dwg::VERSION,
+            kentos_dwg::REVISION
+        )
+    );
 }

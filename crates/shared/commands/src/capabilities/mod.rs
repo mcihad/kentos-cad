@@ -357,7 +357,7 @@ fn exchange_profile(id: &str) -> Option<crate::CadFormatCapabilities> {
     };
     Some(crate::CadFormatCapabilities {
         format: if dwg { "DWG" } else { "DXF" }.into(),
-        provider: if dwg { "OpenCADCodec, pinned Git revision; KentOS model-space bridge" } else { "KentOS ASCII DXF" }.into(),
+        provider: if dwg { "acadrust (its repository's main; the version and revision in the report); KentOS model-space bridge" } else { "KentOS ASCII DXF" }.into(),
         local: true, remote_upload: false, mid_decode_cancellation: !dwg,
         read_versions: versions,
         write_versions: if dwg { crate::DwgVersion::ALL.iter().map(|v| v.signature().to_owned()).collect() } else { vec!["AC1021".into()] },

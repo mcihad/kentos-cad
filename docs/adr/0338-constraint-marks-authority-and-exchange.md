@@ -69,7 +69,8 @@ sessizce yaşıyordu.
 
 - **Okuma:** DXF okuyucusu AutoCAD'in kısıt gruplarını (`ACDBASSOC2DCONSTRAINTGROUP`) okumaz; geometri çizildiği gibi, kısıtsız
   gelir. Dosyada kısıt grubu varsa raporda bir “Kısıt” notu sayısıyla söyler (`dxf::constraint_groups`). Gruplar baytlarda aranır:
-  maliyeti dosyanın bir kez taranmasıdır.
+  maliyeti dosyanın bir kez taranmasıdır. Yalnız nesne kaydı sayılır: grup kodu 0'dan sonra kendi satırındaki ad. CLASSES'ın
+  sınıf bildirimi (grup kodu 1 ve 2) sayılmaz; kısıtsız dosyalar da sınıfı bildirebilir (2 Aralık 2026, ADR 8053'ün eki).
 - **Yazma:** kısıtlar ve parametreler DXF'e yazılmaz; geometri çözülmüş hâliyle gider. Kısıtlı çizimin dışa aktarma raporu bunu bir
   “Kısıt” satırıyla söyler (başsız `export`, masaüstü ve Python aynı rapordan). Rapor, kısıtların başka programda düzenlenebilir
   kısıt olarak gelmediğini de belirtir.

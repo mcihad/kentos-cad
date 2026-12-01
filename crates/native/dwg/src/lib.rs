@@ -15,8 +15,11 @@ use kentos_formats::watch::{Quiet, STOPPED, Watch};
 
 pub mod regions;
 
-pub const PROVIDER: &str = "OpenCADStudio / acadrust";
-pub const REVISION: &str = "93449222904e9df1ba14e275b6b764df93227b33";
+/// The DWG codec: acadrust, from its repository's main and never pinned (docs/adr/8053); its version and revision are
+/// the ones this build took, as Cargo.lock records them (build.rs).
+pub const PROVIDER: &str = "acadrust";
+pub const VERSION: &str = env!("KENTOS_ACADRUST_VERSION");
+pub const REVISION: &str = env!("KENTOS_ACADRUST_REVISION");
 /// An explicit input limit, not an estimate of decompressed memory.
 pub const MAX_FILE_BYTES: usize = 256 * 1024 * 1024;
 /// The in-memory DXF bridge's limit. A DWG writes several times its size as DXF text: a 32 MB architectural DWG of
@@ -559,7 +562,7 @@ pub fn read_bridge(
             "Aktarma biçimi",
             "Bellekte ASCII DXF AC1032; kaynak DWG değiştirilmedi".to_owned(),
         ),
-        ("Kodek", format!("{PROVIDER} @ {REVISION}")),
+        ("Kodek", format!("{PROVIDER} {VERSION} @ {REVISION}")),
         (
             "Satır başvuruları",
             "Bellekteki DXF satırları; kaynak DWG bayt ofseti değildir".to_owned(),

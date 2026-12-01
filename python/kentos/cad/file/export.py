@@ -669,16 +669,17 @@ csv = _FileExportCsv()
 class _FileExportDwg(LocalCommand[ExportDwg, DxfExported, DxfExported]):
     """``file.export.dwg`` v1. DWG dışa aktar: Çizimi seçilen binary DWG biçiminde yazar
     (version: AC1014, AC1015, AC1018, AC1021, AC1024, AC1027 veya varsayılan AC1032).
-    Ürün yılı binary biçim yılı değildir. Sürümü sabit OpenCADCodec ile bellekte
-    dönüştürür; dosya dışarı gönderilmez: bütün nesneler, uids ile seçilenler ya da
-    layers'ın katmanlarındakiler, katmanlarıyla; DWG'in tutamadıkları KentOS verisiyle.
-    Dosya yarım kalmaz: geçici adla yazılır, diske indirilir, geri okunup denetlenir,
-    sonra tek adımda yerine konur; eski dosya ancak yenisi tamsa gider. overwrite
-    verilmezse var olan dosya reddedilir (file_exists). plan dosyayı yazmadan yazılacak
-    olanı söyler (nesneler, katmanlar, baytlar, yazıcının raporu). Çizimi değiştirmez ve
-    geri alma adımı değildir: çizimin geri alması dosyayı geri almaz. Çoklu çizginin
-    genişlik/yay/kot kaybı varsayılan olarak polyline_geometry_loss ile reddedilir;
-    yalnız allowPolylineLoss=true kayıp raporuyla yaklaşık dönüşümü kabul eder.
+    Ürün yılı binary biçim yılı değildir. acadrust kodeğiyle (MPL-2.0) bellekte
+    dönüştürür, kullanılan sürüm raporun codec bilgisindedir; dosya dışarı gönderilmez:
+    bütün nesneler, uids ile seçilenler ya da layers'ın katmanlarındakiler,
+    katmanlarıyla; DWG'in tutamadıkları KentOS verisiyle. Dosya yarım kalmaz: geçici
+    adla yazılır, diske indirilir, geri okunup denetlenir, sonra tek adımda yerine
+    konur; eski dosya ancak yenisi tamsa gider. overwrite verilmezse var olan dosya
+    reddedilir (file_exists). plan dosyayı yazmadan yazılacak olanı söyler (nesneler,
+    katmanlar, baytlar, yazıcının raporu). Çizimi değiştirmez ve geri alma adımı
+    değildir: çizimin geri alması dosyayı geri almaz. Çoklu çizginin genişlik/yay/kot
+    kaybı varsayılan olarak polyline_geometry_loss ile reddedilir; yalnız
+    allowPolylineLoss=true kayıp raporuyla yaklaşık dönüşümü kabul eder.
     """
     __slots__ = ()
     id = "file.export.dwg"
@@ -707,16 +708,17 @@ class _FileExportDwg(LocalCommand[ExportDwg, DxfExported, DxfExported]):
     ) -> DxfExported:
         """DWG dışa aktar: Çizimi seçilen binary DWG biçiminde yazar (version: AC1014, AC1015,
         AC1018, AC1021, AC1024, AC1027 veya varsayılan AC1032). Ürün yılı binary biçim yılı
-        değildir. Sürümü sabit OpenCADCodec ile bellekte dönüştürür; dosya dışarı
-        gönderilmez: bütün nesneler, uids ile seçilenler ya da layers'ın katmanlarındakiler,
-        katmanlarıyla; DWG'in tutamadıkları KentOS verisiyle. Dosya yarım kalmaz: geçici
-        adla yazılır, diske indirilir, geri okunup denetlenir, sonra tek adımda yerine
-        konur; eski dosya ancak yenisi tamsa gider. overwrite verilmezse var olan dosya
-        reddedilir (file_exists). plan dosyayı yazmadan yazılacak olanı söyler (nesneler,
-        katmanlar, baytlar, yazıcının raporu). Çizimi değiştirmez ve geri alma adımı
-        değildir: çizimin geri alması dosyayı geri almaz. Çoklu çizginin genişlik/yay/kot
-        kaybı varsayılan olarak polyline_geometry_loss ile reddedilir; yalnız
-        allowPolylineLoss=true kayıp raporuyla yaklaşık dönüşümü kabul eder.
+        değildir. acadrust kodeğiyle (MPL-2.0) bellekte dönüştürür, kullanılan sürüm raporun
+        codec bilgisindedir; dosya dışarı gönderilmez: bütün nesneler, uids ile seçilenler
+        ya da layers'ın katmanlarındakiler, katmanlarıyla; DWG'in tutamadıkları KentOS
+        verisiyle. Dosya yarım kalmaz: geçici adla yazılır, diske indirilir, geri okunup
+        denetlenir, sonra tek adımda yerine konur; eski dosya ancak yenisi tamsa gider.
+        overwrite verilmezse var olan dosya reddedilir (file_exists). plan dosyayı yazmadan
+        yazılacak olanı söyler (nesneler, katmanlar, baytlar, yazıcının raporu). Çizimi
+        değiştirmez ve geri alma adımı değildir: çizimin geri alması dosyayı geri almaz.
+        Çoklu çizginin genişlik/yay/kot kaybı varsayılan olarak polyline_geometry_loss ile
+        reddedilir; yalnız allowPolylineLoss=true kayıp raporuyla yaklaşık dönüşümü kabul
+        eder.
 
         Args:
             doc: The drawing it works on.

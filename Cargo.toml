@@ -28,7 +28,7 @@ members = [
     "crates/native/extension-tools",
     "crates/shared/qml",
     "crates/shared/maplibre",
-    # DWG codec adapter (ADR 0586): OpenCADStudio's pinned, MPL-2.0 codec;
+    # DWG codec adapter (ADR 0586, 8053): acadrust, MPL-2.0, its repository's main;
     # its types never cross this crate's public boundary.
     "crates/native/dwg",
     # Point clouds (docs/adr/0207): LAS, LAZ, COPC and text clouds, their index, looks and

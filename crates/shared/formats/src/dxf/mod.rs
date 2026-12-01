@@ -764,9 +764,9 @@ pub fn read(bytes: &[u8], opts: &DxfReadOptions) -> Result<ImportResult, String>
     read_watched(bytes, opts, &mut Quiet)
 }
 
-/// Reads an ASCII DXF file, telling `watch` how far it is (thousandths of
-/// the file's bytes) and stopping when it says so (`Err(STOPPED)`).
-/// How many constraint groups a DXF holds: the objects named `ACDBASSOC2DCONSTRAINTGROUP` (docs/adr/0338 §4).
+/// How many constraint groups a DXF holds: the objects named `ACDBASSOC2DCONSTRAINTGROUP` (docs/adr/0338 §4). Only an
+/// object's record counts, the name on a line of its own after the group code 0: CLASSES declares the class by the same
+/// name (group code 1) and its program name (group code 2) in files that hold no constraint at all.
 fn constraint_groups(bytes: &[u8]) -> usize {
     const NAME: &[u8] = b"ACDBASSOC2DCONSTRAINTGROUP";
     // Only where an `A` stands: a large file is read once, byte by byte, without a window at every place.
@@ -780,6 +780,7 @@ fn constraint_groups(bytes: &[u8]) -> usize {
         if bytes
             .get(at..at + NAME.len())
             .is_some_and(|w| w.eq_ignore_ascii_case(NAME))
+            && record_at(bytes, at, NAME.len())
         {
             count += 1;
         }
@@ -788,11 +789,31 @@ fn constraint_groups(bytes: &[u8]) -> usize {
     count
 }
 
+/// Whether the value at `at..at + len` is a record's type: a line of its own (but for spaces) after a line that says
+/// the group code 0.
+fn record_at(bytes: &[u8], at: usize, len: usize) -> bool {
+    let blank = |b: &[u8]| b.iter().all(u8::is_ascii_whitespace);
+    let start = bytes[..at]
+        .iter()
+        .rposition(|&b| b == b'\n')
+        .map_or(0, |p| p + 1);
+    let rest = &bytes[at + len..];
+    let end = rest.iter().position(|&b| b == b'\n').unwrap_or(rest.len());
+    if start == 0 || !blank(&bytes[start..at]) || !blank(&rest[..end]) {
+        return false;
+    }
+    let code = &bytes[..start - 1];
+    let from = code.iter().rposition(|&b| b == b'\n').map_or(0, |p| p + 1);
+    code[from..].trim_ascii() == b"0"
+}
+
 /// A count as the report writes it: digits in threes, a point between (“2.199.464”).
 fn grouped(n: u64) -> String {
     kentos_num::text::thousands(n)
 }
 
+/// Reads an ASCII DXF file, telling `watch` how far it is (thousandths of
+/// the file's bytes) and stopping when it says so (`Err(STOPPED)`).
 pub fn read_watched(
     bytes: &[u8],
     opts: &DxfReadOptions,

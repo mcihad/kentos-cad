@@ -428,28 +428,28 @@ csv = _FileImportCsv()
 
 class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
     """``file.import.dwg`` v1. DWG içe aktar: path'teki DWG dosyasını açık çizime alır,
-    masaüstünün DWG içe aktar penceresi gibi, sürümü sabit OpenCADCodec (MPL-2.0) ile,
-    ağ veya uzak dönüştürücü olmadan: her kaynak katmanın nesneleri çizimde aynı adlı
-    katmana (büyük küçük harf ve Türkçe işaretler bir), yoksa dosyanın görünüşüyle yeni
-    bir katmana gider; yeni katmanlar dosyanın adındaki gruba girer (group ile başka bir
-    grup, boş metinle ağacın üstü). layers bir kaynak katmanı var olan bir katmana
-    yönlendirir, skipLayers kaynak katmanları dışarıda bırakır. Bloklar tanım olarak
-    (çizimde aynı adlı blok varsa yeni adla, renamed söyler), explodeBlocks ile
-    patlatılarak gelir; dosyanın yazı ve ölçü stilleri projeye eklenir. Birim (unit):
-    fileUnit verilmişse değerler o birimdedir; verilmemişse koordinat sistemli projede
-    de dosyanın $INSUNITS birimi korunur. scaleReference ile ham bir uzunluk gerçek
-    metre uzunluğuna kalibre edilebilir; fileUnit ile birlikte verilemez. Birim
-    bildirmeyen ya da tanınmayan kod bildiren dosyanın sayıları ölçeklenmez: projenin
-    biriminde (sistemli projede metre) sayılır ve unit_assumed söyler; birimi başka
-    bloklar block_units_differ ile söylenir. Kaynak DWG sürümü ve bellek içi DXF aktarma
-    biçimi report.source içinde ayrı söylenir. R14–2018 biçim imzaları desteklenir;
-    korunmayan içerik report.skipped/notes içindedir. Telde geometri metredir. Bütün
-    alınanlar tek geri alma adımıdır (“DWG: ad.dwg”); plan dosyayı okur, hiçbir şey
-    yazmaz ve aynısını söyler. Çıktıdaki sha256 okunan dosyanındır. expectedRevision
-    verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
-    Çoklu çizginin genişlik/yay/kot kaybı varsayılan olarak polyline_geometry_loss ile
-    reddedilir; yalnız allowPolylineLoss=true kayıp raporuyla yaklaşık dönüşümü kabul
-    eder.
+    masaüstünün DWG içe aktar penceresi gibi, acadrust kodeğiyle (MPL-2.0; sürümü
+    raporun Kodek bilgisinde), ağ veya uzak dönüştürücü olmadan: her kaynak katmanın
+    nesneleri çizimde aynı adlı katmana (büyük küçük harf ve Türkçe işaretler bir),
+    yoksa dosyanın görünüşüyle yeni bir katmana gider; yeni katmanlar dosyanın adındaki
+    gruba girer (group ile başka bir grup, boş metinle ağacın üstü). layers bir kaynak
+    katmanı var olan bir katmana yönlendirir, skipLayers kaynak katmanları dışarıda
+    bırakır. Bloklar tanım olarak (çizimde aynı adlı blok varsa yeni adla, renamed
+    söyler), explodeBlocks ile patlatılarak gelir; dosyanın yazı ve ölçü stilleri
+    projeye eklenir. Birim (unit): fileUnit verilmişse değerler o birimdedir;
+    verilmemişse koordinat sistemli projede de dosyanın $INSUNITS birimi korunur.
+    scaleReference ile ham bir uzunluk gerçek metre uzunluğuna kalibre edilebilir;
+    fileUnit ile birlikte verilemez. Birim bildirmeyen ya da tanınmayan kod bildiren
+    dosyanın sayıları ölçeklenmez: projenin biriminde (sistemli projede metre) sayılır
+    ve unit_assumed söyler; birimi başka bloklar block_units_differ ile söylenir. Kaynak
+    DWG sürümü ve bellek içi DXF aktarma biçimi report.source içinde ayrı söylenir.
+    R14–2018 biçim imzaları desteklenir; korunmayan içerik report.skipped/notes
+    içindedir. Telde geometri metredir. Bütün alınanlar tek geri alma adımıdır (“DWG:
+    ad.dwg”); plan dosyayı okur, hiçbir şey yazmaz ve aynısını söyler. Çıktıdaki sha256
+    okunan dosyanındır. expectedRevision verilmişse ve çizim o sürümde değilse hiçbir
+    şey yazılmaz, sonuç conflict olur. Çoklu çizginin genişlik/yay/kot kaybı varsayılan
+    olarak polyline_geometry_loss ile reddedilir; yalnız allowPolylineLoss=true kayıp
+    raporuyla yaklaşık dönüşümü kabul eder.
     """
     __slots__ = ()
     id = "file.import.dwg"
@@ -481,27 +481,28 @@ class _FileImportDwg(LocalCommand[ImportDxf, DxfImported, DxfImported]):
         expected: Expected | None = None,
     ) -> DxfImported:
         """DWG içe aktar: path'teki DWG dosyasını açık çizime alır, masaüstünün DWG içe aktar
-        penceresi gibi, sürümü sabit OpenCADCodec (MPL-2.0) ile, ağ veya uzak dönüştürücü
-        olmadan: her kaynak katmanın nesneleri çizimde aynı adlı katmana (büyük küçük harf
-        ve Türkçe işaretler bir), yoksa dosyanın görünüşüyle yeni bir katmana gider; yeni
-        katmanlar dosyanın adındaki gruba girer (group ile başka bir grup, boş metinle
-        ağacın üstü). layers bir kaynak katmanı var olan bir katmana yönlendirir, skipLayers
-        kaynak katmanları dışarıda bırakır. Bloklar tanım olarak (çizimde aynı adlı blok
-        varsa yeni adla, renamed söyler), explodeBlocks ile patlatılarak gelir; dosyanın
-        yazı ve ölçü stilleri projeye eklenir. Birim (unit): fileUnit verilmişse değerler o
-        birimdedir; verilmemişse koordinat sistemli projede de dosyanın $INSUNITS birimi
-        korunur. scaleReference ile ham bir uzunluk gerçek metre uzunluğuna kalibre
-        edilebilir; fileUnit ile birlikte verilemez. Birim bildirmeyen ya da tanınmayan kod
-        bildiren dosyanın sayıları ölçeklenmez: projenin biriminde (sistemli projede metre)
-        sayılır ve unit_assumed söyler; birimi başka bloklar block_units_differ ile
-        söylenir. Kaynak DWG sürümü ve bellek içi DXF aktarma biçimi report.source içinde
-        ayrı söylenir. R14–2018 biçim imzaları desteklenir; korunmayan içerik
-        report.skipped/notes içindedir. Telde geometri metredir. Bütün alınanlar tek geri
-        alma adımıdır (“DWG: ad.dwg”); plan dosyayı okur, hiçbir şey yazmaz ve aynısını
-        söyler. Çıktıdaki sha256 okunan dosyanındır. expectedRevision verilmişse ve çizim o
-        sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur. Çoklu çizginin
-        genişlik/yay/kot kaybı varsayılan olarak polyline_geometry_loss ile reddedilir;
-        yalnız allowPolylineLoss=true kayıp raporuyla yaklaşık dönüşümü kabul eder.
+        penceresi gibi, acadrust kodeğiyle (MPL-2.0; sürümü raporun Kodek bilgisinde), ağ
+        veya uzak dönüştürücü olmadan: her kaynak katmanın nesneleri çizimde aynı adlı
+        katmana (büyük küçük harf ve Türkçe işaretler bir), yoksa dosyanın görünüşüyle yeni
+        bir katmana gider; yeni katmanlar dosyanın adındaki gruba girer (group ile başka bir
+        grup, boş metinle ağacın üstü). layers bir kaynak katmanı var olan bir katmana
+        yönlendirir, skipLayers kaynak katmanları dışarıda bırakır. Bloklar tanım olarak
+        (çizimde aynı adlı blok varsa yeni adla, renamed söyler), explodeBlocks ile
+        patlatılarak gelir; dosyanın yazı ve ölçü stilleri projeye eklenir. Birim (unit):
+        fileUnit verilmişse değerler o birimdedir; verilmemişse koordinat sistemli projede
+        de dosyanın $INSUNITS birimi korunur. scaleReference ile ham bir uzunluk gerçek
+        metre uzunluğuna kalibre edilebilir; fileUnit ile birlikte verilemez. Birim
+        bildirmeyen ya da tanınmayan kod bildiren dosyanın sayıları ölçeklenmez: projenin
+        biriminde (sistemli projede metre) sayılır ve unit_assumed söyler; birimi başka
+        bloklar block_units_differ ile söylenir. Kaynak DWG sürümü ve bellek içi DXF aktarma
+        biçimi report.source içinde ayrı söylenir. R14–2018 biçim imzaları desteklenir;
+        korunmayan içerik report.skipped/notes içindedir. Telde geometri metredir. Bütün
+        alınanlar tek geri alma adımıdır (“DWG: ad.dwg”); plan dosyayı okur, hiçbir şey
+        yazmaz ve aynısını söyler. Çıktıdaki sha256 okunan dosyanındır. expectedRevision
+        verilmişse ve çizim o sürümde değilse hiçbir şey yazılmaz, sonuç conflict olur.
+        Çoklu çizginin genişlik/yay/kot kaybı varsayılan olarak polyline_geometry_loss ile
+        reddedilir; yalnız allowPolylineLoss=true kayıp raporuyla yaklaşık dönüşümü kabul
+        eder.
 
         Args:
             doc: The drawing it works on.

@@ -1,6 +1,6 @@
 [package]
 name = "kentos-dwg"
-description = "In-memory DWG codec adapter using OpenCADStudio's OpenCADCodec"
+description = "In-memory DWG codec adapter over acadrust"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

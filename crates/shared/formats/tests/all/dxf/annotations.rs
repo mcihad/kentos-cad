@@ -1437,6 +1437,28 @@ fn constraint_groups_are_said_not_read() {
     let without = format!("{line}0\nEOF\n");
     let r = dxf::read(without.as_bytes(), &DxfReadOptions::default()).expect("reads");
     assert!(r.report.notes.iter().all(|n| n.what != "Kısıt"));
+    // CLASSES declares the class, by its name and its program name, in files with no constraint (a codec's whole class
+    // list): not a constraint group.
+    let classes = "0\nSECTION\n2\nCLASSES\n0\nCLASS\n  1\nACDBASSOC2DCONSTRAINTGROUP\n  2\n\
+                   AcDbAssoc2dConstraintGroup\n  3\nObjectDBX Classes\n0\nENDSEC\n";
+    let declared = format!("{classes}{line}0\nEOF\n");
+    let r = dxf::read(declared.as_bytes(), &DxfReadOptions::default()).expect("reads");
+    assert!(
+        r.report.notes.iter().all(|n| n.what != "Kısıt"),
+        "{:?}",
+        r.report.notes
+    );
+    // Its objects after the declaration are counted, the CRLF lines and the code's spaces too.
+    let both = format!("{classes}{line}{objects}0\nEOF\n").replace('\n', "\r\n");
+    let r = dxf::read(both.as_bytes(), &DxfReadOptions::default()).expect("reads");
+    assert!(
+        r.report
+            .notes
+            .iter()
+            .any(|n| n.what == "Kısıt" && n.reason.contains("2 kısıt grubu")),
+        "{:?}",
+        r.report.notes
+    );
 }
 
 /// docs/adr/1001 §2: a pattern past a LIN file's 12 elements comes whole (16); past the 256 a drawing keeps it is cut
