@@ -2,6 +2,9 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **MPYY yapı düzeni işaretleri dengeli: düzen solda, tire ortada, kat adedi sağda; üst ve alt satır eşit uzaklıkta;
+  Yençok tek satırda (1 Aralık 2026; [ADR 9381](../adr/9381-mpyy-building-order-signs-laid-out-evenly.md)).**
+
 - **Blok ekle'de iki noktayla ölçek: Ölçek sorulurken gösterilen iki noktanın uzaklığı ölçek olur (1 Aralık 2026,
   G30-39; [ADR 9380](../adr/9380-block-insert-scale-by-two-points.md)).**
 

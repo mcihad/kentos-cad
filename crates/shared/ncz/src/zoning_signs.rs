@@ -82,9 +82,9 @@ pub fn signs(e: &Entity, size: f64) -> Vec<Sign> {
             // The drawer's own switch: ratios unless the object says Emsal (`choiceType` 0).
             let ratios = setting(e, "choiceType").unwrap_or("1") != "0";
             if ratios && (taks.is_some() || kaks.is_some()) {
-                // Side by side when both are said, as the legend draws its two circles.
+                // Side by side when both are said, as the legend draws its two circles: a fifth of a circle apart.
                 let both = taks.is_some() && kaks.is_some();
-                let half = if both { 0.55 * circle } else { 0.0 };
+                let half = if both { 0.6 * circle } else { 0.0 };
                 if let Some(t) = taks {
                     out.push(Sign {
                         symbol: TAKS,
@@ -103,17 +103,9 @@ pub fn signs(e: &Entity, size: f64) -> Vec<Sign> {
                 }
                 return out;
             }
-            // Emsal and the height as lines of text, one under the other.
-            let mut y = 0.0;
-            if let Some(v) = number("emsal") {
-                out.push(Sign {
-                    symbol: EMSAL,
-                    attrs: BTreeMap::from([("KAKS".to_owned(), v)]),
-                    offset: (0.0, y),
-                    size: text,
-                });
-                y -= 1.5 * text;
-            }
+            // Emsal and the height as lines of text, one under the other, a line and a half apart and centred on
+            // the object's point together.
+            let emsal = number("emsal");
             // A height in storeys is no Hmax: only metres (or no unit) are taken.
             let metres = |unit: &str| {
                 shown(e, unit).is_none_or(|u| matches!(fold(&u).as_str(), "M" | "METRE"))
@@ -121,11 +113,24 @@ pub fn signs(e: &Entity, size: f64) -> Vec<Sign> {
             let height = number("hmax")
                 .filter(|_| metres("HmaxType"))
                 .or_else(|| number("yEncok").filter(|_| metres("YencokType")));
+            let half = if emsal.is_some() && height.is_some() {
+                0.75 * text
+            } else {
+                0.0
+            };
+            if let Some(v) = emsal {
+                out.push(Sign {
+                    symbol: EMSAL,
+                    attrs: BTreeMap::from([("KAKS".to_owned(), v)]),
+                    offset: (0.0, half),
+                    size: text,
+                });
+            }
             if let Some(v) = height {
                 out.push(Sign {
                     symbol: HEIGHT,
                     attrs: BTreeMap::from([("Hmax".to_owned(), v)]),
-                    offset: (0.0, y),
+                    offset: (0.0, -half),
                     size: text,
                 });
             }
@@ -222,7 +227,7 @@ mod tests {
                 .iter()
                 .map(|s| (s.symbol, s.offset, s.size))
                 .collect::<Vec<_>>(),
-            [(TAKS, (-11.0, 0.0), 20.0), (KAKS, (11.0, 0.0), 20.0)]
+            [(TAKS, (-12.0, 0.0), 20.0), (KAKS, (12.0, 0.0), 20.0)]
         );
         assert_eq!(values(&signs[0]), [("TAKS", "0.30")]);
         assert_eq!(values(&signs[1]), [("KAKS", "0.90")]);
@@ -246,7 +251,7 @@ mod tests {
                 .iter()
                 .map(|s| (s.symbol, s.offset, s.size))
                 .collect::<Vec<_>>(),
-            [(EMSAL, (0.0, 0.0), 5.0), (HEIGHT, (0.0, -7.5), 5.0)]
+            [(EMSAL, (0.0, 3.75), 5.0), (HEIGHT, (0.0, -3.75), 5.0)]
         );
         assert_eq!(values(&signs[0]), [("KAKS", "1.50")]);
         assert_eq!(values(&signs[1]), [("Hmax", "12.50")]);

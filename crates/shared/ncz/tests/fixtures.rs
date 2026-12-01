@@ -359,36 +359,36 @@ fn version_8_smart_objects_become_their_symbols_on_the_layers_drawn_on_top() {
                     ("YanCekme", "3")
                 ]
             ),
-            // TAKS and KAKS side by side, at the object's two places.
+            // TAKS and KAKS side by side, a fifth of a circle apart, at the object's two places.
             (
                 "taban-alani-kat-sayisi-taks",
-                (-5.5, -30.0),
+                (-6.0, -30.0),
                 10.0,
                 vec![("TAKS", "0.30")]
             ),
             (
                 "kat-alani-kat-sayisi-kaks-emsal",
-                (5.5, -30.0),
+                (6.0, -30.0),
                 10.0,
                 vec![("KAKS", "0.90")]
             ),
             (
                 "taban-alani-kat-sayisi-taks",
-                (24.5, -30.0),
+                (24.0, -30.0),
                 10.0,
                 vec![("TAKS", "0.40")]
             ),
             (
                 "kat-alani-kat-sayisi-kaks-emsal",
-                (35.5, -30.0),
+                (36.0, -30.0),
                 10.0,
                 vec![("KAKS", "0.90")]
             ),
-            // Emsal (E = KAKS) over Yençok, whose unit is metres.
-            ("emsal", (60.0, -30.0), 2.5, vec![("KAKS", "1.50")]),
+            // Emsal (E = KAKS) over Yençok, whose unit is metres, the two lines centred on the object's point.
+            ("emsal", (60.0, -28.125), 2.5, vec![("KAKS", "1.50")]),
             (
                 "bina-yuksekligi",
-                (60.0, -33.75),
+                (60.0, -31.875),
                 2.5,
                 vec![("Hmax", "12.50")]
             ),
