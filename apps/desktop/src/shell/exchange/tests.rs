@@ -958,13 +958,13 @@ fn closed_polylines_go_in_as_the_window_says() {
             panic!("the DXF window");
         };
         let noted = format!("{state:?}").contains("Genişlikli kapalı çoklu çizgi");
-        if noted {
-            send(
-                &mut app,
-                Event::DrawingImport(drawing_import::Event::AllowPolylineLoss),
-            );
-        }
-        send(&mut app, Event::DrawingImport(drawing_import::Event::Run));
+        // The report's approximation is accepted by the button that says so (docs/adr/9405).
+        let press = if noted {
+            drawing_import::Event::AcceptAndRun
+        } else {
+            drawing_import::Event::Run
+        };
+        send(&mut app, Event::DrawingImport(press));
         assert_eq!(app.dialog, None, "the window closes after the import");
         (app, noted)
     };
@@ -1513,56 +1513,6 @@ fn ncz_screens() {
             shot(&mut snapshot, &out, &mut app, "ncz-4-semboller");
         }
     }
-}
-
-#[test]
-fn polyline_loss_preview_requires_explicit_acceptance_and_each_new_file_resets_it() {
-    let mut app = app_with_drawing();
-    app.picker = Picker::File(fixture("cad-io/ocs-0-width.dxf"));
-    let before = count(&app);
-    run(&mut app, "file.import.dxf");
-    send(&mut app, Event::DrawingImport(drawing_import::Event::Run));
-    assert_eq!(
-        count(&app),
-        before,
-        "preview is not permission to flatten a source"
-    );
-    assert!(matches!(app.exchange, Some(Window::DrawingImport(_))));
-    send(
-        &mut app,
-        Event::DrawingImport(drawing_import::Event::AllowPolylineLoss),
-    );
-    send(
-        &mut app,
-        Event::DrawingImport(drawing_import::Event::Explode),
-    );
-    send(&mut app, Event::DrawingImport(drawing_import::Event::Run));
-    assert_eq!(
-        count(&app),
-        before,
-        "changed read options need a fresh acceptance"
-    );
-    send(
-        &mut app,
-        Event::DrawingImport(drawing_import::Event::AllowPolylineLoss),
-    );
-    // Picking another file, even the same path, needs a fresh acceptance.
-    app.picker = Picker::File(fixture("cad-io/ocs-1-width.dxf"));
-    send(
-        &mut app,
-        Event::DrawingImport(drawing_import::Event::Another),
-    );
-    send(&mut app, Event::DrawingImport(drawing_import::Event::Run));
-    assert_eq!(count(&app), before);
-    send(
-        &mut app,
-        Event::DrawingImport(drawing_import::Event::AllowPolylineLoss),
-    );
-    send(&mut app, Event::DrawingImport(drawing_import::Event::Run));
-    assert_eq!(count(&app), before + 1);
-    assert!(app.exchange.is_none());
-    let _ = app.update(Message::Run("edit.undo"));
-    assert_eq!(count(&app), before);
 }
 
 #[test]

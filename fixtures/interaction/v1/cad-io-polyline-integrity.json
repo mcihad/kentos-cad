@@ -3,7 +3,7 @@
   "version": 1,
   "id": "cad-io-polyline-integrity",
   "title": "Çoklu çizgi kaybı önizlemesi ve açık kabul",
-  "source": "docs/adr/0588",
+  "source": "docs/adr/9405",
   "covers": [
     "CAD-IO-15"
   ],
@@ -28,24 +28,7 @@
     },
     {
       "dialog": "DXF içe aktar",
-      "press": "İçe aktar",
-      "expect": {
-        "entities": 4,
-        "dialog": "DXF içe aktar"
-      }
-    },
-    {
-      "dialog": "DXF içe aktar",
-      "check": {
-        "Raporlanan çoklu çizgi kaybını kabul et": true
-      }
-    },
-    {
-      "shot": "acik-kabul"
-    },
-    {
-      "dialog": "DXF içe aktar",
-      "press": "İçe aktar",
+      "press": "Kabul et ve içe aktar",
       "expect": {
         "entities": 5
       }

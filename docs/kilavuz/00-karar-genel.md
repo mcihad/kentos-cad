@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **İçe aktarma penceresinde yaklaşık alınacak nesneler birincil düğmeyle kabul edilir: rapor sayıyorsa düğme “Kabul et
+  ve içe aktar” der, yanındaki satır nesneleri sayar; kabul kutusu kalktı. Pasif düğme nedenini yanında söyler
+  (uygulanmamış ölçü, sonlu olmayan sayı, seçilmemiş katman, projenin sisteminde olmayan koordinatlar) (1 Aralık 2026;
+  [ADR 9405](../adr/9405-import-approximation-accepted-by-its-button.md)).**
+
 - **İmar sembolünde TAKS/KAKS tek işarettir (sahibin sözü): bölünmüş dairede üstte TAKS, altta KAKS, en az değerle
   aralık; tür `taksKaks`, eski `taks`/`kaks` girdisi onu koyar, eski işaretler okunmaya devam eder; NCZ'nin dairesi tek
   işaret olur (1 Aralık 2026; [ADR 9399](../adr/9399-taks-kaks-one-sign.md)).**

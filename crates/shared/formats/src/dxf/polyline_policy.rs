@@ -5,12 +5,16 @@ use kentos_contracts::{DxfWriteInput, ExportReport, ReportItem};
 
 pub const LOSS: &str = kentos_contracts::codes::POLYLINE_GEOMETRY_LOSS;
 
+/// Whether a report item says a geometry the 2D model takes only approximately (a `polyline.loss.*` detail): what the
+/// default refuses and an explicit acceptance lets in.
+pub fn is_loss(item: &ReportItem) -> bool {
+    item.details
+        .iter()
+        .any(|d| d.property.starts_with("polyline.loss."))
+}
+
 pub fn refusal<'a>(mut items: impl Iterator<Item = &'a ReportItem>) -> Option<ReadError> {
-    let item = items.find(|r| {
-        r.details
-            .iter()
-            .any(|d| d.property.starts_with("polyline.loss."))
-    })?;
+    let item = items.find(|r| is_loss(r))?;
     let detail = item
         .details
         .iter()

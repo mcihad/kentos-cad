@@ -25,6 +25,8 @@
 //! objects arrive, a panel counts them and Durdur takes everything back.
 //! Meanwhile the drawing takes no edit (`while_importing`); the view moves.
 
+#[path = "drawing_import_loss.rs"]
+mod loss;
 #[path = "drawing_import_scale.rs"]
 mod scale;
 
@@ -76,7 +78,7 @@ const SLICE_MOST: Duration = Duration::from_millis(50);
 /// Least time between two progress messages of a read.
 const PROGRESS_EVERY: Duration = Duration::from_millis(50);
 
-/// Blokları patlat, in the web's words (`ui/io/DrawingImportDialog.ts`).
+/// Blokları patlat: the choice that opens the inserts into their objects.
 const EXPLODE: &str = "Blokları patlat";
 const EXPLODE_HINT: &str = "Kapalıyken bloklar çizime blok tanımı olarak girer, yerleştirmeleri blok kalır; açıkken yerlerine içlerindeki nesneler alınır. Değiştirince dosya yeniden okunur.";
 /// Renamed blocks named in a line, at most.
@@ -253,7 +255,6 @@ pub struct State {
     excluded: BTreeSet<String>,
     /// Blokları patlat (a DXF's): its inserts opened into their objects.
     explode: bool,
-    allow_polyline_loss: bool,
     /// The unit chosen for a DXF's values (docs/adr/0257 §4); none: the rule's.
     file_unit: Option<FileUnit>,
     scale_reference: Option<kentos_commands::CadImportScale>,
@@ -298,7 +299,6 @@ pub enum Event {
     ToggleAll,
     /// Blokları patlat on or off: the file is read again.
     Explode,
-    AllowPolylineLoss,
     /// Dosyanın birimi chosen (none: the rule's): the file is read again.
     FileUnit(Option<FileUnit>),
     ReferenceSource(String),
@@ -310,7 +310,10 @@ pub enum Event {
     /// “Projenin sistemine çevir” ticked or not (GIS-052): the command moves the coordinates.
     Convert(bool),
     Another,
+    /// İçe aktar: what the read takes only approximately is not accepted by it (docs/adr/0588).
     Run,
+    /// Kabul et ve içe aktar: the import with the report's approximations accepted (docs/adr/9405).
+    AcceptAndRun,
     /// Vazgeç: a read under way stops, and the window closes.
     Cancel,
     /// A frame: the next objects go in.
@@ -333,7 +336,7 @@ struct Made<'a> {
     styles: (usize, usize),
 }
 
-/// “; 2 yazı stili ve 1 ölçü stili projeye eklendi” (docs/adr/0183 §7), nothing for none; the web's `stylesAdded`.
+/// “; 2 yazı stili ve 1 ölçü stili projeye eklendi” (docs/adr/0183 §7), nothing for none.
 fn styles_added((text, dimension): (usize, usize)) -> String {
     let parts: Vec<String> = [(text, "yazı stili"), (dimension, "ölçü stili")]
         .into_iter()
@@ -461,7 +464,6 @@ impl App {
             unusable: None,
             excluded: BTreeSet::new(),
             explode,
-            allow_polyline_loss: false,
             file_unit: None,
             scale_reference: None,
             reference_source: String::new(),
@@ -492,11 +494,9 @@ impl App {
         if s.reference_pending {
             return Task::none();
         }
-        // Preview exposes losses; committing still requires explicit acceptance.
+        // The read takes everything and reports what it approximates; only the import's own press accepts it.
         options.allow_polyline_loss = true;
         options.scale_reference = s.scale_reference;
-        // A new unit/closed/explode choice can produce a different loss report.
-        s.allow_polyline_loss = false;
         s.stop_reading();
         let read = READS.fetch_add(1, Ordering::Relaxed) + 1;
         let stop = Arc::new(AtomicBool::new(false));
@@ -579,7 +579,8 @@ impl App {
                 };
                 return self.pick(kind);
             }
-            Event::Run => return self.run_drawing_import(),
+            Event::Run => return self.run_drawing_import(false),
+            Event::AcceptAndRun => return self.run_drawing_import(true),
             Event::Explode => {
                 if let Some(Window::DrawingImport(s)) = &mut self.exchange {
                     s.explode = !s.explode;
@@ -653,7 +654,6 @@ impl App {
                 }
                 s.unusable = unusable;
             }
-            Event::AllowPolylineLoss => s.allow_polyline_loss = !s.allow_polyline_loss,
             Event::Toggle(name) => {
                 if !s.excluded.remove(&name) {
                     s.excluded.insert(name);
@@ -672,6 +672,7 @@ impl App {
             Event::Convert(on) => s.crs.convert = on,
             Event::Another
             | Event::Run
+            | Event::AcceptAndRun
             | Event::Explode
             | Event::FileUnit(_)
             | Event::ReferenceSource(_)
@@ -685,24 +686,10 @@ impl App {
         Task::none()
     }
 
+    /// Whether the window's import can go: nothing holds it (`loss::Hold`). What the read takes only approximately does
+    /// not hold it; the primary button then accepts it (docs/adr/9405).
     fn drawing_can_import(&self, s: &State) -> bool {
-        !s.reference_pending
-            && s.reading.is_none()
-            && self.importing.is_none()
-            && s.result.is_some()
-            && s.unusable.is_none()
-            && (s.allow_polyline_loss
-                || s.result.as_ref().is_none_or(|r| {
-                    kentos_formats::dxf::polyline_policy::refusal(
-                        r.report.notes.iter().chain(&r.report.skipped),
-                    )
-                    .is_none()
-                }))
-            && (!self.drawing_included(s).is_empty()
-                || s.result
-                    .as_ref()
-                    .is_some_and(|r| r.entities.is_empty() && !r.layouts.is_empty()))
-            && (s.crs.matches(&self.project_system()) || self.drawing_moves(s))
+        self.drawing_hold(s).is_none()
     }
 
     /// Whether the window's import moves the coordinates into the project's system (GIS-052): asked, and a way there.
@@ -711,7 +698,9 @@ impl App {
         s.crs.convert && !s.crs.matches(&own) && s.crs.move_between(&own).is_some()
     }
 
-    fn run_drawing_import(&mut self) -> Task<Message> {
+    /// The import, `accept` when its press is Kabul et ve içe aktar: what the read takes only approximately goes in
+    /// only so (docs/adr/0588, 9405).
+    fn run_drawing_import(&mut self, accept: bool) -> Task<Message> {
         let Some(Window::DrawingImport(s)) = &self.exchange else {
             return Task::none();
         };
@@ -721,8 +710,12 @@ impl App {
         let Some(result) = s.result.clone() else {
             return Task::none();
         };
+        let approximated = loss::approximated(&result.report).is_some();
+        if approximated && !accept {
+            return Task::none();
+        }
         if s.source.cad().is_some() {
-            return self.run_dxf_import(result);
+            return self.run_dxf_import(result, approximated);
         }
         // An NCZ is written by the window: its coordinates moved here first when asked (GIS-052).
         let result = if self.drawing_moves(s) {
@@ -759,7 +752,7 @@ impl App {
                             color: l.color.clone(),
                             line_type: l.line_type,
                             line_pattern: l.line_pattern.clone(),
-                            // The web's `...(l.lineWeight ? { lineWeight } : {})`: none or 0 is the default.
+                            // No line weight, or 0, is the default one.
                             line_weight: l
                                 .line_weight
                                 .filter(|w| *w != 0.0)
@@ -787,7 +780,7 @@ impl App {
     /// what the window chose, the file is the one it read. A small file goes
     /// in at once by the command; a large one a frame at a time by the
     /// command's plan, its journal row the command's.
-    fn run_dxf_import(&mut self, result: Arc<ImportResult>) -> Task<Message> {
+    fn run_dxf_import(&mut self, result: Arc<ImportResult>, allow_loss: bool) -> Task<Message> {
         let Some(Window::DrawingImport(s)) = &self.exchange else {
             return Task::none();
         };
@@ -800,7 +793,7 @@ impl App {
             .map(|l| l.name.as_str())
             .collect();
         let input = ImportDxf {
-            allow_polyline_loss: s.allow_polyline_loss,
+            allow_polyline_loss: allow_loss,
             path: s
                 .file
                 .path
@@ -1284,23 +1277,21 @@ impl App {
             .spacing(12)
             .push(words::file_line(&s.file.name, meta));
         if s.source.cad().is_some() {
-            body = body.push(
-                row![
-                    container(self.unit_field(s)).width(Length::FillPortion(3)),
-                    container(self.closed_field(s)).width(Length::FillPortion(2)),
-                    container(words::field(
-                        "Bloklar",
-                        words::check(s.explode, EXPLODE, Some(event(Event::Explode))),
-                        Some(EXPLODE_HINT.to_owned()),
-                    ))
-                    .width(Length::FillPortion(2)),
-                ]
-                .spacing(24),
-            ).push(scale::view(s)).push(words::field(
-                "Çoklu çizgi aktarımı",
-                words::check(s.allow_polyline_loss, "Raporlanan çoklu çizgi kaybını kabul et", Some(event(Event::AllowPolylineLoss))),
-                Some("Varsayılan olarak genişliği, yayı veya kotu değişen çoklu çizgiler içe alınmaz. Kabul ederseniz raporda açıklanan yaklaşık sonuç alınır.".into()),
-            ));
+            body = body
+                .push(
+                    row![
+                        container(self.unit_field(s)).width(Length::FillPortion(3)),
+                        container(self.closed_field(s)).width(Length::FillPortion(2)),
+                        container(words::field(
+                            "Bloklar",
+                            words::check(s.explode, EXPLODE, Some(event(Event::Explode))),
+                            Some(EXPLODE_HINT.to_owned()),
+                        ))
+                        .width(Length::FillPortion(2)),
+                    ]
+                    .spacing(24),
+                )
+                .push(scale::view(s));
         }
         body = body
             .push(self.drawing_layers(s))
@@ -1324,6 +1315,12 @@ impl App {
             ));
         }
         let can = self.drawing_can_import(s);
+        // A report with approximations makes the primary button their acceptance (docs/adr/9405).
+        let (run, press) = if r.and_then(|r| loss::approximated(&r.report)).is_some() {
+            (loss::ACCEPT, Event::AcceptAndRun)
+        } else {
+            (loss::RUN, Event::Run)
+        };
         let mut dialog = Dialog::new(s.source.title())
             // As tall as its content; a long body (a file with many layers) scrolls, the buttons stay in view.
             .scroll(body)
@@ -1334,10 +1331,13 @@ impl App {
         {
             dialog = dialog.action(button);
         }
+        if let Some((kind, words)) = self.drawing_footer(s) {
+            dialog = dialog.status(words::text_line(kind, words));
+        }
         overlay::blocking(
             dialog
                 .action(words::secondary("Vazgeç", Some(event(Event::Cancel))))
-                .action(words::primary("İçe aktar", can.then(|| event(Event::Run))))
+                .action(words::primary(run, can.then(|| event(press))))
                 .width(900.0)
                 .max_height(820.0)
                 .on_close(Some(event(Event::Cancel))),
@@ -1370,8 +1370,13 @@ impl App {
         if s.explode {
             lines.push("Bloklar patlatılır: yerleştirmeler nesnelerine açılır.".to_owned());
         }
+        // The server window says the approximations before its Gönder, the press that accepts them there.
+        let approximated = loss::approximated(&result.report);
+        if let Some(by) = &approximated {
+            lines.push(loss::approximated_text(by));
+        }
         let input = ImportDxf {
-            allow_polyline_loss: s.allow_polyline_loss,
+            allow_polyline_loss: approximated.is_some(),
             path: String::new(),
             file_unit: s.file_unit,
             scale_reference: s.scale_reference,
@@ -1679,7 +1684,7 @@ impl App {
             .map_or_else(|| id.to_owned(), |n| n.name.clone())
     }
 
-    /// “Grup / Katman” (web `layers.path`).
+    /// The layer's place in the tree: “Grup / Katman”.
     pub(crate) fn layer_path(&self, id: &str) -> String {
         let Some(doc) = &self.document else {
             return id.to_owned();
@@ -1708,14 +1713,18 @@ impl State {
         control: crate::traces::Control<'_>,
     ) -> Result<Option<Message>, String> {
         use crate::traces::Control;
+        let approximated = self
+            .result
+            .as_deref()
+            .and_then(|r| loss::approximated(&r.report))
+            .is_some();
         match control {
             Control::Press("Vazgeç") => Ok(Some(event(Event::Cancel))),
-            Control::Press("İçe aktar") => Ok(Some(event(Event::Run))),
+            // The primary button is one of the two, as the window shows it.
+            Control::Press(loss::RUN) if !approximated => Ok(Some(event(Event::Run))),
+            Control::Press(loss::ACCEPT) if approximated => Ok(Some(event(Event::AcceptAndRun))),
             Control::Check(EXPLODE, checked) => {
                 Ok((self.explode != checked).then(|| event(Event::Explode)))
-            }
-            Control::Check("Raporlanan çoklu çizgi kaybını kabul et", checked) => {
-                Ok((self.allow_polyline_loss != checked).then(|| event(Event::AllowPolylineLoss)))
             }
             Control::Pick(FILE_UNIT, value) => {
                 let unit = if value.starts_with("Dosyaya göre") {

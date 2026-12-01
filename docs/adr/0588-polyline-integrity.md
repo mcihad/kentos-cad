@@ -2,6 +2,8 @@
 
 22 Ekim 2026. [ADR 0587](0587-cad-io-layout-xref-and-loss-contract.md) devamı; CAD-IO-15 için **kısmi uygulama**. Madde bütünüyle kapatılmış değildir. Geometriyi aktaramamayı açıkça söylemek, o geometriyi yerel ve düzenlenebilir biçimde desteklemekle aynı kabul edilmez.
 
+- **Değişiklik (2026-12-01):** masaüstü penceresinde kabul kutusu kalktı. Rapor yaklaşık alınacak nesne sayıyorsa birincil düğme “Kabul et ve içe aktar” der; basışı açık kabuldür. Düğmelerin yanındaki satır o nesneleri sayar ([ADR 9405](9405-import-approximation-accepted-by-its-button.md)). Aşağıdaki “Kabul kutusu…” cümlesi bu yüzden geçmiştir; varsayılan ret ve komutun `allowPolylineLoss` alanı aynıdır.
+
 ## Düzeltilen gerçek kayıplar
 
 - Optimize JSON okuyucusu INSERT `yScale` alanını atıyordu. Alan artık tipli sözleşmeyle aynı okunur. Ayna/dönüş ve birbirine çok yakın fakat farklı X/Y ölçekleri ayrı kalır; farkı yok eden 1e-9 eşiği kaldırıldı.
