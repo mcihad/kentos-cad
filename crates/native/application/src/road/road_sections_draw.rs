@@ -330,7 +330,7 @@ fn objects(c: &Checked, frames: &[[[f64; 2]; 2]], h: f64) -> Vec<NewObject> {
             }
             out.push(text(
                 [x0 - h, y(v)],
-                format!("{}", fixed(v, 2)),
+                fixed(v, 2),
                 h,
                 TextAlign::MiddleRight,
                 None,
