@@ -336,6 +336,10 @@ denetler (`scripts/dev/ribbon_rules.py`).
 - **Durumlar:** çalışan araç **dolu amber** (hızlı erişimde yumuşak amber, çünkü dolu amber tek olmalı); açık anahtar
   komut yumuşak amber; devre dışı %38; yapılmamış özelliğin simgesi %62 ve ipucunda “Geliştirme aşamasında”. Aramada
   bulunan düğme bir an 2 px amber çerçeve alır.
+- **Pasif düğme** ipucunda nedenini ve nasıl açılacağını söyler (“Pano boş: önce Kes ya da Panoya kopyala ile nesne
+  alın.”). Bütün düğmeleri kapalı olan grup adıyla tek düğmeye katlanır; sık kullanılan grup (Pano) yerini korur,
+  düğmeleri soluk durur. Boş bir projede bir sekmenin düğmelerinin yarısından çoğu pasif olmaz
+  ([ADR 9393](docs/adr/9393-passive-buttons-and-groups.md)).
 - **Pencere daralınca** gruplar sağdan sola, her biri bir adım inerek küçülür: büyük → küçük etiketli → grubun adını ve
   simgesini taşıyan tek düğme. Katlanmış grubun paneli köşenin panelidir: araçları, seyrek araçları bölüm olarak ve ayarı;
   alt menü yoktur. Yalnız simge basamağı yoktur. Genişlik kazandırmayan adım atlanır. Son adımdan artan yer geri verilir:

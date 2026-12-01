@@ -531,6 +531,9 @@ mod button_kind_tests;
 #[path = "tests/long_menu_tests.rs"]
 mod long_menu_tests;
 #[cfg(test)]
+#[path = "tests/passive_tests.rs"]
+mod passive_tests;
+#[cfg(test)]
 #[path = "tests/ribbon_grid_tests.rs"]
 mod ribbon_grid_tests;
 #[cfg(test)]

@@ -97,14 +97,18 @@ def M(label, blocks, size='small', checklist=False, works=(), modes=()):
     if modes: m["modes"] = list(modes)
     return m
 def B(name): return {"builtin": name}
-def P(label, icon, items, overflow=(), launcher=None, keep=False, works=(), modes=(), labels=None, roles=()):
+def P(label, icon, items, overflow=(), launcher=None, keep=False, works=(), modes=(), labels=None, roles=(),
+      steady=False):
     # `labels`: the panel's name in a CAD work that holds other things (docs/adr/0802), by the work.
+    # `steady`: a panel used all the time keeps its place with every button off (Pano); another folds into its named
+    # button while none of its buttons can do anything (usage review G30-47, docs/adr/9393).
     # `roles`: a contextual panel offered only when the selected objects play that role in the project (a zoning plan,
     # a surface's points, a network's lines; MAP-01, docs/adr/2480).
     p = {"label": label, "icon": icon, "items": items}
     if overflow: p["overflow"] = list(overflow)
     if launcher: p["launcher"] = launcher
     if keep: p["keep"] = True
+    if steady: p["steady"] = True
     if works: p["works"] = list(works)
     if modes: p["modes"] = list(modes)
     if labels: p["workLabels"] = dict(labels)
@@ -684,7 +688,7 @@ CAD = [
     T("modify", "Değiştir", [
         P("Pano", "paste", [FAM("paste", "Yapıştır", "large", [("edit.paste", "Yapıştır"),
                 ("edit.pasteOriginal", "Yerine yapıştır"), ("edit.pasteBlock", "Blok olarak yapıştır")]),
-            S("edit.cut"), S("edit.copy"), S("tool.copyBase")]),
+            S("edit.cut"), S("edit.copy"), S("tool.copyBase")], steady=True),
         P("Seçim", "select", [SP("select"),
             FAM("selection", "Tümünü seç", "small", [("edit.selectAll", "Tümünü seç"),
                 ("edit.invertSelection", "Seçimi ters çevir"), ("edit.deselect", "Seçimi kaldır"),
@@ -766,7 +770,7 @@ GIS = [
     # A CBS layer's changes, as a drawing's Değiştir (usage review G30-48: Düzenle held 84 commands). Kısıt is CAD's
     # (docs/adr/0802): CBS shows neither the marks nor Parametreler.
     T("modify", "Değiştir", [
-        P("Pano", "paste", [L("edit.paste"), S("edit.cut"), S("edit.copy"), S("edit.pasteOriginal")]),
+        P("Pano", "paste", [L("edit.paste"), S("edit.cut"), S("edit.copy"), S("edit.pasteOriginal")], steady=True),
         P("Dönüştür", "move", [L("tool.move"), L("tool.copy"), L("tool.rotate"), L("tool.scale"), S("tool.mirror"),
             S("tool.stretch"), FAM("align", "Hizala", "small", [("tool.align", "Hizala"),
                 ("tool.alignDistribute", "Hizala ve dağıt")])]),

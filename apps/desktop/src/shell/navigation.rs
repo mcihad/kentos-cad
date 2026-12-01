@@ -45,6 +45,18 @@ pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
                 "view.extentCheck" => Some(app.document.is_some()),
                 _ => None,
             }),
+            // An off button says why and how it comes on (usage review G30-47).
+            why: Some(|app, id| {
+                match id {
+                "view.previous" if !app.view_history.can_back() => Some(
+                    "Önceki görünüm yok: yakınlaştırıp kaydırdıkça görünümler geri dönülmek üzere saklanır.".to_owned(),
+                ),
+                "view.next" if !app.view_history.can_forward() => Some(
+                    "Sonraki görünüm yok: Önceki görünüm'e döndükten sonra ileri gidilir.".to_owned(),
+                ),
+                _ => None,
+            }
+            }),
             ..crate::command_rows::ListSays::NOTHING
         },
     );
@@ -58,7 +70,11 @@ pub(crate) static ZOOM_ROWS: &[crate::command_rows::CommandRow] = &[
         .navigating(crate::app::App::zoom_extents)),
     crate::command_rows::command_row!("view.zoomSelection", |app, _id| app
         .navigating(crate::app::App::zoom_selection))
-    .enabled(|app, _id| !app.selection.is_empty() || app.data_rows_outlined()),
+    .enabled(|app, _id| !app.selection.is_empty() || app.data_rows_outlined())
+    .why(|app, _id| {
+        (app.selection.is_empty() && !app.data_rows_outlined())
+            .then(|| "Seçili nesne yok: önce yakınlaşılacak nesneleri seçin.".to_owned())
+    }),
 ];
 
 /// The monotonic time the wheel's passes are told by: since the first ask.

@@ -93,6 +93,14 @@ pub fn saved(dir: &std::path::Path, name: &str, extra: usize) -> PathBuf {
     path
 }
 
+/// The sample drawing's project with nothing drawn: its layers, styles and settings, no object (an empty project, the
+/// usage review's G30-47).
+pub fn empty_drawing() -> Document {
+    let mut snapshot = DocumentSnapshotV1::from_json(DEMO).expect("reads");
+    snapshot.entities.clear();
+    Document::new(snapshot, None).expect("opens")
+}
+
 /// The app with the sample drawing on screen (no file), in memory.
 pub fn app_with_drawing() -> App {
     let (mut app, _) = App::boot(None);

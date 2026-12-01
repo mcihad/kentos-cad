@@ -365,6 +365,7 @@ impl App {
         let mut group = Group::new(panel.label)
             .icon(panel.icon)
             .keep(panel.keep)
+            .steady(panel.steady)
             .flash_more(flash_more)
             .flash_folded(flash_here)
             // The ▾'s and the folded button's menus open from the key tips (ribbon_keys.rs).

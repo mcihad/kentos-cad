@@ -154,6 +154,7 @@ impl Catalog {
                             overflow,
                             overflow_heads,
                             keep: panel.keep,
+                            steady: panel.steady,
                             roles: leak_list(panel.roles),
                             launcher: panel.launcher.map(|l| Launcher {
                                 title: leak(l.title),

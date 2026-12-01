@@ -36,15 +36,26 @@ use crate::photo_view::{self, Fit, Picture, Source};
 
 /// The commands this file runs (command_rows.rs).
 pub(crate) static ROWS: &[CommandRow] = &[
-    command_row!("attachment.add", |app, id| app.attachment_command(id)).enabled(|app, _id| {
-        let doc = app.document.as_ref().map(|doc| &doc.model);
-        doc.is_some() && app.selection.len() == 1
-    }),
-    command_row!("attachment.addLink", |app, id| app.attachment_command(id)).enabled(|app, _id| {
-        let doc = app.document.as_ref().map(|doc| &doc.model);
-        doc.is_some() && app.selection.len() == 1
-    }),
+    command_row!("attachment.add", |app, id| app.attachment_command(id))
+        .enabled(|app, _id| app.document.is_some() && app.selection.len() == 1)
+        .why(attachment_why),
+    command_row!("attachment.addLink", |app, id| app.attachment_command(id))
+        .enabled(|app, _id| app.document.is_some() && app.selection.len() == 1)
+        .why(attachment_why),
 ];
+
+/// Why Dosya ekle and Adres ekle are off, and how they come on (usage review G30-47): one object takes the file.
+fn attachment_why(app: &App, _id: &str) -> Option<String> {
+    match app.selection.len() {
+        1 => None,
+        0 => Some(
+            "Seçili nesne yok: dosyanın ya da adresin ekleneceği tek nesneyi seçin.".to_owned(),
+        ),
+        n => Some(format!(
+            "{n} nesne seçili: dosya ya da adres bir nesneye eklenir, birini seçin."
+        )),
+    }
+}
 
 /// The window as the shell knows it (dialogs.rs).
 pub static PHOTO_VIEWER: crate::dialogs::Plain =

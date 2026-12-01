@@ -2977,7 +2977,8 @@
         "command": "tool.copyBase",
         "size": "small"
        }
-      ]
+      ],
+      "steady": true
      },
      {
       "label": "Seçim",
@@ -4922,7 +4923,8 @@
         "command": "edit.pasteOriginal",
         "size": "small"
        }
-      ]
+      ],
+      "steady": true
      },
      {
       "label": "Dönüştür",

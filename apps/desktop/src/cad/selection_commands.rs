@@ -21,7 +21,13 @@ pub(crate) static ROWS: &[CommandRow] = &[
         .previous_selection())
     .enabled(|app, _id| !app.previous_selection_ids().is_empty()),
     command_row!("edit.cycleSelection", |app, _id| app.cycle_selection())
-        .enabled(|app, _id| app.selection.cycle().is_some()),
+        .enabled(|app, _id| app.selection.cycle().is_some())
+        .why(|app, _id| {
+            app.selection.cycle().is_none().then(|| {
+                "Sırada nesne yok: üst üste duran nesnelerden birine tıklayınca altındakiler sırayla seçilir."
+                    .to_owned()
+            })
+        }),
     command_row!("edit.selectFilter", |app, _id| app.toggle_select_filter())
         .checked(|app, _id| app.draft.select_kinds.is_some()),
     command_row!("edit.selectFilterAll", |app, _id| app

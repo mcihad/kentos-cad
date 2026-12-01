@@ -177,6 +177,8 @@ pub struct Panel {
     pub overflow_heads: Vec<Option<&'static str>>,
     /// Keeps its large buttons until the tab's other panels show icons only.
     pub keep: bool,
+    /// Keeps its place with every button off (Pano); another such panel folds (usage review G30-47).
+    pub steady: bool,
     /// The corner button of the title (↘): another tab, or a command.
     pub launcher: Option<Launcher>,
     /// The roles the selection's objects must all have for a contextual panel to show (docs/adr/2480): `surface`
@@ -682,6 +684,8 @@ struct RawPanel {
     overflow: Vec<RawOverflow>,
     #[serde(default)]
     keep: bool,
+    #[serde(default)]
+    steady: bool,
     #[serde(default)]
     launcher: Option<RawLauncher>,
     /// Its name in a CAD work that holds other things than `label` says (docs/adr/0802), by the work.

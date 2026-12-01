@@ -40,6 +40,8 @@ pub struct Group<'a, Message> {
     icon: Icon,
     content: Content<'a, Message>,
     keep: bool,
+    /// Keeps its place and size with every button off (Pano, usage review G30-47).
+    steady: bool,
     labels: bool,
     more: Option<Rc<dyn Fn() -> Menu<Message> + 'a>>,
     /// The group's commands last run: first in a long corner or folded panel (usage review G30-45).
@@ -87,6 +89,7 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
             icon: Icon::More,
             content: Content::Tools(Vec::new()),
             keep: false,
+            steady: false,
             // Başlıklar her zaman görünür (DESIGN.md §7.3.1): yalnız ikon seviyesi yok.
             labels: true,
             more: None,
@@ -180,7 +183,26 @@ impl<'a, Message: Clone + 'a> Group<'a, Message> {
         self
     }
 
+    /// Whether it keeps its place with every button off (a group used all the time: Pano), else it folds into its
+    /// named button while none of its buttons can do anything (usage review G30-47).
+    pub fn steady(mut self, steady: bool) -> Self {
+        self.steady = steady;
+        self
+    }
+
+    /// Every button off and nothing to keep it open: the group folds into its named button, its panel still lists
+    /// them, each saying why it is off (G30-47).
+    fn idle(&self) -> bool {
+        !self.steady
+            && !self.keep
+            && matches!(&self.content, Content::Tools(tools)
+                if !tools.is_empty() && tools.iter().all(|tool| !tool.is_enabled()))
+    }
+
     fn labelled_level(&self, level: Level) -> Level {
+        if self.idle() {
+            return 3;
+        }
         if self.labels && level == 2 { 1 } else { level }
     }
 
@@ -1177,6 +1199,30 @@ mod tests {
             menu.width(Form::Large) > bare.width(Form::Large),
             "its arrow beside its name"
         );
+    }
+
+    /// A group whose every button is off folds into its named button (usage review G30-47); a steady one (Pano) and a
+    /// kept one stay as they are.
+    #[test]
+    fn a_group_whose_every_button_is_off_folds_unless_it_is_steady() {
+        let off = || Button::<()>::small(Icon::Button, "Yapıştır");
+        let group = |steady: bool| {
+            Group::<()>::new("Pano")
+                .tool(off())
+                .tool(off())
+                .tool(off())
+                .steady(steady)
+        };
+        let idle = group(false).widths();
+        assert_eq!(idle[0], idle[3], "folded at every width: {idle:?}");
+        let steady = group(true).widths();
+        assert!(steady[0] > steady[3], "{steady:?}");
+        let on = Group::<()>::new("Pano")
+            .tool(off().on_press(()))
+            .tool(off())
+            .tool(off())
+            .widths();
+        assert!(on[0] > on[3], "one button on keeps the group open: {on:?}");
     }
 
     /// A small split button is as wide as the face it shows and no wider (the owner's rule of 24 November 2026: no

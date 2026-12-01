@@ -247,6 +247,11 @@ impl<'a, Message: Clone + 'a> Button<'a, Message> {
         }
     }
 
+    /// Whether it does something: it runs, or its list opens (an off one is dimmed and says why in its tip).
+    pub(crate) fn is_enabled(&self) -> bool {
+        self.on_press.is_some() || self.menu.is_some()
+    }
+
     /// Bu seviyedeki panelde büyük mü çizilir: büyük düğme tasarlandığı
     /// seviyede (0), öncü etiketler göründükçe (0 ve 1).
     pub(crate) fn large_at(&self, level: u8) -> bool {

@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Pasif düğme ipucunda nedenini ve çaresini söyler; bütün düğmeleri kapalı grup adıyla katlanır, sık kullanılan
+  (`steady`: Pano) yerinde ve soluk kalır; boş projede hiçbir sekmede pasif düğme yarıyı geçmez (1 Aralık 2026, G30-47;
+  [ADR 9393](../adr/9393-passive-buttons-and-groups.md)).**
+
 - **Bölünmüş düğmede gövdeyle ok arasında ince çizgi, yalnız menü açan düğmede ok adın sağında; yüz ailenin adıdır,
   seçilen yol büyükte soluk ikinci satırda, küçükte ipucunda ve ikonda; her liste seçileni ✓ ile gösterir; büyük
   düğmelerin adı aynı çizgiden başlar (1 Aralık 2026, G30-46; [ADR 9392](../adr/9392-ribbon-button-kinds-and-chosen-way.md)).**

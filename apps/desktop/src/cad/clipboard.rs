@@ -33,6 +33,15 @@ pub(crate) static ROWS: [crate::command_rows::CommandRow; COMMANDS.len()] =
         |app, id| app.clipboard_command(id),
         crate::command_rows::ListSays {
             enabled: crate::command_rows::Says::Is(|app, id| app.clipboard_available(id)),
+            // An off button says why and how it comes on (usage review G30-47).
+            why: Some(|app, id| {
+                (!app.clipboard_available(id)).then(|| match id {
+                    "edit.cut" | "edit.copy" => {
+                        "Seçili nesne yok: önce çizimde nesneleri seçin.".to_owned()
+                    }
+                    _ => "Pano boş: önce Kes ya da Panoya kopyala ile nesne alın.".to_owned(),
+                })
+            }),
             ..crate::command_rows::ListSays::NOTHING
         },
     );
