@@ -53,6 +53,7 @@ class _ZoningSymbolsBind(LocalCommand[ZoningSymbolsBind, ZoningSymbolsBound, Zon
         doc: Document,
         /,
         *,
+        build: bool | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         replace: bool | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
@@ -73,6 +74,8 @@ class _ZoningSymbolsBind(LocalCommand[ZoningSymbolsBind, ZoningSymbolsBound, Zon
 
         Args:
             doc: The drawing it works on.
+            build: A function name's sign in no decision area makes one of the closed area around it (docs/adr/9384); absent: no
+                area is made.
             expected_revision:
             replace: The signs' values written over the area's own; absent: only into its empty fields.
             uids: The signs, by persistent id, each once; absent: every zoning sign of the drawing bound to nothing.
@@ -89,6 +92,7 @@ class _ZoningSymbolsBind(LocalCommand[ZoningSymbolsBind, ZoningSymbolsBound, Zon
                 nothing was written. Warnings go to :mod:`warnings` as CommandWarning.
         """
         return self.execute_input(doc, ZoningSymbolsBind(
+            build=build,
             expected_revision=expected_revision,
             replace=replace,
             uids=_opt(uids, lambda x: list(x)),
@@ -99,6 +103,7 @@ class _ZoningSymbolsBind(LocalCommand[ZoningSymbolsBind, ZoningSymbolsBound, Zon
         doc: Document,
         /,
         *,
+        build: bool | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         replace: bool | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
@@ -107,6 +112,7 @@ class _ZoningSymbolsBind(LocalCommand[ZoningSymbolsBind, ZoningSymbolsBound, Zon
         ``expected_revision``, writes exactly this plan or nothing.
         """
         return self.plan_input(doc, ZoningSymbolsBind(
+            build=build,
             expected_revision=expected_revision,
             replace=replace,
             uids=_opt(uids, lambda x: list(x)),
@@ -117,6 +123,7 @@ class _ZoningSymbolsBind(LocalCommand[ZoningSymbolsBind, ZoningSymbolsBound, Zon
         doc: Document,
         /,
         *,
+        build: bool | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         replace: bool | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
@@ -125,6 +132,7 @@ class _ZoningSymbolsBind(LocalCommand[ZoningSymbolsBind, ZoningSymbolsBound, Zon
         A refusal raises as for the call.
         """
         return self.validate_input(doc, ZoningSymbolsBind(
+            build=build,
             expected_revision=expected_revision,
             replace=replace,
             uids=_opt(uids, lambda x: list(x)),
@@ -135,6 +143,7 @@ class _ZoningSymbolsBind(LocalCommand[ZoningSymbolsBind, ZoningSymbolsBound, Zon
         doc: Document,
         /,
         *,
+        build: bool | Unset = UNSET,
         expected_revision: str | None | Unset = UNSET,
         replace: bool | Unset = UNSET,
         uids: Sequence[str] | None | Unset = UNSET,
@@ -148,6 +157,7 @@ class _ZoningSymbolsBind(LocalCommand[ZoningSymbolsBind, ZoningSymbolsBound, Zon
         before (``replayed``) and its journal row (``call``).
         """
         return self.answer_input(doc, ZoningSymbolsBind(
+            build=build,
             expected_revision=expected_revision,
             replace=replace,
             uids=_opt(uids, lambda x: list(x)),

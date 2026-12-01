@@ -222,8 +222,9 @@ pub const CAD_ZONING_SYMBOLS_BIND: &str = "cad.zoning.symbols.bind";
 /// Its version.
 pub const CAD_ZONING_SYMBOLS_BIND_VERSION: u32 = 1;
 
-/// The decision area fields a zoning sign says (the profile `imar-plani`'s names, docs/adr/9376).
-pub const ZONING_SIGN_FIELDS: [&str; 8] = [
+/// The decision area fields a zoning sign says (the profile `imar-plani`'s names, docs/adr/9376); the least TAKS and KAKS
+/// an NCZ plan's construction says come with its signs (docs/adr/9384).
+pub const ZONING_SIGN_FIELDS: [&str; 10] = [
     "Nizam",
     "KatAdedi",
     "OnCekme",
@@ -232,11 +233,18 @@ pub const ZONING_SIGN_FIELDS: [&str; 8] = [
     "TAKS",
     "KAKS",
     "Hmax",
+    "EnAzTAKS",
+    "EnAzKAKS",
 ];
 
 /// Input of `cad.zoning.symbols.bind` v1 (docs/adr/9378): zoning signs that hold their values themselves (an NCZ plan's,
 /// or placed before) bound to the decision area each stands in, one undo step “Sembolleri bağla”. The sign's values are
 /// written into the area's empty fields (`replace`: over its own too); then the sign reads the area's.
+///
+/// With `build` (docs/adr/9384): a function name's sign in no decision area makes one first: the smallest closed area
+/// (an area, or a closed polyline of straight edges) of another layer around it, copied to the decision layer with the
+/// sign's use as its `Kullanim` (a name of the profile's list as its code); then every sign in it binds to it. A
+/// function name in no closed area stays unbound.
 ///
 /// Refusals, in order: `invalid_input` (a sign twice, no sign to bind), `invalid_uid`, `entity_not_found`,
 /// `not_a_zoning_sign` (an object that is not a point with a zoning sign), the decision layer's `layer_not_found`,
@@ -254,6 +262,10 @@ pub struct ZoningSymbolsBind {
     /// The signs' values written over the area's own; absent: only into its empty fields.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub replace: bool,
+    /// A function name's sign in no decision area makes one of the closed area around it (docs/adr/9384); absent: no
+    /// area is made.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub build: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub expected_revision: Option<String>,
@@ -278,6 +290,10 @@ pub struct ZoningSymbolsBound {
     #[serde(default, skip_serializing_if = "is_zero")]
     #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
     pub filled: u32,
+    /// `build`: how many decision areas were made of the function areas.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    #[cfg_attr(feature = "schema", schemars(extend("x-unit" = "count")))]
+    pub built: u32,
     #[cfg_attr(feature = "schema", schemars(regex(pattern = REVISION_TEXT)))]
     pub revision: String,
 }

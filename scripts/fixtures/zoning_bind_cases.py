@@ -14,6 +14,10 @@ docs/adr/9383: a road width's sign binds to the nearest road axis of the profile
 (at least the 18 mm sign on paper: 18 m at 1:1000) and gives it its Genislik; a function name's sign gives its area its
 Kullanim, a name of the profile's list (`Konut alanı`, any case, Turkish I's alike) as its code; a plan note's sign its
 PlanNotlari.
+
+docs/adr/9384, `build`: a function name's sign in no decision area makes one first: the smallest closed area of another
+layer around it (an area, or a closed polyline of straight edges), its ring copied to the decision layer, nothing else
+of it; one area once however many function names stand in it; then every sign in it binds to it, its use as its code.
 """
 
 import json
@@ -29,7 +33,8 @@ OUT = ROOT / "fixtures" / "commands" / "v1" / "cad.zoning.symbols.bind.json"
 X0, Y0 = zc.X0, zc.Y0
 KAT = "mpyy.uip.yapi-duzeni.kat-adedi"
 TAKS = "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks"
-FIELDS = ["Nizam", "KatAdedi", "OnCekme", "YanCekme", "ArkaCekme", "TAKS", "KAKS", "Hmax"]
+# ADR 9384: the least TAKS and KAKS an NCZ plan's construction says come with its signs.
+FIELDS = ["Nizam", "KatAdedi", "OnCekme", "YanCekme", "ArkaCekme", "TAKS", "KAKS", "Hmax", "EnAzTAKS", "EnAzKAKS"]
 CONFLICT = "Çizim bu komut hazırlandıktan sonra değişti; hiçbir şey yazılmadı. Komutu çizimin şimdiki hâline göre yeniden hazırlayın."
 INVALID_REVISION = "Beklenen sürüm “on iki” geçerli bir sürüm değil; sürüm “12” gibi bir tamsayı yazısıdır. Sürümü belgeden ya da komutun planından alın."
 
@@ -255,6 +260,7 @@ def cases():
          "result": {"status": "conflict", "error": {"code": "revision_conflict", "message": CONFLICT,
                                                     "path": "expectedRevision", "revision": "$current"}}}]})
     out += new_kinds()
+    out += built_cases()
     return out
 
 
@@ -310,6 +316,83 @@ def new_kinds():
                                              "7": bound_sign(7, k2), "8": bound_sign(8, k1)},
                     "canUndo": True, "dirty": True, "revision": "changed"}},
         {"op": "undo", "returns": "Sembolleri bağla", "expect": {"entities": {"4": entity(doc, 4)}}}]}]
+
+
+def built_cases():
+    """ADR 9384: decision areas made of the function areas the function names stand in."""
+    objects = [zc.plan("P1", (0, 0, 400, 200)), zc.karar("K1", (300, 0, 400, 100), "ticaret", Plan="P1")]
+    doc = zc.setup(objects)
+    doc["layers"].append(zc.node("fonk", "Fonksiyon alanları"))
+    doc["layers"].append(zc.node("isaret", "İmar sembolleri"))
+    own = len(doc["entities"])
+
+    def add(entity):
+        n = len(doc["entities"]) + 1
+        doc["entities"].append({**entity, "id": n})
+        doc["uids"].append(zc.uid(n))
+        return n
+
+    ring = lambda r: zc.rect_pts(r)  # noqa: E731
+    big = add({"kind": "polygon", "layerId": "fonk", "attrs": {}, "pts": ring((0, 0, 250, 200))})
+    small = add({"kind": "polygon", "layerId": "fonk", "attrs": {"Not": "çizilmiş"}, "pts": ring((0, 0, 100, 100))})
+    loop = add({"kind": "polyline", "layerId": "fonk", "attrs": {}, "closed": True,
+                "pts": ring((120, 120, 180, 180))})
+    sign = lambda at, attrs: add({"kind": "point", "layerId": "isaret",  # noqa: E731
+                                  "attrs": {k: v for k, v in attrs.items() if not k.startswith("@")},
+                                  "symbol": attrs["@symbol"], "p": {"x": X0 + at[0], "y": Y0 + at[1]}})
+    name1 = sign((50, 50), {"@symbol": NAME_SIGN, "Kullanim": "Konut alanı"})
+    name2 = sign((60, 60), {"@symbol": NAME_SIGN, "Kullanim": "KONUT ALANI"})
+    kat = sign((40, 40), {"@symbol": KAT, "Nizam": "A", "KatAdedi": "3"})
+    loop_name = sign((150, 150), {"@symbol": NAME_SIGN, "Kullanim": "park"})
+    lone = sign((380, 180), {"@symbol": NAME_SIGN, "Kullanim": "Sanayi alanı"})
+    ids = [e["id"] for e in doc["entities"]]
+    nxt = len(ids) + 1
+    del own, big
+
+    def made(n, source_rect, attrs):
+        return {"kind": "polygon", "id": n, "layerId": "karar", "attrs": attrs, "pts": ring(source_rect)}
+
+    a1 = made(nxt, (0, 0, 100, 100), {"Kullanim": "konut", "Nizam": "A", "KatAdedi": "3"})
+    a2 = made(nxt + 1, (120, 120, 180, 180), {"Kullanim": "park"})
+
+    def bound_to(n, area):
+        e = json.loads(json.dumps(entity(doc, n)))
+        e["attrs"] = dict(area["attrs"])
+        e["symbolOf"] = f"$uidOf:{area['id']}"
+        return e
+
+    unbound_lone = {"code": "sign_unbound",
+                    "message": "5. imar sembolü hiçbir karar alanının içinde değil; bağlanmadı, değerleri kendisinde kaldı.",
+                    "path": "uids[4]"}
+    uids = [zc.uid(n) for n in (name1, name2, kat, loop_name, lone)]
+    out = [
+        {"name": "Fonksiyon adı kapalı alanından karar alanı kurar: en küçüğü, bir kez; içindeki işaretler ona bağlanır; "
+                 "kapalı çoklu çizgi de alan; kapalı alanda olmayan bağsız", "setup": doc, "steps": [
+            {"op": "execute", "input": {"uids": uids, "build": True},
+             "result": completed({"taken": 5, "bound": 4, "unbound": [zc.uid(lone)], "filled": 4, "built": 2,
+                                  "revision": "$current"}, [unbound_lone]),
+             "expect": {"ids": ids + [nxt, nxt + 1],
+                        "entities": {str(nxt): a1, str(nxt + 1): a2, str(name1): bound_to(name1, a1),
+                                     str(name2): bound_to(name2, a1), str(kat): bound_to(kat, a1),
+                                     str(loop_name): bound_to(loop_name, a2)},
+                        "canUndo": True, "dirty": True, "revision": "changed"}},
+            {"op": "undo", "returns": "Sembolleri bağla",
+             "expect": {"ids": ids, "entities": {str(name1): entity(doc, name1)}}}]},
+        {"name": "build verilmezse alan kurulmaz, kapalı alandaki adlar bağsız", "setup": doc, "steps": [
+            {"op": "execute", "input": {"uids": [zc.uid(name1)]},
+             "result": completed({"taken": 1, "bound": 0, "unbound": [zc.uid(name1)], "revision": "$current"},
+                                 [{"code": "sign_unbound",
+                                   "message": "1. imar sembolü hiçbir karar alanının içinde değil; bağlanmadı, değerleri "
+                                              "kendisinde kaldı.", "path": "uids[0]"}]),
+             "expect": {"ids": ids, "canUndo": False, "dirty": False, "revision": "same"}}]},
+        {"name": "Plan: kurulacak alan sayısı; hiçbir şey yazılmaz", "setup": doc, "steps": [
+            {"op": "plan", "input": {"uids": uids, "build": True},
+             "result": completed({"taken": 5, "bound": 4, "unbound": [zc.uid(lone)], "filled": 4, "built": 2,
+                                  "revision": "$current"}, [unbound_lone]),
+             "expect": {"ids": ids, "canUndo": False, "dirty": False, "revision": "same"}}]},
+    ]
+    del small
+    return out
 
 
 def build():

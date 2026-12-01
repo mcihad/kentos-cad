@@ -67725,8 +67725,12 @@
       "input": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "additionalProperties": false,
-        "description": "Input of `cad.zoning.symbols.bind` v1 (docs/adr/9378): zoning signs that hold their values themselves (an NCZ plan's,\nor placed before) bound to the decision area each stands in, one undo step “Sembolleri bağla”. The sign's values are\nwritten into the area's empty fields (`replace`: over its own too); then the sign reads the area's.\n\nRefusals, in order: `invalid_input` (a sign twice, no sign to bind), `invalid_uid`, `entity_not_found`,\n`not_a_zoning_sign` (an object that is not a point with a zoning sign), the decision layer's `layer_not_found`,\n`invalid_revision`, `revision_conflict`; a locked area's or sign's layer (`layer_locked`). Warnings:\n`sign_unbound` (a sign in no decision area: left as it is), `sign_value_kept` (a value the area has otherwise: the\narea's kept).",
+        "description": "Input of `cad.zoning.symbols.bind` v1 (docs/adr/9378): zoning signs that hold their values themselves (an NCZ plan's,\nor placed before) bound to the decision area each stands in, one undo step “Sembolleri bağla”. The sign's values are\nwritten into the area's empty fields (`replace`: over its own too); then the sign reads the area's.\n\nWith `build` (docs/adr/9384): a function name's sign in no decision area makes one first: the smallest closed area\n(an area, or a closed polyline of straight edges) of another layer around it, copied to the decision layer with the\nsign's use as its `Kullanim` (a name of the profile's list as its code); then every sign in it binds to it. A\nfunction name in no closed area stays unbound.\n\nRefusals, in order: `invalid_input` (a sign twice, no sign to bind), `invalid_uid`, `entity_not_found`,\n`not_a_zoning_sign` (an object that is not a point with a zoning sign), the decision layer's `layer_not_found`,\n`invalid_revision`, `revision_conflict`; a locked area's or sign's layer (`layer_locked`). Warnings:\n`sign_unbound` (a sign in no decision area: left as it is), `sign_value_kept` (a value the area has otherwise: the\narea's kept).",
         "properties": {
+          "build": {
+            "description": "A function name's sign in no decision area makes one of the closed area around it (docs/adr/9384); absent: no\narea is made.",
+            "type": "boolean"
+          },
           "expectedRevision": {
             "pattern": "^(0|[1-9][0-9]*)$",
             "type": [
@@ -67759,6 +67763,13 @@
         "properties": {
           "bound": {
             "description": "How many were bound.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "built": {
+            "description": "`build`: how many decision areas were made of the function areas.",
             "format": "uint32",
             "minimum": 0,
             "type": "integer",
@@ -67805,6 +67816,13 @@
         "properties": {
           "bound": {
             "description": "How many were bound.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer",
+            "x-unit": "count"
+          },
+          "built": {
+            "description": "`build`: how many decision areas were made of the function areas.",
             "format": "uint32",
             "minimum": 0,
             "type": "integer",

@@ -103,12 +103,15 @@ fn an_imported_plan_s_signs_are_bound_to_the_decision_area_they_stand_in() {
         ("TAKS", "0.30"),
         ("KAKS", "0.90"),
         ("Hmax", "12.50"),
+        // The least ratios too (docs/adr/9384).
+        ("EnAzTAKS", "0.30"),
+        ("EnAzKAKS", "0.65"),
     ] {
         assert_eq!(attr(&app, area, key).as_deref(), Some(value), "{key}");
     }
     assert!(
         crate::files_testing::last_said(&app)
-            .starts_with("Sembolleri bağla: 9 imar sembolünden 9 tanesi karar alanına bağlandı, alanlara 8 değer yazıldı."),
+            .starts_with("Sembolleri bağla: 12 imar sembolünden 9 tanesi karar alanına bağlandı, alanlara 10 değer yazıldı; 3 sembol hiçbir karar alanının içinde değil"),
         "{}",
         crate::files_testing::last_said(&app)
     );
@@ -150,6 +153,65 @@ fn an_imported_plan_s_signs_are_bound_to_the_decision_area_they_stand_in() {
     assert_eq!(attr(&app, signs[0], "Nizam").as_deref(), Some("A"));
     let _ = app.update(Message::Run("edit.undo"));
     assert!(self::signs(&app).is_empty());
+}
+
+/// Docs/adr/9384: the plan's function name standing in a closed area of the plan makes a decision area of it when
+/// Bağla runs, its use the name as written (no code of the profile's list says it), the name bound to it.
+#[test]
+fn a_function_name_in_a_closed_area_makes_a_decision_area() {
+    let (mut app, _) = imported();
+    let model = &app.document.as_ref().expect("a drawing").model;
+    let (name, at) = model
+        .entities()
+        .find_map(|e| match e {
+            kentos_commands::Entity::Point(p)
+                if p.base.symbol.as_deref() == Some("genel.nokta.imar.fonksiyon-adi") =>
+            {
+                Some((Slot(p.base.id), p.p))
+            }
+            _ => None,
+        })
+        .expect("the function's name");
+    // The closed area on the plan's own layer, the function name's.
+    let layer = model.get(name).expect("the name").base().layer_id.clone();
+    let decisions = |app: &App| {
+        let model = &app.document.as_ref().expect("a drawing").model;
+        let layer = zoning_signs::decision_layer_of(model).expect("the decision layer");
+        model.by_layer(&layer).count()
+    };
+    let before = decisions(&app);
+    crate::files_testing::command(
+        &mut app,
+        "cad.polygon.create",
+        json!({ "layerId": layer, "pts": [
+            { "x": at.x - 30.0, "y": at.y - 20.0 }, { "x": at.x + 30.0, "y": at.y - 20.0 },
+            { "x": at.x + 30.0, "y": at.y + 20.0 }, { "x": at.x - 30.0, "y": at.y + 20.0 }
+        ] }),
+    );
+    let _ = app.update(Message::Run("zoning.bindSymbols"));
+    assert_eq!(
+        decisions(&app),
+        before + 1,
+        "{}",
+        crate::files_testing::last_said(&app)
+    );
+    assert!(
+        crate::files_testing::last_said(&app).contains("1 fonksiyon alanından karar alanı kuruldu"),
+        "{}",
+        crate::files_testing::last_said(&app)
+    );
+    let model = &app.document.as_ref().expect("a drawing").model;
+    let of = model
+        .get(name)
+        .and_then(|e| e.base().look.symbol_of)
+        .expect("bound");
+    let area = model
+        .slot_of(kentos_domain::Uuid::from_bytes(of.0))
+        .expect("the area");
+    assert_eq!(
+        attr(&app, area, "Kullanim").as_deref(),
+        Some("TEKNOLOJİ GELİŞTİRME BÖLGESİ")
+    );
 }
 
 #[test]

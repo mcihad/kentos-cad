@@ -74,12 +74,97 @@ pub fn is_zoning_sign(e: &Entity) -> bool {
 }
 
 struct Checked {
+    /// The decision areas (and road axes) whose values change.
     changes: Vec<(Slot, Entity)>,
+    /// `build`: the decision areas made of function areas, their values filled (docs/adr/9384).
+    built: Vec<Entity>,
+    /// Each sign bound and its object: a drawing's slot, or a built area's place ([`built_slot`]).
+    signs_to: Vec<(Slot, Slot)>,
+    /// The objects' values after binding, by the same slots.
+    values: BTreeMap<Slot, BTreeMap<String, String>>,
     taken: u32,
     bound: u32,
     unbound: Vec<String>,
     filled: u32,
     warnings: Vec<CommandWarning>,
+}
+
+/// The slot standing for the `k`-th built area until it is written: from the top of the slots down, which no drawing
+/// reaches.
+fn built_slot(k: usize) -> Slot {
+    Slot(u32::MAX - k as u32)
+}
+
+/// The zoning profile's own layers (its plan boundaries, decisions, notes, road axes): never a function area.
+fn profile_layers(doc: &Document) -> Vec<String> {
+    let Some(p) = builtin_profile(ZONING_PROFILE) else {
+        return Vec::new();
+    };
+    p.classes
+        .iter()
+        .filter_map(
+            |c| match crate::profiles::find(doc.layers().nodes(), &c.layer) {
+                crate::profiles::Place::Layer(id) => Some(id),
+                _ => None,
+            },
+        )
+        .collect()
+}
+
+/// The smallest closed area of the drawing's other layers a function name's sign stands in (docs/adr/9384): an area,
+/// or a closed polyline of straight edges; as the decision area it makes, with its size and its source.
+fn function_area(
+    doc: &Document,
+    decision: &str,
+    own: &[String],
+    p: kentos_commands::Vec2,
+) -> Option<(f64, Slot, Entity)> {
+    doc.entities()
+        .filter(|e| !own.iter().any(|l| *l == e.base().layer_id))
+        .filter(|e| match e {
+            Entity::Polygon(_) => true,
+            Entity::Polyline(pl) => {
+                pl.closed
+                    && pl
+                        .bulges
+                        .as_ref()
+                        .is_none_or(|b| b.iter().all(|x| *x == 0.0))
+            }
+            _ => false,
+        })
+        .filter_map(|e| {
+            let area = decision_of(e, decision)?;
+            if !crate::zoning_signs::holds(&area, p) {
+                return None;
+            }
+            let size = kentos_geometry_core::entity::entity_area(&crate::geometry::shape(&area))?;
+            (size > 0.0).then_some((size, Slot(e.base().id), area))
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+}
+
+/// A function area as a decision area: its ring and holes on the decision layer, nothing else of it.
+fn decision_of(area: &Entity, layer: &str) -> Option<Entity> {
+    let (Entity::Polygon(path) | Entity::Polyline(path)) = area else {
+        return None;
+    };
+    let mut path = path.clone();
+    // An area: its ring is closed by being one; a polyline's flag and widths go.
+    path.closed = false;
+    path.widths = None;
+    path.base = kentos_commands::EntityBase {
+        look: kentos_commands::ObjectLook::default(),
+        id: 0,
+        layer_id: layer.to_owned(),
+        color: None,
+        attrs: BTreeMap::new(),
+        label: None,
+        symbol: None,
+        line_weight: None,
+        label_pins: Vec::new(),
+        attachments: Vec::new(),
+    };
+    Some(Entity::Polygon(path))
 }
 
 fn check(doc: &Document, input: &ZoningSymbolsBind) -> Result<Checked, Stop> {
@@ -160,6 +245,52 @@ fn check(doc: &Document, input: &ZoningSymbolsBind) -> Result<Checked, Stop> {
         .filter(|e| e.base().layer_id == layer && matches!(e, Entity::Polygon(_)))
         .map(|e| (Slot(e.base().id), e))
         .collect();
+    // `build`: a function name's sign in no decision area makes one of the closed area around it, once each.
+    let mut built: Vec<Entity> = Vec::new();
+    let mut sizes: Vec<f64> = Vec::new();
+    let mut sources: Vec<Slot> = Vec::new();
+    let own = if input.build {
+        profile_layers(doc)
+    } else {
+        Vec::new()
+    };
+    if input.build {
+        for slot in &signs {
+            let Some(Entity::Point(point)) = doc.get(*slot) else {
+                continue;
+            };
+            let named = point
+                .base
+                .symbol
+                .as_deref()
+                .and_then(ZoningSymbolKind::of_symbol)
+                == Some(ZoningSymbolKind::FunctionName);
+            if !named
+                || areas
+                    .iter()
+                    .any(|(_, a)| crate::zoning_signs::holds(a, point.p))
+            {
+                continue;
+            }
+            let Some((size, at, area)) = function_area(doc, &layer, &own, point.p) else {
+                continue;
+            };
+            if sources.contains(&at) {
+                continue;
+            }
+            sources.push(at);
+            sizes.push(size);
+            built.push(area);
+        }
+        if !built.is_empty() {
+            checks::layer_at(doc, &layer, "build")?;
+        }
+    }
+    let built_areas: Vec<(Slot, Entity)> = built
+        .iter()
+        .enumerate()
+        .map(|(k, e)| (built_slot(k), e.clone()))
+        .collect();
     let mut warnings = Vec::new();
     let mut area_attrs: BTreeMap<Slot, BTreeMap<String, String>> = BTreeMap::new();
     let mut sign_area: Vec<(Slot, Slot)> = Vec::new();
@@ -180,16 +311,25 @@ fn check(doc: &Document, input: &ZoningSymbolsBind) -> Result<Checked, Stop> {
                 .iter()
                 .filter_map(|(s, a)| {
                     let d = crate::zoning_signs::road_distance(a, point.p)?;
-                    (d <= road_reach(doc, a)).then_some((d, (s, a)))
+                    (d <= road_reach(doc, a)).then_some((d, (*s, *a)))
                 })
                 .min_by(|x, y| x.0.total_cmp(&y.0))
                 .map(|(_, held)| held)
         } else {
+            // A drawing's decision area, the last drawn first; else the smallest area built around it.
             areas
                 .iter()
                 .rev()
                 .find(|(_, a)| crate::zoning_signs::holds(a, point.p))
-                .map(|(s, a)| (s, a))
+                .map(|(s, a)| (*s, *a))
+                .or_else(|| {
+                    built_areas
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, (_, a))| crate::zoning_signs::holds(a, point.p))
+                        .min_by(|(i, _), (j, _)| sizes[*i].total_cmp(&sizes[*j]))
+                        .map(|(_, (s, a))| (*s, a))
+                })
         };
         let Some((area_slot, area)) = held else {
             let uid = doc.uid(*slot).map(|u| u.to_string()).unwrap_or_default();
@@ -212,7 +352,7 @@ fn check(doc: &Document, input: &ZoningSymbolsBind) -> Result<Checked, Stop> {
             continue;
         };
         let attrs = area_attrs
-            .entry(*area_slot)
+            .entry(area_slot)
             .or_insert_with(|| area.base().attrs.clone());
         for field in kind.bound_fields() {
             let Some(value) = sign
@@ -253,7 +393,7 @@ fn check(doc: &Document, input: &ZoningSymbolsBind) -> Result<Checked, Stop> {
                 });
             }
         }
-        sign_area.push((*slot, *area_slot));
+        sign_area.push((*slot, area_slot));
     }
     // Every layer written must be open.
     let mut layers: Vec<&str> = sign_area
@@ -276,27 +416,50 @@ fn check(doc: &Document, input: &ZoningSymbolsBind) -> Result<Checked, Stop> {
             changes.push((*slot, next));
         }
     }
-    let bound = sign_area.len() as u32;
-    for (sign, area) in &sign_area {
-        let (Some(e), Some(uid)) = (doc.get(*sign), doc.uid(*area)) else {
+    // The built areas take the values their signs gave them.
+    for (k, area) in built.iter_mut().enumerate() {
+        if let Some(attrs) = area_attrs.get(&built_slot(k)) {
+            area.base_mut().attrs = attrs.clone();
+        }
+    }
+    Ok(Checked {
+        changes,
+        built,
+        taken: signs.len() as u32,
+        bound: sign_area.len() as u32,
+        signs_to: sign_area,
+        values: area_attrs,
+        unbound,
+        filled,
+        warnings,
+    })
+}
+
+/// The signs bound: each reads its object (`symbolOf`) and says its values now; a built area by its written slot.
+fn sign_changes(
+    doc: &Document,
+    c: &Checked,
+    built: usize,
+    written: &[Slot],
+) -> Vec<(Slot, Entity)> {
+    let real = |s: Slot| match (0..built).find(|k| built_slot(*k) == s) {
+        Some(k) => written.get(k).copied(),
+        None => Some(s),
+    };
+    let mut out = Vec::new();
+    for (sign, area) in &c.signs_to {
+        let (Some(e), Some(uid)) = (doc.get(*sign), real(*area).and_then(|s| doc.uid(s))) else {
             continue;
         };
         let mut next = e.clone();
         let b = next.base_mut();
         b.look.symbol_of = Some(kentos_commands::EntityId(*uid.as_bytes()));
-        if let Some(attrs) = area_attrs.get(area) {
+        if let Some(attrs) = c.values.get(area) {
             b.attrs = attrs.clone();
         }
-        changes.push((*sign, next));
+        out.push((*sign, next));
     }
-    Ok(Checked {
-        changes,
-        taken: signs.len() as u32,
-        bound,
-        unbound,
-        filled,
-        warnings,
-    })
+    out
 }
 
 /// Checks `input` against the document, writing nothing.
@@ -322,6 +485,7 @@ pub fn plan(
                 bound: c.bound,
                 unbound: c.unbound,
                 filled: c.filled,
+                built: c.built.len() as u32,
                 revision: cx.doc.revision().to_string(),
             },
             warnings: c.warnings,
@@ -348,13 +512,28 @@ fn write_execute(
     cx: &mut ExecutionContext<'_>,
     input: ZoningSymbolsBind,
 ) -> CommandResult<ZoningSymbolsBound> {
-    let c = match check(cx.doc, &input) {
+    let mut c = match check(cx.doc, &input) {
         Ok(c) => c,
         Err(stop) => return stop.into(),
     };
-    if !c.changes.is_empty() {
+    let built = c.built.len() as u32;
+    // The built areas first: the signs read their persistent ids (docs/adr/9384).
+    let written = if c.built.is_empty() {
+        Vec::new()
+    } else {
         cx.doc.name_step(STEP);
-        cx.doc.update_many(c.changes, STEP);
+        match cx.doc.add_many(std::mem::take(&mut c.built), STEP) {
+            Ok(slots) => slots,
+            Err(full) => {
+                return Stop::failed(error(codes::SLOTS_EXHAUSTED, full.to_string(), None)).into();
+            }
+        }
+    };
+    let mut changes = std::mem::take(&mut c.changes);
+    changes.extend(sign_changes(cx.doc, &c, built as usize, &written));
+    if !changes.is_empty() {
+        cx.doc.name_step(STEP);
+        cx.doc.update_many(changes, STEP);
     }
     CommandResult::Completed {
         output: ZoningSymbolsBound {
@@ -362,6 +541,7 @@ fn write_execute(
             bound: c.bound,
             unbound: c.unbound,
             filled: c.filled,
+            built,
             revision: cx.doc.revision().to_string(),
         },
         warnings: c.warnings,

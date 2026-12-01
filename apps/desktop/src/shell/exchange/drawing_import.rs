@@ -1128,7 +1128,7 @@ impl App {
             self.say(
                 Level::Info,
                 format!(
-                    "“{name}” içindeki {signs} imar işareti kendi değerlerini okuyor; imar planı profili uygulanıp karar alanları çizilince Plan › İmar planı › Bağla onları karar alanlarına bağlar."
+                    "“{name}” içindeki {signs} imar işareti kendi değerlerini okuyor; imar planı profili uygulanınca Plan › İmar planı › Bağla fonksiyon alanlarından karar alanı kurar ve işaretleri onlara bağlar."
                 ),
             );
             return Task::none();

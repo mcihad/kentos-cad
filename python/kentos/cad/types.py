@@ -128807,21 +128807,31 @@ class ZoningSymbolsBind(_Model):
     or placed before) bound to the decision area each stands in, one undo step “Sembolleri bağla”. The sign's values are
     written into the area's empty fields (`replace`: over its own too); then the sign reads the area's.
 
+    With `build` (docs/adr/9384): a function name's sign in no decision area makes one first: the smallest closed area
+    (an area, or a closed polyline of straight edges) of another layer around it, copied to the decision layer with the
+    sign's use as its `Kullanim` (a name of the profile's list as its code); then every sign in it binds to it. A
+    function name in no closed area stays unbound.
+
     Refusals, in order: `invalid_input` (a sign twice, no sign to bind), `invalid_uid`, `entity_not_found`,
     `not_a_zoning_sign` (an object that is not a point with a zoning sign), the decision layer's `layer_not_found`,
     `invalid_revision`, `revision_conflict`; a locked area's or sign's layer (`layer_locked`). Warnings:
     `sign_unbound` (a sign in no decision area: left as it is), `sign_value_kept` (a value the area has otherwise: the
     area's kept).
     Attributes:
+        build: A function name's sign in no decision area makes one of the closed area around it (docs/adr/9384); absent: no
+            area is made.
         replace: The signs' values written over the area's own; absent: only into its empty fields.
         uids: The signs, by persistent id, each once; absent: every zoning sign of the drawing bound to nothing.
     """
+    build: bool | Unset = UNSET
     expected_revision: str | None | Unset = UNSET
     replace: bool | Unset = UNSET
     uids: list[str] | None | Unset = UNSET
 
     def to_json(self) -> dict[str, Any]:
         out: dict[str, Any] = {}
+        if self.build is not UNSET:
+            out["build"] = self.build
         if self.expected_revision is not UNSET:
             out["expectedRevision"] = self.expected_revision
         if self.replace is not UNSET:
@@ -128833,6 +128843,7 @@ class ZoningSymbolsBind(_Model):
     @classmethod
     def from_json(cls, data: Mapping[str, Any]) -> ZoningSymbolsBind:
         return cls(
+            build=data.get("build", UNSET),
             expected_revision=data.get("expectedRevision", UNSET),
             replace=data.get("replace", UNSET),
             uids=UNSET if "uids" not in data else None if data["uids"] is None else list(data["uids"]),
@@ -128845,12 +128856,14 @@ class ZoningSymbolsBound(_Model):
     Attributes:
         taken: How many signs were read. Unit: count.
         bound: How many were bound. Unit: count.
+        built: `build`: how many decision areas were made of the function areas. Unit: count.
         filled: How many of the areas' fields took a sign's value. Unit: count.
         unbound: The signs left unbound (in no decision area), by persistent id.
     """
     taken: int
     bound: int
     revision: str
+    built: int | Unset = UNSET
     filled: int | Unset = UNSET
     unbound: list[str] | Unset = UNSET
 
@@ -128859,6 +128872,8 @@ class ZoningSymbolsBound(_Model):
         out["taken"] = self.taken
         out["bound"] = self.bound
         out["revision"] = self.revision
+        if self.built is not UNSET:
+            out["built"] = self.built
         if self.filled is not UNSET:
             out["filled"] = self.filled
         if self.unbound is not UNSET:
@@ -128871,6 +128886,7 @@ class ZoningSymbolsBound(_Model):
             taken=data["taken"],
             bound=data["bound"],
             revision=data["revision"],
+            built=data.get("built", UNSET),
             filled=data.get("filled", UNSET),
             unbound=list(data["unbound"]) if "unbound" in data else UNSET,
         )

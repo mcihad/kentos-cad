@@ -398,6 +398,22 @@
      "alias": "Plan notları (no)",
      "kind": "text",
      "length": 200
+    },
+    {
+     "name": "EnAzTAKS",
+     "alias": "En az TAKS",
+     "kind": "decimal",
+     "scale": 2,
+     "min": "0",
+     "max": "1"
+    },
+    {
+     "name": "EnAzKAKS",
+     "alias": "En az KAKS",
+     "kind": "decimal",
+     "scale": 2,
+     "min": "0",
+     "max": "20"
     }
    ]
   },

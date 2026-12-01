@@ -12,7 +12,7 @@
 //! | Circle | a circle, centre and radius (not the plugin's 72 chords) |
 //! | Arc | an arc, its ends from the plugin's own reading of the angles |
 //! | Text | a text on its baseline, height and rotation |
-//! | NCZ 8 settlement, construction | zoning signs (`zoning_signs`, docs/adr/9379): points with the system library's MPYY sign, its values the zoning profile's fields, as large and turned as the object |
+//! | NCZ 8 settlement, construction, road, function name | zoning signs (`zoning_signs`, docs/adr/9379, 9384): points with the system library's MPYY sign (a road's width and a function's name the general library's plan signs), its values the zoning profile's fields, as large and turned as the object |
 //! | other NCZ 8 smart object | its symbol: circles, lines and texts, turned and scaled as the object; its values as attributes of the symbol's first object |
 //! | other smart objects | a point (no rectangle) or an area, the token as an attribute |
 //!
@@ -214,8 +214,6 @@ struct Emitter {
     undrawn: BTreeMap<SmartClass, u32>,
     /// Smart objects read as zoning signs, by class: the objects and the signs they made.
     signed: BTreeMap<SmartClass, (u32, u32)>,
-    /// Constructions whose least TAKS or KAKS no sign holds.
-    minimums: u32,
     unsized_objects: u32,
     bounds: Option<Bounds>,
     /// The zone the file's MPROJ names, for its sheets' frames; or why there is none.
@@ -306,7 +304,6 @@ impl Emitter {
             drawn: BTreeMap::new(),
             undrawn: BTreeMap::new(),
             signed: BTreeMap::new(),
-            minimums: 0,
             unsized_objects: 0,
             bounds: None,
             zone: Err(Kept::Unsaid),
@@ -960,9 +957,6 @@ impl Emitter {
         let seen = self.signed.entry(e.smart).or_default();
         seen.0 += 1;
         seen.1 += signs.len() as u32;
-        if zoning_signs::drops_minimum(e) {
-            self.minimums += 1;
-        }
         // The offsets are metres already: turned, not scaled.
         let turn = Place::new(at, 1.0, rotation);
         for sign in signs {
@@ -1064,7 +1058,9 @@ impl Emitter {
         for (class, &(objects, signs)) in &self.signed {
             let what = match class {
                 SmartClass::Settlement => "Yerleşim işareti (nizam, kat adedi, bahçe mesafeleri)",
-                _ => "TAKS, KAKS, Emsal ya da Yençok işareti",
+                SmartClass::Road => "Yol genişliği işareti",
+                SmartClass::FunctionName => "Fonksiyon adı işareti",
+                _ => "TAKS, KAKS (en az değerleriyle), Emsal ya da Yençok işareti",
             };
             self.report.note_n(
                 &format!("Akıllı nesne ({})", class.name()),
@@ -1073,14 +1069,6 @@ impl Emitter {
                 ),
                 0,
                 objects,
-            );
-        }
-        if self.minimums > 0 {
-            self.report.note_n(
-                "En az TAKS, en az KAKS",
-                "imar planı profilinde alanı olmadığından işarete alınmadı; yapılaşmanın üst değerleri alındı",
-                0,
-                self.minimums,
             );
         }
         for (class, &n) in &self.undrawn {

@@ -1,8 +1,11 @@
 //! A version 8 plan's settlement and construction smart objects read as zoning signs (usage review G30-43,
 //! docs/adr/9379): each becomes a point with the MPYY sign of the system library that says the same (the building
 //! order and storeys over the gardens; TAKS; KAKS; Emsal; Yençok), its values written as the zoning profile's fields
-//! (`imar-plani`: Nizam, KatAdedi, OnCekme, YanCekme, ArkaCekme, TAKS, KAKS, Hmax). The sign reads its own values until
-//! Sembolleri bağla binds it to the decision area it stands in; then it reads the area's.
+//! (`imar-plani`: Nizam, KatAdedi, OnCekme, YanCekme, ArkaCekme, TAKS, KAKS, Hmax; the least TAKS and KAKS as EnAzTAKS
+//! and EnAzKAKS, docs/adr/9384). A road's width and a function's name are the general library's plan signs (docs/adr/9383,
+//! 9384): Genislik and Kullanim (the name as written; binding takes it as the profile's code). The sign reads its own
+//! values until Sembolleri bağla binds it to the decision area (a road width: the road axis) it stands on; then it
+//! reads the object's.
 //!
 //! The NCZ object's circle is 2 × 10 m across at an object size of one (symbols.rs); MPYY's circle signs are as large
 //! as their circle, so a circle sign takes 20 × size metres on the ground; a text sign (Emsal, Yençok) as high as the
@@ -29,6 +32,8 @@ const TAKS: &str = "mpyy.uip.yapi-duzeni.taban-alani-kat-sayisi-taks";
 const KAKS: &str = "mpyy.uip.yapi-duzeni.kat-alani-kat-sayisi-kaks-emsal";
 const EMSAL: &str = "mpyy.uip.yapi-duzeni.emsal";
 const HEIGHT: &str = "mpyy.uip.yapi-duzeni.bina-yuksekligi";
+const ROAD: &str = "genel.nokta.imar.yol-genisligi";
+const FUNCTION: &str = "genel.nokta.imar.fonksiyon-adi";
 
 /// An order as the zoning profile's value list codes it (`yapi-nizami`: Ayrık A, İkiz I, Bitişik B, Blok BL); another
 /// word as it is written.
@@ -79,6 +84,8 @@ pub fn signs(e: &Entity, size: f64) -> Vec<Sign> {
             let mut out = Vec::new();
             let taks = number("taks");
             let kaks = number("kaks");
+            // The least ratios go with their signs (docs/adr/9384).
+            let least = |name: &str, field: &str| number(name).map(|v| (field.to_owned(), v));
             // The drawer's own switch: ratios unless the object says Emsal (`choiceType` 0).
             let ratios = setting(e, "choiceType").unwrap_or("1") != "0";
             if ratios && (taks.is_some() || kaks.is_some()) {
@@ -88,7 +95,10 @@ pub fn signs(e: &Entity, size: f64) -> Vec<Sign> {
                 if let Some(t) = taks {
                     out.push(Sign {
                         symbol: TAKS,
-                        attrs: BTreeMap::from([("TAKS".to_owned(), t)]),
+                        attrs: [("TAKS".to_owned(), t)]
+                            .into_iter()
+                            .chain(least("minTaks", "EnAzTAKS"))
+                            .collect(),
                         offset: (-half, 0.0),
                         size: circle,
                     });
@@ -96,7 +106,10 @@ pub fn signs(e: &Entity, size: f64) -> Vec<Sign> {
                 if let Some(k) = kaks {
                     out.push(Sign {
                         symbol: KAKS,
-                        attrs: BTreeMap::from([("KAKS".to_owned(), k)]),
+                        attrs: [("KAKS".to_owned(), k)]
+                            .into_iter()
+                            .chain(least("minKaks", "EnAzKAKS"))
+                            .collect(),
                         offset: (half, 0.0),
                         size: circle,
                     });
@@ -136,15 +149,30 @@ pub fn signs(e: &Entity, size: f64) -> Vec<Sign> {
             }
             out
         }
+        // A road's width, as large as the NCZ writes its whole metres (docs/adr/9384).
+        SmartClass::Road => shown(e, "genislik")
+            .map(|w| {
+                vec![Sign {
+                    symbol: ROAD,
+                    attrs: BTreeMap::from([("Genislik".to_owned(), w.trim().to_owned())]),
+                    offset: (0.0, 0.0),
+                    size: 0.55 * R * size,
+                }]
+            })
+            .unwrap_or_default(),
+        // A function's name, as large as the NCZ writes it.
+        SmartClass::FunctionName => shown(e, "adi")
+            .map(|name| {
+                vec![Sign {
+                    symbol: FUNCTION,
+                    attrs: BTreeMap::from([("Kullanim".to_owned(), name.trim().to_owned())]),
+                    offset: (0.0, 0.0),
+                    size: text,
+                }]
+            })
+            .unwrap_or_default(),
         _ => Vec::new(),
     }
-}
-
-/// Whether a construction's signs leave out a least TAKS or KAKS it says: the zoning profile has no field for them.
-pub fn drops_minimum(e: &Entity) -> bool {
-    e.smart == SmartClass::Construction
-        && setting(e, "choiceType").unwrap_or("1") != "0"
-        && (shown(e, "minTaks").is_some() || shown(e, "minKaks").is_some())
 }
 
 #[cfg(test)]
@@ -230,8 +258,8 @@ mod tests {
             [(TAKS, (-12.0, 0.0), 20.0), (KAKS, (12.0, 0.0), 20.0)]
         );
         assert_eq!(values(&signs[0]), [("TAKS", "0.30")]);
-        assert_eq!(values(&signs[1]), [("KAKS", "0.90")]);
-        assert!(drops_minimum(&e), "the least KAKS has no field");
+        // The least KAKS with its sign, as the profile's EnAzKAKS (docs/adr/9384).
+        assert_eq!(values(&signs[1]), [("EnAzKAKS", "0.60"), ("KAKS", "0.90")]);
     }
 
     #[test]
@@ -267,8 +295,28 @@ mod tests {
             super::signs(&storeys, 1.0).is_empty(),
             "a height in storeys is no Hmax"
         );
-        assert!(
-            super::signs(&object(SmartClass::Road, &[("genislik", "7", false)]), 1.0).is_empty()
+    }
+
+    #[test]
+    fn a_road_s_width_and_a_function_s_name_are_plan_signs() {
+        let road = super::signs(
+            &object(SmartClass::Road, &[("genislik", "7.5", false)]),
+            1.0,
         );
+        assert_eq!(
+            road.iter()
+                .map(|s| (s.symbol, s.offset, s.size))
+                .collect::<Vec<_>>(),
+            [(ROAD, (0.0, 0.0), 5.5)]
+        );
+        assert_eq!(values(&road[0]), [("Genislik", "7.5")]);
+        let name = super::signs(
+            &object(SmartClass::FunctionName, &[("adi", "KONUT ALANI", false)]),
+            0.5,
+        );
+        assert_eq!(values(&name[0]), [("Kullanim", "KONUT ALANI")]);
+        assert_eq!((name[0].symbol, name[0].size), (FUNCTION, 2.5));
+        assert!(super::signs(&object(SmartClass::Road, &[]), 1.0).is_empty());
+        assert!(super::signs(&object(SmartClass::PlanNote, &[]), 1.0).is_empty());
     }
 }

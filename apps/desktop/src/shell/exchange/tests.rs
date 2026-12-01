@@ -1273,8 +1273,8 @@ fn an_ncz_goes_in_with_its_smart_objects_drawn_as_symbols_and_zoning_signs() {
     let model = &app.document.as_ref().expect("open").model;
     assert_eq!(
         model.len() - before,
-        24,
-        "nine zoning signs (docs/adr/9379), the roads, note and name drawn, an unknown class a point"
+        18,
+        "nine zoning signs (docs/adr/9379), the roads' widths and the function's name as plan signs (docs/adr/9384), the note drawn, an unknown class a point"
     );
     let group = model
         .layers()
@@ -1311,7 +1311,7 @@ fn an_ncz_goes_in_with_its_smart_objects_drawn_as_symbols_and_zoning_signs() {
     assert_eq!(attrs.get("Nizam").map(String::as_str), Some("A"));
     assert_eq!(attrs.get("OnCekme").map(String::as_str), Some("5"));
     assert!(
-        app.log.lines().any(|l| l.text.contains("24 nesne")),
+        app.log.lines().any(|l| l.text.contains("18 nesne")),
         "{}",
         last_said(&app)
     );
@@ -1319,7 +1319,7 @@ fn an_ncz_goes_in_with_its_smart_objects_drawn_as_symbols_and_zoning_signs() {
     assert!(
         said(
             &app,
-            "“07-akilli-nesneler.ncz” içindeki 9 imar işareti kendi değerlerini okuyor"
+            "“07-akilli-nesneler.ncz” içindeki 12 imar işareti kendi değerlerini okuyor"
         ),
         "{}",
         last_said(&app)

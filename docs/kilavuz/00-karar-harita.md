@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **NCZ'nin yol ve fonksiyon adı nesneleri işaret; Bağla fonksiyon adının kapalı alanından karar alanı kurar; profilde
+  en az TAKS ve KAKS (1 Aralık 2026, G30-43;
+  [ADR 9384](../adr/9384-ncz-road-and-function-signs-function-areas-and-least-ratios.md)).**
+
 - **İmar planının yol genişliği, plan notu ve fonksiyon adı işaretleri; Boş değerli sembol bulgusu; bağlı işarete çift
   tıklama; Senaryo ölçüleri'nde taban alanı (1 Aralık 2026, G30-41;
   [ADR 9383](../adr/9383-zoning-road-note-and-name-signs-and-plan-calculations.md)).**

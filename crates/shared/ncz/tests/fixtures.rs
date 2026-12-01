@@ -6,9 +6,7 @@
 //! origin is its `N0, E0` (northing 4 448 000, easting 421 000), and a file's
 //! northing is the app's y, its easting the app's x.
 
-use kentos_contracts::{
-    CrsSource, Entity, ImportResult, NczReadOptions, SymbolSizeUnit, TextAlign,
-};
+use kentos_contracts::{CrsSource, Entity, ImportResult, NczReadOptions, SymbolSizeUnit};
 use kentos_formats::watch::{Quiet, STOPPED, Steps};
 
 const N0: f64 = 4_448_000.0;
@@ -290,7 +288,7 @@ fn version_8_smart_objects_become_their_symbols_on_the_layers_drawn_on_top() {
         [
             ("SM_YERLESIM", "#C80000", 3),
             ("SM_YAPILASMA", "#0000C8", 6),
-            ("SM_YOL", "#007800", 9),
+            ("SM_YOL", "#007800", 3),
             ("SM_NOT", "#505050", 5),
             ("SM_FONKADI", "#780078", 1),
         ]
@@ -372,17 +370,18 @@ fn version_8_smart_objects_become_their_symbols_on_the_layers_drawn_on_top() {
                 10.0,
                 vec![("KAKS", "0.90")]
             ),
+            // The least ratios go with them as the profile's EnAzTAKS and EnAzKAKS (docs/adr/9384).
             (
                 "taban-alani-kat-sayisi-taks",
                 (24.0, -30.0),
                 10.0,
-                vec![("TAKS", "0.40")]
+                vec![("EnAzTAKS", "0.30"), ("TAKS", "0.40")]
             ),
             (
                 "kat-alani-kat-sayisi-kaks-emsal",
                 (36.0, -30.0),
                 10.0,
-                vec![("KAKS", "0.90")]
+                vec![("EnAzKAKS", "0.65"), ("KAKS", "0.90")]
             ),
             // Emsal (E = KAKS) over Yençok, whose unit is metres, the two lines centred on the object's point.
             ("emsal", (60.0, -28.125), 2.5, vec![("KAKS", "1.50")]),
@@ -395,46 +394,46 @@ fn version_8_smart_objects_become_their_symbols_on_the_layers_drawn_on_top() {
         ]
     );
     assert_eq!(attr(&r.entities[0], "Akıllı nesne"), Some("Yerleşim"));
-    // The first road's circle: its size is a float32 in the file (1.275 as written).
+    // The first road is a road width sign (docs/adr/9384): its width the profile's Genislik, as large as the NCZ writes
+    // its whole metres (0.55 × 10 m × its size, a float32 in the file: 1.275 as written).
     let road = r
         .entities
         .iter()
         .find(|x| attr(x, "Akıllı nesne") == Some("Yol"))
         .expect("a road");
-    let Entity::Circle(road) = road else {
+    let Entity::Point(road) = road else {
         panic!("{road:?}")
     };
+    assert_eq!((road.p.x, road.p.y), (e, n - 60.0));
     assert_eq!(
-        (road.c.x, road.c.y, road.r),
-        (e, n - 60.0, 10.0 * f64::from(1.275f32))
+        road.base.symbol.as_deref(),
+        Some("genel.nokta.imar.yol-genisligi")
     );
     assert_eq!(
-        road.base.attrs.get("Genişlik").map(String::as_str),
+        road.base.attrs.get("Genislik").map(String::as_str),
         Some("17")
     );
-    // A function's name is a text, its value an attribute.
+    assert_eq!(
+        road.base.look.symbol_place.map(|p| p.size),
+        Some(0.55 * 10.0 * f64::from(1.275f32))
+    );
+    // A function's name is a function name sign, its name the use as written.
     let name = r
         .entities
         .iter()
         .find(|x| x.base().layer_id == "SM_FONKADI")
         .expect("the name");
-    let Entity::Text(t) = name else {
+    let Entity::Point(name) = name else {
         panic!("{name:?}")
     };
-    assert_eq!(t.text, "TEKNOLOJİ GELİŞTİRME BÖLGESİ");
-    // A symbol's text stands on its anchor with the anchor's alignment (docs/adr/0145 §7): the function's name from
-    // the middle of its left, a road's whole metres from the middle of their right; nothing is placed by a guess of
-    // its width.
-    assert_eq!(t.align, Some(TextAlign::MiddleLeft));
-    let width = r
-        .entities
-        .iter()
-        .find_map(|x| match x {
-            Entity::Text(t) if t.base.layer_id == "SM_YOL" && t.text == "17" => Some(t),
-            _ => None,
-        })
-        .expect("the road's width");
-    assert_eq!(width.align, Some(TextAlign::MiddleRight));
+    assert_eq!(
+        name.base.attrs.get("Kullanim").map(String::as_str),
+        Some("TEKNOLOJİ GELİŞTİRME BÖLGESİ")
+    );
+    assert_eq!(
+        name.base.symbol.as_deref(),
+        Some("genel.nokta.imar.fonksiyon-adi")
+    );
     assert!(
         r.report
             .notes
@@ -464,7 +463,6 @@ fn version_8_smart_objects_become_their_symbols_on_the_layers_drawn_on_top() {
         ("Akıllı nesne (Plan Notu)", 1),
         ("Akıllı nesne (Fonksiyon Adı)", 1),
         ("Akıllı nesne (Akıllı Nesne)", 1),
-        ("En az TAKS, en az KAKS", 1),
     ] {
         assert!(notes.contains(&want), "{want:?} in {notes:?}");
     }

@@ -21,9 +21,11 @@ impl BindSigns for App {
         let Some(doc) = self.document.as_mut() else {
             return;
         };
+        // A function name in no decision area makes one of the closed area it names (docs/adr/9384).
         let input = kentos_commands::ZoningSymbolsBind {
             uids: None,
             replace: false,
+            build: true,
             expected_revision: None,
         };
         match zoning_signs_bind::execute(&mut ExecutionContext::new(&mut doc.model), input) {
@@ -32,6 +34,12 @@ impl BindSigns for App {
                     "{TITLE}: {} imar sembolünden {} tanesi karar alanına bağlandı",
                     output.taken, output.bound
                 );
+                if output.built > 0 {
+                    said.push_str(&format!(
+                        ", {} fonksiyon alanından karar alanı kuruldu",
+                        output.built
+                    ));
+                }
                 if output.filled > 0 {
                     said.push_str(&format!(", alanlara {} değer yazıldı", output.filled));
                 }
