@@ -192,19 +192,6 @@ pub fn deflected(prev: Vec2, from: Vec2, angle: f64, angles: Angles) -> Option<V
     })
 }
 
-/// A direction turned a quarter counter-clockwise: Dik's from an edge's.
-pub fn perpendicular(u: Vec2) -> Vec2 {
-    Vec2::new(-u.y, u.x)
-}
-
-/// The unit direction from `a` to `b`; none when they coincide.
-pub fn unit(a: Vec2, b: Vec2) -> Option<Vec2> {
-    let dx = b.x - a.x;
-    let dy = b.y - a.y;
-    let n = hypot(dx, dy);
-    (n >= SAME).then(|| Vec2::new(dx / n, dy / n))
-}
-
 /// Dik kapat (§4): the corner that closes a right-angled shape, where the
 /// line through `last` square to the last edge (`prev` to `last`) meets the
 /// line through `first` square to the first edge (`first` to `second`).
@@ -240,7 +227,7 @@ pub fn square_corner(first: Vec2, second: Vec2, prev: Vec2, last: Vec2) -> Optio
 /// centre, which would lose the radius's digits to TM coordinates.
 pub fn edge_direction(edge: &Edge, p: Vec2) -> Option<Vec2> {
     match *edge {
-        Edge::Seg { a, b } => unit(a, b),
+        Edge::Seg { a, b } => (b - a).try_unit(kentos_num::tol::SAME_PLACE),
         Edge::Arc { c, r, a0, sweep } => {
             if r <= 0.0 {
                 return None;

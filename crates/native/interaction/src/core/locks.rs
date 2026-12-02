@@ -6,7 +6,6 @@ use kentos_geometry_core::geom::intersect::Edge;
 use kentos_geometry_core::ops::edges::nearest_edge;
 use kentos_geometry_core::tools::locks::{
     Direction, Locks, coordinate_point, deflected, direction_of, edge_direction, lock_point,
-    perpendicular,
 };
 use kentos_geometry_core::tools::point_input::Angles;
 use kentos_geometry_core::tools::ucs::Frame;
@@ -252,7 +251,7 @@ impl LockState {
             },
             Toward::Parallel(u) => Direction { u, both: true },
             Toward::Perpendicular(u) => Direction {
-                u: perpendicular(u),
+                u: u.perp(),
                 both: true,
             },
         })

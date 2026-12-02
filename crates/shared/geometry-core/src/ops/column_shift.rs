@@ -19,6 +19,7 @@ use crate::vec2::Vec2;
 use crate::vec2::cross;
 use crate::vec2::dot;
 use crate::vec2::sub;
+use kentos_num::tol::NO_LENGTH;
 use kentos_num::{hypot, maximum, minimum};
 
 /// A column as the rule takes it: its reference point, its shape and its level.
@@ -54,15 +55,6 @@ pub struct Gap {
     pub to: Vec2,
 }
 
-fn along(p: Vec2, d: Vec2, t: f64) -> Vec2 {
-    Vec2::new(p.x + d.x * t, p.y + d.y * t)
-}
-
-fn unit(a: Vec2, b: Vec2) -> Option<Vec2> {
-    let l = hypot(b.x - a.x, b.y - a.y);
-    (l > 0.0).then(|| Vec2::new((b.x - a.x) / l, (b.y - a.y) / l))
-}
-
 /// The four sides of a column's box, each from a corner to the next, counter-clockwise: a round one's bounding square's,
 /// an L's box's.
 pub fn sides(c: &ColumnIn<'_>) -> [(Vec2, Vec2); 4] {
@@ -93,7 +85,9 @@ pub fn gaps(walls: &[WallIn<'_>], columns: &[ColumnIn<'_>], k: usize) -> [Option
         return best;
     };
     for (side, (a, b)) in sides(me).into_iter().enumerate() {
-        let Some(u) = unit(a, b) else { continue };
+        let Some(u) = (b - a).try_unit(NO_LENGTH) else {
+            continue;
+        };
         let l = hypot(b.x - a.x, b.y - a.y);
         // Counter-clockwise sides: outward is to the right.
         let n = Vec2::new(u.y, -u.x);
@@ -103,7 +97,9 @@ pub fn gaps(walls: &[WallIn<'_>], columns: &[ColumnIn<'_>], k: usize) -> [Option
             }
             for e in 0..edge_count(w) {
                 let Some((c, d)) = edge(w, e) else { continue };
-                let Some(v) = unit(c, d) else { continue };
+                let Some(v) = (d - c).try_unit(NO_LENGTH) else {
+                    continue;
+                };
                 if cross(u, v).abs() > PARALLEL {
                     continue;
                 }
@@ -129,7 +125,7 @@ pub fn gaps(walls: &[WallIn<'_>], columns: &[ColumnIn<'_>], k: usize) -> [Option
                 else {
                     continue;
                 };
-                let base = along(a, u, mid);
+                let base = a + u * mid;
                 take(
                     &mut best[side],
                     Gap {
@@ -141,7 +137,7 @@ pub fn gaps(walls: &[WallIn<'_>], columns: &[ColumnIn<'_>], k: usize) -> [Option
                         },
                         distance: maximum(0.0, near),
                         from: base,
-                        to: along(base, n, near),
+                        to: base + n * near,
                     },
                 );
             }
@@ -151,7 +147,9 @@ pub fn gaps(walls: &[WallIn<'_>], columns: &[ColumnIn<'_>], k: usize) -> [Option
                 continue;
             }
             for (s, (c, d)) in sides(other).into_iter().enumerate() {
-                let Some(v) = unit(c, d) else { continue };
+                let Some(v) = (d - c).try_unit(NO_LENGTH) else {
+                    continue;
+                };
                 if cross(u, v).abs() > PARALLEL {
                     continue;
                 }
@@ -162,7 +160,7 @@ pub fn gaps(walls: &[WallIn<'_>], columns: &[ColumnIn<'_>], k: usize) -> [Option
                 if f < -TIE {
                     continue;
                 }
-                let base = along(a, u, mid);
+                let base = a + u * mid;
                 take(
                     &mut best[side],
                     Gap {
@@ -170,7 +168,7 @@ pub fn gaps(walls: &[WallIn<'_>], columns: &[ColumnIn<'_>], k: usize) -> [Option
                         target: Target::Column { column: j, side: s },
                         distance: maximum(0.0, f),
                         from: base,
-                        to: along(base, n, f),
+                        to: base + n * f,
                     },
                 );
             }
@@ -199,9 +197,11 @@ pub fn moved(
         );
     };
     let (a, b) = sides(me)[side];
-    let u = unit(a, b).ok_or_else(|| "Kolonun bu yanı sıfır uzunlukta.".to_owned())?;
+    let u = (b - a)
+        .try_unit(NO_LENGTH)
+        .ok_or_else(|| "Kolonun bu yanı sıfır uzunlukta.".to_owned())?;
     let n = Vec2::new(u.y, -u.x);
-    Ok(along(me.at, n, g.distance - distance))
+    Ok(me.at + n * (g.distance - distance))
 }
 
 /// The middle of column `k`'s box, where a grid is measured from (docs/adr/0728 §1).
@@ -241,7 +241,9 @@ pub fn moved_to_grid(
         return Err("Kolonun bu yanına paralel bir aks yok; aksa mesafe ölçülemiyor.".into());
     };
     let (a, b) = sides(me)[side];
-    let u = unit(a, b).ok_or_else(|| "Kolonun bu yanı sıfır uzunlukta.".to_owned())?;
+    let u = (b - a)
+        .try_unit(NO_LENGTH)
+        .ok_or_else(|| "Kolonun bu yanı sıfır uzunlukta.".to_owned())?;
     let n = Vec2::new(u.y, -u.x);
-    Ok(along(me.at, n, g.distance - distance))
+    Ok(me.at + n * (g.distance - distance))
 }

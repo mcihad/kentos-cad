@@ -10,6 +10,7 @@ use crate::geom::arrowhead::{ArrowKind, Arrowhead, arrowhead};
 use crate::op;
 use crate::text::TextAlign;
 use crate::vec2::Vec2;
+use kentos_num::tol::NO_LENGTH;
 use kentos_num::{PI, cos, hypot, sin};
 
 /// A leader's arm after its first (docs/adr/0326 §1): its tip first, then its bends; it ends at the leader's last vertex.
@@ -49,11 +50,6 @@ pub struct LeaderLayout {
 
 crate::json_struct!(out LeaderLayout { head, start, first, side, landing, note_point => "notePoint", note_align => "noteAlign" });
 
-fn unit(v: Vec2) -> Option<Vec2> {
-    let l = hypot(v.x, v.y);
-    (l > 0.0).then(|| Vec2::new(v.x / l, v.y / l))
-}
-
 /// The layout of a leader through `pts` (the tip first) whose note is
 /// `height` high and turned `rotation` degrees; `arrow` its arrowhead's name
 /// (none: the filled triangle) and `arrow_size` its length in the note's
@@ -72,7 +68,7 @@ pub fn layout(
     // The first segment that has a length points the arrowhead; with none, the note's direction.
     let lead = pts[1..].iter().enumerate().find_map(|(i, q)| {
         let v = Vec2::new(q.x - tip.x, q.y - tip.y);
-        unit(v).map(|d| (i + 1, d, hypot(v.x, v.y)))
+        v.try_unit(NO_LENGTH).map(|d| (i + 1, d, hypot(v.x, v.y)))
     });
     let d = lead.map_or(u, |(_, d, _)| d);
     let h = height;
@@ -92,7 +88,7 @@ pub fn layout(
         .rev()
         .find_map(|q| {
             let v = Vec2::new(last.x - q.x, last.y - q.y);
-            unit(v).map(|_| {
+            v.try_unit(NO_LENGTH).map(|_| {
                 if v.x * u.x + v.y * u.y >= 0.0 {
                     1.0
                 } else {

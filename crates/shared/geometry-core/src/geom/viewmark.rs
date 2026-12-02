@@ -19,6 +19,7 @@ use crate::block::{Piece, PieceStroke};
 use crate::entity::Shape;
 use crate::text::{Font, TextAlign, width_em};
 use crate::vec2::Vec2;
+use kentos_num::tol::NO_LENGTH;
 use kentos_num::{atan2, cos, hypot, maximum, minimum, sin};
 
 /// A mark's words' height on paper by default, millimetres.
@@ -198,11 +199,6 @@ pub fn detail_bubble(points: &[Vec2], spec: &Spec) -> Option<Vec2> {
     Some(Vec2::new(c.x + k, c.y + k))
 }
 
-fn unit(a: Vec2, b: Vec2) -> Option<Vec2> {
-    let l = hypot(b.x - a.x, b.y - a.y);
-    (l > 0.0).then(|| Vec2::new((b.x - a.x) / l, (b.y - a.y) / l))
-}
-
 /// A bubble at `c`, its two words and, toward `u`, its look arrow.
 fn bubble(out: &mut Vec<Piece>, c: Vec2, spec: &Spec, scale: f64, u: Option<Vec2>) {
     let h = height(spec, scale);
@@ -251,8 +247,10 @@ pub fn pieces(points: &[Vec2], spec: &Spec, scale: f64) -> Vec<Piece> {
             let n = p.len();
             // Each end: its part from the end inward, the heavy stroke beside it and the bubble past it.
             for (end, inner) in [(p[0], p[1]), (p[n - 1], p[n - 2])] {
-                let Some(d) = unit(inner, end) else { continue };
-                let along = unit(p[0], p[1]).unwrap_or(d);
+                let Some(d) = (end - inner).try_unit(NO_LENGTH) else {
+                    continue;
+                };
+                let along = (p[1] - p[0]).try_unit(NO_LENGTH).unwrap_or(d);
                 let side = if spec.flip { -1.0 } else { 1.0 };
                 // The look side: left of the line's first part, the right when flipped.
                 let look = Vec2::new(-along.y * side, along.x * side);
@@ -284,7 +282,7 @@ pub fn pieces(points: &[Vec2], spec: &Spec, scale: f64) -> Vec<Piece> {
             let mut ring = piece(Shape::Circle { c, r: rr });
             ring.stroke.line_type = Some("dashed".into());
             out.push(ring);
-            if let Some(u) = unit(c, b) {
+            if let Some(u) = (b - c).try_unit(NO_LENGTH) {
                 let from = Vec2::new(c.x + u.x * rr, c.y + u.y * rr);
                 let to = Vec2::new(b.x - u.x * r, b.y - u.y * r);
                 if hypot(b.x - c.x, b.y - c.y) > rr + r {

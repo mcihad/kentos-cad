@@ -13,10 +13,12 @@
 - **Tek lineer cebir temeli: `kentos-linalg` (sahibin kararı).** Uygulanıyor (2 Aralık 2026;
   [ADR 9406](../adr/9406-linear-algebra-base.md), [plan/geometri.md](../../plan/geometri.md) GM-01 … GM-09): `hypot3`
   (GM-01), crate ve `Vec2`/`Vec3` (GM-02), matrisler ve afin dönüşümler (GM-03), küçük sistemler ve özdeğerler (GM-04),
-  yoğun (GM-05) ve seyrek sistemler (GM-06) yapıldı.
+  yoğun (GM-05) ve seyrek sistemler (GM-06), yerel yardımcıların bağlanması ve bekçisi (GM-07) yapıldı.
   - `make guard` geometrinin temelden kopyalarını sayar (GM-07): yerel vektör yardımcısı, `Vec<Vec<f64>>` matris,
     kökle yazılan uzunluk. Tabanları yalnız azalır. Temelle birebir aynı 71 yardımcı ona bağlandı (`Vec2::mid`,
-    `cross_at`, noktası dizi olan crate'ler için `pt2` ve `pt3`); yardımcı sayısı 124'ten 53'e indi.
+    `cross_at`, noktası dizi olan crate'ler için `pt2` ve `pt3`). Kendi eşiğiyle yazılmış birim vektörler adlı kurala
+    (`NO_LENGTH`, kalemin kilitlerinde `SAME_PLACE`), döndürmeler `Vec2::rotate`'e bağlandı. Yardımcı sayısı 124'ten
+    37'ye indi; kalanların gerekçesi plandadır.
   - Yalnız `kentos-num`'a bağlıdır; hazır kitaplık alınmaz. Bağımlılık bekçisinin `only` kuralı bunu denetler.
   - Ona inenler: 21 çözücü ve özdeğer kopyası, 129 yerel vektör yardımcısı, dokuz dönüşüm türü.
   - Tekillik ve sıfır uzunluk kuralları adlıdır. 3B uzunluk `kentos_num::hypot3`'tür.

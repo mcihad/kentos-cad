@@ -2,6 +2,8 @@
 //! points, a road's samples): each is [`Vec2`]'s operation of the same name, so the answer is the same double
 //! (docs/adr/9406 §2). The crates import these instead of keeping their own copies.
 
+use kentos_num::tol::Tolerance;
+
 use crate::vec::{self, Vec2};
 
 /// `a + b`.
@@ -56,4 +58,11 @@ pub fn len(a: [f64; 2]) -> f64 {
 #[inline]
 pub fn dist(a: [f64; 2], b: [f64; 2]) -> f64 {
     Vec2::from(a).dist(Vec2::from(b))
+}
+
+/// The unit vector of the same direction ([`Vec2::try_unit`]): `None` when the length is not above `tol` or not
+/// finite.
+#[inline]
+pub fn try_unit(a: [f64; 2], tol: Tolerance) -> Option<[f64; 2]> {
+    Vec2::from(a).try_unit(tol).map(Into::into)
 }

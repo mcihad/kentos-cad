@@ -700,10 +700,9 @@ pub fn jambs(path: &Path, spec: &WallSpec, s0: f64, s1: f64) -> Option<[Vec2; 4]
     ])
 }
 
+/// `v` turned `deg` degrees counter-clockwise.
 fn rotated(v: Vec2, deg: f64) -> Vec2 {
-    let r = deg * kentos_num::PI / 180.0;
-    let (c, s) = (cos(r), sin(r));
-    Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c)
+    v.rotate(deg * kentos_num::PI / 180.0)
 }
 
 fn line(a: Vec2, b: Vec2) -> Shape {

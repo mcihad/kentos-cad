@@ -426,7 +426,7 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
 
       Ret, çelişen bağı bulmak için kümeleri dener; her deneme bir en küçük değişimdir. Yoğun yol her reddedilen
       satırda baştan ayırdığı için en kötü ret yarıya indi.
-- [~] **GM-07 — Yardımcılar ve bekçi.**
+- [x] **GM-07 — Yardımcılar ve bekçi** (2 Aralık 2026).
   - 129 yerel vektör yardımcısı `kentos-linalg`'a bağlanır. Birebir aynı olan içe aktarılır. Davranışı farklı olan tek
     tek okunur: ya adlı kuralıyla bağlanır ya da gerekçesiyle kalır.
   - 3B nokta biçimleri hesapta `Vec3`'e geçer. Okuyucuların kendi kayıt türleri (`dxf/entity.rs:13` `P3` gibi) kalabilir.
@@ -464,6 +464,48 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
       durum düştü.
     - **Yolda bulunan:** `kentos-formats`'ın clippy'si GeoJSON okuyucusunun sınamasında `type_complexity`'de
       duruyordu (ayrı commit `d7147c9f8`).
+  - [x] **İkinci dilim: kendi kuralı olan kopyalar** (2 Aralık 2026). 16 yardımcı daha kalktı (`helpers` 53 → 37).
+    - **Temele eklenen:** `Vec2::rotate(açı)`: `(x·c − y·s, x·s + y·c)`, `c` ve `s` açının kosinüsü ve sinüsü. Üç
+      kopya (yeniden biçim, kenar eşleme, açıklık) böyle yazıyordu. `pt2::try_unit`, dizi noktalar için.
+    - **Birim vektörler adlı kurala bağlandı.** On üç kopya `try_unit(NO_LENGTH)`'e: ölçü bağları, kaçış yolu, önder
+      çizgi, ölçme noktaları, görünüş işareti, duvar birleşimi, kolon ve aks ölçüleri, yeniden biçim, duvar kaydırma
+      ve yayları, yolun uydurması ve hacim kesitleri. Kilitlerin birimi `try_unit(SAME_PLACE)`'e. Davranış yalnız
+      şuralarda ayrılır:
+      - boyu 10⁻¹² m'yi aşmayan vektör artık yön vermez; sekiz kopyanın eşiği 0'dı, ölçmeninki `≥ 10⁻¹²`'ydi;
+      - kilitlerin eşiği `≥ 10⁻⁹`'dan `> 10⁻⁹`'a geçti;
+      - sonlu olmayan vektör yön vermez (önce sıfır ya da NaN yön verirdi).
+      Her çağıran `None`'u zaten karşılıyordu: kenarı atlar, `None` döner ya da hata iletisi verir.
+    - **Bağlananlar:** üç `along` `p + d·t`'ye, duvar birleşiminin `mul`'ü `scale`'e, `left_of` ve kilitlerin
+      `perpendicular`'ı `perp()`'e (bit bit aynı); yolun en küçük kareler doğrultusu `sym2_eigen`'in açısına (aynı
+      formül).
+    - **Başvuru:** `vec.json`'a 210 `rotate` durumu (kendi tohumuyla, sinüs ve kosinüs mpmath'ten 320 bitle; 640
+      bitle aynı). Sınama `pt2::try_unit`'i her `unit` durumunda yöntemin sonucuyla karşılaştırır.
+    - **Kalan 37, gerekçesiyle:**
+      - *Aynı ad, başka iş (13):* yapı çizgilerinin `dot`'u (nokta nesnesi kurar), parsel sınırlarının `length`'i (yay
+        uzunluğu), yol arazi kesitinin ve iç ölçülerin `cross`'u (kesişim noktası), ifadenin `neg`'i (sayı), DXF
+        uzayının `scale`'i (kurucu), örnekleme kesiminin `sub`'ı (alt parça), dikiş çizgilerinin `turn`'ü (sağlam
+        yön sınaması), tesviyenin `cross`'u (iki parçanın kesişmesi), SVG izinin `turn`'ü (açı), genişliklerin,
+        spline'ın ve üçgenlemenin `lerp`'i (sayı ya da düğüm).
+      - *Başka kural (3):* çizgi tipinin `lerp`'i ucu tam verir; CRS ölçüsünün `length`'i kapalı halkada kapanış
+        kenarını sayar; paftanın `rotate`'i binde bir dereceyle döndürür.
+      - *Sarmalayıcı ve bekçi (2):* iş kalıbının `unit`'i (çerçeve), devamın `unit`'i (sıfırda önceki yön).
+      - *Sıfır, sıfır kalır (5):* mimari çiziminin `unit`'i (sıfırda sıfır vektör), SVG uydurmasının ve çizgisinin
+        `unit`'i (boyu 10⁻¹⁵'i aşmayınca sıfır vektör), 3B sahnenin `normalize`'ı (tersle çarpar), düzenlemenin
+        `unit`'i (`given_or`: boysuzda 1'e böler). Çağıranlar sıfır vektörü bekler; adlı kurala geçmeleri yanıtı
+        değiştirir, her biri kendi çağıranlarıyla okunmalıdır.
+      - *GM-09'da (14):* sıfırda NaN veren ya da uzunluğu kökle (altlıkta iki `hypot`'la) alan kopyalar: odanın
+        duvarlarının `sub`, `len`, `unit`'i; mimari bağların ve kenar kaydırmanın `unit`'i; pah ve köşe yuvarlamanın,
+        yolun süpürülen alanının, kirişin, çakışmanın ve altlığın `unit`'i; boyun ve içbükey zarfın `length`'i, biçim
+        kaydırmanın `dist`'i, 3B sahnenin `length`'i. Kökten `hypot`'a geçince son basamak oynar; düzeltilirken
+        sıfırın oraya ulaşıp ulaşmadığı da okunur (B2, B4).
+    - **Kabul:** dokunulan crate'lerin sınamaları yeşil: linalg (33), geometry-core (1 188), yol (169), alan modeli
+      (184), etkileşim (1 130: kitaplık 91, bütünleşik 1 039) ve uygulamanın bütün ortak komut durumları
+      (`fixtures::`). clippy temiz; `make guard` yeşil, `helpers` tabanı 37.
+    - **Bozma denemesi:** kosinüs `sin(açı + π/2)` diye yazılınca 43 `rotate` durumu, `pt2::try_unit` eşiği yok
+      sayınca `unit` karşılaştırması düştü.
+  - **3B noktalar:** hesap `Vec3`'ün işlemleriyle yapılır. Noktası dizi olan crate'ler (3B sahne, IFC, model görünümü,
+    nokta bulutu kaydı) `pt3`'ü kullanır; veri türleri değişmedi, çünkü dizi sahnenin GPU'ya ve kayıtların dosyaya
+    giden biçimidir. Okuyucuların kendi kayıt türleri (`dxf/entity.rs:13` `P3` gibi) kaldı.
 - [ ] **GM-08 — Tek hücre ızgarası ve tek karıştırıcı** (B3).
   - Yeri `geometry-core::store`'dur. 18 ızgara oraya bağlanır, hücre boyları aynı kalır.
   - Dört karıştırıcı teke iner. `scene3d`'ninki kalır (ADR 9406 §2).

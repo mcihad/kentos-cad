@@ -161,7 +161,7 @@ pub fn line_of(points: &[[f64; 2]]) -> ([f64; 2], [f64; 2]) {
         syy += dy * dy;
         sxy += dx * dy;
     }
-    let theta = 0.5 * kentos_num::atan2(2.0 * sxy, sxx - syy);
+    let theta = kentos_linalg::small::sym2_eigen(sxx, sxy, syy).angle;
     let mut d = [kentos_num::cos(theta), kentos_num::sin(theta)];
     let (first, last) = (points[0], points[points.len() - 1]);
     if d[0] * (last[0] - first[0]) + d[1] * (last[1] - first[1]) < 0.0 {

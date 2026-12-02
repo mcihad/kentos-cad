@@ -1116,7 +1116,7 @@ impl Tool for Path {
             return None;
         }
         self.tangent()
-            .and_then(|t| kentos_geometry_core::tools::locks::unit(Vec2::new(0.0, 0.0), t))
+            .and_then(|t| t.try_unit(kentos_num::tol::SAME_PLACE))
     }
 
     /// The path so far, for snapping to it (the web's `draftPath`,

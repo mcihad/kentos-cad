@@ -29,12 +29,8 @@ use crate::vec2::cross;
 use crate::vec2::dist;
 use crate::vec2::dot;
 use crate::vec2::sub;
+use kentos_num::tol::NO_LENGTH;
 use kentos_num::{PI, atan2, cos, hypot, maximum, minimum, sign, sin};
-
-fn unit(a: Vec2, b: Vec2) -> Option<Vec2> {
-    let l = dist(a, b);
-    (l > 0.0).then(|| Vec2::new((b.x - a.x) / l, (b.y - a.y) / l))
-}
 
 /// The arc's way round at `p` on it: square to the radius, turning as it turns (`turn` ±1).
 fn tangent(c: Vec2, p: Vec2, turn: f64) -> Vec2 {
@@ -284,7 +280,9 @@ pub(crate) fn shift_arc(
         let (c, d) = edge(me, side).ok_or_else(|| {
             "Kaydırılan yayın bitişiğindeki kenar da yay; yalnız düz komşuları olan yay kaydırılır.".to_owned()
         })?;
-        let v = unit(c, d).ok_or_else(|| "Bitişik kenarın boyu yok.".to_owned())?;
+        let v = (d - c)
+            .try_unit(NO_LENGTH)
+            .ok_or_else(|| "Bitişik kenarın boyu yok.".to_owned())?;
         if cross(tangent(arc.c, p, turn), v).abs() <= inline() {
             return Err(
                 "Yayın bitişiğindeki kenar ona teğet (yuvarlatılmış köşe); böyle bir yay kaydırılamaz.".into(),
@@ -338,7 +336,7 @@ pub(crate) fn shift_arc(
             } else {
                 (other.pts[on - 1], other.pts[on - 2])
             };
-            let Some(dir) = unit(inward.0, inward.1) else {
+            let Some(dir) = (inward.1 - inward.0).try_unit(NO_LENGTH) else {
                 continue;
             };
             let to = rho - turn * by;

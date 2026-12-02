@@ -22,21 +22,13 @@ use crate::vec2::cross;
 use crate::vec2::dist;
 use crate::vec2::dot;
 use crate::vec2::sub;
+use kentos_num::tol::NO_LENGTH;
 use kentos_num::{PI, maximum, minimum, sin};
 
 /// Slack, metres.
 pub const TIE: f64 = kentos_num::tol::SAME_PLACE.metres();
 /// Two directions this near are parallel: the sine of 0.001°.
 pub const PARALLEL: f64 = 1.745_329_251_994_33e-5;
-
-fn along(p: Vec2, d: Vec2, t: f64) -> Vec2 {
-    Vec2::new(p.x + d.x * t, p.y + d.y * t)
-}
-
-fn unit(a: Vec2, b: Vec2) -> Option<Vec2> {
-    let l = dist(a, b);
-    (l > 0.0).then(|| Vec2::new((b.x - a.x) / l, (b.y - a.y) / l))
-}
 
 /// The sine of [`INLINE_DEGREES`]: two ends this near one line meet inline.
 pub(crate) fn inline() -> f64 {
@@ -160,7 +152,9 @@ pub fn gaps(walls: &[WallIn<'_>], w: usize, k: usize) -> Result<[Option<Gap>; 2]
             let Some((c, d)) = edge(other, e) else {
                 continue;
             };
-            let Some(v) = unit(c, d) else { continue };
+            let Some(v) = (d - c).try_unit(NO_LENGTH) else {
+                continue;
+            };
             if cross(u, v).abs() > PARALLEL {
                 continue;
             }
@@ -187,7 +181,7 @@ pub fn gaps(walls: &[WallIn<'_>], w: usize, k: usize) -> Result<[Option<Gap>; 2]
             } else {
                 (f_right, false)
             };
-            let base = along(a, u, (lo + hi) / 2.0);
+            let base = a + u * ((lo + hi) / 2.0);
             if near >= lf - TIE {
                 take(
                     &mut best[0],
@@ -196,8 +190,8 @@ pub fn gaps(walls: &[WallIn<'_>], w: usize, k: usize) -> Result<[Option<Gap>; 2]
                         edge: e,
                         left_face: near_left,
                         distance: near - lf,
-                        from: along(base, n, lf),
-                        to: along(base, n, near),
+                        from: base + n * lf,
+                        to: base + n * near,
                     },
                 );
             }
@@ -209,8 +203,8 @@ pub fn gaps(walls: &[WallIn<'_>], w: usize, k: usize) -> Result<[Option<Gap>; 2]
                         edge: e,
                         left_face: far_left,
                         distance: rf - far,
-                        from: along(base, n, rf),
-                        to: along(base, n, far),
+                        from: base + n * rf,
+                        to: base + n * far,
                     },
                 );
             }
@@ -262,7 +256,7 @@ pub(crate) fn ends_at(walls: &[WallIn<'_>], w: usize, p: Vec2) -> Result<Vec<End
             } else {
                 (other.pts[n - 1], other.pts[n - 2])
             };
-            let Some(dir) = unit(inward.0, inward.1) else {
+            let Some(dir) = (inward.1 - inward.0).try_unit(NO_LENGTH) else {
                 continue;
             };
             out.push(EndAt {
@@ -288,7 +282,9 @@ pub(crate) fn host_at(walls: &[WallIn<'_>], w: usize, p: Vec2) -> Option<Vec2> {
             let Some((c, d)) = edge(other, e) else {
                 continue;
             };
-            let Some(v) = unit(c, d) else { continue };
+            let Some(v) = (d - c).try_unit(NO_LENGTH) else {
+                continue;
+            };
             let t = dot(sub(p, c), v);
             let o = dot(sub(p, c), v.perp());
             if t >= -JOIN_TOLERANCE
@@ -306,7 +302,7 @@ pub(crate) fn host_at(walls: &[WallIn<'_>], w: usize, p: Vec2) -> Option<Vec2> {
 /// Slides `p` along `d` until it is `by` further to the edge's left `n`; none when `d` runs along the edge.
 fn slide(p: Vec2, d: Vec2, n: Vec2, by: f64) -> Option<Vec2> {
     let dn = dot(d, n);
-    (dn.abs() > PARALLEL).then(|| along(p, d, by / dn))
+    (dn.abs() > PARALLEL).then(|| p + d * (by / dn))
 }
 
 /// Where a path end of the moved edge goes, and the other wall's end that goes with it (a corner).
@@ -320,7 +316,7 @@ fn end_goes(
     by: f64,
 ) -> Result<(Vec2, Option<(usize, usize)>), String> {
     if walls[w].spec.joins[end] == JoinMode::None {
-        return Ok((along(p, n, by), None));
+        return Ok((p + n * by, None));
     }
     let meeting = ends_at(walls, w, p)?;
     let stuck = || {
@@ -329,7 +325,7 @@ fn end_goes(
     match meeting.as_slice() {
         [] => match host_at(walls, w, p) {
             Some(h) => slide(p, h, n, by).map(|q| (q, None)).ok_or_else(stuck),
-            None => Ok((along(p, n, by), None)),
+            None => Ok((p + n * by, None)),
         },
         [one] => {
             if cross(u, one.dir).abs() <= inline() {
@@ -424,7 +420,9 @@ pub fn shift(walls: &[WallIn<'_>], w: usize, k: usize, by: f64) -> Result<Vec<Mo
         let (c, d) = edge(me, side).ok_or_else(|| {
             "Kaydırılan kenarın bitişiğindeki kenar yay; yalnız düz kenarlar arasında kaydırılır.".to_owned()
         })?;
-        let v = unit(c, d).ok_or_else(|| "Bitişik kenarın boyu yok.".to_owned())?;
+        let v = (d - c)
+            .try_unit(NO_LENGTH)
+            .ok_or_else(|| "Bitişik kenarın boyu yok.".to_owned())?;
         if cross(u, v).abs() <= PARALLEL {
             return Err(
                 "Kaydırılan kenarın bitişiğindeki kenar aynı doğrultuda; o köşeyi kaldırın.".into(),
@@ -481,7 +479,7 @@ pub fn shift(walls: &[WallIn<'_>], w: usize, k: usize, by: f64) -> Result<Vec<Mo
             } else {
                 (other.pts[on - 1], other.pts[on - 2])
             };
-            let Some(dir) = unit(inward.0, inward.1) else {
+            let Some(dir) = (inward.1 - inward.0).try_unit(NO_LENGTH) else {
                 continue;
             };
             if let Some(q) = slide(e, dir, n, by) {
@@ -524,7 +522,7 @@ pub fn shift(walls: &[WallIn<'_>], w: usize, k: usize, by: f64) -> Result<Vec<Mo
 pub fn axis_middle(walls: &[WallIn<'_>], w: usize, k: usize) -> Result<(Vec2, Vec2), String> {
     let (a, u, n, l) = frame(walls, w, k)?;
     let off = left_face(walls[w].spec) - walls[w].spec.width / 2.0;
-    Ok((along(along(a, u, l / 2.0), n, off), u))
+    Ok((a + u * (l / 2.0) + n * off, u))
 }
 
 /// Which end of an edge stays when its length changes (docs/adr/0728 §3).
@@ -591,7 +589,7 @@ fn end_moved(
 ) -> Result<Vec<Moved>, String> {
     let which = if end == 0 { "başı" } else { "sonu" };
     let p = walls[w].pts[vertex];
-    let q = along(p, u, by);
+    let q = p + u * by;
     let alone = |q: Vec2| {
         let mut pts = walls[w].pts.to_vec();
         pts[vertex] = q;

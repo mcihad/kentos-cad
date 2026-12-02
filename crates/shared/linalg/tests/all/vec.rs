@@ -70,6 +70,7 @@ fn plane(op: &str, a: Vec2, b: Option<Vec2>, s: &Value) -> Got {
             Got::One(a.cross(b()))
         }
         "perp" => two(a.perp()),
+        "rotate" => two(a.rotate(number(s))),
         "lerp" => {
             let t = number(s);
             assert!(same_bits2(pt2::lerp(pa, pb(), t).into(), a.lerp(b(), t)));
@@ -99,10 +100,21 @@ fn plane(op: &str, a: Vec2, b: Option<Vec2>, s: &Value) -> Got {
             Got::One(d)
         }
         "dist2" => Got::One(a.dist2(b())),
-        "unit" => match a.try_unit(tolerance(s.as_str().expect("tolerance name"))) {
-            Some(u) => two(u),
-            None => Got::None,
-        },
+        "unit" => {
+            let t = tolerance(s.as_str().expect("tolerance name"));
+            let got = a.try_unit(t);
+            assert!(
+                match (pt2::try_unit(pa, t), got) {
+                    (Some(p), Some(u)) => same_bits2(p.into(), u),
+                    (p, u) => p.is_none() && u.is_none(),
+                },
+                "pt2::try_unit is the method's answer"
+            );
+            match got {
+                Some(u) => two(u),
+                None => Got::None,
+            }
+        }
         other => panic!("unknown operation {other}"),
     }
 }

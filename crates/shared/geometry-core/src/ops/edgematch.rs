@@ -15,7 +15,7 @@ use crate::geometry::dist;
 use crate::op;
 use crate::ops::edges::entity_edges;
 use crate::vec2::Vec2;
-use kentos_num::{PI, atan, atan2, cos, hypot, sin};
+use kentos_num::{PI, atan, atan2, hypot};
 
 /// Two points this close are one (the elevations' “at a vertex”, docs/adr/0142).
 pub const SAME: f64 = kentos_num::tol::TOUCH.metres();
@@ -219,11 +219,6 @@ fn unit(x: f64, y: f64) -> Vec2 {
     Vec2::new(x / n, y / n)
 }
 
-fn turn(v: Vec2, phi: f64) -> Vec2 {
-    let (c, s) = (cos(phi), sin(phi));
-    Vec2::new(v.x * c - v.y * s, v.x * s + v.y * c)
-}
-
 /// An end's outward direction: along its edge towards the end; an arc
 /// edge's tangent there (the chord turned by half the sweep).
 fn outward(pts: &[Vec2], bulges: &[f64], end: End) -> Option<Vec2> {
@@ -233,7 +228,7 @@ fn outward(pts: &[Vec2], bulges: &[f64], end: End) -> Option<Vec2> {
             let k = (1..n).find(|&k| dist(pts[k], pts[0]) > SAME)?;
             if k == 1 && bulges[0].abs() > STRAIGHT {
                 let chord = unit(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-                let t = turn(chord, -2.0 * atan(bulges[0]));
+                let t = chord.rotate(-2.0 * atan(bulges[0]));
                 Some(Vec2::new(-t.x, -t.y))
             } else {
                 Some(unit(pts[0].x - pts[k].x, pts[0].y - pts[k].y))
@@ -245,7 +240,7 @@ fn outward(pts: &[Vec2], bulges: &[f64], end: End) -> Option<Vec2> {
                 .find(|&k| dist(pts[k], pts[n - 1]) > SAME)?;
             if k == n - 2 && bulges[n - 2].abs() > STRAIGHT {
                 let chord = unit(pts[n - 1].x - pts[n - 2].x, pts[n - 1].y - pts[n - 2].y);
-                Some(turn(chord, 2.0 * atan(bulges[n - 2])))
+                Some(chord.rotate(2.0 * atan(bulges[n - 2])))
             } else {
                 Some(unit(pts[n - 1].x - pts[k].x, pts[n - 1].y - pts[k].y))
             }

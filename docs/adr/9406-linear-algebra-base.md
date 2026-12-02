@@ -97,8 +97,8 @@ kilitte listeleniyorlar.
 
 | Bölüm | Ne | Kaynağı (taşınan kod) |
 |---|---|---|
-| `vec` | `Vec2`, `Vec3`: `add`, `sub`, `scale`, `dot`, `cross`, `perp`, `lerp`, `mid` (düzlem, GM-07), `len` (`kentos_num::hypot` / `hypot3`), `len2`, `dist`, `dist2`, `try_unit(tol)`; düzlemin serbest işlevleri ve `cross_at(o, a, b)` (GM-07) | `geometry-core/src/vec2.rs` (`Vec2` taşınır; `geometry-core` onu aynı adla yeniden dışa aktarır, JSON bağı orada kalır) |
-| `pt2`, `pt3` | Noktası dizi olan crate'ler için (`[f64; 2]`, `[f64; 3]`) `Vec2` ve `Vec3`'ün işlemleri: aynı sayı, `From` ile iki yönde (GM-07) | SVG çekirdeği, dikiş çizgileri, yolun örnekleri, PDF kırpması, stil, 3B sahne, IFC, model görünümü ve nokta bulutu kaydındaki kopyalar |
+| `vec` | `Vec2`, `Vec3`: `add`, `sub`, `scale`, `dot`, `cross`, `perp` (düzlem), `rotate` ve `mid` (düzlem, GM-07), `lerp`, `len` (`kentos_num::hypot` / `hypot3`), `len2`, `dist`, `dist2`, `try_unit(tol)`; düzlemin serbest işlevleri ve `cross_at(o, a, b)` (GM-07) | `geometry-core/src/vec2.rs` (`Vec2` taşınır; `geometry-core` onu aynı adla yeniden dışa aktarır, JSON bağı orada kalır) |
+| `pt2`, `pt3` | Noktası dizi olan crate'ler için (`[f64; 2]`, `[f64; 3]`) `Vec2` ve `Vec3`'ün işlemleri, `try_unit` de: aynı sayı, `From` ile iki yönde (GM-07) | SVG çekirdeği, dikiş çizgileri, yolun örnekleri, uydurması ve hacim kesitleri, PDF kırpması, stil, 3B sahne, IFC, model görünümü ve nokta bulutu kaydındaki kopyalar |
 | `mat` | `Mat2`, `Mat3`, `Mat4` (sütun düzenli, WGSL'in okuduğu gibi), `det2`, `det3` | `scene3d/src/math.rs` `M4` |
 | `affine` | `Affine2` (`[a,b,c,d,e,f]`: x′ = a·x + c·y + e), `Affine3` (3×4), `rotation_zyx` (Rz·Ry·Rx), rasterin (GDAL) sırasına açık çeviriler `from_raster` / `to_raster` | `geom/affine.rs`, `pointcloud/src/ops/network.rs:297` |
 | `small` | `solve<const N>` (kısmi pivotlu Gauss) ve `Pivot`, `sym2_eigen` (kapalı biçim; küçüğü §5'le iptalsiz), `sym_eigen<const N>` (Jacobi) | `ops/fit.rs`, `ncz/sheet.rs`, `tangent_circle.rs` (`det3` → `mat`), `pointcloud_register.rs:54`, `ops/warp.rs`, `geom/hatch_boundary.rs`, `map_survey_network.rs`; `centers.rs:355` §5'le |
@@ -135,7 +135,9 @@ kilitte listeleniyorlar.
   pivot araması satır başına tek karşılaştırmadır. Sayılar aynıdır. Ortak LU, yerine geçtiği raster kopyası kadar
   hızlıdır (sayılar planda).
 - **Sıfır uzunluğu adlıdır.** `try_unit(tol)` `Option` döner, tolerans `kentos_num::tol`'dan gelir. Sessiz sıfır
-  vektörü ve NaN üreten yol bu crate'te yoktur.
+  vektörü ve NaN üreten yol bu crate'te yoktur. Kendi eşiğiyle yazılmış birim vektörler (0, `≥ 10⁻¹²`, `≥ 10⁻⁹`)
+  adlı kurala bağlandı: on üçü `NO_LENGTH`'e, kalemin kilitleri `SAME_PLACE`'e (GM-07). Eşik değişince ayrılan tek
+  yanıt, boyu eşiği aşmayan ya da sonlu olmayan vektörün yönüdür; her çağıran `None`'u zaten karşılar.
 - **Komşu araması bu crate'in işi değildir.** 17 dosyadaki 18 hücre ızgarası ve dört hızlı tamsayı karıştırıcısı
   `geometry-core`'un deposunda (`store`) tek ızgaraya ve tek karıştırıcıya iner (plan GM-08; davranış değişmez).
   `scene3d`'nin köşe karıştırıcısı (`chunk.rs:318`) yerinde kalır, çünkü o crate `geometry-core`'a bağlı değildir.

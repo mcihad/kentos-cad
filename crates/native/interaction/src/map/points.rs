@@ -4,7 +4,7 @@
 //! product command's answer reaches the user.
 
 use kentos_commands::CommandResult;
-use kentos_geometry_core::tools::locks::{Direction, constrain_locked, perpendicular};
+use kentos_geometry_core::tools::locks::{Direction, constrain_locked};
 use kentos_geometry_core::tools::point_input::Tracking;
 use kentos_geometry_core::tools::ucs::constrain_cursor_in;
 use kentos_native_application::codes;
@@ -122,7 +122,7 @@ pub(crate) fn constrain_ruled(
         .travel
         .filter(|_| cx.draft.right_angle && cx.locks.toward.is_none())
         .map(|t| Direction {
-            u: perpendicular(t),
+            u: t.perp(),
             both: true,
         });
     // The drawing's UCS (docs/adr/0261 §4): ortho, polar tracking and a typed angle follow its axes.

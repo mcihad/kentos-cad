@@ -5,6 +5,8 @@
 //! and a clothoid not from a tangent to the curve (an ove one), it does not take, and says which element.
 
 use super::chain::PiInput;
+use kentos_linalg::pt2;
+use kentos_num::tol::NO_LENGTH;
 
 /// An element's kind: a curve's radius and turn and its centre where known; a clothoid's radii (none: a tangent end).
 #[derive(Clone, Debug, PartialEq)]
@@ -59,23 +61,17 @@ pub enum FitError {
     },
 }
 
-fn unit(a: [f64; 2], b: [f64; 2]) -> Option<[f64; 2]> {
-    let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
-    let l = kentos_num::hypot(dx, dy);
-    (l > 1e-12).then(|| [dx / l, dy / l])
-}
-
 /// The tangent's direction at an element's start (`at_end` false) or end.
 fn direction(e: &FitElement, i: usize, at_end: bool) -> Result<[f64; 2], FitError> {
     let none = FitError::Degenerate { element: i };
     match &e.kind {
-        FitKind::Line => unit(e.start, e.end).ok_or(none),
+        FitKind::Line => pt2::try_unit(pt2::sub(e.end, e.start), NO_LENGTH).ok_or(none),
         FitKind::Curve {
             clockwise, center, ..
         } => {
             if let Some(c) = center {
                 let p = if at_end { e.end } else { e.start };
-                let r = unit(*c, p).ok_or(none)?;
+                let r = pt2::try_unit(pt2::sub(p, *c), NO_LENGTH).ok_or(none)?;
                 Ok(if *clockwise {
                     [r[1], -r[0]]
                 } else {
@@ -83,9 +79,9 @@ fn direction(e: &FitElement, i: usize, at_end: bool) -> Result<[f64; 2], FitErro
                 })
             } else if let Some(pi) = e.pi {
                 if at_end {
-                    unit(pi, e.end).ok_or(none)
+                    pt2::try_unit(pt2::sub(e.end, pi), NO_LENGTH).ok_or(none)
                 } else {
-                    unit(e.start, pi).ok_or(none)
+                    pt2::try_unit(pt2::sub(pi, e.start), NO_LENGTH).ok_or(none)
                 }
             } else {
                 Err(FitError::Unplaced { element: i })
@@ -94,9 +90,9 @@ fn direction(e: &FitElement, i: usize, at_end: bool) -> Result<[f64; 2], FitErro
         FitKind::Spiral { .. } => {
             let pi = e.pi.ok_or(FitError::Unplaced { element: i })?;
             if at_end {
-                unit(pi, e.end).ok_or(none)
+                pt2::try_unit(pt2::sub(e.end, pi), NO_LENGTH).ok_or(none)
             } else {
-                unit(e.start, pi).ok_or(none)
+                pt2::try_unit(pt2::sub(pi, e.start), NO_LENGTH).ok_or(none)
             }
         }
     }

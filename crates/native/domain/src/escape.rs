@@ -23,6 +23,7 @@
 //! A route is the drawing's measure, not an approval.
 
 use kentos_geometry_core::geometry::path_length;
+use kentos_num::tol::NO_LENGTH;
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, BTreeSet, BinaryHeap};
 
@@ -215,13 +216,13 @@ impl Room {
             let hole = if k == 0 { 1.0 } else { -1.0 };
             for i in 0..n {
                 let (p, v, q) = (ring[(i + n - 1) % n], ring[i], ring[(i + 1) % n]);
-                let u1 = unit(V::new(p.x - v.x, p.y - v.y));
-                let u2 = unit(V::new(q.x - v.x, q.y - v.y));
+                let u1 = V::new(p.x - v.x, p.y - v.y).try_unit(NO_LENGTH);
+                let u2 = V::new(q.x - v.x, q.y - v.y).try_unit(NO_LENGTH);
                 let (Some(u1), Some(u2)) = (u1, u2) else {
                     continue;
                 };
                 let turn = (v.x - p.x) * (q.y - v.y) - (v.y - p.y) * (q.x - v.x);
-                let Some(bis) = unit(V::new(u1.x + u2.x, u1.y + u2.y)) else {
+                let Some(bis) = V::new(u1.x + u2.x, u1.y + u2.y).try_unit(NO_LENGTH) else {
                     continue;
                 };
                 if turn * orient * hole > 1e-12 {
@@ -255,11 +256,6 @@ impl Room {
             })
         })
     }
-}
-
-fn unit(v: V) -> Option<V> {
-    let l = kentos_num::hypot(v.x, v.y);
-    (l > 1e-12).then(|| V::new(v.x / l, v.y / l))
 }
 
 fn signed_area(ring: &[V]) -> f64 {
@@ -545,7 +541,7 @@ pub fn escape(doc: &Document) -> Escape {
         };
         for p in passages.iter().filter(|p| p.level == level) {
             let c = V::new((p.a.x + p.b.x) / 2.0, (p.a.y + p.b.y) / 2.0);
-            let Some(axis) = unit(V::new(p.b.x - p.a.x, p.b.y - p.a.y)) else {
+            let Some(axis) = V::new(p.b.x - p.a.x, p.b.y - p.a.y).try_unit(NO_LENGTH) else {
                 continue;
             };
             let n = V::new(-axis.y, axis.x);
@@ -619,7 +615,7 @@ pub fn escape(doc: &Document) -> Escape {
             for w in path.pts.windows(2) {
                 let (a, b) = (V::new(w[0].x, w[0].y), V::new(w[1].x, w[1].y));
                 let len = a.dist(b);
-                let Some(d) = unit(V::new(b.x - a.x, b.y - a.y)) else {
+                let Some(d) = V::new(b.x - a.x, b.y - a.y).try_unit(NO_LENGTH) else {
                     continue;
                 };
                 let n = V::new(-d.y, d.x);

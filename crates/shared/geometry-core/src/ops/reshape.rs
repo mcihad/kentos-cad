@@ -13,7 +13,8 @@ use crate::geometry::dist_to_segment;
 use crate::op;
 use crate::ops::fillet::{CornerOp, CornerResult, corner_of_path};
 use crate::vec2::Vec2;
-use kentos_num::{PI, acos, atan, cos, hypot, maximum, minimum, sin, tan};
+use kentos_num::tol::NO_LENGTH;
+use kentos_num::{PI, acos, atan, hypot, maximum, minimum, tan};
 
 /// Two directions closer than this (radians) make no corner.
 const STRAIGHT: f64 = 1e-6;
@@ -42,22 +43,13 @@ impl ToJson for Reshaped {
     }
 }
 
-fn unit(a: Vec2, b: Vec2) -> Option<Vec2> {
-    let l = hypot(b.x - a.x, b.y - a.y);
-    (l > 1e-12).then(|| Vec2::new((b.x - a.x) / l, (b.y - a.y) / l))
-}
-
-fn rotate(v: Vec2, t: f64) -> Vec2 {
-    Vec2::new(v.x * cos(t) - v.y * sin(t), v.x * sin(t) + v.y * cos(t))
-}
-
 /// The direction of travel where the edge from `a` to `b` (bulge `bulge`)
 /// leaves `a` (`at_start`) or reaches `b`: an arc's tangent is its chord
 /// turned by half the sweep.
 fn edge_direction(a: Vec2, b: Vec2, bulge: f64, at_start: bool) -> Option<Vec2> {
-    let chord = unit(a, b)?;
+    let chord = (b - a).try_unit(NO_LENGTH)?;
     let half = 2.0 * atan(bulge);
-    Some(rotate(chord, if at_start { -half } else { half }))
+    Some(chord.rotate(if at_start { -half } else { half }))
 }
 
 /// What vertex `i` of a path is for the corner tools.

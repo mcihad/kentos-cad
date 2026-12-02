@@ -21,6 +21,8 @@
 //! length is their stations' difference along the axis (no correction for the axis's curvature).
 
 use crate::volume::{self, SectionAreas, Triangle};
+use kentos_linalg::pt2;
+use kentos_num::tol::NO_LENGTH;
 
 /// Why no sections are measured.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -162,12 +164,6 @@ impl Segment {
     }
 }
 
-/// The unit vector of `v`, or none for a zero vector.
-fn unit(v: [f64; 2]) -> Option<[f64; 2]> {
-    let n = kentos_num::hypot(v[0], v[1]);
-    (n > 0.0).then(|| [v[0] / n, v[1] / n])
-}
-
 /// The axis's segments (zero-length ones left out) and each one's start station.
 fn segments(axis: &Axis) -> Result<(Vec<Segment>, Vec<f64>), SectionsError> {
     if !axis.bulges.is_empty() && axis.bulges.len() + 1 != axis.pts.len()
@@ -201,7 +197,10 @@ fn place(segs: &[Segment], starts: &[f64], s: f64) -> ([f64; 2], [f64; 2]) {
     let (p, u) = segs[k].at((s - starts[k]).min(segs[k].len()));
     if k > 0 && s == starts[k] {
         let (_, before) = segs[k - 1].at(segs[k - 1].len());
-        return (p, unit([before[0] + u[0], before[1] + u[1]]).unwrap_or(u));
+        return (
+            p,
+            pt2::try_unit([before[0] + u[0], before[1] + u[1]], NO_LENGTH).unwrap_or(u),
+        );
     }
     (p, u)
 }

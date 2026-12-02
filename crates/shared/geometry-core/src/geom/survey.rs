@@ -7,21 +7,12 @@ use crate::geom::intersect::{circle_circle, line_line};
 use crate::op;
 use crate::vec2::Vec2;
 use crate::vec2::sub;
-use kentos_num::{PI, atan2, cos, hypot, sin};
-
-fn unit(a: Vec2, b: Vec2) -> Option<Vec2> {
-    let d = sub(b, a);
-    let l = hypot(d.x, d.y);
-    if l < 1e-12 {
-        None
-    } else {
-        Some(Vec2::new(d.x / l, d.y / l))
-    }
-}
+use kentos_num::tol::NO_LENGTH;
+use kentos_num::{PI, atan2, cos, sin};
 
 /// Yan nokta: `absis` along A→B from A, `ordinat` square to it (+ right).
 pub fn side_point(a: Vec2, b: Vec2, absis: f64, ordinat: f64) -> Option<Vec2> {
-    let u = unit(a, b)?;
+    let u = (b - a).try_unit(NO_LENGTH)?;
     // Right of travel is the direction turned −90°: (u.y, −u.x).
     Some(Vec2::new(
         a.x + u.x * absis + u.y * ordinat,
@@ -39,7 +30,7 @@ crate::json_struct!(Offsets { absis, ordinat });
 
 /// Absis and ordinat (+ right) of p relative to the line A→B.
 pub fn side_offsets(a: Vec2, b: Vec2, p: Vec2) -> Option<Offsets> {
-    let u = unit(a, b)?;
+    let u = (b - a).try_unit(NO_LENGTH)?;
     let v = sub(p, a);
     Some(Offsets {
         absis: v.x * u.x + v.y * u.y,
@@ -65,12 +56,14 @@ pub fn line_intersection(a: Vec2, b: Vec2, c: Vec2, d: Vec2) -> Option<Vec2> {
 
 /// Hat üzerinde nokta: `distance` from A towards B (negative: behind A).
 pub fn along_line(a: Vec2, b: Vec2, distance: f64) -> Option<Vec2> {
-    unit(a, b).map(|u| Vec2::new(a.x + u.x * distance, a.y + u.y * distance))
+    (b - a)
+        .try_unit(NO_LENGTH)
+        .map(|u| Vec2::new(a.x + u.x * distance, a.y + u.y * distance))
 }
 
 /// Açı-mesafe: from station S, `angle` (radians) clockwise from S→R, then `distance`.
 pub fn polar_point(s: Vec2, r: Vec2, angle: f64, distance: f64) -> Option<Vec2> {
-    let u = unit(s, r)?;
+    let u = (r - s).try_unit(NO_LENGTH)?;
     let c = cos(-angle);
     let n = sin(-angle);
     Some(Vec2::new(

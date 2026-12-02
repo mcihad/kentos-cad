@@ -35,7 +35,8 @@ use crate::vec2::add;
 use crate::vec2::dist;
 use crate::vec2::dot;
 use crate::vec2::sub;
-use kentos_num::{PI, TAU, acos, cos, hypot, maximum, minimum};
+use kentos_num::tol::NO_LENGTH;
+use kentos_num::{PI, TAU, acos, cos, maximum, minimum};
 
 #[path = "wall_wrap.rs"]
 mod wrap;
@@ -200,19 +201,6 @@ pub struct Solved {
     pub issues: Vec<Issue>,
 }
 
-fn mul(a: Vec2, k: f64) -> Vec2 {
-    Vec2::new(a.x * k, a.y * k)
-}
-
-fn unit(v: Vec2) -> Option<Vec2> {
-    let l = hypot(v.x, v.y);
-    (l > 1e-12).then(|| Vec2::new(v.x / l, v.y / l))
-}
-
-fn left_of(t: Vec2) -> Vec2 {
-    Vec2::new(-t.y, t.x)
-}
-
 fn cos_deg(d: f64) -> f64 {
     cos(d * PI / 180.0)
 }
@@ -351,7 +339,7 @@ fn cut_end(l: &Line, end: End, target: &[Edge], reach: f64) -> Option<Line> {
             }
             Move::Ray(d) => {
                 let (mut p, mut b) = (pts, bulges);
-                let to = add(last, mul(tan, d));
+                let to = add(last, tan.scale(d));
                 if b[n - 2] == 0.0 {
                     p[n - 1] = to;
                 } else {
@@ -400,7 +388,7 @@ fn meet(e1: Edge, e2: Edge, near: Vec2) -> Option<Vec2> {
     let on_line = |a: Vec2, b: Vec2, c: Vec2, r: f64| -> Vec<Vec2> {
         line_circle_params(a, b, c, r)
             .into_iter()
-            .map(|t| add(a, mul(sub(b, a), t)))
+            .map(|t| add(a, sub(b, a).scale(t)))
             .collect()
     };
     let found: Vec<Vec2> = match (e1, e2) {
@@ -418,10 +406,10 @@ fn meet(e1: Edge, e2: Edge, near: Vec2) -> Option<Vec2> {
 
 /// A segment through `p` and `q` running on `ext` past both.
 fn long_seg(p: Vec2, q: Vec2, ext: f64) -> Option<Edge> {
-    let u = unit(sub(q, p))?;
+    let u = sub(q, p).try_unit(NO_LENGTH)?;
     Some(Edge::Seg {
-        a: sub(p, mul(u, ext)),
-        b: add(q, mul(u, ext)),
+        a: sub(p, u.scale(ext)),
+        b: add(q, u.scale(ext)),
     })
 }
 
@@ -599,12 +587,12 @@ fn cross_s(path: &Path, other: &Line, near: Vec2, extend: f64) -> Option<f64> {
             true,
         );
         edges.push(Edge::Seg {
-            a: sub(other.pts[0], mul(t0, extend)),
+            a: sub(other.pts[0], t0.scale(extend)),
             b: other.pts[0],
         });
         edges.push(Edge::Seg {
             a: other.pts[n - 1],
-            b: add(other.pts[n - 1], mul(t1, extend)),
+            b: add(other.pts[n - 1], t1.scale(extend)),
         });
     }
     let mut best: Option<(f64, f64)> = None;
@@ -719,7 +707,7 @@ fn ends_of(w: &WallIn<'_>) -> Option<[(Vec2, Vec2); 2]> {
     let b = |i: usize| w.bulges.and_then(|b| b.get(i)).copied().unwrap_or(0.0);
     let t0 = segment_tangent(w.pts[0], w.pts[1], b(0), false);
     let t1 = segment_tangent(w.pts[n - 2], w.pts[n - 1], b(n - 2), true);
-    Some([(w.pts[0], t0), (w.pts[n - 1], mul(t1, -1.0))])
+    Some([(w.pts[0], t0), (w.pts[n - 1], t1.scale(-1.0))])
 }
 
 /// The box of a wall's lines, or of its path.
@@ -887,7 +875,9 @@ impl<'a> Solver<'a> {
             .and_then(|(p, q)| meet(p, q, a.at));
         let target = match (x1, x2) {
             (Some(p), Some(q)) if dist(p, q) > 1e-9 => long_seg(p, q, reach),
-            _ => unit(add(a.dir, b.dir)).and_then(|u| long_seg(a.at, add(a.at, u), reach)),
+            _ => add(a.dir, b.dir)
+                .try_unit(NO_LENGTH)
+                .and_then(|u| long_seg(a.at, add(a.at, u), reach)),
         };
         let Some(target) = target else {
             self.unresolved(&a, &[b.wall]);
@@ -935,7 +925,7 @@ impl<'a> Solver<'a> {
 
     fn inline(&mut self, a: EndAt, b: EndAt) {
         let reach = self.reach(a.wall, b.wall);
-        let n = left_of(a.dir);
+        let n = a.dir.perp();
         let Some(target) = long_seg(a.at, add(a.at, n), reach) else {
             return;
         };
@@ -1044,7 +1034,7 @@ impl<'a> Solver<'a> {
             if dot(off, t).abs() > JOIN_TOLERANCE {
                 continue;
             }
-            let across = dot(off, left_of(t));
+            let across = dot(off, t.perp());
             let lf = wall::left_face(w.spec);
             let rf = lf - w.spec.width;
             if across > lf + JOIN_TOLERANCE || across < rf - JOIN_TOLERANCE {
@@ -1080,7 +1070,7 @@ impl<'a> Solver<'a> {
     fn host_side(&self, host: usize, at: Vec2, dir: Vec2) -> Option<(Vec<usize>, Vec<u8>)> {
         let path = base_path(&self.walls[host])?;
         let t = host_tangent(&path, nearest_s(&path, at), dir);
-        let left = dot(dir, left_of(t)) > 0.0;
+        let left = dot(dir, t.perp()) > 0.0;
         let n = self.lines[host].as_ref()?.len() - 1;
         let mut ranks = self.ranks(host);
         let lines: Vec<usize> = if left {
@@ -1306,7 +1296,7 @@ impl<'a> Solver<'a> {
         let t = tangent_at_s(&cpath, nearest_s(&cpath, x.at));
         let cleanup = self.spec(x.host).cleanup && self.spec(x.crosser).cleanup;
         let mut sides = Vec::new();
-        for dir in [mul(t, -1.0), t] {
+        for dir in [t.scale(-1.0), t] {
             let Some((pos, ranks)) = self.host_side(x.host, x.at, dir) else {
                 return;
             };

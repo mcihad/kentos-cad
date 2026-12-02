@@ -7,8 +7,8 @@ even one) by comparing it with the middles between doubles: no floating-point op
 the nearest double to the exact one (numeric_hypot.py, numeric_hypot3.py). IEEE 754's special values (NaN, infinities,
 the zero's sign) follow its rules, written out below.
 
-  vec.json     Vec2 and Vec3: add, sub, neg, scale, dot, cross, perp, lerp, mid and cross_at (the plane's), len, len2,
-               dist, dist2, try_unit
+  vec.json     Vec2 and Vec3: add, sub, neg, scale, dot, cross, perp, lerp, mid, cross_at and rotate (the plane's), len,
+               len2, dist, dist2, try_unit
   mat.json     det2, det3, Mat2 and Mat3 (apply, mul), Mat4 (column by column: mul, apply)
   affine.json  the plane's map (compose, apply, apply_linear, determinant, rotation, scaling, mirror, from_raster),
                space's (apply, then, determinant, inverse) and rotation_zyx
@@ -190,6 +190,9 @@ def answer(op: str, a: list[float], b: list[float], s):
         return [div(add(x, y), 2.0) for x, y in zip(a, b)]
     if op == "cross_at":
         return cross(difference(a, b), difference(a, s))
+    if op == "rotate":
+        sn, cs = trig(s)
+        return [sub(mul(a[0], cs), mul(a[1], sn)), add(mul(a[0], sn), mul(a[1], cs))]
     if op == "len":
         return length(a)
     if op == "len2":
@@ -306,6 +309,13 @@ def vec_cases() -> list[list]:
             o = vector(c, kind, 2)
             a = vector(c, kind, 2)
             rows.append((kind, "cross_at", o, a, vector(c, kind, 2)))
+    # The plane's turn by an angle, (x·c − y·s, x·s + y·c) with c and s its cosine and sine, each the nearest double.
+    # Its own sequence; the angles are the plane maps' (affine.json).
+    r = Sequence()
+    r.seed = 0x5BE0CD19137E2179
+    for kind in KINDS:
+        for _ in range(30):
+            rows.append((kind, "rotate", vector(r, kind, 2), None, angle(r, kind)))
     out = []
     for kind, op, a, b, s in rows:
         want = answer(op, a, b, s)
@@ -1480,8 +1490,9 @@ COMMON = ("Üreteç: scripts/fixtures/linalg_cases.py (docs/adr/9406); her adım
           "IEEE 754 bitleri onaltılık yazıyla; NaN \"nan\".")
 NOTES = {
     "vec": "kentos-linalg'ın Vec2 ve Vec3 işlemleri; uzunluk doğru yuvarlanır. Her durum: tür, işlem, a, b (yoksa "
-           "null), sayı (ölçek, oran, toleransın adı ya da cross_at'in üçüncü noktası; yoksa null), beklenen (sayı, "
-           "sayılar ya da yön yoksa null). ",
+           "null), sayı (ölçek, oran, toleransın adı, cross_at'in üçüncü noktası ya da rotate'in açısı; yoksa "
+           "null), beklenen (sayı, sayılar ya da yön yoksa null). rotate'in sinüsü ve kosinüsü mpmath'ten 320 bitle, "
+           "bir kez yuvarlanarak (640 bitle aynı). ",
     "mat": "kentos-linalg'ın küçük matrisleri: det2, det3, Mat2 ve Mat3 satır satır, Mat4 sütun sütun. Her durum: tür, "
            "işlem, girdiler (her biri bir sayı listesi), beklenen (sayı ya da sayılar). ",
     "affine": "kentos-linalg'ın afin dönüşümleri: düzlemin [a, b, c, d, e, f]'si, rasterin sırasından çeviri, uzayın "

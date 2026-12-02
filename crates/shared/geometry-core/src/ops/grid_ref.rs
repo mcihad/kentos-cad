@@ -15,6 +15,7 @@ use crate::vec2::Vec2;
 use crate::vec2::cross;
 use crate::vec2::dot;
 use crate::vec2::sub;
+use kentos_num::tol::NO_LENGTH;
 use kentos_num::{hypot, maximum};
 
 /// A straight grid as the rule takes it: two points of its line and its level.
@@ -33,15 +34,6 @@ pub struct GridGap {
     pub distance: f64,
     pub from: Vec2,
     pub to: Vec2,
-}
-
-fn along(p: Vec2, d: Vec2, t: f64) -> Vec2 {
-    Vec2::new(p.x + d.x * t, p.y + d.y * t)
-}
-
-fn unit(a: Vec2, b: Vec2) -> Option<Vec2> {
-    let l = hypot(b.x - a.x, b.y - a.y);
-    (l > 0.0).then(|| Vec2::new((b.x - a.x) / l, (b.y - a.y) / l))
 }
 
 /// Whether a grid counts on `level`: on it, or on none.
@@ -70,7 +62,9 @@ pub fn beside(
         if !on_level(g, level) {
             continue;
         }
-        let Some(v) = unit(g.a, g.b) else { continue };
+        let Some(v) = (g.b - g.a).try_unit(NO_LENGTH) else {
+            continue;
+        };
         if cross(u, v).abs() > PARALLEL {
             continue;
         }
@@ -82,7 +76,7 @@ pub fn beside(
                 grid: i,
                 distance: if left { maximum(0.0, o) } else { -o },
                 from: at,
-                to: along(at, n, o),
+                to: at + n * o,
             },
         );
     }
@@ -99,13 +93,17 @@ pub fn around(
 ) -> [Option<GridGap>; 4] {
     let mut best = [None; 4];
     for (k, (a, b)) in sides.iter().enumerate() {
-        let Some(u) = unit(*a, *b) else { continue };
+        let Some(u) = (*b - *a).try_unit(NO_LENGTH) else {
+            continue;
+        };
         let n = Vec2::new(u.y, -u.x);
         for (i, g) in grids.iter().enumerate() {
             if !on_level(g, level) {
                 continue;
             }
-            let Some(v) = unit(g.a, g.b) else { continue };
+            let Some(v) = (g.b - g.a).try_unit(NO_LENGTH) else {
+                continue;
+            };
             if cross(u, v).abs() > PARALLEL {
                 continue;
             }
@@ -120,7 +118,7 @@ pub fn around(
                     grid: i,
                     distance: maximum(0.0, o),
                     from: at,
-                    to: along(at, n, o),
+                    to: at + n * o,
                 },
             );
         }
@@ -131,8 +129,8 @@ pub fn around(
 /// Where the line of `c`–`d` crosses segment `a`–`b`: the distance from `a` along it, none when parallel or off it.
 fn crossing(a: Vec2, b: Vec2, c: Vec2, d: Vec2) -> Option<f64> {
     let l = hypot(b.x - a.x, b.y - a.y);
-    let u = unit(a, b)?;
-    let v = unit(c, d)?;
+    let u = (b - a).try_unit(NO_LENGTH)?;
+    let v = (d - c).try_unit(NO_LENGTH)?;
     let den = cross(u, v);
     if den.abs() <= PARALLEL {
         return None;
@@ -150,10 +148,10 @@ pub fn crossing_at(
     b: Vec2,
     s: f64,
 ) -> [Option<GridGap>; 2] {
-    let Some(u) = unit(a, b) else {
+    let Some(u) = (b - a).try_unit(NO_LENGTH) else {
         return [None, None];
     };
-    let at = along(a, u, s);
+    let at = a + u * s;
     let mut best = [None, None];
     for (i, g) in grids.iter().enumerate() {
         if !on_level(g, level) {
@@ -169,7 +167,7 @@ pub fn crossing_at(
                 grid: i,
                 distance: maximum(0.0, if before { s - t } else { t - s }),
                 from: at,
-                to: along(a, u, t),
+                to: a + u * t,
             },
         );
     }

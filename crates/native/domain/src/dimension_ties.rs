@@ -36,6 +36,7 @@ use kentos_geometry_core::geom::intersect::line_line;
 use kentos_geometry_core::ops::subref::{
     Followed, Place, Reason, curve_centre, edge_line, follow, follow_path, piece, place_near, point,
 };
+use kentos_num::tol::NO_LENGTH;
 use kentos_num::{atan2, cos, hypot, sin};
 
 use crate::document::Document;
@@ -513,13 +514,6 @@ fn wire(p: kentos_geometry_core::Vec2) -> Vec2 {
     Vec2 { x: p.x, y: p.y }
 }
 
-/// The unit direction from `a` to `b`; none when they meet.
-fn unit(a: kentos_geometry_core::Vec2, b: kentos_geometry_core::Vec2) -> Option<(f64, f64)> {
-    let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let l = hypot(dx, dy);
-    (l > 0.0).then(|| (dx / l, dy / l))
-}
-
 impl Document {
     /// The object a reference names as the geometry core reads it now: the object, or the piece its block path
     /// names inside the insert.
@@ -648,12 +642,13 @@ impl Document {
                         let p = point_of(was, name)?;
                         let (vx, vy) = (p.x - c_was.x, p.y - c_was.y);
                         let length = hypot(vx, vy);
-                        let (ox, oy) = before(name).and_then(|(a, b)| unit(a, b))?;
-                        let (ux, uy) = unit(now.0, now.1)?;
-                        let side = if vx * ox + vy * oy < 0.0 { -1.0 } else { 1.0 };
+                        // Each edge's direction; none where its ends meet.
+                        let o = before(name).and_then(|(a, b)| (b - a).try_unit(NO_LENGTH))?;
+                        let u = (now.1 - now.0).try_unit(NO_LENGTH)?;
+                        let side = if vx * o.x + vy * o.y < 0.0 { -1.0 } else { 1.0 };
                         Some(Vec2 {
-                            x: c.x + side * length * ux,
-                            y: c.y + side * length * uy,
+                            x: c.x + side * length * u.x,
+                            y: c.y + side * length * u.y,
                         })
                     };
                 let (Some(a), Some(b)) = (arm("a", la), arm("b", lb)) else {

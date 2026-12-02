@@ -67,6 +67,14 @@ impl Vec2 {
         Vec2::new(-self.y, self.x)
     }
 
+    /// The vector turned `angle` radians counter-clockwise: `(x·c − y·s, x·s + y·c)`, with `c` and `s` the angle's
+    /// cosine and sine (`kentos_num`, correctly rounded); each product is rounded, then the sum.
+    #[inline]
+    pub fn rotate(self, angle: f64) -> Vec2 {
+        let (c, s) = (kentos_num::cos(angle), kentos_num::sin(angle));
+        Vec2::new(self.x * c - self.y * s, self.x * s + self.y * c)
+    }
+
     /// The point a fraction `t` of the way to `o`: `self + (o − self)·t`, component by component. `t = 0` gives
     /// `self` exactly; `t = 1` gives `self + (o − self)`, which may differ from `o` in the last place, so a caller that
     /// needs the end exactly takes `o` there.
