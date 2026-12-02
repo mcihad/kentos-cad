@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Mimari modülünün kararları: yapı öğeleri, mahaller, ileri mimari (ADV), BIM ve IFC, 3B görünüm ve kesit (MB). Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Geometri motorunda XYZ: çizim nesneleri XYZ taşır. Yapı öğelerinin Z'si kat kotundan ve ofsetinden türetilir,
+  kaydedilmez. 3B görünüm, kesit ve IFC XYZ okur. Uygulama bekliyor (2 Aralık 2026;
+  [ADR 9407](../adr/9407-xyz-geometry.md), plan/geometri.md).**
+
 - **Ruhsat takımı kendi komutuyla: `cad.sheets.permit` (29 Kasım 2026, BK-19;
   [ADR 9401 §10.9](../adr/9401-correctness-fixes-from-the-review.md), [ADR 8037](../adr/8037-turkish-title-block-sheet-sets-pdfa.md)).**
   - Girdi evre, künye, tadilat, bina; künye, hesap tabloları ve paftalar tek adım (paftalar grupla adıma girer).

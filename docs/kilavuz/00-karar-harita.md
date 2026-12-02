@@ -2,6 +2,11 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Harita modülünün kararları (çoğu MAP planının maddeleri): ölçme, GNSS, kadastro, imar, arazi, nokta bulutu, paftada kalite. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Geometri motorunda XYZ: ölçme noktaları ve köşeler Y X Z taşır. Çizim aracında “Z ile çiz” seçilir. Eksik kot
+  çizim denetiminde bulunur ve onarılır. Hata elipsi ve ağ dengelemesi ortak lineer cebir temelinden hesaplanır.
+  Uygulama bekliyor (2 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md), [ADR 9406](../adr/9406-linear-algebra-base.md),
+  plan/geometri.md).**
+
 - **Desenin kategorisi (Desen menüsünde Proje › kategori) ve kişisel desen kitaplığı (`<kullanıcı>/desenler/
   kisisel.kdesen`; Tarama desenleri › Kişisel kitaplık: kaydet, projeye kopyala, sil); `.kcad`'in adlı uzantısı
   `kentos.hatch-pattern-categories` (1 Aralık 2026, G30-35;

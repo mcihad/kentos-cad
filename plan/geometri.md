@@ -1,0 +1,394 @@
+# KentOS — Geometri planı: lineer cebir temeli ve XYZ geometri
+
+Başlangıç: **2 Aralık 2026**, `main` `97e5ae393`. Sahibin isteği: “Lineer cebir matris ve geometri matematiği ve
+kütüphanelerini ve kodlarını incele, tekrar olmasın ve performans yüksek olmalı, ayrıca haritacılıkta x y kot diye bir
+kavram koymuşsun her zaman x y Z veya haritacılıkla ilgili yxz verisi tutmalı hem CBS hem de CAD uygulamaları elbette
+kot kavramı var ama geometri motoru değil”.
+
+Kararlar: [ADR 9406](../docs/adr/9406-linear-algebra-base.md) (tek lineer cebir temeli),
+[ADR 9407](../docs/adr/9407-xyz-geometry.md) (geometri motorunda XYZ). Satır numaraları `97e5ae393`'ündür.
+
+Sahibin kararları (2 Aralık 2026):
+
+- **Nesne XY ya da XYZ.** Boyut nesnenindir. XYZ nesnenin her köşesinin gerçek bir Z'si vardır. Karışım sessiz olmaz:
+  çalışma kotu verilir ya da sorulur. Eski verinin eksik Z'si “eksik kot” denetimiyle ve onarım komutuyla kapanır.
+- **Kendi tek crate'imiz.** `kentos-linalg` yalnız `kentos-num`'a bağlıdır; hazır kitaplık alınmaz.
+- **Noktalar `{x, y, z}`.** Sözleşmenin yeni nokta biçimi budur. Eski `zs`/`za`/`zb` okunur ve çevrilir. `.kcad`'in Z
+  sütunu kalır; öbür türlerin Z'si adlı uzantıyla gelir.
+
+Kural: refactor davranışı değiştirmez. Doğruluk düzeltmesi ayrı commit'tir ve düzeltmeden önce kırmızı olan bir
+sınamayla gelir. Her madde bir commit (büyük madde dilim dilim, her dilim bir commit); önce dokunulan crate'in hedefli
+sınaması, sonra `make guard`. Yürütme sırayla ve tek elden yapılır; alt ajan için ayrıca sorulur. Yeni komut ya da
+komut girdisi §9.2'nin bütünlüğüyle gelir (katalog, ortak durumlar, Python, MCP, ajan, eklenti, manifest; `yeni-komut`
+becerisi).
+
+## Nasıl incelendi
+
+- **Okunan dosyalar:**
+  - **Düzlem türü ve kot:** `geometry-core/src/vec2.rs`, `geometry-core/src/entity.rs`, `contracts/src/core/entity.rs`,
+    `contracts/src/core/cad_edit.rs` (düzenlemenin kot alanları), `geometry-core/src/ops/elevation.rs`.
+  - **Veri yolları:** `native/data/src/geom.rs`, `geometry-core/src/ewkb.rs`, `native/application/src/gis/gis_set.rs`,
+    `kcad/src/columns.rs`, `kcad/src/decode/objects.rs`, `scripts/dev/kcad_frozen.py`, belirtim §3.6.1.
+  - **CRS:** `geometry-core/src/crs.rs`, `crs/operation.rs`.
+  - **Çözücüler, özdeğer ve dönüşümler:** ADR 9406'nın kopya tablosundaki her dosya. Bunlara `ops/arch_bonds.rs:378–437`
+    eklenir.
+  - **Komşu araması:** `store/rtree.rs`, `spatial_stats/kdtree.rs`; ızgara dolaşan beş yer (aşağıda B3).
+  - **Belgeler:** ADR 0142, 0224, 0588, 0625, 9397, 9401 §9, 9403, 9404; `plan/bakim.md` BK-51.
+- **Bütün depoda ölçülen:** Ek A'nın betiği; `Cargo.lock` (hangi kitaplık nereden geliyor). Sınama kodu sayıma
+  girmedi: `tests/`, `*_tests.rs`, `*_scenes.rs` ve dosya içi `#[cfg(test)] mod`.
+- **Araştırma:** JTS, GEOS, GeoPackage, PostGIS, ArcGIS Pro SDK, LandXML, DXF. Kaynakları ADR 9407'nin tablosundadır.
+- **Yapılmayan:** derleme, clippy, sınama ve zamanlama koşulmadı. Başarım sayıları her maddenin kendi ölçümüdür.
+
+## Bulgular
+
+### A. Lineer cebir: aynı iş, ayrı kod, ayrı kural
+
+Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için önemli olanlar var.
+
+- **A1 — Çözücü kopyaları.** Beş yoğun Cholesky, altı kısmi pivotlu Gauss/LU, bir Gauss–Jordan, bir Cramer 3×3, yedi
+  kapalı biçim simetrik 2×2 özdeğer, bir Jacobi. Aynı Rz·Ry·Rx döndürme iki yerde birebir aynı
+  (`pointcloud/src/ops/network.rs:297`, `map/pointcloud_register.rs:280`).
+- **A2 — Tekillik on ayrı kuralla seçiliyor.** Kurallar kendi köşegenine göre, en büyük sayıya göre, mutlak (10⁻⁹,
+  10⁻¹⁴) ya da tam sıfırdır. `arch_bonds.rs:403` büyüklüğe bakmadan ilk uygun satırı seçer. Matrisi simetrik pozitif
+  tanımlı olduğundan bugün doğru çalışır; yine de adlı bir kural değildir.
+- **A3 — Bellek ve iş.** Beş çözücünün matrisi `Vec<Vec<f64>>`. `georef.rs:241` aynı matrisi iki sağ taraf için iki
+  kez eler.
+- **A4 — Dönüşüm dokuz türde, dört sırada yazılı.** Raster GDAL sırasını kullanıyor (`[x₀,a,b,y₀,c,d]`), çizim
+  `[a,b,c,d,e,f]`. Aradaki çeviri her kullanımda elle yazılıyor.
+- **A5 — Vektör yardımcıları.** 86 dosyada 129 yerel tanım var (107 düzlem, 22 uzay). 3B nokta sekiz ayrı biçimde
+  yazılmış ve ortak bir türü yok. BK-51 yalnız metni birebir aynı olan 68 kopyayı toplamıştı.
+
+### B. Doğruluk ve başarım
+
+- **B1 — İptal.** Dört 2×2 özdeğer kopyası küçük değeri `(p+s)/2 − kök` farkıyla buluyor; yassı hata elipsinde son
+  basamaklar siliniyor. İptalsiz yol yalnız `spatial_stats/centers.rs:355`'te var (ADR 9406 §5.1).
+- **B2 — Sıfırda NaN.** `ops/fillet.rs:64`, `ops/edgematch.rs:217`, `native/domain/src/room_walls.rs:237` ve
+  `road/src/swept.rs:86`'daki birim vektörler sıfır uzunlukta NaN veriyor. Birim vektörde altı ayrı sıfır davranışı
+  var. Sıfırın oraya ulaşıp ulaşmadığı okunmadı (GM-09).
+- **B3 — Komşu araması.**
+  - **Izgaralar:** 17 dosyada 18 yerel `HashMap<(i64, i64), …>` hücre ızgarası var (Ek B). Başka biçimde yazılmış
+    ızgaralar sayılmadı.
+  - **Karıştırıcılar:** on altısı standart karıştırıcıyı (SipHash) kullanıyor. Bu hesap başına korumadır, burada yalnız
+    zaman harcar. Aynı işi gören beş ayrı hızlı karıştırıcı var: `style-core/src/style/groups.rs:53`,
+    `ops/network/build.rs:217`, `store/mod.rs:226`, `scene3d/src/chunk.rs:318`, `native/domain/src/hash.rs:21`.
+  - **Sıra:** ızgarayı dolaşan beş yerin sonucu dolaşma sırasına bağlı değil. Ya sonuç sıralanıyor
+    (`arch/box_grid.rs:90`, `cloud_ground.rs:234`), ya en küçük alınıyor (`alignment/offset.rs:131`), ya yalnız
+    bayrak kuruluyor (`store/label_audit.rs:116`), ya da sonuç küme (`cloud_ground.rs:257`). Karıştırıcı değişince
+    yanıt değişmez.
+- **B4 — Uzunluk.** 103 elle yazılmış kök adayı var (83'ü iki, 20'si üç terimli), beş yerde de `dot(v, v).sqrt()`.
+  Doğru yuvarlanan 3B uzunluk yok (`hypot3`). `length_3d` `hypot(hypot(dx, dy), dz)` yazıyor (`ops/elevation.rs:190`).
+
+### C. Kot: motorun değil, alanın kavramı olmalı
+
+- **C1 — Z motorun dışında.** Çekirdeğin `Shape`'i yolu ve alanı `Vec<Vec2>` ile tutar. Z yalnız noktada
+  (`entity.rs:407`) ve ölçüde vardır. Yolun Z'si sözleşmede ayrı bir `zs: [kot | null]` alanıdır
+  (`contracts/src/core/entity.rs:163`, `:187`, `:228`).
+- **C2 — Sonradan yapıştırma.** `carry_elevations` (`ops/elevation.rs:122`) düzenlemenin her köşesine Z'yi 1 µm
+  eşleştirmeyle arar: köşe başına bütün kaynak köşeleri ve kenarları, O(V·(S+E)).
+  - İki kaynağın aynı yerde farklı Z'si varsa ilk sıradaki kazanır; Birleştir'de öbür ucun Z'si sessizce düşer.
+  - Kural 2 (aynı sıradaki köşe) yalnız köşe sayısı eşit olduğu için doğru sayılır.
+- **C3 — CBS'de bölünüyor.** Veri sürücüsünün `Coord`'u Z ve M'yi zaten taşır (`native/data/src/geom.rs:12`). Çizime
+  çevrilirken Z ayrı `zs`'e bölünür (`gis/gis_set.rs:496`).
+- **C4 — İki WKB kodeği.** Sunucunun CAD izdüşümü (`geometry-core/src/ewkb.rs:16`) yalnız noktada Z yazar. Öbür türler
+  PostGIS'te 2B'dir. Veri sürücüsünün kodeği Z, M ve eğriyi tam taşır.
+- **C5 — Dönüşüm yüksekliği bırakıyor.** Yatay dönüşüm `+proj=set +v_3=0` ile yüksekliği kenara koyar
+  (`crs/operation.rs:224`). Z'li nesnede bunun açık bir kuralı yok.
+- **C6 — Ölçek** (Ek A): `zs` 205 dosyada 1 365 kez, `za`/`zb` 723, `carry_elevations`/`Elevated` 86,
+  `Vec<Option<f64>>` 211 kez geçiyor. `Vec2` 1 234 dosyada 12 674 kez geçiyor; `geometry-core`'un 826 açık işlevinin
+  imzasında var. Bu yüzden düzlem algoritmaları `Vec2` okumayı sürdürür (ADR 9407 §2).
+
+## Maddeler
+
+### Aşama A — Tek lineer cebir temeli (ADR 9406)
+
+- [ ] **GM-01 — `kentos_num::hypot3`.** Doğru yuvarlanan 3B uzunluk, ADR 9403'ün kuralıyla.
+  - Bağımsız başvuru `fixtures/numeric/v1/hypot3.json`'dur; üreteci yalnız Python'un `fractions`'ını kullanır.
+  - Durumlar: sınır, yarım değer, alt normal, çok büyük ve çok küçük terim, ±0, NaN, sonsuz.
+  - Kabul: her durum en yakın çift duyarlıklı sayıdır; çağrı süresi `--release` ile ölçülür (`hypot` 2,1 ns).
+- [ ] **GM-02 — `kentos-linalg` iskeleti ve `vec`.**
+  - Crate `crates/shared/linalg`'tadır, yalnız `kentos-num`'a bağlıdır, `#![forbid(unsafe_code)]`'dur.
+  - `Vec2` `geometry-core`'dan taşınır. `geometry-core` onu aynı adla yeniden dışa aktarır. `impl From<Vec2> for
+    [f64; 2]` türle birlikte gider (yetim kuralı). JSON bağı `geometry-core`'da kalır (`ToJson`/`FromJson` onun
+    kendi özellikleridir).
+  - `Vec3`'ün `len`'i `hypot3`'tür. `try_unit(tol)` `Option` döner.
+  - `deps.mjs` ve modül bağları tabanı güncellenir.
+  - Kabul: bütün crate'ler derlenir; `make guard` yeşil; `cargo test -p kentos-linalg`; `scripts/fixtures/linalg_cases.py`
+    ve `fixtures/linalg/v1/` başvurusu.
+- [ ] **GM-03 — `mat` ve `affine`.**
+  - Türler: `Mat2`, `Mat3`, sütun düzenli `Mat4`, `det2`, `det3`, `Affine2` (GDAL'a açık çeviriyle), `Affine3`,
+    `rotation_zyx`.
+  - Göç: `geom/affine.rs`, `svg-core/src/path.rs` `Matrix`, `scene3d/src/math.rs` `M4`, iki aynı döndürme (A1).
+  - Kabul: saklanan çıktılar bit bit aynı; değilse fark `ulp_diff.py` ile okunur ve yazılır.
+- [ ] **GM-04 — `small`.**
+  - Türler: `solve<N>` (kısmi pivotlu LU), `sym2_eigen`, `sym_eigen<N>` (Jacobi).
+  - Göç: `ops/fit.rs:411`, `ncz/src/sheet.rs:390`, `geom/tangent_circle.rs:201` (`det3`),
+    `map/pointcloud_register.rs:54`.
+  - Her çağıran bugünkü tekillik kuralını adıyla taşır: `Pivot::Exact`, mutlak, göreli.
+  - `sym2_eigen` bu maddede bugünkü formülle taşınır; iptalsiz yol GM-09'dadır.
+- [ ] **GM-05 — `dense`.**
+  - Türler: `Dense` (tek `Vec<f64>`), `Lu` (tamponu yeniden kullanır), `Cholesky` (+ ters), `Qr`.
+  - Göç: beş Cholesky, `georef.rs`, `rubber.rs`, `propose.rs`, `raster/src/solve.rs` ve `arch_bonds.rs:402`.
+  - `georef.rs:241` bir kez çarpanlara ayırır, iki kez çözer.
+  - Kabul: her crate'in ortak durumları yeşil; zamanlama `--release` ile aynı veriyle önce ve sonra ölçülür; donanım
+    ve commit yazılır.
+- [ ] **GM-06 — `sparse`.** `survey/adjust/sparse.rs` (zarf Cholesky, RCM, Takahashi) ile `ops/constraints/sparse.rs`
+  (LDLᵀ) taşınır; davranış aynıdır. Kabul: dengeleme ve kısıt çözücüsünün ortak durumları farksız.
+- [ ] **GM-07 — Yardımcılar ve bekçi.**
+  - 129 yerel vektör yardımcısı `kentos-linalg`'a bağlanır. Birebir aynı olan içe aktarılır. Davranışı farklı olan tek
+    tek okunur: ya adlı kuralıyla bağlanır ya da gerekçesiyle kalır.
+  - 3B nokta biçimleri hesapta `Vec3`'e geçer. Okuyucuların kendi kayıt türleri (`dxf/entity.rs:13` `P3` gibi) kalabilir.
+  - `make guard`'a üç sayaç eklenir, tabanları yalnız azalır: yerel yardımcı, matris olarak `Vec<Vec<f64>>`,
+    uzunluk biçimli `.sqrt()`. Betik Ek A'dır (`scripts/dev/geometry_counts.py`, `--check`).
+- [ ] **GM-08 — Tek hücre ızgarası ve tek karıştırıcı** (B3).
+  - Yeri `geometry-core::store`'dur. 18 ızgara oraya bağlanır, hücre boyları aynı kalır.
+  - Dört karıştırıcı teke iner. `scene3d`'ninki kalır (ADR 9406 §2).
+  - Kabul: ilgili crate'lerin sınamaları farksız; dolaşan beş yerin sıradan bağımsızlığı (B3) sınamayla korunur;
+    zamanlama önce ve sonra ölçülür (büyük CBS katmanında köşe noktaları, ağ kurma, etiket çakışması).
+- [ ] **GM-09 — Doğruluk düzeltmeleri** (ADR 9406 §5). Her biri ayrı commit'tir ve önce kırmızı sınamayla gelir:
+  1. Simetrik 2×2'nin küçük özdeğeri iptalsiz hesaplanır (B1). Başvuru `fractions` ile kesin değerdir; yassı elips
+     ve büyük koordinat durumları vardır.
+  2. Sıfırda NaN veren birim vektörlerin çağıranları okunur (B2). Sıfır oraya ulaşabiliyorsa düzeltilir ve sınanır.
+  3. Uzunluk olan elle yazılmış kökler `hypot`/`hypot3`'e geçer (B4). Saklanan farklar okunarak yazılır.
+
+### Aşama B — Geometri motorunda XYZ (ADR 9407)
+
+Aşama A'nın GM-01 ve GM-02'sinden sonra başlar (`Vec3`, `hypot3`).
+
+- [ ] **GM-20 — `Coords` türü.**
+  - Gösterim: `xy: Vec<Vec2>` ve Z sütunu (`None`, `Level`, `Each`, `Gaps`); `xy()` kopyasız okunur.
+  - Değişmezler: `Each`'in boyu köşe sayısıdır; her Z sonludur; `Gaps`'i yalnız okuyucu kurar.
+  - Kabul: birim sınamaları; bellek ölçümü (1 milyon köşe: bugünkü `Vec<Vec2>` + `Vec<Option<f64>>` ile).
+  - Başarım tabanı bu maddede ölçülür: 1 milyon köşeli CBS katmanını açma, 100 bin köşeli eşyükselti, büyük düzenleme.
+- [ ] **GM-21 — Çekirdeğin nesneleri `Coords` taşır.**
+  - Nokta, çizgi, çoklu çizgi, alan, halka ve parçalar `Coords` taşır.
+  - Ölçünün iki ucu `Coords`'tur. Spline ve NURBS noktaları `Coords`'tur. Öbür türler düzlem Z'si taşır
+    (`z: Option<f64>`).
+  - Sözleşme bu maddede değişmez: sınırda `zs`/`za`/`zb` ↔ `Coords` çevrilir.
+  - Kabul: bütün ortak durumlar ve `.kcad` örnekleri bayt bayt aynı.
+- [ ] **GM-22 — İşlemlerin Z kuralı, birinci dilim** (ADR 9407 §3).
+  - İşlemler: yönü çevir, patlat, sadeleştir, köşe sil, kopya, buda, kır, parçala, köşe ekle, pah, köşe yuvarlama,
+    alan işlemleri.
+  - Z, köşeyi yaratan işlemde parametreden gelir: kenar boyunca doğrusal, yayda açıyla. Kesişimde konu nesnenin
+    kenarı kullanılır.
+  - Kabul: ADR 0142'nin kural 1 ve kural 3 ortak durumları yeşil kalır; `fixtures/geometry/v1/xyz/`'in bağımsız
+    başvurusu (`scripts/fixtures/xyz_cases.py`).
+- [ ] **GM-23 — İşlemlerin Z kuralı, ikinci dilim; `carry_elevations` kalkar.**
+  - İşlemler: Uzat, Uzat-kısalt, Ötele, Birleştir, tutamaç, Esnet, yazılan koordinat.
+  - Değişen yanıtlar ayrı commit'tir ve önce kırmızı sınamayla gelir:
+    - Birleştir'de iki ucun farklı Z'si korunur, aralarında düşey kenar olur;
+    - kural 2'nin yerini köşenin kendisi alır;
+    - Ötele'de en yakın nokta yerine karşılık gelen nokta kullanılır.
+  - Kabul: `carry_elevations` sayısı 0; GM-20'nin tabanıyla süre karşılaştırması.
+- [ ] **GM-24 — Karışık boyut.**
+  - Hata: `mixed_dimensions`. Komut girdisi `work` / `drop`; `drop`'un uyarısı `elevation_lost`'tur. Çalışma kotu
+    proje ayarıdır (ayar şeması).
+  - Birleştiren komutlar seçimi pencerede sorar. Python, MCP, eklenti ve ajan aynı girdiyi yazar.
+  - Kabul: §9.2 bütünlüğü; kod tablosu; dört modülün matris sınaması.
+- [ ] **GM-25 — Yeni nesnenin boyutu.**
+  - CBS'de katmanın boyutundan gelir (GeoPackage z bayrağı, PostGIS türü).
+  - Harita ve Yol'da çizim aracında “Z ile çiz” seçilir; kenetin Z'si köşeye geçer.
+  - Mimari'de türetilir.
+  - Kabul: resimler (`screens`), gerçek pencerede fare ve klavyeyle sınama, modül matrisi.
+- [ ] **GM-26 — Sözleşme `Coord {x, y, z?}`.**
+  - Eski `zs`, `za`, `zb` ve noktanın ayrı `z`'si okunur ve çevrilir, yazılmaz. Karışık nokta listesi
+    `mixed_dimensions` ile reddedilir.
+  - Aynı işte değişenler: Python SDK türleri, MCP şemaları, eklenti API'si, ajanın araçları, katalog şeması.
+  - Ortak durumlar bağımsız üreteçlerle yeniden üretilir.
+  - Kabul: eski girdi örnekleri yeni çıktıya çevrilir; `pnpm py:test` ve MCP sınamaları yeşil.
+- [ ] **GM-27 — `.kcad`: `kentos.xyz` uzantısı.**
+  - Uzantı öbür türlerin düzlem Z'sini ve spline/NURBS Z'sini taşır.
+  - Belirtimin §3.6.1 tablosuna girer. Rust ve Python okuyucuları onu okur; geçerli ve bozuk örnekleri vardır.
+  - Şema numarası değişmez (`kcad_frozen.py`). Eski `null`'lu `zs` `Gaps` olarak açılır, kaydedince bayt bayt korunur.
+- [ ] **GM-28 — Eksik kot.**
+  - Çizim denetimi “eksik kot” bulgusu verir. Z'ye dayanan iş `missing_z` ile reddeder: üçgen model, eşyükselti, hacim,
+    3B uzunluk, eğim, XYZ dışa aktarım.
+  - Kot ver'e “yol boyunca doldur” biçimi eklenir (`cad.entities.edit`, `elevation`); doldurulamayan köşe raporlanır.
+  - Kabul: §9.2 bütünlüğü (katalog, şerit, işlem düzeyi, ≥20 ortak durum, kanallar).
+- [ ] **GM-29 — Değişim biçimleri.**
+  - DXF: LWPOLYLINE'ın 38'i `Level`'dır, 3B POLYLINE `Each`'tir; sıfır kuralı sürer.
+  - Öbürleri: Shapefile Z, GeoJSON (iki ve üç sayılı karışık dizi `Gaps`'tir), NCZ, LandXML (Y X Z sırası), GeoPackage,
+    CSV nokta alımı.
+  - Kabul: bağımsız okuyucularla gidiş-dönüş (`tools/formats/gis.py`, `tools/kcad/kcad.py`).
+- [ ] **GM-30 — CBS.**
+  - Çizime çevirme Z'yi `Coords`'ta tutar, `zs`'e bölmez (`gis/gis_set.rs:496` ve kardeşleri). Düzenleme oturumu Z'yi
+    geri yazar.
+  - Katmanın boyutu yeni nesnenin boyutudur. M ayrı kalır (ADR 0224).
+  - Kabul: GeoPackage ve PostGIS'te Z'li katman açılır, düzenlenir, kaydedilir; Z değişmez.
+- [ ] **GM-31 — Sunucu.**
+  - CAD izdüşümü XYZ nesnede `geometry(…Z)` yazar. Tek WKB kodeği kalır: veri sürücüsününki; `geometry-core/src/ewkb.rs`
+    kalkar.
+  - Var olan izdüşümler yeniden kurulur. `cad_definition` kaynak kalır (CLAUDE.md §15).
+  - Kabul: gerçek PostGIS'te sınanır (`sunucu-db-sinamasi` becerisi).
+- [ ] **GM-32 — Koordinat dönüşümünde Z.**
+  - Düşey datum aynıysa Z olduğu gibi geçer. Değişiyorsa komut açıkça sorar: geoit modeliyle (ADR 0631) ya da Z'yi
+    bırakarak, raporla.
+  - Kabul: `+v_3=0` yolu Z'li nesneye sessizce uygulanmaz; ortak durumlar bağımsız başvuruyla.
+- [ ] **GM-33 — 3B uzunluk ve dönüşümler.**
+  - `length_3d` köşe köşe `hypot3` ile hesaplanır; yayda düzlem yay uzunluğu ve yükselişle.
+  - Taşı'ya isteğe bağlı `dz` eklenir. Ölçekle Z'yi ölçeklemez.
+  - Kabul: el hesabı durumları, ör. (0,0,10)–(10,0,20) kenarı √200.
+- [ ] **GM-34 — Arayüz.**
+  - Koordinat satırları Y, X, Z (Harita, CBS) ve X, Y, Z (Mimari, Yol) olur. Alan araçlarında “kot” sözcüğü kalır.
+  - “(bazı köşeler kotsuz)” yerine “eksik kot” yazılır.
+  - Öznitelikler, tutamaç etiketi ve Koordinat oku güncellenir.
+  - Sorular karara bağlandı (ADR 9407 “Sonradan verilen kararlar”): koordinatın üçüncü ekseni “Z”dir; M `Coords`'a
+    girmez; ayrı bir 3B ölçek komutu yoktur.
+  - Kabul: resimler açık ve koyu temada, yazı ölçeğiyle; gerçek pencerede sınama (`scripts/usage/real/`).
+
+## Sıra önerisi
+
+1. GM-01 → GM-02. Ardından Aşama B başlayabilir.
+2. GM-03 … GM-08 sırasızdır; GM-05 başarım için öndedir. GM-09 en sondadır, çünkü düzeltmeler ortak türün üstünde
+   yapılır.
+3. GM-20 → GM-21 → GM-22 → GM-23. Motor bu noktada Z'yi taşır; sözleşme değişmez.
+4. GM-24 → GM-28 (karışım ve eksik kot), sonra GM-26 → GM-27 (sözleşme ve dosya birlikte).
+5. GM-29 → GM-30 → GM-31 → GM-32 → GM-33.
+6. GM-25 ve GM-34 en sondadır (arayüz).
+
+Yürütme (2 Aralık 2026, sahibin sözü: “Sen karar ver ve devam et bitene kadar da durma”): `geometri` dalında, sırayla.
+Her madde ya da ilişkili madde kümesi bir commit'tir ve biten madde burada tarih ve commit'le işaretlenir.
+
+## Okunmayan
+
+- Ekran ve GPU tarafı (`render/*`, arayüz kitinin `mesh.rs` ve `view_cube.rs`'i): f32 ekran hesabıdır, ADR 9406'nın
+  dışındadır. Yalnız sayıldı.
+- `interaction` crate'inin kenetleme matematiği.
+- Yol modülünün eksen geometrisi: yalnız `alignment/trace.rs` ve `alignment/offset.rs` okundu.
+- IFC'nin geometri hattı (`ifc-lite-geometry`, `nalgebra`): dış kitaplıktır, yalnız bağımlılık olarak bakıldı.
+- Sunucunun PostGIS SQL'i: yalnız `cad.rs` ve `ewkb.rs`.
+- Okuyucular: `formats`'ın yalnız `geom.rs`'i ve `dxf/entity.rs`'i okundu.
+- Python SDK, MCP şemaları ve eklenti API'sinin kot alanları sayılmadı. GM-26'da okunur.
+- Çözücü dışındaki `Vec<Vec<f64>>`'ler (raster bantları, yay listeleri) yargılanmadı.
+
+## Düzeltmeler
+
+- Kilit dosyasındaki `glam` 0.30–0.33 derlenmiyor: `nalgebra`'nın zayıf (`?/std`) özellikleridir. “Dört `glam`
+  sürümü derleniyor” sayılmamalı.
+- İlk sayımda vektör kalıbının önündeki `\b` `[f64; 2]`'yi kaçırıyordu (104); düzeltilmiş betikle 129. ADR 9407'nin
+  taslağındaki kot sayıları (1 468, 773, 106, 223) yeniden üretilemedi; Ek A'nın betiğiyle 1 365, 723, 86, 211.
+- İlk taslakta dört `Vec<Vec<f64>>` çözücüsü ve dokuz tekillik kuralı vardı. `arch_bonds.rs` ile beş ve on oldu.
+
+## Doğrulama
+
+- **Her dilimde:** `make guard` yeşil, dokunulan crate'in hedefli sınaması (`scripts/dev/svc.sh heavy cargo test -p
+  <crate> <süzgeç>`). Masaüstünde `RUST_MIN_STACK=67108864` ve tek süzgeç kullanılır.
+- **Taşıma dilimleri:** saklanan çıktılar bit bit aynı; değilse fark `ulp_diff.py` ile okunur ve ADR'ye yazılır.
+- **Başarım:** `--release` `#[ignore]` zamanlama sınamaları önce ve sonra koşulur; donanım, derleme ve commit yazılır.
+- **Sayılar her aşamanın sonunda yeniden ölçülür:**
+  - yerel yardımcı 129 → 0 ya da gerekçeli kalan;
+  - çözücü kopyası 21 → 0;
+  - `Vec<Vec<f64>>` çözücü matrisi 5 → 0;
+  - elle kök 103 + 5 → okunan;
+  - `carry_elevations` 86 → 0;
+  - `zs` yalnız eski girdiyi okuyan yerde.
+
+## Ek A — Ölçüm betiği
+
+Depo kökünde `python3 <betik>` ile koşar. GM-07'de `scripts/dev/geometry_counts.py`'ye taşınır.
+
+```python
+#!/usr/bin/env python3
+"""plan/geometri.md'nin sayımları. Sınama kodu dışında: tests/, *_tests.rs, *_scenes.rs, dosya içi #[cfg(test)] modülü."""
+import collections
+import re
+import subprocess
+
+FILES = subprocess.run(["git", "ls-files", "*.rs"], capture_output=True, text=True, check=True).stdout.split()
+TEST_MOD = re.compile(r"#\[cfg\(test\)\]\s*\n\s*mod\s+\w+\s*\{")
+
+
+def production(f):
+    if "/tests/" in f or f.endswith(("_tests.rs", "_scenes.rs", "tests.rs")):
+        return None
+    t = open(f, encoding="utf-8", errors="ignore").read()
+    m = TEST_MOD.search(t)
+    return t[: m.start()] if m else t
+
+
+def crate(f):
+    p = f.split("/")
+    return "/".join(p[:3]) if p[0] == "crates" else "/".join(p[:2])
+
+
+TEXT = {f: t for f in FILES if (t := production(f)) is not None}
+
+# 1. Yerel vektör yardımcıları (BK-51'in vec2.rs'i dışında).
+FN = re.compile(r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?fn\s+([a-z_0-9]+)\s*(?:<[^>]*>)?\s*\(([^)]*)\)", re.M)
+NAMES = set("sub add dot cross len length norm unit normalize normalized lerp scale dist dist2 dist_sq perp mid midpoint "
+            "neg left turn rotate length_sq sq sq_len hypot3 dist3 cross3 dot3 sub3 add3 unit3".split())
+# `\b` yalnız adların önünde: `[` ve `(` sözcük harfi değildir, önlerinde sınır aranmaz.
+VEC = re.compile(r"\b(?:Vec2|CoreVec2|Pt|P|V|V3|P3|Point)\b|\[f(?:64|32);\s*[23]\]|\(f64,\s*f64(?:,\s*f64)?\)")
+SPACE = re.compile(r"\[f(64|32);\s*3\]|\bV3\b|\bP3\b|\(f64,\s*f64,\s*f64\)")
+helpers, files, space = collections.Counter(), set(), 0
+for f, t in TEXT.items():
+    if f == "crates/shared/geometry-core/src/vec2.rs":
+        continue
+    for m in FN.finditer(t):
+        name, args = m.group(1), m.group(2)
+        if name in NAMES and VEC.search(args) and "self" not in args:
+            helpers[crate(f)] += 1
+            files.add(f)
+            space += bool(SPACE.search(args) or name.endswith("3"))
+print(f"yerel vektör yardımcısı: {sum(helpers.values())} ({len(files)} dosya; {space} uzay)")
+for k, n in helpers.most_common(5):
+    print(f"  {n:4d} {k}")
+
+# 2. hypot yerine elle yazılmış kök (crates/shared, native, server, render; geographiclib dışında).
+TERM = r"[\w\.\[\]\(\)]+?\s*\*\s*[\w\.\[\]\(\)]+?"
+ROOTS = {
+    "iki terim": re.compile(r"\(\s*" + TERM + r"\s*\+\s*" + TERM + r"\s*\)\s*\.sqrt\(\)"),
+    "üç terim": re.compile(r"\(\s*" + TERM + r"\s*\+\s*" + TERM + r"\s*\+\s*" + TERM + r"\s*\)\s*\.sqrt\(\)"),
+    "dot(v, v)": re.compile(r"dot\(\s*(\w+)\s*,\s*\1\s*\)\s*\.sqrt\(\)"),
+}
+scope = [f for f in TEXT if f.split("/")[:2] in (["crates", d] for d in ("shared", "native", "server", "render"))
+         and "geographiclib" not in f]
+print("elle yazılmış kök:", {k: sum(len(p.findall(TEXT[f])) for f in scope) for k, p in ROOTS.items()})
+
+# 3. Satır satır ayrılan yoğun matris (çözücü olmayanlar da sayılır; GM-05 çözücüleri okur).
+NESTED = re.compile(r"Vec<Vec<f64>>")
+print("Vec<Vec<f64>>:", sum(len(NESTED.findall(TEXT[f])) for f in scope))
+
+# 4. Düzlem türü ve kot alanları.
+uses = {k: re.compile(p) for k, p in {
+    "Vec2": r"\bVec2\b", "zs": r"\bzs\b", "za/zb": r"\bz[ab]\b",
+    "carry_elevations/Elevated": r"\bcarry_elevations\b|\bElevated\b", "Vec<Option<f64>>": r"Vec<Option<f64>>"}.items()}
+PUB = re.compile(r"^\s*pub(?:\([^)]*\))?\s+fn\s+\w+[^{;]*\bVec2\b", re.M)
+for k, p in uses.items():
+    n = {f: len(p.findall(t)) for f, t in TEXT.items()}
+    print(f"{k}: {sum(n.values())} kullanım, {sum(1 for v in n.values() if v)} dosya")
+core = [f for f in TEXT if f.startswith("crates/shared/geometry-core/")]
+print("geometry-core'da imzasında Vec2 olan açık işlev:", sum(len(PUB.findall(TEXT[f])) for f in core))
+```
+
+`97e5ae393`'deki çıktısı:
+
+```text
+yerel vektör yardımcısı: 129 (86 dosya; 22 uzay)
+    57 crates/shared/geometry-core
+    11 crates/native/domain
+    10 crates/native/application
+    10 crates/shared/road
+    10 crates/shared/svg-core
+elle yazılmış kök: {'iki terim': 83, 'üç terim': 20, 'dot(v, v)': 5}
+Vec<Vec<f64>>: 34
+Vec2: 12674 kullanım, 1234 dosya
+zs: 1365 kullanım, 205 dosya
+za/zb: 723 kullanım, 119 dosya
+carry_elevations/Elevated: 86 kullanım, 12 dosya
+Vec<Option<f64>>: 211 kullanım, 117 dosya
+geometry-core'da imzasında Vec2 olan açık işlev: 826
+```
+
+## Ek B — Hücre ızgaraları (GM-08)
+
+| Crate | Yer |
+|---|---|
+| `geometry-core` | `ops/vertex_points.rs:49`, `ops/edgematch.rs:304`, `ops/point_editor.rs:263`, `ops/network/build.rs:239` (kendi karıştırıcısı), `store/placing.rs:361`, `ops/sampling/scatter.rs:50`, `ops/overkill.rs:233`, `store/label_audit.rs:103`, `ops/topology/join.rs:23` |
+| `road` | `alignment/offset.rs:102`, `cloud_ground.rs:72` ve `:130`, `surface/quality.rs:39` |
+| `style-core` | `style/groups.rs:77` (kendi karıştırıcısı) |
+| `model-view` | `caps.rs:294` |
+| `ncz` | `emit.rs:1548` |
+| `native/application` | `map/parcels_report.rs:60`, `arch/box_grid.rs:21` |
+
+Sayılmayanlar: `road/src/drainage.rs:658` (hücrelerin akış çizgesi, komşu araması değil) ve
+`processing/src/builtin/pointcloud/tile.rs:145` (çıktı karoları).

@@ -2,6 +2,21 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Program genelinin kararları: modül ve istemci ayrımı, kabuk ve arayüz kiti, kurulum, eklentiler, kataloglar, bakım ve kaldırılanlar. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Geometri motorunda XYZ; kot alanın kavramıdır, motorun değil (sahibin kararı).** Uygulama bekliyor (2 Aralık 2026;
+  [ADR 9407](../adr/9407-xyz-geometry.md), [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34).
+  - Boyut nesnenindir: XY ya da XYZ. XYZ nesnenin her köşesinin gerçek bir Z'si vardır.
+  - Karışım sessiz olmaz: çalışma kotu verilir ya da `mixed_dimensions` ile reddedilir. Eski verinin eksik Z'si
+    “eksik kot” denetimiyle bulunur, Kot ver'in “yol boyunca doldur” biçimiyle onarılır.
+  - İşlem, yarattığı köşenin Z'sini kendisi verir; `carry_elevations` kalkar.
+  - Sözleşmede nokta `{x, y, z?}`'dir. `.kcad` şeması değişmez; öbür türlerin Z'si `kentos.xyz` uzantısıyla gelir.
+
+- **Tek lineer cebir temeli: `kentos-linalg` (sahibin kararı).** Uygulama bekliyor (2 Aralık 2026;
+  [ADR 9406](../adr/9406-linear-algebra-base.md), [plan/geometri.md](../../plan/geometri.md) GM-01 … GM-09).
+  - Yalnız `kentos-num`'a bağlıdır; hazır kitaplık alınmaz.
+  - Ona inenler: 21 çözücü ve özdeğer kopyası, 129 yerel vektör yardımcısı, dokuz dönüşüm türü.
+  - Tekillik ve sıfır uzunluk kuralları adlıdır. 3B uzunluk `kentos_num::hypot3`'tür.
+  - Komşu araması için 18 hücre ızgarası ve dört karıştırıcı `geometry-core`'un deposunda teke iner.
+
 - **İçe aktarma penceresinde yaklaşık alınacak nesneler birincil düğmeyle kabul edilir: rapor sayıyorsa düğme “Kabul et
   ve içe aktar” der, yanındaki satır nesneleri sayar; kabul kutusu kalktı. Pasif düğme nedenini yanında söyler
   (uygulanmamış ölçü, sonlu olmayan sayı, seçilmemiş katman, projenin sisteminde olmayan koordinatlar) (1 Aralık 2026;

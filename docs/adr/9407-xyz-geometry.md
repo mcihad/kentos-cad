@@ -1,0 +1,230 @@
+# ADR 9407: Geometri motorunda XYZ: kot alanın kavramıdır, motorun değil
+
+- **Durum:** kabul edildi (2026-12-02), uygulama bekliyor. Yön sahibin kararıdır; ayrıntılar bu ADR'nin
+  varsayılanlarıdır. Plan: [plan/geometri.md](../../plan/geometri.md) GM-20 … GM-34.
+- **Değiştirdiği:** [ADR 0142](0142-vertex-elevation.md):
+  - §1'in “kotsuz köşe `null`” kuralı;
+  - §4'ün “çekirdeğin geometrisi kotsuz gelir, işleyici kotu sonradan verir” düzeni (`carry_elevations`);
+  - “belge 2.5B kalır” sonucu.
+
+  ADR 0142'nin §3'ü (değişim biçimleri, sıfır kuralı) ve §5'i (arayüz) sürer. Kotsuz köşe üreten okuma (sonlu
+  olmayan Z, iki ve üç sayılı karışık GeoJSON dizisi) artık eksik kotlu nesne üretir (§6). Arayüzün “(bazı köşeler
+  kotsuz)” satırı “eksik kot” olur.
+- **Kural:** CLAUDE.md §5 (koordinat: x doğu, y kuzey; arayüzde Y, X), §7 (veri doğruluğu, sessiz kayıp yok), §14,
+  §15 (tek otorite), §23, §25 (modül ve istemci ayrımı); `.kcad` şeması donuk ([ADR 9404](9404-kcad-schema-frozen.md)).
+- **İlgili:** [ADR 9406](9406-linear-algebra-base.md) (ortak `Vec3`, `Affine3`, `hypot3`),
+  [ADR 0625](0625-cad-block-xyz-placement.md) (DXF bloklarında XYZ yerleştirme),
+  [ADR 0224](0224-linear-referencing.md) (M değerleri; bu ADR'nin dışında),
+  [ADR 9100](9100-data-drivers.md) (veri sürücülerinin `Coord`'u), ADR 0519 / 0631 (dönüşümde yükseklik),
+  [ADR 9397](9397-harita-survey-axes.md) (Harita'da Y, X).
+- **Ürün:** çizim ve veri, köşe başına X, Y, Z taşır. **`.kcad`:** şema numarası değişmez; öbür türlerin Z'si adlı
+  zorunlu uzantıyla gelir (§5). **Sözleşme:** nokta `{x, y, z?}`; `zs`, `za`, `zb` okunur, yazılmaz (§5).
+
+## Bağlam
+
+Sahibin isteği (2 Aralık 2026): “ayrıca haritacılıkta x y kot diye bir kavram koymuşsun her zaman x y Z veya
+haritacılıkla ilgili yxz verisi tutmalı hem CBS hem de CAD uygulamaları elbette kot kavramı var ama geometri motoru
+değil”.
+
+Bugünkü model ADR 0142'den gelir: düzlem geometrisi ve kot ayrıdır.
+
+- **Sözleşme:** nokta `{x, y}`. Kot ayrı alanlardadır: noktada `z`, çizgide `za`/`zb`, yolda ve halkada köşe başına
+  `zs: [kot | null]` (`contracts/src/core/entity.rs:163`).
+- **Çekirdek:** `Shape`'in köşeleri `Vec2`'dir. Kot yalnız noktada (`entity.rs:407`) ve ölçüde (`za`/`zb`) vardır.
+  Çekirdeğin yorumuna göre yolun köşe kotları konakta (çekirdeği çağıran uygulama katmanında) kalır (`entity.rs:287`).
+- **Düzenleme:** çekirdek 2B hesaplar. Ardından `ops/elevation.rs:122` (`carry_elevations`) her yeni köşeye kotu beş
+  kuralla geri yapıştırır: 1 µm içinde kaynak köşesi, aynı sıradaki köşe, kaynak kenarı üstünde doğrusal, uç kenarın
+  uzantısı, Ötele'de en yakın nokta.
+  - Kuralların aradığı yer her köşe için bütün kaynak köşeleri ve kenarlarıdır: O(V·(S+E)), dizinsiz.
+  - İki kaynağın 1 µm içinde farklı kotlu köşesi varsa ilk sıradaki kazanır.
+  - Kural 2 köşe sayısı eşit diye sıraya güvenir.
+- **CBS:** veri sürücüleri Z ve M'yi zaten taşır (`native/data/src/geom.rs:12`: `Coord { x, y, z?, m? }`; GeoPackage,
+  PostGIS). Çizime çevrilirken Z ayrı `zs`'e bölünür (`gis/gis_set.rs:496` ve kardeşleri).
+- **Sunucu:** CAD izdüşümü yalnız noktada Z yazar (`geometry-core/src/ewkb.rs:16`). Öbür türler PostGIS'te 2B'dir
+  (ADR 0142 §2).
+- **Dönüşüm:** yatay yol yüksekliği kenara koyar (`crs/operation.rs:224`, `+proj=set +v_3=0`); düşey kurallar
+  komutundur.
+
+Ölçüm (`main` `97e5ae393`, sınama kodu dışında; betik plan/geometri.md Ek A):
+
+| Ad | Kullanım | Dosya |
+|---|---|---|
+| `zs` | 1 365 | 205 |
+| `za` / `zb` | 723 | 119 |
+| `carry_elevations` / `Elevated` | 86 | 12 |
+| `Vec<Option<f64>>` | 211 | 117 |
+| `Vec2` | 12 674 | 1 234 |
+
+`geometry-core`'da imzasında `Vec2` olan 826 açık işlev var.
+
+## Araştırma
+
+| Kaynak | Ne yapıyor |
+|---|---|
+| JTS `Coordinate` ([javadoc](https://javadoc.io/static/org.locationtech.jts/jts-core/1.19.0/org/locationtech/jts/geom/Coordinate.html)) | her koordinatın x, y, z'si var; Z verilmemişse NaN (`NULL_ORDINATE`); karşılaştırmalar Z'ye bakmaz, hesap düzlemdedir |
+| GEOS `Coordinate` ([doxygen](https://libgeos.org/doxygen/classgeos_1_1geom_1_1Coordinate.html)) | aynı: `DEFAULT_Z` NaN |
+| OGC GeoPackage 12-128r19 ([belge](https://docs.ogc.org/is/12-128r19/12-128r19.html)) | Z geometri sütununun bayrağıdır: 0 yasak, 1 zorunlu, 2 isteğe bağlı |
+| PostGIS `ST_Force3DZ` ([belge](https://postgis.net/docs/manual-3.5/ST_Force_3DZ.html)) | boyut geometrinin; 2B'yi 3B'ye çevirmek açık bir işlemdir, Z'yi 0 (ya da verilen değer) yapar |
+| ArcGIS Pro SDK `ReplaceNaNZs`, `CalculateNonSimpleZs` ([3.6](https://pro.arcgis.com/en/pro-app/3.6/sdk/api-reference/topic15584.html), [ilgili](https://pro.arcgis.com/en/pro-app/3.6/sdk/api-reference/topic14613.html)) | Z'li geometride Z'si NaN olan köşe “basit değil”dir; kaydetmeden önce sabitle ya da yol boyunca ara/dış değerle doldurulur |
+| LandXML `CgPoint` ([şema yansısı](https://schemas.liquid-technologies.com/NIEM/2.0/cgpoint.html), [Civil 3D notu](https://help.autodesk.com/cloudhelp/2025/ENU/Civil3D-UserGuide/files/GUID-4D10ABA5-5EA0-41A8-BB61-C3F446CE7C6B.htm)) | “kuzey doğu [kot]”, yani Y X Z sırası; kot isteğe bağlı |
+| DXF LWPOLYLINE ([grup kodları](https://help.autodesk.com/cloudhelp/2020/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm)) | 38 bütün çizginin tek yüksekliği, öntanımı 0; her nokta 3B'dir |
+| Netcad | sıfır kotun “kotsuz” sayılıp sayılmadığına dair resmî belge bulunamadı. ADR 0142 §3'ün sıfır kuralı (bütün Z'si 0 olan nesne kotsuz) olduğu gibi sürer |
+
+Çıkarım: genel geometri motorları koordinatı XYZ tutar ve hesabı düzlemde yapar. Veri biçimleri Z'yi geometrinin (ya
+da sütunun) boyutu sayar. Eksik Z, Z'li geometride ayrıca işaretlenen ve onarılan bir durumdur.
+
+## Karar
+
+### 1. Kavramlar
+
+- **Koordinat:** x doğu, y kuzey, z yukarı, metre. Z, projenin düşey datumundadır (NUM-04). Arayüz sırası değişmez:
+  Harita ve CBS'de Y, X, Z; Mimari ve Yol'da X, Y, Z (ADR 9397).
+- **Boyut nesnenindir (sahibin kararı).** Her geometri ya **XY** ya **XYZ**'dir. XYZ nesnede her köşenin sonlu, gerçek
+  bir Z'si vardır. XY nesnenin Z'si yoktur, arayüz “kot yok” der. Köşe başına `null` kot kalkar.
+- **Kot alanın sözcüğüdür.** Kat kotu, kapak kotu, kırmızı kot, boykesitin kotu, Kot ver aracı yerinde kalır.
+  Motor “elevation” diye ayrı bir alan ya da sonradan yapıştıran bir yardımcı tutmaz; motor Z der.
+- **Hesap düzlemde, Z köşede.** Alan, çevre, kesişim, öteleme ve topoloji XY izdüşümünde hesaplanır (bugünkü gibi;
+  kayıtlı alan ve resmî ölçü düzlemdedir, ADR 0142 §4). Z köşenin parçasıdır ve her işlem yarattığı köşenin Z'sini
+  kendisi verir (§3).
+
+### 2. Çekirdeğin gösterimi
+
+- **`Coords`:** köşeler `xy: Vec<Vec2>` ile bir Z sütunudur. Z sütunu şunlardan biridir:
+  - `None`: XY nesne;
+  - `Level(z)`: bütün köşeler aynı Z'de. Eşyükselti ve DXF'in düzlem yüksekliği (38) böyledir; köşe başına bellek
+    harcamaz;
+  - `Each(Vec<f64>)`: köşe başına Z;
+  - `Gaps(Vec<Option<f64>>)`: yalnız okuyucunun ürettiği **eksik kotlu** eski veri (§6).
+- **Düzlem algoritmaları `xy()`'yi kopyasız okur.** 826 açık işlevin imzası değişmez; `Vec2` düzlemin hesap türü
+  olarak kalır (ADR 9406). Z'li iş `Vec3` ve `Coords` üstünden yapılır.
+- **Türler:**
+  - Nokta, çizgi, çoklu çizgi, alan, halka ve parçalar `Coords` taşır.
+  - Ölçünün `za`/`zb`'si iki köşenin Z'sidir.
+  - Spline ve NURBS'ün denetim noktaları ve uydurma noktaları `Coords`'tur.
+  - Daire, yay, elips, yazı, blok yerleştirme, tarama, tablo, resim ve öncü tek bir düzlem Z'si taşır
+    (`z: Option<f64>`). Eğik düzlemdeki nesne ADR 0625 ve 0588'in kuralıyla kalır.
+- **Mimari öğeleri Z'yi türetir:** duvar, kolon, döşeme, merdiven, mahal ve benzerleri. Z'leri kat kotu ile öğenin
+  ofsetinden hesaplanır ve kaydedilmez. Tek otorite öğenin parametresidir (CLAUDE.md §15).
+
+### 3. İşlemlerin Z kuralı
+
+`carry_elevations` kalkar. Kuralı her işlem kendisi uygular ve köşeyi yarattığı anda bildiği parametreyi kullanır:
+
+| Köşe | Z'si |
+|---|---|
+| Kaynaktan olduğu gibi gelen (yönü çevir, patlat, birleştir, sadeleştir, köşe sil, kopya) | kendi Z'si. Birleştir uçları düzlemde eşler; eşlenen iki ucun Z'si farklıysa ikisi de kalır ve aralarında düşey bir kenar olur (bugün ilk kaynağınki kazanır) |
+| Kaynak kenarı üstünde yeni (buda, kır, parçala, köşe ekle, pah, köşe yuvarlamanın uçları, alan işlemlerinin kesişimi) | o kenarın uçlarından doğrusal: düz kenarda uzunlukla, yayda açıyla. Kesişim noktası **konu** nesnenin kenarından alınır |
+| Açık yolun uzayan ucu (uzat, uzat-kısalt) | uç kenarın eğimi sürer |
+| Ötele | her yeni köşe, kaynağının yolunda karşılık gelen noktanın Z'si (işlem o noktayı bilir; arama yok) |
+| Tutamaç, Esnet, yazılan koordinat | kullanıcının verdiği XYZ. Z'yi yazmayan düzlem tutamacı köşenin Z'sini korur |
+
+Bugünkü ortak durumlar (kural 1–5) yeşil kalır. Sonucun değiştiği yerler tek tek yazılır; ör. aynı sıradaki köşeye
+güvenen kural 2'nin yerini köşenin kendisi alır.
+
+### 4. Karışık boyut ve eksik kot
+
+- **XY ile XYZ birleşince sessiz sonuç olmaz.** Örnekler: birleştir, alan işlemleri, blok patlatma. Komutun girdisi
+  ikisinden birini açıkça seçer:
+  - `work`: XY köşelere projenin çalışma kotu verilir;
+  - `drop`: sonuç XY olur ve komut `elevation_lost` uyarısını verir.
+
+  Seçim yoksa komut `mixed_dimensions` ile reddeder ve çizim değişmez. Arayüz bu seçimi pencerede sorar. Python,
+  MCP, eklenti ve ajan aynı girdiyi yazar.
+- **Çalışma kotu** bir proje ayarıdır. Yeni XYZ nesne çizilirken kenetin Z'si yoksa köşe onu alır. Kenetlenen XYZ
+  köşenin Z'si kenetten gelir.
+- **Yeni nesnenin boyutu:**
+  - CBS'de katmanın boyutundan gelir (GeoPackage z bayrağı ve PostGIS türü).
+  - Harita ve Yol'da kullanıcının seçimidir (çizim aracında “Z ile çiz”) ya da ilk kenetin Z'sinden gelir.
+  - Mimari'de türetilir (§2).
+
+### 5. Dış görünüş: sözleşme ve `.kcad`
+
+- **Sözleşme (sahibin kararı):** nokta `{x, y, z?}`; tel türünün adı `Coord`. XYZ nesnenin her noktası `z` taşır, XY
+  nesnenin hiçbiri taşımaz; karışık nokta listesi `mixed_dimensions`'tır.
+  - Eski alanlar okunur ve çevrilir, yazılmaz: `zs`, `za`, `zb`, ayrıca noktanın ve çoklu noktanın ayrı `z`'si.
+    Python SDK, MCP şemaları, eklenti API'si, ajanın araçları ve katalog şeması aynı işte değişir.
+  - Ortak durumlar bağımsız üreteçlerle yeniden üretilir (koddan değil).
+- **`.kcad`:**
+  - Nokta, çizgi ve yol için Z sütunları zaten vardır (`z`, `za`, `zb`, `zs`); şema numarası değişmez. Yazıcı XYZ
+    nesnede bütün değerleri yazar; XY nesnede alan yoktur.
+  - Öbür türlerin düzlem Z'si ve spline ile NURBS noktalarının Z'si `kentos.xyz` adlı zorunlu uzantıyla gelir
+    (belirtim §3.6.1 tablosu; Rust ve Python okuyucuları, geçerli ve bozuk örnekler).
+  - Eski dosyanın `null`'lu `zs`'i `Gaps` olarak açılır; kaydedince bayt bayt korunur.
+- **Sunucu:** CAD izdüşümü XYZ nesnede `geometry(…Z)` yazar. İki WKB kodeği teke iner; bugün veri sürücüsününki Z, M
+  ve eğriyi tam taşır. `cad_definition` kaynak kalır (CLAUDE.md §15).
+
+### 6. Eski veri: eksik kot
+
+- ADR 0142'nin karışık nesnesi (bazı köşeleri `null`) XYZ ve **eksik kotlu** açılır (`Gaps`). Hiçbir değer
+  kaybolmaz, uydurulmaz.
+- **Çizim denetimi** onları “eksik kot” bulgusuyla listeler.
+- Z'ye dayanan iş `missing_z` ile reddeder: üçgen model, eşyükselti, hacim, 3B uzunluk, eğim ve dışa XYZ biçimi.
+  Düzlem işleri çalışır.
+- **Onarım** Kot ver'in işlemiyle yapılır (`cad.entities.edit`, `elevation`). Kot ver'in bugünkü üç biçimi sürer:
+  sabit, artır, sıfırla. Sıfırla nesneyi XY yapar. Bunlara bir biçim eklenir: **yol boyunca doldur**. Eksik köşe, iki
+  yanındaki Z'li köşeden yol uzunluğuyla doğrusal değer alır; uçtaki eksikse en yakın Z'li kenarın eğimiyle uzatılır.
+  Doldurulamayan köşe raporlanır.
+
+### 7. Hesap ve dönüşüm
+
+- **3B uzunluk:** `kentos_num::hypot3` ile, köşe köşe (ADR 9406). Yayda düzlem yay uzunluğu ve yükselişle hesaplanır.
+  Düzlem uzunluğu ve alan kayıt ölçüsü olarak kalır.
+- **Taşı, döndür, aynala, hizala:** düzlemde çalışır, Z'yi korur. Taşı'ya isteğe bağlı `dz` eklenir.
+- **Ölçekle:** Z'yi ölçeklemez (haritacılık). Mimari'nin 3B ölçeği ayrı bir karardır.
+- **Koordinat dönüşümü:** Z, kaynak ve hedefin düşey datumu aynıysa olduğu gibi geçer. Değişiyorsa komut açıkça
+  ister: geoit modeliyle (ADR 0631) ya da Z'yi bırakarak, raporla. Sessiz yükseklik değişikliği yoktur (CLAUDE.md
+  §5'in CRS kuralının düşey karşılığı).
+
+## Modüller ve kanallar
+
+| | Var / yok | Gerekçe |
+|---|---|---|
+| CBS | var | katmanın verisi zaten Z/M taşır; çizimde ayrılmaz, düzenleme oturumu Z'yi geri yazar; katmanın boyutu GeoPackage z bayrağından ve PostGIS türünden |
+| Harita | var | ölçme noktaları Y X Z, kotlu parsel köşeleri, NCZ, DXF, LandXML alımı; üçgen model ve eşyükselti XYZ'den okur |
+| Yol (CAD) | var | arazi noktaları ve kırık çizgiler XYZ, koridor çıktısı XYZ. Yatay eksen ve boykesit (istasyon, kot) alanın modelidir ve kalır |
+| Mimari | var (türetilmiş) | çizim nesneleri XYZ; yapı öğelerinin Z'si kat kotundan türetilir; 3B görünüm, kesit ve IFC XYZ okur |
+| MCP | var | aynı komutlar ve sözleşme (`{x, y, z?}`); `mixed_dimensions`, `missing_z` aynı |
+| Python | var | SDK'nın nokta türü `{x, y, z?}`; eski `zs` girdisi okunur; aynı komutlar |
+| Eklenti | var | eklenti API'si aynı tel türünü görür; çizim yalnız komutla değişir |
+| Yapay zekâ ajanı | var | araçları komutları sarar; aynı doğrulama ve önizleme |
+
+Kanallar hesap yazmaz. Doğrulama, yetki, önizleme ve sonuç arayüzle aynıdır (CLAUDE.md “Çalışırken” 3).
+
+## Sonuçlar
+
+- Çizim ve veri her yerde XYZ taşır. “Kot” arayüzün ve alanın sözcüğü olarak kalır.
+- 1 µm eşleştirmeyle sonradan kot yapıştırma kalkar. Z işlemin içinde parametreden gelir: O(V·(S+E)) arama yerine
+  köşe başına O(1).
+- Bellek: XYZ yolda köşe başına 32 bayt (`Vec2` + `Option<f64>`) yerine 24. `Level` nesne başına 8 bayt. XY nesne
+  bugünkü gibi 16 bayt.
+- Sözleşme ve SDK kırılır; geçiş penceresinde eski girdi okunur.
+- M değerleri (ADR 0224) bu kararın dışındadır. Aynı yolla `Coords`'a girmesi ayrı bir karardır.
+
+## Sonradan verilen kararlar (2 Aralık 2026)
+
+Sahip üç soruyu bana bıraktı: “Sen karar ver ve devam et bitene kadar da durma”.
+
+1. **Koordinatın üçüncü ekseni “Z”dir.** Bu kural koordinatı gösteren ve alan her yerde geçerlidir: Koordinat oku,
+   tutamaç etiketi, köşe tablosu, koordinat girişi, Öznitelikler'in koordinat ve Z satırları (“Z (başlangıç)”, “Z
+   (bitiş)”, “Z”). Harita ve CBS'de sıra Y, X, Z; Mimari ve Yol'da X, Y, Z'dir. “Kot” alanın sözcüğü olarak kalır:
+   Kot ver, kat kotu, kapak kotu, kırmızı kot, boykesit, eşyükselti, kot işareti.
+2. **M `Coords`'a girmez.** `ms` bugünkü gibi kalır (ADR 0224). M rota boyunca bir ölçüdür, uzayın ekseni değildir;
+   istek XYZ'dir. Bir modül M'yi motorda isterse aynı yolla ayrı bir sütun olarak gelir.
+3. **Ayrı 3B ölçek komutu yok.** Ölçekle hiçbir modülde Z'yi ölçeklemez; kural tektir. Mimari'nin yapı öğelerinin Z'si
+   kat kotlarından türetilir, yükseklik değişikliği katların işidir.
+
+## Doğrulama
+
+- **Bağımsız başvuru:** `scripts/fixtures/xyz_cases.py` yalnız Python'un `fractions`'ını kullanır ve
+  `fixtures/geometry/v1/xyz/`'e yazar. Durumlar:
+  - her işlemin yarattığı köşenin Z'si;
+  - karışık girdi;
+  - eksik kot onarımı;
+  - büyük koordinat (4,4·10⁶ m) ve küçük ayrıntı;
+  - yay boyunca Z;
+  - 3B uzunluk.
+- **Değişim biçimleri:** DXF, Shapefile, GeoJSON, NCZ, LandXML, GeoPackage, PostGIS gidiş-dönüşü bağımsız okuyucularla
+  (`tools/formats/gis.py`, `tools/kcad/kcad.py`).
+- **Modül matrisi:** CBS, Harita, Yol ve Mimari'de; kanallarda (Python, MCP, eklenti, ajan) aynı ortak durumlar.
+- **Başarım:** bellek ve süre `--release` ölçümüyle önce ve sonra ölçülür: 1 milyon köşeli CBS katmanı, 100 bin köşeli
+  eşyükselti, büyük düzenleme.

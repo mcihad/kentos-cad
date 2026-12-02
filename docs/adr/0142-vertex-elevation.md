@@ -1,6 +1,10 @@
 # ADR 0142: Köşe kotu (Z)
 
 - **Durum:** kabul edildi (2026-09-29). Yön sahibin kararıdır; ayrıntılar bu ADR'nin varsayılanlarıdır.
+- **Değişiklik (2026-12-02):** [ADR 9407](9407-xyz-geometry.md) bu kararın bir kısmının yerini alır. Değişenler §1'in
+  kotsuz köşe `null` kuralı, §4'ün kotu sonradan veren düzeni (`carry_elevations`) ve “belge 2.5B kalır” sonucudur.
+  ADR 9407'de boyut nesnenindir ve Z köşenin parçasıdır. Uygulaması [plan/geometri.md](../../plan/geometri.md)
+  GM-20 … GM-34'tedir; o gelene kadar kod bu ADR'nin kurallarıyla çalışır.
 - **Tarih:** 2026-09-29
 - **Bağlam belgesi:** ADR 0025 (KCAD v2), ADR 0139 (şema 3: nesne çizgi kalınlığı), ADR 0138 (NCZ), ADR 0046 (GeoJSON, Shapefile); `docs/specs/kcad-v2.md` §6.1, §6.6; PiriCAD `netcad_plan.md` N-05; TODOS.md `NUM-09`.
 

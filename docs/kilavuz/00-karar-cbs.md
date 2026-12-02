@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). CBS modülünün ve ortak CBS çekirdeğinin kararları: veri katmanları, tablolar, formlar, stiller ve etiketler, analiz ve işlem araçları. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Geometri motorunda XYZ: katmanın Z'si çizime çevrilirken ayrı `zs`'e bölünmez. Yeni nesnenin boyutu katmanın
+  boyutudur (GeoPackage z bayrağı, PostGIS türü). Sunucu izdüşümü XYZ nesnede `geometry(…Z)` yazar. M ayrı kalır.
+  Uygulama bekliyor (2 Aralık 2026; [ADR 9407](../adr/9407-xyz-geometry.md), plan/geometri.md GM-30, GM-31).**
+
 - **Form önizlemesi seçili kaynak satırıyla; sütun ekleme hedefi ve zamanıyla (30 Kasım 2026, G30-11/12;
   [ADR 9363](../adr/9363-form-preview-of-a-source-row-and-the-column-asked-with-its-source.md)).**
   - Önizleme kaynağı Boş kayıt · Seçili kayıt, Kayıt seç…; seçili veri satırı kaynaktaki değerleriyle önizlenir.

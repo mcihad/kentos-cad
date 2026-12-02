@@ -2,6 +2,10 @@
 
 > §0'ın bir alanı ([dizin](00-guncel-karar-ozeti.md)). Yol modülünün kararları; ayrıntılı plan plan/road.md'dedir. Yeni karar bu dosyanın başına yazılır; en yenisi üsttedir.
 
+- **Geometri motorunda XYZ: arazi noktaları, kırık çizgiler ve koridor çıktısı XYZ taşır. Yatay eksen ve boykesit
+  (istasyon, kot) alanın modeli olarak kalır. Uygulama bekliyor (2 Aralık 2026;
+  [ADR 9407](../adr/9407-xyz-geometry.md), plan/geometri.md).**
+
 - **KentOS Yol: arazi, aks, boykesit, enkesit, koridor, kübaj ve yol projesi (3 Kasım 2026; [plan/road.md](../../plan/road.md), [ADR 0900](../../docs/adr/0900-road-terrain-surface.md)–[0911](../../docs/adr/0911-road-project-tree-views-and-rebuild.md)).**
   Ayrı ürün modülü (`CadWork::Road`, `Module::Road`, `kentos-yol`; dal `road-01-yuzey`'den birleşti). Hesap
   `crates/shared/road` (`kentos-road`: kısıtlı Delaunay `kentos.cdt/1`, aks ve km denklemleri, düşey kurplar, tip kesit
