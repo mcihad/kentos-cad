@@ -49,7 +49,6 @@ pub mod reclass;
 pub mod relief;
 pub mod remote;
 pub mod resample;
-pub mod solve;
 pub mod stats;
 pub mod suitability;
 pub mod terrain;

@@ -20,6 +20,8 @@
   - Gauss yok etmesi çarpanı sıfır olan satırı olduğu gibi bırakır; NaN pivot reddedilir.
   - Cholesky'nin kuralı da adlıdır (`Definite`). LU bir kez ayrılır, her sağ taraf için çözülür; `Qr` çağıranı
     olmadığı için yok.
+  - İşlem sırası ortak çözücüden farklı olan kopya ortak sıraya geçer. Son basamaklarının ne kadar oynadığı ve iki
+    sıranın tam çözüme uzaklığı ölçülür, plana yazılır.
   - Komşu araması için 18 hücre ızgarası ve dört karıştırıcı `geometry-core`'un deposunda teke iner.
 
 - **İçe aktarma penceresinde yaklaşık alınacak nesneler birincil düğmeyle kabul edilir: rapor sayıyorsa düğme “Kabul et

@@ -12,9 +12,10 @@ use kentos_geometry_core::geom::delaunay::{Delaunay, Located, NONE, fill_star, n
 use kentos_geometry_core::predicates::orient2d;
 use kentos_geometry_core::vec2::Vec2;
 
+use kentos_linalg::{Dense, Lu, Pivot};
+
 use crate::index::Index;
 use crate::points::Points;
-use crate::solve::Lu;
 use kriging::Variogram;
 use natural::Mesh;
 use spline::{Basis, Fit};
@@ -43,6 +44,16 @@ pub enum Method {
 
 /// The most neighbours a method takes.
 pub const MOST_NEIGHBOURS: usize = 64;
+
+/// A pivot not above this share of the matrix's largest entry (docs/adr/0232 §8, §9): Spline's or Kriging's equations
+/// of a cell's neighbours have no solution (neighbours on a line), and the cell is left empty.
+pub const PIVOT: f64 = 1e-13;
+
+/// The LU factors (kentos-linalg's, docs/adr/9406) of the `n` × `n` matrix `a`, row by row; none when it is not that
+/// long or a pivot is not above [`PIVOT`] of its largest entry.
+pub(crate) fn factor(a: Vec<f64>, n: usize) -> Option<Lu> {
+    Lu::factor(Dense::from_rows(n, a)?, Pivot::RelativeToLargest(PIVOT))
+}
 
 /// A method ready to be asked: the points and what it built over them.
 pub struct Prepared {

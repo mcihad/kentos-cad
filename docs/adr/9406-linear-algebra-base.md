@@ -101,7 +101,7 @@ kilitte listeleniyorlar.
 | `mat` | `Mat2`, `Mat3`, `Mat4` (sütun düzenli, WGSL'in okuduğu gibi), `det2`, `det3` | `scene3d/src/math.rs` `M4` |
 | `affine` | `Affine2` (`[a,b,c,d,e,f]`: x′ = a·x + c·y + e), `Affine3` (3×4), `rotation_zyx` (Rz·Ry·Rx), rasterin (GDAL) sırasına açık çeviriler `from_raster` / `to_raster` | `geom/affine.rs`, `pointcloud/src/ops/network.rs:297` |
 | `small` | `solve<const N>` (kısmi pivotlu Gauss) ve `Pivot`, `sym2_eigen` (kapalı biçim; küçüğü §5'le iptalsiz), `sym_eigen<const N>` (Jacobi) | `ops/fit.rs`, `ncz/sheet.rs`, `tangent_circle.rs` (`det3` → `mat`), `pointcloud_register.rs:54`, `ops/warp.rs`, `geom/hatch_boundary.rs`, `map_survey_network.rs`; `centers.rs:355` §5'le |
-| `dense` | `Dense` (satır düzenli tek `Vec<f64>`), `Definite`, `Cholesky` (+ `L⁻¹` ve ters), `Lu` (bir kez ayrılır, tamponla çözülür); `Qr` çağıranı olmadığı için yazılmadı (GM-05) | `survey/adjust/linalg.rs`, `session.rs`, `gnss.rs`, `pointcloud/src/ops/network.rs`, `georef.rs`, `propose.rs`; ikinci dilimde `classify.rs`, `raster/src/solve.rs`, `rubber.rs`, `arch_bonds.rs` |
+| `dense` | `Dense` (satır düzenli tek `Vec<f64>`), `Definite`, `Cholesky` (+ `L⁻¹` ve ters), `Lu` (bir kez ayrılır, tamponla çözülür); `Qr` çağıranı olmadığı için yazılmadı (GM-05) | `survey/adjust/linalg.rs`, `session.rs`, `gnss.rs`, `pointcloud/src/ops/network.rs`, `georef.rs`, `propose.rs`, `classify.rs`, `raster/src/solve.rs` (kalktı), `rubber.rs`; `arch_bonds.rs` ayrı commit'te |
 | `sparse` | zarf Cholesky (RCM, Takahashi tersi), seyrek LDLᵀ (sıra ve bağımlı satır) | `survey/adjust/sparse.rs`, `ops/constraints/sparse.rs` (taşıma; davranış aynı) |
 
 - **`kentos_num::hypot3`:** doğru yuvarlanan 3B uzunluktur ve `kentos-num`'a eklenir (ADR 9403'ün kuralıyla).
@@ -137,9 +137,16 @@ kilitte listeleniyorlar.
 
 ### 3. Göç kuralı
 
-- **Taşıma davranışı değiştirmez.** Taşınan çözücü, kopyanın işlem sırasını korur (ör. `classify.rs` önce toplar
-  sonra çıkarır, `linalg.rs` çıkararak gider). Sıra değişirse saklanan çıktının farkı `scripts/fixtures/ulp_diff.py`
-  ile okunur ve ADR 9403 §6'nın kuralıyla yazılır. Beklenen değer başvurudan yeniden üretilir, koddan değil.
+- **Taşıma davranışı ölçülmeden değiştirmez.** Kopyanın işlem sırası ortak çözücününkiyle aynıysa göç bit bit
+  aynıdır. Aynı değilse kopya ortak sıraya geçer ve fark ölçülür. İki sıra aynı sistemlerde karşılaştırılır: her adım
+  kesirlerle tam hesaplanıp en yakın sayıya yuvarlanır. Ret değişmez; oynayan son basamaklar plana yazılır ve iki
+  sıranın tam çözüme uzaklığı karşılaştırılır. GM-05'te üç kopya böyleydi:
+  - sınıflandırıcının Cholesky'si önce topluyordu;
+  - raster LU'su eşit pivotların ilkini seçiyordu;
+  - kauçuk levhanın geri yerine koyması toplayıp bir kez çıkarıyordu.
+
+  Saklanan çıktı oynarsa farkı `scripts/fixtures/ulp_diff.py` ile okunur ve ADR 9403 §6'nın kuralıyla yazılır.
+  Beklenen değer başvurudan yeniden üretilir, koddan değil.
 - **Birebir aynı kopya içe aktarılır.** Davranışı farklı olan kopya tek tek okunur ve ya adlı kuralıyla bağlanır ya da
   gerekçesiyle kalır.
 - **Arayüz kiti ve GPU tarafı f32 kalır.** `ui/src/widget/mesh.rs`, `view_cube.rs` ve `render/*` ekran hesabıdır,
@@ -192,6 +199,13 @@ kilitte listeleniyorlar.
 - Göçte her kopyanın kendi crate'inin ortak durumları ve hedefli sınaması yeşildir.
 - Başarım `--release` `#[ignore]` zamanlama sınamalarıyla, aynı veriyle, önce ve sonra ölçülür. Donanım, derleme ve
   commit ADR'ye yazılır (§6.1).
+  - GM-05 (2 Aralık 2026; Intel Core i5-13500, Linux, `--release`, p50; önce `d656c20fd`, aynı makinede arka arkaya).
+    Ölçümler:
+    - Spline 1,889 → 1,920 s;
+    - Kriging 1,046 → 1,052 s;
+    - en büyük olabilirlikle sınıflandırma 0,644 → 0,637 s.
+
+    Ortak LU'nun döngüleri hızlandırılmadan önce Spline ve Kriging %4 ve %6 yavaştı.
 
 ## Kaynaklar
 

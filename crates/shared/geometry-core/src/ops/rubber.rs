@@ -18,6 +18,7 @@ use crate::api::json::{ToJson, field};
 use crate::op;
 use crate::predicates::orientation;
 use crate::vec2::Vec2;
+use kentos_linalg::{Dense, Lu, Pivot};
 use kentos_num::{hypot, ln, maximum};
 
 /// A link: a point of the drawing and where it is to go.
@@ -133,38 +134,40 @@ impl Sheet {
             ty += l.to.y - links[0].to.y;
         }
         let target = Vec2::new(links[0].to.x + tx / n as f64, links[0].to.y + ty / n as f64);
-        // [K P; Pᵀ 0] [w; a] = [d; 0], both components at once.
+        // [K P; Pᵀ 0] [w; a] = [d; 0], factored once (kentos-linalg's LU, docs/adr/9406) for both components.
         let m = n + 3;
-        let mut a = vec![vec![0.0_f64; m]; m];
-        let mut b = vec![[0.0_f64; 2]; m];
+        let mut a = Dense::new(m);
+        let (mut east, mut north) = (vec![0.0_f64; m], vec![0.0_f64; m]);
         for i in 0..n {
             for j in 0..n {
                 let (dx, dy) = (sources[i].x - sources[j].x, sources[i].y - sources[j].y);
-                a[i][j] = phi(dx * dx + dy * dy);
+                a[(i, j)] = phi(dx * dx + dy * dy);
             }
             let p = sources[i];
             for (k, v) in [1.0, p.x, p.y].into_iter().enumerate() {
-                a[i][n + k] = v;
-                a[n + k][i] = v;
+                a[(i, n + k)] = v;
+                a[(n + k, i)] = v;
             }
-            b[i] = [
-                (links[i].to.x - target.x) - (links[i].from.x - centre.x),
-                (links[i].to.y - target.y) - (links[i].from.y - centre.y),
-            ];
+            east[i] = (links[i].to.x - target.x) - (links[i].from.x - centre.x);
+            north[i] = (links[i].to.y - target.y) - (links[i].from.y - centre.y);
         }
-        let x = gauss(a, b).ok_or(RubberError::Singular)?;
+        let lu = Lu::factor(a, Pivot::RelativeToLargest(SINGULAR)).ok_or(RubberError::Singular)?;
+        let mut tmp = Vec::with_capacity(m);
+        lu.solve(&mut east, &mut tmp);
+        lu.solve(&mut north, &mut tmp);
+        let x = |k: usize| [east[k], north[k]];
         Ok(Sheet {
             centre,
             size,
             sources,
-            weights: x[..n].to_vec(),
+            weights: (0..n).map(x).collect(),
             affine: [
                 [
-                    x[n][0] + (target.x - centre.x),
-                    x[n][1] + (target.y - centre.y),
+                    east[n] + (target.x - centre.x),
+                    north[n] + (target.y - centre.y),
                 ],
-                x[n + 1],
-                x[n + 2],
+                x(n + 1),
+                x(n + 2),
             ],
         })
     }
@@ -271,49 +274,6 @@ impl Sheet {
             [1.0 + gx[0] / s, gx[1] / s, gy[0] / s, 1.0 + gy[1] / s],
         )
     }
-}
-
-/// Gaussian elimination with partial pivoting of `a` against two
-/// right-hand sides; none when a pivot is at or below `SINGULAR` of the
-/// largest number of `a`.
-fn gauss(mut a: Vec<Vec<f64>>, mut b: Vec<[f64; 2]>) -> Option<Vec<[f64; 2]>> {
-    let m = a.len();
-    let mut big: f64 = 0.0;
-    for row in &a {
-        for v in row {
-            big = maximum(big, v.abs());
-        }
-    }
-    let least = SINGULAR * big;
-    for col in 0..m {
-        let pivot = (col..m).max_by(|&i, &j| a[i][col].abs().total_cmp(&a[j][col].abs()))?;
-        let size = a[pivot][col].abs();
-        if size.is_nan() || size <= least {
-            return None;
-        }
-        a.swap(col, pivot);
-        b.swap(col, pivot);
-        for r in col + 1..m {
-            let f = a[r][col] / a[col][col];
-            if f != 0.0 {
-                for k in col..m {
-                    a[r][k] -= f * a[col][k];
-                }
-                b[r][0] -= f * b[col][0];
-                b[r][1] -= f * b[col][1];
-            }
-        }
-    }
-    let mut x = vec![[0.0_f64; 2]; m];
-    for i in (0..m).rev() {
-        let mut s = [0.0, 0.0];
-        for k in i + 1..m {
-            s[0] += a[i][k] * x[k][0];
-            s[1] += a[i][k] * x[k][1];
-        }
-        x[i] = [(b[i][0] - s[0]) / a[i][i], (b[i][1] - s[1]) / a[i][i]];
-    }
-    Some(x)
 }
 
 /// What both platforms read: where the probes go and the map's derivative

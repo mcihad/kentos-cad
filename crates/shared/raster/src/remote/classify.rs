@@ -10,6 +10,7 @@
 // Vectors and matrices by their bands' indices read as the formulas do.
 #![allow(clippy::needless_range_loop)]
 
+use kentos_linalg::{Cholesky, Definite, Dense};
 use serde::Deserialize;
 
 /// How a cell is assigned.
@@ -96,30 +97,14 @@ impl Moments {
     }
 }
 
-/// The lower Cholesky factor of `s` (bands × bands); none when a pivot's
-/// rest is not above 10⁻¹² of its variance (the covariance is singular).
-pub fn cholesky(s: &[f64], b: usize) -> Option<Vec<f64>> {
-    let mut l = vec![0.0; b * b];
-    for j in 0..b {
-        let mut sum = 0.0;
-        for k in 0..j {
-            sum += l[j * b + k] * l[j * b + k];
-        }
-        let rest = s[j * b + j] - sum;
-        if !(rest > 1e-12 * s[j * b + j]) {
-            return None;
-        }
-        let d = rest.sqrt();
-        l[j * b + j] = d;
-        for i in j + 1..b {
-            let mut sum = 0.0;
-            for k in 0..j {
-                sum += l[i * b + k] * l[j * b + k];
-            }
-            l[i * b + j] = (s[i * b + j] - sum) / d;
-        }
-    }
-    Some(l)
+/// A pivot whose rest is not above this share of its variance: the covariance is singular.
+const SINGULAR: f64 = 1e-12;
+
+/// The lower Cholesky factor of the covariance `s` (bands × bands, kentos-linalg's, docs/adr/9406); none when a
+/// pivot's rest is not above [`SINGULAR`] of its variance.
+pub fn cholesky(s: &[f64], b: usize) -> Option<Cholesky> {
+    let s = Dense::from_rows(b, s.to_vec())?;
+    Cholesky::factor(&s, Definite::RelativeToOwn(SINGULAR)).ok()
 }
 
 /// A class's model.
@@ -127,7 +112,7 @@ pub fn cholesky(s: &[f64], b: usize) -> Option<Vec<f64>> {
 struct Model {
     mean: Vec<f64>,
     /// The lower Cholesky factor of the covariance (En büyük olabilirlik).
-    low: Vec<f64>,
+    low: Option<Cholesky>,
     /// ln |Σ|.
     logdet: f64,
 }
@@ -168,11 +153,11 @@ impl Classifier {
                 })?;
                 let mut logdet = 0.0;
                 for j in 0..bands {
-                    logdet += kentos_num::ln(low[j * bands + j]);
+                    logdet += kentos_num::ln(low.get(j, j));
                 }
-                (low, 2.0 * logdet)
+                (Some(low), 2.0 * logdet)
             } else {
-                (Vec::new(), 0.0)
+                (None, 0.0)
             };
             models.push(Model {
                 mean: m.mean.clone(),
@@ -205,15 +190,13 @@ impl Classifier {
                 }
                 Method::Likelihood => {
                     // ‖L⁻¹(x − μ)‖² by forward substitution.
-                    let mut q = 0.0;
                     for a in 0..b {
-                        let mut v = x[a] - m.mean[a];
-                        for k in 0..a {
-                            v -= m.low[a * b + k] * z[k];
-                        }
-                        z[a] = v / m.low[a * b + a];
-                        q += z[a] * z[a];
+                        z[a] = x[a] - m.mean[a];
                     }
+                    if let Some(low) = &m.low {
+                        low.forward(&mut z[..b]);
+                    }
+                    let q = z[..b].iter().fold(0.0, |q, v| q + v * v);
                     -m.logdet - q
                 }
             };

@@ -4,7 +4,9 @@
 
 use kentos_geometry_core::vec2::Vec2;
 
-use crate::solve::Lu;
+use kentos_linalg::Lu;
+
+use super::factor;
 
 /// The variogram's shape.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -245,7 +247,7 @@ pub fn system(g: &Variogram, pts: &[Vec2]) -> Option<Lu> {
         a[i * n + m] = 1.0;
         a[m * n + i] = 1.0;
     }
-    Lu::factor(a, n)
+    factor(a, n)
 }
 
 /// The prediction and its variance at `q` from the factored system of `pts` with values `z`.

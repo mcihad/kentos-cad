@@ -214,8 +214,8 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
   - **Yolda bulunan:**
     - ncz'nin bütünleşik sınaması clippy'nin `type_complexity`'sine takılıyordu; ayrı commit'te düzeltildi.
     - Dosya başı, kaldırılmış tarayıcı sınamasını anıyordu; o da temizlendi.
-- [~] **GM-05 — `dense`** (2 Aralık 2026). Kalan: işlem sırası değişen dört kopya (sınıflandırıcı, raster
-  enterpolasyonu, kauçuk levha, mimari bağlar), ölçümleriyle.
+- [~] **GM-05 — `dense`** (2 Aralık 2026). Kalan: mimari bağların en küçük değişimi. Bir doğruluk düzeltmesi
+  taşıdığı için ayrı commit'tir.
   - **Türler:**
     - `Dense`: satır düzenli tek `Vec<f64>`. `(i, j)` ile okunur ve yazılır; `row`, `row_mut`.
     - `Definite`, Cholesky'nin kuralı: `Positive`, `RelativeToOwn(k)`, `RelativeToLargest(k)`. Pivot eşiğin
@@ -267,6 +267,29 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
       tutulunca mimari bağlar böyle bir sistem kurar. Sınaması eklendi.
     - Bozma denemesi: `n = 0` koruması kaldırılınca boş sistem sınaması düştü. Eşitlerin ilki seçilince `small` ve
       `dense` başvuruları düştü.
+  - **Göç, son basamağı oynayan (üçüncü dilim).** Üç kopya başka sırayla hesaplıyordu. Fark, aynı sistemlerde iki
+    sıranın her adımı kesirlerle tam hesaplanıp en yakın sayıya yuvarlanarak ölçüldü (`linalg_cases.py`'nin
+    aritmetiği; bir kerelik betik). Ret hiçbir sistemde değişmedi:
+    - Sınıflandırıcının Cholesky'si çarpımları önce topluyor, sonra bir kez çıkarıyordu; kuralı
+      `RelativeToOwn(1e-12)` kaldı. İyi koşullu 360 kovaryansta en çok 6,4·10⁻¹³ bağıl oynar. Ölçekleri karışık 360'ta
+      1,1·10⁻⁶, tekile yakın 360'ta 1,7·10⁻⁴ oynar; orada iki sıra da yuvarlama gürültüsüdür. Saklanan sınıf
+      etiketleri aynı kaldı. Hücre başına ileri yerine koyma da `Cholesky::forward`'dır (aynı adımlar).
+    - Raster enterpolasyonunun LU'su eşit pivotların ilkini seçiyor, ileri yerine koymada sıfır çarpanı atlamıyordu;
+      kuralı `RelativeToLargest(1e-13)` kaldı. Raster'ın `solve.rs`'i kalktı; Spline ve Kriging tek yardımcıyla
+      (`interp::factor`) ayırır. Ölçüm:
+      - Kriging'de eşit pivot, küresel variogramın menzil ötesindeki düzlüğünden gelir.
+      - Noktalar menzil içindeyse (40 m'lik menzile 30 m'lik kare) 4 000 sistemin hiçbirinde bir sayı oynamaz; düzenli
+        ızgarada da (400) oynamaz.
+      - Noktalar menzili aşınca (50 m ve 120 m'lik kareler) sistemlerin yarısından çoğunda ağırlıklar 10⁻⁹'a kadar
+        oynar. Kestirim en çok 1,2·10⁻¹³ oynar (`max(1, |z|)`'ye göre).
+      - Kesirlerle tam çözüme karşı iki sıranın hatası aynı boydadır: en çok 1·10⁻¹⁴, ortalama 5·10⁻¹⁶. Ayrıldıkları
+        673 kestirimin 336'sında eski, 337'sinde yeni sıra tam değere daha yakındır.
+      - Öbür 1 800 sistemin 24'ünde en çok 128 ulp oynar (1,7·10⁻¹⁴ bağıl).
+      - Enterpolasyonun başvuru durumları hücre başına 10⁻¹³ içinde yeşil.
+    - Kauçuk levhanın geri yerine koyması çarpımları +0'dan topluyor, sağ taraftan bir kez çıkarıyordu; kuralı
+      `RelativeToLargest(1e-12)` kaldı. Sistem bir kez ayrılır, doğu ve kuzey için iki kez çözülür. 2 000 sistemin
+      588'inde en çok 7,2·10⁻¹³ bağıl oynar. Komut durumları koordinatları bit bit karşılaştırır ve yeşildir:
+      santimetrelik yer değiştirmedeki 10⁻¹³, 4,4·10⁶ m'lik koordinatın son basamağına ulaşmaz.
   - **NaN:** ortak kural NaN pivotu ve NaN eşiği reddeder. Kopyaların farklı davranışına açık bir yoldan
     ulaşılamıyor, bu yüzden ayrı bir düzeltme commit'i yok:
     - raster enterpolasyonu: noktaları toplayan `gather` sonlu olmayan yeri atar;
@@ -280,16 +303,38 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     - Karekök tam sayı kökünden. İkinci yol, Python'un kayan noktası, bütün durumlarda aynı.
   - **Kabul:**
     - kentos-linalg (18 + 8): `dense.json` ve `small.json` bit bit aynı.
-    - geometry-core'un dengeleme, georeferans ve kauçuk levha sınamaları; nokta bulutu (39 + 13); yol (117);
-      uygulamanın bütün ortak komut durumları (`fixtures::`, 5 sınama). Hepsi yeşil.
+    - geometry-core'un dengeleme, GNSS, georeferans, kauçuk levha ve çarpıtma sınamaları ve ağ dengelemesinin
+      başvurusu; nokta bulutu (39 + 13); raster (74; enterpolasyon ve uzaktan algılama başvuruları); yol (117); işlem
+      araçlarının ortak durumları (38); formats'ın raster georeferansı.
+    - Uygulamanın bütün ortak komut durumları (`fixtures::`, 5 sınama); georeferansın ve harita ağının sınamaları.
+    - Hepsi yeşil.
     - clippy temiz (dokunulan crate'ler, bütün hedefler); `make guard` yeşil.
+  - **Başarım** (Intel Core i5-13500, 20 iş parçacığı, Linux; `--release`, p50; önce `d656c20fd`, sonra bu dilim; aynı
+    makinede arka arkaya):
+
+    | Ölçüm | Önce | Sonra |
+    |---|---|---|
+    | Spline (düzenlemeli, 12 nokta), 2048² | 1,889 s | 1,920 s |
+    | Kriging (küresel, 12 nokta), 2048² | 1,046 s | 1,052 s |
+    | Denetimli sınıflandırma, en büyük olabilirlik, 6 sınıf, 4096² | 0,644 s | 0,637 s |
+
+    Hızlandırmadan önce aynı göçle Spline 1,970 s, Kriging 1,112 s sürüyordu (%4 ve %6 yavaş). Aynı koşudaki ilgisiz
+    ölçümler (IDW, Delaunay) %1 içinde kaldı.
+
+    Hızlandırmadan sonra eski ve yeni ağaç arka arkaya bir kez daha ölçüldü. Spline 1,892 ve 1,912 s, Kriging 1,045
+    ve 1,050 s sürdü. LU kullanmayan IDW ve Delaunay aynı turda %0,4–0,7 yavaşladı; fark gürültü içindedir. İkinci
+    turda makine yüklendi (bütün ölçümler %2–15 arttı), sayılmadı.
   - **Bozma denemesi:**
     - Dengelemenin kuralı `Positive` yapılınca tekile yakın sistem sınaması düştü (pivot 10⁻¹²: sıfırdan büyük ama
       köşegenin 10⁻¹⁰'undan küçük).
     - Yığındaki `lower_inverse` devrik döndürünce başvuru düştü (3×3 durumları yoğun çarpanla karşılaştırılır).
   - **Yolda bulunan:**
     - Yol crate'inin `drainage.rs` sınaması clippy'nin `redundant_closure`'una takılıyordu; ayrı commit'te düzeltildi.
-    - `georef.rs`'in dosya başı başka bir programın adını iki kez anıyordu; açıklama adsız yazıldı.
+    - `georef.rs`'in dosya başı başka bir programın adını iki kez anıyordu, `spline.rs`'inki bir kez; açıklamalar adsız
+      yazıldı. Raster'ın `Cargo.toml`'u kaldırılan web uygulamasını anıyordu; temizlendi, anma tabanı 1 851'den 1 850'ye
+      indi.
+    - Önceki ölçüm (`gm05_orders.py`) Kriging'i yalnız düzenli ızgarada ölçmüştü ve “hiçbir sayı oynamaz” demişti.
+      Rastgele noktalar menzili aşınca bu doğru değil. Ölçüm genişletildi (yukarıda).
 - [ ] **GM-06 — `sparse`.** `survey/adjust/sparse.rs` (zarf Cholesky, RCM, Takahashi) ile `ops/constraints/sparse.rs`
   (LDLᵀ) taşınır; davranış aynıdır. Kabul: dengeleme ve kısıt çözücüsünün ortak durumları farksız.
 - [ ] **GM-07 — Yardımcılar ve bekçi.**

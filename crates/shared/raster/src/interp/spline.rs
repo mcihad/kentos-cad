@@ -1,4 +1,4 @@
-//! Spline (docs/adr/0232 §8): ArcGIS's regularized and tension splines
+//! Spline (docs/adr/0232 §8): the regularized and tension splines
 //! (Mitas and Mitasova 1988) over a cell's nearest points. The basis
 //! functions need K₀, the modified Bessel function of the second kind: its
 //! series up to x = 2; beyond, e^x·√x·K₀(x) as a Chebyshev series in
@@ -6,7 +6,7 @@
 //! scripts/fixtures/bessel_k0.py); nothing past 700. The independent
 //! reference is mpmath's `besselk` (scripts/fixtures/interpolation_cases.py).
 
-use crate::solve::Lu;
+use super::factor;
 
 /// Euler's constant.
 pub const EULER: f64 = std::f64::consts::EULER_GAMMA;
@@ -208,7 +208,7 @@ pub fn fit(basis: &Basis, pts: &[(f64, f64)], z: &[f64], tmp: &mut Vec<f64>) -> 
             a[(m + k) * n + i] = row[k];
         }
     }
-    let lu = Lu::factor(a, n)?;
+    let lu = factor(a, n)?;
     let mut b = vec![0.0; n];
     b[..m].copy_from_slice(z);
     lu.solve(&mut b, tmp);
