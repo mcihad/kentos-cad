@@ -77,14 +77,18 @@ pub fn segment_mid(a: Vec2, b: Vec2, bulge: f64) -> Vec2 {
 /// when u·v is negative (the same number, without cancelling); positive bows
 /// to the right of travel a → b. None when the three are on one line or `m`
 /// is an end.
+///
+/// |u||v| is the length of (u·v, u × v) (Lagrange's identity: |u|²|v|² =
+/// (u·v)² + (u × v)²): the bulge is then the half-angle cotangent of the
+/// angle those two numbers hold, and an error they share cancels.
 pub fn bulge_via(a: Vec2, m: Vec2, b: Vec2) -> Option<f64> {
     let (ux, uy, vx, vy) = (a.x - m.x, a.y - m.y, b.x - m.x, b.y - m.y);
     let cross = ux * vy - uy * vx;
     if !cross.is_finite() || cross == 0.0 {
         return None;
     }
-    let l = ((ux * ux + uy * uy) * (vx * vx + vy * vy)).sqrt();
     let dot = ux * vx + uy * vy;
+    let l = kentos_num::hypot(dot, cross);
     let bulge = if dot >= 0.0 {
         (l + dot) / -cross
     } else {
@@ -408,6 +412,26 @@ mod adr_0288_tests {
         assert!(
             (by_angles - by_points).abs() < 1e-12,
             "{by_angles} {by_points}"
+        );
+    }
+
+    /// Near a right angle at the point, the bulge is the nearest double to the cotangent of half that angle. The
+    /// expected values are worked in 80-digit decimals from these coordinates: (|u||v| + u·v) / −(u × v) with
+    /// |u||v| = √((ux² + uy²)(vx² + vy²)), rounded once.
+    #[test]
+    fn a_bulge_by_a_point_near_a_right_angle_is_the_nearest_double() {
+        let (a, b) = (Vec2::new(0.0, 0.0), Vec2::new(10.0, 0.0));
+        assert_eq!(
+            bulge_via(a, Vec2::new(1.3, -3.2), b),
+            Some(0.9671213770313569)
+        );
+        assert_eq!(
+            bulge_via(a, Vec2::new(9.8, -4.8), b),
+            Some(1.5313513402045769)
+        );
+        assert_eq!(
+            bulge_via(a, Vec2::new(9.7, -3.6), b),
+            Some(1.317402684043148)
         );
     }
 }

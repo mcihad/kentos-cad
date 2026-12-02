@@ -658,6 +658,16 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
        - **Sınama** (önce kırmızı): 10⁻¹³ m'lik çekici ve römork aralığı harita koordinatında, çekicininki başlangıçta
          da reddedilir; aynı yerde 6 m'lik araç sonlu köşelerle sürülür. Eski kodla sürüş `Ok` döndü.
   3. Uzunluk olan elle yazılmış kökler `hypot`/`hypot3`'e geçer (B4). Saklanan farklar okunarak yazılır.
+     - [x] **Üç noktadan yayın şişkinliği** (3 Aralık 2026). `bulge_via` iki uzunluğun çarpımını (|u||v|) tek kökle
+       alıyordu. İki `hypot`'un çarpımına geçince ADR 0288'in tam değerleri (1; 0,5; 2) bir sayı kaçtı. |u||v| şimdi
+       (u·v, u × v)'nin `hypot`'udur (Lagrange özdeşliği): şişkinlik o iki sayının tuttuğu açının yarım açı
+       kotanjantıdır, ikisinin ortak hatası birbirini götürür; kök de ikiden bire iner.
+       - **Ölçüm:** 32 000 basit noktada (10 m'lik kiriş, 0,1 m adımlı nokta) kesin değere tam isabet %53,5'ten
+         %58,5'e çıktı, en uzak sonuç 4 sayıdan 3'e indi. Dik açıya yakın 3 000 durumda en uzak 4'ten 2'ye indi.
+         Kirişe ya da uçlara yakın noktada hatayı üç yol için de vektörel çarpımın iptali belirler. Başvuru 80
+         basamaklı ondalıktır.
+       - **Sınama** (önce kırmızı): dik açıya yakın üç noktada şişkinlik kesin değerin en yakın sayısıdır. Eski
+         kökle biri 3 sayı uzaktı.
   4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer
      (mutlak 10⁻⁹). GM-05'te bulundu.
      - Küçük katsayılı bir pivot öbür satırları büyütür. Böyle katsayıyı, duvarına neredeyse dik bir çizgiye bağlı

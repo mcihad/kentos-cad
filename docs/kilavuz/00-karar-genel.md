@@ -40,6 +40,8 @@
     10¹⁶ sayı uzaklaşıyordu, şimdi en çok 2 sayı. Dengelemenin hata elipsi ve standart sapma elipsi de ona bağlandı.
     Sıfır uzunlukta NaN veren birim vektörlerden yalnız yolun süpürülen alanınınkine sıfır ulaşıyordu: koordinatlarda
     ayırt edilemeyen bir dingil aralığı artık NaN köşeler vermez, reddedilir.
+    Üç noktadan yayın şişkinliği |u||v|'yi (u·v, u × v)'nin uzunluğundan alır: tek kök, dik açıya yakın en kötü
+    hata yarıya indi.
 
 - **İçe aktarma penceresinde yaklaşık alınacak nesneler birincil düğmeyle kabul edilir: rapor sayıyorsa düğme “Kabul et
   ve içe aktar” der, yanındaki satır nesneleri sayar; kabul kutusu kalktı. Pasif düğme nedenini yanında söyler

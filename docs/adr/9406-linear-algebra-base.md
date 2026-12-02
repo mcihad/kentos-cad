@@ -212,6 +212,9 @@ gerekçesi plandadır. Yerler `--list <sayaç>` ile okunur.
      `pt2::try_unit(NO_LENGTH)`'ten alınır; yoksa sürüş `SweptError::Unresolved` ile reddedilir. Ret komutun
      kendisindedir, her kanal aynısını alır.
 3. Uzunluk olan elle yazılmış kökler `hypot` / `hypot3`'e geçer. Saklanan farklar okunarak yazılır.
+   - **Üç noktadan yay** (3 Aralık 2026). Şişkinliğin |u||v|'si (u·v, u × v)'nin `hypot`'udur (Lagrange
+     özdeşliği): şişkinlik iki sayının tuttuğu açıdan çıkar, ortak hataları birbirini götürür. Dik açıya yakın en
+     kötü hata 4 sayıdan 2'ye indi; ADR 0288'in tam değerleri tam kaldı.
 4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer
    (mutlak 10⁻⁹). Küçük katsayılı bir pivot öbür satırları büyütür. Birbirine 0,001°'den yakın iki satır bağımsız
    sayılır; tutarsızlarsa en küçük değişim kilometrelere çıkar. GM-05'te bulundu. Kuralı ADR 0770'le okunarak seçilir;
