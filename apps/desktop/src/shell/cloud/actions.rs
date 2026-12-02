@@ -1,13 +1,12 @@
-//! The open cloud project's own actions (the web's `ui/cloud/ProjectActions.ts`
-//! and `FileConflict.ts`'s `offerNewest`, docs/adr/0073): Yeniden adlandır,
-//! Çöpe taşı and Son revizyonu aç, in the web's words. The server decides
-//! every request; a refusal is said in its own words.
+//! The open cloud project's own actions (docs/adr/0073): Yeniden adlandır,
+//! Çöpe taşı and Son revizyonu aç. The server decides every request; a
+//! refusal is said in its own words.
 //!
 //! - A database project's new name goes through its autosave with whatever
 //!   else waits, so it cannot conflict with itself; a file project's through
 //!   the catalog's `project.rename`, the drawing taking it quietly.
-//! - Before the open project goes to the trash, what waits is sent first
-//!; then the drawing stays on screen as a local one.
+//! - Before the open project goes to the trash, what waits is sent first;
+//!   then the drawing stays on screen as a local one.
 //! - Son revizyonu aç asks first, and over unsaved work it is the question
 //!   before the drawing is left (leaving.rs), since the work would be lost.
 
@@ -67,7 +66,7 @@ impl Rename {
         self.id
     }
 
-    /// The web's button: a name, not empty, not the same (forms_plan.rs).
+    /// Saving takes a name, not empty, not the same (forms_plan.rs).
     fn can_save(&self) -> bool {
         !self.busy && forms::rename_savable(&self.text, &self.was)
     }
@@ -235,7 +234,7 @@ impl App {
             return Task::none();
         };
         let name = trim_white(&r.text).to_owned();
-        // The field takes 200 at most on the web (its maxlength), in UTF-16 units.
+        // A name is `forms::NAME_MAX` (200) UTF-16 units at most.
         if name.encode_utf16().count() > forms::NAME_MAX {
             r.status = Some(Status::Error(
                 "Proje adı boş olamaz ve en çok 200 karakter olabilir.".to_owned(),

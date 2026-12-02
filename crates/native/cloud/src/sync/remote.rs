@@ -11,9 +11,9 @@
 //! - new metadata comes first, since new objects may sit on a layer it
 //!   brings; with unsent metadata here it is a conflict too;
 //! - a layer the new tree drops that still holds this device's unsent
-//!   objects stays in the drawing and goes back to the server with them
-//!: losing the user's objects is
-//!   worse than bringing back a layer someone removed;
+//!   objects stays in the drawing and goes back to the server with them:
+//!   losing the user's objects is worse than bringing back a layer someone
+//!   removed;
 //! - an object on a layer the drawing lacks waits for it, unsaid (a copy
 //!   here leaves meanwhile), and is fetched once the drawing has the layer
 //!   again (`arrived`): the drawing lacks it
@@ -873,8 +873,8 @@ impl ProjectSync {
     }
 
     /// The server refused our tree because a layer it drops still holds
-    /// objects: someone else drew on it before our removal went (the web's
-    /// `giveBackUsedLayers`, 36d87de). Data wins over the removal: each
+    /// objects: someone else drew on it before our removal went (36d87de).
+    /// Data wins over the removal: each
     /// layer our tree drops that the server's tree (`server`, read after the
     /// missed events came in) still has, and on which others' objects wait,
     /// goes back into our tree from the server's, at its place there. The
