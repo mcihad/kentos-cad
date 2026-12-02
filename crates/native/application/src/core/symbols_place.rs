@@ -124,7 +124,7 @@ fn hatches(rings: &[Vec<Vec2>]) -> Vec<(Vec<Vec2>, Vec<Vec<Vec2>>)> {
         .collect();
     let mut out = Vec::new();
     for (i, r) in rings.iter().enumerate() {
-        if depth[i] % 2 != 0 {
+        if !depth[i].is_multiple_of(2) {
             continue;
         }
         let holes = rings

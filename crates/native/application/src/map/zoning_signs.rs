@@ -192,7 +192,7 @@ pub fn road_middle(e: &Entity) -> Option<(Vec2, f64)> {
     };
     let length = |a: Vec2, b: Vec2| kentos_num::hypot(b.x - a.x, b.y - a.y);
     let total: f64 = pts.windows(2).map(|w| length(w[0], w[1])).sum();
-    if !(total > 0.0) {
+    if total.is_nan() || total <= 0.0 {
         return None;
     }
     let mut left = total / 2.0;
@@ -371,7 +371,7 @@ fn check(doc: &Document, input: &ZoningSymbolsPlace) -> Result<Checked, Stop> {
     // keep one layout.
     let ground = input.size.unwrap_or(CIRCLE_MM) * doc.settings().plot_scale / 1000.0;
     let placed = |angle: f64| {
-        (input.size.is_some() || angle != 0.0).then(|| SymbolPlace {
+        (input.size.is_some() || angle != 0.0).then_some(SymbolPlace {
             size: paper,
             unit: SymbolSizeUnit::Paper,
             angle,

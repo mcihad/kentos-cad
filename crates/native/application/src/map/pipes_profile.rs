@@ -601,16 +601,8 @@ fn objects(
         if v > o.datum + 1e-9 && v < o.top - 1e-9 {
             out.push(line([x0, yv], [x1, yv], None, Some(0.13)));
         }
-        out.push(text(
-            [x0 - h, yv],
-            format!("{}", fixed(v, 2)),
-            TextAlign::MiddleRight,
-        ));
-        out.push(text(
-            [x1 + h, yv],
-            format!("{}", fixed(v, 2)),
-            TextAlign::MiddleLeft,
-        ));
+        out.push(text([x0 - h, yv], fixed(v, 2), TextAlign::MiddleRight));
+        out.push(text([x1 + h, yv], fixed(v, 2), TextAlign::MiddleLeft));
     }
     // The ground, the inverts and the crowns.
     for r in runs(o.ground.iter().map(|p| (p.station, p.z))) {
@@ -729,7 +721,7 @@ fn objects(
         };
         let words = match &c.name {
             Some(n) => format!("{n} {}", fixed(inv, 2)),
-            None => format!("{}", fixed(inv, 2)),
+            None => fixed(inv, 2),
         };
         out.push(masked(text(
             [xs, top + 0.5 * h],
@@ -767,11 +759,11 @@ fn objects(
     for s in &o.structures {
         let cells: [Option<String>; 6] = [
             s.name.clone(),
-            Some(format!("{}", fixed(s.station, 2))),
-            s.ground.map(|v| format!("{}", fixed(v, 2))),
-            s.inlet.map(|v| format!("{}", fixed(v, 2))),
-            s.outlet.map(|v| format!("{}", fixed(v, 2))),
-            s.depth.map(|v| format!("{}", fixed(v, 2))),
+            Some(fixed(s.station, 2)),
+            s.ground.map(|v| fixed(v, 2)),
+            s.inlet.map(|v| fixed(v, 2)),
+            s.outlet.map(|v| fixed(v, 2)),
+            s.depth.map(|v| fixed(v, 2)),
         ];
         for (k, words) in cells.into_iter().enumerate() {
             if let Some(words) = words {
@@ -785,9 +777,9 @@ fn objects(
     }
     for p in &o.pipes {
         let cells: [Option<String>; 3] = [
-            p.slope.map(|v| format!("{}", fixed(v * 1000.0, 2))),
-            p.diameter.map(|v| format!("{}", fixed(v * 1000.0, 0))),
-            Some(format!("{}", fixed(p.length, 2))),
+            p.slope.map(|v| fixed(v * 1000.0, 2)),
+            p.diameter.map(|v| fixed(v * 1000.0, 0)),
+            Some(fixed(p.length, 2)),
         ];
         for (k, words) in cells.into_iter().enumerate() {
             if let Some(words) = words {

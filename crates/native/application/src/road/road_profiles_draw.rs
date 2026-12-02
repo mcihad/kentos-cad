@@ -658,7 +658,7 @@ fn objects(
             for v in heights(before) {
                 out.push(masked(text(
                     [xa - 0.5 * h, y0 + (v - before) * c.exaggeration],
-                    format!("{}", fixed(v, 2)),
+                    fixed(v, 2),
                     h,
                     TextAlign::MiddleRight,
                     None,
@@ -673,7 +673,7 @@ fn objects(
             if i == 0 {
                 out.push(text(
                     [x0 - h, yv],
-                    format!("{}", fixed(v, 2)),
+                    fixed(v, 2),
                     h,
                     TextAlign::MiddleRight,
                     None,
@@ -682,7 +682,7 @@ fn objects(
                 // Masked: the grid's lines run through the heights at a split (Y84's first picture).
                 out.push(masked(text(
                     [xa + 0.5 * h, yv],
-                    format!("{}", fixed(v, 2)),
+                    fixed(v, 2),
                     h,
                     TextAlign::MiddleLeft,
                     None,
@@ -697,7 +697,7 @@ fn objects(
         for v in heights(last.datum) {
             out.push(text(
                 [x1 + h, yi(i, v)],
-                format!("{}", fixed(v, 2)),
+                fixed(v, 2),
                 h,
                 TextAlign::MiddleLeft,
                 None,
@@ -965,7 +965,7 @@ fn objects(
         if let Some(b) = col.black {
             out.push(text(
                 [cx, mid(1)],
-                format!("{}", fixed(b, 2)),
+                fixed(b, 2),
                 h,
                 TextAlign::MiddleCenter,
                 None,
@@ -974,7 +974,7 @@ fn objects(
         if let Some(r) = col.red {
             out.push(text(
                 [cx, mid(2)],
-                format!("{}", fixed(r, 2)),
+                fixed(r, 2),
                 h,
                 TextAlign::MiddleCenter,
                 Some(RED),
@@ -1315,7 +1315,7 @@ fn kgm_bands(
         if let Some(r) = col.red {
             out.push(turned(
                 [cx - 0.2 * h, mid(0)],
-                format!("{}", fixed(r, 2)),
+                fixed(r, 2),
                 h,
                 TextAlign::BottomCenter,
                 Some(RED),
@@ -1325,7 +1325,7 @@ fn kgm_bands(
         if let Some(b) = col.black {
             out.push(turned(
                 [cx - 0.2 * h, mid(1)],
-                format!("{}", fixed(b, 2)),
+                fixed(b, 2),
                 h,
                 TextAlign::BottomCenter,
                 None,

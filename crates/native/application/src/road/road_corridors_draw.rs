@@ -233,7 +233,7 @@ fn objects(c: &Checked, h: f64) -> (Vec<NewObject>, u32, u32) {
                     layout: None,
                     annotative: None,
                     p: Vec2 { x: at[0], y: at[1] },
-                    text: format!("{}", fixed(sec.axis, 2)),
+                    text: fixed(sec.axis, 2),
                     height: h,
                     rotation: deg,
                     align: Some(TextAlign::BottomCenter),

@@ -28,7 +28,7 @@ use kentos_geometry_core::display::fixed;
 
 /// A number as the attributes write it: four decimals.
 fn four(v: f64) -> String {
-    format!("{}", fixed(v, 4))
+    fixed(v, 4)
 }
 
 /// The ellipse of `mark`'s region `e` at its object's place `at` (the project's map), magnified as `with` says, made

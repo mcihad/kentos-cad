@@ -221,12 +221,16 @@ fn mark(what: &str) -> Option<std::collections::BTreeMap<String, String>> {
     Some(std::iter::once((MARK_ATTR.to_owned(), what.to_owned())).collect())
 }
 
+/// What a refused write of the step's objects answers, boxed: the step stops at most once, and the `Result`s of the
+/// writes it makes stay small.
+type Refused = Box<CommandResult<SiteSetDone>>;
+
 fn created_of(
     result: CommandResult<kentos_commands::EntitiesCreated>,
-) -> Result<Vec<String>, CommandResult<SiteSetDone>> {
+) -> Result<Vec<String>, Refused> {
     match result {
         CommandResult::Completed { output, .. } => Ok(output.created),
-        other => Err(crate::trim::relay(other)),
+        other => Err(Box::new(crate::trim::relay(other))),
     }
 }
 
@@ -277,7 +281,7 @@ fn write_execute(cx: &mut ExecutionContext<'_>, input: SiteSet) -> CommandResult
                 site.envelope = uids.first().cloned();
                 created.extend(uids);
             }
-            Err(refused) => return refused,
+            Err(refused) => return *refused,
         }
     }
     if input.marks.unwrap_or(true) {
@@ -295,7 +299,7 @@ fn write_execute(cx: &mut ExecutionContext<'_>, input: SiteSet) -> CommandResult
         }
         match marks(cx.doc, &c.report, &site, &input.layer_id) {
             Ok(uids) => created.extend(uids),
-            Err(refused) => return refused,
+            Err(refused) => return *refused,
         }
     }
     let mut settings = cx.doc.settings().clone();
@@ -333,7 +337,7 @@ fn marks(
     report: &SiteReport,
     site: &SitePlan,
     layer: &str,
-) -> Result<Vec<String>, CommandResult<SiteSetDone>> {
+) -> Result<Vec<String>, Refused> {
     let mut out = Vec::new();
     let look = |what: &str| NewLook {
         color: None,

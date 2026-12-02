@@ -509,10 +509,11 @@ pub fn draw(doc: &mut Document, layer: &str, shadows: &[Hour]) -> Result<usize, 
     }
 }
 
-/// Why the command does not write: a refusal, or what only the user can give.
+/// Why the command does not write: a refusal, or what only the user can give. The question is boxed as a stop's
+/// error is: the command halts at most once, and the check's `Result` stays small.
 enum Halt {
     Stop(Stop),
-    Ask(kentos_commands::CommandError),
+    Ask(Box<kentos_commands::CommandError>),
 }
 
 impl From<Stop> for Halt {
@@ -525,7 +526,7 @@ impl<T> From<Halt> for CommandResult<T> {
     fn from(halt: Halt) -> Self {
         match halt {
             Halt::Stop(stop) => stop.into(),
-            Halt::Ask(error) => CommandResult::NeedsInput { error },
+            Halt::Ask(error) => CommandResult::NeedsInput { error: *error },
         }
     }
 }
@@ -638,13 +639,13 @@ fn check(doc: &Document, input: &ArchShadows) -> Result<Checked, Halt> {
     }
     let place = place(doc, input.latitude.zip(input.longitude), zone)
         .map_err(|_| {
-            Halt::Ask(error(
+            Halt::Ask(Box::new(error(
                 codes::LOCATION_MISSING,
                 "Projenin koordinat sistemi binayı yerleştirmiyor: binanın enlemini (latitude) ve boylamını \
                  (longitude) verin."
                     .into(),
                 Some("latitude".into()),
-            ))
+            )))
         })?;
     let warnings = checks::layer(doc, &input.layer_id)?;
     let removed = crate::marks::marked(doc, MARK_ATTR).map_err(|name| {
