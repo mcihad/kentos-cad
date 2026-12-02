@@ -101,10 +101,19 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
 
 ### Aşama A — Tek lineer cebir temeli (ADR 9406)
 
-- [ ] **GM-01 — `kentos_num::hypot3`.** Doğru yuvarlanan 3B uzunluk, ADR 9403'ün kuralıyla.
-  - Bağımsız başvuru `fixtures/numeric/v1/hypot3.json`'dur; üreteci yalnız Python'un `fractions`'ını kullanır.
-  - Durumlar: sınır, yarım değer, alt normal, çok büyük ve çok küçük terim, ±0, NaN, sonsuz.
-  - Kabul: her durum en yakın çift duyarlıklı sayıdır; çağrı süresi `--release` ile ölçülür (`hypot` 2,1 ns).
+- [x] **GM-01 — `kentos_num::hypot3`** (2 Aralık 2026). Doğru yuvarlanan 3B uzunluk, `hypot`'un yolunda iki
+  parçayla: hızlı yol hatasız toplamlarla çalışır ve 2⁻⁹⁵·r sınırıyla yalnız kanıtladığını söyler; kesin yol tam
+  sayılarla (256 bit) hesaplar.
+  - **Bağımsız başvuru:** `fixtures/numeric/v1/hypot3.json`, 6 370 durum; üreteci `scripts/fixtures/numeric_hypot3.py`
+    yalnız `fractions`'ı kullanır. Dosya ikinci bir yoldan da denetlendi: mpmath 400 bit, subnormalde ızgaraya bir kez
+    yuvarlama; fark yok. mpmath'in kendi `float()`'u subnormal sonuçta iki kez yuvarlıyor; 77 durumda yanlış sayı
+    veriyordu, başvuru olarak kullanılmaz.
+  - **Sınama:** her durum altı sıra ve işaretle bit bit karşılaştırılır. Bir kenar sıfırken `hypot`'un 5 729 durumu da
+    sınanır. İki yol sabit bir milyon üçlüde aynı sayıyı verir.
+  - **Süre** (`--release`, 4 milyon üçlü, işlev göstergesiyle çağrı, birleşik çarpımsız derleme): `hypot3` 8,9 ns;
+    aynı ölçümde `hypot` 9,2 ns, `hypot(hypot(x, y), z)` 20,5 ns, `sqrt(x² + y² + z²)` 2,0 ns. Hızlı yol kenarları
+    sıralamaz; sıralamanın dalları rastgele veride süreyi 14,8 ns'ye çıkarıyordu.
+  - **Yolda bulunan:** `sinh(−0)` işlemciye göre değişiyordu (ADR 9403; ayrı commit `216f158fc`).
 - [ ] **GM-02 — `kentos-linalg` iskeleti ve `vec`.**
   - Crate `crates/shared/linalg`'tadır, yalnız `kentos-num`'a bağlıdır, `#![forbid(unsafe_code)]`'dur.
   - `Vec2` `geometry-core`'dan taşınır. `geometry-core` onu aynı adla yeniden dışa aktarır. `impl From<Vec2> for

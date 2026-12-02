@@ -53,12 +53,12 @@ pub fn hypot(x: f64, y: f64) -> f64 {
 
 /// The quick path's range of exponent fields, ends excluded: 2⁻⁴⁷⁹ ≤ v < 2⁵⁰⁰. No square overflows there, and the
 /// smallest product the error-free product forms (the square of the last place of 2⁻⁴⁷⁹, 2⁻¹⁰⁶²) is still a double.
-const USUAL_LOW: i32 = 1023 - 480;
-const USUAL_HIGH: i32 = 1023 + 500;
+pub(crate) const USUAL_LOW: i32 = 1023 - 480;
+pub(crate) const USUAL_HIGH: i32 = 1023 + 500;
 
 /// Exponent fields further apart than this leave the larger side as the answer: then b < 2⁻²⁸·a, and the root exceeds
 /// a by less than b²/2a < 2⁻⁵⁷·a, under a sixteenth of a's last place.
-const APART: i32 = 28;
+pub(crate) const APART: i32 = 28;
 
 /// The root for 2⁻⁴⁷⁹ ≤ b ≤ a < 2⁵⁰⁰ with b > 2⁻²⁹·a, when the doubles suffice to prove it; `None` when they do not.
 ///
@@ -90,12 +90,12 @@ fn quick(a: f64, b: f64) -> Option<f64> {
 
 /// The exponent field of a double: 0 for a subnormal (and zero), 1 to 2046 for a normal number, 2047 for an infinity
 /// and a NaN.
-fn biased_exponent(v: f64) -> i32 {
+pub(crate) fn biased_exponent(v: f64) -> i32 {
     ((v.to_bits() >> 52) & 0x7ff) as i32
 }
 
 /// 2ᵏ for −1074 ≤ k ≤ 1023, exactly.
-fn power_of_two(k: i32) -> f64 {
+pub(crate) fn power_of_two(k: i32) -> f64 {
     if k >= -1022 {
         f64::from_bits(((k + 1023) as u64) << 52)
     } else {
@@ -104,7 +104,7 @@ fn power_of_two(k: i32) -> f64 {
 }
 
 /// a + b and the error of its rounding, exactly (Knuth's sum of two; nothing is asked of their sizes).
-fn two_sum(a: f64, b: f64) -> (f64, f64) {
+pub(crate) fn two_sum(a: f64, b: f64) -> (f64, f64) {
     let s = a + b;
     let shadow = s - a;
     (s, (a - (s - shadow)) + (b - shadow))
@@ -115,7 +115,7 @@ fn two_sum(a: f64, b: f64) -> (f64, f64) {
 ///
 /// The error is a double, so both ways of computing it give the same one: a processor with a fused multiply-add
 /// gets it in one operation, another by splitting the factors. Which is used changes the speed, never a bit.
-fn two_product(a: f64, b: f64) -> (f64, f64) {
+pub(crate) fn two_product(a: f64, b: f64) -> (f64, f64) {
     let p = a * b;
     let error = if cfg!(any(target_arch = "aarch64", target_feature = "fma")) {
         fused_error(a, b, p)
@@ -145,7 +145,7 @@ fn split_error(a: f64, b: f64, p: f64) -> f64 {
 
 /// A finite positive double as an integer of exactly 53 bits and a power of two: `m · 2ᵉ`, 2⁵² ≤ m < 2⁵³ (a
 /// subnormal's bits are moved up and its power down).
-fn normalised(v: f64) -> (u64, i32) {
+pub(crate) fn normalised(v: f64) -> (u64, i32) {
     let bits = v.to_bits();
     let field = ((bits >> 52) & 0x7ff) as i32;
     let fraction = bits & ((1u64 << 52) - 1);
@@ -159,14 +159,14 @@ fn normalised(v: f64) -> (u64, i32) {
 
 /// An integer of up to 256 bits as two halves; only what the exact root needs.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-struct Wide {
-    high: u128,
-    low: u128,
+pub(crate) struct Wide {
+    pub(crate) high: u128,
+    pub(crate) low: u128,
 }
 
 impl Wide {
     /// v², for any v.
-    fn square(v: u128) -> Wide {
+    pub(crate) fn square(v: u128) -> Wide {
         const HALF: u128 = (1u128 << 64) - 1;
         let (h, l) = (v >> 64, v & HALF);
         let (ll, hl, hh) = (l * l, h * l, h * h);
@@ -179,7 +179,7 @@ impl Wide {
         }
     }
 
-    fn plus(self, other: Wide) -> Wide {
+    pub(crate) fn plus(self, other: Wide) -> Wide {
         let (low, carry) = self.low.overflowing_add(other.low);
         Wide {
             high: self.high + other.high + u128::from(carry),

@@ -16,6 +16,7 @@
 mod elementary;
 mod given;
 mod hypot;
+mod hypot3;
 mod order;
 mod port;
 mod rounding;
@@ -28,6 +29,7 @@ pub use elementary::{
 };
 pub use given::{given, given_or};
 pub use hypot::hypot;
+pub use hypot3::hypot3;
 pub use order::{maximum, maximum_of, minimum, minimum_of, sign};
 pub use port::hypot_n;
 pub use rounding::{round_half_away, round_half_up};

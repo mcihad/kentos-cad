@@ -104,7 +104,8 @@ kilitte listeleniyorlar.
 
 - **`kentos_num::hypot3`:** doğru yuvarlanan 3B uzunluktur ve `kentos-num`'a eklenir (ADR 9403'ün kuralıyla).
   Bağımsız başvurusu `fixtures/numeric/v1/hypot3.json`'dur; üreteci yalnız Python'un `fractions`'ını kullanır.
-  `Vec3::len` ve 3B uzunluk onu kullanır.
+  `Vec3::len` ve 3B uzunluk onu kullanır. Yapıldı (2 Aralık 2026, GM-01): 6 370 durum. Aynı ölçümde süre
+  `hypot`'unkine eşit (8,9 ns'ye 9,2 ns), iki `hypot`'un yarısından az.
 - **Tekillik kuralı adlıdır.** Her çözücü kuralı parametre olarak alır: `Pivot::RelativeToDiagonal(k)`,
   `Pivot::RelativeToLargest(k)`, `Pivot::Exact`. Göçte her çağıran bugünkü kuralını korur. Kuralların birleştirilmesi
   ayrı bir karardır ve kendi ortak durumlarıyla gelir.
