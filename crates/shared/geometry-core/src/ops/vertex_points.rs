@@ -6,11 +6,10 @@
 //! Artır (`text::edit::increment`; a name not ending in a number stays).
 //! The independent reference is `scripts/fixtures/vertex_points_cases.py`.
 
-use std::collections::HashMap;
-
 use crate::api::Op;
 use crate::op;
 use crate::ops::elevation::Elevated;
+use crate::store::grid::CellGrid;
 use crate::text::edit::increment;
 use crate::vec2::Vec2;
 use kentos_num::hypot;
@@ -44,35 +43,26 @@ crate::json_struct!(VertexPoints {
 });
 
 /// Places by the cell of a grid `TOUCH` wide they fall in.
-#[derive(Default)]
-pub(crate) struct Grid {
-    cells: HashMap<(i64, i64), Vec<usize>>,
+pub(crate) struct Grid(CellGrid<usize>);
+
+impl Default for Grid {
+    fn default() -> Self {
+        Grid(CellGrid::new(TOUCH))
+    }
 }
 
 impl Grid {
-    fn cell(p: Vec2) -> (i64, i64) {
-        ((p.x / TOUCH).floor() as i64, (p.y / TOUCH).floor() as i64)
-    }
-
     pub(crate) fn put(&mut self, p: Vec2, item: usize) {
-        self.cells.entry(Self::cell(p)).or_default().push(item);
+        self.0.put(p, item);
     }
 
     /// The first item (in the order they were put) within `TOUCH` of `p`.
     pub(crate) fn near(&self, p: Vec2, at: impl Fn(usize) -> Vec2) -> Option<usize> {
-        let (cx, cy) = Self::cell(p);
-        let mut best: Option<usize> = None;
-        for dx in -1..=1 {
-            for dy in -1..=1 {
-                for &i in self.cells.get(&(cx + dx, cy + dy)).into_iter().flatten() {
-                    let q = at(i);
-                    if hypot(q.x - p.x, q.y - p.y) <= TOUCH && best.is_none_or(|b| i < b) {
-                        best = Some(i);
-                    }
-                }
-            }
-        }
-        best
+        let within = |&i: &usize| {
+            let q = at(i);
+            hypot(q.x - p.x, q.y - p.y) <= TOUCH
+        };
+        self.0.around(self.0.cell(p)).copied().filter(within).min()
     }
 }
 

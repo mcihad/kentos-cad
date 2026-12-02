@@ -5,7 +5,8 @@
 //! answer. The cell is the side of a square holding one box on average over the boxes' extent, never smaller than the
 //! boxes' mean size, so a box covers a few cells and a cell a few boxes.
 
-use std::collections::HashMap;
+use kentos_geometry_core::Vec2;
+use kentos_geometry_core::store::grid::CellGrid;
 
 /// A box: west, south, east, north.
 pub type Bx = [f64; 4];
@@ -16,9 +17,7 @@ fn meet(a: &Bx, b: &Bx) -> bool {
 
 pub struct BoxGrid {
     boxes: Vec<Bx>,
-    origin: (f64, f64),
-    cell: f64,
-    cells: HashMap<(i64, i64), Vec<usize>>,
+    cells: CellGrid<usize>,
 }
 
 impl BoxGrid {
@@ -54,44 +53,30 @@ impl BoxGrid {
             1.0
         };
         let origin = if boxes.is_empty() {
-            (0.0, 0.0)
+            Vec2::new(0.0, 0.0)
         } else {
-            (ext[0], ext[1])
+            Vec2::new(ext[0], ext[1])
         };
-        let mut grid = BoxGrid {
-            boxes,
-            origin,
-            cell,
-            cells: HashMap::new(),
-        };
-        for i in 0..grid.boxes.len() {
-            let b = grid.boxes[i];
-            let (c0, r0) = grid.cell_of(b[0], b[1]);
-            let (c1, r1) = grid.cell_of(b[2], b[3]);
-            for c in c0..=c1 {
-                for r in r0..=r1 {
-                    grid.cells.entry((c, r)).or_default().push(i);
-                }
-            }
+        let mut cells = CellGrid::from_corner(cell, origin);
+        for (i, b) in boxes.iter().enumerate() {
+            let (lo, hi) = (
+                cells.cell(Vec2::new(b[0], b[1])),
+                cells.cell(Vec2::new(b[2], b[3])),
+            );
+            cells.put_over(lo, hi, i);
         }
-        grid
-    }
-
-    fn cell_of(&self, x: f64, y: f64) -> (i64, i64) {
-        (
-            ((x - self.origin.0) / self.cell).floor() as i64,
-            ((y - self.origin.1) / self.cell).floor() as i64,
-        )
+        BoxGrid { boxes, cells }
     }
 
     /// Every pair (i < j) whose boxes meet, once, in order.
     pub fn pairs(&self) -> Vec<(usize, usize)> {
         let mut out = Vec::new();
-        for (&at, members) in &self.cells {
+        for (at, members) in self.cells.cells() {
             for (k, &i) in members.iter().enumerate() {
                 for &j in &members[k + 1..] {
                     let (a, b) = (&self.boxes[i], &self.boxes[j]);
-                    if meet(a, b) && self.cell_of(a[0].max(b[0]), a[1].max(b[1])) == at {
+                    let corner = Vec2::new(a[0].max(b[0]), a[1].max(b[1]));
+                    if meet(a, b) && self.cells.cell(corner) == at {
                         out.push(if i < j { (i, j) } else { (j, i) });
                     }
                 }
@@ -103,21 +88,16 @@ impl BoxGrid {
 
     /// The boxes that meet `q`, in order.
     pub fn meeting(&self, q: &Bx) -> Vec<usize> {
-        let (c0, r0) = self.cell_of(q[0], q[1]);
-        let (c1, r1) = self.cell_of(q[2], q[3]);
+        let (c0, r0) = self.cells.cell(Vec2::new(q[0], q[1]));
+        let (c1, r1) = self.cells.cell(Vec2::new(q[2], q[3]));
         let mut out = Vec::new();
         // A box of the query's size covers few cells; a huge query reads every box once instead.
         if (c1 - c0 + 1).saturating_mul(r1 - r0 + 1) as usize > self.cells.len() {
             out.extend((0..self.boxes.len()).filter(|&i| meet(&self.boxes[i], q)));
             return out;
         }
-        for c in c0..=c1 {
-            for r in r0..=r1 {
-                if let Some(members) = self.cells.get(&(c, r)) {
-                    out.extend(members.iter().copied().filter(|&i| meet(&self.boxes[i], q)));
-                }
-            }
-        }
+        let members = self.cells.over((c0, r0), (c1, r1)).copied();
+        out.extend(members.filter(|&i| meet(&self.boxes[i], q)));
         out.sort_unstable();
         out.dedup();
         out
@@ -126,6 +106,8 @@ impl BoxGrid {
 
 #[cfg(test)]
 mod tests {
+    use kentos_geometry_core::store::grid::walking_backwards;
+
     use super::*;
 
     /// A small deterministic generator (SplitMix64), so the boxes are the same on every run.
@@ -190,5 +172,15 @@ mod tests {
             let want: Vec<usize> = (0..b.len()).filter(|&i| meet(&b[i], &q)).collect();
             assert_eq!(grid.meeting(&q), want);
         }
+    }
+
+    /// The pairs are found walking the grid's cells, in the order their hash sets (plan/geometri.md B3): the same
+    /// walked backwards.
+    #[test]
+    fn the_pairs_do_not_hang_on_the_order_the_cells_are_walked_in() {
+        let grid = BoxGrid::new(boxes(1500, 2, true));
+        let ahead = grid.pairs();
+        assert!(ahead.len() > 100, "{} pairs", ahead.len());
+        assert_eq!(walking_backwards(|| grid.pairs()), ahead);
     }
 }

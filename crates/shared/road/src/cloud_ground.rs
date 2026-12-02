@@ -5,7 +5,7 @@
 //!
 //! The thinning, decided whatever order the points come in (a tie goes to the point read first):
 //! - **Cell:** in each cell of a square grid of `cell` metres from (0, 0), the point nearest the cell's centre in plan
-//!   (Civil 3D's distance between points, a grid's representative).
+//!   (the grid's representative: the cell is the distance between the points kept).
 //! - **Steep cell:** with a `z_tolerance`, a cell whose points' heights spread more than it keeps its lowest and its
 //!   highest point too, so a sharp slope or a curb keeps its foot and its top (ROAD-PC-11).
 //! - **Near a breakline:** with a reach and breaklines in plan, every point within the reach of one is kept
@@ -17,6 +17,9 @@
 //! where the surface has a height, and how many points are outside it.
 
 use std::collections::{HashMap, HashSet};
+
+use kentos_geometry_core::Vec2;
+use kentos_geometry_core::store::grid::{CellGrid, CellMap, cell_of, walk};
 
 use crate::surface::Surface;
 
@@ -67,45 +70,33 @@ struct Cell {
 #[derive(Clone, Debug)]
 struct Lines {
     reach: f64,
-    size: f64,
     segments: Vec<[[f64; 2]; 2]>,
-    cells: HashMap<(i64, i64), Vec<u32>>,
+    cells: CellGrid<u32>,
 }
 
 impl Lines {
     fn new(reach: f64, lines: &[Vec<[f64; 2]>]) -> Lines {
-        let size = (reach * 4.0).max(1.0);
         let mut segments = Vec::new();
-        let mut cells: HashMap<(i64, i64), Vec<u32>> = HashMap::new();
+        let mut cells = CellGrid::new((reach * 4.0).max(1.0));
         for line in lines {
             for w in line.windows(2) {
                 let k = segments.len() as u32;
                 segments.push([w[0], w[1]]);
                 let (x0, x1) = (w[0][0].min(w[1][0]) - reach, w[0][0].max(w[1][0]) + reach);
                 let (y0, y1) = (w[0][1].min(w[1][1]) - reach, w[0][1].max(w[1][1]) + reach);
-                for i in (x0 / size).floor() as i64..=(x1 / size).floor() as i64 {
-                    for j in (y0 / size).floor() as i64..=(y1 / size).floor() as i64 {
-                        cells.entry((i, j)).or_default().push(k);
-                    }
-                }
+                let (lo, hi) = (cells.cell(Vec2::new(x0, y0)), cells.cell(Vec2::new(x1, y1)));
+                cells.put_over(lo, hi, k);
             }
         }
         Lines {
             reach,
-            size,
             segments,
             cells,
         }
     }
 
     fn near(&self, x: f64, y: f64) -> bool {
-        let key = (
-            (x / self.size).floor() as i64,
-            (y / self.size).floor() as i64,
-        );
-        let Some(list) = self.cells.get(&key) else {
-            return false;
-        };
+        let list = self.cells.at(self.cells.cell(Vec2::new(x, y)));
         let r2 = self.reach * self.reach;
         list.iter().any(|&k| {
             let [a, b] = self.segments[k as usize];
@@ -127,7 +118,7 @@ impl Lines {
 pub struct Thinner {
     rule: Thinning,
     lines: Option<Lines>,
-    cells: HashMap<(i64, i64), Cell>,
+    cells: CellMap<Cell>,
     near: Vec<Pick>,
     read: u64,
     bounds: Option<[f64; 4]>,
@@ -172,7 +163,7 @@ impl Thinner {
         Ok(Thinner {
             rule,
             lines,
-            cells: HashMap::new(),
+            cells: CellMap::default(),
             near: Vec::new(),
             read: 0,
             bounds: None,
@@ -192,7 +183,7 @@ impl Thinner {
         b[2] = b[2].max(p[0]);
         b[3] = b[3].max(p[1]);
         let c = self.rule.cell;
-        let key = ((p[0] / c).floor() as i64, (p[1] / c).floor() as i64);
+        let key = cell_of(Vec2::new(p[0], p[1]), c);
         let (cx, cy) = ((key.0 as f64 + 0.5) * c, (key.1 as f64 + 0.5) * c);
         let d = kentos_num::powi(p[0] - cx, 2) + kentos_num::powi(p[1] - cy, 2);
         let pick = Pick { order, p };
@@ -231,7 +222,7 @@ impl Thinner {
     /// What was kept, in the order read.
     pub fn finish(self) -> Thinned {
         let mut kept: HashMap<u64, ([f64; 3], u8)> = HashMap::new();
-        for cell in self.cells.values() {
+        for (_, cell) in walk(&self.cells) {
             kept.entry(cell.best.order).or_insert((cell.best.p, 0));
             if let Some(z) = self.rule.z_tolerance
                 && cell.high.p[2] - cell.low.p[2] > z
@@ -301,8 +292,12 @@ pub fn coverage(thinned: &Thinned, cell: f64, ring: Option<&[[f64; 2]]>) -> Opti
                 y1 = y1.max(p[1]);
             }
             let (mut cells, mut occupied) = (0u64, 0u64);
-            for i in (x0 / cell).floor() as i64..=(x1 / cell).floor() as i64 {
-                for j in (y0 / cell).floor() as i64..=(y1 / cell).floor() as i64 {
+            let (lo, hi) = (
+                cell_of(Vec2::new(x0, y0), cell),
+                cell_of(Vec2::new(x1, y1), cell),
+            );
+            for i in lo.0..=hi.0 {
+                for j in lo.1..=hi.1 {
                     if kentos_geometry_core::geometry::point_in_ring(
                         [(i as f64 + 0.5) * cell, (j as f64 + 0.5) * cell],
                         r,

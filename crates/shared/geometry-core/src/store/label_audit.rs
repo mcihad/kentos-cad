@@ -10,6 +10,7 @@ use crate::labels::engine::{CURVED, HIDDEN, OVERLAPPING, PINNED, UNPLACED};
 use crate::labels::geom::Obb;
 use crate::vec2::Vec2;
 
+use super::grid::CellGrid;
 use super::labels::LABEL_STRIDE;
 use super::placing::{LABEL_PLACED, LABEL_PLACED_LINE, Shown};
 
@@ -99,21 +100,20 @@ pub fn audit(shown: &Shown, scale: f64, layer_of: &dyn Fn(f64) -> u32) -> Vec<Au
         .collect();
     let mut collides = vec![false; frames.len()];
     // A grid of the boxes' extents finds the neighbours of each.
-    let cell = 64.0;
-    let mut grid: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    let mut grid: CellGrid<usize> = CellGrid::new(64.0);
     let aabbs: Vec<Option<[f64; 4]>> = frames
         .iter()
         .map(|f| f.boxed.as_ref().map(Obb::aabb))
         .collect();
     for &i in &placed {
         let Some(b) = aabbs[i] else { continue };
-        for gx in (b[0] / cell).floor() as i64..=(b[2] / cell).floor() as i64 {
-            for gy in (b[1] / cell).floor() as i64..=(b[3] / cell).floor() as i64 {
-                grid.entry((gx, gy)).or_default().push(i);
-            }
-        }
+        let (lo, hi) = (
+            grid.cell(Vec2::new(b[0], b[1])),
+            grid.cell(Vec2::new(b[2], b[3])),
+        );
+        grid.put_over(lo, hi, i);
     }
-    for list in grid.values() {
+    for (_, list) in grid.cells() {
         for (n, &i) in list.iter().enumerate() {
             for &j in &list[n + 1..] {
                 if collides[i] && collides[j] {

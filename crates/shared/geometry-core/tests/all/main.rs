@@ -36,6 +36,7 @@ mod geoprocess;
 mod ghosts;
 mod golden;
 mod grid_timing;
+mod grid_walks;
 mod hatch;
 mod image;
 mod interior_dims;

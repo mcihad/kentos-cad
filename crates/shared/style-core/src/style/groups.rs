@@ -6,7 +6,7 @@
 //! around its centre.
 
 use kentos_geometry_core::Vec2;
-use kentos_geometry_core::store::quick::QuickMap;
+use kentos_geometry_core::store::grid::CellGrid;
 use kentos_num::{PI, cos, maximum, minimum, sin};
 
 use super::place::positive;
@@ -41,13 +41,6 @@ impl Group {
     }
 }
 
-fn cell(p: Vec2, d: f64) -> (i64, i64) {
-    ((p.x / d).floor() as i64, (p.y / d).floor() as i64)
-}
-
-/// The grid's cells by the quick hash: every point asks nine cells, and the map's order is never read.
-type Cells = QuickMap<(i64, i64), Vec<usize>>;
-
 /// The groups of `points` within `d` (world), in the order they were made.
 pub fn group(points: &[Vec2], d: f64) -> Vec<Group> {
     let mut groups: Vec<Group> = Vec::new();
@@ -58,41 +51,34 @@ pub fn group(points: &[Vec2], d: f64) -> Vec<Group> {
             .map(|(i, p)| Group::of(i, *p))
             .collect();
     }
-    let mut grid = Cells::default();
+    // The groups by the cell of their centre; the grid's order is never read.
+    let mut grid: CellGrid<usize> = CellGrid::new(d);
     let d2 = d * d;
     for (i, &p) in points.iter().enumerate() {
-        let (cx, cy) = cell(p, d);
+        let here = grid.cell(p);
         let mut best: Option<(f64, usize)> = None;
-        for gx in cx - 1..=cx + 1 {
-            for gy in cy - 1..=cy + 1 {
-                let Some(list) = grid.get(&(gx, gy)) else {
-                    continue;
-                };
-                for &g in list {
-                    let c = groups[g].centre();
-                    let dist = (c.x - p.x) * (c.x - p.x) + (c.y - p.y) * (c.y - p.y);
-                    if dist <= d2 && best.is_none_or(|(bd, bg)| dist < bd || (dist == bd && g < bg))
-                    {
-                        best = Some((dist, g));
-                    }
-                }
+        for &g in grid.around(here) {
+            let c = groups[g].centre();
+            let dist = (c.x - p.x) * (c.x - p.x) + (c.y - p.y) * (c.y - p.y);
+            if dist <= d2 && best.is_none_or(|(bd, bg)| dist < bd || (dist == bd && g < bg)) {
+                best = Some((dist, g));
             }
         }
         match best {
             Some((_, g)) => {
-                let before = cell(groups[g].centre(), d);
+                let before = grid.cell(groups[g].centre());
                 groups[g].join(i, p);
-                let after = cell(groups[g].centre(), d);
+                let after = grid.cell(groups[g].centre());
                 if after != before {
-                    if let Some(list) = grid.get_mut(&before) {
+                    if let Some(list) = grid.at_mut(before) {
                         list.retain(|&k| k != g);
                     }
-                    grid.entry(after).or_default().push(g);
+                    grid.put_in(after, g);
                 }
             }
             None => {
                 groups.push(Group::of(i, p));
-                grid.entry((cx, cy)).or_default().push(groups.len() - 1);
+                grid.put_in(here, groups.len() - 1);
             }
         }
     }

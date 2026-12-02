@@ -25,6 +25,7 @@ use crate::labels::style::{
 use crate::vec2::Vec2;
 use kentos_num::{TAU, cos, maximum, minimum, sin};
 
+use super::grid::{Cell, CellGrid, cell_of};
 use super::{IdMap, Item, Store};
 
 /// A label's frame: its block's middle, angle (degrees), width and height
@@ -358,7 +359,7 @@ type ContourSegment = (Vec2, Vec2, f64, f64);
 
 /// The contours' segments of a layer in grid cells, for the uphill probes.
 struct Contours {
-    cells: HashMap<(i64, i64), Vec<ContourSegment>>,
+    cells: CellGrid<ContourSegment>,
 }
 
 /// Pieces of lines to be merged: each its place in the list and its points.
@@ -374,59 +375,41 @@ struct Merging<'a> {
 
 const PROBE_CELL: f64 = 32.0;
 
+/// The cells of the probe grid the box of `a` and `b` covers: its lower left and its upper right.
+fn probe_span(a: Vec2, b: Vec2) -> (Cell, Cell) {
+    let lo = Vec2::new(minimum(a.x, b.x), minimum(a.y, b.y));
+    let hi = Vec2::new(maximum(a.x, b.x), maximum(a.y, b.y));
+    (cell_of(lo, PROBE_CELL), cell_of(hi, PROBE_CELL))
+}
+
 impl Contours {
     fn add(&mut self, a: Vec2, b: Vec2, z: f64, id: f64) {
-        let (c0, c1) = (
-            (minimum(a.x, b.x) / PROBE_CELL).floor() as i64,
-            (maximum(a.x, b.x) / PROBE_CELL).floor() as i64,
-        );
-        let (r0, r1) = (
-            (minimum(a.y, b.y) / PROBE_CELL).floor() as i64,
-            (maximum(a.y, b.y) / PROBE_CELL).floor() as i64,
-        );
-        for c in c0..=c1 {
-            for r in r0..=r1 {
-                self.cells.entry((c, r)).or_default().push((a, b, z, id));
-            }
-        }
+        let (lo, hi) = probe_span(a, b);
+        self.cells.put_over(lo, hi, (a, b, z, id));
     }
 
     /// The height of the nearest other contour the ray from `p` along `d`
     /// crosses within `len`.
     fn nearest(&self, p: Vec2, d: Vec2, len: f64, own: f64) -> Option<f64> {
         let q = Vec2::new(p.x + d.x * len, p.y + d.y * len);
-        let (c0, c1) = (
-            (minimum(p.x, q.x) / PROBE_CELL).floor() as i64,
-            (maximum(p.x, q.x) / PROBE_CELL).floor() as i64,
-        );
-        let (r0, r1) = (
-            (minimum(p.y, q.y) / PROBE_CELL).floor() as i64,
-            (maximum(p.y, q.y) / PROBE_CELL).floor() as i64,
-        );
+        let (lo, hi) = probe_span(p, q);
         let mut best: Option<(f64, f64)> = None;
-        for c in c0..=c1 {
-            for r in r0..=r1 {
-                for &(a, b, z, id) in self.cells.get(&(c, r)).into_iter().flatten() {
-                    if id == own {
-                        continue;
-                    }
-                    // p + t·(q − p) = a + u·(b − a)
-                    let (rx, ry) = (q.x - p.x, q.y - p.y);
-                    let (sx, sy) = (b.x - a.x, b.y - a.y);
-                    let den = rx * sy - ry * sx;
-                    if den == 0.0 {
-                        continue;
-                    }
-                    let t = ((a.x - p.x) * sy - (a.y - p.y) * sx) / den;
-                    let u = ((a.x - p.x) * ry - (a.y - p.y) * rx) / den;
-                    if t > 0.0
-                        && t <= 1.0
-                        && (0.0..=1.0).contains(&u)
-                        && best.is_none_or(|(bt, _)| t < bt)
-                    {
-                        best = Some((t, z));
-                    }
-                }
+        for &(a, b, z, id) in self.cells.over(lo, hi) {
+            if id == own {
+                continue;
+            }
+            // p + t·(q − p) = a + u·(b − a)
+            let (rx, ry) = (q.x - p.x, q.y - p.y);
+            let (sx, sy) = (b.x - a.x, b.y - a.y);
+            let den = rx * sy - ry * sx;
+            if den == 0.0 {
+                continue;
+            }
+            let t = ((a.x - p.x) * sy - (a.y - p.y) * sx) / den;
+            let u = ((a.x - p.x) * ry - (a.y - p.y) * rx) / den;
+            if t > 0.0 && t <= 1.0 && (0.0..=1.0).contains(&u) && best.is_none_or(|(bt, _)| t < bt)
+            {
+                best = Some((t, z));
             }
         }
         best.map(|(_, z)| z)
@@ -850,7 +833,7 @@ impl Store {
                     .map(|&p| page.px(p))
                     .collect();
                 let c = contours.entry(it.layer).or_insert_with(|| Contours {
-                    cells: HashMap::new(),
+                    cells: CellGrid::new(PROBE_CELL),
                 });
                 for w in path.windows(2) {
                     c.add(w[0], w[1], labels.z, it.id);

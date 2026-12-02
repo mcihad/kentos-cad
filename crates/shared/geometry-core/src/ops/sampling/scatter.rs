@@ -6,11 +6,10 @@
 //! the same operation everywhere) is refused, and after so many refusals
 //! the point is not written.
 
-use std::collections::HashMap;
-
 use super::inside::Inside;
 use super::random::Sequence;
 use super::walk::Walk;
+use crate::store::grid::CellGrid;
 use crate::vec2::Vec2;
 use kentos_num::minimum;
 
@@ -47,42 +46,24 @@ pub struct Scattered {
 /// The points written so far, by cells of the least distance.
 struct Written {
     min: f64,
-    cells: HashMap<(i64, i64), Vec<Vec2>>,
+    cells: CellGrid<Vec2>,
 }
 
 impl Written {
-    fn cell(&self, p: Vec2) -> (i64, i64) {
-        (
-            (p.x / self.min).floor() as i64,
-            (p.y / self.min).floor() as i64,
-        )
-    }
-
     fn too_close(&self, p: Vec2) -> bool {
         if !(self.min > 0.0) {
             return false;
         }
-        let (cx, cy) = self.cell(p);
         let d2 = self.min * self.min;
-        for i in cx - 1..=cx + 1 {
-            for j in cy - 1..=cy + 1 {
-                if let Some(list) = self.cells.get(&(i, j))
-                    && list.iter().any(|q| {
-                        let (ex, ey) = (p.x - q.x, p.y - q.y);
-                        ex * ex + ey * ey < d2
-                    })
-                {
-                    return true;
-                }
-            }
-        }
-        false
+        self.cells.around(self.cells.cell(p)).any(|q| {
+            let (ex, ey) = (p.x - q.x, p.y - q.y);
+            ex * ex + ey * ey < d2
+        })
     }
 
     fn add(&mut self, p: Vec2) {
         if self.min > 0.0 {
-            let c = self.cell(p);
-            self.cells.entry(c).or_default().push(p);
+            self.cells.put(p, p);
         }
     }
 }
@@ -105,7 +86,7 @@ pub fn scatter(targets: &[Target], counts: &[u64], min: f64, tries: u32, seed: u
     let mut seq = Sequence::new(seed);
     let mut written = Written {
         min,
-        cells: HashMap::new(),
+        cells: CellGrid::new(min),
     };
     let tries = if min > 0.0 { tries.max(1) } else { 1 };
     let mut near = Vec::new();

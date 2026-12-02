@@ -2,6 +2,7 @@
 //! they do not depend on, the coverage of an area and of the cell box, the error against the kept points' surface, and
 //! the refusals.
 
+use kentos_geometry_core::store::grid::walking_backwards;
 use kentos_road::cloud_ground::{self, Thinner, Thinning, ThinningError};
 use kentos_road::surface::{self, SpotPoint, SurfaceInput};
 
@@ -71,6 +72,28 @@ fn the_kept_points_do_not_depend_on_the_order_but_ties_go_to_the_first() {
         assert!(ahead.points.iter().any(|(_, p)| p == m), "{m:?}");
         assert!(behind.points.iter().any(|(_, p)| p == m), "{m:?}");
     }
+}
+
+/// The thinning walks its cells in the order their hash sets (plan/geometri.md B3): what it keeps, why and in what order
+/// does not hang on it, the same walked backwards.
+#[test]
+fn the_kept_points_do_not_hang_on_the_order_the_cells_are_walked_in() {
+    let mut pts = lattice();
+    for p in &mut pts {
+        if p[0] > 2.5 {
+            p[2] += 0.6;
+        }
+    }
+    let line = vec![vec![[0.0, 2.5], [5.0, 2.5]]];
+    let rule = Thinning {
+        z_tolerance: Some(0.5),
+        near: Some(0.3),
+        ..rule(1.0)
+    };
+    let ahead = thin(rule.clone(), &line, &pts);
+    let back = walking_backwards(|| thin(rule.clone(), &line, &pts));
+    assert!(ahead.by_slope > 0 && ahead.by_line > 0, "{ahead:?}");
+    assert_eq!(ahead, back);
 }
 
 #[test]

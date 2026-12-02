@@ -38,6 +38,7 @@ use kentos_contracts::{
 use kentos_formats::math::{TAU, cos, hypot, norm_angle, rad, sin, sin_cos_deg};
 use kentos_formats::report::Report;
 use kentos_formats::watch::{STOPPED, Watch};
+use kentos_geometry_core::store::grid::{CellGrid, cell_of};
 use kentos_geometry_core::text::{Font, width_em};
 
 use crate::format::{self, Header, Kind, Outcome, RAD_TO_DEG, SmartClass};
@@ -1544,16 +1545,14 @@ fn parcel_numbers(entities: &[Entity]) -> (Vec<Entity>, usize, usize) {
     }
     // The areas by the 64 m cells their boxes cover; a point is looked for in its own cell's.
     const CELL: f64 = 64.0;
-    let cell = |v: f64| (v / CELL).floor() as i64;
-    let mut grids: HashMap<&str, HashMap<(i64, i64), Vec<usize>>> = HashMap::new();
+    let cell = |x: f64, y: f64| cell_of(kentos_geometry_core::Vec2::new(x, y), CELL);
+    let mut grids: HashMap<&str, CellGrid<usize>> = HashMap::new();
     for (layer, (areas, _, _)) in &layers {
-        let grid = grids.entry(layer).or_default();
+        let grid = grids.entry(layer).or_insert_with(|| CellGrid::new(CELL));
         for (i, a) in areas.iter().enumerate() {
-            for x in cell(a.bounds[0])..=cell(a.bounds[2]) {
-                for y in cell(a.bounds[1])..=cell(a.bounds[3]) {
-                    grid.entry((x, y)).or_default().push(i);
-                }
-            }
+            let lo = cell(a.bounds[0], a.bounds[1]);
+            let hi = cell(a.bounds[2], a.bounds[3]);
+            grid.put_over(lo, hi, i);
         }
     }
     let inside = |a: &Area<'_>, p: Vec2| {
@@ -1568,10 +1567,7 @@ fn parcel_numbers(entities: &[Entity]) -> (Vec<Entity>, usize, usize) {
             continue;
         };
         let text = t.text.trim();
-        for &i in grid
-            .get(&(cell(t.p.x), cell(t.p.y)))
-            .map_or(&[][..], Vec::as_slice)
-        {
+        for &i in grid.at(cell(t.p.x, t.p.y)) {
             let a = &areas[i];
             if !a.shown
                 && a.parcel
@@ -1598,8 +1594,10 @@ fn parcel_numbers(entities: &[Entity]) -> (Vec<Entity>, usize, usize) {
                 continue;
             };
             let alone = grid
-                .get(&(cell(at.x), cell(at.y)))
-                .is_some_and(|near| near.iter().filter(|&&j| inside(&areas[j], at)).eq([&i]));
+                .at(cell(at.x, at.y))
+                .iter()
+                .filter(|&&j| inside(&areas[j], at))
+                .eq([&i]);
             if !alone {
                 shared += 1;
                 continue;

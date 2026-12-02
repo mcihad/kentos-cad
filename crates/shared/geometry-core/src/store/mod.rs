@@ -18,6 +18,7 @@
 //! point is its grip and a snap point.
 
 pub mod draw;
+pub mod grid;
 #[cfg(test)]
 mod inserts;
 pub mod label_audit;

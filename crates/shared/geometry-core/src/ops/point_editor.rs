@@ -11,6 +11,7 @@ use std::collections::HashMap;
 use crate::api::Op;
 use crate::op;
 use crate::ops::elevation::{Elevated, ON};
+use crate::store::grid::{Cell, CellGrid, cell_of};
 use crate::text::edit::search;
 use crate::text::natural::natural_cmp;
 use crate::tools::point_text::trim_white;
@@ -249,41 +250,34 @@ pub fn duplicate_points(points: &[DupPoint], by: DupBy, keep: Keep) -> Duplicate
         DupBy::Place(tolerance) => {
             let exact = tolerance.is_nan() || tolerance < LEAST;
             // The groups' first points by the cell of a grid as wide as the tolerance.
-            let cell = |p: Vec2| -> (i64, i64) {
+            // Exact, a place's cell is its bits: only the same place is near.
+            let cell = |p: Vec2| -> Cell {
                 if exact {
                     let bits = |v: f64| (if v == 0.0 { 0.0f64 } else { v }).to_bits() as i64;
                     (bits(p.x), bits(p.y))
                 } else {
-                    (
-                        (p.x / tolerance).floor() as i64,
-                        (p.y / tolerance).floor() as i64,
-                    )
+                    cell_of(p, tolerance)
                 }
             };
-            let mut anchors: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+            let reach = if exact { 0 } else { 1 };
+            let mut anchors: CellGrid<usize> = CellGrid::new(tolerance);
             for (i, p) in points.iter().enumerate() {
                 let (cx, cy) = cell(p.p);
-                let reach = if exact { 0 } else { 1 };
-                let mut best: Option<usize> = None;
-                for dx in -reach..=reach {
-                    for dy in -reach..=reach {
-                        for &g in anchors.get(&(cx + dx, cy + dy)).into_iter().flatten() {
-                            let a = points[groups[g][0] as usize].p;
-                            let near = if exact {
-                                a == p.p
-                            } else {
-                                hypot(a.x - p.p.x, a.y - p.p.y) <= tolerance
-                            };
-                            if near && best.is_none_or(|b| g < b) {
-                                best = Some(g);
-                            }
-                        }
+                let lo = (cx.saturating_sub(reach), cy.saturating_sub(reach));
+                let hi = (cx.saturating_add(reach), cy.saturating_add(reach));
+                let near = |&g: &usize| {
+                    let a = points[groups[g][0] as usize].p;
+                    if exact {
+                        a == p.p
+                    } else {
+                        hypot(a.x - p.p.x, a.y - p.p.y) <= tolerance
                     }
-                }
+                };
+                let best = anchors.over(lo, hi).copied().filter(near).min();
                 match best {
                     Some(g) => groups[g].push(i as u32),
                     None => {
-                        anchors.entry((cx, cy)).or_default().push(groups.len());
+                        anchors.put_in((cx, cy), groups.len());
                         groups.push(vec![i as u32]);
                     }
                 }

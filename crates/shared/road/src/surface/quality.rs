@@ -1,8 +1,11 @@
 //! A surface's survey quality (plan/road.md Y18.4, docs/adr/0916 §4; ROAD-SURVEY-04, 05): corners nearly at one place
-//! (a duplicate survey shot), corners that stand off the corners round them (spikes: Esri's Locate Outliers' height
-//! comparison), triangles too long to say what the ground does (coverage gaps), and check points against the surface
-//! by class (hard ground apart from vegetated: ASPRS' non-vegetated and vegetated accuracy, by the RMSE). Every limit is
-//! the user's; nothing is changed: the raw records stay as they are.
+//! (a duplicate survey shot), corners that stand off the corners round them (spikes: a corner's height against the
+//! mean of theirs), triangles too long to say what the ground does (coverage gaps), and check points against the
+//! surface by class (hard ground apart from vegetated: ASPRS' non-vegetated and vegetated accuracy, by the RMSE).
+//! Every limit is the user's; nothing is changed: the raw records stay as they are.
+
+use kentos_geometry_core::Vec2;
+use kentos_geometry_core::store::grid::CellGrid;
 
 use super::Surface;
 
@@ -34,35 +37,20 @@ pub struct Gaps {
 }
 
 /// The corners in cells of `size`.
-struct Buckets {
-    size: f64,
-    cells: std::collections::HashMap<(i64, i64), Vec<usize>>,
-}
+struct Buckets(CellGrid<usize>);
 
 impl Buckets {
     fn new(points: &[[f64; 3]], size: f64) -> Self {
-        let mut cells: std::collections::HashMap<(i64, i64), Vec<usize>> =
-            std::collections::HashMap::new();
+        let mut cells = CellGrid::new(size);
         for (i, p) in points.iter().enumerate() {
-            cells
-                .entry(Self::key(p[0], p[1], size))
-                .or_default()
-                .push(i);
+            cells.put(Vec2::new(p[0], p[1]), i);
         }
-        Self { size, cells }
-    }
-
-    fn key(x: f64, y: f64, size: f64) -> (i64, i64) {
-        ((x / size).floor() as i64, (y / size).floor() as i64)
+        Self(cells)
     }
 
     /// The corners in the cells round (x, y), a superset of those within `size`.
     fn near(&self, x: f64, y: f64) -> impl Iterator<Item = usize> + '_ {
-        let (cx, cy) = Self::key(x, y, self.size);
-        (cx - 1..=cx + 1).flat_map(move |i| {
-            (cy - 1..=cy + 1)
-                .flat_map(move |j| self.cells.get(&(i, j)).into_iter().flatten().copied())
-        })
+        self.0.around(self.0.cell(Vec2::new(x, y))).copied()
     }
 }
 

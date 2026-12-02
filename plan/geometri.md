@@ -506,7 +506,7 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
   - **3B noktalar:** hesap `Vec3`'ün işlemleriyle yapılır. Noktası dizi olan crate'ler (3B sahne, IFC, model görünümü,
     nokta bulutu kaydı) `pt3`'ü kullanır; veri türleri değişmedi, çünkü dizi sahnenin GPU'ya ve kayıtların dosyaya
     giden biçimidir. Okuyucuların kendi kayıt türleri (`dxf/entity.rs:13` `P3` gibi) kaldı.
-- [~] **GM-08 — Tek hücre ızgarası ve tek karıştırıcı** (B3).
+- [x] **GM-08 — Tek hücre ızgarası ve tek karıştırıcı** (B3).
   - Yeri `geometry-core::store`'dur. 18 ızgara oraya bağlanır, hücre boyları aynı kalır.
   - Dört karıştırıcı teke iner. `scene3d`'ninki kalır (ADR 9406 §2).
   - Kabul: ilgili crate'lerin sınamaları farksız; dolaşan beş yerin sıradan bağımsızlığı (B3) sınamayla korunur;
@@ -549,6 +549,36 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
       dosyalarında Rust 1.100'ün eski uyarıları duruyor (bu dilimin işi değil).
     - **Yolda bulunan:** dokunulan iki dosyada başka programların adı geçiyordu (stil grupları, alan istatistikleri);
       temizlendi.
+  - [x] **Tek ızgara** (3 Aralık 2026). `store::grid`: `CellGrid`, hücresi `Cell`, hücre tablosu `CellMap`, `cell_of`.
+    - **Yöntem:** yerin hücresi her yönde `⌊(p − köşe) / kenar⌋`'dır. Köşesi verilmeyen ızgara 0 çıkarır, hiçbir bit
+      değişmez. Arama hücreleri sütun sütun, sütunun içinde satır satır, hücrenin içindekileri konuldukları sırayla
+      dolaşır: ilk bulduğunu alan arama her yerde aynısını bulur. Komşular en büyük ve en küçük tam sayıda biter, taşma
+      yoktur. Hücrelerin kendisi karıştırıcının sırasıyla dolaşılır; hiçbir sonuç o sıraya dayanamaz (B3).
+    - **Bağlanan 22 ızgara:** Ek B'nin 18'i ve düzlem bölüntüsünün dördü (köşe, çember, kutu ve parça ızgaraları).
+      Hücre boyları ve sonuçlar aynı kaldı. Ağ kurma ortak `cell_of`'u kullanır; komşu araması `around` (dokuz hücre)
+      ya da `over` (bir hücre aralığı) iledir.
+    - **Sıradan bağımsızlık:** `walking_backwards` bir sınamanın içinde bütün hücre tablolarını ters dolaştırır.
+      Hücreleri dolaşarak sonuç kuran dört yerin sınaması sonucu bir düz bir ters dolaşmayla hesaplayıp karşılaştırır:
+      etiket çakışma denetimi (600 etiket), yolun ötelemesinin ilk kesişimi, nokta bulutu seyreltmesinin tutulan
+      noktaları ve mimari kutu çiftleri. Dördü bozularak denendi (çakışan çift bir kez atlanınca, son kesişim
+      tutulunca, tutulan noktalar ve kutu çiftleri sıralanmayınca): dördü de ters dolaşmada kırmızıya döndü. B3'ün
+      beşinci yeri, nokta bulutunun dolu hücre kümesi, yalnız üyelik, uç ve sayı okur. Öbür dolaşmalar da okundu:
+      sonuçları ya sıralanıyor ya da yalnız sayılıyor.
+    - **Zamanlama** (yayın derlemesi, `grid_timing`, üç koşunun ortancası, ms):
+
+      | İş | önce | yalnız karıştırıcı | karıştırıcı ve ızgara |
+      |---|---|---|---|
+      | köşe noktaları (90 000 parsel) | 55,1 | 55,0 | 31,8 |
+      | ağ kurma (80 400 kenar) | 40,4 | 40,3 | 40,6 |
+      | etiket yerleştirme (941 etiket) | 19,6 | 19,5 | 19,6 |
+      | etiket çakışma denetimi | 0,15 | 0,15 | 0,13 |
+
+      Köşe noktalarının ızgarası standart karıştırıcıyla çalışıyordu; ortak ızgara hızlısını kullanır. Ağın ve etiket
+      yerleştirmenin ızgarası zaten hızlıydı.
+    - **Kanıt:** geometry-core (1 197), yol (171), stil (103), model görünümü (25), ncz (40) ve uygulama (16)
+      sınamaları yeşil; clippy bu crate'lerde temiz.
+    - **Yolda bulunan:** parsel raporunun kendi `TOUCH`'u `kentos_num::tol::TOUCH`'a bağlandı. Kaba silme, nokta bulutu
+      zemini ve yüzey kalitesi dosyalarında başka programların adı temizlendi.
 - [ ] **GM-09 — Doğruluk düzeltmeleri** (ADR 9406 §5). Her biri ayrı commit'tir ve önce kırmızı sınamayla gelir:
   1. Simetrik 2×2'nin küçük özdeğeri iptalsiz hesaplanır (B1). Başvuru `fractions` ile kesin değerdir; yassı elips
      ve büyük koordinat durumları vardır.

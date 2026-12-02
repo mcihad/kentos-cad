@@ -1,6 +1,7 @@
 //! The horizontal alignment against the shared cases (fixtures/road/v1/alignments.json, docs/adr/0901): written by
 //! the textbook PI formulas and mpmath at 40 digits (scripts/fixtures/road_alignment_cases.py), no KentOS code.
 
+use kentos_geometry_core::store::grid::walking_backwards;
 use kentos_road::alignment::{
     ChainError, Element, End, Equation, Kind, PiInput, Stationing, StationingError, build, offset,
 };
@@ -478,6 +479,38 @@ fn a_kinks_inner_offset_crosses_at_the_textbook_stations() {
             assert!(element.starts_with("p1/"), "{element}");
             near(radius, 7.0, 1e-12, "radius");
         }
+        other => panic!("{other:?}"),
+    }
+}
+
+/// The offset's crossings are found on a grid of its sampled segments' cells, walked in the order their hash sets
+/// (plan/geometri.md B3): the first one along the alignment is said whatever that order, the same walked backwards.
+#[test]
+fn an_offsets_first_crossing_does_not_hang_on_the_grids_walk() {
+    let p = |id: &str, x: f64, y: f64| PiInput {
+        id: id.into(),
+        x,
+        y,
+        radius: 0.0,
+        spiral_in: 0.0,
+        spiral_out: 0.0,
+        ove: false,
+    };
+    // Four kinks to the left, each crossing on the inner (left) side.
+    let bends = build(&[
+        p("a", 0.0, 0.0),
+        p("p1", 600.0, 0.0),
+        p("p2", 1100.0, 500.0),
+        p("p3", 1100.0, 1100.0),
+        p("p4", 600.0, 1600.0),
+        p("b", 0.0, 1600.0),
+    ])
+    .expect("builds");
+    let ahead = offset::check(&bends, -40.0);
+    let back = walking_backwards(|| offset::check(&bends, -40.0));
+    assert_eq!(ahead, back);
+    match &ahead {
+        Err(offset::OffsetError::Crosses { kink, .. }) => assert_eq!(kink.as_deref(), Some("p1")),
         other => panic!("{other:?}"),
     }
 }

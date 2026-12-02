@@ -6,6 +6,9 @@
 //! are found on the offset sampled at most every metre (and 0.02 rad) and refined by Newton's method to the two
 //! stations whose offset places are one point; the first such pair along the alignment is said (docs/adr/0970).
 
+use kentos_geometry_core::Vec2;
+use kentos_geometry_core::store::grid::{CellGrid, cell_of};
+
 use super::chain::Alignment;
 use super::element::Kind;
 
@@ -98,16 +101,12 @@ pub fn check(al: &Alignment, d: f64) -> Result<(), OffsetError> {
     stations.push(al.length);
     let pts: Vec<[f64; 2]> = stations.iter().filter_map(|s| place(al, *s, d)).collect();
     let cell = (al.length / pts.len() as f64 * 4.0).max(d.abs()).max(1e-6);
-    let key = |p: [f64; 2]| ((p[0] / cell).floor() as i64, (p[1] / cell).floor() as i64);
-    let mut grid: std::collections::HashMap<(i64, i64), Vec<usize>> =
-        std::collections::HashMap::new();
+    let key = |p: [f64; 2]| cell_of(Vec2::new(p[0], p[1]), cell);
+    let mut grid: CellGrid<usize> = CellGrid::new(cell);
     for i in 0..pts.len() - 1 {
         let (a, b) = (key(pts[i]), key(pts[i + 1]));
-        for x in a.0.min(b.0)..=a.0.max(b.0) {
-            for y in a.1.min(b.1)..=a.1.max(b.1) {
-                grid.entry((x, y)).or_default().push(i);
-            }
-        }
+        let (lo, hi) = ((a.0.min(b.0), a.1.min(b.1)), (a.0.max(b.0), a.1.max(b.1)));
+        grid.put_over(lo, hi, i);
     }
     let mut first: Option<(f64, f64)> = None;
     let mut keep = |a: f64, b: f64| {
@@ -128,7 +127,7 @@ pub fn check(al: &Alignment, d: f64) -> Result<(), OffsetError> {
             }
         }
     }
-    for segs in grid.values().filter(|_| pts.len() >= 4) {
+    for (_, segs) in grid.cells().filter(|_| pts.len() >= 4) {
         for (n, &i) in segs.iter().enumerate() {
             for &j in &segs[n + 1..] {
                 let (i, j) = (i.min(j), i.max(j));

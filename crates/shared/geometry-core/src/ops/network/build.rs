@@ -15,7 +15,7 @@ use super::turns::{Level, TurnIn, level_value};
 use crate::geom::arrangement::{edge_box, edge_len, sub_edge};
 use crate::geom::intersect::{Edge, closest_on_edge, point_at};
 use crate::geometry::Bounds;
-use crate::store::quick::QuickMap;
+use crate::store::grid::{Cell, CellMap, cell_of};
 use crate::store::rtree::PackedTree;
 use crate::vec2::Vec2;
 use kentos_num::{hypot, maximum, minimum};
@@ -209,9 +209,6 @@ fn span_of(path: &[Edge], cum: &[f64], a: f64, b: f64, out: &mut Vec<Edge>, at: 
         out.push(piece);
     }
 }
-
-/// The cells (two whole numbers) by the quick hash: the joining asks a map millions of times.
-pub(super) type CellMap<V> = QuickMap<(i64, i64), V>;
 
 /// What every edge and junction gives before the cuts: each edge's primitives' starts along it (`cums`, edge `i`'s
 /// at `cum_start[i]..cum_start[i + 1]`, one more than its primitives), its length and its levels (start, end,
@@ -513,22 +510,17 @@ pub(super) fn gaps_of(
     (start, gaps.iter().map(|g| g.1).collect())
 }
 
-/// The cell of a point for the joining: squares as large as the tolerance.
-pub(super) fn cell(p: Vec2, tol: f64) -> (i64, i64) {
-    ((p.x / tol).floor() as i64, (p.y / tol).floor() as i64)
-}
-
 /// Every point joined with those within the tolerance whose levels meet (the chain along); the pairs whose levels
 /// keep them apart noted. Each pair of points in the same or neighbouring cells is looked at once: a cell's own pairs,
 /// then its pairs with the four cells after it.
 pub(super) fn join_all(points: &[Vec2], levels: &[Level], tol: f64) -> Joined {
     let mut parent: Vec<u32> = (0..points.len() as u32).collect();
     let mut level_pairs: Vec<(u32, u32)> = Vec::new();
-    // The points by their cells: sorted once, each cell a run (no list a cell).
-    let mut by_cell: Vec<((i64, i64), u32)> = points
+    // The points by their cells, squares as large as the tolerance: sorted once, each cell a run (no list a cell).
+    let mut by_cell: Vec<(Cell, u32)> = points
         .iter()
         .enumerate()
-        .map(|(i, p)| (cell(*p, tol), i as u32))
+        .map(|(i, p)| (cell_of(*p, tol), i as u32))
         .collect();
     by_cell.sort_unstable();
     let mut runs: CellMap<(u32, u32)> = CellMap::default();

@@ -5,7 +5,7 @@
 //! the middle or on a border. The independent reference is
 //! `scripts/fixtures/edgematch_cases.py` (mpmath, 50 digits).
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 
 use crate::api::Op;
 use crate::api::json::{FromJson, Json, ToJson, field};
@@ -14,6 +14,7 @@ use crate::geom::intersect::{Edge, closest_on_edge};
 use crate::geometry::dist;
 use crate::op;
 use crate::ops::edges::entity_edges;
+use crate::store::grid::CellGrid;
 use crate::vec2::Vec2;
 use kentos_num::{PI, atan, atan2, hypot};
 
@@ -294,43 +295,21 @@ fn key_of(m: &Member) -> Option<String> {
 
 /// Points by the square of a grid they fall in, with what they belong to;
 /// asked only for what lies within one square's side.
-struct Grid<T> {
-    cell: f64,
-    cells: HashMap<(i64, i64), Vec<(Vec2, T)>>,
-}
+struct Grid<T>(CellGrid<(Vec2, T)>);
 
 impl<T: Copy> Grid<T> {
     fn new(cell: f64) -> Self {
-        Self {
-            cell,
-            cells: HashMap::new(),
-        }
-    }
-
-    fn key(&self, p: Vec2) -> (i64, i64) {
-        (
-            (p.x / self.cell).floor() as i64,
-            (p.y / self.cell).floor() as i64,
-        )
+        Self(CellGrid::new(cell))
     }
 
     fn put(&mut self, p: Vec2, v: T) {
-        let k = self.key(p);
-        self.cells.entry(k).or_default().push((p, v));
+        self.0.put(p, (p, v));
     }
 
     /// What lies within `r` (at most the cell) of `p`.
     fn near(&self, p: Vec2, r: f64) -> Vec<(Vec2, T)> {
-        let (cx, cy) = self.key(p);
-        let mut out = Vec::new();
-        for dx in -1..=1 {
-            for dy in -1..=1 {
-                if let Some(items) = self.cells.get(&(cx + dx, cy + dy)) {
-                    out.extend(items.iter().filter(|(q, _)| dist(*q, p) <= r).copied());
-                }
-            }
-        }
-        out
+        let around = self.0.around(self.0.cell(p));
+        around.filter(|(q, _)| dist(*q, p) <= r).copied().collect()
     }
 }
 

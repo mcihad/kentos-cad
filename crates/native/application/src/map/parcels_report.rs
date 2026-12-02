@@ -19,7 +19,7 @@
 //! - the words: coordinates and lengths in metres with the project's length decimals, areas in square metres with its
 //!   area decimals, by the display rule (`display::fixed`): words to read, never read back.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 use kentos_commands::{
     CellRange, CellStyle, CommandResult, CommandWarning, CornerNamed, CornerNames, Entity,
@@ -33,6 +33,7 @@ use kentos_geometry_core::entity::{Shape, entity_area};
 use kentos_geometry_core::geom::bulge::{bulge_arc, bulge_ring_area};
 use kentos_geometry_core::geom::table::{PAD, table_geom};
 use kentos_geometry_core::ops::table::one_line;
+use kentos_geometry_core::store::grid::CellGrid;
 use kentos_geometry_core::text::width_em_in;
 use kentos_geometry_core::vec2::Vec2;
 use kentos_num::hypot;
@@ -48,46 +49,43 @@ pub const STEP: &str = "Parsel alan çizelgesi tablosu";
 /// The table's title.
 pub const TITLE: &str = "Parsel alan çizelgesi";
 /// Two places this close are one corner, m (the elevation rules' “same place”, docs/adr/0142).
-const TOUCH: f64 = 1e-6;
+const TOUCH: f64 = kentos_num::tol::TOUCH.metres();
 
 fn count(n: usize) -> u32 {
     u32::try_from(n).unwrap_or(u32::MAX)
 }
 
 /// Places by the cell of a grid `TOUCH` wide, each with the order it came in: the first within `TOUCH` of a place.
-#[derive(Default)]
 struct Places {
-    cells: HashMap<(i64, i64), Vec<usize>>,
+    cells: CellGrid<usize>,
     at: Vec<Vec2>,
 }
 
-impl Places {
-    fn cell(p: Vec2) -> (i64, i64) {
-        ((p.x / TOUCH).floor() as i64, (p.y / TOUCH).floor() as i64)
+impl Default for Places {
+    fn default() -> Self {
+        Places {
+            cells: CellGrid::new(TOUCH),
+            at: Vec::new(),
+        }
     }
+}
 
+impl Places {
     fn put(&mut self, p: Vec2) -> usize {
         let i = self.at.len();
         self.at.push(p);
-        self.cells.entry(Self::cell(p)).or_default().push(i);
+        self.cells.put(p, i);
         i
     }
 
     /// The first place put within `TOUCH` of `p`.
     fn near(&self, p: Vec2) -> Option<usize> {
-        let (cx, cy) = Self::cell(p);
-        let mut best: Option<usize> = None;
-        for dx in -1..=1 {
-            for dy in -1..=1 {
-                for &i in self.cells.get(&(cx + dx, cy + dy)).into_iter().flatten() {
-                    let q = self.at[i];
-                    if hypot(q.x - p.x, q.y - p.y) <= TOUCH && best.is_none_or(|b| i < b) {
-                        best = Some(i);
-                    }
-                }
-            }
-        }
-        best
+        let within = |&i: &usize| hypot(self.at[i].x - p.x, self.at[i].y - p.y) <= TOUCH;
+        self.cells
+            .around(self.cells.cell(p))
+            .copied()
+            .filter(within)
+            .min()
     }
 }
 

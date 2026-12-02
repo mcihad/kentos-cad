@@ -14,6 +14,7 @@ use std::borrow::Cow;
 use crate::geom::intersect::{Edge, closest_on_edge, intersect_edges, on_edge_arc, point_at};
 use crate::geometry::Bounds;
 use crate::predicates::{orient2d, orientation};
+use crate::store::grid::{Cell, CellGrid};
 use crate::store::quick::QuickMap;
 use crate::vec2::Vec2;
 use kentos_num::{
@@ -107,40 +108,40 @@ pub const TOL: f64 = kentos_num::tol::TOUCH.metres();
 
 // ── Vertices ──────────────────────────────────────────────────────────
 
-/// Vertex clusters on a hash grid; input vertices win as representatives.
-#[derive(Default)]
+/// Vertex clusters on a grid of cells `2·TOL` wide; input vertices win as representatives.
 pub struct Vertices {
     pub pos: Vec<Vec2>,
     /// Exact input coordinates (absolute) for vertices that came from input.
     pub input: Vec<Option<Vec2>>,
-    grid: QuickMap<(i64, i64), Vec<usize>>,
+    grid: CellGrid<usize>,
+}
+
+impl Default for Vertices {
+    fn default() -> Self {
+        Vertices {
+            pos: Vec::new(),
+            input: Vec::new(),
+            grid: CellGrid::new(2.0 * TOL),
+        }
+    }
 }
 
 impl Vertices {
     pub fn add(&mut self, p: Vec2, input: Option<Vec2>) -> usize {
-        let gx = (p.x / (2.0 * TOL)).floor() as i64;
-        let gy = (p.y / (2.0 * TOL)).floor() as i64;
-        for i in gx - 1..=gx + 1 {
-            for j in gy - 1..=gy + 1 {
-                let Some(cell) = self.grid.get(&(i, j)) else {
-                    continue;
-                };
-                for &id in cell {
-                    let q = self.pos[id];
-                    if (q.x - p.x).abs() <= TOL && (q.y - p.y).abs() <= TOL {
-                        if input.is_some() && self.input[id].is_none() {
-                            self.pos[id] = p;
-                            self.input[id] = input;
-                        }
-                        return id;
-                    }
-                }
+        let at = self.grid.cell(p);
+        let pos = &self.pos;
+        let same = |&id: &usize| (pos[id].x - p.x).abs() <= TOL && (pos[id].y - p.y).abs() <= TOL;
+        if let Some(id) = self.grid.around(at).copied().find(same) {
+            if input.is_some() && self.input[id].is_none() {
+                self.pos[id] = p;
+                self.input[id] = input;
             }
+            return id;
         }
         let id = self.pos.len();
         self.pos.push(p);
         self.input.push(input);
-        self.grid.entry((gx, gy)).or_default().push(id);
+        self.grid.put_in(at, id);
         id
     }
 }
@@ -505,10 +506,17 @@ struct Placed {
     bx: Bounds,
 }
 
-/// The circles of the arcs placed so far, on a hash grid of their centres.
-#[derive(Default)]
+/// The circles of the arcs placed so far, on a grid of their centres in cells `2·TOL` wide.
 struct Circles {
-    grid: QuickMap<(i64, i64), Vec<(Vec2, f64)>>,
+    grid: CellGrid<(Vec2, f64)>,
+}
+
+impl Default for Circles {
+    fn default() -> Self {
+        Circles {
+            grid: CellGrid::new(2.0 * TOL),
+        }
+    }
 }
 
 impl Circles {
@@ -525,40 +533,32 @@ impl Circles {
         let Edge::Arc { c, r, sweep, .. } = e else {
             return e;
         };
-        let gx = (c.x / (2.0 * TOL)).floor() as i64;
-        let gy = (c.y / (2.0 * TOL)).floor() as i64;
-        for i in gx - 1..=gx + 1 {
-            for j in gy - 1..=gy + 1 {
-                let Some(cell) = self.grid.get(&(i, j)) else {
-                    continue;
-                };
-                for &(q, s) in cell {
-                    if (q.x - c.x).abs() > TOL || (q.y - c.y).abs() > TOL || (s - r).abs() > TOL {
-                        continue;
-                    }
-                    if q == c && s == r {
-                        return e;
-                    }
-                    let (p0, p1) = (point_at(&e, 0.0), point_at(&e, 1.0));
-                    let b0 = atan2(p0.y - q.y, p0.x - q.x);
-                    let b1 = atan2(p1.y - q.y, p1.x - q.x);
-                    // The new sweep within a half turn of the old one, the same way round.
-                    let mut turn = (b1 - b0 - sweep) % TAU;
-                    if turn > PI {
-                        turn -= TAU;
-                    } else if turn < -PI {
-                        turn += TAU;
-                    }
-                    return Edge::Arc {
-                        c: q,
-                        r: s,
-                        a0: b0,
-                        sweep: sweep + turn,
-                    };
-                }
+        let at = self.grid.cell(c);
+        for &(q, s) in self.grid.around(at) {
+            if (q.x - c.x).abs() > TOL || (q.y - c.y).abs() > TOL || (s - r).abs() > TOL {
+                continue;
             }
+            if q == c && s == r {
+                return e;
+            }
+            let (p0, p1) = (point_at(&e, 0.0), point_at(&e, 1.0));
+            let b0 = atan2(p0.y - q.y, p0.x - q.x);
+            let b1 = atan2(p1.y - q.y, p1.x - q.x);
+            // The new sweep within a half turn of the old one, the same way round.
+            let mut turn = (b1 - b0 - sweep) % TAU;
+            if turn > PI {
+                turn -= TAU;
+            } else if turn < -PI {
+                turn += TAU;
+            }
+            return Edge::Arc {
+                c: q,
+                r: s,
+                a0: b0,
+                sweep: sweep + turn,
+            };
         }
-        self.grid.entry((gx, gy)).or_default().push((c, r));
+        self.grid.put_in(at, (c, r));
         e
     }
 }
@@ -781,10 +781,9 @@ fn boxes_meet(a: &Bounds, b: &Bounds) -> bool {
 /// Edges' boxes widened by TOL in square cells about twice their usual size; a box over more than 256 cells (a big
 /// circle) kept aside.
 struct BoxCells {
-    cells: QuickMap<(i64, i64), Vec<usize>>,
+    cells: CellGrid<usize>,
     big: Vec<usize>,
     is_big: Vec<bool>,
-    size: f64,
 }
 
 impl BoxCells {
@@ -795,30 +794,21 @@ impl BoxCells {
             sum += maximum(b.max_x - b.min_x, b.max_y - b.min_y);
         }
         let mut g = BoxCells {
-            cells: QuickMap::default(),
+            cells: CellGrid::new(maximum((sum / maximum(1.0, n as f64)) * 2.0, 1e-9)),
             big: Vec::new(),
             is_big: vec![false; n],
-            size: maximum((sum / maximum(1.0, n as f64)) * 2.0, 1e-9),
         };
         for (i, b) in boxes.iter().enumerate() {
-            let (x0, x1) = (g.cell(b.min_x - TOL), g.cell(b.max_x + TOL));
-            let (y0, y1) = (g.cell(b.min_y - TOL), g.cell(b.max_y + TOL));
+            let (x0, y0) = g.cells.cell(Vec2::new(b.min_x - TOL, b.min_y - TOL));
+            let (x1, y1) = g.cells.cell(Vec2::new(b.max_x + TOL, b.max_y + TOL));
             if (x1 - x0 + 1) * (y1 - y0 + 1) > 256 {
                 g.big.push(i);
                 g.is_big[i] = true;
                 continue;
             }
-            for x in x0..=x1 {
-                for y in y0..=y1 {
-                    g.cells.entry((x, y)).or_default().push(i);
-                }
-            }
+            g.cells.put_over((x0, y0), (x1, y1), i);
         }
         g
-    }
-
-    fn cell(&self, v: f64) -> i64 {
-        (v / self.size).floor() as i64
     }
 
     /// Calls `f(i, j)`, `i < j`, once for every pair of boxes that meet within TOL: a pair is tried in the one cell
@@ -830,10 +820,10 @@ impl BoxCells {
             return;
         }
         // The cells in a fixed order, so the meeting points are found in the same order every run.
-        let mut keys: Vec<(i64, i64)> = self.cells.keys().copied().collect();
+        let mut keys: Vec<Cell> = self.cells.cells().map(|(c, _)| c).collect();
         keys.sort_unstable();
         for key in keys {
-            let list = &self.cells[&key];
+            let list = self.cells.at(key);
             for (k, &i) in list.iter().enumerate() {
                 for &j in &list[k + 1..] {
                     let (a, b) = (&boxes[i], &boxes[j]);
@@ -841,10 +831,10 @@ impl BoxCells {
                         continue;
                     }
                     // The low corner of the meeting (within TOL), in both boxes' cells: its cell tries the pair.
-                    let corner = (
-                        self.cell(maximum(a.min_x, b.min_x) - TOL),
-                        self.cell(maximum(a.min_y, b.min_y) - TOL),
-                    );
+                    let corner = self.cells.cell(Vec2::new(
+                        maximum(a.min_x, b.min_x) - TOL,
+                        maximum(a.min_y, b.min_y) - TOL,
+                    ));
                     if corner != key {
                         continue;
                     }
@@ -868,12 +858,7 @@ impl BoxCells {
     /// Calls `f` with every box that holds `p` within TOL, and some more: those of `p`'s cell (a widened box lies in
     /// every cell it meets) and the big ones.
     fn at(&self, p: Vec2, f: &mut dyn FnMut(usize)) {
-        for &i in self
-            .cells
-            .get(&(self.cell(p.x), self.cell(p.y)))
-            .into_iter()
-            .flatten()
-        {
+        for &i in self.cells.at(self.cells.cell(p)) {
             f(i);
         }
         for &i in &self.big {
@@ -884,7 +869,7 @@ impl BoxCells {
 
 /// Boxes in square cells, for "what is near this point" without looking at every piece.
 struct PieceGrid {
-    cells: QuickMap<(i64, i64), Vec<usize>>,
+    cells: CellGrid<usize>,
     big: Vec<usize>,
     size: f64,
     count: usize,
@@ -898,7 +883,7 @@ impl PieceGrid {
         }
         let size = maximum((sum / maximum(1.0, boxes.len() as f64)) * 2.0, 1e-9);
         let mut g = PieceGrid {
-            cells: QuickMap::default(),
+            cells: CellGrid::new(size),
             big: Vec::new(),
             size,
             count: boxes.len(),
@@ -913,11 +898,8 @@ impl PieceGrid {
                 g.big.push(i);
                 continue;
             }
-            for x in x0 as i64..=x1 as i64 {
-                for y in y0 as i64..=y1 as i64 {
-                    g.cells.entry((x, y)).or_default().push(i);
-                }
-            }
+            g.cells
+                .put_over((x0 as i64, y0 as i64), (x1 as i64, y1 as i64), i);
         }
         g
     }
@@ -934,12 +916,11 @@ impl PieceGrid {
             }
             return;
         }
-        for x in x0 as i64..=x1 as i64 {
-            for y in y0 as i64..=y1 as i64 {
-                for &i in self.cells.get(&(x, y)).into_iter().flatten() {
-                    f(i);
-                }
-            }
+        for &i in self
+            .cells
+            .over((x0 as i64, y0 as i64), (x1 as i64, y1 as i64))
+        {
+            f(i);
         }
         for &i in &self.big {
             f(i);

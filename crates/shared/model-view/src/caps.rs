@@ -13,6 +13,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use kentos_geometry_core::Vec2;
+use kentos_geometry_core::store::grid::CellGrid;
 
 use crate::view::Source;
 
@@ -270,15 +271,9 @@ fn joined(loops: &mut [(usize, Vec<[f64; 3]>)], flat: &dyn Fn([f64; 3]) -> Vec2)
         hi = Vec2::new(hi.x.max(f.x), hi.y.max(f.y));
     }
     let side = ((hi.x - lo.x).max(hi.y - lo.y) / (corners.len() as f64).sqrt()).max(1e-3);
-    let cell = |f: Vec2| {
-        (
-            ((f.x - lo.x) / side).floor() as i64,
-            ((f.y - lo.y) / side).floor() as i64,
-        )
-    };
-    let mut grid: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    let mut grid: CellGrid<usize> = CellGrid::from_corner(side, lo);
     for (k, (_, f)) in corners.iter().enumerate() {
-        grid.entry(cell(*f)).or_default().push(k);
+        grid.put(*f, k);
     }
     for (_, ring) in loops.iter_mut() {
         let n = ring.len();
@@ -293,24 +288,20 @@ fn joined(loops: &mut [(usize, Vec<[f64; 3]>)], flat: &dyn Fn([f64; 3]) -> Vec2)
                 continue;
             }
             let (c0, c1) = (
-                cell(Vec2::new(fa.x.min(fb.x), fa.y.min(fb.y))),
-                cell(Vec2::new(fa.x.max(fb.x), fa.y.max(fb.y))),
+                grid.cell(Vec2::new(fa.x.min(fb.x), fa.y.min(fb.y))),
+                grid.cell(Vec2::new(fa.x.max(fb.x), fa.y.max(fb.y))),
             );
             let mut on: Vec<(f64, [f64; 3])> = Vec::new();
-            for cx in c0.0..=c1.0 {
-                for cy in c0.1..=c1.1 {
-                    for &k in grid.get(&(cx, cy)).into_iter().flatten() {
-                        let (q, f) = corners[k];
-                        let t = ((f.x - fa.x) * d.x + (f.y - fa.y) * d.y) / len2;
-                        if t <= 1e-9 || t >= 1.0 - 1e-9 {
-                            continue;
-                        }
-                        let off = kentos_num::hypot(f.x - (fa.x + d.x * t), f.y - (fa.y + d.y * t));
-                        let apart = |g: Vec2| kentos_num::hypot(f.x - g.x, f.y - g.y) > MEET;
-                        if off <= MEET && apart(fa) && apart(fb) {
-                            on.push((t, q));
-                        }
-                    }
+            for &k in grid.over(c0, c1) {
+                let (q, f) = corners[k];
+                let t = ((f.x - fa.x) * d.x + (f.y - fa.y) * d.y) / len2;
+                if t <= 1e-9 || t >= 1.0 - 1e-9 {
+                    continue;
+                }
+                let off = kentos_num::hypot(f.x - (fa.x + d.x * t), f.y - (fa.y + d.y * t));
+                let apart = |g: Vec2| kentos_num::hypot(f.x - g.x, f.y - g.y) > MEET;
+                if off <= MEET && apart(fa) && apart(fb) {
+                    on.push((t, q));
                 }
             }
             on.sort_by(|x, y| x.0.total_cmp(&y.0));

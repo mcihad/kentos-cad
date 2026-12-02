@@ -1,10 +1,9 @@
-//! Çizimi temizle's geometry (docs/adr/0305; AutoCAD's OVERKILL): what is the same within a tolerance, what lies on
+//! Çizimi temizle's geometry (docs/adr/0305): what is the same within a tolerance, what lies on
 //! one line, and which vertices of a path add nothing. Distances are `sqrt(dx·dx + dy·dy)`, rounded at each step;
 //! the loss of a change is the farthest any point it takes away lies from what stays.
 
-use std::collections::HashMap;
-
 use crate::Vec2;
+use crate::store::grid::{CellGrid, cell_of};
 use kentos_num::{maximum, minimum};
 
 /// The distance between two points.
@@ -211,7 +210,7 @@ pub fn merge_lines(lines: &[[Vec2; 2]], groups: &[u64], tol: f64, touching: bool
     lengths.sort_by(f64::total_cmp);
     let median = lengths.get(lengths.len() / 2).copied().unwrap_or(1.0);
     let cell = maximum(maximum(median, tol * 4.0), 1e-6);
-    let key = |p: Vec2| ((p.x / cell).floor() as i64, (p.y / cell).floor() as i64);
+    let key = |p: Vec2| cell_of(p, cell);
     let cells_of = |a: Vec2, b: Vec2| {
         let (x0, y0) = key(Vec2::new(minimum(a.x, b.x) - tol, minimum(a.y, b.y) - tol));
         let (x1, y1) = key(Vec2::new(maximum(a.x, b.x) + tol, maximum(a.y, b.y) + tol));
@@ -230,7 +229,7 @@ pub fn merge_lines(lines: &[[Vec2; 2]], groups: &[u64], tol: f64, touching: bool
         out
     };
     let mut clusters: Vec<Cluster> = Vec::new();
-    let mut grid: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+    let mut grid: CellGrid<usize> = CellGrid::new(cell);
     for i in 0..lines.len() {
         if far(lines[i][0], lines[i][1]) <= tol {
             continue;
@@ -238,8 +237,7 @@ pub fn merge_lines(lines: &[[Vec2; 2]], groups: &[u64], tol: f64, touching: bool
         let [a, b] = lines[i];
         let mut near: Vec<usize> = cells_of(a, b)
             .iter()
-            .filter_map(|c| grid.get(c))
-            .flatten()
+            .flat_map(|c| grid.at(*c))
             .copied()
             .collect();
         near.sort_unstable();
@@ -314,7 +312,7 @@ pub fn merge_lines(lines: &[[Vec2; 2]], groups: &[u64], tol: f64, touching: bool
         let from = Vec2::new(ka.x + ux * lo, ka.y + uy * lo);
         let to = Vec2::new(ka.x + ux * hi, ka.y + uy * hi);
         for cell in cells_of(from, to) {
-            let list = grid.entry(cell).or_default();
+            let list = grid.entry(cell);
             if !list.contains(&c) {
                 list.push(c);
             }

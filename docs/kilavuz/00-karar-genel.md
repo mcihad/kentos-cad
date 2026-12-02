@@ -29,10 +29,12 @@
     taşındı. Mimari bağların en küçük değişimi de Gram çarpanıyla çözülür; 400 duvarda en kötü ret yarıya indi.
   - İşlem sırası ortak çözücüden farklı olan kopya ortak sıraya geçer. Son basamaklarının ne kadar oynadığı ve iki
     sıranın tam çözüme uzaklığı ölçülür, plana yazılır.
-  - Komşu araması için 18 hücre ızgarası ve dört karıştırıcı `geometry-core`'un deposunda teke iner (GM-08).
+  - Komşu araması için hücre ızgarası ve karıştırıcı `geometry-core`'un deposunda teke indi (GM-08).
     Karıştırıcı tektir (`store::quick`): tohumlu katlanmış çarpım, ölçümle seçildi. Altı kopyanın yerine geçti;
     eskilerden biri tam sayı kimlikleri tek kovaya, öbürü bitişik hücreleri kovaların %2'sine topluyordu. Tablonun
     dolaşma sırasına hiçbir sonuç dayanmaz: duvarın eşit başlangıçlı delikleri açıklık kimliğiyle sıralanır.
+    Izgara tektir (`store::grid`): 22 ızgaranın yerine geçti, hücreler ve sonuçlar aynı. Hücreleri dolaşan dört yer
+    bütün tablolar ters dolaştırılarak sınanır; köşe noktaları 55'ten 32 ms'ye indi.
 
 - **İçe aktarma penceresinde yaklaşık alınacak nesneler birincil düğmeyle kabul edilir: rapor sayıyorsa düğme “Kabul et
   ve içe aktar” der, yanındaki satır nesneleri sayar; kabul kutusu kalktı. Pasif düğme nedenini yanında söyler

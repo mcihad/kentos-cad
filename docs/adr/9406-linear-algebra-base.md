@@ -147,6 +147,11 @@ kilitte listeleniyorlar.
   topluyordu; bu ikisinde de çökmez, en hızlının 1–2 ns gerisindedir (sayılar planda). Altı kopyanın yerine geçti
   (sayımın dördü ile raster ve masaüstü etiketleri). Bir tablonun dolaşma sırası karıştırıcınındır: hiçbir sonuç ona
   dayanmaz (B3). Dayanan iki yer kimlik sırasına bağlandı.
+- **Izgara tektir** (`store::grid`, GM-08, 3 Aralık 2026). Yerin hücresi her yönde `⌊(p − köşe) / kenar⌋`'dır; arama
+  hücreleri sütun sütun, sütunun içinde satır satır, hücrenin içindekileri konuldukları sırayla dolaşır. Komşular tam
+  sayıların ucunda biter. 22 ızgaranın yerine geçti (sayımın 18'i ve düzlem bölüntüsünün dördü); hücre boyları ve
+  sonuçlar aynıdır. Hücreleri dolaşarak sonuç kuran dört yer, bütün hücre tabloları ters dolaştırılarak
+  (`walking_backwards`) sınanır. Köşe noktaları 55'ten 32 ms'ye indi; standart karıştırıcıyla çalışan tek ızgara oydu.
 
 ### 3. Göç kuralı
 

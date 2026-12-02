@@ -11,50 +11,17 @@
 use std::collections::{BTreeMap, HashMap};
 
 use super::{Kind, Out, TOUCH, TopoWorks, Work};
+use crate::store::grid::CellGrid;
 use crate::vec2::Vec2;
 use crate::vec2::dist;
 
 /// A vertex: its object, path and index.
 type V = (usize, usize, usize);
 
-/// Points by the cell of a grid `size` wide they fall in.
-struct Grid {
-    size: f64,
-    cells: HashMap<(i64, i64), Vec<usize>>,
-}
-
-impl Grid {
-    fn new(size: f64) -> Grid {
-        Grid {
-            size,
-            cells: HashMap::new(),
-        }
-    }
-
-    fn cell(&self, p: Vec2) -> (i64, i64) {
-        (
-            (p.x / self.size).floor() as i64,
-            (p.y / self.size).floor() as i64,
-        )
-    }
-
-    fn put(&mut self, p: Vec2, item: usize) {
-        let c = self.cell(p);
-        self.cells.entry(c).or_default().push(item);
-    }
-
-    /// The items of the cells around p (what lies within one cell's width of it, and more).
-    fn near(&self, p: Vec2, out: &mut Vec<usize>) {
-        out.clear();
-        let (cx, cy) = self.cell(p);
-        for dx in -1..=1 {
-            for dy in -1..=1 {
-                if let Some(items) = self.cells.get(&(cx + dx, cy + dy)) {
-                    out.extend_from_slice(items);
-                }
-            }
-        }
-    }
+/// The items of the cells round the one `p` falls in (what lies within one cell's width of it, and more).
+fn around(grid: &CellGrid<usize>, p: Vec2, out: &mut Vec<usize>) {
+    out.clear();
+    out.extend(grid.around(grid.cell(p)));
 }
 
 struct Node {
@@ -127,14 +94,14 @@ pub(super) fn join(objs: &mut [Work], tol: f64, works: TopoWorks, out: &mut Out)
         }
         x
     }
-    let mut grid = Grid::new(TOUCH);
+    let mut grid = CellGrid::new(TOUCH);
     for (i, &v) in verts.iter().enumerate() {
         grid.put(pos(objs, v), i);
     }
     let mut near = Vec::new();
     for (i, &v) in verts.iter().enumerate() {
         let p = pos(objs, v);
-        grid.near(p, &mut near);
+        around(&grid, p, &mut near);
         for &j in &near {
             if j > i && dist(p, pos(objs, verts[j])) <= TOUCH {
                 let (a, b) = (find(&mut parent, i), find(&mut parent, j));
@@ -169,7 +136,7 @@ pub(super) fn join(objs: &mut [Work], tol: f64, works: TopoWorks, out: &mut Out)
     nodes.sort_by_key(Node::priority);
     // 3. Representatives.
     let mut is_rep = vec![false; nodes.len()];
-    let mut reps = Grid::new(tol);
+    let mut reps = CellGrid::new(tol);
     for (i, n) in nodes.iter().enumerate() {
         if n.fixed {
             is_rep[i] = true;
@@ -180,7 +147,7 @@ pub(super) fn join(objs: &mut [Work], tol: f64, works: TopoWorks, out: &mut Out)
         if nodes[i].fixed {
             continue;
         }
-        reps.near(nodes[i].at, &mut near);
+        around(&reps, nodes[i].at, &mut near);
         if !near.iter().any(|&r| dist(nodes[i].at, nodes[r].at) <= tol) {
             is_rep[i] = true;
             reps.put(nodes[i].at, i);
@@ -207,7 +174,7 @@ pub(super) fn join(objs: &mut [Work], tol: f64, works: TopoWorks, out: &mut Out)
         if is_rep[i] || nodes[i].fixed {
             continue;
         }
-        reps.near(nodes[i].at, &mut near);
+        around(&reps, nodes[i].at, &mut near);
         let mut cands: Vec<(f64, usize)> = near
             .iter()
             .map(|&r| (dist(nodes[i].at, nodes[r].at), r))
