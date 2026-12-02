@@ -204,6 +204,63 @@ fn the_adjustments_give_what_the_reference_gives() {
     }
 }
 
+/// How many doubles lie between two positive numbers.
+fn doubles_apart(a: f64, b: f64) -> u64 {
+    a.to_bits().abs_diff(b.to_bits())
+}
+
+/// A flat error ellipse along the axes (docs/adr/9406 §5.1). P is fixed by a 1 m distance east and a 10 km one
+/// north, Q by the same turned a quarter. Each point's cofactor block is diagonal, so its ellipse's semi-axes are
+/// its two standard deviations, about 477 times apart. The minor one once came from (p + s)/2 − √(((p − s)/2)² +
+/// q²): two near numbers whose difference lost its last digits, 10⁴ doubles here. Now each axis is within two
+/// doubles of its standard deviation, and the major axis runs north at P and east at Q.
+#[test]
+fn a_flat_error_ellipse_along_the_axes_has_its_standard_deviations_as_semi_axes() {
+    let sigma = json!({"direction": 1e-5, "distance": 0.002, "ppm": 100.0, "centering": 0.0, "zenith": 1e-5,
+        "levelling": 0.002});
+    let known = json!([
+        {"name": "A", "y": 500_000.0, "x": 4_400_000.0},
+        {"name": "C", "y": 500_001.0, "x": 4_410_000.0},
+        {"name": "B", "y": 489_000.0, "x": 4_400_000.0},
+        {"name": "D", "y": 499_000.0, "x": 4_400_001.0},
+    ]);
+    let approx = json!([
+        {"name": "P", "y": 500_001.0, "x": 4_400_000.0},
+        {"name": "Q", "y": 499_000.0, "x": 4_400_000.0},
+    ]);
+    let rows = json!([
+        {"station": "A", "target": "P", "direction": null, "distance": 1.0},
+        {"station": "C", "target": "P", "direction": null, "distance": 10_000.0},
+        {"station": "B", "target": "Q", "direction": null, "distance": 10_000.0},
+        {"station": "D", "target": "Q", "direction": null, "distance": 1.0},
+    ]);
+    let input = json!({"unit": "grad", "sigma": sigma, "grid": null, "known": known, "approx": approx, "rows": rows});
+    let got = call("networkAdjust", json!([input])).expect("networkAdjust");
+    let points = got["points"].as_array().expect("points");
+    assert_eq!(points.len(), 2);
+    for (p, major_north) in points.iter().zip([true, false]) {
+        let (sy, sx, a, b) = (f(&p["sy"]), f(&p["sx"]), f(&p["a"]), f(&p["b"]));
+        let (large, small) = if major_north { (sx, sy) } else { (sy, sx) };
+        assert!(large > 400.0 * small, "{p}: not flat");
+        assert!(
+            doubles_apart(a, large) <= 2,
+            "{p}: a {a:e} is {} doubles from {large:e}",
+            doubles_apart(a, large)
+        );
+        assert!(
+            doubles_apart(b, small) <= 2,
+            "{p}: b {b:e} is {} doubles from {small:e}",
+            doubles_apart(b, small)
+        );
+        let theta = if major_north {
+            0.0
+        } else {
+            std::f64::consts::FRAC_PI_2
+        };
+        assert_eq!(f(&p["theta"]), theta, "{p}: the major axis's bearing");
+    }
+}
+
 #[test]
 fn the_chi2_quantiles_are_the_references() {
     let file = file();

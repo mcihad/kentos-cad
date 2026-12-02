@@ -37,7 +37,7 @@
     bütün tablolar ters dolaştırılarak sınanır; köşe noktaları 55'ten 32 ms'ye indi.
   - Doğruluk düzeltmeleri (GM-09) ortak temelde yapılır. Simetrik 2×2'nin küçük özdeğeri artık determinantın büyüğe
     bölümüdür; determinant `kentos_num::diff_of_products` ile doğru yuvarlanır. Yassı elipste eski fark kesin değerden
-    10¹⁶ sayı uzaklaşıyordu, şimdi en çok 2 sayı.
+    10¹⁶ sayı uzaklaşıyordu, şimdi en çok 2 sayı. Dengelemenin hata elipsi ve standart sapma elipsi de ona bağlandı.
 
 - **İçe aktarma penceresinde yaklaşık alınacak nesneler birincil düğmeyle kabul edilir: rapor sayıyorsa düğme “Kabul et
   ve içe aktar” der, yanındaki satır nesneleri sayar; kabul kutusu kalktı. Pasif düğme nedenini yanında söyler

@@ -15,6 +15,7 @@ use crate::crs::ground::{Grid, grid_factor};
 use crate::op;
 use crate::survey::{Unit, bearing, distance, positive, signed};
 use crate::vec2::Vec2;
+use kentos_linalg::small::sym2_eigen;
 use kentos_num::{PI, cos, sin};
 
 /// A known point: its name, its place and, when weighted, its standard
@@ -585,9 +586,9 @@ pub fn adjust(input: &NetworkInput) -> Result<NetworkResult, String> {
         .map(|k| {
             let c = col[k];
             let (qyy, qxx, qyx) = (q.get(c, c), q.get(c + 1, c + 1), q.get(c, c + 1));
-            let half = (qyy + qxx) / 2.0;
-            let root = (((qyy - qxx) / 2.0) * ((qyy - qxx) / 2.0) + qyx * qyx).sqrt();
-            let mut theta = kentos_num::atan2(2.0 * qyx, qxx - qyy) / 2.0 % PI;
+            // The point's 2×2 cofactor block north first, so the major axis's angle runs from north towards east.
+            let e = sym2_eigen(qxx, qyx, qyy);
+            let mut theta = e.angle % PI;
             if theta < 0.0 {
                 theta += PI;
             }
@@ -600,8 +601,8 @@ pub fn adjust(input: &NetworkInput) -> Result<NetworkResult, String> {
                 sy,
                 sx,
                 sp: (sy * sy + sx * sx).sqrt(),
-                a: s0 * (half + root).sqrt(),
-                b: s0 * kentos_num::maximum(half - root, 0.0).sqrt(),
+                a: s0 * e.larger.sqrt(),
+                b: s0 * kentos_num::maximum(e.smaller, 0.0).sqrt(),
                 theta,
             }
         })

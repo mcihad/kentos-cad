@@ -101,7 +101,7 @@ kilitte listeleniyorlar.
 | `pt2`, `pt3` | Noktası dizi olan crate'ler için (`[f64; 2]`, `[f64; 3]`) `Vec2` ve `Vec3`'ün işlemleri, `try_unit` de: aynı sayı, `From` ile iki yönde (GM-07) | SVG çekirdeği, dikiş çizgileri, yolun örnekleri, uydurması ve hacim kesitleri, PDF kırpması, stil, 3B sahne, IFC, model görünümü ve nokta bulutu kaydındaki kopyalar |
 | `mat` | `Mat2`, `Mat3`, `Mat4` (sütun düzenli, WGSL'in okuduğu gibi), `det2`, `det3` | `scene3d/src/math.rs` `M4` |
 | `affine` | `Affine2` (`[a,b,c,d,e,f]`: x′ = a·x + c·y + e), `Affine3` (3×4), `rotation_zyx` (Rz·Ry·Rx), rasterin (GDAL) sırasına açık çeviriler `from_raster` / `to_raster` | `geom/affine.rs`, `pointcloud/src/ops/network.rs:297` |
-| `small` | `solve<const N>` (kısmi pivotlu Gauss) ve `Pivot`, `sym2_eigen` (kapalı biçim; küçüğü §5'le iptalsiz), `sym_eigen<const N>` (Jacobi) | `ops/fit.rs`, `ncz/sheet.rs`, `tangent_circle.rs` (`det3` → `mat`), `pointcloud_register.rs:54`, `ops/warp.rs`, `geom/hatch_boundary.rs`, `map_survey_network.rs`; `centers.rs:355` §5'le |
+| `small` | `solve<const N>` (kısmi pivotlu Gauss) ve `Pivot`, `sym2_eigen` (kapalı biçim; küçüğü §5'le iptalsiz), `sym_eigen<const N>` (Jacobi) | `ops/fit.rs`, `ncz/sheet.rs`, `tangent_circle.rs` (`det3` → `mat`), `pointcloud_register.rs:54`, `ops/warp.rs`, `geom/hatch_boundary.rs`, `map_survey_network.rs`; hata elipsi (`horizontal.rs`) ve standart sapma elipsi (`centers.rs`) §5'le |
 | `dense` | `Dense` (satır düzenli tek `Vec<f64>`), `Definite`, `Cholesky` (+ `L⁻¹` ve ters), `Lu` (bir kez ayrılır, tamponla çözülür); `Qr` çağıranı olmadığı için yazılmadı (GM-05) | `survey/adjust/linalg.rs`, `session.rs`, `gnss.rs`, `pointcloud/src/ops/network.rs`, `georef.rs`, `propose.rs`, `classify.rs`, `raster/src/solve.rs` (kalktı), `rubber.rs` |
 | `sparse` | `Envelope` ve Cholesky'si (`EnvelopeFactor`), tersin zarftaki girdileri (`EnvelopeInverse`, Takahashi), `reverse_cuthill_mckee`, seyrek satırların Gram çarpanı (`GramFactor`: satır sırasıyla LDLᵀ, bağımlı satır düşer, en küçük normlu çözüm) (GM-06) | `survey/adjust/sparse.rs`, `ops/constraints/sparse.rs` (ikisi de kalktı; davranış aynı); mimari bağların en küçük değişimi (`arch_bonds.rs`, önce yoğun Cholesky'yle) |
 
@@ -202,6 +202,8 @@ gerekçesi plandadır. Yerler `--list <sayaç>` ile okunur.
      ile doğru yuvarlanır: iki kez yuvarlanmış `p·s − q·q` iptali geri getirir. Kesin özdeğerlerin başvurusu
      `fixtures/linalg/v1/sym2.json`'dur (1 200 durum); en uzak sonuç 2 sayıdır, eski formül yassı elipste 7,7·10¹⁶
      sayı uzaktaydı. Determinant sayılarını yitirdiyse (taşma ya da normal sayıların altı) eski fark kalır.
+     Son iki kopya da bağlandı. Dengelemenin hata elipsinde küçük yarı eksen eski farktı: eksenlere hizalı yassı bir
+     elipste 36 098 sayı uzaktaydı. Standart sapma elipsinin determinantı iki kez yuvarlanıyordu.
 2. Sıfırda NaN veren birim vektörlerin çağıranları okunur. Sıfır uzunluk oraya ulaşabiliyorsa düzeltilir ve sınaması
    yazılır.
 3. Uzunluk olan elle yazılmış kökler `hypot` / `hypot3`'e geçer. Saklanan farklar okunarak yazılır.

@@ -8,6 +8,7 @@ use crate::ops::point_editor::natural_order;
 use crate::ops::statistics::{EMPTY_GROUP, figures};
 use crate::tools::point_text::trim_white;
 use crate::vec2::Vec2;
+use kentos_linalg::small::sym2_eigen;
 use kentos_num::{PI, TAU, atan2, cos, sin};
 
 /// Which centre.
@@ -350,22 +351,17 @@ fn ellipse_of(g: &Group, mean: Vec2, total: f64, k: f64) -> Option<Deviational> 
         syy += w * y * y;
         sxy += w * x * y;
     }
-    let t = (sxx + syy) / 2.0;
-    let half = (sxx - syy) / 2.0;
-    let h = (half * half + sxy * sxy).sqrt();
-    let l1 = (t + h) / total;
-    if l1.is_nan() || l1 <= 0.0 {
-        return None;
-    }
-    let l2 = (sxx * syy - sxy * sxy) / (total * total * l1);
-    if l2.is_nan() || l2 <= 0.0 {
+    let e = sym2_eigen(sxx, sxy, syy);
+    let (l1, l2) = (e.larger / total, e.smaller / total);
+    // A NaN refuses too.
+    if !(l1 > 0.0 && l2 > 0.0) {
         return None;
     }
     let root2 = std::f64::consts::SQRT_2;
     let a = k * root2 * l1.sqrt();
     let b = k * root2 * l2.sqrt();
     // The major axis's angle in (−π/2, π/2]: atan2's −π (a minus zero sxy) is the same axis as π.
-    let mut phi = atan2(2.0 * sxy, sxx - syy) / 2.0;
+    let mut phi = e.angle;
     if phi <= -PI / 2.0 {
         phi += PI;
     }

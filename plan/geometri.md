@@ -184,8 +184,8 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     - `geom/tangent_circle.rs`'in `det3`'ü → `mat::det3`.
     - `map/pointcloud_register.rs`'in `eigen`'i → `sym_eigen`; sınaması `small.rs`'e taşındı.
     - Simetrik 2×2'nin üç aynı kopyası → `sym2_eigen`: `ops/warp.rs`, `geom/hatch_boundary.rs`,
-      `map/map_survey_network.rs`. `sqrt` ve `powi` ile yazılan dört kopya (B4) GM-09'da bağlanır, çünkü değerleri
-      değişir.
+      `map/map_survey_network.rs`. Kalan dört kopyadan yolunki (yalnız açı) GM-07'de bağlandı. Hata elipsi ile
+      standart sapma elipsi GM-09'da bağlandı, çünkü değerleri değişir. Biçim okuyucusununki de yalnız açıyı alır.
   - **Karar: çarpanı sıfır olan satır olduğu gibi kalır.**
     - Altı yok etmeden beşi (fit, georef, rubber, propose, raster) böyleydi; NCZ paftasınınki satırdan sıfır kere
       üst satırı çıkarıyordu.
@@ -617,6 +617,21 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
          eskiden 0'dı, şimdi tam 1.
        - **Çağıranlar:** çarpıtmanın ve tarama sınırının afin görüntüsü (yassı yaylar), GNSS ağının hata elipsi.
          geometry-core (1 197), yol (171) ve bütün ortak komut durumları yeşil; hata elipsi durumları 10⁻⁶ içinde.
+     - [x] **Son iki kopya** (3 Aralık 2026). Dengelemenin hata elipsi (`survey/adjust/horizontal.rs`) ve standart
+       sapma elipsi (`spatial_stats/centers.rs`) eksenlerini ve açılarını `sym2_eigen`'den alır.
+       - **Hata elipsi:** küçük yarı eksen `(p+s)/2 − kök` farkıydı. Yeni sınama (önce kırmızı) bir noktayı 1 m'lik
+         doğu ve 10 km'lik kuzey kenarıyla belirler. Kofaktör bloğu köşegendir, yarı eksenler iki standart sapmadır
+         (477 kat ayrı). Eski kodla küçük yarı eksen 36 098 sayı uzaktaydı; şimdi ikisi de 2 sayı içinde, büyük eksen
+         kuzeyde. Aynısı çeyrek döndürülmüş ikinci noktada doğudadır. Başvuru durumlarının 20 noktasından 9'unda a en
+         çok 1, b en çok 2 son basamak oynadı; açılar aynı.
+       - **Standart sapma elipsi:** iptalsiz yolu zaten kullanıyordu (`det / büyük`), ama determinant iki kez
+         yuvarlanan `p·s − q·q` idi. 13 elipsin 4'ünde oran oynadı, büyük eksenler aynı. En büyük fark gruplu durumun
+         en yassı elipsindedir (oran 0,087), 6 son basamak. Yeni değer, kodun kendi toplamlarından çıkan elipsin
+         doğru yuvarlanmış oranıdır. Başvurudan uzaklığı toplamlardan gelir: ortalama üçte birli olduğu için
+         sapmalar yuvarlanır. Eskisinin başvuruyla tutması, iki hatanın birbirini götürmesiydi. Öbür üçünde fark
+         1–2 son basamaktır; o kadarı son yuvarlamaların (`k·√2·√λ`, `b / a`) payıdır.
+       - **Kanıt:** geometry-core'un dengeleme ve mekânsal istatistik sınamaları, uygulamanın bütün ortak komut
+         durumları yeşil; clippy temiz.
   2. Sıfırda NaN veren birim vektörlerin çağıranları okunur (B2). Sıfır oraya ulaşabiliyorsa düzeltilir ve sınanır.
   3. Uzunluk olan elle yazılmış kökler `hypot`/`hypot3`'e geçer (B4). Saklanan farklar okunarak yazılır.
   4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer
