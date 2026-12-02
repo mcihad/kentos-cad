@@ -3,3 +3,4 @@
 mod elementary;
 mod hypot;
 mod hypot3;
+mod products;

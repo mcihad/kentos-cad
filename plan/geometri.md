@@ -579,9 +579,27 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
       sınamaları yeşil; clippy bu crate'lerde temiz.
     - **Yolda bulunan:** parsel raporunun kendi `TOUCH`'u `kentos_num::tol::TOUCH`'a bağlandı. Kaba silme, nokta bulutu
       zemini ve yüzey kalitesi dosyalarında başka programların adı temizlendi.
-- [ ] **GM-09 — Doğruluk düzeltmeleri** (ADR 9406 §5). Her biri ayrı commit'tir ve önce kırmızı sınamayla gelir:
+- [~] **GM-09 — Doğruluk düzeltmeleri** (ADR 9406 §5). Her biri ayrı commit'tir ve önce kırmızı sınamayla gelir:
   1. Simetrik 2×2'nin küçük özdeğeri iptalsiz hesaplanır (B1). Başvuru `fractions` ile kesin değerdir; yassı elips
      ve büyük koordinat durumları vardır.
+     - [x] **Ortak temel: `kentos_num::diff_of_products`** (3 Aralık 2026). a·b − c·d'nin doğru yuvarlanmış değeri;
+       küçük özdeğerin determinantı ps − q² onunla iptalsiz bulunur.
+       - **Yöntem:** çarpanlar 2⁻⁴⁷⁹ ile 2⁵⁰⁰ arasındaysa hızlı yol çiftlerle çalışır. Her çarpım yuvarlanmış değeri
+         ve yuvarlama hatasıdır (ikisi de tam), farkları hatasız toplamla katlanır. Hata sınırı çarpımların
+         16u²'sidir; sınırın iki ucu aynı sayıya yuvarlanıyorsa yanıt odur. Kalanı tam sayılar yanıtlar: eşit
+         uzaklığa yakın farklar, çarpımların 2⁻⁵⁰'sinden küçük farklar ve aralığın dışı. Her çarpım 106 bitlik bir
+         tam sayıdır; ikisi hizalanıp toplanır, bir kez yuvarlanır. 110 ikiliden uzak küçük çarpım yalnız işaretiyle
+         sayılır. Geniş tam sayı (`Wide`) `hypot`'tan kendi dosyasına taşındı; `hypot3`'ün kaydırması onun oldu.
+       - **Başvuru:** `fixtures/numeric/v1/products.json`, 10 039 durum (`numeric_products.py`, yalnız
+         `fractions`). Aralarında: 4,4·10⁶ m'lik iki satırın vektörel çarpımı, ikinci çarpımın birincinin birkaç
+         biriminde olduğu farklar, yassı elipslerin ps − q²'si, iki yolda da 300'er tam eşit uzaklık, yanları,
+         110 ikiliden uzak çarpımlar ve en büyük ile en küçük sayıların ötesi. Düz `a·b − c·d` bunların 5 432'sinde
+         yanılır. Sınama her durumu üç sırayla bit bit karşılaştırır.
+       - **Bozma denemesi:** hızlı yolun sınırı 2⁻¹³⁰'a indirilince 109, uzak çarpım işaretsiz bırakılınca 202, tam
+         sayı yolunda eşit uzaklık hep yukarı yuvarlanınca 375 durum kırmızı. İki yol bir milyon durumda
+         karşılaştırıldı; hızlı yol %83'ünü yanıtladı, hepsinde tam sayılarla aynı.
+       - **Süre:** 6,3 ns (yayın derlemesi, dört milyon çizim ve harita durumu); düz `a·b − c·d` 2,2 ns. İlk denenen
+         kesin toplam (kısmi toplamlar listesi) 32,5 ns'ydi ve bırakıldı.
   2. Sıfırda NaN veren birim vektörlerin çağıranları okunur (B2). Sıfır oraya ulaşabiliyorsa düzeltilir ve sınanır.
   3. Uzunluk olan elle yazılmış kökler `hypot`/`hypot3`'e geçer (B4). Saklanan farklar okunarak yazılır.
   4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer

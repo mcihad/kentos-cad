@@ -2,6 +2,8 @@
 //! it correctly (the platform's, `libm`'s and a third all miss the nearest double for about one input in seven), and a
 //! length is the most computed value of a drawing.
 
+use crate::wide::Wide;
+
 /// √(x² + y²), correctly rounded: the double nearest to the exact value, a tie to the even one (IEEE 754
 /// `roundTiesToEven`). An infinity wins over a NaN, as IEEE 754 says of `hypot`.
 ///
@@ -154,37 +156,6 @@ pub(crate) fn normalised(v: f64) -> (u64, i32) {
         (fraction << up, -1074 - up)
     } else {
         (fraction | (1u64 << 52), field - 1075)
-    }
-}
-
-/// An integer of up to 256 bits as two halves; only what the exact root needs.
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) struct Wide {
-    pub(crate) high: u128,
-    pub(crate) low: u128,
-}
-
-impl Wide {
-    /// v², for any v.
-    pub(crate) fn square(v: u128) -> Wide {
-        const HALF: u128 = (1u128 << 64) - 1;
-        let (h, l) = (v >> 64, v & HALF);
-        let (ll, hl, hh) = (l * l, h * l, h * h);
-        // v² = hh·2¹²⁸ + 2·hl·2⁶⁴ + ll.
-        let (cross_low, cross_high) = (hl << 65, hl >> 63);
-        let (low, carry) = ll.overflowing_add(cross_low);
-        Wide {
-            high: hh + cross_high + u128::from(carry),
-            low,
-        }
-    }
-
-    pub(crate) fn plus(self, other: Wide) -> Wide {
-        let (low, carry) = self.low.overflowing_add(other.low);
-        Wide {
-            high: self.high + other.high + u128::from(carry),
-            low,
-        }
     }
 }
 

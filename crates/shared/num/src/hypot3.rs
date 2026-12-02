@@ -3,9 +3,10 @@
 //! proved, and an exact one in integers for the rest.
 
 use crate::hypot::{
-    APART, USUAL_HIGH, USUAL_LOW, Wide, biased_exponent, hypot, normalised, power_of_two, scaled,
+    APART, USUAL_HIGH, USUAL_LOW, biased_exponent, hypot, normalised, power_of_two, scaled,
     two_product, two_sum,
 };
+use crate::wide::Wide;
 
 /// √(x² + y² + z²), correctly rounded: the double nearest to the exact value, a tie to the even one (IEEE 754
 /// `roundTiesToEven`). An infinity wins over a NaN, as IEEE 754 says of `hypot`. With a side zero it is [`hypot`] of
@@ -120,14 +121,15 @@ fn exact(a: f64, b: f64, c: f64) -> f64 {
     // a² at most 2¹⁰⁶ · 2¹⁴⁶: the sum stays under 2²⁵⁴, its root under 2¹²⁷.
     let base = ec.max(ea - 73);
     let square = |m: u64| u128::from(m) * u128::from(m);
-    let mut n = shifted(square(ma), 2 * (ea - base)).plus(shifted(square(mb), 2 * (eb - base)));
+    let mut n =
+        Wide::shifted(square(ma), 2 * (ea - base)).plus(Wide::shifted(square(mb), 2 * (eb - base)));
     let short = 2 * (base - ec);
     let cc = square(mc);
     let lost = if short == 0 {
-        n = n.plus(shifted(cc, 0));
+        n = n.plus(Wide::shifted(cc, 0));
         false
     } else if short < 128 {
-        n = n.plus(shifted(cc >> short, 0));
+        n = n.plus(Wide::shifted(cc >> short, 0));
         cc & ((1u128 << short) - 1) != 0
     } else {
         true
@@ -159,21 +161,6 @@ fn exact(a: f64, b: f64, c: f64) -> f64 {
         kept += 1;
     }
     scaled(kept, base + drop)
-}
-
-/// v · 2^by as a wide integer, for v < 2¹⁰⁸ and by ≤ 146.
-fn shifted(v: u128, by: i32) -> Wide {
-    match by {
-        0 => Wide { high: 0, low: v },
-        1..=127 => Wide {
-            high: v >> (128 - by),
-            low: v << by,
-        },
-        _ => Wide {
-            high: v << (by - 128),
-            low: 0,
-        },
-    }
 }
 
 #[cfg(test)]

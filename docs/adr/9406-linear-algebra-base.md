@@ -109,6 +109,11 @@ kilitte listeleniyorlar.
   Bağımsız başvurusu `fixtures/numeric/v1/hypot3.json`'dur; üreteci yalnız Python'un `fractions`'ını kullanır.
   `Vec3::len` ve 3B uzunluk onu kullanır. Yapıldı (2 Aralık 2026, GM-01): 6 370 durum. Aynı ölçümde süre
   `hypot`'unkine eşit (8,9 ns'ye 9,2 ns), iki `hypot`'un yarısından az.
+- **`kentos_num::diff_of_products`:** a·b − c·d'nin doğru yuvarlanmış değeridir ve `kentos-num`'a eklenir (ADR
+  9403'ün kuralıyla, GM-09, 3 Aralık 2026). Simetrik 2×2'nin determinantı onunla hesaplanır (§5.1). Hızlı yolu
+  çiftlerde hatasız çarpım ve hatasız toplamla çalışır, hata sınırı yuvarlamayı değiştiremiyorsa yanıt verir; kalanı
+  tam sayılar yanıtlar. Bağımsız başvurusu `fixtures/numeric/v1/products.json`'dur (10 039 durum, iki yolda 600 tam
+  eşit uzaklık). Süresi 6,3 ns, düz `a·b − c·d` 2,2 ns.
 - **Düzlemin afin haritası dizidir** (GM-03, 2 Aralık 2026). `Affine2` `[f64; 6]`'nın adıdır, yeni bir tür değildir:
   sözleşme, JSON ve SVG onu dizi olarak taşır ve 76 dosya öyle kullanır. Sıra karışıklığını (bulgu A4) tür değil, tek
   çeviri önler: rasterin GDAL sırası çizimin sırasıyla yalnız `from_raster` / `to_raster`'da buluşur. Uzayın haritası
