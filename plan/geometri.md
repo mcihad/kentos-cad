@@ -668,6 +668,25 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
          basamaklı ondalıktır.
        - **Sınama** (önce kırmızı): dik açıya yakın üç noktada şişkinlik kesin değerin en yakın sayısıdır. Eski
          kökle biri 3 sayı uzaktı.
+     - [x] **Hesap çekirdeği** (3 Aralık 2026). `kentos-geometry-core`'da 30 kök `hypot`/`hypot3`'e geçti: eğriler
+       (NURBS, kiriş, yarıçaptan şişkinlik), işlemler (DE-9IM, genelleştirme, adres kaydı, üst üste binen çizgiler,
+       eşleme, biçim kaydırma, mekânsal istatistik, dönüşüm, grafik yerleşimi), depo (yakınlık, etiket yerleşimi),
+       dengeleme ve nivelman, etiket motoru.
+       - **Kalkan yardımcılar (36 → 33):** boyunun ve içbükey zarfın `length`'i, biçim kaydırmanın `dist`'i ortak
+         `len`/`dist`'e bağlandı; etiketlerin `norm`'u da kalktı.
+       - **Kısıt çözücüsünün ikili sayıları:** `D::hypot` uzunluğu doğru yuvarlar, türevi (x·dx + y·dy) / r'dir;
+         çizginin boyu onunladır.
+       - **Etiket başvurusu** (`label_engine_cases.py`) uzunluğu kesirlerle doğru yuvarlanmış `hypot`'tan alır;
+         saklanan durumlar aynı kaldı.
+       - **Başka program adları:** dokunulan dosyaların yorumlarında başka bir programı anan satırlar yeniden yazıldı
+         (etiket motorunun nokta sırası, DE-9IM'in başvurusu, dik açılandırma, aynalanan yazı).
+       - **Bekçi:** sayaç, karesi `powi(x, 2)` diye yazılmış kökleri de sayar. Böyle 24 kök bulundu (alan modeli,
+         sözleşmeler, etkileşim, yol, stil, uygulama, programlar, sunucu); sonraki iki dilimde geçtiler.
+       - **Saklanan fark (1):** döndürülen NURBS teğetinin birim vektörü iki bileşende 1 sayı oynadı. Teğetin boyu
+         kesin olarak 1 − 1,7·10⁻¹⁷'dir; en yakın sayı 1'dir, eski kök 0,9999999999999999 veriyordu. Yeni birim
+         vektör kesin olanın en yakın sayısıdır. Üreteç (`transform_kinds_cases.py`) boyu doğru yuvarlanmış
+         başvurudan alır; durum dosyasında yalnız bu iki sayı değişti.
+       - **Kanıt:** geometry-core'un bütün sınamaları ve uygulamanın bütün ortak komut durumları yeşil; clippy temiz.
   4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer
      (mutlak 10⁻⁹). GM-05'te bulundu.
      - Küçük katsayılı bir pivot öbür satırları büyütür. Böyle katsayıyı, duvarına neredeyse dik bir çizgiye bağlı

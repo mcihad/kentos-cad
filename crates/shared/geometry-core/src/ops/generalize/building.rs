@@ -26,10 +26,6 @@ pub struct BuildingRing {
     pub bulges: Vec<f64>,
 }
 
-fn length(x: f64, y: f64) -> f64 {
-    (x * x + y * y).sqrt()
-}
-
 /// The ring of `first` then `count` vertices from `from` (cyclic); the edges
 /// it makes are straight (the ones they replace were).
 fn rebuilt(r: &BuildingRing, first: &[Vec2], from: usize, count: usize) -> BuildingRing {
@@ -97,7 +93,7 @@ fn remove_edge(r: &BuildingRing, i: usize, rule: &Building) -> Option<BuildingRi
             (Some(ca), None) => [ca, b_],
             (None, Some(cb)) => [a_, cb],
             (Some(ca), Some(cb)) => {
-                if length(d1x, d1y) <= length(d2x, d2y) {
+                if kentos_num::hypot(d1x, d1y) <= kentos_num::hypot(d2x, d2y) {
                     [ca, b_]
                 } else {
                     [a_, cb]
@@ -110,7 +106,7 @@ fn remove_edge(r: &BuildingRing, i: usize, rule: &Building) -> Option<BuildingRi
     if turn > PI - rule.parallel {
         // A step: one line through the middle, the mean of the two sides' directions.
         let (ux, uy) = ((a.x - a_.x) + (b_.x - b.x), (a.y - a_.y) + (b_.y - b.y));
-        let lu = length(ux, uy);
+        let lu = kentos_num::hypot(ux, uy);
         if lu == 0.0 {
             return None;
         }
@@ -137,7 +133,7 @@ pub fn simplify_rings(rings: &mut [BuildingRing], rule: &Building) -> usize {
                     continue;
                 }
                 let (a, b) = (r.pts[i], r.pts[(i + 1) % n]);
-                let l = length(b.x - a.x, b.y - a.y);
+                let l = kentos_num::hypot(b.x - a.x, b.y - a.y);
                 if l < rule.min_edge {
                     short.push((l, k, i));
                 }

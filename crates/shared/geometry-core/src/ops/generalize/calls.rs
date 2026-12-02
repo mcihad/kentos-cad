@@ -114,7 +114,7 @@ pub fn square_run(shape: &Shape, zs: Option<&Zs>, rule: &Squaring) -> Option<Squ
             moved |= m;
             for (a, b) in t.pts.iter().zip(&out.pts) {
                 let (dx, dy) = (b.x - a.x, b.y - a.y);
-                shift = maximum(shift, (dx * dx + dy * dy).sqrt());
+                shift = maximum(shift, kentos_num::hypot(dx, dy));
             }
             out
         })

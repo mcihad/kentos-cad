@@ -12,12 +12,7 @@ use std::collections::BinaryHeap;
 use crate::vec2::Vec2;
 use crate::vec2::dot;
 use crate::vec2::sub;
-use kentos_num::{atan2, cos, maximum, minimum, sin};
-
-/// A vector's length, as the reference computes it (`math.sqrt` of the sum).
-pub fn norm(x: f64, y: f64) -> f64 {
-    (x * x + y * y).sqrt()
-}
+use kentos_num::{atan2, cos, hypot, maximum, minimum, sin};
 
 /// A rectangle turned by an angle: its middle, the unit direction of its
 /// length (`u`), half its length (`a`) and half its height (`b`).
@@ -322,7 +317,7 @@ impl Walk {
         let mut s = 0.0;
         for &p in pts {
             if let Some(&q) = kept.last() {
-                let d = norm(p.x - q.x, p.y - q.y);
+                let d = hypot(p.x - q.x, p.y - q.y);
                 if d == 0.0 {
                     continue;
                 }
@@ -378,7 +373,7 @@ impl Walk {
                 0.0
             };
             let q = Vec2::new(a.x + dx * t, a.y + dy * t);
-            let d = norm(p.x - q.x, p.y - q.y);
+            let d = hypot(p.x - q.x, p.y - q.y);
             if d < best.0 {
                 best = (d, self.at[i] + t * (self.at[i + 1] - self.at[i]));
             }
@@ -607,7 +602,7 @@ pub fn long_axis(pts: &[Vec2]) -> Option<f64> {
     let mut best: Option<(f64, f64)> = None;
     for i in 0..h.len() {
         let (a, b) = (h[i], h[(i + 1) % h.len()]);
-        let len = norm(b.x - a.x, b.y - a.y);
+        let len = hypot(b.x - a.x, b.y - a.y);
         if len == 0.0 {
             continue;
         }

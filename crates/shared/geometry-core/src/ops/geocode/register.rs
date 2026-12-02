@@ -231,7 +231,7 @@ pub fn compare(loc: &Locator, rows: &[RegisterRow], tolerance: f64) -> Compariso
         }
         if let Some(at) = r.at {
             let (dx, dy) = (d.at.x - at.x, d.at.y - at.y);
-            let distance = (dx * dx + dy * dy).sqrt() / loc.per_metre;
+            let distance = kentos_num::hypot(dx, dy) / loc.per_metre;
             if distance > tolerance {
                 out.distant.push(Distant {
                     order: d.order,

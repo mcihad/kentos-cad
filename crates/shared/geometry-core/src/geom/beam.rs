@@ -39,7 +39,7 @@ impl BeamSpec {
 }
 
 fn unit(v: Vec2) -> Vec2 {
-    let l = (v.x * v.x + v.y * v.y).sqrt();
+    let l = kentos_num::hypot(v.x, v.y);
     if l > 0.0 {
         Vec2::new(v.x / l, v.y / l)
     } else {

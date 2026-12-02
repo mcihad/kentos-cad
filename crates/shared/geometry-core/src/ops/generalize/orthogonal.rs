@@ -1,4 +1,4 @@
-//! Dik açılandır (docs/adr/0221 §3): iD's, JOSM's and QGIS's orthogonalize.
+//! Dik açılandır (docs/adr/0221 §3): the common orthogonalize of map editors.
 //! A vertex whose corner is near a right angle or near straight moves along
 //! its bisector a step towards square or straight; every vertex's step is
 //! read from the same vertices, then all move; the squarest shape seen is
@@ -8,7 +8,7 @@ use super::Track;
 use crate::vec2::Vec2;
 use kentos_num::{PI, cos, minimum};
 
-/// Below this squareness a shape is square (QGIS's 1e-8).
+/// Below this squareness a shape is square (docs/adr/0221 §3).
 pub const SQUARE: f64 = 1e-8;
 
 /// Dik açılandır's settings: the angle threshold (degrees) and the most
@@ -40,10 +40,6 @@ impl Bounds {
     }
 }
 
-fn length(x: f64, y: f64) -> f64 {
-    (x * x + y * y).sqrt()
-}
-
 fn neighbours(t: &Track, i: usize) -> (Vec2, Vec2, Vec2) {
     let n = t.pts.len();
     (t.pts[(i + n - 1) % n], t.pts[i], t.pts[(i + 1) % n])
@@ -60,7 +56,7 @@ fn movable(t: &Track) -> Vec<bool> {
 fn motion(a: Vec2, b: Vec2, c: Vec2, k: &Bounds) -> Vec2 {
     let zero = Vec2::new(0.0, 0.0);
     let (px, py, qx, qy) = (a.x - b.x, a.y - b.y, c.x - b.x, c.y - b.y);
-    let (lp, lq) = (length(px, py), length(qx, qy));
+    let (lp, lq) = (kentos_num::hypot(px, py), kentos_num::hypot(qx, qy));
     if lp == 0.0 || lq == 0.0 {
         return zero;
     }
@@ -74,7 +70,7 @@ fn motion(a: Vec2, b: Vec2, c: Vec2, k: &Bounds) -> Vec2 {
         d += 1.0;
     }
     let (vx, vy) = (pnx + qnx, pny + qny);
-    let lv = length(vx, vy);
+    let lv = kentos_num::hypot(vx, vy);
     if lv == 0.0 {
         return zero;
     }
@@ -91,7 +87,7 @@ fn squareness(t: &Track, moves: &[bool], k: &Bounds) -> f64 {
         }
         let (a, b, c) = neighbours(t, i);
         let (mut px, mut py, mut qx, mut qy) = (a.x - b.x, a.y - b.y, c.x - b.x, c.y - b.y);
-        let (lp, lq) = (length(px, py), length(qx, qy));
+        let (lp, lq) = (kentos_num::hypot(px, py), kentos_num::hypot(qx, qy));
         if lp > 0.0 {
             px /= lp;
             py /= lp;

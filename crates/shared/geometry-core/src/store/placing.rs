@@ -18,12 +18,12 @@ use crate::geometry::Bounds;
 use crate::labels::engine::{
     self, Drawn, Geo, Obstacle, Options, Pinned, Scene, Shape as Ob, Unit,
 };
-use crate::labels::geom::{Obb, Walk, clip_path, clip_ring, norm, pole};
+use crate::labels::geom::{Obb, Walk, clip_path, clip_ring, pole};
 use crate::labels::style::{
     AreaMode, Class, Labelling, LineMode, PointMode, read_class, read_labelling,
 };
 use crate::vec2::Vec2;
-use kentos_num::{TAU, cos, maximum, minimum, sin};
+use kentos_num::{TAU, cos, hypot, maximum, minimum, sin};
 
 use super::grid::{Cell, CellGrid, cell_of};
 use super::{IdMap, Item, Store};
@@ -286,8 +286,8 @@ fn inside_stretches(walk: &Walk, rect: [f64; 4]) -> Vec<(f64, f64)> {
         let len = walk.at[i + 1] - walk.at[i];
         for piece in pieces {
             let (s, e) = (piece[0], piece[piece.len() - 1]);
-            let t0 = norm(s.x - a.x, s.y - a.y) / len;
-            let t1 = norm(e.x - a.x, e.y - a.y) / len;
+            let t0 = hypot(s.x - a.x, s.y - a.y) / len;
+            let t1 = hypot(e.x - a.x, e.y - a.y) / len;
             let (from, to) = (walk.at[i] + t0 * len, walk.at[i] + t1 * len);
             match out.last_mut() {
                 Some(last) if from <= last.1 + 1e-9 => last.1 = maximum(last.1, to),
@@ -443,7 +443,7 @@ fn uphill(walk: &Walk, z: f64, own: f64, probe: f64, contours: &Contours) -> Opt
 /// An outline as an oriented box (its first edge's direction), px.
 pub fn outline_box(pts: &[Vec2]) -> Option<Obb> {
     let (&a, &b) = (pts.first()?, pts.get(1)?);
-    let len = norm(b.x - a.x, b.y - a.y);
+    let len = hypot(b.x - a.x, b.y - a.y);
     if !(len > 0.0) {
         return None;
     }

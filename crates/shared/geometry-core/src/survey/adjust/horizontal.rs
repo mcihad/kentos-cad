@@ -600,7 +600,7 @@ pub fn adjust(input: &NetworkInput) -> Result<NetworkResult, String> {
                 x: p.y,
                 sy,
                 sx,
-                sp: (sy * sy + sx * sx).sqrt(),
+                sp: kentos_num::hypot(sy, sx),
                 a: s0 * e.larger.sqrt(),
                 b: s0 * kentos_num::maximum(e.smaller, 0.0).sqrt(),
                 theta,

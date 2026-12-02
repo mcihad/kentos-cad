@@ -8,10 +8,10 @@ use std::collections::HashMap;
 
 use crate::text::Font;
 use crate::vec2::Vec2;
-use kentos_num::{atan2, cos, maximum, minimum, sin};
+use kentos_num::{atan2, cos, hypot, maximum, minimum, sin};
 
 use super::geom::{
-    Obb, Walk, box_inside, inside_rings, long_axis, norm, segment_distance2, upright, wrap,
+    Obb, Walk, box_inside, inside_rings, long_axis, segment_distance2, upright, wrap,
 };
 use super::style::{AreaMode, Class, LINE_HEIGHT, LineMode, Overlap, PointMode, Position};
 use super::text::{abbreviated, letter_width, line_width, lines, stacked};
@@ -675,7 +675,7 @@ fn path_at(
         _ if !curved => {
             let (a, b) = (t - f.w / 2.0, t + f.w / 2.0);
             let (p0, p1) = (walk.point(a), walk.point(b));
-            let chord = norm(p1.x - p0.x, p1.y - p0.y);
+            let chord = hypot(p1.x - p0.x, p1.y - p0.y);
             let q = chord / f.w;
             if !(q >= 0.8) {
                 return;
@@ -946,7 +946,8 @@ fn edge_toward(c: Vec2, hw: f64, hh: f64, to: Vec2) -> Vec2 {
     Vec2::new(c.x + dx * t, c.y + dy * t)
 }
 
-/// A point's `k`-th candidate (çevresinde: QGIS's cartographic order; `POINT_ON`: üstünde).
+/// A point's `k`-th candidate (çevresinde, in the cartographic order: top right, top left, bottom right, bottom left,
+/// right, left, top, bottom; `POINT_ON`: üstünde).
 fn point_at(f: &Form, u: &Unit<'_>, p: Vec2, r: f64, k: usize) -> Option<Cand> {
     if k == POINT_ON {
         return Some(straight(f, u, p, 0.0, 0.0001));
@@ -1505,7 +1506,7 @@ pub fn place(scene: &Scene<'_>) -> Outcome {
         let m = middle(c);
         texts.by.get(u.text).is_some_and(|list| {
             list.iter()
-                .any(|(p, owner)| *owner != me && norm(p.x - m.x, p.y - m.y) < d)
+                .any(|(p, owner)| *owner != me && hypot(p.x - m.x, p.y - m.y) < d)
         })
     };
 
@@ -1563,7 +1564,7 @@ pub fn place(scene: &Scene<'_>) -> Outcome {
                 let free = room.free(&c.boxes) && !duplicate(&texts, u, &c, i);
                 let near = u.prefer.is_some_and(|p| {
                     let m = middle(&c);
-                    norm(m.x - p.x, m.y - p.y) <= PREFER_TOL
+                    hypot(m.x - p.x, m.y - p.y) <= PREFER_TOL
                 });
                 let k = tried.len();
                 tried.push(c);
@@ -1749,7 +1750,7 @@ fn label(i: usize, u: &Unit<'_>, f: &Form, c: Cand, mut state: u32) -> Label {
         let local = Vec2::new(dx * ux + dy * uy, -dx * uy + dy * ux);
         let e = edge_toward(Vec2::new(0.0, 0.0), f.w / 2.0, f.h / 2.0, local);
         let from = Vec2::new(m.x + e.x * ux - e.y * uy, m.y + e.x * uy + e.y * ux);
-        (norm(target.x - from.x, target.y - from.y) >= min && !c.boxes[0].contains(target))
+        (hypot(target.x - from.x, target.y - from.y) >= min && !c.boxes[0].contains(target))
             .then_some((from, target))
     });
     let drawn = match c.spot {

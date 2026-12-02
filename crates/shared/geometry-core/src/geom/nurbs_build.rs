@@ -142,7 +142,7 @@ fn clamped(p: usize, n: usize) -> Vec<f64> {
 /// The distance between two points: `sqrt(dx·dx + dy·dy)`, rounded at each step.
 fn chord(a: Vec2, b: Vec2) -> f64 {
     let (dx, dy) = (b.x - a.x, b.y - a.y);
-    (dx * dx + dy * dy).sqrt()
+    kentos_num::hypot(dx, dy)
 }
 
 /// The fit points a closed curve passes: a last point at the first's place is the first.

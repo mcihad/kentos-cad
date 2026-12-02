@@ -72,7 +72,7 @@ pub fn match_pins(old: &[Feature], new: &[Feature], tolerance: f64) -> Vec<Found
                     new[j].middle[0] - o.middle[0],
                     new[j].middle[1] - o.middle[1],
                 );
-                ((dx * dx + dy * dy).sqrt(), j)
+                (kentos_num::hypot(dx, dy), j)
             })
             .collect();
         near.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));

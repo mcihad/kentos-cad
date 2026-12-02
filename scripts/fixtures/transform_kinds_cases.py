@@ -16,7 +16,7 @@ The geometry is computed independently from the transforms' definitions (affine_
 rules below, written from the ADRs: 0037, 0139, 0142, 0143, 0144 §3, 0145, 0146 §4, 0147 §4, 0174, 0182, 0184 §2,
 0186 §8, 0192 §4, 0196 §3, 0204 §7, 0207 §3, 0224, 0258 §2, 0259 §2), in IEEE double arithmetic in the same order of
 operations, with Python's own math; the handlers must meet them bit for bit. A mirror's texts follow its policy
-(docs/adr/0292, AutoCAD's MIRRTEXT): readable (the default) and mirrored, across a slanting axis and a level one.
+(docs/adr/0292, the mirrored-text setting): readable (the default) and mirrored, across a slanting axis and a level one.
 """
 import copy
 import json
@@ -30,6 +30,7 @@ from affine_reference import (  # noqa: E402  (beside this file)
     set_align, text_frame, translation,
 )
 import text_along_cases as along  # noqa: E402  (ADR 0196's rules, beside this file)
+from numeric_hypot import reference as hypot  # noqa: E402  (a length, correctly rounded: docs/adr/9403 §2)
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures" / "commands" / "v1" / "cad.entities.transform.kinds.json"
@@ -213,7 +214,7 @@ def transformed(e, m, new_id=None, policy="readable"):
                 if t is None:
                     return None
                 d = linear(m, xy(t))
-                length = math.sqrt(d[0] * d[0] + d[1] * d[1])
+                length = hypot(d[0], d[1])
                 return pt((d[0] / length, d[1] / length)) if length > 0.0 else pt(d)
             out["tangents"] = [unit(t) for t in e["tangents"]]
     elif k == "text":

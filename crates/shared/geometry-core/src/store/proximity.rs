@@ -74,7 +74,7 @@ const SLACK: f64 = 2.0 * TOLERANCE;
 fn gap(a: &Bounds, b: &Bounds) -> f64 {
     let dx = maximum(0.0, maximum(b.min_x - a.max_x, a.min_x - b.max_x));
     let dy = maximum(0.0, maximum(b.min_y - a.max_y, a.min_y - b.max_y));
-    maximum(0.0, (dx * dx + dy * dy).sqrt() - SLACK)
+    maximum(0.0, kentos_num::hypot(dx, dy) - SLACK)
 }
 
 fn point_box(p: Vec2) -> Bounds {

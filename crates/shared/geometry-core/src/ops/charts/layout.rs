@@ -1302,7 +1302,7 @@ pub fn hit(layout: &Layout, x: f32, y: f32) -> Option<u32> {
                 elem,
             } => {
                 let (dx, dy) = (x - cx, y - cy);
-                let r = (dx * dx + dy * dy).sqrt();
+                let r = kentos_num::hypot(f64::from(dx), f64::from(dy)) as f32;
                 if r < *r0 || r > *r1 {
                     continue;
                 }

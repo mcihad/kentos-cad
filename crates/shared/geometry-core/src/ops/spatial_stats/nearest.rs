@@ -398,7 +398,7 @@ pub fn nearest_edged(
             ));
         }
     }
-    let bound = (w * w + h * h).sqrt();
+    let bound = kentos_num::hypot(w, h);
     let mut seq = Sequence::new(sim.seed);
     let mut thrown = vec![Vec2::new(0.0, 0.0); n];
     let mut sims = Vec::with_capacity(sim.count);

@@ -9,13 +9,13 @@ use kentos_num::{maximum, minimum};
 /// The distance between two points.
 pub fn far(a: Vec2, b: Vec2) -> f64 {
     let (dx, dy) = (b.x - a.x, b.y - a.y);
-    (dx * dx + dy * dy).sqrt()
+    kentos_num::hypot(dx, dy)
 }
 
 /// How far `p` lies from the line through `a` and `b` (from `a` when they are one point).
 pub fn off_line(p: Vec2, a: Vec2, b: Vec2) -> f64 {
     let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let l = (dx * dx + dy * dy).sqrt();
+    let l = kentos_num::hypot(dx, dy);
     if l == 0.0 {
         return far(p, a);
     }
@@ -112,7 +112,7 @@ pub fn thin(
             if bulge(i) == 0.0 {
                 let off = off_line(pts[i], pts[prev], pts[next]);
                 let (ux, uy) = (pts[next].x - pts[prev].x, pts[next].y - pts[prev].y);
-                let span = (ux * ux + uy * uy).sqrt();
+                let span = kentos_num::hypot(ux, uy);
                 let t = if span == 0.0 {
                     0.0
                 } else {

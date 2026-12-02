@@ -46,6 +46,20 @@ impl D {
         }
     }
 
+    /// The length √(x² + y²), correctly rounded ([`kentos_num::hypot`]); its derivative (x·dx + y·dy) / √(x² + y²),
+    /// zero at the origin as the square root's is.
+    pub fn hypot(x: D, y: D) -> D {
+        let v = kentos_num::hypot(x.v, y.v);
+        if !(v > 0.0) {
+            return D::c(v);
+        }
+        let mut d = [0.0; SLOTS];
+        for (k, o) in d.iter_mut().enumerate() {
+            *o = (x.v * x.d[k] + y.v * y.d[k]) / v;
+        }
+        D { v, d }
+    }
+
     pub fn sin(self) -> D {
         self.map(kentos_num::sin(self.v), kentos_num::cos(self.v))
     }
@@ -181,7 +195,7 @@ impl Neg for P {
 
 impl P {
     pub fn len(self) -> D {
-        (self.x * self.x + self.y * self.y).sqrt()
+        D::hypot(self.x, self.y)
     }
 
     pub fn cross(self, o: P) -> D {
@@ -208,5 +222,9 @@ mod tests {
         assert!((a.d[0] + 4.0 / 25.0).abs() < 1e-15 && (a.d[1] - 3.0 / 25.0).abs() < 1e-15);
         let q = x / y;
         assert!((q.d[0] - 0.25).abs() < 1e-15 && (q.d[1] + 3.0 / 16.0).abs() < 1e-15);
+        let h = D::hypot(x, y);
+        assert_eq!((h.v, h.d[0], h.d[1]), (5.0, 0.6, 0.8));
+        let o = D::hypot(D::var(0.0, 0), D::var(0.0, 1));
+        assert_eq!((o.v, o.d[0], o.d[1]), (0.0, 0.0, 0.0));
     }
 }

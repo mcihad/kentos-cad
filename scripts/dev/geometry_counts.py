@@ -7,8 +7,8 @@ Three things are counted in the computing crates, outside test code; a count nev
    `unit`, `len`, `lerp`, `mid`…) over a point type (`Vec2`, `[f64; 2]`, `[f64; 3]`, a tuple of two or three).
    What stays has its reason in the plan (a different rule, another job under the same name).
 2. `nested`: a dense matrix as `Vec<Vec<f64>>`, a row per allocation; `kentos_linalg::Dense` is one.
-3. `roots`: a length written as a square root (`(a * a + b * b).sqrt()`, three terms, `dot(v, v).sqrt()`);
-   `kentos_num::hypot` / `hypot3` is the nearest double to it on every platform.
+3. `roots`: a length written as a square root (`(a * a + b * b).sqrt()`, three terms, `dot(v, v).sqrt()`, the
+   squares as `powi(a, 2)`); `kentos_num::hypot` / `hypot3` is the nearest double to it on every platform.
 
 The interface's crates (pixels, float32), the vendored code and the base itself are left out, as in platform_math.py;
 so is geometry-core's `vec2.rs`, which names the base's functions for the core's modules.
@@ -43,10 +43,13 @@ NAMES = set("sub add dot cross len length norm unit normalize normalized lerp sc
 VEC = re.compile(r"\b(?:Vec2|CoreVec2|Pt|P|V|V3|P3|Point)\b|\[f(?:64|32);\s*[23]\]|\(f64,\s*f64(?:,\s*f64)?\)")
 NESTED = re.compile(r"Vec<Vec<f64>>")
 TERM = r"[\w\.\[\]\(\)]+?\s*\*\s*[\w\.\[\]\(\)]+?"
+# A square as `powi(x, 2)`: its argument may hold one level of parentheses and run over lines.
+SQUARE = r"(?:\w+::)*powi\(\s*[^()]*?(?:\([^()]*\)[^()]*?)*,\s*2\s*\)"
 ROOTS = (
     re.compile(r"\(\s*" + TERM + r"\s*\+\s*" + TERM + r"\s*\)\s*\.sqrt\(\)"),
     re.compile(r"\(\s*" + TERM + r"\s*\+\s*" + TERM + r"\s*\+\s*" + TERM + r"\s*\)\s*\.sqrt\(\)"),
     re.compile(r"dot\(\s*(\w+)\s*,\s*\1\s*\)\s*\.sqrt\(\)"),
+    re.compile(r"\(\s*" + SQUARE + r"(?:\s*\+\s*" + SQUARE + r"){1,2}\s*\)\s*\.sqrt\(\)"),
 )
 
 

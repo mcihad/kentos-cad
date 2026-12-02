@@ -103,7 +103,7 @@ pub fn bulge_via(a: Vec2, m: Vec2, b: Vec2) -> Option<f64> {
 /// half the chord, or a chord of no length.
 pub fn bulge_of_radius(a: Vec2, b: Vec2, r: f64) -> Option<f64> {
     let (dx, dy) = (b.x - a.x, b.y - a.y);
-    let c = (dx * dx + dy * dy).sqrt();
+    let c = kentos_num::hypot(dx, dy);
     if !r.is_finite() || r == 0.0 || c == 0.0 {
         return None;
     }

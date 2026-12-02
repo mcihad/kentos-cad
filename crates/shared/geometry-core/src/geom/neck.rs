@@ -89,10 +89,6 @@ pub fn least_width(rings: &[Vec<Vec2>], precision: f64) -> Option<LeastWidth> {
     })
 }
 
-fn length(v: Vec2) -> f64 {
-    (v.x * v.x + v.y * v.y).sqrt()
-}
-
 fn along(a: Vec2, b: Vec2, t: f64) -> Vec2 {
     Vec2::new(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
 }
@@ -174,7 +170,7 @@ impl<'a> Region<'a> {
     fn inward(&self, r: usize, i: usize) -> Option<Vec2> {
         let (a, b) = self.edge(r, i);
         let e = sub(b, a);
-        let l = length(e);
+        let l = e.len();
         if !(l > 0.0) {
             return None;
         }
@@ -232,7 +228,7 @@ impl<'a> Region<'a> {
         Some(Chord {
             p,
             q,
-            len: length(sub(q, p)),
+            len: sub(q, p).len(),
             a: from,
             b: at,
         })
@@ -241,7 +237,7 @@ impl<'a> Region<'a> {
     /// How many points along an edge chords are drawn square from.
     fn points_on(&self, r: usize, i: usize) -> usize {
         let (a, b) = self.edge(r, i);
-        let k = (length(sub(b, a)) / STEP).ceil();
+        let k = (sub(b, a).len() / STEP).ceil();
         if k >= 1.0 { k as usize } else { 1 }
     }
 
@@ -318,7 +314,7 @@ impl<'a> Region<'a> {
                         0.0
                     };
                     let f = sub(along(a, b, t), v);
-                    let l = length(f);
+                    let l = f.len();
                     if l > NEAR && l <= reach {
                         toward.push(Vec2::new(f.x / l, f.y / l));
                     }
@@ -326,7 +322,7 @@ impl<'a> Region<'a> {
             }
             for &(rr, kk) in &corners {
                 let f = sub(self.rings[rr][kk], v);
-                let l = length(f);
+                let l = f.len();
                 if (rr, kk) != (r, k) && l > NEAR && l <= reach {
                     toward.push(Vec2::new(f.x / l, f.y / l));
                 }

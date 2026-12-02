@@ -87,7 +87,7 @@ fn median_of(g: &Group, start: Vec2) -> (Vec2, bool) {
                 continue;
             }
             let (dx, dy) = (q.x - p.x, q.y - p.y);
-            let d = (dx * dx + dy * dy).sqrt();
+            let d = kentos_num::hypot(dx, dy);
             if d <= ON_PLACE {
                 on += w;
                 continue;
@@ -103,7 +103,7 @@ fn median_of(g: &Group, start: Vec2) -> (Vec2, bool) {
         }
         let t = Vec2::new(nx / den, ny / den);
         let next = if on > 0.0 {
-            let r = (rx * rx + ry * ry).sqrt();
+            let r = kentos_num::hypot(rx, ry);
             if r <= on {
                 return (p, true);
             }
@@ -114,7 +114,7 @@ fn median_of(g: &Group, start: Vec2) -> (Vec2, bool) {
         };
         let (sx, sy) = (next.x - p.x, next.y - p.y);
         p = next;
-        if (sx * sx + sy * sy).sqrt() <= STEP_DONE {
+        if kentos_num::hypot(sx, sy) <= STEP_DONE {
             return (p, true);
         }
     }

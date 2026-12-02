@@ -401,7 +401,7 @@ impl<'a> Nurbs<'a> {
         let (a, b) = if a <= b { (a, b) } else { (b, a) };
         let speed = |u: f64| {
             let d = self.derivs(u, 1)[1];
-            (d.x * d.x + d.y * d.y).sqrt()
+            kentos_num::hypot(d.x, d.y)
         };
         let mut total = 0.0;
         for w in self.breaks().windows(2) {
@@ -458,7 +458,7 @@ impl<'a> Nurbs<'a> {
                 a = u;
             }
             let d = self.derivs(u, 1)[1];
-            let speed = (d.x * d.x + d.y * d.y).sqrt();
+            let speed = kentos_num::hypot(d.x, d.y);
             let next = if speed > 0.0 { u - f / speed } else { f64::NAN };
             u = if next.is_finite() && next > a && next < b {
                 next

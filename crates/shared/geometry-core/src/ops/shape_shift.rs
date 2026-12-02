@@ -64,14 +64,9 @@ pub struct Shift {
     pub hausdorff: Option<Farthest>,
 }
 
-fn dist(p: Vec2, q: Vec2) -> f64 {
-    let (dx, dy) = (p.x - q.x, p.y - q.y);
-    (dx * dx + dy * dy).sqrt()
-}
-
 fn length(e: &Edge) -> f64 {
     match *e {
-        Edge::Seg { a, b } => dist(a, b),
+        Edge::Seg { a, b } => a.dist(b),
         Edge::Arc { r, sweep, .. } => r * sweep.abs(),
     }
 }
@@ -80,7 +75,7 @@ fn length(e: &Edge) -> f64 {
 fn point_at(e: &Edge, s: f64) -> Vec2 {
     match *e {
         Edge::Seg { a, b } => {
-            let l = dist(a, b);
+            let l = a.dist(b);
             if l == 0.0 {
                 return a;
             }
@@ -109,7 +104,7 @@ fn nearest_on(e: &Edge, p: Vec2) -> Vec2 {
         Edge::Arc { c, r, a0, sweep } => {
             let start = Vec2::new(c.x + r * cos(a0), c.y + r * sin(a0));
             let end = Vec2::new(c.x + r * cos(a0 + sweep), c.y + r * sin(a0 + sweep));
-            let k = dist(p, c);
+            let k = p.dist(c);
             if k > 0.0 {
                 let t = atan2(p.y - c.y, p.x - c.x);
                 // How far round from the start, in the arc's own direction.
@@ -122,7 +117,7 @@ fn nearest_on(e: &Edge, p: Vec2) -> Vec2 {
                     return Vec2::new(c.x + (p.x - c.x) * r / k, c.y + (p.y - c.y) * r / k);
                 }
             }
-            if dist(p, start) <= dist(p, end) {
+            if p.dist(start) <= p.dist(end) {
                 start
             } else {
                 end
@@ -161,7 +156,7 @@ impl Outline {
             .map(|e| nearest_on(e, p))
             .chain(self.points.iter().copied())
         {
-            let d = dist(p, q);
+            let d = p.dist(q);
             if d < best.0 {
                 best = (d, q);
             }
@@ -292,7 +287,7 @@ pub fn shift(then: &Shape, now: &Shape) -> Shift {
         let mut top: Option<VertexMove> = None;
         for (index, (p, q)) in va.iter().zip(&vb).enumerate() {
             let (dx, dy) = (q.x - p.x, q.y - p.y);
-            let d = (dx * dx + dy * dy).sqrt();
+            let d = kentos_num::hypot(dx, dy);
             sum += d * d;
             if top.is_none_or(|t| d > t.d) {
                 top = Some(VertexMove { index, dx, dy, d });
@@ -318,7 +313,7 @@ pub fn vertices_beyond(then: &Shape, now: &Shape, limit: f64) -> Option<usize> {
     }
     let d = |p: &Vec2, q: &Vec2| {
         let (dx, dy) = (q.x - p.x, q.y - p.y);
-        (dx * dx + dy * dy).sqrt()
+        kentos_num::hypot(dx, dy)
     };
     Some(va.iter().zip(&vb).filter(|(p, q)| d(p, q) > limit).count())
 }

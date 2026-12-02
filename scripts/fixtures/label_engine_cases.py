@@ -21,6 +21,8 @@ import sys
 from bisect import bisect_right
 from pathlib import Path
 
+from numeric_hypot import reference as hypot
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "fixtures/labels/v1/cases.json"
 METRICS = ROOT / "crates/shared/geometry-core/src/text/metrics.rs"
@@ -233,7 +235,8 @@ def abbreviated(text, a):
 
 
 def norm(x, y):
-    return math.sqrt(x * x + y * y)
+    """A vector's length: √(x² + y²) rounded once to the nearest double (docs/adr/9403 §2), in fractions."""
+    return hypot(x, y)
 
 
 def dot(a, b):
@@ -862,7 +865,7 @@ def outside_cands(f, u, bbox, pole_, out):
 
 
 def point_cands(f, u, p, r, out):
-    """Around a point in QGIS's cartographic order: top right, top left, bottom right, bottom left, right, left,
+    """Around a point in the cartographic order: top right, top left, bottom right, bottom left, right, left,
     top, bottom."""
     c = u["cls"]
     hw, hh = f.w / 2.0, f.h / 2.0
@@ -1683,7 +1686,7 @@ def cases():
         out.append({"name": name, "window": list(window), "scale": scale, "layers": layers, "objects": objects,
                     "texts": texts, **more})
 
-    # ── Points (§3.3: around in QGIS's order; on it) ──
+    # ── Points (§3.3: around in the cartographic order; on it) ──
     case("Noktanın adı sağ üstte", [point(1, "nokta", 50, 30)],
          [{"id": "nokta", "rank": 0, "point": 6, "label": NOKTA}], [one(1, "P.101")],
          hits=[{"at": [53.5, 32.0], "tol": 2}, {"at": [46.0, 32.0], "tol": 2}])

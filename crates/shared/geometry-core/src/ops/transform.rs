@@ -322,7 +322,7 @@ pub fn transform_shape_in(shape: &Shape, m: &Affine, policy: TextPolicy, font: F
                 ts.map(|t| {
                     t.map(|t| {
                         let d = crate::geom::affine::apply_linear(m, t);
-                        let l = (d.x * d.x + d.y * d.y).sqrt();
+                        let l = kentos_num::hypot(d.x, d.y);
                         if l > 0.0 {
                             Vec2::new(d.x / l, d.y / l)
                         } else {

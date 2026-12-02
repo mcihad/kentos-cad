@@ -240,7 +240,7 @@ pub fn adjust(input: &LevelInput) -> Result<LevelResult, String> {
                 let plain = s.distance + s.ppm * 1e-6 * row.length;
                 let angle = row.length * s.zenith;
                 let slope = row.dh / row.length * plain;
-                (angle * angle + slope * slope).sqrt()
+                kentos_num::hypot(angle, slope)
             } else {
                 s.levelling * (row.length / 1000.0).sqrt()
             };

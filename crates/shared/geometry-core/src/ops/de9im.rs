@@ -9,7 +9,7 @@
 //! and points on them; each piece's middle placed in the other (interior, boundary or exterior) gives a dimension-1
 //! entry, each node a dimension-0 entry, and for two areas the points just either side of every boundary piece give
 //! the dimension-2 entries (every face of the two boundaries lies beside some piece). The independent reference is GEOS
-//! through QGIS (scripts/fixtures/relate_cases.py).
+//! (scripts/fixtures/relate_cases.py).
 
 use crate::entity::{Shape as Kind, area_parts};
 use crate::geom::intersect::point_at as at;
@@ -355,7 +355,7 @@ fn normal(e: &Edge, t: f64) -> Vec2 {
     match *e {
         Edge::Seg { a, b } => {
             let (dx, dy) = (b.x - a.x, b.y - a.y);
-            let l = (dx * dx + dy * dy).sqrt();
+            let l = kentos_num::hypot(dx, dy);
             Vec2::new(-dy / l, dx / l)
         }
         Edge::Arc { c, r, .. } => {

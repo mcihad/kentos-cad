@@ -43,11 +43,6 @@ impl PartialOrd for Queued {
     }
 }
 
-fn length(a: Vec2, b: Vec2) -> f64 {
-    let (dx, dy) = (b.x - a.x, b.y - a.y);
-    (dx * dx + dy * dy).sqrt()
-}
-
 struct Hull<'a> {
     pts: &'a [Vec2],
     d: Delaunay,
@@ -61,7 +56,7 @@ impl Hull<'_> {
     }
 
     fn edge(&self, t: u32, i: u32) -> f64 {
-        length(self.corner(t, i), self.corner(t, (i + 1) % 3))
+        self.corner(t, i).dist(self.corner(t, (i + 1) % 3))
     }
 
     /// The triangle across edge `i` of `t` (from corner `i` to corner `i + 1`) while it is there.
@@ -163,7 +158,7 @@ pub fn target_length(pts: &[Vec2], d: &Delaunay, ratio: f64) -> f64 {
     let (mut lo, mut hi) = (-1.0f64, -1.0f64);
     for t in d.triangles.as_chunks::<3>().0.iter() {
         for i in 0..3 {
-            let l = length(pts[t[i] as usize], pts[t[(i + 1) % 3] as usize]);
+            let l = pts[t[i] as usize].dist(pts[t[(i + 1) % 3] as usize]);
             if l > hi {
                 hi = l;
             }
