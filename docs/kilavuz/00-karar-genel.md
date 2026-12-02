@@ -23,7 +23,7 @@
   - Cholesky'nin kuralı da adlıdır (`Definite`). LU bir kez ayrılır, her sağ taraf için çözülür; `Qr` çağıranı
     olmadığı için yok.
   - Zarf Cholesky'si (GNSS ağı) ve seyrek Gram çarpanı (kısıt çözücüsü) de `Definite` alır; kodları olduğu gibi
-    taşındı.
+    taşındı. Mimari bağların en küçük değişimi de Gram çarpanıyla çözülür; 400 duvarda en kötü ret yarıya indi.
   - İşlem sırası ortak çözücüden farklı olan kopya ortak sıraya geçer. Son basamaklarının ne kadar oynadığı ve iki
     sıranın tam çözüme uzaklığı ölçülür, plana yazılır.
   - Komşu araması için 18 hücre ızgarası ve dört karıştırıcı `geometry-core`'un deposunda teke iner.

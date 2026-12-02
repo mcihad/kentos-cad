@@ -354,7 +354,7 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
       Rastgele noktalar menzili aşınca bu doğru değil. Ölçüm genişletildi (yukarıda).
     - Mimari bağların yok etmesinin kendisi de zayıf (GM-09 4).
     - `ops/constraints/sparse.rs`'in seyrek LDLᵀ'si aynı soruyu çözer: satırın önceki satırların açıklığına uzaklığı
-      ve en küçük normlu çözüm. GM-06 onu taşırken mimari bağların ikinci aşaması da ona bağlanabilir.
+      ve en küçük normlu çözüm. Mimari bağların ikinci aşaması GM-06'nın ikinci diliminde ona bağlandı.
 - [x] **GM-06 — `sparse`** (2 Aralık 2026). İki seyrek çözücü `kentos-linalg::sparse`'a taşındı. Kodları olduğu gibi
   taşındı, sayılar aynıdır.
   - **Türler:**
@@ -398,6 +398,34 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     - sırada eşitlik büyük numaraya: 39.
   - **Yolda bulunan:** kopyaların yorumları başka iki kitaplığın adını anıyordu, kısıt çözücüsünün dosya başı başka bir
     programın adını; açıklamalar adsız yazıldı.
+  - **GNSS ağının süresi** (`--release`, aynı makinede önce ve sonra dönüşümlü, iki tur; m₀ ikisinde de aynı):
+
+    | Izgara | Önce | Sonra |
+    |---|---|---|
+    | 50 × 50 | 0,149 / 0,150 s | 0,151 / 0,149 s |
+    | 100 × 100 | 2,157 / 2,142 s | 2,126 / 2,131 s |
+    | 140 × 140 | 8,296 / 8,308 s | 8,255 / 8,302 s |
+
+    180 × 180'lik ağ bilerek reddedilir: zarfı 35,3 milyon, sınır (`MAX_ENVELOPE`) 30 milyon.
+  - **İkinci dilim: mimari bağların en küçük değişimi `GramFactor`'dadır.** GM-05'in yoğun yolu pivot satırlarının Gram
+    matrisini kuruyor, Cholesky'nin reddettiği satırı çıkarıp baştan ayırıyordu. Gram çarpanı aynı sınamayı satır
+    sırasıyla bir geçişte yapar (`RelativeToOwn(COEF)`): reddedilen satır önceki satırların açıklığındadır ve düşer.
+    Sonuç aynıdır; her satır yalnız kaydırdığı bilinmeyenler üstünden yazılır.
+    - Bağ sınamaları (5), bağ komutlarının ortak durumları (`cad.constraints`, `cad.walls.edit.bond`,
+      `cad.shapes.edit.bond`, `cad.sources.constraints`), yay, kolon ve aks bağları (7) yeşil; clippy temiz.
+    - Bozma denemesi: kural `RelativeToLargest(COEF)` yapılınca kısa satır sınaması düştü.
+    - Süre (`--release`, önce `62113d859`'un yoğun Cholesky'si; iki program dönüşümlü, üç tur):
+
+      | Ölçüm | Önce | Sonra |
+      |---|---|---|
+      | 400 duvar 100 bağ: kaydırmanın önizlemesi | 10,53 / 10,54 / 10,51 ms | 10,44 / 10,83 / 10,47 ms |
+      | 400 duvar 100 bağ: yazma | 20,73 / 20,62 / 20,55 ms | 20,41 / 20,87 / 20,51 ms |
+      | Reddedilen önizleme | 3,19 / 3,16 / 3,21 ms | 3,08 / 3,13 / 3,02 ms |
+      | 200 duvar: geç çelişkide en kötü ret | 4,85 / 4,96 / 4,86 ms | 3,73 / 3,70 / 3,71 ms |
+      | 400 duvar: geç çelişkide en kötü ret | 23,67 / 23,67 / 24,44 ms | 12,32 / 13,20 / 12,25 ms |
+
+      Ret, çelişen bağı bulmak için kümeleri dener; her deneme bir en küçük değişimdir. Yoğun yol her reddedilen
+      satırda baştan ayırdığı için en kötü ret yarıya indi.
 - [~] **GM-07 — Yardımcılar ve bekçi.**
   - 129 yerel vektör yardımcısı `kentos-linalg`'a bağlanır. Birebir aynı olan içe aktarılır. Davranışı farklı olan tek
     tek okunur: ya adlı kuralıyla bağlanır ya da gerekçesiyle kalır.

@@ -21,7 +21,7 @@
 //! coefficient past [`COEF`] the pivot; a row left with no coefficient and a right side past [`TIE`] is a conflict
 //! of the bonds it was made from. `scripts/fixtures/arch_bond_cases.py` writes the same without this code.
 
-use kentos_linalg::{Cholesky, Definite, Dense};
+use kentos_linalg::{Definite, GramFactor, SparseRow};
 
 use crate::geom::wall::{Spec, boundaries};
 use crate::vec2::Vec2;
@@ -398,39 +398,24 @@ pub fn solve(held: &[bool], bonds: &[Bond]) -> Outcome {
 }
 
 /// The least change over the pivot rows: x = Rᵀ·y with (R·Rᵀ)·y = d (they span the equations' rows). R·Rᵀ is factored
-/// by Cholesky (kentos-linalg's, docs/adr/9406), which reads its lower triangle only. A pivot row is solved however
-/// short it is; one the earlier ones span to within COEF of its own square (closer than 0.002°) adds no equation of
-/// its own and is left out.
+/// row by row in the pivots' order (kentos-linalg's `GramFactor`, docs/adr/9406), each row over the shifts it moves.
+/// A pivot row is solved however short it is; one the earlier ones span to within COEF of its own square (closer than
+/// 0.002°) adds no equation of its own and is left out.
 fn least_change(pivots: &[Row], vars: usize) -> Vec<f64> {
-    let mut used: Vec<&Row> = pivots.iter().collect();
-    let (factor, used) = loop {
-        let gram = Dense::from_fn(used.len(), |i, j| {
-            if j <= i {
-                used[i]
-                    .coef
-                    .iter()
-                    .zip(&used[j].coef)
-                    .map(|(a, b)| a * b)
-                    .sum()
-            } else {
-                0.0
-            }
-        });
-        match Cholesky::factor(&gram, Definite::RelativeToOwn(COEF)) {
-            Ok(f) => break (f, used),
-            Err(k) => {
-                used.remove(k);
-            }
-        }
-    };
-    let y = factor.solve(&used.iter().map(|r| r.rhs).collect::<Vec<_>>());
-    let mut shifts = vec![0.0; vars];
-    for (p, y) in used.iter().zip(&y) {
-        for (v, c) in p.coef.iter().enumerate() {
-            shifts[v] += c * y;
-        }
-    }
-    shifts
+    let rows: Vec<SparseRow> = pivots
+        .iter()
+        .map(|p| {
+            p.coef
+                .iter()
+                .copied()
+                .enumerate()
+                .filter(|&(_, c)| c != 0.0)
+                .collect()
+        })
+        .collect();
+    let factor = GramFactor::new(&rows, vars, Definite::RelativeToOwn(COEF));
+    let d: Vec<f64> = factor.kept().iter().map(|&i| pivots[i].rhs).collect();
+    factor.least_norm(&rows, &d, vars)
 }
 
 #[cfg(test)]
