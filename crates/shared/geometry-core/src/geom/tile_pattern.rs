@@ -215,10 +215,11 @@ mod tests {
             let u = dx[0] * c + dx[1] * s;
             let n = -dx[0] * s + dx[1] * c;
             let k = n / across;
-            assert!(close(k, k.round()), "{copy:?} on a line");
-            let rest = (u - k.round() * along) / period;
+            let whole = kentos_num::round_half_away(k);
+            assert!(close(k, whole), "{copy:?} on a line");
+            let rest = (u - whole * along) / period;
             assert!(
-                (rest - rest.round()).abs() < 1e-9,
+                (rest - kentos_num::round_half_away(rest)).abs() < 1e-9,
                 "{copy:?} at a dash's start"
             );
         }
