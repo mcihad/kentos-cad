@@ -20,6 +20,7 @@ use crate::op;
 use crate::ops::rubber::{Link, RubberError, Sheet};
 use crate::ops::transform::transform_shape;
 use crate::vec2::Vec2;
+use kentos_linalg::small::sym2_eigen;
 use kentos_num::{PI, TAU, atan2, cos, hypot, maximum, sin};
 
 /// The largest chord error of straight vertices along a curve's image (m;
@@ -316,11 +317,10 @@ fn image_of(j: &Jacobian, m: Vec2, n: Vec2) -> Image {
     let p = c1.x * c1.x + c2.x * c2.x;
     let s = c1.y * c1.y + c2.y * c2.y;
     let q = c1.x * c1.y + c2.x * c2.y;
-    let phi = 0.5 * atan2(2.0 * q, p - s);
-    let root = hypot((p - s) / 2.0, q);
-    let s1 = ((p + s) / 2.0 + root).sqrt();
-    let s2 = maximum((p + s) / 2.0 - root, 0.0).sqrt();
-    let u1 = Vec2::new(cos(phi), sin(phi));
+    let e = sym2_eigen(p, q, s);
+    let s1 = e.larger.sqrt();
+    let s2 = maximum(e.smaller, 0.0).sqrt();
+    let u1 = Vec2::new(cos(e.angle), sin(e.angle));
     Image {
         major: Vec2::new(s1 * u1.x, s1 * u1.y),
         ratio: s2 / s1,

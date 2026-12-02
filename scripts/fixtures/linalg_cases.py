@@ -11,13 +11,16 @@ the zero's sign) follow its rules, written out below.
   mat.json     det2, det3, Mat2 and Mat3 (apply, mul), Mat4 (column by column: mul, apply)
   affine.json  the plane's map (compose, apply, apply_linear, determinant, rotation, scaling, mirror, from_raster),
                space's (apply, then, determinant, inverse) and rotation_zyx
+  small.json   solve under each pivot rule, sym2_eigen, sym_eigen (cyclic Jacobi)
 
-A sine and a cosine are taken from mpmath at 320 bits, turned into an exact fraction and rounded once; the same at
-640 bits must give the same double, else the script stops.
+A sine, a cosine and an atan2 are taken from mpmath at 320 bits, turned into an exact fraction and rounded once; the
+same at 640 bits must give the same double, else the script stops. A square root is the nearest double to an integer
+square root's exact fraction.
 
 The inputs: a drawing's coordinates, a map's (a projected grid's 4.4 · 10⁶ m and millimetres), a large and a small
 component together, every range of exponents (products that overflow and underflow), subnormals, zeros of both signs,
-NaN and infinities, and lengths at a tolerance's edge.
+NaN and infinities, and lengths at a tolerance's edge; for the systems also nearly dependent rows, a projective fit's
+normal equations (blocks of exact zeros) and multipliers of ±0 against a right side of −0.
 
   python3 scripts/fixtures/linalg_cases.py          # writes fixtures/linalg/v1/*.json
   python3 scripts/fixtures/linalg_cases.py --check  # fails when a file differs
@@ -507,6 +510,273 @@ def affine_cases() -> list[list]:
     return out
 
 
+def total(terms):
+    """Rust's f64 `sum()`: from −0.0, left to right."""
+    s = -0.0
+    for x in terms:
+        s = add(s, x)
+    return s
+
+
+def root(x: float) -> float:
+    """The nearest double to √x from an integer square root, no floating-point operation deciding it; IEEE 754's
+    √(±0) = ±0, √inf = inf and NaN below zero."""
+    if math.isnan(x) or x < 0:
+        return math.nan
+    if x == 0 or math.isinf(x):
+        return x
+    r = Fraction(x)
+    scale = 1 << 120
+    m = r.numerator * r.denominator * scale * scale
+    i = math.isqrt(m)
+    # √x = √m / (denominator · scale) lies in [i, i + 1) of those steps. Every double near it and every middle
+    # between two is a whole number of steps, so a root that is not whole rounds as i + ½ does.
+    return nearest(Fraction(2 * i + (i * i != m), 2 * r.denominator * scale))
+
+
+def signum(x: float) -> float:
+    """f64::signum: ±1 by the sign bit (−0 gives −1), NaN for NaN."""
+    return math.nan if math.isnan(x) else sign(x)
+
+
+def maximum(a: float, b: float) -> float:
+    """kentos_num::maximum: NaN when either is one, +0 after −0."""
+    if math.isnan(a) or math.isnan(b):
+        return math.nan
+    if a == b:
+        return b if sign(a) < 0 else a
+    return a if a > b else b
+
+
+def exactly(v) -> Fraction:
+    """An mpmath number as the fraction it is (mpmath keeps the sign apart from the mantissa)."""
+    negative, man, exp, _ = v._mpf_
+    return (-1) ** negative * Fraction(int(man)) * Fraction(2) ** int(exp) if man else Fraction(0)
+
+
+def rounded(f) -> float:
+    """f() at 320 bits as the nearest double; the same at 640 bits must agree."""
+    out = []
+    for prec in (320, 640):
+        with mpmath.workprec(prec):
+            out.append(nearest(exactly(f())))
+    assert out[0] == out[1], "320 and 640 bits differ"
+    return out[0]
+
+
+PI = rounded(lambda: mpmath.pi)
+HALF_PI = rounded(lambda: mpmath.pi / 2)
+QUARTER_PI = rounded(lambda: mpmath.pi / 4)
+THREE_QUARTER_PI = rounded(lambda: 3 * mpmath.pi / 4)
+
+
+def arctan2(y: float, x: float) -> float:
+    """atan2(y, x), the nearest double: IEEE 754's special values written out, the rest from mpmath (rounded())."""
+    if math.isnan(y) or math.isnan(x):
+        return math.nan
+    if y == 0:
+        return y if sign(x) > 0 else math.copysign(PI, y)
+    if math.isinf(y):
+        if math.isinf(x):
+            return math.copysign(QUARTER_PI if x > 0 else THREE_QUARTER_PI, y)
+        return math.copysign(HALF_PI, y)
+    if x == 0:
+        return math.copysign(HALF_PI, y)
+    if math.isinf(x):
+        return math.copysign(0.0, y) if x > 0 else math.copysign(PI, y)
+    return rounded(lambda: mpmath.atan2(mpmath.mpf(y), mpmath.mpf(x)))
+
+
+def threshold(rule: str, share: float, a) -> float:
+    """Pivot::threshold, read from the matrix before elimination."""
+    if rule == "exact":
+        return 0.0
+    if rule == "absolute":
+        return share
+    entries = [a[i][i] for i in range(len(a))] if rule == "diagonal" else [x for row in a for x in row]
+    largest = 0.0
+    for x in entries:
+        largest = maximum(largest, abs(x))
+    return mul(share, largest)
+
+
+def size(x: float):
+    """|x| in total_cmp's order: a NaN above +inf."""
+    return (1, 0.0) if math.isnan(x) else (0, abs(x))
+
+
+def solve(a, b, rule: str, share: float):
+    """small::solve: partial pivoting (the last of the largest), a zero multiplier's row left as it is, the back
+    substitution summed from −0 in column order; None for a pivot not above the threshold or a solution not finite."""
+    n = len(b)
+    a, b = [row[:] for row in a], b[:]
+    least = threshold(rule, share, a)
+    for col in range(n):
+        p = col
+        for i in range(col + 1, n):
+            if size(a[i][col]) >= size(a[p][col]):
+                p = i
+        if not (abs(a[p][col]) > least):
+            return None
+        a[col], a[p] = a[p], a[col]
+        b[col], b[p] = b[p], b[col]
+        for r in range(col + 1, n):
+            f = div(a[r][col], a[col][col])
+            if f != 0:
+                for k in range(col, n):
+                    a[r][k] = sub(a[r][k], mul(f, a[col][k]))
+                b[r] = sub(b[r], mul(f, b[col]))
+    x = [0.0] * n
+    for i in reversed(range(n)):
+        x[i] = div(sub(b[i], total([mul(a[i][k], x[k]) for k in range(i + 1, n)])), a[i][i])
+    return x if all(math.isfinite(v) for v in x) else None
+
+
+def sym2(p: float, q: float, s: float) -> list[float]:
+    mid = div(add(p, s), 2.0)
+    r = length([div(sub(p, s), 2.0), q])
+    return [add(mid, r), sub(mid, r), mul(0.5, arctan2(mul(2.0, q), sub(p, s)))]
+
+
+def turn_columns(m, p: int, q: int, c: float, s: float) -> None:
+    for row in m:
+        mp, mq = row[p], row[q]
+        row[p] = sub(mul(c, mp), mul(s, mq))
+        row[q] = add(mul(s, mp), mul(c, mq))
+
+
+def ascending(x: float):
+    """total_cmp's order of a number that is not NaN: −0 below +0."""
+    return (x, 0 if sign(x) < 0 else 1)
+
+
+def jacobi(m) -> list[float]:
+    """small::sym_eigen: the eigenvalues ascending, then the eigenvectors' matrix row by row."""
+    n = len(m)
+    a = [row[:] for row in m]
+    v = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+    for _ in range(100):
+        if total([mul(a[i][j], a[i][j]) for i in range(n) for j in range(n) if j != i]) <= 1e-300:
+            break
+        for p in range(n):
+            for q in range(p + 1, n):
+                if a[p][q] == 0:
+                    continue
+                theta = div(sub(a[q][q], a[p][p]), mul(2.0, a[p][q]))
+                if theta == 0:
+                    t = 1.0
+                else:
+                    t = div(signum(theta), add(abs(theta), root(add(mul(theta, theta), 1.0))))
+                c = div(1.0, root(add(mul(t, t), 1.0)))
+                s = mul(t, c)
+                turn_columns(a, p, q, c, s)
+                rp, rq = a[p][:], a[q][:]
+                for k in range(n):
+                    a[p][k] = sub(mul(c, rp[k]), mul(s, rq[k]))
+                    a[q][k] = add(mul(s, rp[k]), mul(c, rq[k]))
+                turn_columns(v, p, q, c, s)
+    assert not any(math.isnan(a[i][i]) for i in range(n)), "a NaN eigenvalue's place is its sign's, the processor's"
+    order = sorted(range(n), key=lambda i: ascending(a[i][i]))
+    return [a[i][i] for i in order] + [v[r][i] for r in range(n) for i in order]
+
+
+SOLVE_RULES = {"solve_exact": ("exact", (None,)), "solve_absolute": ("absolute", (1e-12, 1e-6, 1.0)),
+               "solve_diagonal": ("diagonal", (1e-12, 1e-6)), "solve_largest": ("largest", (1e-13, 1e-12))}
+
+
+def system(q: Sequence, kind: str, n: int):
+    """n equations of a kind: a drawing's, a map's and the rest as numbers() gives them; nearly dependent rows (the
+    last ones a multiple of the first plus a whisker near the rules' shares); and normal equations AᵀA x = Aᵀb of a
+    projective fit's rows, whose blocks are exact zeros."""
+    if kind == "tekile yakın":
+        first = [q.between(-10.0, 10.0) for _ in range(n)]
+        rows_ = [first]
+        for r in range(1, n):
+            if r < n - 2:
+                rows_.append([q.between(-10.0, 10.0) for _ in range(n)])
+            else:
+                k, w = q.between(-3.0, 3.0), q.pick([0.0, 1e-13, 1e-12, 2e-12, 1e-11, 2.0 ** -40])
+                rows_.append([k * x + w * q.between(-1.0, 1.0) for x in first])
+        return rows_, [q.between(-10.0, 10.0) for _ in range(n)]
+    if kind == "normal denklemler":
+        m = 2 * n
+        design, rhs = [], []
+        for _ in range(m // 2):
+            x, y = q.between(-1.0, 1.0), q.between(-1.0, 1.0)
+            tx, ty = q.between(-1.0, 1.0), q.between(-1.0, 1.0)
+            whole = [x, y, 1.0, 0.0, 0.0, 0.0, -x * tx, -y * tx]
+            design += [whole[:n], ([0.0, 0.0, 0.0, x, y, 1.0, -x * ty, -y * ty])[:n]]
+            rhs += [tx, ty]
+        ata = [[0.0] * n for _ in range(n)]
+        atb = [0.0] * n
+        for row, r in zip(design, rhs):
+            for i in range(n):
+                atb[i] += row[i] * r
+                for j in range(n):
+                    ata[i][j] += row[i] * row[j]
+        return ata, atb
+    if kind == "sıfır çarpanı":
+        # Zeros of both signs under the diagonal make multipliers of ±0, and a right side of −0 and negatives is where
+        # subtracting zero times a row would turn a −0 into +0: the row is left as it is.
+        a = [[q.pick([1.0, -2.0, 0.5, q.between(-4.0, 4.0)]) if j >= i else q.pick([0.0, -0.0, 0.0, q.between(-1, 1)])
+              for j in range(n)] for i in range(n)]
+        return a, [q.pick([-0.0, 0.0, -1.5, 2.0, q.between(-3.0, 3.0)]) for _ in range(n)]
+    flat = numbers(q, kind, n * n + n)
+    return rows(flat[:n * n], n), flat[n * n:]
+
+
+def symmetric(q: Sequence, kind: str, n: int):
+    """A symmetric n × n of a kind: the upper triangle as numbers() gives it, mirrored; or only a diagonal; or
+    eigenvalues repeated (Q·diag·Qᵀ of a turn, rounded on the way)."""
+    if kind == "köşegen":
+        return [[q.between(-10.0, 10.0) if i == j else 0.0 for j in range(n)] for i in range(n)]
+    if kind == "katlı":
+        values = [q.pick([1.0, 2.0])] * (n - 1) + [q.between(-3.0, 3.0)]
+        turn = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+        for p in range(n):
+            for r in range(p + 1, n):
+                c, s = trig(q.between(-math.pi, math.pi))[::-1]
+                for row in turn:
+                    row[p], row[r] = c * row[p] - s * row[r], s * row[p] + c * row[r]
+        m = [[sum(turn[i][k] * values[k] * turn[j][k] for k in range(n)) for j in range(n)] for i in range(n)]
+    elif kind == "geniş üs":
+        m = rows([q.signed(q.between(1.0, 2.0) * 2.0 ** int(q.between(-120, 120))) for _ in range(n * n)], n)
+    else:
+        m = rows(numbers(q, kind, n * n), n)
+    # Symmetric exactly: the upper triangle mirrored.
+    return [[m[min(i, j)][max(i, j)] for j in range(n)] for i in range(n)]
+
+
+SOLVE_KINDS = MAT_KINDS + ("normal denklemler", "sıfır çarpanı")
+EIGEN_KINDS = ("çizim", "harita", "büyük ve küçük", "geniş üs", "subnormal", "sıfır", "tekile yakın", "köşegen",
+               "katlı")
+SYM2_KINDS = MAT_KINDS
+
+
+def small_cases() -> list[list]:
+    q = Sequence()
+    q.seed = 0xA54FF53A5F1D36F1
+    out = []
+    for kind in SOLVE_KINDS:
+        for n in (1, 2, 3, 4, 6, 8):
+            for op, (rule, shares) in SOLVE_RULES.items():
+                for _ in range(4):
+                    a, b = system(q, kind, n)
+                    share = q.pick(shares)
+                    args = [[x for row in a for x in row], b] + ([] if share is None else [[share]])
+                    out.append([kind, op, [[bits(x) for x in v] for v in args], shown(solve(a, b, rule, share))])
+    for kind in SYM2_KINDS:
+        for _ in range(40):
+            p, qq, s = numbers(q, kind, 3)
+            out.append([kind, "sym2_eigen", [[bits(p), bits(qq), bits(s)]], shown(sym2(p, qq, s))])
+    for kind in EIGEN_KINDS:
+        for n, count in ((2, 8), (3, 8), (4, 4), (6, 3)):
+            for _ in range(count):
+                m = symmetric(q, kind, n)
+                out.append([kind, "sym_eigen", [[bits(x) for row in m for x in row]], shown(jacobi(m))])
+    return out
+
+
 COMMON = ("Üreteç: scripts/fixtures/linalg_cases.py (docs/adr/9406); her adım kesirlerle tam hesaplanır ve en yakın "
           "çift duyarlıklı sayıya (eşit uzaklıkta çift olana) yuvarlanır, özel değerler IEEE 754'ün kuralıdır. Sayılar "
           "IEEE 754 bitleri onaltılık yazıyla; NaN \"nan\".")
@@ -519,6 +789,12 @@ NOTES = {
               "satır satır 12 sayısı ve Rz·Ry·Rx; sinüs ve kosinüs mpmath'ten 320 bitle, bir kez yuvarlanarak (640 "
               "bitle aynı). Her durum: tür, işlem, girdiler (her biri bir sayı listesi), beklenen (sayı, sayılar ya da "
               "ters yoksa null). ",
+    "small": "kentos-linalg'ın küçük sistemleri: kısmi pivotlu Gauss yok etmesi (pivot kuralı işlemin adında: tam, "
+             "mutlak, köşegene ya da en büyük sayıya göre; pay girdilerin sonuncusu), simetrik 2×2'nin özdeğerleri ve "
+             "ekseni (atan2 mpmath'ten 320 bitle, bir kez yuvarlanarak; 640 bitle aynı), simetrik N×N'nin özdeğerleri "
+             "ve özvektörleri (döngülü Jacobi; karekök tam sayı kökünden). Her durum: tür, işlem, girdiler (matris "
+             "satır satır, sağ yan, pay), beklenen (çözüm; tekilse ya da sonlu değilse null; büyük ve küçük özdeğer "
+             "ve açı; artan özdeğerler ve özvektörlerin matrisi satır satır). ",
 }
 
 
@@ -545,6 +821,7 @@ def files() -> dict[str, str]:
         "vec.json": text(document("vec", vec_cases())),
         "mat.json": text(document("mat", mat_cases())),
         "affine.json": text(document("affine", affine_cases())),
+        "small.json": text(document("small", small_cases())),
     }
 
 

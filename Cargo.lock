@@ -3848,6 +3848,7 @@ dependencies = [
  "kentos-contracts",
  "kentos-formats",
  "kentos-geometry-core",
+ "kentos-linalg",
  "kentos-num",
  "serde_json",
 ]

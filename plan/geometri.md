@@ -169,12 +169,51 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
   - **Sonradan düzeltilen:** rasterin sırasının iki çevirisi ilk yazımda başka bir programın adını taşıyordu. Adı ve
     yorumu kodda yasaktır (CLAUDE.md). `from_raster` / `to_raster` oldu; dokunulan `raster.rs`'in yorumları da
     temizlendi (ayrı commit).
-- [ ] **GM-04 — `small`.**
-  - Türler: `solve<N>` (kısmi pivotlu LU), `sym2_eigen`, `sym_eigen<N>` (Jacobi).
-  - Göç: `ops/fit.rs:411`, `ncz/src/sheet.rs:390`, `geom/tangent_circle.rs:201` (`det3`),
-    `map/pointcloud_register.rs:54`.
-  - Her çağıran bugünkü tekillik kuralını adıyla taşır: `Pivot::Exact`, mutlak, göreli.
-  - `sym2_eigen` bu maddede bugünkü formülle taşınır; iptalsiz yol GM-09'dadır.
+- [x] **GM-04 — `small`** (2 Aralık 2026).
+  - **Türler:**
+    - `solve<N>`: kısmi pivotlu Gauss yok etmesi, dizilerle yığında.
+    - `Pivot`: `Exact`, `Absolute(v)`, `RelativeToDiagonal(k)`, `RelativeToLargest(k)`. Eşik yok etmeden önce okunur.
+      Pivot yalnız boyu eşiğin üstündeyse kullanılır, bu yüzden NaN pivot reddedilir.
+    - `sym2_eigen`: `larger`, `smaller` ve büyüğün özvektörünün açısı `angle`, bugünkü formülle. Küçüğün iptalsiz yolu
+      GM-09'dadır.
+    - `sym_eigen<N>`: döngülü Jacobi, kopyanın sırasıyla.
+  - **Göç:**
+    - `ops/fit.rs` → `Pivot::RelativeToDiagonal(SINGULAR)`. Eski eşik köşegeni mutlak değersiz okuyordu. Normal
+      matrisin köşegeni +0'dan başlayan kareler toplamıdır, yani +0 ya da daha büyük ya da NaN; eşik aynıdır.
+    - `ncz/src/sheet.rs` → `Pivot::Exact`.
+    - `geom/tangent_circle.rs`'in `det3`'ü → `mat::det3`.
+    - `map/pointcloud_register.rs`'in `eigen`'i → `sym_eigen`; sınaması `small.rs`'e taşındı.
+    - Simetrik 2×2'nin üç aynı kopyası → `sym2_eigen`: `ops/warp.rs`, `geom/hatch_boundary.rs`,
+      `map/map_survey_network.rs`. `sqrt` ve `powi` ile yazılan dört kopya (B4) GM-09'da bağlanır, çünkü değerleri
+      değişir.
+  - **Karar: çarpanı sıfır olan satır olduğu gibi kalır.**
+    - Altı yok etmeden beşi (fit, georef, rubber, propose, raster) böyleydi; NCZ paftasınınki satırdan sıfır kere
+      üst satırı çıkarıyordu.
+    - Ortak çözücü satırı bırakır, çünkü tam aritmetik de değiştirmez; sıfır kere sonsuz ise NaN yapardı.
+    - İki yol yalnız bir sıfırın işaretinde ayrılır, o da girdide −0 varken. Sınama bunu 40 000 rastgele sistemde
+      (işaretli sıfırlar, sonsuzlar, NaN) gösterir: ya ikisi de çözemez ya da çözümler sayı olarak eşittir, −0'sız
+      girdide bit bit eşittir.
+    - NCZ'nin Jacobian'ı ve kaçığı kestirim farklarıdır. Doğu 500 000 m eklemelidir, kuzey ancak ekvatorda sıfırdır;
+      yani −0 ekvatorun dışında çıkmaz.
+  - **Bağımsız başvuru:** `small.json` 1 487 durum.
+    - Durum türleri: sistemlerde dört kural ve 1, 2, 3, 4, 6, 8 bilinmeyen; tekile yakın satırlar, fit'in normal
+      denklemleri ve sıfır çarpanı.
+    - Karekök tam sayı kökünden, atan2 mpmath'ten 320 bitle (640 bitle aynı).
+    - İkinci yol, Python'un kayan noktası, bütün durumlarda aynı.
+    - Bir ara üretimde tek fark çıktı: Python'un `math.hypot`'u alt normal bir sonuçta bir ulp yanlıştı, başvurunun
+      değeri tam kökün en yakınıdır.
+  - **Kabul:**
+    - Uygulamanın bütün ortak komut durumları (`fixtures::`) ile nokta bulutu ve ağ sınamaları yeşil.
+    - geometry-core (804 + 380) ve ncz sınamaları yeşil.
+    - clippy temiz; `make guard` yeşil.
+  - **Bozma denemesi:**
+    - Jacobi'de satır ve sütun döndürmesinin sırası değişince 108 durum düştü.
+    - Açıyı yarıya bölünmüş girdilerle yazınca 24 durum düştü (taşma ve alt normal).
+    - Sıfır atlaması kaldırılınca ilk başvuru fark etmedi, yalnız özellik sınaması düştü. Bu yüzden “sıfır çarpanı”
+      türü eklendi; şimdi başvuru da düşüyor (3 durum).
+  - **Yolda bulunan:**
+    - ncz'nin bütünleşik sınaması clippy'nin `type_complexity`'sine takılıyordu; ayrı commit'te düzeltildi.
+    - Dosya başı, kaldırılmış tarayıcı sınamasını anıyordu; o da temizlendi.
 - [ ] **GM-05 — `dense`.**
   - Türler: `Dense` (tek `Vec<f64>`), `Lu` (tamponu yeniden kullanır), `Cholesky` (+ ters), `Qr`.
   - Göç: beş Cholesky, `georef.rs`, `rubber.rs`, `propose.rs`, `raster/src/solve.rs` ve `arch_bonds.rs:402`.

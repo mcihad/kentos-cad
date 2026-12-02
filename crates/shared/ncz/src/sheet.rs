@@ -18,6 +18,7 @@
 //! targets reach the same bits (CLAUDE.md §23.4); the tests hold PROJ's
 //! numbers.
 
+use kentos_linalg::small::{Pivot, solve};
 use kentos_num::{asinh, atan2, cos, exp, hypot, sin, sinh};
 
 use crate::format::Header;
@@ -375,7 +376,7 @@ fn cell(tm: &Tm, target: [f64; 4]) -> Option<Cell> {
                 row[j] = (t - a) / h;
             }
         }
-        let step = solve(jacobian, miss)?;
+        let step = solve(jacobian, miss, Pivot::Exact)?;
         for (c, d) in cell.iter_mut().zip(step) {
             *c -= d;
         }
@@ -384,32 +385,6 @@ fn cell(tm: &Tm, target: [f64; 4]) -> Option<Cell> {
     (0..4)
         .all(|i| (at[i] - target[i]).abs() <= RESIDUAL)
         .then_some(cell)
-}
-
-/// `x` with `m·x = b`, by Gaussian elimination with partial pivoting; none when `m` is singular.
-fn solve(mut m: [[f64; 4]; 4], mut b: [f64; 4]) -> Option<[f64; 4]> {
-    for col in 0..4 {
-        let pivot = (col..4).max_by(|&i, &j| m[i][col].abs().total_cmp(&m[j][col].abs()))?;
-        if !(m[pivot][col].abs() > 0.0) {
-            return None;
-        }
-        m.swap(col, pivot);
-        b.swap(col, pivot);
-        let top = m[col];
-        for row in col + 1..4 {
-            let f = m[row][col] / top[col];
-            for (v, t) in m[row].iter_mut().zip(top).skip(col) {
-                *v -= f * t;
-            }
-            b[row] -= f * b[col];
-        }
-    }
-    let mut x = [0.0; 4];
-    for row in (0..4).rev() {
-        let rest: f64 = (row + 1..4).map(|k| m[row][k] * x[k]).sum();
-        x[row] = (b[row] - rest) / m[row][row];
-    }
-    x.iter().all(|v| v.is_finite()).then_some(x)
 }
 
 #[cfg(test)]

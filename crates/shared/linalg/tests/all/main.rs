@@ -3,4 +3,5 @@
 mod affine;
 mod cases;
 mod mat;
+mod small;
 mod vec;

@@ -279,10 +279,9 @@ const CONFIDENCE: f64 = 0.95;
 /// one, where the direction is rounding), and the height's half-interval √χ²₁(p)·σu.
 fn error_ellipse(c: [f64; 6], p: f64) -> ErrorEllipse {
     let (ee, en, nn, uu) = (c[0], c[1], c[3], c[5]);
-    let mid = (nn + ee) / 2.0;
-    let half = kentos_num::hypot((nn - ee) / 2.0, en);
+    let e = kentos_linalg::small::sym2_eigen(nn, en, ee);
     let (k2, k1) = (chi2_quantile(2.0, p).sqrt(), chi2_quantile(1.0, p).sqrt());
-    let mut azimuth = 0.5 * kentos_num::atan2(2.0 * en, nn - ee) * RAD;
+    let mut azimuth = e.angle * RAD;
     if azimuth < 0.0 {
         azimuth += 180.0;
     }
@@ -290,8 +289,8 @@ fn error_ellipse(c: [f64; 6], p: f64) -> ErrorEllipse {
         azimuth -= 180.0;
     }
     let (major, minor) = (
-        k2 * (mid + half).max(0.0).sqrt(),
-        k2 * (mid - half).max(0.0).sqrt(),
+        k2 * e.larger.max(0.0).sqrt(),
+        k2 * e.smaller.max(0.0).sqrt(),
     );
     ErrorEllipse {
         confidence: p,

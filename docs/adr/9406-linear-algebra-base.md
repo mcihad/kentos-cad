@@ -100,7 +100,7 @@ kilitte listeleniyorlar.
 | `vec` | `Vec2`, `Vec3`: `add`, `sub`, `scale`, `dot`, `cross`, `perp`, `lerp`, `len` (`kentos_num::hypot` / `hypot3`), `len2`, `dist`, `dist2`, `try_unit(tol)` | `geometry-core/src/vec2.rs` (`Vec2` taşınır; `geometry-core` onu aynı adla yeniden dışa aktarır, JSON bağı orada kalır) |
 | `mat` | `Mat2`, `Mat3`, `Mat4` (sütun düzenli, WGSL'in okuduğu gibi), `det2`, `det3` | `scene3d/src/math.rs` `M4` |
 | `affine` | `Affine2` (`[a,b,c,d,e,f]`: x′ = a·x + c·y + e), `Affine3` (3×4), `rotation_zyx` (Rz·Ry·Rx), rasterin (GDAL) sırasına açık çeviriler `from_raster` / `to_raster` | `geom/affine.rs`, `pointcloud/src/ops/network.rs:297` |
-| `small` | `solve<const N>` (kısmi pivotlu LU), `sym2_eigen` (iptalsiz kapalı biçim), `sym_eigen<const N>` (Jacobi) | `ops/fit.rs`, `ncz/sheet.rs`, `pointcloud_register.rs:54`, `centers.rs:355` |
+| `small` | `solve<const N>` (kısmi pivotlu Gauss) ve `Pivot`, `sym2_eigen` (kapalı biçim; küçüğü §5'le iptalsiz), `sym_eigen<const N>` (Jacobi) | `ops/fit.rs`, `ncz/sheet.rs`, `tangent_circle.rs` (`det3` → `mat`), `pointcloud_register.rs:54`, `ops/warp.rs`, `geom/hatch_boundary.rs`, `map_survey_network.rs`; `centers.rs:355` §5'le |
 | `dense` | `Dense` (satır düzenli tek `Vec<f64>`), `Lu` (tamponu yeniden kullanır), `Cholesky` (+ ters), `Qr` (Householder, en küçük kareler) | `raster/src/solve.rs`, `survey/adjust/linalg.rs` |
 | `sparse` | zarf Cholesky (RCM, Takahashi tersi), seyrek LDLᵀ (sıra ve bağımlı satır) | `survey/adjust/sparse.rs`, `ops/constraints/sparse.rs` (taşıma; davranış aynı) |
 
@@ -112,9 +112,14 @@ kilitte listeleniyorlar.
   sözleşme, JSON ve SVG onu dizi olarak taşır ve 76 dosya öyle kullanır. Sıra karışıklığını (bulgu A4) tür değil, tek
   çeviri önler: rasterin GDAL sırası çizimin sırasıyla yalnız `from_raster` / `to_raster`'da buluşur. Uzayın haritası
   `Affine3` ise adlı türdür (12 sayı, satır satır); sınırdan geçmez.
-- **Tekillik kuralı adlıdır.** Her çözücü kuralı parametre olarak alır: `Pivot::RelativeToDiagonal(k)`,
-  `Pivot::RelativeToLargest(k)`, `Pivot::Exact`. Göçte her çağıran bugünkü kuralını korur. Kuralların birleştirilmesi
-  ayrı bir karardır ve kendi ortak durumlarıyla gelir.
+- **Tekillik kuralı adlıdır.** Her çözücü kuralı parametre olarak alır: `Pivot::Exact`, `Pivot::Absolute(v)`,
+  `Pivot::RelativeToDiagonal(k)`, `Pivot::RelativeToLargest(k)`. Eşik yok etmeden önce okunur. Pivot yalnız boyu
+  eşiğin üstündeyse kullanılır, bu yüzden NaN pivot reddedilir. Göçte her çağıran bugünkü kuralını korur. Kuralların
+  birleştirilmesi ayrı bir karardır ve kendi ortak durumlarıyla gelir.
+- **Çarpanı sıfır olan satır olduğu gibi kalır** (GM-04, 2 Aralık 2026). Tam aritmetik onu değiştirmez; sıfır kere
+  sonsuz ise NaN yapardı. Altı yok etmeden beşi böyleydi, NCZ paftasınınki değildi. İki yol yalnız bir sıfırın
+  işaretinde ayrılır, o da girdide −0 varken; ortak sınama bunu 40 000 sistemde gösterir. NCZ'nin girdisinde −0 ancak
+  ekvatorda çıkar.
 - **Sıfır uzunluğu adlıdır.** `try_unit(tol)` `Option` döner, tolerans `kentos_num::tol`'dan gelir. Sessiz sıfır
   vektörü ve NaN üreten yol bu crate'te yoktur.
 - **Komşu araması bu crate'in işi değildir.** 17 dosyadaki 18 hücre ızgarası ve dört hızlı tamsayı karıştırıcısı

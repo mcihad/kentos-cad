@@ -11,11 +11,15 @@
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
+// `!(p > least)` refuses NaN as well as p ≤ least; that is the point of writing it so.
+#![allow(clippy::neg_cmp_op_on_partial_ord)]
 
 pub mod affine;
 pub mod mat;
+pub mod small;
 pub mod vec;
 
 pub use affine::{Affine2, Affine3};
 pub use mat::{Mat2, Mat3, Mat4};
+pub use small::{Pivot, Sym2Eigen};
 pub use vec::{Vec2, Vec3};

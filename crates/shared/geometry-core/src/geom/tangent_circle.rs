@@ -9,6 +9,7 @@ use crate::geom::arc::Circle;
 use crate::geom::intersect::{Edge, circle_circle, line_circle_params, line_line};
 use crate::op;
 use crate::vec2::Vec2;
+use kentos_linalg::mat::det3;
 use kentos_num::{given_or, hypot, hypot_n, maximum, maximum_of};
 
 enum Support {
@@ -196,12 +197,6 @@ fn residual(k: &Constraint, c: Vec2, r: f64) -> [f64; 4] {
             [d - target, dx / d, dy / d, if s == 0.0 { -1.0 } else { -s }]
         }
     }
-}
-
-fn det3(m: &[[f64; 3]; 3]) -> f64 {
-    m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1])
-        - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0])
-        + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0])
 }
 
 /// Newton's method (exact in one step when all three are lines).

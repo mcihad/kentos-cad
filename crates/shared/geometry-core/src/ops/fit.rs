@@ -12,6 +12,7 @@ use crate::api::Op;
 use crate::api::json::{ToJson, field};
 use crate::op;
 use crate::vec2::Vec2;
+use kentos_linalg::small::{Pivot, solve};
 use kentos_num::{atan2, cos, hypot, maximum, sin};
 
 /// A control point (docs/adr/0156 §1): where it is in the drawing, where it
@@ -391,8 +392,7 @@ fn projective(src: &[(f64, f64)], dst: &[(f64, f64)]) -> Result<Vec<f64>, FitErr
             }
         }
     }
-    let largest_diagonal = (0..8).fold(0.0_f64, |m, i| maximum(m, ata[i][i]));
-    let h = solve(ata, atb, SINGULAR * largest_diagonal).ok_or(FitError::Singular)?;
+    let h = solve(ata, atb, Pivot::RelativeToDiagonal(SINGULAR)).ok_or(FitError::Singular)?;
     // Back from the scaled frames: x̂ = x̄/s, X̂ = X̄/t.
     Ok(vec![
         h[0] * t / s,
@@ -404,34 +404,6 @@ fn projective(src: &[(f64, f64)], dst: &[(f64, f64)]) -> Result<Vec<f64>, FitErr
         h[6] / s,
         h[7] / s,
     ])
-}
-
-/// Gaussian elimination with partial pivoting; none when a pivot is not
-/// above `least` (a NaN pivot is not) or the solution is not finite.
-fn solve(mut a: [[f64; 8]; 8], mut b: [f64; 8], least: f64) -> Option<[f64; 8]> {
-    for col in 0..8 {
-        let pivot = (col..8).max_by(|&i, &j| a[i][col].abs().total_cmp(&a[j][col].abs()))?;
-        if !(a[pivot][col].abs() > least) {
-            return None;
-        }
-        a.swap(col, pivot);
-        b.swap(col, pivot);
-        for r in col + 1..8 {
-            let f = a[r][col] / a[col][col];
-            if f != 0.0 {
-                for k in col..8 {
-                    a[r][k] -= f * a[col][k];
-                }
-                b[r] -= f * b[col];
-            }
-        }
-    }
-    let mut x = [0.0_f64; 8];
-    for i in (0..8).rev() {
-        let s: f64 = (i + 1..8).map(|k| a[i][k] * x[k]).sum();
-        x[i] = (b[i] - s) / a[i][i];
-    }
-    x.iter().all(|v| v.is_finite()).then_some(x)
 }
 
 pub(crate) static OPS: &[Op] = &[

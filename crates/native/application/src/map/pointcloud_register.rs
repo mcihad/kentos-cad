@@ -22,6 +22,7 @@ use kentos_commands::{
 };
 use kentos_domain::Document;
 use kentos_linalg::affine::rotation_zyx;
+use kentos_linalg::small::sym_eigen;
 
 use crate::ExecutionContext;
 use crate::checks::{self, Stop, fail};
@@ -49,62 +50,6 @@ fn cross(a: P, b: P) -> P {
         a[2] * b[0] - a[0] * b[2],
         a[0] * b[1] - a[1] * b[0],
     ]
-}
-
-/// A symmetric matrix's eigenvalues and eigenvectors (columns), by cyclic Jacobi rotations; ascending.
-fn eigen<const N: usize>(m: [[f64; N]; N]) -> ([f64; N], [[f64; N]; N]) {
-    let mut a = m;
-    let mut v = [[0.0; N]; N];
-    for (i, row) in v.iter_mut().enumerate() {
-        row[i] = 1.0;
-    }
-    for _ in 0..100 {
-        let off: f64 = (0..N)
-            .flat_map(|i| (0..N).filter(move |j| *j != i).map(move |j| (i, j)))
-            .map(|(i, j)| a[i][j] * a[i][j])
-            .sum();
-        if off <= 1e-300 {
-            break;
-        }
-        for p in 0..N {
-            for q in p + 1..N {
-                if a[p][q] == 0.0 {
-                    continue;
-                }
-                let theta = (a[q][q] - a[p][p]) / (2.0 * a[p][q]);
-                let t = theta.signum() / (theta.abs() + (theta * theta + 1.0).sqrt());
-                let t = if theta == 0.0 { 1.0 } else { t };
-                let c = 1.0 / (t * t + 1.0).sqrt();
-                let s = t * c;
-                for row in a.iter_mut() {
-                    let (akp, akq) = (row[p], row[q]);
-                    row[p] = c * akp - s * akq;
-                    row[q] = s * akp + c * akq;
-                }
-                for k in 0..N {
-                    let (apk, aqk) = (a[p][k], a[q][k]);
-                    a[p][k] = c * apk - s * aqk;
-                    a[q][k] = s * apk + c * aqk;
-                }
-                for row in v.iter_mut() {
-                    let (vkp, vkq) = (row[p], row[q]);
-                    row[p] = c * vkp - s * vkq;
-                    row[q] = s * vkp + c * vkq;
-                }
-            }
-        }
-    }
-    let mut order: Vec<usize> = (0..N).collect();
-    order.sort_by(|i, j| a[*i][*i].total_cmp(&a[*j][*j]));
-    let mut values = [0.0; N];
-    let mut vectors = [[0.0; N]; N];
-    for (k, &i) in order.iter().enumerate() {
-        values[k] = a[i][i];
-        for r in 0..N {
-            vectors[r][k] = v[r][i];
-        }
-    }
-    (values, vectors)
 }
 
 /// A uniform grid over points for exact nearest searches.
@@ -372,7 +317,7 @@ fn normal_of(points: &[P], grid: &Grid<'_>, p: P, k: usize) -> Option<P> {
             }
         }
     }
-    let (values, vectors) = eigen(cov);
+    let (values, vectors) = sym_eigen(cov);
     let n = [vectors[0][0], vectors[1][0], vectors[2][0]];
     let flip = n[2] < 0.0 || (n[2] == 0.0 && (n[1] < 0.0 || (n[1] == 0.0 && n[0] < 0.0)));
     let n = if flip { [-n[0], -n[1], -n[2]] } else { n };
@@ -495,7 +440,7 @@ fn weights(ps: &[Pair], robust: &Robust) -> (Vec<f64>, Option<f64>) {
 
 /// The least-squares step: −(Σ a aᵀ)⁺ Σ a r over its eigenvalues above 10⁻¹² of the largest.
 fn step(m: [[f64; 6]; 6], v: [f64; 6]) -> [f64; 6] {
-    let (values, vectors) = eigen(m);
+    let (values, vectors) = sym_eigen(m);
     let top = values[5];
     let mut x = [0.0; 6];
     if top <= 0.0 {
@@ -921,7 +866,7 @@ pub(crate) fn registered_from(
             scaled[i][j] = m[i][j] * f;
         }
     }
-    let (values, _) = eigen(scaled);
+    let (values, _) = sym_eigen(scaled);
     let strength = if values[5] > 0.0 {
         (values[0].max(0.0) / values[5]).sqrt()
     } else {
@@ -1122,20 +1067,6 @@ pub fn execute(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_jacobi_eigenvectors_diagonalise_a_symmetric_matrix() {
-        let m = [[4.0, 1.0, 0.5], [1.0, 3.0, 0.25], [0.5, 0.25, 1.0]];
-        let (values, vectors) = eigen(m);
-        assert!(values[0] <= values[1] && values[1] <= values[2]);
-        for k in 0..3 {
-            let v = [vectors[0][k], vectors[1][k], vectors[2][k]];
-            let mv = [dot(m[0], v), dot(m[1], v), dot(m[2], v)];
-            for i in 0..3 {
-                assert!((mv[i] - values[k] * v[i]).abs() < 1e-12);
-            }
-        }
-    }
 
     #[test]
     fn the_grid_finds_what_a_full_search_finds() {

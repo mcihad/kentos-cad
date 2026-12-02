@@ -18,6 +18,7 @@ use crate::geom::nurbs::{self, Nurbs, OwnedNurbs};
 use crate::geom::spline::catmull_rom_beziers;
 use crate::vec2::Vec2;
 use crate::vec2::dist;
+use kentos_linalg::small::sym2_eigen;
 use kentos_num::{TAU, atan2, cos, hypot, maximum, sin};
 use std::collections::HashMap;
 
@@ -645,14 +646,13 @@ fn image_arc(
     let p = c1.x * c1.x + c2.x * c2.x;
     let s = c1.y * c1.y + c2.y * c2.y;
     let q = c1.x * c1.y + c2.x * c2.y;
-    let phi = 0.5 * atan2(2.0 * q, p - s);
-    let root = hypot((p - s) / 2.0, q);
-    let s1 = ((p + s) / 2.0 + root).sqrt();
-    let s2 = maximum((p + s) / 2.0 - root, 0.0).sqrt();
+    let e = sym2_eigen(p, q, s);
+    let s1 = e.larger.sqrt();
+    let s2 = maximum(e.smaller, 0.0).sqrt();
     if !(s1 > 0.0 && s2 > s1 * 1e-12) {
         return None;
     }
-    let u1 = Vec2::new(cos(phi), sin(phi));
+    let u1 = Vec2::new(cos(e.angle), sin(e.angle));
     let u2 = Vec2::new(-u1.y, u1.x);
     let param = |t: f64| {
         let v = lin(
