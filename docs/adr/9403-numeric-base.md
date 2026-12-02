@@ -272,6 +272,9 @@ kodudur.
     yuvarlanmıyordu (30 durumun 15'i). Kuvvet, bir tam sayı çarpı ikinin kuvveti olduğunda (üs n/2ᵏ, k ≤ 5; taban
     s^(2ᵏ)·2ᵉ) temel onu o tam sayının kendisinden yuvarlar (128 bite kadar).
   - `atan2`: bölümün en küçük sayının altına indiği yerde sıfırın işareti (y eksiyken +0).
+  - `sinh(−0)` (2 Aralık 2026, plan/geometri.md'nin koşusunda bulundu): kitaplığın çok küçük girdi yolu birleşik
+    çarpımı öykünür; birleşik çarpımı olmayan x86-64'te −0'a +0, olanda −0 veriyordu. Yanıt işlemciye bağlıydı.
+    `elementary.json`'ın özel durumu bu makinede kırmızıydı. Temel ±0'ı kendisi döndürür.
 - **Bağımsız başvuru:** `scripts/fixtures/numeric_elementary.py` → `fixtures/numeric/v1/elementary.json`, 8 176 durum.
   Değer mpmath ile 320 ve 640 bitte hesaplanır ve ikisi aynı sayıya yuvarlanmalıdır; tam değerler kesirden
   yuvarlanır; özel değerler standardın kural tablosundan yazılır. Girdiler: ondalık derece ve gradın radyanı, çok

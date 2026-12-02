@@ -217,8 +217,12 @@ fn odd_integer(y: f64) -> bool {
     y.is_finite() && y == y.trunc() && half != half.trunc()
 }
 
-/// The hyperbolic sine.
+/// The hyperbolic sine. sinh(±0) = ±0 is the base's: the library's tiny-argument path (x + x·2⁻⁵⁵ by its emulated
+/// fused multiply-add) gives +0 for −0 on a processor without a fused multiply-add, −0 on one with it.
 pub fn sinh(x: f64) -> f64 {
+    if x == 0.0 {
+        return x;
+    }
     pxfm::f_sinh(x)
 }
 
