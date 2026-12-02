@@ -1,21 +1,26 @@
 //! The solve itself (docs/adr/0334 §4): least-change Gauss–Newton over each independent group of equations.
 //!
 //! Each step builds the sparse Jacobian `J` of the group's rows at `x`, weighs the unknowns (`w`: one for lengths, an
-//! arc's radius for its angles), and factors `J·W⁻¹`'s Gram matrix in the constraints' order (`sparse`): a row in the
-//! span of the ones before is dependent, redundant while it holds and conflicting when it does not. The step is the
-//! least-norm solution of the kept rows, `dz = J_Iᵀ·(J_I·J_Iᵀ)⁻¹·(−r_I)`, `dx = W⁻¹·dz`, halved while it does not
-//! lower the sum of squares. The rank found at the end gives the freedoms left (`dof`) and which objects can still
-//! move (an unknown no allowed motion moves is fixed).
+//! arc's radius for its angles), and factors `J·W⁻¹`'s Gram matrix in the constraints' order (kentos-linalg's
+//! `GramFactor`): a row in the span of the ones before is dependent, redundant while it holds and conflicting when it
+//! does not. The step is the least-norm solution of the kept rows, `dz = J_Iᵀ·(J_I·J_Iᵀ)⁻¹·(−r_I)`, `dx = W⁻¹·dz`,
+//! halved while it does not lower the sum of squares. The rank found at the end gives the freedoms left (`dof`) and
+//! which objects can still move (an unknown no allowed motion moves is fixed).
 
 use std::collections::{BTreeSet, HashMap};
+
+use kentos_linalg::{Definite, GramFactor, SparseRow as Row};
 
 use crate::entity::Shape;
 
 use super::dual::D;
 use super::model::{Built, Model, VarKind, build, write_back};
 use super::rules::{measured, rows};
-use super::sparse::{Factor, Row};
 use super::{Element, EllipseAxisTarget, Outcome, PointAt, Problem, Ref, Rule, Status};
+
+/// A row repeats the kept ones before it when its distance from their span is below a ten-millionth of its own length:
+/// its pivot is not above 1e-14 of its own square length.
+const DEPENDENT: Definite = Definite::RelativeToOwn(1e-14);
 
 /// The most steps one group takes.
 const STEPS: u32 = 64;
@@ -765,9 +770,9 @@ fn run_checked(
             }
             steps += 1;
             iterations += 1;
-            let f = Factor::new(&now.jac, width);
+            let f = GramFactor::new(&now.jac, width, DEPENDENT);
             // The least-norm step of the kept rows: J_I·dz = −r_I.
-            let b: Vec<f64> = f.kept.iter().map(|&i| -now.res[i]).collect();
+            let b: Vec<f64> = f.kept().iter().map(|&i| -now.res[i]).collect();
             let dz = f.least_norm(&now.jac, &b, width);
             let before = merit(&now.res);
             let start: Vec<f64> = g.cols.iter().map(|&j| x[j]).collect();
@@ -812,9 +817,9 @@ fn run_checked(
         }
         // The rank and the rows at the end.
         let end = now;
-        let f = Factor::new(&end.jac, width);
+        let f = GramFactor::new(&end.jac, width, DEPENDENT);
         rank_total += f.rank();
-        for &i in &f.dropped {
+        for &i in f.dropped() {
             let c = eqs[g.eqs[end.of[i]]].constraint;
             if end.res[i].abs() <= tol {
                 redundant.insert(c);
@@ -822,7 +827,7 @@ fn run_checked(
                 conflicting.insert(c);
             }
         }
-        for &i in &f.zero {
+        for &i in f.zero() {
             let c = eqs[g.eqs[end.of[i]]].constraint;
             // A row of no length that holds repeats nothing yet asks nothing more (a distance of nought); one that
             // does not cannot be met from here: its parts lost their meaning (a segment of no length).

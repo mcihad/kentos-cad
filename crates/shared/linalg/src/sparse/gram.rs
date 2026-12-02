@@ -1,21 +1,21 @@
-//! The rows' factor (docs/adr/0334 §4): a sparse LDLᵀ of the Gram matrix `G = J·Jᵀ` built row by row in the
-//! constraints' order. A row's pivot is the square of its distance from the span of the rows kept before it, so a
-//! row whose pivot is nought next to its own length repeats them and is not kept: the same test as Gram–Schmidt in
-//! the same order, at the cost of the factor's fill rather than of a dense basis. Each row has at most a constraint's
-//! few unknowns, so `G` is as sparse as the drawing's connections; a row's factor is found by a sparse forward solve
-//! over the columns it reaches.
+//! The factor of sparse rows' Gram matrix `G = J·Jᵀ`: a sparse LDLᵀ built row by row in the rows' order. A row's pivot
+//! is the square of its distance from the span of the rows kept before it, so a row whose pivot the rule refuses
+//! repeats them and is not kept: the same test as Gram–Schmidt in the same order, at the cost of the factor's fill
+//! rather than of a dense basis. A row's entries of the factor come from a sparse forward solve over the kept rows it
+//! reaches. The constraint solver's rows are so (docs/adr/0334 §4): each has a constraint's few unknowns, so `G` is as
+//! sparse as the drawing's connections.
 
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
-/// A row of the Jacobian: (column, value), columns ascending.
-pub(super) type Row = Vec<(usize, f64)>;
+use crate::dense::Definite;
+use crate::small::largest_size;
 
-/// How small a pivot is next to its row's own square length for the row to repeat the ones before: a distance of
-/// a ten-millionth of the row's length.
-pub(super) const DEPENDENT: f64 = 1e-14;
+/// A sparse row: (column, value), columns ascending, each once.
+pub type SparseRow = Vec<(usize, f64)>;
 
-fn dot(a: &Row, b: &Row) -> f64 {
+/// Two rows' product: the products of their shared columns added in column order, from +0.
+fn dot(a: &[(usize, f64)], b: &[(usize, f64)]) -> f64 {
     let (mut i, mut j, mut s) = (0, 0, 0.0);
     while i < a.len() && j < b.len() {
         match a[i].0.cmp(&b[j].0) {
@@ -31,20 +31,39 @@ fn dot(a: &Row, b: &Row) -> f64 {
     s
 }
 
-/// The factor of the kept rows, and which rows were kept, dropped (a pivot of nought) or had no length.
-pub(super) struct Factor {
+/// Whether a row has a length: its square is above nought and finite.
+fn has_length(own: f64) -> bool {
+    own.is_finite() && own != 0.0
+}
+
+/// The factor of the kept rows, and which rows were kept, dropped (their pivot refused) or had no length.
+#[derive(Clone, Debug, PartialEq)]
+pub struct GramFactor {
     /// Per kept row (by position in `kept`): its column of `L` below the diagonal, (position, value) ascending.
     below: Vec<Vec<(usize, f64)>>,
     pivots: Vec<f64>,
-    pub kept: Vec<usize>,
-    pub dropped: Vec<usize>,
-    pub zero: Vec<usize>,
+    kept: Vec<usize>,
+    dropped: Vec<usize>,
+    zero: Vec<usize>,
 }
 
-impl Factor {
-    /// Factors `rows` in order.
-    pub fn new(rows: &[Row], columns: usize) -> Factor {
-        let mut f = Factor {
+impl GramFactor {
+    /// Factors `rows`, each over `columns` columns, in order. A row whose square length is nought or not finite has no
+    /// length; one whose pivot `rule` refuses (its own square length is its diagonal, and the largest is read over the
+    /// rows that have a length) is dropped; the rest are kept.
+    pub fn new(rows: &[SparseRow], columns: usize, rule: Definite) -> GramFactor {
+        let largest = match rule {
+            Definite::RelativeToLargest(share) => {
+                share
+                    * largest_size(
+                        rows.iter()
+                            .map(|row| dot(row, row))
+                            .filter(|&own| has_length(own)),
+                    )
+            }
+            Definite::Positive | Definite::RelativeToOwn(_) => 0.0,
+        };
+        let mut f = GramFactor {
             below: Vec::new(),
             pivots: Vec::new(),
             kept: Vec::new(),
@@ -60,7 +79,7 @@ impl Factor {
         let mut seen: Vec<usize> = Vec::new();
         for (i, row) in rows.iter().enumerate() {
             let own = dot(row, row);
-            if !own.is_finite() || own == 0.0 {
+            if !has_length(own) {
                 f.zero.push(i);
                 continue;
             }
@@ -100,7 +119,12 @@ impl Factor {
                 set[k] = false;
             }
             seen.clear();
-            if !(left > DEPENDENT * own) {
+            let least = match rule {
+                Definite::Positive => 0.0,
+                Definite::RelativeToOwn(share) => share * own,
+                Definite::RelativeToLargest(_) => largest,
+            };
+            if !(left > least) {
                 f.dropped.push(i);
                 continue;
             }
@@ -125,7 +149,24 @@ impl Factor {
         self.kept.len()
     }
 
-    /// Solves `G·y = b` over the kept rows (`b` by kept position).
+    /// The kept rows, ascending.
+    pub fn kept(&self) -> &[usize] {
+        &self.kept
+    }
+
+    /// The rows the rule refused: in the span of the kept rows before them.
+    pub fn dropped(&self) -> &[usize] {
+        &self.dropped
+    }
+
+    /// The rows of no length (or of one that is not finite).
+    pub fn zero(&self) -> &[usize] {
+        &self.zero
+    }
+
+    /// Solves `G·y = b` over the kept rows (`b` by kept position): forward with L (a zero value skipped), divided by
+    /// the pivots, then back with Lᵀ, each row's products summed (from −0, as an iterator's sum is) and subtracted
+    /// once.
     pub fn solve(&self, b: &[f64]) -> Vec<f64> {
         let mut y = b.to_vec();
         for k in 0..y.len() {
@@ -146,8 +187,8 @@ impl Factor {
         y
     }
 
-    /// The least-norm `x` with `J_kept·x = b`: `x = J_keptᵀ·G⁻¹·b`.
-    pub fn least_norm(&self, rows: &[Row], b: &[f64], columns: usize) -> Vec<f64> {
+    /// The least-norm `x` with `J_kept·x = b`: `x = J_keptᵀ·G⁻¹·b`, each kept row's share added column by column.
+    pub fn least_norm(&self, rows: &[SparseRow], b: &[f64], columns: usize) -> Vec<f64> {
         let y = self.solve(b);
         let mut x = vec![0.0; columns];
         for (k, &i) in self.kept.iter().enumerate() {
@@ -159,7 +200,7 @@ impl Factor {
     }
 
     /// `v` less its part in the kept rows' span.
-    pub fn null_part(&self, rows: &[Row], v: &[f64]) -> Vec<f64> {
+    pub fn null_part(&self, rows: &[SparseRow], v: &[f64]) -> Vec<f64> {
         let b: Vec<f64> = self
             .kept
             .iter()
@@ -167,33 +208,5 @@ impl Factor {
             .collect();
         let along = self.least_norm(rows, &b, v.len());
         v.iter().zip(along).map(|(a, b)| a - b).collect()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn rows_in_the_span_are_dropped() {
-        let rows: Vec<Row> = vec![
-            vec![(0, 1.0), (1, 1.0)],
-            vec![(1, 2.0), (2, 1.0)],
-            vec![(0, 2.0), (1, 4.0), (2, 1.0)], // the first plus the second
-            vec![],
-            vec![(2, 3.0)],
-        ];
-        let f = Factor::new(&rows, 3);
-        assert_eq!(
-            (f.kept.clone(), f.dropped.clone(), f.zero.clone()),
-            (vec![0, 1, 4], vec![2], vec![3])
-        );
-        // Square and independent: the least-norm solution is the solution.
-        let x = f.least_norm(&rows, &[3.0, 7.0, 6.0], 3);
-        assert!(
-            (x[0] - 0.5).abs() < 1e-12 && (x[1] - 2.5).abs() < 1e-12 && (x[2] - 2.0).abs() < 1e-12
-        );
-        let n = f.null_part(&rows, &[1.0, 2.0, 3.0]);
-        assert!(n.iter().all(|v| v.abs() < 1e-12));
     }
 }

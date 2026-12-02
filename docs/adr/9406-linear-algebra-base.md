@@ -102,7 +102,7 @@ kilitte listeleniyorlar.
 | `affine` | `Affine2` (`[a,b,c,d,e,f]`: x′ = a·x + c·y + e), `Affine3` (3×4), `rotation_zyx` (Rz·Ry·Rx), rasterin (GDAL) sırasına açık çeviriler `from_raster` / `to_raster` | `geom/affine.rs`, `pointcloud/src/ops/network.rs:297` |
 | `small` | `solve<const N>` (kısmi pivotlu Gauss) ve `Pivot`, `sym2_eigen` (kapalı biçim; küçüğü §5'le iptalsiz), `sym_eigen<const N>` (Jacobi) | `ops/fit.rs`, `ncz/sheet.rs`, `tangent_circle.rs` (`det3` → `mat`), `pointcloud_register.rs:54`, `ops/warp.rs`, `geom/hatch_boundary.rs`, `map_survey_network.rs`; `centers.rs:355` §5'le |
 | `dense` | `Dense` (satır düzenli tek `Vec<f64>`), `Definite`, `Cholesky` (+ `L⁻¹` ve ters), `Lu` (bir kez ayrılır, tamponla çözülür); `Qr` çağıranı olmadığı için yazılmadı (GM-05) | `survey/adjust/linalg.rs`, `session.rs`, `gnss.rs`, `pointcloud/src/ops/network.rs`, `georef.rs`, `propose.rs`, `classify.rs`, `raster/src/solve.rs` (kalktı), `rubber.rs`, `arch_bonds.rs` |
-| `sparse` | zarf Cholesky (RCM, Takahashi tersi), seyrek LDLᵀ (sıra ve bağımlı satır) | `survey/adjust/sparse.rs`, `ops/constraints/sparse.rs` (taşıma; davranış aynı) |
+| `sparse` | `Envelope` ve Cholesky'si (`EnvelopeFactor`), tersin zarftaki girdileri (`EnvelopeInverse`, Takahashi), `reverse_cuthill_mckee`, seyrek satırların Gram çarpanı (`GramFactor`: satır sırasıyla LDLᵀ, bağımlı satır düşer, en küçük normlu çözüm) (GM-06) | `survey/adjust/sparse.rs`, `ops/constraints/sparse.rs` (ikisi de kalktı; davranış aynı) |
 
 - **`kentos_num::hypot3`:** doğru yuvarlanan 3B uzunluktur ve `kentos-num`'a eklenir (ADR 9403'ün kuralıyla).
   Bağımsız başvurusu `fixtures/numeric/v1/hypot3.json`'dur; üreteci yalnız Python'un `fractions`'ını kullanır.
@@ -124,6 +124,10 @@ kilitte listeleniyorlar.
   `RelativeToLargest(k)`. Pivot eşiğin üstündeyse kullanılır, NaN reddedilir; ret, denklemlerin belirlemediği ilk
   sütundur. Her çarpım girdisinden sırayla çıkarılır: dengelemenin, GNSS oturumlarının ve nokta bulutu ağının sırası.
   Yığındaki `small::cholesky`, `forward` ve `lower_inverse` aynı adımları atar.
+- **Seyrek çözücülerin kuralı da `Definite`'tir** (GM-06, 2 Aralık 2026). Zarfın Cholesky'si ve Gram çarpanı kuralı
+  parametre alır. Dengeleme `RelativeToOwn(1e-10)`, kısıt çözücüsü `RelativeToOwn(1e-14)` verir: bugünkü sabitleri.
+  Gram çarpanında reddedilen pivot hata değildir; satır öncekilerin açıklığındadır ve düşer. Kod olduğu gibi taşındı,
+  sayılar aynıdır.
 - **`Qr` yok** (GM-05). Çağıranı yok: en küçük kareler bugün normal denklemlerle çözülüyor. QR, onu isteyen ilk işle
   gelir.
 - **Döngüler dilimler üstündedir** (GM-05). Ayırma ve yerine koyma sınır denetimsiz döner, eşik tek geçişte okunur,
@@ -203,6 +207,9 @@ kilitte listeleniyorlar.
   - yassı elips;
   - sıfır ve eksi sıfır;
   - NaN ve sonsuz girdi (sonuç değer olarak ret, panik yok).
+
+  Seyrek sistemlerin başvurusu `sparse.json`'dur (GM-06, 656 durum): sıra, zarfın çarpanı, çözümü ve tersi, Gram
+  çarpanı ve en küçük normlu çözüm.
 - Göçte her kopyanın kendi crate'inin ortak durumları ve hedefli sınaması yeşildir.
 - Başarım `--release` `#[ignore]` zamanlama sınamalarıyla, aynı veriyle, önce ve sonra ölçülür. Donanım, derleme ve
   commit ADR'ye yazılır (§6.1).
@@ -221,5 +228,5 @@ kilitte listeleniyorlar.
 - LU, Cholesky ve Householder QR: G. H. Golub, C. F. Van Loan, *Matrix Computations*, 4. baskı (2013), bölüm 3, 4 ve 5.
   Uygulamaya geçerken başvurulan alt bölümler bu listeye eklenir.
 - Simetrik 2×2'nin iptalsiz özdeğerleri ve Jacobi yöntemi: aynı eser, bölüm 8.
-- Zarf Cholesky ve Takahashi: `survey/adjust/sparse.rs`'in başındaki kaynaklar (Cuthill–McKee 1969, Takahashi–Fagan–Chin
-  1973).
+- Zarf Cholesky, sıra ve Takahashi: Cuthill–McKee 1969, George–Liu 1979, Takahashi–Fagan–Chin 1973. Atıfları
+  `crates/shared/linalg/src/sparse/`'in dosya başlarındadır.

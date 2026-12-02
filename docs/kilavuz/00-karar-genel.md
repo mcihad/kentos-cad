@@ -13,13 +13,15 @@
 - **Tek lineer cebir temeli: `kentos-linalg` (sahibin kararı).** Uygulanıyor (2 Aralık 2026;
   [ADR 9406](../adr/9406-linear-algebra-base.md), [plan/geometri.md](../../plan/geometri.md) GM-01 … GM-09): `hypot3`
   (GM-01), crate ve `Vec2`/`Vec3` (GM-02), matrisler ve afin dönüşümler (GM-03), küçük sistemler ve özdeğerler (GM-04),
-  yoğun sistemler (GM-05) yapıldı.
+  yoğun (GM-05) ve seyrek sistemler (GM-06) yapıldı.
   - Yalnız `kentos-num`'a bağlıdır; hazır kitaplık alınmaz. Bağımlılık bekçisinin `only` kuralı bunu denetler.
   - Ona inenler: 21 çözücü ve özdeğer kopyası, 129 yerel vektör yardımcısı, dokuz dönüşüm türü.
   - Tekillik ve sıfır uzunluk kuralları adlıdır. 3B uzunluk `kentos_num::hypot3`'tür.
   - Gauss yok etmesi çarpanı sıfır olan satırı olduğu gibi bırakır; NaN pivot reddedilir.
   - Cholesky'nin kuralı da adlıdır (`Definite`). LU bir kez ayrılır, her sağ taraf için çözülür; `Qr` çağıranı
     olmadığı için yok.
+  - Zarf Cholesky'si (GNSS ağı) ve seyrek Gram çarpanı (kısıt çözücüsü) de `Definite` alır; kodları olduğu gibi
+    taşındı.
   - İşlem sırası ortak çözücüden farklı olan kopya ortak sıraya geçer. Son basamaklarının ne kadar oynadığı ve iki
     sıranın tam çözüme uzaklığı ölçülür, plana yazılır.
   - Komşu araması için 18 hücre ızgarası ve dört karıştırıcı `geometry-core`'un deposunda teke iner.

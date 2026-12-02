@@ -355,8 +355,49 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     - Mimari bağların yok etmesinin kendisi de zayıf (GM-09 4).
     - `ops/constraints/sparse.rs`'in seyrek LDLᵀ'si aynı soruyu çözer: satırın önceki satırların açıklığına uzaklığı
       ve en küçük normlu çözüm. GM-06 onu taşırken mimari bağların ikinci aşaması da ona bağlanabilir.
-- [ ] **GM-06 — `sparse`.** `survey/adjust/sparse.rs` (zarf Cholesky, RCM, Takahashi) ile `ops/constraints/sparse.rs`
-  (LDLᵀ) taşınır; davranış aynıdır. Kabul: dengeleme ve kısıt çözücüsünün ortak durumları farksız.
+- [x] **GM-06 — `sparse`** (2 Aralık 2026). İki seyrek çözücü `kentos-linalg::sparse`'a taşındı. Kodları olduğu gibi
+  taşındı, sayılar aynıdır.
+  - **Türler:**
+    - `Envelope`: zarfta tutulan simetrik matris (her satır ilk sıfır olmayan sütunundan köşegene).
+      - `cholesky(rule)` aynı zarfta çarpan verir (`EnvelopeFactor`: `solve`, `inverse`).
+      - Tersin zarftaki girdileri Takahashi denklemleriyle bulunur (`EnvelopeInverse`); zarfın dışı NaN'dır.
+    - `reverse_cuthill_mckee`: zarfı dar tutan sıra.
+    - `GramFactor`: seyrek satırların (`SparseRow`) Gram matrisinin, satır sırasıyla LDLᵀ'si.
+      - Pivotu kuralın reddettiği satır öncekilerin açıklığındadır ve düşer.
+      - Uzunluğu olmayan satır ayrıca sayılır.
+      - `least_norm` ve `null_part` vardır.
+  - **Kural adlıdır.** İkisi de `Definite` alır:
+    - dengeleme `RelativeToOwn(1e-10)` verir (`PIVOT`);
+    - kısıt çözücüsü `RelativeToOwn(1e-14)` verir (`DEPENDENT`, artık adlı bir `Definite`).
+
+    `RelativeToLargest`, zarfta köşegenlerin en büyüğünü okur. Gram çarpanında uzunluğu olan satırların kare boylarının
+    en büyüğünü okur.
+  - **Çağıranlar:** GNSS ağının dengelemesi (`gnss.rs`: sıra, zarf, çarpan, ters) ve kısıt çözücüsü (`solve.rs`: adım,
+    rank, serbestlik).
+    - `survey/adjust/sparse.rs` ve `ops/constraints/sparse.rs` kalktı.
+    - Birim sınamaları `kentos-linalg`'ın bütünleşik sınamasına taşındı. Zarfın dışını okuyan ters için bir sınama
+      eklendi.
+  - **Başvuru:** `fixtures/linalg/v1/sparse.json`, 656 durum. Her adım kesirlerle tam hesaplanır (`linalg_cases.py`):
+    - sıra: halka, ızgara, rastgele, parçalı ve yıldız çizgeleri (80);
+    - zarf, üç kuralla (288): ağ, harita (1/σ² ağırlıklı, tek noktadan bağlı), tekile yakın, belirsiz, sıfırlı ve
+      NaN ya da sonsuz girdili matrisler;
+    - Gram, üç kuralla (288): bağımsız, bağımlı, yakın bağımlı ve uzunluksuz satırlar; kısıt çözücüsünün çizimde ve
+      haritada satırları.
+  - **Kabul:**
+    - kentos-linalg (18 + 15): `sparse.json` bit bit aynı.
+    - geometry-core'un dengeleme ve kısıt çözücüsü sınamaları (100 + 7, kısıtların bağımsız başvurusu dahil); ağ
+      dengelemesinin başvurusu (3).
+    - Uygulamanın bütün ortak komut durumları (`fixtures::`, 5 sınama) ve kısıt sınamaları (42: yay kenarı, ekleme,
+      elips, ölçü takımları, kaynak ilişkileri).
+    - clippy temiz (iki crate, bütün hedefler); `make guard` yeşil.
+  - **Bozma denemesi.** Beşi de başvuruyu kırmızıya çevirdi:
+    - zarfın çarpımları ters sırayla: 31 durum;
+    - Takahashi toplamı ters sırayla: 45;
+    - Gram'ın geri yerine koyması ters sırayla: 89;
+    - Gram'ın kuralı kendi boyu yerine pivotla: 19;
+    - sırada eşitlik büyük numaraya: 39.
+  - **Yolda bulunan:** kopyaların yorumları başka iki kitaplığın adını anıyordu, kısıt çözücüsünün dosya başı başka bir
+    programın adını; açıklamalar adsız yazıldı.
 - [ ] **GM-07 — Yardımcılar ve bekçi.**
   - 129 yerel vektör yardımcısı `kentos-linalg`'a bağlanır. Birebir aynı olan içe aktarılır. Davranışı farklı olan tek
     tek okunur: ya adlı kuralıyla bağlanır ya da gerekçesiyle kalır.

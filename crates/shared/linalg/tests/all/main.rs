@@ -5,4 +5,5 @@ mod cases;
 mod dense;
 mod mat;
 mod small;
+mod sparse;
 mod vec;

@@ -13,6 +13,9 @@ the zero's sign) follow its rules, written out below.
                space's (apply, then, determinant, inverse) and rotation_zyx
   small.json   solve under each pivot rule, sym2_eigen, sym_eigen (cyclic Jacobi)
   dense.json   Cholesky under each rule (factor, solve, L⁻¹, A⁻¹), LU under each pivot rule (two right sides)
+  sparse.json  reverse Cuthill–McKee; the envelope's Cholesky under each rule (factor, solve, the inverse's entries
+               within the envelope); sparse rows' Gram factor under each rule (kept, dropped and lengthless rows, a
+               solve, the least-norm solution, a vector's part outside the rows' span)
 
 A sine, a cosine and an atan2 are taken from mpmath at 320 bits, turned into an exact fraction and rounded once; the
 same at 640 bits must give the same double, else the script stops. A square root is the nearest double to an integer
@@ -29,6 +32,7 @@ normal equations (blocks of exact zeros) and multipliers of ±0 against a right 
 
 from __future__ import annotations
 
+import heapq
 import json
 import math
 import struct
@@ -986,6 +990,470 @@ def dense_cases() -> list[list]:
     return out
 
 
+def rcm(neighbours):
+    """sparse::reverse_cuthill_mckee, step for step: the same levels and the same ties."""
+    n = len(neighbours)
+
+    def degree(v):
+        return len(neighbours[v])
+
+    def levels(root):
+        mark, out = {root}, [[root]]
+        while True:
+            nxt = []
+            for v in out[-1]:
+                for w in neighbours[v]:
+                    if w not in mark:
+                        mark.add(w)
+                        nxt.append(w)
+            if not nxt:
+                return out
+            out.append(nxt)
+
+    seen, order = [False] * n, []
+    for first in range(n):
+        if seen[first]:
+            continue
+        root = min((v for level in levels(first) for v in level), key=lambda v: (degree(v), v))
+        depth = len(levels(root))
+        while True:
+            far = min(levels(root)[-1], key=lambda v: (degree(v), v))
+            deeper = len(levels(far))
+            if deeper <= depth:
+                break
+            root, depth = far, deeper
+        seen[root] = True
+        k = len(order)
+        order.append(root)
+        while k < len(order):
+            for w in sorted((w for w in neighbours[order[k]] if not seen[w]), key=lambda w: (degree(w), w)):
+                seen[w] = True
+                order.append(w)
+            k += 1
+    order.reverse()
+    return order
+
+
+def shuffled(q: Sequence, n: int) -> list[int]:
+    """0..n in an order the sequence picks (Fisher and Yates)."""
+    out = list(range(n))
+    for i in reversed(range(1, n)):
+        j = q.next() % (i + 1)
+        out[i], out[j] = out[j], out[i]
+    return out
+
+
+def graph(q: Sequence, kind: str, n: int) -> list[list[int]]:
+    """n nodes' neighbours, each list ascending and each neighbour once: a ring with chords, a grid with some
+    diagonals (a survey network's), random joins, pieces and lone nodes numbered across each other, a star."""
+    g = [set() for _ in range(n)]
+
+    def join(a, b):
+        if a != b:
+            g[a].add(b)
+            g[b].add(a)
+
+    if kind == "halka":
+        step = q.pick([2, 3, 5])
+        for i in range(n):
+            join(i, (i + 1) % n)
+            join(i, (i + step) % n)
+    elif kind == "ızgara":
+        w = q.pick([2, 3, 4, 5])
+        for i in range(n):
+            if (i + 1) % w and i + 1 < n:
+                join(i, i + 1)
+            if i + w < n:
+                join(i, i + w)
+            if q.next() % 3 == 0 and (i + 1) % w and i + w + 1 < n:
+                join(i, i + w + 1)
+    elif kind == "rastgele":
+        for i in range(n):
+            for _ in range(q.next() % 3):
+                join(i, q.next() % n)
+    elif kind == "parçalı":
+        label = shuffled(q, n)
+        i = 0
+        while i < n:
+            size = 1 + q.next() % 5
+            for a in range(i, min(n, i + size) - 1):
+                join(label[a], label[a + 1])
+            if size > 2 and i + size <= n and q.next() & 1:
+                join(label[i], label[i + size - 1])
+            i += size
+    elif kind == "yıldız":
+        hub = q.next() % max(n, 1)
+        for i in range(n):
+            join(hub, i)
+    else:
+        raise AssertionError(kind)
+    return [sorted(s) for s in g]
+
+
+GRAPH_KINDS = ("halka", "ızgara", "rastgele", "parçalı", "yıldız")
+
+
+def envelope_of(g):
+    """The order reverse Cuthill–McKee gives g, each node's place in it, and each row's first column."""
+    order = rcm(g)
+    at = [0] * len(g)
+    for p, v in enumerate(order):
+        at[v] = p
+    first = list(range(len(g)))
+    for i, near in enumerate(g):
+        for j in near:
+            if at[j] < at[i]:
+                first[at[i]] = min(first[at[i]], at[j])
+    return at, first
+
+
+def network(q: Sequence, kind: str, g, at, first):
+    """The rows within the envelope (row p holds columns first[p]..=p) of a symmetric matrix on g in the order `at`:
+    each join's weight off the diagonal with its sign turned, the weights' sum and a little more on it (a network
+    tied at every node; a survey network's weights 1/σ² tied at one node; the same untied but for a whisker; some
+    weights negative; most weights nought; one entry NaN or infinite). Each entry is as Envelope::add leaves it on a
+    zero: 0 + v."""
+    n = len(g)
+    rows_ = [[0.0] * (p + 1 - first[p]) for p in range(n)]
+
+    def put(i, j, v):
+        p, c = max(at[i], at[j]), min(at[i], at[j])
+        rows_[p][c - first[p]] = add(rows_[p][c - first[p]], v)
+
+    for i in range(n):
+        for j in g[i]:
+            if j > i:
+                if kind == "harita":
+                    s = q.between(1e-3, 2e-2)
+                    w = 1.0 / (s * s)
+                elif kind == "belirsiz":
+                    w = q.between(-1.0, 2.0)
+                elif kind == "sıfır":
+                    w = q.pick([0.0, 0.0, q.between(0.5, 3.0)])
+                else:
+                    w = q.between(0.5, 3.0)
+                put(i, j, -w)
+                put(i, i, w)
+                put(j, j, w)
+    for i in range(n):
+        if kind in ("ağ", "sıfır", "özel", "belirsiz"):
+            put(i, i, q.pick([1e-3, 0.5, 1.0]))
+        elif kind == "harita" and i == 0:
+            put(i, i, 1e6)
+        elif kind == "tekile yakın" and i == 0:
+            put(i, i, q.pick([0.0, 1e-14, 1e-11, 1e-9]))
+    if kind == "özel":
+        p = q.next() % n
+        c = first[p] + q.next() % (p + 1 - first[p])
+        rows_[p][c - first[p]] = q.pick([math.nan, math.inf, -math.inf])
+    return rows_
+
+
+def envelope_cholesky(first, rows_, rule: str, share):
+    """sparse::Envelope::cholesky: row by row in place, each entry less its two rows' products in column order over
+    the earlier diagonal, the diagonal less its row's squares; (L's rows, None) or (None, the refused row)."""
+    n = len(first)
+    l = [row[:] for row in rows_]
+    largest = 0.0
+    if rule == "largest":
+        for i in range(n):
+            largest = maximum(largest, abs(rows_[i][-1]))
+        largest = mul(share, largest)
+    for i in range(n):
+        fi = first[i]
+        for j in range(fi, i):
+            fj = first[j]
+            s = l[i][j - fi]
+            for k in range(max(fi, fj), j):
+                s = sub(s, mul(l[i][k - fi], l[j][k - fj]))
+            l[i][j - fi] = div(s, l[j][j - fj])
+        diagonal = l[i][i - fi]
+        s = diagonal
+        for k in range(fi, i):
+            s = sub(s, mul(l[i][k - fi], l[i][k - fi]))
+        least = 0.0 if rule == "positive" else mul(share, diagonal) if rule == "own" else largest
+        if not (s > least):
+            return None, i
+        l[i][i - fi] = root(s)
+    return l, None
+
+
+def envelope_solve(first, l, b):
+    """EnvelopeFactor::solve: forward with L, then back: each row divided by its diagonal, then taken from the rows
+    it reaches."""
+    y = b[:]
+    for i in range(len(y)):
+        t = y[i]
+        for k in range(first[i], i):
+            t = sub(t, mul(l[i][k - first[i]], y[k]))
+        y[i] = div(t, l[i][i - first[i]])
+    for i in reversed(range(len(y))):
+        y[i] = div(y[i], l[i][i - first[i]])
+        for k in range(first[i], i):
+            y[k] = sub(y[k], mul(l[i][k - first[i]], y[i]))
+    return y
+
+
+def envelope_inverse(first, l):
+    """EnvelopeFactor::inverse: the Takahashi equations from the last column back, k over the rows below j whose
+    envelope reaches it, ascending; an entry outside the envelope read as 0."""
+    n = len(first)
+    below = [[] for _ in range(n)]
+    for i in range(n):
+        for j in range(first[i], i):
+            below[j].append(i)
+    z = [[0.0] * (i + 1 - first[i]) for i in range(n)]
+
+    def entry(i, j):
+        r, c = (i, j) if i >= j else (j, i)
+        return z[r][c - first[r]] if c >= first[r] else 0.0
+
+    for j in reversed(range(n)):
+        ljj = l[j][j - first[j]]
+        for i in below[j]:
+            s = 0.0
+            for k in below[j]:
+                s = add(s, mul(l[k][j - first[k]], entry(i, k)))
+            z[i][j - first[i]] = div(-s, ljj)
+        s = 0.0
+        for k in below[j]:
+            s = add(s, mul(l[k][j - first[k]], z[k][j - first[k]]))
+        z[j][j - first[j]] = div(sub(div(1.0, ljj), s), ljj)
+    return z
+
+
+def gram_dot(a, b) -> float:
+    """Two sparse rows' product: their shared columns' products added in column order, from +0."""
+    i = j = 0
+    s = 0.0
+    while i < len(a) and j < len(b):
+        if a[i][0] < b[j][0]:
+            i += 1
+        elif a[i][0] > b[j][0]:
+            j += 1
+        else:
+            s = add(s, mul(a[i][1], b[j][1]))
+            i += 1
+            j += 1
+    return s
+
+
+def has_length(own: float) -> bool:
+    return math.isfinite(own) and own != 0
+
+
+def gram_factor(rows_, columns: int, rule: str, share):
+    """sparse::GramFactor::new: row by row; a row's products with the kept rows it shares a column with, then the
+    sparse forward solve over the kept positions it reaches, smallest first (a value of zero skipped)."""
+    largest = 0.0
+    if rule == "largest":
+        for row in rows_:
+            own = gram_dot(row, row)
+            if has_length(own):
+                largest = maximum(largest, abs(own))
+        largest = mul(share, largest)
+    below, pivots, kept, dropped, zero = [], [], [], [], []
+    touching = [[] for _ in range(columns)]
+    for i, row in enumerate(rows_):
+        own = gram_dot(row, row)
+        if not has_length(own):
+            zero.append(i)
+            continue
+        z, heap = {}, []
+        for c, _ in row:
+            for k in touching[c]:
+                if k not in z:
+                    z[k] = gram_dot(row, rows_[kept[k]])
+                    heapq.heappush(heap, k)
+        left, entries = own, []
+        while heap:
+            k = heapq.heappop(heap)
+            zk = z[k]
+            if zk == 0:
+                continue
+            lk = div(zk, pivots[k])
+            left = sub(left, mul(zk, lk))
+            entries.append((k, lk))
+            for j, ljk in below[k]:
+                if j not in z:
+                    z[j] = 0.0
+                    heapq.heappush(heap, j)
+                z[j] = sub(z[j], mul(ljk, zk))
+        least = 0.0 if rule == "positive" else mul(share, own) if rule == "own" else largest
+        if not (left > least):
+            dropped.append(i)
+            continue
+        at = len(kept)
+        for k, lk in entries:
+            below[k].append((at, lk))
+        below.append([])
+        pivots.append(left)
+        kept.append(i)
+        for c, _ in row:
+            touching[c].append(at)
+    return below, pivots, kept, dropped, zero
+
+
+def gram_solve(below, pivots, b):
+    """GramFactor::solve: forward with L (a zero value skipped), over the pivots, back with Lᵀ (each row's products
+    summed as Rust sums, then subtracted once)."""
+    y = b[:]
+    for k in range(len(y)):
+        if y[k] != 0:
+            for j, lk in below[k]:
+                y[j] = sub(y[j], mul(lk, y[k]))
+    for k in range(len(y)):
+        y[k] = div(y[k], pivots[k])
+    for k in reversed(range(len(y))):
+        y[k] = sub(y[k], total([mul(lk, y[j]) for j, lk in below[k]]))
+    return y
+
+
+def least_norm(factor, rows_, b, columns: int):
+    """GramFactor::least_norm: the kept rows' shares added column by column."""
+    below, pivots, kept, _, _ = factor
+    y = gram_solve(below, pivots, b)
+    x = [0.0] * columns
+    for k, i in enumerate(kept):
+        for c, v in rows_[i]:
+            x[c] = add(x[c], mul(y[k], v))
+    return x
+
+
+def null_part(factor, rows_, v):
+    """GramFactor::null_part: v less the least-norm x whose kept rows' products are v's."""
+    b = [total([mul(x, v[c]) for c, x in rows_[i]]) for i in factor[2]]
+    along = least_norm(factor, rows_, b, len(v))
+    return [sub(a, w) for a, w in zip(v, along)]
+
+
+def tidy(row) -> list:
+    """A row's entries by column ascending, each column once (a repeated one's values added)."""
+    out: dict[int, float] = {}
+    for c, v in row:
+        out[c] = out[c] + v if c in out else v
+    return sorted(out.items())
+
+
+def constraint_rows(q: Sequence, kind: str, m: int):
+    """m rows of a constraint solver's Jacobian on points (x, y each a column): a coincidence's two rows, a
+    horizontal's and a vertical's, a distance's unit direction, a fix; some repeat what came before. The map's
+    points are a projected grid's, a distance's direction is of their difference."""
+    points = max(2, m // 2 + 1)
+    if kind == "harita":
+        xy = [(486_512.34 + round(q.between(0, 1e3), 3), 4_420_187.52 + round(q.between(0, 1e3), 3))
+              for _ in range(points)]
+    else:
+        xy = [(q.between(-1e3, 1e3), q.between(-1e3, 1e3)) for _ in range(points)]
+    rows_ = []
+    while len(rows_) < m:
+        a, b = q.next() % points, q.next() % points
+        rule = q.pick(["çakışık", "yatay", "düşey", "uzaklık", "sabit"])
+        if rule == "çakışık":
+            rows_.append(tidy([(2 * a, 1.0), (2 * b, -1.0)]))
+            rows_.append(tidy([(2 * a + 1, 1.0), (2 * b + 1, -1.0)]))
+        elif rule == "yatay":
+            rows_.append(tidy([(2 * a + 1, 1.0), (2 * b + 1, -1.0)]))
+        elif rule == "düşey":
+            rows_.append(tidy([(2 * a, 1.0), (2 * b, -1.0)]))
+        elif rule == "uzaklık":
+            dx, dy = xy[b][0] - xy[a][0], xy[b][1] - xy[a][1]
+            d = math.hypot(dx, dy) or 1.0
+            ux, uy = dx / d, dy / d
+            rows_.append(tidy([(2 * a, -ux), (2 * a + 1, -uy), (2 * b, ux), (2 * b + 1, uy)]))
+        else:
+            rows_.append(tidy([(2 * a + q.next() % 2, 1.0)]))
+    if kind == "harita":
+        # The solver weighs its unknowns (an arc's angles by its radius): each column scaled.
+        scale = [q.pick([1.0, 1.0, 1e-3, 250.0]) for _ in range(2 * points)]
+        rows_ = [[(c, v * scale[c]) for c, v in row] for row in rows_]
+    return rows_[:m], 2 * points
+
+
+def gram_rows(q: Sequence, kind: str, m: int):
+    """m sparse rows of a kind and their number of columns: independent ones; some the sum of two before (small
+    whole numbers and halves, so the sum is exact); the same with a whisker; rows of no length (empty, zeros of both
+    signs, NaN, infinite) among others; a constraint solver's on a drawing's points and on a map's."""
+    if kind in ("kısıt", "harita"):
+        return constraint_rows(q, kind, m)
+    columns = q.pick([max(1, m // 2), m, m + 3, 2 * m])
+    rows_ = []
+    for i in range(m):
+        combine = kind in ("bağımlı", "yakın bağımlı") and i >= 2 and q.next() % 3 == 0
+        if combine:
+            r1, r2 = rows_[q.next() % i], rows_[q.next() % i]
+            a, b = q.pick([1.0, -1.0, 2.0]), q.pick([1.0, -1.0, 0.5])
+            row = tidy([(c, a * v) for c, v in r1] + [(c, b * v) for c, v in r2])
+            if kind == "yakın bağımlı" and row:
+                k = q.next() % len(row)
+                c, v = row[k]
+                row[k] = (c, v * (1 + q.pick([1e-9, 1e-7, 1e-6, 1e-5])))
+        else:
+            width = 1 + q.next() % min(4, columns)
+            if kind in ("bağımlı", "yakın bağımlı"):
+                values = lambda: q.pick([-2.0, -1.0, -0.5, 0.5, 1.0, 2.0, 3.0])  # noqa: E731
+            else:
+                values = lambda: q.between(-3.0, 3.0)  # noqa: E731
+            row = tidy([(q.next() % columns, values()) for _ in range(width)])
+            if kind == "sıfır" and q.next() % 3 == 0:
+                row = q.pick([[], [(row[0][0], 0.0)], [(c, q.pick([0.0, -0.0])) for c, _ in row],
+                              [(c, q.pick([math.nan, math.inf, 1.0])) for c, _ in row]])
+        rows_.append(row)
+    return rows_, columns
+
+
+ENVELOPE_RULES = {"envelope_positive": ("positive", (None,)), "envelope_own": ("own", (1e-10, 1e-12)),
+                  "envelope_largest": ("largest", (1e-12, 1e-14))}
+GRAM_RULES = {"gram_positive": ("positive", (None,)), "gram_own": ("own", (1e-14, 1e-10)),
+              "gram_largest": ("largest", (1e-14, 1e-12))}
+NETWORK_KINDS = ("ağ", "harita", "tekile yakın", "belirsiz", "sıfır", "özel")
+GRAM_KINDS = ("bağımsız", "bağımlı", "yakın bağımlı", "sıfır", "kısıt", "harita")
+
+
+def sparse_cases() -> list[list]:
+    q = Sequence()
+    q.seed = 0x3C6EF372FE94F82B
+    out = []
+    for kind in GRAPH_KINDS:
+        for n in (0, 1, 2, 5, 9, 16, 30, 47):
+            for _ in range(2):
+                g = graph(q, kind, n)
+                out.append([kind, "rcm", [g], rcm(g)])
+    for kind in NETWORK_KINDS:
+        for n in (1, 2, 3, 5, 8, 13, 21, 30):
+            for op, (rule, shares) in ENVELOPE_RULES.items():
+                for _ in range(2):
+                    g = graph(q, q.pick(("halka", "ızgara", "rastgele")) if kind != "harita" else "ızgara", n)
+                    at, first = envelope_of(g)
+                    rows_ = network(q, kind, g, at, first)
+                    b = [q.between(-5.0, 5.0) for _ in range(n)]
+                    share = q.pick(shares)
+                    l, refused = envelope_cholesky(first, rows_, rule, share)
+                    want = {"refused": refused} if l is None else {
+                        "l": shown(flat(l)), "solve": shown(envelope_solve(first, l, b)),
+                        "inverse": shown(flat(envelope_inverse(first, l)))}
+                    args = [first, [bits(x) for x in flat(rows_)], [bits(x) for x in b]]
+                    out.append([kind, op, args + ([] if share is None else [[bits(share)]]), want])
+    for kind in GRAM_KINDS:
+        for m in (1, 2, 3, 5, 8, 13, 21, 34):
+            for op, (rule, shares) in GRAM_RULES.items():
+                for _ in range(2):
+                    rows_, columns = gram_rows(q, kind, m)
+                    r = [q.between(-1.0, 1.0) for _ in rows_]
+                    v = [1.0 + q.unit() for _ in range(columns)]
+                    share = q.pick(shares)
+                    factor = gram_factor(rows_, columns, rule, share)
+                    below, pivots, kept, dropped, zero = factor
+                    b = [r[i] for i in kept]
+                    want = {"kept": kept, "dropped": dropped, "zero": zero,
+                            "y": shown(gram_solve(below, pivots, b)), "x": shown(least_norm(factor, rows_, b, columns)),
+                            "null": shown(null_part(factor, rows_, v))}
+                    args = [[[[c, bits(x)] for c, x in row] for row in rows_], [columns], [bits(x) for x in r],
+                            [bits(x) for x in v]]
+                    out.append([kind, op, args + ([] if share is None else [[bits(share)]]), want])
+    return out
+
+
 COMMON = ("Üreteç: scripts/fixtures/linalg_cases.py (docs/adr/9406); her adım kesirlerle tam hesaplanır ve en yakın "
           "çift duyarlıklı sayıya (eşit uzaklıkta çift olana) yuvarlanır, özel değerler IEEE 754'ün kuralıdır. Sayılar "
           "IEEE 754 bitleri onaltılık yazıyla; NaN \"nan\".")
@@ -1009,6 +1477,16 @@ NOTES = {
              "sonuncusu, sıfır çarpanlı satır olduğu gibi kalır) ve iki sağ yanın çözümü. Karekök tam sayı kökünden. "
              "Her durum: tür, işlem, girdiler (matris satır satır, sağ yan(lar), pay), beklenen (Cholesky: l, solve, "
              "lower_inverse, inverse ya da reddedilen sütun refused; LU: x ve y ya da null). ",
+    "sparse": "kentos-linalg'ın seyrek sistemleri: ters Cuthill–McKee sırası; zarfta tutulan simetrik matrisin Cholesky "
+              "çarpanı (kural işlemin adında: artı, kendi köşegenine ya da en büyük köşegene göre), çözümü ve tersin "
+              "zarftaki girdileri (Takahashi denklemleri); seyrek satırların Gram çarpanı (satır sırasıyla LDLᵀ; kural "
+              "aynı biçimde) ve onunla en küçük normlu çözüm. Karekök tam sayı kökünden. Her durum: tür, işlem, "
+              "girdiler, beklenen. Sıra: girdi komşu listeleri, beklenen düğümlerin yeni sırası. Zarf: girdiler her "
+              "satırın ilk sütunu, zarftaki girdiler satır satır, sağ yan, pay; beklenen l, solve ve inverse (zarftaki "
+              "girdiler satır satır) ya da reddedilen satır refused. Gram: girdiler satırlar ([sütun, sayı] listeleri), "
+              "sütun sayısı, satır başına r, sütun başına v, pay; beklenen kept, dropped, zero, y (tutulan satırların "
+              "r'siyle solve), x (aynı b'yle en küçük normlu çözüm), null (v'nin satırların açıklığı dışındaki "
+              "parçası). ",
 }
 
 
@@ -1037,6 +1515,7 @@ def files() -> dict[str, str]:
         "affine.json": text(document("affine", affine_cases())),
         "small.json": text(document("small", small_cases())),
         "dense.json": text(document("dense", dense_cases())),
+        "sparse.json": text(document("sparse", sparse_cases())),
     }
 
 

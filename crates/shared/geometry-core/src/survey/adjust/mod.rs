@@ -15,7 +15,6 @@ pub mod levelling;
 mod linalg;
 pub mod robust;
 pub mod session;
-mod sparse;
 pub mod student;
 
 use crate::api::Op;

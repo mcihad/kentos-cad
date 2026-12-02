@@ -1,4 +1,4 @@
-//! The constraint solver (docs/adr/0334; AutoCAD's geometric and dimensional constraints): given objects' shapes and
+//! The constraint solver (docs/adr/0334; geometric and dimensional constraints): given objects' shapes and
 //! the constraints between their parts, the shapes moved the least that make every constraint hold, or why none do.
 //!
 //! - The unknowns are the objects' own numbers (`model`); each constraint gives one to four equations (`rules`), with
@@ -18,7 +18,6 @@ pub mod dual;
 mod model;
 mod rules;
 mod solve;
-mod sparse;
 
 use crate::entity::Shape;
 

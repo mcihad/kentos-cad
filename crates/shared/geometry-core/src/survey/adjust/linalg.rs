@@ -1,9 +1,9 @@
 //! The normal equations of an adjustment (docs/adr/0203 §4): a dense symmetric matrix and its Cholesky factor
 //! (kentos-linalg's, docs/adr/9406) under the ADR's pivot rule: a diagonal not above 1e-10 of the column's own is a
 //! datum defect, named by its unknown. Plane and levelling networks are small (at most [`super::MAX_UNKNOWNS`]
-//! unknowns); a GNSS network's are sparse (`sparse.rs`, docs/adr/4560).
+//! unknowns); a GNSS network's are sparse (kentos-linalg's envelope, docs/adr/4560).
 
-use kentos_linalg::{Cholesky, Definite, Dense};
+use kentos_linalg::{Cholesky, Definite, Dense, EnvelopeInverse};
 
 /// A pivot not above this share of its column's diagonal: the unknown is not determined.
 pub(crate) const PIVOT: f64 = 1e-10;
@@ -22,6 +22,17 @@ impl Inverse for Dense {
 
     fn get(&self, i: usize, j: usize) -> f64 {
         Dense::get(self, i, j)
+    }
+}
+
+/// The entries within the envelope; one outside it is NaN, so that a slip shows.
+impl Inverse for EnvelopeInverse {
+    fn size(&self) -> usize {
+        EnvelopeInverse::size(self)
+    }
+
+    fn get(&self, i: usize, j: usize) -> f64 {
+        EnvelopeInverse::get(self, i, j)
     }
 }
 

@@ -10,13 +10,12 @@
 
 use std::collections::HashMap;
 
-use super::linalg::Inverse;
+use super::linalg::PIVOT;
 use super::robust::{MAX_ROUNDS, Robust, Rounds, TOLERANCE};
 pub use super::session::GnssSession;
 use super::session::{Group, whitener};
-use super::sparse::{Envelope, reverse_cuthill_mckee};
 use super::{ObservationResult, Observed, Statistics, name_key, statistics};
-use kentos_linalg::{Definite, small};
+use kentos_linalg::{Definite, Envelope, reverse_cuthill_mckee, small};
 use kentos_num::{atan2, cos, hypot, maximum, sin};
 
 /// A station: its name, its coordinates when known (m), whether they are held, and when weighted their standard
@@ -743,7 +742,7 @@ pub fn adjust(input: &GnssInput) -> Result<GnssResult, Refused> {
                 }
             }
         }
-        let factor = n.cholesky().map_err(|bad| {
+        let factor = n.cholesky(Definite::RelativeToOwn(PIVOT)).map_err(|bad| {
             // The station the dense factor in input order named (a floating part), else the one whose pivot failed here.
             let station = floating(input, &ends, &fixed).unwrap_or_else(|| {
                 slot.iter()
