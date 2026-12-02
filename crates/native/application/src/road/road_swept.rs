@@ -48,12 +48,18 @@ fn judged(input: &SweptQuery) -> Result<(), Stop> {
     if given != 1 {
         return Err(invalid("Tek bir yol verin: path (noktalar), uid (çizimdeki nesne) ya da junction (kavşağın çeyreği).".into(), "path"));
     }
-    let probe = swept::drive(&vehicle_of(input), &[[0.0, 0.0], [1.0, 0.0]], 1.0);
-    if probe.is_err() {
-        return Err(invalid(
-            "Aracın dingil aralığı ve genişliği sıfırdan büyük, çıkıntıları eksi olmayan sonlu sayılar olmalı (römorkun da).".into(),
-            "vehicle",
-        ));
+    match swept::drive(&vehicle_of(input), &[[0.0, 0.0], [1.0, 0.0]], 1.0) {
+        Ok(_) => {}
+        // A bar under the named no-length: positive, but no direction between its ends.
+        Err(e @ swept::SweptError::Unresolved) => {
+            return Err(invalid(format!("Araç sürülemiyor: {e}."), "vehicle"));
+        }
+        Err(_) => {
+            return Err(invalid(
+                "Aracın dingil aralığı ve genişliği sıfırdan büyük, çıkıntıları eksi olmayan sonlu sayılar olmalı (römorkun da).".into(),
+                "vehicle",
+            ));
+        }
     }
     if !(input.step.is_finite() && input.step > 0.0) {
         return Err(invalid(

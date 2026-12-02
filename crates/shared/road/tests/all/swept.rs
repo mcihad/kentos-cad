@@ -133,6 +133,48 @@ fn the_refusals() {
     );
 }
 
+/// Every number of a drive is a number: no axle, kingpin or body corner is NaN.
+fn all_finite(s: &swept::Swept) -> bool {
+    s.samples.iter().all(|x| {
+        x.front
+            .iter()
+            .chain(&x.rear)
+            .chain(x.trailer.iter().flatten())
+            .all(|v| v.is_finite())
+            && x.bodies.iter().flatten().flatten().all(|v| v.is_finite())
+    })
+}
+
+/// A wheelbase the path's coordinates do not tell apart (docs/adr/9406 §5.2). At 4.4·10⁶ m a double's step is
+/// 9.3·10⁻¹⁰ m, so a 10⁻¹³ m bar puts both axles on one place and the heading between them has no direction: the
+/// drive is refused, not answered with NaN corners. At the origin the same bar is under `NO_LENGTH`, no length
+/// either. A trailer's bar the same; a real vehicle there drives.
+#[test]
+fn a_wheelbase_under_the_coordinates_step_is_refused() {
+    let unresolved = Some(SweptError::Unresolved);
+    let path = [[500_000.0, 4_400_000.0], [500_010.0, 4_400_000.0]];
+    assert_eq!(swept::drive(&car(1e-13), &path, 1.0).err(), unresolved);
+    let origin = [[0.0, 0.0], [10.0, 0.0]];
+    assert_eq!(swept::drive(&car(1e-13), &origin, 1.0).err(), unresolved);
+    let tiny_trailer = Vehicle {
+        trailer: Some(Trailer {
+            kingpin: 0.5,
+            wheelbase: 1e-13,
+            front: 1.0,
+            rear: 1.0,
+            width: 2.5,
+        }),
+        ..car(6.0)
+    };
+    assert_eq!(swept::drive(&tiny_trailer, &path, 1.0).err(), unresolved);
+    let s = swept::drive(&car(6.0), &path, 1.0).expect("drives");
+    assert!(all_finite(&s));
+    assert_eq!(
+        SweptError::Unresolved.to_string(),
+        "aracın dingil aralığı yolun koordinatlarında ayırt edilemeyecek kadar küçük: iki dingil aynı yere düşüyor"
+    );
+}
+
 #[test]
 fn arcs_as_places() {
     // A quarter circle of radius 10 at step 1: ⌈15.7⌉ = 16 pieces, ends on it.

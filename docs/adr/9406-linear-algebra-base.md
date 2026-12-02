@@ -206,6 +206,11 @@ gerekçesi plandadır. Yerler `--list <sayaç>` ile okunur.
      elipste 36 098 sayı uzaktaydı. Standart sapma elipsinin determinantı iki kez yuvarlanıyordu.
 2. Sıfırda NaN veren birim vektörlerin çağıranları okunur. Sıfır uzunluk oraya ulaşabiliyorsa düzeltilir ve sınaması
    yazılır.
+   - **Yapıldı** (3 Aralık 2026). Altı yerden beşinde çağıran boyu önceden denetliyor; sıfır ulaşmıyor. Yolun
+     süpürülen alanında ulaşıyordu: doğrulama dingil aralığının yalnız sıfırdan büyük olmasını istiyor, harita
+     koordinatında 10⁻¹³ m'lik aralık iki dingili aynı yere düşürüp NaN köşeler veriyordu. Yönler
+     `pt2::try_unit(NO_LENGTH)`'ten alınır; yoksa sürüş `SweptError::Unresolved` ile reddedilir. Ret komutun
+     kendisindedir, her kanal aynısını alır.
 3. Uzunluk olan elle yazılmış kökler `hypot` / `hypot3`'e geçer. Saklanan farklar okunarak yazılır.
 4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer
    (mutlak 10⁻⁹). Küçük katsayılı bir pivot öbür satırları büyütür. Birbirine 0,001°'den yakın iki satır bağımsız

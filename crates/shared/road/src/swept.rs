@@ -13,7 +13,8 @@
 //!   of its front axle (a trailer's from its kingpin), placed at every sample.
 //! - **Clearance:** the least distance from a body's edges to an obstacle segment at any sample; zero where they meet.
 
-use kentos_linalg::pt2::{len, sub};
+use kentos_linalg::pt2::{len, sub, try_unit};
+use kentos_num::tol::NO_LENGTH;
 
 /// A towed unit behind the tractor's kingpin.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -45,6 +46,9 @@ pub enum SweptError {
     Vehicle,
     /// Fewer than two places, or a step not positive.
     Path,
+    /// A wheelbase (the tractor's or the trailer's) the path's coordinates do not tell apart: both ends of the bar on
+    /// one place, or within `NO_LENGTH`, so the heading between them has no direction.
+    Unresolved,
 }
 
 impl std::fmt::Display for SweptError {
@@ -52,6 +56,7 @@ impl std::fmt::Display for SweptError {
         f.write_str(match self {
             SweptError::Vehicle => "aracın dingil aralığı ve genişliği sıfırdan büyük, çıkıntıları eksi olmayan sayılar olmalı",
             SweptError::Path => "yolun en az iki ayrı yeri ve sıfırdan büyük bir örnekleme aralığı olmalı",
+            SweptError::Unresolved => "aracın dingil aralığı yolun koordinatlarında ayırt edilemeyecek kadar küçük: iki dingil aynı yere düşüyor",
         })
     }
 }
@@ -75,11 +80,6 @@ pub struct Swept {
     pub offtracking: f64,
     pub trailer_offtracking: Option<f64>,
     pub step: f64,
-}
-
-fn unit(a: [f64; 2]) -> [f64; 2] {
-    let n = len(a);
-    [a[0] / n, a[1] / n]
 }
 
 /// The follower `r` of a leader moving straight from `f` to `g` on a bar of length `l` (exact tractrix).
@@ -110,16 +110,16 @@ fn follow(r: [f64; 2], f: [f64; 2], g: [f64; 2], l: f64) -> [f64; 2] {
     ]
 }
 
-/// A body rectangle from `back` to `ahead` along the unit's heading, `width` wide.
-fn body(back: [f64; 2], ahead: [f64; 2], width: f64) -> [[f64; 2]; 4] {
-    let h = unit(sub(ahead, back));
+/// A body rectangle from `back` to `ahead` along the unit's heading, `width` wide; none where the two are one place.
+fn body(back: [f64; 2], ahead: [f64; 2], width: f64) -> Option<[[f64; 2]; 4]> {
+    let h = try_unit(sub(ahead, back), NO_LENGTH)?;
     let n = [-h[1] * width / 2.0, h[0] * width / 2.0];
-    [
+    Some([
         [ahead[0] + n[0], ahead[1] + n[1]],
         [ahead[0] - n[0], ahead[1] - n[1]],
         [back[0] - n[0], back[1] - n[1]],
         [back[0] + n[0], back[1] + n[1]],
-    ]
+    ])
 }
 
 /// An arc's places: from `start` (radians) through `sweep` (radians, counter-clockwise positive) round `centre` at
@@ -251,51 +251,57 @@ pub fn drive(vehicle: &Vehicle, path: &[[f64; 2]], step: f64) -> Result<Swept, S
         return Err(SweptError::Path);
     }
     let l = vehicle.wheelbase;
-    let first = unit(sub(places[1], places[0]));
+    // Two distinct finite places: only a difference past the largest double has no direction.
+    let first = try_unit(sub(places[1], places[0]), NO_LENGTH).ok_or(SweptError::Path)?;
     let mut f = places[0];
     let mut r = [f[0] - l * first[0], f[1] - l * first[1]];
+    // Each heading is the bar's, from its rear end to its front end; none where the coordinates put both on one place.
     let kingpin = |f: [f64; 2], r: [f64; 2], k: f64| {
-        let h = unit(sub(f, r));
-        [r[0] - k * h[0], r[1] - k * h[1]]
+        let h = try_unit(sub(f, r), NO_LENGTH)?;
+        Some([r[0] - k * h[0], r[1] - k * h[1]])
     };
-    let mut trailer = vehicle.trailer.map(|t| {
-        let k = kingpin(f, r, t.kingpin);
-        [k[0] - t.wheelbase * first[0], k[1] - t.wheelbase * first[1]]
-    });
+    let mut trailer = match vehicle.trailer {
+        Some(t) => {
+            let k = kingpin(f, r, t.kingpin).ok_or(SweptError::Unresolved)?;
+            Some([k[0] - t.wheelbase * first[0], k[1] - t.wheelbase * first[1]])
+        }
+        None => None,
+    };
     let sample = |d: f64, f: [f64; 2], r: [f64; 2], trailer: Option<[f64; 2]>| {
-        let h = unit(sub(f, r));
+        let h = try_unit(sub(f, r), NO_LENGTH)?;
         let mut bodies = vec![body(
             [r[0] - vehicle.rear * h[0], r[1] - vehicle.rear * h[1]],
             [f[0] + vehicle.front * h[0], f[1] + vehicle.front * h[1]],
             vehicle.width,
-        )];
+        )?];
         if let (Some(t), Some(ta)) = (vehicle.trailer, trailer) {
-            let k = kingpin(f, r, t.kingpin);
-            let ht = unit(sub(k, ta));
+            let k = kingpin(f, r, t.kingpin)?;
+            let ht = try_unit(sub(k, ta), NO_LENGTH)?;
             bodies.push(body(
                 [ta[0] - t.rear * ht[0], ta[1] - t.rear * ht[1]],
                 [k[0] + t.front * ht[0], k[1] + t.front * ht[1]],
                 t.width,
-            ));
+            )?);
         }
-        Sample {
+        Some(Sample {
             distance: d,
             front: f,
             rear: r,
             trailer,
             bodies,
-        }
+        })
     };
-    let mut samples = vec![sample(0.0, f, r, trailer)];
+    let mut samples = vec![sample(0.0, f, r, trailer).ok_or(SweptError::Unresolved)?];
     for (d, g) in resample(&places, step).into_iter().skip(1) {
         let r2 = follow(r, f, g, l);
         if let (Some(t), Some(ta)) = (vehicle.trailer, trailer) {
-            let (k1, k2) = (kingpin(f, r, t.kingpin), kingpin(g, r2, t.kingpin));
+            let k1 = kingpin(f, r, t.kingpin).ok_or(SweptError::Unresolved)?;
+            let k2 = kingpin(g, r2, t.kingpin).ok_or(SweptError::Unresolved)?;
             trailer = Some(follow(ta, k1, k2, t.wheelbase));
         }
         f = g;
         r = r2;
-        samples.push(sample(d, f, r, trailer));
+        samples.push(sample(d, f, r, trailer).ok_or(SweptError::Unresolved)?);
     }
     // The off-tracking against the path with its lead-in (the line the vehicle stood on at the start), each axle
     // against the stretch within the vehicle's length behind the front.

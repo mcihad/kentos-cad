@@ -44,11 +44,18 @@ fn swept_vehicle(input: &SuperelevationsWiden) -> Vehicle {
 
 /// The input's own values judged, before the drawing is read.
 fn judged(input: &SuperelevationsWiden) -> Result<(), Stop> {
-    if swept::drive(&swept_vehicle(input), &[[0.0, 0.0], [1.0, 0.0]], 1.0).is_err() {
-        return Err(bad(
-            "vehicle",
-            "Taşıtın dingil aralığı ve genişliği sıfırdan büyük, çıkıntıları eksi olmayan sonlu sayılar olmalı (römorkun da).",
-        ));
+    match swept::drive(&swept_vehicle(input), &[[0.0, 0.0], [1.0, 0.0]], 1.0) {
+        Ok(_) => {}
+        // A bar under the named no-length: positive, but no direction between its ends.
+        Err(e @ swept::SweptError::Unresolved) => {
+            return Err(bad("vehicle", &format!("Taşıt sürülemiyor: {e}.")));
+        }
+        Err(_) => {
+            return Err(bad(
+                "vehicle",
+                "Taşıtın dingil aralığı ve genişliği sıfırdan büyük, çıkıntıları eksi olmayan sonlu sayılar olmalı (römorkun da).",
+            ));
+        }
     }
     let positive = |v: Option<f64>| v.is_none_or(|x| x.is_finite() && x > 0.0);
     if !positive(input.track) {

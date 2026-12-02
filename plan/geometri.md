@@ -64,7 +64,7 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
   basamaklar siliniyor. İptalsiz yol yalnız `spatial_stats/centers.rs:355`'te var (ADR 9406 §5.1).
 - **B2 — Sıfırda NaN.** `ops/fillet.rs:64`, `ops/edgematch.rs:217`, `native/domain/src/room_walls.rs:237` ve
   `road/src/swept.rs:86`'daki birim vektörler sıfır uzunlukta NaN veriyor. Birim vektörde altı ayrı sıfır davranışı
-  var. Sıfırın oraya ulaşıp ulaşmadığı okunmadı (GM-09).
+  var. Sıfırın oraya ulaşıp ulaşmadığı GM-09'da okundu: yalnız süpürülen alana ulaşıyordu.
 - **B3 — Komşu araması.**
   - **Izgaralar:** 17 dosyada 18 yerel `HashMap<(i64, i64), …>` hücre ızgarası var (Ek B). Başka biçimde yazılmış
     ızgaralar sayılmadı.
@@ -499,6 +499,9 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
         yolun süpürülen alanının, kirişin, çakışmanın ve altlığın `unit`'i; boyun ve içbükey zarfın `length`'i, biçim
         kaydırmanın `dist`'i, 3B sahnenin `length`'i. Kökten `hypot`'a geçince son basamak oynar; düzeltilirken
         sıfırın oraya ulaşıp ulaşmadığı da okunur (B2, B4).
+        - GM-09 2'de okundu: süpürülen alanın `unit`'ine sıfır ulaşıyordu, kalktı (`try_unit`, 36 yardımcı kaldı).
+          Pahın, mimari bağların ve kenar kaydırmanın `unit`'ine sıfır ulaşmaz: çağıran boyu kendi eşiğiyle önceden
+          denetler. Bunlar kalır, `hypot`'la ölçerler. Odanın duvarlarınınki köküyle GM-09 3'tedir.
     - **Kabul:** dokunulan crate'lerin sınamaları yeşil: linalg (33), geometry-core (1 188), yol (169), alan modeli
       (184), etkileşim (1 130: kitaplık 91, bütünleşik 1 039) ve uygulamanın bütün ortak komut durumları
       (`fixtures::`). clippy temiz; `make guard` yeşil, `helpers` tabanı 37.
@@ -638,6 +641,22 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
        Eksenleri zaten `u` ve `v` boyunca olan elipsin denetimi kalır: eksi sıfır `uv`'de açı −0 değil +0'dır.
        kentos-formats (441) yeşil; açı bilerek bozulunca gerilmiş dairenin elipsi kırmızı.
   2. Sıfırda NaN veren birim vektörlerin çağıranları okunur (B2). Sıfır oraya ulaşabiliyorsa düzeltilir ve sınanır.
+     - [x] **Okundu ve düzeltildi** (3 Aralık 2026). Sıfıra bakmadan bölen altı `unit`'in çağıranları okundu:
+       - **Ulaşmaz (5):** pah ve köşe yuvarlama (`fillet.rs`): sıfır uzun doğruyu `line_line` koşut sayar,
+         açıortay da 0 ile π'den uzak açıda kurulur. Kenar eşleme (`edgematch.rs`): yön yalnız `SAME`'den uzak
+         noktaya alınır. Odanın duvarları (`room_walls.rs`): kenarlar `ON`'dan uzun olanlara süzülür. Mimari bağlar
+         (`arch_bonds.rs`): duvarın kenarı boyu sıfırdan büyükse verilir, öbür üç çağıran boyu kendisi denetler.
+         Kolonun kenarı eni ve boyu sıfırdan büyük kolondandır. Kenar kaydırma (`edge_shift_reference.rs`): referans
+         `a ≠ b` diye süzülür, kaydırılan kenarı `motion` sıfır boyda reddeder.
+       - **Ulaşır (1): yolun süpürülen alanı** (`swept.rs`). Doğrulama dingil aralığının yalnız sıfırdan büyük
+         olmasını ister. Harita koordinatında (4,4·10⁶ m, bir sayının adımı 9,3·10⁻¹⁰ m) 10⁻¹³ m'lik bir aralık iki
+         dingili aynı yere düşürür. Aradaki yön NaN olur ve sürüş NaN köşelerle döner. Römorkun aralığında da aynı.
+         Şimdi her yön `pt2::try_unit(NO_LENGTH)`'tendir; yoksa sürüş yeni `SweptError::Unresolved` ile reddedilir.
+         Komutların ön sınaması bu reddi kendi nedeniyle söyler: "iki dingil aynı yere düşüyor". Başlangıçta
+         10⁻¹² m'den kısa bir aralık da artık reddedilir (adlı kural: boy değil). Her kanal aynı komutla aynı reddi
+         alır. Gerçek bir aracın sonucu bit bit aynıdır (`try_unit` aynı `hypot`'la böler).
+       - **Sınama** (önce kırmızı): 10⁻¹³ m'lik çekici ve römork aralığı harita koordinatında, çekicininki başlangıçta
+         da reddedilir; aynı yerde 6 m'lik araç sonlu köşelerle sürülür. Eski kodla sürüş `Ok` döndü.
   3. Uzunluk olan elle yazılmış kökler `hypot`/`hypot3`'e geçer (B4). Saklanan farklar okunarak yazılır.
   4. Mimari bağların yok etmesi (`arch_bonds.rs`, ADR 0770 §4) pivot için büyüklüğe bakmadan ilk uygun satırı seçer
      (mutlak 10⁻⁹). GM-05'te bulundu.
