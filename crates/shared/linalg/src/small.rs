@@ -8,9 +8,37 @@
 //! ellipses' 2×2, the point cloud registration's Jacobi), so their results do not change. When a pivot is too small is
 //! the caller's rule, named: [`Pivot`], [`Definite`].
 
-use kentos_num::{atan2, hypot, maximum};
+use kentos_num::{atan2, hypot};
 
 use crate::dense::{Definite, cholesky_into, forward_into, lower_inverse_into};
+
+/// The largest size among `values`, or NaN when one is NaN: `kentos_num::maximum` folded over their sizes from zero,
+/// in one pass without its branches. A size is never −0, so `maximum`'s rule for equal zeros never applies.
+pub(crate) fn largest_size(values: impl IntoIterator<Item = f64>) -> f64 {
+    let mut m = 0.0f64;
+    let mut nan = false;
+    for v in values {
+        let x = v.abs();
+        nan |= x.is_nan();
+        m = if x > m { x } else { m };
+    }
+    if nan { f64::NAN } else { m }
+}
+
+/// The index in `from..to` whose `size` is largest, the last of equal ones. A NaN counts as the largest: once met it
+/// is kept, and every rule refuses it. The choice of `max_by` over `total_cmp`, with one comparison per row.
+pub(crate) fn pivot_row(from: usize, to: usize, size: impl Fn(usize) -> f64) -> usize {
+    let mut p = from;
+    let mut best = size(from);
+    for r in from + 1..to {
+        let v = size(r);
+        if v >= best || v.is_nan() {
+            best = v;
+            p = r;
+        }
+    }
+    p
+}
 
 /// When a pivot is too small to divide by. A pivot is used only when its size is above the rule's threshold, so a
 /// NaN pivot never is; the equations then have no single solution.
@@ -38,12 +66,8 @@ impl Pivot {
         match self {
             Pivot::Exact => 0.0,
             Pivot::Absolute(least) => least,
-            Pivot::RelativeToDiagonal(share) => {
-                share * (0..n).fold(0.0, |m, i| maximum(m, a[i * n + i].abs()))
-            }
-            Pivot::RelativeToLargest(share) => {
-                share * a.iter().fold(0.0, |m, v| maximum(m, v.abs()))
-            }
+            Pivot::RelativeToDiagonal(share) => share * largest_size((0..n).map(|i| a[i * n + i])),
+            Pivot::RelativeToLargest(share) => share * largest_size(a.iter().copied()),
         }
     }
 }
@@ -62,7 +86,7 @@ pub fn solve<const N: usize>(
 ) -> Option<[f64; N]> {
     let least = pivot.threshold(&a);
     for col in 0..N {
-        let p = (col..N).max_by(|&i, &j| a[i][col].abs().total_cmp(&a[j][col].abs()))?;
+        let p = pivot_row(col, N, |r| a[r][col].abs());
         if !(a[p][col].abs() > least) {
             return None;
         }

@@ -215,7 +215,7 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     - ncz'nin bütünleşik sınaması clippy'nin `type_complexity`'sine takılıyordu; ayrı commit'te düzeltildi.
     - Dosya başı, kaldırılmış tarayıcı sınamasını anıyordu; o da temizlendi.
 - [~] **GM-05 — `dense`** (2 Aralık 2026). Kalan: işlem sırası değişen dört kopya (sınıflandırıcı, raster
-  enterpolasyonu, kauçuk levha, mimari bağlar) ve zamanlama; ölçümleriyle ikinci dilimde.
+  enterpolasyonu, kauçuk levha, mimari bağlar), ölçümleriyle.
   - **Türler:**
     - `Dense`: satır düzenli tek `Vec<f64>`. `(i, j)` ile okunur ve yazılır; `row`, `row_mut`.
     - `Definite`, Cholesky'nin kuralı: `Positive`, `RelativeToOwn(k)`, `RelativeToLargest(k)`. Pivot eşiğin
@@ -240,6 +240,33 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
     - Georeferans polinomu → `Lu` (`RelativeToDiagonal(1e-12)`): bir kez ayrılır, iki kez çözülür (A3).
     - Boykesit önerisinin KKT sistemi → `Lu` (`RelativeToLargest(1e-12)`). Eski eşiğin 10⁻³⁰⁰ tabanı ancak en büyük
       sayısı 10⁻³⁰⁰'ün altında kalan bir matriste fark ederdi; KKT'nin kısıt satırlarında 1 vardır.
+  - **Hız (ikinci dilim).** Ortak LU, yerine geçeceği raster kopyasından yavaş çıktı. Nedenleri:
+    - eşik `maximum`'la katlanıyordu, öğe başına dallarla;
+    - pivot araması `total_cmp`'le yapılıyordu;
+    - dizinler sınır denetimliydi;
+    - ileri yerine koymada dal vardı.
+
+    Değişen:
+    - Döngüler dilimler üstünde yazıldı.
+    - Eşik tek geçişte, NaN bayrağıyla okunur.
+    - Pivot araması `v >= best || v.is_nan()`'dir. Eşitlerin sonuncusu seçilir; NaN bir kez bulununca kalır ve
+      reddedilir. Sonuç `total_cmp`'li `max_by`'ınkiyle aynıdır. Birden çok NaN arasında seçilen başka olabilir, ama
+      ret aynıdır.
+    - Atlanan çarpım +0 olarak çıkarılır; bu her değeri, −0'ı da, olduğu gibi bırakır.
+
+    Sonuçlar aynı sayılardır: `dense.json`'un 910 ve `small.json`'un durumları bit bit yeşil. Süreler, Kriging'e
+    benzer sistemlerde (bir kerelik program, `-C opt-level=3`, 2 000 sistem, üç tur):
+
+    | | Ayırma 13 × 13 | Çözme 13 × 13 | Ayırma 16 × 16 | Çözme 16 × 16 |
+    |---|---|---|---|---|
+    | Eski raster kopyası | 553 ns | 126 ns | 836 ns | 174 ns |
+    | Ortak LU, önce | 788 ns | 141 ns | 1 209 ns | 198 ns |
+    | Ortak LU, sonra | 527 ns | 129 ns | 830 ns | 179 ns |
+
+    - Dilimle yazılan döngü sıfır boy almaz. Bilinmeyeni olmayan sistemin yerine koyması boş döner; bütün kaymalar
+      tutulunca mimari bağlar böyle bir sistem kurar. Sınaması eklendi.
+    - Bozma denemesi: `n = 0` koruması kaldırılınca boş sistem sınaması düştü. Eşitlerin ilki seçilince `small` ve
+      `dense` başvuruları düştü.
   - **NaN:** ortak kural NaN pivotu ve NaN eşiği reddeder. Kopyaların farklı davranışına açık bir yoldan
     ulaşılamıyor, bu yüzden ayrı bir düzeltme commit'i yok:
     - raster enterpolasyonu: noktaları toplayan `gather` sonlu olmayan yeri atar;
@@ -251,10 +278,11 @@ Tablolar ADR 9406'nın “Ölçüm” bölümündedir; burada yalnız iş için 
       NaN ya da sonsuz; 1–10 bilinmeyen; üç kural. Her birinde L, çözüm, L⁻¹ ve ters.
     - LU: GM-04'ün sistemleri ve eşit pivotlu Kriging ızgarası; 1–10 bilinmeyen; dört kural; iki sağ taraf.
     - Karekök tam sayı kökünden. İkinci yol, Python'un kayan noktası, bütün durumlarda aynı.
-  - **Kabul (bu dilim):**
-    - kentos-linalg (17 + 8), geometry-core'un dengeleme, georeferans ve kauçuk levha sınamaları, nokta bulutu (39 +
-      13), yol (117) ve uygulamanın bütün ortak komut durumları (`fixtures::`, 5 sınama) yeşil.
-    - clippy temiz (altı crate); `make guard` yeşil.
+  - **Kabul:**
+    - kentos-linalg (18 + 8): `dense.json` ve `small.json` bit bit aynı.
+    - geometry-core'un dengeleme, georeferans ve kauçuk levha sınamaları; nokta bulutu (39 + 13); yol (117);
+      uygulamanın bütün ortak komut durumları (`fixtures::`, 5 sınama). Hepsi yeşil.
+    - clippy temiz (dokunulan crate'ler, bütün hedefler); `make guard` yeşil.
   - **Bozma denemesi:**
     - Dengelemenin kuralı `Positive` yapılınca tekile yakın sistem sınaması düştü (pivot 10⁻¹²: sıfırdan büyük ama
       köşegenin 10⁻¹⁰'undan küçük).

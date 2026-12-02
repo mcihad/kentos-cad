@@ -126,6 +126,9 @@ kilitte listeleniyorlar.
   Yığındaki `small::cholesky`, `forward` ve `lower_inverse` aynı adımları atar.
 - **`Qr` yok** (GM-05). Çağıranı yok: en küçük kareler bugün normal denklemlerle çözülüyor. QR, onu isteyen ilk işle
   gelir.
+- **Döngüler dilimler üstündedir** (GM-05). Ayırma ve yerine koyma sınır denetimsiz döner, eşik tek geçişte okunur,
+  pivot araması satır başına tek karşılaştırmadır. Sayılar aynıdır. Ortak LU, yerine geçtiği raster kopyası kadar
+  hızlıdır (sayılar planda).
 - **Sıfır uzunluğu adlıdır.** `try_unit(tol)` `Option` döner, tolerans `kentos_num::tol`'dan gelir. Sessiz sıfır
   vektörü ve NaN üreten yol bu crate'te yoktur.
 - **Komşu araması bu crate'in işi değildir.** 17 dosyadaki 18 hücre ızgarası ve dört hızlı tamsayı karıştırıcısı
